@@ -136,7 +136,7 @@ function StatusWord({
   return (
     <span
       aria-hidden="true"
-      className={`hud-glass pointer-events-none truncate whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-semibold uppercase tracking-[0.12em] text-text-main transition-[opacity,transform] duration-200 ${place} ${
+      className={`hud-glass pointer-events-none truncate whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-semibold text-text-main transition-[opacity,transform] duration-200 ${place} ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >

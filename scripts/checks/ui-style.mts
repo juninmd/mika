@@ -17,7 +17,7 @@ function inScope(rel: string): boolean {
 // arquivo → quantas cores cruas pode ter e por quê (quantidade, não linha, que muda a cada edição).
 const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
   'apps/desktop/src/renderer/src/themes.ts': { count: 56, reason: 'paleta dos temas — é a origem dos tokens' },
-  'apps/desktop/src/renderer/src/themes-extra.ts': { count: 70, reason: 'paleta dos temas extras' },
+  'apps/desktop/src/renderer/src/themes-extra.ts': { count: 84, reason: 'paleta dos temas extras' },
   'packages/sdk-ui/src/utils/accent.ts': { count: 5, reason: 'deriva os tokens de acento a partir do hue' },
   'apps/desktop/src/renderer/src/components/avatar/vrm-look.ts': {
     count: 14,
@@ -54,8 +54,6 @@ const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
     reason: 'cada plugin tem hue próprio, exposto como --plugin-accent-*',
   },
   'packages/sdk-ui/src/components/FeatureCard.tsx': { count: 3, reason: 'API pública recebe accentHue' },
-  'packages/sdk-ui/src/components/GlassCard.tsx': { count: 2, reason: 'sombra escura (slate), não cor de tema' },
-  'packages/sdk-ui/src/components/GlassSection.tsx': { count: 1, reason: 'sombra escura (slate), não cor de tema' },
   'apps/desktop/src/features/character/renderer/character-identity-config.ts': {
     count: 1,
     reason: 'valor padrão da config backgroundSolidColor',

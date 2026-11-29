@@ -22,7 +22,7 @@ export function ModelRow({
       className={`flex w-full items-center gap-2 border-b border-border-subtle px-3 py-2 text-left last:border-b-0 transition-colors hover:bg-surface-raise-strong/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${selected ? 'bg-accent-soft' : ''}`}
     >
       <Check className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-accent-text' : 'opacity-0'}`} aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate text-[12px] text-text-main">{model.name}</span>
+      <span className="min-w-0 flex-1 truncate text-caption text-text-main">{model.name}</span>
       <span className="flex shrink-0 items-center gap-1.5">
         {model.supportsVision ? <Eye className="h-3 w-3 text-info/70" aria-hidden="true" /> : null}
         {model.supportsTools ? <Wrench className="h-3 w-3 text-accent/70" aria-hidden="true" /> : null}

@@ -127,9 +127,7 @@ export function OllamaModelDownload({ status, activeModel, onUseModel }: Props) 
               {t('settings.llm.pull.download')}
             </button>
           </div>
-          <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
-            {t('settings.llm.pull.suggestions')}
-          </p>
+          <p className="text-micro font-semibold text-text-muted">{t('settings.llm.pull.suggestions')}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {OLLAMA_SUGGESTIONS.map((s) => (
               <button
@@ -168,9 +166,7 @@ export function OllamaModelDownload({ status, activeModel, onUseModel }: Props) 
           />
         </div>
         <div>
-          <p className="mb-2 text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
-            {t('settings.llm.pull.installedTitle')}
-          </p>
+          <p className="mb-2 text-micro font-semibold text-text-muted">{t('settings.llm.pull.installedTitle')}</p>
           {installed.length === 0 ? (
             <p className="text-caption text-text-muted">{t('settings.llm.pull.installedEmpty')}</p>
           ) : (

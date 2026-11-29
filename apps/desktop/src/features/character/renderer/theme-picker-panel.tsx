@@ -82,10 +82,7 @@ export function ThemePickerPanel(props: ThemePickerPanelProps) {
                 </div>
                 <div className={`text-caption font-bold ${active ? 'text-accent' : 'text-text-muted'}`}>{t.name}</div>
                 {active && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-accent shadow-[0_0_8px_color-mix(in_srgb,var(--accent)_60%,transparent)]"
-                  />
+                  <div aria-hidden="true" className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-accent" />
                 )}
               </button>
             </GlassCard>

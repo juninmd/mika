@@ -27,14 +27,10 @@ export const PLACEHOLDERS: ReadonlyArray<keyof TranslationDict> = [
 ]
 
 export function getComposerFormVisuals(listening: boolean, isFocused: boolean) {
-  const borderClass = listening
-    ? 'border-danger-rim shadow-[0_0_48px_color-mix(in_srgb,var(--danger)_15%,transparent),0_24px_64px_rgba(0,0,0,0.55)]'
-    : isFocused
-      ? 'border-info-rim shadow-[0_0_48px_color-mix(in_srgb,var(--info)_12%,transparent),0_24px_64px_rgba(0,0,0,0.55)]'
-      : 'border-border-subtle shadow-[0_20px_60px_rgba(0,0,0,0.45)]'
+  const borderClass = listening ? 'border-danger-rim' : isFocused ? 'border-accent-rim' : 'border-border-subtle'
   const gradient = listening
     ? 'linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--danger) 80%, transparent) 50%, transparent 100%)'
-    : 'linear-gradient(90deg, transparent 0%, var(--neural-purple) 30%, var(--neural-cyan) 70%, transparent 100%)'
+    : 'transparent'
   return { borderClass, gradientTop: gradient, gradientBottom: gradient }
 }
 

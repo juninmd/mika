@@ -26,7 +26,7 @@ function InfoTile({ icon: Icon, title, text }: { icon: LucideIcon; title: string
         <Icon size={15} aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-micro font-black uppercase tracking-[0.12em] text-text-main">{title}</p>
+        <p className="text-micro font-semibold text-text-main">{title}</p>
         <p className="mt-1 text-caption leading-snug text-text-muted">{text}</p>
       </div>
     </div>
@@ -63,9 +63,7 @@ export function ComputerUsePanel({ config, onSave }: FeatureComponentProps) {
         </GlassCard>
 
         <GlassCard span="full" hover={false}>
-          <h3 className="text-sm font-black uppercase tracking-[0.12em] text-text-main">
-            {t('settings.computerUse.panel.safeguardsTitle')}
-          </h3>
+          <h3 className="text-sm font-semibold text-text-main">{t('settings.computerUse.panel.safeguardsTitle')}</h3>
           <p className="mt-1 text-xs leading-relaxed text-text-muted">
             {t('settings.computerUse.panel.safeguardsDescription')}
           </p>

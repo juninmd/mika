@@ -29,9 +29,7 @@ export function TtsLanguageNotice({
       <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-warn-rim bg-warn-soft p-3">
         <TriangleAlert size={15} className="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-caption font-black uppercase tracking-[0.12em] text-warn">
-            {t('settings.voiceTts.coverage.title')}
-          </p>
+          <p className="text-caption font-semibold text-warn">{t('settings.voiceTts.coverage.title')}</p>
           <p className="mt-0.5 text-caption leading-snug text-text-main">
             {t(key, { provider: providerName, language: languageDisplayName(locale) })}
           </p>

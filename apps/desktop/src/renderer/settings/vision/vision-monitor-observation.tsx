@@ -13,17 +13,13 @@ export function VisionStatusBar({
   totalCount: number
   t: Translate
 }) {
-  const dotClass = active
-    ? 'animate-pulse bg-info shadow-[0_0_10px_var(--info)]'
-    : hasObservations
-      ? 'bg-surface-raise'
-      : 'bg-bg-surface'
+  const dotClass = active ? 'animate-pulse bg-info' : hasObservations ? 'bg-surface-raise' : 'bg-bg-surface'
 
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
         <span className={`h-2 w-2 rounded-full transition duration-500 ${dotClass}`} />
-        <span className="text-caption font-semibold uppercase tracking-widest text-text-muted">
+        <span className="text-caption font-semibold text-text-muted">
           {active
             ? t('settings.vision.monitor.status.observing')
             : hasObservations
@@ -32,7 +28,7 @@ export function VisionStatusBar({
         </span>
       </div>
       {totalCount > 0 && (
-        <span className="font-mono text-caption text-text-subtle">
+        <span className="tabular-nums text-caption text-text-subtle">
           {totalCount}{' '}
           {totalCount !== 1 ? t('settings.vision.monitor.count.plural') : t('settings.vision.monitor.count.singular')}
         </span>
@@ -54,11 +50,7 @@ export function LatestObservation({
 
   return (
     <div
-      className={`rounded-xl border p-3 transition duration-500 ${
-        isFunny
-          ? 'border-accent/40 bg-accent-soft shadow-[0_0_15px_color-mix(in_srgb,var(--accent)_15%,transparent)]'
-          : ''
-      }`}
+      className={`rounded-xl border p-3 transition duration-500 ${isFunny ? 'border-accent/40 bg-accent-soft' : ''}`}
       style={
         isFunny
           ? {}
@@ -71,7 +63,7 @@ export function LatestObservation({
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {observation.isLikelyGame && (
-            <span className="rounded-md bg-accent-soft px-1.5 py-0.5 text-micro font-bold uppercase tracking-widest text-accent">
+            <span className="rounded-md bg-accent-soft px-1.5 py-0.5 text-micro font-bold text-accent">
               {t('settings.vision.monitor.badge.game')}
             </span>
           )}
@@ -81,7 +73,7 @@ export function LatestObservation({
             </span>
           )}
         </div>
-        <span className="shrink-0 font-mono text-caption text-text-subtle">{relativeTime(observation.at, t)}</span>
+        <span className="shrink-0 tabular-nums text-caption text-text-subtle">{relativeTime(observation.at, t)}</span>
       </div>
       <p className="text-caption leading-relaxed text-text-main">{compactText(observation.analysis)}</p>
 
@@ -93,11 +85,7 @@ export function LatestObservation({
               className="inline-flex items-center gap-1 rounded bg-bg-surface/60 px-1.5 py-0.5 text-caption text-text-main border border-border-subtle"
             >
               <span className="font-semibold text-info">{p.name}</span>
-              {p.type && (
-                <span className="text-micro text-text-muted uppercase tracking-wider">
-                  ({p.type.replace('_', ' ')})
-                </span>
-              )}
+              {p.type && <span className="text-micro text-text-muted ">({p.type.replace('_', ' ')})</span>}
             </span>
           ))}
         </div>

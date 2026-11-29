@@ -105,7 +105,7 @@ export function ElevenLabsVoicePicker({ apiKey, selectedId, onSelect }: Props) {
             key={g}
             type="button"
             onClick={() => setGender(g)}
-            className={`rounded-lg border px-3 py-2 text-micro font-bold uppercase tracking-wider transition ${
+            className={`rounded-lg border px-3 py-2 text-micro font-bold transition ${
               gender === g
                 ? 'border-warn-rim bg-warn-soft text-warn'
                 : 'border-border-subtle bg-surface-raise text-text-muted hover:text-text-main'
@@ -162,7 +162,7 @@ export function ElevenLabsVoicePicker({ apiKey, selectedId, onSelect }: Props) {
               setManualId('EXAVITQu4vr4xnSDxMaL')
             }}
             title={t('settings.voiceTts.panel.elevenLabs.restoreDefaultTitle')}
-            className="shrink-0 rounded-lg border border-border-subtle px-2 py-2 text-micro font-bold uppercase tracking-wider text-text-muted hover:border-warn-rim hover:text-warn/70 transition focus-visible:ring-2 focus-visible:ring-warn focus-visible:outline-none"
+            className="shrink-0 rounded-lg border border-border-subtle px-2 py-2 text-micro font-bold text-text-muted hover:border-warn-rim hover:text-warn/70 transition focus-visible:ring-2 focus-visible:ring-warn focus-visible:outline-none"
           >
             {t('settings.voiceTts.panel.elevenLabs.defaultButton')}
           </button>

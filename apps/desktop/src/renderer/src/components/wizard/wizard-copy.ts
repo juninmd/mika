@@ -58,7 +58,7 @@ export interface WizardCopy {
     asleep: string
     awake: string
     thinking: string
-    /** What each step is for — narration shown under her line, never presented as her speech. */
+    /** What each step is for, narration shown under her line, never presented as her speech. */
     stepHints: Record<Exclude<Step, 'language'>, string>
   }
   language: {

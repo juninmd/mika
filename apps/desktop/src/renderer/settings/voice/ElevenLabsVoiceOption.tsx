@@ -4,7 +4,7 @@ import type { ElevenVoice } from './eleven-labs-voice'
 
 function VoiceBadges({ voice }: { voice: ElevenVoice }) {
   const { t } = useI18n()
-  const chip = 'rounded px-1 py-0.5 text-micro font-bold uppercase tracking-wider'
+  const chip = 'rounded px-1 py-0.5 text-micro font-bold '
   const neutral = `${chip} bg-surface-raise text-text-muted`
   const availabilityBadge: Record<string, { text: string; className: string }> = {
     'plan-restricted': {

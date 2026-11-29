@@ -174,7 +174,7 @@ export function AudioDevicesPanel({ onSave }: Props) {
             {audio.isMonitoring && (
               <p role="status" aria-live="polite" className="text-center text-caption text-text-muted tabular-nums">
                 {t('settings.audioDevices.levelLabel')}{' '}
-                <span className="text-ok font-mono font-bold">{Math.round(audio.micLevel)}%</span>
+                <span className="text-ok tabular-nums font-bold">{Math.round(audio.micLevel)}%</span>
               </p>
             )}
           </GlassCard>

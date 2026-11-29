@@ -5,8 +5,8 @@
     "perfil": "library"
   },
   "artefato": {
-    "commit": "adad043be47375b058de4b08fc3979452b4cf87b+dirty",
-    "tree": "a215474fa13d6faf",
+    "commit": "203fa7221dc4d427636ab57b8c82ff22d35a5774+dirty",
+    "tree": "fe684110bad6087f",
     "contract": "64a30184b8675597",
     "deps": {
       "@juninmd/sonido": "^2.5.0",
@@ -19,9 +19,9 @@
     "lockfile": "3968ce3dcf7108fb"
   },
   "ambiente": {
-    "plataforma": "win32",
-    "node": "v24.21.0",
-    "data": "2026-11-27"
+    "plataforma": "linux",
+    "node": "v24.22.3",
+    "data": "2026-11-29"
   },
   "criterios": [
     {

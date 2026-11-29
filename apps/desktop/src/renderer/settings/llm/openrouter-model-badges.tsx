@@ -25,9 +25,7 @@ export function VendorBadge({ vendor }: { vendor?: string }) {
   const v = (vendor ?? '').toLowerCase()
   const cls = colors[v] || 'bg-surface-raise-strong text-text-main border-border-strong'
   return (
-    <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-micro font-black uppercase tracking-wider ${cls}`}
-    >
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-micro font-semibold ${cls}`}>
       {vendor || 'unknown'}
     </span>
   )

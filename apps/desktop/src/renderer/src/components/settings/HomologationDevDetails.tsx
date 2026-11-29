@@ -34,9 +34,7 @@ export function HomologationDevDetails({ declarations }: { declarations: Feature
         className="flex w-full items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-lg"
       >
         <Code2 size={14} className="text-text-muted" aria-hidden="true" />
-        <span className="text-caption font-bold uppercase tracking-[0.12em] text-text-muted">
-          {t('settings.diagnostics.devTitle')}
-        </span>
+        <span className="text-caption font-bold text-text-muted">{t('settings.diagnostics.devTitle')}</span>
         <StatusPill
           variant={fallbacks.length === 0 ? 'ok' : 'warn'}
           label={`${t('settings.homologation.panel.compliance')} ${compliance}%`}

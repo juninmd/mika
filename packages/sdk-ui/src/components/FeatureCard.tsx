@@ -61,16 +61,16 @@ export function FeatureCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <p className="text-[12px] font-semibold text-text-main">{title}</p>
+            <p className="text-caption font-semibold text-text-main">{title}</p>
             <span
-              className="text-micro font-bold uppercase tracking-wider"
+              className="text-micro font-bold "
               style={{ color: status === 'active' ? accentColor : 'var(--text-muted)' }}
             >
               {STATUS_LABELS[status]}
             </span>
           </div>
           <p className="mt-1 text-caption leading-relaxed text-text-muted">{description}</p>
-          {detail && <p className="mt-2 text-caption font-mono text-text-muted">{detail}</p>}
+          {detail && <p className="mt-2 text-caption tabular-nums text-text-muted">{detail}</p>}
         </div>
 
         <div className="shrink-0">

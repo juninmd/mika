@@ -27,7 +27,7 @@ export function HomologationBuildCard({ build }: { build: BuildIdentity | null }
       </SectionLabel>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="space-y-1">
-          <span className="text-micro font-semibold uppercase tracking-[0.12em] text-text-subtle">
+          <span className="text-micro font-semibold text-text-subtle">
             {t('settings.homologation.buildCard.buildLabel')}
           </span>
           <p className="text-xs font-medium text-text-main">
@@ -37,7 +37,7 @@ export function HomologationBuildCard({ build }: { build: BuildIdentity | null }
           </p>
         </div>
         <div className="space-y-1">
-          <span className="text-micro font-semibold uppercase tracking-[0.12em] text-text-subtle">
+          <span className="text-micro font-semibold text-text-subtle">
             {t('settings.homologation.buildCard.bootLabel')}
           </span>
           <p className="text-xs font-medium text-text-main">
@@ -47,7 +47,7 @@ export function HomologationBuildCard({ build }: { build: BuildIdentity | null }
           </p>
         </div>
         <div className="space-y-1">
-          <span className="text-micro font-semibold uppercase tracking-[0.12em] text-text-subtle">
+          <span className="text-micro font-semibold text-text-subtle">
             {t('settings.homologation.buildCard.runtimeLabel')}
           </span>
           <p className="text-xs font-medium text-text-main">

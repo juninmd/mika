@@ -78,9 +78,7 @@ export const ThinkingHUD = memo(function ThinkingHUD({
                   </AnimatePresence>
                   {/* Sólido em token semântico: o gradiente recortado em texto perdia contraste sobre
                       o fundo claro do modo semi-transparente. */}
-                  <span className="text-xs font-semibold uppercase tracking-wider text-text-main">
-                    {t('status.thinking')}
-                  </span>
+                  <span className="text-xs font-semibold text-text-main">{t('status.thinking')}</span>
                 </div>
               )}
 

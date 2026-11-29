@@ -128,9 +128,7 @@ export function RelationshipsEditor({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-micro font-bold text-text-muted uppercase tracking-wider">
-        {t('settings.personCatalog.form.relationshipsLabel')}
-      </p>
+      <p className="text-micro font-bold text-text-muted ">{t('settings.personCatalog.form.relationshipsLabel')}</p>
       {relationships.map((rel, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: linhas sem id estável, só add/remove no fim/posição
         <div key={index} className="flex items-center gap-2">

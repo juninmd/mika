@@ -21,7 +21,7 @@ function GameArt({ game }: { game: SteamTopGame }) {
     return <img src={game.art} alt="" className="h-full w-full object-cover" draggable={false} />
   }
   return (
-    <div className="flex h-full w-full items-center justify-center bg-bg-surface text-lg font-black text-text-main/70">
+    <div className="flex h-full w-full items-center justify-center bg-bg-surface text-lg font-semibold text-text-main/70">
       {capitalizeLocal(Array.from(game.name.trim())[0] ?? '') || '?'}
     </div>
   )
@@ -97,7 +97,7 @@ export function GameTile({
         <span className="line-clamp-2 text-center text-micro font-bold leading-tight text-text-main drop-shadow">
           {game.name}
         </span>
-        <span className="flex items-center gap-1 text-micro font-mono uppercase tracking-wide text-text-main/60">
+        <span className="flex items-center gap-1 text-micro tabular-nums text-text-main/60">
           {!game.installed && <Download size={8} aria-hidden="true" />}
           {statusText}
         </span>

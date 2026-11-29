@@ -51,7 +51,7 @@ export function ThinkingDots({ activeTool }: { activeTool?: ActiveToolState }) {
         ))}
       </div>
       {activeTool && (
-        <span className={`flex items-center gap-1 font-mono text-caption tracking-wide ${tone}`}>
+        <span className={`flex items-center gap-1 tabular-nums text-caption ${tone}`}>
           <span aria-hidden="true">{icon}</span>
           <span className="max-w-[16rem] truncate">{getFriendlyToolLabel(activeTool.name)}</span>
           <span>· {(elapsedMs / 1000).toFixed(1)}s</span>

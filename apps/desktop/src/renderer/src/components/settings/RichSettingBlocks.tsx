@@ -30,7 +30,7 @@ export function SettingsRiskBanner({
     >
       <Icon size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
       <div>
-        <p className="text-[12px] font-semibold text-text-main">{title}</p>
+        <p className="text-caption font-semibold text-text-main">{title}</p>
         <p className="mt-1 text-caption leading-relaxed text-text-muted">{detail}</p>
       </div>
     </div>
@@ -46,7 +46,7 @@ export function SettingsChecklist({
 }) {
   return (
     <GlassBox variant="card">
-      <p className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">{title}</p>
+      <p className="text-caption font-semibold text-text-muted">{title}</p>
       <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => {
           const Icon = item.ok ? CheckCircle2 : CircleDashed
@@ -54,7 +54,7 @@ export function SettingsChecklist({
             <li key={item.label} className="flex items-start gap-2">
               <Icon size={14} className={item.ok ? 'mt-0.5 text-ok' : 'mt-0.5 text-text-subtle'} aria-hidden="true" />
               <div className="min-w-0">
-                <p className="text-[12px] font-medium text-text-main">{item.label}</p>
+                <p className="text-caption font-medium text-text-main">{item.label}</p>
                 {item.detail ? <p className="text-caption leading-snug text-text-muted">{item.detail}</p> : null}
               </div>
             </li>
@@ -100,7 +100,7 @@ export function SettingsFeatureList({
   const { t } = useI18n()
   return (
     <GlassBox variant="card">
-      <p className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">{title}</p>
+      <p className="text-caption font-semibold text-text-muted">{title}</p>
       {/* A grid of short rows: one full-width bar per two-word label left most of each row empty. */}
       <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => (

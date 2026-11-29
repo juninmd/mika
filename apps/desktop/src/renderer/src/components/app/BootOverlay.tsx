@@ -6,7 +6,7 @@ export function BootOverlay() {
     <div
       role="status"
       aria-live="polite"
-      className="avatar-enter absolute left-1/2 top-3 -translate-x-1/2 overflow-hidden whitespace-nowrap rounded-full border border-accent-rim bg-bg-surface/90 text-accent px-4 py-1.5 text-caption font-semibold tracking-[0.18em] shadow-2xl backdrop-blur"
+      className="avatar-enter absolute left-1/2 top-3 -translate-x-1/2 overflow-hidden whitespace-nowrap rounded-full border border-accent-rim bg-bg-surface/90 text-accent px-4 py-1.5 text-caption font-semibold shadow-2xl backdrop-blur"
       style={{
         zIndex: 'var(--layer-toasts)',
       }}

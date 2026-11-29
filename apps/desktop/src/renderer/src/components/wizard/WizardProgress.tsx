@@ -6,7 +6,7 @@ const STEP_ICONS = [GlobeIcon, PaletteIcon, BrainIcon, SpeakerIcon, HistoryIcon,
 
 const BAR_TONE = {
   completed: 'bg-ok/70',
-  active: 'bg-accent shadow-[0_0_10px_var(--accent-glow)]',
+  active: 'bg-accent',
   upcoming: 'bg-border-subtle',
 } as const
 
@@ -30,7 +30,7 @@ function StepSegment({ index, state, name }: { index: number; state: StepState; 
         />
       </span>
       <span
-        className={`mt-1.5 flex min-w-0 items-center gap-1 text-micro font-semibold uppercase tracking-[0.08em] transition-colors duration-300 ${LABEL_TONE[state]}`}
+        className={`mt-1.5 flex min-w-0 items-center gap-1 text-micro font-semibold transition-colors duration-300 ${LABEL_TONE[state]}`}
       >
         <Icon aria-hidden="true" className={`size-3 shrink-0 ${state === 'completed' ? 'pop-in' : ''}`} />
         {/* Narrow cards keep only the active name; wider ones show every step. */}

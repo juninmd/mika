@@ -34,7 +34,7 @@ export const ModelCard = memo(function ModelCard({
       onClick={onSelect}
       className={`group relative w-full text-left rounded-2xl border transition duration-300 overflow-hidden ${
         active
-          ? 'border-warn-rim bg-gradient-to-br from-warn-soft/60 via-surface-raise to-surface-raise shadow-[0_0_24px_-6px_color-mix(in_srgb,var(--warn)_20%,transparent)] ring-1 ring-warn-rim/40'
+          ? 'border-warn-rim bg-gradient-to-br from-warn-soft/60 via-surface-raise to-surface-raise ring-1 ring-warn-rim/40'
           : 'border-border-subtle bg-surface-raise/50 hover:border-border-strong hover:bg-surface-raise hover:shadow-md'
       }`}
     >
@@ -42,18 +42,18 @@ export const ModelCard = memo(function ModelCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span
-              className={`text-sm font-black tracking-tight truncate ${active ? 'text-warn' : 'text-text-main group-hover:text-text-main'}`}
+              className={`text-sm font-semibold tracking-tight truncate ${active ? 'text-warn' : 'text-text-main group-hover:text-text-main'}`}
             >
               {model.name}
             </span>
             <VendorBadge vendor={model.vendor} />
           </div>
           <div className="mt-1 flex items-center gap-2 flex-wrap">
-            <span className="truncate font-mono text-caption text-text-muted bg-surface-raise px-1.5 py-0.5 rounded border border-border-subtle/50">
+            <span className="truncate tabular-nums text-caption text-text-muted bg-surface-raise px-1.5 py-0.5 rounded border border-border-subtle/50">
               {model.id}
             </span>
             {model.isFree && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-ok-soft px-1.5 py-0.5 text-micro font-black uppercase tracking-wider text-ok border border-ok-rim/50">
+              <span className="inline-flex items-center gap-1 rounded-md bg-ok-soft px-1.5 py-0.5 text-micro font-semibold text-ok border border-ok-rim/50">
                 {t('settings.openrouter.panel.free')}
               </span>
             )}

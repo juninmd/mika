@@ -95,7 +95,7 @@ export const LogLine = memo(function LogLine({
           })()}
         </span>
         <span
-          className={`mr-2 font-black ${isDebug ? 'text-ok/75' : 'text-text-muted'} border-r border-border-subtle pr-2`}
+          className={`mr-2 font-semibold ${isDebug ? 'text-ok/75' : 'text-text-muted'} border-r border-border-subtle pr-2`}
         >
           {log.scope}
         </span>

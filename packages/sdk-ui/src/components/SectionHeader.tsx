@@ -24,13 +24,7 @@ export function SectionHeader({
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className={`text-sm font-semibold text-text-main ${headingClassName}`}>{title}</h3>
-          {badge && (
-            <span
-              className={`rounded-md border border-border-subtle bg-surface-raise px-2 py-0.5 text-micro font-medium uppercase tracking-[0.1em] text-text-muted ${badgeClassName}`}
-            >
-              {badge}
-            </span>
-          )}
+          {badge && <span className={`text-caption text-text-muted ${badgeClassName}`}>{badge}</span>}
         </div>
         {description && <p className="mt-0.5 text-caption leading-relaxed text-text-muted">{description}</p>}
       </div>

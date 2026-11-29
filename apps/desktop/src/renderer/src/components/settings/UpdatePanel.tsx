@@ -150,9 +150,7 @@ function UpdateNotes({ notes }: { notes: string | null }) {
   if (!notes) return null
   return (
     <section aria-label={t('settings.update.notesTitle')} className="mb-4">
-      <h4 className="mb-1.5 text-caption font-bold uppercase tracking-[0.12em] text-text-muted">
-        {t('settings.update.notesTitle')}
-      </h4>
+      <h4 className="mb-1.5 text-caption font-bold text-text-muted">{t('settings.update.notesTitle')}</h4>
       <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-surface-raise p-3 font-sans text-caption leading-relaxed text-text-main">
         {notes}
       </pre>
@@ -234,7 +232,7 @@ function DirectUpdatePanel({ update }: { update: ReturnType<typeof useUpdateChec
                 <div className="mb-4 space-y-1.5">
                   <div className="flex justify-between text-caption text-text-muted">
                     <span>{t('settings.update.downloadProgress')}</span>
-                    <span className="font-mono">{pct}%</span>
+                    <span className="tabular-nums">{pct}%</span>
                   </div>
                   <div
                     role="progressbar"
@@ -262,7 +260,7 @@ function DirectUpdatePanel({ update }: { update: ReturnType<typeof useUpdateChec
           {error && (
             <div
               role="alert"
-              className="mb-3 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-caption text-danger first-letter:uppercase"
+              className="mb-3 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-caption text-danger"
             >
               {error}
             </div>

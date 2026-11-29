@@ -15,7 +15,7 @@ function LayerHeader({ icon: Icon, title, description }: { icon: typeof Timer; t
         <Icon size={17} aria-hidden="true" />
       </div>
       <div>
-        <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-text-main">{title}</h3>
+        <h3 className="text-xs font-bold text-text-main">{title}</h3>
         <p className="mt-1 text-caption leading-relaxed text-text-muted">{description}</p>
       </div>
     </div>
@@ -38,15 +38,11 @@ function ShortTermLayer({ shortTerm }: { shortTerm: SnapshotData['shortTerm'] })
         value={String(shortTerm?.messages ?? 0)}
         className="min-h-0 p-3"
       />
-      <p className="mb-1 mt-4 text-micro font-bold uppercase tracking-[0.12em] text-text-muted">
-        {t('settings.memory.layers.summary')}
-      </p>
+      <p className="mb-1 mt-4 text-micro font-bold text-text-muted">{t('settings.memory.layers.summary')}</p>
       <p className="text-caption leading-relaxed text-text-main">
         {shortTerm?.rollingSummary || <span className="text-text-subtle">{t('settings.memory.layers.noSummary')}</span>}
       </p>
-      <p className="mb-1 mt-4 text-micro font-bold uppercase tracking-[0.12em] text-text-muted">
-        {t('settings.memory.layers.sessionFacts')}
-      </p>
+      <p className="mb-1 mt-4 text-micro font-bold text-text-muted">{t('settings.memory.layers.sessionFacts')}</p>
       {facts.length ? (
         <ul className="flex flex-wrap gap-1.5">
           {facts.map((fact) => (

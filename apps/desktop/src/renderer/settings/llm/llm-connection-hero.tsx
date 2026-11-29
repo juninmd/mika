@@ -6,7 +6,7 @@ import { PROVIDERS, providerDisplayLabel } from './llm-providers'
 function LlmFact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise px-3 py-2">
-      <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">{label}</p>
+      <p className="text-micro font-semibold text-text-muted">{label}</p>
       <p className="mt-1 truncate text-sm font-semibold text-text-main">{value}</p>
     </div>
   )

@@ -11,20 +11,13 @@ interface SectionLabelProps {
   style?: CSSProperties
 }
 
-/** Cabeçalho trackeado canônico (`uppercase tracking-[0.12em]`) de card e subgrupo. */
+/** Cabeçalho trackeado canônico (` `) de card e subgrupo. */
 export function SectionLabel({ children, count, icon: Icon, className = '', style }: SectionLabelProps) {
   return (
-    <p
-      className={`flex items-center gap-2 text-caption font-semibold uppercase tracking-[0.12em] text-text-muted ${className}`}
-      style={style}
-    >
-      {Icon && <Icon size={14} className="shrink-0 text-accent" aria-hidden="true" />}
+    <p className={`flex items-center gap-2 text-caption font-semibold text-text-main ${className}`} style={style}>
+      {Icon && <Icon size={14} className="shrink-0 text-text-muted" aria-hidden="true" />}
       {children}
-      {count !== undefined && (
-        <span className="rounded-full border border-border-subtle bg-surface-raise px-1.5 font-mono text-caption tabular-nums tracking-normal text-text-subtle">
-          {count}
-        </span>
-      )}
+      {count !== undefined && <span className="font-normal tabular-nums text-text-subtle">{count}</span>}
     </p>
   )
 }

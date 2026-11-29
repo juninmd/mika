@@ -27,14 +27,14 @@ export const PluginToolsPanel = memo(function PluginToolsPanel({ tools, pluginId
         headingClassName="text-base font-bold tracking-tight md:text-lg"
         actions={
           <>
-            <span className="inline-flex items-center gap-1 rounded-md border border-info-rim bg-info-soft px-2 py-1 text-micro font-extrabold uppercase tracking-wider text-info">
+            <span className="inline-flex items-center gap-1 rounded-md border border-info-rim bg-info-soft px-2 py-1 text-micro font-semibold text-info">
               {t('settings.pluginTools.neuralToolsCount').replace('{{count}}', String(tools.length))}
             </span>
             <button
               type="button"
               onClick={() => setShowHistory((p) => !p)}
               aria-expanded={showHistory}
-              className="rounded-md border border-border-subtle bg-surface-raise px-2.5 py-1 text-micro font-bold uppercase tracking-wider text-text-muted transition active:scale-95 hover:border-border-strong hover:bg-surface-raise-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="rounded-md border border-border-subtle bg-surface-raise px-2.5 py-1 text-micro font-bold text-text-muted transition active:scale-95 hover:border-border-strong hover:bg-surface-raise-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <span aria-hidden="true">{showHistory ? '▴' : '▾'}</span> {t('shell.history.badge')}
             </button>
@@ -65,9 +65,7 @@ export const PluginToolsPanel = memo(function PluginToolsPanel({ tools, pluginId
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 mb-1">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-sm bg-info shadow-xs" aria-hidden="true" />
-                      <span className="truncate text-caption font-black uppercase tracking-widest text-info">
-                        {tool.name}
-                      </span>
+                      <span className="truncate text-caption font-semibold text-info">{tool.name}</span>
                     </div>
                     <p
                       className={`text-caption leading-relaxed text-text-muted transition ${isExpanded ? '' : 'line-clamp-2'}`}

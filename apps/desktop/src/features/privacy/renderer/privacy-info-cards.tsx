@@ -33,9 +33,7 @@ export function PrivacyDataLocationCard() {
           <FolderOpen size={18} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-micro font-black uppercase tracking-[0.14em] text-text-muted">
-            {t('settings.privacy.panel.dataLocationTitle')}
-          </p>
+          <p className="text-micro font-semibold text-text-muted">{t('settings.privacy.panel.dataLocationTitle')}</p>
           <h4 className="mt-0.5 text-sm font-bold text-text-main">{t('settings.privacy.panel.dataLocationHeading')}</h4>
           <p className="mt-1 text-xs leading-relaxed text-text-muted">
             {t('settings.privacy.panel.dataLocationText1')}{' '}

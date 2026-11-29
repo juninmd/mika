@@ -39,7 +39,7 @@ export function FieldHeader({ id, label, badge, saved, dirty, hideLabel }: Field
         {label}
       </label>
       {badge && (
-        <span className="rounded border border-info-rim bg-info-soft px-1.5 py-px text-micro font-medium uppercase tracking-[0.1em] text-info">
+        <span className="rounded border border-info-rim bg-info-soft px-1.5 py-px text-micro font-medium text-info">
           {badge}
         </span>
       )}

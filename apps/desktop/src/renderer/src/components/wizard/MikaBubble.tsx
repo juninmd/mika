@@ -38,7 +38,7 @@ export function MikaBubble(props: MikaBubbleProps) {
         aria-label={props.copy.label}
         className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-border-subtle bg-bg-deep px-3 py-2"
       >
-        <div className="text-micro font-extrabold uppercase tracking-[0.12em] text-primary">{props.copy.label}</div>
+        <div className="text-micro font-semibold text-primary">{props.copy.label}</div>
         <p className={`mt-0.5 text-xs leading-5 ${spoken ? 'text-text-main' : 'italic text-text-muted'}`}>{text}</p>
         {/* What this step is for, as narration about the UI — not her voice (her lines come only from the LLM). */}
         {hint && (

@@ -159,7 +159,7 @@ export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, on
                 onClose()
                 item.onSelect()
               }}
-              className={`flex w-full items-center gap-2.5 px-3 text-left text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:bg-surface-raise-strong focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus ${
+              className={`flex w-full items-center gap-2.5 px-3 text-left text-caption font-medium transition-colors focus-visible:outline-none focus-visible:bg-surface-raise-strong focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus ${
                 item.destructive
                   ? 'text-danger hover:bg-danger-soft hover:text-danger'
                   : 'text-text-main hover:bg-surface-raise-strong'
@@ -173,9 +173,7 @@ export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, on
                 {item.icon}
               </span>
               <span className="flex-1 truncate">{armedId === item.id ? item.confirmLabel : item.label}</span>
-              {item.hint && (
-                <span className="shrink-0 text-micro font-bold uppercase tracking-wider text-accent">{item.hint}</span>
-              )}
+              {item.hint && <span className="shrink-0 text-micro font-bold text-accent">{item.hint}</span>}
               {item.checked !== undefined && (
                 <span
                   aria-hidden="true"

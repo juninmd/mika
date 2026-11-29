@@ -129,9 +129,7 @@ export function MiniGamesWidget() {
   return (
     <div className="flex min-h-screen w-full flex-col p-4 sm:p-6">
       <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 rounded-2xl border border-border-subtle bg-bg-surface p-4">
-        <p className="text-micro font-bold uppercase tracking-[0.15em] text-text-muted">
-          {t('settings.gamerCompanion.widget.miniGames.title')}
-        </p>
+        <p className="text-micro font-bold text-text-muted">{t('settings.gamerCompanion.widget.miniGames.title')}</p>
 
         <div className="flex flex-wrap gap-2">
           {GAMES.map((game) => (

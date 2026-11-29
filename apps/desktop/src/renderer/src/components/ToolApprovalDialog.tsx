@@ -149,7 +149,7 @@ export function ToolApprovalDialog({ toolCallId, toolName, args, onApprove, onDe
           </div>
 
           <p className="text-sm text-text-main/80 mb-4 leading-relaxed">
-            {t('shell.approval.wants')} <span className="font-mono font-semibold text-accent">{toolName}</span>.
+            {t('shell.approval.wants')} <span className="tabular-nums font-semibold text-accent">{toolName}</span>.
           </p>
 
           {argEntries.length > 0 && <ToolApprovalArgs argEntries={argEntries} />}

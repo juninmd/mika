@@ -80,7 +80,7 @@ function VrmStage({ model, label }: { model: Live2DModelOption; label: string })
         <button
           type="button"
           onClick={() => setSpecialMove((n) => n + 1)}
-          className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-accent-rim bg-bg-surface/80 px-3 py-1.5 text-caption font-black uppercase tracking-[0.12em] text-accent-text shadow-[0_0_18px_var(--accent-glow)] backdrop-blur-sm transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-accent-rim bg-bg-surface/80 px-3 py-1.5 text-caption font-semibold text-accent-text backdrop-blur-sm transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
           <Sparkles size={12} aria-hidden="true" />
           {t('settings.skin.stage.specialMove')}
@@ -113,10 +113,10 @@ export function SkinStage({ model, label, facts }: Props) {
       {isVrm ? <VrmStage model={model} label={label} /> : <Live2DStage model={model} label={label} />}
       <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 bg-gradient-to-t from-bg-deep via-bg-deep/70 to-transparent px-5 pb-4 pt-16">
         <div className="min-w-0">
-          <p className="text-micro font-black uppercase tracking-[0.12em] text-accent-text">
+          <p className="text-micro font-semibold text-accent-text">
             {t(isVrm ? 'settings.skin.kind.vrm' : 'settings.skin.kind.live2d')}
           </p>
-          <p className="truncate text-3xl font-black tracking-tight text-text-main">{label}</p>
+          <p className="truncate text-3xl font-semibold tracking-tight text-text-main">{label}</p>
         </div>
         {isVrm ? (
           <span className="flex shrink-0 items-center gap-1.5 text-caption text-text-muted">

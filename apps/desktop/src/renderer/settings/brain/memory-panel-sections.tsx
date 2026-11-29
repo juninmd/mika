@@ -98,7 +98,7 @@ export function PromptTraceSection() {
         {hasTrace && trace && (
           <GlassCard>
             <div className="mb-2 flex flex-wrap items-center gap-2 text-caption text-text-muted">
-              <span className="font-mono text-ok">~{trace.estimatedTokens ?? '?'} tokens</span>
+              <span className="tabular-nums text-ok">~{trace.estimatedTokens ?? '?'} tokens</span>
               {providers.length > 0 && (
                 <span>
                   {t('settings.memory.panel.providersLabel')} {providers.join(', ')}

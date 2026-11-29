@@ -126,10 +126,8 @@ export function SubTabBar({ activeTabId, declarations, section, onSelectTab }: P
             aria-controls={SUB_TAB_PANEL_ID}
             tabIndex={rovingTabIndex(tab.tabId, activeTabId, tabIds)}
             onClick={() => onSelectTab(tab.tabId)}
-            className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-caption transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-              isActive
-                ? 'border-accent-rim bg-accent-soft font-semibold text-accent'
-                : 'border-transparent font-medium text-text-muted hover:border-border-subtle hover:bg-surface-raise/50 hover:text-text-main'
+            className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+              isActive ? 'font-semibold text-text-main' : 'font-medium text-text-muted hover:text-text-main'
             }`}
           >
             <SubTabIcon tabId={tab.tabId} />

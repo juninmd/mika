@@ -33,8 +33,8 @@ export function ToolApprovalArgs({ argEntries }: { argEntries: string[] }) {
         </span>
       </summary>
       <div className="px-3 pb-3">
-        <p className="text-xs text-text-muted mb-2 font-mono font-medium">{t('shell.approval.args')}</p>
-        <div className="text-caption text-text-main font-mono space-y-1 max-h-24 overflow-y-auto">
+        <p className="text-xs text-text-muted mb-2 tabular-nums font-medium">{t('shell.approval.args')}</p>
+        <div className="text-caption text-text-main tabular-nums space-y-1 max-h-24 overflow-y-auto">
           {argEntries.map((entry) => (
             <div key={entry} className="truncate" title={entry}>
               {entry}

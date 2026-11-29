@@ -110,14 +110,12 @@ export function VisionMissionPanel({
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-caption font-black uppercase tracking-[0.16em] text-info">
-                {t('settings.vision.mission.kicker')}
-              </p>
+              <p className="text-caption font-semibold text-info">{t('settings.vision.mission.kicker')}</p>
               <h4 className="mt-1 text-base font-semibold text-text-main">{t('settings.vision.mission.title')}</h4>
             </div>
             <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-raise px-3 py-2">
               <Gauge size={14} className="text-text-muted" />
-              <span className="font-mono text-caption text-text-main">{formatInterval(captureIntervalMs)}</span>
+              <span className="tabular-nums text-caption text-text-main">{formatInterval(captureIntervalMs)}</span>
             </div>
           </div>
 
@@ -145,7 +143,7 @@ export function VisionMissionPanel({
         <div className="rounded-lg border border-border-subtle bg-surface-raise p-3">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-caption font-black uppercase tracking-[0.14em] text-warn">
+              <p className="text-caption font-semibold text-warn">
                 {t('settings.vision.mission.catalogWarning.title')}
               </p>
               <p className="mt-1 text-caption leading-relaxed text-text-muted">

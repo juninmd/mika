@@ -102,7 +102,7 @@ export function NeuralWheelItemButton({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 5 }}
-            className="absolute -bottom-10 whitespace-nowrap px-3 py-1 bg-accent text-bg-surface font-black uppercase text-micro rounded-md tracking-tighter shadow-md"
+            className="absolute -bottom-10 whitespace-nowrap px-3 py-1 bg-accent text-bg-surface font-semibold text-micro rounded-md tracking-tighter shadow-md"
           >
             {item.label}
           </motion.div>

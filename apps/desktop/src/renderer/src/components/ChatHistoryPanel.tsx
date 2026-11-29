@@ -103,7 +103,7 @@ export function ChatHistoryPanel({
       >
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-accent-rim/40 bg-accent-soft px-2.5 py-1 text-micro font-extrabold uppercase tracking-widest text-accent shadow-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-md border border-accent-rim/40 bg-accent-soft px-2.5 py-1 text-micro font-semibold text-accent shadow-xs">
               {t('shell.history.badge')}
             </div>
             <div id="chat-history-title" className="mt-2 text-xl font-bold tracking-[-0.03em]">
@@ -156,11 +156,7 @@ export function ChatHistoryPanel({
         />
 
         <div className="border-t border-border-subtle px-6 py-4 flex items-center justify-between">
-          <div
-            role="status"
-            aria-live="polite"
-            className="text-micro text-text-muted font-medium uppercase tracking-widest"
-          >
+          <div role="status" aria-live="polite" className="text-micro text-text-muted font-medium ">
             {search
               ? t('shell.history.resultsCount', { count: filtered.length })
               : t('shell.history.interactionsCount', { count: history.length })}

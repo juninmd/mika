@@ -83,7 +83,7 @@ export function PrivacyMemoryCard() {
           <ul className="max-h-80 space-y-2 overflow-y-auto [scrollbar-width:thin]">
             {rows.map((row) => (
               <li key={row.id} className="rounded-xl border border-border-subtle bg-surface-raise/40 p-3">
-                <div className="flex items-center gap-2 text-micro font-bold uppercase tracking-[0.14em] text-text-muted">
+                <div className="flex items-center gap-2 text-micro font-bold text-text-muted">
                   <Brain size={11} aria-hidden="true" />
                   <span>{new Date(row.timestamp).toLocaleString(locale)}</span>
                 </div>
@@ -91,7 +91,7 @@ export function PrivacyMemoryCard() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-micro uppercase tracking-[0.12em] text-text-muted">
+          <p className="mt-3 text-micro text-text-muted">
             {t('settings.privacy.panel.memoryCount')
               .replace('{{shown}}', String(rows.length))
               .replace('{{total}}', String(total))}

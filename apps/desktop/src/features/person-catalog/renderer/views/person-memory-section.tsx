@@ -29,9 +29,7 @@ function AliasChips({ person, rpc, onChanged }: { person: FullPerson; rpc: Rpc; 
   }
   return (
     <div>
-      <p className="mb-1.5 text-micro font-bold uppercase tracking-[0.12em] text-text-muted">
-        {t('settings.personCatalog.memory.aliasesTitle')}
-      </p>
+      <p className="mb-1.5 text-micro font-bold text-text-muted">{t('settings.personCatalog.memory.aliasesTitle')}</p>
       <ul className="flex flex-wrap gap-1.5">
         {person.aliases.map((alias) => (
           <li

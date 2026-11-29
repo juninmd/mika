@@ -46,7 +46,7 @@ function formatNumber(n: number, locale: string): string {
 function MetricCard({ label, value, color }: { label: string; value: string | number; color?: string }) {
   return (
     <GlassCard>
-      <p className="text-micro uppercase tracking-widest text-text-muted">{label}</p>
+      <p className="text-micro text-text-muted">{label}</p>
       <p className="text-lg font-bold tabular-nums tracking-tight" style={color ? { color } : undefined}>
         {value}
       </p>

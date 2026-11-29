@@ -96,7 +96,7 @@ function ProviderDetails<T extends ProviderChoice>({ provider, children }: { pro
       key={provider.id}
       aria-labelledby={titleId}
       {...MOTION.popover}
-      className="mt-3 rounded-xl border border-accent-rim bg-surface-raise/60 p-4 shadow-[0_0_24px_var(--accent-glow)]"
+      className="mt-3 rounded-xl border border-accent-rim bg-surface-raise/60 p-4"
     >
       <header className="mb-3 flex items-start gap-3 border-b border-border-subtle pb-3">
         <ProviderIcon provider={provider} active />
@@ -152,7 +152,7 @@ export function ProviderChoiceGrid<T extends ProviderChoice>({
               className={cn(
                 'relative flex flex-col overflow-hidden rounded-xl border p-3 text-left transition duration-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
                 isActive
-                  ? 'border-accent-rim bg-accent-soft shadow-[0_0_18px_var(--accent-glow)]'
+                  ? 'border-accent-rim bg-accent-soft'
                   : 'border-border-subtle bg-surface-raise enabled:hover:-translate-y-0.5 enabled:hover:border-border-strong enabled:hover:bg-surface-raise-strong',
               )}
             >

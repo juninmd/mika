@@ -52,9 +52,7 @@ export function InferenceAccelerationControl({ config, onSave, live }: Props) {
         options={OPTIONS.map(({ value, label, hint }) => ({ value, label: t(label), description: t(hint) }))}
       />
       <div role="status" aria-live="polite" className="flex flex-wrap items-center gap-2">
-        <span className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">
-          {t('settings.performance.accel.liveLabel')}
-        </span>
+        <span className="text-caption font-semibold text-text-muted">{t('settings.performance.accel.liveLabel')}</span>
         {!live ? (
           <StatusPill variant="loading" />
         ) : (

@@ -45,7 +45,7 @@ export function ModelList({
   let body: React.ReactNode
   if (loading) {
     body = (
-      <div className="flex h-full items-center justify-center text-xs font-bold uppercase tracking-widest text-text-muted">
+      <div className="flex h-full items-center justify-center text-xs font-bold text-text-muted">
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
           {t('settings.openrouter.panel.syncing')}
@@ -56,7 +56,7 @@ export function ModelList({
     body = (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
         <SearchIcon className="h-10 w-10 text-text-subtle" />
-        <div className="text-xs font-bold uppercase tracking-widest text-text-subtle">
+        <div className="text-xs font-bold text-text-subtle">
           {search
             ? `${t('settings.openrouter.panel.noResultsFor')} "${search}"`
             : t('settings.openrouter.panel.noModels')}
@@ -77,7 +77,7 @@ export function ModelList({
           ))}
         </div>
         {visibleCount < models.length && (
-          <div className="py-3 text-center text-micro font-bold uppercase tracking-widest text-text-subtle">
+          <div className="py-3 text-center text-micro font-bold text-text-subtle">
             {t('settings.openrouter.panel.scrollForMore')} ({models.length - visibleCount}{' '}
             {t('settings.openrouter.panel.remainingSuffix')})
           </div>

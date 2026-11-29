@@ -112,7 +112,7 @@ function getRoleMeta(
       labelClass: 'text-danger',
       style: 'w-full text-center border-danger-rim/40 bg-danger-soft/50 rounded-2xl',
       justify: 'justify-center w-full',
-      textClass: 'text-danger font-mono text-xs',
+      textClass: 'text-danger tabular-nums text-xs',
     }
   }
   if (role === 'user') {
@@ -158,7 +158,7 @@ export const MessageBubble = memo(function MessageBubble({
       <div
         className={`group relative px-4 py-3 transition-[transform,box-shadow] duration-150 ease-out backdrop-blur-md hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none ${meta.style}`}
       >
-        <div className="mb-1.5 flex items-center gap-2 text-micro font-bold uppercase tracking-wider text-text-muted">
+        <div className="mb-1.5 flex items-center gap-2 text-micro font-bold text-text-muted">
           {!isUser && !isSystem && <SparkIcon className="h-3 w-3 text-accent" aria-hidden="true" />}
           {isSystem && <AlertCircle className="h-3 w-3 text-danger" aria-hidden="true" />}
           <span className={meta.labelClass}>{meta.label}</span>
@@ -184,7 +184,7 @@ export const MessageBubble = memo(function MessageBubble({
           <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
         </div>
         <div
-          className="mt-2 text-caption font-mono tracking-tight text-text-muted/80 font-medium"
+          className="mt-2 text-caption tabular-nums tracking-tight text-text-muted/80 font-medium"
           title={new Date(message.timestamp).toLocaleString(locale)}
         >
           {new Date(message.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}

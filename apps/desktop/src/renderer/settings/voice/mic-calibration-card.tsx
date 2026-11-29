@@ -101,10 +101,10 @@ function LevelMeter({
         className="absolute inset-y-0 left-0 border-r border-border-subtle bg-surface-raise-strong"
         style={{ width: pct(gate) }}
       />
-      <span className="pointer-events-none absolute bottom-1 left-2 text-micro font-bold uppercase tracking-[0.12em] text-text-subtle">
+      <span className="pointer-events-none absolute bottom-1 left-2 text-micro font-bold text-text-subtle">
         {t('settings.voiceStt.calibration.zoneSilence')}
       </span>
-      <span className="pointer-events-none absolute bottom-1 right-2 text-micro font-bold uppercase tracking-[0.12em] text-text-subtle">
+      <span className="pointer-events-none absolute bottom-1 right-2 text-micro font-bold text-text-subtle">
         {t('settings.voiceStt.calibration.zoneSpeech')}
       </span>
       <div
@@ -118,7 +118,7 @@ function LevelMeter({
         />
       )}
       <div className="absolute inset-y-0 w-0.5 bg-accent" style={{ left: pct(gate) }}>
-        <span className="absolute -top-px left-1 rounded-b-md bg-accent px-1.5 py-0.5 font-mono text-micro font-bold text-bg-deep">
+        <span className="absolute -top-px left-1 rounded-b-md bg-accent px-1.5 py-0.5 tabular-nums text-micro font-bold text-bg-deep">
           {fixed(threshold, 2)}
         </span>
       </div>
@@ -138,7 +138,7 @@ function SuggestionNote({ t, suggestion, onApply }: { t: T; suggestion: MicThres
         <p className={`font-bold ${suggestion.noisy ? 'text-warn' : 'text-info'}`}>
           {t(suggestion.noisy ? 'settings.voiceStt.calibration.noisy' : 'settings.voiceStt.calibration.suggested')}
         </p>
-        <p className="mt-0.5 font-mono text-text-muted">
+        <p className="mt-0.5 tabular-nums text-text-muted">
           {t('settings.voiceStt.calibration.noiseFloor')} {fixed(suggestion.noiseFloor, 3)} ·{' '}
           {t('settings.voiceStt.calibration.lineLabel')} {fixed(suggestion.voiceActivityThreshold, 2)} ·{' '}
           {t('settings.voiceTts.panel.vadSpeechThreshold')} {fixed(suggestion.vadSpeechThreshold, 2)}

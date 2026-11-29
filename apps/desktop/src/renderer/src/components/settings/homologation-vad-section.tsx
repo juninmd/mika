@@ -43,7 +43,7 @@ export function HomologationVadSection({ onOpenStt }: { onOpenStt: () => void })
 
           <div className="pt-2">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+              <span className="text-micro font-semibold text-text-muted">
                 {t('settings.homologation.vad.volumeLevel')}
               </span>
               {vadSpeaking && (
@@ -109,7 +109,7 @@ export function HomologationVadSection({ onOpenStt }: { onOpenStt: () => void })
 
             {sttText && (
               <div className="pt-1 border-t border-border-subtle">
-                <span className="mb-1 block text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+                <span className="mb-1 block text-micro font-semibold text-text-muted">
                   {t('settings.homologation.vad.lastTranscription')}
                 </span>
                 <p className="text-text-main italic leading-relaxed">"{sttText}"</p>
@@ -118,7 +118,7 @@ export function HomologationVadSection({ onOpenStt }: { onOpenStt: () => void })
 
             {vadHistory.length > 0 && (
               <div className="pt-2 border-t border-border-subtle space-y-1">
-                <span className="block text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+                <span className="block text-micro font-semibold text-text-muted">
                   {t('settings.homologation.vad.testHistory')}
                 </span>
                 {vadHistory.map((h) => (

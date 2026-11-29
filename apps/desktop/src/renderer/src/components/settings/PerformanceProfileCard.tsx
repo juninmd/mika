@@ -70,9 +70,7 @@ export function PerformanceProfileCard({ config, onSave }: Props) {
           options={PROFILES.map(({ value, label, hint }) => ({ value, label: t(label), description: t(hint) }))}
         />
         <div role="status" aria-live="polite" className="flex flex-wrap items-center gap-2">
-          <span className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">
-            {t('settings.performance.liveLabel')}
-          </span>
+          <span className="text-caption font-semibold text-text-muted">{t('settings.performance.liveLabel')}</span>
           <LiveReadout live={live} />
         </div>
         <InferenceAccelerationControl config={config} onSave={onSave} live={live?.acceleration} />

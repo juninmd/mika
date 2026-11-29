@@ -61,8 +61,8 @@ function Fact({ icon: Icon, label, value }: { icon: typeof Timer; label: string;
   return (
     <span className="inline-flex min-w-0 items-center gap-1 rounded-md border border-border-subtle bg-surface-raise px-2 py-0.5 text-caption text-text-muted">
       <Icon className="size-3 shrink-0" aria-hidden="true" />
-      <span className="font-semibold uppercase tracking-[0.08em]">{label}</span>
-      <span className="min-w-0 truncate font-mono text-text-main">{value}</span>
+      <span className="font-semibold ">{label}</span>
+      <span className="min-w-0 truncate tabular-nums text-text-main">{value}</span>
     </span>
   )
 }

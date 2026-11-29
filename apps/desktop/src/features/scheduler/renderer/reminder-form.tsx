@@ -127,9 +127,7 @@ export function ReminderForm({
           disabled={busy}
         />
         <div>
-          <p className="mb-1.5 text-micro font-bold uppercase tracking-[0.12em] text-text-muted">
-            {t('settings.scheduler.quick.label')}
-          </p>
+          <p className="mb-1.5 text-micro font-bold text-text-muted">{t('settings.scheduler.quick.label')}</p>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_WHEN.map((chip) => {
               const active = quick === chip.id

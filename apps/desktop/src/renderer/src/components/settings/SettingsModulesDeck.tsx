@@ -146,7 +146,7 @@ export function SettingsModulesDeck({
       <section aria-labelledby="modules-heading">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <h3 id="modules-heading" className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">
+            <h3 id="modules-heading" className="text-caption font-semibold text-text-muted">
               {t('settings.modulesDeck.modulesHeading')}
             </h3>
             <div className="h-px flex-1 bg-border-subtle" aria-hidden="true" />

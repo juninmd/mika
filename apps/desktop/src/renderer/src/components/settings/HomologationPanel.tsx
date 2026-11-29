@@ -148,13 +148,13 @@ export function HomologationPanel({ declarations, onSelectTab }: HomologationPan
           >
             <thead>
               <tr className="border-b border-border-subtle bg-surface-raise">
-                <th className="px-4 py-3 text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">
+                <th className="px-4 py-3 text-caption font-semibold text-text-muted">
                   {t('settings.homologation.panel.columnModule')}
                 </th>
-                <th className="px-4 py-3 text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">
+                <th className="px-4 py-3 text-caption font-semibold text-text-muted">
                   {t('settings.homologation.panel.columnStatus')}
                 </th>
-                <th className="px-4 py-3 text-caption font-semibold uppercase tracking-[0.12em] text-text-muted text-right">
+                <th className="px-4 py-3 text-caption font-semibold text-text-muted text-right">
                   {t('settings.homologation.panel.columnAction')}
                 </th>
               </tr>

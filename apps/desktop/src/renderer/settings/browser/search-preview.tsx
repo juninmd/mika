@@ -89,7 +89,7 @@ export function BrowserSearchPreview() {
           {preview.hits.map((hit) => (
             <div key={hit.url} className="rounded-xl border border-border-subtle bg-surface-raise/40 px-3 py-2">
               <p className="truncate text-xs font-bold text-text-main">{hit.title || hit.url}</p>
-              <p className="truncate font-mono text-caption text-info">{hit.url}</p>
+              <p className="truncate tabular-nums text-caption text-info">{hit.url}</p>
               {hit.snippet && <p className="mt-1 line-clamp-2 text-caption text-text-muted">{hit.snippet}</p>}
             </div>
           ))}

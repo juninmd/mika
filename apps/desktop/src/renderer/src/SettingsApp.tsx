@@ -1,4 +1,4 @@
-import { accentVars, REVEAL } from '@mika/sdk-ui/settings'
+import { REVEAL } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { Search, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -120,7 +120,7 @@ export function SettingsApp() {
   return (
     <div
       className="relative flex h-screen w-screen overflow-hidden font-sans antialiased text-text-main"
-      style={accentVars(accentHue)}
+      style={undefined}
     >
       <SettingsBackground />
 

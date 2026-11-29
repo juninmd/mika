@@ -149,6 +149,7 @@ pub fn namespaces() -> Vec<Namespace> {
                     "synthwave",
                     "midnight-galaxy",
                     "ocean-deep",
+                    "lilac",
                 ],
             )
             .with_ui(
@@ -182,6 +183,7 @@ pub fn namespaces() -> Vec<Namespace> {
                             label: "Ocean Deep",
                             value: "ocean-deep",
                         },
+                        UiOption { label: "Lilás", value: "lilac" },
                     ]),
             ),
             // --- character-tone-config.schema.ts ---

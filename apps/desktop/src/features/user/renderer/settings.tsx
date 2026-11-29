@@ -194,7 +194,7 @@ export function UserProfilePanel(rawProps: UserProfilePanelProps) {
               placeholder: t('settings.user.field.notes.placeholder'),
             })}
             <div className="rounded-xl border border-border-subtle bg-bg-surface p-3 sm:col-span-2">
-              <div className="mb-2 flex items-center gap-2 text-micro font-black uppercase tracking-[0.14em] text-text-muted">
+              <div className="mb-2 flex items-center gap-2 text-micro font-semibold text-text-muted">
                 <Brain size={14} aria-hidden="true" />
                 {t('settings.user.panel.learnedAutomatically')}
               </div>

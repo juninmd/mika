@@ -93,7 +93,7 @@ export const NeuralWheelGames = memo(function NeuralWheelGames({
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border-strong/50 bg-bg-surface/90 px-3 py-1 text-micro font-black uppercase tracking-[0.15em] text-text-main shadow-lg z-10"
+        className="absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border-strong/50 bg-bg-surface/90 px-3 py-1 text-micro font-semibold text-text-main shadow-lg z-10"
         style={{ left: 0, top: -RADIUS - 68 }}
       >
         <Gamepad2 size={10} aria-hidden="true" />

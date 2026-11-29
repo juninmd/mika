@@ -6,9 +6,9 @@ import { useI18n } from '../../src/hooks/useI18n'
 export function PriceCell({ label, value, per }: { label: string; value: string; per: string }) {
   return (
     <div className="flex flex-col">
-      <span className="text-micro font-bold uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="text-micro font-bold text-text-muted">{label}</span>
       <div className="flex items-baseline gap-0.5 mt-0.5">
-        <span className="text-[12px] font-black tabular-nums text-text-main">{value}</span>
+        <span className="text-caption font-semibold tabular-nums text-text-main">{value}</span>
         <span className="text-caption text-text-muted">{per}</span>
       </div>
     </div>
@@ -50,10 +50,8 @@ export function ModelPrice({
             <PriceCell label={t('settings.openrouter.model.priceIn')} value={promptPrice || '$0'} per="/1M" />
             <PriceCell label={t('settings.openrouter.model.priceOut')} value={completionPrice || '$0'} per="/1M" />
             <div className="flex flex-col items-end justify-center border-l border-border-subtle pl-2.5">
-              <span className="text-micro font-bold uppercase tracking-wider text-text-muted">
-                {t('settings.openrouter.panel.total')}
-              </span>
-              <span className="text-[12px] font-black tabular-nums mt-0.5" style={{ color: priceColor }}>
+              <span className="text-micro font-bold text-text-muted">{t('settings.openrouter.panel.total')}</span>
+              <span className="text-caption font-semibold tabular-nums mt-0.5" style={{ color: priceColor }}>
                 ${total.toFixed(4)}
               </span>
             </div>
@@ -67,7 +65,7 @@ export function ModelPrice({
               <Zap aria-hidden="true" className="h-3 w-3" />
               {t('settings.openrouter.panel.cache')}
             </span>
-            <span className="text-caption font-mono font-bold text-info">{cacheReadPrice}</span>
+            <span className="text-caption tabular-nums font-bold text-info">{cacheReadPrice}</span>
             <span className="text-caption text-info/60">{t('settings.openrouter.panel.cacheReadSuffix')}</span>
           </div>
         </div>

@@ -22,7 +22,7 @@ export const ActiveEffectChip = memo(function ActiveEffectChip() {
     >
       <Sparkles aria-hidden="true" size={14} />
       <span>{label}</span>
-      <span className="text-text-muted/90 font-mono font-medium">· /{effect}</span>
+      <span className="text-text-muted/90 tabular-nums font-medium">· /{effect}</span>
     </button>
   )
 })

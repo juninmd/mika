@@ -19,7 +19,7 @@ function Fact({ label, value }: { label: string; value?: string }) {
   if (!meaningful(value)) return null
   return (
     <div className="bg-surface-raise rounded-lg p-2 border border-border-subtle">
-      <p className="text-micro text-text-subtle font-bold uppercase mb-0.5">{label}</p>
+      <p className="text-micro text-text-subtle font-bold mb-0.5">{label}</p>
       <p className="text-caption text-text-main leading-tight">{value}</p>
     </div>
   )
@@ -31,7 +31,7 @@ export function RelationshipRow({ rel }: { rel: PersonRelationship }) {
       <User aria-hidden="true" className="size-4 shrink-0 text-text-muted" />
       <div className="min-w-0 flex-1">
         <p className="text-caption font-medium text-text-main truncate">{rel.name}</p>
-        <p className="text-micro text-text-muted uppercase tracking-wider">{rel.type}</p>
+        <p className="text-micro text-text-muted ">{rel.type}</p>
       </div>
     </div>
   )

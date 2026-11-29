@@ -5,7 +5,6 @@ import { ChevronDown } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createUiLogger } from '../logger'
 import { DURATION, EASE, REVEAL } from '../motion'
-import { accentVars } from '../utils/accent'
 import { AccentProvider, useAccent } from './AccentContext'
 import { StatusPill } from './StatusPill'
 
@@ -25,7 +24,7 @@ function SectionHeaderText({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-sm font-semibold text-text-main">{title}</h3>
+        <h3 className="text-lg font-semibold text-text-main">{title}</h3>
         {badge && <StatusPill variant="neutral" label={badge} />}
       </div>
       {description && <p className="mt-0.5 text-caption leading-snug text-text-muted">{description}</p>}
@@ -101,21 +100,10 @@ export function GlassSection({
     <motion.section
       // Herda `hidden`/`show` da página (entrada escalonada); fora de um grupo, renderiza estática.
       variants={REVEAL.item}
-      className={`overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface backdrop-blur-sm ${className}`}
-      style={{
-        ...(explicitHue !== undefined ? accentVars(explicitHue) : undefined),
-        boxShadow: '0 18px 44px rgba(15,23,42,0.14), inset 0 1px 0 var(--border-subtle)',
-      }}
+      className={`overflow-hidden rounded-xl border border-border-subtle bg-bg-surface ${className}`}
     >
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-        {Icon && (
-          <div
-            aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent"
-          >
-            <Icon size={16} />
-          </div>
-        )}
+        {Icon && <Icon size={18} aria-hidden="true" className="shrink-0 text-text-muted" />}
         {collapsible ? (
           <button
             type="button"

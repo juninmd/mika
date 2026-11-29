@@ -22,7 +22,7 @@ function ApplyButton({ applied, applying, onApply }: Pick<Props, 'applied' | 'ap
       onClick={onApply}
       disabled={applied || applying}
       aria-busy={applying}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-accent-rim bg-accent px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-bg-deep shadow-[0_0_24px_var(--accent-glow)] transition-[transform,opacity,box-shadow] duration-150 enabled:hover:-translate-y-0.5 enabled:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default disabled:border-border-subtle disabled:bg-surface-raise disabled:text-text-muted disabled:shadow-none motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
+      className="flex w-full items-center justify-center gap-2 rounded-xl border border-accent-rim bg-accent px-4 py-3 text-sm font-semibold text-bg-deep transition-[transform,opacity,box-shadow] duration-150 enabled:hover:-translate-y-0.5 enabled:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default disabled:border-border-subtle disabled:bg-surface-raise disabled:text-text-muted disabled:shadow-none motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
     >
       <Icon size={16} className={applying ? 'animate-spin' : ''} aria-hidden="true" />
       {t(applied ? 'settings.skin.details.applied' : 'settings.skin.details.apply')}
@@ -35,9 +35,7 @@ function FacePresets({ presets }: { presets: readonly string[] }) {
   if (presets.length === 0) return null
   return (
     <div className="space-y-1.5">
-      <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
-        {t('settings.skin.details.facePresets')}
-      </p>
+      <p className="text-micro font-semibold text-text-muted">{t('settings.skin.details.facePresets')}</p>
       <div className="flex flex-wrap gap-1.5">
         {presets.map((preset) => (
           <span
@@ -70,7 +68,7 @@ export function SkinDetails({ model, label, facts, applied, applying, onApply }:
             <StatusPill variant="warn" label={t('settings.skin.details.downloadNeeded')} dot />
           )}
         </div>
-        <h4 className="truncate text-xl font-black tracking-tight text-text-main">{label}</h4>
+        <h4 className="truncate text-xl font-semibold tracking-tight text-text-main">{label}</h4>
       </div>
       <div className="grid grid-cols-2 gap-2">
         {/* min-w-0: the tile's own 140px floor overflowed the half-width column of the wizard's narrow card. */}
@@ -90,7 +88,7 @@ export function SkinDetails({ model, label, facts, applied, applying, onApply }:
       </div>
       <FacePresets presets={facts.facePresets} />
       <div className="space-y-1 rounded-xl border border-border-subtle bg-surface-sunken p-3">
-        <p className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+        <p className="flex items-center gap-1.5 text-micro font-semibold text-text-muted">
           <FileBadge2 size={12} className="text-accent" aria-hidden="true" />
           {t('settings.skin.details.sourceLabel')}
         </p>

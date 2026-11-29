@@ -14,5 +14,15 @@
   --sn-color-text-dim: var(--text-muted);
   --sn-color-accent: var(--accent);
   --sn-color-accent-2: var(--accent-text);
-  --sn-gradient: linear-gradient(135deg, var(--accent), var(--accent-text));
+  --sn-gradient: var(--accent);
+  /* Two families only: Sonido's display face maps to the app's, and no glow halos. */
+  --sn-font-display: var(--font-display);
+  --sn-font-mono: var(--font-mono);
+  --sn-shadow-glow: none;
+}
+
+.sn-omni__chip small,
+.sn-week__weekday {
+  text-transform: none;
+  letter-spacing: normal;
 }

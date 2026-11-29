@@ -53,9 +53,7 @@ export function ObservationHistory({ observations, t }: { observations: Observat
 
   return (
     <div className="space-y-1.5">
-      <p className="text-micro font-bold uppercase tracking-widest text-text-subtle">
-        {t('settings.vision.monitor.historyTitle')}
-      </p>
+      <p className="text-micro font-bold text-text-subtle">{t('settings.vision.monitor.historyTitle')}</p>
       {observations.map((obs) => (
         <div
           key={obs.id}
@@ -64,7 +62,7 @@ export function ObservationHistory({ observations, t }: { observations: Observat
         >
           <Eye size={10} className="mt-0.5 shrink-0 text-text-subtle" />
           <p className="flex-1 text-caption leading-relaxed text-text-subtle">{compactText(obs.analysis, 120)}</p>
-          <span className="shrink-0 font-mono text-caption text-text-subtle">{relativeTime(obs.at, t)}</span>
+          <span className="shrink-0 tabular-nums text-caption text-text-subtle">{relativeTime(obs.at, t)}</span>
         </div>
       ))}
     </div>
@@ -84,9 +82,7 @@ export function EmptyObservation({ t, blockedReason }: { t: Translate; blockedRe
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-subtle py-8 text-center">
       <Radio size={16} className="text-text-muted animate-pulse" />
-      <span className="text-caption font-medium tracking-wide text-text-muted">
-        {t('settings.vision.monitor.empty')}
-      </span>
+      <span className="text-caption font-medium text-text-muted">{t('settings.vision.monitor.empty')}</span>
     </div>
   )
 }
@@ -117,9 +113,9 @@ function SignalTile({
     >
       <div className="flex items-center gap-1.5">
         <Icon size={11} className="shrink-0" />
-        <p className="text-micro font-black uppercase tracking-[0.12em]">{label}</p>
+        <p className="text-micro font-semibold ">{label}</p>
       </div>
-      <p className="mt-1 truncate font-mono text-caption">{value}</p>
+      <p className="mt-1 truncate tabular-nums text-caption">{value}</p>
     </div>
   )
 }

@@ -111,7 +111,7 @@ function EditorHeader({ target, titleId, onClose }: { target: EditorTarget; titl
     <header className="flex items-start gap-3 border-b border-border-subtle px-6 py-5">
       <div
         aria-hidden="true"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-rim bg-accent-soft text-accent shadow-[0_0_18px_var(--accent-glow)]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-rim bg-accent-soft text-accent"
       >
         <Server size={18} />
       </div>
@@ -220,7 +220,7 @@ export function McpServerEditor(props: EditorProps) {
             t={t}
           />
           <div className="rounded-xl border border-border-subtle bg-bg-deep/60 px-3.5 py-2.5">
-            <p className="mb-1 flex items-center gap-1.5 text-micro font-bold uppercase tracking-[0.12em] text-text-subtle">
+            <p className="mb-1 flex items-center gap-1.5 text-micro font-bold text-text-subtle">
               <SquareTerminal size={12} aria-hidden="true" />
               {t(ed.form.remote ? 'settings.mcp.form.previewRemote' : 'settings.mcp.form.preview')}
             </p>

@@ -68,9 +68,9 @@ export function SteamLibraryWidget() {
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-text-muted" fill="currentColor" aria-hidden="true">
               <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.029 4.524 4.524s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0z" />
             </svg>
-            <p className="text-micro font-bold uppercase tracking-[0.15em] text-text-muted">Steam</p>
+            <p className="text-micro font-bold text-text-muted">Steam</p>
             {data?.count != null && (
-              <span className="text-caption text-text-subtle font-mono">
+              <span className="text-caption text-text-subtle tabular-nums">
                 {t('settings.gamerCompanion.widget.steam.gamesCount').replace('{{count}}', String(data.count))}
               </span>
             )}

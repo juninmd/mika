@@ -282,7 +282,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
         className={`electron-no-drag live2d-container h-full w-full ${loading ? 'opacity-0' : 'avatar-enter'}`}
       />
       {loading && (
-        <div className="pointer-events-none absolute left-1/2 top-11 z-2 -translate-x-1/2 rounded-full border border-info-rim bg-info-soft px-3 py-1.5 text-xs tracking-wider text-info">
+        <div className="pointer-events-none absolute left-1/2 top-11 z-2 -translate-x-1/2 rounded-full border border-info-rim bg-info-soft px-3 py-1.5 text-xs text-info">
           {t('shell.avatar.loadingVRM')}
         </div>
       )}

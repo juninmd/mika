@@ -33,11 +33,11 @@ export function SlashCommandMenu({ matches, selectedIndex, onPick, onHover }: Sl
             e.preventDefault()
             onPick(i)
           }}
-          className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-[12px] transition-colors ${
+          className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-caption transition-colors ${
             i === selectedIndex ? 'bg-info-soft text-text-main' : 'text-text-muted hover:bg-surface-raise'
           }`}
         >
-          <span className="font-mono font-semibold text-text-main">/{cmd.command}</span>
+          <span className="tabular-nums font-semibold text-text-main">/{cmd.command}</span>
           <span className="truncate text-caption text-text-muted">{t(cmd.descriptionKey)}</span>
         </div>
       ))}

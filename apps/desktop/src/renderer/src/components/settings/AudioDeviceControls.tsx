@@ -67,7 +67,7 @@ export function DeviceSelect({
         >
           <Icon size={16} />
         </span>
-        <p className="min-w-0 flex-1 text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">{label}</p>
+        <p className="min-w-0 flex-1 text-caption font-semibold text-text-muted">{label}</p>
         <StatusPill
           variant="neutral"
           label={t('settings.audioDevices.deviceCount').replace('{{count}}', String(options.length - 1))}

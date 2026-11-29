@@ -1,4 +1,4 @@
-import { DURATION, EASE, MOTION } from '@mika/sdk-ui/settings'
+import { MOTION } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { useActionState, useCallback, useEffect, useRef, useState } from 'react'
 import { useAutoResizeTextarea } from '../../hooks/useAutoResizeTextarea'
@@ -99,21 +99,6 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
       style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
     >
       <motion.div {...MOTION.sheet} className="relative mx-auto w-full max-w-2xl">
-        <motion.div
-          className="pointer-events-none absolute inset-0 rounded-[2rem]"
-          animate={{
-            opacity: listening ? 1 : isFocused ? 1 : 0.25,
-            scale: listening ? 1.12 : isFocused ? 1.06 : 1,
-          }}
-          transition={{ duration: DURATION.slow, ease: EASE.out }}
-          style={{
-            background: listening
-              ? 'radial-gradient(ellipse at 50% 100%, var(--danger-soft), var(--accent-soft), transparent 70%)'
-              : 'radial-gradient(ellipse at 50% 100%, var(--neural-cyan), var(--neural-purple), transparent 70%)',
-            filter: 'blur(24px)',
-          }}
-        />
-
         {slashCommands.isOpen && (
           <SlashCommandMenu
             matches={slashCommands.matches}

@@ -90,9 +90,9 @@ describe('containerClass', () => {
 })
 
 describe('triggerClass', () => {
-  it('adds the open ring/glow styling only when the panel is open', () => {
-    expect(triggerClass(true)).toContain('shadow-[0_0_20px_var(--accent-glow)]')
-    expect(triggerClass(false)).not.toContain('shadow-[0_0_20px_var(--accent-glow)]')
+  it('adds the open ring styling only when the panel is open', () => {
+    expect(triggerClass(true)).toContain('ring-2 ring-[var(--accent)]/40')
+    expect(triggerClass(false)).not.toContain('ring-2 ring-[var(--accent)]/40')
   })
 })
 

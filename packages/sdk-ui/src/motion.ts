@@ -44,7 +44,7 @@ export function staggerDelay(index: number, step = STAGGER_STEP): number {
 }
 
 const enter = (delay = 0): Transition => ({ duration: DURATION.base, ease: EASE.out, delay })
-const exit: Transition = { duration: DURATION.fast, ease: EASE.in }
+const exit: Transition = { duration: DURATION.fast, ease: EASE.out }
 
 /**
  * Presets prontos para espalhar num `motion.*` (`<motion.div {...MOTION.fadeUp}>`). Cada um anima

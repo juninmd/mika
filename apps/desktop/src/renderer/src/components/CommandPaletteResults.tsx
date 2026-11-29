@@ -33,7 +33,7 @@ export function CommandPaletteResults({
       aria-label={t('shell.palette.results')}
     >
       {flat.length === 0 && !isLoadingTools ? (
-        <p role="status" className="py-6 text-center text-[12px] font-medium text-text-muted">
+        <p role="status" className="py-6 text-center text-caption font-medium text-text-muted">
           {t('shell.settingsPalette.noResults')}: &ldquo;{query}&rdquo;
         </p>
       ) : (

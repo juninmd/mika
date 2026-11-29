@@ -111,7 +111,7 @@ export function RelationshipSelector({ value, affinityScore, onSave }: Props) {
               }}
               className={`relative overflow-hidden rounded-xl border p-3 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed ${
                 active
-                  ? 'border-accent-rim bg-accent-soft shadow-[0_0_18px_var(--accent-glow)]'
+                  ? 'border-accent-rim bg-accent-soft'
                   : 'border-border-subtle bg-surface-raise enabled:hover:-translate-y-0.5 enabled:hover:border-border-strong enabled:hover:bg-surface-raise-strong'
               }`}
             >

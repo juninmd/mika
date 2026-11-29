@@ -84,14 +84,8 @@ function PromptResult({ result }: { result: LlmTestResult }) {
       }`}
     >
       <div className="mb-1.5 flex items-center gap-1.5">
-        <div
-          className={`h-1.5 w-1.5 rounded-full ${
-            result.ok
-              ? 'bg-ok shadow-[0_0_8px_color-mix(in_srgb,var(--ok)_60%,transparent)]'
-              : 'bg-danger shadow-[0_0_8px_color-mix(in_srgb,var(--danger)_60%,transparent)]'
-          }`}
-        />
-        <span className="text-micro font-extrabold uppercase tracking-widest">
+        <div className={`h-1.5 w-1.5 rounded-full ${result.ok ? 'bg-ok' : 'bg-danger'}`} />
+        <span className="text-micro font-semibold ">
           {result.ok ? t('settings.llm.panel.testPromptResultOk') : t('settings.llm.panel.testPromptResultFail')}
         </span>
       </div>

@@ -32,7 +32,7 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialSt
     <div className="relative flex h-full min-h-[460px] w-full flex-col justify-between rounded-2xl border border-border-subtle bg-bg-surface/90 p-4 text-text-main shadow-2xl overflow-hidden select-none">
       <div className="flex items-center justify-between z-10">
         <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-raise px-3 py-1.5 backdrop-blur-md">
-          <div className="text-xs font-black">
+          <div className="text-xs font-semibold">
             <span className="text-info font-bold">
               {t('settings.gamerCompanion.truco.scoreYouLabel')} {state.score.user}
             </span>
@@ -81,13 +81,11 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialSt
 
       <div className="my-2 flex items-center justify-center gap-8 z-10">
         <div className="flex flex-col items-center gap-1">
-          <span className="text-micro font-bold uppercase tracking-wider text-text-muted">
-            {t('settings.gamerCompanion.truco.viraLabel')}
-          </span>
+          <span className="text-micro font-bold text-text-muted">{t('settings.gamerCompanion.truco.viraLabel')}</span>
           <div className="scale-75 origin-center">
             <CardView card={state.vira} isUser={false} disabled />
           </div>
-          <span className="rounded-full bg-surface-raise border border-warn px-2 py-0.5 text-caption font-black text-warn">
+          <span className="rounded-full bg-surface-raise border border-warn px-2 py-0.5 text-caption font-semibold text-warn">
             {t('settings.gamerCompanion.truco.manilhaLabel')} {state.manilhaRank}
           </span>
         </div>

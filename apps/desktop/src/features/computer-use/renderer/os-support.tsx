@@ -29,15 +29,13 @@ export function ComputerUseOsSupport() {
     <GlassCard span="full" hover={false}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <MonitorSmartphone size={15} className="text-accent" aria-hidden="true" />
-        <h3 className="text-sm font-black uppercase tracking-[0.12em] text-text-main">
-          {t('settings.computerUse.os.title')}
-        </h3>
+        <h3 className="text-sm font-semibold text-text-main">{t('settings.computerUse.os.title')}</h3>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[28rem] border-collapse text-left text-xs">
           <thead>
             <tr>
-              <th className="py-2 pr-3 text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">
+              <th className="py-2 pr-3 text-caption font-semibold text-text-muted">
                 {t('settings.computerUse.os.capability')}
               </th>
               {OSES.map((os) => (

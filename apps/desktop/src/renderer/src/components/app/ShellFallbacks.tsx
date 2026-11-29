@@ -25,20 +25,20 @@ export function ShellFallback({
 
   return (
     <main
-      className="flex h-full min-h-screen items-center justify-center bg-bg-deep bg-[radial-gradient(circle_at_top_left,var(--accent-soft),transparent_36%)] p-4 text-text-main"
+      className="flex h-full min-h-screen items-center justify-center bg-bg-deep p-4 text-text-main"
       aria-busy={busy}
     >
-      <section className="w-full max-w-xl rounded-3xl border border-border-subtle bg-bg-surface/90 p-8 text-center shadow-2xl shadow-black/40">
-        <div className="mx-auto inline-flex w-fit items-center gap-1.5 rounded-md border border-border-subtle bg-bg-deep px-2.5 py-1 text-micro font-extrabold uppercase tracking-widest text-primary">
-          <SparkIcon className="size-3.5" aria-hidden="true" />
-          Mika Desktop
-        </div>
+      <section className="w-full max-w-xl rounded-2xl border border-border-subtle bg-bg-surface p-8 text-center">
+        <p className="flex items-center justify-center gap-1.5 font-display text-lg font-semibold text-text-main">
+          <SparkIcon className="size-4 text-accent" aria-hidden="true" />
+          Mika
+        </p>
         <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-text-main">{title}</h1>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-text-muted">{message}</p>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-text-muted">{message}</p>
 
         {showStack && error && isDev ? (
           <details className="mx-auto mt-4 max-w-sm rounded-lg border border-danger-rim bg-danger-soft p-3 text-left">
-            <summary className="cursor-pointer font-mono text-xs font-bold text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded">
+            <summary className="cursor-pointer tabular-nums text-xs font-bold text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded">
               {t('shell.fallback.errorDetails')}
             </summary>
             <pre className="mt-2 max-h-48 overflow-auto rounded bg-surface-raise/40 p-2 font-mono text-caption leading-tight text-danger">

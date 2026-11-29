@@ -122,7 +122,7 @@ export const SettingsCommandPalette = memo(function SettingsCommandPalette({
             aria-controls="settings-palette-list"
             aria-activedescendant={filtered[activeIdx] ? `palette-opt-${filtered[activeIdx].id}` : undefined}
           />
-          <kbd className="hidden rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 text-caption font-mono text-text-muted font-medium sm:block">
+          <kbd className="hidden rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 text-caption tabular-nums text-text-muted font-medium sm:block">
             ESC
           </kbd>
         </div>
@@ -171,13 +171,13 @@ export const SettingsCommandPalette = memo(function SettingsCommandPalette({
           aria-hidden="true"
         >
           <span>
-            <kbd className="font-mono">↑↓</kbd> {t('shell.settingsPalette.nav')}
+            <kbd className="tabular-nums">↑↓</kbd> {t('shell.settingsPalette.nav')}
           </span>
           <span>
-            <kbd className="font-mono">↵</kbd> {t('shell.settingsPalette.open')}
+            <kbd className="tabular-nums">↵</kbd> {t('shell.settingsPalette.open')}
           </span>
           <span>
-            <kbd className="font-mono">Esc</kbd> {t('shell.settingsPalette.esc')}
+            <kbd className="tabular-nums">Esc</kbd> {t('shell.settingsPalette.esc')}
           </span>
         </div>
       </div>

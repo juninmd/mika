@@ -51,7 +51,7 @@ function useProviderBilling(provider: string, t: Translate) {
 function VerdictBadge({ verdict, tone, t }: { verdict: BillingVerdict | null; tone: Tone; t: Translate }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-micro font-bold uppercase tracking-[0.12em] ${TONE_SOFT[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-micro font-bold ${TONE_SOFT[tone]}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current motion-safe:animate-pulse" aria-hidden="true" />
       {t(`settings.providerBilling.verdict.${verdict ?? 'loading'}`)}

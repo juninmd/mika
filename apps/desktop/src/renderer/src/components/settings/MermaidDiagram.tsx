@@ -135,7 +135,7 @@ export function MermaidDiagram({
     <div className={`rounded-xl border border-border-subtle bg-surface-raise p-4 ${className}`}>
       {title || description ? (
         <div className="mb-4 flex flex-col gap-1">
-          {title ? <p className="text-caption font-black uppercase tracking-[0.12em] text-text-main">{title}</p> : null}
+          {title ? <p className="text-caption font-semibold text-text-main">{title}</p> : null}
           {description ? <p className="text-caption leading-relaxed text-text-muted">{description}</p> : null}
         </div>
       ) : null}
@@ -160,7 +160,7 @@ export function MermaidDiagram({
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
           {legend.map((item) => (
             <div key={item.label} className="rounded-lg border border-border-subtle bg-surface-raise/15 px-3 py-2">
-              <p className="text-micro font-black uppercase tracking-[0.12em] text-text-muted">{item.label}</p>
+              <p className="text-micro font-semibold text-text-muted">{item.label}</p>
               <p className="mt-1 truncate text-caption font-semibold text-text-main" title={item.value}>
                 {item.value}
               </p>

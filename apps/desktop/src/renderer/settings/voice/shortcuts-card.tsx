@@ -15,7 +15,7 @@ export function Keys({ accelerator, mac }: { accelerator: string; mac: boolean }
         .map((part) => (
           <kbd
             key={part}
-            className="min-w-7 rounded-md border border-border-strong bg-bg-deep px-1.5 py-0.5 text-center font-mono text-caption font-bold text-text-main shadow-[inset_0_-2px_0_var(--border-subtle)]"
+            className="min-w-7 rounded-md border border-border-strong bg-bg-deep px-1.5 py-0.5 text-center tabular-nums text-caption font-bold text-text-main shadow-[inset_0_-2px_0_var(--border-subtle)]"
           >
             {part}
           </kbd>
@@ -39,7 +39,7 @@ function ShortcutGroup({
 }) {
   return (
     <div className="rounded-xl border border-border-subtle bg-surface-raise/40 p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-micro font-black uppercase tracking-[0.12em] text-text-muted">
+      <p className="mb-2 flex items-center gap-1.5 text-micro font-semibold text-text-muted">
         <Icon size={12} aria-hidden="true" />
         {title}
       </p>

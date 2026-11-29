@@ -96,7 +96,7 @@ export function PluginSettingsPanels({ panels }: { panels: SettingsPanelDeclarat
       <div
         role="status"
         aria-live="polite"
-        className="animate-pulse rounded-lg border border-border-subtle bg-surface-raise px-4 py-6 text-center text-xs font-bold uppercase tracking-widest text-text-muted"
+        className="animate-pulse rounded-lg border border-border-subtle bg-surface-raise px-4 py-6 text-center text-xs font-bold text-text-muted"
       >
         {t('settings.pluginPanels.loading')}
       </div>
@@ -107,7 +107,7 @@ export function PluginSettingsPanels({ panels }: { panels: SettingsPanelDeclarat
     return (
       <div
         role="status"
-        className="rounded-lg border border-dashed border-border-subtle bg-surface-raise/30 px-4 py-6 text-center text-xs font-bold uppercase tracking-widest text-text-muted"
+        className="rounded-lg border border-dashed border-border-subtle bg-surface-raise/30 px-4 py-6 text-center text-xs font-bold text-text-muted"
       >
         {t('settings.pluginPanels.none')}
       </div>

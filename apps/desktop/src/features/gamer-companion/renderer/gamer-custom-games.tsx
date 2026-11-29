@@ -78,7 +78,7 @@ export function GamerCustomGames({
               <Cpu size={14} className="shrink-0 text-accent" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-bold text-text-main">{name}</p>
-                <p className="truncate font-mono text-caption text-text-muted">{key}</p>
+                <p className="truncate tabular-nums text-caption text-text-muted">{key}</p>
               </div>
               <button
                 type="button"
