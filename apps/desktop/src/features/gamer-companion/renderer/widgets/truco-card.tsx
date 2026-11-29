@@ -26,17 +26,17 @@ export function CardView({
       whileTap={isUser && !disabled ? { scale: 0.95 } : {}}
       className={`relative flex h-28 w-20 flex-col justify-between rounded-xl border-2 p-2 shadow-xl backdrop-blur-md transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
         card.isManilha
-          ? 'border-warn bg-surface-raise shadow-[0_0_16px_color-mix(in_srgb,var(--warn)_25%,transparent)]'
+          ? 'border-warn bg-surface-raise'
           : 'border-border-subtle bg-surface-raise hover:border-info-rim hover:bg-surface-raise-strong'
       } ${disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}`}
     >
       {card.isManilha && (
-        <div className="absolute -top-2.5 -right-2.5 rounded-full bg-warn p-1 text-caption font-black text-bg-surface shadow-md">
+        <div className="absolute -top-2.5 -right-2.5 rounded-full bg-warn p-1 text-caption font-semibold text-bg-surface shadow-md">
           <Sparkles size={10} aria-hidden="true" />
         </div>
       )}
 
-      <div className="flex items-center justify-between text-xs font-black" style={{ color: suitColor }}>
+      <div className="flex items-center justify-between text-xs font-semibold" style={{ color: suitColor }}>
         <span>{card.rank}</span>
         <span className="text-sm">{symbol}</span>
       </div>
@@ -48,7 +48,7 @@ export function CardView({
         <span className="mt-0.5 text-micro font-bold text-text-muted">{card.name}</span>
       </div>
 
-      <div className="flex rotate-180 items-center justify-between text-xs font-black" style={{ color: suitColor }}>
+      <div className="flex rotate-180 items-center justify-between text-xs font-semibold" style={{ color: suitColor }}>
         <span>{card.rank}</span>
         <span className="text-sm">{symbol}</span>
       </div>
@@ -60,9 +60,9 @@ export function BazaDots({ bazas }: { bazas: BazaRecord[] }) {
   const { t } = useI18n()
   const winnerClass = (winner: BazaRecord['winner']) =>
     winner === 'user'
-      ? 'bg-info text-bg-surface shadow-[0_0_8px_var(--neural-cyan)] scale-110'
+      ? 'bg-info text-bg-surface scale-110'
       : winner === 'mika'
-        ? 'bg-accent text-bg-surface shadow-[0_0_8px_var(--neural-purple)] scale-110'
+        ? 'bg-accent text-bg-surface scale-110'
         : winner === 'draw'
           ? 'bg-warn text-bg-surface'
           : 'bg-surface-raise-strong text-text-muted border border-border-subtle'
@@ -77,7 +77,7 @@ export function BazaDots({ bazas }: { bazas: BazaRecord[] }) {
           return (
             <div
               key={idx}
-              className={`flex h-4 w-4 items-center justify-center rounded-full text-micro font-black transition ${winnerClass(winner)}`}
+              className={`flex h-4 w-4 items-center justify-center rounded-full text-micro font-semibold transition ${winnerClass(winner)}`}
             >
               {winner === 'user' ? 'V' : winner === 'mika' ? 'M' : winner === 'draw' ? '=' : idx + 1}
             </div>

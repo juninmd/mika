@@ -99,8 +99,8 @@ export function containerClass(disabled: boolean): string {
 
 export function triggerClass(isOpen: boolean): string {
   return cn(
-    'flex w-full items-center justify-between rounded-lg border border-border-subtle bg-surface-raise px-3 py-2 text-[13px] text-text-main transition duration-200 hover:border-border-strong hover:bg-surface-raise-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 disabled:cursor-not-allowed',
-    isOpen && 'border-[var(--accent)]/50 ring-2 ring-[var(--accent)]/40 shadow-[0_0_20px_var(--accent-glow)]',
+    'flex w-full items-center justify-between rounded-lg border border-border-subtle bg-surface-raise px-3 py-2 text-caption text-text-main transition duration-200 hover:border-border-strong hover:bg-surface-raise-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 disabled:cursor-not-allowed',
+    isOpen && 'border-[var(--accent)]/50 ring-2 ring-[var(--accent)]/40',
   )
 }
 

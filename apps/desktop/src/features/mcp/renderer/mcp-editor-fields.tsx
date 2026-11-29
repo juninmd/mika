@@ -239,7 +239,7 @@ export function TestResult({ state, command, t }: { state: TestState; command: s
             <TriangleAlert size={14} aria-hidden="true" />
             {t('settings.mcp.test.failed')}
           </p>
-          <p className="break-words font-mono text-caption text-danger">{state.error}</p>
+          <p className="break-words tabular-nums text-caption text-danger">{state.error}</p>
           <p className="text-caption leading-relaxed text-text-muted">
             {t(`settings.mcp.hint.${errorHint(state.error, command)}`)}
           </p>

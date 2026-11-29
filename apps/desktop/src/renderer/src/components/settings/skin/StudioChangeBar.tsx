@@ -66,7 +66,7 @@ export function StudioChangeBar({ journal }: { journal: ChangeJournal }) {
                 className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-surface-raise"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-medium text-text-main">{prettyPath(entry.path)}</p>
+                  <p className="text-caption font-medium text-text-main">{prettyPath(entry.path)}</p>
                   <p className="flex items-center gap-1.5 text-caption text-text-muted">
                     <span className="line-through opacity-60">
                       {describeValue(
@@ -109,7 +109,7 @@ export function StudioChangeBar({ journal }: { journal: ChangeJournal }) {
           className={`h-2 w-2 shrink-0 rounded-full ${hasChanges ? 'animate-pulse bg-info' : 'bg-surface-raise-strong'}`}
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-text-main">
+          <p className="text-caption font-semibold text-text-main">
             {hasChanges
               ? (count === 1
                   ? t('settings.skin.studioChangeBar.changesCountSingular')

@@ -56,7 +56,7 @@ export function ActiveModelBadge({ activeModel }: { activeModel: string }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="vt-label text-warn">{t('settings.openrouter.panel.activeModel')}</div>
-        <div className="truncate font-mono text-sm font-medium text-text-main">
+        <div className="truncate tabular-nums text-sm font-medium text-text-main">
           {activeModel || t('settings.openrouter.panel.noneSelected')}
         </div>
       </div>

@@ -140,10 +140,10 @@ export function ProviderHealthBanner() {
             <p className="mt-1 text-xs text-text-muted">{t(providerHealthPresentation(item).hintKey)}</p>
             {isDataPolicyBlock(item) ? (
               <p className="mt-1 text-xs text-text-muted">
-                {t('shell.providerHealth.dataPolicyIntro')} <span className="font-mono">{item.model}</span>{' '}
-                {t('shell.providerHealth.dataPolicyBody')} <span className="font-mono">:free</span>{' '}
+                {t('shell.providerHealth.dataPolicyIntro')} <span className="tabular-nums">{item.model}</span>{' '}
+                {t('shell.providerHealth.dataPolicyBody')} <span className="tabular-nums">:free</span>{' '}
                 {t('shell.providerHealth.dataPolicyOutro')}{' '}
-                <span className="font-mono">openrouter.ai/settings/privacy</span>.
+                <span className="tabular-nums">openrouter.ai/settings/privacy</span>.
               </p>
             ) : item.provider === 'openrouter' && quota ? (
               <OpenRouterQuotaLine quota={quota} />

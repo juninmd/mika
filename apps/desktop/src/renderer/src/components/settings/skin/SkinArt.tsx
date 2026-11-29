@@ -8,7 +8,7 @@ export function SkinArt({ model, label, className }: { model: Live2DModelOption;
   if (!model.preview || broken) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-text-muted" aria-hidden="true">
-        <span className="text-4xl font-black leading-none">{label.charAt(0)}</span>
+        <span className="text-4xl font-semibold leading-none">{label.charAt(0)}</span>
         <ImageOff size={14} />
       </div>
     )

@@ -30,7 +30,7 @@ function BrowserWarning({ t, selectAsrProvider }: Pick<SttDetailsProps, 't' | 's
       <p className="min-w-[16rem] flex-1">
         {t('settings.voiceStt.panel.browserWarningPrefix')}{' '}
         <span className="font-bold">{t('settings.voiceStt.panel.browserWarningLabel')}</span>{' '}
-        {t('settings.voiceStt.panel.browserWarningMiddle')} <span className="font-mono">network</span>.
+        {t('settings.voiceStt.panel.browserWarningMiddle')} <span className="tabular-nums">network</span>.
       </p>
       <button
         type="button"

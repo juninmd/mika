@@ -25,7 +25,7 @@ export function PersonDetailView({
       <button
         type="button"
         onClick={onClose}
-        className="self-start text-micro text-text-muted hover:text-text-main transition-colors font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-lg"
+        className="self-start text-micro text-text-muted hover:text-text-main transition-colors font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-lg"
       >
         {t('settings.personCatalog.listing.backToList')}
       </button>
@@ -69,7 +69,7 @@ export function PersonDetailView({
               {t('settings.personCatalog.listing.knownForPrefix')} {person.knownFor.join(', ')}
             </p>
           ) : null}
-          <div className="flex gap-4 text-caption text-text-subtle font-mono mt-auto">
+          <div className="flex gap-4 text-caption text-text-subtle tabular-nums mt-auto">
             {person.firstSeenAt && (
               <span>
                 {t('settings.personCatalog.listing.firstSeenPrefix')} {fmtDate(person.firstSeenAt, locale)}
@@ -92,9 +92,7 @@ export function PersonDetailView({
 
       {person.userNotes && (
         <div className="bg-warn/[0.04] rounded-xl p-3 border border-warn-rim">
-          <p className="text-micro font-bold text-warn/80 uppercase mb-1 tracking-wider">
-            {t('settings.personCatalog.listing.userNotesTitle')}
-          </p>
+          <p className="text-micro font-bold text-warn/80 mb-1">{t('settings.personCatalog.listing.userNotesTitle')}</p>
           <p className="text-caption text-text-main">{person.userNotes}</p>
         </div>
       )}
@@ -105,7 +103,7 @@ export function PersonDetailView({
 
       {person.relationships && person.relationships.length > 0 && (
         <div>
-          <p className="text-micro font-bold text-text-muted uppercase mb-2 tracking-wider">
+          <p className="text-micro font-bold text-text-muted mb-2">
             {t('settings.personCatalog.listing.relationshipsTitlePrefix')} ({person.relationships.length})
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -118,9 +116,7 @@ export function PersonDetailView({
 
       {person.awards?.length ? (
         <div>
-          <p className="text-micro font-bold text-text-muted uppercase mb-1 tracking-wider">
-            {t('settings.personCatalog.listing.awardsTitle')}
-          </p>
+          <p className="text-micro font-bold text-text-muted mb-1">{t('settings.personCatalog.listing.awardsTitle')}</p>
           <div className="flex flex-wrap gap-1">
             {person.awards.map((a) => (
               <StatusPill key={a} variant="warn" label={a} />
@@ -131,9 +127,7 @@ export function PersonDetailView({
 
       {person.tags.length > 0 && (
         <div>
-          <p className="text-micro font-bold text-text-muted uppercase mb-1 tracking-wider">
-            {t('settings.personCatalog.listing.tagsTitle')}
-          </p>
+          <p className="text-micro font-bold text-text-muted mb-1">{t('settings.personCatalog.listing.tagsTitle')}</p>
           <div className="flex flex-wrap gap-1">
             {person.tags.map((tag) => (
               <StatusPill key={tag} variant="neutral" label={`#${tag}`} />
@@ -144,7 +138,7 @@ export function PersonDetailView({
 
       {person.attributes.length > 0 && (
         <div>
-          <p className="text-micro font-bold text-text-muted uppercase mb-1 tracking-wider">
+          <p className="text-micro font-bold text-text-muted mb-1">
             {t('settings.personCatalog.listing.attributesTitlePrefix')} ({person.attributes.length})
           </p>
           <div className="grid grid-cols-2 gap-1">
@@ -163,7 +157,7 @@ export function PersonDetailView({
 
       {person.mentions.length > 0 && (
         <div>
-          <p className="text-micro font-bold text-text-muted uppercase mb-1 tracking-wider">
+          <p className="text-micro font-bold text-text-muted mb-1">
             {t('settings.personCatalog.listing.recentMentionsTitlePrefix')} ({person.mentions.length})
           </p>
           <div className="space-y-1">
@@ -175,7 +169,7 @@ export function PersonDetailView({
                   <div className="flex items-center gap-2">
                     <StatusPill variant="info" label={s.source} />
                     {s.appName && <StatusPill variant="ok" label={s.appName} />}
-                    <span className="ml-auto text-caption text-text-subtle font-mono">
+                    <span className="ml-auto text-caption text-text-subtle tabular-nums">
                       {fmtDate(s.timestamp, locale)}
                     </span>
                   </div>

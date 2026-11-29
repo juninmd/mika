@@ -62,21 +62,19 @@ function MissingPanelNotice({
   const { t } = useI18n()
   return (
     <div role="alert" aria-live="assertive" className="rounded-xl border border-danger-rim bg-danger-soft p-4">
-      <p className="text-caption font-black uppercase tracking-widest text-danger">
-        {t('settings.groupPanel.missingTitle')}
-      </p>
+      <p className="text-caption font-semibold text-danger">{t('settings.groupPanel.missingTitle')}</p>
       <p className="mt-2 text-[13px] text-text-main">
         {t('settings.groupPanel.missingGroupPrefix')} <span className="font-bold text-text-main">{group.title}</span>{' '}
         {t('settings.groupPanel.missingDeclares')}{' '}
-        <span className="rounded bg-danger-soft/60 px-1 py-0.5 font-mono font-semibold text-danger">
+        <span className="rounded bg-danger-soft/60 px-1 py-0.5 tabular-nums font-semibold text-danger">
           {group.component ?? t('settings.groupPanel.noComponent')}
         </span>
         , {t('settings.groupPanel.missingNotRegistered')}{' '}
-        <span className="font-mono text-text-main">feature-components.tsx</span>.
+        <span className="tabular-nums text-text-main">feature-components.tsx</span>.
       </p>
       <p className="mt-1 text-caption text-text-muted">
         {t('settings.groupPanel.missingNothingGenerated', { count: group.fields.length })}{' '}
-        <span className="font-mono">{pluginId ?? tabId ?? t('settings.groupPanel.unknown')}</span>{' '}
+        <span className="tabular-nums">{pluginId ?? tabId ?? t('settings.groupPanel.unknown')}</span>{' '}
         {t('settings.groupPanel.missingNoUiUntilPanel')}
       </p>
     </div>

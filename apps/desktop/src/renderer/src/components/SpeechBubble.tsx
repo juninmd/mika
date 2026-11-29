@@ -123,7 +123,7 @@ function BubbleHeader({ status, text, onDismiss }: { status: AppStatus; text: st
   }, [text, copy, t])
   return (
     <div className="mb-1.5 flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+      <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-micro font-semibold text-text-muted">
         <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[status]}`} aria-hidden="true" />
         {/* At rest the header names who is talking; "listening"/"idle" over her own reply read as nonsense. */}
         <span>{t(status === 'idle' || status === 'listening' ? 'shell.bubble.mika' : STATUS_LABELS[status])}</span>
@@ -252,7 +252,7 @@ export const SpeechBubble = memo(function SpeechBubble({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2.5 min-h-8 rounded-lg border border-danger-rim bg-danger-soft px-3.5 py-1.5 text-caption font-bold uppercase tracking-[0.12em] text-danger transition hover:bg-danger hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="mt-2.5 min-h-8 rounded-lg border border-danger-rim bg-danger-soft px-3.5 py-1.5 text-caption font-bold text-danger transition hover:bg-danger hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {t('button.retry')}
             </button>

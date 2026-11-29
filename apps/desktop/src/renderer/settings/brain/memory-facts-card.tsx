@@ -77,7 +77,7 @@ export function FactRow({ fact, onDelete, onUpdate, writeBlocked }: FactRowProps
   return (
     <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-surface-raise px-3 py-2">
       <p className="min-w-0 flex-1 text-caption leading-relaxed text-text-main">{fact.fact}</p>
-      <span className="shrink-0 font-mono text-caption text-text-subtle">{Math.round(fact.confidence * 100)}%</span>
+      <span className="shrink-0 tabular-nums text-caption text-text-subtle">{Math.round(fact.confidence * 100)}%</span>
       <button
         type="button"
         onClick={() => setEditing(true)}

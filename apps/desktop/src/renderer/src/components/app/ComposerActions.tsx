@@ -40,7 +40,7 @@ export function ActionButtons({ canSend, isSending, onClose, onCancel }: ActionB
         title={`${t('shell.composer.send')} (Enter)`}
         className={`flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
           canSend
-            ? 'bg-info-soft text-info border border-info-rim shadow-[0_0_16px_var(--neural-cyan)] hover:bg-info/25 hover:shadow-[0_0_24px_var(--neural-cyan)]'
+            ? 'bg-info-soft text-info border border-info-rim hover:bg-info/25'
             : 'cursor-not-allowed bg-surface-raise border border-border-subtle text-text-muted/40'
         }`}
       >

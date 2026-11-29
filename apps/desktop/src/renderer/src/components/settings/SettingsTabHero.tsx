@@ -40,7 +40,7 @@ export const SettingsTabHero = memo(function SettingsTabHero({ active, config, o
   const validation = useFeatureValidation(active)
 
   const glyph = visual.showMonogram ? (
-    <span className="text-micro font-bold uppercase tracking-widest">{visual.initials}</span>
+    <span className="text-micro font-bold ">{visual.initials}</span>
   ) : (
     <PluginGlyph iconName={visual.iconName} className="h-5 w-5" />
   )

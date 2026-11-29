@@ -205,7 +205,7 @@ function RankedList({
   const max = entries[0]?.seconds ?? 0
   return (
     <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise p-3">
-      <p className="mb-3 flex items-center gap-2 text-micro font-bold uppercase tracking-[0.12em] text-text-muted">
+      <p className="mb-3 flex items-center gap-2 text-micro font-bold text-text-muted">
         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         {title}
       </p>

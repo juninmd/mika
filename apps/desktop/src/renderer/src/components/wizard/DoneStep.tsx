@@ -32,8 +32,8 @@ function StatusCard({
         {icon}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="text-micro font-black uppercase tracking-[0.14em] text-accent">{label}</div>
-        <div className="mt-0.5 text-xs font-black text-text-main">{value}</div>
+        <div className="text-micro font-semibold text-accent">{label}</div>
+        <div className="mt-0.5 text-xs font-semibold text-text-main">{value}</div>
         <div className="mt-0.5 text-caption leading-relaxed text-text-muted">{description}</div>
       </div>
     </GlassCard>
@@ -120,14 +120,9 @@ export function DoneStep({
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-2">
-        <StatusPill
-          variant={llmConfigured ? 'ok' : 'pending'}
-          label={copy.badge}
-          dot
-          className="w-fit uppercase tracking-[0.14em]"
-        />
+        <StatusPill variant={llmConfigured ? 'ok' : 'pending'} label={copy.badge} dot className="w-fit " />
       </div>
-      <h2 className="mt-2 text-xl font-black tracking-tight text-text-main md:text-2xl">{copy.title}</h2>
+      <h2 className="mt-2 text-xl font-semibold tracking-tight text-text-main md:text-2xl">{copy.title}</h2>
       <p className="mt-1 text-xs leading-relaxed text-text-muted">{copy.description}</p>
 
       <div className="mt-3.5">
@@ -161,7 +156,7 @@ export function DoneStep({
       <MicCheck copy={copy} />
 
       <div className="mt-3 rounded-2xl border border-border-subtle bg-surface-raise p-3 sm:p-3.5">
-        <div className="flex items-center gap-2 text-micro font-black uppercase tracking-[0.14em] text-accent">
+        <div className="flex items-center gap-2 text-micro font-semibold text-accent">
           <KeyboardIcon className="size-3.5" aria-hidden="true" />
           {copy.shortcutsTitle}
         </div>

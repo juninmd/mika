@@ -63,14 +63,10 @@ export class PluginErrorBoundary extends Component<PluginErrorBoundaryProps, Plu
             </span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-danger leading-tight truncate">{pluginName}</p>
-              {pluginId && (
-                <p className="text-micro font-semibold text-danger uppercase tracking-wider font-mono truncate">
-                  {pluginId}
-                </p>
-              )}
+              {pluginId && <p className="text-micro font-semibold text-danger tabular-nums truncate">{pluginId}</p>}
             </div>
           </div>
-          <span className="font-mono text-xs text-danger">
+          <span className="tabular-nums text-xs text-danger">
             {t('shell.plugin.crashed', getLocale()).replace('{{name}}', pluginName)}
           </span>
           {this.state.error && (

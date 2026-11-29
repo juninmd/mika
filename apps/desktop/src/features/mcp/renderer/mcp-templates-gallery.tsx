@@ -56,13 +56,13 @@ export function McpTemplatesGallery({ servers, disabled, onPick }: GalleryProps)
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-rim bg-accent-soft text-accent transition-shadow group-hover:shadow-[0_0_18px_var(--accent-glow)]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-rim bg-accent-soft text-accent transition-shadow"
                 >
                   <Icon size={18} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-text-main">{template.brand}</span>
-                  <span className="block text-micro font-bold uppercase tracking-[0.12em] text-text-subtle">
+                  <span className="block text-micro font-bold text-text-subtle">
                     {t(`settings.mcp.template.need.${template.need}`)}
                   </span>
                 </span>

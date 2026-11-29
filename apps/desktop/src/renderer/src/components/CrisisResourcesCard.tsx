@@ -37,7 +37,7 @@ export function CrisisResourcesCard() {
         <HeartHandshake size={18} />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="text-caption font-bold uppercase tracking-[0.12em] text-text-main">{t('chat.crisis.title')}</h2>
+        <h2 className="text-caption font-bold text-text-main">{t('chat.crisis.title')}</h2>
         <p className="mt-1 text-caption leading-snug text-text-muted">{t('chat.crisis.body')}</p>
         <p className="mt-1.5 text-caption font-semibold leading-snug text-text-main">{t(REGION_LINE[region])}</p>
         <p className="mt-1 text-micro leading-snug text-text-muted">{t('chat.crisis.elsewhere')}</p>

@@ -59,7 +59,7 @@ function CardBadges({ model, applied, applying }: Pick<Props, 'model' | 'applied
     <>
       {!model.bundled && (
         <span
-          className="absolute left-2 top-2 flex items-center gap-1 rounded-full border border-warn-rim bg-bg-surface/85 px-2 py-0.5 text-micro font-black uppercase tracking-[0.12em] text-warn backdrop-blur-sm"
+          className="absolute left-2 top-2 flex items-center gap-1 rounded-full border border-warn-rim bg-bg-surface/85 px-2 py-0.5 text-micro font-semibold text-warn backdrop-blur-sm"
           title={t('settings.skin.modelStation.thirdPartyTooltip')}
         >
           <Download size={10} aria-hidden="true" />
@@ -67,7 +67,7 @@ function CardBadges({ model, applied, applying }: Pick<Props, 'model' | 'applied
         </span>
       )}
       {applied && !applying && (
-        <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-micro font-black uppercase tracking-[0.12em] text-bg-deep shadow-[0_0_12px_var(--accent-glow)]">
+        <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-micro font-semibold text-bg-deep">
           <Check size={10} strokeWidth={3} aria-hidden="true" />
           {t('settings.skin.roster.inUse')}
         </span>
@@ -106,7 +106,7 @@ export function RosterCard(props: Props) {
       transition={PRESSABLE.transition}
       style={tilt.card}
       className={`group relative block rounded-2xl bg-gradient-to-br p-px text-left transition-[opacity,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-deep motion-reduce:transition-none ${FRAME[kind]} ${
-        previewed ? 'opacity-100 shadow-[0_0_24px_var(--accent-glow)]' : 'opacity-70 hover:opacity-100'
+        previewed ? 'opacity-100' : 'opacity-70 hover:opacity-100'
       }`}
     >
       <span className="relative block aspect-[4/5] overflow-hidden rounded-[15px] bg-surface-sunken">
@@ -118,7 +118,7 @@ export function RosterCard(props: Props) {
         </motion.span>
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg-deep via-bg-deep/80 to-transparent px-2.5 pb-2 pt-8">
           <span className="block truncate text-sm font-bold text-text-main">{label}</span>
-          <span className="block text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+          <span className="block text-micro font-semibold text-text-muted">
             {t(kind === 'vrm' ? 'settings.skin.kind.vrmShort' : 'settings.skin.kind.live2dShort')}
           </span>
         </span>

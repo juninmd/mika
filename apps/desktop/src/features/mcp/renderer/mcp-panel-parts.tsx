@@ -103,7 +103,7 @@ export function McpEmptyState({ onAdd, disabled }: { onAdd: () => void; disabled
       <div className="flex flex-col items-center gap-2 text-center">
         <span
           aria-hidden="true"
-          className="flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-rim bg-accent-soft text-accent shadow-[0_0_28px_var(--accent-glow)]"
+          className="flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-rim bg-accent-soft text-accent"
         >
           <Server size={24} />
         </span>
@@ -182,7 +182,7 @@ export function ConfigPathRow({ path, onOpenDir }: { path: string; onOpenDir: ()
       <div className="flex flex-wrap items-center gap-2">
         <code
           title={path}
-          className="min-w-0 flex-1 select-all truncate rounded-lg border border-border-subtle bg-bg-deep/60 px-3 py-2 font-mono text-caption text-text-main"
+          className="min-w-0 flex-1 select-all truncate rounded-lg border border-border-subtle bg-bg-deep/60 px-3 py-2 tabular-nums text-caption text-text-main"
         >
           {path}
         </code>

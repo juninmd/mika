@@ -62,7 +62,7 @@ export function GamerNowPlaying({
   return (
     <div className="flex h-full flex-col gap-3 rounded-lg border border-border-subtle bg-surface-raise/40 p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-caption font-black uppercase tracking-[0.14em] text-text-main">
+        <p className="flex items-center gap-2 text-caption font-semibold text-text-main">
           <Gamepad2 size={15} className="text-accent" aria-hidden="true" />
           {t('settings.gamerCompanion.nowPlaying.title')}
         </p>
@@ -120,7 +120,7 @@ export function GamerNowPlaying({
 
       {snapshot && (
         <div className="min-h-0 flex-1">
-          <p className="mb-1.5 flex items-center gap-1.5 text-micro font-bold uppercase tracking-[0.12em] text-text-muted">
+          <p className="mb-1.5 flex items-center gap-1.5 text-micro font-bold text-text-muted">
             <History size={11} aria-hidden="true" />
             {t('settings.gamerCompanion.nowPlaying.recent')}
           </p>

@@ -98,9 +98,7 @@ export function BalanceHero({ balance, tone, t }: { balance: ProviderBalance; to
       <Ring fraction={fraction} tone={tone} label={t('settings.providerBilling.remaining')} />
       <div className="min-w-0 flex-1 space-y-3">
         <div>
-          <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
-            {t('settings.providerBilling.remaining')}
-          </p>
+          <p className="text-micro font-semibold text-text-muted">{t('settings.providerBilling.remaining')}</p>
           <p className={`text-3xl font-bold tabular-nums tracking-tight ${TONE_TEXT[tone]}`}>
             {amount(balance.remaining, balance.unit, t)}
           </p>
@@ -125,7 +123,7 @@ function Fact({ icon: Icon, label, value }: { icon: LucideIcon; label: string; v
       role="status"
       aria-label={`${label}: ${value}`}
     >
-      <p className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+      <p className="flex items-center gap-1.5 text-micro font-semibold text-text-muted">
         <Icon className="h-3 w-3" aria-hidden="true" />
         {label}
       </p>
@@ -141,9 +139,7 @@ export function UsageFacts({ usage, t }: { usage: ProviderLocalUsage; t: Transla
     : t('settings.providerBilling.never')
   return (
     <div>
-      <p className="mb-2 text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
-        {t('settings.providerBilling.localUsage')}
-      </p>
+      <p className="mb-2 text-micro font-semibold text-text-muted">{t('settings.providerBilling.localUsage')}</p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Fact icon={Activity} label={t('settings.providerBilling.used')} value={amount(usage.amount, usage.unit, t)} />
         <Fact icon={Receipt} label={t('settings.providerBilling.requests')} value={num(usage.requests)} />

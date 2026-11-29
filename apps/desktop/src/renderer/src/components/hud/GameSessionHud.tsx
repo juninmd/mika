@@ -45,7 +45,7 @@ export const GameSessionHud = memo(function GameSessionHud({ session, anchor, va
         <Gamepad2 aria-hidden="true" className="size-3.5" />
       </span>
       <span className="min-w-0 truncate text-caption font-bold text-text-main">{session.gameName}</span>
-      <span className="shrink-0 font-mono text-caption tabular-nums text-text-muted">{elapsed}</span>
+      <span className="shrink-0 tabular-nums text-caption tabular-nums text-text-muted">{elapsed}</span>
       {moodCfg && mood && (
         <span className="flex shrink-0 items-center gap-1 text-caption font-semibold" style={{ color: moodCfg.color }}>
           <span aria-hidden="true">{moodCfg.emoji}</span>

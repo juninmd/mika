@@ -5,11 +5,11 @@ import type { ThinkingStep } from './app/app-shell.types'
 function getStepDotClass(status: ThinkingStep['status']): string {
   switch (status) {
     case 'done':
-      return 'bg-ok shadow-[0_0_8px_var(--ok-soft)]'
+      return 'bg-ok'
     case 'active':
       return 'bg-info animate-pulse shadow-sm shadow-info/40'
     case 'error':
-      return 'bg-danger shadow-[0_0_8px_var(--danger-soft)]'
+      return 'bg-danger'
     default:
       return 'bg-surface-raise-strong'
   }

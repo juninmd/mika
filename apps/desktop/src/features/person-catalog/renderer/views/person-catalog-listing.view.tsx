@@ -144,7 +144,7 @@ export function PersonCatalogListingView() {
     <main className="min-h-screen bg-bg-deep p-6 text-text-main">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-text-muted">Mika</p>
+          <p className="text-xs font-semibold text-text-muted">Mika</p>
           <h1 className="text-2xl font-bold">{t('settings.personCatalog.listing.title')}</h1>
           {stats.total > 0 && (
             <p className="text-xs text-text-muted mt-1">

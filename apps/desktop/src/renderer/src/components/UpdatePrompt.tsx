@@ -39,7 +39,7 @@ export function UpdatePrompt({ update, anchor }: Props) {
           style={{ zIndex: 'var(--layer-toasts)', left: anchor.x, top: anchor.y, width: anchor.width }}
           {...MOTION.toast}
         >
-          <h2 id="update-prompt-title" className="text-micro font-bold uppercase tracking-[0.12em] text-accent">
+          <h2 id="update-prompt-title" className="text-micro font-bold text-accent">
             {t('shell.update.prompt.title')}
           </h2>
           <p id="update-prompt-body" className="mt-1 text-caption leading-snug text-text-main">

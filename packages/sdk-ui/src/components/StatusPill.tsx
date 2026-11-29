@@ -60,8 +60,18 @@ const TONES: Record<PillVariant, BadgeTone> = {
 const LIVE_VARIANTS: ReadonlySet<PillVariant> = new Set(['ok', 'loading'])
 
 /** Status/count pill. Tone vocabulary from Sonido's `Badge`; the app keeps its variant names. */
+/** Only real state earns a capsule; tags and labels render as plain text. */
+const DECORATIVE_VARIANTS: ReadonlySet<PillVariant> = new Set(['neutral', 'accent', 'new', 'info'])
+
 export function StatusPill({ variant, label, className, dot = false, title }: StatusPillProps) {
   const text = label ?? defaultLabel(variant)
+  if (DECORATIVE_VARIANTS.has(variant)) {
+    return (
+      <span title={title ?? text} className={`text-caption font-medium text-text-muted ${className ?? ''}`}>
+        {text}
+      </span>
+    )
+  }
   return (
     <Badge
       tone={TONES[variant]}

@@ -92,7 +92,7 @@ export function GlassSlider({
           {label}
         </label>
         {displayValue && (
-          <span className="whitespace-nowrap rounded-md border border-border-subtle bg-surface-raise px-2 py-0.5 font-mono text-caption font-medium text-text-main">
+          <span className="whitespace-nowrap rounded-md border border-border-subtle bg-surface-raise px-2 py-0.5 tabular-nums text-caption font-medium text-text-main">
             {displayValue}
           </span>
         )}

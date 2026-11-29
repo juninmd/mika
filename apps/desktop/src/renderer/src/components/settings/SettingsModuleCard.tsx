@@ -112,7 +112,7 @@ function ModuleIcon({ enabled, visual }: { enabled: boolean; visual: ReturnType<
       }`}
     >
       {visual.showMonogram ? (
-        <span className="text-caption font-black uppercase tracking-widest">{visual.initials}</span>
+        <span className="text-caption font-semibold ">{visual.initials}</span>
       ) : (
         <PluginGlyph iconName={visual.iconName} className="h-5 w-5" />
       )}

@@ -32,7 +32,7 @@ function LatencyTile({ label, series, values }: { label: string; series: LlmTimi
   const { t } = useI18n()
   return (
     <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise px-3 py-2.5">
-      <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">{label}</p>
+      <p className="text-micro font-semibold text-text-muted">{label}</p>
       <p className="mt-1 font-display text-lg font-bold tracking-tight text-text-main">{formatMs(series.last)}</p>
       <p className="text-caption text-text-muted">
         {series.count > 0
@@ -115,7 +115,7 @@ export function LlmLiveStatus({ status, loading, onRefresh, compact = false }: P
   return (
     <section aria-label={t('settings.llm.live.title')} className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+        <span className="inline-flex items-center gap-1.5 text-micro font-semibold text-text-muted">
           <Activity size={12} aria-hidden="true" className={status?.ready ? 'text-ok' : 'text-warn'} />
           {t('settings.llm.live.title')}
         </span>

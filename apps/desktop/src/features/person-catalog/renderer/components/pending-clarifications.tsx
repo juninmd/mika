@@ -65,9 +65,7 @@ export function PendingClarifications({ rpc, onSettled }: { rpc: Rpc; onSettled?
             </p>
             {item.facts.length > 0 && (
               <p className="mt-1 text-caption text-text-muted">
-                <span className="font-bold uppercase tracking-[0.12em] text-micro">
-                  {t('settings.personCatalog.clarify.factsLabel')}
-                </span>{' '}
+                <span className="font-bold text-micro">{t('settings.personCatalog.clarify.factsLabel')}</span>{' '}
                 {item.facts.join(' · ')}
               </p>
             )}

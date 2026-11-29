@@ -44,9 +44,7 @@ export function VisionReadinessBanner({
           <ShieldAlert size={15} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-caption font-black uppercase tracking-[0.12em] text-warn">
-            {t('settings.vision.readiness.title')}
-          </p>
+          <p className="text-caption font-semibold text-warn">{t('settings.vision.readiness.title')}</p>
           <p className="mt-0.5 text-caption leading-snug text-text-main">{t(reason)}</p>
         </div>
       </div>

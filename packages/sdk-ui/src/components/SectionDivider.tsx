@@ -8,11 +8,8 @@ export function SectionDivider({ label }: SectionDividerProps) {
   }
 
   return (
-    <div className="relative my-4 flex items-center">
-      <div className="flex-1 border-t border-border-subtle" />
-      <div className="px-3">
-        <span className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">{label}</span>
-      </div>
+    <div className="my-5 flex items-center gap-3">
+      <h4 className="text-caption font-semibold text-text-main">{label}</h4>
       <div className="flex-1 border-t border-border-subtle" />
     </div>
   )

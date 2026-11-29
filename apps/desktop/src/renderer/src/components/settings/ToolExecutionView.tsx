@@ -93,10 +93,8 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
     <div className="mt-4 space-y-3 border-t border-border-subtle pt-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="text-micro font-black uppercase tracking-[0.2em] text-text-muted">
-            {t('settings.toolExecution.dataInterface')}
-          </div>
-          <div className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface-raise/40 px-2 py-1 text-micro font-extrabold uppercase tracking-wider text-text-muted">
+          <div className="text-micro font-semibold text-text-muted">{t('settings.toolExecution.dataInterface')}</div>
+          <div className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface-raise/40 px-2 py-1 text-micro font-semibold text-text-muted">
             {tool.inputSchema.length} {t('settings.toolExecution.argsSuffix')}
           </div>
         </div>
@@ -106,7 +104,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
             <button
               type="button"
               onClick={reset}
-              className="rounded-md border border-border-subtle bg-surface-raise px-2.5 py-1 text-micro font-bold uppercase tracking-wider text-text-muted transition-colors hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="rounded-md border border-border-subtle bg-surface-raise px-2.5 py-1 text-micro font-bold text-text-muted transition-colors hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {t('settings.toolExecution.clear')}
             </button>
@@ -115,7 +113,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
             type="button"
             onClick={handleExecute}
             disabled={status === 'executing'}
-            className={`rounded-lg border px-3 py-1.5 text-micro font-black uppercase tracking-widest transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+            className={`rounded-lg border px-3 py-1.5 text-micro font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
               status === 'executing'
                 ? 'border-info-rim bg-info-soft text-info cursor-wait'
                 : 'border-info-rim bg-info-soft text-info hover:bg-info hover:text-white active:scale-95'
@@ -130,9 +128,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
 
       {tool.inputSchema.length === 0 && status === 'idle' && (
         <div className="rounded-lg border border-dashed border-border-subtle p-4 text-center">
-          <p className="text-micro text-text-subtle uppercase font-bold tracking-widest">
-            {t('settings.toolExecution.noParams')}
-          </p>
+          <p className="text-micro text-text-subtle font-bold">{t('settings.toolExecution.noParams')}</p>
         </div>
       )}
 
@@ -141,9 +137,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
           <div role="status" className="space-y-2 rounded-lg border border-ok-rim bg-ok-soft p-3">
             <div className="flex items-center gap-2">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-ok shadow-sm shadow-ok/20" />
-              <span className="text-micro font-black uppercase tracking-widest text-ok">
-                {t('settings.toolExecution.result')}
-              </span>
+              <span className="text-micro font-semibold text-ok">{t('settings.toolExecution.result')}</span>
             </div>
             <ResultBlock data={result} />
           </div>
@@ -153,9 +147,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
           <div role="alert" className="rounded-lg border border-danger-rim bg-danger-soft p-3">
             <div className="flex items-center gap-2 mb-1.5">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-danger" />
-              <span className="text-micro font-black uppercase tracking-widest text-danger">
-                {t('settings.toolExecution.error')}
-              </span>
+              <span className="text-micro font-semibold text-danger">{t('settings.toolExecution.error')}</span>
             </div>
             <p className="text-caption leading-relaxed text-danger">{error}</p>
           </div>
@@ -165,7 +157,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
       <button
         type="button"
         onClick={() => setShowHistory((p) => !p)}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-raise px-3 py-2 text-micro font-bold uppercase tracking-wider text-text-muted transition-colors hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-raise px-3 py-2 text-micro font-bold text-text-muted transition-colors hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         <span aria-hidden="true">{showHistory ? '▴' : '▾'}</span> {t('settings.toolExecution.executionHistory')}
       </button>

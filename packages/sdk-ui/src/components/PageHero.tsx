@@ -1,46 +1,27 @@
-import { PageHeader as SonidoPageHeader } from '@juninmd/sonido'
 import type { LucideIcon } from 'lucide-react'
-import { isValidElement, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface PageHeroProps {
-  /** Ícone lucide ou nó já dimensionado (glifo de plugin, monograma). */
-  icon: LucideIcon | ReactNode
+  /** Kept for callers; the workspace header opens on the title, so the icon tile is not drawn. */
+  icon?: LucideIcon | ReactNode
   title: string
-  /** Rótulo trackeado acima do título (ex.: "Hub do sistema"); some quando há `pills`. */
+  /** Kept for callers; sections open directly on the heading, with no eyebrow above it. */
   eyebrow?: string
-  /** Fatos rápidos em `StatusPill` (categoria, estado, contagem). */
   pills?: ReactNode
   description?: ReactNode
-  /** Linha de contexto com ícone de info, abaixo do cabeçalho. */
   note?: ReactNode
-  /** Botão antes do ícone (ex.: voltar para Módulos). */
   leading?: ReactNode
-  /** Ações à direita (testar, liga/desliga, atualizar). */
   actions?: ReactNode
-  /** Grade de `StatTile` à direita - o snapshot numérico da página. */
+  /** Secondary facts (stat tiles) render as one plain row under the title, never beside it. */
   aside?: ReactNode
-  /** Conteúdo extra dentro do card (resultado de teste, aviso). */
   children?: ReactNode
-  /** Mantido na API: o Sonido rotula a seção pelo título, não por `aria-labelledby`. */
   headingId?: string
   className?: string
 }
 
-function HeroIcon({ icon }: { icon: PageHeroProps['icon'] }) {
-  if (isValidElement(icon)) return icon
-  const Icon = icon as LucideIcon
-  return <Icon size={20} aria-hidden="true" />
-}
-
-/**
- * Canonical settings page header. Layout, icon frame, pills, aside grid and the note line come
- * from Sonido's `PageHeader`; the app keeps its props. `eyebrow` renders as the tracked label in
- * the pills row when no pills were given, matching the old priority (`pills` wins).
- */
+/** Workspace page header: the title and one line of context, then straight into the content. */
 export function PageHero({
-  icon,
   title,
-  eyebrow,
   pills,
   description,
   note,
@@ -48,27 +29,34 @@ export function PageHero({
   actions,
   aside,
   children,
-  className,
+  headingId,
+  className = '',
 }: PageHeroProps) {
-  const eyebrowNode =
-    eyebrow && !pills ? (
-      <span className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">{eyebrow}</span>
-    ) : undefined
   return (
-    <SonidoPageHeader
-      accent
-      title={title}
-      icon={<HeroIcon icon={icon} />}
-      pills={pills ?? eyebrowNode}
-      description={description}
-      leading={leading}
-      actions={actions}
-      aside={aside}
-      note={note}
-      titleAs="h2"
-      className={className}
-    >
+    <header className={`flex flex-col gap-4 border-b border-border-subtle pb-6 ${className}`}>
+      <div className="flex flex-wrap items-start gap-4">
+        {leading}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2
+              id={headingId}
+              className="font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-text-main"
+            >
+              {title}
+            </h2>
+            {pills}
+          </div>
+          {description && <p className="mt-1.5 max-w-[65ch] text-sm text-text-muted">{description}</p>}
+          {note && <div className="mt-2 max-w-[65ch] text-caption text-text-subtle">{note}</div>}
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+      </div>
+      {aside && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] divide-x divide-border-subtle *:px-4 *:first:pl-0">
+          {aside}
+        </div>
+      )}
       {children}
-    </SonidoPageHeader>
+    </header>
   )
 }

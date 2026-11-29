@@ -73,9 +73,7 @@ export function WindowModeCard() {
           </>
         )}
         <div role="status" aria-live="polite" className="flex flex-wrap items-center gap-2">
-          <span className="text-caption font-semibold uppercase tracking-[0.12em] text-text-muted">
-            {t('settings.window.stateLabel')}
-          </span>
+          <span className="text-caption font-semibold text-text-muted">{t('settings.window.stateLabel')}</span>
           {fullscreen === null || mini === null ? (
             <StatusPill variant="loading" />
           ) : (

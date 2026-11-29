@@ -30,7 +30,7 @@ export function LiveTranscriptBubble() {
       className="flex justify-end animate-in fade-in duration-200"
     >
       <div className="max-w-[85%] rounded-2xl rounded-tr-sm border border-dashed border-info-rim/50 bg-info-soft/30 px-4 py-3 shadow-sm">
-        <div className="mb-1.5 flex items-center gap-2 text-micro font-bold uppercase tracking-wider text-info">
+        <div className="mb-1.5 flex items-center gap-2 text-micro font-bold text-info">
           <Mic className="h-3 w-3 animate-pulse" aria-hidden="true" />
           <span>{t('shell.history.liveListening')}</span>
         </div>

@@ -53,7 +53,7 @@ export const TokenCostBadge = memo(function TokenCostBadge() {
         <AnimatePresence mode="wait">
           <motion.span
             key={state.cost}
-            className="font-mono text-caption font-medium tabular-nums text-text-main"
+            className="tabular-nums text-caption font-medium tabular-nums text-text-main"
             initial={{ opacity: 0, y: -3 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}

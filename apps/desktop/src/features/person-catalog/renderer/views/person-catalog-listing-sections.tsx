@@ -39,28 +39,22 @@ export function ListingStats({
   return (
     <div className="grid gap-3 sm:grid-cols-4">
       <div role="status" className="rounded-xl bg-surface-raise/40 backdrop-blur-xl border border-border-subtle p-3">
-        <p className="text-micro font-bold text-text-muted uppercase tracking-wider">
-          {t('settings.personCatalog.listing.statTotal')}
-        </p>
-        <p className="text-2xl font-black text-text-main mt-1">{stats.total}</p>
+        <p className="text-micro font-bold text-text-muted ">{t('settings.personCatalog.listing.statTotal')}</p>
+        <p className="text-2xl font-semibold text-text-main mt-1">{stats.total}</p>
       </div>
       <div role="status" className="rounded-xl bg-surface-raise/40 backdrop-blur-xl border border-border-subtle p-3">
-        <p className="text-micro font-bold text-text-muted uppercase tracking-wider">
-          {t('settings.personCatalog.listing.statDistinctTypes')}
-        </p>
-        <p className="text-2xl font-black text-text-main mt-1">{typeEntries.length}</p>
+        <p className="text-micro font-bold text-text-muted ">{t('settings.personCatalog.listing.statDistinctTypes')}</p>
+        <p className="text-2xl font-semibold text-text-main mt-1">{typeEntries.length}</p>
       </div>
       <div role="status" className="rounded-xl bg-surface-raise/40 backdrop-blur-xl border border-border-subtle p-3">
-        <p className="text-micro font-bold text-text-muted uppercase tracking-wider">
-          {t('settings.personCatalog.listing.statEnriched')}
-        </p>
-        <p className="text-2xl font-black text-text-main mt-1">{stats.enriched}</p>
+        <p className="text-micro font-bold text-text-muted ">{t('settings.personCatalog.listing.statEnriched')}</p>
+        <p className="text-2xl font-semibold text-text-main mt-1">{stats.enriched}</p>
       </div>
       <div role="status" className="rounded-xl bg-surface-raise/40 backdrop-blur-xl border border-border-subtle p-3">
-        <p className="text-micro font-bold text-text-muted uppercase tracking-wider">
+        <p className="text-micro font-bold text-text-muted ">
           {t('settings.personCatalog.listing.statMostCommonType')}
         </p>
-        <p className="text-lg font-black text-text-main mt-1 truncate">
+        <p className="text-lg font-semibold text-text-main mt-1 truncate">
           {typeEntries[0] ? typeLabel(t, typeEntries[0][0]) : ''}
         </p>
       </div>
@@ -81,7 +75,7 @@ export function TypeDistribution({
 }) {
   return (
     <div className="rounded-xl bg-surface-raise/40 backdrop-blur-xl border border-border-subtle p-4">
-      <p className="text-micro font-bold text-text-muted uppercase mb-2 tracking-wider">
+      <p className="text-micro font-bold text-text-muted mb-2">
         {t('settings.personCatalog.listing.distributionTitle')}
       </p>
       <div className="flex flex-wrap gap-2">

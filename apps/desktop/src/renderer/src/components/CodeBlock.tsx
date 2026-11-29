@@ -52,7 +52,7 @@ export function CodeBlock({ lang, code, compact }: { lang: string | null; code: 
   return (
     <div className="my-1.5 overflow-hidden rounded-lg border border-border-subtle bg-surface-raise/60 not-italic">
       <div className="flex items-center justify-between gap-2 border-b border-border-subtle/60 px-2 py-1">
-        <span className="truncate font-mono text-micro uppercase tracking-wide text-text-muted">{lang ?? 'code'}</span>
+        <span className="truncate font-mono text-micro text-text-muted">{lang ?? 'code'}</span>
         <CopyCodeBtn code={code} />
       </div>
       <div className={compact ? 'max-h-40 overflow-y-auto' : undefined}>

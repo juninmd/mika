@@ -106,9 +106,7 @@ function emptySelectionState(t: T): ReactElement {
   return (
     <div role="status" className="flex h-60 flex-col items-center justify-center gap-3 opacity-70">
       <div className="h-12 w-12 rounded-full border-2 border-dashed border-border-strong" aria-hidden="true" />
-      <p className="text-xs font-bold uppercase tracking-widest text-text-muted">
-        {t('shell.settingsPanel.selectSection')}
-      </p>
+      <p className="text-xs font-bold text-text-muted">{t('shell.settingsPanel.selectSection')}</p>
     </div>
   )
 }

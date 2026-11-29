@@ -159,7 +159,7 @@ export function ComposerForm({
                 initial={{ opacity: 0, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 6 }}
-                className={`mr-1 font-mono text-caption tabular-nums ${atLimit ? 'text-danger' : 'text-warn'}`}
+                className={`mr-1 tabular-nums text-caption tabular-nums ${atLimit ? 'text-danger' : 'text-warn'}`}
               >
                 {value.length}/{MAX_MSG_LENGTH}
               </motion.span>

@@ -112,14 +112,14 @@ export function AssetPreparationProgress({
     <div className="mt-2 rounded-xl border border-border-subtle bg-surface-raise p-2 sm:p-2.5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <div className="text-micro font-semibold uppercase tracking-[0.2em] text-text-muted">
+          <div className="text-micro font-semibold text-text-muted">
             {isAllFinished ? copy.readyEyebrow : copy.preparingEyebrow}
           </div>
           <div className="text-xs font-bold text-text-main">
             {isAllFinished ? copy.readyTitle : copy.preparingTitle}
           </div>
         </div>
-        <div className="text-xs font-extrabold text-primary">{progressPercent}%</div>
+        <div className="text-xs font-semibold text-primary">{progressPercent}%</div>
       </div>
 
       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-bg-deep">

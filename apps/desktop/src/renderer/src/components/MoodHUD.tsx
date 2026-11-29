@@ -92,7 +92,7 @@ export const MoodHUD = memo(function MoodHUD() {
         <AnimatePresence mode="wait">
           <motion.span
             key={mood.label}
-            className="text-caption font-medium tracking-wide"
+            className="text-caption font-medium"
             style={{ color: cfg.color }}
             initial={{ opacity: 0, x: 4 }}
             animate={{ opacity: 1, x: 0 }}

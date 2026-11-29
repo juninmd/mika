@@ -3,7 +3,7 @@ import type { PaletteItem } from './command-palette-items'
 export function GroupHeader({ label, note }: { label: string; note?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 px-3 pb-1 pt-2 first:pt-0">
-      <span className="text-micro font-black uppercase tracking-[0.2em] text-text-muted">{label}</span>
+      <span className="text-micro font-semibold text-text-muted">{label}</span>
       {note && <span className="min-w-0 truncate text-caption font-medium text-text-subtle">{note}</span>}
     </div>
   )
@@ -42,7 +42,7 @@ export function PaletteEntry({
       )}
       <item.icon aria-hidden="true" size={16} className="shrink-0" />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[12px] font-bold tracking-wide" title={item.label}>
+        <div className="truncate text-caption font-bold" title={item.label}>
           {item.label}
         </div>
         {item.description && !hideDescription && (
@@ -52,12 +52,12 @@ export function PaletteEntry({
         )}
       </div>
       {showGroup && (
-        <span className="shrink-0 rounded-full border border-border-subtle bg-surface-raise px-2 py-0.5 text-micro font-semibold uppercase tracking-wider text-text-muted">
+        <span className="shrink-0 rounded-full border border-border-subtle bg-surface-raise px-2 py-0.5 text-micro font-semibold text-text-muted">
           {item.group}
         </span>
       )}
       {selected && (
-        <kbd className="shrink-0 rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 font-mono text-caption text-text-muted">
+        <kbd className="shrink-0 rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 tabular-nums text-caption text-text-muted">
           ↵
         </kbd>
       )}

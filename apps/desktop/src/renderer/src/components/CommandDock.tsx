@@ -100,9 +100,9 @@ function DockLegend({ label, kbd, visible }: { label: string; kbd?: string; visi
         visible ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
       }`}
     >
-      <span className="text-micro font-semibold uppercase tracking-[0.12em] text-text-main">{label}</span>
+      <span className="text-micro font-semibold text-text-main">{label}</span>
       {kbd && (
-        <kbd className="rounded border border-border-strong bg-surface-raise px-1.5 font-mono text-micro leading-4 text-text-muted">
+        <kbd className="rounded border border-border-strong bg-surface-raise px-1.5 tabular-nums text-micro leading-4 text-text-muted">
           {kbd}
         </kbd>
       )}

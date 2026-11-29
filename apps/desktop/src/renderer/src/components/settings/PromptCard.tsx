@@ -87,7 +87,7 @@ export function PromptCard({ prompt, onSave, onReset }: PromptCardProps) {
         onClick={() => setOpen((v) => !v)}
         className="flex items-center justify-between gap-2 text-left"
       >
-        <span className="font-mono text-[12px] text-text-main">{prompt.key}</span>
+        <span className="font-mono text-caption text-text-main">{prompt.key}</span>
         {isCustomized && <StatusPill variant="ok" label={t('settings.prompts.customizedPill')} dot />}
       </button>
 

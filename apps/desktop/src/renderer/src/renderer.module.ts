@@ -18,5 +18,5 @@ export const RendererModule = defineModule({
   consumes: [],
   emits: [],
   config: [],
-  frozen: { at: '2026-10-06', hash: 'a8f6f2d1af056705' },
+  frozen: { at: '2026-11-29', hash: '84f5d1c2b1ea7121' },
 })

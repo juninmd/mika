@@ -17,7 +17,7 @@ function optionLabel(options: Array<{ label: string; value: string }>, value: st
 function VisionFact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise px-3 py-2">
-      <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">{label}</p>
+      <p className="text-micro font-semibold text-text-muted">{label}</p>
       <p className="mt-1 line-clamp-2 break-words text-sm font-semibold leading-snug text-text-main" title={value}>
         {value}
       </p>

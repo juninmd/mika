@@ -136,10 +136,8 @@ export function LiveMoodCard() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise p-3">
-          <p className="text-micro font-bold uppercase tracking-widest text-text-muted">
-            {t('settings.mood.live.moodLabel')}
-          </p>
-          <p className="mt-1 truncate text-base font-black text-text-main">
+          <p className="text-micro font-bold text-text-muted">{t('settings.mood.live.moodLabel')}</p>
+          <p className="mt-1 truncate text-base font-semibold text-text-main">
             {mood?.label ? moodName(mood.label, t) : t('settings.mood.live.moodUndefined')}
           </p>
           <p className="mt-1 text-caption text-text-muted" title={t('settings.mood.valence.hint')}>
@@ -147,17 +145,13 @@ export function LiveMoodCard() {
           </p>
         </div>
         <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise p-3">
-          <p className="text-micro font-bold uppercase tracking-widest text-text-muted">
-            {t('settings.mood.live.energyLabel')}
-          </p>
-          <p className="mt-1 truncate text-base font-black text-text-main">{formatPercent(mood?.arousal)}</p>
+          <p className="text-micro font-bold text-text-muted">{t('settings.mood.live.energyLabel')}</p>
+          <p className="mt-1 truncate text-base font-semibold text-text-main">{formatPercent(mood?.arousal)}</p>
           <p className="mt-1 text-caption text-text-muted">{t('settings.mood.live.activation')}</p>
         </div>
         <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise p-3">
-          <p className="text-micro font-bold uppercase tracking-widest text-text-muted">
-            {t('settings.mood.live.affinityLabel')}
-          </p>
-          <p className="mt-1 truncate text-base font-black text-text-main">
+          <p className="text-micro font-bold text-text-muted">{t('settings.mood.live.affinityLabel')}</p>
+          <p className="mt-1 truncate text-base font-semibold text-text-main">
             {affinity?.label ? t(AFFINITY_LEVEL_LABEL_KEYS[affinity.label]) : t('settings.mood.live.affinityNew')}
           </p>
           <p className="mt-1 text-caption text-text-muted">{`${Math.round(affinity?.score ?? 0)} ${t('settings.mood.live.pts')}`}</p>

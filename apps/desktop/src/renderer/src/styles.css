@@ -66,9 +66,21 @@
   --font-sans: "Inter Variable", "Inter", var(--font-cjk), system-ui, sans-serif;
   --font-display: "Space Grotesk", "Inter Variable", var(--font-cjk), system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "JetBrains Mono", var(--font-cjk), monospace;
-  /* Legibility floor: `micro` only for uppercase tracked labels; running text starts at `caption`. */
-  --text-micro: 10px;
-  --text-caption: 11px;
+  /* Three body sizes and no more: small 13px (floor), body 15px, heading 18px. Display sizes (2xl+) are for h1 only. */
+  --text-micro: 0.8125rem;
+  --text-caption: 0.8125rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.4;
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ── Material do tema (valores crus vêm de `themes.ts` via `useTheme`) ── */
   --color-primary: var(--primary);
@@ -131,23 +143,23 @@
     sobrescrevendo por inline style onde roda — o piso é o que sobra antes do primeiro paint e nas
     superfícies que não montam o hook. Guardado por `__tests__/renderer/theme-token-floor.test.ts`.
   */
-  --bg: #030406;
-  --surface: rgba(8, 10, 16, 0.55);
-  --glass-layer: rgba(8, 10, 16, 0.55);
-  --primary: #a855f7;
-  --text: #ffffff;
-  --text-muted: #94a3b8;
-  --border: rgba(168, 85, 247, 0.15);
-  --neon-primary: #a855f7;
-  --neon-secondary: #20d8ff;
-  --neural-purple: #a855f7;
-  --neural-cyan: #20d8ff;
-  --neural-mint: #31f6a1;
-  --neural-coral: #ff6b9d;
-  --mika-text: #ffffff;
-  --mika-accent: #bc77ff;
-  --mika-accent-warm: rgba(188, 119, 255, 0.72);
-  --mika-border-strong: rgba(188, 119, 255, 0.3);
+  --bg: #0a0f1a;
+  --surface: rgba(16, 23, 38, 0.78);
+  --glass-layer: rgba(16, 23, 38, 0.78);
+  --primary: #3ee6c4;
+  --text: #eef2fa;
+  --text-muted: #a3b1c7;
+  --border: rgba(163, 177, 199, 0.16);
+  --neon-primary: #3ee6c4;
+  --neon-secondary: #8ea6ff;
+  --neural-purple: #8ea6ff;
+  --neural-cyan: #3ee6c4;
+  --neural-mint: #3ee6c4;
+  --neural-coral: #f4a6c6;
+  --mika-text: #eef2fa;
+  --mika-accent: #3ee6c4;
+  --mika-accent-warm: rgba(244, 166, 198, 0.8);
+  --mika-border-strong: rgba(62, 230, 196, 0.3);
   /*
     `--neon-success` é lido por SettingsFieldInput.tsx (feedback de "copiado") e nunca foi
     declarado em lugar nenhum — nem no CSS, nem no `useTheme`. O verde do tema é `neuralMint`.
@@ -163,6 +175,11 @@
   */
   --action: var(--primary, #a855f7);
   --action-contrast: #ffffff;
+}
+
+/* Mint accent is light: action labels on it need ink, not white, to clear 4.5:1. */
+:root[data-mika-theme='neural-glass'] {
+  --action-contrast: #04231d;
 
   /*
     TERCEIRO DEGRAU DA RAMPA DE TEXTO.
@@ -203,7 +220,7 @@
     de uma subárvore aplica `accentVars(hue)` (packages/sdk-ui) no elemento, que reescreve a tripla
     E os derivados juntos. `useTheme` grava a tripla do tema na raiz.
   */
-  --accent-h: 275;
+  --accent-h: 168;
   --accent-s: 90%;
   --accent-l: 65%;
   --accent: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
@@ -383,7 +400,7 @@ input[type='range']::-webkit-slider-thumb {
   border-radius: 50%;
   background: white;
   border: 2px solid var(--accent);
-  box-shadow: 0 0 10px var(--accent-glow), 0 2px 4px rgba(0,0,0,0.4);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
   cursor: pointer;
   transition: transform 100ms ease;
 }
@@ -433,7 +450,8 @@ input[type='range']::-webkit-slider-runnable-track {
   position: absolute;
   top: 0; left: 0; right: 0; height: 100px;
   background: linear-gradient(to bottom, transparent, var(--accent-soft), transparent);
-  animation: scan-line-move 4s linear infinite;
+  animation: none;
+  display: none;
   pointer-events: none;
 }
 
@@ -582,14 +600,15 @@ input[type='range']::-webkit-slider-runnable-track {
   100% { transform: scale(1); opacity: 1; }
 }
 
-.aura-breathe { animation: aura-breathe var(--aura-period, 5.5s) ease-in-out infinite; }
+.aura-breathe { animation: none; transform: translate(-50%, -50%); opacity: var(--aura-lo, 0.5); }
 .avatar-enter { animation: avatar-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .touch-ripple { animation: touch-ripple 800ms cubic-bezier(0.25, 0.7, 0.4, 1) both; }
-.stage-drift { animation: stage-drift var(--drift-period, 26s) ease-in-out infinite; }
-.stage-twinkle { animation: stage-twinkle var(--twinkle-period, 6s) ease-in-out infinite; }
+/* Decorative idle loops (drift, twinkle, sheen, aura) stay still: motion is reserved for real state. */
+.stage-drift,
+.stage-twinkle { animation: none; }
 .menu-pop { animation: menu-pop 160ms cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top left; }
 .menu-item-in { animation: menu-item-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.sheen-sweep { animation: sheen-sweep 2.2s ease-in-out infinite; }
+.sheen-sweep { animation: none; opacity: 0; }
 .ping-soft { animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
 .pop-in { animation: pop-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .dock-level { animation: dock-level 700ms ease-in-out infinite; transform-origin: bottom; }

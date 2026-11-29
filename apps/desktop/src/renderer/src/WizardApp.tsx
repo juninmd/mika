@@ -1,4 +1,4 @@
-import { MOTION, StatusPill } from '@mika/sdk-ui/settings'
+import { MOTION } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { AvatarStep } from './components/wizard/AvatarStep'
@@ -89,15 +89,7 @@ export function WizardApp({ onComplete }: { onComplete: () => void }) {
 
       <div className="relative flex min-h-full justify-center p-2 sm:p-3">
         <div className="my-auto flex w-full max-w-[720px] flex-col gap-2">
-          <div className="flex flex-col gap-2 rounded-[22px] border border-border-subtle bg-bg-surface/80 p-3 shadow-xl backdrop-blur">
-            <div className="flex items-center gap-2">
-              <StatusPill
-                variant={llmConfigured ? 'ok' : 'pending'}
-                label={copy.badge}
-                dot
-                className="w-fit uppercase tracking-[0.14em]"
-              />
-            </div>
+          <div className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-bg-surface p-4">
             <WizardProgress activeStepIndex={activeStepIndex} copy={copy} />
             {step !== 'language' && (
               <MikaBubble copy={copy.mika} llmConfigured={llmConfigured} reaction={reaction} step={step} />

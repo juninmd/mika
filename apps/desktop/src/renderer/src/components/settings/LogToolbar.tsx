@@ -31,7 +31,7 @@ function LevelControl({ level, onChange }: { level: LogLevel; onChange: (l: LogL
             type="button"
             aria-pressed={active}
             onClick={() => onChange(value)}
-            className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-micro font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+            className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-micro font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
               active ? LEVEL_ACTIVE[value] : 'border-transparent text-text-muted hover:text-text-main'
             }`}
           >
@@ -93,7 +93,7 @@ export function LogToolbar({
               type="button"
               onClick={() => onAudienceFilterChange(value)}
               title={title}
-              className={`rounded-lg px-2.5 py-1.5 text-micro font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+              className={`rounded-lg px-2.5 py-1.5 text-micro font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                 audienceFilter === value
                   ? 'border border-accent-rim bg-accent-soft text-accent'
                   : 'border border-transparent text-text-muted hover:text-text-main'

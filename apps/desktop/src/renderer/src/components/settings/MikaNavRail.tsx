@@ -128,7 +128,7 @@ function renderSectionButton(
           aria-hidden="true"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="absolute inset-0 rounded-xl border border-accent-rim bg-accent-soft"
+          className="absolute inset-0 rounded-xl bg-accent-soft"
           transition={SPRING.snappy}
         />
       )}
@@ -139,7 +139,7 @@ function renderSectionButton(
         className={isActive ? '' : 'text-text-muted group-hover:text-text-main transition-colors'}
       />
       <span
-        className={`text-[12px] font-bold uppercase leading-tight text-center break-words [overflow-wrap:anywhere] transition-colors ${isActive ? '' : 'text-text-muted group-hover:text-text-main'}`}
+        className={`text-caption font-semibold leading-tight text-center break-words [overflow-wrap:anywhere] transition-colors ${isActive ? '' : 'text-text-muted group-hover:text-text-main'}`}
       >
         {label}
       </span>
@@ -162,7 +162,7 @@ export function MikaNavRail({ activeTabId, declarations, onSelectTab, health }: 
           aria-hidden="true"
           className="flex h-8 w-8 items-center justify-center rounded-xl border border-accent-rim bg-accent-soft"
         >
-          <span className="text-caption font-black tracking-tight text-accent">M</span>
+          <span className="text-caption font-semibold tracking-tight text-accent">M</span>
         </div>
       </div>
 

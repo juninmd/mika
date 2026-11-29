@@ -158,7 +158,7 @@ export const CommandPalette = memo(function CommandPalette() {
                   className="flex-1 bg-transparent text-[13px] text-text-main placeholder:text-text-muted outline-none"
                   aria-label={t('shell.palette.searchLabel')}
                 />
-                <kbd className="rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 font-mono text-caption text-text-muted">
+                <kbd className="rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 tabular-nums text-caption text-text-muted">
                   ESC
                 </kbd>
               </div>

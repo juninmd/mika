@@ -60,7 +60,7 @@ function ServerError({ server, t }: { server: McpServerSummary; t: T }) {
     >
       <TriangleAlert size={15} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
-        <p className="break-words font-mono text-caption text-danger">{server.error}</p>
+        <p className="break-words tabular-nums text-caption text-danger">{server.error}</p>
         <p className="text-caption leading-relaxed text-text-muted">
           {t(`settings.mcp.hint.${errorHint(server.error, server.command)}`)}
         </p>
@@ -160,7 +160,7 @@ export function McpServerCard({ server, busy, actionError, onToggle, onEdit, onR
               </span>
             )}
           </div>
-          <code title={preview} className="block truncate font-mono text-caption text-text-muted">
+          <code title={preview} className="block truncate tabular-nums text-caption text-text-muted">
             {preview}
           </code>
           {server.cwd && (

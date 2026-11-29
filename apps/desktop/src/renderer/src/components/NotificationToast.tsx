@@ -74,9 +74,7 @@ function NotificationToastItem({ notification, onDismiss }: NotificationToastPro
       />
       <div className="min-w-0 flex-1 py-2 pl-3.5 pr-1">
         <div className="flex items-baseline gap-2">
-          <span className={`shrink-0 text-micro font-bold uppercase tracking-[0.12em] ${config.text}`}>
-            {t(config.label)}
-          </span>
+          <span className={`shrink-0 text-micro font-bold ${config.text}`}>{t(config.label)}</span>
           {notification.title && (
             <span className="min-w-0 truncate text-caption font-semibold text-text-main" title={notification.title}>
               {notification.title}
@@ -153,7 +151,7 @@ export const NotificationContainer = memo(function NotificationContainer({
             onClick={() => useUIStore.getState().dismissAllNotifications()}
             title={t('shell.toast.dismissAllAria')}
             aria-label={t('shell.toast.dismissAllAria')}
-            className="self-end rounded border border-border-subtle bg-bg-surface/95 px-2.5 py-1.5 font-mono text-micro font-bold uppercase tracking-[0.2em] text-text-muted transition-colors hover:border-danger-rim hover:bg-danger-soft hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="self-end rounded border border-border-subtle bg-bg-surface/95 px-2.5 py-1.5 tabular-nums text-micro font-bold text-text-muted transition-colors hover:border-danger-rim hover:bg-danger-soft hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             {t('shell.toast.dismissAll')} (+{queued}{' '}
             {queued === 1 ? t('shell.toast.queuedOne') : t('shell.toast.queuedMany')})

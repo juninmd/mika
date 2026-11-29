@@ -103,7 +103,7 @@ export function LogsPanel({ config, onSave }: Props) {
                 <button
                   type="button"
                   onClick={retryLoad}
-                  className="shrink-0 rounded-lg border border-danger-rim bg-danger-soft px-3 py-1 text-micro font-bold uppercase tracking-wider text-danger hover:bg-danger hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger transition duration-150"
+                  className="shrink-0 rounded-lg border border-danger-rim bg-danger-soft px-3 py-1 text-micro font-bold text-danger hover:bg-danger hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger transition duration-150"
                 >
                   {t('settings.logs.retry')}
                 </button>
@@ -118,12 +118,10 @@ export function LogsPanel({ config, onSave }: Props) {
                     <div className="h-2.5 w-2.5 rounded-full border border-warn-rim bg-warn-soft" />
                     <div className="h-2.5 w-2.5 rounded-full border border-ok-rim bg-ok-soft" />
                   </div>
-                  <span className="text-micro tracking-widest text-text-muted uppercase ml-2 select-none">
-                    {t('settings.logs.systemOutput')}
-                  </span>
+                  <span className="text-micro text-text-muted ml-2 select-none">{t('settings.logs.systemOutput')}</span>
                 </div>
                 {isPaused && (
-                  <span className="text-micro font-bold bg-warn-soft border border-warn-rim text-warn rounded px-1.5 py-0.5 animate-pulse uppercase tracking-wider">
+                  <span className="text-micro font-bold bg-warn-soft border border-warn-rim text-warn rounded px-1.5 py-0.5 animate-pulse ">
                     {t('settings.logs.streamingPaused')}
                   </span>
                 )}

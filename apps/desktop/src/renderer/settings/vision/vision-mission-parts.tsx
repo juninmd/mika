@@ -48,7 +48,7 @@ export function ReadinessPill({
         <Icon size={12} className="shrink-0" />
         <span className="truncate">{label}</span>
       </span>
-      <span className="text-micro font-bold uppercase tracking-[0.12em]">{t(PILL_LABEL[state])}</span>
+      <span className="text-micro font-bold ">{t(PILL_LABEL[state])}</span>
     </div>
   )
 }
@@ -56,7 +56,7 @@ export function ReadinessPill({
 export function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border border-border-subtle bg-surface-raise px-2.5 py-2">
-      <p className="text-micro font-black uppercase tracking-[0.12em] text-text-subtle">{label}</p>
+      <p className="text-micro font-semibold text-text-subtle">{label}</p>
       <p className="mt-1 line-clamp-2 break-words text-caption font-semibold leading-snug text-text-main" title={value}>
         {value}
       </p>

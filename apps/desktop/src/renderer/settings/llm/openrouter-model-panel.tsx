@@ -88,7 +88,7 @@ export function OpenRouterModelPanel({ activeModel, apiKey, onSave }: OpenRouter
             <SparkIcon className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-black uppercase tracking-tight text-text-main">OpenRouter</h3>
+            <h3 className="text-lg font-semibold tracking-tight text-text-main">OpenRouter</h3>
             <p className="vt-label">{t('settings.openrouter.panel.subtitle')}</p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function OpenRouterModelPanel({ activeModel, apiKey, onSave }: OpenRouter
           type="button"
           onClick={() => void loadModels()}
           disabled={loading || !apiKey.trim()}
-          className="border border-border-subtle bg-surface-raise text-text-muted transition duration-300 hover:border-primary/40 hover:bg-primary/10 hover:text-text-main active:scale-95 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-widest disabled:opacity-50"
+          className="border border-border-subtle bg-surface-raise text-text-muted transition duration-300 hover:border-primary/40 hover:bg-primary/10 hover:text-text-main active:scale-95 rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-50"
         >
           {loading ? t('settings.openrouter.panel.syncing') : t('settings.openrouter.panel.refreshCatalog')}
         </button>
@@ -125,7 +125,7 @@ export function OpenRouterModelPanel({ activeModel, apiKey, onSave }: OpenRouter
           <div className="rounded-2xl border border-border-subtle bg-black/20 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <span className="vt-label text-warn">{t('settings.openrouter.panel.modelCatalog')}</span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface-raise px-2 py-1 text-micro font-extrabold uppercase tracking-wider text-text-muted">
+              <span className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface-raise px-2 py-1 text-micro font-semibold text-text-muted">
                 {filteredModels.length} {t('settings.openrouter.panel.modelsCountSuffix')}
               </span>
             </div>

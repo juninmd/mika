@@ -111,12 +111,14 @@ export function GameCard({
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
           {game.playtime2weeks && (
-            <span className="rounded bg-ok-soft border border-ok-rim px-1.5 py-0.5 text-caption font-mono text-ok">
+            <span className="rounded bg-ok-soft border border-ok-rim px-1.5 py-0.5 text-caption tabular-nums text-ok">
               {game.playtime2weeks} recente
             </span>
           )}
           {(game.playtime ?? game.playtimeTotal) && (
-            <span className="text-caption font-mono text-text-subtle">{game.playtime ?? game.playtimeTotal} total</span>
+            <span className="text-caption tabular-nums text-text-subtle">
+              {game.playtime ?? game.playtimeTotal} total
+            </span>
           )}
         </div>
         <PlayBar minutes={game.playtime2weeksMinutes ?? game.playtimeMinutes} maxMinutes={maxMinutes} />

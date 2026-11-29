@@ -50,7 +50,7 @@ export function GamerPartnerLoopPanel({ enabled, backseatEnabled, watcherEnabled
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-caption font-black uppercase tracking-[0.16em] text-accent">
+              <p className="text-caption font-semibold text-accent">
                 {t('settings.gamerCompanion.panel.loopModeLabel')}
               </p>
               <h4 className="mt-1 text-base font-semibold text-text-main">
@@ -61,7 +61,7 @@ export function GamerPartnerLoopPanel({ enabled, backseatEnabled, watcherEnabled
               role="status"
               className={`rounded-lg border px-3 py-2 text-caption font-semibold ${
                 loopActive
-                  ? 'border-ok-rim bg-ok-soft uppercase tracking-[0.12em] text-ok'
+                  ? 'border-ok-rim bg-ok-soft text-ok'
                   : 'border-border-subtle bg-surface-raise text-text-muted'
               }`}
             >
@@ -78,7 +78,7 @@ export function GamerPartnerLoopPanel({ enabled, backseatEnabled, watcherEnabled
                 <GlassBox key={item.label} variant="compact">
                   <div className="flex items-center gap-2">
                     <Icon size={14} className={item.tone} aria-hidden="true" />
-                    <span className="text-[12px] font-semibold text-text-main">{item.label}</span>
+                    <span className="text-caption font-semibold text-text-main">{item.label}</span>
                   </div>
                   <p className="mt-2 text-caption leading-snug text-text-muted">{item.detail}</p>
                 </GlassBox>

@@ -133,7 +133,7 @@ function ResultCard({ card, onDismiss }: { card: Card; onDismiss: () => void }) 
   const Icon = CARD_ICON[card.kind]
   return (
     <article className={ITEM}>
-      <p className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-[0.12em] text-accent-text">
+      <p className="flex items-center gap-1.5 text-micro font-semibold text-accent-text">
         <Icon aria-hidden="true" size={13} />
         <CardTitle card={card} />
       </p>
@@ -168,9 +168,7 @@ export function DockFeed({
       {feed.bubble && (
         <div className="relative" {...hoverProps}>
           <button type="button" title={t('shell.edgeDock.openChat')} onClick={onOpenChat} className={ITEM}>
-            <span className="text-micro font-semibold uppercase tracking-[0.12em] text-accent-text">
-              {t('shell.bubble.mika')}
-            </span>
+            <span className="text-micro font-semibold text-accent-text">{t('shell.bubble.mika')}</span>
             <span className="mt-0.5 line-clamp-6 block text-caption leading-relaxed text-text-main">
               {feed.bubble.text}
             </span>

@@ -21,7 +21,7 @@ export function ProfileSection({ title, description, icon: Icon, children }: Pro
             <Icon size={17} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-black uppercase tracking-[0.12em] text-text-main">{title}</h3>
+            <h3 className="text-sm font-semibold text-text-main">{title}</h3>
             <p className="mt-1 max-w-2xl text-xs leading-relaxed text-text-muted">{description}</p>
           </div>
         </div>
@@ -34,7 +34,7 @@ export function ProfileSection({ title, description, icon: Icon, children }: Pro
 function ProfileFact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-raise px-3 py-2">
-      <p className="text-micro font-bold uppercase tracking-[0.14em] text-text-muted">{label}</p>
+      <p className="text-micro font-bold text-text-muted">{label}</p>
       <p className="mt-1 line-clamp-2 break-words text-xs font-semibold leading-snug text-text-main" title={value}>
         {value}
       </p>
@@ -57,14 +57,12 @@ export function ProfileSnapshot({ props, completion }: { props: Props; completio
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent-rim bg-accent-soft text-xl font-black uppercase text-accent">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent-rim bg-accent-soft text-xl font-semibold text-accent">
               {displayName.slice(0, 2)}
             </div>
             <div className="min-w-0">
-              <p className="text-micro font-black uppercase tracking-[0.18em] text-accent-text">
-                {t('settings.user.panel.badge')}
-              </p>
-              <h2 className="mt-1 truncate text-2xl font-black tracking-tight text-text-main">{displayName}</h2>
+              <p className="text-micro font-semibold text-accent-text">{t('settings.user.panel.badge')}</p>
+              <h2 className="mt-1 truncate text-2xl font-semibold tracking-tight text-text-main">{displayName}</h2>
               <p className="mt-1 text-xs leading-relaxed text-text-muted">
                 {t('settings.user.panel.snapshotDescription')}
               </p>
@@ -81,10 +79,8 @@ export function ProfileSnapshot({ props, completion }: { props: Props; completio
         <div role="status" className="rounded-2xl border border-border-subtle bg-surface-raise/40 p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-micro font-black uppercase tracking-[0.18em] text-text-muted">
-                {t('settings.user.panel.completion')}
-              </p>
-              <p className="mt-1 text-3xl font-black text-text-main">{completion.percent}%</p>
+              <p className="text-micro font-semibold text-text-muted">{t('settings.user.panel.completion')}</p>
+              <p className="mt-1 text-3xl font-semibold text-text-main">{completion.percent}%</p>
             </div>
             {completion.filled === completion.total ? (
               <CheckCircle2 className="text-ok" size={28} aria-hidden="true" />

@@ -146,7 +146,7 @@ export function GameHudWidget() {
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <p className="truncate text-caption font-bold leading-tight text-text-main">{session.gameName}</p>
-                <div className="flex min-w-0 items-center gap-2 text-caption font-mono text-text-muted">
+                <div className="flex min-w-0 items-center gap-2 text-caption tabular-nums text-text-muted">
                   <span className="shrink-0">{elapsed}</span>
                   {session.summary && <span className="min-w-0 truncate text-text-muted">{session.summary}</span>}
                   {session.events.length > 0 && (

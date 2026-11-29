@@ -69,7 +69,7 @@ const ThoughtCard = memo(function ThoughtCard({
         {cfg.icon}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="text-micro font-bold uppercase tracking-widest mb-0.5" style={{ color: cfg.color }}>
+        <p className="text-micro font-bold mb-0.5" style={{ color: cfg.color }}>
           {t(cfg.label)}
         </p>
         <p className="text-caption leading-snug text-text-main break-words [overflow-wrap:anywhere]">
