@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 
 use super::{ToolRegistry, ToolOrigin};
 use crate::config::store::ConfigStore;
-use crate::modules::tools::access;
+use crate::modules::tools::{access, grants};
 use crate::modules::tools::approval::{ApprovalRequest, ApprovalScope};
 
 impl ToolRegistry {
@@ -55,27 +55,34 @@ impl ToolRegistry {
             return None;
         }
 
-        let sticky = !access::is_exfil_suspect_call(name, args);
+        let keys = grants::grant_keys(name, args);
+        // URL suspeita de exfiltração pergunta sempre e nunca é lembrada.
+        let trusted = !access::is_exfil_suspect_call(name, args);
+        // Só há o que lembrar ("sempre"/"sessão"/"negar sempre") quando a chamada tem chave exata.
+        let remembered = keys.exact.clone().filter(|_| trusted);
+        let from_llm = origin == ToolOrigin::Llm;
+        // "Negar sempre" vale para o MODELO; o clique do usuário na UI já é a decisão dele.
+        if trusted && from_llm && grants::is_listed(store, grants::DENY_PATH, &keys) {
+            log::info!("tool call blocked by a permanent denial: {name}");
+            return Some(json!({ "success": false, "error": "user_denied" }));
+        }
         let enabled = store
             .and_then(|store| store.get("brain.approveRiskyTools"))
             .and_then(|value| value.as_bool())
             .unwrap_or(true);
-        let grant_key = access::approval_grant_key(name, args);
-        let granted = self.session_grants.read().unwrap_or_else(|e| e.into_inner()).contains(&grant_key)
-            || store
-                .and_then(|store| store.get("brain.autoApproveTools"))
-                .and_then(|value| value.as_array().cloned())
-                .is_some_and(|granted| granted.iter().filter_map(Value::as_str).any(|key| key == grant_key));
-
-        if sticky && (!enabled || granted) {
+        if trusted && (!enabled || self.is_granted(store, &keys)) {
             return None;
         }
 
+        let suggest_always = remembered.as_deref().is_some_and(|key| grants::should_suggest_always(store, key));
+        let can_deny_always = remembered.is_some() && from_llm && store.is_some();
         let decision = self
             .request_approval(ApprovalRequest {
                 tool_call_id: call_id.to_string(),
                 tool_name: name.to_string(),
                 args: args.clone(),
+                suggest_always,
+                can_deny_always,
             })
             .await;
 
@@ -83,31 +90,38 @@ impl ToolRegistry {
             // Nome da tool, nunca os argumentos: `user_profile`/`person_catalog` carregam PII, e um
             // log de recusa é justamente o lugar onde ela ficaria para sempre.
             log::warn!("tool call denied by the user: {name}");
+            if let (Some(key), Some(store), true) = (remembered, store, from_llm && decision.scope == ApprovalScope::Always) {
+                grants::remember(store, grants::DENY_PATH, &key);
+            }
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
 
-        if sticky {
-            self.remember_grant(store, decision.scope, grant_key);
+        if let Some(key) = remembered {
+            self.remember_grant(store, decision.scope, key);
         }
         None
     }
 
-    /// `Session` fica só na memória do registro; `Always` persiste em `brain.autoApproveTools`.
+    fn is_granted(&self, store: Option<&ConfigStore>, keys: &grants::GrantKeys) -> bool {
+        let in_session = keys.exact.as_ref().is_some_and(|key| self.session_grants.read().unwrap_or_else(|e| e.into_inner()).contains(key));
+        in_session || grants::is_listed(store, grants::ALLOW_PATH, keys)
+    }
+
+    /// `Once` só conta para a sugestão de "sempre"; `Session` fica na memória do registro; `Always`
+    /// persiste em `brain.autoApproveTools`.
     fn remember_grant(&self, store: Option<&ConfigStore>, scope: ApprovalScope, grant_key: String) {
         match scope {
-            ApprovalScope::Once => {}
+            ApprovalScope::Once => {
+                if let Some(store) = store {
+                    grants::count_once(store, &grant_key);
+                }
+            }
             ApprovalScope::Session => {
                 self.session_grants.write().unwrap_or_else(|e| e.into_inner()).insert(grant_key);
             }
             ApprovalScope::Always => {
-                let Some(store) = store else { return };
-                let mut granted = store
-                    .get("brain.autoApproveTools")
-                    .and_then(|value| value.as_array().cloned())
-                    .unwrap_or_default();
-                if !granted.iter().any(|key| key.as_str() == Some(grant_key.as_str())) {
-                    granted.push(json!(grant_key));
-                    let _ = store.set("brain.autoApproveTools", Value::Array(granted));
+                if let Some(store) = store {
+                    grants::remember(store, grants::ALLOW_PATH, &grant_key);
                 }
             }
         }

@@ -320,7 +320,15 @@ fn fit_to_model(num_ctx: &mut u64, max_tokens: &mut Option<u64>, profile: &crate
 }
 
 pub(super) async fn resolve_ollama_config_for_model(store: &ConfigStore) -> TurnLlmConfig {
+    ollama_config_for(store, None).await
+}
+
+/// `model`: o modelo de um papel (`model_route`) no lugar do modelo da conversa.
+async fn ollama_config_for(store: &ConfigStore, model: Option<&str>) -> TurnLlmConfig {
     let mut config = resolve_ollama_config(store);
+    if let Some(model) = model {
+        config.model = model.to_string();
+    }
     let profile = crate::modules::llm::model_profile::resolve(store, "ollama", &config.model).await;
     fit_to_model(&mut config.num_ctx, &mut config.max_tokens, &profile);
     config
@@ -439,6 +447,9 @@ pub struct TurnResult {
     /// mecanismo de saúde (02-providers.md "MUST: ollama é o alvo final do failover" +
     /// 03-resilience.md).
     pub served_by_failover: bool,
+    /// O socorro foi um provedor REMOTO (`llm.fallbackProvider`), não o Ollama local: o turno teve
+    /// custo, e ele não é o preço do par configurado.
+    pub failover_paid: bool,
 }
 
 #[derive(Debug)]
@@ -548,6 +559,7 @@ fn empty_output_fallback(tool_names: Vec<String>) -> TurnResult {
         text: format!("Tentei usar {} mas não consegui montar uma resposta em texto agora — pode perguntar de novo?", tool_names.join(", ")),
         usage: Usage::new(),
         served_by_failover: false,
+        failover_paid: false,
     }
 }
 
@@ -573,6 +585,7 @@ async fn run_turn_once(
     // Observabilidade (specs/10-observability.md, tier humano — `info` cai em "human" por nível,
     // ver `log_buffer::audience_for`): tempo até o primeiro token e ms totais + nº de tools no fim.
     // Nunca o CONTEÚDO do turno na linha, só números.
+    let offered_tools: Vec<String> = tools.iter().map(|tool| tool.name.to_string()).collect();
     let turn_started = std::time::Instant::now();
     // Mesmos números, agora também no anel que a aba LLM mostra (`llm::turn_metrics`).
     crate::modules::llm::turn_metrics::begin_turn();
@@ -775,7 +788,7 @@ async fn run_turn_once(
         if !step_text.trim().is_empty() {
             assistant_content.push(AssistantContent::text(step_text));
         }
-        let executed = tool_step::run(&step_tool_calls, &abort, observer, &mut succeeded_calls, tool_step::TOOL_CALL_TIMEOUT).await?;
+        let executed = tool_step::run(&step_tool_calls, &offered_tools, &abort, observer, &mut succeeded_calls, tool_step::TOOL_CALL_TIMEOUT).await?;
         assistant_content.extend(executed.calls);
         messages.push(Message::from(assistant_content));
         messages.push(Message::from(executed.results));
@@ -800,14 +813,20 @@ async fn run_turn_once(
     }
 
     // A claim still unresolved here is kept out of memory by `post_turn::pipeline::should_record_turn`.
-    Ok(TurnResult { text: final_text, usage: total_usage, served_by_failover: false })
+    Ok(TurnResult { text: final_text, usage: total_usage, served_by_failover: false, failover_paid: false })
 }
 
 /// O catálogo do registro compartilhado no formato do provedor, em ordem estável: `get_all` sai de um
 /// `HashMap`, e a ordem das tools muda o prefixo do prompt — turno a turno o KV-cache do servidor
 /// (llama.cpp `id_slot`, Ollama) invalidava no catálogo inteiro sem nenhuma tool ter mudado.
 fn chat_tool_definitions() -> Vec<ToolDefinition> {
+    tool_definitions(|_| true)
+}
+
+/// As tools do registro que `allowed` aceita, em ordem estável de nome.
+fn tool_definitions(allowed: impl Fn(&str) -> bool) -> Vec<ToolDefinition> {
     let mut items = crate::modules::tools::registry().get_all();
+    items.retain(|item| allowed(&item.name));
     items.sort_by(|a, b| a.name.cmp(&b.name));
     // `ToolName` recusa nome vazio: uma tool sem nome não existe para o modelo (e não tem como ser chamada).
     items
@@ -915,21 +934,32 @@ async fn run_turn_llm_routed(
         return run_turn_ollama(store, history, user_content, abort, observer).await;
     }
 
-    match run_turn_remote(store, &provider, history.clone(), user_content, abort.clone(), observer).await {
-        Err(TurnError::ProviderBeforeSideEffects(reason)) => {
-            // Tier humano (specs/10-observability.md, "Dois públicos, dois tiers"): frase com o
-            // EFEITO explícito ("caí para X"), não o evento cru ("provider failover").
-            crate::human_log!(
-                log::Level::Warn,
-                "mika: caí para o Ollama local porque o provedor {provider} falhou antes de \
-                 qualquer efeito colateral ({reason}) (02-providers.md)"
-            );
-            let model = super::llm_provider::resolve_remote_config(store, &provider).model;
-            let fallback = run_turn_ollama(store, history, user_content, abort, observer).await;
-            failover_outcome(fallback, &provider, &model, reason)
+    let first = run_turn_remote(store, &provider, history.clone(), user_content, abort.clone(), observer).await;
+    let Err(TurnError::ProviderBeforeSideEffects(reason)) = first else { return first };
+
+    let model = super::llm_provider::resolve_remote_config(store, &provider).model;
+    let mut fallback = Err(TurnError::Provider(reason.clone()));
+    let mut served_remotely = false;
+    for next in super::model_route::fallbacks(store, &provider) {
+        // Tier humano (specs/10-observability.md, "Dois públicos, dois tiers"): frase com o
+        // EFEITO explícito ("caí para X"), não o evento cru ("provider failover").
+        crate::human_log!(
+            log::Level::Warn,
+            "mika: caí para o provedor {next} porque o provedor {provider} falhou antes de \
+             qualquer efeito colateral ({reason}) (02-providers.md)"
+        );
+        served_remotely = next != "ollama";
+        fallback = if next == "ollama" {
+            run_turn_ollama(store, history.clone(), user_content, abort.clone(), observer).await
+        } else {
+            run_turn_remote(store, &next, history.clone(), user_content, abort.clone(), observer).await
+        };
+        // Só quem também caiu sem efeito algum passa a vez para o próximo da cadeia.
+        if !matches!(fallback, Err(TurnError::ProviderBeforeSideEffects(_))) {
+            break;
         }
-        other => other,
     }
+    failover_outcome(fallback, &provider, &model, reason).map(|result| TurnResult { failover_paid: served_remotely, ..result })
 }
 
 /// Resultado do failover. Mesmo com o Ollama de socorro respondendo, o par CONFIGURADO continua
@@ -1009,6 +1039,19 @@ fn build_raw_system_prompt(store: &ConfigStore, task_prompt: Option<&str>) -> Re
     persona::system_prompt::build_full_system_prompt(store, &dynamic_context).map_err(TurnError::Provider)
 }
 
+/// As tools de um turno fora da conversa. [`RawTools::none`] é a geração tool-free das tarefas de
+/// fundo (`maxToolSteps: 1`, `aiTools: {}` de `generateRawOnce`); só o subagente recebe alguma.
+pub(crate) struct RawTools {
+    tools: Vec<ToolDefinition>,
+    max_steps: u32,
+}
+
+impl RawTools {
+    pub(crate) fn none() -> Self {
+        Self { tools: vec![], max_steps: 1 }
+    }
+}
+
 /// Fachada "tool-free": mesmo caminho de [`run_turn_ollama`] (config Ollama, chokepoint de
 /// privacidade, cliente `rig-core`), mas SEM tools e com [`build_raw_system_prompt`] no lugar do
 /// prompt de persona puro — porte de `ChatService.generateRaw`
@@ -1021,11 +1064,16 @@ fn build_raw_system_prompt(store: &ConfigStore, task_prompt: Option<&str>) -> Re
 /// O `system.md` rico É usado aqui (via [`build_raw_system_prompt`]), com "## CURRENT TASK" no bloco
 /// volátil quando `task_prompt` vem.
 ///
-/// `max_tool_steps` é sempre `1` (não `config.max_tool_steps`) e `tools`/`history` ficam vazios:
-/// igual ao `maxToolSteps: 1`/`aiTools: {}` hardcoded em `generateRawOnce` — geração tool-free de
-/// verdade, não um laço de ferramentas que por acaso não encontra nenhuma.
-pub async fn run_turn_ollama_raw(
+/// Com [`RawTools::none`] (toda tarefa de fundo) `max_tool_steps` é `1` (não `config.max_tool_steps`)
+/// e `tools`/`history` ficam vazios: igual ao `maxToolSteps: 1`/`aiTools: {}` hardcoded em
+/// `generateRawOnce` — geração tool-free de verdade, não um laço de ferramentas que por acaso não
+/// encontra nenhuma. Só o subagente passa tools.
+///
+/// `model` troca só o modelo (papel de fundo/subagente em Ollama); o provedor continua fixo.
+pub(crate) async fn run_turn_ollama_raw(
     store: &ConfigStore,
+    model: Option<&str>,
+    raw_tools: RawTools,
     task_prompt: Option<&str>,
     user_content: &str,
     abort: TurnAbortSignal,
@@ -1034,13 +1082,13 @@ pub async fn run_turn_ollama_raw(
     let config = resolve_ollama_config(store);
 
     crate::modules::privacy::assert_network_allowed(store, &config.base_url, "brain:turn:ollama-raw").map_err(TurnError::Provider)?;
-    let config = resolve_ollama_config_for_model(store).await;
+    let config = ollama_config_for(store, model).await;
 
     let model = build_ollama_model(&config);
     let system_prompt = build_raw_system_prompt(store, task_prompt)?.into();
     let additional_params = Some(build_ollama_additional_params(&config));
 
-    run_turn(model, system_prompt, vec![], user_content, vec![], 1, config.temperature, config.max_tokens, additional_params, abort, observer).await
+    run_turn(model, system_prompt, vec![], user_content, raw_tools.tools, raw_tools.max_steps, config.temperature, config.max_tokens, additional_params, abort, observer).await
 }
 
 /// O par multi-provedor de [`run_turn_ollama_raw`] — sem tools, sem histórico, um turno só.
@@ -1100,19 +1148,112 @@ async fn run_turn_llm_raw_provider(
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
 ) -> Result<TurnResult, TurnError> {
-    let provider = super::llm_provider::resolve_provider_id(store);
+    let chat_route = super::model_route::resolve(store, super::model_route::ModelRole::Chat);
+    let route = match prompt_family {
+        PromptFamily::Chat => chat_route.clone(),
+        PromptFamily::Background => super::model_route::resolve(store, super::model_route::ModelRole::Background),
+    };
+    // A fala proativa (`Chat`) já é gravada como "chat" por `chat::proactive`, com o custo dela.
+    let surface = (prompt_family == PromptFamily::Background).then_some("background");
+    run_on_role(surface, &route, &chat_route, prompt_family, store, task_prompt, user_content, RawTools::none, abort, observer).await
+}
+
+/// Roda no modelo do papel; se ele estiver fora do ar, cai para o da conversa — um modelo de fundo
+/// mal configurado não pode parar memória, resumo nem subagente.
+#[allow(clippy::too_many_arguments)]
+async fn run_on_role(
+    surface: Option<&str>,
+    route: &super::model_route::ModelRoute,
+    chat_route: &super::model_route::ModelRoute,
+    prompt_family: PromptFamily,
+    store: &ConfigStore,
+    task_prompt: Option<&str>,
+    user_content: &str,
+    raw_tools: impl Fn() -> RawTools,
+    abort: TurnAbortSignal,
+    observer: &dyn TurnObserver,
+) -> Result<TurnResult, TurnError> {
+    let started = std::time::Instant::now();
+    let served = run_raw_on(route, prompt_family, store, task_prompt, user_content, raw_tools(), abort.clone(), observer).await;
+    let (served, served_by) = match served {
+        Err(TurnError::Provider(reason) | TurnError::ProviderBeforeSideEffects(reason)) if route != chat_route => {
+            crate::human_log!(
+                log::Level::Warn,
+                "mika: caí para o modelo da conversa porque o modelo do papel ({}) falhou ({reason})",
+                route.provider
+            );
+            (run_raw_on(chat_route, prompt_family, store, task_prompt, user_content, raw_tools(), abort, observer).await, chat_route)
+        }
+        other => (other, route),
+    };
+    if let (Some(surface), Ok(result)) = (surface, &served) {
+        record_role_usage(store, surface, served_by, result, started.elapsed());
+    }
+    served
+}
+
+/// Grava o gasto de um turno fora da conversa no par que DE FATO atendeu (`served_by`), com a
+/// duração — é o que o painel de uso mostra por papel. Sem `token_usage::arm` (testes), não grava.
+fn record_role_usage(store: &ConfigStore, surface: &str, served_by: &super::model_route::ModelRoute, result: &TurnResult, took: std::time::Duration) {
+    let Some(app) = crate::modules::token_usage::armed_app() else { return };
+    let provider = served_by.provider.as_str();
+    let model = served_by.model.clone().unwrap_or_else(|| match provider {
+        "ollama" => resolve_ollama_config(store).model,
+        remote => super::llm_provider::resolve_remote_config(store, remote).model,
+    });
+    let cost = crate::modules::token_usage::cost_for(app, provider, &model, &result.usage);
+    crate::modules::token_usage::record_timed(app, surface, provider, &model, &result.usage, cost, took);
+}
+
+/// Passos de tool de UM subagente: o bastante para buscar e ler, com teto para a conta não crescer sozinha.
+const SUBAGENT_MAX_TOOL_STEPS: u32 = 6;
+
+/// Um subagente (`brain::tools::delegate`): modelo do papel `Subagent`, `task_prompt` como tarefa e
+/// só as tools de `tool_names`. Chamado de dentro do turno de chat roda junto com ele; fora (modo
+/// em segundo plano), entra na fila de fundo e cede à conversa.
+pub(crate) async fn run_subagent(
+    store: &ConfigStore,
+    task_prompt: &str,
+    user_content: &str,
+    tool_names: &[&str],
+    abort: TurnAbortSignal,
+) -> Result<TurnResult, TurnError> {
+    let chat_route = super::model_route::resolve(store, super::model_route::ModelRole::Chat);
+    let route = super::model_route::resolve(store, super::model_route::ModelRole::Subagent);
+    let raw_tools = || RawTools { tools: tool_definitions(|name| tool_names.contains(&name)), max_steps: SUBAGENT_MAX_TOOL_STEPS };
+    let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, Some(task_prompt), user_content, raw_tools, abort.clone(), &NullObserver);
+    llm_gate::run_background(&abort, llm_gate::Preempted::Requeue, attempt).await
+}
+
+/// Um turno sem tools no provedor/modelo de `route` — o corpo comum dos papéis de [`run_turn_llm_raw`]
+/// e do subagente.
+#[allow(clippy::too_many_arguments)]
+async fn run_raw_on(
+    route: &super::model_route::ModelRoute,
+    prompt_family: PromptFamily,
+    store: &ConfigStore,
+    task_prompt: Option<&str>,
+    user_content: &str,
+    raw_tools: RawTools,
+    abort: TurnAbortSignal,
+    observer: &dyn TurnObserver,
+) -> Result<TurnResult, TurnError> {
+    let provider = route.provider.as_str();
     if provider == "ollama" {
-        return run_turn_ollama_raw(store, task_prompt, user_content, abort, observer).await;
+        return run_turn_ollama_raw(store, route.model.as_deref(), raw_tools, task_prompt, user_content, abort, observer).await;
     }
 
-    let mut config = super::llm_provider::resolve_remote_config(store, &provider);
-    let model = super::llm_provider::build_remote_model(store, &provider, &config).map_err(TurnError::Provider)?;
-    let profile = crate::modules::llm::model_profile::resolve(store, &provider, &config.model).await;
+    let mut config = super::llm_provider::resolve_remote_config(store, provider);
+    if let Some(model) = &route.model {
+        config.model = model.clone();
+    }
+    let model = super::llm_provider::build_remote_model(store, provider, &config).map_err(TurnError::Provider)?;
+    let profile = crate::modules::llm::model_profile::resolve(store, provider, &config.model).await;
     fit_to_model(&mut 0, &mut config.max_tokens, &profile);
     let system_prompt = build_raw_system_prompt(store, task_prompt)?.into();
-    let additional_params = build_remote_additional_params(&provider, store, prompt_family, &config.model, &profile);
+    let additional_params = build_remote_additional_params(provider, store, prompt_family, &config.model, &profile);
 
-    run_turn(model, system_prompt, vec![], user_content, vec![], 1, config.temperature, config.max_tokens, additional_params, abort, observer).await
+    run_turn(model, system_prompt, vec![], user_content, raw_tools.tools, raw_tools.max_steps, config.temperature, config.max_tokens, additional_params, abort, observer).await
 }
 
 /// Roda uma chamada de LLM feita fora das fachadas deste arquivo (visão) na fila de fundo —

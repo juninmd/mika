@@ -1,11 +1,7 @@
-import { toDisplayError } from '@mika/sdk-ui'
 import { BentoGrid, GlassCard, GlassSlider, GlassToggle } from '@mika/sdk-ui/settings'
-import { useCallback } from 'react'
 import type { FeatureComponentProps } from '../../src/components/settings/feature-components'
-import { configBool, configNum, configStrArray } from '../../src/components/settings/settings-utils'
-import { TagList } from '../../src/components/settings/TagList'
+import { configBool, configNum } from '../../src/components/settings/settings-utils'
 import { useI18n } from '../../src/hooks/useI18n'
-import { useUIStore } from '../../src/store/useUIStore'
 
 type MemoryPanelProps = Pick<FeatureComponentProps, 'config' | 'onSave'>
 
@@ -112,47 +108,6 @@ export function MemoryRetrievalControls({ config, onSave }: MemoryPanelProps) {
           />
         </GlassCard>
       </BentoGrid>
-    </>
-  )
-}
-
-export function MemoryAutonomyControls({ config, onSave }: MemoryPanelProps) {
-  const { t } = useI18n()
-
-  const saveAutoApproveTools = useCallback(
-    async (tags: string[]) => {
-      try {
-        await onSave('brain.autoApproveTools', tags)
-      } catch (e) {
-        useUIStore.getState().addNotification('error', toDisplayError(e, t('sdkUi.saveError')))
-      }
-    },
-    [onSave, t],
-  )
-
-  return (
-    <>
-      <BentoGrid cols={2}>
-        <GlassCard>
-          <GlassToggle
-            label={t('settings.memory.config.approveRiskyTools.label')}
-            description={t('settings.memory.config.approveRiskyTools.description')}
-            configPath="brain.approveRiskyTools"
-            value={configBool(config, 'brain.approveRiskyTools', true)}
-            onSave={onSave}
-          />
-        </GlassCard>
-      </BentoGrid>
-
-      <GlassCard>
-        <TagList
-          label={t('settings.memory.config.autoApproveTools.label')}
-          description={t('settings.memory.config.autoApproveTools.description')}
-          tags={configStrArray(config, 'brain.autoApproveTools')}
-          onChange={(tags) => void saveAutoApproveTools(tags)}
-          placeholder={t('settings.memory.panel.autoApproveToolsPlaceholder')}
-        />
-      </GlassCard>
     </>
   )
 }

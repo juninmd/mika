@@ -11,7 +11,7 @@
 //! portado neste arquivo.
 
 use super::super::registry::Namespace;
-use super::super::schema::{boolean, float_range, int_range, list, FieldUi};
+use super::super::schema::{boolean, float_range, int_range, list, map, FieldUi};
 
 /// `brain.schema.ts` (grupo `prefix: ConfigKey.Brain`).
 ///
@@ -55,6 +55,9 @@ fn brain() -> Namespace {
                 FieldUi::new("settings.brain.field.autoApproveTools")
                     .described("settings.brain.field.autoApproveTools"),
             ),
+            list("autoDenyTools").with_ui(FieldUi::new("settings.brain.field.autoDenyTools")),
+            map("toolGrantTimes").with_ui(FieldUi::new("settings.brain.field.toolGrantTimes")),
+            map("toolOnceApprovals").with_ui(FieldUi::new("settings.brain.field.toolOnceApprovals")),
         ],
     }
 }

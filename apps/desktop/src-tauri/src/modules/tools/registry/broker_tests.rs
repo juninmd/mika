@@ -198,7 +198,13 @@ fn brain_store(dir: &std::path::Path) -> Arc<crate::config::store::ConfigStore> 
     use crate::config::schema::{boolean, list};
     let schema = SchemaRegistry::new(vec![Namespace {
         name: "brain",
-        fields: vec![boolean("approveRiskyTools", true), list("autoApproveTools")],
+        fields: vec![
+            boolean("approveRiskyTools", true),
+            list("autoApproveTools"),
+            list("autoDenyTools"),
+            crate::config::schema::map("toolOnceApprovals"),
+            crate::config::schema::map("toolGrantTimes"),
+        ],
     }]);
     Arc::new(crate::config::store::ConfigStore::open(dir, schema).unwrap())
 }
@@ -252,5 +258,149 @@ async fn an_always_grant_persists_in_the_store_and_survives_a_new_registry() {
     restarted.execute_as(ToolOrigin::Llm, "memory_console", clear_episodic()).await.unwrap();
     assert_eq!(asks.load(Ordering::SeqCst), 1);
     assert_eq!(handler.0.load(Ordering::SeqCst), 1, "concedido no store, sem handler e sem negar");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn launch(target: &str) -> serde_json::Value {
+    json!({ "action": "launch", "target": target })
+}
+
+/// "Sempre" para a calculadora não pode liberar abrir QUALQUER app: a chave carrega o alvo. Apelidos
+/// do mesmo app ("calculadora"/"calculator") caem na mesma concessão.
+#[tokio::test]
+async fn an_always_grant_for_one_launch_target_does_not_cover_another() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    let asks = Arc::new(AtomicUsize::new(0));
+
+    let (registry, handler) = registry_with("desktop");
+    registry.bind_config(store.clone());
+    registry.set_approval_handler(Arc::new(ApprovesWith(ApprovalScope::Always, asks.clone())));
+    registry.execute_as(ToolOrigin::Llm, "desktop", launch("calculadora")).await.unwrap();
+    registry.execute_as(ToolOrigin::Llm, "desktop", launch("Calculator")).await.unwrap();
+    assert_eq!(asks.load(Ordering::SeqCst), 1, "outro apelido da calculadora usa a mesma concessão");
+
+    registry.execute_as(ToolOrigin::Llm, "desktop", launch("firefox")).await.unwrap();
+    assert_eq!(asks.load(Ordering::SeqCst), 2, "a concessão da calculadora liberou outro app");
+    assert_eq!(handler.0.load(Ordering::SeqCst), 3);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Quem já tinha liberado `desktop:launch` (chave antiga, sem alvo) não volta a ser perguntado.
+#[tokio::test]
+async fn a_legacy_launch_grant_without_a_target_still_covers_every_target() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    store.set("brain.autoApproveTools", json!(["desktop:launch"])).unwrap();
+
+    let (registry, handler) = registry_with("desktop");
+    registry.bind_config(store);
+    registry.execute_as(ToolOrigin::Llm, "desktop", launch("firefox")).await.unwrap();
+
+    assert_eq!(handler.0.load(Ordering::SeqCst), 1, "sem handler: só roda se a concessão antiga valer");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+struct DeniesAlways(Arc<AtomicUsize>);
+
+#[async_trait]
+impl ApprovalHandler for DeniesAlways {
+    async fn decide(&self, _request: ApprovalRequest) -> Result<ApprovalDecision, String> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Ok(ApprovalDecision { approved: false, scope: ApprovalScope::Always })
+    }
+}
+
+/// "Negar sempre" persiste, vence uma concessão e não pergunta de novo nem depois de reiniciar.
+#[tokio::test]
+async fn an_always_denial_persists_and_blocks_without_asking_again() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    let asks = Arc::new(AtomicUsize::new(0));
+
+    let (registry, _) = registry_with("desktop");
+    registry.bind_config(store.clone());
+    registry.set_approval_handler(Arc::new(DeniesAlways(asks.clone())));
+    registry.execute_as(ToolOrigin::Llm, "desktop", launch("firefox")).await.unwrap();
+
+    let (restarted, handler) = registry_with("desktop");
+    restarted.bind_config(store.clone());
+    restarted.set_approval_handler(Arc::new(ApprovesWith(ApprovalScope::Once, asks.clone())));
+    let result = restarted.execute_as(ToolOrigin::Llm, "desktop", launch("firefox")).await.unwrap();
+
+    assert_eq!(result["error"], json!("user_denied"));
+    assert_eq!(asks.load(Ordering::SeqCst), 1, "negado para sempre não pergunta de novo");
+    assert_eq!(handler.0.load(Ordering::SeqCst), 0);
+    restarted.execute_as(ToolOrigin::Llm, "desktop", launch("calculator")).await.unwrap();
+    assert_eq!(handler.0.load(Ordering::SeqCst), 1, "a negação de um alvo não bloqueia outro");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A tela de permissões mostra QUANDO cada liberação foi dada.
+#[tokio::test]
+async fn an_always_grant_records_when_it_was_given() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+
+    let (registry, _) = registry_with("memory_console");
+    registry.bind_config(store.clone());
+    registry.set_approval_handler(Arc::new(ApprovesWith(ApprovalScope::Always, Arc::new(AtomicUsize::new(0)))));
+    registry.execute_as(ToolOrigin::Llm, "memory_console", clear_episodic()).await.unwrap();
+
+    let times = store.get("brain.toolGrantTimes").unwrap();
+    assert!(times["memory_console:clear_episodic"].as_u64().is_some_and(|ms| ms > 1_700_000_000_000), "{times}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+struct RecordsSuggestion(std::sync::Mutex<Vec<bool>>);
+
+#[async_trait]
+impl ApprovalHandler for RecordsSuggestion {
+    async fn decide(&self, request: ApprovalRequest) -> Result<ApprovalDecision, String> {
+        self.0.lock().unwrap().push(request.suggest_always);
+        Ok(ApprovalDecision { approved: true, scope: ApprovalScope::Once })
+    }
+}
+
+/// Aprovar a MESMA ação "só desta vez" repetidas vezes vira sugestão de liberar sempre, e a
+/// contagem sobrevive ao reinício (quem abre a calculadora uma vez por dia nunca chegaria lá numa
+/// sessão só). Outro alvo começa do zero.
+#[tokio::test]
+async fn repeated_once_approvals_of_the_same_action_suggest_allowing_it_forever() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    let seen = Arc::new(RecordsSuggestion(Default::default()));
+
+    for _ in 0..3 {
+        let (registry, _) = registry_with("desktop");
+        registry.bind_config(store.clone());
+        registry.set_approval_handler(seen.clone());
+        registry.execute_as(ToolOrigin::Llm, "desktop", launch("firefox")).await.unwrap();
+    }
+    let (registry, _) = registry_with("desktop");
+    registry.bind_config(store.clone());
+    registry.set_approval_handler(seen.clone());
+    registry.execute_as(ToolOrigin::Llm, "desktop", launch("calculator")).await.unwrap();
+
+    assert_eq!(*seen.0.lock().unwrap(), vec![false, false, true, false]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Alvo que não resolve para app nem site não tem chave para lembrar, mas continua obedecendo
+/// "não perguntar" (`brain.approveRiskyTools=false`): a falta de chave não pode virar pergunta forçada.
+#[tokio::test]
+async fn an_unresolvable_launch_target_still_honours_the_do_not_ask_setting() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    store.set("brain.approveRiskyTools", json!(false)).unwrap();
+    let asks = Arc::new(AtomicUsize::new(0));
+
+    let (registry, handler) = registry_with("desktop");
+    registry.bind_config(store);
+    registry.set_approval_handler(Arc::new(ApprovesWith(ApprovalScope::Once, asks.clone())));
+    registry.execute_as(ToolOrigin::Llm, "desktop", launch("definitely-not-an-app")).await.unwrap();
+
+    assert_eq!(asks.load(Ordering::SeqCst), 0);
+    assert_eq!(handler.0.load(Ordering::SeqCst), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }

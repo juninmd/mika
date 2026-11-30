@@ -310,10 +310,16 @@ AGREGADO de sempre (`token_usage`, `id = 1`) e também uma quebra por granularid
 `DROP TABLE token_usage_by_provider`). `record()` tem os parâmetros `surface`/`provider`/`model`, e
 TRÊS superfícies chamam hoje: `chat` (`chat::send::handle_chat_send`, `chat::proactive::send_proactive`
 — provider/model pelo mesmo `resolve_health_key` que já alimenta `provider_health`), `vision`
-(`vision::watcher::run_tick`, provider fixo de visão + modelo resolvido) e, desde 2026-09-24,
-`gamer-summary` (`gamer::game_watcher::GameWatcher::spawn_llm_summary` — o único turno de LLM real que
-o companheiro de jogo dispara fora do chat; `summarize_with_llm` passou a devolver `rig_core::completion::Usage`
-junto do texto para isso, provider sempre `"ollama"` porque `run_turn_ollama_raw` é Ollama-only).
+(`vision::watcher::run_tick`, provider fixo de visão + modelo resolvido).
+
+**[2026-11-30]** Papéis fora da conversa gravam num lugar só, `brain::turn::run_on_role`: surface
+`background` (toda chamada de `run_turn_llm_raw`: extração, reflexão, consolidação, resumo de jogo) e
+`subagent` (`brain::tools::delegate`), no provedor/modelo que DE FATO atendeu (o do papel, ou o da
+conversa quando o do papel caiu). A surface `gamer-summary` deixou de ser gravada: o resumo de sessão
+passa por `run_turn_llm_raw` e contaria duas vezes (e rotulava `ollama` mesmo com provedor remoto).
+`token_usage_by_provider` ganhou `total_duration_ms`/`timed_interactions` (migração 3, aditiva):
+`chat`, `background` e `subagent` gravam a duração do turno, e `mika:token-usage-get` devolve a quebra
+em `byRole` (latência média `null` quando nenhum turno do par foi medido). O reset zera as duas tabelas.
 
 **[2026-09-28]** `embeddings` grava quando o provedor devolve contagem: a forma OpenAI
 (OpenRouter e endpoint OpenAI-compatível) traz `usage.prompt_tokens`, e

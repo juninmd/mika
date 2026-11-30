@@ -37,6 +37,11 @@ pub struct ApprovalRequest {
     pub tool_call_id: String,
     pub tool_name: String,
     pub args: Value,
+    /// O usuário já aprovou esta mesma chamada "só desta vez" algumas vezes: o diálogo destaca o
+    /// "Permitir sempre" em vez de deixá-lo perguntar para sempre.
+    pub suggest_always: bool,
+    /// "Negar sempre" tem onde ser gravado para esta chamada; sem isso o diálogo não o oferece.
+    pub can_deny_always: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -186,7 +191,7 @@ mod tests {
     use std::sync::Arc;
 
     fn req(id: &str) -> ApprovalRequest {
-        ApprovalRequest { tool_call_id: id.into(), tool_name: "steam".into(), args: Value::Null }
+        ApprovalRequest { tool_call_id: id.into(), tool_name: "steam".into(), args: Value::Null, suggest_always: false, can_deny_always: false }
     }
 
     struct Approves;

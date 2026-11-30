@@ -1,4 +1,4 @@
-import type { LegalDocumentId } from '@mika/sdk/contracts'
+import type { LegalDocumentId, TokenUsageRoleRow } from '@mika/sdk/contracts'
 import type { LogItem } from '@mika/sdk/core/logger-format'
 
 /** Payload of the `llmGetProviderHealth` route and `LlmProviderHealth` event (Rust `modules/llm.rs`). */
@@ -144,10 +144,17 @@ export type SystemRuntimeApi = {
     totalInteractions: number
     firstUsedAt: number
     lastUsedAt: number
+    byRole?: TokenUsageRoleRow[]
   }>
   resetTokenUsage: () => Promise<{ success: boolean }>
   onToolApprovalRequest: (
-    callback: (payload: { toolCallId: string; toolName: string; args: Record<string, unknown> }) => void,
+    callback: (payload: {
+      toolCallId: string
+      toolName: string
+      args: Record<string, unknown>
+      suggestAlways?: boolean
+      canDenyAlways?: boolean
+    }) => void,
   ) => () => void
   sendToolApprovalResponse: (toolCallId: string, approved: boolean, scope?: 'once' | 'session' | 'always') => void
 

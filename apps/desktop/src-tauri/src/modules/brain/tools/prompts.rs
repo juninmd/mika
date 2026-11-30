@@ -31,6 +31,9 @@ pub(super) const COLLABORATION_OPENING: &str =
 pub(super) const COLLABORATION_TURN: &str =
     include_str!("../../../../../prompts/brain/collaboration-turn.md");
 
+pub(super) const SUBAGENT: &str = include_str!("../../../../../prompts/brain/subagent.md");
+pub(super) const DELEGATE_DONE: &str = include_str!("../../../../../prompts/brain/delegate-done.md");
+
 /// Preenche `{{placeholder}}` (`\w+` ASCII) — mesmo contrato de `renderTemplate`
 /// (`packages/sdk/src/prompts/loader.ts`) e o mesmo padrão já duplicado em `chat/prompt.rs`/
 /// `reflection.rs` (motivo idêntico: a função de lá não é `pub`, e este arquivo só toca a si

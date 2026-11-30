@@ -52,21 +52,26 @@ fn record_by_provider_with(
     completion: u64,
     total: u64,
     cost_usd: Option<f64>,
+    duration_ms: Option<u64>,
     now_ms: i64,
 ) -> Result<(), String> {
     let total = if total == 0 { prompt + completion } else { total };
     let cost = cost_usd.filter(|c| c.is_finite()).unwrap_or(0.0);
     let unknown = i64::from(cost_usd.is_none());
+    // Turno sem duração medida não entra na média de latência (`timed_interactions`), em vez de puxá-la para zero.
+    let (duration, timed) = (duration_ms.unwrap_or(0) as i64, i64::from(duration_ms.is_some()));
     conn.execute(
         "INSERT INTO token_usage_by_provider (surface, provider, model, total_tokens, total_prompt_tokens, \
-            total_completion_tokens, total_cost_usd, unknown_cost_turns, total_interactions, first_used_at, last_used_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9, ?9) \
+            total_completion_tokens, total_cost_usd, unknown_cost_turns, total_interactions, first_used_at, last_used_at, \
+            total_duration_ms, timed_interactions) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9, ?9, ?10, ?11) \
          ON CONFLICT(surface, provider, model) DO UPDATE SET \
             total_tokens = total_tokens + ?4, total_prompt_tokens = total_prompt_tokens + ?5, \
             total_completion_tokens = total_completion_tokens + ?6, total_cost_usd = total_cost_usd + ?7, \
             unknown_cost_turns = unknown_cost_turns + ?8, total_interactions = total_interactions + 1, \
-            first_used_at = CASE WHEN first_used_at = 0 THEN ?9 ELSE first_used_at END, last_used_at = ?9",
-        params![surface, provider, model, total as i64, prompt as i64, completion as i64, cost, unknown, now_ms],
+            first_used_at = CASE WHEN first_used_at = 0 THEN ?9 ELSE first_used_at END, last_used_at = ?9, \
+            total_duration_ms = total_duration_ms + ?10, timed_interactions = timed_interactions + ?11",
+        params![surface, provider, model, total as i64, prompt as i64, completion as i64, cost, unknown, now_ms, duration, timed],
     )
     .map_err(|e| format!("falha ao gravar token_usage_by_provider: {e}"))?;
     Ok(())
@@ -138,18 +143,26 @@ pub(crate) fn record_embedding(provider: &str, model: &str, input_tokens: u64) {
     if cost.is_none() && provider == "openrouter" {
         refresh_openrouter_prices(app);
     }
-    record_tokens(app, "embeddings", provider, model, (input_tokens, 0, input_tokens), cost);
+    record_tokens(app, "embeddings", provider, model, (input_tokens, 0, input_tokens), cost, None);
 }
 
-/// `surface` identifica quem gastou o token: `"chat"`, `"vision"`, `"gamer-summary"` e
+/// `surface` identifica quem gastou o token: `"chat"`, `"background"`, `"subagent"`, `"vision"` e
 /// `"embeddings"` (ver `specs/10-observability.md`, "Custo").
 pub fn record(app: &AppHandle, surface: &str, provider: &str, model: &str, usage: &rig_core::completion::Usage, cost_usd: Option<f64>) {
-    // Contador não informado pelo provedor (`None`) conta zero, como o `u64` antigo da `rig-core` ≤ 0.42.
-    let (input, output, total) = (usage.input_tokens.unwrap_or(0), usage.output_tokens.unwrap_or(0), usage.total_tokens.unwrap_or(0));
-    record_tokens(app, surface, provider, model, (input, output, total), cost_usd);
+    record_tokens(app, surface, provider, model, usage_counts(usage), cost_usd, None);
 }
 
-fn record_tokens(app: &AppHandle, surface: &str, provider: &str, model: &str, (input, output, total): (u64, u64, u64), cost_usd: Option<f64>) {
+/// [`record`] com a duração do turno, que alimenta a latência média por papel no painel de uso.
+pub fn record_timed(app: &AppHandle, surface: &str, provider: &str, model: &str, usage: &rig_core::completion::Usage, cost_usd: Option<f64>, took: std::time::Duration) {
+    record_tokens(app, surface, provider, model, usage_counts(usage), cost_usd, Some(took.as_millis() as u64));
+}
+
+/// Contador não informado pelo provedor (`None`) conta zero, como o `u64` antigo da `rig-core` ≤ 0.42.
+fn usage_counts(usage: &rig_core::completion::Usage) -> (u64, u64, u64) {
+    (usage.input_tokens.unwrap_or(0), usage.output_tokens.unwrap_or(0), usage.total_tokens.unwrap_or(0))
+}
+
+fn record_tokens(app: &AppHandle, surface: &str, provider: &str, model: &str, (input, output, total): (u64, u64, u64), cost_usd: Option<f64>, duration_ms: Option<u64>) {
     let now_ms = now_ms();
     let (app, surface, provider, model) = (app.clone(), surface.to_string(), provider.to_string(), model.to_string());
     // Dois UPSERTs em SQLite no fim de todo turno: fora do worker async, e sem esperar — contabilidade
@@ -158,7 +171,7 @@ fn record_tokens(app: &AppHandle, surface: &str, provider: &str, model: &str, (i
         let result = super::telemetry::token_usage_db(&app).and_then(|db| {
             let conn = db.lock().unwrap_or_else(|e| e.into_inner());
             record_with(&conn, input, output, total, cost_usd, now_ms)?;
-            record_by_provider_with(&conn, &surface, &provider, &model, input, output, total, cost_usd, now_ms)
+            record_by_provider_with(&conn, &surface, &provider, &model, input, output, total, cost_usd, duration_ms, now_ms)
         });
         if let Err(error) = result {
             log::warn!("uso de tokens não registrado: {error}");
@@ -225,9 +238,9 @@ mod tests {
     #[test]
     fn breaks_down_usage_by_surface_provider_and_model_without_mixing_them() {
         let conn = conn();
-        record_by_provider_with(&conn, "chat", "ollama", "llama3.2", 100, 20, 0, Some(0.0), 1_000).unwrap();
-        record_by_provider_with(&conn, "chat", "ollama", "llama3.2", 50, 10, 0, Some(0.0), 2_000).unwrap();
-        record_by_provider_with(&conn, "chat", "google", "gemini-2.5-flash", 30, 5, 0, None, 3_000).unwrap();
+        record_by_provider_with(&conn, "chat", "ollama", "llama3.2", 100, 20, 0, Some(0.0), None, 1_000).unwrap();
+        record_by_provider_with(&conn, "chat", "ollama", "llama3.2", 50, 10, 0, Some(0.0), None, 2_000).unwrap();
+        record_by_provider_with(&conn, "chat", "google", "gemini-2.5-flash", 30, 5, 0, None, None, 3_000).unwrap();
 
         assert_eq!(provider_row(&conn, "chat", "ollama", "llama3.2"), (180, 2));
         assert_eq!(provider_row(&conn, "chat", "google", "gemini-2.5-flash"), (35, 1));
@@ -239,10 +252,28 @@ mod tests {
     fn record_with_and_record_by_provider_with_agree_on_the_same_turn() {
         let conn = conn();
         record_with(&conn, 100, 20, 0, Some(0.0), 1_000).unwrap();
-        record_by_provider_with(&conn, "chat", "ollama", "llama3.2", 100, 20, 0, Some(0.0), 1_000).unwrap();
+        record_by_provider_with(&conn, "chat", "ollama", "llama3.2", 100, 20, 0, Some(0.0), None, 1_000).unwrap();
 
         let total = super::super::telemetry::token_usage_get_with(&conn).unwrap();
         assert_eq!(total["totalTokens"], 120);
         assert_eq!(provider_row(&conn, "chat", "ollama", "llama3.2"), (120, 1));
+    }
+
+    /// O painel "por papel" mostra latência média só dos turnos medidos: um turno sem duração
+    /// (embedding, visão) não pode puxar a média do mesmo par para baixo.
+    #[test]
+    fn the_role_breakdown_averages_latency_over_timed_turns_only() {
+        let conn = conn();
+        record_by_provider_with(&conn, "subagent", "google", "gemini-3.5-flash", 100, 20, 0, None, Some(900), 1_000).unwrap();
+        record_by_provider_with(&conn, "subagent", "google", "gemini-3.5-flash", 100, 20, 0, None, Some(1_100), 2_000).unwrap();
+        record_by_provider_with(&conn, "subagent", "google", "gemini-3.5-flash", 10, 0, 0, None, None, 3_000).unwrap();
+        record_by_provider_with(&conn, "embeddings", "ollama", "nomic", 10, 0, 0, Some(0.0), None, 3_000).unwrap();
+
+        let roles = super::super::telemetry::token_usage_get_with(&conn).unwrap()["byRole"].clone();
+        let row = |surface: &str| roles.as_array().unwrap().iter().find(|r| r["surface"] == surface).cloned().unwrap();
+        assert_eq!(row("subagent")["avgLatencyMs"], 1_000);
+        assert_eq!(row("subagent")["interactions"], 3);
+        assert_eq!(row("subagent")["unknownCostTurns"], 3);
+        assert!(row("embeddings")["avgLatencyMs"].is_null(), "sem turno medido não há média, nunca zero");
     }
 }

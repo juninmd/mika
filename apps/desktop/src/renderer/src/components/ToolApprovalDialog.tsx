@@ -10,8 +10,12 @@ interface ToolApprovalDialogProps {
   toolCallId: string
   toolName: string
   args: Record<string, unknown>
+  /** Repeated one-time approvals of this action: promote "allow always" to a real button. */
+  suggestAlways?: boolean
+  /** A permanent denial can be stored for this call. */
+  canDenyAlways?: boolean
   onApprove: (scope: 'once' | 'session' | 'always') => void
-  onDeny: () => void
+  onDeny: (always?: boolean) => void
   /** Card position from the HUD layout: the bubble slot (under her chin / beside her head), never her face. */
   anchor?: { centerX: number; top: number }
 }
@@ -27,7 +31,16 @@ function cardPlacement(anchor?: { centerX: number; top: number }): React.CSSProp
   return { position: 'absolute', left, top: anchor.top, maxHeight: `calc(100vh - ${anchor.top + EDGE}px)` }
 }
 
-export function ToolApprovalDialog({ toolCallId, toolName, args, onApprove, onDeny, anchor }: ToolApprovalDialogProps) {
+export function ToolApprovalDialog({
+  toolCallId,
+  toolName,
+  args,
+  suggestAlways,
+  canDenyAlways,
+  onApprove,
+  onDeny,
+  anchor,
+}: ToolApprovalDialogProps) {
   const { t } = useI18n()
   const [countdown, setCountdown] = useState(TOOL_APPROVAL_COUNTDOWN_SECONDS)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
@@ -114,7 +127,7 @@ export function ToolApprovalDialog({ toolCallId, toolName, args, onApprove, onDe
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={onDeny}
+          onClick={() => onDeny()}
           aria-hidden="true"
         />
 
@@ -154,6 +167,22 @@ export function ToolApprovalDialog({ toolCallId, toolName, args, onApprove, onDe
 
           {argEntries.length > 0 && <ToolApprovalArgs argEntries={argEntries} />}
 
+          {suggestAlways && (
+            <div
+              data-testid="approval-suggest-always"
+              className="mt-4 flex items-center gap-3 rounded-lg border border-accent-rim bg-accent-soft px-3 py-2"
+            >
+              <p className="flex-1 text-caption text-text-main">{t('shell.approval.suggestAlways')}</p>
+              <button
+                type="button"
+                onClick={() => onApprove('always')}
+                className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-caption font-semibold text-bg-surface transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                {t('shell.approval.always')}
+              </button>
+            </div>
+          )}
+
           <div className="mt-6 flex items-center justify-center gap-2 text-caption text-text-muted">
             <ApprovalCountdownRing remaining={countdown} total={TOOL_APPROVAL_COUNTDOWN_SECONDS} />
             <p role="timer" aria-live="polite" className="tabular-nums">
@@ -165,7 +194,7 @@ export function ToolApprovalDialog({ toolCallId, toolName, args, onApprove, onDe
             <button
               ref={denyButtonRef}
               type="button"
-              onClick={onDeny}
+              onClick={() => onDeny()}
               className="flex-1 px-3 py-2 rounded-lg bg-danger text-white text-sm font-bold transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus shadow-sm shadow-danger/25"
             >
               {t('shell.approval.deny')}
@@ -188,14 +217,32 @@ export function ToolApprovalDialog({ toolCallId, toolName, args, onApprove, onDe
           </button>
 
           <div className="mt-3 text-center">
-            <button
-              type="button"
-              onClick={() => onApprove('always')}
-              className="rounded text-caption text-text-muted font-medium underline underline-offset-2 transition-colors duration-200 hover:text-text-main focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              title={t('shell.approval.alwaysHint')}
-            >
-              {t('shell.approval.always')}
-            </button>
+            {!suggestAlways && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onApprove('always')}
+                  className="rounded text-caption text-text-muted font-medium underline underline-offset-2 transition-colors duration-200 hover:text-text-main focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  title={t('shell.approval.alwaysHint')}
+                >
+                  {t('shell.approval.always')}
+                </button>
+                {canDenyAlways && (
+                  <span aria-hidden="true" className="mx-2 text-caption text-text-subtle">
+                    ·
+                  </span>
+                )}
+              </>
+            )}
+            {canDenyAlways && (
+              <button
+                type="button"
+                onClick={() => onDeny(true)}
+                className="rounded text-caption text-text-muted font-medium underline underline-offset-2 transition-colors duration-200 hover:text-text-main focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                {t('shell.approval.denyAlways')}
+              </button>
+            )}
           </div>
 
           <p className="mt-3 text-center text-caption text-text-subtle">{t('shell.approval.keys')}</p>

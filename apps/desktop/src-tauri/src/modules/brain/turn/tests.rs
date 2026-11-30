@@ -139,6 +139,14 @@ impl TurnObserver for CollectingObserver {
     }
 }
 
+/// As tools que os turnos deste arquivo oferecem: o turno só roda o que ofereceu.
+fn test_turn_tools() -> Vec<ToolDefinition> {
+    ["get_time_test_turn", "launch_once_test_turn", "panics_test_turn", "hangs_test_turn"]
+        .into_iter()
+        .map(|name| ToolDefinition::new(ToolName::new(name).unwrap(), "", json!({ "type": "object" })))
+        .collect()
+}
+
 async fn run(model: FakeModel, max_tool_steps: u32) -> (Result<TurnResult, TurnError>, CollectingObserver, TurnAbortHandle) {
     let (handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
@@ -147,7 +155,7 @@ async fn run(model: FakeModel, max_tool_steps: u32) -> (Result<TurnResult, TurnE
         "system".into(),
         vec![],
         "olá",
-        vec![],
+        test_turn_tools(),
         max_tool_steps,
         None,
         None,
@@ -352,6 +360,27 @@ async fn an_identical_tool_call_that_already_succeeded_in_the_turn_is_not_run_ag
     assert_eq!(runs.load(std::sync::atomic::Ordering::SeqCst), 1);
 }
 
+fn offered(names: &[&str]) -> Vec<String> {
+    names.iter().map(|name| name.to_string()).collect()
+}
+
+/// O que o turno OFERECE é o que ele pode rodar: um subagente só com `web` que emite `delegate`
+/// (página injetada, modelo alucinando) não roda a tool, mesmo ela existindo no registro.
+#[tokio::test]
+async fn a_tool_the_turn_did_not_offer_is_never_run() {
+    let runs = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    register_test_tool("not_offered_test_turn", Arc::new(CountingTool(Arc::clone(&runs))));
+    let call = rig_core::message::ToolCall::from_wire("t1", rig_core::message::ToolFunction::new(ToolName::new("not_offered_test_turn").unwrap(), json!({})));
+    let (_handle, signal) = TurnAbortHandle::new();
+    let observer = CollectingObserver::new();
+
+    let step = tool_step::run(&[call], &offered(&["web"]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+
+    assert_eq!(runs.load(Ordering::SeqCst), 0);
+    assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { ok: false, .. })));
+    assert_eq!(step.results.len(), 1, "o modelo recebe a recusa como resultado da chamada");
+}
+
 /// Desde a `rig-core` 0.43 uma call cortada no meio (teto de tokens) chega como os argumentos que deu
 /// para ler + `invalid_arguments`, e não como erro de stream: rodar a tool com esse prefixo faria uma
 /// ação pela metade. A tool não roda, e o modelo recebe a falha.
@@ -364,7 +393,7 @@ async fn a_tool_call_with_truncated_json_arguments_is_never_run() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[cut_off], &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+    let step = tool_step::run(&[cut_off], &offered(&["truncated_args_test_turn"]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
 
     assert_eq!(runs.load(Ordering::SeqCst), 0);
     assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { ok: false, .. })));
@@ -609,7 +638,7 @@ fn an_abort_during_the_failover_stays_an_abort() {
 #[test]
 fn a_served_failover_records_the_configured_pair_once() {
     let (provider, model) = ("failover-test-ok", "m-ok");
-    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false };
+    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false, failover_paid: false };
     let outcome = failover_outcome(Ok(served), provider, model, "google 503".into()).expect("socorro respondeu");
 
     assert!(outcome.served_by_failover);
@@ -623,7 +652,7 @@ fn a_served_failover_records_the_configured_pair_once() {
 #[test]
 fn a_zdr_policy_mismatch_never_counts_against_the_provider_health() {
     let (provider, model) = ("failover-test-zdr", "m-zdr");
-    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false };
+    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false, failover_paid: false };
     let reason = "HttpError: Invalid status code 404 Not Found with message: No endpoints found matching your data policy (Zero data retention).";
     let outcome = failover_outcome(Ok(served), provider, model, reason.into()).expect("socorro respondeu");
 
@@ -701,7 +730,7 @@ async fn user_refusals_never_block_the_tool() {
     let (_handle, signal) = TurnAbortHandle::new();
     for id in ["r1", "r2", "r3", "r4"] {
         let call = rig_core::message::ToolCall::from_wire(id, rig_core::message::ToolFunction::new(ToolName::new("refused_test_turn").unwrap(), json!({ "n": id })));
-        tool_step::run(&[call], &signal, &NullObserver, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+        tool_step::run(&[call], &offered(&["refused_test_turn"]), &signal, &NullObserver, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
     }
     assert!(!failure_tracker::failure_tracker().is_blocked("refused_test_turn"));
 }
@@ -1139,7 +1168,7 @@ async fn run_turn_ollama_raw_refuses_a_remote_endpoint_under_offline_mode_before
     store.set("apiKeys.ollamaBaseUrl", json!("http://ollama-remoto.invalid:11434")).unwrap();
 
     let (_handle, signal) = TurnAbortHandle::new();
-    let result = run_turn_ollama_raw(&store, Some("tarefa"), "oi", signal, &NullObserver).await;
+    let result = run_turn_ollama_raw(&store, None, RawTools::none(), Some("tarefa"), "oi", signal, &NullObserver).await;
 
     match result {
         Err(TurnError::Provider(message)) => assert!(message.contains("privacy.offlineMode")),
@@ -1165,7 +1194,7 @@ async fn the_stream_is_consumed_to_the_end_even_when_the_abort_handle_was_droppe
     let (handle, signal) = TurnAbortHandle::new();
     drop(handle);
     let observer = CollectingObserver::new();
-    let run = run_turn(model.model(), "system".into(), vec![], "olá", vec![], 6, None, None, None, signal, &observer);
+    let run = run_turn(model.model(), "system".into(), vec![], "olá", test_turn_tools(), 6, None, None, None, signal, &observer);
     let result = tokio::time::timeout(Duration::from_secs(5), run).await.expect("o laço não pode girar sem consumir o stream");
     assert_eq!(result.unwrap().text, "Oi, tudo bem?");
 }
@@ -1199,7 +1228,7 @@ async fn aborting_while_a_tool_hangs_ends_the_turn_instead_of_waiting_for_the_to
         handle.abort();
     });
 
-    let run = run_turn(model.model(), "system".into(), vec![], "olá", vec![], 6, None, None, None, signal, &observer);
+    let run = run_turn(model.model(), "system".into(), vec![], "olá", test_turn_tools(), 6, None, None, None, signal, &observer);
     let result = tokio::time::timeout(Duration::from_secs(5), run).await.expect("o abort tem de soltar o turno da tool travada");
 
     assert!(matches!(result, Err(TurnError::Aborted)), "{result:?}");
@@ -1242,7 +1271,7 @@ async fn a_tool_that_outlives_the_limit_fails_the_call_with_a_timeout() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[call], &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_millis(50)).await.expect("timeout é falha de tool, não do turno");
+    let step = tool_step::run(&[call], &offered(&["times_out_test_turn"]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_millis(50)).await.expect("timeout é falha de tool, não do turno");
 
     assert_eq!(step.executed, vec!["times_out_test_turn".to_string()]);
     let events = observer.events();

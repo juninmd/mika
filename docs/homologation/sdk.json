@@ -5,8 +5,8 @@
     "perfil": "contract"
   },
   "artefato": {
-    "commit": "203fa7221dc4d427636ab57b8c82ff22d35a5774+dirty",
-    "tree": "48789e85c1695b1a",
+    "commit": "87a3ac8ee337c02f2012de938b299065b9a4169e+dirty",
+    "tree": "5cfba44d75625ae4",
     "contract": "65d0586d5991ee80",
     "deps": {
       "zod": "catalog:"
@@ -16,7 +16,7 @@
   "ambiente": {
     "plataforma": "linux",
     "node": "v24.22.3",
-    "data": "2026-11-29"
+    "data": "2026-11-30"
   },
   "criterios": [
     {
@@ -27,7 +27,7 @@
     {
       "id": "vivo",
       "status": "ok",
-      "detail": "138 arquivo(s) fora do módulo o referenciam"
+      "detail": "141 arquivo(s) fora do módulo o referenciam"
     },
     {
       "id": "headless",

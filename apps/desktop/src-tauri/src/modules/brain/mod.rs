@@ -69,6 +69,7 @@ pub mod semantic_repeat;
 /// construção do cliente remoto inteira. Mesmo precedente de elevação de `persona` documentado
 /// acima, escopo igualmente contido: só este módulo ganhou alcance novo nesta rodada.
 pub(crate) mod llm_provider;
+pub(crate) mod model_route;
 pub mod ollama_warmup;
 pub(crate) mod persona;
 pub(crate) mod provider_params;
@@ -94,6 +95,11 @@ pub fn modules() -> Vec<Box<dyn NativeModule>> {
     tools::register_config_free_tools();
     settings::register();
     vec![]
+}
+
+/// O aviso de "terminei" de uma tarefa delegada em segundo plano fala pela janela do app.
+pub fn arm(app: &tauri::AppHandle) {
+    tools::delegate::arm(app);
 }
 
 /// A tool `web` precisa do `ConfigStore` do processo (gate `browser.enabled`) — chame da segunda

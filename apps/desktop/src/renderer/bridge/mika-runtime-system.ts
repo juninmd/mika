@@ -72,7 +72,13 @@ export function createSystemRuntimeApi(): SystemRuntimeApi {
       }>,
     resetTokenUsage: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.TokenUsageReset) as Promise<{ success: boolean }>,
     onToolApprovalRequest: (
-      callback: (payload: { toolCallId: string; toolName: string; args: Record<string, unknown> }) => void,
+      callback: (payload: {
+        toolCallId: string
+        toolName: string
+        args: Record<string, unknown>
+        suggestAlways?: boolean
+        canDenyAlways?: boolean
+      }) => void,
     ) => onChannel(DESKTOP_RENDERER_EVENT_CHANNELS.ToolApprovalRequest, callback),
     sendToolApprovalResponse: (toolCallId: string, approved: boolean, scope?: 'once' | 'session' | 'always') => {
       ipcRenderer.send(DESKTOP_SEND_CHANNELS.ToolApprovalResponse, { toolCallId, approved, scope })

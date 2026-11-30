@@ -141,7 +141,7 @@ pub struct ToolRegistry {
     /// Política do usuário (`brain.approveRiskyTools`/`autoApproveTools`) para o gate do LLM — ver
     /// `broker.rs`. `None` até o boot ligar ([`Self::bind_config`]): o gate então PERGUNTA.
     config: RwLock<Option<Arc<crate::config::store::ConfigStore>>>,
-    /// Chaves (`access::approval_grant_key`) que o usuário liberou com "Permitir nesta sessão".
+    /// Chaves (`grants::grant_keys`) que o usuário liberou com "Permitir nesta sessão".
     /// Só em memória, de propósito: gravar em `brain.autoApproveTools` (persistido) tornava o
     /// "só desta sessão" permanente. Só `ApprovalScope::Always` vai para o store.
     session_grants: RwLock<HashSet<String>>,
@@ -325,7 +325,7 @@ impl ToolRegistry {
             let tool_call_id = format!("tool-{clean_name}-{}", uuid::Uuid::new_v4());
             let decision = self
                 .approval_gate
-                .request_approval(ApprovalRequest { tool_call_id, tool_name: clean_name.clone(), args: args.clone() })
+                .request_approval(ApprovalRequest { tool_call_id, tool_name: clean_name.clone(), args: args.clone(), suggest_always: false, can_deny_always: false })
                 .await;
             if !decision.approved {
                 log::warn!("tool execution denied by approval gate: {clean_name}");

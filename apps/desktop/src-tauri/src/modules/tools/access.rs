@@ -132,18 +132,9 @@ pub fn is_llm_gated_call(name: &str, args: &Value) -> bool {
     }
 }
 
-/// Porte de `approvalGrantKey` (`approval-wrap.ts`): a chave que `brain.autoApproveTools` guarda.
-/// Tool com risco por ação grava `nome:acao`, para que aprovar `desktop:window` uma vez não
-/// aprove `desktop:launch` para sempre — a diferença inteira entre as duas.
-pub fn approval_grant_key(name: &str, args: &Value) -> String {
-    let clean_name = super::registry::ToolRegistry::normalize_name(name);
-    if action_scoped_risk(&clean_name, &Value::Null).is_none() {
-        return clean_name;
-    }
-    match args.get("action").and_then(Value::as_str) {
-        Some(action) => format!("{clean_name}:{action}"),
-        None => clean_name,
-    }
+/// O risco desta tool depende da AÇÃO pedida — a chave de concessão (`grants::grant_keys`) leva a ação.
+pub(super) fn has_action_scoped_risk(clean_name: &str) -> bool {
+    action_scoped_risk(clean_name, &Value::Null).is_some()
 }
 
 /// Porte de `assertToolListingAllowed`. Só a superfície; o catálogo em si não é filtrado por
@@ -253,18 +244,6 @@ mod tests {
         assert!(is_high_risk_call("steam", &json!({ "action": "library", "mode": "open" })));
         assert!(!is_high_risk_call("steam", &json!({ "action": "library", "mode": "list" })));
         assert!(!is_high_risk_call("steam", &json!({ "action": "achievements" })));
-    }
-
-    /// A chave de concessão é o que separa "aprovei ver a janela" de "aprovei executar binário".
-    /// Sem o sufixo de ação, um `scope: 'always'` em `desktop:window` liberaria `desktop:launch`
-    /// para sempre — escalada de privilégio por reuso de chave.
-    #[test]
-    fn the_grant_key_carries_the_action_for_action_scoped_tools() {
-        assert_eq!(approval_grant_key("desktop", &json!({ "action": "launch" })), "desktop:launch");
-        assert_eq!(approval_grant_key("desktop", &json!({ "action": "window" })), "desktop:window");
-        assert_eq!(approval_grant_key("clear_history", &json!({})), "clear_history");
-        // Sem `action` legível, cai para o nome — nunca para uma chave inventada.
-        assert_eq!(approval_grant_key("desktop", &json!({})), "desktop");
     }
 
     #[test]

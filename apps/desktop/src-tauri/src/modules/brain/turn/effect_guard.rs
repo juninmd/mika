@@ -138,7 +138,7 @@ mod tests {
     }
 
     fn turn(text: &str) -> Result<TurnResult, super::super::TurnError> {
-        Ok(TurnResult { text: text.into(), usage: rig_core::completion::Usage::new(), served_by_failover: false })
+        Ok(TurnResult { text: text.into(), usage: rig_core::completion::Usage::new(), served_by_failover: false, failover_paid: false })
     }
 
     /// Roda um turno sintético pelo guarda e devolve o que o observer de fora viu + o texto final.

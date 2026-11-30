@@ -60,6 +60,7 @@
 pub(crate) mod habits;
 mod launch;
 mod launch_target;
+pub(crate) use launch_target::launch_grant_target;
 mod process;
 mod tool;
 pub(crate) mod usage;

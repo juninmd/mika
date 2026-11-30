@@ -1905,7 +1905,6 @@ export type TranslationDict = {
   'settings.memory.panel.profileNamePlaceholder': string
   'settings.memory.panel.forgetProfileAriaLabel': string
   'settings.memory.panel.configTitle': string
-  'settings.memory.panel.autoApproveToolsPlaceholder': string
   'settings.memory.panel.loadPromptError': string
   'settings.memory.panel.lastPromptTitle': string
   'settings.memory.panel.viewButton': string
@@ -2813,8 +2812,6 @@ export type TranslationDict = {
   'settings.memory.config.lexicalRerankWeight.description': string
   'settings.memory.config.approveRiskyTools.label': string
   'settings.memory.config.approveRiskyTools.description': string
-  'settings.memory.config.autoApproveTools.label': string
-  'settings.memory.config.autoApproveTools.description': string
   'settings.memory.panel.dataTitle': string
   'settings.memory.panel.recordsActive': string
   'settings.memory.panel.recordsEmpty': string
@@ -3346,4 +3343,63 @@ export type TranslationDict = {
   'shell.tray.pauseSenses': string
   'shell.tray.statusPaused': string
   'shell.tray.statusResumed': string
+  'settings.tab.permissions': string
+  'settings.permissions.title': string
+  'settings.permissions.description': string
+  'settings.permissions.hero.asking': string
+  'settings.permissions.hero.notAsking': string
+  'settings.permissions.hero.allowed': string
+  'settings.permissions.hero.denied': string
+  'settings.permissions.anyTarget': string
+  'settings.permissions.wholeTool': string
+  'settings.permissions.since': string
+  'settings.permissions.allowed.title': string
+  'settings.permissions.allowed.description': string
+  'settings.permissions.allowed.empty': string
+  'settings.permissions.allowed.emptyHint': string
+  'settings.permissions.revoke': string
+  'settings.permissions.revokeAll': string
+  'settings.permissions.manual.label': string
+  'settings.permissions.manual.placeholder': string
+  'settings.permissions.denied.title': string
+  'settings.permissions.denied.description': string
+  'settings.permissions.denied.empty': string
+  'settings.permissions.unblock': string
+  'shell.approval.denyAlways': string
+  'settings.brain.field.autoDenyTools': string
+  'settings.brain.field.toolGrantTimes': string
+  'settings.llm.roles.header': string
+  'settings.llm.roles.description': string
+  'settings.llm.roles.sameAsChat': string
+  'settings.llm.roles.modelPlaceholder': string
+  'settings.llm.roles.backgroundDescription': string
+  'settings.llm.roles.subagentDescription': string
+  'settings.llm.roles.fallbackDescription': string
+  'settings.llm.roles.fallbackNone': string
+  'settings.llm.field.backgroundProvider.label': string
+  'settings.llm.field.backgroundModel.label': string
+  'settings.llm.field.subagentProvider.label': string
+  'settings.llm.field.subagentModel.label': string
+  'settings.llm.field.fallbackProvider.label': string
+  'settings.llm.panel.tokenUsage.byRole.title': string
+  'settings.llm.panel.tokenUsage.byRole.role': string
+  'settings.llm.panel.tokenUsage.byRole.model': string
+  'settings.llm.panel.tokenUsage.byRole.tokens': string
+  'settings.llm.panel.tokenUsage.byRole.cost': string
+  'settings.llm.panel.tokenUsage.byRole.latency': string
+  'settings.llm.panel.tokenUsage.byRole.turns': string
+  'settings.llm.panel.tokenUsage.byRole.unknownCost': string
+  'settings.llm.panel.tokenUsage.role.chat': string
+  'settings.llm.panel.tokenUsage.role.background': string
+  'settings.llm.panel.tokenUsage.role.subagent': string
+  'settings.llm.panel.tokenUsage.role.vision': string
+  'settings.llm.panel.tokenUsage.role.embeddings': string
+  'settings.brain.field.toolOnceApprovals': string
+  'shell.approval.suggestAlways': string
+  'settings.memory.review.title': string
+  'settings.memory.review.description': string
+  'settings.memory.review.accept': string
+  'settings.permissions.frequent.title': string
+  'settings.permissions.frequent.description': string
+  'settings.permissions.frequent.times': string
 } & PluralVariants

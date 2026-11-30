@@ -91,6 +91,8 @@ export function AppDialogs({
             toolCallId={approvalPending.toolCallId}
             toolName={approvalPending.toolName}
             args={approvalPending.args}
+            suggestAlways={approvalPending.suggestAlways}
+            canDenyAlways={approvalPending.canDenyAlways}
             onApprove={approve}
             onDeny={deny}
             anchor={approvalAnchor}

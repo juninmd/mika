@@ -1,3 +1,4 @@
+import type { TokenUsageRoleRow } from '@mika/sdk/contracts'
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { ConfirmButton, formatLocalDate, formatLocalNumber, GlassCard, GlassSection } from '@mika/sdk-ui/settings'
 import { Coins, Eraser, RefreshCw } from 'lucide-react'
@@ -6,6 +7,7 @@ import type { FeatureComponentProps } from '../../src/components/settings/featur
 import { useI18n } from '../../src/hooks/useI18n'
 import { useVisiblePolling } from '../../src/hooks/useVisiblePolling'
 import { getElectronApi } from '../../src/lib/shell-api'
+import { TokenUsageRoles } from './token-usage-roles'
 
 type TokenUsage = {
   totalTokens: number
@@ -19,6 +21,7 @@ type TokenUsage = {
   totalInteractions: number
   firstUsedAt: number
   lastUsedAt: number
+  byRole?: TokenUsageRoleRow[]
 }
 
 function sameStats(prev: TokenUsage | null, next: TokenUsage | null): boolean {
@@ -166,6 +169,8 @@ export function TokenUsagePanel(_props: FeatureComponentProps) {
                   : `${unknownTurns} ${t('settings.llm.panel.tokenUsage.unknownCostPlural')}`}
               </div>
             )}
+
+            <TokenUsageRoles rows={stats?.byRole ?? []} />
 
             {!hasData && (
               <div className="rounded-lg border border-border-subtle bg-surface-raise px-4 py-3 text-caption text-text-muted">

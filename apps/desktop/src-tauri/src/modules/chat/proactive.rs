@@ -216,7 +216,7 @@ async fn run_proactive_turn(
             observer.release();
             let (provider, model) = super::send::resolve_health_key(store);
             let cost = if result.served_by_failover {
-                Some(0.0)
+                (!result.failover_paid).then_some(0.0)
             } else {
                 crate::modules::token_usage::cost_for(app, &provider, &model, &result.usage)
             };

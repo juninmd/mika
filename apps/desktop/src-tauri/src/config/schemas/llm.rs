@@ -47,6 +47,8 @@ const PROVIDER_IDS: &[&str] = &[
     "openaiCompatible",
     "unsloth",
 ];
+/// Um papel pode não ter provedor próprio (`""`): herda o da conversa.
+const ROLE_PROVIDER_IDS: &[&str] = &["", "google", "openrouter", "ollama", "openaiCompatible", "unsloth"];
 /// Embeddings add `local` (in-process granite, `inference::embedder`): semantic memory with no server.
 const EMBEDDING_PROVIDER_IDS: &[&str] = &[
     "local",
@@ -108,6 +110,15 @@ fn llm() -> Namespace {
                     .control("text")
                     .helper("settings.llm.field.unslothModel.helperText"),
             ),
+            // Papéis (`brain::model_route`): vazio = o provedor/modelo da conversa.
+            choice("backgroundProvider", "", ROLE_PROVIDER_IDS)
+                .with_ui(FieldUi::new("settings.llm.field.backgroundProvider.label")),
+            text("backgroundModel", "").with_ui(FieldUi::new("settings.llm.field.backgroundModel.label")),
+            choice("subagentProvider", "", ROLE_PROVIDER_IDS)
+                .with_ui(FieldUi::new("settings.llm.field.subagentProvider.label")),
+            text("subagentModel", "").with_ui(FieldUi::new("settings.llm.field.subagentModel.label")),
+            choice("fallbackProvider", "", ROLE_PROVIDER_IDS)
+                .with_ui(FieldUi::new("settings.llm.field.fallbackProvider.label")),
             float_range("temperature", 0.7, 0.0, 2.0).with_ui(
                 FieldUi::new("settings.llm.field.temperature.label")
                     .described("settings.llm.field.temperature.description"),

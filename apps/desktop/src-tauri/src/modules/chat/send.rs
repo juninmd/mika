@@ -293,22 +293,25 @@ async fn run_chat_turn(
     // Trace id do turno inteiro: todo `log::` emitido enquanto esta future for retomada (em
     // qualquer worker thread) carrega o mesmo id em `LogRecord::trace_id` — ver `system::log_trace`.
     let trace_id = crate::modules::system::log_trace::new_id();
+    let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
         turn::run_turn_llm(&store, history_vec, &message, signal, &observer),
     )
     .await;
+    let turn_took = turn_started.elapsed();
     drop(turn_guard); // desregistra aqui; em panic/future descartada, o `Drop` faz o mesmo
 
     let response = match outcome {
         Ok(result) => {
-            // Failover é sempre para o Ollama local: custo zero, não o preço do par configurado.
+            // Failover para o Ollama local custa zero; para o provedor reserva (remoto) o custo é
+            // desconhecido — nunca o preço do par configurado, que não atendeu.
             let cost = if result.served_by_failover {
-                Some(0.0)
+                (!result.failover_paid).then_some(0.0)
             } else {
                 crate::modules::token_usage::cost_for(app, &health_provider, &health_model, &result.usage)
             };
-            crate::modules::token_usage::record(app, "chat", &health_provider, &health_model, &result.usage, cost);
+            crate::modules::token_usage::record_timed(app, "chat", &health_provider, &health_model, &result.usage, cost, turn_took);
             let context_window = crate::modules::llm::model_profile::effective_context_window(&store, &health_provider, &health_model).await;
             // `served_by_failover`: a resposta veio do Ollama de socorro, não do par CONFIGURADO —
             // `turn::run_turn_llm` já gravou a falha real dele antes do failover. Marcar
