@@ -25,6 +25,9 @@ const SettingsOverviewDeck = lazy(() =>
   import('./SettingsOverviewDeck').then((m) => ({ default: m.SettingsOverviewDeck })),
 )
 const SkinPanel = lazy(() => import('./skin/SkinPanel').then((m) => ({ default: m.SkinPanel })))
+const ToolPermissionsPanel = lazy(() =>
+  import('./ToolPermissionsPanel').then((m) => ({ default: m.ToolPermissionsPanel })),
+)
 const ToolsMcpPanel = lazy(() => import('./ToolsMcpPanel').then((m) => ({ default: m.ToolsMcpPanel })))
 const UpdatePanel = lazy(() => import('./UpdatePanel').then((m) => ({ default: m.UpdatePanel })))
 
@@ -70,6 +73,10 @@ function renderBuiltInTab(ctrl: Ctrl): ReactElement | null {
 
   if (ctrl.activeTabId === 'tools-mcp') {
     return <ToolsMcpPanel config={ctrl.config} onSelectTab={ctrl.setActiveTab} />
+  }
+
+  if (ctrl.activeTabId === 'permissions') {
+    return <ToolPermissionsPanel config={ctrl.config} onSave={ctrl.saveSetting} />
   }
 
   if (ctrl.activeTabId === 'overview') {

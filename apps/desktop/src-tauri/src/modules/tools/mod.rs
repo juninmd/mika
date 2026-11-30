@@ -183,6 +183,7 @@
 mod access;
 mod approval;
 mod catalog;
+mod grants;
 mod native;
 pub mod outcome;
 mod registry;
@@ -194,7 +195,7 @@ mod window_approval;
 // seus tipos) seguem sem reexport — ninguém fora de `modules/tools/` precisa nomeá-los ainda; quem
 // instala o handler real só precisa de `WindowApprovalHandler` (abaixo), que já implementa o trait
 // por baixo. `WindowApprovalHandler` é o handler real, instalado no boot — ver o parágrafo acima.
-pub use registry::{registry, ToolDefinition, ToolHandler, ToolOrigin};
+pub use registry::{registry, ToolDefinition, ToolHandler, ToolOrigin, ToolRegistry};
 // `WindowApprovalHandler` NÃO é reexportado: quem instala chama `install_approval_handler`, que
 // faz as duas metades (registro + alcance para `resolve`). Expor o construtor ao lado convidaria a
 // instalar pela metade de novo — e essa metade some sem erro nenhum, só com o clique do usuário

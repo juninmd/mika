@@ -46,6 +46,9 @@ fn memory() -> Namespace {
                 FieldUi::new("settings.memory.field.episodicListLimit.label")
                     .described("settings.memory.field.episodicListLimit.description"),
             ),
+            // Quando o usuário aceitou a última revisão semanal de fatos (epoch ms); 0 = nunca.
+            // Teto no ano 2100: um relógio maluco não grava uma data que esconderia toda revisão futura.
+            int_range("reviewedAt", 0, 0, 4_102_444_800_000).with_ui(FieldUi::new("settings.memory.review.title")),
         ],
     }
 }

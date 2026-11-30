@@ -34,6 +34,7 @@ mod collaboration;
 mod collaboration_history;
 mod collaboration_session;
 mod content;
+pub(crate) mod delegate;
 mod match_effect;
 mod memory_console;
 mod prompts;
@@ -85,6 +86,11 @@ pub(super) fn register_config_bound_tools(store: Arc<ConfigStore>, chat_db_path:
     registry.register(
         definition("content", content::DESCRIPTION, content::schema()),
         Arc::new(content::ContentHandler::new(Arc::clone(&store), chat_db_path.clone())),
+    );
+
+    registry.register(
+        definition("delegate", delegate::DESCRIPTION, delegate::schema()),
+        Arc::new(delegate::DelegateHandler::new(Arc::clone(&store))),
     );
 
     registry.register(

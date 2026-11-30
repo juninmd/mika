@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { FeatureComponentProps } from '../../src/components/settings/feature-components'
 import { useI18n } from '../../src/hooks/useI18n'
 import { getElectronApi } from '../../src/lib/shell-api'
-import { MemoryAutonomyControls, MemoryRetrievalControls } from './memory-config-controls'
+import { MemoryRetrievalControls } from './memory-config-controls'
 import {
   type EpisodicMemory,
   ErrorNote,
@@ -42,7 +42,6 @@ export function MemoryConfigSection({ config, onSave }: MemoryPanelProps) {
     <GlassSection title={t('settings.memory.panel.configTitle')} icon={SlidersHorizontal} collapsible defaultCollapsed>
       <div className="space-y-4">
         <MemoryRetrievalControls config={config} onSave={onSave} />
-        <MemoryAutonomyControls config={config} onSave={onSave} />
         <MemoryStorageControls config={config} onSave={onSave} />
       </div>
     </GlassSection>

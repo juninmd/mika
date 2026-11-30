@@ -16,6 +16,7 @@ import { LlmParamsCard } from './llm-params-card'
 import { LLMPromptValidationPanel } from './llm-prompt-validation-panel'
 import { LlmProviderCard } from './llm-provider-card'
 import type { LlmConnectionProps } from './llm-providers'
+import { LlmRolesCard } from './llm-roles-card'
 import { modelParamLimits } from './model-param-limits'
 import { OllamaModelDownload } from './ollama-model-download'
 import { useLlmStatus } from './use-llm-status'
@@ -178,6 +179,8 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
           numSave={numSave}
           boolSave={boolSave}
         />
+
+        <LlmRolesCard t={t} config={rawCfg} onSave={doSave} />
 
         <LLMPromptValidationPanel />
       </BentoGrid>

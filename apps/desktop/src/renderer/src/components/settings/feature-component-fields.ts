@@ -2,6 +2,13 @@ import { PROFILE_COMPONENT_HANDLED_FIELDS } from './feature-component-fields-pro
 import { VOICE_COMPONENT_HANDLED_FIELDS } from './feature-component-fields-voice'
 
 export const FEATURE_COMPONENT_HANDLED_FIELDS = {
+  ToolPermissionsPanel: [
+    'brain.approveRiskyTools',
+    'brain.autoApproveTools',
+    'brain.autoDenyTools',
+    'brain.toolGrantTimes',
+    'brain.toolOnceApprovals',
+  ],
   DecisionPanel: [
     'vision.decisionEnabled',
     'vision.decisionProvider',
@@ -55,6 +62,11 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'llm.enableThinking',
     'llm.thinkingMaxTokens',
     'llm.systemPrompt',
+    'llm.backgroundProvider',
+    'llm.backgroundModel',
+    'llm.subagentProvider',
+    'llm.subagentModel',
+    'llm.fallbackProvider',
 
     'apiKeys.googleAI',
     'apiKeys.openrouter',
@@ -92,13 +104,12 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'brain.ragTopK',
     'brain.minSimilarity',
     'brain.lexicalRerankWeight',
-    'brain.approveRiskyTools',
-    'brain.autoApproveTools',
     'memory.enabled',
     'memory.backend',
     'memory.shortTermTtlHours',
     'memory.longTermTtlDays',
     'memory.episodicListLimit',
+    'memory.reviewedAt',
   ],
   ...PROFILE_COMPONENT_HANDLED_FIELDS,
   VisionSettingsPanel: [

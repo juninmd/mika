@@ -223,7 +223,8 @@ async fn test_voice_connection(store: &ConfigStore, cache_dir: &Path, tab_id: Op
 /// recusando com a conversa já rodando em Gemini. É o mesmo defeito que o botão de STT teve nesta
 /// rodada: **o teste de uma feature envelhece separado dela.**
 ///
-/// Chama `run_turn_llm_raw`, que resolve o provedor pelo MESMO caminho da conversa. Se esta tela
+/// Chama `run_turn_llm_raw_family` na família `Chat`, que resolve provedor e modelo pelo MESMO
+/// caminho da conversa (a família `Background` iria para o modelo do papel de fundo). Se esta tela
 /// resolvesse por conta própria, o botão poderia dar verde num provedor que o chat não usa.
 async fn test_llm_connection(store: &ConfigStore, prompt: Option<&str>, transient: &Value) -> Value {
     let provider = cfg_str(transient, store, "llm.provider").or_else(|| cfg_str(transient, store, "provider")).unwrap_or_else(|| "ollama".to_string());
@@ -235,7 +236,7 @@ async fn test_llm_connection(store: &ConfigStore, prompt: Option<&str>, transien
     let (_handle, signal) = TurnAbortHandle::new();
 
     // Primeiro plano: o botão do usuário não entra na fila atrás de visão/reflexão/aprendizado.
-    match turn::run_as_foreground(turn::run_turn_llm_raw(store, None, user_content, signal, &NullObserver)).await {
+    match turn::run_as_foreground(turn::run_turn_llm_raw_family(turn::PromptFamily::Chat, store, None, user_content, signal, &NullObserver)).await {
         Ok(result) => {
             let normalized = result.text.trim().to_string();
             if !has_custom_prompt && !normalized.to_uppercase().contains("MIKA_OK") {

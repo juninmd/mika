@@ -11,6 +11,10 @@ export interface PendingApproval {
   toolCallId: string
   toolName: string
   args: Record<string, unknown>
+  /** Backend saw repeated one-time approvals of this exact action. */
+  suggestAlways?: boolean
+  /** The backend can store a permanent denial for this call; without it the control is not offered. */
+  canDenyAlways?: boolean
 }
 
 export type ApprovalScope = 'once' | 'session' | 'always'
@@ -18,7 +22,8 @@ export type ApprovalScope = 'once' | 'session' | 'always'
 export function useToolApprovalGate(): {
   pending: PendingApproval | null
   approve: (scope?: ApprovalScope) => void
-  deny: () => void
+  /** `always === true` also blocks this exact action from now on (no further dialogs). */
+  deny: (always?: boolean) => void
 } {
   const [pending, setPending] = useState<PendingApproval | null>(null)
   const queueRef = useRef<PendingApproval[]>([])
@@ -55,6 +60,8 @@ export function useToolApprovalGate(): {
             toolCallId: payload.toolCallId,
             toolName: payload.toolName,
             args: payload.args,
+            suggestAlways: payload.suggestAlways === true,
+            canDenyAlways: payload.canDenyAlways === true,
           })
         })
       }
@@ -92,7 +99,11 @@ export function useToolApprovalGate(): {
 
   const approve = useCallback((scope: ApprovalScope = 'once') => sendResponse(true, scope), [sendResponse])
 
-  const deny = useCallback(() => sendResponse(false), [sendResponse])
+  // A click handler passes its event here: only a literal `true` means "never again".
+  const deny = useCallback(
+    (always?: boolean) => sendResponse(false, always === true ? 'always' : 'once'),
+    [sendResponse],
+  )
 
   return {
     pending,

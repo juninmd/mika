@@ -2,7 +2,7 @@ import { BentoGrid, GlassCard } from '@mika/sdk-ui/settings'
 import { Database, Download, Loader2 } from 'lucide-react'
 import { PASSENGER_PATH } from '../../src/components/hud/PassengerChip'
 import type { FeatureComponentProps } from '../../src/components/settings/feature-components'
-import { configBool } from '../../src/components/settings/settings-utils'
+import { configBool, configNum } from '../../src/components/settings/settings-utils'
 import { useConfigFlag } from '../../src/hooks/useConfigFlag'
 import { useI18n } from '../../src/hooks/useI18n'
 import { MemoryHero } from './memory-hero'
@@ -17,6 +17,8 @@ import {
   WriteBlockedNote,
 } from './memory-panel-cards'
 import { MemoryConfigSection, PromptTraceSection } from './memory-panel-sections'
+import { factsToReview } from './memory-review'
+import { MemoryReviewCard } from './memory-review-card'
 import { useMemoryConsole } from './use-memory-console'
 
 type MemoryPanelProps = Pick<FeatureComponentProps, 'config' | 'onSave'>
@@ -64,6 +66,7 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
   const passenger = useConfigFlag(PASSENGER_PATH, false)
   const recordingOff = !configBool(config, 'memory.enabled', true)
   const writeBlocked = passenger || recordingOff
+  const reviewFacts = factsToReview(facts, configNum(config, 'memory.reviewedAt', 0), Date.now())
 
   return (
     <div className="space-y-4">
@@ -136,6 +139,14 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
                 {t('settings.memory.panel.loadingMemories')}
               </div>
             )}
+
+            <MemoryReviewCard
+              facts={reviewFacts}
+              onDelete={(id) => void deleteFact(id)}
+              onUpdate={updateFact}
+              onAccept={() => void onSave('memory.reviewedAt', Date.now())}
+              writeBlocked={writeBlocked}
+            />
 
             <EpisodicCard
               memories={episodic}

@@ -119,6 +119,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
             None
         }
     };
+    brain::arm(app);
     brain::register(Arc::clone(&store), chat_db_path);
     features::mood::register(Arc::clone(&store));
     // Quem conta ao usuário que a afinidade subiu. `persistence.rs` publica

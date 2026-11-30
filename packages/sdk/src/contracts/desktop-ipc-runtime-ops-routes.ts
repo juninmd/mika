@@ -97,6 +97,21 @@ export const DESKTOP_RUNTIME_OPS_ROUTES = {
       totalInteractions: z.number().int().nonnegative(),
       firstUsedAt: z.number(),
       lastUsedAt: z.number(),
+      byRole: z
+        .array(
+          z.object({
+            surface: z.string(),
+            provider: z.string(),
+            model: z.string(),
+            totalTokens: z.number().nonnegative(),
+            totalCostUsd: z.number().nonnegative(),
+            unknownCostTurns: z.number().int().nonnegative(),
+            interactions: z.number().int().nonnegative(),
+            avgLatencyMs: z.number().nonnegative().nullable(),
+            lastUsedAt: z.number(),
+          }),
+        )
+        .optional(),
     }),
   },
   tokenUsageReset: {

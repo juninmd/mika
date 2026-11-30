@@ -25,6 +25,7 @@ pub(super) struct ToolStep {
 /// em vez de repetir o efeito colateral.
 pub(super) async fn run(
     tool_calls: &[ToolCall],
+    offered: &[String],
     abort: &TurnAbortSignal,
     observer: &dyn TurnObserver,
     succeeded: &mut HashMap<String, Value>,
@@ -50,6 +51,9 @@ pub(super) async fn run(
             // Argumentos que não são JSON válido (resposta cortada pelo teto de tokens, por exemplo)
             // chegam aqui só como o PREFIXO que deu para ler: rodar a tool com isso executaria uma
             // ação pela metade. O modelo recebe o erro e pode refazer a chamada.
+            // Só roda o que este turno ofereceu: o registro tem tools que um subagente (ou um turno
+            // sem tools) nunca recebeu, e o nome vem do modelo.
+            None if !was_offered(offered, &name) => Err("this tool is not available in this turn; nothing was run".to_string()),
             None if tool_call.function.invalid_arguments.is_some() => Err("tool arguments were not valid JSON (the call was cut off); nothing was run".to_string()),
             None => match execute_observing_abort(&name, arguments, abort, limit).await {
                 Some(outcome) => outcome,
@@ -73,6 +77,12 @@ pub(super) async fn run(
         step.executed.push(name);
     }
     Ok(step)
+}
+
+fn was_offered(offered: &[String], name: &str) -> bool {
+    let normalize = crate::modules::tools::ToolRegistry::normalize_name;
+    let wanted = normalize(name);
+    offered.iter().any(|candidate| normalize(candidate) == wanted)
 }
 
 /// Executa a tool numa task própria e espera por ela, pelo abort e pelo teto. `None` = abortado.

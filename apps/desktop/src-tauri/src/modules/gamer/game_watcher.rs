@@ -14,7 +14,6 @@
 //! barramento de eventos; este watcher não assina bus nenhum — segura `Arc<SessionMemory>`/
 //! `Arc<ConfigStore>` desde a CONSTRUÇÃO, antes do `tokio::spawn` em [`spawn_watcher`].
 
-use crate::config::schemas::llm_defaults;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -34,30 +33,9 @@ const MIN_INTERVAL_SECONDS: u64 = 10;
 /// A biblioteca Steam (um `appmanifest_*.acf` por jogo instalado, em cada biblioteca) era relida do
 /// disco a cada passada. Jogo instalado agora aparece em até este tempo.
 const STEAM_LIBRARY_TTL: Duration = Duration::from_secs(5 * 60);
-/// O default compartilhado (`llm_defaults`), só para rotular `token_usage::record` com o modelo real
-/// quando nenhum foi configurado.
-const OLLAMA_DEFAULT_MODEL: &str = llm_defaults::OLLAMA_MODEL;
-
-/// Mesma ordem de `resolve_ollama_config` (`brain/turn.rs`, privado): `llm.ollamaModel`, depois
-/// `llm.model`, depois o default — só para o rótulo de `token_usage::record`, nunca para resolver o
-/// provedor de verdade (isso é `run_turn_ollama_raw` que já faz, dentro de `summarize_with_llm`).
-fn resolved_ollama_model(store: &ConfigStore) -> String {
-    let get_str = |path: &str| store.get(path).and_then(|v| v.as_str().map(str::to_string)).filter(|s| !s.is_empty());
-    get_str("llm.ollamaModel").or_else(|| get_str("llm.model")).unwrap_or_else(|| OLLAMA_DEFAULT_MODEL.to_string())
-}
-
 pub struct GameWatcher {
     session_memory: Arc<SessionMemory>,
     config: Arc<ConfigStore>,
-    /// Só para `token_usage::record` em [`Self::spawn_llm_summary`] — o resumo de sessão é o único
-    /// turno de LLM real que este módulo dispara, e `token_usage::record` pede `&AppHandle` (mesmo
-    /// motivo de `chat/send.rs`/`vision/watcher.rs`: `telemetry::token_usage_db(app)` resolve o
-    /// caminho do SQLite na primeira chamada do processo). `Option` (não `AppHandle` puro) pelo mesmo
-    /// motivo de `vision::watcher::run_tick` — `AppHandle<Wry>` (produção) e `AppHandle<MockRuntime>`
-    /// (`tauri::test::mock_app()`) não compilam juntos, então os testes deste arquivo constroem
-    /// `GameWatcher` sem app nenhum e nunca gravam uso de token, sem precisar montar um app Tauri
-    /// real para testar o resto do watcher.
-    app: Option<AppHandle>,
     last_game_name: Mutex<Option<String>>,
     /// Porte de `lastGameProcess` — alimenta a graça de `handleNoGame` em [`Self::apply`].
     last_game_process: Mutex<Option<String>>,
@@ -69,11 +47,10 @@ pub struct GameWatcher {
 }
 
 impl GameWatcher {
-    pub fn new(session_memory: Arc<SessionMemory>, config: Arc<ConfigStore>, app: Option<AppHandle>) -> Self {
+    pub fn new(session_memory: Arc<SessionMemory>, config: Arc<ConfigStore>) -> Self {
         Self {
             session_memory,
             config,
-            app,
             last_game_name: Mutex::new(None),
             last_game_process: Mutex::new(None),
             ticking: AtomicBool::new(false),
@@ -212,18 +189,10 @@ impl GameWatcher {
     fn spawn_llm_summary(&self, session: GameSession) {
         let session_memory = Arc::clone(&self.session_memory);
         let config = Arc::clone(&self.config);
-        let app = self.app.clone();
         tauri::async_runtime::spawn(async move {
             let (_handle, signal) = crate::modules::brain::turn::TurnAbortHandle::new();
             let llm_result = super::session_memory::summarize_with_llm(&config, &session, signal).await;
-            // `token_usage::record` (specs/10-observability.md, "Custo"): este é o único turno de
-            // LLM real que este módulo dispara — antes desta rodada ficava invisível ao painel de
-            // custo mesmo gastando tokens de verdade. Grava ANTES de decidir o texto final: o gasto
-            // aconteceu independente do resumo vir vazio ou não.
-            if let (Ok((_, usage)), Some(app)) = (&llm_result, &app) {
-                let model = resolved_ollama_model(&config);
-                crate::modules::token_usage::record(app, "gamer-summary", "ollama", &model, usage, Some(0.0));
-            }
+            // O gasto deste turno é gravado pelo próprio `run_turn_llm_raw`, no papel `background`.
             let text_result = llm_result.map(|(summary, _)| summary);
             if let Ok(summary) = &text_result {
                 if !summary.is_empty() {
@@ -304,9 +273,8 @@ fn final_session_summary(llm_result: Result<String, String>, fallback: &str) -> 
 pub fn spawn_watcher(
     session_memory: Arc<SessionMemory>,
     config: Arc<ConfigStore>,
-    app: AppHandle,
 ) -> tauri::async_runtime::JoinHandle<()> {
-    let watcher = Arc::new(GameWatcher::new(session_memory, config, Some(app)));
+    let watcher = Arc::new(GameWatcher::new(session_memory, config));
     // `tauri::async_runtime::spawn`, NUNCA `tokio::spawn`: [`start`] é chamada de
     // `modules::register_config_bound_tools`, e essa roda em `lib.rs::setup` — FORA do contexto do
     // reator. `tokio::spawn` ali panica com "there is no reactor running" e o app morre em exit 101
@@ -340,7 +308,7 @@ pub fn start(
     let session_memory = Arc::new(SessionMemory::new(db));
     super::register_session_tools(Arc::clone(&session_memory), Arc::clone(&config));
     super::daily_summary::spawn_moment_recorder(Arc::clone(&session_memory), Arc::clone(&config));
-    let handle = spawn_watcher(session_memory.clone(), config, app.clone());
+    let handle = spawn_watcher(session_memory.clone(), config);
     Ok((session_memory, handle))
 }
 
@@ -382,10 +350,6 @@ mod tests {
                     boolean("sessionSummaryEnabled", true),
                 ],
             },
-            // Só para `resolved_ollama_model_falls_back_to_the_same_default_as_chat` — o rótulo do
-            // resumo de sessão em `token_usage::record` lê os mesmos dois campos que
-            // `brain::turn::resolve_ollama_config` já lê para a conversa.
-            Namespace { name: "llm", fields: vec![text("model", ""), text("ollamaModel", "")] },
         ]);
         (ConfigStore::open(&dir.0, schema).unwrap(), dir)
     }
@@ -398,23 +362,7 @@ mod tests {
     fn watcher(enabled: bool) -> (GameWatcher, TempDir) {
         let (store, dir) = config_store(enabled);
         let sm = Arc::new(SessionMemory::new(SessionDb::open_in_memory().unwrap()));
-        (GameWatcher::new(sm, Arc::new(store), None), dir)
-    }
-
-    /// Rótulo de `token_usage::record` (10-observability.md, "Custo") para o resumo de sessão: sem
-    /// `llm.ollamaModel`/`llm.model` configurado, cai no MESMO default de
-    /// `brain::turn::resolve_ollama_config` — os dois nunca podem divergir, senão o painel de custo
-    /// rotula um modelo que a conversa nunca usou.
-    #[test]
-    fn resolved_ollama_model_falls_back_to_the_same_default_as_chat() {
-        let (store, _dir) = config_store(true);
-        assert_eq!(resolved_ollama_model(&store), OLLAMA_DEFAULT_MODEL);
-
-        store.set("llm.model", serde_json::json!("mistral")).unwrap();
-        assert_eq!(resolved_ollama_model(&store), "mistral");
-
-        store.set("llm.ollamaModel", serde_json::json!("qwen3")).unwrap();
-        assert_eq!(resolved_ollama_model(&store), "qwen3", "ollamaModel vence sobre o llm.model genérico");
+        (GameWatcher::new(sm, Arc::new(store)), dir)
     }
 
     /// Um panic no meio da passada não pode deixar `ticking` preso em `true`: o watcher nunca mais
@@ -588,7 +536,7 @@ mod tests {
         }]);
         let store = ConfigStore::open(&dir.0, schema).unwrap();
         let sm = Arc::new(SessionMemory::new(SessionDb::open_in_memory().unwrap()));
-        let w = GameWatcher::new(sm, Arc::new(store), None);
+        let w = GameWatcher::new(sm, Arc::new(store));
         assert!(w.interval_seconds() >= MIN_INTERVAL_SECONDS);
     }
 

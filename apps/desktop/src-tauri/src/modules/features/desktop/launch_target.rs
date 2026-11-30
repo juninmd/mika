@@ -159,6 +159,24 @@ pub(super) fn resolve_launch_target(raw: &str, is_windows: bool) -> Option<Launc
     known_app(raw.trim(), is_windows).map(|command| LaunchTarget::App(command.to_string()))
 }
 
+/// Identidade estável de um alvo de `launch` para a chave de permissão: o executável resolvido ou
+/// `site:` + host do site. O prefixo separa os dois mundos ("sempre" para o app `steam` não libera
+/// `http://steam/`), e esquema fora de https e porta entram na chave: `http://x:8080` não herda a
+/// concessão de `https://x`. `None` quando o alvo não resolve — o `launch` também o recusaria.
+pub(crate) fn launch_grant_target(raw: &str) -> Option<String> {
+    match resolve_launch_target(raw, cfg!(windows))? {
+        LaunchTarget::App(command) => Some(command.to_ascii_lowercase()),
+        LaunchTarget::Url(url) => {
+            let url = url::Url::parse(&url).ok()?;
+            let host = url.host_str()?.to_ascii_lowercase();
+            let host = host.strip_prefix("www.").unwrap_or(&host);
+            let scheme = if url.scheme() == "https" { String::new() } else { format!("{}://", url.scheme()) };
+            let port = url.port().map(|port| format!(":{port}")).unwrap_or_default();
+            Some(format!("site:{scheme}{host}{port}"))
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

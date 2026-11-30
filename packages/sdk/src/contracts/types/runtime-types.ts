@@ -36,6 +36,21 @@ export interface TokenUsageStats {
   totalInteractions: number
   firstUsedAt: number
   lastUsedAt: number
+
+  byRole?: TokenUsageRoleRow[]
+}
+
+export interface TokenUsageRoleRow {
+  surface: string
+  provider: string
+  model: string
+  totalTokens: number
+  totalCostUsd: number
+  unknownCostTurns: number
+  interactions: number
+
+  avgLatencyMs: number | null
+  lastUsedAt: number
 }
 
 export interface ChatAttachment {

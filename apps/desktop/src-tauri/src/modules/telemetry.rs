@@ -219,6 +219,7 @@ fn default_token_usage() -> Value {
         "totalInteractions": 0,
         "firstUsedAt": 0,
         "lastUsedAt": 0,
+        "byRole": [],
     })
 }
 
@@ -240,13 +241,48 @@ pub(super) fn token_usage_get_with(conn: &Connection) -> Result<Value, String> {
         },
     );
 
-    match row {
-        Ok(stats) => Ok(stats),
+    let mut stats = match row {
+        Ok(stats) => stats,
         // Sem linha ainda = app novo ou nunca usou tokens: mesmos defaults de
         // `getDefaultStats()` no TypeScript, sem gravar nada.
-        Err(rusqlite::Error::QueryReturnedNoRows) => Ok(default_token_usage()),
-        Err(e) => Err(format!("falha ao ler token_usage: {e}")),
-    }
+        Err(rusqlite::Error::QueryReturnedNoRows) => default_token_usage(),
+        Err(e) => return Err(format!("falha ao ler token_usage: {e}")),
+    };
+    stats["byRole"] = Value::Array(token_usage_by_role(conn)?);
+    Ok(stats)
+}
+
+/// Teto de linhas da quebra por papel: a chave inclui o modelo, e quem troca de modelo toda semana
+/// não pode fazer a resposta crescer sem limite.
+const ROLE_ROWS_LIMIT: i64 = 30;
+
+/// Uma linha por papel (`surface`) + provedor + modelo, as mais gastonas primeiro. `avgLatencyMs`
+/// é `null` quando nenhum turno do par teve duração medida.
+fn token_usage_by_role(conn: &Connection) -> Result<Vec<Value>, String> {
+    let mut statement = conn
+        .prepare(
+            "SELECT surface, provider, model, total_tokens, total_cost_usd, unknown_cost_turns, total_interactions, \
+                total_duration_ms, timed_interactions, last_used_at \
+             FROM token_usage_by_provider ORDER BY total_tokens DESC, last_used_at DESC LIMIT ?1",
+        )
+        .map_err(|e| format!("falha ao ler token_usage_by_provider: {e}"))?;
+    let rows = statement
+        .query_map([ROLE_ROWS_LIMIT], |row| {
+            let (duration, timed): (i64, i64) = (row.get(7)?, row.get(8)?);
+            Ok(json!({
+                "surface": row.get::<_, String>(0)?,
+                "provider": row.get::<_, String>(1)?,
+                "model": row.get::<_, String>(2)?,
+                "totalTokens": row.get::<_, i64>(3)?,
+                "totalCostUsd": row.get::<_, f64>(4)?,
+                "unknownCostTurns": row.get::<_, i64>(5)?,
+                "interactions": row.get::<_, i64>(6)?,
+                "avgLatencyMs": (timed > 0).then(|| duration / timed),
+                "lastUsedAt": row.get::<_, i64>(9)?,
+            }))
+        })
+        .map_err(|e| format!("falha ao ler token_usage_by_provider: {e}"))?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(|e| format!("falha ao ler token_usage_by_provider: {e}"))
 }
 
 fn token_usage_reset_with(conn: &Connection) -> Result<Value, String> {
@@ -261,6 +297,8 @@ fn token_usage_reset_with(conn: &Connection) -> Result<Value, String> {
         [],
     )
     .map_err(|e| format!("falha ao resetar token_usage: {e}"))?;
+    // A quebra por papel é a mesma conta vista de outro ângulo: zera junto, senão sobra maior que o total.
+    conn.execute("DELETE FROM token_usage_by_provider", []).map_err(|e| format!("falha ao resetar token_usage_by_provider: {e}"))?;
 
     Ok(json!({ "success": true }))
 }
@@ -271,7 +309,7 @@ fn token_usage_reset_with(conn: &Connection) -> Result<Value, String> {
 /// intacto e a migração é reversível com um `DROP TABLE token_usage_by_provider` sem perda alguma
 /// do total já gravado.
 pub(super) fn create_token_usage_table(conn: &Connection) -> Result<(), String> {
-    super::sqlite_migrate::migrate(conn, &[TOKEN_USAGE_MIGRATION_1, TOKEN_USAGE_MIGRATION_2]).map_err(|e| format!("token_usage.db: {e}"))
+    super::sqlite_migrate::migrate(conn, &[TOKEN_USAGE_MIGRATION_1, TOKEN_USAGE_MIGRATION_2, TOKEN_USAGE_MIGRATION_3]).map_err(|e| format!("token_usage.db: {e}"))
 }
 
 const TOKEN_USAGE_MIGRATION_1: &str = "
@@ -312,6 +350,13 @@ const TOKEN_USAGE_MIGRATION_2: &str = "
         first_used_at INTEGER NOT NULL DEFAULT 0,
         last_used_at INTEGER NOT NULL DEFAULT 0
     )
+";
+
+/// Latência por papel (`surface`): soma das durações e quantos turnos foram medidos. Aditiva; um
+/// app antigo ignora as duas colunas, e `ALTER TABLE ... DROP COLUMN` desfaz sem tocar no resto.
+const TOKEN_USAGE_MIGRATION_3: &str = "
+    ALTER TABLE token_usage_by_provider ADD COLUMN total_duration_ms INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE token_usage_by_provider ADD COLUMN timed_interactions INTEGER NOT NULL DEFAULT 0
 ";
 
 static TOKEN_USAGE_DB: OnceLock<Mutex<Connection>> = OnceLock::new();
@@ -510,6 +555,7 @@ mod tests {
             [],
         )
         .unwrap();
+        conn.execute("INSERT INTO token_usage_by_provider (surface, provider, model, total_tokens) VALUES ('chat', 'ollama', 'm', 5000)", []).unwrap();
 
         let result = token_usage_reset_with(&conn).unwrap();
         assert_eq!(result["success"], json!(true));
@@ -538,6 +584,6 @@ mod tests {
         conn.query_row("SELECT COUNT(*) FROM token_usage_by_provider", [], |r| r.get::<_, i64>(0)).unwrap();
         conn.query_row("SELECT COUNT(*) FROM provider_usage", [], |r| r.get::<_, i64>(0)).unwrap();
         let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 2);
+        assert_eq!(version, 3);
     }
 }

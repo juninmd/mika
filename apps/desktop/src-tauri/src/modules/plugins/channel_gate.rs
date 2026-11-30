@@ -154,7 +154,7 @@ mod tests {
     /// estar bloqueado por isto.
     #[test]
     fn run_turn_ollama_raw_still_has_no_provider_parameter() {
-        let start = TURN_RS.find("pub async fn run_turn_ollama_raw(").expect("função sumiu de turn.rs");
+        let start = TURN_RS.find("async fn run_turn_ollama_raw(").expect("função sumiu de turn.rs");
         let signature_end = TURN_RS[start..].find(") -> Result").expect("fim da assinatura");
         let signature = &TURN_RS[start..start + signature_end];
         assert!(

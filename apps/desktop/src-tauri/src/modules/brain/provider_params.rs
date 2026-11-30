@@ -10,10 +10,11 @@
 //!   `openrouter.ai/docs/use-cases/reasoning-tokens`. Desligado só manda `{enabled:false}` onde o
 //!   upstream deixa desligar (Gemini 2.5 Flash): modelo de raciocínio obrigatório (2.5 Pro, o3,
 //!   gpt-5) responde 400 "Reasoning is mandatory" — nesses, desligado = default do modelo.
-//! - Google: `generationConfig.topP` e `generationConfig.thinkingConfig.thinkingBudget`. Desligar
-//!   (budget 0) só existe na família `gemini-2.5-flash`: 2.5 Pro exige budget mínimo e Gemini 3 não
-//!   desliga (`ai.google.dev/gemini-api/docs/gemini-3`) — nesses, desligado = default do modelo.
-//!   O orçamento é cortado no teto da família (Flash 24576, demais 32768): o slider vai a 100000.
+//! - Google: `generationConfig.topP` e `generationConfig.thinkingConfig`. Gemini 2.5 usa
+//!   `thinkingBudget`: desligar (budget 0) só existe na família `gemini-2.5-flash`, 2.5 Pro exige
+//!   budget mínimo (desligado = default do modelo), e o orçamento é cortado no teto da família
+//!   (Flash 24576, demais 32768): o slider vai a 100000. Gemini 3+ usa `thinkingLevel`: desligado
+//!   pede o menor nível aceito (`minimal` ou `low`), ligado fica no default do modelo.
 //! - openaiCompatible (llama.cpp/vLLM): `top_p` e `chat_template_kwargs.enable_thinking=false`; o
 //!   template não tem orçamento de raciocínio, então `thinkingMaxTokens` não se aplica.
 
@@ -43,6 +44,22 @@ fn google_can_disable_thinking(model: &str) -> bool {
     model.trim_start_matches("google/").starts_with("gemini-2.5-flash")
 }
 
+/// Gemini 3 em diante (e Gemini 4): raciocínio por `thinkingLevel`; `thinkingBudget` é o parâmetro
+/// legado do 2.5 e os dois juntos são 400.
+fn gemini_uses_thinking_levels(model: &str) -> bool {
+    let gemini = model.trim_start_matches("google/");
+    gemini.starts_with("gemini-") && !gemini.starts_with("gemini-2.") && !gemini.starts_with("gemini-1.")
+}
+
+/// O menor nível que o modelo aceita. `minimal` é erro no 3.8 Flash, nos Pro e no Gemini 4
+/// (tabela em ai.google.dev/gemini-api/docs/thinking); modelo fora da tabela recebe `low`, que todos
+/// os de chat aceitam.
+fn gemini_lowest_thinking_level(model: &str) -> &'static str {
+    let gemini = model.trim_start_matches("google/");
+    let accepts_minimal = gemini.contains("flash-lite") || ["gemini-3-flash", "gemini-3.5-flash", "gemini-3.6-flash"].iter().any(|family| gemini.starts_with(family));
+    if accepts_minimal { "minimal" } else { "low" }
+}
+
 /// Maior orçamento de raciocínio que o modelo aceita: teto da família Gemini e saída máxima do perfil.
 pub fn thinking_budget_cap(model: &str, profile: &ModelProfile) -> u64 {
     let gemini = model.trim_start_matches("google/");
@@ -67,7 +84,12 @@ fn openrouter(model: &str, settings: &SamplingSettings, profile: &ModelProfile, 
     if profile.reasoning != Some(true) {
         return;
     }
-    if settings.enable_thinking {
+    if gemini_uses_thinking_levels(model) {
+        // `effort` vira `thinkingLevel`; o OpenRouter arredonda para o nível mais próximo que o modelo aceita.
+        if !settings.enable_thinking {
+            params.insert("reasoning".into(), json!({ "effort": "minimal" }));
+        }
+    } else if settings.enable_thinking {
         params.insert("reasoning".into(), json!({ "max_tokens": thinking_budget(model, settings, profile) }));
     } else if google_can_disable_thinking(model) {
         params.insert("reasoning".into(), json!({ "enabled": false }));
@@ -79,7 +101,12 @@ fn google(model: &str, settings: &SamplingSettings, profile: &ModelProfile, para
     if let Some(top_p) = settings.top_p {
         config.insert("topP".into(), json!(top_p));
     }
-    if profile.reasoning == Some(true) {
+    if gemini_uses_thinking_levels(model) {
+        // Não depende do perfil: todo Gemini 3+ pensa por padrão, e ligado fica no default do modelo.
+        if !settings.enable_thinking {
+            config.insert("thinkingConfig".into(), json!({ "thinkingLevel": gemini_lowest_thinking_level(model) }));
+        }
+    } else if profile.reasoning == Some(true) {
         if settings.enable_thinking {
             config.insert("thinkingConfig".into(), json!({ "thinkingBudget": thinking_budget(model, settings, profile) }));
         } else if google_can_disable_thinking(model) {
@@ -151,6 +178,9 @@ mod tests {
         assert_eq!(Value::Object(off), json!({ "provider": zdr(), "top_p": 0.9, "reasoning": { "enabled": false } }));
         let on = remote_params("openrouter", "google/gemini-2.5-flash", &settings(true), &reasoning_model());
         assert_eq!(on["reasoning"], json!({ "max_tokens": 2048 }));
+        // Gemini 3+ não aceita `enabled:false` nem orçamento: o esforço mínimo vira o menor `thinkingLevel`.
+        let gemini3 = remote_params("openrouter", "google/gemini-3.8-flash", &settings(false), &reasoning_model());
+        assert_eq!(gemini3["reasoning"], json!({ "effort": "minimal" }));
     }
 
     /// Raciocínio obrigatório (o3, gpt-5, 2.5 Pro) recusa `{enabled:false}` com 400 — desligado não manda nada.
@@ -193,13 +223,35 @@ mod tests {
         assert_eq!(off["generationConfig"]["thinkingConfig"], json!({ "thinkingBudget": 0 }));
     }
 
-    /// 2.5 Pro recusa budget 0 e Gemini 3 não desliga raciocínio: desligado = default do modelo.
+    /// 2.5 Pro recusa budget 0: desligado = default do modelo.
     #[test]
-    fn google_never_sends_a_zero_budget_to_models_that_cannot_turn_thinking_off() {
-        for model in ["gemini-2.5-pro", "gemini-3-pro-preview"] {
+    fn google_never_sends_a_zero_budget_to_a_model_that_cannot_turn_thinking_off() {
+        let off = remote_params("google", "gemini-2.5-pro", &settings(false), &reasoning_model());
+        assert_eq!(Value::Object(off), json!({ "generationConfig": { "topP": 0.9 } }));
+    }
+
+    /// Gemini 3+ pensa por padrão (3.8 Flash em `medium`: segundos até o primeiro token de voz) e só
+    /// aceita `thinkingLevel`. Desligado = o menor nível que o modelo aceita; `minimal` no 3.8 Flash
+    /// e nos Pro é erro 400 (tabela em ai.google.dev/gemini-api/docs/thinking).
+    #[test]
+    fn google_asks_gemini_3_for_its_lowest_thinking_level_when_thinking_is_off() {
+        let level = |model: &str| {
             let off = remote_params("google", model, &settings(false), &reasoning_model());
-            assert_eq!(Value::Object(off), json!({ "generationConfig": { "topP": 0.9 } }), "{model}");
+            off["generationConfig"]["thinkingConfig"].clone()
+        };
+        for model in ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite"] {
+            assert_eq!(level(model), json!({ "thinkingLevel": "minimal" }), "{model}");
         }
+        for model in ["gemini-3.8-flash", "gemini-3.1-pro-preview", "gemini-3-pro-preview", "gemini-4-argon"] {
+            assert_eq!(level(model), json!({ "thinkingLevel": "low" }), "{model}");
+        }
+    }
+
+    /// `thinkingBudget` junto de um modelo Gemini 3+ é o parâmetro legado: ligado = default do modelo.
+    #[test]
+    fn google_never_sends_the_legacy_budget_to_gemini_3_or_newer() {
+        let on = remote_params("google", "gemini-3.8-flash", &settings(true), &reasoning_model());
+        assert_eq!(Value::Object(on), json!({ "generationConfig": { "topP": 0.9 } }));
     }
 
     #[test]

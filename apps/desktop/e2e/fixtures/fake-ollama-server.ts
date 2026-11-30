@@ -217,6 +217,21 @@ function toolCallFor(
     return { name: 'app_update', args: {} }
   }
 
+  // "Open the calculator" (`tool-permissions.spec.ts`): the per-target permission key.
+  if (turn.includes('HOMOLOGA_CALCULADORA') && available.has('desktop')) {
+    const messages = Array.isArray(body.messages) ? body.messages : []
+    if ((messages.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
+    return { name: 'desktop', args: { action: 'launch', target: 'calculadora' } }
+  }
+
+  // Coordinator hands two tasks to subagents (`llm-roles.spec.ts`); `_FUNDO` asks for background mode.
+  if (turn.includes('HOMOLOGA_DELEGAR') && available.has('delegate')) {
+    const messages = Array.isArray(body.messages) ? body.messages : []
+    if ((messages.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
+    const tasks = ['HOMOLOGA_SUBTAREFA preço do jogo A', 'HOMOLOGA_SUBTAREFA preço do jogo B']
+    return { name: 'delegate', args: { tasks, background: turn.includes('HOMOLOGA_DELEGAR_FUNDO') } }
+  }
+
   if (turn.includes('HOMOLOGA_APROVACAO') && available.has('clear_history')) {
     const messages = Array.isArray(body.messages) ? body.messages : []
     if (messages.some((message) => (message as { role?: string }).role === 'tool')) return null
