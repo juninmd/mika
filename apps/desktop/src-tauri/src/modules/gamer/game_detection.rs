@@ -80,7 +80,7 @@ pub fn list_process_names() -> Vec<String> {
 /// filhos que ele próprio criou (`game_detection_live_tests`) — o retrato inteiro inclui o que
 /// outras execuções de `cargo test` na mesma máquina estão rodando agora.
 pub(super) fn running_processes() -> Vec<(u32, String)> {
-    let mut system = sysinfo::System::new();
+    let Ok(mut system) = sysinfo::System::new() else { return Vec::new() };
     system.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, sysinfo::ProcessRefreshKind::nothing());
     system.processes().iter().map(|(pid, p)| (pid.as_u32(), normalize(&p.name().to_string_lossy()))).collect()
 }

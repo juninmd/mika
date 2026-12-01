@@ -15,7 +15,7 @@ pub(super) fn list_running_processes() -> Value {
     // um processo `powershell` novo a cada leitura), só que sem o processo filho. Only what the
     // answer uses (each process's memory): `System::new_all()` also sampled CPU, disk and every
     // component/network/disk list for a tool call that reads none of it.
-    let mut system = System::new();
+    let Ok(mut system) = System::new() else { return json!({ "success": false, "error": "process enumeration unavailable" }) };
     system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_memory());
 
     let mut processes: Vec<(String, u32, f64)> = system
