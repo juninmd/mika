@@ -3,7 +3,7 @@
 Mika: a VTuber AI companion for games, code and nerd culture. Runs locally on the user's PC (Windows, Linux and macOS). Product text is in pt-BR.
 
 ## Stack
-- Tauri 2 (Rust backend in `apps/desktop/src-tauri`), Node 24, pnpm 10 (`packageManager`)
+- Tauri 2 (Rust backend in `apps/desktop/src-tauri`), Node 26 LTS, pnpm 12 (`packageManager`)
 - Renderer: React 19, Tailwind 4, TypeScript 7; lint and formatting with Biome 2
 - Tests: Vitest 5 (unit and contract), Playwright 1.64 (E2E)
 - Electron was removed in the Tauri migration (2026-09-22). Do not reintroduce it

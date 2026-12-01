@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@mika/sdk": "workspace:*",
-    "@pixiv/three-vrm": "3.6.1",
-    "@pixiv/three-vrm-animation": "3.6.1",
+    "@pixiv/three-vrm": "3.6.0",
+    "@pixiv/three-vrm-animation": "3.6.0",
     "@tauri-apps/api": "^2.13.0",
     "react": "catalog:",
     "react-dom": "catalog:",
