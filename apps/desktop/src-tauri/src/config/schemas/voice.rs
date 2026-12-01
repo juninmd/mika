@@ -152,7 +152,7 @@ fn elevenlabs_fields() -> Vec<FieldSchema> {
             .with_ui(FieldUi::new("settings.voiceTts.field.elevenLabsVoiceId.label")),
         choice(
             "elevenLabsModel",
-            "eleven_multilingual_v2",
+            "eleven_flash_v2_5",
             &["eleven_flash_v2_5", "eleven_turbo_v2_5", "eleven_multilingual_v2"],
         )
         .with_ui(
