@@ -40,7 +40,7 @@ impl Default for ElevenLabsOptions {
         Self {
             api_key: String::new(),
             voice_id: "EXAVITQu4vr4xnSDxMaL".into(),
-            model_id: "eleven_multilingual_v2".into(),
+            model_id: "eleven_flash_v2_5".into(),
             stability: 0.45,
             similarity_boost: 0.75,
             style: 0.0,

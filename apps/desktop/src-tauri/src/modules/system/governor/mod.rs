@@ -113,6 +113,7 @@ fn physical_cores() -> usize {
     static CORES: OnceLock<usize> = OnceLock::new();
     *CORES.get_or_init(|| {
         sysinfo::System::physical_core_count()
+            .ok()
             .or_else(|| std::thread::available_parallelism().ok().map(|n| (n.get() / 2).max(1)))
             .unwrap_or(2)
     })

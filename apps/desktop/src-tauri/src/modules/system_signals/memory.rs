@@ -160,7 +160,7 @@ fn locale(store: &ConfigStore) -> String {
 pub fn spawn_memory_pressure_watcher(bus: &'static EventBus, store: Arc<ConfigStore>) {
     tauri::async_runtime::spawn(async move {
         let mut shutdown_rx = crate::shutdown::subscribe();
-        let mut system = Some(System::new_with_specifics(RefreshKind::nothing()));
+        let mut system = System::new_with_specifics(RefreshKind::nothing()).ok();
         let mut level = Level::Ok;
         loop {
             tokio::select! {

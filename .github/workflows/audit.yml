@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
 
       # `deny.toml` na raiz: licenças, bans, sources e `[advisories]` (RUSTSEC).
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+      - uses: EmbarkStudios/cargo-deny-action@bf6969bd3a28ab1842040f7b8c52369e73543eba # v2.1.5
         with:
           command: check
 
@@ -42,7 +42,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
 
       - run: pnpm audit --prod
 

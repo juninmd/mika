@@ -52,10 +52,10 @@ fn to_mb(bytes: u64) -> u64 {
 
 /// Machine-wide snapshot plus Mika's own RSS ("unknown" only if the OS cannot find our PID).
 /// Blocking: enumerates processes and sleeps between the two CPU samples a load figure needs.
-fn sample(start: Instant) -> Value {
+fn sample(start: Instant) -> Result<Value, String> {
     // Targeted refreshes: memory, CPU and Mika's own process — `System::new_all()` enumerated every
     // process (with CPU/disk each) plus disks/network/components for three numbers.
-    let mut system = System::new();
+    let mut system = System::new().map_err(|error| error.to_string())?;
     system.refresh_memory();
     system.refresh_cpu_usage();
     std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
@@ -67,17 +67,17 @@ fn sample(start: Instant) -> Value {
     let own_memory = own_pid
         .and_then(|pid| system.process(pid).map(|process| json!(to_mb(process.memory()))))
         .unwrap_or_else(|| json!("unknown"));
-    json!({
+    Ok(json!({
         "platform": node_platform(),
         "arch": node_arch(),
         "machine": {
             "memoryUsedMB": to_mb(system.used_memory()),
             "memoryTotalMB": to_mb(system.total_memory()),
             "cpuUsagePercent": (f64::from(system.global_cpu_usage()) * 10.0).round() / 10.0,
-            "uptimeSeconds": System::uptime(),
+            "uptimeSeconds": System::uptime().unwrap_or(0),
         },
         "mikaProcess": { "memoryMB": own_memory, "uptimeSeconds": start.elapsed().as_secs() },
-    })
+    }))
 }
 
 pub(super) struct SystemInfoHandler {
@@ -90,7 +90,7 @@ pub(super) struct SystemInfoHandler {
 impl ToolHandler for SystemInfoHandler {
     async fn call(&self, _args: Value) -> Result<Value, String> {
         let start = self.start;
-        let data = tokio::task::spawn_blocking(move || sample(start)).await.map_err(|error| error.to_string())?;
+        let data = tokio::task::spawn_blocking(move || sample(start)).await.map_err(|error| error.to_string())??;
         Ok(json!({ "success": true, "data": data }))
     }
 }

@@ -48,7 +48,7 @@ fn process_name_for_pid(pid: u32) -> String {
     // memória de cada um), mais discos/rede/sensores, a cada 4s — o custo mais alto da Mika ociosa
     // ao lado de um jogo.
     let pid = sysinfo::Pid::from_u32(pid);
-    let mut system = sysinfo::System::new();
+    let Ok(mut system) = sysinfo::System::new() else { return String::new() };
     system.refresh_processes_specifics(sysinfo::ProcessesToUpdate::Some(&[pid]), false, sysinfo::ProcessRefreshKind::nothing());
     system.process(pid).map(|p| p.name().to_string_lossy().into_owned()).unwrap_or_default()
 }

@@ -5,7 +5,7 @@ description = "Mika — VTuber AI companion"
 license-file = "../../../LICENSE"
 publish = false
 edition = "2021"
-rust-version = "1.97.1"
+rust-version = "1.100.1"
 
 [lib]
 name = "mika_desktop_lib"
@@ -105,7 +105,7 @@ image = { version = "0.25.10", default-features = false, features = ["jpeg", "pn
 # MIT/Apache-2.0, conferido em crates.io em 2026-09-28 (6.1.0). `image`: conversões para/de
 # `DynamicImage`/`RgbaImage` sem cópia extra.
 fast_image_resize = { version = "6.1", features = ["image"] }
-xcap = "0.9.10"
+xcap = "0.9.11"
 starship-battery = { version = "0.12", default-features = false }
 # Hora LOCAL para `character.quietHoursStart`/`End` (`modules/brain/awareness`) — já resolvia
 # transitivamente na mesma versão (via `rmcp`/`schemars`/`serde_with`, ver Cargo.lock); entra como
@@ -130,15 +130,15 @@ jiff = "0.2.44"
 # nem `Client` por provedor): o cliente HTTP entra por `rig-reqwest`, que embrulha o `reqwest::Client`
 # compartilhado do app (`modules/llm::http_client`) — o transporte embutido (feature `reqwest` do
 # `rig-core`) usaria o pool dele, sem os timeouts daqui.
-rig-core = "0.46"
-rig-reqwest = "0.46"
+rig-core = "0.47"
+rig-reqwest = "0.47"
 # `client`: papel de cliente MCP (`Peer<RoleClient>`, `ServiceExt`) — sem isso o crate só compila o
 # lado servidor (default). `transport-child-process`: spawna o servidor MCP como processo do SO
 # falando stdio, via `TokioChildProcess`. `which-command`: resolve o executável pelo PATH ANTES do
 # spawn (equivalente a `isRunnable`/`where`/`which` do lado TS), inclusive shims `.cmd` do Windows
 # (`npx.cmd`) que `tokio::process::Command` sozinho não acha. `transport-streamable-http-client-reqwest`:
 # servidor MCP remoto (`"url"` no `mcp.json`) sobre o `reqwest` que já está no grafo. Ver `modules/mcp/`.
-rmcp = { version = "3.10", features = ["client", "transport-child-process", "which-command", "transport-streamable-http-client-reqwest"] }
+rmcp = { version = "3.12", features = ["client", "transport-child-process", "which-command", "transport-streamable-http-client-reqwest"] }
 ort = "2.0.0-rc.15"
 realfft = "3.5"
 tokenizers = { version = "1.0.0-rc.4", features = ["regex"] }
@@ -147,9 +147,9 @@ tokenizers = { version = "1.0.0-rc.4", features = ["regex"] }
 # `hub` FICA DE FORA de propósito — quem baixa os arquivos é a Mika (`phonon/assets.rs`), de revisão
 # fixa e com SHA-256/SHA-1 conferidos no streaming, como todo asset de modelo do app. O crate já
 # traz `tokenizers 0.23` (separado do 1.0.0-rc.4 acima; convivem no grafo). MIT OR Apache-2.0.
-ptts = { version = "0.7.1", default-features = false, features = ["hf"] }
-rusqlite = { version = "0.42", features = ["bundled"] }
-sysinfo = "0.39"
+ptts = { version = "0.8", default-features = false, features = ["hf"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+sysinfo = "0.40"
 # Idioma do SO no primeiro boot (`config/locale.rs`): Windows (GetUserPreferredUILanguages), macOS
 # (CFLocale — app aberto pelo Finder não tem `LANG`) e Linux (`LC_ALL`/`LANG`) numa chamada só.
 # MIT OR Apache-2.0, sem dependências nativas além das do próprio SO.
@@ -263,13 +263,13 @@ tauri = { version = "2", features = ["test"] }
 # `test-utils`: o wire `MockScript` e os eventos de stream roteirizados do próprio `rig-core` — base do
 # dublê de modelo dos testes de `brain` (o laço de turno recebe os mesmos `StreamEvent` de um provedor
 # real, sem rede). Só `cargo test`; nunca entra no binário.
-rig-core = { version = "0.46", features = ["test-utils"] }
+rig-core = { version = "0.47", features = ["test-utils"] }
 # `start_paused`: testes que dependem de tempo (fila do LLM, abort no meio do stream) rodam em relógio
 # virtual — deterministas, sem `sleep` real que vira flaky em CI lento. Só `cargo test`.
 tokio = { version = "1", features = ["test-util"] }
 # Servidor MCP remoto de verdade em loopback para provar o cliente Streamable HTTP
 # (`modules/mcp/client_http_tests.rs`): o lado servidor do `rmcp` e o host `hyper` que já estão no grafo.
-rmcp = { version = "3.10", features = ["server", "transport-streamable-http-server"] }
+rmcp = { version = "3.12", features = ["server", "transport-streamable-http-server"] }
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio", "service"] }
 http-body-util = "0.1"

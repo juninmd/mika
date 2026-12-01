@@ -14,21 +14,21 @@
   },
   "dependencies": {
     "@mika/sdk": "workspace:*",
-    "@pixiv/three-vrm": "3.5.5",
-    "@pixiv/three-vrm-animation": "3.5.5",
-    "@tauri-apps/api": "^2.12.4",
+    "@pixiv/three-vrm": "3.6.0",
+    "@pixiv/three-vrm-animation": "3.6.0",
+    "@tauri-apps/api": "^2.13.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "three": "0.187.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.4",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "typescript": "catalog:",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   }
 }
