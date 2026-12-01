@@ -51,7 +51,7 @@
 use async_trait::async_trait;
 use futures::FutureExt;
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::panic::AssertUnwindSafe;
 use std::sync::{Arc, OnceLock, RwLock};
@@ -321,15 +321,10 @@ impl ToolRegistry {
             return Ok(denial);
         }
 
-        if self.is_destructive(&clean_name) && !self.yolo_skips_destructive_gate(origin, &clean_name, &args) {
-            let tool_call_id = format!("tool-{clean_name}-{}", uuid::Uuid::new_v4());
-            let decision = self
-                .approval_gate
-                .request_approval(ApprovalRequest { tool_call_id, tool_name: clean_name.clone(), args: args.clone(), suggest_always: false, can_deny_always: false })
-                .await;
-            if !decision.approved {
+        if self.is_destructive(&clean_name) {
+            if let Some(denial) = self.gate_destructive(origin, &clean_name, &args).await {
                 log::warn!("tool execution denied by approval gate: {clean_name}");
-                return Ok(json!({ "success": false, "error": "user_denied" }));
+                return Ok(denial);
             }
         }
 

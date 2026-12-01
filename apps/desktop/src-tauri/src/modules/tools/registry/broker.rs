@@ -74,6 +74,37 @@ impl ToolRegistry {
             return None;
         }
 
+        self.ask_and_remember(store, name, args, call_id, remembered, from_llm).await
+    }
+
+    /// Gate das tools `destructive` (todas as de servidor MCP), chamado por `execute_as`. Mesmas
+    /// listas e escopos do gate por risco: sem isto o "Sempre" do diálogo era descartado e a tool
+    /// nunca chegava à tela de Permissões. Ignora `brain.approveRiskyTools`, como antes.
+    pub(super) async fn gate_destructive(&self, origin: ToolOrigin, name: &str, args: &Value) -> Option<Value> {
+        let bound = self.bound_config();
+        let store = bound.as_deref();
+        let keys = grants::grant_keys(name, args);
+        let from_llm = origin == ToolOrigin::Llm;
+        if from_llm && grants::is_listed(store, grants::DENY_PATH, &keys) {
+            return Some(json!({ "success": false, "error": "user_denied" }));
+        }
+        if (from_llm && yolo_enabled(store)) || self.is_granted(store, &keys) {
+            return None;
+        }
+        let call_id = format!("tool-{name}-{}", uuid::Uuid::new_v4());
+        self.ask_and_remember(store, name, args, &call_id, keys.exact, from_llm).await
+    }
+
+    /// Pergunta ao usuário e grava a decisão ("sempre"/"sessão"/"negar sempre") sob `remembered`.
+    async fn ask_and_remember(
+        &self,
+        store: Option<&ConfigStore>,
+        name: &str,
+        args: &Value,
+        call_id: &str,
+        remembered: Option<String>,
+        from_llm: bool,
+    ) -> Option<Value> {
         let suggest_always = remembered.as_deref().is_some_and(|key| grants::should_suggest_always(store, key));
         let can_deny_always = remembered.is_some() && from_llm && store.is_some();
         let decision = self
@@ -131,15 +162,6 @@ impl ToolRegistry {
     /// o broker pergunta ao usuário (risco por AÇÃO). Largar um `clear_episodic` pela metade deixa efeito parcial.
     pub fn must_finish_once_started(&self, name: &str, args: &Value) -> bool {
         self.is_destructive_tool(name) || access::is_llm_gated_call(name, args)
-    }
-
-    /// Yolo mode liberou a tool `destructive` sem diálogo: só o LLM e só sem "negar sempre" — a
-    /// negação explícita do usuário vence o yolo.
-    pub(super) fn yolo_skips_destructive_gate(&self, origin: ToolOrigin, name: &str, args: &Value) -> bool {
-        let store = self.bound_config();
-        origin == ToolOrigin::Llm
-            && yolo_enabled(store.as_deref())
-            && !grants::is_listed(store.as_deref(), grants::DENY_PATH, &grants::grant_keys(name, args))
     }
 
     /// Gate de [`ToolRegistry::execute_as`]: só o LLM é perguntado aqui (o IPC pergunta em
