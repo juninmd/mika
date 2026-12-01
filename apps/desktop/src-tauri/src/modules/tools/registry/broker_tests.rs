@@ -404,3 +404,33 @@ async fn an_unresolvable_launch_target_still_honours_the_do_not_ask_setting() {
     assert_eq!(handler.0.load(Ordering::SeqCst), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Tool de servidor MCP é `destructive`: o "Sempre" do diálogo tem de chegar a
+/// `brain.autoApproveTools` (a tela de Permissões lê dali) e dispensar a pergunta seguinte.
+#[tokio::test]
+async fn an_always_grant_for_an_mcp_tool_is_listed_in_the_store_and_skips_the_next_prompt() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    let asks = Arc::new(AtomicUsize::new(0));
+    let (registry, handler) = registry_with("placeholder");
+    registry.register_destructive(
+        ToolDefinition {
+            name: "mcp_github_search".into(),
+            description: None,
+            input_schema: json!({ "type": "object" }),
+            plugin_id: "mcp".into(),
+            requires_window: false,
+        },
+        handler.clone(),
+    );
+    registry.bind_config(store.clone());
+    registry.set_approval_handler(Arc::new(ApprovesWith(ApprovalScope::Always, asks.clone())));
+
+    registry.execute_as(ToolOrigin::Llm, "mcp_github_search", json!({})).await.unwrap();
+    registry.execute_as(ToolOrigin::Llm, "mcp_github_search", json!({})).await.unwrap();
+
+    assert_eq!(store.get("brain.autoApproveTools"), Some(json!(["mcp_github_search"])));
+    assert_eq!(asks.load(Ordering::SeqCst), 1, "o segundo uso devia vir da concessão gravada");
+    assert_eq!(handler.0.load(Ordering::SeqCst), 2);
+    let _ = std::fs::remove_dir_all(&dir);
+}
