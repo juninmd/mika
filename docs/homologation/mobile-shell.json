@@ -5,25 +5,25 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "26667828dbb80a0d27485a026e87987a23110615+dirty",
+    "commit": "43d34e877f963ce4cd194cf21159e881c7628738+dirty",
     "tree": "26eb4f34173be0f7",
     "contract": "79a9f87760dfc4f0",
     "deps": {
       "@mika/sdk": "workspace:*",
-      "@pixiv/three-vrm": "3.5.5",
-      "@pixiv/three-vrm-animation": "3.5.5",
-      "@tauri-apps/api": "^2.12.4",
+      "@pixiv/three-vrm": "3.6.0",
+      "@pixiv/three-vrm-animation": "3.6.0",
+      "@tauri-apps/api": "^2.13.0",
       "react": "catalog:",
       "react-dom": "catalog:",
       "three": "0.187.0",
       "zustand": "^5.1.0"
     },
-    "lockfile": "12dd644f878388bd"
+    "lockfile": "000db353d425e584"
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-11-24"
+    "node": "v26.14.0",
+    "data": "2026-12-01"
   },
   "criterios": [
     {
@@ -34,7 +34,7 @@
     {
       "id": "vivo",
       "status": "ok",
-      "detail": "136 arquivo(s) fora do módulo o referenciam"
+      "detail": "142 arquivo(s) fora do módulo o referenciam"
     },
     {
       "id": "headless",

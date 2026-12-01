@@ -5,7 +5,7 @@
     "perfil": "library"
   },
   "artefato": {
-    "commit": "203fa7221dc4d427636ab57b8c82ff22d35a5774+dirty",
+    "commit": "43d34e877f963ce4cd194cf21159e881c7628738+dirty",
     "tree": "fe684110bad6087f",
     "contract": "64a30184b8675597",
     "deps": {
@@ -13,15 +13,15 @@
       "@mika/sdk": "workspace:*",
       "clsx": "^2.1.1",
       "framer-motion": "^14.14.0",
-      "lucide-react": "^1.73.0",
+      "lucide-react": "^1.84.0",
       "tailwind-merge": "^3.7.0"
     },
-    "lockfile": "3968ce3dcf7108fb"
+    "lockfile": "000db353d425e584"
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-11-29"
+    "node": "v26.14.0",
+    "data": "2026-12-01"
   },
   "criterios": [
     {
@@ -32,7 +32,7 @@
     {
       "id": "vivo",
       "status": "ok",
-      "detail": "138 arquivo(s) fora do módulo o referenciam"
+      "detail": "143 arquivo(s) fora do módulo o referenciam"
     },
     {
       "id": "headless",

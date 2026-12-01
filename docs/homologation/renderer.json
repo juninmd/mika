@@ -5,7 +5,7 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "a5eff3d690c85b0fd68144c7732533c744fdbc11+dirty",
+    "commit": "43d34e877f963ce4cd194cf21159e881c7628738+dirty",
     "tree": "731507e843c6981c",
     "contract": "73457b8de8e83907",
     "deps": {
@@ -16,13 +16,13 @@
       "@mika/sdk": "workspace:*",
       "@mika/sdk-ui": "workspace:*",
       "@pixi/unsafe-eval": "6.5.10",
-      "@pixiv/three-vrm": "3.5.5",
-      "@pixiv/three-vrm-animation": "3.5.5",
-      "@tauri-apps/api": "^2.12.4",
-      "dompurify": "^3.4.18",
+      "@pixiv/three-vrm": "3.6.0",
+      "@pixiv/three-vrm-animation": "3.6.0",
+      "@tauri-apps/api": "^2.13.0",
+      "dompurify": "^3.5.0",
       "framer-motion": "^14.14.0",
-      "lucide-react": "^1.73.0",
-      "mermaid": "^12.3.0",
+      "lucide-react": "^1.84.0",
+      "mermaid": "^12.4.0",
       "pixi-live2d-display": "^0.4.0",
       "pixi.js": "6.5.10",
       "react": "catalog:",
@@ -32,11 +32,11 @@
       "zod": "catalog:",
       "zustand": "^5.1.0"
     },
-    "lockfile": "3968ce3dcf7108fb"
+    "lockfile": "000db353d425e584"
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
+    "node": "v26.14.0",
     "data": "2026-12-01"
   },
   "criterios": [
