@@ -3714,6 +3714,16 @@ export const esES: TranslationDict = {
     'Lo que Mika puede hacer sin preguntar y lo que nunca puede hacer. Vale para todas las sesiones.',
   'settings.permissions.hero.asking': 'Pide confirmación',
   'settings.permissions.hero.notAsking': 'No pide confirmación',
+  'settings.brain.field.yoloMode': 'Yolo mode: ejecutar toda herramienta sin pedir aprobación',
+  'settings.permissions.yolo.title': 'Yolo mode',
+  'settings.permissions.yolo.description':
+    'Mika ejecuta cualquier herramienta, incluso las destructivas, sin preguntar antes.',
+  'settings.permissions.yolo.warning':
+    'Riesgo: Mika puede abrir apps, cambiar o borrar datos y ejecutar comandos sin confirmación. Las decisiones "Denegar siempre" siguen vigentes y las URL sospechosas se siguen comprobando.',
+  'settings.permissions.yolo.enable': 'Activar yolo mode',
+  'settings.permissions.yolo.confirm': 'Sí, dejar de preguntar',
+  'settings.permissions.yolo.disable': 'Desactivar',
+  'settings.permissions.yolo.active': 'Yolo mode activo',
   'settings.permissions.hero.allowed': 'Permitidas',
   'settings.permissions.hero.denied': 'Bloqueadas',
   'settings.permissions.anyTarget': 'Cualquier destino',

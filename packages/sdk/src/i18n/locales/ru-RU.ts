@@ -3726,6 +3726,16 @@ export const ruRU: TranslationDict = {
     'Что Mika может делать без вопроса и чего не может никогда. Действует во всех сеансах.',
   'settings.permissions.hero.asking': 'Спрашивает подтверждение',
   'settings.permissions.hero.notAsking': 'Не спрашивает',
+  'settings.brain.field.yoloMode': 'Yolo-режим: выполнять любой инструмент без запроса',
+  'settings.permissions.yolo.title': 'Yolo-режим',
+  'settings.permissions.yolo.description':
+    'Mika выполняет любые инструменты, включая разрушительные, без предварительного вопроса.',
+  'settings.permissions.yolo.warning':
+    'Риск: Mika может открывать приложения, изменять и удалять данные и запускать команды без подтверждения. Решения «Всегда запрещать» продолжают действовать, подозрительные URL по-прежнему проверяются.',
+  'settings.permissions.yolo.enable': 'Включить yolo-режим',
+  'settings.permissions.yolo.confirm': 'Да, не спрашивать',
+  'settings.permissions.yolo.disable': 'Выключить',
+  'settings.permissions.yolo.active': 'Yolo-режим включён',
   'settings.permissions.hero.allowed': 'Разрешено',
   'settings.permissions.hero.denied': 'Заблокировано',
   'settings.permissions.anyTarget': 'Любая цель',
