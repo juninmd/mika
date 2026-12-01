@@ -321,7 +321,7 @@ impl ToolRegistry {
             return Ok(denial);
         }
 
-        if self.is_destructive(&clean_name) {
+        if self.is_destructive(&clean_name) && !self.yolo_skips_destructive_gate(origin, &clean_name, &args) {
             let tool_call_id = format!("tool-{clean_name}-{}", uuid::Uuid::new_v4());
             let decision = self
                 .approval_gate

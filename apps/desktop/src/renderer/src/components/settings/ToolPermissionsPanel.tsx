@@ -26,6 +26,7 @@ import {
   timesWith,
   timesWithout,
 } from './tool-permissions'
+import { YoloModeCard } from './YoloModeCard'
 
 type PanelProps = {
   config: Record<string, unknown>
@@ -100,6 +101,7 @@ function FrequentRow({ entry, onAllow }: { entry: FrequentApproval; onAllow: () 
 export function ToolPermissionsPanel({ config, onSave }: PanelProps) {
   const { t } = useI18n()
   const [manualKey, setManualKey] = useState('')
+  const yolo = configBool(config, 'brain.yoloMode', false)
   const asking = configBool(config, 'brain.approveRiskyTools', true)
   const allowed = readPermissions(config, ALLOW_PATH)
   const denied = readPermissions(config, DENY_PATH)
@@ -139,8 +141,14 @@ export function ToolPermissionsPanel({ config, onSave }: PanelProps) {
         description={t('settings.permissions.description')}
         pills={
           <StatusPill
-            variant={asking ? 'ok' : 'warn'}
-            label={t(asking ? 'settings.permissions.hero.asking' : 'settings.permissions.hero.notAsking')}
+            variant={yolo ? 'error' : asking ? 'ok' : 'warn'}
+            label={t(
+              yolo
+                ? 'settings.permissions.yolo.active'
+                : asking
+                  ? 'settings.permissions.hero.asking'
+                  : 'settings.permissions.hero.notAsking',
+            )}
             dot
           />
         }
@@ -151,6 +159,8 @@ export function ToolPermissionsPanel({ config, onSave }: PanelProps) {
           </>
         }
       />
+
+      <YoloModeCard active={yolo} onSave={onSave} />
 
       <GlassCard>
         <GlassToggle

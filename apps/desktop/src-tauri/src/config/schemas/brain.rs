@@ -51,6 +51,9 @@ fn brain() -> Namespace {
                 FieldUi::new("settings.brain.field.approveRiskyTools")
                     .described("settings.brain.field.approveRiskyTools"),
             ),
+            boolean("yoloMode", false).with_ui(
+                FieldUi::new("settings.brain.field.yoloMode").described("settings.brain.field.yoloMode"),
+            ),
             list("autoApproveTools").with_ui(
                 FieldUi::new("settings.brain.field.autoApproveTools")
                     .described("settings.brain.field.autoApproveTools"),

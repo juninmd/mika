@@ -70,7 +70,7 @@ impl ToolRegistry {
             .and_then(|store| store.get("brain.approveRiskyTools"))
             .and_then(|value| value.as_bool())
             .unwrap_or(true);
-        if trusted && (!enabled || self.is_granted(store, &keys)) {
+        if trusted && (!enabled || yolo_enabled(store) || self.is_granted(store, &keys)) {
             return None;
         }
 
@@ -133,6 +133,15 @@ impl ToolRegistry {
         self.is_destructive_tool(name) || access::is_llm_gated_call(name, args)
     }
 
+    /// Yolo mode liberou a tool `destructive` sem diálogo: só o LLM e só sem "negar sempre" — a
+    /// negação explícita do usuário vence o yolo.
+    pub(super) fn yolo_skips_destructive_gate(&self, origin: ToolOrigin, name: &str, args: &Value) -> bool {
+        let store = self.bound_config();
+        origin == ToolOrigin::Llm
+            && yolo_enabled(store.as_deref())
+            && !grants::is_listed(store.as_deref(), grants::DENY_PATH, &grants::grant_keys(name, args))
+    }
+
     /// Gate de [`ToolRegistry::execute_as`]: só o LLM é perguntado aqui (o IPC pergunta em
     /// `native.rs`, antes de emitir o HUD, e o sistema nunca é).
     pub(super) async fn gate_llm_call(&self, origin: ToolOrigin, name: &str, args: &Value) -> Option<Value> {
@@ -143,6 +152,11 @@ impl ToolRegistry {
         let store = self.bound_config();
         self.ensure_call_approval(origin, store.as_deref(), name, args, &call_id).await
     }
+}
+
+/// `brain.yoloMode`: o usuário optou por não aprovar nada. Sem store (boot incompleto) é falso.
+fn yolo_enabled(store: Option<&ConfigStore>) -> bool {
+    store.and_then(|store| store.get("brain.yoloMode")).and_then(|value| value.as_bool()).unwrap_or(false)
 }
 
 #[cfg(test)]
