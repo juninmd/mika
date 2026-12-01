@@ -59,7 +59,7 @@ fn ollama_num_ctx(requested: Option<u64>, model_window: Option<u64>) -> u64 {
 /// Gemma 4 atrás de `--mmproj` gastava ~300 tokens de "thinking" por chamada), qualquer que seja o
 /// `llm.enableThinking` do chat; `topP` e o dialeto de cada provedor vêm de
 /// `brain::provider_params`. `id_slot`: análise de visão é `PromptFamily::Background`.
-fn remote_vision_params(provider: &str, model: &str, top_p: Option<f64>, profile: &ModelProfile) -> Option<serde_json::Value> {
+pub(super) fn remote_vision_params(provider: &str, model: &str, top_p: Option<f64>, profile: &ModelProfile) -> Option<serde_json::Value> {
     let settings = SamplingSettings { top_p, enable_thinking: false, thinking_max_tokens: 0 };
     let mut params = remote_params(provider, model, &settings, profile);
     if let Some(slot) = crate::modules::brain::turn::kv_cache_id_slot(provider, crate::modules::brain::turn::PromptFamily::Background) {

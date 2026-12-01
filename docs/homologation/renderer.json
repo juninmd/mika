@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "87a3ac8ee337c02f2012de938b299065b9a4169e+dirty",
-    "tree": "358036d226167c8e",
+    "commit": "18c09687015f8b7c87e1bb48f1c20bd8a0705ae2+dirty",
+    "tree": "77207c5212247a07",
     "contract": "73457b8de8e83907",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -37,7 +37,7 @@
   "ambiente": {
     "plataforma": "linux",
     "node": "v24.22.3",
-    "data": "2026-11-30"
+    "data": "2026-12-01"
   },
   "criterios": [
     {

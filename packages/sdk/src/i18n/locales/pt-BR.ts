@@ -1385,6 +1385,18 @@ export const ptBR: TranslationDict = {
   'settings.decision.panel.title': 'Modelo de decisão',
   'settings.decision.panel.description':
     'Um modelo local pequeno olha cada quadro da tela antes da visão completa e decide se vale gastar uma análise.',
+  'settings.voiceTts.activeVoice.kicker': 'Voz ativa',
+  'settings.voiceTts.activeVoice.badge': 'Ativa',
+  'settings.vision.hero.model': 'Modelo ativo',
+  'settings.decision.hero.model': 'Modelo ativo',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'Modelo de visão pequeno e barato na nuvem, escolhido no catálogo do OpenRouter. Usa a chave da aba LLM.',
+  'settings.decision.openrouter.privacy':
+    'Com o OpenRouter, o quadro da tela sai do computador para a nuvem. Só vale se você aceita isso.',
+  'settings.vision.field.decisionOpenrouterModel.label': 'Modelo na nuvem',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    'Modelo do OpenRouter que decide se o quadro merece a visão completa. Precisa aceitar imagem.',
   'settings.decision.hero.on': 'Ligado',
   'settings.decision.hero.off': 'Desligado',
   'settings.decision.hero.visionOff': 'Visão desligada',

@@ -1297,6 +1297,17 @@ export const zhCN: TranslationDict = {
   'settings.tab.decision': '决策',
   'settings.decision.panel.title': '决策模型',
   'settings.decision.panel.description': '一个本地小模型在完整视觉分析之前查看每一帧，并决定是否值得分析。',
+  'settings.voiceTts.activeVoice.kicker': '当前语音',
+  'settings.voiceTts.activeVoice.badge': '使用中',
+  'settings.vision.hero.model': '当前模型',
+  'settings.decision.hero.model': '当前模型',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    '从 OpenRouter 目录中选择的小型低价云端视觉模型。使用 LLM 标签页中的密钥。',
+  'settings.decision.openrouter.privacy': '使用 OpenRouter 时，屏幕画面会从电脑发送到云端。仅在你接受时使用。',
+  'settings.vision.field.decisionOpenrouterModel.label': '云端模型',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    '由 OpenRouter 模型判断画面是否值得完整视觉分析，必须支持图像输入。',
   'settings.decision.hero.on': '已开启',
   'settings.decision.hero.off': '已关闭',
   'settings.decision.hero.visionOff': '视觉已关闭',

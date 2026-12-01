@@ -1352,6 +1352,18 @@ export const jaJP: TranslationDict = {
   'settings.decision.panel.title': '判断モデル',
   'settings.decision.panel.description':
     '小さなローカルモデルが本格的な画像解析の前に各フレームを見て、解析する価値があるかを判断します。',
+  'settings.voiceTts.activeVoice.kicker': '使用中の音声',
+  'settings.voiceTts.activeVoice.badge': '使用中',
+  'settings.vision.hero.model': '使用中のモデル',
+  'settings.decision.hero.model': '使用中のモデル',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'OpenRouterのカタログから選ぶ、小型で安価なクラウドの視覚モデル。LLMタブのキーを使います。',
+  'settings.decision.openrouter.privacy':
+    'OpenRouterを使うと、画面のフレームがPCからクラウドへ送信されます。許容できる場合のみ使ってください。',
+  'settings.vision.field.decisionOpenrouterModel.label': 'クラウドモデル',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    'フレームが完全な視覚解析に値するかを判断するOpenRouterのモデル。画像入力に対応している必要があります。',
   'settings.decision.hero.on': 'オン',
   'settings.decision.hero.off': 'オフ',
   'settings.decision.hero.visionOff': '画像解析はオフです',

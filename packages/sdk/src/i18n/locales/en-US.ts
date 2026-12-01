@@ -1376,6 +1376,18 @@ export const enUS: TranslationDict = {
   'settings.decision.panel.title': 'Decision model',
   'settings.decision.panel.description':
     'A small local model looks at each screen frame before full vision and decides whether it is worth an analysis.',
+  'settings.voiceTts.activeVoice.kicker': 'Active voice',
+  'settings.voiceTts.activeVoice.badge': 'Active',
+  'settings.vision.hero.model': 'Active model',
+  'settings.decision.hero.model': 'Active model',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'A small, cheap cloud vision model picked from the OpenRouter catalog. Uses the key from the LLM tab.',
+  'settings.decision.openrouter.privacy':
+    'With OpenRouter the screen frame leaves your computer for the cloud. Only use it if you are fine with that.',
+  'settings.vision.field.decisionOpenrouterModel.label': 'Cloud model',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    'OpenRouter model that decides whether a frame deserves the full vision call. It must accept images.',
   'settings.decision.hero.on': 'On',
   'settings.decision.hero.off': 'Off',
   'settings.decision.hero.visionOff': 'Vision is off',

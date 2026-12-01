@@ -1406,6 +1406,18 @@ export const ruRU: TranslationDict = {
   'settings.decision.panel.title': 'Модель решений',
   'settings.decision.panel.description':
     'Небольшая локальная модель смотрит каждый кадр до полного зрения и решает, стоит ли его анализировать.',
+  'settings.voiceTts.activeVoice.kicker': 'Активный голос',
+  'settings.voiceTts.activeVoice.badge': 'Активен',
+  'settings.vision.hero.model': 'Активная модель',
+  'settings.decision.hero.model': 'Активная модель',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'Небольшая недорогая облачная модель зрения из каталога OpenRouter. Использует ключ со вкладки LLM.',
+  'settings.decision.openrouter.privacy':
+    'С OpenRouter кадр экрана уходит с компьютера в облако. Используйте, только если вас это устраивает.',
+  'settings.vision.field.decisionOpenrouterModel.label': 'Облачная модель',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    'Модель OpenRouter, решающая, стоит ли кадр полного анализа. Должна принимать изображения.',
   'settings.decision.hero.on': 'Вкл.',
   'settings.decision.hero.off': 'Выкл.',
   'settings.decision.hero.visionOff': 'Зрение выключено',

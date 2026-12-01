@@ -9,6 +9,7 @@ import { TtsBehaviorCards } from './TtsBehaviorCards'
 import { TtsLanguageNotice } from './TtsLanguageNotice'
 import { TtsPreprocessorCard } from './TtsPreprocessorCard'
 import { ProviderSpecificFields } from './TtsProviderSpecificFields'
+import { TtsActiveVoiceCard } from './tts-active-voice-card'
 import { audioMimeFromBase64, providerOptions } from './tts-provider-constants'
 import {
   buildTtsCfg,
@@ -75,6 +76,8 @@ export function TTSProviderPanel(props: TTSProviderPanelProps) {
           piperVoice={fields.piperVoice}
           phononModel={fields.phononModel}
         />
+
+        <TtsActiveVoiceCard t={t} fields={fields} />
 
         <GlassCard span="full">
           <SectionHeader

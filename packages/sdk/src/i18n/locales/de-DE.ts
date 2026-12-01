@@ -1415,6 +1415,18 @@ export const deDE: TranslationDict = {
   'settings.decision.panel.title': 'Entscheidungsmodell',
   'settings.decision.panel.description':
     'Ein kleines lokales Modell prüft jedes Bild vor der vollen Bildanalyse und entscheidet, ob sich eine Analyse lohnt.',
+  'settings.voiceTts.activeVoice.kicker': 'Aktive Stimme',
+  'settings.voiceTts.activeVoice.badge': 'Aktiv',
+  'settings.vision.hero.model': 'Aktives Modell',
+  'settings.decision.hero.model': 'Aktives Modell',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'Ein kleines, günstiges Cloud-Bildmodell aus dem OpenRouter-Katalog. Nutzt den Schlüssel aus dem LLM-Tab.',
+  'settings.decision.openrouter.privacy':
+    'Mit OpenRouter verlässt das Bildschirmbild deinen Computer in die Cloud. Nur nutzen, wenn du damit einverstanden bist.',
+  'settings.vision.field.decisionOpenrouterModel.label': 'Cloud-Modell',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    'OpenRouter-Modell, das entscheidet, ob ein Bild die volle Bildanalyse verdient. Muss Bilder akzeptieren.',
   'settings.decision.hero.on': 'An',
   'settings.decision.hero.off': 'Aus',
   'settings.decision.hero.visionOff': 'Bildanalyse aus',

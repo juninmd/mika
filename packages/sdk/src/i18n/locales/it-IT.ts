@@ -1400,6 +1400,18 @@ export const itIT: TranslationDict = {
   'settings.decision.panel.title': 'Modello decisionale',
   'settings.decision.panel.description':
     'Un piccolo modello locale guarda ogni fotogramma prima della visione completa e decide se vale un’analisi.',
+  'settings.voiceTts.activeVoice.kicker': 'Voce attiva',
+  'settings.voiceTts.activeVoice.badge': 'Attiva',
+  'settings.vision.hero.model': 'Modello attivo',
+  'settings.decision.hero.model': 'Modello attivo',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'Un piccolo modello di visione cloud economico, scelto dal catalogo OpenRouter. Usa la chiave della scheda LLM.',
+  'settings.decision.openrouter.privacy':
+    'Con OpenRouter il fotogramma dello schermo lascia il computer verso il cloud. Usalo solo se ti sta bene.',
+  'settings.vision.field.decisionOpenrouterModel.label': 'Modello cloud',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    'Modello OpenRouter che decide se il fotogramma merita la visione completa. Deve accettare immagini.',
   'settings.decision.hero.on': 'Attivo',
   'settings.decision.hero.off': 'Disattivo',
   'settings.decision.hero.visionOff': 'Visione disattivata',

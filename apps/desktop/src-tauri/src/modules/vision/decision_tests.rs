@@ -204,3 +204,22 @@ async fn decision_smoke_report() {
         assert_eq!(verdict.urgent, name.starts_with("urgent-"), "{name}");
     }
 }
+
+/// OpenRouter models often wrap the JSON in a fence or a sentence: the object still parses.
+#[test]
+fn openrouter_reply_with_a_markdown_fence_still_reads() {
+    let text = "```json\n{\"game\":0.9,\"moment\":\"boss\",\"momentConfidence\":0.8,\"danger\":0.1,\"notable\":0.2}\n```";
+    let answers = ollama::answers_from_text(openrouter::json_object(text)).unwrap();
+    assert!(verdict_from(&answers, 0.5).unwrap().urgent, "a confident boss fight is urgent");
+    assert_eq!(ollama::answers_from_text(openrouter::json_object("sem json")), None);
+}
+
+/// The cloud provider needs a chosen model and never reaches the network without one.
+#[tokio::test]
+async fn openrouter_without_a_model_gives_no_verdict() {
+    let (store, _dir) = store_for("http://127.0.0.1:1", "openrouter");
+    store.set("vision.decisionProvider", json!("openrouter")).unwrap();
+    store.set("apiKeys.openrouter", json!("sk-or-teste")).unwrap();
+    assert_eq!(decide(&store, &["QUJD".to_string()]).await, None);
+    assert!(provider_health::get(PROVIDER, openrouter::HEALTH_KEY).is_some(), "failure is recorded under the provider key");
+}

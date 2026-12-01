@@ -1278,6 +1278,15 @@ export type TranslationDict = {
   'settings.tab.decision': string
   'settings.decision.panel.title': string
   'settings.decision.panel.description': string
+  'settings.voiceTts.activeVoice.kicker': string
+  'settings.voiceTts.activeVoice.badge': string
+  'settings.vision.hero.model': string
+  'settings.decision.hero.model': string
+  'settings.decision.provider.openrouter.label': string
+  'settings.decision.provider.openrouter.desc': string
+  'settings.decision.openrouter.privacy': string
+  'settings.vision.field.decisionOpenrouterModel.label': string
+  'settings.vision.field.decisionOpenrouterModel.description': string
   'settings.decision.hero.on': string
   'settings.decision.hero.off': string
   'settings.decision.hero.visionOff': string
