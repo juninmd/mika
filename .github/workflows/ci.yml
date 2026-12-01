@@ -261,7 +261,7 @@ jobs:
 
       - name: Versão do Playwright
         id: pw
-        run: echo "version=$(pnpm --filter @mika/desktop exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(pnpm --filter @mika/desktop exec playwright --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)" >> "$GITHUB_OUTPUT"
 
       # O download do Chromium (~150 MB) só muda com a versão do Playwright.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
