@@ -13,3 +13,6 @@
 ffa3b09dfad0f81db94a8b35393e3053c942ed38:gitleaks-report.json:openrouter-api-key:9
 ffa3b09dfad0f81db94a8b35393e3053c942ed38:gitleaks-report.json:openrouter-api-key:10
 41051f7b68300a8173c1be9a9a925900812a73b9:apps/server/data/config.json:openrouter-api-key:10
+
+# Fake test key in e2e spec history (fixed in #61); not a real secret.
+5af54d694bd4e27d0d35400e74da3677871daca1:apps/desktop/e2e/specs/provider-billing.spec.ts:openrouter-api-key:36

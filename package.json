@@ -96,23 +96,5 @@
     "typescript": "catalog:",
     "vitest": "^5.1.2",
     "zod": "catalog:"
-  },
-  "pnpm": {
-    "overrides": {
-      "zod": "catalog:",
-      "gh-pages": "^6.0.0",
-      "qs": "^6.16.0",
-      "lodash-es": "^4.18.1",
-      "katex": ">=0.18.2"
-    },
-    "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-vfj7-8cjw-p6xm"
-      ]
-    },
-    "onlyBuiltDependencies": [
-      "@biomejs/biome",
-      "esbuild"
-    ]
   }
 }
