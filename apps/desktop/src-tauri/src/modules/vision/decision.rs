@@ -5,8 +5,9 @@
 //! text. The watcher asks it first and only pays for the full vision LLM when the frame is worth it:
 //! a game moment or danger right now, or something notable once the normal cadence is due.
 //! Two providers (`vision.decisionProvider`): `llamaServer` (d1-2B, `/v1/systemone`) and `ollama`
-//! (any local vision model in Ollama, `vision.decisionModel`, structured output).
-//! Loopback only: the frame never leaves the machine through this path.
+//! (any local vision model in Ollama, `vision.decisionModel`, structured output)//! and `openrouter` (a cloud vision model, `vision.decisionOpenrouterModel`; the frame leaves the
+//! machine, so it goes through the same privacy gate as the vision LLM).
+//! The two local providers are loopback only: the frame never leaves the machine through them.
 
 use std::time::Duration;
 
@@ -40,9 +41,15 @@ pub(super) fn enabled(store: &ConfigStore) -> bool {
 
 #[path = "decision_ollama.rs"]
 mod ollama;
+#[path = "decision_openrouter.rs"]
+mod openrouter;
 
 fn stored(store: &ConfigStore, path: &str) -> Option<String> {
     store.get(path).and_then(|v| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string))
+}
+
+fn uses_openrouter(store: &ConfigStore) -> bool {
+    stored(store, "vision.decisionProvider").as_deref() == Some("openrouter")
 }
 
 fn uses_ollama(store: &ConfigStore) -> bool {
@@ -145,6 +152,9 @@ const MISSING_ANSWERS: &str = "resposta sem as respostas esperadas";
 
 /// `/v1/systemone` answers from whichever provider is configured.
 async fn ask(store: &ConfigStore, url: &str, images: &[String]) -> Result<Value, String> {
+    if uses_openrouter(store) {
+        return openrouter::ask(store, images).await;
+    }
     if uses_ollama(store) {
         let model = stored(store, "vision.decisionModel").ok_or("nenhum modelo de decisão escolhido")?;
         let body = post_json(format!("{url}/api/chat"), &ollama::request_body(&model, images)).await?;
@@ -162,12 +172,13 @@ pub(super) async fn decide(store: &ConfigStore, images: &[String]) -> Option<Ver
     if images.is_empty() {
         return None;
     }
-    let url = base_url(store);
-    if !crate::modules::privacy::is_loopback_url(&url) {
+    let url = if uses_openrouter(store) { openrouter::HEALTH_KEY.to_string() } else { base_url(store) };
+    let remote = uses_openrouter(store);
+    if !remote && !crate::modules::privacy::is_loopback_url(&url) {
         log::warn!("vision decision: {url} is not loopback, decision model skipped");
         return None;
     }
-    if crate::modules::privacy::assert_network_allowed(store, &url, PROVIDER).is_err() {
+    if !remote && crate::modules::privacy::assert_network_allowed(store, &url, PROVIDER).is_err() {
         return None;
     }
     if provider_health::is_blocked(PROVIDER, &url).is_some() {

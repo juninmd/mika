@@ -10,6 +10,7 @@ import {
 } from '@mika/sdk-ui/settings'
 import { ModelPickerField } from '../../src/components/settings/ModelPickerField'
 import { ProviderBillingCard } from '../../src/components/settings/ProviderBillingCard'
+import { OpenRouterModelPanel } from '../llm/openrouter-model-panel'
 import { VisionMissionPanel } from './vision-mission-panel'
 import type { VisionPrivacy } from './vision-readiness'
 import {
@@ -26,6 +27,7 @@ type VisionSettingsEnabledCardsProps = {
   t: (key: keyof TranslationDict) => string
   provider: string
   model: string
+  openrouterKey: string
   analysisMode: string
   captureIntervalMs: number
   proactiveCommentaryChance: number
@@ -54,6 +56,7 @@ export function VisionSettingsEnabledCards({
   t,
   provider,
   model,
+  openrouterKey,
   analysisMode,
   captureIntervalMs,
   proactiveCommentaryChance,
@@ -101,19 +104,35 @@ export function VisionSettingsEnabledCards({
           providers={getProviderChoices(t)}
           activeId={provider}
           onSelect={(p) => void stringSave('vision.provider', p.id)}
-          renderDetails={(p) => (
-            <ModelPickerField
-              label={t('settings.vision.field.model.label')}
-              description={t('settings.vision.panel.modelPickerDescription')}
-              provider={p.id === 'default' ? chatProvider : p.id}
-              value={model}
-              configPath="vision.model"
-              onSave={onSave}
-              capability="vision"
-            />
-          )}
+          renderDetails={(p) =>
+            (p.id === 'default' ? chatProvider : p.id) === 'openrouter' ? (
+              <p className="text-caption text-text-muted">{t('settings.llm.panel.modelPickedInCatalogBelow')}</p>
+            ) : (
+              <ModelPickerField
+                label={t('settings.vision.field.model.label')}
+                description={t('settings.vision.panel.modelPickerDescription')}
+                provider={p.id === 'default' ? chatProvider : p.id}
+                value={model}
+                configPath="vision.model"
+                onSave={onSave}
+                capability="vision"
+              />
+            )
+          }
         />
       </GlassCard>
+
+      {(provider === 'default' ? chatProvider : provider) === 'openrouter' && (
+        <div className="col-span-full basis-full!">
+          <OpenRouterModelPanel
+            activeModel={model}
+            apiKey={openrouterKey}
+            configPath="vision.model"
+            visionOnly
+            onSave={onSave}
+          />
+        </div>
+      )}
 
       <ProviderBillingCard provider={provider === 'default' ? chatProvider : provider} />
 

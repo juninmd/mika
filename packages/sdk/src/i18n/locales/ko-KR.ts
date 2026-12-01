@@ -1348,6 +1348,18 @@ export const koKR: TranslationDict = {
   'settings.decision.panel.title': '판단 모델',
   'settings.decision.panel.description':
     '작은 로컬 모델이 전체 비전 전에 각 화면 프레임을 보고 분석할 가치가 있는지 판단합니다.',
+  'settings.voiceTts.activeVoice.kicker': '사용 중인 음성',
+  'settings.voiceTts.activeVoice.badge': '사용 중',
+  'settings.vision.hero.model': '사용 중인 모델',
+  'settings.decision.hero.model': '사용 중인 모델',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'OpenRouter 카탈로그에서 고르는 작고 저렴한 클라우드 비전 모델입니다. LLM 탭의 키를 사용합니다.',
+  'settings.decision.openrouter.privacy':
+    'OpenRouter를 쓰면 화면 프레임이 컴퓨터에서 클라우드로 전송됩니다. 괜찮은 경우에만 사용하세요.',
+  'settings.vision.field.decisionOpenrouterModel.label': '클라우드 모델',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    '프레임이 전체 비전 분석을 받을 가치가 있는지 판단하는 OpenRouter 모델입니다. 이미지 입력을 지원해야 합니다.',
   'settings.decision.hero.on': '켜짐',
   'settings.decision.hero.off': '꺼짐',
   'settings.decision.hero.visionOff': '비전 꺼짐',

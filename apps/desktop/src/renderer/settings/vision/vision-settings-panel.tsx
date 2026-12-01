@@ -5,6 +5,7 @@ import { useCallback } from 'react'
 import { configBool, configNum, configStr, pick } from '../../src/components/settings/settings-utils'
 import { useI18n } from '../../src/hooks/useI18n'
 import { useUIStore } from '../../src/store/useUIStore'
+import { activeVisionModel } from './vision-active-model'
 import { VisionLiveMonitor } from './vision-live-monitor'
 import { VisionMediaReactionsCard } from './vision-media-reactions-card'
 import { visionBlockReason } from './vision-readiness'
@@ -96,6 +97,9 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
   const blockReason = visionBlockReason(privacy)
   const chatProvider = pick(props.chatProvider, () => configStr(rawCfg, 'llm.provider', 'google'))
 
+  const activeModel = activeVisionModel(rawCfg, provider, chatProvider, model)
+  const openrouterKey = configStr(rawCfg, 'apiKeys.openrouter')
+
   const fieldConfig = {
     'vision.provider': provider,
     'vision.model': model,
@@ -142,6 +146,7 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
           <VisionSettingsHero
             t={t}
             provider={provider}
+            activeModel={activeModel}
             analysisMode={analysisMode}
             captureIntervalMs={captureIntervalMs}
             codeAwareness={codeAwareness}
@@ -157,6 +162,7 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
             t={t}
             provider={provider}
             model={model}
+            openrouterKey={openrouterKey}
             analysisMode={analysisMode}
             captureIntervalMs={captureIntervalMs}
             proactiveCommentaryChance={proactiveCommentaryChance}

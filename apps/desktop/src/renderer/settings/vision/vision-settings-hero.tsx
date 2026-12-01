@@ -28,6 +28,7 @@ function VisionFact({ label, value }: { label: string; value: string }) {
 type VisionSettingsHeroProps = {
   t: (key: keyof TranslationDict) => string
   provider: string
+  activeModel: string
   analysisMode: string
   captureIntervalMs: number
   codeAwareness: boolean
@@ -39,6 +40,7 @@ type VisionSettingsHeroProps = {
 export function VisionSettingsHero({
   t,
   provider,
+  activeModel,
   analysisMode,
   captureIntervalMs,
   codeAwareness,
@@ -48,10 +50,14 @@ export function VisionSettingsHero({
 }: VisionSettingsHeroProps) {
   return (
     <GlassCard span="full" hover={false}>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         <VisionFact
           label={t('settings.vision.hero.provider')}
           value={getProviderChoices(t).find((p) => p.id === provider)?.label ?? provider}
+        />
+        <VisionFact
+          label={t('settings.vision.hero.model')}
+          value={activeModel || t('settings.openrouter.panel.noneSelected')}
         />
         <VisionFact
           label={t('settings.vision.hero.analysisMode')}

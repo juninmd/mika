@@ -1428,6 +1428,18 @@ export const frFR: TranslationDict = {
   'settings.decision.panel.title': 'Modèle de décision',
   'settings.decision.panel.description':
     "Un petit modèle local regarde chaque image de l'écran avant la vision complète et décide si elle mérite une analyse.",
+  'settings.voiceTts.activeVoice.kicker': 'Voix active',
+  'settings.voiceTts.activeVoice.badge': 'Active',
+  'settings.vision.hero.model': 'Modèle actif',
+  'settings.decision.hero.model': 'Modèle actif',
+  'settings.decision.provider.openrouter.label': 'OpenRouter',
+  'settings.decision.provider.openrouter.desc':
+    'Un petit modèle de vision cloud peu coûteux, choisi dans le catalogue OpenRouter. Utilise la clé de l’onglet LLM.',
+  'settings.decision.openrouter.privacy':
+    'Avec OpenRouter, la capture d’écran quitte votre ordinateur vers le cloud. À n’utiliser que si cela vous convient.',
+  'settings.vision.field.decisionOpenrouterModel.label': 'Modèle cloud',
+  'settings.vision.field.decisionOpenrouterModel.description':
+    'Modèle OpenRouter qui décide si l’image mérite l’analyse complète. Il doit accepter les images.',
   'settings.decision.hero.on': 'Activé',
   'settings.decision.hero.off': 'Désactivé',
   'settings.decision.hero.visionOff': 'Vision désactivée',

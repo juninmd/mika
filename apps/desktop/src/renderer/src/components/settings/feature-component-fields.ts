@@ -14,6 +14,7 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'vision.decisionEnabled',
     'vision.decisionProvider',
     'vision.decisionModel',
+    'vision.decisionOpenrouterModel',
     'vision.decisionBaseUrl',
     'vision.decisionThreshold',
   ],

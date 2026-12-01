@@ -1,0 +1,79 @@
+import type { Page } from '@playwright/test'
+import type { ElectronShellApi } from '../../src/shared/electron-api-types'
+import { artifactPath, writeArtifact } from '../fixtures/artifact'
+import { clickDockButton } from '../fixtures/dock'
+import { ELEVENLABS_TEST_KEY } from '../fixtures/fake-elevenlabs'
+import { expect, test } from '../fixtures/tauri-app'
+
+type Bridge = Window & { electronAPI: ElectronShellApi }
+
+// Vision and Decision tabs reuse the LLM tab's OpenRouter catalog and say which model is active;
+// the TTS tab highlights the voice that is speaking.
+const VISION_MODEL = 'qwen/qwen3-vl-8b-instruct'
+const DECISION_MODEL = 'liquid/lfm2-vl-3b'
+
+const save = (page: Page, path: string, value: unknown) =>
+  page.evaluate(([p, v]) => (window as unknown as Bridge).electronAPI.runtime.saveSetting(p as string, v), [path, value])
+
+async function openTab(settings: Page, query: string) {
+  await settings.getByLabel('Abrir paleta de comandos').click()
+  await settings.getByLabel('Buscar configurações').fill(query)
+  await settings.keyboard.press('Enter')
+}
+
+test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TTS destaca a voz ativa', async ({ app }) => {
+  const page = await app.firstWindow()
+  await page.waitForLoadState('domcontentloaded')
+  await save(page, 'apiKeys.openrouter', 'sk-or-v1-e2e-fake')
+  await save(page, 'llm.provider', 'openrouter')
+  await save(page, 'vision.enabled', true)
+  await save(page, 'vision.provider', 'openrouter')
+  await save(page, 'vision.model', VISION_MODEL)
+  await save(page, 'vision.decisionProvider', 'openrouter')
+  await save(page, 'vision.decisionOpenrouterModel', DECISION_MODEL)
+  await save(page, 'voice.ttsProvider', 'supertonic')
+  await save(page, 'voice.supertonicVoice', 'F3')
+
+  const settingsPromise = app.waitForEvent('window')
+  await clickDockButton(page, 'Configurações')
+  const settings = await settingsPromise
+  await settings.waitForLoadState('domcontentloaded')
+
+  await openTab(settings, 'Visão')
+  await expect(settings.getByText('Modelo ativo').first()).toBeVisible()
+  const visionCatalog = settings.getByRole('heading', { level: 3, name: 'OpenRouter', exact: true })
+  await expect(visionCatalog).toBeVisible()
+  await expect(settings.getByText('Qwen: Qwen3 VL 8B Instruct').first()).toBeVisible({ timeout: 20_000 })
+  await expect(settings.getByText(VISION_MODEL).first()).toBeVisible()
+  await settings.getByRole('main').evaluate((el) => el.scrollTo(0, 0)).catch(() => {})
+  await settings.screenshot({ path: artifactPath('vision-active-model.png') })
+  await visionCatalog.scrollIntoViewIfNeeded()
+  await settings.getByText('Modelo ativo').last().scrollIntoViewIfNeeded()
+  await settings.screenshot({ path: artifactPath('vision-openrouter-catalog.png') })
+
+  await openTab(settings, 'Decisão')
+  await expect(settings.getByText(`Modelo ativo: ${DECISION_MODEL}`)).toBeVisible()
+  await expect(settings.getByText('LiquidAI: LFM2 VL 3B').first()).toBeVisible({ timeout: 20_000 })
+  await settings.screenshot({ path: artifactPath('decision-openrouter-active-model.png') })
+
+  await openTab(settings, 'Fala')
+  const active = settings.getByTestId('tts-active-voice')
+  await expect(active).toContainText('Voz ativa')
+  await expect(active).toContainText('F3')
+  await settings.screenshot({ path: artifactPath('tts-active-voice.png') })
+
+  await save(page, 'apiKeys.elevenLabs', ELEVENLABS_TEST_KEY)
+  await save(page, 'voice.elevenLabsVoiceId', 'voz-bento')
+  await save(page, 'voice.ttsProvider', 'elevenlabs')
+  await expect(settings.getByRole('option', { selected: true }).getByText('Ativa')).toBeVisible({ timeout: 20_000 })
+  await expect(settings.getByTestId('tts-active-voice')).toContainText('Bento')
+  await settings.screenshot({ path: artifactPath('tts-active-voice-elevenlabs.png') })
+  await settings.getByRole('listbox').scrollIntoViewIfNeeded()
+  await settings.screenshot({ path: artifactPath('tts-elevenlabs-picker.png') })
+
+  writeArtifact('model-screens', {
+    visionModel: VISION_MODEL,
+    decisionModel: DECISION_MODEL,
+    ttsActiveVoice: 'F3',
+  })
+})

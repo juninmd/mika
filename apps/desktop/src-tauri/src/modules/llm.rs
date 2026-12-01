@@ -322,8 +322,11 @@ async fn fetch_openrouter_models(store: &ConfigStore, explicit_key: Option<&str>
     // em 404 — o par deste filtro é o `provider: {zdr, data_collection}` do corpo do chat (`brain/provider_params.rs`).
     privacy::assert_network_allowed(store, OPENROUTER_MODELS_URL, "llm:openrouter")?;
 
+    // Só no binário `e2e` (dupla trava): o catálogo vem do dublê local, sem a nuvem nem chave real.
+    let url = crate::modules::brain::llm_provider::e2e_cloud_base()
+        .map_or_else(|| OPENROUTER_MODELS_URL.to_string(), |base| format!("{base}/api/v1/models"));
     let response = http_client()
-        .get(OPENROUTER_MODELS_URL)
+        .get(url)
         .bearer_auth(&api_key)
         .timeout(CATALOG_TIMEOUT)
         .send()

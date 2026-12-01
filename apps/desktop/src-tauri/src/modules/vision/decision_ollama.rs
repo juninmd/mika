@@ -19,7 +19,7 @@ pub(super) fn reply_schema() -> Value {
     })
 }
 
-fn prompt() -> String {
+pub(super) fn prompt() -> String {
     let questions = super::questions();
     let line = |name: &str| questions[name]["instructions"].as_str().unwrap_or_default().to_string();
     format!(
@@ -52,7 +52,12 @@ pub(super) fn request_body(model: &str, images: &[String]) -> Value {
 
 /// Reads `/api/chat` into `/v1/systemone` answers. `None` when the reply is not the schema.
 pub(super) fn answers_from_reply(body: &Value) -> Option<Value> {
-    let reply: Value = serde_json::from_str(body.get("message")?.get("content")?.as_str()?).ok()?;
+    answers_from_text(body.get("message")?.get("content")?.as_str()?)
+}
+
+/// Maps the model's JSON text (schema above) to `/v1/systemone` answers.
+pub(super) fn answers_from_text(text: &str) -> Option<Value> {
+    let reply: Value = serde_json::from_str(text).ok()?;
     let score = |name: &str| reply.get(name)?.as_f64().map(|p| p.clamp(0.0, 1.0));
     let moment = reply.get("moment")?.as_str()?;
     Some(json!({

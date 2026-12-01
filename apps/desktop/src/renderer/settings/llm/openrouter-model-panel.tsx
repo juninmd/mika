@@ -17,17 +17,27 @@ import { useResponsiveCols } from './use-responsive-cols'
 type OpenRouterModelPanelProps = {
   activeModel: string
   apiKey: string
+  /** Config key that stores the pick: the LLM tab by default, `vision.model` / the decision model elsewhere. */
+  configPath?: string
+  /** Start with the vision-capable filter on: screens that send frames need an image-input model. */
+  visionOnly?: boolean
   onSave: (path: string, value: unknown) => Promise<void>
 }
 
-export function OpenRouterModelPanel({ activeModel, apiKey, onSave }: OpenRouterModelPanelProps) {
+export function OpenRouterModelPanel({
+  activeModel,
+  apiKey,
+  configPath = 'llm.openrouterModel',
+  visionOnly = false,
+  onSave,
+}: OpenRouterModelPanelProps) {
   const { t } = useI18n()
   const [models, setModels] = useState<LLMModelCatalogItem[]>([])
   const [search, setSearch] = useState('')
   const [vendor, setVendor] = useState('all')
   const [onlyFree, setOnlyFree] = useState(false)
   const [onlyTools, setOnlyTools] = useState(false)
-  const [onlyVision, setOnlyVision] = useState(false)
+  const [onlyVision, setOnlyVision] = useState(visionOnly)
   const [sortBy, setSortBy] = useState<SortBy>('name')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,12 +82,12 @@ export function OpenRouterModelPanel({ activeModel, apiKey, onSave }: OpenRouter
   const selectModel = useCallback(
     async (id: string) => {
       try {
-        await onSave('llm.openrouterModel', id)
+        await onSave(configPath, id)
       } catch (e) {
         useUIStore.getState().addNotification('error', toDisplayError(e, t('sdkUi.saveError')))
       }
     },
-    [onSave, t],
+    [onSave, configPath, t],
   )
 
   return (

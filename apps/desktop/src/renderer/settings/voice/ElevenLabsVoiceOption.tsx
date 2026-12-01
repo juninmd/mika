@@ -74,7 +74,7 @@ export function ElevenLabsVoiceOption({
       }}
       className={`relative rounded-xl border p-3 text-left transition cursor-pointer focus-visible:ring-2 focus-visible:ring-warn focus-visible:outline-none ${
         selected
-          ? 'border-warn-rim bg-warn-soft text-warn'
+          ? 'border-accent-rim bg-accent-soft text-accent ring-2 ring-accent'
           : 'border-border-subtle bg-surface-raise hover:border-border-strong hover:bg-surface-raise-strong text-text-main'
       }`}
     >
@@ -103,7 +103,12 @@ export function ElevenLabsVoiceOption({
         </button>
       </div>
       <VoiceBadges voice={v} />
-      {selected && <div className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-warn" />}
+      {selected && (
+        <span className="mt-2 inline-flex items-center gap-1 rounded-md border border-accent-rim bg-bg-surface px-1.5 py-0.5 text-micro font-semibold text-accent">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+          {t('settings.voiceTts.activeVoice.badge')}
+        </span>
+      )}
     </div>
   )
 }
