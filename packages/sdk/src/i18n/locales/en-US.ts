@@ -3645,6 +3645,16 @@ export const enUS: TranslationDict = {
     'What Mika may do without asking and what she may never do. Applies to every session.',
   'settings.permissions.hero.asking': 'Asks before acting',
   'settings.permissions.hero.notAsking': 'Does not ask',
+  'settings.brain.field.yoloMode': 'Yolo mode: run every tool without asking',
+  'settings.permissions.yolo.title': 'Yolo mode',
+  'settings.permissions.yolo.description':
+    'Mika runs every tool, including destructive ones, without asking you first.',
+  'settings.permissions.yolo.warning':
+    'Risk: Mika can open apps, change or delete data and run commands with no confirmation. "Always deny" decisions still apply, and suspicious URLs are still checked.',
+  'settings.permissions.yolo.enable': 'Enable yolo mode',
+  'settings.permissions.yolo.confirm': 'Yes, stop asking',
+  'settings.permissions.yolo.disable': 'Turn off',
+  'settings.permissions.yolo.active': 'Yolo mode on',
   'settings.permissions.hero.allowed': 'Allowed',
   'settings.permissions.hero.denied': 'Blocked',
   'settings.permissions.anyTarget': 'Any target',

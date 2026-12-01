@@ -200,6 +200,7 @@ fn brain_store(dir: &std::path::Path) -> Arc<crate::config::store::ConfigStore> 
         name: "brain",
         fields: vec![
             boolean("approveRiskyTools", true),
+            boolean("yoloMode", false),
             list("autoApproveTools"),
             list("autoDenyTools"),
             crate::config::schema::map("toolOnceApprovals"),
@@ -402,6 +403,79 @@ async fn an_unresolvable_launch_target_still_honours_the_do_not_ask_setting() {
 
     assert_eq!(asks.load(Ordering::SeqCst), 0);
     assert_eq!(handler.0.load(Ordering::SeqCst), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn destructive_registry(name: &str) -> (ToolRegistry, Arc<Counting>) {
+    let registry = ToolRegistry::new();
+    let handler = Arc::new(Counting::default());
+    let definition = ToolDefinition {
+        name: name.into(),
+        description: None,
+        input_schema: json!({ "type": "object" }),
+        plugin_id: "test".into(),
+        requires_window: false,
+    };
+    registry.register_destructive(definition, handler.clone());
+    (registry, handler)
+}
+
+/// Yolo mode: o usuário abriu mão de aprovar — nem ação de risco por chamada nem tool `destructive`
+/// chegam a abrir diálogo.
+#[tokio::test]
+async fn yolo_mode_runs_risky_and_destructive_tools_without_asking() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    store.set("brain.yoloMode", json!(true)).unwrap();
+    let asks = Arc::new(AtomicUsize::new(0));
+
+    let (risky, risky_handler) = registry_with("memory_console");
+    risky.bind_config(store.clone());
+    risky.set_approval_handler(Arc::new(ApprovesWith(ApprovalScope::Once, asks.clone())));
+    risky.execute_as(ToolOrigin::Llm, "memory_console", clear_episodic()).await.unwrap();
+
+    let (destructive, destructive_handler) = destructive_registry("wipe");
+    destructive.bind_config(store);
+    destructive.set_approval_handler(Arc::new(ApprovesWith(ApprovalScope::Once, asks.clone())));
+    destructive.execute_as(ToolOrigin::Llm, "wipe", json!({})).await.unwrap();
+
+    assert_eq!(asks.load(Ordering::SeqCst), 0, "yolo não pode abrir diálogo");
+    assert_eq!((risky_handler.0.load(Ordering::SeqCst), destructive_handler.0.load(Ordering::SeqCst)), (1, 1));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// "Negar sempre" é uma decisão explícita do usuário e vence o yolo, em tool de risco e em `destructive`.
+#[tokio::test]
+async fn yolo_mode_never_overrides_a_permanent_denial() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    store.set("brain.yoloMode", json!(true)).unwrap();
+    store.set("brain.autoDenyTools", json!(["memory_console:clear_episodic", "wipe"])).unwrap();
+
+    let (risky, risky_handler) = registry_with("memory_console");
+    risky.bind_config(store.clone());
+    let denied = risky.execute_as(ToolOrigin::Llm, "memory_console", clear_episodic()).await.unwrap();
+    assert_eq!(denied["error"], json!("user_denied"));
+
+    let (destructive, destructive_handler) = destructive_registry("wipe");
+    destructive.bind_config(store);
+    let denied = destructive.execute_as(ToolOrigin::Llm, "wipe", json!({})).await.unwrap();
+    assert_eq!(denied["error"], json!("user_denied"));
+    assert_eq!((risky_handler.0.load(Ordering::SeqCst), destructive_handler.0.load(Ordering::SeqCst)), (0, 0));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Sem store (boot incompleto) o yolo não existe: pergunta, nunca libera.
+#[tokio::test]
+async fn yolo_mode_off_still_asks_for_destructive_tools() {
+    let dir = scratch_dir();
+    let store = brain_store(&dir);
+    let (destructive, handler) = destructive_registry("wipe");
+    destructive.bind_config(store);
+    destructive.set_approval_handler(Arc::new(Answers(false)));
+    let result = destructive.execute_as(ToolOrigin::Llm, "wipe", json!({})).await.unwrap();
+    assert_eq!(result["error"], json!("user_denied"));
+    assert_eq!(handler.0.load(Ordering::SeqCst), 0);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

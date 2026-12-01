@@ -70,7 +70,7 @@ impl ToolRegistry {
             .and_then(|store| store.get("brain.approveRiskyTools"))
             .and_then(|value| value.as_bool())
             .unwrap_or(true);
-        if trusted && (!enabled || self.is_granted(store, &keys)) {
+        if trusted && (!enabled || yolo_enabled(store) || self.is_granted(store, &keys)) {
             return None;
         }
 
@@ -88,7 +88,7 @@ impl ToolRegistry {
         if from_llm && grants::is_listed(store, grants::DENY_PATH, &keys) {
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
-        if self.is_granted(store, &keys) {
+        if (from_llm && yolo_enabled(store)) || self.is_granted(store, &keys) {
             return None;
         }
         let call_id = format!("tool-{name}-{}", uuid::Uuid::new_v4());
@@ -174,6 +174,11 @@ impl ToolRegistry {
         let store = self.bound_config();
         self.ensure_call_approval(origin, store.as_deref(), name, args, &call_id).await
     }
+}
+
+/// `brain.yoloMode`: o usuário optou por não aprovar nada. Sem store (boot incompleto) é falso.
+fn yolo_enabled(store: Option<&ConfigStore>) -> bool {
+    store.and_then(|store| store.get("brain.yoloMode")).and_then(|value| value.as_bool()).unwrap_or(false)
 }
 
 #[cfg(test)]

@@ -3348,6 +3348,14 @@ export type TranslationDict = {
   'settings.permissions.description': string
   'settings.permissions.hero.asking': string
   'settings.permissions.hero.notAsking': string
+  'settings.brain.field.yoloMode': string
+  'settings.permissions.yolo.title': string
+  'settings.permissions.yolo.description': string
+  'settings.permissions.yolo.warning': string
+  'settings.permissions.yolo.enable': string
+  'settings.permissions.yolo.confirm': string
+  'settings.permissions.yolo.disable': string
+  'settings.permissions.yolo.active': string
   'settings.permissions.hero.allowed': string
   'settings.permissions.hero.denied': string
   'settings.permissions.anyTarget': string
