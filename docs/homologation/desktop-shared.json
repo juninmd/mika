@@ -5,14 +5,14 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "43d34e877f963ce4cd194cf21159e881c7628738+dirty",
+    "commit": "fd9d377750d167768a7356b84642d563be73d31c+dirty",
     "tree": "763be57f41773120",
     "contract": "0dfb1eea489efd46",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
       "@fontsource/ibm-plex-mono": "^5.3.0",
       "@fontsource/space-grotesk": "^5.3.0",
-      "@juninmd/sonido": "^2.5.0",
+      "@juninmd/sonido": "^2.39.0",
       "@mika/sdk": "workspace:*",
       "@mika/sdk-ui": "workspace:*",
       "@pixi/unsafe-eval": "6.5.10",
@@ -32,12 +32,12 @@
       "zod": "catalog:",
       "zustand": "^5.1.0"
     },
-    "lockfile": "000db353d425e584"
+    "lockfile": "e414007da0acd77f"
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v26.14.0",
-    "data": "2026-12-01"
+    "node": "v22.23.5",
+    "data": "2026-12-03"
   },
   "criterios": [
     {
