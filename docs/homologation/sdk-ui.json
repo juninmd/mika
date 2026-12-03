@@ -5,23 +5,23 @@
     "perfil": "library"
   },
   "artefato": {
-    "commit": "43d34e877f963ce4cd194cf21159e881c7628738+dirty",
+    "commit": "fd9d377750d167768a7356b84642d563be73d31c",
     "tree": "fe684110bad6087f",
     "contract": "64a30184b8675597",
     "deps": {
-      "@juninmd/sonido": "^2.5.0",
+      "@juninmd/sonido": "^2.39.0",
       "@mika/sdk": "workspace:*",
       "clsx": "^2.1.1",
       "framer-motion": "^14.14.0",
       "lucide-react": "^1.84.0",
       "tailwind-merge": "^3.7.0"
     },
-    "lockfile": "000db353d425e584"
+    "lockfile": "e414007da0acd77f"
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v26.14.0",
-    "data": "2026-12-01"
+    "node": "v22.23.5",
+    "data": "2026-12-03"
   },
   "criterios": [
     {
