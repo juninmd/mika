@@ -160,6 +160,21 @@ describe('useGlassSelect — navegação por teclado', () => {
     return { key, preventDefault: vi.fn() } as unknown as React.KeyboardEvent
   }
 
+  it('Home/End no campo de busca não são interceptados: o cursor do input é que se move', () => {
+    stubDom()
+    const { hook } = setup()
+    hook.act(() => hook.current.open())
+
+    const home = {
+      key: 'Home',
+      target: { tagName: 'INPUT' },
+      preventDefault: vi.fn(),
+    } as unknown as React.KeyboardEvent
+    hook.act(() => hook.current.handlePanelKeyDown(home))
+    expect(home.preventDefault).not.toHaveBeenCalled()
+    expect(hook.current.activeIndex).toBe(0)
+  })
+
   it('ArrowDown/ArrowUp/Home/End movem activeIndex e chamam preventDefault', () => {
     stubDom()
     const { hook } = setup()
