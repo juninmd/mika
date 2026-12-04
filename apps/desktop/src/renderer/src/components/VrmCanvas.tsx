@@ -13,7 +13,7 @@ import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
 import { VrmAvatar } from './avatar/vrm-adapter'
 import { installVrmDebugBridge } from './avatar/vrm-debug-bridge'
-import { frameDelta, gateFrame, vrmFramePolicy } from './avatar/vrm-frame-policy'
+import { frameDelta, gateFrame, nextLoopStep, vrmFramePolicy } from './avatar/vrm-frame-policy'
 import { parseVrmModelPath } from './avatar/vrm-look'
 import { projectVrmFace } from './hud/vrm-face-projection'
 import { resolveLive2DAssetUrl } from './live2d/live2d-loader'
@@ -99,22 +99,12 @@ export const VrmCanvas = React.memo(function VrmCanvas({
     let facePublishedAt = 0
     let pauseTimer: ReturnType<typeof setTimeout> | null = null
 
-    const handlePaused = () => {
-      raf = 0
-      if (!pauseTimer) {
-        pauseTimer = setTimeout(() => {
-          pauseTimer = null
-          syncQuality()
-        }, QUALITY_RECHECK_MS)
-      }
-    }
-
     const frame = (now: number) => {
       // Re-read quality from the loop itself: WebView2 did not always fire focus/visibilitychange,
       // and a loop cancelled on pause stayed frozen until some window happened to gain focus.
       if (now - qualityCheckedAt > QUALITY_RECHECK_MS) syncQuality()
       if (paused) {
-        handlePaused()
+        raf = 0
         return
       }
       raf = requestAnimationFrame(frame)
@@ -159,7 +149,9 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       // Reduced motion: falar ainda move a boca, mas poses ociosas espontâneas são movimento não essencial.
       avatar.setIdleEnabled(idleOverrideRef.current ?? (policy.idle && !reducedMotion))
       avatar.setReducedMotion(reducedMotion)
-      if (!paused && !raf) raf = requestAnimationFrame(frame)
+      const step = nextLoopStep(paused, raf !== 0)
+      if (step === 'frame') raf = requestAnimationFrame(frame)
+      else if (step === 'recheck') pauseTimer = setTimeout(syncQuality, QUALITY_RECHECK_MS)
     }
     syncQualityRef.current = syncQuality
     const unsubscribeDrag = subscribeWindowDragging(syncQuality)
