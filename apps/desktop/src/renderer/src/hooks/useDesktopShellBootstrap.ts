@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { DesktopHealthStatus } from '../../../shared/desktop-health-status'
 import type { HealthCapabilities } from '../components/app/app-shell.types'
 import { DEFAULT_CAPABILITIES } from '../components/app/app-shell.types'
+import { toHistoryMessages } from '../components/chat-history-panel-utils'
 import { resolveLive2DModelPath } from '../components/live2d/model-path'
 import { rendererLog } from '../lib/renderer-logger'
 import { isSensitivePath } from '../lib/sensitive-paths'
@@ -134,7 +135,7 @@ export function useDesktopShellBootstrap({
         return
       }
       if (!isMounted) return
-      const historyMapped = historyResult.value.messages.map((message) => ({
+      const historyMapped = toHistoryMessages(historyResult.value.messages).map((message) => ({
         ...message,
         role: message.role as 'user' | 'assistant',
       }))

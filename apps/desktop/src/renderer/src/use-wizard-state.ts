@@ -188,6 +188,7 @@ export function useWizardState() {
   const handleProviderChange = useCallback((next: ProviderId) => {
     setProvider(next)
     setApiKey('')
+    setError('')
   }, [])
 
   const handleFinishPrivacy = useCallback(async () => {

@@ -187,6 +187,8 @@ mod tests {
     fn handler_with_chat_db() -> (ContentHandler, TempDir, PathBuf) {
         let dir = TempDir::new();
         let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
+        // Same unreachable loopback endpoint as the brain turn tests. The default would call the developer's Ollama.
+        store.set("apiKeys.ollamaBaseUrl", json!("http://127.0.0.1:11500")).unwrap();
         let chat_db_path = dir.0.join("chat.db");
         (ContentHandler::new(Arc::new(store), Some(chat_db_path.clone())), dir, chat_db_path)
     }
@@ -205,7 +207,7 @@ mod tests {
         assert!(!message.contains("ContentPipelineService indisponível"), "não deveria mais usar a mensagem genérica antiga: {message}");
     }
 
-    /// Sem servidor Ollama real no ambiente de teste, `generate_daily_recap` degrada honestamente a
+    /// Com o endpoint de teste indisponível, `generate_daily_recap` degrada honestamente a
     /// `unavailable` — mas só DEPOIS de ler o histórico com sucesso (prova que o caminho de leitura
     /// foi alcançado, não pulado).
     #[tokio::test]
@@ -248,7 +250,7 @@ mod tests {
         assert_eq!(result["errorCode"], json!("invalid_args"));
     }
 
-    /// Sem servidor Ollama real no ambiente de teste, `craft_social_post` degrada honestamente a
+    /// Com o endpoint de teste indisponível, `craft_social_post` degrada honestamente a
     /// `unavailable` — prova que a validação de argumento passou e o caminho de geração foi
     /// alcançado de verdade (não a mensagem antiga "ContentPipelineService indisponível").
     #[tokio::test]
