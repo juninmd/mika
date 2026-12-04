@@ -102,13 +102,11 @@ impl ExtraStores {
         // Fotos primeiro (melhor esforço, nunca falha o passo): espelha
         // `PersonCatalogService.clearAll`, que loga um aviso e segue em frente se
         // `imageCache.clearAll()` falhar, em vez de abortar o wipe do catálogo por isso.
-        wipe_files::clear_dir_all(&self.person_images_dir);
-        if let Some(catalog_dir) = self.person_images_dir.parent() {
-            wipe_files::clear_catalog_backups(catalog_dir);
-        }
-        match self.catalog.clear_all() {
-            Ok(_) => cleared.push("person catalog"),
-            Err(error) => failed.push(("person catalog", error)),
+        let images = wipe_files::clear_dir_all(&self.person_images_dir)
+            .and_then(|_| self.person_images_dir.parent().map_or(Ok(0), wipe_files::clear_catalog_backups));
+        match (images, self.catalog.clear_all()) {
+            (Ok(_), Ok(_)) => cleared.push("person catalog"),
+            (Err(error), _) | (_, Err(error)) => failed.push(("person catalog", error)),
         }
 
         match SocialMemoryService::new(mem).clear_all() {
@@ -121,22 +119,22 @@ impl ExtraStores {
             Err(error) => failed.push(("game sessions", error)),
         }
 
-        // As 3 varreduras de arquivo abaixo nunca falham (`wipe_files::clear_dir_all`/
-        // `clear_log_files`/`clear_exported_archives` devolvem contagem, nunca `Result`; diretório
-        // ausente já é `0` removido, não erro — ver o cabeçalho de `wipe_files.rs`).
-        wipe_files::clear_dir_all(&self.vision_captures_dir);
-        cleared.push("screen captures");
+        // Cada varredura de arquivo cai em `cleared` só com `Ok` (diretório ausente já é `Ok(0)`);
+        // uma falha real vai para `failed`, nunca para "apagado" (ver `wipe_files.rs`).
+        record(
+            "screen captures",
+            wipe_files::clear_dir_all(&self.vision_captures_dir),
+            cleared,
+            failed,
+        );
 
         match wipe_files::clear_safe_secrets(&self.safe_secrets_path) {
             Ok(_) => cleared.push("safe secrets"),
             Err(error) => failed.push(("safe secrets", error)),
         }
 
-        wipe_files::clear_log_files(&self.logs_dir);
-        cleared.push("log files");
-
-        wipe_files::clear_exported_archives(&self.exports_dir);
-        cleared.push("exported data archives");
+        record("log files", wipe_files::clear_log_files(&self.logs_dir), cleared, failed);
+        record("exported data archives", wipe_files::clear_exported_archives(&self.exports_dir), cleared, failed);
 
         // O que o app guarda por conta própria e o usuário nunca pediu para guardar: o contador de
         // programas em foco (`usage-habits.json`, ligado por padrão), as cópias pré-atualização
@@ -145,10 +143,21 @@ impl ExtraStores {
             Ok(()) => cleared.push("usage habits"),
             Err(error) => failed.push(("usage habits", error)),
         }
-        wipe_files::clear_prefixed_dirs(&self.backups_dir, "pre-");
-        cleared.push("update backups");
-        wipe_files::clear_dir_all(&self.reports_dir);
-        cleared.push("response reports");
+        record("update backups", wipe_files::clear_prefixed_dirs(&self.backups_dir, "pre-"), cleared, failed);
+        record("response reports", wipe_files::clear_dir_all(&self.reports_dir), cleared, failed);
+    }
+}
+
+/// Registra o resultado de uma varredura de arquivos: `cleared` só com `Ok`, `failed` com o erro.
+fn record(
+    store: &'static str,
+    result: Result<usize, String>,
+    cleared: &mut Vec<&'static str>,
+    failed: &mut Vec<(&'static str, String)>,
+) {
+    match result {
+        Ok(_) => cleared.push(store),
+        Err(error) => failed.push((store, error)),
     }
 }
 
@@ -297,6 +306,23 @@ mod tests {
             !production.contains("mika.vision"),
             "voltou a subpasta de plugin no caminho das capturas — o vision do núcleo não tem uma (ver a constante)"
         );
+    }
+
+    /// NEGATIVO — a pasta de logs existe mas não é uma pasta (falha real de leitura, não ausência).
+    /// O passo tem de cair em `failed`: "apagar tudo" não pode dizer "log files" com o log no disco.
+    #[test]
+    fn a_store_that_cannot_be_scanned_is_reported_failed_not_cleared() {
+        let dir = TempDir::new();
+        let extra = ExtraStores::open_for_test(&dir.0);
+        let mem = MemoryStore::open_in_memory().unwrap();
+        std::fs::write(&extra.logs_dir, b"nao sou uma pasta").unwrap();
+
+        let mut cleared = Vec::new();
+        let mut failed = Vec::new();
+        extra.wipe(&mem, &mut cleared, &mut failed);
+
+        assert!(failed.iter().any(|(store, _)| *store == "log files"), "falha de leitura não apareceu em failed: {failed:?}");
+        assert!(!cleared.contains(&"log files"), "log files marcado cleared apesar da varredura ter falhado");
     }
 
     /// NEGATIVO — diretórios ausentes (primeira instalação, nunca gerou captura/log/export/foto)
