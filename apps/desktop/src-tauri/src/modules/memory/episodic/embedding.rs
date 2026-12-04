@@ -36,7 +36,7 @@ use serde_json::json;
 
 use super::store::load_tier;
 use super::search::cosine_similarity;
-use super::types::{index_key, key, EMBEDDING_META_KEY, EMBEDDING_SCAN_LIMIT};
+use super::types::{index_key, key, EMBEDDING_META_KEY};
 use super::types::MemoryTier;
 use crate::modules::memory::{EmbeddingSettings, MemoryStore};
 use crate::modules::privacy::is_loopback_url;
@@ -640,14 +640,14 @@ pub fn invalidate_stale_embedding(
     Ok(())
 }
 
-/// = `findDuplicateMemory`: varre os dois tiers (teto `EMBEDDING_SCAN_LIMIT`) atrás do vizinho MAIS
+/// = `findDuplicateMemory`: varre os dois tiers (teto por tier, `MemoryTier::scan_limit`) atrás do vizinho MAIS
 /// PRÓXIMO acima do limiar de deduplicação (antes: o primeiro que passasse, na ordem da varredura).
 /// Só funde entradas do MESMO tipo — uma conversa nunca reescreve um resumo do tier longo — e nunca
 /// uma afirmação com a própria negação ("gosta de gatos" / "não gosta de gatos" têm cosseno alto).
 pub fn find_duplicate_memory(store: &MemoryStore, emb: &[f64], dedup_threshold: f64, entry_type: &str, content: &str) -> Result<Option<String>, String> {
     let mut best: Option<(String, f64)> = None;
     for tier in [MemoryTier::Short, MemoryTier::Long] {
-        for entry in load_tier(store, tier, Some(EMBEDDING_SCAN_LIMIT))? {
+        for entry in load_tier(store, tier, Some(tier.scan_limit()))? {
             let Some(candidate_emb) = &entry.embedding else { continue };
             if candidate_emb.len() != emb.len() || entry.r#type != entry_type || negation_differs(&entry.content, content) {
                 continue;
@@ -675,6 +675,7 @@ fn negation_differs(a: &str, b: &str) -> bool {
 mod tests {
     use super::*;
     use super::super::store::write_entry;
+    use super::super::types::EMBEDDING_SCAN_LIMIT;
 
     /// Trocar o e5 pelo granite não muda `llm.embeddingModel` nem a dimensão: a assinatura do `local`
     /// tem de mudar mesmo assim, senão vetores de dois espaços se comparam na busca.
@@ -1167,5 +1168,18 @@ mod tests {
         let mut stashed: Vec<String> = store.h_get_all(&entry).unwrap().into_keys().filter(|f| f.starts_with("embedding@")).collect();
         stashed.sort();
         assert_eq!(stashed, ["embedding@m2:2", "embedding@m3:2"], "só as duas últimas ficam; m1 saiu");
+    }
+
+    /// A duplicata é a memória longa mais antiga, atrás de 500 mais recentes: o teto do tier curto
+    /// não pode escondê-la, porque o tier longo tem teto próprio (`LONG_TIER_SCAN_LIMIT`).
+    #[test]
+    fn dedupe_finds_an_old_long_tier_duplicate_beyond_the_short_scan_limit() {
+        let store = MemoryStore::open_in_memory().unwrap();
+        write_entry(&store, MemoryTier::Long, "antiga", "gosta de RPG", "summary", 1, "{}", 3600, Some(&[1.0, 0.0])).unwrap();
+        for i in 0..EMBEDDING_SCAN_LIMIT {
+            write_entry(&store, MemoryTier::Long, &format!("nova-{i}"), &format!("assunto {i}"), "summary", 2 + i, "{}", 3600, Some(&[0.0, 1.0])).unwrap();
+        }
+        let found = find_duplicate_memory(&store, &[1.0, 0.0], 0.9, "summary", "gosta de RPG").unwrap();
+        assert_eq!(found.as_deref(), Some("antiga"));
     }
 }
