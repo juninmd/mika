@@ -36,7 +36,7 @@ export function GlassCard({
     <div
       className={cn(
         // Grouped by surface tint, not by a bordered cage: cards sit inside sections without nesting boxes.
-        'group relative rounded-lg bg-surface-raise p-4',
+        'group relative rounded-lg bg-surface-raise p-4 shadow-soft',
         MOTION_CLASS.interactive,
         spanClass,
         accent && 'bg-accent-soft',

@@ -661,9 +661,8 @@ export const ptBR: TranslationDict = {
   'settings.character.field.theme.label': 'Tema da Interface',
   'settings.character.field.theme.description':
     'Tema de cores aplicado a todas as configurações e painéis de sobreposição.',
-  'settings.character.field.theme.option.neuralGlass': 'Neural Glass (Padrão)',
-  'settings.character.field.theme.option.dark': 'Escuro',
-  'settings.character.field.theme.option.light': 'Claro',
+  'settings.character.field.theme.option.neuralGlass': 'Ardósia (Padrão)',
+  'settings.character.field.theme.option.light': 'Papel',
   'settings.character.field.moodBaseline.label': 'Humor Base',
   'settings.character.field.moodBaseline.description':
     'O estado emocional padrão da Mika quando não há estímulos externos.',

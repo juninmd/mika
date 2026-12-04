@@ -31,13 +31,21 @@ const stylesCss = readFileSync(STYLES_PATH, 'utf8')
 
 const CSS_DECLARATION = /(?:^|[;{])[ \t]*(--[\w-]+)\s*:\s*([^;]+);/gm
 
+// Only blocks that apply to every theme count as the floor: a token declared under
+// `:root[data-mika-theme='…']` vanishes on every other theme (PR #86 shipped exactly that).
+const UNCONDITIONAL_BLOCK = /^(?::root|@theme)\s*\{([^}]*)\}/gm
+
 function cssDeclarations(css: string): Map<string, string> {
   const found = new Map<string, string>()
-  for (const match of css.matchAll(CSS_DECLARATION)) found.set(match[1] as string, (match[2] as string).trim())
+  for (const block of css.matchAll(UNCONDITIONAL_BLOCK)) {
+    for (const match of (block[1] as string).matchAll(CSS_DECLARATION)) {
+      found.set(match[1] as string, (match[2] as string).trim())
+    }
+  }
   return found
 }
 
-const declaredInCss = cssDeclarations(stylesCss)
+const declaredInCss = cssDeclarations(stylesCss.replace(/\/\*[\s\S]*?\*\//g, ''))
 
 const SCOPED_INLINE = /['"](--[\w-]+)['"]\s*(?:as\s+\w+\s*\])?\s*:/g
 
@@ -94,6 +102,13 @@ describe('piso de tokens de tema (:root do styles.css)', () => {
       '--neural-coral': 'neuralCoral',
       '--mika-text': 'text',
       '--mika-accent': 'accent',
+      '--surface-raise': 'raise',
+      '--surface-sunken': 'sunken',
+      '--border-subtle': 'border',
+      '--border-strong': 'borderStrong',
+      '--text-subtle': 'textSubtle',
+      '--accent-text': 'accentText',
+      '--accent-contrast': 'onAccent',
     }
     const defaultTheme = THEMES[0]
     if (!defaultTheme) throw new Error('THEMES está vazio')

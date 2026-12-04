@@ -1,0 +1,7 @@
+/*
+  Ordem das camadas, declarada ANTES de qualquer folha. Sem ela o Sonido (importado primeiro)
+  criava a camada `sonido` antes da `base` do Tailwind, e o preflight (`* { padding: 0; border: 0 }`)
+  vencia todo componente do Sonido: badges e botões perdiam padding e borda e viravam marca-texto.
+  Utilitários continuam por último, então `className` ainda sobrescreve o Sonido.
+*/
+@layer theme, base, sonido, components, utilities;

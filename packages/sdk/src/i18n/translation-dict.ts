@@ -640,7 +640,6 @@ export type TranslationDict = {
   'settings.character.field.theme.label': string
   'settings.character.field.theme.description': string
   'settings.character.field.theme.option.neuralGlass': string
-  'settings.character.field.theme.option.dark': string
   'settings.character.field.theme.option.light': string
   'settings.character.field.moodBaseline.label': string
   'settings.character.field.moodBaseline.description': string
