@@ -666,10 +666,19 @@ pub fn find_duplicate_memory(store: &MemoryStore, emb: &[f64], dedup_threshold: 
 fn negation_differs(a: &str, b: &str) -> bool {
     fn negates(text: &str) -> bool {
         let norm = crate::modules::memory::text::strip_diacritics(text).to_lowercase();
-        norm.split(|c: char| !c.is_alphanumeric()).any(|w| matches!(w, "nao" | "nunca" | "jamais" | "not" | "never" | "no" | "parou" | "deixou" | "stopped" | "quit"))
+        let words: Vec<&str> = norm.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+        // "no" is pt-BR's "em+o" in Portuguese text, so it only negates when the text is not pt-BR.
+        let portuguese = words.iter().any(|w| PT_BR_MARKERS.contains(w));
+        words.iter().any(|w| match *w {
+            "no" => !portuguese,
+            other => matches!(other, "nao" | "nunca" | "jamais" | "not" | "never" | "parou" | "deixou" | "stopped" | "quit"),
+        })
     }
     negates(a) != negates(b)
 }
+
+/// Words that do not occur in English sentences, so their presence means the text is pt-BR.
+const PT_BR_MARKERS: &[&str] = &["de", "da", "em", "que", "uma", "um", "pra", "eu"];
 
 #[cfg(test)]
 mod tests {
@@ -1088,6 +1097,23 @@ mod tests {
         write_entry(&store, MemoryTier::Short, "a", "gosta de gatos", "conversation", 1, "{}", 3600, Some(&[1.0, 0.0])).unwrap();
         assert_eq!(find_duplicate_memory(&store, &[1.0, 0.0], 0.95, "conversation", "não gosta de gatos").unwrap(), None);
         assert_eq!(find_duplicate_memory(&store, &[1.0, 0.0], 0.95, "conversation", "gosta MUITO de gatos").unwrap(), Some("a".to_string()));
+    }
+
+    /// "no" é a contração pt-BR de "em+o" ("joga no fim de semana" não é negação), mas também é a
+    /// negação inglesa ("I have no cats"): só deixa de contar como negação quando o texto é pt-BR.
+    #[test]
+    fn find_duplicate_memory_does_not_treat_the_pt_br_contraction_no_as_a_negation() {
+        let store = MemoryStore::open_in_memory().unwrap();
+        write_entry(&store, MemoryTier::Short, "a", "joga", "conversation", 1, "{}", 3600, Some(&[1.0, 0.0])).unwrap();
+        assert_eq!(find_duplicate_memory(&store, &[1.0, 0.0], 0.95, "conversation", "joga no fim de semana").unwrap(), Some("a".to_string()));
+    }
+
+    #[test]
+    fn find_duplicate_memory_still_treats_english_no_as_a_negation() {
+        let store = MemoryStore::open_in_memory().unwrap();
+        write_entry(&store, MemoryTier::Short, "a", "I have cats", "conversation", 1, "{}", 3600, Some(&[1.0, 0.0])).unwrap();
+        assert_eq!(find_duplicate_memory(&store, &[1.0, 0.0], 0.95, "conversation", "I have no cats").unwrap(), None);
+        assert_eq!(find_duplicate_memory(&store, &[1.0, 0.0], 0.95, "conversation", "No, I do not have cats").unwrap(), None);
     }
 
     #[test]
