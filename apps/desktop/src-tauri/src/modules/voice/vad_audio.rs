@@ -185,7 +185,7 @@ async fn ensure_session(data_dir: &Path, store: &ConfigStore) -> Result<&'static
     let whisper_model = super::transcribe::resolve_whisper_model(store);
     SESSION
         .get_or_try_init(move || async move {
-            let model_path = crate::modules::desktop::vad_model_path(&path);
+            let model_path = crate::modules::desktop::ensure_vad_model(&path)?;
             let vad = VadStream::open(&model_path).await.map_err(|e| e.to_string())?;
             let pipeline = VadPipeline::new(
                 vad,
@@ -641,7 +641,7 @@ mod tests {
     const REAL_MODEL_SHA256: &str = "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3";
 
     fn ensure_real_model() -> PathBuf {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../e2e/fixtures/models/silero_vad.onnx");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("models/silero_vad.onnx");
         let bytes = std::fs::read(&path)
             .unwrap_or_else(|e| panic!("fixture do Silero ausente em {}: {e}. É arquivo rastreado no repositório.", path.display()));
 
@@ -801,6 +801,18 @@ mod tests {
         let dir = TempConfigDir::new();
         let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
         (store, dir)
+    }
+
+    #[tokio::test]
+    async fn first_capture_starts_offline_without_a_wizard_vad_cache() {
+        let (store, dir) = test_store();
+        store.set("privacy.offlineMode", json!(true)).unwrap();
+        let model = crate::modules::desktop::vad_model_path(&dir.0);
+        assert!(!model.exists());
+
+        ensure_session(&dir.0, &store).await.expect("primeira captura com VAD local");
+
+        assert!(crate::modules::desktop::file_matches_sha256(&model, REAL_MODEL_SHA256));
     }
 
     /// Sem nada salvo, `ConfigStore::get` já devolve o default do schema — mesmo comportamento que

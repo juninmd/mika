@@ -90,7 +90,7 @@ function materializeDir(source: string, target: string): void {
   }
 }
 
-const VAD_MODEL = join(__dirname, '..', 'fixtures', 'models', 'silero_vad.onnx')
+const VAD_MODEL = join(__dirname, '..', '..', 'src-tauri', 'models', 'silero_vad.onnx')
 
 const test = base.extend({
   profile: async ({ profile }, use) => {

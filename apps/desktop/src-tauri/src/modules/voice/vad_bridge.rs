@@ -63,7 +63,7 @@ mod tests {
     const REAL_MODEL_SHA256: &str = "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3";
 
     fn ensure_real_model() -> PathBuf {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../e2e/fixtures/models/silero_vad.onnx");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("models/silero_vad.onnx");
         let bytes = std::fs::read(&path)
             .unwrap_or_else(|e| panic!("fixture do Silero ausente em {}: {e}. É arquivo rastreado no repositório.", path.display()));
 
