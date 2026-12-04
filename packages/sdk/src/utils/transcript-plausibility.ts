@@ -42,20 +42,26 @@ function normalize(text: string): string {
     .replace(/\s+/g, ' ')
 }
 
-/** Detects a stuck Whisper decoder repeating the same chunk. */
+/** Longest repeated chunk (in words) a stuck decoder is judged on, at any position in the text. */
+const MAX_REPEAT_UNIT_WORDS = 6
+const MIN_REPEATS = 4
+
+/**
+ * Detects a stuck Whisper decoder repeating the same chunk. A block of `MIN_REPEATS` copies of a
+ * `period`-word unit makes `(MIN_REPEATS - 1) * period` consecutive positions where word[t] equals
+ * word[t - period], so one linear scan per period finds it wherever the loop starts.
+ */
 export function hasDegenerateRepetition(text: string): boolean {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean)
   if (words.length < 8) return false
 
-  for (const size of [1, 2, 3]) {
-    if (words.length < size * 4) continue
-    const unit = words.slice(0, size).join(' ')
-    let repeats = 0
-    for (let i = 0; i + size <= words.length; i += size) {
-      if (words.slice(i, i + size).join(' ') !== unit) break
-      repeats++
+  for (let period = 1; period <= MAX_REPEAT_UNIT_WORDS; period++) {
+    const needed = (MIN_REPEATS - 1) * period
+    let streak = 0
+    for (let t = period; t < words.length; t++) {
+      streak = words[t] === words[t - period] ? streak + 1 : 0
+      if (streak >= needed) return true
     }
-    if (repeats >= 4) return true
   }
   return false
 }

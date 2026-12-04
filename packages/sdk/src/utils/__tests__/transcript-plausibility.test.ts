@@ -60,4 +60,18 @@ describe('hasDegenerateRepetition', () => {
     expect(hasDegenerateRepetition('E aí')).toBe(false)
     expect(hasDegenerateRepetition('eu quero muito muito muito jogar isso hoje à noite')).toBe(false)
   })
+
+  it('pega laço de unidade longa (até 6 palavras) fora do início do texto', () => {
+    expect(
+      hasDegenerateRepetition(
+        'a gente vai jogar hoje a gente vai jogar hoje a gente vai jogar hoje a gente vai jogar hoje',
+      ),
+    ).toBe(true)
+    expect(hasDegenerateRepetition('sim não sei não sei não sei não sei')).toBe(true)
+  })
+
+  it('não condena frases normais que repetem unidades sem encadear quatro vezes', () => {
+    expect(hasDegenerateRepetition('a gente vai jogar hoje e a gente vai jogar amanhã também')).toBe(false)
+    expect(hasDegenerateRepetition('eu falei que sim, depois eu falei que não, e eu falei que talvez')).toBe(false)
+  })
 })
