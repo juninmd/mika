@@ -3,6 +3,7 @@ import { toErrorMessage } from '@mika/sdk/utils/object'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createUiLogger } from '../logger'
 import { accentVars } from '../utils/accent'
+import { clampSliderValue } from './glass-slider-helpers'
 
 const log = createUiLogger('ui:glass-slider')
 
@@ -47,15 +48,17 @@ export function GlassSlider({
   describedBy,
 }: GlassSliderProps) {
   const id = useId()
-  const [draft, setDraft] = useState(value)
+  // Out-of-range config values (e.g. maxTokens below min) must not reach the thumb, label or aria.
+  const clamped = clampSliderValue(value, min, max)
+  const [draft, setDraft] = useState(clamped)
   const [saveError, setSaveError] = useState<string | null>(null)
   // mouseup + blur (and keyup after each arrow) all commit: without this the same value hit IPC twice.
-  const committed = useRef(value)
+  const committed = useRef(clamped)
 
   useEffect(() => {
-    setDraft(value)
-    committed.current = value
-  }, [value])
+    setDraft(clamped)
+    committed.current = clamped
+  }, [clamped])
 
   const pct = ((draft - min) / (max - min)) * 100
   const displayValue = typeof showValue === 'function' ? showValue(draft) : showValue ? String(draft) : null
@@ -80,10 +83,10 @@ export function GlassSlider({
       log.error('failed to save setting', { configPath, error: message })
       setSaveError(message)
       onChange?.(value)
-      setDraft(value)
-      committed.current = value
+      setDraft(clamped)
+      committed.current = clamped
     }
-  }, [configPath, draft, onSave, onChange, onCommit, value])
+  }, [configPath, draft, onSave, onChange, onCommit, value, clamped])
 
   return (
     <div className={`space-y-2${disabled ? ' opacity-50' : ''}`}>
