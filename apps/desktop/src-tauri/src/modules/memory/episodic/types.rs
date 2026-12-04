@@ -25,6 +25,14 @@ impl MemoryTier {
             MemoryTier::Long => "long",
         }
     }
+
+    /// Teto da varredura por tier: o longo guarda o histórico inteiro, o curto só a janela recente.
+    pub fn scan_limit(self) -> i64 {
+        match self {
+            MemoryTier::Short => EMBEDDING_SCAN_LIMIT,
+            MemoryTier::Long => LONG_TIER_SCAN_LIMIT,
+        }
+    }
 }
 
 pub const EMBEDDING_SCAN_LIMIT: i64 = 500;

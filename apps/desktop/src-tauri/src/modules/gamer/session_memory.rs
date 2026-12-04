@@ -64,11 +64,13 @@ impl SessionMemory {
 
     pub fn end_session(&self) -> Result<Option<GameSession>, String> {
         let mut guard = self.current.lock().map_err(|_| "sessão de jogo envenenada".to_string())?;
-        let Some(mut session) = guard.take() else { return Ok(None) };
+        let Some(mut session) = guard.clone() else { return Ok(None) };
 
         session.end_time_ms = Some(now_ms());
         session.summary = Some(fallback_summary(&session));
+        // Só sai da memória depois que o banco confirmou: se `finish` falha, a próxima tentativa refaz.
         self.db.finish(&session.id, session.end_time_ms.unwrap(), session.summary.as_deref(), &session.events)?;
+        *guard = None;
         Ok(Some(session))
     }
 
@@ -256,6 +258,35 @@ mod tests {
         sm.set_summary(&ended.id, "Resumo gerado pelo LLM.").unwrap();
         let reloaded = sm.session_by_id(&ended.id).unwrap().unwrap();
         assert_eq!(reloaded.summary.as_deref(), Some("Resumo gerado pelo LLM."));
+    }
+
+    /// Se o UPDATE de `finish` falha, a sessão precisa continuar "atual" para o próximo `end_session`
+    /// tentar de novo: tirá-la da memória antes do banco confirmar perde o tempo de jogo (a linha fica
+    /// com `end_time` NULL e `daily_summary` descarta sessão sem fim).
+    #[test]
+    fn a_failed_finish_keeps_the_session_current_so_it_can_be_retried() {
+        use rusqlite::Connection;
+        static COUNTER: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let unique = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("mika-gamer-end-session-retry-{}-{unique}", std::process::id()));
+        let path = dir.join("gamer-sessions.db");
+        let sm = SessionMemory::new(SessionDb::open(&path).unwrap());
+        let started = sm.start_session("570", "Dota 2").unwrap();
+
+        // Falha real do SQLite (não mock): um trigger aborta o UPDATE de `finish`.
+        let raw = Connection::open(&path).unwrap();
+        raw.execute_batch("CREATE TRIGGER block_finish BEFORE UPDATE ON game_sessions BEGIN SELECT RAISE(ABORT, 'disco cheio'); END;").unwrap();
+        assert!(sm.end_session().is_err(), "o UPDATE bloqueado deveria propagar o erro");
+        assert_eq!(sm.current_session().map(|s| s.id), Some(started.id.clone()), "sessão deveria continuar atual após falha");
+        assert_eq!(sm.session_by_id(&started.id).unwrap().unwrap().end_time_ms, None);
+
+        raw.execute_batch("DROP TRIGGER block_finish").unwrap();
+        let ended = sm.end_session().unwrap().unwrap();
+        assert_eq!(ended.id, started.id);
+        assert_eq!(sm.current_session(), None);
+        assert!(sm.session_by_id(&started.id).unwrap().unwrap().end_time_ms.is_some(), "retry deveria gravar o fim");
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

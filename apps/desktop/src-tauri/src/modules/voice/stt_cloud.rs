@@ -159,6 +159,18 @@ fn classify_http_error(store: &ConfigStore, status: u16, provider: CloudSttProvi
     }
 }
 
+/// Contrato PCM16 mono 16 kHz (AGENTS.md): outra taxa é recusada antes de montar o WAV, que faria
+/// `sample_rate * 2` (byte rate) estourar `u32` ou declarar uma taxa que o provedor não espera.
+fn pcm_rate_error(mime_type: &str, sample_rate: u32) -> Option<String> {
+    if !super::transcribe::is_pcm16_mime(mime_type) || sample_rate == super::transcribe::DEFAULT_PCM_SAMPLE_RATE {
+        return None;
+    }
+    Some(format!(
+        "PCM16 a {sample_rate} Hz não suportado: a nuvem espera mono {} Hz.",
+        super::transcribe::DEFAULT_PCM_SAMPLE_RATE
+    ))
+}
+
 /// Espelha `toUploadable`: só PCM16 vira WAV; qualquer outro mimeType sobe cru.
 fn build_upload(bytes: Vec<u8>, mime_type: &str, sample_rate: u32) -> (Vec<u8>, String) {
     if super::transcribe::is_pcm16_mime(mime_type) {
@@ -252,6 +264,9 @@ pub(super) async fn transcribe(
     sample_rate: u32,
     language: Option<String>,
 ) -> Value {
+    if let Some(error) = pcm_rate_error(mime_type, sample_rate) {
+        return json!({ "success": false, "error": error });
+    }
     let api_key = store
         .get(provider.api_key_path())
         .and_then(|v| v.as_str().map(str::to_string))
