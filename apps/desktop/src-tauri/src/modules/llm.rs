@@ -235,6 +235,12 @@ fn price_str(pricing: &Value, key: &str) -> Option<String> {
     }
 }
 
+/// Free only when OpenRouter states a zero price; a missing or unparsable price is unknown, not free.
+fn is_free_price(prompt: Option<&str>, completion: Option<&str>) -> bool {
+    let zero = |price: Option<&str>| price.and_then(|p| p.parse::<f64>().ok()) == Some(0.0);
+    zero(prompt) && zero(completion)
+}
+
 fn sort_by_name(models: &mut [Value]) {
     models.sort_by(|a, b| {
         a["name"]
@@ -385,8 +391,7 @@ async fn fetch_openrouter_models(store: &ConfigStore, explicit_key: Option<&str>
                 .and_then(Value::as_array)
                 .is_some_and(|params| params.iter().any(|p| p.as_str().is_some_and(|s| s.contains("tool"))));
             let supports_vision = input_modalities.iter().any(|v| v.as_str() == Some("image") || v.as_str() == Some("file"));
-            let is_free = prompt_price.as_deref().unwrap_or("0").parse::<f64>().unwrap_or(0.0) == 0.0
-                && completion_price.as_deref().unwrap_or("0").parse::<f64>().unwrap_or(0.0) == 0.0;
+            let is_free = is_free_price(prompt_price.as_deref(), completion_price.as_deref());
 
             json!({
                 "id": id,
@@ -1132,6 +1137,15 @@ mod tests {
         assert_eq!(price_str(&json!({ "prompt": 0.15 }), "prompt"), Some("0.15".to_string()));
         assert_eq!(price_str(&json!({ "prompt": "0.15" }), "prompt"), Some("0.15".to_string()));
         assert_eq!(price_str(&json!({}), "prompt"), None);
+    }
+
+    #[test]
+    fn a_model_without_a_stated_price_is_not_marked_free() {
+        assert!(is_free_price(Some("0"), Some("0.0")));
+        assert!(!is_free_price(None, None));
+        assert!(!is_free_price(Some("0"), None));
+        assert!(!is_free_price(Some("n/a"), Some("0")));
+        assert!(!is_free_price(Some("0.15"), Some("0")));
     }
 
     #[test]
