@@ -47,4 +47,20 @@ describe('runClearAction', () => {
     expect(useChatStore.getState().messages).toHaveLength(1)
     expect(lastNotification()?.kind).toBe('warning')
   })
+
+  it('awaits the injected onClearChat and warns when it reports failure (the path the app uses)', async () => {
+    const onClearChat = vi.fn().mockResolvedValue(false)
+
+    await runClearAction(onClearChat)
+
+    expect(onClearChat).toHaveBeenCalledTimes(1)
+    expect(lastNotification()?.kind).toBe('warning')
+    expect(lastNotification()?.message).toBe(t('shell.neuralWheel.clear.failed'))
+  })
+
+  it('reports success once the injected onClearChat resolves true', async () => {
+    await runClearAction(vi.fn().mockResolvedValue(true))
+
+    expect(lastNotification()?.kind).toBe('success')
+  })
 })

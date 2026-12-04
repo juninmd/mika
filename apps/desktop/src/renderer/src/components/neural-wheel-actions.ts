@@ -108,20 +108,20 @@ async function clearBackendHistory(): Promise<boolean> {
   }
 }
 
-export async function runClearAction(onClearChat?: () => void, onClose?: () => void) {
-  if (onClearChat) {
-    onClearChat()
-  } else if (await clearBackendHistory()) {
-    useChatStore.getState().setMessages([])
-  } else {
-    useUIStore
-      .getState()
-      .addNotification('warning', t('shell.neuralWheel.clear.failed'), t('shell.neuralWheel.notice.chat'))
-    onClose?.()
-    return
-  }
+export async function runClearAction(onClearChat?: () => Promise<boolean>, onClose?: () => void) {
+  const cleared = onClearChat ? await onClearChat() : await clearAndResetChat()
   useUIStore
     .getState()
-    .addNotification('success', t('shell.neuralWheel.clear.done'), t('shell.neuralWheel.notice.chat'))
+    .addNotification(
+      cleared ? 'success' : 'warning',
+      t(cleared ? 'shell.neuralWheel.clear.done' : 'shell.neuralWheel.clear.failed'),
+      t('shell.neuralWheel.notice.chat'),
+    )
   onClose?.()
+}
+
+async function clearAndResetChat(): Promise<boolean> {
+  if (!(await clearBackendHistory())) return false
+  useChatStore.getState().setMessages([])
+  return true
 }
