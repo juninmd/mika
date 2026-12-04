@@ -14,6 +14,16 @@
   --sn-color-text-dim: var(--text-muted);
   --sn-color-accent: var(--accent);
   --sn-color-accent-2: var(--accent-text);
+  --sn-color-on-accent: var(--accent-contrast);
+  /* Status tones follow the app's soft semantic ramp, not Sonido's saturated palette. */
+  --sn-color-success: var(--ok);
+  --sn-color-warning: var(--warn);
+  --sn-color-danger: var(--danger);
+  --sn-color-info: var(--info);
+  --sn-color-aqua: var(--info);
+  --sn-color-gold: var(--warn);
+  --sn-color-on-tint: var(--bg);
+  --sn-color-on-danger: var(--bg);
   --sn-gradient: var(--accent);
   /* Two families only: Sonido's display face maps to the app's, and no glow halos. */
   --sn-font-display: var(--font-display);

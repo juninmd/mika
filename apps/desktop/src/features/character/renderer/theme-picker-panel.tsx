@@ -6,7 +6,7 @@ import { configStr } from '../../../renderer/src/components/settings/settings-ut
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { applyThemeById } from '../../../renderer/src/lib/apply-theme'
 import { useUIStore } from '../../../renderer/src/store/useUIStore'
-import { THEMES } from '../../../renderer/src/themes'
+import { getTheme, THEMES } from '../../../renderer/src/themes'
 
 type ThemePickerPanelProps = {
   config?: Record<string, unknown>
@@ -17,10 +17,11 @@ type ThemePickerPanelProps = {
 export function ThemePickerPanel(props: ThemePickerPanelProps) {
   const { t } = useI18n()
   const { onSave } = props
-  const theme = props.theme ?? configStr(props.config ?? {}, 'character.theme', 'dark')
+  const theme = props.theme ?? configStr(props.config ?? {}, 'character.theme', THEMES[0].id)
   const [saving, setSaving] = useState<string | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
-  const displayTheme = preview ?? theme
+  // Legacy ids (cyberpunk, synthwave...) resolve to the theme actually painted.
+  const displayTheme = getTheme(preview ?? theme).id
 
   const doSave = useCallback(
     async (path: string, value: unknown, previousValue?: unknown) => {
@@ -73,7 +74,7 @@ export function ThemePickerPanel(props: ThemePickerPanelProps) {
                   {(
                     [
                       ['background', t.colors.background],
-                      ['primary', t.colors.primary],
+                      ['surface', t.colors.surface],
                       ['accent', t.colors.accent],
                     ] as const
                   ).map(([role, color]) => (

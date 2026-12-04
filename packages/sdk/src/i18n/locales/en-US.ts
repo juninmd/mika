@@ -660,9 +660,8 @@ export const enUS: TranslationDict = {
     "Specific instructions to further refine Mika's personality and behavior.",
   'settings.character.field.theme.label': 'Interface Theme',
   'settings.character.field.theme.description': 'Color theme applied to all settings and overlay panels.',
-  'settings.character.field.theme.option.neuralGlass': 'Neural Glass (Default)',
-  'settings.character.field.theme.option.dark': 'Dark',
-  'settings.character.field.theme.option.light': 'Light',
+  'settings.character.field.theme.option.neuralGlass': 'Slate (Default)',
+  'settings.character.field.theme.option.light': 'Paper',
   'settings.character.field.moodBaseline.label': 'Baseline Mood',
   'settings.character.field.moodBaseline.description':
     "Mika's default emotional state when there's no external stimuli.",

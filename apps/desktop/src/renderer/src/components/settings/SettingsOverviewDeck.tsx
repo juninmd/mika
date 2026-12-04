@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { LlmLiveStatus } from '../../../settings/llm/llm-live-status'
 import { useLlmStatus } from '../../../settings/llm/use-llm-status'
 import { useI18n } from '../../hooks/useI18n'
-import { THEMES } from '../../themes'
+import { getTheme, THEMES } from '../../themes'
 import { builtInTabLabel } from './built-in-tab-labels'
 import { PageHero, StatTile } from './ds'
 import { hasReachableTab, MIKA_NAV_SECTIONS } from './MikaNavRail'
@@ -41,7 +41,7 @@ export function SettingsOverviewDeck({ declarations, config, health, onSelectTab
   const currentProvider = configStr(config, 'llm.provider', 'google')
   const currentModel = getResolvedModel(config, currentProvider)
   const currentThemeId = configStr(config, 'character.theme', THEMES[0].id)
-  const currentTheme = THEMES.find((theme) => theme.id === currentThemeId) ?? THEMES[0]
+  const currentTheme = getTheme(currentThemeId)
   const { status: llmStatus, loading: llmLoading, refresh: refreshLlm } = useLlmStatus()
 
   return (

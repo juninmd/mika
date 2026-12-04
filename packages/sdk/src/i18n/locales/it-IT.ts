@@ -668,9 +668,8 @@ export const itIT: TranslationDict = {
   'settings.character.field.theme.label': "Tema dell'Interfaccia",
   'settings.character.field.theme.description':
     'Tema di colori applicato a tutte le impostazioni e ai pannelli di sovrapposizione.',
-  'settings.character.field.theme.option.neuralGlass': 'Neural Glass (Predefinito)',
-  'settings.character.field.theme.option.dark': 'Scuro',
-  'settings.character.field.theme.option.light': 'Chiaro',
+  'settings.character.field.theme.option.neuralGlass': 'Ardesia (Predefinito)',
+  'settings.character.field.theme.option.light': 'Carta',
   'settings.character.field.moodBaseline.label': 'Umore di Base',
   'settings.character.field.moodBaseline.description':
     'Lo stato emotivo predefinito di Mika quando non ci sono stimoli esterni.',
