@@ -93,8 +93,8 @@ Inventário conferido na fonte de cada item. Itens marcados "verificar" ou "NÃO
 - **Licença:** MIT
 - **Titular:** Silero Team (2020-present)
 - **Origem:** https://github.com/snakers4/silero-vad
-- **Distribuição:** baixado sob demanda (ação do usuário)
-- **Nota:** Baixado no primeiro uso, de commit fixo, com a ação do usuário no assistente de configuração.
+- **Distribuição:** dentro do instalador
+- **Nota:** Modelo incluído no binário e verificado por SHA-256 antes de preencher o cache local.
 
 ### Smart Turn v3.2 (smart-turn-v3.2-cpu.onnx)
 

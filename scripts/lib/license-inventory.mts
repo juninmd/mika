@@ -132,8 +132,8 @@ export const MANUAL_ASSETS: readonly ManualAsset[] = [
     license: 'MIT',
     holder: 'Silero Team (2020-present)',
     source: 'https://github.com/snakers4/silero-vad',
-    delivery: 'on-demand',
-    note: 'Baixado no primeiro uso, de commit fixo, com a ação do usuário no assistente de configuração.',
+    delivery: 'bundled',
+    note: 'Modelo incluído no binário e verificado por SHA-256 antes de preencher o cache local.',
     textFile: 'silero-vad-mit.txt',
   },
   {
