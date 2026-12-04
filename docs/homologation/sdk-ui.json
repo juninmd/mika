@@ -5,8 +5,8 @@
     "perfil": "library"
   },
   "artefato": {
-    "commit": "556719716dacaa5b008fa367afce3f1df7716a6e+dirty",
-    "tree": "8ed80a1b2ed35f91",
+    "commit": "c00195c81dc138b06ea44338616fde120e5c209c+dirty",
+    "tree": "f0fbf98d3af35700",
     "contract": "64a30184b8675597",
     "deps": {
       "@juninmd/sonido": "^2.39.0",
