@@ -9,7 +9,7 @@ atribuição dessas licenças. Nada aqui concede direitos sobre o Mika em si —
 Arquivo gerado por `scripts/generators/third-party-notices.mts` (`pnpm notices:gen`). Não edite à
 mão: a próxima geração apaga a edição.
 
-<!-- mika-notices-input-sha256: 2ff87cfbc092842efbd8966e92fa591c15ef44d5306c5c6c61ea644d0ed6ab9c -->
+<!-- mika-notices-input-sha256: 89a4a8d95df693ba016d52d9678d6501d42e54f401dc41695a56e8bf1d95c329 -->
 
 ## 1. Assets, modelos e runtimes
 
