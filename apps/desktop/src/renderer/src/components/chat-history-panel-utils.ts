@@ -1,3 +1,4 @@
+import { stripActionTags } from '../hooks/mika-events-helpers'
 import type { useI18n } from '../hooks/useI18n'
 import { downloadBlobAs } from '../lib/download-blob'
 import type { Message } from './chat-history-components'
@@ -15,10 +16,14 @@ export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 export function toHistoryMessages(
   messages: Array<{ id: string; role: string; content: string; timestamp: number }>,
 ): Message[] {
-  return messages.filter(
-    (message): message is Message =>
-      message.role === 'user' || message.role === 'assistant' || message.role === 'system',
-  )
+  return messages
+    .filter(
+      (message): message is Message =>
+        message.role === 'user' || message.role === 'assistant' || message.role === 'system',
+    )
+    .map((message) =>
+      message.role === 'assistant' ? { ...message, content: stripActionTags(message.content) } : message,
+    )
 }
 
 export function downloadBlob(blob: Blob, extension: string) {
