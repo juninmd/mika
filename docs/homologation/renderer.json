@@ -6,7 +6,7 @@
   },
   "artefato": {
     "commit": "556719716dacaa5b008fa367afce3f1df7716a6e+dirty",
-    "tree": "3e670d7e9d2d2d7a",
+    "tree": "ca7a0393cc2524f3",
     "contract": "73457b8de8e83907",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
