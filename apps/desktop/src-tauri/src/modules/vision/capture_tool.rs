@@ -17,7 +17,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
-use super::{llm_client, observation_events};
+use super::{capture_gate, llm_client, observation_events};
 use super::responses::{capture_unavailable_result, disabled_result, label_screen_output, llm_error_result};
 use super::screen_capture::{any_visible_window_blocked, capture_screen_frames, is_vision_enabled};
 use crate::config::store::ConfigStore;
@@ -56,7 +56,8 @@ fn frame(store: &ConfigStore, args: &Value) -> Value {
     if !privacy::is_screen_capture_allowed(store) {
         return capture_unavailable_result();
     }
-    if any_visible_window_blocked(store) {
+    // Mesma ORDEM de `capture_screen_frames`: foco primeiro, depois qualquer janela visível.
+    if capture_gate::is_foreground_blocked(store) || any_visible_window_blocked(store) {
         return capture_unavailable_result();
     }
 
