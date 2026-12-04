@@ -62,7 +62,7 @@ fn is_blank(value: &Value) -> bool {
 
 /// Porte de `z.number().int().min(min).max(max)` com default — schema declara `"type": "number"`
 /// (sem enum de inteiro), então aceita float do modelo e arredonda antes de aplicar o teto.
-fn clamped(args: &Value, key: &str, min: i64, max: i64, default: i64) -> usize {
+pub(super) fn clamped(args: &Value, key: &str, min: i64, max: i64, default: i64) -> usize {
     args[key].as_f64().map(|n| (n.round() as i64).clamp(min, max)).unwrap_or(default) as usize
 }
 
