@@ -1,7 +1,7 @@
 import { toDisplayError } from '@mika/sdk-ui'
 import { StatusPill } from '@mika/sdk-ui/settings'
 import { AlertTriangle, RotateCw } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { LLMProviderHealth, OpenRouterKeyStatus } from '../../../../shared/electron-api-system-types'
 import { useI18n } from '../../hooks/useI18n'
 import { getElectronApi } from '../../lib/shell-api'
@@ -43,29 +43,50 @@ export function providerHealthPresentation(item: LLMProviderHealth): {
       }
 }
 
+export type ProviderHealthState = { version: number; disabled: LLMProviderHealth[] }
+
+export type ProviderHealthAction =
+  | { type: 'event'; item: LLMProviderHealth; version: number }
+  | { type: 'snapshot'; health: LLMProviderHealth[]; requestedAt: number }
+
+/**
+ * `version` is the number of events applied. A snapshot requested at `requestedAt` is stale once any
+ * event with a higher version arrived, because the event is newer than the snapshot's data.
+ */
+export function reduceProviderHealth(state: ProviderHealthState, action: ProviderHealthAction): ProviderHealthState {
+  if (action.type === 'snapshot') {
+    if (state.version > action.requestedAt) return state
+    return { version: state.version, disabled: action.health.filter((item) => item.state === 'disabled') }
+  }
+  const rest = state.disabled.filter((entry) => entry.key !== action.item.key)
+  const disabled = action.item.state === 'disabled' ? [...rest, action.item] : rest
+  return { version: action.version, disabled }
+}
+
 export function ProviderHealthBanner() {
   const { t } = useI18n()
-  const [disabled, setDisabled] = useState<LLMProviderHealth[]>([])
+  const [health, dispatch] = useReducer(reduceProviderHealth, { version: 0, disabled: [] })
+  const disabled = health.disabled
+  const eventVersion = useRef(0)
   const [quota, setQuota] = useState<OpenRouterKeyStatus | null>(null)
 
   const load = useCallback(() => {
+    const requestedAt = eventVersion.current
     getElectronApi()
       .runtime.getProviderHealth()
       .then(({ health }) => {
-        setDisabled(health.filter((item) => item.state === 'disabled'))
+        dispatch({ type: 'snapshot', health, requestedAt })
       })
       .catch(() => {
-        setDisabled([])
+        dispatch({ type: 'snapshot', health: [], requestedAt })
       })
   }, [])
 
   useEffect(() => {
     load()
     return getElectronApi().runtime.onProviderHealth((item) => {
-      setDisabled((current) => {
-        const rest = current.filter((entry) => entry.key !== item.key)
-        return item.state === 'disabled' ? [...rest, item] : rest
-      })
+      eventVersion.current += 1
+      dispatch({ type: 'event', item, version: eventVersion.current })
     })
   }, [load])
 
