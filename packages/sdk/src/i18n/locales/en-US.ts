@@ -3446,6 +3446,7 @@ export const enUS: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': 'Top processes: {{list}}',
   'shell.neuralWheel.system.prompt': 'How is my PC performing right now? Run a quick diagnosis.',
   'shell.neuralWheel.clear.done': 'Conversation history reset.',
+  'shell.neuralWheel.clear.failed': 'Could not clear the conversation history.',
   'settings.memoryConsole.error.load': 'Could not load memory',
   'settings.memoryConsole.error.search': 'Memory search failed',
   'settings.memoryConsole.error.run': 'Failed to run {{name}}',

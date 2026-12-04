@@ -1,4 +1,5 @@
 import { t } from '@mika/sdk/i18n'
+import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
@@ -97,13 +98,27 @@ export function runSystemAction(onCommand: (prompt: string) => void, onClose: ()
   onClose()
 }
 
-export function runClearAction(onClearChat?: () => void, onClose?: () => void) {
+async function clearBackendHistory(): Promise<boolean> {
+  try {
+    const res = await getElectronApi().runtime.clearChatHistory()
+    return res.success === true
+  } catch (error) {
+    rendererLog.warn('[neural-wheel] clearChatHistory failed', error)
+    return false
+  }
+}
+
+export async function runClearAction(onClearChat?: () => void, onClose?: () => void) {
   if (onClearChat) {
     onClearChat()
-  } else {
-    const api = getElectronApi()
-    if (api) void api.runtime.clearChatHistory()
+  } else if (await clearBackendHistory()) {
     useChatStore.getState().setMessages([])
+  } else {
+    useUIStore
+      .getState()
+      .addNotification('warning', t('shell.neuralWheel.clear.failed'), t('shell.neuralWheel.notice.chat'))
+    onClose?.()
+    return
   }
   useUIStore
     .getState()
