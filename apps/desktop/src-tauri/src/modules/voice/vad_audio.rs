@@ -63,7 +63,8 @@
 //! testados, fora do escopo desta tarefa).
 
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::OnceLock;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 use tauri::AppHandle;
@@ -259,8 +260,22 @@ fn f32_to_pcm16(samples: &[f32]) -> Vec<i16> {
         .collect()
 }
 
+/// Relógio monotônico de processo (ms desde a primeira leitura). Só para deltas: o relógio de
+/// parede pode recuar (NTP/ajuste manual) e travar cooldown/graça/endpoint com `saturating_sub`.
 fn now_ms() -> u64 {
+    static ANCHOR: OnceLock<Instant> = OnceLock::new();
+    ANCHOR.get_or_init(Instant::now).elapsed().as_millis() as u64
+}
+
+/// Epoch ms de agora, para campos absolutos publicados (`timestamp`, `bargeInAtMs`).
+fn wall_epoch_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// Converte um instante de `now_ms` para epoch ms, na fronteira de publicação. Mantém a escala
+/// absoluta que o renderer (`interruption-dedupe.ts`) e `chat_turn_completed_since` comparam.
+fn epoch_ms_of(mono_ms: u64) -> u64 {
+    wall_epoch_ms().saturating_sub(now_ms().saturating_sub(mono_ms))
 }
 
 /// `true` = pode publicar `VadSample` agora. Mesma regra de `ipc.ts`: sem emissão anterior, ou
@@ -329,7 +344,7 @@ fn spawn_interruption_transcription(
         };
         bus.publish(
             EventKey::Interruption,
-            interruption_event_payload(&transcript, &super::speak_guard::spoken_prefix(), now_ms(), &window_label, barge_in_at_ms),
+            interruption_event_payload(&transcript, &super::speak_guard::spoken_prefix(), wall_epoch_ms(), &window_label, barge_in_at_ms),
         );
     });
 }
@@ -410,10 +425,10 @@ async fn process_payload(
             // review, major) — bem antes do recorder fechar a captura e a transcrição publicar o
             // evento, janelas abaixo.
             InterruptionSignal::BargeIn { at_ms, .. } => {
-                session.barge_in_detected_at_ms = Some(at_ms);
+                session.barge_in_detected_at_ms = Some(epoch_ms_of(at_ms));
                 react_to_barge_in(&mut session.pipeline, bus, window_label, now_ms);
             }
-            InterruptionSignal::SilenceEndpoint { at_ms } => publish_silence_endpoint(bus, at_ms),
+            InterruptionSignal::SilenceEndpoint { at_ms } => publish_silence_endpoint(bus, epoch_ms_of(at_ms)),
             InterruptionSignal::None => {}
         }
 
@@ -859,4 +874,23 @@ mod tests {
         assert!((config.speech_threshold - 0.6).abs() < f32::EPSILON);
     }
 
+    /// `now_ms` alimenta deltas com `saturating_sub`: se o relógio de parede recuar (NTP/ajuste
+    /// manual), o delta vira 0 e cooldown/graça/endpoint travam. Precisa ser monotônico.
+    #[test]
+    fn now_ms_never_decreases() {
+        let mut last = now_ms();
+        for _ in 0..10_000 {
+            let current = now_ms();
+            assert!(current >= last, "relógio recuou: {last} -> {current}");
+            last = current;
+        }
+    }
+
+    /// Campos publicados (`timestamp`, `bargeInAtMs`) são comparados com epoch no renderer e em
+    /// `chat_turn_completed_since`; converter o instante monotônico para epoch não pode perder a escala.
+    #[test]
+    fn epoch_ms_of_keeps_the_wall_clock_scale() {
+        let epoch = epoch_ms_of(now_ms());
+        assert!(wall_epoch_ms().abs_diff(epoch) < 1_000, "epoch fora de escala: {epoch}");
+    }
 }
