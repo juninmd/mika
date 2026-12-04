@@ -58,3 +58,15 @@ export const INPUT_PADDING: Partial<Record<NonNullable<AuroraFieldProps['type']>
 export function buildWrapperClass(disabled: boolean) {
   return disabled ? 'space-y-1.5 opacity-50' : 'space-y-1.5'
 }
+
+export interface FieldHeaderState {
+  hideLabel?: boolean
+  saved: boolean
+  dirty: boolean
+}
+
+/** Com `hideLabel` o rótulo vira só-leitor, mas o estado de salvamento continua visível e anunciado. */
+export function resolveFieldHeader({ hideLabel, saved, dirty }: FieldHeaderState) {
+  const status = saved ? 'saved' : dirty ? 'dirty' : null
+  return { labelVisible: !hideLabel, status } as const
+}
