@@ -2033,7 +2033,7 @@ export const ptBR: TranslationDict = {
   'settings.providerCredentials.field.azureTtsSubscriptionKey.placeholder': 'chave de assinatura',
   'settings.providerCredentials.field.azureTtsRegion.label': 'Azure TTS Region',
   'settings.providerCredentials.field.azureTtsRegion.description':
-    'Região usada na URL https://{regiao}.tts.speech.microsoft.com',
+    'Região usada na URL https://{region}.tts.speech.microsoft.com',
   'settings.providerCredentials.field.googleTtsApiKey.label': 'Google TTS API Key',
   'settings.providerCredentials.field.openaiTtsApiKey.label': 'OpenAI TTS API Key',
   'settings.providerCredentials.field.openaiTtsApiKey.description':
