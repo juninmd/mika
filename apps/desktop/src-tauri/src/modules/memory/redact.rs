@@ -20,7 +20,7 @@ fn secret_patterns() -> &'static [(Regex, &'static str)] {
     static PATTERNS: OnceLock<Vec<(Regex, &'static str)>> = OnceLock::new();
     PATTERNS.get_or_init(|| {
         vec![
-            (Regex::new(r"\bsk-(?:ant-)?(?:live-)?[a-zA-Z0-9]{32,}\b").unwrap(), "[KEY]"),
+            (Regex::new(r"\bsk-(?:[a-zA-Z0-9]+-){0,3}[a-zA-Z0-9_]{24,}\b").unwrap(), "[KEY]"),
             (Regex::new(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b").unwrap(), "[KEY]"),
             (Regex::new(r"\bey[A-Za-z0-9_-]{10,}\.ey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b").unwrap(), "[JWT]"),
         ]
@@ -120,6 +120,14 @@ mod tests {
         assert_eq!(redact_sensitive_ids("a senha do wifi é abc12345 e pronto"), "a senha do wifi é [KEY] e pronto");
         assert_eq!(redact_sensitive_ids("my password is hunter2"), "my password is [KEY]");
         assert_eq!(redact_sensitive_ids("não lembro a senha"), "não lembro a senha");
+    }
+
+    #[test]
+    fn hyphenated_provider_keys_are_redacted() {
+        for key in [format!("sk-ant-api03-{}", "aB3".repeat(20)), format!("sk-proj-{}", "x9".repeat(30))] {
+            let out = redact_secrets(&format!("minha chave {key} fim"));
+            assert_eq!(out, "minha chave [KEY] fim", "{key}");
+        }
     }
 
     #[test]
