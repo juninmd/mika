@@ -1,5 +1,6 @@
 import { t } from '@mika/sdk/i18n'
 import { Check, Eye, EyeOff, Search } from 'lucide-react'
+import { resolveFieldHeader } from './aurora-field-helpers'
 
 export function FieldNotes({ description, saveError, warning, warningId }: FieldNotesProps) {
   return (
@@ -26,29 +27,31 @@ export function FieldNotes({ description, saveError, warning, warningId }: Field
 }
 
 export function FieldHeader({ id, label, badge, saved, dirty, hideLabel }: FieldHeaderProps) {
-  if (hideLabel) {
-    return (
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-    )
-  }
+  const { labelVisible, status } = resolveFieldHeader({ hideLabel, saved, dirty })
+  const labelEl = (
+    <label htmlFor={id} className={labelVisible ? 'text-[13px] font-medium text-text-main' : 'sr-only'}>
+      {label}
+    </label>
+  )
+  if (!labelVisible && !status) return labelEl
   return (
     <div className="flex items-center gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-text-main">
-        {label}
-      </label>
-      {badge && (
+      {labelEl}
+      {labelVisible && badge && (
         <span className="rounded border border-info-rim bg-info-soft px-1.5 py-px text-micro font-medium text-info">
           {badge}
         </span>
       )}
-      {saved && (
-        <span className="ml-auto flex items-center gap-1 text-caption font-medium text-ok">
+      {status === 'saved' && (
+        <span
+          role="status"
+          aria-live="polite"
+          className="ml-auto flex items-center gap-1 text-caption font-medium text-ok"
+        >
           <Check size={10} aria-hidden="true" /> {t('sdkUi.auroraField.saved')}
         </span>
       )}
-      {dirty && !saved && (
+      {status === 'dirty' && (
         <span
           className="ml-auto h-1.5 w-1.5 animate-pulse rounded-full bg-accent"
           role="status"
