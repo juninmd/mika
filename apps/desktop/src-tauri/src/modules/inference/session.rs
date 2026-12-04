@@ -305,7 +305,7 @@ mod tests {
     }
 
     fn silero() -> std::path::PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../e2e/fixtures/models/silero_vad.onnx")
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("models/silero_vad.onnx")
     }
 
     /// Pedir GPU num host sem EP de GPU (este container; Linux sem feature) devolve sessão de CPU

@@ -6,8 +6,8 @@
 //! `UtteranceSpeechGate` usam hoje; portar o EventBus e o canal `voice:vad-audio` em si fica para
 //! quem tiver `modules/voice.rs` no escopo.
 //!
-//! O download do modelo já está portado e verificado por SHA-256 em `modules/desktop.rs`
-//! (`wizard-prepare-asset`, ramo `vad`) — o arquivo chega em `<data>/vad-cache/silero_vad.onnx`.
+//! O modelo distribuído com o app é instalado e verificado por SHA-256 em `modules/desktop.rs`
+//! na primeira captura ou pelo wizard. O arquivo fica em `<data>/vad-cache/silero_vad.onnx`.
 //! `load()` só abre esse arquivo; não baixa, não reverifica o hash.
 //!
 //! **Carregamento único, não um segundo download.** Dois `SileroVad` no boot já correram o rename
@@ -342,7 +342,7 @@ mod tests {
     }
 
     fn ensure_real_model() -> PathBuf {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../e2e/fixtures/models/silero_vad.onnx");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("models/silero_vad.onnx");
 
         let bytes = std::fs::read(&path).unwrap_or_else(|e| {
             panic!("fixture do Silero ausente em {}: {e}. É arquivo rastreado no repositório.", path.display())

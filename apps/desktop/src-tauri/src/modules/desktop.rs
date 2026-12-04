@@ -401,9 +401,7 @@ fn parse_wizard_asset_payload(payload: &Value) -> Result<WizardAssetRequest, Str
 
 // --- VAD (Silero) — espelha `services/voice/vad/silero-vad.ts` ----------------------------------
 
-const VAD_DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(60);
-const VAD_MODEL_URL: &str =
-    "https://raw.githubusercontent.com/snakers4/silero-vad/bfdc0193023f121ea5b3cc7b176dbed570a68a59/src/silero_vad/data/silero_vad.onnx";
+const VAD_MODEL_BYTES: &[u8] = include_bytes!("../../models/silero_vad.onnx");
 const VAD_MODEL_SHA256: &str = "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3";
 const VAD_MODEL_FILE: &str = "silero_vad.onnx";
 
@@ -417,27 +415,27 @@ pub(crate) fn file_matches_sha256(path: &Path, expected_hex: &str) -> bool {
     std::fs::read(path).map(|bytes| sha256_hex(&bytes) == expected_hex).unwrap_or(false)
 }
 
-async fn prepare_vad(store: &ConfigStore, data_dir: &Path) -> WizardResult {
+pub(crate) fn ensure_vad_model(data_dir: &Path) -> Result<PathBuf, String> {
+    static CACHE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = CACHE_LOCK.lock().map_err(|e| e.to_string())?;
     let path = vad_model_path(data_dir);
     if file_matches_sha256(&path, VAD_MODEL_SHA256) {
-        return WizardResult::ok("Silero VAD pronto");
+        return Ok(path);
     }
-
-    let bytes = match download_bytes(store, "wizard:vad", VAD_MODEL_URL, VAD_DOWNLOAD_TIMEOUT).await {
-        Ok(v) => v,
-        Err(e) => return WizardResult::fail(e),
-    };
-    let digest = sha256_hex(&bytes);
+    let digest = sha256_hex(VAD_MODEL_BYTES);
     if digest != VAD_MODEL_SHA256 {
-        return WizardResult::fail(format!("modelo do VAD com digest inesperado: {digest}"));
+        return Err(format!("modelo do VAD com digest inesperado: {digest}"));
     }
-    if let Err(e) = ensure_parent_dir(&path) {
-        return WizardResult::fail(e);
+    ensure_parent_dir(&path)?;
+    write_model_file_atomic(&path, VAD_MODEL_BYTES)?;
+    Ok(path)
+}
+
+fn prepare_vad(data_dir: &Path) -> WizardResult {
+    match ensure_vad_model(data_dir) {
+        Ok(_) => WizardResult::ok("Silero VAD pronto"),
+        Err(error) => WizardResult::fail(error),
     }
-    if let Err(e) = write_model_file_atomic(&path, &bytes) {
-        return WizardResult::fail(e);
-    }
-    WizardResult::ok("Silero VAD pronto")
 }
 
 // --- Whisper STT — espelha `services/inference/whisper.runtime.ts` ------------------------------
@@ -745,7 +743,7 @@ async fn prepare_wizard_asset(app: &AppHandle, req: &WizardAssetRequest) -> Wiza
     };
 
     match req.asset_id.as_str() {
-        "vad" => prepare_vad(&store, &data_dir).await,
+        "vad" => prepare_vad(&data_dir),
         "whisper" => prepare_whisper(&store, &data_dir).await,
         "nemotron" => nemotron_download::prepare_nemotron(&store, &data_dir).await,
         "parakeet" => parakeet_download::prepare_parakeet(&store, &data_dir).await,
@@ -939,18 +937,14 @@ mod tests {
 
     // --- wizard-prepare-asset: sem rede nem som real na suíte — só construtores puros ----------
     //
-    // `download_bytes`/`prepare_vad`/`prepare_whisper`/`ensure_voice_bin`/`pull_ollama_model` não
+    // `download_bytes`/`prepare_whisper`/`ensure_voice_bin`/`pull_ollama_model` não
     // são testados aqui: exigiriam baixar de verdade (VAD/Whisper/HF/Ollama). O que é testado é a
     // URL escolhida por assetId, a validação do payload, a resolução de caminho de cache e a
     // aritmética do SHA-256 — exatamente o que o pedido desta rodada pediu para cobrir.
 
-    /// `silero-vad.ts` foi removido (backend Node deletado na migração para Tauri); `VAD_MODEL_SHA256`
-    /// e `VAD_MODEL_URL` são agora a única fonte de verdade — o pin fica em `vad_model_path_lands_under_vad_cache`
-    /// e nos usos reais das constantes abaixo, sem leitura de arquivo.
     #[test]
-    fn vad_model_constants_are_non_empty() {
-        assert!(!VAD_MODEL_SHA256.is_empty());
-        assert!(!VAD_MODEL_URL.is_empty());
+    fn bundled_vad_model_matches_the_pinned_digest() {
+        assert_eq!(sha256_hex(VAD_MODEL_BYTES), VAD_MODEL_SHA256);
     }
 
     #[test]
