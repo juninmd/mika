@@ -119,13 +119,26 @@ impl HistoryStore {
 
     pub fn push(&self, message: ChatMessage) -> Result<(), String> {
         let mut inner = self.lock()?;
-        // Modo passageiro: a conversa segue na memória (contexto desta sessão), nunca no disco.
-        if inner.db.is_some() && !crate::modules::privacy::passenger::passenger_mode() {
-            let session_id = inner.session_id.clone().unwrap_or_default();
-            super::chat_write::append_with_retry(inner.db.as_ref().expect("checado acima"), &session_id, &message)?;
+        push_locked(&mut inner, message)
+    }
+
+    /// Geração atual: o chamador a captura ANTES do turno e a devolve a [`Self::push_turn_if_epoch`].
+    pub fn epoch(&self) -> Result<u64, String> {
+        Ok(self.lock()?.epoch)
+    }
+
+    /// Grava o par de um turno só se a conversa não foi limpa desde `epoch` — checado sob o mesmo
+    /// lock da escrita, para um `clear` não cair entre a checagem e o `push`. Turno que terminou
+    /// depois de "limpar histórico" é descartado (`Ok(false)`): ressuscitaria a conversa apagada.
+    pub fn push_turn_if_epoch(&self, epoch: u64, messages: Vec<ChatMessage>) -> Result<bool, String> {
+        let mut inner = self.lock()?;
+        if inner.epoch != epoch {
+            return Ok(false);
         }
-        inner.messages.push(message);
-        Ok(())
+        for message in messages {
+            push_locked(&mut inner, message)?;
+        }
+        Ok(true)
     }
 
     /// Espelha na memória uma mensagem que OUTRO escritor (`chat::append_message`, conexão própria:
@@ -189,7 +202,7 @@ impl HistoryStore {
         let mut history: Vec<RigMessage> = Vec::new();
         // O resumo rolante entra ANTES da janela recente crua, como mensagem `system` — contexto
         // de memória, não algo que o usuário ou a assistente disseram de fato.
-        if let Some(summary) = &inner.rolling_summary {
+        if let Some(summary) = inner.rolling_summary.as_deref().filter(|s| !s.is_empty()) {
             history.push(RigMessage::system(format!("Automatic summary of the conversation before this window: {summary}")));
         }
         history.extend(all.into_iter().skip(skip));
@@ -237,6 +250,32 @@ impl HistoryStore {
         inner.summarized_through = summarized_through;
         Ok(true)
     }
+
+    /// Avança o marcador sem trocar o resumo: o LLM devolveu vazio para este lote, então o resumo
+    /// anterior (se houver) continua valendo e o lote não volta ao modelo a cada turno.
+    pub fn advance_summarized_through(&self, summarized_through: usize, epoch: u64) -> Result<bool, String> {
+        let mut inner = self.lock()?;
+        if inner.epoch != epoch {
+            return Ok(false);
+        }
+        if let (Some(db), Some(session_id)) = (&inner.db, &inner.session_id) {
+            let summary = inner.rolling_summary.clone().unwrap_or_default();
+            db.set_rolling_summary(session_id, &summary, summarized_through, now_ms())?;
+        }
+        inner.summarized_through = summarized_through;
+        Ok(true)
+    }
+}
+
+/// Grava uma mensagem no disco (se houver sessão anexada) e na memória, sob o lock já tomado.
+fn push_locked(inner: &mut Inner, message: ChatMessage) -> Result<(), String> {
+    // Modo passageiro: a conversa segue na memória (contexto desta sessão), nunca no disco.
+    if inner.db.is_some() && !crate::modules::privacy::passenger::passenger_mode() {
+        let session_id = inner.session_id.clone().unwrap_or_default();
+        super::chat_write::append_with_retry(inner.db.as_ref().expect("checado acima"), &session_id, &message)?;
+    }
+    inner.messages.push(message);
+    Ok(())
 }
 
 fn now_ms() -> u64 {
@@ -373,6 +412,36 @@ mod tests {
         let (through2, slice2, _) = store.overflow_for_summary(10).unwrap().expect("o resto continua pendente");
         assert_eq!(slice2[0].content, format!("msg{max}"));
         assert_eq!(through2, max * 2);
+    }
+
+    /// Resumo vazio do LLM é uma resposta, não uma falha: se o marcador não andar, o mesmo lote de
+    /// até `MAX_MESSAGES` volta ao modelo a cada turno, sem teto. O resumo anterior fica intacto.
+    #[test]
+    fn an_empty_summary_advances_the_marker_so_the_same_batch_is_not_resent() {
+        let store = HistoryStore::new();
+        store.push(message("user", "msg0")).unwrap();
+        store.push(message("assistant", "msg1")).unwrap();
+        store.push(message("user", "msg2")).unwrap();
+        store.set_rolling_summary("Resumo anterior.", 0, epoch(&store)).unwrap();
+        let (through, _, epoch) = store.overflow_for_summary(1).unwrap().expect("deveria ter excedente");
+
+        assert!(store.advance_summarized_through(through, epoch).unwrap());
+
+        assert!(store.overflow_for_summary(1).unwrap().is_none(), "o lote vazio não pode voltar ao LLM");
+        assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("Resumo anterior."));
+    }
+
+    #[test]
+    fn an_empty_summary_with_no_previous_summary_adds_no_summary_message() {
+        let store = HistoryStore::new();
+        store.push(message("user", "msg0")).unwrap();
+        store.push(message("user", "msg1")).unwrap();
+        let (through, _, epoch) = store.overflow_for_summary(1).unwrap().expect("deveria ter excedente");
+
+        store.advance_summarized_through(through, epoch).unwrap();
+
+        let history = store.to_turn_history(usize::MAX).unwrap();
+        assert_eq!(history.len(), 2, "sem resumo, nenhuma mensagem system vazia entra no prompt");
     }
 
     #[test]
@@ -613,6 +682,43 @@ mod tests {
 
         store.set_rolling_summary("resumo de a e b", through, epoch).unwrap();
         assert!(store.overflow_for_summary(2).unwrap().is_none(), "nada novo além do já resumido");
+    }
+
+    /// Corrida real: um turno em voo (LLM ainda respondendo) e o usuário aperta "limpar histórico".
+    /// O par user+resposta chega DEPOIS do clear; sem checar a geração ele voltava para a memória e
+    /// para `chat.db`, ressuscitando a conversa apagada.
+    #[test]
+    fn a_turn_finished_after_a_clear_is_not_persisted() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let turn_epoch = store.epoch().unwrap();
+
+        store.clear().unwrap();
+        let persisted = store
+            .push_turn_if_epoch(turn_epoch, vec![message("user", "pergunta antiga"), message("assistant", "resposta antiga")])
+            .unwrap();
+
+        assert!(!persisted, "o turno começou antes do clear: tem de ser descartado");
+        assert!(store.all().unwrap().is_empty(), "a memória ressuscitou a conversa apagada");
+        let reopened = ChatDb::open(&path).unwrap();
+        let session_id = reopened.current_session_id().unwrap();
+        assert!(reopened.restore(&session_id).unwrap().0.is_empty(), "chat.db ressuscitou a conversa apagada");
+    }
+
+    /// O caminho normal: sem clear no meio do turno, o par é gravado inteiro e na ordem.
+    #[test]
+    fn a_turn_without_a_clear_is_persisted_as_a_pair() {
+        let store = HistoryStore::new();
+        let turn_epoch = store.epoch().unwrap();
+
+        let persisted = store
+            .push_turn_if_epoch(turn_epoch, vec![message("user", "oi"), message("assistant", "olá")])
+            .unwrap();
+
+        assert!(persisted);
+        assert_eq!(store.all().unwrap().iter().map(|m| m.content.as_str()).collect::<Vec<_>>(), vec!["oi", "olá"]);
     }
 
     #[test]
