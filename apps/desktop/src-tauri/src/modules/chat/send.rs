@@ -145,7 +145,12 @@ fn spawn_rolling_summary_if_overflowed(history: &Arc<HistoryStore>, store: &Arc<
                     Err(error) => log::warn!("mika: falha ao salvar resumo rolante do chat: {error}"),
                 }
             }
-            Ok(_) => {}
+            // Resposta vazia não é falha de rede: avança o marcador para não repetir o lote a cada turno.
+            Ok(_) => {
+                if let Err(error) = history.advance_summarized_through(summarized_through, epoch) {
+                    log::warn!("mika: falha ao avançar o marcador do resumo rolante: {error}");
+                }
+            }
             Err(error) => log::warn!("mika: resumo rolante do chat falhou, mantendo o histórico cru: {error}"),
         }
     });

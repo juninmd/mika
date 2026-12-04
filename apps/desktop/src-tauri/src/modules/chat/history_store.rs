@@ -189,7 +189,7 @@ impl HistoryStore {
         let mut history: Vec<RigMessage> = Vec::new();
         // O resumo rolante entra ANTES da janela recente crua, como mensagem `system` — contexto
         // de memória, não algo que o usuário ou a assistente disseram de fato.
-        if let Some(summary) = &inner.rolling_summary {
+        if let Some(summary) = inner.rolling_summary.as_deref().filter(|s| !s.is_empty()) {
             history.push(RigMessage::system(format!("Automatic summary of the conversation before this window: {summary}")));
         }
         history.extend(all.into_iter().skip(skip));
@@ -234,6 +234,21 @@ impl HistoryStore {
             db.set_rolling_summary(session_id, summary, summarized_through, now_ms())?;
         }
         inner.rolling_summary = Some(summary.to_string());
+        inner.summarized_through = summarized_through;
+        Ok(true)
+    }
+
+    /// Avança o marcador sem trocar o resumo: o LLM devolveu vazio para este lote, então o resumo
+    /// anterior (se houver) continua valendo e o lote não volta ao modelo a cada turno.
+    pub fn advance_summarized_through(&self, summarized_through: usize, epoch: u64) -> Result<bool, String> {
+        let mut inner = self.lock()?;
+        if inner.epoch != epoch {
+            return Ok(false);
+        }
+        if let (Some(db), Some(session_id)) = (&inner.db, &inner.session_id) {
+            let summary = inner.rolling_summary.clone().unwrap_or_default();
+            db.set_rolling_summary(session_id, &summary, summarized_through, now_ms())?;
+        }
         inner.summarized_through = summarized_through;
         Ok(true)
     }
@@ -373,6 +388,36 @@ mod tests {
         let (through2, slice2, _) = store.overflow_for_summary(10).unwrap().expect("o resto continua pendente");
         assert_eq!(slice2[0].content, format!("msg{max}"));
         assert_eq!(through2, max * 2);
+    }
+
+    /// Resumo vazio do LLM é uma resposta, não uma falha: se o marcador não andar, o mesmo lote de
+    /// até `MAX_MESSAGES` volta ao modelo a cada turno, sem teto. O resumo anterior fica intacto.
+    #[test]
+    fn an_empty_summary_advances_the_marker_so_the_same_batch_is_not_resent() {
+        let store = HistoryStore::new();
+        store.push(message("user", "msg0")).unwrap();
+        store.push(message("assistant", "msg1")).unwrap();
+        store.push(message("user", "msg2")).unwrap();
+        store.set_rolling_summary("Resumo anterior.", 0, epoch(&store)).unwrap();
+        let (through, _, epoch) = store.overflow_for_summary(1).unwrap().expect("deveria ter excedente");
+
+        assert!(store.advance_summarized_through(through, epoch).unwrap());
+
+        assert!(store.overflow_for_summary(1).unwrap().is_none(), "o lote vazio não pode voltar ao LLM");
+        assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("Resumo anterior."));
+    }
+
+    #[test]
+    fn an_empty_summary_with_no_previous_summary_adds_no_summary_message() {
+        let store = HistoryStore::new();
+        store.push(message("user", "msg0")).unwrap();
+        store.push(message("user", "msg1")).unwrap();
+        let (through, _, epoch) = store.overflow_for_summary(1).unwrap().expect("deveria ter excedente");
+
+        store.advance_summarized_through(through, epoch).unwrap();
+
+        let history = store.to_turn_history(usize::MAX).unwrap();
+        assert_eq!(history.len(), 2, "sem resumo, nenhuma mensagem system vazia entra no prompt");
     }
 
     #[test]
