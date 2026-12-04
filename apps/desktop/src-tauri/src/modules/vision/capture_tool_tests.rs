@@ -187,3 +187,18 @@ async fn handler_rejects_an_unknown_action_as_a_named_error() {
     let err = handler.call(json!({ "action": "levitate" })).await.unwrap_err();
     assert!(err.contains("ação desconhecida"), "got: {err}");
 }
+
+/// NEGATIVO — a janela em foco bloqueada recusa `frame` antes de qualquer captura de monitor,
+/// igual a `capture_screen_frames` (o gate não pode ser reimplementado pela metade).
+#[test]
+fn frame_refuses_capture_when_the_focused_window_is_blocklisted() {
+    use crate::modules::system_signals::active_window::{remember, ActiveWindowSnapshot};
+
+    let (store, _dir) = store_with(true, true, Some("bitwarden"));
+    remember(ActiveWindowSnapshot { title: Some("Bitwarden - Vault".into()), owner: None });
+
+    let result = frame(&store, &json!({}));
+
+    remember(ActiveWindowSnapshot { title: None, owner: None });
+    assert_eq!(result, capture_unavailable_result());
+}
