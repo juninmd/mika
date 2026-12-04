@@ -50,7 +50,7 @@ const DEFAULT_ASR_PROVIDER: &str = "nemotron";
 
 /// Espelha `WHISPER_SAMPLE_RATE` (`constants.ts`) — o rate que o renderer sempre manda hoje
 /// (`speech-transcribe.ts::PCM_MIME_TYPE`) e o único que `inference::whisper::transcribe` aceita.
-const DEFAULT_PCM_SAMPLE_RATE: u32 = 16_000;
+pub(super) const DEFAULT_PCM_SAMPLE_RATE: u32 = 16_000;
 /// Motor que decide se a fala recortada pelo renderer vai para o STT (`energy` | `silero`).
 const CFG_VAD_ENGINE: &str = "voice.vadEngine";
 /// Folga além da duração da fala: decodificação no renderer + latência do feed do VAD.

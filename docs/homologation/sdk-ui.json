@@ -5,8 +5,8 @@
     "perfil": "library"
   },
   "artefato": {
-    "commit": "556719716dacaa5b008fa367afce3f1df7716a6e+dirty",
-    "tree": "8ed80a1b2ed35f91",
+    "commit": "aed4abdbaa053ca5cde1476cf0bd8c672d7e542f+dirty",
+    "tree": "6c7d57fc93543b98",
     "contract": "64a30184b8675597",
     "deps": {
       "@juninmd/sonido": "^2.39.0",
@@ -52,7 +52,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "18 arquivo(s) de teste"
+      "detail": "19 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",
