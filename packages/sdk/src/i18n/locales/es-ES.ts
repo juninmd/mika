@@ -3500,6 +3500,7 @@ export const esES: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': 'Procesos principales: {{list}}',
   'shell.neuralWheel.system.prompt': '¿Cómo va el rendimiento de mi PC ahora? Haz un diagnóstico rápido.',
   'shell.neuralWheel.clear.done': 'Historial de conversación reiniciado.',
+  'shell.neuralWheel.clear.failed': 'No se pudo borrar el historial de conversación.',
   'settings.memoryConsole.error.load': 'No se pudo cargar la memoria',
   'settings.memoryConsole.error.search': 'Falló la búsqueda de recuerdos',
   'settings.memoryConsole.error.run': 'Error al ejecutar {{name}}',

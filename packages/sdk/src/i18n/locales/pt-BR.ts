@@ -3464,6 +3464,7 @@ export const ptBR: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': 'Top processos: {{list}}',
   'shell.neuralWheel.system.prompt': 'Como está o desempenho do meu PC agora? Faz um diagnóstico rápido.',
   'shell.neuralWheel.clear.done': 'Histórico de conversa reiniciado.',
+  'shell.neuralWheel.clear.failed': 'Não foi possível limpar o histórico de conversa.',
   'settings.memoryConsole.error.load': 'Falha ao carregar memória',
   'settings.memoryConsole.error.search': 'Falha na busca de memórias',
   'settings.memoryConsole.error.run': 'Falha ao executar {{name}}',

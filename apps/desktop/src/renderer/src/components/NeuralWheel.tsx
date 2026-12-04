@@ -35,7 +35,7 @@ export const NeuralWheel = memo(function NeuralWheel({
   pinned?: boolean
   onTogglePin?: () => void
   onOpenChat?: () => void
-  onClearChat?: () => void
+  onClearChat?: () => Promise<boolean>
   ttsIsPlaying?: boolean
   onStopTTS?: () => void
 }) {

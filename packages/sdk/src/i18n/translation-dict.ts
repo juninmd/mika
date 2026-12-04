@@ -3183,6 +3183,7 @@ export type TranslationDict = {
   'shell.neuralWheel.system.topProcesses': string
   'shell.neuralWheel.system.prompt': string
   'shell.neuralWheel.clear.done': string
+  'shell.neuralWheel.clear.failed': string
   'settings.memoryConsole.error.load': string
   'settings.memoryConsole.error.search': string
   'settings.memoryConsole.error.run': string

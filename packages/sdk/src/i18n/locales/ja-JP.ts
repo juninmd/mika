@@ -3395,6 +3395,7 @@ export const jaJP: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': '上位プロセス: {{list}}',
   'shell.neuralWheel.system.prompt': '今、私のPCの調子はどう？ さっと診断してみて。',
   'shell.neuralWheel.clear.done': '会話履歴をリセットしました。',
+  'shell.neuralWheel.clear.failed': '会話履歴を消去できませんでした。',
   'settings.memoryConsole.error.load': 'メモリを読み込めませんでした',
   'settings.memoryConsole.error.search': '記憶の検索に失敗しました',
   'settings.memoryConsole.error.run': '{{name}} の実行に失敗しました',
