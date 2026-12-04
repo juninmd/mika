@@ -173,9 +173,11 @@ fn spawn_rolling_summary_if_overflowed(history: &Arc<HistoryStore>, store: &Arc<
 
 /// Grava o par do turno no histórico. `push` escreve em SQLite sob um `Mutex` síncrono: fora do
 /// worker async, que também serve `mika_invoke`.
-async fn persist_turn(history: &Arc<HistoryStore>, messages: Vec<ChatMessage>) -> Result<(), String> {
+/// `epoch` é a geração capturada no início do turno: se "limpar histórico" rodou desde então, o par
+/// é descartado em vez de ressuscitar a conversa apagada (ver `HistoryStore::push_turn_if_epoch`).
+async fn persist_turn(history: &Arc<HistoryStore>, epoch: u64, messages: Vec<ChatMessage>) -> Result<(), String> {
     let history = Arc::clone(history);
-    tauri::async_runtime::spawn_blocking(move || messages.into_iter().try_for_each(|message| history.push(message)))
+    tauri::async_runtime::spawn_blocking(move || history.push_turn_if_epoch(epoch, messages).map(|_| ()))
         .await
         .map_err(|e| format!("gravar histórico: {e}"))?
 }
@@ -307,6 +309,8 @@ async fn run_chat_turn(
     // `llm.historyLimit` (04-memory.md §"Curto prazo") corta para os mais recentes — ver o cabeçalho
     // de `HistoryStore::to_turn_history`.
     let history_limit = store.get("llm.historyLimit").and_then(|v| v.as_u64()).unwrap_or(20) as usize;
+    // Geração ANTES do snapshot: um clear entre os dois só descarta o turno (conservador), nunca o inverso.
+    let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
 
     let (handle, signal) = turn::TurnAbortHandle::new();
@@ -355,7 +359,7 @@ async fn run_chat_turn(
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
             let id = format!("turn-{}", now_millis());
-            persist_turn(history, vec![
+            persist_turn(history, turn_epoch, vec![
                 ChatMessage { id: format!("user-{}", now_millis()), role: "user".to_string(), content: message, timestamp_ms: now_millis() },
                 ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() },
             ])
