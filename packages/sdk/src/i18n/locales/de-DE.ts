@@ -677,9 +677,8 @@ export const deDE: TranslationDict = {
   'settings.character.field.theme.label': 'Oberflächendesign',
   'settings.character.field.theme.description':
     'Farbdesign, das auf alle Einstellungen und Overlay-Panels angewendet wird.',
-  'settings.character.field.theme.option.neuralGlass': 'Neural Glass (Standard)',
-  'settings.character.field.theme.option.dark': 'Dunkel',
-  'settings.character.field.theme.option.light': 'Hell',
+  'settings.character.field.theme.option.neuralGlass': 'Schiefer (Standard)',
+  'settings.character.field.theme.option.light': 'Papier',
   'settings.character.field.moodBaseline.label': 'Grundstimmung',
   'settings.character.field.moodBaseline.description':
     'Mikas emotionaler Standardzustand, wenn es keine äußeren Reize gibt.',

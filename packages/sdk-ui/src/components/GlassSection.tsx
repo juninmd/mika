@@ -100,7 +100,7 @@ export function GlassSection({
     <motion.section
       // Herda `hidden`/`show` da página (entrada escalonada); fora de um grupo, renderiza estática.
       variants={REVEAL.item}
-      className={`overflow-hidden rounded-xl border border-border-subtle bg-bg-surface ${className}`}
+      className={`overflow-hidden rounded-xl border border-border-subtle bg-bg-surface shadow-card ${className}`}
     >
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">
         {Icon && <Icon size={18} aria-hidden="true" className="shrink-0 text-text-muted" />}

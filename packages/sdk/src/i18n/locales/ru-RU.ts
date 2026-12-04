@@ -670,9 +670,8 @@ export const ruRU: TranslationDict = {
     'Особые указания, чтобы ещё точнее настроить личность и поведение Mika.',
   'settings.character.field.theme.label': 'Тема интерфейса',
   'settings.character.field.theme.description': 'Цветовая тема для всех настроек и панелей оверлея.',
-  'settings.character.field.theme.option.neuralGlass': 'Neural Glass (по умолчанию)',
-  'settings.character.field.theme.option.dark': 'Тёмная',
-  'settings.character.field.theme.option.light': 'Светлая',
+  'settings.character.field.theme.option.neuralGlass': 'Сланец (по умолчанию)',
+  'settings.character.field.theme.option.light': 'Бумага',
   'settings.character.field.moodBaseline.label': 'Базовое настроение',
   'settings.character.field.moodBaseline.description':
     'Эмоциональное состояние Mika по умолчанию, когда нет внешних стимулов.',
