@@ -7,6 +7,7 @@ import {
   readCurrentValue,
   rendersAsCards,
   triggerClass,
+  yieldsKeyToTextField,
 } from '../glass-select-helpers'
 
 function stubWindow(innerWidth: number, innerHeight: number) {
@@ -144,5 +145,24 @@ describe('rendersAsCards', () => {
   it('obeys an explicit variant', () => {
     expect(rendersAsCards({ label: 'x', options: opts(12), variant: 'cards' })).toBe(true)
     expect(rendersAsCards({ label: 'x', options: opts(3), variant: 'dropdown' })).toBe(false)
+  })
+})
+
+describe('yieldsKeyToTextField', () => {
+  it('leaves Home and End to the search field so the caret moves inside it', () => {
+    expect(yieldsKeyToTextField('Home', 'INPUT')).toBe(true)
+    expect(yieldsKeyToTextField('End', 'INPUT')).toBe(true)
+  })
+
+  it('keeps Home and End as list navigation when focus is not on a text field', () => {
+    expect(yieldsKeyToTextField('Home', 'BUTTON')).toBe(false)
+    expect(yieldsKeyToTextField('End', 'BUTTON')).toBe(false)
+  })
+
+  it('keeps arrows, Enter and Escape on the panel even when the search field has focus', () => {
+    expect(yieldsKeyToTextField('ArrowDown', 'INPUT')).toBe(false)
+    expect(yieldsKeyToTextField('ArrowUp', 'INPUT')).toBe(false)
+    expect(yieldsKeyToTextField('Enter', 'INPUT')).toBe(false)
+    expect(yieldsKeyToTextField('Escape', 'INPUT')).toBe(false)
   })
 })
