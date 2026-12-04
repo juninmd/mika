@@ -5,8 +5,8 @@
     "perfil": "contract"
   },
   "artefato": {
-    "commit": "556719716dacaa5b008fa367afce3f1df7716a6e+dirty",
-    "tree": "6a6a09ecdbe77b32",
+    "commit": "c858e2de1c8101be776e3ee621c560bc33bff9b9+dirty",
+    "tree": "b14961262412c0d7",
     "contract": "65d0586d5991ee80",
     "deps": {
       "zod": "catalog:"
@@ -47,7 +47,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "23 arquivo(s) de teste"
+      "detail": "24 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",
