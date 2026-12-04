@@ -46,6 +46,26 @@ pub(super) fn resolve_health_key(store: &ConfigStore) -> (String, String) {
     (provider.to_string(), model)
 }
 
+/// Credenciais e endereços de provedor (`apiKeys.*`, ver `llm/feature_fields.rs`). Trocar qualquer um
+/// deles é uma configuração nova, então uma falha registrada com a antiga não deve mais travar o par.
+const CREDENTIAL_PATHS: [&str; 8] = [
+    "apiKeys.googleAI",
+    "apiKeys.openrouter",
+    "apiKeys.ollamaBaseUrl",
+    "apiKeys.ollamaApiKey",
+    "apiKeys.openaiCompatibleBaseUrl",
+    "apiKeys.openaiCompatibleApiKey",
+    "apiKeys.unslothBaseUrl",
+    "apiKeys.unslothApiKey",
+];
+
+/// Impressão digital das credenciais atuais, lida do store (decifrada) só para hashear.
+fn credential_fingerprint(store: &ConfigStore) -> u64 {
+    provider_health::fingerprint_of(CREDENTIAL_PATHS.iter().map(|path| {
+        store.get(path).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default()
+    }))
+}
+
 /// `renderer_event_targets`, nunca `app.emit` — mesma regra de superfície de
 /// `assistant_bridge::emit_to_renderer`/`expression_bridge` (ver os cabeçalhos deles): `plugin-view`
 /// não pode alcançar o estado de saúde do provedor do usuário.
@@ -273,6 +293,11 @@ async fn run_chat_turn(
     // sai para a rede. Resolvido aqui (não mais só depois do turno) exatamente para poder checar
     // isto antes de `run_turn_llm`.
     let (health_provider, health_model) = resolve_health_key(&store);
+    let credentials = credential_fingerprint(&store);
+    // Troca de chave/endereço desde a falha: o latch era de uma config que não existe mais.
+    if provider_health::release_if_reconfigured(&health_provider, &health_model, credentials) {
+        emit_provider_health(app, &provider_health::healthy_payload(&health_provider, &health_model));
+    }
     if let Some(entry) = provider_health::is_blocked(&health_provider, &health_model) {
         return Ok(blocked_by_health_response(tool_count, &entry));
     }
@@ -321,6 +346,7 @@ async fn run_chat_turn(
             if result.served_by_failover {
                 // A falha do par configurado já foi gravada por `turn::run_turn_llm` antes do
                 // failover — emite AGORA para o banner não esperar o próximo turno bloqueado.
+                provider_health::stamp_config(&health_provider, &health_model, credentials);
                 if let Some(entry) = provider_health::get(&health_provider, &health_model) {
                     emit_provider_health(app, &entry.to_json());
                 }
@@ -362,6 +388,7 @@ async fn run_chat_turn(
                 // O banner de saúde também mostra o motivo ao usuário: guarda a versão redigida.
                 let reason = &crate::modules::system::log_redact::redact(reason);
                 let entry = provider_health::record_failure(&health_provider, &health_model, reason, status_code);
+                provider_health::stamp_config(&health_provider, &health_model, credentials);
                 let entry_json = entry.to_json();
                 // "Disciplina de log" (03-resilience.md): uma linha na TRANSIÇÃO para `disabled`,
                 // nunca por tentativa — depois disto o latch (`is_blocked`, checado no topo desta
@@ -595,6 +622,22 @@ mod tests {
         assert_eq!(resolve_health_key(&store), ("unsloth".to_string(), String::new()));
         store.set("llm.unslothModel", json!("gemma-4-26B-A4B-it-GGUF")).unwrap();
         assert_eq!(resolve_health_key(&store), ("unsloth".to_string(), "gemma-4-26B-A4B-it-GGUF".to_string()));
+    }
+
+    /// Trocar a chave de API ou o endereço muda a impressão digital da config: é isto que solta o
+    /// latch de um par que falhou com a chave antiga.
+    #[test]
+    fn credential_fingerprint_changes_when_the_provider_key_or_base_url_changes() {
+        let (store, _dir) = store();
+        let before = credential_fingerprint(&store);
+        assert_eq!(before, credential_fingerprint(&store), "config inalterada não muda a impressão");
+
+        store.set("apiKeys.openrouter", json!("sk-or-v1-chave-nova-0123456789abcdef")).unwrap();
+        let after_key = credential_fingerprint(&store);
+        assert_ne!(after_key, before);
+
+        store.set("apiKeys.ollamaBaseUrl", json!("http://127.0.0.1:11500")).unwrap();
+        assert_ne!(credential_fingerprint(&store), after_key);
     }
 
     #[test]
