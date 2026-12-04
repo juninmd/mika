@@ -16,7 +16,11 @@ function inScope(rel: string): boolean {
 
 // arquivo → quantas cores cruas pode ter e por quê (quantidade, não linha, que muda a cada edição).
 const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
-  'apps/desktop/src/renderer/src/themes.ts': { count: 56, reason: 'paleta dos temas — é a origem dos tokens' },
+  'apps/desktop/src/renderer/src/themes.ts': { count: 12, reason: 'paleta dos temas — é a origem dos tokens' },
+  'apps/desktop/src/renderer/src/theme-palette.ts': {
+    count: 4,
+    reason: 'semântica ok/erro que alimenta os aliases legados',
+  },
   'apps/desktop/src/renderer/src/themes-extra.ts': { count: 84, reason: 'paleta dos temas extras' },
   'packages/sdk-ui/src/utils/accent.ts': { count: 5, reason: 'deriva os tokens de acento a partir do hue' },
   'apps/desktop/src/renderer/src/components/avatar/vrm-look.ts': {

@@ -136,6 +136,8 @@ pub fn namespaces() -> Vec<Namespace> {
                     ]),
             ),
             // --- character.schema.ts: grupo "appearance" (tema) ---
+            // `dark`, `cyberpunk`, `neon-mint` e `synthwave` saíram da lista, mas seguem aceitos: quem os
+            // tem salvo cai no tema mais próximo via `LEGACY_THEME_IDS` (renderer/src/themes.ts).
             choice("theme",
                 "neural-glass",
                 &[
@@ -150,6 +152,7 @@ pub fn namespaces() -> Vec<Namespace> {
                     "midnight-galaxy",
                     "ocean-deep",
                     "lilac",
+                    "graphite",
                 ],
             )
             .with_ui(
@@ -160,30 +163,16 @@ pub fn namespaces() -> Vec<Namespace> {
                             label: "settings.character.field.theme.option.neuralGlass",
                             value: "neural-glass",
                         },
-                        UiOption {
-                            label: "settings.character.field.theme.option.dark",
-                            value: "dark",
-                        },
+                        UiOption { label: "Grafite", value: "graphite" },
+                        UiOption { label: "Lilás", value: "lilac" },
+                        UiOption { label: "Meia-noite", value: "midnight-galaxy" },
+                        UiOption { label: "Oceano", value: "ocean-deep" },
+                        UiOption { label: "Aurora", value: "aurora" },
                         UiOption {
                             label: "settings.character.field.theme.option.light",
                             value: "light",
                         },
-                        // Estas opções eram texto literal (não chave i18n) no original — copiadas
-                        // como estão, sem inventar chave nova.
                         UiOption { label: "Sakura", value: "sakura" },
-                        UiOption { label: "Cyberpunk", value: "cyberpunk" },
-                        UiOption { label: "Neon Mint", value: "neon-mint" },
-                        UiOption { label: "Aurora", value: "aurora" },
-                        UiOption { label: "Synthwave", value: "synthwave" },
-                        UiOption {
-                            label: "Midnight Galaxy",
-                            value: "midnight-galaxy",
-                        },
-                        UiOption {
-                            label: "Ocean Deep",
-                            value: "ocean-deep",
-                        },
-                        UiOption { label: "Lilás", value: "lilac" },
                     ]),
             ),
             // --- character-tone-config.schema.ts ---
@@ -442,7 +431,7 @@ mod tests {
             include_str!("../../../../src/renderer/src/themes.ts"),
             include_str!("../../../../src/renderer/src/themes-extra.ts"),
         ];
-        let id_re = regex::Regex::new(r"(?m)^\s*id: '([a-z-]+)',").unwrap();
+        let id_re = regex::Regex::new(r"defineTheme\('([a-z-]+)'").unwrap();
         let ids: Vec<String> = renderer.iter().flat_map(|src| id_re.captures_iter(src).map(|c| c[1].to_string())).collect();
         assert!(ids.len() >= 5, "extração de temas quebrou: {ids:?}");
         let theme = field("theme");

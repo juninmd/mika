@@ -36,49 +36,43 @@ export function toAccentTriple(color: string): { h: number; s: number; l: number
   return { h, s: Math.round(s * 100), l: Math.round(l * 100) }
 }
 
-/**
- * Mika's `data-theme` never had a CSS consumer; it is now the Sonido theme key. The app's own
- * palette is painted by the inline tokens below, so both layers stay on the same polarity:
- * light schemes get Sonido's light theme, aurora keeps its name, every other theme is Sonido dark.
- */
-const SONIDO_THEME: Record<string, string> = {
-  light: 'light',
-  sakura: 'light',
-  aurora: 'aurora',
-}
-
-function sonidoThemeFor(theme: Theme): string {
-  return SONIDO_THEME[theme.id] ?? 'dark'
-}
+/** Sonido só conhece claro/escuro: a polaridade do tema decide, a cor vem dos tokens abaixo. */
+const TOKENS: Array<[cssVar: string, key: keyof Theme['colors']]> = [
+  ['--bg', 'background'],
+  ['--surface', 'surface'],
+  ['--glass-layer', 'glassLayer'],
+  ['--surface-raise', 'raise'],
+  ['--surface-sunken', 'sunken'],
+  ['--border', 'border'],
+  ['--border-subtle', 'border'],
+  ['--border-strong', 'borderStrong'],
+  ['--text', 'text'],
+  ['--text-muted', 'textMuted'],
+  ['--text-subtle', 'textSubtle'],
+  ['--accent-text', 'accentText'],
+  ['--accent-contrast', 'onAccent'],
+  ['--primary', 'primary'],
+  ['--neon-primary', 'neonAccent'],
+  ['--neural-purple', 'neuralPurple'],
+  ['--neural-cyan', 'neuralCyan'],
+  ['--neural-mint', 'neuralMint'],
+  ['--neural-coral', 'neuralCoral'],
+]
 
 export function applyTheme(theme: Theme): void {
   const root = document.documentElement
-  const { colors } = theme
   root.dataset.mikaTheme = theme.id
-  root.dataset.theme = sonidoThemeFor(theme)
-
+  root.dataset.theme = theme.scheme
   root.dataset.scheme = theme.scheme
+  root.style.colorScheme = theme.scheme
+  for (const [cssVar, key] of TOKENS) root.style.setProperty(cssVar, theme.colors[key])
 
-  root.style.setProperty('--bg', colors.background)
-  root.style.setProperty('--surface', colors.surface)
-  root.style.setProperty('--glass-layer', colors.glassLayer)
-  root.style.setProperty('--primary', colors.primary)
-  root.style.setProperty('--text', colors.text)
-  root.style.setProperty('--text-muted', colors.textMuted)
-  root.style.setProperty('--border', colors.border)
-
-  const accent = toAccentTriple(colors.accent)
+  const accent = toAccentTriple(theme.colors.accent)
   if (accent) {
     root.style.setProperty('--accent-h', String(accent.h))
     root.style.setProperty('--accent-s', `${accent.s}%`)
-    root.style.setProperty('--accent-l', `${theme.scheme === 'light' ? Math.min(accent.l, 45) : accent.l}%`)
+    root.style.setProperty('--accent-l', `${accent.l}%`)
   }
-
-  root.style.setProperty('--neon-primary', colors.neonAccent)
-  root.style.setProperty('--neural-purple', colors.neuralPurple)
-  root.style.setProperty('--neural-cyan', colors.neuralCyan)
-  root.style.setProperty('--neural-mint', colors.neuralMint)
-  root.style.setProperty('--neural-coral', colors.neuralCoral)
 }
 
 export function applyThemeById(id: string): void {

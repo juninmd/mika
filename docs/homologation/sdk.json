@@ -5,18 +5,18 @@
     "perfil": "contract"
   },
   "artefato": {
-    "commit": "a5eff3d690c85b0fd68144c7732533c744fdbc11+dirty",
-    "tree": "9efc6278a882e89d",
+    "commit": "556719716dacaa5b008fa367afce3f1df7716a6e+dirty",
+    "tree": "6a6a09ecdbe77b32",
     "contract": "65d0586d5991ee80",
     "deps": {
       "zod": "catalog:"
     },
-    "lockfile": "3968ce3dcf7108fb"
+    "lockfile": "e414007da0acd77f"
   },
   "ambiente": {
     "plataforma": "linux",
     "node": "v24.22.3",
-    "data": "2026-12-01"
+    "data": "2026-12-04"
   },
   "criterios": [
     {
