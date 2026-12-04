@@ -188,3 +188,23 @@ fn the_language_sent_to_the_cloud_is_the_bare_iso_code() {
     assert_eq!(iso_language(" EN "), "en");
     assert_eq!(iso_language("ja"), "ja");
 }
+
+// --- contrato PCM16 mono 16 kHz: taxa diferente é recusada antes da rede --------------------
+
+/// `rate=44100` seguia até `build_upload` e o cabeçalho declarava 44100 Hz; taxas enormes faziam
+/// `sample_rate * 2` estourar `u32` (panic em debug). Offline ligado garante que o teste não toca
+/// a rede mesmo se a recusa faltar.
+#[tokio::test]
+async fn transcribe_refuses_pcm_at_a_rate_other_than_16khz_before_the_network() {
+    let (store, _dir) = test_store();
+    store.set(CloudSttProvider::Groq.api_key_path(), json!("gsk-fixture-sintetica-nao-real")).unwrap();
+    store.set(privacy::OFFLINE_MODE_PATH, json!(true)).unwrap();
+
+    let result = transcribe(&store, CloudSttProvider::Groq, vec![0; 10], "audio/pcm;rate=44100", 44_100, None).await;
+    assert_eq!(result["success"], json!(false));
+    assert!(result["error"].as_str().unwrap().contains("44100"), "recusa deve nomear a taxa recebida");
+
+    let overflow = transcribe(&store, CloudSttProvider::Groq, vec![0; 10], "audio/pcm;rate=4000000000", 4_000_000_000, None).await;
+    assert_eq!(overflow["success"], json!(false));
+    assert!(overflow["error"].as_str().unwrap().contains("4000000000"));
+}
