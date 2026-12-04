@@ -14,8 +14,12 @@ const unknownPlaceholders = (reference: string, text: string): string[] => {
   return placeholdersOf(text).filter((name) => !allowed.has(name))
 }
 
-const mismatches = (locale: string, source: Record<string, string | undefined>): string[] =>
-  Object.entries(translations[locale] ?? {}).flatMap(([key, text]) => {
+type Dictionary = Record<string, string | undefined>
+const dictionaryOf = (locale: string): Dictionary =>
+  (translations as Record<string, Dictionary | undefined>)[locale] ?? {}
+
+const mismatches = (locale: string, source: Dictionary): string[] =>
+  Object.entries(dictionaryOf(locale)).flatMap(([key, text]) => {
     const reference = source[key]
     if (typeof text !== 'string' || typeof reference !== 'string') return []
     return unknownPlaceholders(reference, text).map((name) => `${key}: {${name}}`)
@@ -25,7 +29,7 @@ describe('translated strings use the en-US placeholder names', () => {
   for (const locale of SUPPORTED_LOCALES) {
     it(`${locale}: every {placeholder} exists in en-US for the same key`, async () => {
       await loadLocale(locale)
-      expect(mismatches(locale, translations['en-US'] ?? {})).toEqual([])
+      expect(mismatches(locale, dictionaryOf('en-US'))).toEqual([])
     })
   }
 })

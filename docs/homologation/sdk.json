@@ -5,7 +5,7 @@
     "perfil": "contract"
   },
   "artefato": {
-    "commit": "c858e2de1c8101be776e3ee621c560bc33bff9b9+dirty",
+    "commit": "ba813b14f8eb5c98054dea216c7a5fdf8ce60517+dirty",
     "tree": "b14961262412c0d7",
     "contract": "65d0586d5991ee80",
     "deps": {
