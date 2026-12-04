@@ -73,6 +73,16 @@ fn label_title(origin: &str, title: &str) -> String {
     if title.is_empty() { String::new() } else { browser::label_untrusted_content(origin, title) }
 }
 
+/// `maxLength` conta só o texto da página: corta primeiro e rotula depois, senão o rótulo
+/// `[PAGINA_WEB, ...]` consumiria o teto e `truncated` dispararia sem corte real.
+fn fetch_content(raw: &str, max_length: usize) -> (String, usize, bool) {
+    let truncated = raw.chars().count() > max_length;
+    let cut: String = raw.chars().take(max_length).collect();
+    let content = browser::label_untrusted_content("PAGINA_WEB", &cut);
+    let length = content.chars().count();
+    (content, length, truncated)
+}
+
 /// Porte de `normalizeResults`: dedupe pela URL CRUA (não aparada), depois apara
 /// título/url/snippet — mesma ordem do TS.
 fn normalize_results(results: Vec<browser::SearchResult>, limit: usize) -> Vec<Value> {
@@ -137,9 +147,7 @@ async fn run_fetch(store: &ConfigStore, args: &Value) -> Value {
 
     match browser::fetch_page(store, url).await {
         Ok(page) => {
-            let content: String = page.text.chars().take(max_length).collect();
-            let length = content.chars().count();
-            let truncated = page.text.chars().count() > max_length;
+            let (content, length, truncated) = fetch_content(&page.text, max_length);
             // `title` não existe no envelope de `fetchWebPage` (web.ts) — só no serviço por baixo
             // dele. Adicionado aqui (aditivo, nunca quebra um consumidor existente): é dado já
             // computado por `fetch_page`, e um título vazio não-lido era `dead_code` de verdade.
