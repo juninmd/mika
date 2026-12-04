@@ -10,6 +10,7 @@ import {
   nextIndexFor,
   type PanelPosition,
   readCurrentValue,
+  yieldsKeyToTextField,
 } from './glass-select-helpers'
 
 const log = createUiLogger('ui:glass-select')
@@ -130,6 +131,7 @@ export function useGlassSelect(props: GlassSelectProps) {
   )
 
   const handlePanelKeyDown = (event: React.KeyboardEvent) => {
+    if (yieldsKeyToTextField(event.key, (event.target as Partial<HTMLElement> | null)?.tagName)) return
     const next = nextIndexFor(event.key, activeIndex, Math.max(0, filteredOptions.length - 1))
     if (next !== null) {
       event.preventDefault()
