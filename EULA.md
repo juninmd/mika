@@ -1,173 +1,171 @@
-# Contrato de Licença de Usuário Final (EULA) — Mika
+# Mika End User License Agreement (EULA)
 
-> **RASCUNHO — requer revisão jurídica antes da publicação.**
-> Campos entre colchetes (`[RAZÃO SOCIAL]`, `[E-MAIL DE SUPORTE]` e outros) são placeholders: nenhum
-> dado da empresa foi inventado. Vigência: `[DATA DE VIGÊNCIA]`.
+> Effective date: December 5, 2026. This English version is the canonical (default) version of the
+> legal documents bundled with Mika.
 
-Este contrato é entre você ("você") e **[RAZÃO SOCIAL]** ("nós"), sobre o uso do aplicativo Mika. Ele
-complementa o texto de licença do arquivo LICENSE, a Política de Privacidade (PRIVACY.md) e os avisos
-de terceiros (THIRD-PARTY-NOTICES.md). Se você compra o Mika pela Steam, o Acordo de Assinante Steam
-(Steam Subscriber Agreement) rege a compra; este EULA rege o uso do software.
+This agreement is between you ("you") and **Mika System** ("we"), concerning the use of the Mika
+application. It supplements the license text in the LICENSE file, the Privacy Policy (PRIVACY.md)
+and the third-party notices (THIRD-PARTY-NOTICES.md). If you buy Mika on Steam, the Steam Subscriber
+Agreement governs the purchase; this EULA governs the use of the software.
 
-Ao instalar ou usar o Mika, você declara ter lido e aceitado estes termos. Se não aceita, não instale
-nem use. O aplicativo mostra uma tela de aceite no primeiro uso (e quando estes textos mudam), que
-exige também a confirmação de que você tem 18 anos ou mais.
+By installing or using Mika, you declare that you have read and accepted these terms. If you do not
+accept them, do not install or use Mika. The application shows an acceptance screen on first use
+(and whenever these texts change), which also requires confirmation that you are 18 years of age or
+older.
 
-## 1. O que o Mika é
+## 1. What Mika is
 
-O Mika é uma companheira de IA com avatar (VTuber) para games, código e cultura nerd. Roda no seu
-computador. **A personagem é fictícia e gerada por software**; não é uma pessoa, não tem consciência
-e não substitui contato humano, profissionais de saúde ou aconselhamento de qualquer tipo.
+Mika is an AI companion with an avatar (VTuber) for games, code and nerd culture. It runs on your
+computer. **The character is fictional and software-generated**; she is not a person, has no
+consciousness and does not replace human contact, health professionals or advice of any kind.
 
-## 2. Licença
+## 2. License
 
-Concedemos uma licença pessoal, não exclusiva, intransferível, não sublicenciável e revogável para
-instalar e usar o Mika em dispositivos que você possui ou controla. O Mika é licenciado, não vendido.
-Os termos completos e as restrições estão no arquivo LICENSE.
+We grant a personal, non-exclusive, non-transferable, non-sublicensable and revocable license to
+install and use Mika on devices you own or control. Mika is licensed, not sold. The full terms and
+restrictions are in the LICENSE file.
 
-Em resumo, você **não pode**: copiar ou modificar o Mika; fazer engenharia reversa, descompilar ou
-extrair código, prompts, modelos ou assets (exceto onde a lei proíbe esta restrição); redistribuir,
-alugar ou revender; remover avisos de direitos; contornar proteções técnicas; usar o Mika para violar
-a lei ou direitos de outras pessoas.
+In short, you **may not**: copy or modify Mika; reverse engineer, decompile or extract code, prompts,
+models or assets (except where the law prohibits this restriction); redistribute, rent or resell;
+remove rights notices; circumvent technical protections; use Mika to violate the law or other
+people's rights.
 
-## 3. Conteúdo gerado por IA ao vivo
+## 3. Live AI-generated content
 
-Tudo o que o Mika diz, escreve ou faz é **gerado ao vivo por modelos de linguagem**, no momento da
-conversa. Por isso:
+Everything Mika says, writes or does is **generated live by language models**, at the moment of the
+conversation. Therefore:
 
-- a saída é probabilística e **pode estar errada, incompleta, desatualizada ou ofensiva**;
-- ela **não é aconselhamento** médico, jurídico, financeiro, de saúde mental ou profissional;
-- você é responsável por conferir a saída e por qualquer decisão ou uso que fizer dela;
-- a saída pode se assemelhar a conteúdo existente; não garantimos que seja original nem livre de
-  direitos de terceiros;
-- não reivindicamos propriedade sobre a saída que o Mika gera para você;
-- o Mika é instruído a tratar sinais de autolesão com acolhimento e a indicar serviços de apoio, mas
-  **não é um serviço de emergência nem de saúde mental**: em crise, ligue para o número de emergência
-  do seu país (Brasil: CVV 188 ou SAMU 192; EUA: 988; Europa: 112);
-- se você publicar ou distribuir saída do Mika (texto, fala, código), indique que ela foi gerada por
-  máquina — o modelo de voz padrão exige isso (seção 8).
+- the output is probabilistic and **may be wrong, incomplete, outdated or offensive**;
+- it **is not** medical, legal, financial, mental-health or other professional advice;
+- you are responsible for checking the output and for any decision or use you make of it;
+- the output may resemble existing content; we do not guarantee that it is original or free of
+  third-party rights;
+- we claim no ownership over the output Mika generates for you;
+- Mika is instructed to treat signs of self-harm supportively and to point to support services, but
+  **it is not an emergency or mental-health service**: in a crisis, call your country's emergency
+  number (Brazil: CVV 188 or SAMU 192; US: 988; Europe: 112);
+- if you publish or distribute Mika output (text, speech, code), indicate that it was
+  machine-generated — the default voice model requires this (section 8).
 
-## 4. Recursos opcionais e o que você autoriza
+## 4. Optional features and what you authorize
 
-Alguns recursos acessam sua tela, voz, arquivos ou computador. Esta seção diz como cada um se
-comporta nesta versão.
+Some features access your screen, voice, files or computer. This section says how each one behaves
+in this version.
 
-| Recurso                                              | Como é controlado                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Captura de tela e visão**                          | Desligada por padrão. Só captura quando **duas** chaves estão ligadas: "Visão" (`vision.enabled`) e "Captura de tela" (Privacidade, `privacy.screenCapture`). Janelas cujo título casa com a lista de bloqueio (por padrão: gerenciadores de senha, bancos, e-mail, mensageiros, navegação privada, carteiras cripto, saúde e autenticadores; você pode editá-la) não são capturadas, e a captura é recusada quando a janela em foco é a de Configurações ou do assistente do próprio Mika. Sem sonda da janela em foco (Linux/Wayland) a captura periódica nem roda, e o item "Pausar mic e tela" da bandeja suspende áudio e captura de uma vez. A imagem não é gravada em disco; ela é enviada ao provedor de visão que você configurou (local, se for o Ollama local). |
-| **Área de transferência**                            | Desligada por padrão. Só é lida com "Registro da área de transferência" (Privacidade) ligado; imagens, só com a opção própria de visão.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Microfone e voz**                                  | O reconhecimento de fala padrão roda no seu computador. O áudio só sai da máquina se você escolher um provedor remoto (Groq ou OpenAI) em Voz → Reconhecimento. O sistema operacional pede a permissão de microfone.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| **Controle do computador** (mouse, teclado, janelas) | **Desligado por padrão** (perfis novos): você liga em Controle do computador. Ligado, **nenhuma ação é executada sem a sua aprovação em cada chamada**. No Windows, ela também recusa agir quando a janela em foco é do próprio Mika e em campos de senha (nos outros sistemas, só a sua aprovação protege, e a busca de elementos da tela não é suportada). Pode ser desligada de novo a qualquer momento.                                                                                                                                                                                                                                                                                                                                                                |
-| **Execução de código**                               | O Mika executa JavaScript em um interpretador isolado, sem acesso a arquivos, rede ou ao sistema, e **só com a sua aprovação a cada execução**. Mesmo isolado, um script malicioso pode travar o aplicativo: aprove apenas o que você entende.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **Servidores MCP**                                   | Desligado por padrão. Servidores MCP são programas de terceiros que você instala e que rodam como processos no seu computador, com acesso próprio à rede e aos arquivos que o seu usuário alcança. **Cada chamada de ferramenta de um servidor MCP pede a sua aprovação.** Você responde por quais servidores adiciona.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Busca na web**                                     | Desligada por padrão (perfis novos): ao ligar em Navegador, o Mika pode pesquisar na web (Bing, DuckDuckGo ou Yahoo) quando a conversa pede, e o texto da busca e o seu IP chegam a esses serviços.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **Consulta de pessoas na web**                       | Desligada por padrão (perfis novos): ao ligar em Catálogo de pessoas, o nome de figuras públicas, personagens, jogos e filmes recém-catalogados é enviado à Wikipédia e a buscadores. Pessoas com quem você tem relação nunca são pesquisadas.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **Steam**                                            | Opcional. Se você informar uma chave da Steam Web API e seu SteamID64, o Mika consulta a API da Steam (jogos e conquistas).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **Modo offline**                                     | Em Privacidade, bloqueia toda requisição externa (apenas `localhost` continua permitido) e desconecta servidores MCP.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Feature                                              | How it is controlled                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Screen capture and vision**                        | Off by default. It only captures when **two** toggles are on: "Vision" (`vision.enabled`) and "Screen capture" (Privacy, `privacy.screenCapture`). Windows whose title matches the blocklist (by default: password managers, banks, email, messengers, private browsing, crypto wallets, health and authenticators; you can edit it) are not captured, and capture is refused when the focused window is Mika's own Settings or assistant window. Without a probe of the focused window (Linux/Wayland) periodic capture does not run at all, and the tray item "Pause mic and screen" suspends audio and capture at once. The image is not recorded to disk; it is sent to the vision provider you configured (local, if it is local Ollama). |
+| **Clipboard**                                        | Off by default. It is only read with "Clipboard history" (Privacy) on; images, only with the separate vision option.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Microphone and voice**                             | The default speech recognition runs on your computer. Audio only leaves the machine if you choose a remote provider (Groq or OpenAI) in Voice → Recognition. The operating system asks for microphone permission.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Computer control** (mouse, keyboard, windows)      | **Off by default** (new profiles): you turn it on in Computer control. When on, **no action runs without your approval on each call**. On Windows, it also refuses to act when the focused window is Mika's own or in password fields (on other systems, only your approval protects you, and screen-element lookup is not supported). It can be turned off again at any time.                                                                                                                                                                                                                                                                                                                                                                |
+| **Code execution**                                   | Mika executes JavaScript in an isolated interpreter, with no access to files, network or the system, and **only with your approval on each execution**. Even isolated, a malicious script can hang the app: only approve what you understand.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **MCP servers**                                      | Off by default. MCP servers are third-party programs you install that run as processes on your computer, with their own network access and the access your user account reaches. **Every tool call from an MCP server asks for your approval.** You are responsible for which servers you add.                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Web search**                                       | Off by default (new profiles): when turned on in Browser, Mika may search the web (Bing, DuckDuckGo or Yahoo) when the conversation asks, and the search text and your IP reach those services.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Looking people up on the web**                     | Off by default (new profiles): when turned on in the People catalog, the name of newly cataloged public figures, characters, games and movies is sent to Wikipedia and search engines. People you have a relationship with are never looked up.                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Steam**                                            | Optional. If you provide a Steam Web API key and your SteamID64, Mika queries the Steam API (games and achievements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Offline mode**                                     | In Privacy, it blocks every external request (only `localhost` remains allowed) and disconnects MCP servers.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-Aprovar uma ação é decisão sua: você responde pelo que o Mika fizer a seu pedido ou com a sua
-aprovação, inclusive por conteúdo de páginas web, arquivos ou telas que tentem instruir o Mika
-("injeção de instruções"). Não aprove ações que você não pediu.
+Approving an action is your decision: you are responsible for what Mika does at your request or with
+your approval, including content from web pages, files or screens that try to instruct Mika
+("instruction injection"). Do not approve actions you did not ask for.
 
-## 5. Serviços de terceiros e LLMs remotos
+## 5. Third-party services and remote LLMs
 
-O Mika funciona com um modelo local (Ollama) por padrão. Você pode, por vontade própria, conectar
-provedores remotos — Google (Gemini), OpenRouter, qualquer endpoint compatível com OpenAI, ElevenLabs,
-Azure, Google TTS, Groq, OpenAI. Quando você faz isso:
+Mika works with a local model (Ollama) by default. You may, of your own will, connect remote
+providers — Google (Gemini), OpenRouter, any OpenAI-compatible endpoint, ElevenLabs, Azure, Google
+TTS, Groq, OpenAI. When you do so:
 
-- o conteúdo descrito em PRIVACY.md (mensagens, trechos de memória, perfil, imagens de tela, áudio)
-  é enviado a esse provedor, que o trata sob os **termos e a política de privacidade dele**, não os
-  nossos;
-- as chaves e os custos são seus; não somos parte do seu contrato com o provedor;
-- não controlamos a disponibilidade, a precisão, a moderação nem a retenção de dados do provedor, e
-  não respondemos por eles (no OpenRouter, o Mika pede retenção zero e nenhuma coleta de dados em cada
-  requisição de chat e de visão — um pedido que o OpenRouter aplica sob os termos dele; nos demais
-  provedores não há esse pedido);
-- você é responsável por cumprir as regras de uso aceitável de cada provedor.
+- the content described in PRIVACY.md (messages, memory excerpts, profile, screen images, audio) is
+  sent to that provider, which handles it under **its own terms and privacy policy**, not ours;
+- the keys and costs are yours; we are not a party to your contract with the provider;
+- we do not control the provider's availability, accuracy, moderation or data retention, and we are
+  not liable for them (on OpenRouter, Mika requests zero retention and no data collection on each
+  chat and vision request — a request OpenRouter applies under its terms; with other providers there
+  is no such request);
+- you are responsible for complying with each provider's acceptable-use rules.
 
-## 6. Componentes e downloads de terceiros
+## 6. Third-party components and downloads
 
-O Mika inclui bibliotecas, runtimes, modelos 3D, animações e fontes de terceiros, e **baixa modelos
-de voz e de IA (Hugging Face, GitHub) quando você usa o recurso correspondente**. Cada componente
-segue a licença própria, listada em THIRD-PARTY-NOTICES.md e LICENSE-ASSETS.md. Essas licenças
-prevalecem sobre este EULA no que diz respeito ao componente. Os modelos de Live2D de amostra não
-acompanham o instalador; se você os instalar por conta própria, aceita a licença da Live2D.
+Mika includes third-party libraries, runtimes, 3D models, animations and fonts, and **downloads
+voice and AI models (Hugging Face, GitHub) when you use the corresponding feature**. Each component
+follows its own license, listed in THIRD-PARTY-NOTICES.md and LICENSE-ASSETS.md. Those licenses
+prevail over this EULA with respect to the component. Sample Live2D models do not ship with the
+installer; if you install them yourself, you accept the Live2D license.
 
-## 7. Seus dados
+## 7. Your data
 
-O Mika guarda seus dados no seu computador. O que é enviado e para onde está em PRIVACY.md.
+Mika keeps your data on your computer. What is sent and to where is in PRIVACY.md.
 
-## 8. Modelos de terceiros com restrições de uso
+## 8. Third-party models with use restrictions
 
-O modelo de voz local padrão (Supertonic, da Supertone Inc.) é licenciado sob a **BigScience
-OpenRAIL-M**, que nos obriga a repassar a você restrições de uso. Ao usar o Mika, você concorda em
-**não usar o modelo de voz nem as saídas dele** para:
+The default local voice model (Supertonic, by Supertone Inc.) is licensed under the **BigScience
+OpenRAIL-M**, which obliges us to pass use restrictions on to you. By using Mika, you agree **not to
+use the voice model or its outputs** to:
 
-1. violar qualquer lei ou regulamento aplicável;
-2. explorar ou prejudicar menores de idade, de qualquer forma;
-3. gerar ou espalhar informação comprovadamente falsa com o fim de prejudicar outros;
-4. gerar ou espalhar dados pessoais que possam ser usados para prejudicar alguém;
-5. publicar conteúdo gerado por máquina sem deixar claro que ele é gerado por máquina;
-6. difamar, desqualificar ou assediar pessoas;
-7. se passar por outras pessoas sem o consentimento delas (inclusive _deepfakes_);
-8. tomar decisões totalmente automatizadas que afetem direitos legais de alguém ou criem obrigação
-   vinculante;
-9. discriminar ou prejudicar pessoas ou grupos por comportamento social, características pessoais
-   conhecidas ou previstas, ou categorias legalmente protegidas;
-10. explorar vulnerabilidades de grupos (idade, condição social, física ou mental) para distorcer
-    comportamento de forma que cause dano;
-11. fornecer aconselhamento médico ou interpretar resultados médicos;
-12. produzir informação para administração da justiça, polícia, imigração ou asilo, como prever que
-    alguém cometerá fraude ou crime.
+1. violate any applicable law or regulation;
+2. exploit or harm minors, in any way;
+3. generate or spread demonstrably false information intended to harm others;
+4. generate or spread personal data that could be used to harm someone;
+5. publish machine-generated content without making clear that it is machine-generated;
+6. defame, disqualify or harass people;
+7. impersonate other people without their consent (including _deepfakes_);
+8. make fully automated decisions affecting someone's legal rights or creating binding obligations;
+9. discriminate against or harm people or groups based on social behavior, known or predicted
+   personal characteristics, or legally protected categories;
+10. exploit group vulnerabilities (age, social, physical or mental condition) to distort behavior in
+    a way that causes harm;
+11. provide medical advice or interpret medical results;
+12. produce information for the administration of justice, police, immigration or asylum, such as
+    predicting that someone will commit fraud or a crime.
 
-O texto integral e vinculante é a licença OpenRAIL-M em THIRD-PARTY-NOTICES.md. Outros modelos podem
-trazer restrições próprias; veja o mesmo arquivo.
+The full, binding text is the OpenRAIL-M license in THIRD-PARTY-NOTICES.md. Other models may carry
+their own restrictions; see the same file.
 
-## 9. Idade mínima
+## 9. Minimum age
 
-O Mika é destinado a **maiores de 18 anos**. Ao aceitar este contrato você declara ter 18 anos ou
-mais (a tela de aceite exige essa confirmação). Se você tem menos de 18 anos, não use o Mika.
+Mika is intended for people **18 years of age or older**. By accepting this agreement you declare
+that you are 18 or older (the acceptance screen requires this confirmation). If you are under 18, do
+not use Mika.
 
-## 10. Atualizações
+## 10. Updates
 
-Na Steam, as atualizações são entregues pelo cliente Steam. Em outras distribuições, o aplicativo
-pode oferecer atualizações assinadas. Podemos alterar, suspender ou retirar recursos; funcionalidades
-que dependem de serviços de terceiros podem deixar de funcionar sem aviso.
+On Steam, updates are delivered by the Steam client. In other distributions, the application may
+offer signed updates. We may change, suspend or withdraw features; features that depend on
+third-party services may stop working without notice.
 
-## 11. Propriedade intelectual
+## 11. Intellectual property
 
-O Mika, a personagem, os prompts, o código, o ícone e os assets próprios pertencem a
-[RAZÃO SOCIAL] e a seus licenciantes. Este EULA não concede nenhum direito além da licença da seção 2.
-Marcas de terceiros citadas pertencem a seus titulares.
+Mika, the character, the prompts, the code, the icon and the project's own assets belong to
+Mika System and its licensors. This EULA grants no rights beyond the license in section 2. Third-party
+trademarks mentioned belong to their owners.
 
-## 12. Sem garantia
+## 12. No warranty
 
-Na máxima extensão permitida pela lei, o Mika é fornecido **"no estado em que se encontra"**, sem
-garantia de qualquer tipo, expressa ou implícita, inclusive de adequação a um fim, de ausência de
-erros ou de disponibilidade.
+To the maximum extent permitted by law, Mika is provided **"as is"**, without warranty of any kind,
+express or implied, including fitness for a particular purpose, absence of errors or availability.
 
-## 13. Limitação de responsabilidade
+## 13. Limitation of liability
 
-Na máxima extensão permitida pela lei, não respondemos por danos indiretos, incidentais, especiais ou
-consequenciais, por perda de dados, lucros ou uso, nem por atos de provedores de terceiros escolhidos
-por você. Nossa responsabilidade total limita-se ao valor que você pagou pelo Mika. **Nada neste
-contrato limita direitos que a lei do seu país não permite limitar**, inclusive os do consumidor.
+To the maximum extent permitted by law, we are not liable for indirect, incidental, special or
+consequential damages, for loss of data, profits or use, nor for acts of third-party providers you
+choose. Our total liability is limited to the amount you paid for Mika. **Nothing in this agreement
+limits rights that the law of your country does not allow to be limited**, including consumer rights.
 
-## 14. Rescisão
+## 14. Termination
 
-A licença termina automaticamente se você descumprir este contrato. Você pode encerrá-la a qualquer
-momento desinstalando o Mika. As seções 3, 8, 11, 12, 13 e 15 sobrevivem ao término.
+The license terminates automatically if you breach this agreement. You may end it at any time by
+uninstalling Mika. Sections 3, 8, 11, 12, 13 and 15 survive termination.
 
-## 15. Lei aplicável e foro
+## 15. Governing law and venue
 
-Lei aplicável: **[LEI APLICÁVEL]**. Foro: **[FORO]**. Quando a lei assim determinar, o consumidor
-pode propor ação no foro do seu domicílio.
+Applicable law: **the laws of Brazil**. Venue: **the courts of Brazil**. Where the law so provides,
+the consumer may sue in the courts of their domicile.
 
-## 16. Alterações deste contrato
+## 16. Changes to this agreement
 
-Podemos atualizar este contrato. A versão vigente acompanha o aplicativo; mudanças relevantes serão
-comunicadas na atualização ou na página do produto, e o uso continuado indica aceitação.
+We may update this agreement. The current version ships with the application; material changes will
+be announced in the update or on the product page, and continued use indicates acceptance.
 
-## 17. Contato
+## 17. Contact
 
-**[RAZÃO SOCIAL]** — [ENDEREÇO] — **[E-MAIL DE SUPORTE]**
+**Mika System** — https://github.com/juninmd/mika/issues
