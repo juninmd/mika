@@ -224,6 +224,7 @@ by the Playwright suite on Linux. The spoken lines come from the test stub LLM, 
     <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-visao.png" alt="Settings: Cognition › Vision" width="100%" /><br/><sub>Vision</sub></td>
   </tr>
   <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-decisao.png" alt="Settings: Cognition › Decision" width="100%" /><br/><sub>Decision</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-prompts.png" alt="Settings: Cognition › Prompts" width="100%" /><br/><sub>Prompts</sub></td>
   </tr>
 </table>
@@ -261,6 +262,7 @@ by the Playwright suite on Linux. The spoken lines come from the test stub LLM, 
     <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-lembretes.png" alt="Settings: Tools › Reminders" width="100%" /><br/><sub>Reminders</sub></td>
   </tr>
   <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-permissoes.png" alt="Settings: Tools › Permissions" width="100%" /><br/><sub>Permissions</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-mcp.png" alt="Settings: Tools › MCP" width="100%" /><br/><sub>MCP</sub></td>
   </tr>
 </table>
