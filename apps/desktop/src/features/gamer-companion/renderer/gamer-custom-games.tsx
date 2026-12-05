@@ -1,11 +1,12 @@
 import { toDisplayError } from '@mika/sdk-ui'
 import { AuroraField, GlassCard, SectionHeader } from '@mika/sdk-ui/settings'
 import { Cpu, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FeatureComponentProps } from '../../../renderer/src/components/settings/feature-components'
 import { getByPath } from '../../../renderer/src/components/settings/settings-utils'
 import type { Translate } from '../../../renderer/src/hooks/useI18n'
 import { useUIStore } from '../../../renderer/src/store/useUIStore'
+import { createGameListWriter, type GameListWriter } from './gamer-custom-games.writer'
 
 const PATH = 'gamer-companion.customGames'
 
@@ -38,26 +39,28 @@ export function GamerCustomGames({
   const [title, setTitle] = useState('')
   const entries = Object.entries(games)
 
-  const save = async (next: Record<string, string>) => {
-    try {
-      await onSave(PATH, next)
-    } catch (err) {
-      useUIStore.getState().addNotification('error', toDisplayError(err, t('sdkUi.saveError')))
-    }
-  }
+  const latest = useRef({ games, t, onSave })
+  latest.current = { games, t, onSave }
+  const writer = useRef<GameListWriter | null>(null)
+  writer.current ??= createGameListWriter({
+    readPersisted: () => latest.current.games,
+    persist: (next) => latest.current.onSave(PATH, next),
+    onError: (err) =>
+      useUIStore.getState().addNotification('error', toDisplayError(err, latest.current.t('sdkUi.saveError'))),
+  })
 
   const add = async () => {
     const key = process.trim()
     const name = title.trim()
     if (!key || !name) return
-    await save({ ...games, [key]: name })
+    const saved = await writer.current?.write((base) => ({ ...base, [key]: name }))
+    if (!saved) return
     setProcess('')
     setTitle('')
   }
 
   const remove = (key: string) => {
-    const { [key]: _removed, ...rest } = games
-    void save(rest)
+    void writer.current?.write(({ [key]: _removed, ...rest }) => rest)
   }
 
   return (

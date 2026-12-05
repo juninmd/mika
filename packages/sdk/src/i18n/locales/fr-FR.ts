@@ -3614,6 +3614,7 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'Impossible de charger le jeu.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Délai dépassé lors du chargement du jeu.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Mini-jeu : {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'Impossible d’enregistrer le résultat de la partie.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Demander à Mika à propos de {{game}}',
   'sdkUi.saveIndicator.saving': 'Enregistrement',
   'sdkUi.saveIndicator.errorWith': 'Erreur : {{error}}',
