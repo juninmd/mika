@@ -144,10 +144,12 @@ async fn handle_quit_and_install(app: &AppHandle) -> Value {
         return json!({ "success": false, "error": "No update available" });
     }
 
-    match updater::install(app).await {
+    let result = match updater::install(app).await {
         Ok(_) => json!({ "success": true }),
         Err(error) => json!({ "success": false, "error": error }),
-    }
+    };
+    settle_install(&mut STATUS.lock().unwrap_or_else(|e| e.into_inner()), &result);
+    result
 }
 
 struct UpdateModule;
@@ -194,11 +196,13 @@ fn auto_mode(store: &ConfigStore) -> auto::Mode {
 }
 
 /// O instalador falhou (pacote sumiu, disco cheio): volta ao começo para o próximo check refazer o
-/// caminho, em vez de tentar instalar o mesmo nada a cada minuto de ócio.
-fn forget_pending() {
-    let mut status = STATUS.lock().unwrap_or_else(|e| e.into_inner());
-    status.available = false;
-    status.progress = None;
+/// caminho, em vez de tentar instalar o mesmo nada a cada minuto de ócio. O install já consumiu o
+/// pacote, então isto roda para todo caminho que chama `handle_quit_and_install` (botão, voz, laço).
+fn settle_install(status: &mut UpdateStatus, result: &Value) {
+    if result.get("success").and_then(Value::as_bool) != Some(true) {
+        status.available = false;
+        status.progress = None;
+    }
 }
 
 /// Laço de fundo da atualização automática (decisão em [`auto::next_step`]). Não nasce na build
@@ -240,7 +244,6 @@ pub fn spawn_auto(store: Arc<ConfigStore>, app: AppHandle) {
                     let result = handle_quit_and_install(&app).await;
                     if result.get("success").and_then(Value::as_bool) != Some(true) {
                         log::warn!("atualização automática: instalação falhou -> {result}");
-                        forget_pending();
                     }
                 }
             }
@@ -306,5 +309,31 @@ mod tests {
         assert!(is_owner_surface(ctx(WindowType::Wizard).window_type));
         assert!(!is_owner_surface(ctx(WindowType::PluginView).window_type));
         assert!(!is_owner_surface(ctx(WindowType::Unknown).window_type));
+    }
+
+    /// `updater::install` consome o pacote antes de rodar o instalador. Se ele falha, "disponível
+    /// e baixado" não é mais verdade: sem isso o botão e a voz repetem um install sem bytes.
+    #[test]
+    fn failed_install_forgets_the_consumed_package() {
+        let mut status = UpdateStatus {
+            available: true,
+            version: Some("1.2.3".into()),
+            progress: Some(100.0),
+        };
+        settle_install(&mut status, &json!({ "success": false, "error": "disk full" }));
+        assert!(!status.available);
+        assert_eq!(status.progress, None);
+    }
+
+    #[test]
+    fn successful_install_leaves_status_alone() {
+        let mut status = UpdateStatus {
+            available: true,
+            version: Some("1.2.3".into()),
+            progress: Some(100.0),
+        };
+        settle_install(&mut status, &json!({ "success": true }));
+        assert!(status.available);
+        assert_eq!(status.progress, Some(100.0));
     }
 }

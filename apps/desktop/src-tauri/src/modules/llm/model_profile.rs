@@ -164,10 +164,24 @@ fn cache() -> &'static Cache {
     CACHE.get_or_init(Default::default)
 }
 
-/// Perfil do modelo, com cache por (provedor, modelo). Falha vira perfil vazio — o turno segue com
+/// Chave do cache: inclui o endpoint, porque o mesmo modelo em outro servidor tem outra janela.
+fn cache_key(provider: &str, model: &str, endpoint: &str) -> String {
+    format!("{provider}|{model}|{endpoint}")
+}
+
+/// Base URL que `fetch` consulta para o provedor (vazia onde o endpoint é fixo).
+fn endpoint_of(store: &ConfigStore, provider: &str) -> String {
+    match provider {
+        "ollama" => stored(store, "apiKeys.ollamaBaseUrl"),
+        "openrouter" | "google" => String::new(),
+        id => super::openai_shaped(id).map(|shaped| stored(store, shaped.base_url_path)).unwrap_or_default(),
+    }
+}
+
+/// Perfil do modelo, com cache por (provedor, modelo, endpoint). Falha vira perfil vazio — o turno segue com
 /// o comportamento de antes (nenhum parâmetro condicional enviado), e a falha fica no log.
 pub async fn resolve(store: &ConfigStore, provider: &str, model: &str) -> ModelProfile {
-    let key = format!("{provider}|{model}");
+    let key = cache_key(provider, model, endpoint_of(store, provider).trim());
     if let Some((at, ttl, profile)) = cache().lock().ok().and_then(|c| c.get(&key).cloned()) {
         if at.elapsed() < ttl {
             return profile;
@@ -262,6 +276,15 @@ mod tests {
         assert_eq!(props_url("openaiCompatible", "http://127.0.0.1:8089/v1/"), "http://127.0.0.1:8089/props");
         assert_eq!(props_url("unsloth", "http://localhost:8888/v1"), "http://localhost:8888/v1/props");
         assert_eq!(props_url("unsloth", "  "), "");
+    }
+
+    /// Trocar a baseUrl precisa invalidar o perfil: outro servidor pode ter outro `n_ctx`/janela.
+    #[test]
+    fn cache_entry_is_per_endpoint_so_a_changed_base_url_never_reuses_the_old_profile() {
+        let old = cache_key("ollama", "qwen3", "http://127.0.0.1:11434");
+        let new = cache_key("ollama", "qwen3", "http://192.168.0.5:11434");
+        assert_ne!(old, new);
+        assert_eq!(cache_key("ollama", "qwen3", "http://127.0.0.1:11434"), old);
     }
 
     #[test]

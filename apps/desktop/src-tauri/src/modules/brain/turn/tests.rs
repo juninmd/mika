@@ -506,6 +506,29 @@ async fn an_untooled_action_claim_forces_one_corrective_round_before_the_final_a
     assert_eq!(model.call_count(), 3, "1 claim rejeitado + 1 tool call (a rodada corretiva chama a tool de verdade) + 1 resposta final");
 }
 
+/// O nudge corretivo não pode gastar o orçamento de tools: com `max_tool_steps = 1` (mínimo do
+/// schema) o turno morria com `MaxToolStepsExceeded` antes do modelo ver o nudge, porque o passo
+/// empilhado só para contabilidade já consumia o único passo disponível.
+#[tokio::test]
+async fn the_action_claim_nudge_does_not_spend_the_tool_budget() {
+    register_test_tool("calculator_test_turn_budget", Arc::new(FixedTimeTool));
+    let tool = ToolDefinition::new(ToolName::new("calculator_test_turn_budget").unwrap(), "", json!({ "type": "object" }));
+    let model = FakeModel::new(vec![
+        vec![FakeChunk::Text("Abrindo a calculadora agora!")], // claim, zero tool call
+        vec![FakeChunk::ToolCall { id: "call-budget", name: "calculator_test_turn_budget", args: json!({}) }],
+        vec![FakeChunk::Text("Prontinho, abri a calculadora pra você!")],
+    ]);
+    let (_handle, signal) = TurnAbortHandle::new();
+    let result = run_turn(model.model(), "system".into(), vec![], "abre a calculadora", vec![tool], 1, None, None, None, signal, &NullObserver).await;
+
+    assert_eq!(result.unwrap().text, "Prontinho, abri a calculadora pra você!");
+    let choices = model.tool_choices.lock().unwrap().clone();
+    assert!(
+        matches!(choices.get(1), Some(Some(rig_core::message::ToolChoice::Required))),
+        "a rodada corretiva tem de chegar ao modelo com tool_choice obrigatório: {choices:?}"
+    );
+}
+
 /// Blocker (revisão): o texto do claim REJEITADO nunca pode chegar ao observer como
 /// `TextChunk` — é dali que `post_turn::assembler::TurnAssembler` monta o par gravado como
 /// memória (concatenando todo `StreamChunk` entre um `ThinkingStart`/`ThinkingStop`), então um

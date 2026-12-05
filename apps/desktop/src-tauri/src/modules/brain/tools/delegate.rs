@@ -48,15 +48,23 @@ fn fail(message: impl Into<String>) -> Value {
     json!({ "success": false, "error": message.into(), "errorCode": "invalid_args" })
 }
 
+/// Uma tarefa limpa. Item que não é string não-vazia é recusado, nunca descartado em silêncio.
+fn task_text(index: usize, item: &Value) -> Result<String, String> {
+    match item.as_str().map(str::trim) {
+        Some(text) if !text.is_empty() => Ok(text.to_string()),
+        _ => Err(format!("delegate: task {} must be a non-empty string, got {item}.", index + 1)),
+    }
+}
+
 /// As tarefas pedidas, limpas. `Err` é a mensagem que volta ao modelo.
 fn parse_tasks(args: &Value) -> Result<Vec<String>, String> {
-    let tasks: Vec<String> = args["tasks"]
-        .as_array()
-        .map(|items| items.iter().filter_map(Value::as_str).map(str::trim).filter(|task| !task.is_empty()).map(str::to_string).collect())
-        .unwrap_or_default();
-    if tasks.is_empty() || tasks.len() > MAX_TASKS {
+    let Some(items) = args["tasks"].as_array() else {
+        return Err(format!("delegate: send 1 to {MAX_TASKS} non-empty tasks."));
+    };
+    if items.is_empty() || items.len() > MAX_TASKS {
         return Err(format!("delegate: send 1 to {MAX_TASKS} non-empty tasks."));
     }
+    let tasks = items.iter().enumerate().map(|(index, item)| task_text(index, item)).collect::<Result<Vec<_>, _>>()?;
     if tasks.iter().any(|task| task.chars().count() > MAX_TASK_CHARS) {
         return Err(format!("delegate: each task must be at most {MAX_TASK_CHARS} characters."));
     }
@@ -161,6 +169,16 @@ mod tests {
         assert!(parse_tasks(&json!({ "tasks": ["a", "b", "c", "d"] })).is_err());
         assert!(parse_tasks(&json!({ "tasks": ["x".repeat(MAX_TASK_CHARS + 1)] })).is_err());
         assert_eq!(parse_tasks(&json!({ "tasks": [" compare A and B ", "price of C"] })).unwrap(), ["compare A and B", "price of C"]);
+    }
+
+    /// Um item inválido não some em silêncio: o modelo precisa saber que a tarefa não rodou.
+    #[test]
+    fn a_non_string_or_blank_task_is_refused_not_dropped() {
+        assert!(parse_tasks(&json!({ "tasks": ["a", 5, null] })).is_err());
+        assert!(parse_tasks(&json!({ "tasks": ["a", ""] })).is_err());
+        assert!(parse_tasks(&json!({ "tasks": ["a", "  "] })).is_err());
+        let message = parse_tasks(&json!({ "tasks": ["a", 5] })).unwrap_err();
+        assert!(message.contains("task 2"), "message should name the bad item: {message}");
     }
 
     /// Sem recursão e sem efeito: um subagente que pudesse chamar "delegate" multiplicaria chamadas

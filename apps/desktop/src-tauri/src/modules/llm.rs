@@ -189,7 +189,7 @@ fn normalize_provider(raw: &str) -> String {
 
 /// Chave explícita > credencial salva > variável de ambiente — mesma ordem de `loadLLMModels`.
 fn resolve_key(explicit: Option<&str>, store: &ConfigStore, config_path: &str, env_var: &str) -> String {
-    if let Some(key) = explicit.filter(|k| !k.is_empty()) {
+    if let Some(key) = explicit.filter(|k| !k.is_empty() && *k != MASKED_SECRET) {
         return key.to_string();
     }
     if let Some(stored) = store
@@ -214,7 +214,7 @@ fn same_endpoint(a: &str, b: &str) -> bool {
 /// Mesma regra de `keyForEndpoint` em `llm-catalog.ts`: a credencial salva só é reaproveitada
 /// quando o `baseUrl` pedido é o MESMO já configurado — outro endpoint não herda a chave.
 fn key_for_endpoint(explicit: Option<&str>, requested_base_url: Option<&str>, stored_base_url: &str, stored_key: &str) -> String {
-    if let Some(key) = explicit.filter(|k| !k.is_empty()) {
+    if let Some(key) = explicit.filter(|k| !k.is_empty() && *k != MASKED_SECRET) {
         return key.to_string();
     }
     if let Some(requested) = requested_base_url {
@@ -233,6 +233,12 @@ fn price_str(pricing: &Value, key: &str) -> Option<String> {
         Some(Value::Number(n)) => Some(n.to_string()),
         _ => None,
     }
+}
+
+/// Free only when OpenRouter states a zero price; a missing or unparsable price is unknown, not free.
+fn is_free_price(prompt: Option<&str>, completion: Option<&str>) -> bool {
+    let zero = |price: Option<&str>| price.and_then(|p| p.parse::<f64>().ok()) == Some(0.0);
+    zero(prompt) && zero(completion)
 }
 
 fn sort_by_name(models: &mut [Value]) {
@@ -385,8 +391,7 @@ async fn fetch_openrouter_models(store: &ConfigStore, explicit_key: Option<&str>
                 .and_then(Value::as_array)
                 .is_some_and(|params| params.iter().any(|p| p.as_str().is_some_and(|s| s.contains("tool"))));
             let supports_vision = input_modalities.iter().any(|v| v.as_str() == Some("image") || v.as_str() == Some("file"));
-            let is_free = prompt_price.as_deref().unwrap_or("0").parse::<f64>().unwrap_or(0.0) == 0.0
-                && completion_price.as_deref().unwrap_or("0").parse::<f64>().unwrap_or(0.0) == 0.0;
+            let is_free = is_free_price(prompt_price.as_deref(), completion_price.as_deref());
 
             json!({
                 "id": id,
@@ -1127,11 +1132,34 @@ mod tests {
         assert_eq!(explicit, "chave-explicita");
     }
 
+    /// `[REDACTED]` vem do config mascarado do renderer: é "use a salva", nunca credencial literal.
+    #[test]
+    fn masked_explicit_key_falls_back_to_the_stored_credential() {
+        let (store, _dir) = store();
+        store.set(CFG_OPENROUTER, json!("sk-salva")).unwrap();
+        assert_eq!(resolve_key(Some(MASKED_SECRET), &store, CFG_OPENROUTER, "MIKA_TEST_UNSET_ENV_KEY"), "sk-salva");
+
+        let same = key_for_endpoint(Some(MASKED_SECRET), Some("http://localhost:11434"), "http://localhost:11434", "sk-salva");
+        assert_eq!(same, "sk-salva");
+
+        let other_host = key_for_endpoint(Some(MASKED_SECRET), Some("http://host-diferente:11434"), "http://localhost:11434", "sk-salva");
+        assert_eq!(other_host, "");
+    }
+
     #[test]
     fn price_str_normalizes_number_and_string_pricing() {
         assert_eq!(price_str(&json!({ "prompt": 0.15 }), "prompt"), Some("0.15".to_string()));
         assert_eq!(price_str(&json!({ "prompt": "0.15" }), "prompt"), Some("0.15".to_string()));
         assert_eq!(price_str(&json!({}), "prompt"), None);
+    }
+
+    #[test]
+    fn a_model_without_a_stated_price_is_not_marked_free() {
+        assert!(is_free_price(Some("0"), Some("0.0")));
+        assert!(!is_free_price(None, None));
+        assert!(!is_free_price(Some("0"), None));
+        assert!(!is_free_price(Some("n/a"), Some("0")));
+        assert!(!is_free_price(Some("0.15"), Some("0")));
     }
 
     #[test]

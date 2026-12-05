@@ -113,9 +113,8 @@ pub fn find_active_game(process_keys_ordered: &[String], steam_games: &[SteamGam
 
 /// Porte de `isNonGameForeground` (`game-detection.ts`, `features/gamer-companion`) — nome de
 /// processo em foco que NUNCA é considerado jogo mesmo com o título batendo por substring (IDE,
-/// browser, launcher de OS). Substring (`contains`), não fronteira de palavra — cópia literal do
-/// `.includes()` do TS, propositalmente mais permissivo que `matches_pattern` de
-/// `vision::capture_gate` (arquivos diferentes, contratos diferentes).
+/// browser, launcher de OS). Casa por palavra inicial do executável (ver [`is_non_game_foreground`]),
+/// não por substring do nome normalizado.
 ///
 /// Estendida (smoke-baseline.md item 8, P0): "Stray" foi detectado com o Windows Terminal em foco
 /// no boot — a lista não cobria terminais/consoles/IDEs/chat suficientes. Ampliada com o console
@@ -153,8 +152,27 @@ const NON_GAME_FOREGROUND_PROCESSES: &[&str] = &[
     "iterm2",
 ];
 
-fn is_non_game_foreground(process_key: &str) -> bool {
-    NON_GAME_FOREGROUND_PROCESSES.iter().any(|name| process_key.contains(name))
+/// Casa por PALAVRA inicial do nome cru do executável: `Code.exe` e `gnome-terminal-server` casam,
+/// mas `CodeVein-Win64-Shipping.exe` e `hedgehog.exe` não casam com `code`/`edge` (com `contains`
+/// desligavam o match por título de jogos cujo nome contém essas sílabas).
+fn is_non_game_foreground(process_name: &str) -> bool {
+    let words = words(process_name);
+    NON_GAME_FOREGROUND_PROCESSES.iter().any(|name| joins_to_word(&words, name))
+}
+
+/// Verdadeiro quando `name` é exatamente a concatenação das primeiras `words`, parando numa fronteira.
+fn joins_to_word(words: &[String], name: &str) -> bool {
+    let mut joined = String::new();
+    for word in words {
+        joined.push_str(word);
+        if joined == name {
+            return true;
+        }
+        if joined.len() >= name.len() {
+            return false;
+        }
+    }
+    false
 }
 
 /// Chave mínima para um match de TÍTULO por substring "cru" (contra o blob inteiro, sem respeitar
@@ -173,10 +191,14 @@ const MIN_TITLE_BLOB_KEY_LEN: usize = 8;
 /// nas mesmas fronteiras não-alfanuméricas que [`normalize`] já usa para o resto — mas SEM juntar
 /// tudo numa string só, preservando onde uma palavra termina e a próxima começa.
 fn title_tokens(title: &str) -> HashSet<String> {
-    title
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|token| !token.is_empty())
-        .map(|token| token.to_lowercase())
+    words(title).into_iter().collect()
+}
+
+/// Palavras minúsculas de `text`, nas fronteiras não-alfanuméricas, na ordem em que aparecem.
+fn words(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase)
         .collect()
 }
 
@@ -196,7 +218,7 @@ fn title_matches_key(tokens: &HashSet<String>, title_blob: &str, key: &str) -> b
 pub fn find_foreground_game(title: &str, process_name: &str, steam_games: &[SteamGame]) -> Option<ActiveGameInfo> {
     let process_key = normalize(process_name);
     let title_key = normalize(title);
-    let title_eligible = !title_key.is_empty() && !is_non_game_foreground(&process_key);
+    let title_eligible = !title_key.is_empty() && !is_non_game_foreground(process_name);
     let tokens = title_tokens(title);
 
     if let Some(steam) = steam_games.iter().find(|g| {
@@ -378,5 +400,24 @@ mod tests {
     #[test]
     fn find_foreground_game_returns_none_without_any_match() {
         assert!(find_foreground_game("index.ts - Visual Studio Code", "code.exe", &[]).is_none());
+    }
+
+    /// Defeito: `contains` no processo normalizado fazia "codevein" casar "code" e desligava o
+    /// match por TÍTULO de Code Vein. Só o nome inteiro (ou a primeira palavra) do executável conta.
+    #[test]
+    fn find_foreground_game_matches_a_title_when_the_process_only_contains_a_non_game_word() {
+        let games = vec![game("1", "Code Vein", None)];
+        let found = find_foreground_game("Code Vein", "CodeVein-Win64-Shipping.exe", &games);
+        assert_eq!(found.unwrap().name, "Code Vein");
+    }
+
+    #[test]
+    fn non_game_foreground_matches_whole_process_words_only() {
+        for process in ["code", "msedge.exe", "brave", "Code Helper (Renderer)", "gnome-terminal-server"] {
+            assert!(is_non_game_foreground(process), "{process} é não-jogo");
+        }
+        for process in ["codevein-win64-shipping.exe", "hedgehog.exe", "bravelydefault.exe"] {
+            assert!(!is_non_game_foreground(process), "{process} não é não-jogo");
+        }
     }
 }

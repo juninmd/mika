@@ -3573,6 +3573,7 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'No se pudo cargar el juego.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Se agotó el tiempo al cargar el juego.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Minijuego: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'No se pudo guardar el resultado de la partida.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Preguntar a Mika sobre {{game}}',
   'sdkUi.saveIndicator.saving': 'Guardando',
   'sdkUi.saveIndicator.errorWith': 'Error: {{error}}',
