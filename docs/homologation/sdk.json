@@ -5,8 +5,8 @@
     "perfil": "contract"
   },
   "artefato": {
-    "commit": "c25bf920d51b722073361ac40b49c653e61fc290+dirty",
-    "tree": "52c83c3dbcafc458",
+    "commit": "0b938c44297d705f23103f87964c6fc25dcafc51+dirty",
+    "tree": "0760299ab1525f07",
     "contract": "65d0586d5991ee80",
     "deps": {
       "zod": "catalog:"
@@ -14,8 +14,8 @@
     "lockfile": "e414007da0acd77f"
   },
   "ambiente": {
-    "plataforma": "linux",
-    "node": "v24.22.1",
+    "plataforma": "win32",
+    "node": "v24.21.0",
     "data": "2026-12-05"
   },
   "criterios": [
