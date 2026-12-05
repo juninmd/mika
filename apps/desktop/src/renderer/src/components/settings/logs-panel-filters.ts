@@ -67,3 +67,25 @@ export function appendLogs(prev: StampedLog[], incoming: StampedLog[], max: numb
   }
   return next.slice(-max)
 }
+
+// Same logical line across snapshot and stream; repeatCount/formatted change on repeats, so they are left out.
+const logKey = ({ at, level, scope, msg }: LogItem) => `${at}|${level}|${scope}|${msg}`
+
+function tailMatchesHead(snapshot: StampedLog[], live: StampedLog[], n: number): boolean {
+  const start = snapshot.length - n
+  for (let i = 0; i < n; i++) {
+    if (logKey(snapshot[start + i].item) !== logKey(live[i].item)) return false
+  }
+  return true
+}
+
+/**
+ * Joins the `getRecentLogs` snapshot with the lines streamed while it was in flight. The backend ring can
+ * already hold some of those lines (drained after the snapshot was taken), so the longest run where the
+ * snapshot's tail equals the live head is skipped and the rest is appended.
+ */
+export function mergeLiveLogs(snapshot: StampedLog[], live: StampedLog[], max: number): StampedLog[] {
+  let overlap = Math.min(snapshot.length, live.length)
+  while (overlap > 0 && !tailMatchesHead(snapshot, live, overlap)) overlap--
+  return appendLogs(snapshot, live.slice(overlap), max)
+}

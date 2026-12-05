@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "e5fa2ea30e9271573b60e3341792adf5853587d0+dirty",
-    "tree": "cbd0e2c112464b13",
+    "commit": "ec2b3978ed6f92cc64434835f04d41c6daf8e4e2+dirty",
+    "tree": "3c34bf502e4cb143",
     "contract": "9559db8caae4a11d",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -36,8 +36,8 @@
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "node": "v24.22.1",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
@@ -58,7 +58,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "112 arquivo(s) de teste"
+      "detail": "114 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",
