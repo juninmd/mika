@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { LLMProviderHealth } from '../../../../../shared/electron-api-system-types'
-import { isVisionOnlyFailure, providerHealthPresentation } from '../ProviderHealthBanner'
+import {
+  isVisionOnlyFailure,
+  type ProviderHealthState,
+  providerHealthPresentation,
+  reduceProviderHealth,
+} from '../ProviderHealthBanner'
 
 const entry = (fatal: boolean, surfaces: string[] = []): LLMProviderHealth => ({
   key: 'ollama:llama3',
@@ -28,6 +33,44 @@ describe('providerHealthPresentation', () => {
       badgeKey: 'shell.providerHealth.transientBadge',
       hintKey: 'shell.providerHealth.transientHint',
     })
+  })
+})
+
+// Race: um snapshot pedido antes de um evento não pode sobrescrever o evento mais novo.
+describe('reduceProviderHealth', () => {
+  const empty: ProviderHealthState = { version: 0, disabled: [] }
+  const other = { ...entry(false), key: 'openrouter:x', provider: 'openrouter', model: 'x' }
+
+  it('keeps an event that arrived while a snapshot was in flight', () => {
+    const requestedAt = empty.version
+    const afterEvent = reduceProviderHealth(empty, { type: 'event', item: entry(false), version: 1 })
+    const stale = reduceProviderHealth(afterEvent, { type: 'snapshot', health: [], requestedAt })
+    expect(stale.disabled.map((item) => item.key)).toEqual(['ollama:llama3'])
+  })
+
+  it('applies a snapshot requested after the latest event', () => {
+    const afterEvent = reduceProviderHealth(empty, { type: 'event', item: entry(false), version: 1 })
+    const fresh = reduceProviderHealth(afterEvent, { type: 'snapshot', health: [other], requestedAt: 1 })
+    expect(fresh.disabled.map((item) => item.key)).toEqual(['openrouter:x'])
+  })
+
+  it('removes an entry whose event reports it is no longer disabled', () => {
+    const withEntry = reduceProviderHealth(empty, { type: 'event', item: entry(false), version: 1 })
+    const recovered = reduceProviderHealth(withEntry, {
+      type: 'event',
+      item: { ...entry(false), state: 'healthy' },
+      version: 2,
+    })
+    expect(recovered.disabled).toEqual([])
+  })
+
+  it('keeps only disabled rows from a snapshot', () => {
+    const snap = reduceProviderHealth(empty, {
+      type: 'snapshot',
+      health: [entry(false), { ...other, state: 'healthy' }],
+      requestedAt: 0,
+    })
+    expect(snap.disabled.map((item) => item.key)).toEqual(['ollama:llama3'])
   })
 })
 

@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "964cf7bff13c108275084cc520732b6290c1ced0+dirty",
-    "tree": "ef56d1bb58b04cd2",
+    "commit": "6b8bebfd7f98c593699750741febc707df37227d+dirty",
+    "tree": "ea6e1bc58b2b1f17",
     "contract": "e3b0c44298fc1c14",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -36,8 +36,8 @@
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "node": "v24.22.1",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
@@ -58,7 +58,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "1 arquivo(s) de teste + 303 teste(s) Rust em modules::gamer"
+      "detail": "3 arquivo(s) de teste + 308 teste(s) Rust em modules::gamer"
     }
   ],
   "estado": "aprovado",

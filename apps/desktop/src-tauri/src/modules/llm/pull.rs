@@ -66,6 +66,14 @@ pub fn drain_lines(buffer: &mut String) -> Vec<String> {
     complete.lines().filter(|l| !l.trim().is_empty()).map(str::to_string).collect()
 }
 
+/// No fim do stream o que sobrou no buffer é a última linha, só sem o `\n` final: fecha-a para o
+/// `drain_lines` devolvê-la (o `{"status":"success"}` costuma vir assim).
+fn close_last_line(buffer: &mut String) {
+    if !buffer.trim().is_empty() && !buffer.ends_with('\n') {
+        buffer.push('\n');
+    }
+}
+
 /// Um download por vez (o Ollama serializa de qualquer jeito). `generation` muda a cada pedido de
 /// cancelamento: o laço compara a sua contra a atual entre fatias.
 static GENERATION: AtomicU64 = AtomicU64::new(0);
@@ -135,8 +143,11 @@ pub async fn pull_model(
             .await
             .map_err(|_| "download parado: Ollama sem progresso há 60 s".to_string())?
             .map_err(|e| format!("download interrompido: {e}"))?;
-        let Some(chunk) = chunk else { break };
-        buffer.push_str(&String::from_utf8_lossy(&chunk));
+        let finished = chunk.is_none();
+        match chunk {
+            Some(chunk) => buffer.push_str(&String::from_utf8_lossy(&chunk)),
+            None => close_last_line(&mut buffer),
+        }
         for line in drain_lines(&mut buffer) {
             match parse_line(&line) {
                 Some(Ok(progress)) => {
@@ -147,6 +158,9 @@ pub async fn pull_model(
                 None => {}
             }
         }
+        if finished {
+            break;
+        }
     }
     if saw_success { Ok(()) } else { Err("o Ollama encerrou o download sem confirmar".into()) }
 }
@@ -154,6 +168,29 @@ pub async fn pull_model(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// NEGATIVO — a última linha NDJSON sem `\n` final era descartada e um download concluído
+    /// virava "o Ollama encerrou o download sem confirmar".
+    #[test]
+    fn a_final_line_without_a_trailing_newline_is_still_delivered() {
+        let mut buffer = String::from("{\"status\":\"success\"}");
+        assert!(drain_lines(&mut buffer).is_empty());
+
+        close_last_line(&mut buffer);
+
+        assert_eq!(drain_lines(&mut buffer), vec!["{\"status\":\"success\"}".to_string()]);
+        assert!(buffer.is_empty());
+    }
+
+    #[test]
+    fn closing_an_empty_or_complete_buffer_adds_nothing() {
+        let mut empty = String::from("  ");
+        close_last_line(&mut empty);
+        assert_eq!(empty, "  ");
+        let mut complete = String::from("{}\n");
+        close_last_line(&mut complete);
+        assert_eq!(complete, "{}\n");
+    }
 
     #[test]
     fn model_names_accept_ollama_shapes_and_reject_garbage() {
