@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config'
 // Pure logic and contracts only; UI and the mounted app are proven by the Playwright E2E.
 export default defineConfig({
   test: {
-    include: ['{apps,packages}/**/*.{test,spec}.ts', 'scripts/**/*.test.mts'],
+    include: ['{apps,packages}/**/*.{test,spec}.{ts,tsx}', 'scripts/**/*.test.mts'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/out/**', 'apps/desktop/e2e/**'],
     environment: 'node',
     passWithNoTests: false,
