@@ -3571,6 +3571,7 @@ export const ruRU: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': 'Главные процессы: {{list}}',
   'shell.neuralWheel.system.prompt': 'Как сейчас работает мой ПК? Сделай быструю диагностику.',
   'shell.neuralWheel.clear.done': 'История разговора сброшена.',
+  'shell.neuralWheel.clear.failed': 'Не удалось очистить историю разговора.',
   'settings.memoryConsole.error.load': 'Не удалось загрузить память',
   'settings.memoryConsole.error.search': 'Не удалось выполнить поиск по памяти',
   'settings.memoryConsole.error.run': 'Не удалось выполнить {{name}}',

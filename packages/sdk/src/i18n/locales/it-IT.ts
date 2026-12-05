@@ -3492,6 +3492,7 @@ export const itIT: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': 'Processi principali: {{list}}',
   'shell.neuralWheel.system.prompt': 'Come sta andando il mio PC adesso? Fai una diagnosi rapida.',
   'shell.neuralWheel.clear.done': 'Cronologia della conversazione reimpostata.',
+  'shell.neuralWheel.clear.failed': 'Impossibile cancellare la cronologia della conversazione.',
   'settings.memoryConsole.error.load': 'Impossibile caricare la memoria',
   'settings.memoryConsole.error.search': 'Ricerca dei ricordi non riuscita',
   'settings.memoryConsole.error.run': 'Esecuzione di {{name}} non riuscita',

@@ -3438,6 +3438,7 @@ export const koKR: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': '상위 프로세스: {{list}}',
   'shell.neuralWheel.system.prompt': '지금 내 PC 성능은 어때? 빠르게 진단해줘.',
   'shell.neuralWheel.clear.done': '대화 기록을 초기화했어요.',
+  'shell.neuralWheel.clear.failed': '대화 기록을 지우지 못했어요.',
   'settings.memoryConsole.error.load': '기억을 불러오지 못했습니다',
   'settings.memoryConsole.error.search': '기억 검색에 실패했습니다',
   'settings.memoryConsole.error.run': '{{name}} 실행에 실패했습니다',

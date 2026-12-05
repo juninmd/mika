@@ -83,9 +83,14 @@ export function useShellMessaging({
     [setAppStatus, setBubbleVisible, addNotification, setExpression, scheduleExpressionReset],
   )
 
-  const doClearHistory = useCallback(async () => {
-    await eAPI.runtime.clearChatHistory().catch(() => rendererLog.warn('[useAppShell] failed to clear chat history'))
+  const doClearHistory = useCallback(async (): Promise<boolean> => {
+    const res = await eAPI.runtime.clearChatHistory().catch(() => null)
+    if (res?.success !== true) {
+      rendererLog.warn('[useAppShell] failed to clear chat history')
+      return false
+    }
     setMessages([])
+    return true
   }, [eAPI.runtime, setMessages])
 
   const clearGuardRef = useRef<ClearGuard>({ armedAt: null })

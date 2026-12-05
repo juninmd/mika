@@ -3590,6 +3590,7 @@ export const deDE: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': 'Top-Prozesse: {{list}}',
   'shell.neuralWheel.system.prompt': 'Wie läuft mein PC gerade? Mach eine schnelle Diagnose.',
   'shell.neuralWheel.clear.done': 'Gesprächsverlauf zurückgesetzt.',
+  'shell.neuralWheel.clear.failed': 'Der Gesprächsverlauf konnte nicht gelöscht werden.',
   'settings.memoryConsole.error.load': 'Das Gedächtnis konnte nicht geladen werden',
   'settings.memoryConsole.error.search': 'Die Gedächtnissuche ist fehlgeschlagen',
   'settings.memoryConsole.error.run': '{{name}} konnte nicht ausgeführt werden',
