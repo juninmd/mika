@@ -4,6 +4,12 @@ import { getElectronApi } from '../lib/shell-api'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
 
+/** Só uma captura com análise conta como sucesso; qualquer outra resposta é falha para o usuário. */
+export function isWatchCaptureOk(result: unknown): boolean {
+  const res = result as { success?: boolean; data?: { analysis?: string } } | null | undefined
+  return res?.success === true && Boolean(res.data?.analysis)
+}
+
 export function runWatchAction(onCommand: (prompt: string) => void, onClose: () => void) {
   useUIStore
     .getState()
@@ -13,11 +19,14 @@ export function runWatchAction(onCommand: (prompt: string) => void, onClose: () 
     void api.runtime
       .executeTool('vision_capture', { action: 'screenshot' })
       .then((result) => {
-        const res = result as { success?: boolean; data?: { analysis?: string } }
-        if (res?.success && res.data?.analysis) {
+        if (isWatchCaptureOk(result)) {
           useUIStore
             .getState()
             .addNotification('success', t('shell.neuralWheel.watch.done'), t('shell.neuralWheel.notice.vision'))
+        } else {
+          useUIStore
+            .getState()
+            .addNotification('warning', t('shell.neuralWheel.watch.failed'), t('shell.neuralWheel.notice.vision'))
         }
       })
       .catch(() => {

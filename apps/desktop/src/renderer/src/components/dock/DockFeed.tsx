@@ -3,17 +3,17 @@ import { BellRing, BookOpen, CalendarCheck, Lightbulb, Trophy, Tv, X } from 'luc
 import { useEffect, useRef, useState } from 'react'
 import { bubbleDwellMs } from '../../hooks/mika-events-helpers'
 import { useI18n } from '../../hooks/useI18n'
+import { pruneExpiredCards } from '../../lib/dock-card-expiry'
 import { type DockCardContent, dockCard, mediaCard } from '../../lib/dock-cards'
 import { getElectronApi } from '../../lib/shell-api'
 import { isForegroundToolEvent } from '../../lib/tool-call-origin'
 import { BUBBLE_MIN_TAIL_MS } from '../hud/bubble-timing'
 
 const MAX_CARDS = 3
-/** A card stays this long after it arrived (paused while the pointer rests on the dock). */
-const CARD_MS = 20_000
+const EXPIRY_TICK_MS = 1_000
 
 type Bubble = { id: string; text: string }
-type Card = DockCardContent & { id: string }
+type Card = DockCardContent & { id: string; arrivedAt: number }
 
 /** What floats beside the dock while the compact chat is closed: her last words, and result cards. */
 export type DockFeedState = {
@@ -56,7 +56,8 @@ function useDockCards(hovered: boolean) {
   const [cards, setCards] = useState<Card[]>([])
   useEffect(() => {
     const push = (card: DockCardContent | null) => {
-      if (card) setCards((prev) => [...prev, { ...card, id: crypto.randomUUID() }].slice(-MAX_CARDS))
+      if (card)
+        setCards((prev) => [...prev, { ...card, id: crypto.randomUUID(), arrivedAt: Date.now() }].slice(-MAX_CARDS))
     }
     const runtime = getElectronApi()?.runtime
     const offTool = runtime?.onToolResult?.(({ name, result, origin }) => {
@@ -68,11 +69,19 @@ function useDockCards(hovered: boolean) {
       offMedia?.()
     }
   }, [])
+  // Leaving the dock gives every card a fresh window, as if it had just arrived.
   useEffect(() => {
-    if (cards.length === 0 || hovered) return
-    const timer = setTimeout(() => setCards((prev) => prev.slice(1)), CARD_MS)
-    return () => clearTimeout(timer)
-  }, [cards, hovered])
+    if (hovered) return
+    const now = Date.now()
+    setCards((prev) => (prev.length === 0 ? prev : prev.map((card) => ({ ...card, arrivedAt: now }))))
+  }, [hovered])
+  const hasCards = cards.length > 0
+  // A ticking sweep, not a timer reset on each change: a card expires on its own clock.
+  useEffect(() => {
+    if (!hasCards || hovered) return
+    const timer = setInterval(() => setCards((prev) => pruneExpiredCards(prev, Date.now())), EXPIRY_TICK_MS)
+    return () => clearInterval(timer)
+  }, [hasCards, hovered])
   return { cards, dismissCard: (id: string) => setCards((prev) => prev.filter((c) => c.id !== id)) }
 }
 

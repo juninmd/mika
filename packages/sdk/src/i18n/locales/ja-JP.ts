@@ -3469,6 +3469,7 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'ゲームを読み込めませんでした。',
   'settings.gamerCompanion.widget.miniGame.timeout': 'ゲームの読み込みがタイムアウトしました。',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'ミニゲーム: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': '対戦結果を保存できませんでした。',
   'settings.gamerCompanion.widget.steamCard.askAria': '{{game}} についてMikaに聞く',
   'sdkUi.saveIndicator.saving': '保存中',
   'sdkUi.saveIndicator.errorWith': 'エラー: {{error}}',

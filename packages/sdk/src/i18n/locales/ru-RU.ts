@@ -3645,6 +3645,7 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'Не удалось загрузить игру.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Превышено время загрузки игры.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Мини-игра: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'Не удалось сохранить результат партии.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Спросить Mika про {{game}}',
   'sdkUi.saveIndicator.saving': 'Сохранение',
   'sdkUi.saveIndicator.errorWith': 'Ошибка: {{error}}',

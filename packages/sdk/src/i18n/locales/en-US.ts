@@ -3520,6 +3520,7 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'Could not load the game.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Timed out while loading the game.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Mini game: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'Could not save the match result.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Ask Mika about {{game}}',
   'sdkUi.saveIndicator.saving': 'Saving',
   'sdkUi.saveIndicator.errorWith': 'Error: {{error}}',

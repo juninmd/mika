@@ -3512,6 +3512,7 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': '게임을 불러올 수 없습니다.',
   'settings.gamerCompanion.widget.miniGame.timeout': '게임을 불러오는 중 시간이 초과되었습니다.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': '미니게임: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': '게임 결과를 저장하지 못했습니다.',
   'settings.gamerCompanion.widget.steamCard.askAria': '{{game}}에 대해 Mika에게 물어보기',
   'sdkUi.saveIndicator.saving': '저장 중',
   'sdkUi.saveIndicator.errorWith': '오류: {{error}}',

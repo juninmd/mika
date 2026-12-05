@@ -146,6 +146,19 @@ async fn surfaces_a_non_2xx_final_status_as_bad_status() {
     assert_eq!(result.unwrap_err(), GuardedFetchError::BadStatus(404));
 }
 
+/// Um 3xx SEM `Location` não é um loop de redirect: não há próximo hop pra seguir. Tem de sair como
+/// o status real do servidor, não como `TooManyRedirects` (que mentiria sobre a causa).
+#[tokio::test]
+async fn a_redirect_without_location_is_reported_as_its_own_status_not_as_too_many_redirects() {
+    let (store, _dir) = offline_store(false);
+    let fetcher = FakeFetcher::new(vec![("https://public.example/moved", hop(302, None, ""))]);
+
+    let result = guarded_get(&store, &fetcher, "https://public.example/moved").await;
+
+    assert_eq!(result.unwrap_err(), GuardedFetchError::BadStatus(302));
+    assert_eq!(fetcher.calls(), vec!["https://public.example/moved"]);
+}
+
 /// Pin: `navigation-guard.ts` foi removido (backend Node deletado na migração para Tauri) — os
 /// mesmos limites (10 saltos, timeout de 15s) que o TS antes fixava viram literais Rust aqui.
 #[test]

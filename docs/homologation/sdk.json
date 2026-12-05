@@ -15,8 +15,8 @@
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "node": "v24.22.1",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
@@ -47,7 +47,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "23 arquivo(s) de teste"
+      "detail": "24 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",

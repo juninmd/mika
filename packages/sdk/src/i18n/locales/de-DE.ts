@@ -3666,6 +3666,7 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'Das Spiel konnte nicht geladen werden.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Zeitüberschreitung beim Laden des Spiels.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Minispiel: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'Das Spielergebnis konnte nicht gespeichert werden.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Mika zu {{game}} fragen',
   'sdkUi.saveIndicator.saving': 'Wird gespeichert',
   'sdkUi.saveIndicator.errorWith': 'Fehler: {{error}}',

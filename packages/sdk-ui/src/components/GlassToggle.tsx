@@ -5,6 +5,7 @@ import { useCallback, useId, useState } from 'react'
 import { createUiLogger } from '../logger'
 import { SPRING } from '../motion'
 import { accentVars } from '../utils/accent'
+import { toggleTextClasses } from './glass-toggle-helpers'
 import { StatusPill } from './StatusPill'
 
 const log = createUiLogger('ui:glass-toggle')
@@ -59,11 +60,12 @@ export function GlassToggle({
     }
   }, [configPath, value, onChange, onSave])
 
+  const classes = toggleTextClasses(hideLabel)
   return (
     <div className="flex w-full items-center justify-between gap-4 py-0.5" style={accentVars(accentHueProp)}>
-      <div className={hideLabel ? 'sr-only' : 'min-w-0 flex-1'}>
+      <div className={classes.wrapper}>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[13px] font-medium leading-none text-text-main">{label}</span>
+          <span className={classes.label}>{label}</span>
           {badge && <StatusPill variant="accent" label={badge} />}
         </div>
         {description && (

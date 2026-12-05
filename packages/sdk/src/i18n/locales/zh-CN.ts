@@ -3318,6 +3318,7 @@ export const zhCN: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': '无法加载游戏。',
   'settings.gamerCompanion.widget.miniGame.timeout': '加载游戏超时。',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': '小游戏：{{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': '无法保存对局结果。',
   'settings.gamerCompanion.widget.steamCard.askAria': '向 Mika 询问 {{game}}',
   'sdkUi.saveIndicator.saving': '正在保存',
   'sdkUi.saveIndicator.errorWith': '错误：{{error}}',

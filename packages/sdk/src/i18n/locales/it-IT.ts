@@ -3566,6 +3566,7 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'Impossibile caricare il gioco.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Tempo scaduto durante il caricamento del gioco.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Minigioco: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'Impossibile salvare il risultato della partita.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Chiedi a Mika di {{game}}',
   'sdkUi.saveIndicator.saving': 'Salvataggio',
   'sdkUi.saveIndicator.errorWith': 'Errore: {{error}}',

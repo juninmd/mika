@@ -3255,6 +3255,7 @@ export type TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': string
   'settings.gamerCompanion.widget.miniGame.timeout': string
   'settings.gamerCompanion.widget.miniGame.iframeTitle': string
+  'settings.gamerCompanion.widget.miniGame.resultFailed': string
   'settings.gamerCompanion.widget.steamCard.askAria': string
   'sdkUi.saveIndicator.saving': string
   'sdkUi.saveIndicator.errorWith': string

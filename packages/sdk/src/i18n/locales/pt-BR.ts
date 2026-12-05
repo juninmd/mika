@@ -2033,7 +2033,7 @@ export const ptBR: TranslationDict = {
   'settings.providerCredentials.field.azureTtsSubscriptionKey.placeholder': 'chave de assinatura',
   'settings.providerCredentials.field.azureTtsRegion.label': 'Azure TTS Region',
   'settings.providerCredentials.field.azureTtsRegion.description':
-    'Região usada na URL https://{regiao}.tts.speech.microsoft.com',
+    'Região usada na URL https://{region}.tts.speech.microsoft.com',
   'settings.providerCredentials.field.googleTtsApiKey.label': 'Google TTS API Key',
   'settings.providerCredentials.field.openaiTtsApiKey.label': 'OpenAI TTS API Key',
   'settings.providerCredentials.field.openaiTtsApiKey.description':
@@ -3538,6 +3538,7 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'Não foi possível carregar o jogo.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Tempo limite excedido ao carregar o jogo.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Minijogo: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'Não foi possível salvar o resultado da partida.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Perguntar à Mika sobre {{game}}',
   'sdkUi.saveIndicator.saving': 'Salvando',
   'sdkUi.saveIndicator.errorWith': 'Erro: {{error}}',

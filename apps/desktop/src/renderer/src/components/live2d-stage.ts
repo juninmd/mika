@@ -11,12 +11,16 @@ import {
 import { getPowerSnapshot } from '../lib/power-profile'
 import { currentRenderPixelRatio, watchRenderPixelRatio } from '../lib/render-pixel-ratio'
 import { rendererLog } from '../lib/renderer-logger'
+import { createRecheckTimer } from '../lib/ticker-recheck'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
 import { installLive2DDebugBridge, loadLive2DModel, PIXI_FULL_DESTROY, showPlaceholder } from './live2d'
 import { applyResponsiveModelLayout, type Live2DStageContext, wireLive2DModel } from './live2d-stage-model'
 
 export type { Live2DStageContext } from './live2d-stage-model'
+
+/** Same cadence as VrmCanvas's QUALITY_RECHECK_MS: a paused avatar is re-evaluated twice a second. */
+const PAUSED_RECHECK_MS = 500
 
 export function mountLive2DStage(ctx: Live2DStageContext): () => void {
   const {
@@ -135,11 +139,15 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
     })
     if (quality === 'paused') {
       app.ticker.stop()
+      // WebView2 can miss focus/visibility events; re-check on a timer so the ticker cannot stay frozen.
+      pauseRecheck.arm()
       return
     }
+    pauseRecheck.disarm()
     app.ticker.maxFPS = EFFECT_QUALITY_MAX_FPS[quality]
     app.ticker.start()
   }
+  const pauseRecheck = createRecheckTimer(syncTickerActive, PAUSED_RECHECK_MS)
   syncTickerRef.current = syncTickerActive
   const reducedMotionQuery =
     typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
@@ -169,6 +177,7 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
   return () => {
     isMounted = false
     unsubscribeDrag()
+    pauseRecheck.disarm()
     if (resizeTimer) clearTimeout(resizeTimer)
     window.removeEventListener('resize', handleResize)
     stopDprWatch()
