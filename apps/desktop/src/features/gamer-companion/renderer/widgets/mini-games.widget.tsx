@@ -4,6 +4,8 @@ import { CircleDot, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { unwrapRpcData } from '../../../../renderer/src/lib/plugin-rpc'
+import { useUIStore } from '../../../../renderer/src/store/useUIStore'
+import { submitMiniGameResult } from './mini-game-result'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
 
@@ -120,11 +122,16 @@ export function MiniGamesWidget() {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return
       if (!isIframeResultMessage(event.data)) return
-      api.rpc.call('mini-game:result', { game: event.data.game, result: event.data.result }).catch(() => {})
+      const { game, result } = event.data
+      void submitMiniGameResult(api.rpc, { game, result }, (err) =>
+        useUIStore
+          .getState()
+          .addNotification('error', toDisplayError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed'))),
+      )
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [activeGame, api])
+  }, [activeGame, api, t])
 
   return (
     <div className="flex min-h-screen w-full flex-col p-4 sm:p-6">

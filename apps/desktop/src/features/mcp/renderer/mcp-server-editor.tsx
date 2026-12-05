@@ -11,6 +11,7 @@ import { openExternalLink } from '../../../renderer/src/lib/shell-links'
 import { errorText, TestResult, type TestState } from './mcp-editor-fields'
 import { commandPreview, type McpServerForm, pasteCommandLine, specFromForm, validateForm } from './mcp-server-form'
 import type { McpTemplate } from './mcp-templates'
+import { createTestRunGate } from './mcp-test-run'
 import { TransportFields } from './mcp-transport-fields'
 import { BTN } from './mcp-ui'
 
@@ -34,25 +35,34 @@ function useEditor({ target, takenNames, onClose }: EditorProps) {
   const errors = useMemo(() => validateForm(form, takenNames, target.originalName), [form, takenNames, target])
   const valid = Object.keys(errors).length === 0
 
+  const runs = useRef(createTestRunGate())
+
   const update = (patch: Partial<McpServerForm>) => {
+    runs.current.bump()
     setForm((f) => ({ ...f, ...patch }))
     setTest({ status: 'idle' })
   }
   const setCommand = (command: string) =>
     isPaste(command, form.command) ? update(pasteCommandLine(form, command)) : update({ command })
 
+  // Resposta de uma config já editada não pode reaparecer como ok/erro da config atual.
+  const settleTest = (run: number, next: TestState) => {
+    if (runs.current.isCurrent(run)) setTest(next)
+  }
+
   const runTest = async () => {
     setShowErrors(true)
     if (errors.command || errors.cwd || errors.args || errors.url) return
+    const run = runs.current.bump()
     setTest({ status: 'testing' })
     try {
       const result = await getElectronApi().runtime.testMcpServer({
         spec: specFromForm(form),
         originalName: target.originalName,
       })
-      setTest(result.ok ? { status: 'ok', tools: result.tools } : { status: 'error', error: result.error })
+      settleTest(run, result.ok ? { status: 'ok', tools: result.tools } : { status: 'error', error: result.error })
     } catch (error) {
-      setTest({ status: 'error', error: toErrorMessage(error) })
+      settleTest(run, { status: 'error', error: toErrorMessage(error) })
     }
   }
 

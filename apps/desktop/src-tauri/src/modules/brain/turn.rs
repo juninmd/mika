@@ -746,7 +746,6 @@ async fn run_turn_once(
             // descartar aqui é `continue` puro, sem nenhum "desfazer" a mais.
             if steps.is_empty() && !action_claim_nudge_used && action_claim::claims_untooled_action(user_content, &step_text) {
                 action_claim_nudge_used = true;
-                steps.push(TurnStep::default());
                 messages.push(Message::from(vec![AssistantContent::text(step_text)]));
                 messages.push(Message::user(ACTION_CLAIM_NUDGE));
                 force_tool_call = true;

@@ -94,7 +94,7 @@ fn score_tier(
     flags: ScoreFlags,
     current_game: Option<&str>,
 ) -> Result<Vec<(MemoryEntry, f64)>, String> {
-    let scan_limit = if tier == MemoryTier::Long { LONG_TIER_SCAN_LIMIT } else { EMBEDDING_SCAN_LIMIT };
+    let scan_limit = tier.scan_limit();
     let entries = load_tier(store, tier, Some(scan_limit))?;
     if entries.len() as i64 >= scan_limit {
         log::warn!("varredura de memória atingiu o teto — memória antiga pode estar fora do alcance (tier={:?}, scanLimit={scan_limit})", tier);

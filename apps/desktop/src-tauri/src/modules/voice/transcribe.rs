@@ -50,7 +50,7 @@ const DEFAULT_ASR_PROVIDER: &str = "nemotron";
 
 /// Espelha `WHISPER_SAMPLE_RATE` (`constants.ts`) — o rate que o renderer sempre manda hoje
 /// (`speech-transcribe.ts::PCM_MIME_TYPE`) e o único que `inference::whisper::transcribe` aceita.
-const DEFAULT_PCM_SAMPLE_RATE: u32 = 16_000;
+pub(super) const DEFAULT_PCM_SAMPLE_RATE: u32 = 16_000;
 /// Motor que decide se a fala recortada pelo renderer vai para o STT (`energy` | `silero`).
 const CFG_VAD_ENGINE: &str = "voice.vadEngine";
 /// Folga além da duração da fala: decodificação no renderer + latência do feed do VAD.
@@ -174,15 +174,26 @@ fn cleaned_pcm(pcm: Vec<u8>, sample_rate: u32) -> Vec<u8> {
 /// an annotation-only transcript is no speech, not a message for the Mika to answer.
 fn without_annotations(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    let mut closing: Option<char> = None;
+    // Open annotation: its closing char and the raw text read since the opener.
+    let mut open: Option<(char, String)> = None;
     for ch in text.chars() {
-        match (closing, ch) {
-            (None, '[') => closing = Some(']'),
-            (None, '(') => closing = Some(')'),
-            (Some(end), c) if c == end => closing = None,
-            (Some(_), _) | (None, '♪' | '♫') => {}
-            (None, c) => out.push(c),
+        match open.take() {
+            Some((end, _)) if ch == end => {}
+            Some((end, mut raw)) => {
+                raw.push(ch);
+                open = Some((end, raw));
+            }
+            None => match ch {
+                '[' => open = Some((']', String::from('['))),
+                '(' => open = Some((')', String::from('('))),
+                '♪' | '♫' => {}
+                c => out.push(c),
+            },
         }
+    }
+    // An annotation that never closed (e.g. the transcript was cut) is speech, not noise.
+    if let Some((_, raw)) = open {
+        out.push_str(&raw);
     }
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }

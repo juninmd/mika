@@ -8,6 +8,7 @@ import type { CardPerson } from '../components/person-card'
 import { PersonEmptyState } from '../components/person-empty-state'
 import { PersonGallery } from '../components/person-gallery'
 import { ListingLoadError, ListingStats, TypeDistribution } from './person-catalog-listing-sections'
+import { requestPersonDetail } from './person-detail.request'
 import { PersonDetailView } from './person-detail.view'
 import type { FullPerson } from './person-detail-parts'
 
@@ -57,16 +58,22 @@ export function PersonCatalogListingView() {
     }
     setLoading(true)
     void detailRefreshToken
-    void api.rpc
-      .call<{ success: boolean; data?: FullPerson }>('person_catalog_get', { identifier: selectedId })
-      .then((r) => {
-        if (r?.success && r.data) setDetailPerson(r.data)
+    // Troca de seleção desliga esta requisição: a resposta tardia não pode sobrescrever a ficha atual.
+    let active = true
+    void requestPersonDetail(api.rpc, selectedId, () => active)
+      .then((person) => {
+        if (active && person) setDetailPerson(person)
       })
       .catch((error) => {
         // Sem este catch a rejeição do IPC viraria unhandled rejection e a ficha sumiria em silêncio.
         rendererLog.warn('[person-catalog] falha ao carregar a ficha', { error: String(error) })
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [selectedId, detailRefreshToken, api.rpc])
 
   // A ficha muda por enriquecimento em segundo plano ou edição feita no painel de CRUD das

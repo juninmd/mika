@@ -58,6 +58,9 @@ pub struct HealthEntry {
     /// e ADITIVO como `fatal`: uma segunda superfície falhando no mesmo par é uma falha REAL a
     /// mais, nunca substitui a primeira.
     surfaces: Vec<&'static str>,
+    /// Impressão digital da configuração (credenciais/endereços) em que o par falhou — ver
+    /// [`release_if_reconfigured`]. `None` até um turno carimbar; nunca sai no payload do renderer.
+    config_fingerprint: Option<u64>,
 }
 
 impl HealthEntry {
@@ -178,6 +181,7 @@ pub fn record_failure_for_surface(provider: &str, model: &str, reason: &str, sta
         failure_count: 0,
         fatal: false,
         surfaces: Vec::new(),
+        config_fingerprint: None,
     });
     entry.failure_count += 1;
     entry.reason = Some(reason.to_string());
@@ -225,6 +229,38 @@ fn blocked_at(entry: &mut HealthEntry, now: u64) -> Option<HealthEntry> {
     None
 }
 
+/// Carimba em qual configuração o par falhou. Sem carimbo, [`release_if_reconfigured`] nunca solta.
+pub fn stamp_config(provider: &str, model: &str, fingerprint: u64) {
+    let mut guard = registry().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(entry) = guard.get_mut(&key(provider, model)) {
+        entry.config_fingerprint = Some(fingerprint);
+    }
+}
+
+/// Solta o registro do par quando a configuração dele mudou desde a falha carimbada (chave de API,
+/// endereço): a falha era de uma config que não existe mais, então o latch não vale. Devolve `true`
+/// quando soltou — quem chama emite "voltou" ao renderer.
+pub fn release_if_reconfigured(provider: &str, model: &str, fingerprint: u64) -> bool {
+    let mut guard = registry().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let k = key(provider, model);
+    let changed = matches!(guard.get(&k), Some(entry) if entry.config_fingerprint.is_some_and(|old| old != fingerprint));
+    if changed {
+        guard.remove(&k);
+    }
+    changed
+}
+
+/// Impressão digital de uma configuração de credenciais. Hash só em memória de processo: o segredo
+/// em si nunca fica no registro nem em log.
+pub fn fingerprint_of<I: IntoIterator<Item = String>>(values: I) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    for value in values {
+        value.hash(&mut hasher);
+    }
+    hasher.finish()
+}
+
 /// `llm:resetProviderCircuit`: limpa a entrada manualmente (botão "Tentar de novo" do banner).
 /// `None` quando não havia nada para resetar — resposta honesta, não um `ok: true` fingido (mesma
 /// regra que este arquivo já seguia antes desta rodada).
@@ -244,7 +280,7 @@ mod tests {
     use super::*;
 
     fn disabled_transient(since_ms: u64) -> HealthEntry {
-        HealthEntry { provider: "p".into(), model: "m".into(), state: "disabled", reason: None, status_code: Some(503), since_ms, failure_count: 3, fatal: false, surfaces: Vec::new() }
+        HealthEntry { provider: "p".into(), model: "m".into(), state: "disabled", reason: None, status_code: Some(503), since_ms, failure_count: 3, fatal: false, surfaces: Vec::new(), config_fingerprint: None }
     }
 
     /// Meia-abertura: passado o cooldown, UMA tentativa passa e rearma o latch — a segunda
@@ -480,5 +516,53 @@ mod tests {
         // Uma terceira falha da MESMA superfície não duplica a entrada.
         let repeated = record_failure_for_surface(&provider, &model, "erro de visão de novo", None, "vision");
         assert_eq!(repeated.surfaces, vec!["vision", "chat"]);
+    }
+
+    // -- troca de configuração do provedor ------------------------------------------------------------
+
+    /// Defeito: o latch fatal ignorava a configuração. Corrigir a chave de API não destravava o chat,
+    /// porque `is_blocked` barra antes de qualquer I/O e só `reset`/sucesso/cooldown saíam dele.
+    /// Trocar a credencial/endereço depois da falha solta o latch.
+    #[test]
+    fn a_changed_credential_releases_a_fatal_latch() {
+        let (provider, model) = unique_key("config-change-fatal");
+        record_failure(&provider, &model, "chave inválida", Some(401));
+        stamp_config(&provider, &model, 1);
+        assert!(is_blocked(&provider, &model).is_some());
+
+        assert!(release_if_reconfigured(&provider, &model, 2), "config nova deveria soltar o latch");
+        assert!(is_blocked(&provider, &model).is_none(), "a chamada seguinte já sai para a rede");
+        assert!(get(&provider, &model).is_none(), "a entrada obsoleta não sobrevive à troca");
+    }
+
+    /// Sem troca de config o latch continua: a proteção contra re-tentativa de um modelo inválido
+    /// não pode cair por qualquer turno.
+    #[test]
+    fn an_unchanged_config_keeps_the_fatal_latch() {
+        let (provider, model) = unique_key("config-same");
+        record_failure(&provider, &model, "modelo inválido", Some(404));
+        stamp_config(&provider, &model, 7);
+
+        assert!(!release_if_reconfigured(&provider, &model, 7));
+        assert!(is_blocked(&provider, &model).is_some());
+    }
+
+    /// Um par sem registro, ou sem config carimbada, nunca é solto por troca de config.
+    #[test]
+    fn release_is_a_no_op_for_unknown_or_unstamped_pairs() {
+        let (provider, model) = unique_key("config-unstamped");
+        assert!(!release_if_reconfigured(&provider, &model, 1), "par sem registro");
+
+        record_failure(&provider, &model, "modelo inválido", Some(404));
+        assert!(!release_if_reconfigured(&provider, &model, 1), "falha sem carimbo de config");
+        assert!(is_blocked(&provider, &model).is_some());
+    }
+
+    #[test]
+    fn fingerprint_is_stable_for_equal_inputs_and_differs_when_any_value_changes() {
+        let same = fingerprint_of(["sk-a".to_string(), "http://x".to_string()]);
+        assert_eq!(same, fingerprint_of(["sk-a".to_string(), "http://x".to_string()]));
+        assert_ne!(same, fingerprint_of(["sk-b".to_string(), "http://x".to_string()]));
+        assert_ne!(fingerprint_of(["ab".to_string(), "c".to_string()]), fingerprint_of(["a".to_string(), "bc".to_string()]));
     }
 }
