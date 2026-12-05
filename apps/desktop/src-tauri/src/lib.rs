@@ -229,13 +229,14 @@ pub fn run() {
             if let RunEvent::ExitRequested { api, .. } = event {
                 let shell = app.state::<ShellState>();
                 shell.quitting.store(true, Ordering::Relaxed);
+                // Segura o encerramento até o backend rodar os shutdown hooks — mesmo
+                // contrato do `createQuitGate`. Sem isso o store salva pela metade. Vale também
+                // para o 2º pedido de saída (clique repetido em Sair): sem isto o processo morre
+                // no meio do flush; o `app.exit(0)` do fim do desligamento não passa por aqui.
+                api.prevent_exit();
                 if shell.shutdown_started.swap(true, Ordering::Relaxed) {
                     return;
                 }
-
-                // Segura o encerramento até o backend rodar os shutdown hooks — mesmo
-                // contrato do `createQuitGate`. Sem isso o store salva pela metade.
-                api.prevent_exit();
 
                 // Um disparo só, para todo loop de fundo assinado via `shutdown::subscribe()`
                 // (`modules::lifecycle_shutdown_gate` prova quem assina) — ver o cabeçalho de

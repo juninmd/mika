@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { getElectronApi } from '../../../renderer/src/lib/shell-api'
 import { useUIStore } from '../../../renderer/src/store/useUIStore'
+import { useMemoryRevisionStore } from './memory-revision.store'
 
 export function PrivacyDataActionsCard() {
   const { t } = useI18n()
@@ -51,6 +52,7 @@ export function PrivacyDataActionsCard() {
         ? ` ${t('settings.privacy.panel.clearSkipped', { stores: skipped.join(', ') })}`
         : ''
       useUIStore.getState().addNotification('success', `${t('settings.privacy.panel.clearSuccess')}${notCovered}`)
+      useMemoryRevisionStore.getState().bump()
     } catch (err) {
       useUIStore.getState().addNotification('error', toDisplayError(err, t('settings.privacy.panel.clearError')))
     } finally {

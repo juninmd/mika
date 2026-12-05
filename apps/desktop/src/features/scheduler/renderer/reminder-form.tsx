@@ -6,6 +6,7 @@ import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { getElectronApi } from '../../../renderer/src/lib/shell-api'
 import { useUIStore } from '../../../renderer/src/store/useUIStore'
 import { QUICK_WHEN, type QuickWhen, quickWhenArgs } from './reminder-time'
+import { assertToolSuccess } from './reminder-tool'
 import type { Recurrence, ReminderDraft, ScheduleToolResult } from './reminder-types'
 
 type Tool = (name: string, args: Record<string, unknown>) => Promise<unknown>
@@ -16,7 +17,7 @@ const CHIP_CLS =
 
 async function schedule(args: Record<string, unknown>, fallback: string): Promise<void> {
   const result = (await runTool('reminder', { action: 'schedule', ...args })) as ScheduleToolResult
-  if (result.success === false) throw new Error(result.error ?? fallback)
+  assertToolSuccess(result, fallback)
 }
 
 /**
@@ -75,7 +76,10 @@ export function ReminderForm({
       try {
         const when = quick ? quickWhenArgs(quick, new Date()) : { atTime }
         await schedule({ subject: subject.trim(), recurrence, ...when }, t('settings.scheduler.panel.createError'))
-        if (editId) await runTool('reminder', { action: 'cancel', id: editId })
+        if (editId) {
+          const cancelled = (await runTool('reminder', { action: 'cancel', id: editId })) as ScheduleToolResult
+          assertToolSuccess(cancelled, t('settings.scheduler.panel.createError'))
+        }
         reset()
         const doneKey = editId ? 'settings.scheduler.edit.saved' : 'settings.scheduler.panel.createSuccess'
         useUIStore.getState().addNotification('success', t(doneKey))
