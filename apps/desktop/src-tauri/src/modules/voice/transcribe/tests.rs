@@ -87,6 +87,12 @@ fn real_words_around_an_annotation_survive() {
 }
 
 #[test]
+fn unclosed_annotation_does_not_swallow_the_rest_of_the_transcript() {
+    assert_eq!(without_annotations("olá [ruído"), "olá [ruído");
+    assert_eq!(without_annotations("olá (tosse mika"), "olá (tosse mika");
+}
+
+#[test]
 fn unsupported_provider_response_fails_with_the_provider_named() {
     let response = unsupported_provider_response("browser");
     assert_eq!(response["success"], json!(false));

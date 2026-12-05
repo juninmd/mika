@@ -96,11 +96,11 @@ pub fn find_locations(db: &SessionDb, game_name: &str, query: Option<&str>) -> R
             let mut stmt = conn
                 .prepare(&format!(
                     "SELECT {COLUMNS} FROM game_locations WHERE game_name = ?1 \
-                     AND (location_name LIKE ?2 OR description LIKE ?2 OR notes LIKE ?2) \
+                     AND (location_name LIKE ?2 ESCAPE '\\' OR description LIKE ?2 ESCAPE '\\' OR notes LIKE ?2 ESCAPE '\\') \
                      ORDER BY created_at DESC, rowid DESC"
                 ))
                 .map_err(|e| format!("find locations: {e}"))?;
-            collect_locations(&mut stmt, params![game_name, format!("%{q}%")])
+            collect_locations(&mut stmt, params![game_name, format!("%{}%", escape_like(q))])
         }
         None => {
             let mut stmt = conn
@@ -145,6 +145,18 @@ fn collect_locations(stmt: &mut rusqlite::Statement<'_>, args: &[&dyn rusqlite::
         });
     }
     Ok(out)
+}
+
+/// Escapa `%`, `_` e a própria barra para casar texto literal em `LIKE ... ESCAPE '\'`.
+fn escape_like(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    for ch in raw.chars() {
+        if matches!(ch, '\\' | '%' | '_') {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+    out
 }
 
 fn parse_string_array(raw: &str) -> Vec<String> {
@@ -247,5 +259,37 @@ mod tests {
 
         let other = find_locations(&db, "Other Game", None).unwrap();
         assert_eq!(other.len(), 1, "pruning de um jogo não pode apagar localização de outro jogo");
+    }
+
+    /// `_` e `%` digitados pelo usuário são texto literal, não coringas de LIKE: buscar "_" não pode
+    /// devolver a localização inteira do jogo, e "50%" não pode casar "500".
+    #[test]
+    fn query_treats_like_wildcards_as_literal_text() {
+        let (db, _scratch) = db();
+        save_location(&db, "Game", "Sala_A", "desc", &[], &[], None).unwrap();
+        save_location(&db, "Game", "SalaXA", "desc", &[], &[], None).unwrap();
+        save_location(&db, "Game", "Zona", "chance de 50% de drop", &[], &[], None).unwrap();
+        save_location(&db, "Game", "Zona 500", "chance de 500 drops", &[], &[], None).unwrap();
+
+        let underscore = find_locations(&db, "Game", Some("_")).unwrap();
+        assert_eq!(underscore.len(), 1, "_ deve casar só o underscore literal");
+        assert_eq!(underscore[0].location_name, "Sala_A");
+
+        let percent = find_locations(&db, "Game", Some("50%")).unwrap();
+        assert_eq!(percent.len(), 1, "50% deve casar só o texto literal, não 500");
+        assert_eq!(percent[0].location_name, "Zona");
+    }
+
+    /// A barra invertida é o próprio caractere de escape: precisa ser escapada também, senão
+    /// uma busca por `\` quebra ou casa de forma errada.
+    #[test]
+    fn query_treats_backslash_as_literal_text() {
+        let (db, _scratch) = db();
+        save_location(&db, "Game", "Porta\\Norte", "desc", &[], &[], None).unwrap();
+        save_location(&db, "Game", "Porta Sul", "desc", &[], &[], None).unwrap();
+
+        let found = find_locations(&db, "Game", Some("\\")).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].location_name, "Porta\\Norte");
     }
 }
