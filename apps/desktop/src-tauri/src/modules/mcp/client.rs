@@ -9,6 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::future::Future;
+use std::process::Stdio;
 use std::time::Duration;
 
 use rmcp::model::Tool;
@@ -17,6 +18,8 @@ use reqwest::header::{HeaderName, HeaderValue};
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
 use rmcp::transport::{ConfigureCommandExt, IntoTransport, StreamableHttpClientTransport, TokioChildProcess, which_command};
 use rmcp::{RoleClient, ServiceExt};
+use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+use tokio::process::ChildStderr;
 
 use super::config::{ServerSpec, sanitize};
 
@@ -125,6 +128,24 @@ fn utf8_vars(vars: impl IntoIterator<Item = (std::ffi::OsString, std::ffi::OsStr
     vars.into_iter().filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
 }
 
+/// `CREATE_NO_WINDOW` (`winbase.h`): o filho não ganha console próprio. Sem ela, cada `npx`/`uvx`/
+/// `node` de servidor MCP abre uma janela de terminal visível no Windows.
+#[cfg(windows)]
+const MCP_CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+/// Flags de criação do processo filho: `CREATE_NO_WINDOW` no Windows, nenhuma nos outros SOs.
+/// Separado de [`build_command`] para o teste exercitar o valor em qualquer plataforma.
+#[cfg(windows)]
+fn hide_window_flags() -> Option<u32> {
+    Some(MCP_CREATE_NO_WINDOW)
+}
+
+#[cfg(not(windows))]
+#[cfg_attr(not(test), allow(dead_code))]
+fn hide_window_flags() -> Option<u32> {
+    None
+}
+
 /// Resolve o comando pelo PATH (equivalente a `isRunnable`, ver o cabeçalho do arquivo) e aplica
 /// args/env/cwd. NUNCA loga `spec` inteiro: `env` pode carregar segredo (chave de API repassada por
 /// variável de ambiente ao servidor). `env_clear` + [`child_env`]: o filho não herda o ambiente do app.
@@ -139,8 +160,64 @@ fn build_command(spec: &ServerSpec) -> std::io::Result<tokio::process::Command> 
         if let Some(cwd) = &cwd {
             cmd.current_dir(cwd);
         }
+        // Servidor MCP roda em segundo plano (sem janela no Windows). `kill_on_drop`: o filho morre
+        // junto com o transporte, inclusive no drop de `ConnectedServer`/`close_all` (shutdown).
+        #[cfg(windows)]
+        if let Some(flags) = hide_window_flags() {
+            cmd.creation_flags(flags);
+        }
         cmd.kill_on_drop(true);
     }))
+}
+
+/// Sobe o transporte stdio com stderr CAPTURADO (`piped`), nunca herdado: herdado abre console no
+/// Windows e perde a saída. Devolve também o handle para o logger drenar até o EOF.
+fn spawn_stdio_transport(command: tokio::process::Command) -> std::io::Result<(TokioChildProcess, Option<ChildStderr>)> {
+    TokioChildProcess::builder(command).stderr(Stdio::piped()).spawn()
+}
+
+/// Tamanho máximo de uma linha de stderr levada ao log: uma stack trace gigante não inunda o log.
+const MAX_STDERR_LINE_CHARS: usize = 2000;
+
+/// Corta a linha no limite, sempre num limite de caractere UTF-8 (nunca no meio de um).
+fn truncate_stderr_line(line: &str) -> &str {
+    match line.char_indices().nth(MAX_STDERR_LINE_CHARS) {
+        Some((end, _)) => &line[..end],
+        None => line,
+    }
+}
+
+/// Lê o stderr do servidor linha a linha até o EOF e entrega cada linha (truncada) ao `sink`.
+/// Genérica sobre `AsyncRead` para o teste exercitar a captura sem depender de processo/rmcp.
+async fn read_stderr_lines<R>(reader: R, mut sink: impl FnMut(&str)) -> std::io::Result<()>
+where
+    R: AsyncRead + Unpin,
+{
+    let mut lines = BufReader::new(reader).lines();
+    while let Some(line) = lines.next_line().await? {
+        sink(truncate_stderr_line(&line));
+    }
+    Ok(())
+}
+
+/// Drena o stderr do servidor em segundo plano até o EOF (o pipe não enche nem atrasa o handshake).
+/// A tarefa termina sozinha no fim do stream, então não vaza. NUNCA loga o ambiente do filho.
+fn spawn_stderr_logger(name: &str, stderr: ChildStderr) {
+    let name = name.to_string();
+    tauri::async_runtime::spawn(async move {
+        let result = read_stderr_lines(stderr, |line| {
+            let lower = line.to_ascii_lowercase();
+            if lower.contains("error") || lower.contains("warn") {
+                log::warn!("MCP server stderr (server={name}): {line}");
+            } else {
+                log::info!("MCP server stderr (server={name}): {line}");
+            }
+        })
+        .await;
+        if let Err(error) = result {
+            log::warn!("MCP server stderr read failed (server={name}): {error}");
+        }
+    });
 }
 
 /// Servidor remoto (Streamable HTTP). Só `http`/`https`; cabeçalho inválido é erro nomeando a CHAVE,
@@ -169,7 +246,12 @@ pub(super) async fn connect_one(name: &str, spec: &ServerSpec, timeout: Duration
         Some(url) => handshake_and_discover(http_transport(url, &spec.headers)?, timeout).await?,
         None => {
             let command = build_command(spec).map_err(|error| format!("command '{}' not on PATH: {error}", spec.command))?;
-            let transport = TokioChildProcess::new(command).map_err(|error| format!("spawn failed: {error}"))?;
+            let (transport, stderr) = spawn_stdio_transport(command).map_err(|error| format!("spawn failed: {error}"))?;
+            // `stderr` é `Some` (piped); logado em segundo plano. O filho continua morrendo com o
+            // transporte (`kill_on_drop` + `close_all` no shutdown) — nenhuma tarefa o mantém vivo.
+            if let Some(stderr) = stderr {
+                spawn_stderr_logger(name, stderr);
+            }
             handshake_and_discover(transport, timeout).await?
         }
     };
@@ -267,6 +349,50 @@ mod tests {
         let kept: Vec<_> = utf8_vars(vars).collect();
 
         assert_eq!(kept, vec![("PATH".to_string(), "/bin".to_string())]);
+    }
+
+    // --- janela/console escondido e stderr capturado ------------------------------------------------
+
+    /// No Windows o filho não pode abrir console (`CREATE_NO_WINDOW`); nos outros SOs não há flag.
+    #[test]
+    fn the_hidden_window_flag_is_only_set_on_windows() {
+        #[cfg(windows)]
+        assert_eq!(hide_window_flags(), Some(MCP_CREATE_NO_WINDOW));
+        #[cfg(not(windows))]
+        assert_eq!(hide_window_flags(), None);
+    }
+
+    /// De ponta a ponta, num processo de verdade: o stderr tem de vir por PIPE (capturado) e não
+    /// herdado — herdado é o que abre console no Windows e faz a saída se perder. `exec cat` mantém
+    /// o filho vivo (e como processo direto) até o drop do transporte, provando que o logger lê com
+    /// o servidor ainda rodando.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn stderr_is_captured_from_a_pipe_instead_of_inherited() {
+        let command = tokio::process::Command::new("sh").configure(|cmd| {
+            cmd.arg("-c").arg("echo oops 1>&2; exec cat");
+            cmd.kill_on_drop(true);
+        });
+        let (transport, stderr) = spawn_stdio_transport(command).expect("sh sobe");
+        let stderr = stderr.expect("stderr tinha de vir piped, não herdado");
+
+        let (lines, mut received) = tokio::sync::mpsc::unbounded_channel::<String>();
+        let reader = tokio::spawn(async move {
+            read_stderr_lines(stderr, |line| {
+                let _ = lines.send(line.to_string());
+            })
+            .await
+        });
+
+        let line = tokio::time::timeout(Duration::from_secs(5), received.recv()).await.expect("linha de stderr em 5s");
+        assert_eq!(line.as_deref(), Some("oops"));
+
+        drop(transport); // kill_on_drop fecha o pipe; o leitor termina no EOF
+        tokio::time::timeout(Duration::from_secs(5), reader)
+            .await
+            .expect("leitor termina no EOF após o drop")
+            .expect("leitor não panicou")
+            .expect("leitura sem erro");
     }
 
     // --- with_deadline -----------------------------------------------------------------------------
