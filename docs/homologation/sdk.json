@@ -5,8 +5,8 @@
     "perfil": "contract"
   },
   "artefato": {
-    "commit": "c00195c81dc138b06ea44338616fde120e5c209c+dirty",
-    "tree": "5980808742849d82",
+    "commit": "a2296ed7a88a84ac251e985ccf08e34b65cf4dc9+dirty",
+    "tree": "d1ea93012d09d27e",
     "contract": "65d0586d5991ee80",
     "deps": {
       "zod": "catalog:"
@@ -15,8 +15,8 @@
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "node": "v24.22.1",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
@@ -47,7 +47,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "23 arquivo(s) de teste"
+      "detail": "24 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",

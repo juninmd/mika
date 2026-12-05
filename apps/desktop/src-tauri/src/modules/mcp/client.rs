@@ -119,12 +119,18 @@ fn child_env(parent: impl IntoIterator<Item = (String, String)>, declared: &BTre
     env
 }
 
+/// `std::env::vars()` panica com nome ou valor não UTF-8 (possível no Linux); o filho só herda o que
+/// é texto válido, o resto é descartado em vez de derrubar a conexão do servidor.
+fn utf8_vars(vars: impl IntoIterator<Item = (std::ffi::OsString, std::ffi::OsString)>) -> impl Iterator<Item = (String, String)> {
+    vars.into_iter().filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
+}
+
 /// Resolve o comando pelo PATH (equivalente a `isRunnable`, ver o cabeçalho do arquivo) e aplica
 /// args/env/cwd. NUNCA loga `spec` inteiro: `env` pode carregar segredo (chave de API repassada por
 /// variável de ambiente ao servidor). `env_clear` + [`child_env`]: o filho não herda o ambiente do app.
 fn build_command(spec: &ServerSpec) -> std::io::Result<tokio::process::Command> {
     let args = spec.args.clone();
-    let env = child_env(std::env::vars(), &spec.env);
+    let env = child_env(utf8_vars(std::env::vars_os()), &spec.env);
     let cwd = spec.cwd.clone();
     Ok(which_command(&spec.command)?.configure(|cmd| {
         cmd.args(&args);
@@ -244,6 +250,24 @@ mod tests {
     use rmcp::service::{RequestContext, RoleServer};
     use serde_json::json;
     use std::sync::Arc;
+
+    /// NEGATIVO — `std::env::vars()` panicava com uma variável não UTF-8 e o servidor nunca subia.
+    #[cfg(unix)]
+    #[test]
+    fn non_utf8_environment_entries_are_dropped_instead_of_panicking() {
+        use std::ffi::OsString;
+        use std::os::unix::ffi::OsStringExt;
+
+        let vars = vec![
+            (OsString::from("PATH"), OsString::from("/bin")),
+            (OsString::from("BAD"), OsString::from_vec(vec![0x66, 0xff, 0x6f])),
+            (OsString::from_vec(vec![0xff]), OsString::from("x")),
+        ];
+
+        let kept: Vec<_> = utf8_vars(vars).collect();
+
+        assert_eq!(kept, vec![("PATH".to_string(), "/bin".to_string())]);
+    }
 
     // --- with_deadline -----------------------------------------------------------------------------
 
