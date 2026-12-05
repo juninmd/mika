@@ -53,11 +53,16 @@ impl PendingApprovals {
 
     /// Resposta para um `tool_call_id` desconhecido (já resolvido, já limpo pelo `PendingGuard`,
     /// ou nunca pedido por este handler) não é erro — mesma tolerância do `if (!handler) return`
-    /// em `ipc/tool-approval.ts`. `bool` de retorno é só para os testes provarem a diferença.
+    /// em `ipc/tool-approval.ts`. Mas é um clique que não liberou nada: o log é o único rastro
+    /// disso. `bool` de retorno é só para os testes provarem a diferença.
     fn resolve(&self, tool_call_id: &str, decision: ApprovalDecision) -> bool {
-        match self.inner.lock().unwrap_or_else(|e| e.into_inner()).remove(tool_call_id) {
+        let sender = self.inner.lock().unwrap_or_else(|e| e.into_inner()).remove(tool_call_id);
+        match sender {
             Some(sender) => sender.send(decision).is_ok(),
-            None => false,
+            None => {
+                log::warn!("tool-approval-response tardia ou sem pedido pendente; decisão descartada: id={tool_call_id}");
+                false
+            }
         }
     }
 }
@@ -295,6 +300,18 @@ mod tests {
 
         let delivered = pending.resolve("t2", ApprovalDecision { approved: true, scope: ApprovalScope::Once });
         assert!(!delivered);
+    }
+
+    /// Segundo clique na mesma pergunta: a primeira resposta já entregou e removeu a entrada, então
+    /// a segunda não tem destinatário — tem que voltar `false` para o log acusar a decisão descartada.
+    #[tokio::test]
+    async fn a_second_response_for_the_same_id_is_reported_as_not_delivered() {
+        let pending = PendingApprovals::default();
+        let rx = pending.insert("t3".into());
+
+        assert!(pending.resolve("t3", ApprovalDecision { approved: true, scope: ApprovalScope::Always }));
+        assert!(rx.await.unwrap().approved);
+        assert!(!pending.resolve("t3", ApprovalDecision { approved: true, scope: ApprovalScope::Always }));
     }
 
     /// Ancora o literal do evento contra o contrato TS — se o canal mudar de nome lá, este handler

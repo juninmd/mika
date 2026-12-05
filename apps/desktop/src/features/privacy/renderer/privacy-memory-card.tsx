@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { navigateSettingsTab } from '../../../renderer/src/lib/settings-navigation'
 import { getElectronApi } from '../../../renderer/src/lib/shell-api'
+import { useMemoryRevisionStore } from './memory-revision.store'
 
 type MemoryRow = { id: string; content: string; type: string; timestamp: number }
 type ListMemoriesResult = { total: number; memories: MemoryRow[] }
@@ -40,6 +41,10 @@ export function PrivacyMemoryCard() {
 
   useEffect(() => {
     void load()
+    // Another card (e.g. clearing history) bumps the shared revision; reload when it changes.
+    return useMemoryRevisionStore.subscribe((state, prev) => {
+      if (state.revision !== prev.revision) void load()
+    })
   }, [load])
 
   return (

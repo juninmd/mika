@@ -175,6 +175,8 @@ export class VrmAvatar implements AvatarEngine {
       VRMUtils.deepDispose(vrm.scene)
       return
     }
+    // A second load replaces the model: free the previous one's GPU resources before it is overwritten.
+    if (this.vrm) disposeVrmScene(this.scene, this.vrm)
     this.vrm = vrm
     this.releaseHaruLighting?.()
     this.releaseHaruLighting = undefined
