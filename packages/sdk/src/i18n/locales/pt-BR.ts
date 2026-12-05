@@ -3537,6 +3537,7 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.widget.miniGame.loadFailed': 'Não foi possível carregar o jogo.',
   'settings.gamerCompanion.widget.miniGame.timeout': 'Tempo limite excedido ao carregar o jogo.',
   'settings.gamerCompanion.widget.miniGame.iframeTitle': 'Minijogo: {{game}}',
+  'settings.gamerCompanion.widget.miniGame.resultFailed': 'Não foi possível salvar o resultado da partida.',
   'settings.gamerCompanion.widget.steamCard.askAria': 'Perguntar à Mika sobre {{game}}',
   'sdkUi.saveIndicator.saving': 'Salvando',
   'sdkUi.saveIndicator.errorWith': 'Erro: {{error}}',
