@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "d2cf8e2d99e53c6d042f09817c353d78d2ba0d4e+dirty",
-    "tree": "5dca965319ab1463",
+    "commit": "128c11ddcf59798c0ac2c7ce515f6e2b3d78b21d+dirty",
+    "tree": "a2b1a783cff2f4a8",
     "contract": "9559db8caae4a11d",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -58,7 +58,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "112 arquivo(s) de teste"
+      "detail": "113 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",
