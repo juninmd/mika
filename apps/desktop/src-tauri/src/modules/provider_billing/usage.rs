@@ -45,6 +45,12 @@ pub(crate) fn pcm16_seconds(bytes: usize, sample_rate: u32) -> f64 {
     if sample_rate == 0 { 0.0 } else { bytes as f64 / 2.0 / f64::from(sample_rate) }
 }
 
+/// Custo só é um total quando houve pedido e todo pedido teve preço. Sem pedido não há custo medido
+/// (zero aqui seria "medido zero" para provedor nunca usado); com algum desconhecido vira `null`.
+fn cost_total(requests: i64, unknown: i64, total_usd: f64) -> Value {
+    if requests > 0 && unknown == 0 { json!(total_usd) } else { Value::Null }
+}
+
 fn tokens(conn: &Connection, provider: &str) -> rusqlite::Result<Value> {
     conn.query_row(
         "SELECT COALESCE(SUM(total_tokens), 0), COALESCE(SUM(total_interactions), 0), COALESCE(SUM(total_cost_usd), 0), \
@@ -52,9 +58,7 @@ fn tokens(conn: &Connection, provider: &str) -> rusqlite::Result<Value> {
         params![provider],
         |r| {
             let (requests, unknown): (i64, i64) = (r.get(1)?, r.get(3)?);
-            // Custo só é um total quando todo turno teve preço; com algum desconhecido vira `null`
-            // (somar zero no lugar seria um piso disfarçado de total, ver `token_usage.rs`).
-            let cost = if unknown == 0 { json!(r.get::<_, f64>(2)?) } else { Value::Null };
+            let cost = cost_total(requests, unknown, r.get::<_, f64>(2)?);
             Ok(json!({ "amount": r.get::<_, i64>(0)?, "requests": requests, "costUsd": cost, "unknownCostRequests": unknown, "lastUsedAt": r.get::<_, i64>(4)? }))
         },
     )
@@ -120,6 +124,19 @@ mod tests {
         assert_eq!((or["amount"].as_i64(), or["requests"].as_i64(), or["lastUsedAt"].as_i64()), (Some(150), Some(2), Some(20)));
         assert!((or["costUsd"].as_f64().unwrap() - 0.003).abs() < 1e-12);
         assert_eq!(usage_with(&conn, "google", Meter::Tokens).unwrap()["costUsd"], Value::Null);
+    }
+
+    #[test]
+    fn a_token_provider_never_used_has_unknown_cost_not_a_measured_zero() {
+        let u = usage_with(&conn(), "groq", Meter::Tokens).unwrap();
+        assert_eq!((u["requests"].as_i64(), &u["costUsd"]), (Some(0), &Value::Null));
+    }
+
+    #[test]
+    fn cost_is_a_total_only_when_some_turn_happened_and_every_turn_was_priced() {
+        assert_eq!(cost_total(0, 0, 0.0), Value::Null);
+        assert_eq!(cost_total(3, 1, 0.5), Value::Null);
+        assert_eq!(cost_total(3, 0, 0.5), json!(0.5));
     }
 
     #[test]

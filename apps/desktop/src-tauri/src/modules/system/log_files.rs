@@ -183,12 +183,13 @@ pub fn flush() {
 /// O escritor é uma THREAD dedicada, não uma task async: `write` em disco é bloqueante e não pode
 /// ocupar um worker do runtime (nem a task que resolve `mika_invoke`).
 pub fn spawn(data_dir: PathBuf) {
-    if QUEUE.set(Queue::new(QUEUE_CAP)).is_err() {
-        return;
-    }
     let dir = data_dir.join("logs");
     if let Err(error) = std::fs::create_dir_all(&dir) {
         log::error!(target: "system", "logs: não consegui criar {} ({error})", dir.display());
+        return;
+    }
+    // Publica a fila só com a pasta pronta: sem escritor, `flush` esperaria o teto à toa.
+    if QUEUE.set(Queue::new(QUEUE_CAP)).is_err() {
         return;
     }
     let spawned = std::thread::Builder::new().name("log-files".into()).spawn(move || {
@@ -444,5 +445,21 @@ mod tests {
     #[test]
     fn enqueue_without_spawn_does_not_panic() {
         enqueue(record("info", "human", "sem sink ainda"));
+    }
+
+    /// `spawn` que não consegue criar `logs/` não pode publicar a fila: sem escritor, o `flush` do
+    /// encerramento esperaria o teto de 1,5 s por registros que nunca vão ao disco.
+    #[test]
+    fn a_failed_spawn_publishes_no_queue_so_flush_does_not_wait() {
+        let dir = TempDir::new();
+        std::fs::write(dir.0.join("logs"), b"nao sou pasta").unwrap();
+
+        spawn(dir.0.clone());
+        enqueue(record("info", "human", "sem escritor"));
+        let started = std::time::Instant::now();
+        flush();
+
+        assert!(QUEUE.get().is_none(), "fila publicada sem escritor");
+        assert!(started.elapsed() < std::time::Duration::from_millis(1000), "flush esperou {:?} sem escritor", started.elapsed());
     }
 }
