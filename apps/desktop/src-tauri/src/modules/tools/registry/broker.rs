@@ -24,6 +24,14 @@ impl ToolRegistry {
         *self.config.write().unwrap_or_else(|e| e.into_inner()) = Some(store);
     }
 
+    fn coerced_args(&self, name: &str, args: &Value) -> Value {
+        let tools = self.tools.read().unwrap_or_else(|e| e.into_inner());
+        match tools.get(&Self::normalize_name(name)) {
+            Some(entry) => super::super::validation::coerce_args(&entry.definition.input_schema, args.clone()),
+            None => args.clone(),
+        }
+    }
+
     fn bound_config(&self) -> Option<Arc<ConfigStore>> {
         self.config.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
@@ -51,6 +59,9 @@ impl ToolRegistry {
         args: &Value,
         call_id: &str,
     ) -> Option<Value> {
+        // O handler recebe os args já coagidos (`execute_as`): a política tem de ler os mesmos, senão
+        // `args` como string JSON esconde a `action` de risco e a chamada executa sem diálogo.
+        let args = &self.coerced_args(name, args);
         if !Self::call_needs_approval(origin, name, args) || self.is_destructive_tool(name) {
             return None;
         }

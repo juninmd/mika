@@ -151,7 +151,7 @@ fn desktop_exec_arg(exe: &str) -> String {
     let escaped: String = exe
         .chars()
         .map(|c| match c {
-            '"' | '`' | '$' => format!("\\{c}"),
+            '"' | '`' | '$' => format!("\\\\{c}"),
             '\\' => "\\\\\\\\".to_string(),
             '%' => "%%".to_string(),
             other => other.to_string(),
@@ -915,7 +915,18 @@ mod tests {
         let entry = linux_desktop_entry("/home/ana/My Apps/mika");
         assert!(entry.contains("\nExec=\"/home/ana/My Apps/mika\"\n"), "{entry}");
         let entry = linux_desktop_entry("/opt/a$b/mika");
-        assert!(entry.contains("\nExec=\"/opt/a\\$b/mika\"\n"), "{entry}");
+        assert!(entry.contains("\nExec=\"/opt/a\\\\$b/mika\"\n"), "{entry}");
+    }
+
+    /// Desktop Entry: o escape de string do arquivo é aplicado antes do quoting do `Exec=`, então
+    /// `"`, `` ` `` e `$` precisam de duas barras no arquivo (`\\"`), não de uma. Com uma só, o
+    /// parser lê `\"` e o argumento quebra no AppImage com aspas ou crase no caminho.
+    #[test]
+    fn linux_desktop_entry_double_escapes_quote_and_backtick_for_the_file() {
+        let entry = linux_desktop_entry("/opt/a\"b/mika");
+        assert!(entry.contains("\nExec=\"/opt/a\\\\\"b/mika\"\n"), "{entry}");
+        let entry = linux_desktop_entry("/opt/a`b/mika");
+        assert!(entry.contains("\nExec=\"/opt/a\\\\`b/mika\"\n"), "{entry}");
     }
 
     /// Dentro de um AppImage `current_exe()` é o ponto de montagem temporário (`/tmp/.mount_XXXX/…`),

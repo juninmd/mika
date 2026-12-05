@@ -62,7 +62,7 @@ fn is_blank(value: &Value) -> bool {
 
 /// Porte de `z.number().int().min(min).max(max)` com default — schema declara `"type": "number"`
 /// (sem enum de inteiro), então aceita float do modelo e arredonda antes de aplicar o teto.
-fn clamped(args: &Value, key: &str, min: i64, max: i64, default: i64) -> usize {
+pub(super) fn clamped(args: &Value, key: &str, min: i64, max: i64, default: i64) -> usize {
     args[key].as_f64().map(|n| (n.round() as i64).clamp(min, max)).unwrap_or(default) as usize
 }
 
@@ -71,6 +71,16 @@ fn clamped(args: &Value, key: &str, min: i64, max: i64, default: i64) -> usize {
 fn label_title(origin: &str, title: &str) -> String {
     let title = title.trim();
     if title.is_empty() { String::new() } else { browser::label_untrusted_content(origin, title) }
+}
+
+/// `maxLength` conta só o texto da página: corta primeiro e rotula depois, senão o rótulo
+/// `[PAGINA_WEB, ...]` consumiria o teto e `truncated` dispararia sem corte real.
+fn fetch_content(raw: &str, max_length: usize) -> (String, usize, bool) {
+    let truncated = raw.chars().count() > max_length;
+    let cut: String = raw.chars().take(max_length).collect();
+    let content = browser::label_untrusted_content("PAGINA_WEB", &cut);
+    let length = content.chars().count();
+    (content, length, truncated)
 }
 
 /// Porte de `normalizeResults`: dedupe pela URL CRUA (não aparada), depois apara
@@ -137,9 +147,7 @@ async fn run_fetch(store: &ConfigStore, args: &Value) -> Value {
 
     match browser::fetch_page(store, url).await {
         Ok(page) => {
-            let content: String = page.text.chars().take(max_length).collect();
-            let length = content.chars().count();
-            let truncated = page.text.chars().count() > max_length;
+            let (content, length, truncated) = fetch_content(&page.text, max_length);
             // `title` não existe no envelope de `fetchWebPage` (web.ts) — só no serviço por baixo
             // dele. Adicionado aqui (aditivo, nunca quebra um consumidor existente): é dado já
             // computado por `fetch_page`, e um título vazio não-lido era `dead_code` de verdade.

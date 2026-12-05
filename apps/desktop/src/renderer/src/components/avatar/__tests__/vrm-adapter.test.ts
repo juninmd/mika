@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // playAction/setExpression are the only paths under test; the renderer/GL stack is mocked away.
@@ -17,6 +18,7 @@ vi.mock('three', async (importOriginal) => {
       this.setSize = vi.fn()
       this.render = vi.fn()
       this.dispose = vi.fn()
+      this.capabilities = { getMaxAnisotropy: vi.fn(() => 1) }
     }),
   }
 })
@@ -44,6 +46,7 @@ vi.mock('../vrm-scene-setup', async (importOriginal) => ({
 }))
 
 const { VrmAvatar } = await import('../vrm-adapter')
+const { VrmBodyDriver } = await import('../vrm-body-driver')
 
 function makeAvatar() {
   // vitest runs this suite under the node environment (no DOM); devicePixelRatio is the only global read.
@@ -100,5 +103,25 @@ describe('VrmAvatar', () => {
     expect(deepDispose).toHaveBeenCalledExactlyOnceWith(vrmScene)
     expect(attach).not.toHaveBeenCalled()
     expect(avatar.modelFrame()).toBeNull()
+  })
+
+  // Regression: a second load() overwrote `this.vrm` and left the previous model in the scene, so its
+  // geometry and textures (GPU memory) were never released.
+  it('frees the previous model when a new one is loaded', async () => {
+    // .vrma clip download is network I/O the test does not need; the rig still attaches.
+    vi.spyOn(VrmBodyDriver.prototype, 'loadClips').mockResolvedValue()
+    const avatar = makeAvatar()
+    const first = { scene: new THREE.Group(), update: vi.fn() }
+    const second = { scene: new THREE.Group(), update: vi.fn() }
+    loadVrmGltf.mockResolvedValueOnce({ gltf: { scene: new THREE.Group() }, vrm: first })
+    loadVrmGltf.mockResolvedValueOnce({ gltf: { scene: new THREE.Group() }, vrm: second })
+    deepDispose.mockClear()
+
+    await avatar.load('first.vrm')
+    await avatar.load('second.vrm')
+
+    expect(deepDispose).toHaveBeenCalledExactlyOnceWith(first.scene)
+    expect(avatar.scene.children).not.toContain(first.scene)
+    expect(avatar.scene.children).toContain(second.scene)
   })
 })

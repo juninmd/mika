@@ -1,7 +1,7 @@
 import type { LogItem } from '@mika/sdk/core/logger-format'
 import { t } from '@mika/sdk/i18n'
 import { describe, expect, it } from 'vitest'
-import { appendLogs, logExportHeader, MAX_LOGS, matchesFilters } from '../logs-panel-filters'
+import { appendLogs, logExportHeader, MAX_LOGS, matchesFilters, mergeLiveLogs } from '../logs-panel-filters'
 
 const entry = (level: LogItem['level']) => ({
   seq: 1,
@@ -61,5 +61,49 @@ describe('logExportHeader', () => {
     expect(header).toContain(String(MAX_LOGS + 40))
     expect(header).not.toMatch(/Truncado|últimas/)
     expect(header.endsWith('\n')).toBe(true)
+  })
+})
+
+describe('mergeLiveLogs', () => {
+  const line = (seq: number, msg: string, repeatCount?: number) => ({
+    seq,
+    item: {
+      level: 'info',
+      scope: 's',
+      msg,
+      timestamp: '',
+      at: seq,
+      formatted: msg,
+      audience: 'human',
+      repeatCount,
+    } as LogItem,
+  })
+  const msgs = (entries: { item: LogItem }[]) => entries.map((e) => e.item.msg)
+
+  // The snapshot used to replace the list, so lines streamed while getRecentLogs was in flight vanished.
+  it('keeps live lines that arrived while the snapshot was in flight', () => {
+    const merged = mergeLiveLogs([line(1, 'a'), line(2, 'b')], [line(3, 'c')], MAX_LOGS)
+    expect(msgs(merged)).toEqual(['a', 'b', 'c'])
+  })
+
+  // The ring may already hold lines that were also streamed live; they must not show twice.
+  it('does not duplicate live lines that the snapshot already contains', () => {
+    const merged = mergeLiveLogs(
+      [line(1, 'a'), line(2, 'b'), line(3, 'c')],
+      [line(2, 'b'), line(3, 'c'), line(4, 'd')],
+      MAX_LOGS,
+    )
+    expect(msgs(merged)).toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  it('folds an updated repeat counter of the snapshot tail instead of appending it again', () => {
+    const merged = mergeLiveLogs([line(1, 'a'), line(2, 'x', 2)], [line(3, 'x', 2), line(4, 'x', 3)], MAX_LOGS)
+    expect(merged).toHaveLength(2)
+    expect(merged[1].item.repeatCount).toBe(3)
+  })
+
+  it('returns the snapshot alone when nothing streamed, and the live lines alone when the snapshot is empty', () => {
+    expect(msgs(mergeLiveLogs([line(1, 'a')], [], MAX_LOGS))).toEqual(['a'])
+    expect(msgs(mergeLiveLogs([], [line(2, 'b')], MAX_LOGS))).toEqual(['b'])
   })
 })

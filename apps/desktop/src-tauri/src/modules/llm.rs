@@ -189,7 +189,7 @@ fn normalize_provider(raw: &str) -> String {
 
 /// Chave explícita > credencial salva > variável de ambiente — mesma ordem de `loadLLMModels`.
 fn resolve_key(explicit: Option<&str>, store: &ConfigStore, config_path: &str, env_var: &str) -> String {
-    if let Some(key) = explicit.filter(|k| !k.is_empty()) {
+    if let Some(key) = explicit.filter(|k| !k.is_empty() && *k != MASKED_SECRET) {
         return key.to_string();
     }
     if let Some(stored) = store
@@ -214,7 +214,7 @@ fn same_endpoint(a: &str, b: &str) -> bool {
 /// Mesma regra de `keyForEndpoint` em `llm-catalog.ts`: a credencial salva só é reaproveitada
 /// quando o `baseUrl` pedido é o MESMO já configurado — outro endpoint não herda a chave.
 fn key_for_endpoint(explicit: Option<&str>, requested_base_url: Option<&str>, stored_base_url: &str, stored_key: &str) -> String {
-    if let Some(key) = explicit.filter(|k| !k.is_empty()) {
+    if let Some(key) = explicit.filter(|k| !k.is_empty() && *k != MASKED_SECRET) {
         return key.to_string();
     }
     if let Some(requested) = requested_base_url {
@@ -1130,6 +1130,20 @@ mod tests {
 
         let explicit = key_for_endpoint(Some("chave-explicita"), Some("http://qualquer-host"), "http://localhost:11434", "chave-secreta-armazenada");
         assert_eq!(explicit, "chave-explicita");
+    }
+
+    /// `[REDACTED]` vem do config mascarado do renderer: é "use a salva", nunca credencial literal.
+    #[test]
+    fn masked_explicit_key_falls_back_to_the_stored_credential() {
+        let (store, _dir) = store();
+        store.set(CFG_OPENROUTER, json!("sk-salva")).unwrap();
+        assert_eq!(resolve_key(Some(MASKED_SECRET), &store, CFG_OPENROUTER, "MIKA_TEST_UNSET_ENV_KEY"), "sk-salva");
+
+        let same = key_for_endpoint(Some(MASKED_SECRET), Some("http://localhost:11434"), "http://localhost:11434", "sk-salva");
+        assert_eq!(same, "sk-salva");
+
+        let other_host = key_for_endpoint(Some(MASKED_SECRET), Some("http://host-diferente:11434"), "http://localhost:11434", "sk-salva");
+        assert_eq!(other_host, "");
     }
 
     #[test]

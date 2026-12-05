@@ -112,6 +112,11 @@ export function nextIndexFor(key: string, current: number, lastIndex: number): n
   return null
 }
 
+/** Home/End pertencem ao cursor do campo de busca quando ele tem foco; fora dele navegam a lista. */
+export function yieldsKeyToTextField(key: string, targetTagName: string | undefined): boolean {
+  return targetTagName === 'INPUT' && (key === 'Home' || key === 'End')
+}
+
 /** Mesma regra de filtro do painel: rótulo contém o texto de busca, sem diferenciar maiúsculas. */
 export function filterOptions(options: GlassSelectOption[], search: string): GlassSelectOption[] {
   const query = search.toLowerCase()

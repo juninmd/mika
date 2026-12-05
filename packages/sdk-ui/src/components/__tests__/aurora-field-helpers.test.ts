@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildInputClass, buildWrapperClass, readInitial } from '../aurora-field-helpers'
+import { buildInputClass, buildWrapperClass, readInitial, resolveFieldHeader } from '../aurora-field-helpers'
 
 describe('buildInputClass', () => {
   it('shows the hover border style when unfocused', () => {
@@ -50,5 +50,29 @@ describe('buildWrapperClass', () => {
   it('adds the disabled opacity modifier only when disabled', () => {
     expect(buildWrapperClass(true)).toContain('opacity-50')
     expect(buildWrapperClass(false)).not.toContain('opacity-50')
+  })
+})
+
+describe('resolveFieldHeader', () => {
+  it('shows the visible label and no status when idle', () => {
+    expect(resolveFieldHeader({ saved: false, dirty: false })).toEqual({ labelVisible: true, status: null })
+  })
+
+  it('keeps the saved indicator when the label is hidden for screen readers only', () => {
+    expect(resolveFieldHeader({ hideLabel: true, saved: true, dirty: false })).toEqual({
+      labelVisible: false,
+      status: 'saved',
+    })
+  })
+
+  it('keeps the unsaved-change dot when the label is hidden', () => {
+    expect(resolveFieldHeader({ hideLabel: true, saved: false, dirty: true })).toEqual({
+      labelVisible: false,
+      status: 'dirty',
+    })
+  })
+
+  it('shows saved over dirty, never both', () => {
+    expect(resolveFieldHeader({ saved: true, dirty: true }).status).toBe('saved')
   })
 })

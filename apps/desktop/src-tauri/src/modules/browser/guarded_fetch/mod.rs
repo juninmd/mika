@@ -45,7 +45,7 @@ pub enum GuardedFetchError {
     Ssrf(String),
     /// `privacy::assert_network_allowed` recusou (modo offline) — nunca despachou rede.
     Offline(String),
-    /// Respondeu, mas com status fora de 2xx/3xx depois de resolver os redirects válidos.
+    /// Respondeu, mas com status fora de 2xx depois de resolver os redirects válidos (inclui 3xx sem `Location`).
     BadStatus(u16),
     /// Ainda redirecionando depois de [`MAX_REDIRECT_HOPS`] hops.
     TooManyRedirects,
@@ -248,7 +248,8 @@ pub(super) async fn guarded_get<F: HopFetcher>(
         response = fetcher.fetch(&current).await.map_err(GuardedFetchError::Network)?;
     }
 
-    if (300..400).contains(&response.status) {
+    // Só é estouro de teto se AINDA há um redirect pendente; 3xx sem `Location` cai em BadStatus.
+    if (300..400).contains(&response.status) && response.location.is_some() {
         return Err(GuardedFetchError::TooManyRedirects);
     }
     if !(200..300).contains(&response.status) {

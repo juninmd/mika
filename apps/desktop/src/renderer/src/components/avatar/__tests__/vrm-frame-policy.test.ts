@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { frameDelta, gateFrame, vrmFramePolicy } from '../vrm-frame-policy'
+import { frameDelta, gateFrame, nextLoopStep, vrmFramePolicy } from '../vrm-frame-policy'
+
+// WebView2 can skip focus/visibility events, so a paused loop must keep re-checking on its own.
+describe('próximo passo do laço do VRM', () => {
+  it('pausado sempre agenda nova reavaliação, mesmo com quadro pendente', () => {
+    expect(nextLoopStep(true, false)).toBe('recheck')
+    expect(nextLoopStep(true, true)).toBe('recheck')
+  })
+
+  it('rodando sem quadro na fila agenda um quadro', () => {
+    expect(nextLoopStep(false, false)).toBe('frame')
+  })
+
+  it('rodando com quadro na fila não agenda outro', () => {
+    expect(nextLoopStep(false, true)).toBe('none')
+  })
+
+  it('enquanto a janela segue oculta, cada reavaliação continua agendando outra', () => {
+    const steps = Array.from({ length: 10 }, () => nextLoopStep(true, false))
+    expect(steps.every((step) => step === 'recheck')).toBe(true)
+  })
+})
 
 // Unfocused is the companion's normal state (over a game or editor): eco used to switch the idle
 // poses off, so she stood still almost all the time.

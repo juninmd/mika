@@ -5,7 +5,7 @@
 //! **Privacidade.** Local (`<dados>/usage-habits.json`), só o nome do processo, nunca título.
 //! Não conta quando `mood.habitsEnabled` está desligado, quando o watcher de janela está parado
 //! (`brain.enabled` desligado — o último snapshot ficaria velho), quando o usuário está longe do
-//! PC, nem quando a janela em foco bate a blocklist de captura (`vision.captureBlocklist`: banco,
+//! PC, no modo passageiro (`privacy.passengerMode`), nem quando a janela em foco bate a blocklist de captura (`vision.captureBlocklist`: banco,
 //! gerenciador de senha) ou é a própria Mika. `action=clear` apaga tudo.
 //!
 //! **Plataforma.** A sonda de janela ativa (`system_signals::active_window`) cobre Windows, Linux
@@ -66,16 +66,18 @@ fn flag(store: &ConfigStore, path: &str) -> bool {
     store.get(path).and_then(|v| v.as_bool()) != Some(false)
 }
 
-/// Se o tick conta: tudo ligado, usuário presente e janela não sensível.
-fn should_count(habits_enabled: bool, watcher_on: bool, idle_secs: Option<u64>, sensitive: bool) -> bool {
-    habits_enabled && watcher_on && idle_secs.is_some_and(|idle| idle < AWAY_SECS) && !sensitive
+/// Se o tick conta: tudo ligado, usuário presente, janela não sensível e sem modo passageiro
+/// (passageiro não escreve nome de programa no disco).
+fn should_count(habits_enabled: bool, watcher_on: bool, idle_secs: Option<u64>, sensitive: bool, passenger: bool) -> bool {
+    habits_enabled && watcher_on && idle_secs.is_some_and(|idle| idle < AWAY_SECS) && !sensitive && !passenger
 }
 
 async fn tick(store: &ConfigStore, habits: &Habits) {
     let Some(owner) = crate::modules::system_signals::active_window::last_known().and_then(|w| w.owner) else { return };
     let idle = tokio::task::spawn_blocking(crate::power::idle_seconds).await.ok().and_then(Result::ok);
     let sensitive = crate::modules::vision::is_foreground_blocked(store);
-    if !should_count(flag(store, "mood.habitsEnabled"), flag(store, "brain.enabled"), idle, sensitive) {
+    let passenger = crate::modules::privacy::passenger::is_passenger_mode(store);
+    if !should_count(flag(store, "mood.habitsEnabled"), flag(store, "brain.enabled"), idle, sensitive, passenger) {
         return;
     }
     let day = today();
@@ -196,12 +198,18 @@ mod tests {
 
     #[test]
     fn a_tick_counts_only_with_everything_on_and_the_user_present() {
-        assert!(should_count(true, true, Some(10), false));
-        assert!(!should_count(false, true, Some(10), false), "toggle de hábitos desligado");
-        assert!(!should_count(true, false, Some(10), false), "watcher parado: snapshot velho");
-        assert!(!should_count(true, true, Some(AWAY_SECS), false), "usuário longe do PC");
-        assert!(!should_count(true, true, None, false), "ócio ilegível não conta como presente");
-        assert!(!should_count(true, true, Some(10), true), "app sensível (blocklist) nunca é contado");
+        assert!(should_count(true, true, Some(10), false, false));
+        assert!(!should_count(false, true, Some(10), false, false), "toggle de hábitos desligado");
+        assert!(!should_count(true, false, Some(10), false, false), "watcher parado: snapshot velho");
+        assert!(!should_count(true, true, Some(AWAY_SECS), false, false), "usuário longe do PC");
+        assert!(!should_count(true, true, None, false, false), "ócio ilegível não conta como presente");
+        assert!(!should_count(true, true, Some(10), true, false), "app sensível (blocklist) nunca é contado");
+    }
+
+    #[test]
+    fn passenger_mode_stops_the_program_counter_from_writing_to_disk() {
+        assert!(!should_count(true, true, Some(10), false, true), "passageiro: nada de nome de programa no disco");
+        assert!(should_count(true, true, Some(10), false, false));
     }
 
     /// Tool `"habits"` com o contador desligado: nada sai, nem para a tela nem para o LLM.

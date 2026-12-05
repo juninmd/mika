@@ -1,11 +1,13 @@
 <div align="center">
 
-<img src="docs/assets/mika-avatar.png" alt="Mika, avatar VRM sorrindo" width="220" />
+**Language:** [English](README.md) · [Português (Brasil)](README.pt-BR.md)
+
+<img src="docs/assets/logo-512.png" alt="Mika app icon" width="160" />
 
 # Mika
 
-**Companheira de desktop para games, código e cultura nerd.**<br/>
-Ela escuta, olha a tela, conversa por voz ou texto, usa ferramentas — e diz o que está fazendo enquanto faz.
+**Desktop VTuber companion for games, code and nerd culture.**<br/>
+She listens, watches your screen, talks by voice or text, uses tools — and says what she is doing while she does it.
 
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-backend-000000?logo=rust&logoColor=white)
@@ -13,179 +15,187 @@ Ela escuta, olha a tela, conversa por voz ou texto, usa ferramentas — e diz o 
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 ![Local-first](https://img.shields.io/badge/100%25-local--first-A855F7)
 
-[O que ela faz](#-o-que-ela-faz) ·
-[Telas](#-telas) ·
-[Arquitetura](#-arquitetura) ·
-[Começando](#-começando) ·
-[Qualidade](#-qualidade) ·
-[Especificações](#-especificações)
+[What she does](#-what-she-does) ·
+[Screens](#-screens) ·
+[Download](#-download) ·
+[Architecture](#-architecture) ·
+[Quick start](#-quick-start) ·
+[Quality](#-quality) ·
+[Specifications](#-specifications)
 
 </div>
 
 ---
 
-Roda inteira na máquina do usuário: **um app Tauri (Rust + WebView), sem servidor.** Nenhuma conversa, tela
-ou voz sai do seu PC a menos que você escolha um provedor remoto.
+<img src="docs/assets/demo.gif" alt="Mika product demo: avatar, chat, voice, memory, screen vision and gamer companion" width="100%" />
+
+Runs entirely on the user's machine: **one Tauri app (Rust + WebView), no server.** No conversation, screen
+or voice leaves your PC unless you choose a remote provider.
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/avatar.png" alt="Avatar VRM da Mika na área de trabalho" height="300" /><br/><sub>Avatar VRM na área de trabalho</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/chat.png" alt="Chat aberto sobre o avatar com ações rápidas" height="300" /><br/><sub>Chat com ações rápidas</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/features/reacao-tempo-real.png" alt="Dock de borda com cartão de reação a um vídeo em foco" height="300" /><br/><sub>Dock de borda + reação em tempo real</sub></td>
+    <td align="center" width="50%"><img src="docs/assets/gallery-03.png" alt="Vision settings with screen capture and OCR" width="100%" /><br/><sub>Screen vision, with an indicator on every capture cycle</sub></td>
+    <td align="center" width="50%"><img src="docs/assets/gallery-04.png" alt="Memory panel with editable facts" width="100%" /><br/><sub>Memory you can inspect, search, edit and delete</sub></td>
   </tr>
 </table>
 
-## ✨ O que ela faz
+## ✨ What she does
 
-|     | Capacidade                           | Destaque                                                                                      |
-| --- | ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| 🎙️  | **Voz nos dois sentidos**            | Whisper local em Rust (ONNX Runtime); Supertonic ou Kokoro para falar, sete provedores de TTS |
-| ⚡  | **Fala antes de terminar de pensar** | Os deltas do stream do LLM viram frases assim que fecham; a primeira sai com 12 caracteres    |
-| ✋  | **Dá para interromper**              | VAD Silero escuta enquanto ela fala: fade de 5 ms, geração abortada, pre-roll de 300 ms       |
-| 👀  | **Olha a tela**                      | Captura e OCR com indicador que acende em **todo** ciclo, não só nos que geram comentário     |
-| 🛠️  | **Usa ferramentas**                  | Loop real em Rust (`rig-core`), teto de custo por turno, aprovação humana **por ação**        |
-| 🔌  | **MCP**                              | Servidores stdio entram no mesmo registro de ferramentas; não sobem no modo offline           |
-| 🎭  | **Live2D e VRM**                     | Dois motores sob o mesmo contrato `AvatarEngine`, lip-sync pelo áudio real do TTS             |
-| 🎮  | **Gamer companion**                  | Reage ao jogo em foco e puxa assunto sozinha, com cooldown                                    |
+|     | Capability                          | Highlight                                                                                              |
+| --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 🎙️  | **Voice both ways**                 | Local Whisper in Rust (ONNX Runtime); Supertonic or Kokoro to speak, with other TTS providers available |
+| ⚡  | **Speaks before she finishes thinking** | LLM stream deltas become spoken sentences as soon as they close; the first can start after 12 characters |
+| ✋  | **You can interrupt her**           | Silero VAD listens while she speaks: 5 ms fade, generation aborted, 300 ms pre-roll                     |
+| 👀  | **Watches your screen**             | Capture and OCR with an indicator that lights on **every** cycle, not only on cycles that produce a comment |
+| 🛠️  | **Uses tools**                      | Real loop in Rust (`rig-core`), cost ceiling per turn, human approval **per action**                    |
+| 🔌  | **MCP**                             | Stdio servers join the same tool registry; they do not start in offline mode                            |
+| 🎭  | **Live2D and VRM**                  | Two engines under the same `AvatarEngine` contract, lip-sync from the real TTS audio                    |
+| 🎮  | **Gamer companion**                 | Reacts to the focused game and starts a topic on her own, with a cooldown                               |
 
 <details>
-<summary><b>🎙️ Voz, interrupção e sinais de atividade</b></summary>
+<summary><b>🎙️ Voice, interruption and activity signals</b></summary>
 
 <br/>
 
-A fala do usuário é transcrita por Whisper rodando em Rust (`ort`, ONNX Runtime) dentro do próprio app, com fallback para Groq/OpenAI. A resposta é falada por Supertonic ou Kokoro localmente.
+The user's speech is transcribed by Whisper running in Rust (`ort`, ONNX Runtime) inside the app, with a
+Groq/OpenAI fallback. The reply is spoken locally by Supertonic or Kokoro, or by another configured TTS provider.
 
-**Dá para cortar ela no meio.** Um VAD dedicado (Silero, ONNX) escuta enquanto ela fala; ao detectar
-voz sustentada, o áudio para com fade de 5 ms, a geração do LLM é abortada, e o que você disse
-durante a interrupção é transcrito a partir de um pre-roll de 300 ms.
+**You can cut her off mid-sentence.** A dedicated VAD (Silero, ONNX) listens while she speaks; when it detects
+sustained voice, audio stops with a 5 ms fade, LLM generation is aborted, and what you said during the
+interruption is transcribed from a 300 ms pre-roll.
 
-O processo main diz o que está fazendo por um evento único (`mika:activity`), e a UI **deriva** dele
-— não reconstrói. Cobre ouvindo, pensando, falando, olhando a tela e lendo texto da tela (OCR).
-Capturar a tela de alguém sem sinal visível é problema de confiança, não de UI.
+The main process reports what it is doing through a single event (`mika:activity`), and the UI **derives** its
+state from it — it does not reconstruct it. It covers listening, thinking, speaking, watching the screen and
+reading text from the screen (OCR). Capturing someone's screen without a visible signal is a trust problem,
+not a UI problem.
 
-O histórico distingue o que foi **falado** do que foi **digitado**, e o painel de Logs registra os
-dois na mesma linha do tempo, do lado de quem falou.
+History distinguishes what was **spoken** from what was **typed**, and the Logs panel records both on the same
+timeline, on the side of whoever said it.
 
 </details>
 
 <details>
-<summary><b>🧠 LLM, provedores e privacidade</b></summary>
+<summary><b>🧠 LLM, providers and privacy</b></summary>
 
 <br/>
 
-Loop de ferramentas em Rust sobre `rig-core` (`modules/brain/`).
-A aprovação tem escopo **por ação**: um "sim" a um `user_profile:get` não autoriza um
+Tool loop in Rust on top of `rig-core` (`modules/brain/`).
+Approval is scoped **per action**: a "yes" to a `user_profile:get` does not authorize a
 `user_profile:forget`.
 
-| Provedor              | Uso                                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------------------- |
-| **Ollama**            | padrão local                                                                                        |
-| **OpenRouter**        | carimbado com `zdr` / `data_collection: deny`, e **recusado** se o corpo não puder ser inspecionado |
-| **Google**            | chat e `gemini-embedding-001`                                                                       |
-| **OpenAI-compatible** | qualquer endpoint                                                                                   |
+| Provider              | Use                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Ollama**            | local default                                                                                          |
+| **OpenRouter**        | stamped with `zdr` / `data_collection: deny`, and **refused** if the body cannot be inspected          |
+| **Google**            | chat and `gemini-embedding-001`                                                                        |
+| **OpenAI-compatible** | any endpoint                                                                                           |
 
-Embeddings locais com `nomic-embed-text`.
+Local embeddings with `nomic-embed-text`.
 
-O `mcp.json` lido em runtime é o de `<userData>/Mika/plugins/mika.mcp/mcp.json` — **não** o
-`mcp.json` da raiz do repositório, que é configuração de ferramenta de desenvolvimento. Com o
-**modo offline** ligado os servidores MCP não sobem: são processos externos com rede própria, fora do
-funil onde a chave é aplicada.
+The `mcp.json` read at runtime is `<userData>/Mika/plugins/mika.mcp/mcp.json` — **not** the
+`mcp.json` at the repository root, which is a development-tool config. With **offline mode** on, MCP servers
+do not start: they are external processes with their own network, outside the funnel where the key is applied.
 
 </details>
 
 <details>
-<summary><b>🎭 Avatar: Live2D e VRM</b></summary>
+<summary><b>🎭 Avatar: Live2D and VRM</b></summary>
 
 <br/>
 
-Dois backends de renderização, escolhidos pela extensão do modelo. Os dois implementam o mesmo
-contrato `AvatarEngine`, e diferença de capacidade é declarada, não silenciada — hoje só o Live2D
-tem rig de braços. Ver [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
+Two rendering backends, chosen by the model file extension. Both implement the same `AvatarEngine`
+contract, and capability differences are declared, not silenced — today only Live2D has an arm rig. See
+[`specs/12-avatar-render.md`](specs/12-avatar-render.md).
 
-O lip-sync vem do **áudio real** do TTS (RMS + formantes), não de fonemas do texto.
+Lip-sync comes from the **real TTS audio** (RMS + formants), not from text phonemes.
 
-O avatar padrão é o VRM próprio da Mika, o único que vai dentro do instalador. As texturas embutidas
-no `.vrm` são carregadas por `<img>`, e não por `fetch`: na origem `file://` o Chromium recusa
-`fetch('blob:…')` e o modelo carregaria sem textura.
+The default avatar is Mika's own VRM, the only one shipped inside the installer. Textures embedded in the
+`.vrm` are loaded through `<img>`, not `fetch`: on the `file://` origin Chromium refuses `fetch('blob:…')`
+and the model would load without textures.
 
 > [!NOTE]
-> O instalador embarca só o VRM próprio da Mika. Os modelos Live2D são amostras de terceiros sob a
-> Live2D Free Material License e **não** são distribuídos — ver [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md).
+> The installer ships only Mika's own VRM. Live2D models are third-party samples under the Live2D Free
+> Material License and are **not** distributed — see [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md).
 
 </details>
 
-## 📸 Telas
+## 📸 Screens
 
-Capturas do app real (binário Tauri com a feature `e2e`, LLM dublê e perfil isolado), geradas pela
-suíte Playwright em Linux. Os textos das falas vêm do LLM dublê dos testes, não de um modelo de verdade.
+Captures from the real app (Tauri binary with the `e2e` feature, a stub LLM and an isolated profile), generated
+by the Playwright suite on Linux. The spoken lines come from the test stub LLM, not from a real model.
 
-### 🧍 Avatar, chat e comandos
+### 🧍 Avatar, chat and commands
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/ouvindo.png" alt="Microfone aberto com o selo Ouvindo você" height="300" /><br/><sub>Ouvindo você (STT)</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/pensando.png" alt="Sinais de atividade: pensando e consultando memória" height="300" /><br/><sub>Sinais de atividade e humor</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/efeito-matrix.png" alt="Efeito Matrix ativo com o chip do efeito" height="300" /><br/><sub>Efeitos de tela (/matrix)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/avatar.png" alt="Mika's VRM avatar on the desktop" height="300" /><br/><sub>VRM avatar on the desktop</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/chat.png" alt="Chat open over the avatar with quick actions" height="300" /><br/><sub>Chat with quick actions</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/ouvindo.png" alt="Microphone open with the Listening to you badge" height="300" /><br/><sub>Listening to you (STT)</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/chat-comandos.png" alt="Composer com sugestão de comando /help" height="300" /><br/><sub>Comandos com barra</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/paleta-de-comandos.png" alt="Paleta de comandos e ferramentas aberta" height="300" /><br/><sub>Paleta de comandos (Ctrl+K)</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/menu-de-contexto.png" alt="Menu de contexto do avatar" height="300" /><br/><sub>Menu de contexto</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/pensando.png" alt="Activity signals: thinking and querying memory" height="300" /><br/><sub>Activity signals and mood</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/efeito-matrix.png" alt="Matrix effect active with the effect chip" height="300" /><br/><sub>Screen effects (/matrix)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/chat-comandos.png" alt="Composer with a /help command suggestion" height="300" /><br/><sub>Slash commands</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/historico.png" alt="Painel de histórico de conversas" height="300" /><br/><sub>Histórico de conversas</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/features/resumo-diario.png" alt="Cartões de resumo do dia no dock de borda" height="300" /><br/><sub>Resumo diário no dock</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/features/resumo-diario-passageiro.png" alt="Resumo do dia só com estatísticas no modo passageiro" height="300" /><br/><sub>Resumo no modo passageiro</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/paleta-de-comandos.png" alt="Command and tool palette open" height="300" /><br/><sub>Command palette (Ctrl+K)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/menu-de-contexto.png" alt="Avatar context menu" height="300" /><br/><sub>Context menu</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/historico.png" alt="Conversation history panel" height="300" /><br/><sub>Conversation history</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/features/resumo-diario.png" alt="Daily recap cards in the edge dock" height="300" /><br/><sub>Daily recap in the dock</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/features/resumo-diario-passageiro.png" alt="Daily recap with statistics only in passenger mode" height="300" /><br/><sub>Recap in passenger mode</sub></td>
+    <td align="center" width="33%"></td>
   </tr>
 </table>
 
-### 🆕 Funcionalidades recentes
+### 🆕 Recent features
 
-| Funcionalidade | Tela |
+| Feature | Screen |
 | --- | --- |
-| **Controle do PC por voz e mouse** — permissão explícita, cursor visível, aprovação por ação e parada de emergência | <img src="docs/screenshots/readme/features/controle-do-pc.png" alt="Configurações do controle do computador com as proteções" width="480" /> |
-| **Painel de memória** — ver, buscar, editar e apagar o que ela lembra | <img src="docs/screenshots/readme/features/painel-memoria.png" alt="Painel de memória com fatos aprendidos editáveis" width="480" /> |
-| **Painel de memória no modo passageiro** — só leitura e apagar | <img src="docs/screenshots/readme/features/painel-memoria-passageiro.png" alt="Painel de memória travado no modo passageiro" width="480" /> |
-| **Co-piloto de jogo** — avisos de perigo e de item perdido durante a partida | <img src="docs/screenshots/readme/features/co-piloto-de-jogo.png" alt="Gamer Companion com o modo co-piloto ligado" width="480" /> |
-| **Reações em tempo real** — comenta o vídeo, a live ou a música em foco | <img src="docs/screenshots/readme/features/reacao-tempo-real.png" alt="Cartão Assistindo no dock de borda" width="480" /> |
+| **PC control by voice and mouse** — explicit permission, visible cursor, approval per action and an emergency stop | <img src="docs/screenshots/readme/features/controle-do-pc.png" alt="Computer control settings with the safeguards" width="480" /> |
+| **Memory panel** — view, search, edit and delete what she remembers | <img src="docs/screenshots/readme/features/painel-memoria.png" alt="Memory panel with editable learned facts" width="480" /> |
+| **Memory panel in passenger mode** — read-only plus delete | <img src="docs/screenshots/readme/features/painel-memoria-passageiro.png" alt="Memory panel locked in passenger mode" width="480" /> |
+| **Game co-pilot** — danger and missed-item warnings during a match | <img src="docs/screenshots/readme/features/co-piloto-de-jogo.png" alt="Gamer Companion with co-pilot mode on" width="480" /> |
+| **Real-time reactions** — comments on the focused video, live stream or music | <img src="docs/screenshots/readme/features/reacao-tempo-real.png" alt="Watching card in the edge dock" width="480" /> |
 
-### 🪟 Widgets flutuantes
+### 🪟 Floating widgets
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/features/widget-hud-jogo.png" alt="Widget HUD do jogo" height="220" /><br/><sub>HUD do jogo</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/features/widget-mini-games.png" alt="Widget de mini games" height="220" /><br/><sub>Mini games (Truco, Pong, Velha…)</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/features/widget-catalogo-pessoas.png" alt="Widget do catálogo de pessoas" height="220" /><br/><sub>Catálogo de pessoas</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/features/widget-hud-jogo.png" alt="Game HUD widget" height="220" /><br/><sub>Game HUD</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/features/widget-mini-games.png" alt="Mini games widget" height="220" /><br/><sub>Mini games (Truco, Pong, Tic-tac-toe…)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/features/widget-catalogo-pessoas.png" alt="People catalog widget" height="220" /><br/><sub>People catalog</sub></td>
   </tr>
 </table>
 
 <details>
-<summary><b>🧭 Primeiro uso: assistente de configuração (9 etapas)</b></summary>
+<summary><b>🧭 First run: the setup wizard (9 steps)</b></summary>
 
 <br/>
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/01-language.png" alt="Etapa 1: idioma" height="200" /><br/><sub>1. Idioma</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/02-avatar.png" alt="Etapa 2: avatar" height="200" /><br/><sub>2. Avatar</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/03-llm.png" alt="Etapa 3: LLM" height="200" /><br/><sub>3. LLM</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/01-language.png" alt="Step 1: language" height="200" /><br/><sub>1. Language</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/02-avatar.png" alt="Step 2: avatar" height="200" /><br/><sub>2. Avatar</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/03-llm.png" alt="Step 3: LLM" height="200" /><br/><sub>3. LLM</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/04-tts.png" alt="Etapa 4: voz" height="200" /><br/><sub>4. Voz (TTS)</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/05-stt.png" alt="Etapa 5: escuta" height="200" /><br/><sub>5. Escuta (STT)</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/06-embedding.png" alt="Etapa 6: embeddings" height="200" /><br/><sub>6. Embeddings</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/04-tts.png" alt="Step 4: voice" height="200" /><br/><sub>4. Voice (TTS)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/05-stt.png" alt="Step 5: listening" height="200" /><br/><sub>5. Listening (STT)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/06-embedding.png" alt="Step 6: embeddings" height="200" /><br/><sub>6. Embeddings</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/07-privacy.png" alt="Etapa 7: privacidade" height="200" /><br/><sub>7. Privacidade</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/08-identity.png" alt="Etapa 8: identidade" height="200" /><br/><sub>8. Identidade</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/09-done.png" alt="Setup concluído" height="200" /><br/><sub>Pronto</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/07-privacy.png" alt="Step 7: privacy" height="200" /><br/><sub>7. Privacy</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/08-identity.png" alt="Step 8: identity" height="200" /><br/><sub>8. Identity</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/wizard/09-done.png" alt="Setup complete" height="200" /><br/><sub>Done</sub></td>
   </tr>
 </table>
 
 </details>
 
 <details>
-<summary><b>⚙️ Configurações: todas as abas</b></summary>
+<summary><b>⚙️ Settings: every tab</b></summary>
 
 <br/>
 
@@ -193,276 +203,312 @@ suíte Playwright em Linux. Os textos das falas vêm do LLM dublê dos testes, n
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-personagem.png" alt="Configurações: Mika › Personagem" width="100%" /><br/><sub>Personagem</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-skin.png" alt="Configurações: Mika › Skin" width="100%" /><br/><sub>Skin</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-personagem.png" alt="Settings: Mika › Character" width="100%" /><br/><sub>Character</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-skin.png" alt="Settings: Mika › Skin" width="100%" /><br/><sub>Skin</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-humor-e-afinidade.png" alt="Configurações: Mika › Humor e afinidade" width="100%" /><br/><sub>Humor e afinidade</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-usuario.png" alt="Configurações: Mika › Usuário" width="100%" /><br/><sub>Usuário</sub></td>
-  </tr>
-</table>
-
-**Cognição**
-
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-nucleo-llm.png" alt="Configurações: Cognição › Núcleo LLM" width="100%" /><br/><sub>Núcleo LLM</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-embeddings.png" alt="Configurações: Cognição › Embeddings" width="100%" /><br/><sub>Embeddings</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-memoria.png" alt="Configurações: Cognição › Memória" width="100%" /><br/><sub>Memória</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-visao.png" alt="Configurações: Cognição › Visão" width="100%" /><br/><sub>Visão</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-prompts.png" alt="Configurações: Cognição › Prompts" width="100%" /><br/><sub>Prompts</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-humor-e-afinidade.png" alt="Settings: Mika › Mood and affinity" width="100%" /><br/><sub>Mood and affinity</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/00-mika-usuario.png" alt="Settings: Mika › User" width="100%" /><br/><sub>User</sub></td>
   </tr>
 </table>
 
-**Voz**
+**Cognition**
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/02-voz-fala-tts.png" alt="Configurações: Voz › Fala (TTS)" width="100%" /><br/><sub>Fala (TTS)</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/02-voz-escuta-stt.png" alt="Configurações: Voz › Escuta (STT)" width="100%" /><br/><sub>Escuta (STT)</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-nucleo-llm.png" alt="Settings: Cognition › LLM core" width="100%" /><br/><sub>LLM core</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-embeddings.png" alt="Settings: Cognition › Embeddings" width="100%" /><br/><sub>Embeddings</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/02-voz-dispositivos-de-audio.png" alt="Configurações: Voz › Dispositivos de áudio" width="100%" /><br/><sub>Dispositivos de áudio</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-memoria.png" alt="Settings: Cognition › Memory" width="100%" /><br/><sub>Memory</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-visao.png" alt="Settings: Cognition › Vision" width="100%" /><br/><sub>Vision</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/01-cognicao-prompts.png" alt="Settings: Cognition › Prompts" width="100%" /><br/><sub>Prompts</sub></td>
   </tr>
 </table>
 
-**Interação**
+**Voice**
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/03-interacao-gamer-companion.png" alt="Configurações: Interação › Gamer Companion" width="100%" /><br/><sub>Gamer Companion</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/03-interacao-catalogo-de-pessoas.png" alt="Configurações: Interação › Catálogo de pessoas" width="100%" /><br/><sub>Catálogo de pessoas</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/02-voz-fala-tts.png" alt="Settings: Voice › Speech (TTS)" width="100%" /><br/><sub>Speech (TTS)</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/02-voz-escuta-stt.png" alt="Settings: Voice › Listening (STT)" width="100%" /><br/><sub>Listening (STT)</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/02-voz-dispositivos-de-audio.png" alt="Settings: Voice › Audio devices" width="100%" /><br/><sub>Audio devices</sub></td>
   </tr>
 </table>
 
-**Ferramentas**
+**Interaction**
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-catalogo.png" alt="Configurações: Ferramentas › Catálogo de ferramentas" width="100%" /><br/><sub>Catálogo de ferramentas</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-controle-do-computador.png" alt="Configurações: Ferramentas › Controle do computador" width="100%" /><br/><sub>Controle do computador</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-navegador.png" alt="Configurações: Ferramentas › Navegador" width="100%" /><br/><sub>Navegador</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-lembretes.png" alt="Configurações: Ferramentas › Lembretes" width="100%" /><br/><sub>Lembretes</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-mcp.png" alt="Configurações: Ferramentas › MCP" width="100%" /><br/><sub>MCP</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/03-interacao-gamer-companion.png" alt="Settings: Interaction › Gamer Companion" width="100%" /><br/><sub>Gamer Companion</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/03-interacao-catalogo-de-pessoas.png" alt="Settings: Interaction › People catalog" width="100%" /><br/><sub>People catalog</sub></td>
   </tr>
 </table>
 
-**Conta**
+**Tools**
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/05-conta-credenciais.png" alt="Configurações: Conta › Credenciais" width="100%" /><br/><sub>Credenciais</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/05-conta-privacidade.png" alt="Configurações: Conta › Privacidade" width="100%" /><br/><sub>Privacidade</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-catalogo.png" alt="Settings: Tools › Tool catalog" width="100%" /><br/><sub>Tool catalog</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-controle-do-computador.png" alt="Settings: Tools › Computer control" width="100%" /><br/><sub>Computer control</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/05-conta-backup.png" alt="Configurações: Conta › Backup" width="100%" /><br/><sub>Backup</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-navegador.png" alt="Settings: Tools › Browser" width="100%" /><br/><sub>Browser</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-lembretes.png" alt="Settings: Tools › Reminders" width="100%" /><br/><sub>Reminders</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-mcp.png" alt="Settings: Tools › MCP" width="100%" /><br/><sub>MCP</sub></td>
   </tr>
 </table>
 
-**Sistema**
+**Account**
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-resumo.png" alt="Configurações: Sistema › Resumo" width="100%" /><br/><sub>Resumo</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-modulos.png" alt="Configurações: Sistema › Módulos" width="100%" /><br/><sub>Módulos</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/05-conta-credenciais.png" alt="Settings: Account › Credentials" width="100%" /><br/><sub>Credentials</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/05-conta-privacidade.png" alt="Settings: Account › Privacy" width="100%" /><br/><sub>Privacy</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-diagnostico.png" alt="Configurações: Sistema › Diagnóstico" width="100%" /><br/><sub>Diagnóstico</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-logs.png" alt="Configurações: Sistema › Logs" width="100%" /><br/><sub>Logs</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/05-conta-backup.png" alt="Settings: Account › Backup" width="100%" /><br/><sub>Backup</sub></td>
+  </tr>
+</table>
+
+**System**
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-resumo.png" alt="Settings: System › Summary" width="100%" /><br/><sub>Summary</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-modulos.png" alt="Settings: System › Modules" width="100%" /><br/><sub>Modules</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-atualizacoes.png" alt="Configurações: Sistema › Atualizações" width="100%" /><br/><sub>Atualizações</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-sobre-e-licencas.png" alt="Configurações: Sistema › Sobre e licenças" width="100%" /><br/><sub>Sobre e licenças</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-diagnostico.png" alt="Settings: System › Diagnostics" width="100%" /><br/><sub>Diagnostics</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-logs.png" alt="Settings: System › Logs" width="100%" /><br/><sub>Logs</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-atualizacoes.png" alt="Settings: System › Updates" width="100%" /><br/><sub>Updates</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/06-sistema-sobre-e-licencas.png" alt="Settings: System › About and licenses" width="100%" /><br/><sub>About and licenses</sub></td>
   </tr>
 </table>
 
 </details>
 
-## 🧩 Arquitetura
+## ⬇️ Download
 
-Não há separação entre API e frontend, nem plugins externos, nem pacote por capacidade. O app é um
-só; cada capacidade é uma pasta nomeada pelo **contexto** que cobre. Onde ela mora é decidido pelo
-ciclo de boot, não por gosto — detalhe em [`specs/01-architecture.md`](specs/01-architecture.md).
+Installers are published on [GitHub Releases](https://github.com/juninmd/mika/releases/latest). The current
+release is **v0.32.34** (2026-12-05).
+
+| Platform | Package |
+| --- | --- |
+| **Windows x64** | [NSIS installer](https://github.com/juninmd/mika/releases/latest) (`Mika_0.32.34_x64-setup.exe`) |
+| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest) (`Mika_0.32.34_amd64.AppImage`) |
+
+Both packages ship with a `.sig` signature, and `latest.json` feeds the Tauri updater. The Steam build is a
+separate channel — see [`steam/README.md`](steam/README.md).
+
+> [!NOTE]
+> The release workflow is also written for a macOS arm64 dmg, but it is not available in the current GitHub
+> Release.
+
+## 🧩 Architecture
+
+There is no API/frontend split, no external plugins, and no per-capability package. The app is a single
+piece; each capability is a folder named after the **context** it covers. Where it lives is decided by the
+boot cycle, not by taste — details in [`specs/01-architecture.md`](specs/01-architecture.md).
 
 ```mermaid
 flowchart LR
   subgraph R[WebView]
-    UI[UI React + avatar]
-    B[window.electronAPI<br/>ponte invoke/listen]
+    UI[React UI + avatar]
+    B[window.electronAPI<br/>invoke/listen bridge]
   end
   subgraph T[Tauri · Rust]
-    C[Núcleo<br/>brain · chat · llm · memory<br/>voice · vision · browser · inference]
+    C[Core<br/>brain · chat · llm · memory<br/>voice · vision · browser · inference]
     F[Features<br/>character · gamer · mcp<br/>mood · privacy · scheduler · ...]
     E((EventBus))
   end
-  UI --> B -- IPC tipado --> C
+  UI --> B -- typed IPC --> C
   C <--> E <--> F
 ```
 
 ```
-apps/desktop/src-tauri/src/modules/   backend Rust: núcleo + features/<contexto>
-apps/desktop/src/features/<contexto>/ UI de cada feature (renderer/)
-apps/desktop/src/renderer/            a UI e a ponte (bridge/)
-packages/sdk/                         contratos de IPC, tipos e i18n compartilhados
-packages/sdk-ui/                      componentes e hooks React compartilhados
+apps/desktop/src-tauri/src/modules/   Rust backend: core + features/<context>
+apps/desktop/src/features/<context>/  UI for each feature (renderer/)
+apps/desktop/src/renderer/            the UI and the bridge (bridge/)
+packages/sdk/                         shared IPC contracts, types and i18n
+packages/sdk-ui/                      shared React components and hooks
 ```
 
-**Núcleo** (`modules/`): `brain`, `browser`, `chat`, `inference`, `llm`, `memory`, `telemetry`,
+**Core** (`modules/`): `brain`, `browser`, `chat`, `inference`, `llm`, `memory`, `telemetry`,
 `vision`, `voice`. **Features** (`modules/features/`): `character`, `code_runner`, `computer_use`, `desktop`, `gamer`, `mcp`, `mood`,
 `person_catalog`, `privacy`, `scheduler`, `user`.
 
 > [!IMPORTANT]
-> **O roster é a governança.** Nada carrega por descoberta automática. No backend (Rust), uma
-> feature existe porque alguém escreveu `pub mod <feature>;` à mão em
+> **The roster is the governance.** Nothing loads by automatic discovery. In the Rust backend, a
+> feature exists because someone wrote `pub mod <feature>;` by hand in
 > [`apps/desktop/src-tauri/src/modules/features/mod.rs`](apps/desktop/src-tauri/src/modules/features/mod.rs)
-> — pasta sem registro é erro de compilação, não gate. Se tiver UI tardia, ela também precisa estar em
+> — a folder without registration is a compile error, not a gate. If it has late UI, it must also be in
 > [`apps/desktop/src/renderer/src/lib/feature-ui-registry.ts`](apps/desktop/src/renderer/src/lib/feature-ui-registry.ts).
-> `pnpm check:topology` quebra se pasta e roster de UI divergirem: o catálogo anterior, derivado do
-> `package.json`, deixou **8 capacidades dormentes sem nenhum erro ou log**.
+> `pnpm check:topology` fails if a folder and the UI roster diverge: the previous catalog, derived from
+> `package.json`, left **8 capabilities dormant with no error or log**.
 
-Feature nova: pasta em `apps/desktop/src-tauri/src/modules/features/<contexto>/` + `pub mod` no roster; UI, se houver, em `apps/desktop/src/features/<contexto>/renderer/`.
+New feature: a folder in `apps/desktop/src-tauri/src/modules/features/<context>/` + `pub mod` in the roster; UI, if any, in `apps/desktop/src/features/<context>/renderer/`.
 
-## 🚀 Começando
+## 🚀 Quick start
 
-**Requisitos:** Rust estável ≥ 1.100.1 (o `rust-version` do manifesto; `pnpm setup:check` avisa se estiver abaixo) + [pré-requisitos do Tauri 2](https://tauri.app/start/prerequisites/); Node.js `^26.14.0` e pnpm ≥ 12 só para o build do renderer e os gates.
+**Requirements:** Rust stable ≥ 1.100.1 (the manifest's `rust-version`; `pnpm setup:check` warns if you are
+below it) + [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/); Node.js `^26.14.0` and pnpm ≥ 12
+only for the renderer build and the gates.
 
 ```bash
 pnpm install
-pnpm setup:check   # confere Node, Rust e (Linux) as bibliotecas do Tauri antes do primeiro build
+pnpm setup:check   # checks Node, Rust and (on Linux) the Tauri libraries before the first build
 pnpm dev
 ```
 
-Chaves de LLM: o app **não lê `.env`** — salve em Configurações › LLM (o wizard de primeiro uso já guia
-isso) ou exporte `GOOGLE_API_KEY` / `OPENROUTER_API_KEY` / `OLLAMA_BASE_URL` no shell ([`.env.example`](.env.example)).
+LLM keys: the app **does not read `.env`** — save them in Settings › LLM (the first-run wizard guides you
+through it) or export `GOOGLE_API_KEY` / `OPENROUTER_API_KEY` / `OLLAMA_BASE_URL` in your shell ([`.env.example`](.env.example)).
 
-| Comando            | O que faz                                                                   |
-| ------------------ | --------------------------------------------------------------------------- |
-| `pnpm setup:check` | Diagnostica pré-requisitos faltando (Node, Rust, libs do Tauri no Linux)    |
-| `pnpm dev`         | Sobe o app em modo desenvolvimento                                          |
-| `pnpm lint`        | Biome                                                                       |
-| `pnpm gates`       | Bateria de gates de invariante (termina em `test:rust`)                     |
-| `pnpm test:rust`   | Testes do shell Tauri, inclusive os de contrato que leem o fonte TypeScript |
-| `pnpm typecheck`   | Typecheck estrito em todos os workspaces                                    |
-| `pnpm test:unit`   | Unidade e contrato (Vitest)                                                 |
-| `pnpm test`        | E2E (Playwright)                                                            |
-| `pnpm build`       | Build de produção                                                           |
+## 🛠️ Building from source
+
+| Command            | What it does                                                                 |
+| ------------------ | ---------------------------------------------------------------------------- |
+| `pnpm setup:check` | Diagnoses missing prerequisites (Node, Rust, Tauri libs on Linux)              |
+| `pnpm dev`         | Starts the app in development mode                                           |
+| `pnpm lint`        | Biome                                                                        |
+| `pnpm gates`       | Invariant gate suite (ends with `test:rust`)                                 |
+| `pnpm test:rust`   | Tauri shell tests, including contract tests that read TypeScript source      |
+| `pnpm typecheck`   | Strict typecheck across every workspace                                      |
+| `pnpm test:unit`   | Unit and contract tests (Vitest)                                             |
+| `pnpm test`        | E2E (Playwright)                                                             |
+| `pnpm build`       | Production build of prompts and renderer                                     |
+
+Native installer: `pnpm --filter @mika/desktop tauri:build`. It requires the Rust toolchain and the Tauri
+system dependencies listed above.
 
 ### 📦 Releases
 
-Todo push na `main` vira uma tag `vX.Y.Z` e duas entregas de canais que nunca se misturam — ver
-[`.github/workflows/release.yml`](.github/workflows/release.yml) e [`steam/README.md`](steam/README.md):
+Every push to `main` becomes a `vX.Y.Z` tag and two channel deliveries that never mix — see
+[`.github/workflows/release.yml`](.github/workflows/release.yml) and [`steam/README.md`](steam/README.md):
 
-- **direct (GitHub):** instalador NSIS (`Mika_X.Y.Z_x64-setup.exe`), AppImage (Linux x86_64) e dmg
-  (macOS arm64), cada um com a assinatura `.sig`, e o `latest.json` que o `tauri-plugin-updater` lê
-  para o auto-update. Só publica com `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_UPDATER_PUBKEY`.
-- **Steam:** build `--features steam` (sem o updater do Tauri), enviada com `steamcmd` ao branch `beta`;
-  quem atualiza é o cliente Steam. `default` (produção) só por dispatch manual com confirmação.
+- **direct (GitHub):** Windows x64 NSIS installer (`Mika_X.Y.Z_x64-setup.exe`), Linux x86_64 AppImage, each
+  with its `.sig` signature, plus `latest.json` for the `tauri-plugin-updater` auto-update. It only publishes
+  with `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_UPDATER_PUBKEY`.
+- **Steam:** a `--features steam` build (without the Tauri updater), uploaded with `steamcmd` to the `beta`
+  branch; the Steam client handles updates. `default` (production) only by manual dispatch with confirmation.
 
-A versão sai dos commits convencionais desde a última tag: `feat` sobe o minor, `!`/`BREAKING CHANGE`
-sobe o major (o minor antes do 1.0), o resto sobe o patch. `[skip ci]` na mensagem do commit pula a
-release. Pull requests passam por [`ci.yml`](.github/workflows/ci.yml) (lint, gates, tipos, unidade e
-`cargo check` nos três sistemas); [`audit.yml`](.github/workflows/audit.yml) roda toda semana
-(`cargo deny`, `pnpm audit`, gitleaks).
+The version comes from conventional commits since the last tag: `feat` raises the minor, `!`/`BREAKING CHANGE`
+raises the major (minor before 1.0), everything else raises the patch. `[skip ci]` in the commit message skips
+the release. Pull requests go through [`ci.yml`](.github/workflows/ci.yml) (lint, gates, types, unit tests and
+`cargo check` on all three systems); [`audit.yml`](.github/workflows/audit.yml) runs weekly (`cargo deny`,
+`pnpm audit`, gitleaks).
 
-### ⌨️ Atalhos globais
+### ⌨️ Global shortcuts
 
-| Atalho                                                                                       | Ação                              |
-| -------------------------------------------------------------------------------------------- | --------------------------------- |
-| <kbd>F9</kbd>                                                                                | Liga/desliga o microfone          |
-| <kbd>Ctrl</kbd>+<kbd>Space</kbd> / <kbd>Cmd</kbd>+<kbd>Space</kbd>                           | Liga/desliga a captura de teclado |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | Mostra/oculta a janela principal  |
+| Shortcut                                                                                     | Action                          |
+| -------------------------------------------------------------------------------------------- | ------------------------------- |
+| <kbd>F9</kbd>                                                                                | Toggle the microphone           |
+| <kbd>Ctrl</kbd>+<kbd>Space</kbd> / <kbd>Cmd</kbd>+<kbd>Space</kbd>                           | Toggle keyboard capture         |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | Show/hide the main window       |
 
-Registrados em [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs);
-funcionam sem foco na janela.
+Registered in [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs); they work
+without window focus.
 
-## ✅ Qualidade
+## ✅ Quality
 
 ```bash
 pnpm lint && pnpm gates && pnpm typecheck && pnpm test:unit && pnpm build && pnpm test
 ```
 
 > [!TIP]
-> Mudou UI? Abra os PNGs em `apps/desktop/e2e/screenshots/`. **Gate verde não prova tela.**
+> Changed UI? Open the PNGs in `apps/desktop/e2e/screenshots/`. **A green gate does not prove the screen.**
 
-Cada gate responde **uma** pergunta sobre a árvore e sai 1 se a resposta for errada. Todos existem
-porque a classe de defeito que eles pegam já aconteceu aqui — a história de cada um está no
-cabeçalho do próprio script, em [`scripts/checks/`](scripts/checks).
+Each gate answers **one** question about the tree and exits 1 if the answer is wrong. They all exist because
+the class of defect they catch already happened here — the story of each one is in the header of its own
+script, in [`scripts/checks/`](scripts/checks).
 
 <details>
-<summary><b>Os gates de <code>pnpm gates</code></b></summary>
+<summary><b>The gates in <code>pnpm gates</code></b></summary>
 
 <br/>
 
-| Gate                               | Pergunta                                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check:topology`                   | roster e pastas de feature divergem?                                                                                                              |
-| `check:file-naming`                | nome de arquivo fora do padrão (`index.<x>.ts`, PascalCase sem JSX)?                                                                              |
-| `check:renderer`                   | o renderer importa Node, o entrypoint `@mika/sdk`, ou pega a ponte no objeto global?                                                              |
-| `check:boundaries`                 | algum módulo alcança o interior de outro? o núcleo enxerga uma feature?                                                                           |
-| `check:events`                     | evento emitido tem ouvinte, e ouvinte tem emissor?                                                                                                |
-| `check:event-literals`             | evento endereçado por string crua em vez da constante?                                                                                            |
-| `check:doc-paths`                  | caminho citado numa doc existe?                                                                                                                   |
-| `check:log-discipline`             | `console.*` no código de produção em vez do logger?                                                                                               |
-| `check:dead-deps`                  | dependência declarada que ninguém importa?                                                                                                        |
-| `check:dormant-modules`            | módulo cujo único importador é o próprio teste?                                                                                                   |
-| `check:config-keys`                | chave de configuração que ninguém lê nem escreve?                                                                                                 |
-| `check:pinned-downloads`           | download de modelo apontando para `master`/`main` em vez de commit fixo?                                                                          |
-| `check:external-http-logged`       | saída de rede fora do funil observado, por `fetch` ou por processo filho?                                                                         |
-| `check:privacy-chokepoint`         | redação de PII ou autorização de rede feita pelo chamador em vez da nascente?                                                                     |
-| `check:avatar-parity`              | os dois backends de avatar implementam o contrato inteiro?                                                                                        |
-| `check:packaged-assets`            | asset de terceiro entrando no instalador?                                                                                                         |
-| `check:no-hardcoded-speech`        | fala da Mika escrita à mão em vez de gerada por LLM?                                                                                              |
-| `check:module-manifest`            | a fronteira declarada no `*.module.ts` é a real? o contrato congelado mudou?                                                                      |
-| `check:module-ownership`           | arquivo de produção que nenhum módulo possui, e portanto nenhuma homologação cobre?                                                               |
-| `check:prompt-files`               | todo `loadPrompt('x')` tem um `x.md`, e todo `prompts/` entra no bundle?                                                                          |
-| `test:rust` › `tool_coverage_gate` | tool no catálogo do LLM que nenhum teste chama?                                                                                                   |
-| `check:test-reach`                 | a suíte de unidade alcança menos arquivos do que alcançava?                                                                                       |
-| `check:homologation-freshness`     | a homologação guardada pertence ao artefato de hoje? há módulo nunca homologado?                                                                  |
-| `check:settings-nav`               | aba de settings que nenhuma seção do rail alcança?                                                                                                |
-| `check:ui-controls`                | controle de formulário cru fora do design system?                                                                                                 |
-| `check:dead-ui`                    | peça de UI React que ninguém importa?                                                                                                             |
-| `check:tauri-shell-actions`        | ação de shell pedida pelo renderer que o Rust não atende — ou braço no Rust sem chamador?                                                         |
-| `check:versions`                   | `package.json`, `apps/desktop/package.json` e `Cargo.toml` com versões diferentes?                                                                |
-| `check:expression-parity`          | os dois backends de avatar divergem nas expressões?                                                                                               |
-| `check:external-links`             | link externo na UI fora do `open-external` (o webview descarta `target="_blank"` em silêncio)?                                                    |
-| `check:ui-style`                   | fonte abaixo do piso de legibilidade, cor crua fora do tema?                                                                                      |
-| `check:ui-i18n`                    | texto de UI escrito no código em vez de `t()`?                                                                                                    |
-| `check:i18n-orphans`               | chave de i18n que nenhum código cita?                                                                                                             |
-| `check:rust-logger`                | `log::*!` no shell sem logger registrado (a macro vira no-op)?                                                                                    |
-| `check:tauri-custom-protocol`      | falta a feature `custom-protocol`, ou algum empacotamento (package.json, workflows, `steam/`) usa `cargo build --release` em vez do CLI do Tauri? |
-| `check:sidecar-attrition`          | canal que ainda cai no sidecar Node (a catraca está em 0)?                                                                                        |
-| `check:rust-include-paths`         | `include_str!`/`include_bytes!` apontando para arquivo inexistente?                                                                               |
-| `check:rust-event-consumers`       | evento sem emissor ou ouvinte do lado Rust?                                                                                                       |
-| `check:config-schema-parity`       | campo de schema de config sem controle na UI?                                                                                                     |
-| `check:config-read-paths`          | leitura de config do Rust para um campo que não existe no schema?                                                                                 |
-| `check:config-ui-consumed`         | controle de settings que ninguém lê no runtime?                                                                                                   |
-| `check:license-policy`             | dependência de produção com licença proibida, ou `THIRD-PARTY-NOTICES.md` desatualizado?                                                          |
-| `check:release-docs`               | secret/variável lido pelos workflows que o `steam/README.md` não documenta, ou citado nele e lido por nenhum?                                     |
+| Gate                               | Question                                                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:topology`                   | do the roster and feature folders diverge?                                                                                                         |
+| `check:file-naming`                | does a file name break the pattern (`index.<x>.ts`, PascalCase without JSX)?                                                                        |
+| `check:renderer`                   | does the renderer import Node, the `@mika/sdk` entrypoint, or grab the bridge from the global object?                                               |
+| `check:boundaries`                 | does a module reach into another's internals? does the core see a feature?                                                                          |
+| `check:events`                     | does an emitted event have a listener, and a listener have an emitter?                                                                              |
+| `check:event-literals`             | is an event addressed by a raw string instead of the constant?                                                                                      |
+| `check:doc-paths`                  | does a path cited in a doc exist?                                                                                                                   |
+| `check:log-discipline`             | `console.*` in production code instead of the logger?                                                                                               |
+| `check:dead-deps`                  | a declared dependency that nobody imports?                                                                                                          |
+| `check:dormant-modules`            | a module whose only importer is its own test?                                                                                                       |
+| `check:config-keys`                | a config key that nobody reads or writes?                                                                                                           |
+| `check:pinned-downloads`           | a model download pointing at `master`/`main` instead of a pinned commit?                                                                            |
+| `check:external-http-logged`       | network output outside the observed funnel, through `fetch` or a child process?                                                                     |
+| `check:privacy-chokepoint`         | is PII redaction or network authorization done by the caller instead of the source?                                                                 |
+| `check:avatar-parity`              | do the two avatar backends implement the whole contract?                                                                                            |
+| `check:packaged-assets`            | is a third-party asset entering the installer?                                                                                                      |
+| `check:no-hardcoded-speech`        | is Mika's speech written by hand instead of generated by an LLM?                                                                                    |
+| `check:module-manifest`            | is the boundary declared in `*.module.ts` the real one? did the frozen contract change?                                                             |
+| `check:module-ownership`           | a production file that no module owns, and therefore no homologation covers?                                                                         |
+| `check:prompt-files`               | does every `loadPrompt('x')` have an `x.md`, and does every `prompts/` folder enter the bundle?                                                      |
+| `test:rust` › `tool_coverage_gate` | a tool in the LLM catalog that no test calls?                                                                                                       |
+| `check:test-reach`                 | does the unit suite reach fewer files than it used to?                                                                                              |
+| `check:homologation-freshness`     | does the stored homologation belong to today's artifact? is there a module never homologated?                                                        |
+| `check:settings-nav`               | a settings tab that no section of the rail reaches?                                                                                                 |
+| `check:ui-controls`                | a raw form control outside the design system?                                                                                                       |
+| `check:dead-ui`                    | a React UI piece that nobody imports?                                                                                                               |
+| `check:tauri-shell-actions`        | a shell action requested by the renderer that Rust does not handle — or a Rust arm with no caller?                                                   |
+| `check:versions`                   | do `package.json`, `apps/desktop/package.json` and `Cargo.toml` disagree on versions?                                                               |
+| `check:expression-parity`          | do the two avatar backends diverge on expressions?                                                                                                  |
+| `check:external-links`             | an external link in the UI outside `open-external` (the webview silently drops `target="_blank"`)?                                                  |
+| `check:ui-style`                   | a font below the legibility floor, or a raw color outside the theme?                                                                                |
+| `check:ui-i18n`                    | UI text written in code instead of `t()`?                                                                                                           |
+| `check:i18n-orphans`               | an i18n key that no code cites?                                                                                                                     |
+| `check:rust-logger`                | `log::*!` in the shell without a registered logger (the macro becomes a no-op)?                                                                     |
+| `check:tauri-custom-protocol`      | is the `custom-protocol` feature missing, or does some packaging (package.json, workflows, `steam/`) use `cargo build --release` instead of the Tauri CLI? |
+| `check:sidecar-attrition`          | a channel that still falls back to the Node sidecar (the ratchet is at 0)?                                                                          |
+| `check:rust-include-paths`         | does `include_str!`/`include_bytes!` point at a missing file?                                                                                       |
+| `check:rust-event-consumers`       | an event without an emitter or listener on the Rust side?                                                                                           |
+| `check:config-schema-parity`       | a config schema field without a control in the UI?                                                                                                  |
+| `check:config-read-paths`          | a Rust config read for a field that does not exist in the schema?                                                                                   |
+| `check:config-ui-consumed`         | a settings control that nobody reads at runtime?                                                                                                    |
+| `check:license-policy`             | a production dependency with a forbidden license, or a stale `THIRD-PARTY-NOTICES.md`?                                                              |
+| `check:release-docs`               | a secret/variable read by the workflows that `steam/README.md` does not document, or one cited there and read by nobody?                            |
 
 </details>
 
-## 🧭 Princípios
+## 🧭 Principles
 
-- **Nada some em silêncio.** Capacidade que não carrega é erro nomeado, não ausência.
-- **Menos linhas.** Menos código, menos bug, menos manutenção. Sem abstração prematura.
-- **Isolamento de features.** Uma capacidade mora num lugar só, com uma responsabilidade.
-- **Segurança.** Feature recebe só o que declara em `capabilities`, através do `MikaContext`.
-- **Toda fala é gerada por LLM.** Frase escrita à mão faz a companheira soar como um bot na terceira
-  vez que você a ouve.
+- **Nothing disappears silently.** A capability that fails to load is a named error, not an absence.
+- **Fewer lines.** Less code, fewer bugs, less maintenance. No premature abstraction.
+- **Feature isolation.** A capability lives in one place, with one responsibility.
+- **Security.** A feature receives only what it declares in `capabilities`, through `MikaContext`.
+- **Every spoken line is generated by an LLM.** A hand-written phrase makes the companion sound like a bot
+  the third time you hear it.
 
-## 📚 Especificações
+## 📚 Specifications
 
-O contrato do produto vive em [`specs/`](specs/README.md) — 16 documentos (00–14 e 12a), cada invariante com a
-história do incidente que o originou.
+The product contract lives in [`specs/`](specs/README.md) — 16 documents (00–14 and 12a), each invariant
+carrying the story of the incident that originated it.
+
+## 🔗 Links
+
+- [Source repository](https://github.com/juninmd/mika)
+- [Releases](https://github.com/juninmd/mika/releases/latest)
+- [License](LICENSE) — Proprietary. See [LICENSE](LICENSE). End-user terms: [EULA.md](EULA.md).
+- [Privacy policy](PRIVACY.md)
+- [Third-party notices](THIRD-PARTY-NOTICES.md) and [asset licenses](LICENSE-ASSETS.md)
+- [Specifications](specs/README.md)
+- [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/)
+- [Steam channel](steam/README.md)
+- [Launch kit](docs/launch-kit.md)
 
 <div align="center">
-<sub>Feita com carinho para quem joga, programa e conversa com a tela.</sub>
+<sub>Made with care for people who play, code and talk to the screen.</sub>
 </div>
