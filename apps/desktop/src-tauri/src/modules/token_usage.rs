@@ -19,12 +19,20 @@ static LAST_PRICE_REFRESH_MS: AtomicI64 = AtomicI64::new(0);
 static APP: OnceLock<AppHandle> = OnceLock::new();
 const PRICE_REFRESH_INTERVAL_MS: i64 = 10 * 60 * 1000;
 
+/// Pura: `(custo a somar, turnos desconhecidos)`. `None`, NaN e inf são desconhecidos — somar
+/// zero viraria um piso disfarçado de total.
+fn cost_for_turn(cost_usd: Option<f64>) -> (f64, i64) {
+    match cost_usd.filter(|c| c.is_finite()) {
+        Some(cost) => (cost, 0),
+        None => (0.0, 1),
+    }
+}
+
 /// `cost_usd: None` é preço desconhecido: conta o turno em `unknown_cost_turns` em vez de somar
 /// zero — somar zero viraria um piso disfarçado de total.
 fn record_with(conn: &Connection, prompt: u64, completion: u64, total: u64, cost_usd: Option<f64>, now_ms: i64) -> Result<(), String> {
     let total = if total == 0 { prompt + completion } else { total };
-    let cost = cost_usd.filter(|c| c.is_finite()).unwrap_or(0.0);
-    let unknown = i64::from(cost_usd.is_none());
+    let (cost, unknown) = cost_for_turn(cost_usd);
     conn.execute(
         "INSERT INTO token_usage (id, total_tokens, total_prompt_tokens, total_completion_tokens, \
             total_cost_usd, unknown_cost_turns, total_interactions, first_used_at, last_used_at) \
@@ -56,8 +64,7 @@ fn record_by_provider_with(
     now_ms: i64,
 ) -> Result<(), String> {
     let total = if total == 0 { prompt + completion } else { total };
-    let cost = cost_usd.filter(|c| c.is_finite()).unwrap_or(0.0);
-    let unknown = i64::from(cost_usd.is_none());
+    let (cost, unknown) = cost_for_turn(cost_usd);
     // Turno sem duração medida não entra na média de latência (`timed_interactions`), em vez de puxá-la para zero.
     let (duration, timed) = (duration_ms.unwrap_or(0) as i64, i64::from(duration_ms.is_some()));
     conn.execute(
@@ -211,6 +218,28 @@ mod tests {
         assert_eq!(super::super::telemetry::token_usage_get_with(&conn).unwrap()["totalCostUsd"], 0.0);
     }
 
+    /// NaN/inf não é preço: o turno precisa cair em `unknownCostTurns`, senão o total sai
+    /// subestimado sem aviso.
+    #[test]
+    fn a_non_finite_cost_is_counted_as_unknown_not_as_free() {
+        let conn = conn();
+        record_with(&conn, 1, 1, 2, Some(f64::NAN), 1).unwrap();
+        record_with(&conn, 1, 1, 2, Some(f64::INFINITY), 2).unwrap();
+        record_by_provider_with(&conn, "chat", "openrouter", "m", 1, 1, 2, Some(f64::NEG_INFINITY), None, 3).unwrap();
+        let stats = super::super::telemetry::token_usage_get_with(&conn).unwrap();
+        assert_eq!(stats["unknownCostTurns"], 2);
+        assert_eq!(provider_row_unknown(&conn, "chat", "openrouter", "m"), 1);
+    }
+
+    #[test]
+    fn cost_for_turn_maps_none_and_non_finite_to_unknown() {
+        assert_eq!(cost_for_turn(Some(0.5)), (0.5, 0));
+        assert_eq!(cost_for_turn(Some(0.0)), (0.0, 0));
+        assert_eq!(cost_for_turn(None), (0.0, 1));
+        assert_eq!(cost_for_turn(Some(f64::NAN)), (0.0, 1));
+        assert_eq!(cost_for_turn(Some(f64::INFINITY)), (0.0, 1));
+    }
+
     #[test]
     fn ollama_is_free_and_openrouter_is_priced_from_the_live_catalog_or_unknown() {
         assert_eq!(priced("ollama", "qwen3.5:4b", 1_000, 1_000), Some(0.0));
@@ -223,6 +252,15 @@ mod tests {
         assert!((cost - 0.003).abs() < 1e-12, "{cost}");
         assert_eq!(priced("openrouter", "test/no-price", 1, 1), None);
         assert_eq!(priced("google", "gemini-3.8-flash", 1, 1), None, "Google não publica preço por API");
+    }
+
+    fn provider_row_unknown(conn: &Connection, surface: &str, provider: &str, model: &str) -> i64 {
+        conn.query_row(
+            "SELECT unknown_cost_turns FROM token_usage_by_provider WHERE surface = ?1 AND provider = ?2 AND model = ?3",
+            params![surface, provider, model],
+            |row| row.get(0),
+        )
+        .unwrap()
     }
 
     fn provider_row(conn: &Connection, surface: &str, provider: &str, model: &str) -> (i64, i64) {

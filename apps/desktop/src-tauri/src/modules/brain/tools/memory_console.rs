@@ -32,6 +32,7 @@
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
+use super::web::clamped;
 use crate::modules::memory::episodic::EpisodicMemoryService;
 use crate::modules::memory::social::{AddFactInput, ForgetOutcome, ForgetUserProfileInput, SetUserProfileInput, SocialMemoryService};
 use crate::modules::tools::ToolHandler;
@@ -40,6 +41,12 @@ use crate::modules::tools::ToolHandler;
 /// que o painel de memória chama (`use-memory-console.ts`).
 pub(super) const DESCRIPTION: &str =
     "Memory console, only when the user asks to inspect or edit your memory. snapshot: overview; search_episodic {query}; facts: stored facts; add_fact {fact, subject?, predicate?}; delete_episodic {id}; delete_fact {id}; update_fact {id, fact}; set_user_name {name}; forget_user_name; forget_person {name}: erases the person everywhere; delete_relationship {id}; clear_episodic: wipes ALL episodes — explicit request only.";
+
+/// Teto do `limit` que o modelo manda: o `clamped` do `web` com o `maximum: 50` declarado no
+/// `schema()` abaixo. Sem ele, um `limit` alto despejava o grafo/episódios inteiros no contexto.
+fn limit_arg(args: &Value) -> usize {
+    clamped(args, "limit", 1, 50, 10)
+}
 
 fn now_ms() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
@@ -83,8 +90,7 @@ fn facts(social: Option<&SocialMemoryService>, args: &Value) -> Value {
     };
     let subject = args["subject"].as_str().map(str::trim).filter(|s| !s.is_empty());
     let predicate = args["predicate"].as_str().map(str::trim).filter(|s| !s.is_empty());
-    let limit = args["limit"].as_u64().unwrap_or(10) as usize;
-    match social.query_facts(subject, predicate, limit) {
+    match social.query_facts(subject, predicate, limit_arg(args)) {
         Ok(facts) => ok(json!({ "facts": facts })),
         Err(error) => fail(&format!("facts query failed: {error}"), "internal"),
     }
@@ -214,8 +220,7 @@ fn search_episodic(mem: Option<&EpisodicMemoryService>, args: &Value) -> Value {
     let query = args["query"].as_str().map(str::trim).filter(|q| !q.is_empty());
     let result = match query {
         Some(q) => {
-            let limit = args["limit"].as_u64().unwrap_or(10) as usize;
-            mem.search(q, limit)
+            mem.search(q, limit_arg(args))
         }
         None => mem.get_all(),
     };
@@ -640,5 +645,31 @@ mod tests {
         let missing = delete_episodic(Some(&svc), &json!({ "id": "ghost" }));
         assert_eq!(missing["success"], json!(false));
         assert_eq!(missing["errorCode"], json!("not_found"));
+    }
+
+    // --- teto do `limit` vindo do modelo ------------------------------------------------------
+
+    #[test]
+    fn limit_arg_clamps_the_model_limit_to_the_schema_range_with_a_default_of_ten() {
+        assert_eq!(limit_arg(&json!({})), 10, "ausente cai no default");
+        assert_eq!(limit_arg(&json!({ "limit": 1000 })), 50, "teto do schema");
+        assert_eq!(limit_arg(&json!({ "limit": 0 })), 1, "piso do schema");
+        assert_eq!(limit_arg(&json!({ "limit": 3.6 })), 4, "float arredondado, não descartado");
+    }
+
+    #[test]
+    fn search_episodic_caps_a_model_limit_so_one_call_cannot_flood_the_context() {
+        let kv = store();
+        let svc = EpisodicMemoryService::new(&kv);
+        // Palavras de duas letras distintas: tokens diferentes, então nenhuma vira quase-duplicata.
+        let letters = b"abcdefghijklmnopqrstuvwxyz";
+        for i in 0..60usize {
+            let word = format!("{}{}", letters[i / 26] as char, letters[i % 26] as char);
+            svc.store(true, &format!("rust {word}"), None, None).unwrap();
+        }
+
+        let result = search_episodic(Some(&svc), &json!({ "query": "rust", "limit": 1000 }));
+        let memories = result["data"]["memories"].as_array().unwrap();
+        assert_eq!(memories.len(), 50, "o teto do schema (50) vence o limit pedido pelo modelo");
     }
 }

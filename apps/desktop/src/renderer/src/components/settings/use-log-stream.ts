@@ -12,6 +12,7 @@ import {
   logExportHeader,
   MAX_LOGS,
   matchesFilters,
+  mergeLiveLogs,
   type StampedLog,
 } from './logs-panel-filters'
 import { configStr } from './settings-utils'
@@ -35,6 +36,8 @@ export function useLogStream({ config, onSave, t }: Options) {
 
   const containerRef = useRef<HTMLDivElement>(null)
   const pendingRef = useRef<StampedLog[]>([])
+  // Lines streamed since the last applied snapshot; merged into the next one so none are lost or doubled.
+  const liveRef = useRef<StampedLog[]>([])
   const seqRef = useRef(0)
   const loadSeqRef = useRef(0)
   const isPausedRef = useRef(isPaused)
@@ -53,7 +56,11 @@ export function useLogStream({ config, onSave, t }: Options) {
       .getRecentLogs()
       .then(({ logs: initialLogs }) => {
         if (seq !== loadSeqRef.current) return
-        setLogs(initialLogs.map((item) => ({ seq: seqRef.current++, item })).slice(-MAX_LOGS))
+        const snapshot = initialLogs.map((item) => ({ seq: seqRef.current++, item }))
+        const live = liveRef.current
+        liveRef.current = []
+        pendingRef.current = []
+        setLogs(mergeLiveLogs(snapshot, live, MAX_LOGS))
         setTotalCaptured(seqRef.current)
       })
       .catch((err: unknown) => {
@@ -73,7 +80,10 @@ export function useLogStream({ config, onSave, t }: Options) {
     const api = getElectronApi()
     return api.runtime.onLog((item) => {
       if (isPausedRef.current) return
-      pendingRef.current.push({ seq: seqRef.current++, item })
+      const entry = { seq: seqRef.current++, item }
+      pendingRef.current.push(entry)
+      liveRef.current.push(entry)
+      if (liveRef.current.length > MAX_LOGS) liveRef.current.shift()
     })
   }, [])
 
@@ -135,6 +145,7 @@ export function useLogStream({ config, onSave, t }: Options) {
 
   const clearLogs = () => {
     pendingRef.current = []
+    liveRef.current = []
     setLogs([])
     setTotalCaptured(0)
   }

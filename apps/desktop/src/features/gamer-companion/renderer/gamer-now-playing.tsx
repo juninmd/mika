@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { callPluginRpc } from '../../../renderer/src/lib/plugin-rpc'
 import { getElectronApi } from '../../../renderer/src/lib/shell-api'
+import { gameElapsedLabel } from './gamer-elapsed'
+import { useNowWhileRunning } from './use-now-while-running'
 
 const PLUGIN_ID = 'mika.gamer-companion'
 const RECENT_LIMIT = 4
@@ -57,7 +59,8 @@ export function GamerNowPlaying({
   }, [refresh])
 
   const current = snapshot?.current
-  const elapsed = current ? formatDurationMs(Date.now() - new Date(current.startTime).getTime()) : null
+  const now = useNowWhileRunning(Boolean(current))
+  const elapsed = current ? gameElapsedLabel(current.startTime, now) : null
 
   return (
     <div className="flex h-full flex-col gap-3 rounded-lg border border-border-subtle bg-surface-raise/40 p-3">

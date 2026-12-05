@@ -5,9 +5,9 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "3fea7bfa97a562fe5ea0950718c7f8f1adc2c723+dirty",
-    "tree": "c3a0a0725ea94bea",
-    "contract": "2a3b0076a75afad7",
+    "commit": "09ba155ed8f5c588378753e633fd7173cf74269c+dirty",
+    "tree": "ab0ea3da6af48f9e",
+    "contract": "5ff41545d79dfe3e",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
       "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -36,8 +36,8 @@
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "node": "v24.22.1",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
