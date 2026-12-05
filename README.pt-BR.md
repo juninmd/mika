@@ -1,6 +1,6 @@
 <div align="center">
 
-**Idioma:** [English](README.md) · [Português (Brasil)](README.pt-BR.md)
+**Idioma:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 <img src="docs/assets/mika-avatar.png" alt="Mika, avatar VRM sorrindo" width="220" />
 
