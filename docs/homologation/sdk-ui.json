@@ -5,8 +5,8 @@
     "perfil": "library"
   },
   "artefato": {
-    "commit": "aed4abdbaa053ca5cde1476cf0bd8c672d7e542f+dirty",
-    "tree": "6c7d57fc93543b98",
+    "commit": "632e0fc74672cc81a46f2901522038ac9e9c8e25+dirty",
+    "tree": "5f82d9a9e1ac045e",
     "contract": "64a30184b8675597",
     "deps": {
       "@juninmd/sonido": "^2.39.0",
@@ -20,8 +20,8 @@
   },
   "ambiente": {
     "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "node": "v24.22.1",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
@@ -52,7 +52,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "19 arquivo(s) de teste"
+      "detail": "20 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",
