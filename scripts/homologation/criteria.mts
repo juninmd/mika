@@ -22,9 +22,10 @@ export function fronteira(id: string): CriterionResult {
 }
 
 // 2. Vivo: alguém fora do módulo o referencia (inclui import dinâmico preguiçoso do roster de features).
-// Conta também referência por STRING DE CAMINHO: o preload não é importado, é apontado por
-// `preload: join(__dirname, '../preload/index.js')`. Só `import`/`from` dava vivo=falhou num módulo
-// que quatro janelas carregam — vermelho permanente que o veredito aprendeu a tolerar.
+// Conta também referência por STRING DE CAMINHO: o preload é apontado por caminho, não só importado.
+// E import de EFEITO COLATERAL (`import '../bridge/index'` em tauri-bridge-entry.ts, sem `from` nem
+// parênteses) também é referência: sem cobri-lo, `preload` dava vivo=falhou mesmo com o entrypoint
+// que instala a ponte sendo importado por quem monta as janelas.
 export function vivo(source: string): CriterionResult {
   const outside = sourceRoots()
     .flatMap((root) => walk(root, isSource))
@@ -33,7 +34,7 @@ export function vivo(source: string): CriterionResult {
   const isPathRef = (spec: string) => spec.split('/').includes(folder) && /\.(?:js|ts|mjs|cjs)$/.test(spec)
   const importers = outside.filter((rel) => {
     const source = read(rel)
-    const imports = [...source.matchAll(/(?:from|import\()\s*'([^']+)'/g)]
+    const imports = [...source.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)]
     if (imports.some((m) => m[1].split('/').includes(folder))) return true
     return [...source.matchAll(/'([^']+)'/g)].some((m) => isPathRef(m[1]))
   })
