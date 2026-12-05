@@ -5,7 +5,7 @@
  */
 
 import { isTest, walk } from './checks/lib.mts'
-import { identify } from './homologation/artifact.mts'
+import { identify, rustDirOf } from './homologation/artifact.mts'
 import { configUi, contrato, fronteira, headless, importPublico, montagem, vivo } from './homologation/criteria.mts'
 import { childSources, loadManifests, ownedBy } from './homologation/ownership.mts'
 import { type CriterionResult, profileOf, verdict } from './homologation/profile.mts'
@@ -43,7 +43,7 @@ const report = buildReport({
   id: manifest.id,
   titulo: manifest.title,
   perfil,
-  artefato: identify(manifest.source, manifest.contract, owns),
+  artefato: identify(manifest.source, manifest.contract, owns, manifest.rust ? rustDirOf(manifest.rust) : undefined),
   criterios,
   estado,
 })

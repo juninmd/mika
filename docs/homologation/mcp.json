@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "56361ba71123e2ce59fb424ec55f43d6fb757fd9+dirty",
-    "tree": "75206116f380e7af",
+    "commit": "5e70d0a7ca9bc50be3f68d46a675dc59d0ca291a+dirty",
+    "tree": "7abce099349cf145",
     "contract": "e3b0c44298fc1c14",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -35,9 +35,9 @@
     "lockfile": "e414007da0acd77f"
   },
   "ambiente": {
-    "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "plataforma": "win32",
+    "node": "v24.21.0",
+    "data": "2026-12-05"
   },
   "criterios": [
     {

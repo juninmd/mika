@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "556719716dacaa5b008fa367afce3f1df7716a6e+dirty",
-    "tree": "b0c44ef1e057b698",
+    "commit": "5e70d0a7ca9bc50be3f68d46a675dc59d0ca291a+dirty",
+    "tree": "d0de78a68b7632bc",
     "contract": "e3b0c44298fc1c14",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -35,9 +35,9 @@
     "lockfile": "e414007da0acd77f"
   },
   "ambiente": {
-    "plataforma": "linux",
-    "node": "v24.22.3",
-    "data": "2026-12-04"
+    "plataforma": "win32",
+    "node": "v24.21.0",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
@@ -58,7 +58,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "1 arquivo(s) de teste + 65 teste(s) Rust em modules::features::character"
+      "detail": "1 arquivo(s) de teste + 64 teste(s) Rust em modules::features::character"
     }
   ],
   "estado": "aprovado",

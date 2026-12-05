@@ -11,7 +11,9 @@ import { exists, isSource, isTest, REPO_ROOT, read, walk } from '../checks/lib.m
 export interface ArtifactIdentity {
   /** SHA do HEAD, sufixado com `+dirty` quando a árvore tem alteração local. */
   commit: string
-  /** Digest da implementação: fontes e prompts do módulo, sem os testes. */
+  /** Digest da implementação: fontes e prompts do módulo, sem os testes. Nos módulos com suíte
+   * Rust, inclui também os `.rs` do diretório do filtro `rust` — é essa suíte que o critério
+   * `contrato` roda, então mudança só-Rust tem de caducar a homologação como qualquer outra. */
   tree: string
   /** Digest dos arquivos declarados em `contract` — o mesmo insumo do `frozen`. */
   contract: string
@@ -46,18 +48,32 @@ function ownerManifest(source: string): string | null {
   return null
 }
 
+/** Filtro de teste Rust (`modules::features::user`) → diretório-fonte correspondente no shell Tauri. */
+export function rustDirOf(filter: string): string {
+  return `apps/desktop/src-tauri/src/${filter.split('::').join('/')}`
+}
+
 export function identify(
   source: string,
   contract: readonly string[],
   owns: (rel: string) => boolean = () => true,
+  rustDir?: string,
 ): ArtifactIdentity {
   const files = walk(source, (rel) => isImplementation(rel) && owns(rel))
   const owner = ownerManifest(source)
   const pkg = owner ? (JSON.parse(read(owner)) as { dependencies?: Record<string, string> }) : {}
 
+  // O marcador `rustdir:` entra mesmo com a pasta vazia/ausente: trocar o filtro do manifesto
+  // caduca a homologação em vez de cair no digest só-TS em silêncio.
+  const rustFiles = rustDir ? walk(rustDir, (rel) => rel.endsWith('.rs')) : []
+  const treeParts = [
+    ...files.map((rel) => `${rel}:${digest([read(rel)])}`),
+    ...(rustDir ? [`rustdir:${rustDir}`, ...rustFiles.map((rel) => `${rel}:${digest([read(rel)])}`)] : []),
+  ]
+
   return {
     commit: gitDescribe(),
-    tree: digest(files.map((rel) => `${rel}:${digest([read(rel)])}`)),
+    tree: digest(treeParts),
     contract: digest(contract.filter(exists).map((rel) => read(rel))),
     deps: pkg.dependencies ?? {},
     lockfile: exists('pnpm-lock.yaml') ? digest([read('pnpm-lock.yaml')]) : 'ausente',
