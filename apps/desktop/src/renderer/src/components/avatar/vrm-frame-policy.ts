@@ -12,6 +12,17 @@ export function vrmFramePolicy(quality: EffectQuality): VrmFramePolicy {
   return { paused: false, minFrameMs: 1000 / EFFECT_QUALITY_MAX_FPS[quality], idle: true }
 }
 
+export type LoopStep = 'frame' | 'recheck' | 'none'
+
+/**
+ * Próximo agendamento do laço depois de reavaliar a qualidade. Pausado, agenda sempre outra
+ * reavaliação: sem evento confiável (WebView2), só um recheck periódico religa o laço.
+ */
+export function nextLoopStep(paused: boolean, frameQueued: boolean): LoopStep {
+  if (paused) return 'recheck'
+  return frameQueued ? 'none' : 'frame'
+}
+
 /** Folga para o jitter do vsync: 16.66 ms não pode perder para um teto de 16.67 ms. */
 const VSYNC_SLACK_MS = 2
 

@@ -94,6 +94,16 @@ fn manifest(stamp: i64, outcomes: &[Outcome]) -> Value {
     })
 }
 
+/// Cria o zip já 0600: ele leva o perfil e a memória do usuário, então não pode herdar o umask (0644).
+/// Mesmo padrão de `mcp/editor.rs::create_private`. No Windows vale a ACL da pasta de dados.
+fn create_owner_only(path: &std::path::Path) -> std::io::Result<File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options.open(path)
+}
+
 struct ExportDataHandler {
     config: Arc<ConfigStore>,
     scheduler: SchedulerStore,
@@ -110,7 +120,7 @@ impl ExportDataHandler {
         let stamp = now_millis();
         let archive_path = self.exports_dir.join(format!("{stamp}.zip"));
 
-        let file = File::create(&archive_path).map_err(|e| format!("não criou {}: {e}", archive_path.display()))?;
+        let file = create_owner_only(&archive_path).map_err(|e| format!("não criou {}: {e}", archive_path.display()))?;
         let mut zip = ZipWriter::new(file);
         let mut outcomes: Vec<Outcome> = Vec::new();
 
@@ -329,6 +339,18 @@ mod tests {
         std::io::Read::read_to_string(&mut zip.by_name("goals.json").unwrap(), &mut goals_body).unwrap();
         let goals: Value = serde_json::from_str(&goals_body).unwrap();
         assert_eq!(goals.as_array().unwrap()[0]["description"], json!("aprender rust"));
+    }
+
+    /// O zip tem o perfil do usuário e a memória inteira: nasce 0600 (só o dono lê), como o
+    /// `mcp.json` em `mcp/editor.rs::create_private`. Com `File::create` ele herdava o umask (0644).
+    #[cfg(unix)]
+    #[test]
+    fn the_export_zip_is_created_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let (handler, _dir) = handler();
+        let (archive, _outcomes) = handler.export_to_zip().unwrap();
+        let mode = std::fs::metadata(&archive).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "o .zip com dados pessoais saiu com modo {mode:o}, esperado 600");
     }
 
     #[test]

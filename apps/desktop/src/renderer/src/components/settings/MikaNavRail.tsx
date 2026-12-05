@@ -151,6 +151,12 @@ function renderSectionButton(
 export function MikaNavRail({ activeTabId, declarations, onSelectTab, health }: Props) {
   const { t } = useI18n()
   const activeSection = activeTabId ? sectionForTab(activeTabId) : MIKA_NAV_SECTIONS[MIKA_NAV_SECTIONS.length - 1]
+  const bootLabel =
+    health?.status === 'degraded'
+      ? t('shell.settingsNav.bootDegraded')
+      : health?.status === 'ok'
+        ? t('shell.settingsNav.bootHealthy')
+        : t('shell.settingsNav.bootInProgress')
 
   return (
     <nav
@@ -176,24 +182,14 @@ export function MikaNavRail({ activeTabId, declarations, onSelectTab, health }: 
       <div className="flex justify-center pb-1">
         <div
           role="status"
-          aria-label={
-            health?.status === 'degraded'
-              ? t('shell.settingsNav.bootDegraded')
-              : health?.status === 'ok'
-                ? t('shell.settingsNav.bootHealthy')
-                : t('shell.settingsNav.bootInProgress')
-          }
-          title={
-            health?.status === 'degraded'
-              ? t('shell.settingsNav.bootDegraded')
-              : health?.status === 'ok'
-                ? t('shell.settingsNav.bootHealthy')
-                : t('shell.settingsNav.bootInProgress')
-          }
+          title={bootLabel}
           className={`h-1.5 w-1.5 rounded-full ${
             health?.status === 'ok' ? 'bg-ok' : health?.status === 'degraded' ? 'bg-warn' : 'bg-text-subtle'
           }`}
-        />
+        >
+          {/* Live regions announce text content, not aria-label; sr-only keeps the visual unchanged. */}
+          <span className="sr-only">{bootLabel}</span>
+        </div>
       </div>
     </nav>
   )

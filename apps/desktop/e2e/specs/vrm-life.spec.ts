@@ -41,6 +41,11 @@ async function waitForGpuResourcesToSettle(page: Page): Promise<void> {
     last = { textures, geometries }
     await page.waitForTimeout(300)
   }
+  if (stableReads < 3) {
+    throw new Error(
+      `GPU resources did not settle within 25 s (textures=${last.textures}, geometries=${last.geometries}); baseline would still be moving`,
+    )
+  }
 }
 
 test.describe('vida do VRM no app real', () => {

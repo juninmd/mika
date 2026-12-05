@@ -508,3 +508,14 @@ async fn an_always_grant_for_an_mcp_tool_is_listed_in_the_store_and_skips_the_ne
     assert_eq!(handler.0.load(Ordering::SeqCst), 2);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `args` como string JSON é coagido para objeto no registro; a política de risco lê o mesmo objeto.
+#[tokio::test]
+async fn a_json_string_args_payload_cannot_hide_a_destructive_action_from_the_ipc_gate() {
+    let (registry, _handler) = registry_with("memory_console");
+    let hidden = json!("{\"action\":\"clear_episodic\"}");
+
+    let denial = registry.ensure_call_approval(ToolOrigin::User, None, "memory_console", &hidden, "call-1").await;
+
+    assert_eq!(denial, Some(json!({ "success": false, "error": "user_denied" })));
+}
