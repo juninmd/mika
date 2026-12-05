@@ -231,6 +231,11 @@ commits = [
   "6729b26f27e98d3e2662234214987da742c5a8b2",
   # Placeholders em env-secrets.instructions.md
   "44ea0c70b0139676fb0e50f6ceeb53d9e6c4e1ee",
+  # Fixture sintética de teste em send.rs (sk-or-…-test-key-… com sufixo hex fake, 36 chars —
+  # formato inválido para chave OpenRouter, que exige sk-or-v1- + 64 hex). Commit pré-squash do
+  # #152 numa branch lateral já mesclada; a versão que entrou na main usa valor curto que não
+  # casa com a regra.
+  "4c0c28c687071bfcd2a7540d5e2b132164297ba8",
 ]
 
 # Falsos positivos de conteúdo (em qualquer arquivo/commit), conferidos um a um em 2026-10-06:
