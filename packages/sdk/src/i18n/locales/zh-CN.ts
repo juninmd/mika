@@ -3245,6 +3245,7 @@ export const zhCN: TranslationDict = {
   'shell.neuralWheel.system.topProcesses': '主要进程：{{list}}',
   'shell.neuralWheel.system.prompt': '我的电脑现在运行得怎么样？快速诊断一下。',
   'shell.neuralWheel.clear.done': '对话记录已重置。',
+  'shell.neuralWheel.clear.failed': '无法清除对话记录。',
   'settings.memoryConsole.error.load': '无法加载记忆',
   'settings.memoryConsole.error.search': '记忆搜索失败',
   'settings.memoryConsole.error.run': '执行 {{name}} 失败',
