@@ -12,7 +12,8 @@ export const FILTERS = ['all', 'politician', 'real_person', 'fictional_character
 export const CATALOG_REFRESH_MS = 3000
 
 export function signatureOf(persons: CardPerson[]): string {
-  return persons.map((p) => `${p.id}:${p.lastSeenAt ?? 0}`).join('|')
+  // Every rendered field counts: an edit to name/type/origin keeps id and lastSeenAt unchanged.
+  return JSON.stringify(persons)
 }
 
 export function mergeModeLabel(t: Translate, merging: boolean, mergeTarget: CardPerson | null): string {
