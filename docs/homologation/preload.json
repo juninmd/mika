@@ -5,7 +5,7 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "fd9d377750d167768a7356b84642d563be73d31c+dirty",
+    "commit": "5e70d0a7ca9bc50be3f68d46a675dc59d0ca291a+dirty",
     "tree": "35c327a219807acd",
     "contract": "b8f1c825e2908891",
     "deps": {
@@ -35,9 +35,9 @@
     "lockfile": "e414007da0acd77f"
   },
   "ambiente": {
-    "plataforma": "linux",
-    "node": "v22.23.5",
-    "data": "2026-12-03"
+    "plataforma": "win32",
+    "node": "v24.21.0",
+    "data": "2026-12-05"
   },
   "criterios": [
     {
@@ -47,8 +47,8 @@
     },
     {
       "id": "vivo",
-      "status": "falhou",
-      "detail": "ninguém importa este módulo fora dele mesmo"
+      "status": "ok",
+      "detail": "1 arquivo(s) fora do módulo o referenciam"
     },
     {
       "id": "headless",
