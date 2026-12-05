@@ -3,7 +3,7 @@
  * artefato atual (tree/contract/deps mudaram), e módulo que nunca foi homologado. `frozen.hash` só
  * protege a API pública, não a implementação testada.
  */
-import { identify } from '../homologation/artifact.mts'
+import { identify, rustDirOf } from '../homologation/artifact.mts'
 import { loadManifests, type Manifest, ownedBy } from '../homologation/ownership.mts'
 import type { HomologationReport } from '../homologation/report.mts'
 import { REPORT_DIR } from '../homologation/report.mts'
@@ -32,7 +32,12 @@ for (const file of reports) {
     continue
   }
 
-  const atual = identify(manifest.source, manifest.contract, ownedBy(manifest.source, sources))
+  const atual = identify(
+    manifest.source,
+    manifest.contract,
+    ownedBy(manifest.source, sources),
+    manifest.rust ? rustDirOf(manifest.rust) : undefined,
+  )
   const mudou: string[] = (['tree', 'contract'] as const).filter((campo) => atual[campo] !== stored.artefato[campo])
   if (JSON.stringify(atual.deps) !== JSON.stringify(stored.artefato.deps)) mudou.push('deps')
 
