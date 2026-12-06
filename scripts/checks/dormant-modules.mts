@@ -36,12 +36,14 @@ const sources = all.filter((rel) => !isTest(rel))
 const tests = all.filter(isTest)
 
 // Convenção de exportação dos pacotes (`"./*": "./src/*.ts"`); sem isto, import via subpath
-// público (`@mika/sdk/utils/...`) virava falso positivo de "só teste importa".
-const PACKAGE_IMPORT = /^@mika\/([a-z-]+)\/(.+)$/
+// público (`@mika/sdk/utils/...`) virava falso positivo de "só teste importa". O import nu
+// (`@mika/sdk-ui`) cai no entrypoint do pacote (`src/index.ts|tsx`), que é como o renderer o consome.
+const PACKAGE_IMPORT = /^@mika\/([a-z-]+)(?:\/(.+))?$/
 
 function packagePath(spec: string): string | null {
   const match = PACKAGE_IMPORT.exec(spec)
-  return match === null ? null : `packages/${match[1]}/src/${match[2]}`
+  if (match === null) return null
+  return match[2] === undefined ? `packages/${match[1]}/src/index` : `packages/${match[1]}/src/${match[2]}`
 }
 
 function resolveImport(fromFile: string, spec: string): string | null {

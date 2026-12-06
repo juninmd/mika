@@ -5,9 +5,9 @@
     "perfil": "library"
   },
   "artefato": {
-    "commit": "cb296708581e8c2cdc22f94ce6049153e136c4c4+dirty",
-    "tree": "fbe6e542e535f8a2",
-    "contract": "64a30184b8675597",
+    "commit": "bb16ac5272c35954b8f65bf8495d655b771d9e84",
+    "tree": "364f62f86ef1a4e2",
+    "contract": "3e650301e25de2f4",
     "deps": {
       "@juninmd/sonido": "^2.39.0",
       "@mika/sdk": "workspace:*",
@@ -42,7 +42,7 @@
     {
       "id": "import-publico",
       "status": "ok",
-      "detail": "packages/sdk-ui/src/index.tsx exporta 13 símbolo(s)"
+      "detail": "packages/sdk-ui/src/index.tsx exporta 15 símbolo(s)"
     },
     {
       "id": "montagem",
@@ -52,7 +52,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "20 arquivo(s) de teste"
+      "detail": "21 arquivo(s) de teste"
     }
   ],
   "estado": "aprovado",
