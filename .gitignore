@@ -79,8 +79,9 @@ gitleaks-report.json
 
 # Embedded Python runtime — baixado sob demanda pelo setup do Whisper/STT, nunca versionado
 apps/desktop/Python/
-# Briefings gerados para as sessoes de homologacao (o relatorio vai para docs/homologation)
+# Briefings e relatorios de homologacao: gerados localmente/CI, nunca versionados (o hash da arvore gerava conflito entre PRs)
 .homologation/
+docs/homologation/
 
 
 # Dados gerados por execução de teste/homologação (turbo já os exclui dos inputs)
