@@ -1,6 +1,6 @@
 <div align="center">
 
-**Language:** [English](README.md) · [Português (Brasil)](README.pt-BR.md)
+**Language:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 <img src="docs/assets/logo-512.png" alt="Mika app icon" width="160" />
 
