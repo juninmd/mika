@@ -1093,6 +1093,10 @@ export type TranslationDict = {
   'settings.prompts.loading': string
   'settings.prompts.emptyTitle': string
   'settings.prompts.emptyHint': string
+  'settings.tagList.add': string
+  'settings.tagList.remove': string
+  'settings.tagList.placeholder': string
+  'settings.tagList.items': string
   'settings.prompts.ns.brain.title': string
   'settings.prompts.ns.brain.description': string
   'settings.prompts.ns.chat.title': string
