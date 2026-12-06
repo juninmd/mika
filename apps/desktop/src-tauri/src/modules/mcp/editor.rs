@@ -329,11 +329,15 @@ fn create_private(path: &Path) -> std::io::Result<fs::File> {
 }
 
 /// Aperta um `mcp.json` que já existia (criado antes da cifra, com a permissão padrão do usuário).
+/// Best-effort com nome: se o chmod falha, o arquivo de segredos continua legível por outros —
+/// isso não pode passar em silêncio num caminho de migração de segredos.
 pub fn restrict_to_owner(data_dir: &Path) {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(data_dir.join(MCP_CONFIG_FILE), fs::Permissions::from_mode(0o600));
+        if let Err(error) = fs::set_permissions(data_dir.join(MCP_CONFIG_FILE), fs::Permissions::from_mode(0o600)) {
+            log::warn!("mcp: permissões de {MCP_CONFIG_FILE} não apertadas para 0600: {error}");
+        }
     }
     #[cfg(not(unix))]
     let _ = data_dir;
