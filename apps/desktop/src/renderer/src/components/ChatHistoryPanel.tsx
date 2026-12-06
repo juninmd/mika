@@ -1,4 +1,3 @@
-import { toDisplayError } from '@mika/sdk-ui'
 import { ConfirmButton } from '@mika/sdk-ui/settings'
 import { Trash2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
@@ -6,7 +5,6 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
 import { rendererLog } from '../lib/renderer-logger'
-import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
 import { ActionBtn, ChatHistoryExportMenu, HistoryScrollContent, type Message } from './chat-history-components'
 import { downloadBlob, historyToMarkdown } from './chat-history-panel-utils'
@@ -18,7 +16,7 @@ import { useHistoryAutoScroll, useHistoryEscape } from './use-chat-history-scrol
 type ChatHistoryPanelProps = {
   messages: Message[]
   onClose: () => void
-  onClear: () => void
+  onClear: () => Promise<boolean>
   onRegenerateLast?: () => void
 }
 
@@ -121,16 +119,17 @@ export function ChatHistoryPanel({
                 ariaLabel={t('shell.history.clearAria')}
                 icon={Trash2}
                 onConfirm={async () => {
-                  try {
-                    await getElectronApi().runtime.clearChatHistory()
-                    setHistory([])
-                    setSearch('')
-                    onClear()
-                    useUIStore.getState().addNotification('success', t('shell.history.cleared'))
-                  } catch (err) {
-                    rendererLog.error('[ChatHistory] clear failed', { error: err })
-                    useUIStore.getState().addNotification('error', toDisplayError(err, t('shell.history.clearFailed')))
+                  // Uma única chamada ao backend, pela dona (`doClearHistory`): ela só limpa a store
+                  // com `{ success: true }` e resolve `false` na recusa/erro. Limpar o painel local e
+                  // anunciar sucesso antes disso dessincronizava painel × store × backend.
+                  const cleared = await onClear().catch(() => false)
+                  if (!cleared) {
+                    useUIStore.getState().addNotification('error', t('shell.history.clearFailed'))
+                    return
                   }
+                  setHistory([])
+                  setSearch('')
+                  useUIStore.getState().addNotification('success', t('shell.history.cleared'))
                 }}
               />
             )}
