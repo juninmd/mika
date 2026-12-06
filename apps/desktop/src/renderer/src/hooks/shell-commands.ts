@@ -124,10 +124,26 @@ export function handleSlashCommand({
       return true
     }
     clearGuard.armedAt = null
-    void doClearHistory()
-    setBubbleVisible(false)
-    addNotification('success', t('shell.commands.cleared'), t('shell.commands.title'))
     setAppStatus('idle')
+    // O sucesso só pode ser anunciado depois da confirmação do backend: `doClearHistory` resolve
+    // `false` quando o apagar é recusado, e uma rejeição/throw síncrono não pode virar "conversa limpa"
+    // com o balão escondido enquanto o histórico continua lá (o painel de histórico relê o backend).
+    const reportFailure = () => addNotification('error', t('shell.history.clearFailed'), t('shell.commands.title'))
+    let clearing: Promise<unknown>
+    try {
+      clearing = Promise.resolve(doClearHistory())
+    } catch {
+      reportFailure()
+      return true
+    }
+    void clearing.then((cleared) => {
+      if (cleared === false) {
+        reportFailure()
+        return
+      }
+      setBubbleVisible(false)
+      addNotification('success', t('shell.commands.cleared'), t('shell.commands.title'))
+    }, reportFailure)
     return true
   }
 
