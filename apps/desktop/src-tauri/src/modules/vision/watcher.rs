@@ -244,7 +244,7 @@ fn read_tick_config(store: &ConfigStore) -> TickConfig {
         code_awareness: get_bool(store, "vision.codeAwareness", true),
         text_density_threshold: get_f64(store, "vision.textDensityThreshold", DEFAULT_TEXT_DENSITY_THRESHOLD),
         auto_comment: get_bool(store, "vision.visionAssistAutoComment", true),
-        quality: get_u64(store, "vision.captureQuality", DEFAULT_QUALITY as u64).clamp(1, 100) as u8,
+        quality: super::compression::read_capture_quality(store, DEFAULT_QUALITY),
         game_awareness: get_bool(store, "vision.gameAwareness", true),
         analysis_mode: get_string(store, "vision.analysisMode", DEFAULT_ANALYSIS_MODE),
         visual_diary_enabled: get_bool(store, "vision.visualDiaryEnabled", false),
