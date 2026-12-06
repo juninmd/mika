@@ -210,12 +210,14 @@ fn override_root(app: &AppHandle) -> Option<PathBuf> {
     crate::state::app_data_dir(app).ok().map(|dir| dir.join("prompt-overrides"))
 }
 
-/// Um segmento de caminho nunca vira travessia: sem `..`, sem separador alternativo, sem byte
-/// nulo. `namespace` e cada trecho de `key` passam por aqui antes de tocar o disco.
+/// Um segmento de caminho nunca vira travessia: sem `..`, sem separador (`/` ou `\`), sem `:` de
+/// drive e sem byte nulo. `namespace` e cada trecho de `key` passam por aqui antes de tocar o
+/// disco — `is_safe_key` é quem divide a `key` por `/` antes de chamar isto.
 fn is_safe_segment(segment: &str) -> bool {
     !segment.is_empty()
         && segment != "."
         && segment != ".."
+        && !segment.contains('/')
         && !segment.contains('\\')
         && !segment.contains(':')
         && !segment.contains('\0')
@@ -557,6 +559,37 @@ mod tests {
         assert!(!is_safe_namespace("C:"));
     }
 
+    /// `namespace` vira UM componente de caminho (`override_base.join(namespace)`), então `/`
+    /// também é travessia: `"brain/.."` sobe um nível dentro de `prompt-overrides/`. `is_safe_key`
+    /// é quem pode ter subpastas, porque ele divide por `/` e valida cada pedaço.
+    #[test]
+    fn rejects_any_separator_or_traversal_in_namespace() {
+        assert!(!is_safe_namespace("../.."));
+        assert!(!is_safe_namespace("brain/.."));
+        assert!(!is_safe_namespace("/tmp/x"));
+        assert!(!is_safe_namespace("a/b"));
+        assert!(!is_safe_namespace("a\\b"));
+        assert!(!is_safe_namespace("C:"));
+        assert!(is_safe_namespace("brain"));
+    }
+
+    #[test]
+    fn key_keeps_nested_segments_but_rejects_traversal_in_any_segment() {
+        assert!(is_safe_key("awareness/game-absence.md"));
+        assert!(!is_safe_key("awareness/../game-absence.md"));
+        assert!(!is_safe_key("..\\game-absence.md"));
+    }
+
+    #[test]
+    fn known_prompt_requires_the_bundled_default_to_exist() {
+        let root = Dir::new("known-root");
+        write_file(root.path(), "brain/monologue.md", "default");
+
+        assert!(is_known_prompt_in(root.path(), "brain", "monologue.md"));
+        assert!(!is_known_prompt_in(root.path(), "brain", "nao-existe.md"));
+        assert!(!is_known_prompt_in(root.path(), "../..", "monologue.md"));
+    }
+
     #[test]
     fn rejects_backslash_and_null_byte() {
         assert!(!is_safe_key("sub\\x.md"));
@@ -668,6 +701,42 @@ mod tests {
 
         let result = save_prompt_in(root.path(), overrides.path(), "brain", "../monologue.md", "texto malicioso");
         assert_eq!(result["ok"], false);
+    }
+
+    /// O caso que escapava: `namespace` não passava por `split('/')`, então `"../.."` chegava
+    /// inteiro em `override_base.join(namespace)` e o write caía fora de `prompt-overrides/`.
+    /// O default existe de propósito no lugar que `"../.."` resolve, senão o gate de "prompt
+    /// conhecido" mascararia a falha de segurança.
+    #[test]
+    fn save_rejects_namespace_traversal_and_writes_nothing_outside_the_override_root() {
+        let base = Dir::new("save-namespace-traversal");
+        let root = base.path().join("a").join("b");
+        let overrides = base.path().join("x").join("y").join("z").join("prompt-overrides");
+        // `root.join("../..")` é `base` — o default existe lá, então o gate de "prompt conhecido"
+        // não bloqueia antes do join que escapava.
+        write_file(&root, "../../system.md", "default\nSafety floor");
+        fs::create_dir_all(&overrides).unwrap();
+
+        let escaped = base.path().join("x").join("y").join("system.md");
+        let result = save_prompt_in(&root, &overrides, "../..", "system.md", "texto malicioso");
+
+        assert_eq!(result["ok"], false);
+        assert!(!escaped.exists(), "write escapou de prompt-overrides/: {}", escaped.display());
+
+        // Os diretórios acima de `override_base` só podem conter a própria cadeia do override;
+        // antes da correção, `base/x/y/system.md` aparecia aqui.
+        let names = |dir: &Path| -> Vec<String> {
+            let mut names: Vec<String> = fs::read_dir(dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+                .collect();
+            names.sort();
+            names
+        };
+        assert_eq!(names(&base.path().join("x")), vec!["y"]);
+        assert_eq!(names(&base.path().join("x").join("y")), vec!["z"]);
+        assert_eq!(names(&base.path().join("x").join("y").join("z")), vec!["prompt-overrides"]);
+        assert!(fs::read_dir(base.path().join("x").join("y").join("z").join("prompt-overrides")).unwrap().next().is_none());
     }
 
     #[test]
