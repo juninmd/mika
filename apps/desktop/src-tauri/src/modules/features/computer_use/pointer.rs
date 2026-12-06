@@ -1,6 +1,8 @@
 //! The pointer actions beyond a single click — `move`, `double_click`, `scroll`, `drag` — split
-//! from `tool.rs` by the 300-line rule. Same refusals as `click`: a point that lands on a Mika
-//! window is refused before anything moves, and every action shows the agent cursor
+//! from `tool.rs` by the 300-line rule. The input-sending actions (`double_click`, `scroll`,
+//! `drag`) carry the same refusal as `click`: a point that lands on a Mika window is refused
+//! before anything moves. `move` is the deliberate exception: it only positions the cursor, so
+//! there is nothing to refuse — and every action shows the agent cursor
 //! ([`super::cursor_overlay`]) where it acts, so the user sees what Mika is pointing at.
 
 use serde_json::{json, Value};
