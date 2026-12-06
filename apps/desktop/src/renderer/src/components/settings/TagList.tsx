@@ -1,6 +1,7 @@
 import { AuroraField } from '@mika/sdk-ui/settings'
 import { Plus, X } from 'lucide-react'
 import { useState } from 'react'
+import { useI18n } from '../../hooks/useI18n'
 
 type TagListProps = {
   label: string
@@ -19,11 +20,15 @@ export function TagList({
   description,
   tags,
   onChange,
-  placeholder = 'Add item...',
+  placeholder,
   maxTags,
-  addLabel = 'Add',
-  removeLabel = 'Remove',
+  addLabel,
+  removeLabel,
 }: TagListProps) {
+  const { t } = useI18n()
+  const placeholderText = placeholder ?? t('settings.tagList.placeholder')
+  const addText = addLabel ?? t('settings.tagList.add')
+  const removeText = removeLabel ?? t('settings.tagList.remove')
   const [input, setInput] = useState('')
 
   const addTag = () => {
@@ -61,8 +66,8 @@ export function TagList({
               type="button"
               onClick={() => removeTag(tag)}
               className="-mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-70 transition-colors hover:bg-surface-raise-strong hover:text-danger hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              aria-label={`${removeLabel} ${tag}`}
-              title={`${removeLabel} ${tag}`}
+              aria-label={`${removeText} ${tag}`}
+              title={`${removeText} ${tag}`}
             >
               <X size={12} aria-hidden="true" />
             </button>
@@ -76,24 +81,24 @@ export function TagList({
         value={input}
         onChange={setInput}
         onSubmit={addTag}
-        placeholder={placeholder}
+        placeholder={placeholderText}
         trailing={
           <button
             type="button"
             onClick={addTag}
             disabled={maxTags ? tags.length >= maxTags : false}
             className="inline-flex items-center gap-1.5 rounded-lg border border-accent-rim bg-accent-soft px-3 py-2 text-caption font-semibold text-accent-text transition-colors hover:bg-accent/25 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-            aria-label={`${addLabel}: ${label}`}
+            aria-label={`${addText}: ${label}`}
           >
             <Plus size={14} aria-hidden="true" />
-            {addLabel}
+            {addText}
           </button>
         }
       />
 
       {maxTags && (
         <p className="text-caption font-medium text-text-muted">
-          {tags.length}/{maxTags} items
+          {tags.length}/{maxTags} {t('settings.tagList.items')}
         </p>
       )}
     </div>
