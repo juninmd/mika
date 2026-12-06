@@ -461,7 +461,6 @@ script, in [`scripts/checks/`](scripts/checks).
 | `check:prompt-files`               | does every `loadPrompt('x')` have an `x.md`, and does every `prompts/` folder enter the bundle?                                                      |
 | `test:rust` › `tool_coverage_gate` | a tool in the LLM catalog that no test calls?                                                                                                       |
 | `check:test-reach`                 | does the unit suite reach fewer files than it used to?                                                                                              |
-| `check:homologation-freshness`     | does the stored homologation belong to today's artifact? is there a module never homologated?                                                        |
 | `check:settings-nav`               | a settings tab that no section of the rail reaches?                                                                                                 |
 | `check:ui-controls`                | a raw form control outside the design system?                                                                                                       |
 | `check:dead-ui`                    | a React UI piece that nobody imports?                                                                                                               |
