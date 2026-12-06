@@ -1,7 +1,14 @@
 import type { LogItem } from '@mika/sdk/core/logger-format'
 import { t } from '@mika/sdk/i18n'
-import { describe, expect, it } from 'vitest'
-import { appendLogs, logExportHeader, MAX_LOGS, matchesFilters, mergeLiveLogs } from '../logs-panel-filters'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  appendLogs,
+  buildSearchIndex,
+  logExportHeader,
+  MAX_LOGS,
+  matchesFilters,
+  mergeLiveLogs,
+} from '../logs-panel-filters'
 
 const entry = (level: LogItem['level']) => ({
   seq: 1,
@@ -61,6 +68,62 @@ describe('logExportHeader', () => {
     expect(header).toContain(String(MAX_LOGS + 40))
     expect(header).not.toMatch(/Truncado|últimas/)
     expect(header.endsWith('\n')).toBe(true)
+  })
+})
+
+describe('buildSearchIndex', () => {
+  const hasQuery = (query: string) => query.trim().length > 0
+  const searchable = (seq: number, msg: string, scope: string, meta?: Record<string, unknown>) => ({
+    seq,
+    item: { level: 'info' as const, scope, msg, meta, timestamp: '', at: seq, formatted: msg, audience: 'ai' as const },
+  })
+
+  // `logs` changes every FLUSH_INTERVAL_MS while the app logs; with no query nothing reads the index,
+  // so rebuilding it (up to MAX_LOGS JSON.stringify per flush) was pure waste.
+  it('returns the empty map and never serializes metadata when the query is blank', () => {
+    const jsonSpy = vi.spyOn(JSON, 'stringify')
+    for (const query of ['', '   ', '\t\n']) {
+      const index = buildSearchIndex([searchable(1, 'Msg', 'SCOPE', { a: 1 })], hasQuery(query))
+      expect(index.size).toBe(0)
+    }
+    expect(jsonSpy).not.toHaveBeenCalled()
+    jsonSpy.mockRestore()
+  })
+
+  it('indexes message, scope and metadata, case-insensitively', () => {
+    const index = buildSearchIndex(
+      [searchable(7, 'Connection Lost', 'Gateway', { Reason: 'Timeout' })],
+      hasQuery('lost'),
+    )
+    const haystack = index.get(7) ?? ''
+    expect(haystack).toContain('connection lost')
+    expect(haystack).toContain('gateway')
+    expect(haystack).toContain('timeout')
+  })
+})
+
+describe('matchesFilters query', () => {
+  const line = (seq: number, msg: string) => ({
+    seq,
+    item: { level: 'info', scope: 's', msg, timestamp: '', at: seq, formatted: msg, audience: 'ai' } as LogItem,
+  })
+  const logs = [line(1, 'socket closed'), line(2, 'model ready')]
+  const filtersFor = (query: string) => ({
+    audienceFilter: 'all' as const,
+    traceFilter: null,
+    minLevel: 'debug' as const,
+    query: query.trim().toLowerCase(),
+    searchIndex: buildSearchIndex(logs, query.trim().length > 0),
+  })
+
+  it('filters by the index for a real query', () => {
+    const filters = filtersFor('SOCKET')
+    expect(logs.filter((entry) => matchesFilters(entry, filters)).map((e) => e.seq)).toEqual([1])
+  })
+
+  it('matches everything when the query is empty', () => {
+    const filters = filtersFor('   ')
+    expect(logs.every((entry) => matchesFilters(entry, filters))).toBe(true)
   })
 })
 

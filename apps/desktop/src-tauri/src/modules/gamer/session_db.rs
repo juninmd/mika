@@ -86,6 +86,16 @@ impl SessionDb {
         self.conn.lock().map_err(|_| "banco de sessão de jogo envenenado".to_string())
     }
 
+    /// Só teste: SQL arbitrário na MESMA conexão do `SessionMemory`. Os testes de `game_watcher`
+    /// instalam um trigger que aborta INSERT/UPDATE em `game_sessions` para forçar uma falha REAL
+    /// do SQLite (disco cheio/banco read-only) sem um seam de produção — mesma falha real do teste
+    /// irmão em `session_memory.rs`. Nunca compilado em produção.
+    #[cfg(test)]
+    pub fn test_sql(&self, batch: &str) -> Result<(), String> {
+        let conn = self.lock()?;
+        conn.execute_batch(batch).map_err(|e| format!("teste sql: {e}"))
+    }
+
     pub fn insert(&self, session: &GameSession) -> Result<(), String> {
         let conn = self.lock()?;
         conn.execute(

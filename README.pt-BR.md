@@ -429,7 +429,6 @@ cabeçalho do próprio script, em [`scripts/checks/`](scripts/checks).
 | `check:prompt-files`               | todo `loadPrompt('x')` tem um `x.md`, e todo `prompts/` entra no bundle?                                                                          |
 | `test:rust` › `tool_coverage_gate` | tool no catálogo do LLM que nenhum teste chama?                                                                                                   |
 | `check:test-reach`                 | a suíte de unidade alcança menos arquivos do que alcançava?                                                                                       |
-| `check:homologation-freshness`     | a homologação guardada pertence ao artefato de hoje? há módulo nunca homologado?                                                                  |
 | `check:settings-nav`               | aba de settings que nenhuma seção do rail alcança?                                                                                                |
 | `check:ui-controls`                | controle de formulário cru fora do design system?                                                                                                 |
 | `check:dead-ui`                    | peça de UI React que ninguém importa?                                                                                                             |
