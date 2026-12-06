@@ -93,6 +93,15 @@ export function readCurrentValue({ config, configPath, value }: GlassSelectProps
   return raw != null ? String(raw) : ''
 }
 
+/** Descrição própria (quando presente) + id externo de ajuda/erro, na ordem lida pelo leitor de tela. */
+export function selectDescribedBy(
+  description: string | undefined,
+  descriptionId: string,
+  describedBy: string | undefined,
+): string | undefined {
+  return [description ? descriptionId : null, describedBy].filter(Boolean).join(' ') || undefined
+}
+
 export function containerClass(disabled: boolean): string {
   return cn('flex flex-col gap-2', disabled && 'opacity-50')
 }
