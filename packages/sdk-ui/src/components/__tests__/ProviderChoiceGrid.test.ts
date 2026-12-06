@@ -24,6 +24,14 @@ describe('ProviderChoiceGrid — nextProviderForKey', () => {
     expect(nextProviderForKey('ArrowLeft', PROVIDERS, 'ollama')?.id).toBe('anthropic')
   })
 
+  it('Home vai para o primeiro provedor', () => {
+    expect(nextProviderForKey('Home', PROVIDERS, 'anthropic')?.id).toBe('ollama')
+  })
+
+  it('End vai para o último provedor', () => {
+    expect(nextProviderForKey('End', PROVIDERS, 'ollama')?.id).toBe('anthropic')
+  })
+
   it('ignora teclas irrelevantes (ex: Tab)', () => {
     expect(nextProviderForKey('Tab', PROVIDERS, 'ollama')).toBeNull()
   })
