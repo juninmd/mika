@@ -442,30 +442,30 @@ fn the_tick_prompt_tells_the_model_the_screen_is_data_and_what_newfacts_may_hold
     assert!(DEFAULT_TICK_PROMPT.contains("what the user is doing, watching, playing or listening to"));
 }
 
-// -- read_tick_config: defaults quando a chave está ausente --------------------------------------
+// -- read_tick_config: captureQuality é FLOAT no schema ------------------------------------------
+
+/// Diretório isolado por teste (mesmo padrão de `privacy.rs`).
+struct TempDir(std::path::PathBuf);
+
+impl TempDir {
+    fn new() -> Self {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        static COUNTER: AtomicU32 = AtomicU32::new(0);
+        let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!("mika-vision-watcher-test-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 #[test]
 fn read_tick_config_uses_the_same_defaults_as_the_ts_schema() {
-    use std::path::PathBuf;
-
-    struct TempDir(PathBuf);
-    impl TempDir {
-        fn new() -> Self {
-            use std::sync::atomic::{AtomicU32, Ordering};
-            static COUNTER: AtomicU32 = AtomicU32::new(0);
-            let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let path =
-                std::env::temp_dir().join(format!("mika-vision-watcher-test-{}-{unique}", std::process::id()));
-            std::fs::create_dir_all(&path).unwrap();
-            Self(path)
-        }
-    }
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-
     let dir = TempDir::new();
     let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
     let cfg = read_tick_config(&store);
@@ -482,6 +482,26 @@ fn read_tick_config_uses_the_same_defaults_as_the_ts_schema() {
     assert_eq!(cfg.analysis_mode, DEFAULT_ANALYSIS_MODE);
     assert!(!cfg.visual_diary_enabled);
     assert_eq!(cfg.visual_diary_interval_cycles, 10);
+}
+
+/// `vision.captureQuality` é `float_range` no schema e o renderer grava `62.5`. Lendo com
+/// `as_u64()` o tick recebia `None` e usava o 80 fixo — o valor do usuário sumia sem erro. Este
+/// teste fixa o caminho REAL que `run_tick` usa, e não só o helper de leitura.
+#[test]
+fn read_tick_config_honors_a_fractional_capture_quality() {
+    let dir = TempDir::new();
+    let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
+    store.set("vision.captureQuality", json!(62.5)).unwrap();
+    assert_eq!(read_tick_config(&store).quality, 63);
+}
+
+/// Mesma regra para o valor integral escrito como float: `80.0` também não é `as_u64()`.
+#[test]
+fn read_tick_config_honors_an_integral_capture_quality_written_as_a_float() {
+    let dir = TempDir::new();
+    let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
+    store.set("vision.captureQuality", json!(80.0)).unwrap();
+    assert_eq!(read_tick_config(&store).quality, 80);
 }
 
 // -- active_interval_ms --------------------------------------------------------------------------
