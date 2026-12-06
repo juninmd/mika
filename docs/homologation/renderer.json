@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "4f13c9b60853e8eb9229688080a886405ef68b5e+dirty",
-    "tree": "ec0ae94c5142d1b8",
+    "commit": "991ed47aed016e3ec3746caf97a580297d1e59a3",
+    "tree": "4792949416082882",
     "contract": "9559db8caae4a11d",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
