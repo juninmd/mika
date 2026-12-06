@@ -1,4 +1,4 @@
-import { formatDurationMs } from '@mika/sdk/utils/time-format'
+import { formatDurationMs, sessionElapsedMs } from '@mika/sdk/utils/time-format'
 import { toDisplayError, usePluginContext } from '@mika/sdk-ui'
 import {
   Camera,
@@ -34,6 +34,7 @@ type SessionData = {
 
 const BASE_POLL_MS = 5000
 const MAX_POLL_MS = 30000
+const ELAPSED_TICK_MS = 10000
 const MAX_VISIBLE_EVENTS = 4
 
 const EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
@@ -47,8 +48,8 @@ const EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
 }
 const FALLBACK_ICON = Gamepad2
 
-function formatElapsed(start: Date): string {
-  return formatDurationMs(Date.now() - start.getTime())
+function elapsedLabel(startIso: string, endIso: string | undefined): string {
+  return formatDurationMs(sessionElapsedMs(startIso, endIso, Date.now()))
 }
 
 export function GameHudWidget() {
@@ -95,13 +96,23 @@ export function GameHudWidget() {
     return () => clearInterval(interval)
   }, [poll, pollIntervalMs])
 
+  // Primitive deps only: each poll swaps the session object, and depending on it would clear
+  // the 10s ticker every 5s so the clock would never advance.
+  const startTime = session?.startTime
+  const endTime = session?.endTime
+
   useEffect(() => {
-    if (!session) return
-    const start = new Date(session.startTime)
-    setElapsed(formatElapsed(start))
-    const timer = setInterval(() => setElapsed(formatElapsed(start)), 10000)
+    if (!startTime) {
+      setElapsed('')
+      return
+    }
+    const tick = () => setElapsed(elapsedLabel(startTime, endTime))
+    tick()
+    // A finished session is frozen at end - start; only a running one keeps ticking.
+    if (endTime) return
+    const timer = setInterval(tick, ELAPSED_TICK_MS)
     return () => clearInterval(timer)
-  }, [session])
+  }, [startTime, endTime])
 
   if (loading) {
     return (
@@ -115,7 +126,12 @@ export function GameHudWidget() {
     )
   }
 
-  const recentEvents = session?.events.slice(-MAX_VISIBLE_EVENTS).reverse() ?? []
+  // The events list is append-only, so an event's position in it is a stable identity; combining it
+  // with timestamp+type keeps rows distinct even when two events share a timestamp.
+  const recentEvents = (session?.events ?? [])
+    .map((event, position) => ({ event, key: `${event.timestamp}-${event.type}-${position}` }))
+    .slice(-MAX_VISIBLE_EVENTS)
+    .reverse()
 
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
@@ -157,10 +173,10 @@ export function GameHudWidget() {
             </div>
             {recentEvents.length > 0 && (
               <ul className="flex flex-col gap-1 border-t border-border-subtle pt-1.5">
-                {recentEvents.map((event) => {
+                {recentEvents.map(({ event, key }) => {
                   const Icon = EVENT_TYPE_ICONS[event.type] ?? FALLBACK_ICON
                   return (
-                    <li key={event.timestamp} className="flex items-center gap-1.5 text-caption leading-tight">
+                    <li key={key} className="flex items-center gap-1.5 text-caption leading-tight">
                       <Icon aria-hidden="true" className="size-3.5 shrink-0 text-text-muted" />
                       <span className="truncate text-text-muted">{event.description || event.type}</span>
                     </li>
