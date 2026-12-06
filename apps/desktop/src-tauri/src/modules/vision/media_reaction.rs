@@ -89,7 +89,7 @@ pub(super) fn thought_payload(media: &Media, scene: Option<&str>) -> Value {
 async fn describe_frame(store: &Arc<ConfigStore>) -> Option<String> {
     let capture_store = Arc::clone(store);
     let cfg = super::compression::read_compression_config(store);
-    let quality = store.get("vision.captureQuality").and_then(|v| v.as_u64()).unwrap_or(80).clamp(1, 100) as u8;
+    let quality = super::compression::read_capture_quality(store, 80);
     let frames = tokio::task::spawn_blocking(move || {
         super::screen_capture::capture_screen_frames(&capture_store).map(|f| super::compression::encode_frames_for_llm(f, &cfg, quality))
     })

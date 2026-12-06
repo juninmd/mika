@@ -1,7 +1,7 @@
 /**
  * Relatório de homologação — os campos exigidos pela §10.3 do plano modular.
  *
- * O JSON é o que a árvore guarda (e o que `check:homologation-freshness` reconfere); o markdown é
+ * O JSON é gerado (gitignored) e só serve de saída local; o markdown é
  * para quem lê. Nenhum dos dois carrega segredo: o ambiente entra como SO/runtime, nunca config.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
