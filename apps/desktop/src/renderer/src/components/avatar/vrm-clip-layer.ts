@@ -71,8 +71,21 @@ export class VrmClipLayer {
     clips: Map<string, THREE.AnimationClip>,
     lower = new Set<THREE.Object3D>(),
   ): void {
+    // Modelo novo no mesmo `VrmAvatar` (segundo `load()`): o mixer, a ação corrente e os scratch
+    // bones pertencem ao esqueleto descartado — sem este reset, `playing` reportaria o clipe dele e
+    // o `play` em loop curto-circuitaria sem ligar ação no mixer novo, prendendo os ossos antigos.
+    this.mixer?.stopAllAction()
     this.mixer = new THREE.AnimationMixer(root)
+    this.current = undefined
+    this.currentName = undefined
+    this.weight = 0
+    this.target = 0
+    this.holdLeft = Number.POSITIVE_INFINITY
     this.fades.clear()
+    this.twins.clear()
+    this.held.clear()
+    this.written.clear()
+    this.clips.clear()
     this.lower = lower
     this.hips = hips
     if (hips) this.hipsRest.copy(hips.position)
