@@ -7,6 +7,7 @@ import {
   nextIndexFor,
   readCurrentValue,
   rendersAsCards,
+  selectDescribedBy,
   triggerClass,
   yieldsKeyToTextField,
 } from '../glass-select-helpers'
@@ -199,5 +200,23 @@ describe('filterOptions', () => {
 
   it('still returns nothing when no label matches', () => {
     expect(filterOptions(options, 'gpt')).toEqual([])
+  })
+})
+
+describe('selectDescribedBy', () => {
+  it('lists own description first, then the external help id', () => {
+    expect(selectDescribedBy('Ajuda', 'sel-description', 'ext-help')).toBe('sel-description ext-help')
+  })
+
+  it('keeps only the external id when there is no description', () => {
+    expect(selectDescribedBy(undefined, 'sel-description', 'ext-help')).toBe('ext-help')
+  })
+
+  it('keeps only the description id when there is no external id', () => {
+    expect(selectDescribedBy('Ajuda', 'sel-description', undefined)).toBe('sel-description')
+  })
+
+  it('omits the attribute entirely when nothing describes the control', () => {
+    expect(selectDescribedBy(undefined, 'sel-description', undefined)).toBeUndefined()
   })
 })
