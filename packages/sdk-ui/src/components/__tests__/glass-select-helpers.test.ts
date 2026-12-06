@@ -3,6 +3,7 @@ import {
   computePosition,
   containerClass,
   ESTIMATED_PANEL_HEIGHT,
+  filterOptions,
   nextIndexFor,
   readCurrentValue,
   rendersAsCards,
@@ -164,5 +165,39 @@ describe('yieldsKeyToTextField', () => {
     expect(yieldsKeyToTextField('ArrowUp', 'INPUT')).toBe(false)
     expect(yieldsKeyToTextField('Enter', 'INPUT')).toBe(false)
     expect(yieldsKeyToTextField('Escape', 'INPUT')).toBe(false)
+  })
+})
+
+describe('filterOptions', () => {
+  const options = [
+    { label: 'qwen3:8b', value: 'qwen3:8b' },
+    { label: 'Llama 3.1', value: 'llama3.1' },
+    { label: 'José', value: 'jose' },
+  ]
+
+  it('ignores a trailing space instead of emptying the dropdown', () => {
+    expect(filterOptions(options, 'qwen3 ')).toEqual([options[0]])
+  })
+
+  it('ignores leading and repeated spaces around the query', () => {
+    expect(filterOptions(options, '  qwen3')).toEqual([options[0]])
+    expect(filterOptions(options, 'qwen3   ')).toEqual([options[0]])
+  })
+
+  it('finds an accented label when the query is typed without accents', () => {
+    expect(filterOptions(options, 'jose')).toEqual([options[2]])
+  })
+
+  it('finds an accented label when the query is typed with uppercase accents', () => {
+    expect(filterOptions(options, 'JOSÉ')).toEqual([options[2]])
+  })
+
+  it('shows every option, in order, for a blank query', () => {
+    expect(filterOptions(options, '')).toEqual(options)
+    expect(filterOptions(options, '   ')).toEqual(options)
+  })
+
+  it('still returns nothing when no label matches', () => {
+    expect(filterOptions(options, 'gpt')).toEqual([])
   })
 })
