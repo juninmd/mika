@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { formatDurationMs, formatRelativeTime } from '../time-format'
+import { formatDurationMs, formatRelativeTime, sessionElapsedMs } from '../time-format'
 
 const translate = (key: string) => {
   const table: Record<string, string> = {
@@ -52,5 +52,31 @@ describe('formatDurationMs', () => {
     expect(formatDurationMs(60 * 60_000)).toBe('1h')
     expect(formatDurationMs(90 * 60_000)).toBe('1h30min')
     expect(formatDurationMs(125 * 60_000)).toBe('2h5min')
+  })
+})
+
+describe('sessionElapsedMs', () => {
+  const START = '2026-01-15T12:00:00.000Z'
+  const START_MS = Date.parse(START)
+
+  it('advances with nowMs while the session is running', () => {
+    expect(sessionElapsedMs(START, undefined, START_MS + 90_000)).toBe(90_000)
+    // Same start, later clock: the widget's 10s tick must move the value.
+    expect(sessionElapsedMs(START, undefined, START_MS + 100_000)).toBe(100_000)
+  })
+
+  it('freezes at end - start once endTime is set, ignoring nowMs', () => {
+    const end = new Date(START_MS + 25 * 60_000).toISOString()
+    expect(sessionElapsedMs(START, end, START_MS + 60 * 60_000)).toBe(25 * 60_000)
+  })
+
+  it('clamps to 0 when end comes before start', () => {
+    const end = new Date(START_MS - 5_000).toISOString()
+    expect(sessionElapsedMs(START, end, START_MS)).toBe(0)
+  })
+
+  it('returns 0 for an unparseable ISO date instead of NaN', () => {
+    expect(sessionElapsedMs('not-a-date', undefined, START_MS)).toBe(0)
+    expect(sessionElapsedMs(START, undefined, Number.NaN)).toBe(0)
   })
 })
