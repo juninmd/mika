@@ -8,6 +8,7 @@ import { useUIStore } from '../../store/useUIStore'
 import {
   type AudienceFilter,
   appendLogs,
+  buildSearchIndex,
   FLUSH_INTERVAL_MS,
   logExportHeader,
   MAX_LOGS,
@@ -105,18 +106,8 @@ export function useLogStream({ config, onSave, t }: Options) {
   }
 
   const deferredSearchText = useDeferredValue(searchText)
-  const searchIndex = useMemo(() => {
-    const map = new Map<number, string>()
-    for (const { seq, item } of logs) {
-      map.set(
-        seq,
-        `${item.msg.toLowerCase()} ${item.scope.toLowerCase()} ${
-          item.meta ? JSON.stringify(item.meta).toLowerCase() : ''
-        }`,
-      )
-    }
-    return map
-  }, [logs])
+  const hasQuery = deferredSearchText.trim().length > 0
+  const searchIndex = useMemo(() => buildSearchIndex(logs, hasQuery), [logs, hasQuery])
 
   const filteredLogs = useMemo(() => {
     const query = deferredSearchText.trim().toLowerCase()

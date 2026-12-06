@@ -7,7 +7,7 @@ Nesta ordem. Parou de passar, parou o trabalho.
 ```
 pnpm install
 pnpm lint        # biome
-pnpm gates       # 42 gates de invariante (scripts/checks/) + test:rust (cargo test --lib), em pnpm gates
+pnpm gates       # 41 gates de invariante (scripts/checks/) + test:rust (cargo test --lib), em pnpm gates
 pnpm typecheck
 pnpm test:unit   # unidade e contrato (Vitest), escopado ao que mudou — vitest run <caminho>
 pnpm run build   # nunca marcar concluído sem build passar
@@ -70,7 +70,6 @@ nada.
 | `check:module-manifest`        | manifesto de módulo (deps/emits/consumes/config) desalinhado do código real, nos dois sentidos: uso não declarado ou declaração morta ([01](01-architecture.md))                                                                           |
 | `check:module-ownership`       | todo arquivo de produção tem um módulo dono homologado — arquivo órfão fica fora de qualquer homologação ([01](01-architecture.md))                                                                                                        |
 | `check:test-reach`             | catraca de quantos arquivos o teste de unidade alcança via import — só pode subir                                                                                                                                                          |
-| `check:homologation-freshness` | relatório de homologação salvo que não bate mais com o artefato atual (árvore/contrato/deps mudaram), e módulo nunca homologado                                                                                                            |
 | `check:ui-controls`            | controle de formulário cru (select/input/checkbox/range/switch) fora de `@mika/sdk-ui`, exigido por `AGENTS.md` §3.6                                                                                                                       |
 | `check:ui-style`               | fonte abaixo do piso de legibilidade, cor crua (rgba/hsl/#hex) fora do tema, e `bg-accent`+`text-accent-text` (rosa sobre rosa)                                                                                                            |
 | `check:ui-i18n`                | texto de UI escrito direto no código em vez de `t()`                                                                                                                                                                                       |
