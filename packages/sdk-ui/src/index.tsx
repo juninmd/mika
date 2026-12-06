@@ -52,7 +52,12 @@ function unwrapToolData<T>(result: ToolExecutionResult<T> | null | undefined): T
   return (hasEnvelope ? result.data : result) as T
 }
 
-function runToolCall(toolName: string, args: Record<string, unknown>, executeTool: RendererApi['mika']['executeTool']) {
+/** @internal exported for tests */
+export function runToolCall(
+  toolName: string,
+  args: Record<string, unknown>,
+  executeTool: RendererApi['mika']['executeTool'],
+) {
   const requestKey = `tool:${toolName}:${stableArgsKey(args)}`
   const pending =
     inFlightToolCalls.get(requestKey) ??
@@ -65,12 +70,42 @@ function runToolCall(toolName: string, args: Record<string, unknown>, executeToo
 
 const EMPTY_ARGS: Record<string, unknown> = Object.freeze({})
 const inFlightToolCalls = new Map<string, Promise<unknown>>()
+const CIRCULAR_ARG_MARKER = '"[circular]"'
 
-function stableArgsKey(args: Record<string, unknown>): string {
+function canonicalizePrimitive(value: unknown): string {
+  if (typeof value === 'string') return JSON.stringify(value)
+  if (value === undefined) return 'undefined'
+  if (typeof value === 'bigint') return `${value}n`
+  if (typeof value === 'function' || typeof value === 'symbol') return JSON.stringify(String(value))
+  return String(value)
+}
+
+function canonicalizeObject(value: Record<string, unknown>, seen: WeakSet<object>): string {
+  const entries = Object.keys(value)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${canonicalizeArg(value[key], seen)}`)
+  return `{${entries.join(',')}}`
+}
+
+function canonicalizeArg(value: unknown, seen: WeakSet<object>): string {
+  if (value === null) return 'null'
+  if (typeof value !== 'object') return canonicalizePrimitive(value)
+  if (seen.has(value)) return CIRCULAR_ARG_MARKER
+
+  seen.add(value)
+  const serialized = Array.isArray(value)
+    ? `[${value.map((item) => canonicalizeArg(item, seen)).join(',')}]`
+    : canonicalizeObject(value as Record<string, unknown>, seen)
+  seen.delete(value)
+  return serialized
+}
+
+/** @internal exported for tests */
+export function stableArgsKey(args: Record<string, unknown>): string {
   try {
-    return JSON.stringify(args)
+    return canonicalizeArg(args, new WeakSet())
   } catch {
-    return String(Object.keys(args).sort())
+    return JSON.stringify(Object.keys(args).sort())
   }
 }
 
@@ -145,7 +180,7 @@ export function usePluginTool<T = unknown>(toolName: string, initialArgs: Record
     setError(null)
   }, [cacheKey])
 
-  const lastExecutedKeyRef = useRef<string | null>(null)
+  const lastExecutedKeyRef = useRef<string | null>(resultCache.has(cacheKey) ? cacheKey : null)
 
   useEffect(() => {
     if (lastExecutedKeyRef.current === cacheKey) return
