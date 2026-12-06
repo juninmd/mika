@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
+use uuid::Uuid;
 
 use super::history::ChatMessage;
 use super::history_store::HistoryStore;
@@ -191,6 +192,14 @@ pub(super) fn now_millis() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
+/// Id único de uma mensagem do turno gravada no histórico. O antigo `format!("turn-{}", now_millis())`
+/// colidia entre dois turnos no MESMO milissegundo (ou com o relógio andando para trás), e o
+/// `ON CONFLICT(id)` de `ChatDb::append` destruía a mensagem já gravada. UUID v4 não colide por
+/// construção; o prefixo só mantém o id legível — nada o interpreta.
+pub(super) fn message_id(prefix: &str) -> String {
+    format!("{prefix}-{}", Uuid::new_v4())
+}
+
 /// Espelha a checagem de `validateAttachments` de `chat/ipc.ts` só na medida do que este módulo
 /// consegue ser honesto sobre: se HÁ anexo, é porque o usuário pediu para usá-lo, e este turno não
 /// sabe lê-lo (sem visão/multimodal portado). Reportar isso é melhor que aceitar em silêncio e
@@ -363,9 +372,9 @@ async fn run_chat_turn(
                 emit_provider_health(app, &provider_health::healthy_payload(&health_provider, &health_model));
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
-            let id = format!("turn-{}", now_millis());
+            let id = message_id("turn");
             persist_turn(history, turn_epoch, vec![
-                ChatMessage { id: format!("user-{}", now_millis()), role: "user".to_string(), content: message, timestamp_ms: now_millis() },
+                ChatMessage { id: message_id("user"), role: "user".to_string(), content: message, timestamp_ms: now_millis() },
                 ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() },
             ])
             .await?;
@@ -451,6 +460,23 @@ mod tests {
         assert_eq!(failure["toolCount"], json!(3));
         assert!(failure["content"].as_str().unwrap().contains("disco cheio"), "{failure}");
         assert_eq!(with_crisis_region(Err("disco cheio".to_string()), None, 3), Err("disco cheio".to_string()));
+    }
+
+    // -- message_id -------------------------------------------------------------------------------
+
+    /// Dois ids gerados colados no tempo (o antigo `format!("turn-{}", now_millis())` produzia o
+    /// MESMO valor dentro do mesmo milissegundo) têm de ser diferentes: era essa colisão que fazia
+    /// `ChatDb::append` substituir a mensagem já gravada em vez de gravá-la.
+    #[test]
+    fn message_ids_built_back_to_back_are_unique_and_carry_the_uuid() {
+        let first = message_id("turn");
+        let second = message_id("turn");
+
+        assert_ne!(first, second);
+        for id in [&first, &second] {
+            let uuid = id.strip_prefix("turn-").unwrap_or_else(|| panic!("prefixo perdido em {id}"));
+            assert!(Uuid::parse_str(uuid).is_ok(), "{id} não termina num UUID");
+        }
     }
 
     // -- turn_event_ipc ---------------------------------------------------------------------------
