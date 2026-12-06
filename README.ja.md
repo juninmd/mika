@@ -422,7 +422,6 @@ pnpm lint && pnpm gates && pnpm typecheck && pnpm test:unit && pnpm build && pnp
 | `check:prompt-files`                 | すべての `loadPrompt('x')` に `x.md` があり、すべての `prompts/` フォルダーがバンドルに入りますか？                                                    |
 | `test:rust` › `tool_coverage_gate`   | テストが誰も呼び出していない LLM カタログ内のツールがありますか？                                                                                     |
 | `check:test-reach`                   | ユニット スイートが従来より少ないファイルしかカバーしていませんか？                                                                                  |
-| `check:homologation-freshness`       | 保存された同等性確認は今日のアーティファクトのものですか？一度も同等性確認されていないモジュールはありますか？                                          |
 | `check:settings-nav`                 | レールのどのセクションからも到達できない設定タブがありますか？                                                                                       |
 | `check:ui-controls`                  | デザイン システムの外にある生のフォーム コントロールがありますか？                                                                                   |
 | `check:dead-ui`                      | 誰もインポートしていない React UI 部品がありますか？                                                                                                 |

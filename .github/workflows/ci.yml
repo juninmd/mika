@@ -125,6 +125,8 @@ jobs:
         run: pnpm --filter @mika/desktop build
 
       - run: pnpm -s gates
+      - name: Homologação (todos os módulos)
+        run: pnpm -s homologate --all
 
   rust:
     name: cargo check (${{ matrix.os }})
