@@ -14,7 +14,7 @@ import { rendererLog } from '../lib/renderer-logger'
 import { createRecheckTimer } from '../lib/ticker-recheck'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
-import { installLive2DDebugBridge, loadLive2DModel, PIXI_FULL_DESTROY, showPlaceholder } from './live2d'
+import { installLive2DDebugBridge, loadLive2DModel, PIXI_FULL_DESTROY } from './live2d'
 import { applyResponsiveModelLayout, type Live2DStageContext, wireLive2DModel } from './live2d-stage-model'
 
 export type { Live2DStageContext } from './live2d-stage-model'
@@ -65,7 +65,6 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
       setLoadError(message)
       setIsModelLoading(false)
       rendererLog.error('[Live2DCanvas] Model failed to load:', err)
-      showPlaceholder(app, message)
     }
   }
 
