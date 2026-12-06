@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "5e70d0a7ca9bc50be3f68d46a675dc59d0ca291a+dirty",
-    "tree": "cd1490c5d0d19ef1",
+    "commit": "58c78ab81b93df00cf8f6f1a97ae2cfe46ddfd22+dirty",
+    "tree": "663fa0b4da41c01d",
     "contract": "e3b0c44298fc1c14",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -37,7 +37,7 @@
   "ambiente": {
     "plataforma": "win32",
     "node": "v24.21.0",
-    "data": "2026-12-05"
+    "data": "2026-12-06"
   },
   "criterios": [
     {
@@ -58,7 +58,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "31 teste(s) Rust em modules::features::user"
+      "detail": "32 teste(s) Rust em modules::features::user"
     }
   ],
   "estado": "aprovado",
