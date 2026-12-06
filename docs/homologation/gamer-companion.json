@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "5e70d0a7ca9bc50be3f68d46a675dc59d0ca291a+dirty",
-    "tree": "04e75ee6391b0075",
+    "commit": "e0a23bd059ec1b4b85f9c067a106c9172f2924ab",
+    "tree": "091367ac9d9114aa",
     "contract": "e3b0c44298fc1c14",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -37,7 +37,7 @@
   "ambiente": {
     "plataforma": "win32",
     "node": "v24.21.0",
-    "data": "2026-12-05"
+    "data": "2026-12-06"
   },
   "criterios": [
     {
