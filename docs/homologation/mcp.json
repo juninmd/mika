@@ -5,8 +5,8 @@
     "perfil": "adapter"
   },
   "artefato": {
-    "commit": "f155cb1b1763aea01923c1538fdc59c5430d6d58+dirty",
-    "tree": "8d6676ae58a45eb3",
+    "commit": "1d5dba63b9da8afe7968136452382e0df8f0eb2e",
+    "tree": "0e921271e7816b02",
     "contract": "e3b0c44298fc1c14",
     "deps": {
       "@fontsource-variable/inter": "^5.3.0",
@@ -58,7 +58,7 @@
     {
       "id": "contrato",
       "status": "ok",
-      "detail": "2 arquivo(s) de teste + 76 teste(s) Rust em modules::mcp"
+      "detail": "2 arquivo(s) de teste + 79 teste(s) Rust em modules::mcp"
     }
   ],
   "estado": "aprovado",
