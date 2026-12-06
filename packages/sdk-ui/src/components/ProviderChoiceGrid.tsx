@@ -19,7 +19,7 @@ export interface ProviderChoice {
   badges?: readonly ProviderBadge[]
 }
 
-/** Mapeia a tecla de seta para o próximo item na grade circular, ou null se a tecla for irrelevante. */
+/** Mapeia seta/Home/End para o próximo item na grade circular, ou null se a tecla for irrelevante. */
 export function nextProviderForKey<T extends ProviderChoice>(
   key: string,
   providers: readonly T[],
@@ -27,6 +27,8 @@ export function nextProviderForKey<T extends ProviderChoice>(
 ): T | null {
   const idx = providers.findIndex((p) => p.id === activeId)
   if (idx === -1) return null
+  if (key === 'Home') return providers[0] ?? null
+  if (key === 'End') return providers[providers.length - 1] ?? null
   if (key === 'ArrowRight' || key === 'ArrowDown') return providers[(idx + 1) % providers.length] ?? null
   if (key === 'ArrowLeft' || key === 'ArrowUp')
     return providers[(idx - 1 + providers.length) % providers.length] ?? null
@@ -147,6 +149,11 @@ export function ProviderChoiceGrid<T extends ProviderChoice>({
                 if (!next) return
                 e.preventDefault()
                 onSelect(next)
+                // Sem mover o foco, a próxima seta parte do botão focado (já desmarcado) e re-seleciona o mesmo alvo.
+                const nextIndex = providers.findIndex((p) => p.id === next.id)
+                e.currentTarget.parentElement
+                  ?.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')
+                  [nextIndex]?.focus()
               }}
               disabled={disabled}
               className={cn(
