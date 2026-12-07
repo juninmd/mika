@@ -97,10 +97,6 @@ export type TranslationDict = {
   'shell.composer.quick.screenMsg': string
   'shell.composer.quick.game': string
   'shell.composer.quick.gameMsg': string
-  'shell.composer.quick.who': string
-  'shell.composer.quick.whoMsg': string
-  'shell.composer.quick.react': string
-  'shell.composer.quick.reactMsg': string
   'shell.composer.quick.surprise': string
   'shell.composer.quick.surpriseMsg': string
   'shell.composer.ph1': string
@@ -2352,7 +2348,6 @@ export type TranslationDict = {
   'settings.memory.hero.relationships': string
   'settings.memory.hero.relationshipsValue': string
   'settings.character.identityPanel.customInstructionsPlaceholder': string
-  'settings.overview.shortcutsAriaLabel': string
   'settings.skin.panel.ariaLabel': string
   'settings.skin.panel.title': string
   'settings.skin.panel.description': string
@@ -2384,15 +2379,10 @@ export type TranslationDict = {
   'settings.backup.import.readError': string
   'settings.backup.import.success': string
   'settings.backup.import.error': string
-  'settings.overview.eyebrow': string
   'settings.overview.title': string
   'settings.overview.description': string
   'settings.overview.llmLabel': string
   'settings.overview.llmHint': string
-  'settings.overview.modulesLabel': string
-  'settings.overview.modulesHint': string
-  'settings.overview.toolsLabel': string
-  'settings.overview.toolsHint': string
   'settings.overview.themeLabel': string
   'settings.overview.themeHint': string
   'settings.performance.title': string
@@ -2833,7 +2823,6 @@ export type TranslationDict = {
   'shell.usageBadge.unknownCost': string
   'shell.usageBadge.tooltip': string
   'settings.tabHero.alwaysOn': string
-  'settings.tabHero.active': string
   'settings.tabHero.inactive': string
   'settings.tabHero.back': string
   'settings.tabHero.backToModules': string
