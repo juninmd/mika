@@ -127,6 +127,12 @@ const AnimeGradeShader = {
     }`,
 }
 
+/**
+ * O halo é suave e em meia resolução: redesenhar a cena inteira (todos os triângulos, de novo) a cada frame
+ * dobrava o custo de vértice. Refaz a cada N frames e reaproveita o alvo nos outros.
+ */
+const GLOW_REFRESH_EVERY = 2
+
 export class AnimePostFx {
   private target: THREE.WebGLRenderTarget
   private readonly glowTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
@@ -139,6 +145,8 @@ export class AnimePostFx {
   private plan: RenderPlan = { supersample: 1, samples: 4 }
   private quality: EffectQuality = 'full'
   private glowMeshes: THREE.Mesh[] = []
+  private glowAge = GLOW_REFRESH_EVERY
+  private glowLit = false
   private readonly occluded: { mesh: THREE.Mesh; material: THREE.Material | THREE.Material[] }[] = []
   private readonly occluder = new THREE.MeshBasicMaterial({ color: 0x000000 })
 
@@ -175,6 +183,7 @@ export class AnimePostFx {
       if (materials.some((material) => isGlowMaterial(material.name))) meshes.push(mesh)
     })
     this.glowMeshes = meshes
+    this.glowAge = GLOW_REFRESH_EVERY
   }
 
   syncSize(): void {
@@ -187,6 +196,7 @@ export class AnimePostFx {
       this.material.uniforms.tDiffuse.value = this.target.texture
     }
     this.plan = plan
+    this.glowAge = GLOW_REFRESH_EVERY
     this.target.setSize(Math.max(1, buffer.x * plan.supersample), Math.max(1, buffer.y * plan.supersample))
     this.glowTarget.setSize(Math.max(1, Math.ceil(buffer.x / 2)), Math.max(1, Math.ceil(buffer.y / 2)))
     // `texel` é o pixel da TELA: o filtro do passe final reduz o alvo (maior) por interpolação bilinear.
@@ -217,7 +227,12 @@ export class AnimePostFx {
 
   render(): void {
     const previous = this.renderer.getRenderTarget()
-    this.material.uniforms.glow.value = this.renderGlow() ? ANIME_GRADE.glow : 0
+    if (this.glowAge >= GLOW_REFRESH_EVERY) {
+      this.glowLit = this.renderGlow()
+      this.glowAge = 0
+    }
+    this.glowAge++
+    this.material.uniforms.glow.value = this.glowLit ? ANIME_GRADE.glow : 0
     this.renderer.setRenderTarget(this.target)
     this.renderer.render(this.scene, this.camera)
     this.renderer.setRenderTarget(previous)
