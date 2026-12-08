@@ -49,6 +49,7 @@ or voice leaves your PC unless you choose a remote provider.
 | 👀  | **Watches your screen**             | Capture and OCR with an indicator that lights on **every** cycle, not only on cycles that produce a comment |
 | 🛠️  | **Uses tools**                      | Real loop in Rust (`rig-core`), cost ceiling per turn, human approval **per action**                    |
 | 🔌  | **MCP**                             | Stdio servers join the same tool registry; they do not start in offline mode                            |
+| 📚  | **Skills**                          | `SKILL.md` folders and MCP server prompts, loaded on demand: the prompt lists only name and description |
 | 🎭  | **Live2D and VRM**                  | Two engines under the same `AvatarEngine` contract, lip-sync from the real TTS audio                    |
 | 🎮  | **Gamer companion**                 | Reacts to the focused game and starts a topic on her own, with a cooldown                               |
 
@@ -95,6 +96,8 @@ Local embeddings with `nomic-embed-text`.
 The `mcp.json` read at runtime is `<userData>/Mika/plugins/mika.mcp/mcp.json` — **not** the
 `mcp.json` at the repository root, which is a development-tool config. With **offline mode** on, MCP servers
 do not start: they are external processes with their own network, outside the funnel where the key is applied.
+
+**Skills** live in `<userData>/Mika/skills/<name>/SKILL.md` (front matter with `name`, equal to the folder, and `description`; body in markdown, up to 64 KB). Each connected MCP server's prompts also show up as skills (`mcp:<server>/<prompt>`). The LLM sees only the list and calls the `skill` tool to load one; MCP text is marked as third-party and its tool calls still need your approval. Manage both under Settings › Tools › MCP › Skills.
 
 </details>
 

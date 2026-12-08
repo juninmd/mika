@@ -7,6 +7,8 @@ import type {
   McpServerSaveResponse,
   McpServersListResponse,
   McpServerTestResponse,
+  SkillsListResponse,
+  SkillsOpenDirResponse,
 } from '@mika/sdk/contracts'
 import { DESKTOP_EVENT_CHANNELS, DESKTOP_INVOKE_CHANNELS } from '@mika/sdk/contracts'
 import type { PromptSummaryPayload, SettingsRuntimeApi } from '../../shared/electron-api-types'
@@ -83,5 +85,7 @@ export function createSettingsRuntimeApi(): SettingsRuntimeApi {
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpOpenConfigDir) as Promise<McpOpenConfigDirResponse>,
     onMcpServersChanged: (callback: () => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.McpServersChanged, () => callback()),
+    getSkills: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.SkillsList) as Promise<SkillsListResponse>,
+    openSkillsDir: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.SkillsOpenDir) as Promise<SkillsOpenDirResponse>,
   }
 }

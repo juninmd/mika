@@ -2323,6 +2323,16 @@ export const zhCN: TranslationDict = {
   'settings.mcp.advanced.pathHint':
     '与 Claude Desktop 和 Cursor 格式相同（“mcpServers”）：可直接把配置块粘贴进文件——上方列表会自动刷新。',
   'settings.mcp.advanced.openDir': '打开 mcp.json 所在文件夹',
+  'settings.skills.title': '技能',
+  'settings.skills.description':
+    '当请求匹配时 Mika 会加载的指令包:带有 SKILL.md 的文件夹,以及你的 MCP 服务器提供的提示词。',
+  'settings.skills.openDir': '打开技能文件夹',
+  'settings.skills.sourceLocal': '本地',
+  'settings.skills.sourceMcp': 'MCP · {{server}}',
+  'settings.skills.invalid': '无效',
+  'settings.skills.loadFailed': '暂时无法读取技能。',
+  'settings.skills.emptyTitle': '还没有技能',
+  'settings.skills.emptyHint': '创建一个带 SKILL.md(头部写明名称和描述)的文件夹,或连接提供提示词的 MCP 服务器。',
   'settings.toolsMcp.mcpSection.manage': '管理服务器',
   'settings.personCatalog.panel.privacyNote': '提取在聊天和视觉中于本地运行。只有在你于上方开启后，才会联网查询人物。',
   'settings.scheduler.panel.infoTitle': '提醒如何运作',

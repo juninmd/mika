@@ -47,6 +47,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 | 👀  | **Olha a tela**                      | Captura e OCR com indicador que acende em **todo** ciclo, não só nos que geram comentário     |
 | 🛠️  | **Usa ferramentas**                  | Loop real em Rust (`rig-core`), teto de custo por turno, aprovação humana **por ação**        |
 | 🔌  | **MCP**                              | Servidores stdio entram no mesmo registro de ferramentas; não sobem no modo offline           |
+| 📚  | **Skills**                           | Pastas `SKILL.md` e prompts de servidores MCP, carregadas sob demanda: o prompt lista só nome e descrição |
 | 🎭  | **Live2D e VRM**                     | Dois motores sob o mesmo contrato `AvatarEngine`, lip-sync pelo áudio real do TTS             |
 | 🎮  | **Gamer companion**                  | Reage ao jogo em foco e puxa assunto sozinha, com cooldown                                    |
 
@@ -92,6 +93,8 @@ O `mcp.json` lido em runtime é o de `<userData>/Mika/plugins/mika.mcp/mcp.json`
 `mcp.json` da raiz do repositório, que é configuração de ferramenta de desenvolvimento. Com o
 **modo offline** ligado os servidores MCP não sobem: são processos externos com rede própria, fora do
 funil onde a chave é aplicada.
+
+**Skills** ficam em `<userData>/Mika/skills/<nome>/SKILL.md` (cabeçalho com `name`, igual à pasta, e `description`; corpo em markdown, até 64 KB). Os prompts de cada servidor MCP conectado também viram skills (`mcp:<servidor>/<prompt>`). O LLM vê só a lista e chama a tool `skill` para carregar uma; o texto vindo de MCP é marcado como de terceiros e as tools que ele pedir continuam exigindo sua aprovação. Gerencie tudo em Configurações › Ferramentas › MCP › Skills.
 
 </details>
 

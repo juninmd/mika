@@ -2431,6 +2431,17 @@ export const jaJP: TranslationDict = {
   'settings.mcp.advanced.pathHint':
     'Claude Desktop や Cursor と同じ形式（"mcpServers"）。ブロックをファイルに直接貼り付けても、上のリストは自動更新されます。',
   'settings.mcp.advanced.openDir': 'mcp.json のフォルダーを開く',
+  'settings.skills.title': 'スキル',
+  'settings.skills.description':
+    'リクエストに合うときに Mika が読み込む指示パック。SKILL.md のあるフォルダと、MCP サーバーのプロンプトです。',
+  'settings.skills.openDir': 'スキルフォルダを開く',
+  'settings.skills.sourceLocal': 'ローカル',
+  'settings.skills.sourceMcp': 'MCP · {{server}}',
+  'settings.skills.invalid': '無効',
+  'settings.skills.loadFailed': '今はスキルを読み込めませんでした。',
+  'settings.skills.emptyTitle': 'スキルはまだありません',
+  'settings.skills.emptyHint':
+    'SKILL.md(ヘッダーに名前と説明)を入れたフォルダを作るか、プロンプトを提供する MCP サーバーを接続してください。',
   'settings.toolsMcp.mcpSection.manage': 'サーバーを管理',
   'settings.personCatalog.panel.privacyNote':
     '抽出はチャットとビジョンでローカルに実行されます。ウェブでの人物検索は、上でオンにした場合のみ行われます。',

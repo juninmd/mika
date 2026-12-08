@@ -2521,6 +2521,17 @@ export const ruRU: TranslationDict = {
   'settings.mcp.advanced.pathHint':
     'Тот же формат, что у Claude Desktop и Cursor («mcpServers»): готовый блок можно вставить прямо в файл — список выше обновится сам.',
   'settings.mcp.advanced.openDir': 'Открыть папку с mcp.json',
+  'settings.skills.title': 'Skills',
+  'settings.skills.description':
+    'Наборы инструкций, которые Mika загружает, когда запрос подходит: папки с SKILL.md и промпты ваших MCP-серверов.',
+  'settings.skills.openDir': 'Открыть папку skills',
+  'settings.skills.sourceLocal': 'Локальная',
+  'settings.skills.sourceMcp': 'MCP · {{server}}',
+  'settings.skills.invalid': 'Недопустима',
+  'settings.skills.loadFailed': 'Сейчас не удалось прочитать skills.',
+  'settings.skills.emptyTitle': 'Skills пока нет',
+  'settings.skills.emptyHint':
+    'Создайте папку с SKILL.md (имя и описание в заголовке) или подключите MCP-сервер с промптами.',
   'settings.toolsMcp.mcpSection.manage': 'Управление серверами',
   'settings.personCatalog.panel.privacyNote':
     'Извлечение работает локально в чате и в зрении. Поиск людей в интернете происходит только если ты включишь его выше.',

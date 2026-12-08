@@ -2420,6 +2420,17 @@ export const koKR: TranslationDict = {
   'settings.mcp.advanced.pathHint':
     'Claude Desktop, Cursor와 같은 형식("mcpServers")이에요. 준비된 블록을 파일에 그대로 붙여넣어도 되고, 위 목록은 저절로 새로고침돼요.',
   'settings.mcp.advanced.openDir': 'mcp.json 폴더 열기',
+  'settings.skills.title': '스킬',
+  'settings.skills.description':
+    '요청이 맞을 때 Mika가 불러오는 지침 묶음입니다. SKILL.md가 있는 폴더와 MCP 서버의 프롬프트입니다.',
+  'settings.skills.openDir': '스킬 폴더 열기',
+  'settings.skills.sourceLocal': '로컬',
+  'settings.skills.sourceMcp': 'MCP · {{server}}',
+  'settings.skills.invalid': '유효하지 않음',
+  'settings.skills.loadFailed': '지금은 스킬을 읽을 수 없습니다.',
+  'settings.skills.emptyTitle': '아직 스킬이 없습니다',
+  'settings.skills.emptyHint':
+    'SKILL.md(헤더에 이름과 설명)가 있는 폴더를 만들거나 프롬프트를 제공하는 MCP 서버를 연결하세요.',
   'settings.toolsMcp.mcpSection.manage': '서버 관리',
   'settings.personCatalog.panel.privacyNote':
     '추출은 채팅과 비전에서 로컬로 실행됩니다. 웹에서 인물을 조회하는 것은 위에서 켠 경우에만 이루어집니다.',

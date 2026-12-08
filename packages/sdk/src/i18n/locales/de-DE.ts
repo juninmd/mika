@@ -2533,6 +2533,17 @@ export const deDE: TranslationDict = {
   'settings.mcp.advanced.pathHint':
     'Gleiches Format wie Claude Desktop und Cursor („mcpServers“): Du kannst einen fertigen Block direkt in die Datei einfügen — die Liste oben aktualisiert sich von selbst.',
   'settings.mcp.advanced.openDir': 'Ordner von mcp.json öffnen',
+  'settings.skills.title': 'Skills',
+  'settings.skills.description':
+    'Anleitungspakete, die Mika lädt, wenn eine Anfrage passt: Ordner mit SKILL.md und die Prompts deiner MCP-Server.',
+  'settings.skills.openDir': 'Skills-Ordner öffnen',
+  'settings.skills.sourceLocal': 'Lokal',
+  'settings.skills.sourceMcp': 'MCP · {{server}}',
+  'settings.skills.invalid': 'Ungültig',
+  'settings.skills.loadFailed': 'Die Skills konnten gerade nicht gelesen werden.',
+  'settings.skills.emptyTitle': 'Noch keine Skills',
+  'settings.skills.emptyHint':
+    'Lege einen Ordner mit einer SKILL.md an (Name und Beschreibung im Kopfbereich) oder verbinde einen MCP-Server, der Prompts anbietet.',
   'settings.toolsMcp.mcpSection.manage': 'Server verwalten',
   'settings.personCatalog.panel.privacyNote':
     'Die Extraktion läuft lokal in Chat und Vision. Personen werden nur dann im Web nachgeschlagen, wenn du es oben einschaltest.',
