@@ -12,7 +12,7 @@ function SkillRow({ skill }: { skill: SkillEntry }) {
     <li>
       <GlassCard hover={false}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-bold text-body text-text-main">{skill.name}</span>
+          <span className="font-bold text-sm text-text-main">{skill.name}</span>
           {skill.source.kind === 'mcp' ? (
             <StatusPill variant="accent" label={t('settings.skills.sourceMcp', { server: skill.source.server })} />
           ) : (
