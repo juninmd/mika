@@ -119,6 +119,8 @@ pub fn live_status(name: &str) -> Value {
 
 /// Mesma regra de `settings::broadcast_config_changed`: toda janela menos `plugin-view`.
 pub fn notify_changed<R: tauri::Runtime>(app: &AppHandle<R>) {
+    // Servidor entrou ou saiu: o catálogo de skills (prompts MCP) acompanha, sem esperar a tela.
+    tauri::async_runtime::spawn(crate::modules::skills::refresh_mcp());
     for label in app.webview_windows().keys().cloned().collect::<Vec<_>>() {
         if WindowType::from_label(&label) == WindowType::PluginView {
             continue;

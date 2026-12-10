@@ -403,6 +403,10 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         prompt.push_str("\n\n");
         prompt.push_str(&note);
     }
+    if let Some(block) = crate::modules::skills::prompt_block() {
+        prompt.push_str("\n\n");
+        prompt.push_str(&block);
+    }
     super::crisis::with_note(prompt, user_content, &crate::config::locale::app_locale(store))
 }
 

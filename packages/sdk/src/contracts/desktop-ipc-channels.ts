@@ -40,6 +40,8 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpServerRemove: 'mika:mcp-server-remove',
   McpServerTest: 'mika:mcp-server-test',
   McpOpenConfigDir: 'mika:mcp-open-config-dir',
+  SkillsList: 'mika:skills-list',
+  SkillsOpenDir: 'mika:skills-open-dir',
 } as const
 
 export const DESKTOP_EVENT_CHANNELS = {

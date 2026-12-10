@@ -27,6 +27,7 @@ pub mod plugins;
 pub mod privacy;
 pub mod provider_billing;
 pub mod settings;
+pub mod skills;
 pub mod sqlite_migrate;
 pub mod tools;
 pub mod system;
@@ -64,6 +65,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     modules.extend(privacy::modules());
     modules.extend(provider_billing::modules());
     modules.extend(settings::modules());
+    modules.extend(skills::modules());
     modules.extend(tools::modules());
     modules.extend(system::modules());
     modules.extend(telemetry::modules());
@@ -120,6 +122,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
         }
     };
     brain::arm(app);
+    skills::arm(app);
     brain::register(Arc::clone(&store), chat_db_path);
     features::mood::register(Arc::clone(&store));
     // Quem conta ao usuário que a afinidade subiu. `persistence.rs` publica

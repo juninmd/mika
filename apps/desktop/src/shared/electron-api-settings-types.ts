@@ -9,6 +9,8 @@ import type {
   McpServersListResponse,
   McpServerTestRequest,
   McpServerTestResponse,
+  SkillsListResponse,
+  SkillsOpenDirResponse,
   WizardReactStep,
 } from '@mika/sdk/contracts'
 
@@ -83,4 +85,7 @@ export type SettingsRuntimeApi = {
   openMcpConfigDir: () => Promise<McpOpenConfigDirResponse>
   /** Servidor salvo/removido, rodada de conexão terminou ou MCP desligou — releia a lista. */
   onMcpServersChanged: (callback: () => void) => () => void
+  /** Skills da pasta do usuário (inclusive as inválidas, com o motivo) e prompts dos servidores MCP. */
+  getSkills: () => Promise<SkillsListResponse>
+  openSkillsDir: () => Promise<SkillsOpenDirResponse>
 }

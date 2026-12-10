@@ -2277,6 +2277,15 @@ export type TranslationDict = {
   'settings.mcp.advanced.pathLabel': string
   'settings.mcp.advanced.pathHint': string
   'settings.mcp.advanced.openDir': string
+  'settings.skills.title': string
+  'settings.skills.description': string
+  'settings.skills.openDir': string
+  'settings.skills.sourceLocal': string
+  'settings.skills.sourceMcp': string
+  'settings.skills.invalid': string
+  'settings.skills.loadFailed': string
+  'settings.skills.emptyTitle': string
+  'settings.skills.emptyHint': string
   'settings.toolsMcp.mcpSection.manage': string
   'settings.personCatalog.panel.privacyNote': string
   'settings.scheduler.panel.infoTitle': string

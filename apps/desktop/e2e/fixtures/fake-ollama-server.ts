@@ -232,6 +232,14 @@ function toolCallFor(
     return { name: 'delegate', args: { tasks, background: turn.includes('HOMOLOGA_DELEGAR_FUNDO') } }
   }
 
+  // The model loads a skill by id (`skills.spec.ts`): a local folder one, or a prompt from an MCP server.
+  if (turn.includes('HOMOLOGA_SKILL') && available.has('skill')) {
+    const messages = Array.isArray(body.messages) ? body.messages : []
+    if ((messages.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
+    const name = turn.includes('HOMOLOGA_SKILL_MCP') ? 'mcp:e2e-prompts/resumo' : 'dica-de-boss'
+    return { name: 'skill', args: { action: 'load', name, arguments: { tema: 'o chefe final' } } }
+  }
+
   if (turn.includes('HOMOLOGA_APROVACAO') && available.has('clear_history')) {
     const messages = Array.isArray(body.messages) ? body.messages : []
     if (messages.some((message) => (message as { role?: string }).role === 'tool')) return null
