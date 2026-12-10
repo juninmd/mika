@@ -80,15 +80,7 @@ function renderBuiltInTab(ctrl: Ctrl): ReactElement | null {
   }
 
   if (ctrl.activeTabId === 'overview') {
-    return (
-      <SettingsOverviewDeck
-        declarations={ctrl.declarations}
-        config={ctrl.config}
-        health={ctrl.health}
-        onSelectTab={ctrl.setActiveTab}
-        onSave={ctrl.saveSetting}
-      />
-    )
+    return <SettingsOverviewDeck config={ctrl.config} onSelectTab={ctrl.setActiveTab} onSave={ctrl.saveSetting} />
   }
 
   if (ctrl.activeTabId === 'homologation') {

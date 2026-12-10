@@ -57,7 +57,7 @@ test.describe('Homologação Remaining Surfaces', () => {
     await callE2eHook(p, 'trigger-tool-approval')
 
     await expect(p.getByRole('dialog')).toBeVisible()
-    await expect(p.getByText('Confirmação Necessária')).toBeVisible()
+    await expect(p.getByText('Confirme antes de continuar')).toBeVisible()
 
     await expect(p.getByRole('button', { name: 'Permitir', exact: true })).toBeVisible()
     await expect(p.getByRole('button', { name: 'Permitir nesta sessão' })).toBeVisible()
