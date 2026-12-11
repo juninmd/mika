@@ -41,6 +41,7 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
   ],
   ...VOICE_COMPONENT_HANDLED_FIELDS,
   SchedulerPanel: ['scheduler.enabled'],
+  RoutinesPanel: ['scheduler.enabled'],
   OpenRouterModelPanel: [],
   ThemePickerPanel: ['character.theme'],
 

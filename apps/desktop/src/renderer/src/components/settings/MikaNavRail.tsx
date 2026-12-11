@@ -36,7 +36,7 @@ export const MIKA_NAV_SECTIONS: NavSection[] = [
     id: 'ferramentas',
     labelKey: 'shell.settingsNav.section.ferramentas',
     icon: Wrench,
-    tabIds: ['mcp', 'browser', 'scheduler', 'tools-mcp', 'permissions', 'computer-use'],
+    tabIds: ['mcp', 'browser', 'scheduler', 'routines', 'tools-mcp', 'permissions', 'computer-use'],
   },
   {
     id: 'conta',
