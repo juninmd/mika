@@ -1,0 +1,13 @@
+{
+  "calls": [
+    "get_system_info"
+  ],
+  "results": [
+    {
+      "name": "get_system_info",
+      "success": true
+    }
+  ],
+  "content": "apareceu aí Bond With The User\nCurrent e Current Emotional State\nYou — ia falar outra coisa (75121)",
+  "toolCount": 32
+}

@@ -1,0 +1,19 @@
+{
+  "offByDefault": {
+    "alertsSentToLlm": 0
+  },
+  "toggleOn": {
+    "config": "gamer-companion.copilotEnabled = true"
+  },
+  "dangerAlert": {
+    "detail": "archer on the roof",
+    "llmCalls": 1
+  },
+  "sameAlertAgain": {
+    "llmCalls": 1
+  },
+  "passengerMode": {
+    "detail": "chest by the bridge",
+    "llmCalls": 1
+  }
+}
