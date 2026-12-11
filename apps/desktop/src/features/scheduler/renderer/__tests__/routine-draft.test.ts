@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import {
+  draftError,
+  draftFromRoutine,
+  EMPTY_DRAFT,
+  splitInterval,
+  triggerArgs,
+  triggerChanged,
+} from '../routines/routine-draft'
+import type { Routine, RoutineDraft } from '../routines/routine-types'
+
+const routine = (patch: Partial<Routine>): Routine => ({
+  id: 'r',
+  name: 'água',
+  prompt: 'beba',
+  kind: 'interval',
+  intervalMinutes: 120,
+  atMinutes: null,
+  enabled: true,
+  nextRunAt: 1,
+  lastRunAt: null,
+  lastStatus: null,
+  runCount: 0,
+  createdAt: 0,
+  ...patch,
+})
+const draft = (patch: Partial<RoutineDraft>): RoutineDraft => ({ ...EMPTY_DRAFT, name: 'a', prompt: 'b', ...patch })
+
+describe('routine draft', () => {
+  it('rejects an interval under the 5 minute floor the backend enforces', () => {
+    expect(draftError(draft({ mode: 'interval', amount: '4', unit: 'minutes' }))).toBe(
+      'settings.routines.error.intervalTooShort',
+    )
+    expect(draftError(draft({ mode: 'interval', amount: '5', unit: 'minutes' }))).toBeNull()
+  })
+
+  it('needs a time for daily and at-time, and an amount for the span modes', () => {
+    expect(draftError(draft({ mode: 'daily', time: '' }))).toBe('settings.routines.error.timeRequired')
+    expect(draftError(draft({ mode: 'onceIn', amount: '0' }))).toBe('settings.routines.error.amountRequired')
+    expect(draftError(draft({ name: '  ' }))).toBe('settings.routines.error.nameRequired')
+  })
+
+  it('maps each mode to the tool arguments the backend resolves', () => {
+    expect(triggerArgs(draft({ mode: 'daily', time: '09:30' }))).toEqual({ kind: 'daily', atTime: '09:30' })
+    expect(triggerArgs(draft({ mode: 'onceAt', time: '18:00' }))).toEqual({ kind: 'once', atTime: '18:00' })
+    expect(triggerArgs(draft({ mode: 'onceIn', amount: '3', unit: 'days' }))).toEqual({
+      kind: 'once',
+      amount: 3,
+      unit: 'days',
+    })
+    expect(triggerArgs(draft({ mode: 'interval', amount: '2', unit: 'hours' }))).toEqual({
+      kind: 'interval',
+      amount: 2,
+      unit: 'hours',
+    })
+  })
+
+  it('shows an interval in the largest unit that divides it evenly', () => {
+    expect(splitInterval(120)).toEqual({ amount: '2', unit: 'hours' })
+    expect(splitInterval(2880)).toEqual({ amount: '2', unit: 'days' })
+    expect(splitInterval(90)).toEqual({ amount: '90', unit: 'minutes' })
+  })
+
+  // Editing only the name must not restart a running interval (the trigger is not re-sent).
+  it('flags a trigger change only when the schedule itself differs', () => {
+    const original = routine({})
+    expect(triggerChanged({ ...draftFromRoutine(original), name: 'novo' }, original)).toBe(false)
+    expect(triggerChanged({ ...draftFromRoutine(original), amount: '3' }, original)).toBe(true)
+    expect(triggerChanged({ ...draftFromRoutine(original), mode: 'daily', time: '09:00' }, original)).toBe(true)
+  })
+})

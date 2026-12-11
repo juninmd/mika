@@ -33,7 +33,7 @@ use super::export_ext;
 /// exportação feita pelo sidecar.
 const NOT_COVERED: [&str; 1] = ["telemetry"];
 
-const DESCRIPTION: &str = "Export the user's data as one timestamped .zip in the app data folder: profile, reminders, episodic memory, person catalog, social memory, game sessions, goals, chat messages and saved response reports (one JSON per store plus manifest.json; local telemetry is marked not-covered). Use when the user asks to export, download or back up their data. Read-only: nothing is deleted or modified.";
+const DESCRIPTION: &str = "Export the user's data as one timestamped .zip in the app data folder: profile, reminders, routines, episodic memory, person catalog, social memory, game sessions, goals, chat messages and saved response reports (one JSON per store plus manifest.json; local telemetry is marked not-covered). Use when the user asks to export, download or back up their data. Read-only: nothing is deleted or modified.";
 
 fn tool_definition() -> ToolDefinition {
     ToolDefinition {
@@ -68,6 +68,10 @@ fn user_profile_json(config: &ConfigStore) -> Value {
 fn reminders_json(scheduler: &SchedulerStore) -> Result<Value, String> {
     let reminders = scheduler.list()?;
     serde_json::to_value(reminders).map_err(|e| e.to_string())
+}
+
+fn routines_json(scheduler: &SchedulerStore) -> Result<Value, String> {
+    serde_json::to_value(scheduler.list_routines()?).map_err(|e| e.to_string())
 }
 
 pub(super) struct Outcome {
@@ -132,6 +136,11 @@ impl ExportDataHandler {
         match reminders_json(&self.scheduler).and_then(|value| write_json_entry(&mut zip, "reminders.json", &value)) {
             Ok(()) => outcomes.push(Outcome { store: "reminders", exported: true, error: None }),
             Err(error) => outcomes.push(Outcome { store: "reminders", exported: false, error: Some(error) }),
+        }
+
+        match routines_json(&self.scheduler).and_then(|value| write_json_entry(&mut zip, "routines.json", &value)) {
+            Ok(()) => outcomes.push(Outcome { store: "routines", exported: true, error: None }),
+            Err(error) => outcomes.push(Outcome { store: "routines", exported: false, error: Some(error) }),
         }
 
         self.extra.export(&mut zip, &mut outcomes);
@@ -244,6 +253,7 @@ mod tests {
         for expected in [
             "user-profile",
             "reminders",
+            "routines",
             "episodic-memory",
             "person-catalog",
             "social-memory",
