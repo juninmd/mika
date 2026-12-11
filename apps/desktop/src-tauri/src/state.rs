@@ -26,6 +26,10 @@ pub struct ShellState {
     /// bandeja marca `quitting` ANTES do ExitRequested, e um flag só faria o gate concluir
     /// que já tinha rodado e pular os shutdown hooks do backend.
     pub shutdown_started: AtomicBool,
+    /// Os shutdown hooks terminaram: o `app.exit(0)` final gera um novo `ExitRequested` (o Tauri 2
+    /// emite um para toda saída programática) e este flag é o que o deixa passar em vez de ser
+    /// segurado de novo por `prevent_exit`.
+    pub shutdown_finished: AtomicBool,
     /// A janela do avatar já foi revelada (pelo sidecar ou pelo prazo de segurança).
     pub revealed: AtomicBool,
     /// O backend já DECIDIU o que fazer no boot — revelar o avatar **ou** abrir o onboarding.
@@ -46,6 +50,7 @@ impl ShellState {
             cursor_polling: AtomicBool::new(false),
             quitting: AtomicBool::new(false),
             shutdown_started: AtomicBool::new(false),
+            shutdown_finished: AtomicBool::new(false),
             revealed: AtomicBool::new(false),
             boot_resolved: AtomicBool::new(false),
         }
