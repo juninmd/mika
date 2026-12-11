@@ -1,0 +1,28 @@
+{
+  "openrouter": {
+    "balance": {
+      "exhausted": false,
+      "limit": 10,
+      "plan": null,
+      "remaining": 0.4,
+      "resetsAt": "monthly",
+      "unit": "usd",
+      "used": 9.6
+    },
+    "status": "ok"
+  },
+  "elevenlabs": {
+    "balance": {
+      "exhausted": false,
+      "limit": 30000,
+      "plan": "starter",
+      "remaining": 27500,
+      "resetsAt": 1798761600000,
+      "unit": "characters",
+      "used": 2500
+    },
+    "status": "ok"
+  },
+  "groq": "unavailable",
+  "ollama": "notApplicable"
+}

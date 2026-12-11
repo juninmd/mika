@@ -1,0 +1,5 @@
+{
+  "stopShownWhileThinking": true,
+  "thinkingClearedAfterStop": true,
+  "nextTurnSent": true
+}

@@ -1,0 +1,27 @@
+$ biome check .
+apps/desktop/src/renderer/src/hooks/shell-commands.ts:89:44 lint/suspicious/noConfusingVoidType  FIXABLE  ━━━━━━━━━━
+
+  ! void is confusing inside a union type.
+  
+    87 │   clearGuard: ClearGuard
+    88 │   now?: number
+  > 89 │   doClearHistory: () => Promise<unknown> | void
+       │                                            ^^^^
+    90 │   setBubbleVisible: (v: boolean) => void
+    91 │   addNotification: (type: 'info' | 'success' | 'warning' | 'error', message: string, title?: string) => void
+  
+  i void is meant for the return type of a function. In other positions it is easy to mix up with undefined, which makes the type harder to understand.
+  
+  i Unsafe fix: Use undefined instead.
+  
+     87  87 │     clearGuard: ClearGuard
+     88  88 │     now?: number
+     89     │ - ··doClearHistory:·()·=>·Promise<unknown>·|·void
+         89 │ + ··doClearHistory:·()·=>·Promise<unknown>·|·undefined
+     90  90 │     setBubbleVisible: (v: boolean) => void
+     91  91 │     addNotification: (type: 'info' | 'success' | 'warning' | 'error', message: string, title?: string) => void
+  
+
+Checked 1130 files in 755ms. No fixes applied.
+Found 1 warning.
+exit 0

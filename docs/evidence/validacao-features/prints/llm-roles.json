@@ -1,0 +1,14 @@
+{
+  "coordinatorModel": "fake-model",
+  "subagentModel": "fake-subagent",
+  "subagentTools": [
+    "web"
+  ],
+  "subagentTurns": 4,
+  "backgroundAnnounced": true,
+  "rolesInUsagePanel": [
+    "background:fake-background",
+    "chat:fake-model",
+    "subagent:fake-subagent"
+  ]
+}

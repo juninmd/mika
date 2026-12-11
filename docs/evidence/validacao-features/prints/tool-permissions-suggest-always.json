@@ -1,0 +1,6 @@
+{
+  "suggestedOnRequest": 3,
+  "grants": [
+    "desktop:launch:gnome-calculator"
+  ]
+}
