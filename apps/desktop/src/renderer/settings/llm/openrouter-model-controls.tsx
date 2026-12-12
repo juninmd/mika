@@ -9,6 +9,9 @@ type CapabilityFiltersProps = {
   onlyFree: boolean
   onlyTools: boolean
   onlyVision: boolean
+  /** Set only on the decision-model screen, which offers a "decision models" chip. */
+  onlyDecision?: boolean
+  setOnlyDecision?: Toggle
   setOnlyFree: Toggle
   setOnlyTools: Toggle
   setOnlyVision: Toggle
@@ -18,6 +21,8 @@ export function CapabilityFilters({
   onlyFree,
   onlyTools,
   onlyVision,
+  onlyDecision,
+  setOnlyDecision,
   setOnlyFree,
   setOnlyTools,
   setOnlyVision,
@@ -43,6 +48,14 @@ export function CapabilityFilters({
         active={onlyVision}
         onClick={() => setOnlyVision((v) => !v)}
       />
+      {setOnlyDecision && (
+        <FilterChip
+          icon={<EyeIcon className="h-3 w-3" />}
+          label={t('settings.openrouter.panel.filterDecision')}
+          active={Boolean(onlyDecision)}
+          onClick={() => setOnlyDecision((v) => !v)}
+        />
+      )}
     </div>
   )
 }

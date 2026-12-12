@@ -54,7 +54,12 @@ test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TT
   await openTab(settings, 'Decisão')
   await expect(settings.getByText(`Modelo ativo: ${DECISION_MODEL}`)).toBeVisible()
   await expect(settings.getByText('LiquidAI: LFM2 VL 3B').first()).toBeVisible({ timeout: 20_000 })
+  // Only small image-input models are offered by default; the chip lets the user see the rest.
+  await expect(settings.getByRole('button', { name: 'Só decisão' })).toBeVisible()
+  await expect(settings.getByText('Meta: Llama 3.3 70B Instruct')).toHaveCount(0)
   await settings.screenshot({ path: artifactPath('decision-openrouter-active-model.png') })
+  await settings.getByText('LiquidAI: LFM2 VL 3B').first().scrollIntoViewIfNeeded()
+  await settings.screenshot({ path: artifactPath('decision-catalog-filtered.png') })
 
   await openTab(settings, 'Fala')
   const active = settings.getByTestId('tts-active-voice')

@@ -68,9 +68,9 @@ export function CatalogNotices({
 
       {capabilityUnknown ? (
         <p className="text-caption text-text-muted">
-          {capability === 'vision'
-            ? t('settings.modelPicker.capabilityUnknownVision')
-            : t('settings.modelPicker.capabilityUnknownTools')}
+          {capability === 'tools'
+            ? t('settings.modelPicker.capabilityUnknownTools')
+            : t('settings.modelPicker.capabilityUnknownVision')}
         </p>
       ) : null}
     </>

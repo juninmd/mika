@@ -76,6 +76,7 @@ export function DecisionPanel({
                 apiKey={configStr(config, 'apiKeys.openrouter')}
                 configPath="vision.decisionOpenrouterModel"
                 visionOnly
+                decisionOnly
                 onSave={onSave}
               />
             </div>
