@@ -7,7 +7,13 @@ import { useI18n } from '../../hooks/useI18n'
 import { useUIStore } from '../../store/useUIStore'
 import { CatalogNotices, EmbeddingChangeConfirm, ModelRow } from './ModelPickerParts'
 import type { ModelCapability, ModelCatalogKind } from './model-catalog'
-import { hasCapability, isEmbeddingModelChange, resolvePlaceholder, useModelCatalog } from './model-catalog'
+import {
+  capabilityLabelKey,
+  hasCapability,
+  isEmbeddingModelChange,
+  resolvePlaceholder,
+  useModelCatalog,
+} from './model-catalog'
 
 export type { ModelCatalogKind }
 
@@ -160,11 +166,9 @@ export function ModelPickerField({
 
       {hiddenByFilter > 0 ? (
         <GlassToggle
-          label={`${t('settings.modelPicker.showAllLabel')} (${hiddenByFilter} ${t('settings.modelPicker.hiddenNoSupportFor')} ${
-            capability === 'vision'
-              ? t('settings.modelPicker.capabilityVision')
-              : t('settings.modelPicker.capabilityTools')
-          } ${t('settings.modelPicker.hiddenHidden')})`}
+          label={`${t('settings.modelPicker.showAllLabel')} (${hiddenByFilter} ${t('settings.modelPicker.hiddenNoSupportFor')} ${t(
+            capabilityLabelKey(capability),
+          )} ${t('settings.modelPicker.hiddenHidden')})`}
           value={showAll}
           onChange={setShowAll}
         />

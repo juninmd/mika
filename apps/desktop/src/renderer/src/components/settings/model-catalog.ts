@@ -4,10 +4,37 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { getElectronApi } from '../../lib/shell-api'
 
-export type ModelCapability = 'vision' | 'tools'
+export type ModelCapability = 'vision' | 'tools' | 'decision'
 export type ModelCatalogKind = 'chat' | 'embedding'
 
+const REASONING_OR_HEAVY =
+  /(?:^|[-_/:. ])(?:r1|o1|o3|o4|thinking|reasoner|reasoning|opus|ultra|pro|large|maverick)(?:$|[-_/:. ])/i
+const SMALL_TIER = /(?:^|[-_/:. ])(?:mini|nano|lite|flash|haiku|small|tiny)(?:$|[-_/:. ])/i
+const PARAMS_B = /(?:^|[-_/:. ])(\d+(?:\.\d+)?)b(?![a-z])/i
+const MAX_DECISION_PARAMS_B = 14
+
+/** The pre-filter answers four short scores per frame: it wants a small, fast image-input model, not a reasoning or flagship one. */
+export function isDecisionModel(model: LLMModelCatalogItem): boolean {
+  if (!model.supportsVision) return false
+  const label = `${model.id} ${model.name}`
+  if (REASONING_OR_HEAVY.test(label)) return false
+  const params = Number(PARAMS_B.exec(label)?.[1])
+  if (Number.isFinite(params)) return params <= MAX_DECISION_PARAMS_B
+  return SMALL_TIER.test(label)
+}
+
+const CAPABILITY_LABEL = {
+  vision: 'settings.modelPicker.capabilityVision',
+  tools: 'settings.modelPicker.capabilityTools',
+  decision: 'settings.modelPicker.capabilityDecision',
+} as const
+
+export function capabilityLabelKey(capability: ModelCapability | undefined) {
+  return CAPABILITY_LABEL[capability ?? 'vision']
+}
+
 export function hasCapability(model: LLMModelCatalogItem, capability?: ModelCapability): boolean {
+  if (capability === 'decision') return isDecisionModel(model)
   if (capability === 'vision') return Boolean(model.supportsVision)
   if (capability === 'tools') return Boolean(model.supportsTools)
   return true

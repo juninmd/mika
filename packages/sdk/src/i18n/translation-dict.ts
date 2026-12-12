@@ -1062,6 +1062,7 @@ export type TranslationDict = {
   'settings.modelPicker.hiddenHidden': string
   'settings.modelPicker.capabilityVision': string
   'settings.modelPicker.capabilityTools': string
+  'settings.modelPicker.capabilityDecision': string
   'settings.modelPicker.loadingCatalog': string
   'settings.modelPicker.noModelsFound': string
   'settings.llm.panel.description': string
@@ -1957,6 +1958,7 @@ export type TranslationDict = {
   'settings.openrouter.panel.filterFree': string
   'settings.openrouter.panel.filterTools': string
   'settings.openrouter.panel.filterVision': string
+  'settings.openrouter.panel.filterDecision': string
   'settings.openrouter.panel.activeModel': string
   'settings.openrouter.panel.noneSelected': string
   'settings.openrouter.panel.noResultsFor': string

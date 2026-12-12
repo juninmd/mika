@@ -21,6 +21,8 @@ type OpenRouterModelPanelProps = {
   configPath?: string
   /** Start with the vision-capable filter on: screens that send frames need an image-input model. */
   visionOnly?: boolean
+  /** Decision-model screen: list only small image-input models (`isDecisionModel`), with a chip to see all. */
+  decisionOnly?: boolean
   onSave: (path: string, value: unknown) => Promise<void>
 }
 
@@ -29,6 +31,7 @@ export function OpenRouterModelPanel({
   apiKey,
   configPath = 'llm.openrouterModel',
   visionOnly = false,
+  decisionOnly = false,
   onSave,
 }: OpenRouterModelPanelProps) {
   const { t } = useI18n()
@@ -38,6 +41,7 @@ export function OpenRouterModelPanel({
   const [onlyFree, setOnlyFree] = useState(false)
   const [onlyTools, setOnlyTools] = useState(false)
   const [onlyVision, setOnlyVision] = useState(visionOnly)
+  const [onlyDecision, setOnlyDecision] = useState(decisionOnly)
   const [sortBy, setSortBy] = useState<SortBy>('name')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -49,8 +53,16 @@ export function OpenRouterModelPanel({
   const vendors = useMemo(() => vendorOptions(models), [models])
 
   const filteredModels = useMemo(() => {
-    return filterAndSortModels(models, { query: deferredSearch, vendor, onlyFree, onlyTools, onlyVision, sortBy })
-  }, [models, deferredSearch, vendor, onlyFree, onlyTools, onlyVision, sortBy])
+    return filterAndSortModels(models, {
+      query: deferredSearch,
+      vendor,
+      onlyFree,
+      onlyTools,
+      onlyVision,
+      onlyDecision,
+      sortBy,
+    })
+  }, [models, deferredSearch, vendor, onlyFree, onlyTools, onlyVision, onlyDecision, sortBy])
 
   const loadModels = useCallback(async () => {
     const requestKey = apiKey.trim()
@@ -179,6 +191,8 @@ export function OpenRouterModelPanel({
               setOnlyFree={setOnlyFree}
               setOnlyTools={setOnlyTools}
               setOnlyVision={setOnlyVision}
+              onlyDecision={onlyDecision}
+              setOnlyDecision={decisionOnly ? setOnlyDecision : undefined}
             />
           </div>
         </div>
