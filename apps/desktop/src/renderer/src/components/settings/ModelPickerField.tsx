@@ -9,6 +9,7 @@ import { CatalogNotices, EmbeddingChangeConfirm, ModelRow } from './ModelPickerP
 import type { ModelCapability, ModelCatalogKind } from './model-catalog'
 import {
   capabilityLabelKey,
+  catalogReportsCapability,
   hasCapability,
   isEmbeddingModelChange,
   resolvePlaceholder,
@@ -81,7 +82,7 @@ export function ModelPickerField({
 
   const capabilityMatches = useMemo(() => models.filter((m) => hasCapability(m, capability)), [models, capability])
 
-  const providerReportsCapability = capabilityMatches.length > 0
+  const providerReportsCapability = catalogReportsCapability(models, capability)
   const filterActive = Boolean(capability) && providerReportsCapability && !showAll
 
   const visible = useMemo(() => {
