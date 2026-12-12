@@ -1,11 +1,15 @@
 import type { LLMModelCatalogItem } from '@mika/sdk/contracts'
 import { describe, expect, it } from 'vitest'
-import { hasCapability, isDecisionModel } from '../model-catalog'
+import { catalogReportsCapability, hasCapability, isDecisionModel } from '../model-catalog'
 
-const model = (id: string, supportsVision = true): LLMModelCatalogItem => ({
+const model = (
+  id: string,
+  supportsVision = true,
+  provider: LLMModelCatalogItem['provider'] = 'openrouter',
+): LLMModelCatalogItem => ({
   id,
   name: id,
-  provider: 'openrouter',
+  provider,
   source: 'remote',
   supportsVision,
 })
@@ -35,5 +39,28 @@ describe('isDecisionModel', () => {
   it('drops a small model that cannot read images, the pre-filter sends frames', () => {
     expect(isDecisionModel(model('openai/gpt-5-nano', false))).toBe(false)
     expect(hasCapability(model('openai/gpt-5-nano', false), 'decision')).toBe(false)
+  })
+
+  it.each(['llava:latest', 'moondream:latest', 'bakllava:latest'])(
+    'keeps the local %s, whose tag carries no size',
+    (id) => {
+      expect(isDecisionModel(model(id, true, 'ollama'))).toBe(true)
+    },
+  )
+
+  it('keeps a size-less cloud model out unless it is in a small tier', () => {
+    expect(isDecisionModel(model('openai/gpt-4o'))).toBe(false)
+  })
+})
+
+describe('catalogReportsCapability', () => {
+  it('still reports the capability when every vision model is filtered out as too big, so the filter stays on', () => {
+    const catalog = [model('meta-llama/llama-3.2-90b-vision-instruct'), model('text-only', false)]
+    expect(catalogReportsCapability(catalog, 'decision')).toBe(true)
+    expect(catalog.filter((m) => hasCapability(m, 'decision'))).toHaveLength(0)
+  })
+
+  it('says nothing is reported when no model reads images', () => {
+    expect(catalogReportsCapability([model('text-only', false)], 'decision')).toBe(false)
   })
 })

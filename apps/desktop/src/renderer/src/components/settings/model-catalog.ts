@@ -20,7 +20,8 @@ export function isDecisionModel(model: LLMModelCatalogItem): boolean {
   if (REASONING_OR_HEAVY.test(label)) return false
   const params = Number(PARAMS_B.exec(label)?.[1])
   if (Number.isFinite(params)) return params <= MAX_DECISION_PARAMS_B
-  return SMALL_TIER.test(label)
+  // Local runtimes rarely put the size in the tag (`llava:latest`, `moondream:latest`): they run on the user's own hardware.
+  return model.provider === 'ollama' || SMALL_TIER.test(label)
 }
 
 const CAPABILITY_LABEL = {
@@ -31,6 +32,12 @@ const CAPABILITY_LABEL = {
 
 export function capabilityLabelKey(capability: ModelCapability | undefined) {
   return CAPABILITY_LABEL[capability ?? 'vision']
+}
+
+/** Whether the catalog says anything about the capability; for `decision` the signal is image input, not the derived size rule. */
+export function catalogReportsCapability(models: LLMModelCatalogItem[], capability?: ModelCapability): boolean {
+  const reported = capability === 'decision' ? 'vision' : capability
+  return models.some((m) => hasCapability(m, reported))
 }
 
 export function hasCapability(model: LLMModelCatalogItem, capability?: ModelCapability): boolean {
