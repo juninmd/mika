@@ -3781,6 +3781,28 @@ export const itIT: TranslationDict = {
   'settings.memory.review.description':
     'Cosa ho imparato su di te negli ultimi 7 giorni. Correggi o elimina ciò che è sbagliato.',
   'settings.memory.review.accept': 'Tutto corretto',
+  'settings.memory.map.title': 'Mappa mentale',
+  'settings.memory.map.description':
+    'Guarda come si collega ciò che ricordo. Fai clic su un nodo per aprirlo o chiuderlo, trascina per spostare e usa la rotellina per lo zoom.',
+  'settings.memory.map.root': 'Memoria',
+  'settings.memory.map.branch.you': 'Su di te',
+  'settings.memory.map.branch.people': 'Persone',
+  'settings.memory.map.branch.moments': 'Momenti',
+  'settings.memory.map.zoomIn': 'Ingrandisci',
+  'settings.memory.map.zoomOut': 'Riduci',
+  'settings.memory.map.reset': 'Centra mappa',
+  'settings.memory.map.canvasLabel': 'Mappa mentale della memoria',
+  'settings.memory.map.emptyTitle': 'Ancora niente da mappare',
+  'settings.memory.map.emptyHint': 'Parla con me e ciò che imparo comparirà qui.',
+  'settings.memory.map.detail.hint': 'Seleziona un nodo per vedere i dettagli.',
+  'settings.memory.map.detail.root':
+    'Tutto ciò che ricordo, raggruppato per te, le persone della tua vita e i momenti recenti.',
+  'settings.memory.map.detail.confidence': 'Affidabilità: {{value}}%',
+  'settings.memory.map.detail.learned': 'Appreso il {{date}}',
+  'settings.memory.map.detail.aliases': 'Chiamato anche {{names}}',
+  'settings.memory.map.detail.facts': 'Fatti: {{count}}',
+  'settings.memory.map.detail.shown': 'Mostro {{shown}} di {{total}}',
+  'settings.memory.map.readonly': 'Sola visualizzazione. Per correggere o eliminare usa gli elenchi qui sotto.',
   'settings.permissions.frequent.title': 'Approvi spesso',
   'settings.permissions.frequent.description':
     'Azioni che hai consentito più di una volta. Consenti per sempre quelle di cui ti fidi.',

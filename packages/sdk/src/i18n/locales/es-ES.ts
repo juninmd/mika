@@ -3788,6 +3788,28 @@ export const esES: TranslationDict = {
   'settings.memory.review.description':
     'Lo que aprendí sobre ti en los últimos 7 días. Corrige o borra lo que esté mal.',
   'settings.memory.review.accept': 'Todo correcto',
+  'settings.memory.map.title': 'Mapa mental',
+  'settings.memory.map.description':
+    'Mira cómo se conecta lo que recuerdo. Haz clic en un nodo para abrirlo o cerrarlo, arrastra para moverte y usa la rueda del ratón para hacer zoom.',
+  'settings.memory.map.root': 'Memoria',
+  'settings.memory.map.branch.you': 'Sobre ti',
+  'settings.memory.map.branch.people': 'Personas',
+  'settings.memory.map.branch.moments': 'Momentos',
+  'settings.memory.map.zoomIn': 'Acercar',
+  'settings.memory.map.zoomOut': 'Alejar',
+  'settings.memory.map.reset': 'Centrar mapa',
+  'settings.memory.map.canvasLabel': 'Mapa mental de la memoria',
+  'settings.memory.map.emptyTitle': 'Aún no hay nada que mapear',
+  'settings.memory.map.emptyHint': 'Habla conmigo y lo que aprenda aparecerá aquí.',
+  'settings.memory.map.detail.hint': 'Selecciona un nodo para ver los detalles.',
+  'settings.memory.map.detail.root':
+    'Todo lo que recuerdo, agrupado en ti, las personas de tu vida y los momentos recientes.',
+  'settings.memory.map.detail.confidence': 'Confianza: {{value}}%',
+  'settings.memory.map.detail.learned': 'Aprendido el {{date}}',
+  'settings.memory.map.detail.aliases': 'También llamado {{names}}',
+  'settings.memory.map.detail.facts': 'Datos: {{count}}',
+  'settings.memory.map.detail.shown': 'Mostrando {{shown}} de {{total}}',
+  'settings.memory.map.readonly': 'Solo lectura. Para corregir o borrar, usa las listas de abajo.',
   'settings.permissions.frequent.title': 'Apruebas esto a menudo',
   'settings.permissions.frequent.description':
     'Acciones que ya permitiste más de una vez. Permite para siempre las que confías.',

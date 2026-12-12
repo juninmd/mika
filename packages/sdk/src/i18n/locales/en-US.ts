@@ -3731,6 +3731,28 @@ export const enUS: TranslationDict = {
   'settings.memory.review.description':
     'What I learned about you in the last 7 days. Fix or delete anything that is wrong.',
   'settings.memory.review.accept': 'Looks right',
+  'settings.memory.map.title': 'Mind map',
+  'settings.memory.map.description':
+    'See how what I remember connects. Click a node to open or close it, drag to move and use the mouse wheel to zoom.',
+  'settings.memory.map.root': 'Memory',
+  'settings.memory.map.branch.you': 'About you',
+  'settings.memory.map.branch.people': 'People',
+  'settings.memory.map.branch.moments': 'Moments',
+  'settings.memory.map.zoomIn': 'Zoom in',
+  'settings.memory.map.zoomOut': 'Zoom out',
+  'settings.memory.map.reset': 'Center map',
+  'settings.memory.map.canvasLabel': 'Memory mind map',
+  'settings.memory.map.emptyTitle': 'Nothing to map yet',
+  'settings.memory.map.emptyHint': 'Talk to me and what I learn shows up here.',
+  'settings.memory.map.detail.hint': 'Select a node to see its details.',
+  'settings.memory.map.detail.root':
+    'Everything I remember, grouped by you, the people in your life and recent moments.',
+  'settings.memory.map.detail.confidence': 'Confidence: {{value}}%',
+  'settings.memory.map.detail.learned': 'Learned on {{date}}',
+  'settings.memory.map.detail.aliases': 'Also called {{names}}',
+  'settings.memory.map.detail.facts': 'Facts: {{count}}',
+  'settings.memory.map.detail.shown': 'Showing {{shown}} of {{total}}',
+  'settings.memory.map.readonly': 'View only. To fix or delete, use the lists below.',
   'settings.permissions.frequent.title': 'You approve these often',
   'settings.permissions.frequent.description':
     'Actions you have allowed more than once. Allow the ones you trust for good.',
