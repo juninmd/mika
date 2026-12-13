@@ -3821,6 +3821,28 @@ export const deDE: TranslationDict = {
   'settings.memory.review.description':
     'Was ich in den letzten 7 Tagen über dich gelernt habe. Korrigiere oder lösche, was nicht stimmt.',
   'settings.memory.review.accept': 'Stimmt alles',
+  'settings.memory.map.title': 'Mindmap',
+  'settings.memory.map.description':
+    'Sieh, wie das, woran ich mich erinnere, zusammenhängt. Klicke auf einen Knoten zum Öffnen oder Schließen, ziehe zum Verschieben und zoome mit dem Mausrad.',
+  'settings.memory.map.root': 'Gedächtnis',
+  'settings.memory.map.branch.you': 'Über dich',
+  'settings.memory.map.branch.people': 'Personen',
+  'settings.memory.map.branch.moments': 'Momente',
+  'settings.memory.map.zoomIn': 'Vergrößern',
+  'settings.memory.map.zoomOut': 'Verkleinern',
+  'settings.memory.map.reset': 'Karte zentrieren',
+  'settings.memory.map.canvasLabel': 'Mindmap des Gedächtnisses',
+  'settings.memory.map.emptyTitle': 'Noch nichts abzubilden',
+  'settings.memory.map.emptyHint': 'Sprich mit mir, und was ich lerne, erscheint hier.',
+  'settings.memory.map.detail.hint': 'Wähle einen Knoten, um Details zu sehen.',
+  'settings.memory.map.detail.root':
+    'Alles, woran ich mich erinnere, gruppiert nach dir, den Menschen in deinem Leben und jüngsten Momenten.',
+  'settings.memory.map.detail.confidence': 'Sicherheit: {{value}} %',
+  'settings.memory.map.detail.learned': 'Gelernt am {{date}}',
+  'settings.memory.map.detail.aliases': 'Auch genannt {{names}}',
+  'settings.memory.map.detail.facts': 'Fakten: {{count}}',
+  'settings.memory.map.detail.shown': '{{shown}} von {{total}} angezeigt',
+  'settings.memory.map.readonly': 'Nur Ansicht. Zum Korrigieren oder Löschen nutze die Listen unten.',
   'settings.permissions.frequent.title': 'Das erlaubst du oft',
   'settings.permissions.frequent.description':
     'Aktionen, die du mehr als einmal erlaubt hast. Erlaube dauerhaft, denen du vertraust.',

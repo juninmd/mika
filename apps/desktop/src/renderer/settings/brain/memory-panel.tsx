@@ -7,6 +7,7 @@ import { useConfigFlag } from '../../src/hooks/useConfigFlag'
 import { useI18n } from '../../src/hooks/useI18n'
 import { MemoryHero } from './memory-hero'
 import { MemoryLayers } from './memory-layers'
+import { MemoryMapCard } from './memory-map-card'
 import {
   EpisodicCard,
   ErrorNote,
@@ -87,6 +88,10 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
         snapshot={snapshot}
         counts={{ episodic: episodic.length, userFacts: facts.filter((f) => isUserSubject(f.subject)).length }}
       />
+
+      <BentoGrid cols="auto">
+        <MemoryMapCard source={{ facts, people, relationships, episodic }} />
+      </BentoGrid>
 
       <BentoGrid cols="auto">
         <GlassCard span="full">

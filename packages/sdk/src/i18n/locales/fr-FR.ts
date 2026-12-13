@@ -3833,6 +3833,28 @@ export const frFR: TranslationDict = {
   'settings.memory.review.description':
     "Ce que j'ai appris sur vous ces 7 derniers jours. Corrigez ou supprimez ce qui est faux.",
   'settings.memory.review.accept': 'Tout est correct',
+  'settings.memory.map.title': 'Carte mentale',
+  'settings.memory.map.description':
+    'Voyez comment mes souvenirs sont reliés. Cliquez sur un nœud pour l’ouvrir ou le fermer, faites glisser pour vous déplacer et utilisez la molette pour zoomer.',
+  'settings.memory.map.root': 'Mémoire',
+  'settings.memory.map.branch.you': 'À propos de vous',
+  'settings.memory.map.branch.people': 'Personnes',
+  'settings.memory.map.branch.moments': 'Moments',
+  'settings.memory.map.zoomIn': 'Zoom avant',
+  'settings.memory.map.zoomOut': 'Zoom arrière',
+  'settings.memory.map.reset': 'Recentrer la carte',
+  'settings.memory.map.canvasLabel': 'Carte mentale de la mémoire',
+  'settings.memory.map.emptyTitle': 'Rien à cartographier pour l’instant',
+  'settings.memory.map.emptyHint': 'Parlez-moi et ce que j’apprends apparaîtra ici.',
+  'settings.memory.map.detail.hint': 'Sélectionnez un nœud pour voir les détails.',
+  'settings.memory.map.detail.root':
+    'Tout ce dont je me souviens, regroupé par vous, vos proches et les moments récents.',
+  'settings.memory.map.detail.confidence': 'Confiance : {{value}} %',
+  'settings.memory.map.detail.learned': 'Appris le {{date}}',
+  'settings.memory.map.detail.aliases': 'Aussi appelé {{names}}',
+  'settings.memory.map.detail.facts': 'Faits : {{count}}',
+  'settings.memory.map.detail.shown': '{{shown}} affichés sur {{total}}',
+  'settings.memory.map.readonly': 'Lecture seule. Pour corriger ou supprimer, utilisez les listes ci-dessous.',
   'settings.permissions.frequent.title': 'Vous approuvez souvent',
   'settings.permissions.frequent.description':
     "Actions que vous avez autorisées plus d'une fois. Autorisez définitivement celles de confiance.",

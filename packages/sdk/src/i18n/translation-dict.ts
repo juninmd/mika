@@ -3421,6 +3421,26 @@ export type TranslationDict = {
   'settings.memory.review.title': string
   'settings.memory.review.description': string
   'settings.memory.review.accept': string
+  'settings.memory.map.title': string
+  'settings.memory.map.description': string
+  'settings.memory.map.root': string
+  'settings.memory.map.branch.you': string
+  'settings.memory.map.branch.people': string
+  'settings.memory.map.branch.moments': string
+  'settings.memory.map.zoomIn': string
+  'settings.memory.map.zoomOut': string
+  'settings.memory.map.reset': string
+  'settings.memory.map.canvasLabel': string
+  'settings.memory.map.emptyTitle': string
+  'settings.memory.map.emptyHint': string
+  'settings.memory.map.detail.hint': string
+  'settings.memory.map.detail.root': string
+  'settings.memory.map.detail.confidence': string
+  'settings.memory.map.detail.learned': string
+  'settings.memory.map.detail.aliases': string
+  'settings.memory.map.detail.facts': string
+  'settings.memory.map.detail.shown': string
+  'settings.memory.map.readonly': string
   'settings.permissions.frequent.title': string
   'settings.permissions.frequent.description': string
   'settings.permissions.frequent.times': string
