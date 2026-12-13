@@ -1,0 +1,11 @@
+{
+  "branches": [
+    "Sobre você",
+    "Pessoas",
+    "Momentos"
+  ],
+  "personFactsUnderPedro": 2,
+  "editedFactShown": "gosta de café coado",
+  "deletedFactGone": "trabalha com Rust",
+  "zoomAndDragAndCenterChecked": true
+}
