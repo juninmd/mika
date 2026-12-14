@@ -3880,4 +3880,16 @@ export const ptBR: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     'Com reconhecimento em nuvem, todo o áudio do microfone é enviado para transcrever antes de saber se você a chamou. Prefira um motor local.',
   'settings.voiceStt.wakeWord.listening': 'Ouvindo: {{word}} está te escutando.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Teto de ajuda',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'O máximo que a Mika revela ao pedir ajuda, mesmo que o modelo peça mais. Cada jogo pode ter o seu abaixo.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Só uma pista',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Até uma dica',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solução liberada',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Teto por jogo',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Escolha um teto diferente para um jogo específico, como só pista num jogo narrativo.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome do jogo',
+  'settings.gamerCompanion.helpCeiling.add': 'Adicionar',
+  'settings.gamerCompanion.helpCeiling.remove': 'Remover teto de {{game}}',
 }

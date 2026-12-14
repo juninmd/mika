@@ -3966,4 +3966,16 @@ export const frFR: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     "Avec la reconnaissance dans le cloud, tout l'audio du micro est envoyé pour transcription avant de savoir si vous l'avez appelée. Préférez un moteur local.",
   'settings.voiceStt.wakeWord.listening': "À l'écoute : {{word}} vous écoute.",
+  'settings.gamerCompanion.field.helpCeiling.label': "Plafond d'aide",
+  'settings.gamerCompanion.field.helpCeiling.description':
+    "Le maximum que Mika révèle quand on demande de l'aide, même si le modèle en demande plus. Chaque jeu peut avoir le sien ci-dessous.",
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Un indice seulement',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': "Jusqu'à un conseil",
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solution autorisée',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Plafond par jeu',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Choisissez un plafond différent pour un jeu précis, par exemple un indice seulement dans un jeu narratif.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nom du jeu',
+  'settings.gamerCompanion.helpCeiling.add': 'Ajouter',
+  'settings.gamerCompanion.helpCeiling.remove': 'Retirer le plafond de {{game}}',
 }

@@ -3914,4 +3914,16 @@ export const itIT: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     "Con il riconoscimento in cloud, tutto l'audio del microfono viene inviato per la trascrizione prima di sapere se l'hai chiamata. Preferisci un motore locale.",
   'settings.voiceStt.wakeWord.listening': 'In ascolto: {{word}} ti ascolta.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Limite di aiuto',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'Il massimo che Mika rivela quando le chiedi aiuto, anche se il modello ne chiede di più. Ogni gioco può avere il suo qui sotto.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Solo un indizio',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Fino a un consiglio',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Soluzione consentita',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Limite per gioco',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Scegli un limite diverso per un gioco specifico, come solo un indizio in un gioco narrativo.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome del gioco',
+  'settings.gamerCompanion.helpCeiling.add': 'Aggiungi',
+  'settings.gamerCompanion.helpCeiling.remove': 'Rimuovi il limite di {{game}}',
 }

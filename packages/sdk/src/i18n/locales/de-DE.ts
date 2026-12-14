@@ -3955,4 +3955,16 @@ export const deDE: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     'Bei Cloud-Erkennung wird der gesamte Mikrofonton zur Transkription gesendet, bevor feststeht, ob du sie gerufen hast. Bevorzuge eine lokale Engine.',
   'settings.voiceStt.wakeWord.listening': 'Hört zu: {{word}} hört dir zu.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Hilfe-Obergrenze',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'Das Maximum, das Mika bei einer Hilfeanfrage verrät, auch wenn das Modell mehr verlangt. Jedes Spiel kann unten eine eigene Grenze haben.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Nur ein Hinweis',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Bis zu einem Tipp',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Lösung erlaubt',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Grenze pro Spiel',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Wähle für ein bestimmtes Spiel eine andere Grenze, etwa nur einen Hinweis in einem Story-Spiel.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Spielname',
+  'settings.gamerCompanion.helpCeiling.add': 'Hinzufügen',
+  'settings.gamerCompanion.helpCeiling.remove': 'Grenze für {{game}} entfernen',
 }

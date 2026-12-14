@@ -3641,4 +3641,15 @@ export const zhCN: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     '使用云端识别时，在判断你是否呼唤之前，麦克风的全部音频都会被发送去转写。建议使用本地引擎。',
   'settings.voiceStt.wakeWord.listening': '聆听中：{{word}} 正在听你说。',
+  'settings.gamerCompanion.field.helpCeiling.label': '提示上限',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    '被求助时 Mika 最多透露的程度，即使模型要求更多也不会超过。下方可为每个游戏单独设置。',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': '仅暗示',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': '最多给出建议',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': '允许给出答案',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': '按游戏设置上限',
+  'settings.gamerCompanion.field.helpCeilingByGame.description': '可为特定游戏选择不同的上限，例如剧情类游戏只给暗示。',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': '游戏名称',
+  'settings.gamerCompanion.helpCeiling.add': '添加',
+  'settings.gamerCompanion.helpCeiling.remove': '移除 {{game}} 的上限',
 }

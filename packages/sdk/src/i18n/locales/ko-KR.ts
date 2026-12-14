@@ -3788,4 +3788,16 @@ export const koKR: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     '클라우드 인식을 쓰면 부른 것인지 알기 전에 마이크 오디오 전체가 전사를 위해 전송됩니다. 로컬 엔진을 권장합니다.',
   'settings.voiceStt.wakeWord.listening': '듣는 중: {{word}}이(가) 듣고 있어요.',
+  'settings.gamerCompanion.field.helpCeiling.label': '도움 상한',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    '도움을 요청받았을 때 Mika가 알려 주는 최대치입니다. 모델이 더 요구해도 넘지 않습니다. 게임별 상한은 아래에서 정합니다.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': '힌트만',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': '조언까지',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': '정답까지 허용',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': '게임별 상한',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    '특정 게임에만 다른 상한을 정할 수 있습니다. 예를 들어 스토리 게임에서는 힌트만 허용합니다.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': '게임 이름',
+  'settings.gamerCompanion.helpCeiling.add': '추가',
+  'settings.gamerCompanion.helpCeiling.remove': '{{game}} 상한 삭제',
 }

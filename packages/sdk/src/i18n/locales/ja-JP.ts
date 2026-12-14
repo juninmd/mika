@@ -3806,4 +3806,16 @@ export const jaJP: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     'クラウド認識では、呼びかけかどうかを判断する前にマイクの音声がすべて文字起こしのために送信されます。ローカルのエンジンをおすすめします。',
   'settings.voiceStt.wakeWord.listening': '聞いています：{{word}} が聞いています。',
+  'settings.gamerCompanion.field.helpCeiling.label': 'ヒントの上限',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'ヘルプを求められたとき Mika が明かす最大限。モデルがそれ以上を求めても超えません。ゲームごとの上限は下で設定できます。',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'ヒントだけ',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'アドバイスまで',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': '答えまで可',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'ゲームごとの上限',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    '特定のゲームだけ別の上限を選べます。たとえば物語重視のゲームではヒントだけにします。',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'ゲーム名',
+  'settings.gamerCompanion.helpCeiling.add': '追加',
+  'settings.gamerCompanion.helpCeiling.remove': '{{game}} の上限を削除',
 }

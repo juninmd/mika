@@ -3922,4 +3922,16 @@ export const esES: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     'Con reconocimiento en la nube, todo el audio del micrófono se envía para transcribir antes de saber si la llamaste. Prefiere un motor local.',
   'settings.voiceStt.wakeWord.listening': 'Escuchando: {{word}} te escucha.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Tope de ayuda',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'Lo máximo que Mika revela al pedir ayuda, aunque el modelo pida más. Cada juego puede tener el suyo abajo.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Solo una pista',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Hasta un consejo',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solución permitida',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Tope por juego',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Elige un tope distinto para un juego concreto, como solo una pista en un juego narrativo.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nombre del juego',
+  'settings.gamerCompanion.helpCeiling.add': 'Añadir',
+  'settings.gamerCompanion.helpCeiling.remove': 'Quitar tope de {{game}}',
 }

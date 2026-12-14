@@ -3543,4 +3543,14 @@ export type TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': string
   'settings.voiceStt.wakeWord.cloudWarning': string
   'settings.voiceStt.wakeWord.listening': string
+  'settings.gamerCompanion.field.helpCeiling.label': string
+  'settings.gamerCompanion.field.helpCeiling.description': string
+  'settings.gamerCompanion.field.helpCeiling.option.hint': string
+  'settings.gamerCompanion.field.helpCeiling.option.tip': string
+  'settings.gamerCompanion.field.helpCeiling.option.solution': string
+  'settings.gamerCompanion.field.helpCeilingByGame.label': string
+  'settings.gamerCompanion.field.helpCeilingByGame.description': string
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': string
+  'settings.gamerCompanion.helpCeiling.add': string
+  'settings.gamerCompanion.helpCeiling.remove': string
 } & PluralVariants

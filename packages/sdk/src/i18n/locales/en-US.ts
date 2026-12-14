@@ -3864,4 +3864,16 @@ export const enUS: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     'With cloud recognition, all microphone audio is sent for transcription before it is known whether you called her. Prefer a local engine.',
   'settings.voiceStt.wakeWord.listening': 'Listening: {{word}} is listening.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Help ceiling',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'The most Mika reveals when asked for help, even if the model asks for more. Each game can have its own below.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'A hint only',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Up to a tip',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solution allowed',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Ceiling per game',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Pick a different ceiling for a specific game, such as a hint only in a story game.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Game name',
+  'settings.gamerCompanion.helpCeiling.add': 'Add',
+  'settings.gamerCompanion.helpCeiling.remove': 'Remove ceiling for {{game}}',
 }

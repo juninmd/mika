@@ -607,7 +607,8 @@ mod tests {
         // + `vadIgnoreTyping` (rejeição de digitação no VAD, `voice/speech_gate.rs`).
         // + `phononModel`/`phononVoice` (TTS local Phonon, `providers/phonon/`).
         // + `smartTurnEnabled` (classificador de fim de turno opt-in, `voice/smart_turn.rs`).
-        assert_eq!(ns.fields.len(), 67);
+        // + `wakeWordEnabled`/`wakeWord`/`wakeWordWindowSeconds` (palavra de ativação, renderer `lib/wake-word.ts`).
+        assert_eq!(ns.fields.len(), 70);
     }
 
     /// A credencial do ElevenLabs é de `apiKeys.elevenLabs` (o `m({ configPath })` do Zod aponta

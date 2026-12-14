@@ -3931,4 +3931,16 @@ export const ruRU: TranslationDict = {
   'settings.voiceStt.wakeWord.cloudWarning':
     'При облачном распознавании весь звук микрофона отправляется на расшифровку ещё до того, как станет ясно, звали ли вы её. Лучше использовать локальный движок.',
   'settings.voiceStt.wakeWord.listening': 'Слушаю: {{word}} слушает вас.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Предел помощи',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'Максимум, который Mika раскрывает по просьбе о помощи, даже если модель просит больше. Для каждой игры ниже можно задать свой предел.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Только намёк',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'До подсказки',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Решение разрешено',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Предел для игры',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Выберите другой предел для конкретной игры, например только намёк в сюжетной игре.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Название игры',
+  'settings.gamerCompanion.helpCeiling.add': 'Добавить',
+  'settings.gamerCompanion.helpCeiling.remove': 'Убрать предел для {{game}}',
 }
