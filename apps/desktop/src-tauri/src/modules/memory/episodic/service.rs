@@ -154,6 +154,10 @@ impl<'a> EpisodicMemoryService<'a> {
         queries::search(self.store, query, limit)
     }
 
+    pub fn search_bm25(&self, query: &str, limit: usize) -> Result<Vec<MemoryEntry>, String> {
+        queries::search_bm25(self.store, query, limit)
+    }
+
     pub fn search_semantic(&self, embedding: &[f64], limit: usize, recency_bias: f64, query_text: &str) -> Result<Vec<MemoryEntry>, String> {
         queries::search_semantic(self.store, &self.query_config(), embedding, limit, recency_bias, self.current_game.as_deref(), query_text)
     }
@@ -207,26 +211,16 @@ impl<'a> EpisodicMemoryService<'a> {
             }
         }
         // Entrada sem vetor (resumo de consolidação, ou gravada com o provedor de embedding fora do
-        // ar) nunca aparece na busca semântica. Antes só entrava quando o semântico voltava VAZIO;
-        // agora a busca por palavra-chave completa o que faltar até `top_k`.
-        if relevant.len() < top_k {
-            relevant = top_up_with_keyword(relevant, self.search(query, top_k)?, top_k);
-        }
+        // ar) e nome próprio que o embedding não aproxima não aparecem na busca semântica: o BM25 os
+        // traz e a fusão RRF decide a ordem final.
+        relevant = fuse_with_bm25(relevant, self.search_bm25(query, top_k)?, top_k);
         Ok(build_context(&relevant, ContextFlags { emotional_tagging: self.emotional_tagging }))
     }
 }
 
-/// Completa `semantic` com os acertos por palavra-chave que ainda não estão lá, até `top_k`.
-fn top_up_with_keyword(mut semantic: Vec<MemoryEntry>, keyword: Vec<MemoryEntry>, top_k: usize) -> Vec<MemoryEntry> {
-    for entry in keyword {
-        if semantic.len() >= top_k {
-            break;
-        }
-        if !semantic.iter().any(|existing| existing.id == entry.id) {
-            semantic.push(entry);
-        }
-    }
-    semantic
+/// Funde o ranking semântico com o BM25 por RRF (`hybrid::rrf_fuse`), até `top_k`.
+fn fuse_with_bm25(semantic: Vec<MemoryEntry>, bm25: Vec<MemoryEntry>, top_k: usize) -> Vec<MemoryEntry> {
+    super::hybrid::rrf_fuse(&[&semantic, &bm25], top_k)
 }
 
 #[cfg(test)]
@@ -255,12 +249,11 @@ mod tests {
     }
 
     #[test]
-    fn keyword_matches_top_up_semantic_results_without_duplicates_or_overflow() {
+    fn bm25_matches_join_the_semantic_ones_without_duplicates_or_overflow() {
         let entry = |id: &str| MemoryEntry { id: id.to_string(), content: id.to_string(), r#type: "conversation".into(), timestamp: 0, metadata: "{}".into(), embedding: None };
-        let semantic = vec![entry("a")];
-        let keyword = vec![entry("a"), entry("sem-vetor"), entry("outra")];
-        let merged = top_up_with_keyword(semantic, keyword, 2);
-        assert_eq!(merged.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["a", "sem-vetor"], "sem repetir e respeitando o teto");
+        let merged = fuse_with_bm25(vec![entry("a")], vec![entry("a"), entry("sem-vetor"), entry("outra")], 2);
+        assert_eq!(merged[0].id, "a", "quem está nas duas listas lidera");
+        assert_eq!(merged.len(), 2, "respeita o teto");
     }
 
     #[test]
