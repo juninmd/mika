@@ -29,6 +29,10 @@ private = { ignore = true }
 # until a `cargo update -p yoke-derive` — which touches Cargo.lock and requires `pnpm notices:gen` alongside.
 yanked = "warn"
 unmaintained = "workspace"
+# RUSTSEC-2026-0543: `chrono` is unmaintained (no patched version). It also comes in transitively
+# through `rmcp`, `schemars` and `serde_with`, so porting mika-desktop to `jiff` would not remove it.
+# Revisit when those crates drop the `chrono` feature or an alternative lands.
+ignore = ["RUSTSEC-2026-0543"]
 
 [bans]
 multiple-versions = "allow"
