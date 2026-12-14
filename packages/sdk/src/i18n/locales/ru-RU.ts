@@ -3917,4 +3917,9 @@ export const ruRU: TranslationDict = {
   'settings.character.cardImport.discard': 'Отменить',
   'settings.character.cardImport.success': 'Карточка применена: {{name}}.',
   'settings.character.cardImport.error': 'Не удалось прочитать карточку.',
+  'settings.memory.openLoops.title': 'Незавершённые темы',
+  'settings.memory.openLoops.description':
+    'Что вы оставили незавершённым в разговоре. Mika может один раз вернуться к этому после паузы, и тема исчезнет из списка. Срок — 3 дня.',
+  'settings.memory.openLoops.empty': 'Пока ничего не ожидает.',
+  'settings.memory.openLoops.delete': 'Удалить тему: {{text}}',
 }

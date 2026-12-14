@@ -3866,4 +3866,9 @@ export const ptBR: TranslationDict = {
   'settings.character.cardImport.discard': 'Descartar',
   'settings.character.cardImport.success': 'Card aplicado: {{name}}.',
   'settings.character.cardImport.error': 'Não deu para ler o card.',
+  'settings.memory.openLoops.title': 'Assuntos em aberto',
+  'settings.memory.openLoops.description':
+    'O que você deixou pendente numa conversa. A Mika pode puxar o assunto uma vez, depois de uma pausa, e ele sai da lista. Vence em 3 dias.',
+  'settings.memory.openLoops.empty': 'Nada pendente por enquanto.',
+  'settings.memory.openLoops.delete': 'Apagar assunto: {{text}}',
 }

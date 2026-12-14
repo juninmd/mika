@@ -38,6 +38,11 @@ pub fn body_need(nickname: &str, need: &str) -> Result<String, String> {
     render_awareness("body-need", &[("name", nickname), ("need", need)])
 }
 
+/// Assunto que o usuário deixou em aberto: `awareness/open-loop.md` (ver `open_loops_provider.rs`).
+pub fn open_loop(nickname: &str, topic: &str) -> Result<String, String> {
+    render_awareness("open-loop", &[("name", nickname), ("topic", topic)])
+}
+
 /// Jogada sorteada da fala proativa: `awareness/move-<key>.md` (ver `moves.rs`).
 pub fn proactive_move(key: &str) -> Result<String, String> {
     render_awareness(&format!("move-{key}"), &[])

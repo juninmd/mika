@@ -3850,4 +3850,9 @@ export const enUS: TranslationDict = {
   'settings.character.cardImport.discard': 'Discard',
   'settings.character.cardImport.success': 'Card applied: {{name}}.',
   'settings.character.cardImport.error': 'Could not read the card.',
+  'settings.memory.openLoops.title': 'Open topics',
+  'settings.memory.openLoops.description':
+    'What you left pending in a conversation. Mika may bring it up once, after a pause, and it leaves the list. It expires in 3 days.',
+  'settings.memory.openLoops.empty': 'Nothing pending for now.',
+  'settings.memory.openLoops.delete': 'Delete topic: {{text}}',
 }

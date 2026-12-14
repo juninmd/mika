@@ -3908,4 +3908,9 @@ export const esES: TranslationDict = {
   'settings.character.cardImport.discard': 'Descartar',
   'settings.character.cardImport.success': 'Tarjeta aplicada: {{name}}.',
   'settings.character.cardImport.error': 'No se pudo leer la tarjeta.',
+  'settings.memory.openLoops.title': 'Temas pendientes',
+  'settings.memory.openLoops.description':
+    'Lo que dejaste pendiente en una conversación. Mika puede retomarlo una vez, tras una pausa, y sale de la lista. Caduca en 3 días.',
+  'settings.memory.openLoops.empty': 'Nada pendiente por ahora.',
+  'settings.memory.openLoops.delete': 'Borrar tema: {{text}}',
 }

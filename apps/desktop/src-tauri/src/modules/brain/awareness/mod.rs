@@ -46,6 +46,7 @@ pub mod gates;
 pub mod hardware_alert;
 pub mod interruption;
 pub mod moves;
+pub mod open_loops_provider;
 pub mod person_detected;
 pub mod prompts;
 pub mod providers;
@@ -194,6 +195,7 @@ pub fn spawn_proactive_engine(
         Box::new(move || user_clock_now(&store))
     };
     let mut providers: Vec<Box<dyn ProactiveProvider>> = vec![
+        Box::new(open_loops_provider::OpenLoopProvider::new(memory, nickname(&store))),
         Box::new(IdleProvider::new(nickname(&store), user_clock(&store))),
         Box::new(bedtime::BedtimeProvider::new(nickname(&store), bedtime_quiet, user_clock(&store))),
         Box::new(body_need::BodyNeedProvider::new(nickname(&store), Arc::clone(&store))),

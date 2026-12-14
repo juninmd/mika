@@ -3627,4 +3627,9 @@ export const zhCN: TranslationDict = {
   'settings.character.cardImport.discard': '放弃',
   'settings.character.cardImport.success': '已应用角色卡：{{name}}。',
   'settings.character.cardImport.error': '无法读取角色卡。',
+  'settings.memory.openLoops.title': '未完话题',
+  'settings.memory.openLoops.description':
+    '你在对话中留下的未决事项。Mika 可能在停顿后提起一次，之后会从列表中移除。3 天后过期。',
+  'settings.memory.openLoops.empty': '目前没有未决事项。',
+  'settings.memory.openLoops.delete': '删除话题：{{text}}',
 }

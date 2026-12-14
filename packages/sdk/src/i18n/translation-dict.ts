@@ -3532,4 +3532,8 @@ export type TranslationDict = {
   'settings.character.cardImport.discard': string
   'settings.character.cardImport.success': string
   'settings.character.cardImport.error': string
+  'settings.memory.openLoops.title': string
+  'settings.memory.openLoops.description': string
+  'settings.memory.openLoops.empty': string
+  'settings.memory.openLoops.delete': string
 } & PluralVariants

@@ -3774,4 +3774,9 @@ export const koKR: TranslationDict = {
   'settings.character.cardImport.discard': '취소',
   'settings.character.cardImport.success': '카드 적용됨: {{name}}.',
   'settings.character.cardImport.error': '카드를 읽지 못했습니다.',
+  'settings.memory.openLoops.title': '미해결 주제',
+  'settings.memory.openLoops.description':
+    '대화에서 미뤄 둔 일입니다. Mika가 잠시 뒤 한 번 꺼낼 수 있으며, 그 뒤에는 목록에서 사라집니다. 3일 후 만료됩니다.',
+  'settings.memory.openLoops.empty': '지금은 미해결 항목이 없습니다.',
+  'settings.memory.openLoops.delete': '주제 삭제: {{text}}',
 }

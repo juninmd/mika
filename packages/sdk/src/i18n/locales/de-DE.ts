@@ -3941,4 +3941,9 @@ export const deDE: TranslationDict = {
   'settings.character.cardImport.discard': 'Verwerfen',
   'settings.character.cardImport.success': 'Karte angewendet: {{name}}.',
   'settings.character.cardImport.error': 'Die Karte konnte nicht gelesen werden.',
+  'settings.memory.openLoops.title': 'Offene Themen',
+  'settings.memory.openLoops.description':
+    'Was du in einem Gespräch offen gelassen hast. Mika kann es nach einer Pause einmal ansprechen, dann verschwindet es aus der Liste. Es verfällt nach 3 Tagen.',
+  'settings.memory.openLoops.empty': 'Vorerst nichts offen.',
+  'settings.memory.openLoops.delete': 'Thema löschen: {{text}}',
 }

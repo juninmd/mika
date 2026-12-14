@@ -3952,4 +3952,9 @@ export const frFR: TranslationDict = {
   'settings.character.cardImport.discard': 'Ignorer',
   'settings.character.cardImport.success': 'Carte appliquée : {{name}}.',
   'settings.character.cardImport.error': 'Impossible de lire la carte.',
+  'settings.memory.openLoops.title': 'Sujets en suspens',
+  'settings.memory.openLoops.description':
+    'Ce que vous avez laissé en suspens dans une conversation. Mika peut y revenir une fois, après une pause, puis le sujet quitte la liste. Il expire en 3 jours.',
+  'settings.memory.openLoops.empty': "Rien en suspens pour l'instant.",
+  'settings.memory.openLoops.delete': 'Supprimer le sujet : {{text}}',
 }

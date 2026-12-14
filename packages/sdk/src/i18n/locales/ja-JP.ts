@@ -3792,4 +3792,9 @@ export const jaJP: TranslationDict = {
   'settings.character.cardImport.discard': '破棄',
   'settings.character.cardImport.success': 'カードを適用しました：{{name}}',
   'settings.character.cardImport.error': 'カードを読み込めませんでした。',
+  'settings.memory.openLoops.title': '保留中の話題',
+  'settings.memory.openLoops.description':
+    '会話で保留にしたこと。Mika は間をおいて一度だけ話題にすることがあり、その後は一覧から消えます。3日で期限切れになります。',
+  'settings.memory.openLoops.empty': '今のところ保留はありません。',
+  'settings.memory.openLoops.delete': '話題を削除：{{text}}',
 }

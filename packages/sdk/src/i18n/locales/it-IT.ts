@@ -3900,4 +3900,9 @@ export const itIT: TranslationDict = {
   'settings.character.cardImport.discard': 'Scarta',
   'settings.character.cardImport.success': 'Carta applicata: {{name}}.',
   'settings.character.cardImport.error': 'Impossibile leggere la carta.',
+  'settings.memory.openLoops.title': 'Argomenti in sospeso',
+  'settings.memory.openLoops.description':
+    "Ciò che hai lasciato in sospeso in una conversazione. Mika può riprenderlo una volta, dopo una pausa, e poi esce dall'elenco. Scade dopo 3 giorni.",
+  'settings.memory.openLoops.empty': 'Nulla in sospeso per ora.',
+  'settings.memory.openLoops.delete': 'Elimina argomento: {{text}}',
 }
