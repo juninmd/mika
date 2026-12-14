@@ -23,6 +23,9 @@ pub const HOUR_MS: u64 = 3_600_000;
 const MINUTE_MS: u64 = 60_000;
 /// App fechado (ou usuário longe do PC) por este tempo = ela dormiu.
 pub const SLEEP_GAP_MS: u64 = 4 * HOUR_MS;
+/// App fechado por mais que isso (e menos que [`SLEEP_GAP_MS`]) não faz ela passar sede nem fome:
+/// o relógio delas pausa, senão ela abre cobrando água de quem acabou de chegar.
+pub const CLOSED_GAP_MS: u64 = 20 * MINUTE_MS;
 /// Horas acordada até o sono de cansaço chegar a 1.
 const AWAKE_FULL_H: f64 = 18.0;
 const THIRST_FULL_H: f64 = 5.0;
@@ -98,6 +101,9 @@ impl BodyClock {
         let gap = now_ms.saturating_sub(self.last_seen_ms);
         if gap >= SLEEP_GAP_MS || user_idle_ms >= SLEEP_GAP_MS {
             return (self.wake(now_ms), true);
+        }
+        if gap >= CLOSED_GAP_MS {
+            return (Self { drank_at_ms: self.drank_at_ms + gap, ate_at_ms: self.ate_at_ms + gap, last_seen_ms: now_ms, ..self }, false);
         }
         (Self { last_seen_ms: now_ms, ..self }, false)
     }
@@ -221,6 +227,18 @@ mod tests {
 
         let (_, woke) = still.observe(T0 + 2 * HOUR_MS, SLEEP_GAP_MS);
         assert!(woke, "usuário longe do PC por horas: ela cochilou");
+    }
+
+    /// Bug: app fechado 3h → ao abrir, sede já "forte" e ela cobrava água de quem acabou de chegar.
+    #[test]
+    fn time_with_the_app_closed_does_not_make_her_thirsty_or_hungry() {
+        let clock = BodyClock::fresh(T0);
+        let (reopened, woke) = clock.observe(T0 + 3 * HOUR_MS, 0);
+        assert!(!woke);
+        let n = needs_at(&reopened, T0 + 3 * HOUR_MS, NOON, 1.0);
+        assert_eq!((n.thirst, n.hunger), (0.0, 0.0), "{n:?}");
+        let (open, _) = clock.observe(T0 + 10 * MINUTE_MS, 0);
+        assert_eq!(open.drank_at_ms, T0, "uma pausa curta com o app aberto não pausa o relógio");
     }
 
     #[test]
