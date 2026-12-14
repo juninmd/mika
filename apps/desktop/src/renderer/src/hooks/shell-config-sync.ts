@@ -9,6 +9,9 @@ export type ShellConfigPatch = Partial<{
   vadThreshold: number
   vadSilenceMs: number
   vadEndpointingEnabled: boolean
+  wakeWordEnabled: boolean
+  wakeWord: string
+  wakeWordWindowSeconds: number
   smartTurnEnabled: boolean
   vadEngine: VadEngine
   vadIgnoreTyping: boolean
@@ -41,6 +44,14 @@ function isInputMode(v: unknown): v is 'ptt' | 'continuous' {
   return v === 'ptt' || v === 'continuous'
 }
 
+function parseWakeWordConfig(cfg: Record<string, unknown>): ShellConfigPatch {
+  const patch: ShellConfigPatch = {}
+  if (cfg.wakeWordEnabled !== undefined) patch.wakeWordEnabled = cfg.wakeWordEnabled === true
+  if (typeof cfg.wakeWord === 'string') patch.wakeWord = cfg.wakeWord
+  if (typeof cfg.wakeWordWindowSeconds === 'number') patch.wakeWordWindowSeconds = cfg.wakeWordWindowSeconds
+  return patch
+}
+
 export function parseVoiceConfig(cfg: ConfigRecord): ShellConfigPatch {
   if (!cfg) return {}
   const patch: ShellConfigPatch = {}
@@ -53,6 +64,7 @@ export function parseVoiceConfig(cfg: ConfigRecord): ShellConfigPatch {
   if (typeof cfg.voiceActivityThreshold === 'number') patch.vadThreshold = cfg.voiceActivityThreshold
   if (typeof cfg.vadSilenceMs === 'number') patch.vadSilenceMs = cfg.vadSilenceMs
   if (cfg.vadEndpointingEnabled !== undefined) patch.vadEndpointingEnabled = cfg.vadEndpointingEnabled !== false
+  Object.assign(patch, parseWakeWordConfig(cfg))
   if (cfg.smartTurnEnabled !== undefined) patch.smartTurnEnabled = cfg.smartTurnEnabled === true
   if (isVadEngine(cfg.vadEngine)) patch.vadEngine = cfg.vadEngine
   if (cfg.vadIgnoreTyping !== undefined) patch.vadIgnoreTyping = cfg.vadIgnoreTyping !== false
@@ -78,6 +90,9 @@ const CHANGE_PATH_PARSERS: Record<string, (value: unknown) => ShellConfigPatch> 
   'voice.voiceActivityThreshold': (v) => (typeof v === 'number' ? { vadThreshold: v } : {}),
   'voice.vadSilenceMs': (v) => (typeof v === 'number' ? { vadSilenceMs: v } : {}),
   'voice.vadEndpointingEnabled': (v) => ({ vadEndpointingEnabled: v !== false }),
+  'voice.wakeWordEnabled': (v) => ({ wakeWordEnabled: v === true }),
+  'voice.wakeWord': (v) => (typeof v === 'string' ? { wakeWord: v } : {}),
+  'voice.wakeWordWindowSeconds': (v) => (typeof v === 'number' ? { wakeWordWindowSeconds: v } : {}),
   'voice.smartTurnEnabled': (v) => ({ smartTurnEnabled: v === true }),
   'voice.vadEngine': (v) => (isVadEngine(v) ? { vadEngine: v } : {}),
   'voice.vadIgnoreTyping': (v) => ({ vadIgnoreTyping: v !== false }),

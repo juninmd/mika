@@ -3797,4 +3797,13 @@ export const jaJP: TranslationDict = {
     '会話で保留にしたこと。Mika は間をおいて一度だけ話題にすることがあり、その後は一覧から消えます。3日で期限切れになります。',
   'settings.memory.openLoops.empty': '今のところ保留はありません。',
   'settings.memory.openLoops.delete': '話題を削除：{{text}}',
+  'settings.voiceStt.wakeWord.title': 'ウェイクワード',
+  'settings.voiceStt.wakeWord.description':
+    'マイクがオンのとき、「ねえ、{{word}}」で始まる発話だけが会話になります。その後は選んだ時間のあいだ、名前を呼ばなくても聞き続けます。',
+  'settings.voiceStt.wakeWord.enabled.label': '呼ばれたときだけ答える',
+  'settings.voiceStt.wakeWord.word.label': '呼び名',
+  'settings.voiceStt.wakeWord.window.label': '呼ばれた後も聞き続ける時間',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'クラウド認識では、呼びかけかどうかを判断する前にマイクの音声がすべて文字起こしのために送信されます。ローカルのエンジンをおすすめします。',
+  'settings.voiceStt.wakeWord.listening': '聞いています：{{word}} が聞いています。',
 }

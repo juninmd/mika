@@ -3779,4 +3779,13 @@ export const koKR: TranslationDict = {
     '대화에서 미뤄 둔 일입니다. Mika가 잠시 뒤 한 번 꺼낼 수 있으며, 그 뒤에는 목록에서 사라집니다. 3일 후 만료됩니다.',
   'settings.memory.openLoops.empty': '지금은 미해결 항목이 없습니다.',
   'settings.memory.openLoops.delete': '주제 삭제: {{text}}',
+  'settings.voiceStt.wakeWord.title': '호출어',
+  'settings.voiceStt.wakeWord.description':
+    '마이크가 켜져 있을 때 “야, {{word}}”로 시작하는 말만 대화가 됩니다. 이후 정한 시간 동안은 이름을 다시 부르지 않아도 계속 듣습니다.',
+  'settings.voiceStt.wakeWord.enabled.label': '부를 때만 대답하기',
+  'settings.voiceStt.wakeWord.word.label': '부르는 이름',
+  'settings.voiceStt.wakeWord.window.label': '부른 뒤에도 계속 듣기',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    '클라우드 인식을 쓰면 부른 것인지 알기 전에 마이크 오디오 전체가 전사를 위해 전송됩니다. 로컬 엔진을 권장합니다.',
+  'settings.voiceStt.wakeWord.listening': '듣는 중: {{word}}이(가) 듣고 있어요.',
 }

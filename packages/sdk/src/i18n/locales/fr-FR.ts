@@ -3957,4 +3957,13 @@ export const frFR: TranslationDict = {
     'Ce que vous avez laissé en suspens dans une conversation. Mika peut y revenir une fois, après une pause, puis le sujet quitte la liste. Il expire en 3 jours.',
   'settings.memory.openLoops.empty': "Rien en suspens pour l'instant.",
   'settings.memory.openLoops.delete': 'Supprimer le sujet : {{text}}',
+  'settings.voiceStt.wakeWord.title': "Mot d'activation",
+  'settings.voiceStt.wakeWord.description':
+    "Micro ouvert, seule la parole qui commence par « Hé, {{word}} » devient une conversation. Ensuite elle continue d'écouter pendant la durée choisie, sans répéter le nom.",
+  'settings.voiceStt.wakeWord.enabled.label': "Ne répondre que si on l'appelle",
+  'settings.voiceStt.wakeWord.word.label': "Nom d'appel",
+  'settings.voiceStt.wakeWord.window.label': "Continuer d'écouter après l'appel",
+  'settings.voiceStt.wakeWord.cloudWarning':
+    "Avec la reconnaissance dans le cloud, tout l'audio du micro est envoyé pour transcription avant de savoir si vous l'avez appelée. Préférez un moteur local.",
+  'settings.voiceStt.wakeWord.listening': "À l'écoute : {{word}} vous écoute.",
 }

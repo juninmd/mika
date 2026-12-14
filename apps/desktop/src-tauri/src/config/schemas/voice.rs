@@ -98,6 +98,11 @@ fn runtime_fields() -> Vec<FieldSchema> {
             .with_ui(FieldUi::new("settings.voiceTts.field.interruptionTriggerStreak.label").control("range")),
         int_range("interruptionCooldownMs", 1200, 250, 10000)
             .with_ui(FieldUi::new("settings.voiceTts.field.interruptionCooldownMs.label").control("range")),
+        // Wake word as a gate over the local transcript (renderer `lib/wake-word.ts`): off by default.
+        boolean("wakeWordEnabled", false).with_ui(FieldUi::new("settings.voiceStt.wakeWord.enabled.label")),
+        text("wakeWord", "Mika").with_ui(FieldUi::new("settings.voiceStt.wakeWord.word.label")),
+        int_range("wakeWordWindowSeconds", 30, 5, 300)
+            .with_ui(FieldUi::new("settings.voiceStt.wakeWord.window.label").control("range")),
         boolean("vadEndpointingEnabled", true).with_ui(FieldUi::new("settings.voiceTts.field.vadEndpointingEnabled")),
         // 1200, not 1500: this now also feeds the renderer's main-listening-path hangover
         // (speech-transcribe.ts's old hardcoded SILENCE_HANGOVER_MS), which already ran at 1200ms —

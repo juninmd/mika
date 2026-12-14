@@ -6,6 +6,7 @@ import { MicCalibrationCard } from './mic-calibration-card'
 import { ShortcutsCard } from './shortcuts-card'
 import { asrLanguageOptions, sttCardId, sttProviderChoices, vadEngineChoices } from './stt-provider-choices'
 import { SileroVadDetails, SttProviderDetails } from './stt-provider-details'
+import { WakeWordCard } from './wake-word-card'
 
 type Option = { label: string; value: string; description?: string; icon?: ReactNode }
 
@@ -124,6 +125,8 @@ export function SttSettingsCards({
           renderDetails={(p) => (browserStt || p.id !== 'silero' ? null : <SileroVadDetails t={t} />)}
         />
       </GlassCard>
+
+      <WakeWordCard cfg={cfg} asrProvider={asrProviderDraft} onSave={onSave} boolSave={boolSave} numSave={numSave} />
 
       <MicCalibrationCard
         t={t}

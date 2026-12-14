@@ -3632,4 +3632,13 @@ export const zhCN: TranslationDict = {
     '你在对话中留下的未决事项。Mika 可能在停顿后提起一次，之后会从列表中移除。3 天后过期。',
   'settings.memory.openLoops.empty': '目前没有未决事项。',
   'settings.memory.openLoops.delete': '删除话题：{{text}}',
+  'settings.voiceStt.wakeWord.title': '唤醒词',
+  'settings.voiceStt.wakeWord.description':
+    '麦克风开启时，只有以“嘿，{{word}}”开头的话才会成为对话。之后在你设定的时间内会继续聆听，无需再叫名字。',
+  'settings.voiceStt.wakeWord.enabled.label': '仅在被呼唤时回应',
+  'settings.voiceStt.wakeWord.word.label': '呼唤名称',
+  'settings.voiceStt.wakeWord.window.label': '被呼唤后继续聆听',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    '使用云端识别时，在判断你是否呼唤之前，麦克风的全部音频都会被发送去转写。建议使用本地引擎。',
+  'settings.voiceStt.wakeWord.listening': '聆听中：{{word}} 正在听你说。',
 }

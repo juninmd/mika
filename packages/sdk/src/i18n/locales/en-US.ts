@@ -3855,4 +3855,13 @@ export const enUS: TranslationDict = {
     'What you left pending in a conversation. Mika may bring it up once, after a pause, and it leaves the list. It expires in 3 days.',
   'settings.memory.openLoops.empty': 'Nothing pending for now.',
   'settings.memory.openLoops.delete': 'Delete topic: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Wake word',
+  'settings.voiceStt.wakeWord.description':
+    'With the mic open, only speech that starts with “Hey, {{word}}” becomes a conversation. After that she keeps listening for the time you choose, without repeating the name.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Only answer when called',
+  'settings.voiceStt.wakeWord.word.label': 'Name to call',
+  'settings.voiceStt.wakeWord.window.label': 'Keep listening after being called',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'With cloud recognition, all microphone audio is sent for transcription before it is known whether you called her. Prefer a local engine.',
+  'settings.voiceStt.wakeWord.listening': 'Listening: {{word}} is listening.',
 }

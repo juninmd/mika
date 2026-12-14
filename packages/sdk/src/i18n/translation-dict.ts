@@ -3536,4 +3536,11 @@ export type TranslationDict = {
   'settings.memory.openLoops.description': string
   'settings.memory.openLoops.empty': string
   'settings.memory.openLoops.delete': string
+  'settings.voiceStt.wakeWord.title': string
+  'settings.voiceStt.wakeWord.description': string
+  'settings.voiceStt.wakeWord.enabled.label': string
+  'settings.voiceStt.wakeWord.word.label': string
+  'settings.voiceStt.wakeWord.window.label': string
+  'settings.voiceStt.wakeWord.cloudWarning': string
+  'settings.voiceStt.wakeWord.listening': string
 } & PluralVariants

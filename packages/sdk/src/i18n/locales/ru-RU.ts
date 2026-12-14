@@ -3922,4 +3922,13 @@ export const ruRU: TranslationDict = {
     'Что вы оставили незавершённым в разговоре. Mika может один раз вернуться к этому после паузы, и тема исчезнет из списка. Срок — 3 дня.',
   'settings.memory.openLoops.empty': 'Пока ничего не ожидает.',
   'settings.memory.openLoops.delete': 'Удалить тему: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Слово активации',
+  'settings.voiceStt.wakeWord.description':
+    'При включённом микрофоне разговором становится только фраза, начинающаяся с «Эй, {{word}}». Дальше она слушает выбранное время без повторения имени.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Отвечать, только когда зовут',
+  'settings.voiceStt.wakeWord.word.label': 'Имя для вызова',
+  'settings.voiceStt.wakeWord.window.label': 'Слушать после вызова',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'При облачном распознавании весь звук микрофона отправляется на расшифровку ещё до того, как станет ясно, звали ли вы её. Лучше использовать локальный движок.',
+  'settings.voiceStt.wakeWord.listening': 'Слушаю: {{word}} слушает вас.',
 }

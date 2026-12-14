@@ -3871,4 +3871,13 @@ export const ptBR: TranslationDict = {
     'O que você deixou pendente numa conversa. A Mika pode puxar o assunto uma vez, depois de uma pausa, e ele sai da lista. Vence em 3 dias.',
   'settings.memory.openLoops.empty': 'Nada pendente por enquanto.',
   'settings.memory.openLoops.delete': 'Apagar assunto: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Palavra de ativação',
+  'settings.voiceStt.wakeWord.description':
+    'Com o microfone aberto, só vira conversa o que começa com “Ei, {{word}}”. Depois disso ela segue ouvindo pelo tempo escolhido, sem repetir o nome.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Só responder quando me chamar',
+  'settings.voiceStt.wakeWord.word.label': 'Nome de chamada',
+  'settings.voiceStt.wakeWord.window.label': 'Continuar ouvindo depois de chamar',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'Com reconhecimento em nuvem, todo o áudio do microfone é enviado para transcrever antes de saber se você a chamou. Prefira um motor local.',
+  'settings.voiceStt.wakeWord.listening': 'Ouvindo: {{word}} está te escutando.',
 }

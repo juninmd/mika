@@ -3905,4 +3905,13 @@ export const itIT: TranslationDict = {
     "Ciò che hai lasciato in sospeso in una conversazione. Mika può riprenderlo una volta, dopo una pausa, e poi esce dall'elenco. Scade dopo 3 giorni.",
   'settings.memory.openLoops.empty': 'Nulla in sospeso per ora.',
   'settings.memory.openLoops.delete': 'Elimina argomento: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Parola di attivazione',
+  'settings.voiceStt.wakeWord.description':
+    'Con il microfono aperto, diventa conversazione solo ciò che inizia con “Ehi, {{word}}”. Poi continua ad ascoltare per il tempo scelto, senza ripetere il nome.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Rispondi solo se chiamata',
+  'settings.voiceStt.wakeWord.word.label': 'Nome di chiamata',
+  'settings.voiceStt.wakeWord.window.label': 'Continua ad ascoltare dopo la chiamata',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    "Con il riconoscimento in cloud, tutto l'audio del microfono viene inviato per la trascrizione prima di sapere se l'hai chiamata. Preferisci un motore locale.",
+  'settings.voiceStt.wakeWord.listening': 'In ascolto: {{word}} ti ascolta.',
 }

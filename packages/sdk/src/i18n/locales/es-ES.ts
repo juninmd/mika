@@ -3913,4 +3913,13 @@ export const esES: TranslationDict = {
     'Lo que dejaste pendiente en una conversación. Mika puede retomarlo una vez, tras una pausa, y sale de la lista. Caduca en 3 días.',
   'settings.memory.openLoops.empty': 'Nada pendiente por ahora.',
   'settings.memory.openLoops.delete': 'Borrar tema: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Palabra de activación',
+  'settings.voiceStt.wakeWord.description':
+    'Con el micrófono abierto, solo se convierte en conversación lo que empieza con “Oye, {{word}}”. Después sigue escuchando el tiempo elegido, sin repetir el nombre.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Solo responder cuando la llame',
+  'settings.voiceStt.wakeWord.word.label': 'Nombre de llamada',
+  'settings.voiceStt.wakeWord.window.label': 'Seguir escuchando tras la llamada',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'Con reconocimiento en la nube, todo el audio del micrófono se envía para transcribir antes de saber si la llamaste. Prefiere un motor local.',
+  'settings.voiceStt.wakeWord.listening': 'Escuchando: {{word}} te escucha.',
 }

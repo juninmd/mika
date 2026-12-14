@@ -3946,4 +3946,13 @@ export const deDE: TranslationDict = {
     'Was du in einem Gespräch offen gelassen hast. Mika kann es nach einer Pause einmal ansprechen, dann verschwindet es aus der Liste. Es verfällt nach 3 Tagen.',
   'settings.memory.openLoops.empty': 'Vorerst nichts offen.',
   'settings.memory.openLoops.delete': 'Thema löschen: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Aktivierungswort',
+  'settings.voiceStt.wakeWord.description':
+    'Bei offenem Mikrofon wird nur das zur Unterhaltung, was mit „Hey, {{word}}“ beginnt. Danach hört sie für die gewählte Zeit weiter zu, ohne dass du den Namen wiederholst.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Nur antworten, wenn ich sie rufe',
+  'settings.voiceStt.wakeWord.word.label': 'Rufname',
+  'settings.voiceStt.wakeWord.window.label': 'Nach dem Rufen weiter zuhören',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'Bei Cloud-Erkennung wird der gesamte Mikrofonton zur Transkription gesendet, bevor feststeht, ob du sie gerufen hast. Bevorzuge eine lokale Engine.',
+  'settings.voiceStt.wakeWord.listening': 'Hört zu: {{word}} hört dir zu.',
 }
