@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use super::prompts;
+use std::time::{SystemTime, UNIX_EPOCH};
 use super::types::{ProactiveCandidate, ProactiveProvider};
 use crate::config::store::ConfigStore;
 use crate::modules::features::mood::needs::{runtime::current_needs, Needs, STRONG};
@@ -24,6 +25,15 @@ pub fn body_need_due(needs: &Needs, last_by_need: &HashMap<&'static str, u64>, n
         .find(|need| last_by_need.get(need).is_none_or(|last| now_ms.saturating_sub(*last) >= BODY_RENUDGE_MS))
 }
 
+/// Ao abrir o app ela não cobra nada por uma janela inteira: quem acabou de chegar não é "esqueceu de beber".
+pub fn boot_grace(now_ms: u64) -> HashMap<&'static str, u64> {
+    HashMap::from([("sleepy", now_ms), ("thirsty", now_ms), ("hungry", now_ms)])
+}
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
 pub struct BodyNeedProvider {
     nickname: String,
     store: Arc<ConfigStore>,
@@ -32,7 +42,7 @@ pub struct BodyNeedProvider {
 
 impl BodyNeedProvider {
     pub fn new(nickname: String, store: Arc<ConfigStore>) -> Self {
-        Self { nickname, store, last_by_need: Mutex::default() }
+        Self { nickname, store, last_by_need: Mutex::new(boot_grace(now_ms())) }
     }
 }
 
@@ -64,6 +74,14 @@ mod tests {
         let needs = Needs { sleepiness: 0.8, thirst: 0.9, hunger: 0.6, boredom: 1.0 };
         assert_eq!(body_need_due(&needs, &HashMap::new(), NOW), Some("thirsty"));
         assert_eq!(body_need_due(&Needs { thirst: 0.7, ..Needs::default() }, &HashMap::new(), NOW), None);
+    }
+
+    #[test]
+    fn a_fresh_launch_stays_quiet_for_a_whole_window() {
+        let needs = Needs { thirst: 1.0, ..Needs::default() };
+        let grace = boot_grace(NOW);
+        assert_eq!(body_need_due(&needs, &grace, NOW + BODY_RENUDGE_MS - 1), None);
+        assert_eq!(body_need_due(&needs, &grace, NOW + BODY_RENUDGE_MS), Some("thirsty"));
     }
 
     #[test]
