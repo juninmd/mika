@@ -3874,6 +3874,5 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Pick a different ceiling for a specific game, such as a hint only in a story game.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Game name',
-  'settings.gamerCompanion.helpCeiling.add': 'Add',
   'settings.gamerCompanion.helpCeiling.remove': 'Remove ceiling for {{game}}',
 }

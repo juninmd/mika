@@ -3650,6 +3650,5 @@ export const zhCN: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.label': '按游戏设置上限',
   'settings.gamerCompanion.field.helpCeilingByGame.description': '可为特定游戏选择不同的上限，例如剧情类游戏只给暗示。',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': '游戏名称',
-  'settings.gamerCompanion.helpCeiling.add': '添加',
   'settings.gamerCompanion.helpCeiling.remove': '移除 {{game}} 的上限',
 }

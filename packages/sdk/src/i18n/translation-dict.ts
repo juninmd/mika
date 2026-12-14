@@ -3551,6 +3551,5 @@ export type TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.label': string
   'settings.gamerCompanion.field.helpCeilingByGame.description': string
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': string
-  'settings.gamerCompanion.helpCeiling.add': string
   'settings.gamerCompanion.helpCeiling.remove': string
 } & PluralVariants

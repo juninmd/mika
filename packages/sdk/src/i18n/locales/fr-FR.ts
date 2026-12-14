@@ -3976,6 +3976,5 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Choisissez un plafond différent pour un jeu précis, par exemple un indice seulement dans un jeu narratif.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nom du jeu',
-  'settings.gamerCompanion.helpCeiling.add': 'Ajouter',
   'settings.gamerCompanion.helpCeiling.remove': 'Retirer le plafond de {{game}}',
 }

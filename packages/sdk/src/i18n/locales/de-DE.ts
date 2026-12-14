@@ -3965,6 +3965,5 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Wähle für ein bestimmtes Spiel eine andere Grenze, etwa nur einen Hinweis in einem Story-Spiel.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Spielname',
-  'settings.gamerCompanion.helpCeiling.add': 'Hinzufügen',
   'settings.gamerCompanion.helpCeiling.remove': 'Grenze für {{game}} entfernen',
 }

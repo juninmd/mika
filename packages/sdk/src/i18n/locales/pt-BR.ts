@@ -3890,6 +3890,5 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Escolha um teto diferente para um jogo específico, como só pista num jogo narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome do jogo',
-  'settings.gamerCompanion.helpCeiling.add': 'Adicionar',
   'settings.gamerCompanion.helpCeiling.remove': 'Remover teto de {{game}}',
 }

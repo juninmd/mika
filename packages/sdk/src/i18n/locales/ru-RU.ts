@@ -3941,6 +3941,5 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Выберите другой предел для конкретной игры, например только намёк в сюжетной игре.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Название игры',
-  'settings.gamerCompanion.helpCeiling.add': 'Добавить',
   'settings.gamerCompanion.helpCeiling.remove': 'Убрать предел для {{game}}',
 }

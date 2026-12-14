@@ -37,7 +37,6 @@ export function GamerHelpCeiling({
 }) {
   const ceilings = readCeilings(config)
   const [game, setGame] = useState('')
-  const [level, setLevel] = useState<string>('hint')
   const options = LEVELS.map((value) => ({
     value,
     label: t(`settings.gamerCompanion.field.helpCeiling.option.${value}`),
@@ -54,7 +53,7 @@ export function GamerHelpCeiling({
       useUIStore.getState().addNotification('error', toDisplayError(err, latest.current.t('sdkUi.saveError'))),
   })
 
-  const add = async () => {
+  const add = async (level: string) => {
     const name = game.trim()
     if (!name) return
     if (await writer.current?.write((base) => ({ ...base, [name]: level }))) setGame('')
@@ -103,35 +102,28 @@ export function GamerHelpCeiling({
           ))}
         </ul>
       )}
-      <form
-        className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void add()
-        }}
-      >
+      <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
         <AuroraField
           label={t('settings.gamerCompanion.helpCeiling.gamePlaceholder')}
           value={game}
           onChange={setGame}
           placeholder={t('settings.gamerCompanion.helpCeiling.gamePlaceholder')}
         />
-        <GlassSelect
-          label={t('settings.gamerCompanion.field.helpCeiling.label')}
-          configPath="gamer-companion.helpCeilingDraft"
-          options={options}
-          config={{ 'gamer-companion.helpCeilingDraft': level }}
-          onSave={async (_path, value) => setLevel(String(value))}
-        />
-        <button
-          type="submit"
-          disabled={!game.trim()}
-          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-accent-rim bg-accent-soft px-4 text-xs font-bold text-accent transition hover:bg-accent/20 active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        >
-          <Plus size={14} aria-hidden="true" />
-          {t('settings.gamerCompanion.helpCeiling.add')}
-        </button>
-      </form>
+        <div className="flex flex-wrap gap-2">
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              disabled={!game.trim()}
+              onClick={() => void add(option.value)}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-accent-rim bg-accent-soft px-3 text-xs font-bold text-accent transition hover:bg-accent/20 active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              <Plus size={14} aria-hidden="true" />
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
     </GlassCard>
   )
 }

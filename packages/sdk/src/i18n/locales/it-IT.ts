@@ -3924,6 +3924,5 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Scegli un limite diverso per un gioco specifico, come solo un indizio in un gioco narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome del gioco',
-  'settings.gamerCompanion.helpCeiling.add': 'Aggiungi',
   'settings.gamerCompanion.helpCeiling.remove': 'Rimuovi il limite di {{game}}',
 }

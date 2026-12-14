@@ -3932,6 +3932,5 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Elige un tope distinto para un juego concreto, como solo una pista en un juego narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nombre del juego',
-  'settings.gamerCompanion.helpCeiling.add': 'Añadir',
   'settings.gamerCompanion.helpCeiling.remove': 'Quitar tope de {{game}}',
 }

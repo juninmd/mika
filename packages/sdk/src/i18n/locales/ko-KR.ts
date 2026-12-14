@@ -3798,6 +3798,5 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     '특정 게임에만 다른 상한을 정할 수 있습니다. 예를 들어 스토리 게임에서는 힌트만 허용합니다.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': '게임 이름',
-  'settings.gamerCompanion.helpCeiling.add': '추가',
   'settings.gamerCompanion.helpCeiling.remove': '{{game}} 상한 삭제',
 }

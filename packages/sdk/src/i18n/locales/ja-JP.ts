@@ -3816,6 +3816,5 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     '特定のゲームだけ別の上限を選べます。たとえば物語重視のゲームではヒントだけにします。',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'ゲーム名',
-  'settings.gamerCompanion.helpCeiling.add': '追加',
   'settings.gamerCompanion.helpCeiling.remove': '{{game}} の上限を削除',
 }
