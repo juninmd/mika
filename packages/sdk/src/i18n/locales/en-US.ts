@@ -3839,4 +3839,15 @@ export const enUS: TranslationDict = {
   'settings.routines.info.title': 'How routines work',
   'settings.routines.info.text':
     'At the set time Mika follows the instruction and speaks to you. If the app was closed, she runs it on opening and mentions she is late; intervals restart from then, without repeating what was missed. Each routine keeps its last 30 runs.',
+  'settings.character.cardImport.title': 'Import a character card',
+  'settings.character.cardImport.description':
+    'Pick a PNG or JSON card (V2/V3 spec). You see a preview before anything changes, and the file is read only on your computer.',
+  'settings.character.cardImport.button': 'Choose card…',
+  'settings.character.cardImport.previewTitle': 'Preview: {{name}}',
+  'settings.character.cardImport.persona': 'Personality',
+  'settings.character.cardImport.greeting': 'First message',
+  'settings.character.cardImport.apply': 'Apply to character',
+  'settings.character.cardImport.discard': 'Discard',
+  'settings.character.cardImport.success': 'Card applied: {{name}}.',
+  'settings.character.cardImport.error': 'Could not read the card.',
 }

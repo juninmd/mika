@@ -134,6 +134,22 @@ export const DESKTOP_SHELL_INVOKE_ROUTES = {
     requestSchema: emptyPayloadSchema,
     responseSchema: z.object({ modelPath: z.string() }).nullable(),
   },
+  // Prévia de um card de personagem: o arquivo vem do diálogo nativo e nada é gravado no Rust.
+  importCharacterCard: {
+    channel: DESKTOP_SHELL_CHANNELS.ImportCharacterCard,
+    namespace: 'shell',
+    requestSchema: emptyPayloadSchema,
+    responseSchema: z
+      .object({
+        name: z.string(),
+        persona: z.string(),
+        greeting: z.string(),
+        examples: z.string(),
+        systemPrompt: z.string(),
+        tags: z.array(z.string()),
+      })
+      .nullable(),
+  },
   // Encerra o app inteiro (não só a janela): quem recusa o EULA no primeiro uso sai por aqui.
   appQuit: {
     channel: DESKTOP_SHELL_CHANNELS.AppQuit,

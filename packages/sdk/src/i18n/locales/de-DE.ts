@@ -3930,4 +3930,15 @@ export const deDE: TranslationDict = {
   'settings.routines.info.title': 'So funktionieren Routinen',
   'settings.routines.info.text':
     'Zur festgelegten Zeit folgt Mika der Anweisung und spricht mit dir. War die App geschlossen, führt sie es beim Öffnen aus und erwähnt die Verspätung; Intervalle zählen ab da neu, ohne Verpasstes nachzuholen. Jede Routine speichert ihre letzten 30 Ausführungen.',
+  'settings.character.cardImport.title': 'Charakterkarte importieren',
+  'settings.character.cardImport.description':
+    'Wähle eine PNG- oder JSON-Karte (Standard V2/V3). Vor jeder Änderung siehst du eine Vorschau, und die Datei wird nur auf deinem Computer gelesen.',
+  'settings.character.cardImport.button': 'Karte wählen …',
+  'settings.character.cardImport.previewTitle': 'Vorschau: {{name}}',
+  'settings.character.cardImport.persona': 'Persönlichkeit',
+  'settings.character.cardImport.greeting': 'Erste Nachricht',
+  'settings.character.cardImport.apply': 'Auf Charakter anwenden',
+  'settings.character.cardImport.discard': 'Verwerfen',
+  'settings.character.cardImport.success': 'Karte angewendet: {{name}}.',
+  'settings.character.cardImport.error': 'Die Karte konnte nicht gelesen werden.',
 }

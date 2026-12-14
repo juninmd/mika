@@ -3616,4 +3616,15 @@ export const zhCN: TranslationDict = {
   'settings.routines.info.title': '例行任务如何运作',
   'settings.routines.info.text':
     '到设定时间,Mika 会按指示与你说话。如果应用当时已关闭,会在打开时执行并说明晚了;间隔从那时重新计时,不会补做错过的次数。每个例行任务保留最近 30 次运行记录。',
+  'settings.character.cardImport.title': '导入角色卡',
+  'settings.character.cardImport.description':
+    '选择 PNG 或 JSON 角色卡（V2/V3 规范）。更改前会先显示预览，文件只在你的电脑上读取。',
+  'settings.character.cardImport.button': '选择角色卡…',
+  'settings.character.cardImport.previewTitle': '预览：{{name}}',
+  'settings.character.cardImport.persona': '性格',
+  'settings.character.cardImport.greeting': '开场白',
+  'settings.character.cardImport.apply': '应用到角色',
+  'settings.character.cardImport.discard': '放弃',
+  'settings.character.cardImport.success': '已应用角色卡：{{name}}。',
+  'settings.character.cardImport.error': '无法读取角色卡。',
 }

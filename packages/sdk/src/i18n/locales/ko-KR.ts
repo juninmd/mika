@@ -3763,4 +3763,15 @@ export const koKR: TranslationDict = {
   'settings.routines.info.title': '루틴 작동 방식',
   'settings.routines.info.text':
     '정해진 시간에 미카가 지시를 따라 말을 겁니다. 앱이 꺼져 있었다면 켤 때 실행하며 늦었다고 알려 줍니다. 간격은 그때부터 다시 세고 놓친 분은 반복하지 않습니다. 루틴마다 최근 30회 실행을 보관합니다.',
+  'settings.character.cardImport.title': '캐릭터 카드 가져오기',
+  'settings.character.cardImport.description':
+    'PNG 또는 JSON 카드(V2/V3 규격)를 고르세요. 변경 전에 미리보기가 나오며 파일은 내 컴퓨터에서만 읽습니다.',
+  'settings.character.cardImport.button': '카드 선택…',
+  'settings.character.cardImport.previewTitle': '미리보기: {{name}}',
+  'settings.character.cardImport.persona': '성격',
+  'settings.character.cardImport.greeting': '첫 메시지',
+  'settings.character.cardImport.apply': '캐릭터에 적용',
+  'settings.character.cardImport.discard': '취소',
+  'settings.character.cardImport.success': '카드 적용됨: {{name}}.',
+  'settings.character.cardImport.error': '카드를 읽지 못했습니다.',
 }

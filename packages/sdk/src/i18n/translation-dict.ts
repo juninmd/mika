@@ -3522,4 +3522,14 @@ export type TranslationDict = {
   'settings.routines.trigger.once': string
   'settings.routines.info.title': string
   'settings.routines.info.text': string
+  'settings.character.cardImport.title': string
+  'settings.character.cardImport.description': string
+  'settings.character.cardImport.button': string
+  'settings.character.cardImport.previewTitle': string
+  'settings.character.cardImport.persona': string
+  'settings.character.cardImport.greeting': string
+  'settings.character.cardImport.apply': string
+  'settings.character.cardImport.discard': string
+  'settings.character.cardImport.success': string
+  'settings.character.cardImport.error': string
 } & PluralVariants

@@ -3781,4 +3781,15 @@ export const jaJP: TranslationDict = {
   'settings.routines.info.title': 'ルーティンの仕組み',
   'settings.routines.info.text':
     '設定した時刻に Mika が指示に従って話しかけます。アプリが閉じていた場合は、起動時に実行して遅れたことを伝えます。間隔はそこから数え直し、逃した分は繰り返しません。各ルーティンは直近30回の実行を保存します。',
+  'settings.character.cardImport.title': 'キャラクターカードをインポート',
+  'settings.character.cardImport.description':
+    'PNG または JSON のカード（V2/V3 形式）を選びます。変更前にプレビューが表示され、ファイルはお使いのコンピューター上でのみ読み込まれます。',
+  'settings.character.cardImport.button': 'カードを選ぶ…',
+  'settings.character.cardImport.previewTitle': 'プレビュー：{{name}}',
+  'settings.character.cardImport.persona': '性格',
+  'settings.character.cardImport.greeting': '最初のメッセージ',
+  'settings.character.cardImport.apply': 'キャラクターに適用',
+  'settings.character.cardImport.discard': '破棄',
+  'settings.character.cardImport.success': 'カードを適用しました：{{name}}',
+  'settings.character.cardImport.error': 'カードを読み込めませんでした。',
 }

@@ -3889,4 +3889,15 @@ export const itIT: TranslationDict = {
   'settings.routines.info.title': 'Come funzionano le routine',
   'settings.routines.info.text':
     'All’ora impostata Mika segue l’istruzione e ti parla. Se l’app era chiusa, la esegue all’apertura e avvisa del ritardo; gli intervalli ripartono da lì, senza recuperare ciò che è stato perso. Ogni routine conserva le ultime 30 esecuzioni.',
+  'settings.character.cardImport.title': 'Importa una carta personaggio',
+  'settings.character.cardImport.description':
+    "Scegli una carta PNG o JSON (standard V2/V3). Vedi un'anteprima prima di ogni modifica e il file viene letto solo sul tuo computer.",
+  'settings.character.cardImport.button': 'Scegli carta…',
+  'settings.character.cardImport.previewTitle': 'Anteprima: {{name}}',
+  'settings.character.cardImport.persona': 'Personalità',
+  'settings.character.cardImport.greeting': 'Primo messaggio',
+  'settings.character.cardImport.apply': 'Applica al personaggio',
+  'settings.character.cardImport.discard': 'Scarta',
+  'settings.character.cardImport.success': 'Carta applicata: {{name}}.',
+  'settings.character.cardImport.error': 'Impossibile leggere la carta.',
 }

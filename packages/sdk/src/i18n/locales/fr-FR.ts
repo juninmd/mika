@@ -3941,4 +3941,15 @@ export const frFR: TranslationDict = {
   'settings.routines.info.title': 'Comment fonctionnent les routines',
   'settings.routines.info.text':
     'À l’heure prévue, Mika suit la consigne et te parle. Si l’app était fermée, elle l’exécute à l’ouverture et signale son retard ; les intervalles repartent de là, sans rattraper ce qui a été manqué. Chaque routine garde ses 30 dernières exécutions.',
+  'settings.character.cardImport.title': 'Importer une carte de personnage',
+  'settings.character.cardImport.description':
+    "Choisissez une carte PNG ou JSON (norme V2/V3). Un aperçu s'affiche avant tout changement et le fichier n'est lu que sur votre ordinateur.",
+  'settings.character.cardImport.button': 'Choisir une carte…',
+  'settings.character.cardImport.previewTitle': 'Aperçu : {{name}}',
+  'settings.character.cardImport.persona': 'Personnalité',
+  'settings.character.cardImport.greeting': 'Premier message',
+  'settings.character.cardImport.apply': 'Appliquer au personnage',
+  'settings.character.cardImport.discard': 'Ignorer',
+  'settings.character.cardImport.success': 'Carte appliquée : {{name}}.',
+  'settings.character.cardImport.error': 'Impossible de lire la carte.',
 }

@@ -3906,4 +3906,15 @@ export const ruRU: TranslationDict = {
   'settings.routines.info.title': 'Как работают рутины',
   'settings.routines.info.text':
     'В назначенное время Мика выполняет инструкцию и говорит с вами. Если приложение было закрыто, она выполнит её при запуске и скажет, что опоздала; интервалы отсчитываются заново, пропущенное не повторяется. Каждая рутина хранит последние 30 запусков.',
+  'settings.character.cardImport.title': 'Импорт карточки персонажа',
+  'settings.character.cardImport.description':
+    'Выберите карточку PNG или JSON (стандарт V2/V3). Перед любыми изменениями показывается предпросмотр, а файл читается только на вашем компьютере.',
+  'settings.character.cardImport.button': 'Выбрать карточку…',
+  'settings.character.cardImport.previewTitle': 'Предпросмотр: {{name}}',
+  'settings.character.cardImport.persona': 'Личность',
+  'settings.character.cardImport.greeting': 'Первое сообщение',
+  'settings.character.cardImport.apply': 'Применить к персонажу',
+  'settings.character.cardImport.discard': 'Отменить',
+  'settings.character.cardImport.success': 'Карточка применена: {{name}}.',
+  'settings.character.cardImport.error': 'Не удалось прочитать карточку.',
 }

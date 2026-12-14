@@ -13,6 +13,7 @@ import type { ComponentProps } from 'react'
 import { AVATAR_MODELS, resolveLive2DModelPath } from '../../../renderer/src/components/live2d/model-path'
 import { RelationshipSelector } from '../../../renderer/src/components/settings/RelationshipSelector'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
+import { CharacterCardImport } from './character-card-import'
 import {
   APP_LOCALE_OPTIONS,
   backgroundModeOptions,
@@ -126,6 +127,8 @@ export function CharacterIdentityPanel(props: CharacterIdentityPanelProps) {
             </div>
           </div>
         </GlassCard>
+
+        <CharacterCardImport onSave={props.onSave} />
 
         <GlassCard span="full">
           <SectionHeader title={t('settings.character.identityPanel.likesDislikes')} className="mb-3" />
