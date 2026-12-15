@@ -3855,4 +3855,40 @@ export const ptBR: TranslationDict = {
   'settings.routines.info.title': 'Como as rotinas funcionam',
   'settings.routines.info.text':
     'Na hora marcada a Mika segue a instrução e fala com você. Se o app estava fechado, ela executa ao abrir e avisa que atrasou; intervalos recomeçam a contar a partir daí, sem repetir o que perdeu. Cada rotina guarda as últimas 30 execuções.',
+  'settings.character.cardImport.title': 'Importar card de personagem',
+  'settings.character.cardImport.description':
+    'Escolha um card PNG ou JSON (padrão V2/V3). A prévia aparece antes de qualquer mudança e o arquivo é lido só no seu computador.',
+  'settings.character.cardImport.button': 'Escolher card…',
+  'settings.character.cardImport.previewTitle': 'Prévia: {{name}}',
+  'settings.character.cardImport.persona': 'Personalidade',
+  'settings.character.cardImport.greeting': 'Primeira fala',
+  'settings.character.cardImport.apply': 'Aplicar ao personagem',
+  'settings.character.cardImport.discard': 'Descartar',
+  'settings.character.cardImport.success': 'Card aplicado: {{name}}.',
+  'settings.character.cardImport.error': 'Não deu para ler o card.',
+  'settings.memory.openLoops.title': 'Assuntos em aberto',
+  'settings.memory.openLoops.description':
+    'O que você deixou pendente numa conversa. A Mika pode puxar o assunto uma vez, depois de uma pausa, e ele sai da lista. Vence em 3 dias.',
+  'settings.memory.openLoops.empty': 'Nada pendente por enquanto.',
+  'settings.memory.openLoops.delete': 'Apagar assunto: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Palavra de ativação',
+  'settings.voiceStt.wakeWord.description':
+    'Com o microfone aberto, só vira conversa o que começa com “Ei, {{word}}”. Depois disso ela segue ouvindo pelo tempo escolhido, sem repetir o nome.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Só responder quando me chamar',
+  'settings.voiceStt.wakeWord.word.label': 'Nome de chamada',
+  'settings.voiceStt.wakeWord.window.label': 'Continuar ouvindo depois de chamar',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'Com reconhecimento em nuvem, todo o áudio do microfone é enviado para transcrever antes de saber se você a chamou. Prefira um motor local.',
+  'settings.voiceStt.wakeWord.listening': 'Ouvindo: {{word}} está te escutando.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Teto de ajuda',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'O máximo que a Mika revela ao pedir ajuda, mesmo que o modelo peça mais. Cada jogo pode ter o seu abaixo.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Só uma pista',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Até uma dica',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solução liberada',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Teto por jogo',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Escolha um teto diferente para um jogo específico, como só pista num jogo narrativo.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome do jogo',
+  'settings.gamerCompanion.helpCeiling.remove': 'Remover teto de {{game}}',
 }

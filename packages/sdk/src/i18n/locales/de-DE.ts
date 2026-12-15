@@ -3930,4 +3930,40 @@ export const deDE: TranslationDict = {
   'settings.routines.info.title': 'So funktionieren Routinen',
   'settings.routines.info.text':
     'Zur festgelegten Zeit folgt Mika der Anweisung und spricht mit dir. War die App geschlossen, führt sie es beim Öffnen aus und erwähnt die Verspätung; Intervalle zählen ab da neu, ohne Verpasstes nachzuholen. Jede Routine speichert ihre letzten 30 Ausführungen.',
+  'settings.character.cardImport.title': 'Charakterkarte importieren',
+  'settings.character.cardImport.description':
+    'Wähle eine PNG- oder JSON-Karte (Standard V2/V3). Vor jeder Änderung siehst du eine Vorschau, und die Datei wird nur auf deinem Computer gelesen.',
+  'settings.character.cardImport.button': 'Karte wählen …',
+  'settings.character.cardImport.previewTitle': 'Vorschau: {{name}}',
+  'settings.character.cardImport.persona': 'Persönlichkeit',
+  'settings.character.cardImport.greeting': 'Erste Nachricht',
+  'settings.character.cardImport.apply': 'Auf Charakter anwenden',
+  'settings.character.cardImport.discard': 'Verwerfen',
+  'settings.character.cardImport.success': 'Karte angewendet: {{name}}.',
+  'settings.character.cardImport.error': 'Die Karte konnte nicht gelesen werden.',
+  'settings.memory.openLoops.title': 'Offene Themen',
+  'settings.memory.openLoops.description':
+    'Was du in einem Gespräch offen gelassen hast. Mika kann es nach einer Pause einmal ansprechen, dann verschwindet es aus der Liste. Es verfällt nach 3 Tagen.',
+  'settings.memory.openLoops.empty': 'Vorerst nichts offen.',
+  'settings.memory.openLoops.delete': 'Thema löschen: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Aktivierungswort',
+  'settings.voiceStt.wakeWord.description':
+    'Bei offenem Mikrofon wird nur das zur Unterhaltung, was mit „Hey, {{word}}“ beginnt. Danach hört sie für die gewählte Zeit weiter zu, ohne dass du den Namen wiederholst.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Nur antworten, wenn ich sie rufe',
+  'settings.voiceStt.wakeWord.word.label': 'Rufname',
+  'settings.voiceStt.wakeWord.window.label': 'Nach dem Rufen weiter zuhören',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'Bei Cloud-Erkennung wird der gesamte Mikrofonton zur Transkription gesendet, bevor feststeht, ob du sie gerufen hast. Bevorzuge eine lokale Engine.',
+  'settings.voiceStt.wakeWord.listening': 'Hört zu: {{word}} hört dir zu.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Hilfe-Obergrenze',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'Das Maximum, das Mika bei einer Hilfeanfrage verrät, auch wenn das Modell mehr verlangt. Jedes Spiel kann unten eine eigene Grenze haben.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Nur ein Hinweis',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Bis zu einem Tipp',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Lösung erlaubt',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Grenze pro Spiel',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Wähle für ein bestimmtes Spiel eine andere Grenze, etwa nur einen Hinweis in einem Story-Spiel.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Spielname',
+  'settings.gamerCompanion.helpCeiling.remove': 'Grenze für {{game}} entfernen',
 }

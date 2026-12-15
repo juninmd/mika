@@ -10,6 +10,7 @@ import { GamerCompanionCooldowns } from './gamer-companion-cooldowns'
 import { GamerCompanionDetection } from './gamer-companion-detection'
 import { GamerCompanionSteam } from './gamer-companion-steam'
 import { GamerCustomGames } from './gamer-custom-games'
+import { GamerHelpCeiling } from './gamer-help-ceiling'
 import { GamerPartnerLoopPanel } from './gamer-partner-loop-panel'
 
 export function GamerCompanionPanel({ config, onSave }: FeatureComponentProps) {
@@ -92,6 +93,8 @@ export function GamerCompanionPanel({ config, onSave }: FeatureComponentProps) {
         <GamerCustomGames t={t} config={config} onSave={onSave} />
 
         <GamerCompanionCooldowns t={t} config={config} onSave={onSave} />
+
+        <GamerHelpCeiling t={t} config={config} onSave={onSave} />
 
         <GamerCompanionSteam t={t} config={config} onSave={onSave} />
 

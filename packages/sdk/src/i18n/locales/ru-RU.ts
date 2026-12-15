@@ -3906,4 +3906,40 @@ export const ruRU: TranslationDict = {
   'settings.routines.info.title': 'Как работают рутины',
   'settings.routines.info.text':
     'В назначенное время Мика выполняет инструкцию и говорит с вами. Если приложение было закрыто, она выполнит её при запуске и скажет, что опоздала; интервалы отсчитываются заново, пропущенное не повторяется. Каждая рутина хранит последние 30 запусков.',
+  'settings.character.cardImport.title': 'Импорт карточки персонажа',
+  'settings.character.cardImport.description':
+    'Выберите карточку PNG или JSON (стандарт V2/V3). Перед любыми изменениями показывается предпросмотр, а файл читается только на вашем компьютере.',
+  'settings.character.cardImport.button': 'Выбрать карточку…',
+  'settings.character.cardImport.previewTitle': 'Предпросмотр: {{name}}',
+  'settings.character.cardImport.persona': 'Личность',
+  'settings.character.cardImport.greeting': 'Первое сообщение',
+  'settings.character.cardImport.apply': 'Применить к персонажу',
+  'settings.character.cardImport.discard': 'Отменить',
+  'settings.character.cardImport.success': 'Карточка применена: {{name}}.',
+  'settings.character.cardImport.error': 'Не удалось прочитать карточку.',
+  'settings.memory.openLoops.title': 'Незавершённые темы',
+  'settings.memory.openLoops.description':
+    'Что вы оставили незавершённым в разговоре. Mika может один раз вернуться к этому после паузы, и тема исчезнет из списка. Срок — 3 дня.',
+  'settings.memory.openLoops.empty': 'Пока ничего не ожидает.',
+  'settings.memory.openLoops.delete': 'Удалить тему: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Слово активации',
+  'settings.voiceStt.wakeWord.description':
+    'При включённом микрофоне разговором становится только фраза, начинающаяся с «Эй, {{word}}». Дальше она слушает выбранное время без повторения имени.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Отвечать, только когда зовут',
+  'settings.voiceStt.wakeWord.word.label': 'Имя для вызова',
+  'settings.voiceStt.wakeWord.window.label': 'Слушать после вызова',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'При облачном распознавании весь звук микрофона отправляется на расшифровку ещё до того, как станет ясно, звали ли вы её. Лучше использовать локальный движок.',
+  'settings.voiceStt.wakeWord.listening': 'Слушаю: {{word}} слушает вас.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Предел помощи',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'Максимум, который Mika раскрывает по просьбе о помощи, даже если модель просит больше. Для каждой игры ниже можно задать свой предел.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Только намёк',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'До подсказки',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Решение разрешено',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Предел для игры',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Выберите другой предел для конкретной игры, например только намёк в сюжетной игре.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Название игры',
+  'settings.gamerCompanion.helpCeiling.remove': 'Убрать предел для {{game}}',
 }

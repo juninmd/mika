@@ -3616,4 +3616,39 @@ export const zhCN: TranslationDict = {
   'settings.routines.info.title': '例行任务如何运作',
   'settings.routines.info.text':
     '到设定时间,Mika 会按指示与你说话。如果应用当时已关闭,会在打开时执行并说明晚了;间隔从那时重新计时,不会补做错过的次数。每个例行任务保留最近 30 次运行记录。',
+  'settings.character.cardImport.title': '导入角色卡',
+  'settings.character.cardImport.description':
+    '选择 PNG 或 JSON 角色卡（V2/V3 规范）。更改前会先显示预览，文件只在你的电脑上读取。',
+  'settings.character.cardImport.button': '选择角色卡…',
+  'settings.character.cardImport.previewTitle': '预览：{{name}}',
+  'settings.character.cardImport.persona': '性格',
+  'settings.character.cardImport.greeting': '开场白',
+  'settings.character.cardImport.apply': '应用到角色',
+  'settings.character.cardImport.discard': '放弃',
+  'settings.character.cardImport.success': '已应用角色卡：{{name}}。',
+  'settings.character.cardImport.error': '无法读取角色卡。',
+  'settings.memory.openLoops.title': '未完话题',
+  'settings.memory.openLoops.description':
+    '你在对话中留下的未决事项。Mika 可能在停顿后提起一次，之后会从列表中移除。3 天后过期。',
+  'settings.memory.openLoops.empty': '目前没有未决事项。',
+  'settings.memory.openLoops.delete': '删除话题：{{text}}',
+  'settings.voiceStt.wakeWord.title': '唤醒词',
+  'settings.voiceStt.wakeWord.description':
+    '麦克风开启时，只有以“嘿，{{word}}”开头的话才会成为对话。之后在你设定的时间内会继续聆听，无需再叫名字。',
+  'settings.voiceStt.wakeWord.enabled.label': '仅在被呼唤时回应',
+  'settings.voiceStt.wakeWord.word.label': '呼唤名称',
+  'settings.voiceStt.wakeWord.window.label': '被呼唤后继续聆听',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    '使用云端识别时，在判断你是否呼唤之前，麦克风的全部音频都会被发送去转写。建议使用本地引擎。',
+  'settings.voiceStt.wakeWord.listening': '聆听中：{{word}} 正在听你说。',
+  'settings.gamerCompanion.field.helpCeiling.label': '提示上限',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    '被求助时 Mika 最多透露的程度，即使模型要求更多也不会超过。下方可为每个游戏单独设置。',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': '仅暗示',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': '最多给出建议',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': '允许给出答案',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': '按游戏设置上限',
+  'settings.gamerCompanion.field.helpCeilingByGame.description': '可为特定游戏选择不同的上限，例如剧情类游戏只给暗示。',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': '游戏名称',
+  'settings.gamerCompanion.helpCeiling.remove': '移除 {{game}} 的上限',
 }

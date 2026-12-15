@@ -17,6 +17,9 @@ interface GlassCardProps {
   /** @deprecated Glow was removed; the prop is ignored. */
   glow?: boolean
 
+  /** Stable hook for E2E specs. */
+  'data-testid'?: string
+
   children: ReactNode
 }
 
@@ -26,6 +29,7 @@ export function GlassCard({
   accentHue: accentHueProp,
   className = '',
   hover = true,
+  'data-testid': testId,
   children,
 }: GlassCardProps) {
   const inheritedHue = useAccent()
@@ -44,6 +48,7 @@ export function GlassCard({
         className,
       )}
       data-accent-hue={accentHue}
+      data-testid={testId}
     >
       {children}
     </div>

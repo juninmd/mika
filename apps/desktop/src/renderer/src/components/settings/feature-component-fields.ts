@@ -165,6 +165,8 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'gamer-companion.momentCooldowns.defeat',
     'gamer-companion.sessionSummaryEnabled',
     'gamer-companion.helpLadderEnabled',
+    'gamer-companion.helpCeiling',
+    'gamer-companion.helpCeilingByGame',
   ],
   MoodPanel: [
     'mood.enabled',

@@ -3781,4 +3781,40 @@ export const jaJP: TranslationDict = {
   'settings.routines.info.title': 'ルーティンの仕組み',
   'settings.routines.info.text':
     '設定した時刻に Mika が指示に従って話しかけます。アプリが閉じていた場合は、起動時に実行して遅れたことを伝えます。間隔はそこから数え直し、逃した分は繰り返しません。各ルーティンは直近30回の実行を保存します。',
+  'settings.character.cardImport.title': 'キャラクターカードをインポート',
+  'settings.character.cardImport.description':
+    'PNG または JSON のカード（V2/V3 形式）を選びます。変更前にプレビューが表示され、ファイルはお使いのコンピューター上でのみ読み込まれます。',
+  'settings.character.cardImport.button': 'カードを選ぶ…',
+  'settings.character.cardImport.previewTitle': 'プレビュー：{{name}}',
+  'settings.character.cardImport.persona': '性格',
+  'settings.character.cardImport.greeting': '最初のメッセージ',
+  'settings.character.cardImport.apply': 'キャラクターに適用',
+  'settings.character.cardImport.discard': '破棄',
+  'settings.character.cardImport.success': 'カードを適用しました：{{name}}',
+  'settings.character.cardImport.error': 'カードを読み込めませんでした。',
+  'settings.memory.openLoops.title': '保留中の話題',
+  'settings.memory.openLoops.description':
+    '会話で保留にしたこと。Mika は間をおいて一度だけ話題にすることがあり、その後は一覧から消えます。3日で期限切れになります。',
+  'settings.memory.openLoops.empty': '今のところ保留はありません。',
+  'settings.memory.openLoops.delete': '話題を削除：{{text}}',
+  'settings.voiceStt.wakeWord.title': 'ウェイクワード',
+  'settings.voiceStt.wakeWord.description':
+    'マイクがオンのとき、「ねえ、{{word}}」で始まる発話だけが会話になります。その後は選んだ時間のあいだ、名前を呼ばなくても聞き続けます。',
+  'settings.voiceStt.wakeWord.enabled.label': '呼ばれたときだけ答える',
+  'settings.voiceStt.wakeWord.word.label': '呼び名',
+  'settings.voiceStt.wakeWord.window.label': '呼ばれた後も聞き続ける時間',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'クラウド認識では、呼びかけかどうかを判断する前にマイクの音声がすべて文字起こしのために送信されます。ローカルのエンジンをおすすめします。',
+  'settings.voiceStt.wakeWord.listening': '聞いています：{{word}} が聞いています。',
+  'settings.gamerCompanion.field.helpCeiling.label': 'ヒントの上限',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'ヘルプを求められたとき Mika が明かす最大限。モデルがそれ以上を求めても超えません。ゲームごとの上限は下で設定できます。',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'ヒントだけ',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'アドバイスまで',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': '答えまで可',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'ゲームごとの上限',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    '特定のゲームだけ別の上限を選べます。たとえば物語重視のゲームではヒントだけにします。',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'ゲーム名',
+  'settings.gamerCompanion.helpCeiling.remove': '{{game}} の上限を削除',
 }

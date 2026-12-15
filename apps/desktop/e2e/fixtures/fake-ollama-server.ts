@@ -175,6 +175,17 @@ function factsReplyFor(all: string): string | null {
   return JSON.stringify({ facts: [fact] })
 }
 
+const OPEN_LOOPS_MARKER = 'Find OPEN LOOPS in this exchange'
+const PENDING_DECISION = /ainda preciso decidir ([^.,!?<\n]+)/i
+
+/** Plays the LLM for `brain/open-loops.md`: "ainda preciso decidir X" in the user's words leaves X pending. */
+function openLoopsReplyFor(all: string): string | null {
+  if (!all.includes(OPEN_LOOPS_MARKER)) return null
+  const userMessage = all.match(/<user_message>([\s\S]*?)<\/user_message>/)?.[1] ?? ''
+  const pending = userMessage.match(PENDING_DECISION)?.[1]?.trim()
+  return JSON.stringify({ items: pending ? [{ text: `Decidir ${pending}`, confidence: 0.95 }] : [] })
+}
+
 function collectPrompt(body: Record<string, unknown>): { all: string; turn: string } {
   const messages = Array.isArray(body.messages) ? body.messages : []
   const system = typeof body.system === 'string' ? body.system : ''
@@ -473,7 +484,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? factsReplyFor(all) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

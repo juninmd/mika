@@ -81,6 +81,7 @@ export const DESKTOP_SHELL_CHANNELS = {
   OpenExternal: 'open-external',
   RevealPath: 'reveal-path',
   ImportAvatarModel: 'import-avatar-model',
+  ImportCharacterCard: 'import-character-card',
   AppQuit: 'app-quit',
 } as const
 

@@ -4,7 +4,7 @@ import {
   DESKTOP_RENDERER_EVENT_CHANNELS,
   DESKTOP_SHELL_CHANNELS,
 } from '@mika/sdk/contracts'
-import type { ElectronShellApi, MikaRuntimeApi } from '../../shared/electron-api-types'
+import type { CharacterCardPreview, ElectronShellApi, MikaRuntimeApi } from '../../shared/electron-api-types'
 import { MikaInvokeChannel } from '../../shared/mika-invoke-channels'
 import {
   createPluginRpcFailure,
@@ -129,6 +129,8 @@ export function createElectronShellApi(mika: MikaRuntimeApi): ElectronShellApi {
           ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.RevealPath, { kind }) as Promise<{ path: string }>,
         importAvatarModel: () =>
           ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.ImportAvatarModel) as Promise<{ modelPath: string } | null>,
+        importCharacterCard: () =>
+          ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.ImportCharacterCard) as Promise<CharacterCardPreview | null>,
         quit: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.AppQuit) as Promise<void>,
       },
     },

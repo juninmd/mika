@@ -3522,4 +3522,34 @@ export type TranslationDict = {
   'settings.routines.trigger.once': string
   'settings.routines.info.title': string
   'settings.routines.info.text': string
+  'settings.character.cardImport.title': string
+  'settings.character.cardImport.description': string
+  'settings.character.cardImport.button': string
+  'settings.character.cardImport.previewTitle': string
+  'settings.character.cardImport.persona': string
+  'settings.character.cardImport.greeting': string
+  'settings.character.cardImport.apply': string
+  'settings.character.cardImport.discard': string
+  'settings.character.cardImport.success': string
+  'settings.character.cardImport.error': string
+  'settings.memory.openLoops.title': string
+  'settings.memory.openLoops.description': string
+  'settings.memory.openLoops.empty': string
+  'settings.memory.openLoops.delete': string
+  'settings.voiceStt.wakeWord.title': string
+  'settings.voiceStt.wakeWord.description': string
+  'settings.voiceStt.wakeWord.enabled.label': string
+  'settings.voiceStt.wakeWord.word.label': string
+  'settings.voiceStt.wakeWord.window.label': string
+  'settings.voiceStt.wakeWord.cloudWarning': string
+  'settings.voiceStt.wakeWord.listening': string
+  'settings.gamerCompanion.field.helpCeiling.label': string
+  'settings.gamerCompanion.field.helpCeiling.description': string
+  'settings.gamerCompanion.field.helpCeiling.option.hint': string
+  'settings.gamerCompanion.field.helpCeiling.option.tip': string
+  'settings.gamerCompanion.field.helpCeiling.option.solution': string
+  'settings.gamerCompanion.field.helpCeilingByGame.label': string
+  'settings.gamerCompanion.field.helpCeilingByGame.description': string
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': string
+  'settings.gamerCompanion.helpCeiling.remove': string
 } & PluralVariants

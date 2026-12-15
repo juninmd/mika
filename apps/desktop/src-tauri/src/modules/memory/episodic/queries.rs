@@ -70,15 +70,28 @@ pub fn search(store: &MemoryStore, query: &str, limit: usize) -> Result<Vec<Memo
     if terms.is_empty() {
         return Ok(vec![]);
     }
-    // O tier longo tem o MESMO teto da busca semântica: com 500 aqui, o fallback (o único caminho
-    // sem embeddings) nunca alcançava as memórias duradouras além das 500 mais novas.
+    Ok(score_keyword_candidates(&keyword_candidates(store)?, &terms, limit))
+}
+
+/// Busca por palavra exata ranqueada por BM25 — a metade lexical da busca híbrida (`hybrid.rs`).
+pub fn search_bm25(store: &MemoryStore, query: &str, limit: usize) -> Result<Vec<MemoryEntry>, String> {
+    let terms = tokenize_query(query);
+    if terms.is_empty() {
+        return Ok(vec![]);
+    }
+    Ok(super::hybrid::bm25_rank(&keyword_candidates(store)?, &terms, limit))
+}
+
+/// O tier longo tem o MESMO teto da busca semântica: com 500 aqui, o fallback (o único caminho
+/// sem embeddings) nunca alcançava as memórias duradouras além das 500 mais novas.
+fn keyword_candidates(store: &MemoryStore) -> Result<Vec<MemoryEntry>, String> {
     let mut candidates = load_tier(store, MemoryTier::Short, Some(EMBEDDING_SCAN_LIMIT))?;
     let long = load_tier(store, MemoryTier::Long, Some(LONG_TIER_SCAN_LIMIT))?;
     if long.len() as i64 >= LONG_TIER_SCAN_LIMIT {
         log::warn!("busca por palavra-chave atingiu o teto do tier longo ({LONG_TIER_SCAN_LIMIT}) — memória antiga pode estar fora do alcance");
     }
     candidates.extend(long);
-    Ok(score_keyword_candidates(&candidates, &terms, limit))
+    Ok(candidates)
 }
 
 /// = `scoreTier` (`episodic-tier-scoring.ts`): pontua as entradas de UM tier contra um embedding de

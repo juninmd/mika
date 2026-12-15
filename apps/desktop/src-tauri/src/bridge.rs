@@ -43,7 +43,7 @@ pub(crate) fn context_from_label(label: &str) -> InvokeContext {
 /// nome errado aqui não dá erro, só faz a ação cair no sidecar e nunca acontecer.
 ///
 /// `auto-launch:*` NÃO entra: é registro/arquivo de sistema, que o sidecar Node resolve.
-pub const SHELL_CHANNELS: [&str; 15] = [
+pub const SHELL_CHANNELS: [&str; 16] = [
     "open-settings",
     "window-close",
     "window-toggle-always-on-top",
@@ -58,6 +58,7 @@ pub const SHELL_CHANNELS: [&str; 15] = [
     "open-external",
     "reveal-path",
     "import-avatar-model",
+    "import-character-card",
     "app-quit",
 ];
 
@@ -105,6 +106,8 @@ fn handle_shell(app: &AppHandle, caller: &str, channel: &str, payload: &Value) -
         "reveal-path" => shell_actions::handle(app, "revealPath", payload.clone()),
         // Sem payload de propósito: o arquivo vem do diálogo nativo aberto no Rust.
         "import-avatar-model" => crate::modules::features::character::import_model::import(app),
+        // Sem payload de propósito: o card vem do diálogo nativo; devolve só a prévia, nada é gravado.
+        "import-character-card" => crate::modules::features::character::card_import::pick(app),
         "app-quit" => {
             shell_actions::quit_app(app);
             Ok(Value::Null)

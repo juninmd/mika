@@ -8,6 +8,7 @@ import { useI18n } from '../../src/hooks/useI18n'
 import { MemoryHero } from './memory-hero'
 import { MemoryLayers } from './memory-layers'
 import { MemoryMapCard } from './memory-map-card'
+import { MemoryOpenLoopsCard } from './memory-open-loops-card'
 import {
   EpisodicCard,
   ErrorNote,
@@ -152,6 +153,8 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
               onAccept={() => void onSave('memory.reviewedAt', Date.now())}
               writeBlocked={writeBlocked}
             />
+
+            <MemoryOpenLoopsCard />
 
             <EpisodicCard
               memories={episodic}

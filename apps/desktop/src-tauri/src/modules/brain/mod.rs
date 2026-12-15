@@ -71,6 +71,7 @@ pub mod semantic_repeat;
 pub(crate) mod llm_provider;
 pub(crate) mod model_route;
 pub mod ollama_warmup;
+pub mod open_loops;
 pub(crate) mod persona;
 pub(crate) mod provider_params;
 pub mod post_turn;

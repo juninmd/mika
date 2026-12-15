@@ -3839,4 +3839,40 @@ export const enUS: TranslationDict = {
   'settings.routines.info.title': 'How routines work',
   'settings.routines.info.text':
     'At the set time Mika follows the instruction and speaks to you. If the app was closed, she runs it on opening and mentions she is late; intervals restart from then, without repeating what was missed. Each routine keeps its last 30 runs.',
+  'settings.character.cardImport.title': 'Import a character card',
+  'settings.character.cardImport.description':
+    'Pick a PNG or JSON card (V2/V3 spec). You see a preview before anything changes, and the file is read only on your computer.',
+  'settings.character.cardImport.button': 'Choose card…',
+  'settings.character.cardImport.previewTitle': 'Preview: {{name}}',
+  'settings.character.cardImport.persona': 'Personality',
+  'settings.character.cardImport.greeting': 'First message',
+  'settings.character.cardImport.apply': 'Apply to character',
+  'settings.character.cardImport.discard': 'Discard',
+  'settings.character.cardImport.success': 'Card applied: {{name}}.',
+  'settings.character.cardImport.error': 'Could not read the card.',
+  'settings.memory.openLoops.title': 'Open topics',
+  'settings.memory.openLoops.description':
+    'What you left pending in a conversation. Mika may bring it up once, after a pause, and it leaves the list. It expires in 3 days.',
+  'settings.memory.openLoops.empty': 'Nothing pending for now.',
+  'settings.memory.openLoops.delete': 'Delete topic: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Wake word',
+  'settings.voiceStt.wakeWord.description':
+    'With the mic open, only speech that starts with “Hey, {{word}}” becomes a conversation. After that she keeps listening for the time you choose, without repeating the name.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Only answer when called',
+  'settings.voiceStt.wakeWord.word.label': 'Name to call',
+  'settings.voiceStt.wakeWord.window.label': 'Keep listening after being called',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'With cloud recognition, all microphone audio is sent for transcription before it is known whether you called her. Prefer a local engine.',
+  'settings.voiceStt.wakeWord.listening': 'Listening: {{word}} is listening.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Help ceiling',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'The most Mika reveals when asked for help, even if the model asks for more. Each game can have its own below.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'A hint only',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Up to a tip',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solution allowed',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Ceiling per game',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Pick a different ceiling for a specific game, such as a hint only in a story game.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Game name',
+  'settings.gamerCompanion.helpCeiling.remove': 'Remove ceiling for {{game}}',
 }

@@ -25,6 +25,7 @@
 mod consolidation;
 mod context;
 pub(crate) mod embedding;
+mod hybrid;
 mod queries;
 mod search;
 mod service;

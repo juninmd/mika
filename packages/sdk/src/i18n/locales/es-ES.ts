@@ -3897,4 +3897,40 @@ export const esES: TranslationDict = {
   'settings.routines.info.title': 'Cómo funcionan las rutinas',
   'settings.routines.info.text':
     'A la hora marcada Mika sigue la instrucción y te habla. Si la app estaba cerrada, la ejecuta al abrir y avisa de que llegó tarde; los intervalos vuelven a contar desde ahí, sin repetir lo perdido. Cada rutina guarda sus últimas 30 ejecuciones.',
+  'settings.character.cardImport.title': 'Importar una tarjeta de personaje',
+  'settings.character.cardImport.description':
+    'Elige una tarjeta PNG o JSON (estándar V2/V3). Verás una vista previa antes de cualquier cambio y el archivo se lee solo en tu equipo.',
+  'settings.character.cardImport.button': 'Elegir tarjeta…',
+  'settings.character.cardImport.previewTitle': 'Vista previa: {{name}}',
+  'settings.character.cardImport.persona': 'Personalidad',
+  'settings.character.cardImport.greeting': 'Primer mensaje',
+  'settings.character.cardImport.apply': 'Aplicar al personaje',
+  'settings.character.cardImport.discard': 'Descartar',
+  'settings.character.cardImport.success': 'Tarjeta aplicada: {{name}}.',
+  'settings.character.cardImport.error': 'No se pudo leer la tarjeta.',
+  'settings.memory.openLoops.title': 'Temas pendientes',
+  'settings.memory.openLoops.description':
+    'Lo que dejaste pendiente en una conversación. Mika puede retomarlo una vez, tras una pausa, y sale de la lista. Caduca en 3 días.',
+  'settings.memory.openLoops.empty': 'Nada pendiente por ahora.',
+  'settings.memory.openLoops.delete': 'Borrar tema: {{text}}',
+  'settings.voiceStt.wakeWord.title': 'Palabra de activación',
+  'settings.voiceStt.wakeWord.description':
+    'Con el micrófono abierto, solo se convierte en conversación lo que empieza con “Oye, {{word}}”. Después sigue escuchando el tiempo elegido, sin repetir el nombre.',
+  'settings.voiceStt.wakeWord.enabled.label': 'Solo responder cuando la llame',
+  'settings.voiceStt.wakeWord.word.label': 'Nombre de llamada',
+  'settings.voiceStt.wakeWord.window.label': 'Seguir escuchando tras la llamada',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    'Con reconocimiento en la nube, todo el audio del micrófono se envía para transcribir antes de saber si la llamaste. Prefiere un motor local.',
+  'settings.voiceStt.wakeWord.listening': 'Escuchando: {{word}} te escucha.',
+  'settings.gamerCompanion.field.helpCeiling.label': 'Tope de ayuda',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    'Lo máximo que Mika revela al pedir ayuda, aunque el modelo pida más. Cada juego puede tener el suyo abajo.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Solo una pista',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': 'Hasta un consejo',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solución permitida',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Tope por juego',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Elige un tope distinto para un juego concreto, como solo una pista en un juego narrativo.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nombre del juego',
+  'settings.gamerCompanion.helpCeiling.remove': 'Quitar tope de {{game}}',
 }

@@ -111,6 +111,9 @@ export function STTProviderPanel(props: STTProviderPanelProps) {
     'voice.vadEngine': configStr(rawCfg, 'voice.vadEngine', 'energy'),
     'voice.vadIgnoreTyping': configBool(rawCfg, 'voice.vadIgnoreTyping', true),
     'voice.smartTurnEnabled': smartTurnEnabled,
+    'voice.wakeWordEnabled': configBool(rawCfg, 'voice.wakeWordEnabled', false),
+    'voice.wakeWord': configStr(rawCfg, 'voice.wakeWord', 'Mika'),
+    'voice.wakeWordWindowSeconds': configNum(rawCfg, 'voice.wakeWordWindowSeconds', 30),
   }
 
   const numSave = onSave as (p: string, v: number) => Promise<void>

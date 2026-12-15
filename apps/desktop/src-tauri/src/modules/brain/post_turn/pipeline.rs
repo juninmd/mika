@@ -99,6 +99,7 @@ pub async fn run(app: &AppHandle, config: &ConfigStore, cadence: &mut HeavyCaden
     if should_record_turn(user, assistant, used_tools) {
         let episode_id = store_turn_memory(app, config, user, assistant).await;
         super::facts::run(app, config, user, assistant, episode_id.as_deref()).await;
+        crate::modules::brain::open_loops::extract::run(app, config, user, assistant).await;
     } else {
         log::warn!("post_turn: resposta afirma ação sem tool call, pulando memória episódica/fatos (achado real: memória envenenada)");
     }

@@ -4,6 +4,16 @@ import type { SettingsRuntimeApi } from './electron-api-settings-types'
 import type { SystemRuntimeApi } from './electron-api-system-types'
 import type { PluginRpcRequest, PluginRpcResponse } from './plugin-rpc-contract'
 
+/** Prévia de um card de personagem importado; nada é gravado até o usuário aplicar. */
+export type CharacterCardPreview = {
+  name: string
+  persona: string
+  greeting: string
+  examples: string
+  systemPrompt: string
+  tags: string[]
+}
+
 export type { ChatRuntimeApi, ToolCatalogItem } from './electron-api-chat-types'
 export type { BrainProactiveThoughtPayload, EventsRuntimeApi } from './electron-api-events-types'
 export type { PromptSummaryPayload, SettingsRuntimeApi } from './electron-api-settings-types'
@@ -58,6 +68,7 @@ export type ElectronShellNamespace = {
     revealPath?: (kind: 'data' | 'logs') => Promise<{ path: string }>
     /** Native picker for a .vrm or .model3.json, copied into the profile; null when cancelled. */
     importAvatarModel?: () => Promise<{ modelPath: string } | null>
+    importCharacterCard?: () => Promise<CharacterCardPreview | null>
     /** Quits the whole app (tray "Quit" sequence), not just the calling window. */
     quit?: () => Promise<void>
   }

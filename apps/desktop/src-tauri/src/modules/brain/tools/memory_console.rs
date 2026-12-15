@@ -303,6 +303,25 @@ fn people_memory() -> Value {
     json!({ "people": people.len(), "facts": facts, "pendingClarifications": catalog.pending_clarifications().len() })
 }
 
+/// Assuntos em aberto que a Mika vai retomar (`brain::open_loops`): o que a tela de Memória lista.
+fn open_loops(store: Option<&crate::modules::memory::MemoryStore>) -> Value {
+    let Some(store) = store else { return fail("memory/context console is unavailable", "unavailable") };
+    match crate::modules::brain::open_loops::list(store, now_ms()) {
+        Ok(items) => ok(json!({ "openLoops": items })),
+        Err(error) => fail(&format!("open loops query failed: {error}"), "internal"),
+    }
+}
+
+fn delete_open_loop(store: Option<&crate::modules::memory::MemoryStore>, args: &Value) -> Value {
+    let Some(id) = args["id"].as_str().filter(|id| !id.is_empty()) else { return fail("id is required for delete_open_loop", "invalid_args") };
+    let Some(store) = store else { return fail("memory/context console is unavailable", "unavailable") };
+    match crate::modules::brain::open_loops::delete(store, id) {
+        Ok(true) => ok(json!({ "id": id, "deleted": true })),
+        Ok(false) => fail("open loop not found", "not_found"),
+        Err(error) => fail(&format!("open loop delete failed: {error}"), "internal"),
+    }
+}
+
 fn run(args: &Value) -> Value {
     // Único ponto que toca os singletons de processo — as funções acima recebem a referência já
     // resolvida, o que as torna testáveis sem `AppHandle` (ver cabeçalho do arquivo).
@@ -320,6 +339,8 @@ fn run(args: &Value) -> Value {
         "forget_user_name" => forget_user_name(social.as_ref(), crate::modules::memory::recording_allowed_cached()),
         "delete_relationship" => delete_relationship(social.as_ref(), args),
         "forget_person" => forget_person(social.as_ref(), crate::modules::features::person_catalog::catalog_reader(), args),
+        "open_loops" => open_loops(crate::modules::memory::memory_store_reader()),
+        "delete_open_loop" => delete_open_loop(crate::modules::memory::memory_store_reader(), args),
         "snapshot" => snapshot(mem.as_ref(), social.as_ref()),
         other => fail(&format!("memory_console: ação desconhecida \"{other}\""), "invalid_args"),
     }
@@ -346,6 +367,7 @@ pub(super) fn schema() -> Value {
                 "enum": [
                     "snapshot", "search_episodic", "add_fact", "clear_episodic", "delete_episodic", "facts",
                     "delete_fact", "update_fact", "set_user_name", "forget_user_name", "forget_person", "delete_relationship",
+                    "open_loops", "delete_open_loop",
                 ],
             },
             "query": { "type": "string" },
@@ -520,6 +542,18 @@ mod tests {
             let result = run(&json!({ "action": action }));
             assert_ne!(result["error"].as_str().unwrap_or("").contains("ação desconhecida"), true, "{action} sem handler");
         }
+    }
+
+    #[test]
+    fn open_loops_can_be_listed_and_deleted_through_the_console() {
+        let kv = store();
+        crate::modules::brain::open_loops::add(&kv, "Escolher presente para a Bia", now_ms()).unwrap();
+        let listed = open_loops(Some(&kv));
+        let id = listed["data"]["openLoops"][0]["id"].as_str().unwrap().to_string();
+        assert_eq!(delete_open_loop(Some(&kv), &json!({ "id": id }))["success"], json!(true));
+        assert_eq!(open_loops(Some(&kv))["data"]["openLoops"], json!([]));
+        assert_eq!(delete_open_loop(Some(&kv), &json!({}))["errorCode"], json!("invalid_args"));
+        assert_eq!(open_loops(None)["errorCode"], json!("unavailable"));
     }
 
     #[test]

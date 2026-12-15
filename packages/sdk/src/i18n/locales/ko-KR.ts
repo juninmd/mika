@@ -3763,4 +3763,40 @@ export const koKR: TranslationDict = {
   'settings.routines.info.title': '루틴 작동 방식',
   'settings.routines.info.text':
     '정해진 시간에 미카가 지시를 따라 말을 겁니다. 앱이 꺼져 있었다면 켤 때 실행하며 늦었다고 알려 줍니다. 간격은 그때부터 다시 세고 놓친 분은 반복하지 않습니다. 루틴마다 최근 30회 실행을 보관합니다.',
+  'settings.character.cardImport.title': '캐릭터 카드 가져오기',
+  'settings.character.cardImport.description':
+    'PNG 또는 JSON 카드(V2/V3 규격)를 고르세요. 변경 전에 미리보기가 나오며 파일은 내 컴퓨터에서만 읽습니다.',
+  'settings.character.cardImport.button': '카드 선택…',
+  'settings.character.cardImport.previewTitle': '미리보기: {{name}}',
+  'settings.character.cardImport.persona': '성격',
+  'settings.character.cardImport.greeting': '첫 메시지',
+  'settings.character.cardImport.apply': '캐릭터에 적용',
+  'settings.character.cardImport.discard': '취소',
+  'settings.character.cardImport.success': '카드 적용됨: {{name}}.',
+  'settings.character.cardImport.error': '카드를 읽지 못했습니다.',
+  'settings.memory.openLoops.title': '미해결 주제',
+  'settings.memory.openLoops.description':
+    '대화에서 미뤄 둔 일입니다. Mika가 잠시 뒤 한 번 꺼낼 수 있으며, 그 뒤에는 목록에서 사라집니다. 3일 후 만료됩니다.',
+  'settings.memory.openLoops.empty': '지금은 미해결 항목이 없습니다.',
+  'settings.memory.openLoops.delete': '주제 삭제: {{text}}',
+  'settings.voiceStt.wakeWord.title': '호출어',
+  'settings.voiceStt.wakeWord.description':
+    '마이크가 켜져 있을 때 “야, {{word}}”로 시작하는 말만 대화가 됩니다. 이후 정한 시간 동안은 이름을 다시 부르지 않아도 계속 듣습니다.',
+  'settings.voiceStt.wakeWord.enabled.label': '부를 때만 대답하기',
+  'settings.voiceStt.wakeWord.word.label': '부르는 이름',
+  'settings.voiceStt.wakeWord.window.label': '부른 뒤에도 계속 듣기',
+  'settings.voiceStt.wakeWord.cloudWarning':
+    '클라우드 인식을 쓰면 부른 것인지 알기 전에 마이크 오디오 전체가 전사를 위해 전송됩니다. 로컬 엔진을 권장합니다.',
+  'settings.voiceStt.wakeWord.listening': '듣는 중: {{word}}이(가) 듣고 있어요.',
+  'settings.gamerCompanion.field.helpCeiling.label': '도움 상한',
+  'settings.gamerCompanion.field.helpCeiling.description':
+    '도움을 요청받았을 때 Mika가 알려 주는 최대치입니다. 모델이 더 요구해도 넘지 않습니다. 게임별 상한은 아래에서 정합니다.',
+  'settings.gamerCompanion.field.helpCeiling.option.hint': '힌트만',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': '조언까지',
+  'settings.gamerCompanion.field.helpCeiling.option.solution': '정답까지 허용',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': '게임별 상한',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    '특정 게임에만 다른 상한을 정할 수 있습니다. 예를 들어 스토리 게임에서는 힌트만 허용합니다.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': '게임 이름',
+  'settings.gamerCompanion.helpCeiling.remove': '{{game}} 상한 삭제',
 }

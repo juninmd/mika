@@ -3941,4 +3941,40 @@ export const frFR: TranslationDict = {
   'settings.routines.info.title': 'Comment fonctionnent les routines',
   'settings.routines.info.text':
     'À l’heure prévue, Mika suit la consigne et te parle. Si l’app était fermée, elle l’exécute à l’ouverture et signale son retard ; les intervalles repartent de là, sans rattraper ce qui a été manqué. Chaque routine garde ses 30 dernières exécutions.',
+  'settings.character.cardImport.title': 'Importer une carte de personnage',
+  'settings.character.cardImport.description':
+    "Choisissez une carte PNG ou JSON (norme V2/V3). Un aperçu s'affiche avant tout changement et le fichier n'est lu que sur votre ordinateur.",
+  'settings.character.cardImport.button': 'Choisir une carte…',
+  'settings.character.cardImport.previewTitle': 'Aperçu : {{name}}',
+  'settings.character.cardImport.persona': 'Personnalité',
+  'settings.character.cardImport.greeting': 'Premier message',
+  'settings.character.cardImport.apply': 'Appliquer au personnage',
+  'settings.character.cardImport.discard': 'Ignorer',
+  'settings.character.cardImport.success': 'Carte appliquée : {{name}}.',
+  'settings.character.cardImport.error': 'Impossible de lire la carte.',
+  'settings.memory.openLoops.title': 'Sujets en suspens',
+  'settings.memory.openLoops.description':
+    'Ce que vous avez laissé en suspens dans une conversation. Mika peut y revenir une fois, après une pause, puis le sujet quitte la liste. Il expire en 3 jours.',
+  'settings.memory.openLoops.empty': "Rien en suspens pour l'instant.",
+  'settings.memory.openLoops.delete': 'Supprimer le sujet : {{text}}',
+  'settings.voiceStt.wakeWord.title': "Mot d'activation",
+  'settings.voiceStt.wakeWord.description':
+    "Micro ouvert, seule la parole qui commence par « Hé, {{word}} » devient une conversation. Ensuite elle continue d'écouter pendant la durée choisie, sans répéter le nom.",
+  'settings.voiceStt.wakeWord.enabled.label': "Ne répondre que si on l'appelle",
+  'settings.voiceStt.wakeWord.word.label': "Nom d'appel",
+  'settings.voiceStt.wakeWord.window.label': "Continuer d'écouter après l'appel",
+  'settings.voiceStt.wakeWord.cloudWarning':
+    "Avec la reconnaissance dans le cloud, tout l'audio du micro est envoyé pour transcription avant de savoir si vous l'avez appelée. Préférez un moteur local.",
+  'settings.voiceStt.wakeWord.listening': "À l'écoute : {{word}} vous écoute.",
+  'settings.gamerCompanion.field.helpCeiling.label': "Plafond d'aide",
+  'settings.gamerCompanion.field.helpCeiling.description':
+    "Le maximum que Mika révèle quand on demande de l'aide, même si le modèle en demande plus. Chaque jeu peut avoir le sien ci-dessous.",
+  'settings.gamerCompanion.field.helpCeiling.option.hint': 'Un indice seulement',
+  'settings.gamerCompanion.field.helpCeiling.option.tip': "Jusqu'à un conseil",
+  'settings.gamerCompanion.field.helpCeiling.option.solution': 'Solution autorisée',
+  'settings.gamerCompanion.field.helpCeilingByGame.label': 'Plafond par jeu',
+  'settings.gamerCompanion.field.helpCeilingByGame.description':
+    'Choisissez un plafond différent pour un jeu précis, par exemple un indice seulement dans un jeu narratif.',
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nom du jeu',
+  'settings.gamerCompanion.helpCeiling.remove': 'Retirer le plafond de {{game}}',
 }

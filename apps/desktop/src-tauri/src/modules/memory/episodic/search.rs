@@ -43,6 +43,11 @@ fn is_cjk(ch: char) -> bool {
         | '\u{20000}'..='\u{2FA1F}')
 }
 
+/// O termo tem Han/Hiragana/Katakana/Hangul: casa por trecho, não por palavra inteira.
+pub(super) fn is_cjk_term(term: &str) -> bool {
+    term.chars().any(is_cjk)
+}
+
 /// `term` aparece em `normalized` (saída de [`normalize_memory_text`], só letra/número e espaço
 /// único): como PALAVRA INTEIRA nos scripts com espaço (sem isso "Ana" bateria em "banana"), e como
 /// substring quando o termo tem CJK — "田中さん"/"철수가" não têm fronteira de palavra a casar.
