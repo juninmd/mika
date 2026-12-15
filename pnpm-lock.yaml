@@ -274,8 +274,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@juninmd/sonido':
-        specifier: ^2.39.0
-        version: 2.39.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.21.0
+        version: 3.21.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mika/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -430,8 +430,8 @@ importers:
   packages/sdk-ui:
     dependencies:
       '@juninmd/sonido':
-        specifier: ^2.39.0
-        version: 2.39.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.21.0
+        version: 3.21.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mika/sdk':
         specifier: workspace:*
         version: link:../sdk
@@ -767,13 +767,13 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@juninmd/sonido@2.39.0':
-    resolution: {integrity: sha512-B/qiHxiUULuhkl4F6nYPa1WHVVOhyFtYqd7CxMGXlBrgF4sTHN0NTX/0jZmD8754GHXQeyPo611phUnx+OvYVQ==}
+  '@juninmd/sonido@3.21.0':
+    resolution: {integrity: sha512-iRxZsknh3wm1IOu+o1PNUigA7uWHdmFxqBbwuZMvyei8IyppcB76z7R7PtBSkwyWm/5upiNEu5pjYla1UrboeQ==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
-      react: '>=18'
-      react-dom: '>=18'
+      react: '>=19'
+      react-dom: '>=19'
 
   '@mermaid-js/parser@2.0.1':
     resolution: {integrity: sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA==}
@@ -2928,7 +2928,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@juninmd/sonido@2.39.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@juninmd/sonido@3.21.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
