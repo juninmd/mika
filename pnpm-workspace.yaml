@@ -22,3 +22,6 @@ overrides:
 auditConfig:
   ignoreGhsas:
     - GHSA-vfj7-8cjw-p6xm
+# Owner-approved exception (2026-12-15) for the same-day sonido release; remove once 3.21.0 matures.
+minimumReleaseAgeExclude:
+  - "@juninmd/sonido@3.21.0"
