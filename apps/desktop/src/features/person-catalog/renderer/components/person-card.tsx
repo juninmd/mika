@@ -44,6 +44,8 @@ export type CardPerson = Pick<
   | 'facts'
 >
 
+export type PersonCardRpc = { call<T>(method: string, args?: unknown): Promise<T> } | null | undefined
+
 export const TYPE_ICON: Record<string, LucideIcon> = {
   real_person: User,
   fictional_character: Drama,
@@ -114,8 +116,7 @@ export function PersonCard({
   onSelect: (id: string) => void
   onDelete?: (id: string) => void
   highlight?: boolean
-
-  rpc?: { call<T>(method: string, args?: unknown): Promise<T> } | null
+  rpc?: PersonCardRpc
 }) {
   const imageDataUrl = usePersonImage(rpc, person.imageUrl)
   const { t } = useI18n()
