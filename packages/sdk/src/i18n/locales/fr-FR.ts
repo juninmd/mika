@@ -2238,6 +2238,7 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': 'Mise :',
   'settings.gamerCompanion.truco.stakeUnit': 'pt',
   'settings.gamerCompanion.truco.tauntsUnavailable': 'Provocations indisponibles pour le moment.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika prépare ses provocations…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha :',
   'settings.gamerCompanion.truco.yourCardLabel': 'Votre Carte',

@@ -37,6 +37,8 @@ use super::game_session_tool::session_json;
 use super::iso_time::now_ms;
 use super::session_stats::{day_key, playtime_by_game, streak};
 use super::session_types::GameSession;
+use super::game_moment_commentary::LiveCommentGenerator;
+use super::truco_taunts::generate_truco_taunts;
 use super::play_minigame_tool::{build_payload_data, next_requested, KNOWN_GAME_IDS};
 use super::session_memory::SessionMemory;
 use super::steam_art::read_game_art;
@@ -179,6 +181,22 @@ impl RpcHandler for MiniGamePayload {
     }
 }
 
+/// Zoeira de uma partida de truco, gerada pelo LLM. `taunts: null` quando o modelo falha — a mesa
+/// segue jogável e diz que as provocações estão indisponíveis.
+struct TrucoTauntsHandler {
+    config: Arc<ConfigStore>,
+}
+
+#[async_trait]
+impl RpcHandler for TrucoTauntsHandler {
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        let variant = args.get("variant").and_then(Value::as_str).unwrap_or("paulista");
+        let generator = LiveCommentGenerator::new(Arc::clone(&self.config));
+        let taunts = generate_truco_taunts(&self.config, &generator, variant).await;
+        Ok(json!({ "taunts": taunts }))
+    }
+}
+
 struct MiniGameRequested;
 
 #[async_trait]
@@ -188,12 +206,13 @@ impl RpcHandler for MiniGameRequested {
     }
 }
 
-/// Espelha `MINI_GAME_DISPLAY_NAME` — só jokenpo/tictactoe têm rótulo (pong/truco nunca viram
-/// `GAME_MOMENT`, mesmo comportamento do TS).
+/// Rótulo falado de cada minijogo — os 4 viram `GAME_MOMENT` para a Mika comentar o resultado.
 fn mini_game_display_name(game: &str) -> Option<&'static str> {
     match game {
         "jokenpo" => Some("Pedra, Papel ou Tesoura"),
         "tictactoe" => Some("Jogo da Velha"),
+        "pong" => Some("Pong"),
+        "truco" => Some("Truco"),
         _ => None,
     }
 }
@@ -243,7 +262,8 @@ pub(super) fn register(memory: Arc<SessionMemory>, config: Arc<ConfigStore>) {
     registry.register(PLUGIN_ID, "session-stats", Arc::new(SessionStats { memory }));
     registry.register(PLUGIN_ID, "steam:root", Arc::new(SteamRoot { config: Arc::clone(&config) }));
     registry.register(PLUGIN_ID, "steam:top-games", Arc::new(SteamTopGamesHandler { config: Arc::clone(&config) }));
-    registry.register(PLUGIN_ID, "steam:game-art", Arc::new(SteamGameArtHandler { config }));
+    registry.register(PLUGIN_ID, "steam:game-art", Arc::new(SteamGameArtHandler { config: Arc::clone(&config) }));
+    registry.register(PLUGIN_ID, "mini-game:truco-taunts", Arc::new(TrucoTauntsHandler { config }));
     registry.register(PLUGIN_ID, "mini-game:payload", Arc::new(MiniGamePayload));
     registry.register(PLUGIN_ID, "mini-game:requested", Arc::new(MiniGameRequested));
     registry.register(PLUGIN_ID, "mini-game:result", Arc::new(MiniGameResult));

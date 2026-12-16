@@ -2049,6 +2049,7 @@ export const zhCN: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': '赌注:',
   'settings.gamerCompanion.truco.stakeUnit': 'pt',
   'settings.gamerCompanion.truco.tauntsUnavailable': '挑衅暂时不可用。',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika 正在想挑衅的话…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha:',
   'settings.gamerCompanion.truco.yourCardLabel': '你的牌',

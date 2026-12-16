@@ -4,16 +4,28 @@ import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { BazaDots, CardBack, CardView } from './truco-card'
 import { playTurn, startTrucoRound, type TrucoGameState, type TrucoVariant } from './truco-engine'
 import { TrucoOverlays } from './truco-overlays'
+import { type TrucoRpc, useTrucoRoundReport, useTrucoTaunts } from './use-truco-commentary'
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
 
-export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialState: TrucoGameState }) {
+type Props = { initialState: TrucoGameState; rpc: TrucoRpc }
+
+export const TrucoBoard = memo(function TrucoBoard({ initialState, rpc }: Props) {
   const { t } = useI18n()
   const [state, setState] = useState<TrucoGameState>(initialState)
 
+  // A new deal keeps the trash talk already written for this match.
   useEffect(() => {
-    setState(initialState)
+    setState((prev) => ({ ...initialState, taunts: prev.taunts, tauntsUnavailable: prev.tauntsUnavailable }))
   }, [initialState])
+
+  const tauntsLoading = useTrucoTaunts(
+    rpc,
+    state.variant,
+    setState,
+    t('settings.gamerCompanion.truco.tauntsUnavailable'),
+  )
+  useTrucoRoundReport(rpc, state.roundWinner, t('settings.gamerCompanion.widget.miniGame.resultFailed'))
 
   const handlePlayCard = useCallback((cardId: string) => {
     setState((prev) => playTurn(prev, cardId))
@@ -95,8 +107,12 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialSt
       </div>
 
       {state.tauntsUnavailable && (
-        <p className="z-10 text-center text-caption font-semibold text-text-subtle">
-          {t('settings.gamerCompanion.truco.tauntsUnavailable')}
+        <p className="z-10 text-center text-caption font-semibold text-text-subtle" role="status">
+          {t(
+            tauntsLoading
+              ? 'settings.gamerCompanion.truco.tauntsLoading'
+              : 'settings.gamerCompanion.truco.tauntsUnavailable',
+          )}
         </p>
       )}
 

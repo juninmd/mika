@@ -2182,6 +2182,7 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': 'Aposta:',
   'settings.gamerCompanion.truco.stakeUnit': 'pt',
   'settings.gamerCompanion.truco.tauntsUnavailable': 'Provocações indisponíveis no momento.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika está pensando nas provocações…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha:',
   'settings.gamerCompanion.truco.yourCardLabel': 'Sua Carta',

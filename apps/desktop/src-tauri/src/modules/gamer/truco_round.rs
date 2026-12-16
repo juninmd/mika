@@ -3,12 +3,9 @@
 //! (`renderer/widgets/TrucoBoard.tsx`) tanto no TS quanto aqui — nenhum dos dois lados chama
 //! `playTurn` do processo principal, então não há gap ao deixá-lo de fora deste porte.
 //!
-//! **Zoeira da Mika (`taunts`) sempre vazia.** `generateTrucoTaunts` (`handlers/truco-taunts.ts`)
-//! chama `generateText` contra `ILLMFactory` e já cai para `EMPTY_TAUNTS` se a chamada falhar ou
-//! estourar o timeout de 3s — o MESMO fallback que este porte sempre toma, porque não há cliente de
-//! LLM alcançável a partir de `modules/gamer/` hoje (mesma lacuna documentada em `session_memory.rs`
-//! para `buildSummary`). `tauntsUnavailable: true` é honesto com o estado real, não uma simulação de
-//! resposta de LLM.
+//! **Zoeira da Mika (`taunts`) chega depois.** O sorteio sai vazio e com `tauntsUnavailable: true`
+//! para a mesa abrir na hora; o renderer pede as falas à RPC `mini-game:truco-taunts`
+//! ([`super::truco_taunts`], LLM) e só então as liga.
 
 use rand::seq::SliceRandom;
 use serde::Serialize;

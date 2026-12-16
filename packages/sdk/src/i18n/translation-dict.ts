@@ -2012,6 +2012,7 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': string
   'settings.gamerCompanion.truco.stakeUnit': string
   'settings.gamerCompanion.truco.tauntsUnavailable': string
+  'settings.gamerCompanion.truco.tauntsLoading': string
   'settings.gamerCompanion.truco.viraLabel': string
   'settings.gamerCompanion.truco.manilhaLabel': string
   'settings.gamerCompanion.truco.yourCardLabel': string

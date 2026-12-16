@@ -257,6 +257,24 @@ async fn a_minigame_sourced_moment_never_needs_a_screen_confirmation() {
     assert!(sent, "minigame local não deveria ser bloqueado pelo aterramento de visão");
 }
 
+/// Minijogo é a Mika jogando contra o usuário: a zoeira dela não depende do Modo Backseat, que é
+/// dica para jogo de verdade. Antes, com o backseat no default (desligado) ela ficava muda.
+#[tokio::test]
+async fn a_minigame_moment_speaks_even_with_backseat_off() {
+    let store = ConfigStore::open(
+        &std::env::temp_dir().join(format!("mika-gamer-moment-commentary-minigame-{}", std::process::id())),
+        crate::config::schemas::registry(),
+    )
+    .unwrap();
+    let generator = FakeGenerator(Ok("comentário".into()));
+    let payload = serde_json::json!({
+        "game": "Truco", "type": "defeat", "description": "Mika venceu uma mão de Truco contra você.", "source": "minigame",
+    });
+    let sent =
+        maybe_comment_on_game_moment(&state(), &store, &GameTensionState::new(), &GamingState::new(), &generator, &payload, 1_000_000).await;
+    assert!(sent, "minigame deveria render comentário sem o Modo Backseat ligado");
+}
+
 struct RecordingGenerator {
     reply: String,
     prompts: Mutex<Vec<String>>,

@@ -143,8 +143,8 @@ async fn mini_game_result_never_fails_for_an_unlabeled_pair() {
     let scratch = ScratchDir::new("rpc-minigame-result");
     register(memory(), store(scratch.path()));
 
-    let pong_win = call("mini-game:result", json!({ "game": "pong", "result": "win" })).await;
-    assert_eq!(pong_win["success"], json!(true));
+    let unknown = call("mini-game:result", json!({ "game": "xadrez", "result": "win" })).await;
+    assert_eq!(unknown["success"], json!(true));
 
     let draw = call("mini-game:result", json!({ "game": "jokenpo", "result": "draw" })).await;
     assert_eq!(draw["success"], json!(true));
@@ -156,33 +156,40 @@ async fn mini_game_result_never_fails_for_an_unlabeled_pair() {
 /// Positivo contra o barramento GLOBAL do processo — mesma técnica de
 /// `vision::observation_events::tests` (filtra por `EventKey::GameMoment`, ignora eventos de outro
 /// teste concorrente no mesmo processo). Prova que `mini-game:result` publica de verdade, não só
-/// responde `success`.
+/// responde `success` — para os 4 minijogos: truco e pong ficavam mudos antes (sem rótulo).
 #[tokio::test]
-async fn mini_game_result_publishes_game_moment_for_a_labeled_pair() {
+async fn mini_game_result_publishes_game_moment_for_every_mini_game() {
     let _order = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let scratch = ScratchDir::new("rpc-minigame-result-moment");
     register(memory(), store(scratch.path()));
 
+    let cases = [
+        ("jokenpo", "win", "Pedra, Papel ou Tesoura", "victory"),
+        ("tictactoe", "lose", "Jogo da Velha", "defeat"),
+        ("truco", "lose", "Truco", "defeat"),
+        ("pong", "win", "Pong", "victory"),
+    ];
     let mut sub = crate::events::bus().subscribe();
-    call("mini-game:result", json!({ "game": "jokenpo", "result": "win" })).await;
-
-    let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(2);
-    loop {
-        match tokio::time::timeout_at(deadline, sub.recv()).await {
-            Ok(Some(envelope)) if envelope.key == crate::events::EventKey::GameMoment => {
-                assert_eq!(envelope.payload["game"], json!("Pedra, Papel ou Tesoura"));
-                assert_eq!(envelope.payload["type"], json!("victory"));
-                assert!(envelope.payload["description"].as_str().unwrap().contains("venceu"));
-                return;
+    for (game, result, label, moment_type) in cases {
+        call("mini-game:result", json!({ "game": game, "result": result })).await;
+        let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(2);
+        loop {
+            match tokio::time::timeout_at(deadline, sub.recv()).await {
+                Ok(Some(envelope)) if envelope.key == crate::events::EventKey::GameMoment && envelope.payload["game"] == json!(label) => {
+                    assert_eq!(envelope.payload["type"], json!(moment_type), "{game}");
+                    assert_eq!(envelope.payload["source"], json!("minigame"), "{game}");
+                    assert!(envelope.payload["description"].as_str().unwrap().contains("venceu"), "{game}");
+                    break;
+                }
+                Ok(Some(_)) => continue,
+                _ => panic!("GameMoment de {game} não publicado dentro do prazo"),
             }
-            Ok(Some(_)) => continue,
-            _ => panic!("GameMoment não publicado dentro do prazo"),
         }
     }
 }
 
-/// Espelha `mini_game_result_never_fails_for_an_unlabeled_pair`: um par sem rótulo/tipo (pong, ou
-/// `draw`) não deveria publicar `GameMoment` nenhum.
+/// Espelha `mini_game_result_never_fails_for_an_unlabeled_pair`: um jogo desconhecido (ou `draw`)
+/// não deveria publicar `GameMoment` nenhum.
 #[tokio::test]
 async fn mini_game_result_publishes_nothing_for_an_unlabeled_pair() {
     let _order = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -190,7 +197,8 @@ async fn mini_game_result_publishes_nothing_for_an_unlabeled_pair() {
     register(memory(), store(scratch.path()));
 
     let mut sub = crate::events::bus().subscribe();
-    call("mini-game:result", json!({ "game": "pong", "result": "win" })).await;
+    call("mini-game:result", json!({ "game": "xadrez", "result": "win" })).await;
+    call("mini-game:result", json!({ "game": "truco", "result": "draw" })).await;
     // Publica outro evento rastreável depois, só para ter um marco de "chegou até aqui" sem esperar
     // um timeout inteiro por ausência.
     crate::events::bus().publish(crate::events::EventKey::GameStopped, json!({ "marker": "rpc-minigame-result-no-moment" }));
@@ -199,7 +207,7 @@ async fn mini_game_result_publishes_nothing_for_an_unlabeled_pair() {
     loop {
         match tokio::time::timeout_at(deadline, sub.recv()).await {
             Ok(Some(envelope)) if envelope.key == crate::events::EventKey::GameMoment => {
-                panic!("GameMoment não deveria ser publicado para um par sem rótulo/tipo (pong/win)");
+                panic!("GameMoment não deveria ser publicado para um jogo desconhecido ou empate");
             }
             Ok(Some(envelope))
                 if envelope.key == crate::events::EventKey::GameStopped

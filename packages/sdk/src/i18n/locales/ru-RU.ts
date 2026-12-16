@@ -2204,6 +2204,7 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': 'Ставка:',
   'settings.gamerCompanion.truco.stakeUnit': 'очк.',
   'settings.gamerCompanion.truco.tauntsUnavailable': 'Подколки сейчас недоступны.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Мика придумывает подколки…',
   'settings.gamerCompanion.truco.viraLabel': 'Вира',
   'settings.gamerCompanion.truco.manilhaLabel': 'Манилья:',
   'settings.gamerCompanion.truco.yourCardLabel': 'Твоя карта',
