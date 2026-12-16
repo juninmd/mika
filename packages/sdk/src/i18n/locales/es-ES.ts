@@ -3970,4 +3970,18 @@ export const esES: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Entrar',
   'settings.mcp.oauth.logoutShort': 'Salir',
   'settings.mcp.oauth.waiting': 'Termina el inicio de sesión en el navegador que se abrió',
+  'shell.composer.commands.screen': 'Preguntar sobre un recorte de la pantalla (Ctrl+Shift+A)',
+  'shell.screenAsk.title': 'Preguntar sobre la pantalla',
+  'shell.screenAsk.hint':
+    'Arrastra para elegir el área y tapa con franjas lo privado. Solo el área elegida, con las franjas, va al modelo de visión.',
+  'shell.screenAsk.modeCrop': 'Recortar',
+  'shell.screenAsk.modeRedact': 'Tapar',
+  'shell.screenAsk.wholeScreen': 'Pantalla completa',
+  'shell.screenAsk.placeholder': '¿Qué quieres saber sobre esto?',
+  'shell.screenAsk.send': 'Preguntar',
+  'shell.screenAsk.asking': 'Mirando…',
+  'shell.screenAsk.capturing': 'Capturando la pantalla…',
+  'shell.screenAsk.previewAlt': 'Captura de pantalla para recortar',
+  'shell.screenAsk.close': 'Cerrar',
+  'shell.screenAsk.clearRedactions': 'Quitar franjas',
 }

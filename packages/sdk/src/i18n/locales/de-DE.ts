@@ -4003,4 +4003,18 @@ export const deDE: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Anmelden',
   'settings.mcp.oauth.logoutShort': 'Abmelden',
   'settings.mcp.oauth.waiting': 'Schließe die Anmeldung im geöffneten Browser ab',
+  'shell.composer.commands.screen': 'Zu einem Bildschirmausschnitt fragen (Strg+Umschalt+A)',
+  'shell.screenAsk.title': 'Zum Bildschirm fragen',
+  'shell.screenAsk.hint':
+    'Ziehe, um den Bereich zu wählen, und schwärze Privates. Nur der gewählte Bereich mit den Schwärzungen geht an das Vision-Modell.',
+  'shell.screenAsk.modeCrop': 'Zuschneiden',
+  'shell.screenAsk.modeRedact': 'Schwärzen',
+  'shell.screenAsk.wholeScreen': 'Ganzer Bildschirm',
+  'shell.screenAsk.placeholder': 'Was möchtest du dazu wissen?',
+  'shell.screenAsk.send': 'Fragen',
+  'shell.screenAsk.asking': 'Schaue…',
+  'shell.screenAsk.capturing': 'Bildschirm wird erfasst…',
+  'shell.screenAsk.previewAlt': 'Bildschirmaufnahme zum Zuschneiden',
+  'shell.screenAsk.close': 'Schließen',
+  'shell.screenAsk.clearRedactions': 'Schwärzungen entfernen',
 }

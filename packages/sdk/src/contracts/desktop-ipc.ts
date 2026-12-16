@@ -20,7 +20,12 @@ export {
   type InferenceAcceleration,
   type PowerProfileState,
 } from './desktop-ipc-core-schemas'
-export type { UserTheme, UserThemesListResponse } from './desktop-ipc-integrations-schemas'
+export type {
+  NormalizedRect,
+  ScreenAskCapture,
+  UserTheme,
+  UserThemesListResponse,
+} from './desktop-ipc-integrations-schemas'
 export {
   type McpOAuthRequest,
   type McpOpenConfigDirResponse,

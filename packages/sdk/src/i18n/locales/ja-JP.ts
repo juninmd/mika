@@ -3853,4 +3853,18 @@ export const jaJP: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'サインイン',
   'settings.mcp.oauth.logoutShort': 'サインアウト',
   'settings.mcp.oauth.waiting': '開いたブラウザーでサインインを完了してください',
+  'shell.composer.commands.screen': '画面の切り抜きについて質問 (Ctrl+Shift+A)',
+  'shell.screenAsk.title': '画面について質問',
+  'shell.screenAsk.hint':
+    'ドラッグで範囲を選び、見せたくない部分は黒塗りしてください。選んだ範囲（黒塗り込み）だけがビジョンモデルに送られます。',
+  'shell.screenAsk.modeCrop': '切り抜き',
+  'shell.screenAsk.modeRedact': '黒塗り',
+  'shell.screenAsk.wholeScreen': '画面全体',
+  'shell.screenAsk.placeholder': 'これについて何を知りたいですか？',
+  'shell.screenAsk.send': '質問',
+  'shell.screenAsk.asking': '見ています…',
+  'shell.screenAsk.capturing': '画面をキャプチャ中…',
+  'shell.screenAsk.previewAlt': '切り抜き用の画面キャプチャ',
+  'shell.screenAsk.close': '閉じる',
+  'shell.screenAsk.clearRedactions': '黒塗りを削除',
 }

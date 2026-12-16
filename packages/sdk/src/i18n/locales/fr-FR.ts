@@ -4014,4 +4014,18 @@ export const frFR: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Se connecter',
   'settings.mcp.oauth.logoutShort': 'Déconnexion',
   'settings.mcp.oauth.waiting': 'Terminez la connexion dans le navigateur ouvert',
+  'shell.composer.commands.screen': "Poser une question sur une zone de l'écran (Ctrl+Maj+A)",
+  'shell.screenAsk.title': "Question sur l'écran",
+  'shell.screenAsk.hint':
+    'Faites glisser pour choisir la zone et masquez le privé avec des bandes noires. Seule la zone choisie, masquée, part au modèle de vision.',
+  'shell.screenAsk.modeCrop': 'Rogner',
+  'shell.screenAsk.modeRedact': 'Masquer',
+  'shell.screenAsk.wholeScreen': 'Écran entier',
+  'shell.screenAsk.placeholder': 'Que voulez-vous savoir à ce sujet ?',
+  'shell.screenAsk.send': 'Demander',
+  'shell.screenAsk.asking': 'Je regarde…',
+  'shell.screenAsk.capturing': "Capture de l'écran…",
+  'shell.screenAsk.previewAlt': "Capture d'écran à rogner",
+  'shell.screenAsk.close': 'Fermer',
+  'shell.screenAsk.clearRedactions': 'Retirer les bandes',
 }

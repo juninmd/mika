@@ -1,4 +1,4 @@
-import type { SkillSuggestion, UserThemesListResponse } from '@mika/sdk/contracts'
+import type { NormalizedRect, ScreenAskCapture, SkillSuggestion, UserThemesListResponse } from '@mika/sdk/contracts'
 
 /** Integrações que vieram depois do núcleo: temas por arquivo, e as que se somarem aqui. */
 export type IntegrationsRuntimeApi = {
@@ -14,4 +14,14 @@ export type IntegrationsRuntimeApi = {
   saveSkillSuggestion: () => Promise<void>
   dismissSkillSuggestion: () => Promise<void>
   onSkillSuggestion: (callback: (payload: { suggestion: SkillSuggestion }) => void) => () => void
+  /** Captura a tela (a janela da Mika se esconde no instante da foto). */
+  captureScreenForAsk: () => Promise<ScreenAskCapture>
+  askAboutScreen: (request: {
+    question: string
+    crop: NormalizedRect | null
+    redactions: NormalizedRect[]
+  }) => Promise<string>
+  cancelScreenAsk: () => Promise<void>
+  /** Atalho global: a captura já veio feita (ou `error`). */
+  onScreenAskOpen: (callback: (payload: ScreenAskCapture | { error: string }) => void) => () => void
 }

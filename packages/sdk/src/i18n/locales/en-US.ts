@@ -3912,4 +3912,18 @@ export const enUS: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Sign in',
   'settings.mcp.oauth.logoutShort': 'Sign out',
   'settings.mcp.oauth.waiting': 'Finish signing in in the browser that opened',
+  'shell.composer.commands.screen': 'Ask about a crop of your screen (Ctrl+Shift+A)',
+  'shell.screenAsk.title': 'Ask about the screen',
+  'shell.screenAsk.hint':
+    'Drag to pick the area and cover anything private with black boxes. Only the chosen area, with the boxes, goes to the vision model.',
+  'shell.screenAsk.modeCrop': 'Crop',
+  'shell.screenAsk.modeRedact': 'Redact',
+  'shell.screenAsk.wholeScreen': 'Whole screen',
+  'shell.screenAsk.placeholder': 'What do you want to know about this?',
+  'shell.screenAsk.send': 'Ask',
+  'shell.screenAsk.asking': 'Looking…',
+  'shell.screenAsk.capturing': 'Capturing the screen…',
+  'shell.screenAsk.previewAlt': 'Screen capture to crop',
+  'shell.screenAsk.close': 'Close',
+  'shell.screenAsk.clearRedactions': 'Remove boxes',
 }

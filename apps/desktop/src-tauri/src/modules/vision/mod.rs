@@ -157,6 +157,8 @@ mod observation_events;
 mod people_tool;
 mod read_tool;
 mod responses;
+mod screen_ask;
+mod screen_ask_channel;
 mod screen_capture;
 mod screenshot_thought;
 mod text_density;
@@ -173,13 +175,14 @@ pub(crate) use media_classify::is_watching;
 pub use clipboard_watch::spawn_clipboard_watch;
 pub use feature::register_feature;
 pub use media_reaction::spawn_media_reactions;
+pub use screen_ask_channel::register_shortcut as register_screen_ask_shortcut;
 pub(crate) use screenshot_thought::proactive_thought_payload_for_screenshot;
 #[cfg(any(test, feature = "e2e"))]
 pub use watcher::ingest_analysis_for_e2e;
 pub use watcher::spawn_screen_watcher;
 
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
-    vec![]
+    vec![Box::new(screen_ask_channel::ScreenAskModule)]
 }
 
 /// Registra `vision_capture`/`vision_read` no `ToolRegistry` nativo. Chame UMA VEZ, com o

@@ -20,6 +20,15 @@ function base() {
   }
 }
 
+describe('handleSlashCommand — /tela', () => {
+  it.each(['/tela', '/screen'])('%s abre o seletor de recorte e não vai para o modelo', (text) => {
+    const deps = { ...base(), onScreenAsk: vi.fn() }
+    expect(handleSlashCommand({ ...deps, text })).toBe(true)
+    expect(deps.onScreenAsk).toHaveBeenCalledOnce()
+    expect(deps.setAppStatus).toHaveBeenCalledWith('idle')
+  })
+})
+
 describe('handleSlashCommand — efeitos por comando direto', () => {
   it.each(MATCH_EFFECT_IDS)('/%s dispara o toggle do efeito correspondente', (id) => {
     const deps = { ...base(), onEffectCommand: vi.fn() }
@@ -174,7 +183,8 @@ describe('handleSlashCommand — textos saem do dicionário do locale', () => {
     expect(title).toBe(t('shell.composer.commands.title'))
     expect(message).toContain(`/clear — ${t('shell.composer.commands.clear')}`)
     expect(message).not.toContain('/limpar')
-    expect(message.split('\n')).toHaveLength(5)
+    expect(message).toContain(`/tela — ${t('shell.composer.commands.screen')}`)
+    expect(message.split('\n')).toHaveLength(6)
   })
 
   it('/stats interpola as contagens sem sobrar placeholder', () => {

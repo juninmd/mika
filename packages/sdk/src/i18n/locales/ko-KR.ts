@@ -3835,4 +3835,18 @@ export const koKR: TranslationDict = {
   'settings.mcp.oauth.loginShort': '로그인',
   'settings.mcp.oauth.logoutShort': '로그아웃',
   'settings.mcp.oauth.waiting': '열린 브라우저에서 로그인을 마치세요',
+  'shell.composer.commands.screen': '화면 일부에 대해 질문 (Ctrl+Shift+A)',
+  'shell.screenAsk.title': '화면에 대해 질문',
+  'shell.screenAsk.hint':
+    '드래그로 영역을 고르고 개인 정보는 검은 상자로 가리세요. 고른 영역만 가린 채로 비전 모델에 갑니다.',
+  'shell.screenAsk.modeCrop': '자르기',
+  'shell.screenAsk.modeRedact': '가리기',
+  'shell.screenAsk.wholeScreen': '전체 화면',
+  'shell.screenAsk.placeholder': '이것에 대해 무엇이 궁금한가요?',
+  'shell.screenAsk.send': '질문',
+  'shell.screenAsk.asking': '보는 중…',
+  'shell.screenAsk.capturing': '화면 캡처 중…',
+  'shell.screenAsk.previewAlt': '자를 화면 캡처',
+  'shell.screenAsk.close': '닫기',
+  'shell.screenAsk.clearRedactions': '가림 제거',
 }

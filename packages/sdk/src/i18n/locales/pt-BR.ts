@@ -3927,4 +3927,18 @@ export const ptBR: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Entrar',
   'settings.mcp.oauth.logoutShort': 'Sair',
   'settings.mcp.oauth.waiting': 'Termine o login no navegador que abriu',
+  'shell.composer.commands.screen': 'Perguntar sobre um recorte da tela (Ctrl+Shift+A)',
+  'shell.screenAsk.title': 'Perguntar sobre a tela',
+  'shell.screenAsk.hint':
+    'Arraste para escolher a área e cubra com tarjas o que for privado. Só a área escolhida, com as tarjas, vai para o modelo de visão.',
+  'shell.screenAsk.modeCrop': 'Recortar',
+  'shell.screenAsk.modeRedact': 'Tarjar',
+  'shell.screenAsk.wholeScreen': 'Tela inteira',
+  'shell.screenAsk.placeholder': 'O que você quer saber sobre isso?',
+  'shell.screenAsk.send': 'Perguntar',
+  'shell.screenAsk.asking': 'Olhando…',
+  'shell.screenAsk.capturing': 'Capturando a tela…',
+  'shell.screenAsk.previewAlt': 'Captura da tela para recortar',
+  'shell.screenAsk.close': 'Fechar',
+  'shell.screenAsk.clearRedactions': 'Remover tarjas',
 }

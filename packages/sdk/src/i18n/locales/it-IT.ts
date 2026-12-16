@@ -3962,4 +3962,18 @@ export const itIT: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Accedi',
   'settings.mcp.oauth.logoutShort': 'Esci',
   'settings.mcp.oauth.waiting': "Completa l'accesso nel browser che si è aperto",
+  'shell.composer.commands.screen': 'Chiedi su un ritaglio dello schermo (Ctrl+Maiusc+A)',
+  'shell.screenAsk.title': 'Chiedi sullo schermo',
+  'shell.screenAsk.hint':
+    "Trascina per scegliere l'area e copri con bande nere ciò che è privato. Solo l'area scelta, con le bande, va al modello di visione.",
+  'shell.screenAsk.modeCrop': 'Ritaglia',
+  'shell.screenAsk.modeRedact': 'Oscura',
+  'shell.screenAsk.wholeScreen': 'Schermo intero',
+  'shell.screenAsk.placeholder': 'Cosa vuoi sapere su questo?',
+  'shell.screenAsk.send': 'Chiedi',
+  'shell.screenAsk.asking': 'Guardo…',
+  'shell.screenAsk.capturing': 'Cattura dello schermo…',
+  'shell.screenAsk.previewAlt': 'Cattura dello schermo da ritagliare',
+  'shell.screenAsk.close': 'Chiudi',
+  'shell.screenAsk.clearRedactions': 'Rimuovi le bande',
 }

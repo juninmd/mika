@@ -3583,4 +3583,17 @@ export type TranslationDict = {
   'settings.mcp.oauth.loginShort': string
   'settings.mcp.oauth.logoutShort': string
   'settings.mcp.oauth.waiting': string
+  'shell.composer.commands.screen': string
+  'shell.screenAsk.title': string
+  'shell.screenAsk.hint': string
+  'shell.screenAsk.modeCrop': string
+  'shell.screenAsk.modeRedact': string
+  'shell.screenAsk.wholeScreen': string
+  'shell.screenAsk.placeholder': string
+  'shell.screenAsk.send': string
+  'shell.screenAsk.asking': string
+  'shell.screenAsk.capturing': string
+  'shell.screenAsk.previewAlt': string
+  'shell.screenAsk.close': string
+  'shell.screenAsk.clearRedactions': string
 } & PluralVariants

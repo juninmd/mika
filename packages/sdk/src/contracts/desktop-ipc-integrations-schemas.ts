@@ -13,6 +13,28 @@ export const userThemeSchema = z.object({
 export const userThemesRequestSchema = z.object({ action: z.enum(['list', 'open-dir']) })
 export const userThemesListResponseSchema = z.object({ dir: z.string(), themes: z.array(userThemeSchema) })
 
+const normalizedRectSchema = z.object({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  w: z.number().gt(0).max(1),
+  h: z.number().gt(0).max(1),
+})
+
+/** Pergunta sobre a tela: recorte opcional e tarjas, em coordenadas 0..1 do quadro inteiro. */
+export const screenAskRequestSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('capture') }),
+  z.object({ action: z.literal('cancel') }),
+  z.object({
+    action: z.literal('ask'),
+    question: z.string().trim().min(1).max(500),
+    crop: normalizedRectSchema.nullable(),
+    redactions: z.array(normalizedRectSchema).max(24),
+  }),
+])
+export const screenAskCaptureSchema = z.object({ preview: z.string(), width: z.number(), height: z.number() })
+
+export type NormalizedRect = z.infer<typeof normalizedRectSchema>
+export type ScreenAskCapture = z.infer<typeof screenAskCaptureSchema>
 export type UserTheme = z.infer<typeof userThemeSchema>
 export type UserThemesListResponse = z.infer<typeof userThemesListResponseSchema>
 
@@ -22,5 +44,15 @@ export const DESKTOP_INTEGRATIONS_ROUTES = {
     namespace: 'runtime',
     requestSchema: userThemesRequestSchema,
     responseSchema: z.union([userThemesListResponseSchema, z.object({ ok: z.literal(true), path: z.string() })]),
+  },
+  screenAsk: {
+    channel: DESKTOP_INVOKE_CHANNELS.ScreenAsk,
+    namespace: 'runtime',
+    requestSchema: screenAskRequestSchema,
+    responseSchema: z.union([
+      screenAskCaptureSchema,
+      z.object({ answer: z.string() }),
+      z.object({ ok: z.literal(true) }),
+    ]),
   },
 } as const

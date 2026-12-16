@@ -1,4 +1,4 @@
-import type { SkillSuggestion, UserThemesListResponse } from '@mika/sdk/contracts'
+import type { ScreenAskCapture, SkillSuggestion, UserThemesListResponse } from '@mika/sdk/contracts'
 import { DESKTOP_EVENT_CHANNELS, DESKTOP_INVOKE_CHANNELS } from '@mika/sdk/contracts'
 import type { IntegrationsRuntimeApi } from '../../shared/electron-api-integrations-types'
 import { ipcRenderer } from '../../shared/tauri-renderer-runtime'
@@ -25,5 +25,16 @@ export function createIntegrationsRuntimeApi(): IntegrationsRuntimeApi {
     saveSkillSuggestion: async () => void (await learn('save')),
     dismissSkillSuggestion: async () => void (await learn('dismiss')),
     onSkillSuggestion: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.SkillSuggestion, callback),
+    captureScreenForAsk: () =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ScreenAsk, { action: 'capture' }) as Promise<ScreenAskCapture>,
+    askAboutScreen: async (request) => {
+      const reply = (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ScreenAsk, { action: 'ask', ...request })) as {
+        answer: string
+      }
+      return reply.answer
+    },
+    cancelScreenAsk: async () =>
+      void (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ScreenAsk, { action: 'cancel' })),
+    onScreenAskOpen: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.ScreenAskOpen, callback),
   }
 }

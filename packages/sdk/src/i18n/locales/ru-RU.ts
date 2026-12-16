@@ -3979,4 +3979,18 @@ export const ruRU: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Войти',
   'settings.mcp.oauth.logoutShort': 'Выйти',
   'settings.mcp.oauth.waiting': 'Завершите вход в открывшемся браузере',
+  'shell.composer.commands.screen': 'Спросить о фрагменте экрана (Ctrl+Shift+A)',
+  'shell.screenAsk.title': 'Вопрос об экране',
+  'shell.screenAsk.hint':
+    'Выделите область и закройте личное чёрными плашками. Модели зрения уходит только выбранная область с плашками.',
+  'shell.screenAsk.modeCrop': 'Обрезать',
+  'shell.screenAsk.modeRedact': 'Скрыть',
+  'shell.screenAsk.wholeScreen': 'Весь экран',
+  'shell.screenAsk.placeholder': 'Что вы хотите об этом узнать?',
+  'shell.screenAsk.send': 'Спросить',
+  'shell.screenAsk.asking': 'Смотрю…',
+  'shell.screenAsk.capturing': 'Снимаю экран…',
+  'shell.screenAsk.previewAlt': 'Снимок экрана для обрезки',
+  'shell.screenAsk.close': 'Закрыть',
+  'shell.screenAsk.clearRedactions': 'Убрать плашки',
 }
