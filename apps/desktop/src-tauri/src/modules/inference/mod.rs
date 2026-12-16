@@ -24,6 +24,7 @@ pub mod nemotron;
 pub mod parakeet;
 pub mod session;
 pub mod smart_turn;
+pub mod sound_class;
 pub mod vad;
 pub mod whisper;
 #[cfg(test)]

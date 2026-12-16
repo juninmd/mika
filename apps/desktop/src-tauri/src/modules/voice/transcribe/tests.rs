@@ -271,6 +271,16 @@ fn energy_engine_drops_a_window_that_was_only_typing_when_ignore_typing_is_on() 
     assert!(!neural_vad_rejects("energy", true, Some(false), false), "sem tecla vista: energia decide");
 }
 
+/// Synthetic typing scored as music with the voice under it masked (`speech-with-typing.wav`): the
+/// music gate stands aside whenever the VAD saw keys, and without a live VAD there is no such signal.
+#[test]
+fn music_gate_stands_aside_for_typing_and_without_a_live_vad() {
+    assert!(music_gate_applies(Some(true), false));
+    assert!(music_gate_applies(Some(false), false));
+    assert!(!music_gate_applies(Some(true), true), "voz com digitação: o portão de música não julga");
+    assert!(!music_gate_applies(None, false), "sem VAD vivo não há sinal de digitação");
+}
+
 /// 16 kHz PCM16 mono: 32_000 bytes = 1 s. Mede bytes de PCM, não chars de base64: o caminho
 /// binário (`mika_transcribe_pcm`) e o JSON têm de abrir a mesma janela para a mesma fala.
 #[test]

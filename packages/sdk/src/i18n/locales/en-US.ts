@@ -2707,6 +2707,7 @@ export const enUS: TranslationDict = {
   'settings.performance.accel.model.supertonic': 'Supertonic',
   'settings.performance.accel.model.silero': 'Silero VAD',
   'settings.performance.accel.model.smartTurn': 'Smart Turn',
+  'settings.performance.accel.model.yamnet': 'YAMNet',
   'settings.performance.accel.model.e5': 'granite embeddings',
   'settings.performance.accel.reason.userCpu': 'CPU chosen in Settings',
   'settings.performance.accel.reason.tinyModel': 'tiny model: sending it to the GPU costs more than computing it',
@@ -3261,6 +3262,9 @@ export const enUS: TranslationDict = {
   'settings.voiceStt.calibration.ignoreTypingHint':
     "Keyboard and mouse clicks never count as speech: they don't interrupt Mika or turn into a transcript.",
   'settings.voiceStt.field.vadIgnoreTyping': 'Ignore typing',
+  'settings.voiceStt.field.musicFilter': 'Ignore background music',
+  'settings.voiceStt.calibration.musicFilterHint':
+    'Audio that sounds like music, sung or not, is not taken as speech: the local sound classifier (YAMNet) drops it before transcription.',
   'settings.voiceStt.calibration.silenceHint':
     'How much silence counts as the end of a sentence. Short replies fast; long lets you pause mid-thought.',
   'settings.voiceStt.calibration.zoneSilence': 'silence',

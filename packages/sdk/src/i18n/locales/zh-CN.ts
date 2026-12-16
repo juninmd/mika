@@ -2546,6 +2546,7 @@ export const zhCN: TranslationDict = {
   'settings.performance.accel.model.supertonic': 'Supertonic',
   'settings.performance.accel.model.silero': 'Silero VAD',
   'settings.performance.accel.model.smartTurn': 'Smart Turn',
+  'settings.performance.accel.model.yamnet': 'YAMNet',
   'settings.performance.accel.model.e5': 'granite 嵌入',
   'settings.performance.accel.reason.userCpu': '设置中选择了 CPU',
   'settings.performance.accel.reason.tinyModel': '极小模型：送到 GPU 的开销大于计算本身',
@@ -3064,6 +3065,9 @@ export const zhCN: TranslationDict = {
   'settings.voiceStt.calibration.endpointingHint': '你停止说话时自动发送，无需松开或点击。',
   'settings.voiceStt.calibration.ignoreTypingHint': '键盘和鼠标的点击声不会被当作语音：不会打断 Mika，也不会被转写。',
   'settings.voiceStt.field.vadIgnoreTyping': '忽略打字声',
+  'settings.voiceStt.field.musicFilter': '忽略背景音乐',
+  'settings.voiceStt.calibration.musicFilterHint':
+    '听起来像音乐的声音（无论是否有人声）不会被当作语音：本地声音分类器（YAMNet）会在转写前将其过滤。',
   'settings.voiceStt.calibration.silenceHint': '多长的静音算作一句话结束。短则响应快；长则允许你中途思考。',
   'settings.voiceStt.calibration.zoneSilence': '静音',
   'settings.voiceStt.calibration.zoneSpeech': '语音',

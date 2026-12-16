@@ -221,6 +221,7 @@ mod tests {
                 "voice.voiceActivityThreshold",
                 "voice.vadEngine",
                 "voice.vadIgnoreTyping",
+                "voice.musicFilter",
                 "voice.inputMode",
                 "voice.asrProvider",
                 "voice.asrLanguage",
@@ -237,14 +238,14 @@ mod tests {
         );
     }
 
-    /// NEGATIVO — a classe de defeito que este arquivo existe para não repetir: os 70 campos do
+    /// NEGATIVO — a classe de defeito que este arquivo existe para não repetir: os 71 campos do
     /// namespace `voice` aparecem exatamente uma vez, somando as duas abas. Um campo em falta
     /// deriva de uma chave errada em `VOICE_GROUPS`/`STT_GROUP`; um campo em dobro, de uma chave
     /// repetida entre os dois.
     #[test]
     fn every_field_of_the_namespace_appears_exactly_once_across_both_tabs() {
         let all_fields = declare_fields(&schema()).unwrap();
-        assert_eq!(all_fields.len(), 70, "config/schemas/voice.rs mudou de tamanho — releia antes de ajustar isto");
+        assert_eq!(all_fields.len(), 71, "config/schemas/voice.rs mudou de tamanho — releia antes de ajustar isto");
 
         let voice = declaration_voice(&schema()).unwrap();
         let stt = declaration_stt(&schema()).unwrap();

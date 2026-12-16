@@ -2654,6 +2654,7 @@ export const koKR: TranslationDict = {
   'settings.performance.accel.model.supertonic': 'Supertonic',
   'settings.performance.accel.model.silero': 'Silero VAD',
   'settings.performance.accel.model.smartTurn': 'Smart Turn',
+  'settings.performance.accel.model.yamnet': 'YAMNet',
   'settings.performance.accel.model.e5': 'granite 임베딩',
   'settings.performance.accel.reason.userCpu': '설정에서 CPU를 선택함',
   'settings.performance.accel.reason.tinyModel': '아주 작은 모델: GPU로 보내는 비용이 계산하는 비용보다 커요',
@@ -3196,6 +3197,9 @@ export const koKR: TranslationDict = {
   'settings.voiceStt.calibration.ignoreTypingHint':
     '키보드와 마우스 클릭은 절대 음성으로 치지 않아요. Mika에게 끼어들지도, 받아쓰기가 되지도 않아요.',
   'settings.voiceStt.field.vadIgnoreTyping': '타이핑 무시',
+  'settings.voiceStt.field.musicFilter': '배경 음악 무시',
+  'settings.voiceStt.calibration.musicFilterHint':
+    '노래가 있든 없든 음악처럼 들리는 소리는 말로 처리하지 않습니다. 로컬 소리 분류기(YAMNet)가 받아쓰기 전에 걸러냅니다.',
   'settings.voiceStt.calibration.silenceHint':
     '얼마만큼의 무음을 문장의 끝으로 볼지 정해요. 짧으면 응답이 빠르고, 길면 생각하다 잠깐 쉬어도 돼요.',
   'settings.voiceStt.calibration.zoneSilence': '무음',

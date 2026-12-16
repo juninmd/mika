@@ -29,6 +29,7 @@ type Props = {
   vadSilenceMs: number
   smartTurnEnabled: boolean
   vadIgnoreTyping: boolean
+  musicFilter: boolean
   browserStt: boolean
   numSave: (p: string, v: number) => Promise<void>
   boolSave: (p: string, v: boolean) => Promise<void>
@@ -261,6 +262,16 @@ export function MicCalibrationCard(props: Props) {
               description={t('settings.voiceStt.calibration.ignoreTypingHint')}
               configPath="voice.vadIgnoreTyping"
               value={props.vadIgnoreTyping}
+              disabled={browserStt}
+              onSave={boolSave}
+            />
+          </div>
+          <div className="mt-3">
+            <GlassToggle
+              label={t('settings.voiceStt.field.musicFilter')}
+              description={t('settings.voiceStt.calibration.musicFilterHint')}
+              configPath="voice.musicFilter"
+              value={props.musicFilter}
               disabled={browserStt}
               onSave={boolSave}
             />
