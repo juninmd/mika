@@ -2222,6 +2222,7 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': 'Einsatz:',
   'settings.gamerCompanion.truco.stakeUnit': 'Pkt.',
   'settings.gamerCompanion.truco.tauntsUnavailable': 'Sticheleien gerade nicht verfügbar.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika überlegt sich ihre Sticheleien…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha:',
   'settings.gamerCompanion.truco.yourCardLabel': 'Deine Karte',

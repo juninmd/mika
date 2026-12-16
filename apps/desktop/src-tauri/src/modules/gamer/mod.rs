@@ -136,6 +136,7 @@ pub mod steam_top_games;
 pub mod test_support;
 pub mod truco_deck;
 pub mod truco_round;
+pub mod truco_taunts;
 pub mod vdf;
 
 use crate::config::store::ConfigStore;

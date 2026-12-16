@@ -114,7 +114,7 @@ pub const PONG_SCRIPT: &str = r##"
         mika.score++;
         document.getElementById("mika-score").innerText = mika.score;
         if (mika.score >= WIN_SCORE) {
-          endMatch("Mika venceu! 😈", "#ef4444");
+          endMatch("Mika venceu! 😈", "#ef4444", "lose");
           return;
         }
         resetBall();
@@ -122,15 +122,16 @@ pub const PONG_SCRIPT: &str = r##"
         player.score++;
         document.getElementById("player-score").innerText = player.score;
         if (player.score >= WIN_SCORE) {
-          endMatch("Você venceu! 🎉", "#10b981");
+          endMatch("Você venceu! 🎉", "#10b981", "win");
           return;
         }
         resetBall();
       }
     }
 
-    function endMatch(message, color) {
+    function endMatch(message, color, result) {
       gameActive = false;
+      window.parent.postMessage({ game: 'pong', result: result }, '*');
       const status = document.getElementById("status");
       status.innerText = message;
       status.style.color = color;

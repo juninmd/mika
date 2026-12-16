@@ -2166,6 +2166,7 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': 'Stake:',
   'settings.gamerCompanion.truco.stakeUnit': 'pt',
   'settings.gamerCompanion.truco.tauntsUnavailable': 'Taunts unavailable right now.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika is coming up with her taunts…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha:',
   'settings.gamerCompanion.truco.yourCardLabel': 'Your Card',

@@ -2125,6 +2125,7 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': '판돈:',
   'settings.gamerCompanion.truco.stakeUnit': '점',
   'settings.gamerCompanion.truco.tauntsUnavailable': '지금은 도발 멘트를 쓸 수 없어요.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika가 도발 멘트를 생각하는 중…',
   'settings.gamerCompanion.truco.viraLabel': '비라',
   'settings.gamerCompanion.truco.manilhaLabel': '마니랴:',
   'settings.gamerCompanion.truco.yourCardLabel': '내 카드',

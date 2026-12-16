@@ -34,6 +34,9 @@ export function TrucoOverlays({
               ? t('settings.gamerCompanion.truco.recipientYou')
               : t('settings.gamerCompanion.truco.recipientMika')}
           </div>
+          {state.currentTaunt && (
+            <p className="mb-4 max-w-[320px] text-sm font-semibold text-accent">💬 "{state.currentTaunt}"</p>
+          )}
           <button
             type="button"
             onClick={handleNextHand}

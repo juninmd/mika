@@ -2203,6 +2203,7 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': 'Posta:',
   'settings.gamerCompanion.truco.stakeUnit': 'pt',
   'settings.gamerCompanion.truco.tauntsUnavailable': 'Provocazioni non disponibili al momento.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika sta pensando alle provocazioni…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha:',
   'settings.gamerCompanion.truco.yourCardLabel': 'La Tua Carta',

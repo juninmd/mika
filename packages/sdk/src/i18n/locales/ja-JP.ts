@@ -2138,6 +2138,7 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': '賭け金:',
   'settings.gamerCompanion.truco.stakeUnit': 'pt',
   'settings.gamerCompanion.truco.tauntsUnavailable': '今は挑発が利用できません。',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika が挑発を考えています…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha:',
   'settings.gamerCompanion.truco.yourCardLabel': 'あなたのカード',

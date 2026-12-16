@@ -11,14 +11,15 @@ import type { TrucoGameState } from './truco-engine'
 
 type MiniGameId = 'jokenpo' | 'tictactoe' | 'pong' | 'truco'
 
-const IFRAME_RESULT_GAMES = new Set<MiniGameId>(['jokenpo', 'tictactoe'])
+const IFRAME_RESULT_GAMES = new Set<MiniGameId>(['jokenpo', 'tictactoe', 'pong'])
 
 function isIframeResultMessage(
   data: unknown,
-): data is { game: 'jokenpo' | 'tictactoe'; result: 'win' | 'lose' | 'draw' } {
+): data is { game: 'jokenpo' | 'tictactoe' | 'pong'; result: 'win' | 'lose' | 'draw' } {
   if (!data || typeof data !== 'object') return false
   const { game, result } = data as { game?: unknown; result?: unknown }
-  return (game === 'jokenpo' || game === 'tictactoe') && (result === 'win' || result === 'lose' || result === 'draw')
+  const fromIframe = typeof game === 'string' && IFRAME_RESULT_GAMES.has(game as MiniGameId)
+  return fromIframe && (result === 'win' || result === 'lose' || result === 'draw')
 }
 
 type MiniGamePayload =
@@ -171,7 +172,7 @@ export function MiniGamesWidget() {
         )}
 
         {activeGame === 'truco' && loadedGame.trucoState && !loading && (
-          <TrucoBoard initialState={loadedGame.trucoState} />
+          <TrucoBoard initialState={loadedGame.trucoState} rpc={api.rpc} />
         )}
 
         {loadedGame.html && activeGame && activeGame !== 'truco' && !loading && (

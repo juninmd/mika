@@ -2211,6 +2211,7 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': 'Apuesta:',
   'settings.gamerCompanion.truco.stakeUnit': 'pt',
   'settings.gamerCompanion.truco.tauntsUnavailable': 'Provocaciones no disponibles en este momento.',
+  'settings.gamerCompanion.truco.tauntsLoading': 'Mika está pensando en sus provocaciones…',
   'settings.gamerCompanion.truco.viraLabel': 'Vira',
   'settings.gamerCompanion.truco.manilhaLabel': 'Manilha:',
   'settings.gamerCompanion.truco.yourCardLabel': 'Tu Carta',
