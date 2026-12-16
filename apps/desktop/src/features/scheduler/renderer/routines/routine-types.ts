@@ -1,5 +1,5 @@
 export type RoutineKind = 'once' | 'interval' | 'daily'
-export type RoutineRunStatus = 'ok' | 'silent' | 'skipped'
+export type RoutineRunStatus = 'ok' | 'quiet' | 'silent' | 'skipped'
 
 export type Routine = {
   id: string

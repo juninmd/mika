@@ -23,6 +23,7 @@ import { useMikaContextMenu } from './hooks/useMikaContextMenu'
 import { useMikaMenuItems } from './hooks/useMikaMenuItems'
 import { useMiniMode, useMiniModeGuard, useMiniModeStyle } from './hooks/useMiniMode'
 import { useNeuralWheel } from './hooks/useNeuralWheel'
+import { usePromptSuggestionSync } from './hooks/usePromptSuggestionSync'
 import { useProviderHealthIndicator } from './hooks/useProviderHealthIndicator'
 import { useRuntimeEvents } from './hooks/useRuntimeEvents'
 import { useTheme } from './hooks/useTheme'
@@ -37,6 +38,7 @@ import { useUIStore } from './store/useUIStore'
 export const App = memo(function App() {
   useTheme()
   useClickThrough()
+  usePromptSuggestionSync()
   const update = useUpdateChecker()
   const providerDown = useProviderHealthIndicator()
   const { isOpen: wheelOpen, position: wheelPos, openWheel, closeWheel } = useNeuralWheel()

@@ -3881,4 +3881,30 @@ export const enUS: TranslationDict = {
     'Pick a different ceiling for a specific game, such as a hint only in a story game.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Game name',
   'settings.gamerCompanion.helpCeiling.remove': 'Remove ceiling for {{game}}',
+  'settings.routines.run.quiet': 'Nothing to say',
+  'settings.skills.sourceShared': 'Shared',
+  'settings.skills.sharedHint':
+    'Mika also reads, without changing, the skills in {{dir}}, the folder other Agent Skills tools use. A Mika skill with the same name takes priority.',
+  'settings.character.userThemes.title': 'Your themes',
+  'settings.character.userThemes.openDir': 'Open themes folder',
+  'settings.character.userThemes.hint':
+    'Each .json file in {{dir}} becomes a theme, with "name", "appearance" (dark or light) and the 12 colors. Mika applies file changes right away, no restart.',
+  'settings.character.userThemes.invalidTitle': 'Theme files with problems',
+  'settings.character.userThemes.openFailed': "Couldn't open the themes folder.",
+  'settings.llm.field.historyContextShare.label': 'History share of the context window',
+  'settings.llm.field.historyContextShare.description':
+    "Cap on recent history, as a percentage of the model's context window. Older messages that don't fit go into the automatic summary.",
+  'settings.llm.field.suggestNextPrompt.label': 'Suggest the next message',
+  'settings.llm.field.suggestNextPrompt.description':
+    "After each reply, the background model predicts what you'll type next and shows it in the empty field. Tab accepts it. Costs one extra request per turn.",
+  'shell.composer.suggestionHint': '{{text}}  (Tab to use)',
+  'settings.llm.field.skillLearning.label': 'Learn skills from corrections',
+  'settings.llm.field.skillLearning.description':
+    'When you correct how Mika does a kind of task, she proposes a skill on the Skills screen. Nothing is saved without your click. One extra background request, only on messages that look like corrections.',
+  'settings.skills.suggestion.new': 'New skill',
+  'settings.skills.suggestion.update': 'Updates the skill',
+  'settings.skills.suggestion.hint':
+    'Mika learned this from one of your corrections. Save it so she uses it next time.',
+  'settings.skills.suggestion.save': 'Save skill',
+  'settings.skills.suggestion.dismiss': 'Dismiss',
 }

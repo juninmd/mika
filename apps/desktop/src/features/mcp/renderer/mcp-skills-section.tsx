@@ -3,7 +3,16 @@ import { EmptyState, GlassCard, GlassSection, StatusPill } from '@mika/sdk-ui/se
 import { BookOpen, FolderOpen, Sparkles } from 'lucide-react'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { BTN } from './mcp-ui'
+import { SkillSuggestionCard } from './skill-suggestion-card'
 import { useSkills } from './use-skills'
+
+function SourcePill({ source }: { source: SkillEntry['source'] }) {
+  const { t } = useI18n()
+  if (source.kind === 'mcp')
+    return <StatusPill variant="accent" label={t('settings.skills.sourceMcp', { server: source.server })} />
+  if (source.kind === 'shared') return <StatusPill variant="info" label={t('settings.skills.sourceShared')} />
+  return <StatusPill variant="inactive" label={t('settings.skills.sourceLocal')} />
+}
 
 function SkillRow({ skill }: { skill: SkillEntry }) {
   const { t } = useI18n()
@@ -13,11 +22,7 @@ function SkillRow({ skill }: { skill: SkillEntry }) {
       <GlassCard hover={false}>
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-bold text-sm text-text-main">{skill.name}</span>
-          {skill.source.kind === 'mcp' ? (
-            <StatusPill variant="accent" label={t('settings.skills.sourceMcp', { server: skill.source.server })} />
-          ) : (
-            <StatusPill variant="inactive" label={t('settings.skills.sourceLocal')} />
-          )}
+          <SourcePill source={skill.source} />
           {invalid && <StatusPill variant="error" dot label={t('settings.skills.invalid')} />}
         </div>
         <p className="mt-1.5 break-words text-caption text-text-muted">{skill.error ?? skill.description}</p>
@@ -29,8 +34,9 @@ function SkillRow({ skill }: { skill: SkillEntry }) {
 /** Skills que a Mika carrega sob demanda: pastas `SKILL.md` do usuário e prompts de servidores MCP. */
 export function McpSkillsSection() {
   const { t } = useI18n()
-  const { state, openError, openDir } = useSkills()
+  const { state, openError, openDir, reload } = useSkills()
   const skills = state.status === 'ready' ? state.data.skills : []
+  const sharedDir = state.status === 'ready' ? state.data.sharedDir : null
   return (
     <GlassSection
       title={t('settings.skills.title')}
@@ -50,6 +56,12 @@ export function McpSkillsSection() {
           className="mb-3 rounded-xl border border-danger-rim bg-danger-soft px-4 py-2.5 text-caption text-danger"
         >
           {openError}
+        </p>
+      )}
+      <SkillSuggestionCard onSaved={() => void reload()} />
+      {sharedDir && (
+        <p className="mb-3 break-all text-caption text-text-muted">
+          {t('settings.skills.sharedHint', { dir: sharedDir })}
         </p>
       )}
       {state.status === 'failed' && (

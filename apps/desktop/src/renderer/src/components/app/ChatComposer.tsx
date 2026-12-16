@@ -8,6 +8,7 @@ import { useI18n } from '../../hooks/useI18n'
 import { useSlashCommandSuggestions } from '../../hooks/useSlashCommandSuggestions'
 import { getElectronApi } from '../../lib/shell-api'
 import { useChatStore } from '../../store/useChatStore'
+import { usePromptSuggestionStore } from '../../store/usePromptSuggestionStore'
 import { ComposerForm, MAX_MSG_LENGTH, PLACEHOLDERS, SlashCommandMenu } from './chat-composer-subcomponents'
 
 type ChatComposerProps = {
@@ -26,7 +27,8 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
   const [placeholderKey] = useState(
     () => PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)] as (typeof PLACEHOLDERS)[number],
   )
-  const placeholder = t(placeholderKey)
+  const suggestion = usePromptSuggestionStore((state) => state.suggestion)
+  const placeholder = suggestion ? t('shell.composer.suggestionHint', { text: suggestion }) : t(placeholderKey)
   const valueRef = useRef(value)
   valueRef.current = value
   const onSendRef = useRef(onSend)
@@ -46,6 +48,7 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
 
   const [, submitAction, isSending] = useActionState<null, FormData>(async (prev) => {
     if (!valueRef.current.trim()) return prev
+    usePromptSuggestionStore.getState().setSuggestion(null)
     await onSendRef.current()
     return prev
   }, null)
@@ -72,6 +75,14 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
     }
   }, [onChange])
 
+  const onAcceptSuggestion = useCallback(() => {
+    const next = usePromptSuggestionStore.getState().suggestion
+    if (!next) return false
+    onChange(next)
+    usePromptSuggestionStore.getState().setSuggestion(null)
+    return true
+  }, [onChange])
+
   const slashCommands = useSlashCommandSuggestions(value, onChange)
 
   const { handleKeyDown } = useChatComposerKeyboard({
@@ -81,6 +92,7 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
     stopListening,
     onClose,
     onRecallLastMessage,
+    onAcceptSuggestion,
     slashMenu: {
       isOpen: slashCommands.isOpen,
       onNavigate: slashCommands.navigate,

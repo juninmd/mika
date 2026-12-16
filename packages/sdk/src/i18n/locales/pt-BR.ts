@@ -3897,4 +3897,29 @@ export const ptBR: TranslationDict = {
     'Escolha um teto diferente para um jogo específico, como só pista num jogo narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome do jogo',
   'settings.gamerCompanion.helpCeiling.remove': 'Remover teto de {{game}}',
+  'settings.routines.run.quiet': 'Nada a dizer',
+  'settings.skills.sourceShared': 'Compartilhada',
+  'settings.skills.sharedHint':
+    'A Mika também lê, sem alterar, as skills de {{dir}}, a pasta que outras ferramentas do padrão Agent Skills usam. Uma skill da Mika com o mesmo nome tem prioridade.',
+  'settings.character.userThemes.title': 'Seus temas',
+  'settings.character.userThemes.openDir': 'Abrir pasta de temas',
+  'settings.character.userThemes.hint':
+    'Cada arquivo .json em {{dir}} vira um tema, com "name", "appearance" (dark ou light) e as 12 cores. A Mika aplica a mudança no arquivo na hora, sem reiniciar.',
+  'settings.character.userThemes.invalidTitle': 'Arquivos de tema com problema',
+  'settings.character.userThemes.openFailed': 'Não consegui abrir a pasta de temas.',
+  'settings.llm.field.historyContextShare.label': 'Histórico na janela de contexto',
+  'settings.llm.field.historyContextShare.description':
+    'Teto do histórico recente, em porcentagem da janela de contexto do modelo. Mensagens antigas que não couberem vão para o resumo automático.',
+  'settings.llm.field.suggestNextPrompt.label': 'Sugerir a próxima mensagem',
+  'settings.llm.field.suggestNextPrompt.description':
+    'Depois de cada resposta, o modelo de fundo prevê o que você deve escrever em seguida e mostra no campo vazio. Tab aceita. Faz um pedido a mais por turno.',
+  'shell.composer.suggestionHint': '{{text}}  (Tab para usar)',
+  'settings.llm.field.skillLearning.label': 'Aprender skills com correções',
+  'settings.llm.field.skillLearning.description':
+    'Quando você corrige como a Mika faz um tipo de tarefa, ela propõe uma skill na tela de Skills. Nada é salvo sem o seu clique. Um pedido a mais ao modelo de fundo só nas mensagens que parecem correção.',
+  'settings.skills.suggestion.new': 'Skill nova',
+  'settings.skills.suggestion.update': 'Atualiza a skill',
+  'settings.skills.suggestion.hint': 'A Mika aprendeu isso com uma correção sua. Salve para ela usar da próxima vez.',
+  'settings.skills.suggestion.save': 'Salvar skill',
+  'settings.skills.suggestion.dismiss': 'Descartar',
 }

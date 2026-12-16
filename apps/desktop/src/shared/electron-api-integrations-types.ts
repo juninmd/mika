@@ -1,0 +1,17 @@
+import type { SkillSuggestion, UserThemesListResponse } from '@mika/sdk/contracts'
+
+/** Integrações que vieram depois do núcleo: temas por arquivo, e as que se somarem aqui. */
+export type IntegrationsRuntimeApi = {
+  /** Temas de `<app_data>/themes/*.json`, inclusive os inválidos (com o motivo). */
+  getUserThemes: () => Promise<UserThemesListResponse>
+  openUserThemesDir: () => Promise<{ ok: true; path: string }>
+  /** Um arquivo da pasta de temas mudou: releia a lista. */
+  onUserThemesChanged: (callback: () => void) => () => void
+  /** Próxima mensagem provável do usuário depois de um turno; `null` quando não há boa aposta. */
+  onPromptSuggestion: (callback: (payload: { text: string | null }) => void) => () => void
+  /** Skill proposta depois de uma correção, ainda não gravada. */
+  getSkillSuggestion: () => Promise<SkillSuggestion | null>
+  saveSkillSuggestion: () => Promise<void>
+  dismissSkillSuggestion: () => Promise<void>
+  onSkillSuggestion: (callback: (payload: { suggestion: SkillSuggestion }) => void) => () => void
+}

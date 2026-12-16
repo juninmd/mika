@@ -3939,4 +3939,30 @@ export const esES: TranslationDict = {
     'Elige un tope distinto para un juego concreto, como solo una pista en un juego narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nombre del juego',
   'settings.gamerCompanion.helpCeiling.remove': 'Quitar tope de {{game}}',
+  'settings.routines.run.quiet': 'Nada que decir',
+  'settings.skills.sourceShared': 'Compartida',
+  'settings.skills.sharedHint':
+    'Mika también lee, sin cambiarlas, las skills de {{dir}}, la carpeta que usan otras herramientas de Agent Skills. Una skill de Mika con el mismo nombre tiene prioridad.',
+  'settings.character.userThemes.title': 'Tus temas',
+  'settings.character.userThemes.openDir': 'Abrir carpeta de temas',
+  'settings.character.userThemes.hint':
+    'Cada archivo .json en {{dir}} se convierte en un tema, con "name", "appearance" (dark o light) y los 12 colores. Mika aplica los cambios del archivo al instante, sin reiniciar.',
+  'settings.character.userThemes.invalidTitle': 'Archivos de tema con problemas',
+  'settings.character.userThemes.openFailed': 'No pude abrir la carpeta de temas.',
+  'settings.llm.field.historyContextShare.label': 'Historial en la ventana de contexto',
+  'settings.llm.field.historyContextShare.description':
+    'Límite del historial reciente, en porcentaje de la ventana de contexto del modelo. Los mensajes antiguos que no quepan van al resumen automático.',
+  'settings.llm.field.suggestNextPrompt.label': 'Sugerir el próximo mensaje',
+  'settings.llm.field.suggestNextPrompt.description':
+    'Tras cada respuesta, el modelo de fondo predice lo que escribirás y lo muestra en el campo vacío. Tab lo acepta. Hace una petición más por turno.',
+  'shell.composer.suggestionHint': '{{text}}  (Tab para usar)',
+  'settings.llm.field.skillLearning.label': 'Aprender skills de las correcciones',
+  'settings.llm.field.skillLearning.description':
+    'Cuando corriges cómo Mika hace un tipo de tarea, propone una skill en la pantalla de Skills. Nada se guarda sin tu clic. Una petición más al modelo de fondo solo en mensajes que parecen correcciones.',
+  'settings.skills.suggestion.new': 'Skill nueva',
+  'settings.skills.suggestion.update': 'Actualiza la skill',
+  'settings.skills.suggestion.hint':
+    'Mika aprendió esto de una corrección tuya. Guárdalo para que lo use la próxima vez.',
+  'settings.skills.suggestion.save': 'Guardar skill',
+  'settings.skills.suggestion.dismiss': 'Descartar',
 }

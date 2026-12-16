@@ -3558,4 +3558,24 @@ export type TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description': string
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': string
   'settings.gamerCompanion.helpCeiling.remove': string
+  'settings.routines.run.quiet': string
+  'settings.skills.sourceShared': string
+  'settings.skills.sharedHint': string
+  'settings.character.userThemes.title': string
+  'settings.character.userThemes.openDir': string
+  'settings.character.userThemes.hint': string
+  'settings.character.userThemes.invalidTitle': string
+  'settings.character.userThemes.openFailed': string
+  'settings.llm.field.historyContextShare.label': string
+  'settings.llm.field.historyContextShare.description': string
+  'settings.llm.field.suggestNextPrompt.label': string
+  'settings.llm.field.suggestNextPrompt.description': string
+  'shell.composer.suggestionHint': string
+  'settings.llm.field.skillLearning.label': string
+  'settings.llm.field.skillLearning.description': string
+  'settings.skills.suggestion.new': string
+  'settings.skills.suggestion.update': string
+  'settings.skills.suggestion.hint': string
+  'settings.skills.suggestion.save': string
+  'settings.skills.suggestion.dismiss': string
 } & PluralVariants

@@ -3805,4 +3805,29 @@ export const koKR: TranslationDict = {
     '특정 게임에만 다른 상한을 정할 수 있습니다. 예를 들어 스토리 게임에서는 힌트만 허용합니다.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': '게임 이름',
   'settings.gamerCompanion.helpCeiling.remove': '{{game}} 상한 삭제',
+  'settings.routines.run.quiet': '할 말 없음',
+  'settings.skills.sourceShared': '공유',
+  'settings.skills.sharedHint':
+    'Mika는 다른 Agent Skills 도구가 쓰는 폴더 {{dir}}의 스킬도 수정하지 않고 읽습니다. 같은 이름의 Mika 스킬이 우선합니다.',
+  'settings.character.userThemes.title': '내 테마',
+  'settings.character.userThemes.openDir': '테마 폴더 열기',
+  'settings.character.userThemes.hint':
+    '{{dir}}의 각 .json 파일이 테마가 됩니다("name", "appearance"(dark 또는 light), 12가지 색). 파일을 바꾸면 재시작 없이 바로 적용됩니다.',
+  'settings.character.userThemes.invalidTitle': '문제가 있는 테마 파일',
+  'settings.character.userThemes.openFailed': '테마 폴더를 열지 못했어요.',
+  'settings.llm.field.historyContextShare.label': '컨텍스트 창 중 기록 비율',
+  'settings.llm.field.historyContextShare.description':
+    '최근 기록의 상한(모델 컨텍스트 창 대비 비율). 들어가지 않는 오래된 메시지는 자동 요약으로 갑니다.',
+  'settings.llm.field.suggestNextPrompt.label': '다음 메시지 제안',
+  'settings.llm.field.suggestNextPrompt.description':
+    '답장마다 백그라운드 모델이 다음에 입력할 내용을 예측해 빈 입력란에 보여 줍니다. Tab으로 수락. 턴마다 요청이 하나 더 듭니다.',
+  'shell.composer.suggestionHint': '{{text}}  (Tab으로 사용)',
+  'settings.llm.field.skillLearning.label': '수정에서 스킬 배우기',
+  'settings.llm.field.skillLearning.description':
+    'Mika가 어떤 작업을 하는 방식을 고쳐 주면 스킬 화면에 스킬을 제안합니다. 클릭하기 전에는 아무것도 저장되지 않습니다. 수정처럼 보이는 메시지에서만 백그라운드 요청이 하나 더 듭니다.',
+  'settings.skills.suggestion.new': '새 스킬',
+  'settings.skills.suggestion.update': '스킬 업데이트',
+  'settings.skills.suggestion.hint': 'Mika가 당신의 수정에서 배운 내용입니다. 다음에 쓰도록 저장하세요.',
+  'settings.skills.suggestion.save': '스킬 저장',
+  'settings.skills.suggestion.dismiss': '버리기',
 }

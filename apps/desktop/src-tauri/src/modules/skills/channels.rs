@@ -1,7 +1,7 @@
 //! Canais `mika:skills-*` da tela de Skills: listar (locais + MCP) e abrir a pasta.
 //!
-//! Toda rota é da superfície do dono. Não há canal de gravação: a skill é uma pasta que o usuário
-//! cria no disco, e a tela mostra por que uma pasta inválida não é usada.
+//! Toda rota é da superfície do dono. A única gravação é `skills-learn` `save`, que grava a skill
+//! que a própria Mika propôs (ver `learning.rs`) depois do clique do usuário.
 
 use async_trait::async_trait;
 use serde_json::{json, Value};
@@ -13,7 +13,8 @@ use crate::shell_actions::is_owner_surface;
 
 pub const CH_LIST: &str = "mika:skills-list";
 pub const CH_OPEN_DIR: &str = "mika:skills-open-dir";
-const CHANNELS: &[&str] = &[CH_LIST, CH_OPEN_DIR];
+pub const CH_LEARN: &str = "mika:skills-learn";
+const CHANNELS: &[&str] = &[CH_LIST, CH_OPEN_DIR, CH_LEARN];
 
 struct SkillsModule;
 
@@ -27,16 +28,29 @@ impl NativeModule for SkillsModule {
         CHANNELS
     }
 
-    async fn invoke(&self, app: &AppHandle, ctx: &InvokeContext, channel: &str, _payload: Value) -> Result<Value, String> {
+    async fn invoke(&self, app: &AppHandle, ctx: &InvokeContext, channel: &str, payload: Value) -> Result<Value, String> {
         if !is_owner_surface(ctx.window_type) {
             return Err(format!("{channel} recusado para {:?}", ctx.window_type));
         }
         let dir = crate::state::app_data_dir(app).map_err(|e| e.to_string())?.join("skills");
         match channel {
-            CH_LIST => Ok(json!({ "dir": dir, "skills": super::list_all().await })),
+            CH_LIST => Ok(json!({ "dir": dir, "sharedDir": super::shared_root(), "skills": super::list_all().await })),
             CH_OPEN_DIR => open_dir(&dir),
+            CH_LEARN => learn(&dir, &payload),
             other => Err(format!("canal '{other}' declarado em `skills` mas não tratado")),
         }
+    }
+}
+
+fn learn(dir: &std::path::Path, payload: &Value) -> Result<Value, String> {
+    match payload.get("action").and_then(Value::as_str) {
+        Some("pending") => Ok(json!({ "suggestion": super::learning::pending() })),
+        Some("save") => super::learning::save_pending(dir),
+        Some("dismiss") => {
+            super::learning::dismiss();
+            Ok(json!({ "ok": true }))
+        }
+        other => Err(format!("ação desconhecida em {CH_LEARN}: {other:?}")),
     }
 }
 

@@ -3972,4 +3972,30 @@ export const deDE: TranslationDict = {
     'Wähle für ein bestimmtes Spiel eine andere Grenze, etwa nur einen Hinweis in einem Story-Spiel.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Spielname',
   'settings.gamerCompanion.helpCeiling.remove': 'Grenze für {{game}} entfernen',
+  'settings.routines.run.quiet': 'Nichts zu sagen',
+  'settings.skills.sourceShared': 'Geteilt',
+  'settings.skills.sharedHint':
+    'Mika liest auch, ohne sie zu ändern, die Skills in {{dir}}, dem Ordner anderer Agent-Skills-Werkzeuge. Ein Mika-Skill mit gleichem Namen hat Vorrang.',
+  'settings.character.userThemes.title': 'Deine Themes',
+  'settings.character.userThemes.openDir': 'Theme-Ordner öffnen',
+  'settings.character.userThemes.hint':
+    'Jede .json-Datei in {{dir}} wird zu einem Theme, mit "name", "appearance" (dark oder light) und den 12 Farben. Mika übernimmt Änderungen sofort, ohne Neustart.',
+  'settings.character.userThemes.invalidTitle': 'Theme-Dateien mit Problemen',
+  'settings.character.userThemes.openFailed': 'Der Theme-Ordner ließ sich nicht öffnen.',
+  'settings.llm.field.historyContextShare.label': 'Verlaufsanteil am Kontextfenster',
+  'settings.llm.field.historyContextShare.description':
+    'Obergrenze für den jüngsten Verlauf in Prozent des Kontextfensters. Ältere Nachrichten, die nicht passen, kommen in die automatische Zusammenfassung.',
+  'settings.llm.field.suggestNextPrompt.label': 'Nächste Nachricht vorschlagen',
+  'settings.llm.field.suggestNextPrompt.description':
+    'Nach jeder Antwort sagt das Hintergrundmodell voraus, was du als Nächstes schreibst, und zeigt es im leeren Feld. Tab übernimmt es. Eine zusätzliche Anfrage pro Runde.',
+  'shell.composer.suggestionHint': '{{text}}  (Tab zum Übernehmen)',
+  'settings.llm.field.skillLearning.label': 'Skills aus Korrekturen lernen',
+  'settings.llm.field.skillLearning.description':
+    'Wenn du korrigierst, wie Mika eine Art von Aufgabe erledigt, schlägt sie im Skills-Bildschirm einen Skill vor. Ohne deinen Klick wird nichts gespeichert. Eine zusätzliche Hintergrundanfrage, nur bei Nachrichten, die wie Korrekturen aussehen.',
+  'settings.skills.suggestion.new': 'Neuer Skill',
+  'settings.skills.suggestion.update': 'Aktualisiert den Skill',
+  'settings.skills.suggestion.hint':
+    'Mika hat das aus einer deiner Korrekturen gelernt. Speichere es, damit sie es nächstes Mal nutzt.',
+  'settings.skills.suggestion.save': 'Skill speichern',
+  'settings.skills.suggestion.dismiss': 'Verwerfen',
 }

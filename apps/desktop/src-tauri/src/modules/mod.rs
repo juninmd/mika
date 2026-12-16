@@ -33,6 +33,7 @@ pub mod tools;
 pub mod system;
 pub mod system_signals;
 pub mod telemetry;
+pub mod themes;
 pub mod token_usage;
 pub mod update;
 pub mod update_backup;
@@ -69,6 +70,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     modules.extend(tools::modules());
     modules.extend(system::modules());
     modules.extend(telemetry::modules());
+    modules.extend(themes::modules());
     modules.extend(update::modules());
     modules.extend(vision::modules());
     modules.extend(voice::modules());
@@ -123,6 +125,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     };
     brain::arm(app);
     skills::arm(app);
+    themes::arm(app);
     brain::register(Arc::clone(&store), chat_db_path);
     features::mood::register(Arc::clone(&store));
     // Quem conta ao usuário que a afinidade subiu. `persistence.rs` publica

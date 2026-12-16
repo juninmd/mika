@@ -3657,4 +3657,29 @@ export const zhCN: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description': '可为特定游戏选择不同的上限，例如剧情类游戏只给暗示。',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': '游戏名称',
   'settings.gamerCompanion.helpCeiling.remove': '移除 {{game}} 的上限',
+  'settings.routines.run.quiet': '无事可说',
+  'settings.skills.sourceShared': '共享',
+  'settings.skills.sharedHint':
+    'Mika 也会只读加载 {{dir}} 中的技能，这是其他 Agent Skills 工具共用的文件夹。同名的 Mika 技能优先。',
+  'settings.character.userThemes.title': '你的主题',
+  'settings.character.userThemes.openDir': '打开主题文件夹',
+  'settings.character.userThemes.hint':
+    '{{dir}} 中的每个 .json 文件都是一个主题，包含 "name"、"appearance"（dark 或 light）和 12 种颜色。文件修改后立即生效，无需重启。',
+  'settings.character.userThemes.invalidTitle': '有问题的主题文件',
+  'settings.character.userThemes.openFailed': '无法打开主题文件夹。',
+  'settings.llm.field.historyContextShare.label': '历史占上下文窗口比例',
+  'settings.llm.field.historyContextShare.description':
+    '近期历史的上限，按模型上下文窗口的百分比计算。放不下的旧消息会进入自动摘要。',
+  'settings.llm.field.suggestNextPrompt.label': '建议下一条消息',
+  'settings.llm.field.suggestNextPrompt.description':
+    '每次回复后，后台模型会预测你接下来要输入的内容并显示在空输入框中。按 Tab 采用。每轮多一次请求。',
+  'shell.composer.suggestionHint': '{{text}}  （按 Tab 使用）',
+  'settings.llm.field.skillLearning.label': '从纠正中学习技能',
+  'settings.llm.field.skillLearning.description':
+    '当你纠正 Mika 做某类任务的方式时，她会在技能页面提议一个技能。不点击就不会保存。仅在看起来像纠正的消息上多一次后台请求。',
+  'settings.skills.suggestion.new': '新技能',
+  'settings.skills.suggestion.update': '更新技能',
+  'settings.skills.suggestion.hint': '这是 Mika 从你的纠正中学到的。保存后她下次会使用。',
+  'settings.skills.suggestion.save': '保存技能',
+  'settings.skills.suggestion.dismiss': '忽略',
 }

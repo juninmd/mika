@@ -42,6 +42,8 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpOpenConfigDir: 'mika:mcp-open-config-dir',
   SkillsList: 'mika:skills-list',
   SkillsOpenDir: 'mika:skills-open-dir',
+  SkillsLearn: 'mika:skills-learn',
+  UserThemes: 'mika:user-themes',
 } as const
 
 export const DESKTOP_EVENT_CHANNELS = {
@@ -62,6 +64,9 @@ export const DESKTOP_EVENT_CHANNELS = {
   ChatThinkingStart: 'mika:event:chat:thinking-start',
   ChatThinkingStop: 'mika:event:chat:thinking-stop',
   McpServersChanged: 'mika:event:mcp:servers-changed',
+  UserThemesChanged: 'mika:event:user-themes-changed',
+  ChatPromptSuggestion: 'mika:event:chat:prompt-suggestion',
+  SkillSuggestion: 'mika:event:skills:suggestion',
 } as const
 
 export const DESKTOP_SHELL_CHANNELS = {

@@ -3823,4 +3823,29 @@ export const jaJP: TranslationDict = {
     '特定のゲームだけ別の上限を選べます。たとえば物語重視のゲームではヒントだけにします。',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'ゲーム名',
   'settings.gamerCompanion.helpCeiling.remove': '{{game}} の上限を削除',
+  'settings.routines.run.quiet': '報告なし',
+  'settings.skills.sourceShared': '共有',
+  'settings.skills.sharedHint':
+    'Mika は {{dir}}（他の Agent Skills ツールが使うフォルダー）のスキルも変更せずに読み込みます。同じ名前の Mika のスキルが優先されます。',
+  'settings.character.userThemes.title': 'あなたのテーマ',
+  'settings.character.userThemes.openDir': 'テーマフォルダーを開く',
+  'settings.character.userThemes.hint':
+    '{{dir}} の各 .json ファイルがテーマになります（"name"、"appearance"（dark または light）、12 色）。ファイルの変更は再起動なしですぐに反映されます。',
+  'settings.character.userThemes.invalidTitle': '問題のあるテーマファイル',
+  'settings.character.userThemes.openFailed': 'テーマフォルダーを開けませんでした。',
+  'settings.llm.field.historyContextShare.label': 'コンテキスト内の履歴の割合',
+  'settings.llm.field.historyContextShare.description':
+    '直近の履歴の上限（モデルのコンテキストに対する割合）。入りきらない古いメッセージは自動要約に回ります。',
+  'settings.llm.field.suggestNextPrompt.label': '次のメッセージを提案',
+  'settings.llm.field.suggestNextPrompt.description':
+    '返答のたびに、バックグラウンドモデルが次の入力を予測して空の入力欄に表示します。Tab で採用。1 ターンにつきリクエストが 1 回増えます。',
+  'shell.composer.suggestionHint': '{{text}}  （Tab で入力）',
+  'settings.llm.field.skillLearning.label': '訂正からスキルを学ぶ',
+  'settings.llm.field.skillLearning.description':
+    'Mika のやり方を訂正すると、スキル画面にスキルを提案します。クリックするまで何も保存されません。訂正らしいメッセージのときだけバックグラウンドモデルへの要求が 1 回増えます。',
+  'settings.skills.suggestion.new': '新しいスキル',
+  'settings.skills.suggestion.update': 'スキルを更新',
+  'settings.skills.suggestion.hint': 'あなたの訂正から Mika が学んだ内容です。次回使えるよう保存してください。',
+  'settings.skills.suggestion.save': 'スキルを保存',
+  'settings.skills.suggestion.dismiss': '破棄',
 }

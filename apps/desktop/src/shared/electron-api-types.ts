@@ -1,5 +1,6 @@
 import type { ChatRuntimeApi } from './electron-api-chat-types'
 import type { EventsRuntimeApi } from './electron-api-events-types'
+import type { IntegrationsRuntimeApi } from './electron-api-integrations-types'
 import type { SettingsRuntimeApi } from './electron-api-settings-types'
 import type { SystemRuntimeApi } from './electron-api-system-types'
 import type { PluginRpcRequest, PluginRpcResponse } from './plugin-rpc-contract'
@@ -16,10 +17,15 @@ export type CharacterCardPreview = {
 
 export type { ChatRuntimeApi, ToolCatalogItem } from './electron-api-chat-types'
 export type { BrainProactiveThoughtPayload, EventsRuntimeApi } from './electron-api-events-types'
+export type { IntegrationsRuntimeApi } from './electron-api-integrations-types'
 export type { PromptSummaryPayload, SettingsRuntimeApi } from './electron-api-settings-types'
 export type { RendererLogEntry, SystemRuntimeApi } from './electron-api-system-types'
 
-export type MikaRuntimeApi = ChatRuntimeApi & SettingsRuntimeApi & EventsRuntimeApi & SystemRuntimeApi
+export type MikaRuntimeApi = ChatRuntimeApi &
+  SettingsRuntimeApi &
+  EventsRuntimeApi &
+  SystemRuntimeApi &
+  IntegrationsRuntimeApi
 
 export type ElectronShellNamespace = {
   openSettings: () => void

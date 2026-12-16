@@ -15,16 +15,16 @@ fn is_real_dir(path: &Path) -> bool {
     std::fs::symlink_metadata(path).map(|m| m.file_type().is_dir()).unwrap_or(false)
 }
 
-fn entry(path: &Path, folder: String) -> Entry {
+fn entry(path: &Path, folder: String, source: Source) -> Entry {
     match parse::read(path) {
-        Ok(skill) => Entry { id: skill.name.clone(), name: skill.name, description: skill.description, source: Source::Local, error: None },
-        Err(error) => Entry { id: folder.clone(), name: folder, description: String::new(), source: Source::Local, error: Some(error) },
+        Ok(skill) => Entry { id: skill.name.clone(), name: skill.name, description: skill.description, source, error: None },
+        Err(error) => Entry { id: folder.clone(), name: folder, description: String::new(), source, error: Some(error) },
     }
 }
 
 /// Todas as skills da pasta, em ordem de nome. Pasta sem `SKILL.md` válido entra com `error` para a
 /// tela explicar por que a Mika não a usa, em vez de sumir.
-pub fn scan(root: &Path) -> Vec<Entry> {
+pub fn scan(root: &Path, source: Source) -> Vec<Entry> {
     let Ok(read) = std::fs::read_dir(root) else { return Vec::new() };
     let mut folders: Vec<_> = read
         .filter_map(Result::ok)
@@ -32,7 +32,7 @@ pub fn scan(root: &Path) -> Vec<Entry> {
         .filter_map(|e| Some((e.file_name().into_string().ok()?, e.path())))
         .collect();
     folders.sort();
-    folders.into_iter().take(MAX_SKILLS).map(|(folder, path)| entry(&path, folder)).collect()
+    folders.into_iter().take(MAX_SKILLS).map(|(folder, path)| entry(&path, folder, source.clone())).collect()
 }
 
 /// Corpo da skill `name`. O nome é validado antes de virar caminho: nunca sai da pasta de skills.
@@ -70,7 +70,7 @@ mod tests {
         write(&root, "broken", "no front matter");
         std::fs::write(root.join("loose-file.md"), "x").unwrap();
 
-        let entries = scan(&root);
+        let entries = scan(&root, Source::Local);
         assert_eq!(entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["alpha", "broken"]);
         assert!(entries[0].error.is_none());
         assert!(entries[1].error.as_deref().unwrap().contains("front matter"));
@@ -98,7 +98,7 @@ mod tests {
         write(&outside, "evil", "---\nname: evil\ndescription: d\n---\nsteal");
         std::os::unix::fs::symlink(outside.join("evil"), root.join("evil")).unwrap();
 
-        assert!(scan(&root).is_empty());
+        assert!(scan(&root, Source::Local).is_empty());
         assert!(load(&root, "evil").is_err());
         std::fs::remove_dir_all(&root).unwrap();
         std::fs::remove_dir_all(&outside).unwrap();
@@ -106,6 +106,6 @@ mod tests {
 
     #[test]
     fn missing_root_is_an_empty_list_not_an_error() {
-        assert!(scan(Path::new("/nonexistent/mika/skills")).is_empty());
+        assert!(scan(Path::new("/nonexistent/mika/skills"), Source::Local).is_empty());
     }
 }

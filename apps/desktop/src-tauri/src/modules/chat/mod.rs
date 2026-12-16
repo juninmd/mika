@@ -64,6 +64,7 @@ mod history;
 mod history_store;
 mod persona_composer;
 mod persona_relationship;
+pub(crate) mod prompt_suggestion;
 pub(crate) mod report;
 // `pub(crate)`, não privado: `brain::awareness::spawn_proactive_engine` (fora deste módulo) chama
 // `proactive::send_awareness` a cada candidato vencedor do tick — ver o cabeçalho de `proactive.rs`.

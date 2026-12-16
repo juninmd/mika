@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { DESKTOP_SEND_CHANNELS, DESKTOP_SHELL_CHANNELS } from './desktop-ipc-channels'
 import { desktopPluginViewRequestSchema, emptyPayloadSchema, voidResponseSchema } from './desktop-ipc-core-schemas'
+import { DESKTOP_INTEGRATIONS_ROUTES } from './desktop-ipc-integrations-schemas'
 import { DESKTOP_MCP_ROUTES } from './desktop-ipc-mcp-schemas'
 import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
 import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
@@ -19,6 +20,7 @@ export {
   type InferenceAcceleration,
   type PowerProfileState,
 } from './desktop-ipc-core-schemas'
+export type { UserTheme, UserThemesListResponse } from './desktop-ipc-integrations-schemas'
 export {
   type McpOpenConfigDirResponse,
   type McpServerRemoveResponse,
@@ -43,13 +45,19 @@ export {
   type WizardReactStep,
   wizardReactStepSchema,
 } from './desktop-ipc-plugin-schemas'
-export type { SkillEntry, SkillsListResponse, SkillsOpenDirResponse } from './desktop-ipc-skills-schemas'
+export type {
+  SkillEntry,
+  SkillSuggestion,
+  SkillsListResponse,
+  SkillsOpenDirResponse,
+} from './desktop-ipc-skills-schemas'
 
 export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_RUNTIME_CORE_ROUTES,
   ...DESKTOP_RUNTIME_OPS_ROUTES,
   ...DESKTOP_MCP_ROUTES,
   ...DESKTOP_SKILLS_ROUTES,
+  ...DESKTOP_INTEGRATIONS_ROUTES,
 } as const
 
 export const DESKTOP_SHELL_INVOKE_ROUTES = {

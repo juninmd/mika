@@ -3983,4 +3983,30 @@ export const frFR: TranslationDict = {
     'Choisissez un plafond différent pour un jeu précis, par exemple un indice seulement dans un jeu narratif.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nom du jeu',
   'settings.gamerCompanion.helpCeiling.remove': 'Retirer le plafond de {{game}}',
+  'settings.routines.run.quiet': 'Rien à dire',
+  'settings.skills.sourceShared': 'Partagée',
+  'settings.skills.sharedHint':
+    'Mika lit aussi, sans les modifier, les skills de {{dir}}, le dossier utilisé par les autres outils Agent Skills. Une skill de Mika du même nom est prioritaire.',
+  'settings.character.userThemes.title': 'Vos thèmes',
+  'settings.character.userThemes.openDir': 'Ouvrir le dossier des thèmes',
+  'settings.character.userThemes.hint':
+    'Chaque fichier .json dans {{dir}} devient un thème, avec "name", "appearance" (dark ou light) et les 12 couleurs. Mika applique les modifications aussitôt, sans redémarrer.',
+  'settings.character.userThemes.invalidTitle': 'Fichiers de thème en erreur',
+  'settings.character.userThemes.openFailed': "Impossible d'ouvrir le dossier des thèmes.",
+  'settings.llm.field.historyContextShare.label': "Part de l'historique dans le contexte",
+  'settings.llm.field.historyContextShare.description':
+    "Plafond de l'historique récent, en pourcentage de la fenêtre de contexte du modèle. Les anciens messages qui ne tiennent pas vont dans le résumé automatique.",
+  'settings.llm.field.suggestNextPrompt.label': 'Suggérer le prochain message',
+  'settings.llm.field.suggestNextPrompt.description':
+    "Après chaque réponse, le modèle d'arrière-plan prédit ce que vous allez écrire et l'affiche dans le champ vide. Tab l'accepte. Une requête de plus par tour.",
+  'shell.composer.suggestionHint': '{{text}}  (Tab pour utiliser)',
+  'settings.llm.field.skillLearning.label': 'Apprendre des skills à partir des corrections',
+  'settings.llm.field.skillLearning.description':
+    "Quand vous corrigez la façon dont Mika fait un type de tâche, elle propose un skill dans l'écran Skills. Rien n'est enregistré sans votre clic. Une requête de plus au modèle d'arrière-plan, seulement pour les messages qui ressemblent à des corrections.",
+  'settings.skills.suggestion.new': 'Nouveau skill',
+  'settings.skills.suggestion.update': 'Met à jour le skill',
+  'settings.skills.suggestion.hint':
+    "Mika a appris cela d'une de vos corrections. Enregistrez-le pour qu'elle l'utilise la prochaine fois.",
+  'settings.skills.suggestion.save': 'Enregistrer le skill',
+  'settings.skills.suggestion.dismiss': 'Ignorer',
 }

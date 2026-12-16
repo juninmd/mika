@@ -1,5 +1,6 @@
 import { defineTheme, type Theme } from './theme-palette'
 import { EXTRA_THEMES } from './themes-extra'
+import { userThemes } from './user-themes'
 
 export type { Theme } from './theme-palette'
 
@@ -33,5 +34,5 @@ export const DEFAULT_THEME_ID = THEMES[0].id
 
 export function getTheme(id: string): Theme {
   const resolved = LEGACY_THEME_IDS[id] ?? id
-  return THEMES.find((t) => t.id === resolved) || THEMES[0]
+  return THEMES.find((t) => t.id === resolved) || userThemes().find((t) => t.id === resolved) || THEMES[0]
 }

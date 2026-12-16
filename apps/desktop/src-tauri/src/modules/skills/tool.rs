@@ -24,6 +24,7 @@ fn listed(entries: Vec<Entry>) -> Value {
         .map(|e| {
             let source = match e.source {
                 Source::Local => "local".to_string(),
+                Source::Shared => "shared".to_string(),
                 Source::Mcp { server } => format!("mcp:{server}"),
             };
             json!({ "id": e.id, "description": e.description, "source": source })
@@ -43,11 +44,15 @@ async fn load(name: &str, args: &Value) -> Value {
             Err(error) => fail(error),
         };
     }
-    let Some(root) = super::root() else { return fail("skills folder is not available") };
-    match local::load(root, name) {
-        Ok(skill) => json!({ "success": true, "data": { "id": skill.name, "source": "local", "instructions": skill.body } }),
-        Err(error) => fail(error),
+    let roots = [(super::root(), "local"), (super::shared_root(), "shared")];
+    let mut last_error = String::from("skills folder is not available");
+    for (root, source) in roots.into_iter().filter_map(|(root, source)| Some((root?, source))) {
+        match local::load(root, name) {
+            Ok(skill) => return json!({ "success": true, "data": { "id": skill.name, "source": source, "instructions": skill.body } }),
+            Err(error) => last_error = error,
+        }
     }
+    fail(last_error)
 }
 
 #[async_trait]

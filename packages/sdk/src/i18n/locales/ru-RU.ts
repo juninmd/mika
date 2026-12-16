@@ -3948,4 +3948,30 @@ export const ruRU: TranslationDict = {
     'Выберите другой предел для конкретной игры, например только намёк в сюжетной игре.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Название игры',
   'settings.gamerCompanion.helpCeiling.remove': 'Убрать предел для {{game}}',
+  'settings.routines.run.quiet': 'Нечего сказать',
+  'settings.skills.sourceShared': 'Общая',
+  'settings.skills.sharedHint':
+    'Mika также читает, не изменяя, навыки из {{dir}} — папки других инструментов Agent Skills. Навык Mika с тем же именем имеет приоритет.',
+  'settings.character.userThemes.title': 'Ваши темы',
+  'settings.character.userThemes.openDir': 'Открыть папку тем',
+  'settings.character.userThemes.hint':
+    'Каждый .json в {{dir}} становится темой: "name", "appearance" (dark или light) и 12 цветов. Mika применяет изменения файла сразу, без перезапуска.',
+  'settings.character.userThemes.invalidTitle': 'Файлы тем с ошибками',
+  'settings.character.userThemes.openFailed': 'Не удалось открыть папку тем.',
+  'settings.llm.field.historyContextShare.label': 'Доля истории в контексте',
+  'settings.llm.field.historyContextShare.description':
+    'Предел недавней истории в процентах от контекстного окна модели. Старые сообщения, которые не помещаются, уходят в автоматическую сводку.',
+  'settings.llm.field.suggestNextPrompt.label': 'Подсказывать следующее сообщение',
+  'settings.llm.field.suggestNextPrompt.description':
+    'После каждого ответа фоновая модель предсказывает ваше следующее сообщение и показывает его в пустом поле. Tab принимает. Один лишний запрос за ход.',
+  'shell.composer.suggestionHint': '{{text}}  (Tab — вставить)',
+  'settings.llm.field.skillLearning.label': 'Учиться навыкам на исправлениях',
+  'settings.llm.field.skillLearning.description':
+    'Когда вы поправляете, как Mika выполняет какой-то тип задач, она предлагает навык на экране навыков. Без вашего клика ничего не сохраняется. Один лишний фоновый запрос, только для сообщений, похожих на исправления.',
+  'settings.skills.suggestion.new': 'Новый навык',
+  'settings.skills.suggestion.update': 'Обновляет навык',
+  'settings.skills.suggestion.hint':
+    'Mika узнала это из вашего исправления. Сохраните, чтобы она использовала это в следующий раз.',
+  'settings.skills.suggestion.save': 'Сохранить навык',
+  'settings.skills.suggestion.dismiss': 'Отклонить',
 }

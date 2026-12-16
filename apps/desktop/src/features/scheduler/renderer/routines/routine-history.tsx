@@ -34,7 +34,7 @@ export function RoutineHistory({ routineId, refreshKey }: { routineId: string; r
           <div className="flex flex-wrap items-center gap-2 text-caption text-text-muted">
             <span className="font-semibold text-text-main">{formatMoment(run.ranAt, new Date(), locale, t)}</span>
             <StatusPill
-              variant={run.status === 'ok' ? 'ok' : 'warn'}
+              variant={run.status === 'ok' ? 'ok' : run.status === 'quiet' ? 'neutral' : 'warn'}
               label={t(`settings.routines.run.${run.status}`)}
             />
             <span>{t(`settings.routines.origin.${run.origin}`)}</span>

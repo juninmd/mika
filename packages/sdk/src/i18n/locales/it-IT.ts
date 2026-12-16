@@ -3931,4 +3931,30 @@ export const itIT: TranslationDict = {
     'Scegli un limite diverso per un gioco specifico, come solo un indizio in un gioco narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome del gioco',
   'settings.gamerCompanion.helpCeiling.remove': 'Rimuovi il limite di {{game}}',
+  'settings.routines.run.quiet': 'Niente da dire',
+  'settings.skills.sourceShared': 'Condivisa',
+  'settings.skills.sharedHint':
+    'Mika legge anche, senza modificarle, le skill in {{dir}}, la cartella usata dagli altri strumenti Agent Skills. Una skill di Mika con lo stesso nome ha la precedenza.',
+  'settings.character.userThemes.title': 'I tuoi temi',
+  'settings.character.userThemes.openDir': 'Apri cartella dei temi',
+  'settings.character.userThemes.hint':
+    'Ogni file .json in {{dir}} diventa un tema, con "name", "appearance" (dark o light) e i 12 colori. Mika applica subito le modifiche, senza riavviare.',
+  'settings.character.userThemes.invalidTitle': 'File di tema con problemi',
+  'settings.character.userThemes.openFailed': 'Non sono riuscita ad aprire la cartella dei temi.',
+  'settings.llm.field.historyContextShare.label': 'Cronologia nella finestra di contesto',
+  'settings.llm.field.historyContextShare.description':
+    'Limite della cronologia recente, in percentuale della finestra di contesto del modello. I messaggi vecchi che non entrano finiscono nel riassunto automatico.',
+  'settings.llm.field.suggestNextPrompt.label': 'Suggerisci il prossimo messaggio',
+  'settings.llm.field.suggestNextPrompt.description':
+    'Dopo ogni risposta, il modello di sfondo prevede cosa scriverai e lo mostra nel campo vuoto. Tab lo accetta. Una richiesta in più per turno.',
+  'shell.composer.suggestionHint': '{{text}}  (Tab per usare)',
+  'settings.llm.field.skillLearning.label': 'Impara skill dalle correzioni',
+  'settings.llm.field.skillLearning.description':
+    'Quando correggi come Mika svolge un tipo di attività, propone una skill nella schermata Skill. Niente viene salvato senza il tuo clic. Una richiesta in più al modello in background, solo sui messaggi che sembrano correzioni.',
+  'settings.skills.suggestion.new': 'Nuova skill',
+  'settings.skills.suggestion.update': 'Aggiorna la skill',
+  'settings.skills.suggestion.hint':
+    "Mika l'ha imparato da una tua correzione. Salvalo perché lo usi la prossima volta.",
+  'settings.skills.suggestion.save': 'Salva skill',
+  'settings.skills.suggestion.dismiss': 'Scarta',
 }
