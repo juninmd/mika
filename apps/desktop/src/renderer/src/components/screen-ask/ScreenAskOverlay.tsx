@@ -1,4 +1,4 @@
-import { MOTION } from '@mika/sdk-ui/settings'
+import { AuroraField, MOTION } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { Crop, EyeOff, Maximize, Send, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -59,17 +59,17 @@ function QuestionForm() {
         if (question.trim()) void ask(question.trim())
       }}
     >
-      <input
-        // biome-ignore lint/a11y/noAutofocus: the dialog opens to ask a question; focus goes to the field.
-        autoFocus
-        value={question}
-        maxLength={500}
-        disabled={busy}
-        onChange={(e) => setQuestion(e.target.value)}
-        placeholder={t('shell.screenAsk.placeholder')}
-        aria-label={t('shell.screenAsk.placeholder')}
-        className="min-w-0 flex-1 rounded-xl border border-border-subtle bg-bg-deep/60 px-3 py-2 text-sm text-text-main placeholder:text-text-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-      />
+      <div className="min-w-0 flex-1">
+        <AuroraField
+          label={t('shell.screenAsk.placeholder')}
+          hideLabel
+          value={question}
+          onChange={setQuestion}
+          onSubmit={() => question.trim() && void ask(question.trim())}
+          placeholder={t('shell.screenAsk.placeholder')}
+          disabled={busy}
+        />
+      </div>
       <button type="submit" className={BTN_ON} disabled={busy || !question.trim()}>
         <Send size={13} aria-hidden="true" />
         {t(busy ? 'shell.screenAsk.asking' : 'shell.screenAsk.send')}
