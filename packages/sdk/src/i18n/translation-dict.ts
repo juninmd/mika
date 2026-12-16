@@ -2029,6 +2029,11 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.matchWinMika': string
   'settings.gamerCompanion.truco.finalScoreLabel': string
   'settings.gamerCompanion.truco.rematchButton': string
+  'settings.gamerCompanion.truco.variantLabel': string
+  'settings.gamerCompanion.truco.variant.paulista': string
+  'settings.gamerCompanion.truco.variant.mineiro': string
+  'settings.gamerCompanion.truco.fixedManilhasLabel': string
+  'settings.gamerCompanion.truco.fixedManilhasOrder': string
   'settings.audioDevices.micLevelAriaLabel': string
   'settings.audioDevices.systemDefault': string
   'settings.audioDevices.title': string
