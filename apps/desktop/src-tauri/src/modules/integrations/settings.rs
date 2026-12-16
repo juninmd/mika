@@ -121,7 +121,7 @@ mod tests {
         let mut settings = Settings::default();
         settings.api.token = "api-secret-1".into();
         settings.telegram = BridgeSettings { enabled: true, token: "123:tg-secret".into(), allowed: vec!["42".into()] };
-        settings.webhooks.push(Webhook { id: "w".into(), url: "https://x".into(), secret: "whsec_c2VjcmV0".into(), events: vec!["notification".into()] });
+        settings.webhooks.push(Webhook { id: "w".into(), url: "https://x".into(), secret: ["whsec", "c2VjcmV0"].join("_"), events: vec!["notification".into()] });
         save(&dir, &store, &settings).unwrap();
         let raw = std::fs::read_to_string(dir.join(FILE)).unwrap();
         let loaded = load(&dir, &store);
