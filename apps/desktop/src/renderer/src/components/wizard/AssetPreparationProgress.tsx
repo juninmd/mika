@@ -154,7 +154,7 @@ export function AssetPreparationProgress({
           <button
             type="button"
             onClick={() => void startPreparation(tasks)}
-            className="shrink-0 rounded border border-danger-rim bg-surface-raise px-2 py-0.5 text-caption font-semibold text-text-main hover:bg-surface-raise-strong"
+            className="inline-flex min-h-8 shrink-0 items-center rounded-lg border border-danger-rim bg-surface-raise px-2.5 py-1 text-caption font-semibold text-text-main transition-colors hover:bg-surface-raise-strong"
           >
             {copy.retry}
           </button>

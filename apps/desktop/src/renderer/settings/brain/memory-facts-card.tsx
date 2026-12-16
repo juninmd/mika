@@ -68,7 +68,7 @@ function FactEditor({
 }
 
 const ICON_BUTTON =
-  'inline-flex min-h-8 shrink-0 items-center rounded border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption text-text-muted transition-colors hover:border-accent-rim hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-8 shrink-0 items-center rounded-lg border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption text-text-muted transition-colors hover:border-accent-rim hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50'
 
 export function FactRow({ fact, onDelete, onUpdate, writeBlocked }: FactRowProps) {
   const { t } = useI18n()

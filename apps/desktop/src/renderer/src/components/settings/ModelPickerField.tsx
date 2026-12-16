@@ -139,7 +139,7 @@ export function ModelPickerField({
               type="button"
               onClick={() => setSearch('')}
               aria-label={t('settings.modelPicker.clearSearchAriaLabel')}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-raise text-text-subtle hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-raise text-text-subtle hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <X aria-hidden="true" size={16} />
             </button>

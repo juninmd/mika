@@ -101,7 +101,7 @@ function NeedBanner({ template }: { template: McpTemplate }) {
       {template.need !== 'apiKey' && (
         <button
           type="button"
-          className="inline-flex shrink-0 items-center gap-1 rounded font-semibold hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+          className="inline-flex shrink-0 items-center gap-1 rounded font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={() => void openExternalLink(template.docsUrl, t('settings.providerCredentials.getKeyError'))}
         >
           <ExternalLink size={12} aria-hidden="true" />
