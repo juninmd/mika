@@ -3052,6 +3052,8 @@ export type TranslationDict = {
   'shell.settingsNav.section.mika': string
   'shell.settingsNav.section.sistema': string
   'shell.settingsNav.section.voz': string
+  'settings.shortcuts.pauseSenses.label': string
+  'settings.shortcuts.pauseSenses.description': string
   'shell.commands.title': string
   'shell.commands.clearArmed': string
   'shell.commands.cleared': string

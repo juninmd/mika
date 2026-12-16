@@ -3319,6 +3319,9 @@ export const enUS: TranslationDict = {
   'shell.commands.title': 'Command',
   'shell.commands.clearArmed': 'Send /clear again within 10 s to erase the whole chat.',
   'shell.commands.cleared': 'Chat cleared.',
+  'settings.shortcuts.pauseSenses.label': 'Pause mic and screen',
+  'settings.shortcuts.pauseSenses.description':
+    'Panic key: she stops listening and watching the screen at once; press again to resume. Same as the tray item.',
   'shell.commands.statsTitle': 'Session',
   'shell.commands.statsBody': '{{total}} msgs · You: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exported.',

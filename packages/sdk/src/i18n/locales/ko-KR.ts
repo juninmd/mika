@@ -3252,6 +3252,9 @@ export const koKR: TranslationDict = {
   'shell.settingsNav.section.voz': '음성',
   'shell.commands.title': '명령',
   'shell.commands.clearArmed': '10초 안에 /clear를 한 번 더 보내면 채팅 전체를 지워요.',
+  'settings.shortcuts.pauseSenses.label': '마이크와 화면 일시정지',
+  'settings.shortcuts.pauseSenses.description':
+    '패닉 키: 즉시 듣기와 화면 보기를 멈춥니다. 다시 누르면 재개합니다. 트레이 항목과 같습니다.',
   'shell.commands.cleared': '채팅을 지웠어요.',
   'shell.commands.statsTitle': '세션',
   'shell.commands.statsBody': '메시지 {{total}}개 · 나: {{user}} · Mika: {{mika}}',

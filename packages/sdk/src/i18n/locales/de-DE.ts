@@ -3402,6 +3402,9 @@ export const deDE: TranslationDict = {
   'shell.commands.title': 'Befehl',
   'shell.commands.clearArmed': 'Sende /clear innerhalb von 10 s erneut, um den ganzen Chat zu löschen.',
   'shell.commands.cleared': 'Chat geleert.',
+  'settings.shortcuts.pauseSenses.label': 'Mikro und Bildschirm pausieren',
+  'settings.shortcuts.pauseSenses.description':
+    'Paniktaste: Sie hört sofort auf zuzuhören und den Bildschirm zu sehen; erneut drücken zum Fortsetzen. Wie der Eintrag im Infobereich.',
   'shell.commands.statsTitle': 'Sitzung',
   'shell.commands.statsBody': '{{total}} Nachr. · Du: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exportiert.',

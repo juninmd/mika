@@ -3268,6 +3268,9 @@ export const jaJP: TranslationDict = {
   'shell.settingsNav.section.voz': '音声',
   'shell.commands.title': 'コマンド',
   'shell.commands.clearArmed': '10 秒以内にもう一度 /clear を送るとチャットをすべて消去します。',
+  'settings.shortcuts.pauseSenses.label': 'マイクと画面を一時停止',
+  'settings.shortcuts.pauseSenses.description':
+    'パニックキー：すぐに聞くのと画面を見るのをやめます。もう一度押すと再開します。トレイの項目と同じです。',
   'shell.commands.cleared': 'チャットを消去しました。',
   'shell.commands.statsTitle': 'セッション',
   'shell.commands.statsBody': '{{total}} 件 · あなた: {{user}} · Mika: {{mika}}',

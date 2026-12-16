@@ -3117,6 +3117,8 @@ export const zhCN: TranslationDict = {
   'shell.settingsNav.section.voz': '语音',
   'shell.commands.title': '命令',
   'shell.commands.clearArmed': '10 秒内再次发送 /clear 以清除全部聊天。',
+  'settings.shortcuts.pauseSenses.label': '暂停麦克风和屏幕',
+  'settings.shortcuts.pauseSenses.description': '紧急键：立即停止聆听和观看屏幕；再按一次恢复。与托盘菜单项相同。',
   'shell.commands.cleared': '聊天已清除。',
   'shell.commands.statsTitle': '会话',
   'shell.commands.statsBody': '{{total}} 条 · 你: {{user}} · Mika: {{mika}}',

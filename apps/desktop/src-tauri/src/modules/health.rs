@@ -142,6 +142,9 @@ impl HealthModule {
             // Quem atualiza o binário: o cliente Steam (SteamPipe) ou o updater do Tauri.
             "updateChannel": update_channel(),
             "bootstrap": bootstrap_json(revealed, registration_errors),
+            // Lido no boot do HUD: o evento `hud:senses-paused` só chega na troca, e uma janela
+            // recarregada com tudo pausado mostrava "ouvindo".
+            "sensesPaused": crate::modules::privacy::senses::paused(),
             "capabilities": {
                 // TTS e STT são compilados no binário; o LLM depende de um servidor/credencial.
                 "hasLLM": has_llm,

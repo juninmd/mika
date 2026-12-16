@@ -80,6 +80,27 @@ pub fn register_app_shortcuts(app: &AppHandle) {
     register_vision_screenshot_shortcut(app);
     register_push_to_talk_shortcut(app);
     register_dock_talk_shortcut(app);
+    register_pause_senses_shortcut(app);
+}
+
+/// Atalho de pânico: pausa (ou retoma) mic e tela de uma vez, o mesmo interruptor do item da bandeja
+/// (`privacy/senses.rs`). Shift+F9 ao lado do F9 do mic, sem roubar o foco: quem precisa disto no
+/// meio de uma call não pode ter de achar o ícone da bandeja.
+const PAUSE_SENSES_ACCELERATOR: &str = "CommandOrControl+Shift+F9";
+
+fn register_pause_senses_shortcut(app: &AppHandle) {
+    let handle = app.clone();
+    let result = app.global_shortcut().on_shortcut(PAUSE_SENSES_ACCELERATOR, move |_app, _shortcut, event| {
+        if event.state() == ShortcutState::Pressed {
+            crate::tray::toggle_senses(&handle);
+        }
+    });
+    if let Err(error) = result {
+        crate::human_log!(
+            log::Level::Warn,
+            "shortcuts: Ctrl+Shift+F9 de pausar mic e tela não vai funcionar porque o sistema recusou o registro ({error})"
+        );
+    }
 }
 
 /// Conversa rápida pelo dock de borda: abre o chat compacto E o microfone, sem trazer a janela para a
@@ -287,7 +308,7 @@ mod tests {
         assert_eq!(next_mute_payload(false, 1_000), json!({ "muted": true, "untilMs": 1_000 + MUTE_WINDOW_MS }));
     }
 
-    use super::{AppShortcut, APP_SHORTCUTS, MUTE_ACCELERATOR, TOGGLE_INPUT, TOGGLE_MIC, VISION_SCREENSHOT_ACCELERATOR};
+    use super::{AppShortcut, APP_SHORTCUTS, MUTE_ACCELERATOR, PAUSE_SENSES_ACCELERATOR, TOGGLE_INPUT, TOGGLE_MIC, VISION_SCREENSHOT_ACCELERATOR};
     use super::{push_to_talk_edge, DOCK_TALK, DOCK_TALK_ACCELERATOR, PUSH_TO_TALK, PUSH_TO_TALK_ACCELERATOR};
     use tauri_plugin_global_shortcut::ShortcutState;
 
@@ -327,7 +348,7 @@ mod tests {
             .and_then(|rest| rest.split("export const WINDOW_SHORTCUTS").next()).expect("bloco GLOBAL_SHORTCUTS");
         let mut listed: Vec<&str> = block.split("accelerator: '").skip(1).filter_map(|rest| rest.split('\'').next()).collect();
         let mut registered: Vec<&str> = APP_SHORTCUTS.iter().map(|(accelerator, _)| *accelerator).collect();
-        registered.extend([MUTE_ACCELERATOR, VISION_SCREENSHOT_ACCELERATOR, PUSH_TO_TALK_ACCELERATOR, DOCK_TALK_ACCELERATOR]);
+        registered.extend([MUTE_ACCELERATOR, VISION_SCREENSHOT_ACCELERATOR, PUSH_TO_TALK_ACCELERATOR, DOCK_TALK_ACCELERATOR, PAUSE_SENSES_ACCELERATOR]);
         listed.sort_unstable();
         registered.sort_unstable();
         assert_eq!(listed, registered);

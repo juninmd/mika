@@ -3383,6 +3383,9 @@ export const ruRU: TranslationDict = {
   'shell.settingsNav.section.voz': 'Голос',
   'shell.commands.title': 'Команда',
   'shell.commands.clearArmed': 'Отправь /clear ещё раз в течение 10 с, чтобы стереть весь чат.',
+  'settings.shortcuts.pauseSenses.label': 'Пауза микрофона и экрана',
+  'settings.shortcuts.pauseSenses.description':
+    'Тревожная клавиша: она сразу перестаёт слушать и смотреть на экран; нажмите ещё раз, чтобы продолжить. То же, что пункт в трее.',
   'shell.commands.cleared': 'Чат очищен.',
   'shell.commands.statsTitle': 'Сессия',
   'shell.commands.statsBody': 'Сообщений: {{total}} · Ты: {{user}} · Mika: {{mika}}',

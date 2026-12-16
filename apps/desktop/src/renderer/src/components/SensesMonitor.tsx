@@ -4,6 +4,7 @@ import { useActivity } from '../hooks/useActivity'
 import type { Translate } from '../hooks/useI18n'
 import { useI18n } from '../hooks/useI18n'
 import { useTimeoutRef } from '../hooks/useTransientFlag'
+import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { SenseDot, type SenseStatus } from './SenseDot'
 
@@ -78,7 +79,22 @@ type Props = {
  */
 function useSensesPaused(): boolean {
   const [paused, setPaused] = useState(false)
-  useEffect(() => getElectronApi()?.runtime?.onSensesPaused?.((payload) => setPaused(payload.paused === true)), [])
+  useEffect(() => {
+    const runtime = getElectronApi()?.runtime
+    // A troca que chega pelo evento é mais nova que a leitura do boot: ela vence a corrida.
+    let changed = false
+    const off = runtime?.onSensesPaused?.((payload) => {
+      changed = true
+      setPaused(payload.paused === true)
+    })
+    runtime
+      ?.getHealth?.()
+      .then((health) => {
+        if (!changed) setPaused(health?.sensesPaused === true)
+      })
+      .catch((error: unknown) => rendererLog.warn('[SensesMonitor] leitura da pausa no boot falhou', { error }))
+    return off
+  }, [])
   return paused
 }
 

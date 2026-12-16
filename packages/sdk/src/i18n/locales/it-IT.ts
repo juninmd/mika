@@ -3365,6 +3365,9 @@ export const itIT: TranslationDict = {
   'shell.commands.title': 'Comando',
   'shell.commands.clearArmed': 'Invia di nuovo /clear entro 10 s per cancellare tutta la chat.',
   'shell.commands.cleared': 'Chat cancellata.',
+  'settings.shortcuts.pauseSenses.label': 'Metti in pausa microfono e schermo',
+  'settings.shortcuts.pauseSenses.description':
+    'Tasto antipanico: smette subito di ascoltare e di guardare lo schermo; premi di nuovo per riprendere. Come la voce nella barra di sistema.',
   'shell.commands.statsTitle': 'Sessione',
   'shell.commands.statsBody': '{{total}} msg · Tu: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat esportata.',

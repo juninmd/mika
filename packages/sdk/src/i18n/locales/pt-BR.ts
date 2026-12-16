@@ -3335,6 +3335,9 @@ export const ptBR: TranslationDict = {
   'shell.commands.title': 'Comando',
   'shell.commands.clearArmed': 'Envie /clear de novo em até 10 s para apagar a conversa inteira.',
   'shell.commands.cleared': 'Conversa limpa.',
+  'settings.shortcuts.pauseSenses.label': 'Pausar mic e tela',
+  'settings.shortcuts.pauseSenses.description':
+    'Atalho de pânico: ela para de ouvir e de ver a tela na hora; aperte de novo para retomar. O mesmo item da bandeja.',
   'shell.commands.statsTitle': 'Sessão',
   'shell.commands.statsBody': '{{total}} msgs · Você: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exportado.',

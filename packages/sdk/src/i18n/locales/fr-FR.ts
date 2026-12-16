@@ -3411,6 +3411,9 @@ export const frFR: TranslationDict = {
   'shell.commands.title': 'Commande',
   'shell.commands.clearArmed': 'Renvoyez /clear dans les 10 s pour effacer toute la conversation.',
   'shell.commands.cleared': 'Conversation effacée.',
+  'settings.shortcuts.pauseSenses.label': 'Mettre en pause micro et écran',
+  'settings.shortcuts.pauseSenses.description':
+    "Touche panique : elle cesse d'écouter et de regarder l'écran tout de suite ; appuyez de nouveau pour reprendre. Comme l'élément de la zone de notification.",
   'shell.commands.statsTitle': 'Session',
   'shell.commands.statsBody': '{{total}} msgs · Vous : {{user}} · Mika : {{mika}}',
   'shell.commands.exported': 'Conversation exportée.',

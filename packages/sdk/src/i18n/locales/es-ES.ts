@@ -3372,6 +3372,9 @@ export const esES: TranslationDict = {
   'shell.commands.title': 'Comando',
   'shell.commands.clearArmed': 'Envía /clear otra vez en 10 s para borrar todo el chat.',
   'shell.commands.cleared': 'Chat borrado.',
+  'settings.shortcuts.pauseSenses.label': 'Pausar micrófono y pantalla',
+  'settings.shortcuts.pauseSenses.description':
+    'Tecla de pánico: deja de escuchar y de ver la pantalla al instante; pulsa de nuevo para reanudar. Igual que el elemento de la bandeja.',
   'shell.commands.statsTitle': 'Sesión',
   'shell.commands.statsBody': '{{total}} msgs · Tú: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exportado.',
