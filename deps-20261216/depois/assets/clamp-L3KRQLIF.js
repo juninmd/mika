@@ -1,0 +1,1 @@
+function e(e,t,n,r=t){return Number.isFinite(e)?Math.min(n,Math.max(t,e)):r}function t(t,n=0){return e(t,0,100,n)}function n(t,n=0){return e(t,-1,1,n)}function r(t,n=0){return e(t,0,1,n)}function i(e,t=50){return Number.isFinite(e)?(n(e)+1)/2*100:t}export{r as n,t as r,i as t};

@@ -1,0 +1,1 @@
+import{At as e}from"./index-BWIkMCPd.js";import{n as t,t as n}from"./locale-text-CxpKAZx_.js";var r=(n,r)=>t(n,r,e()),i=t=>n(t,e());export{r as n,i as t};

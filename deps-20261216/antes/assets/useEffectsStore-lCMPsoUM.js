@@ -1,0 +1,1 @@
+import{n as e}from"./zustand-vendor-BKsQ7hzW.js";var t=e((e,t)=>({activeEffect:null,startedAt:0,applyMatchEffect:n=>{let{activeEffect:r}=t();n.mode===`toggle`&&r===n.effect?e({activeEffect:null,startedAt:0}):e({activeEffect:n.effect,startedAt:Date.now()})},clearEffect:()=>e({activeEffect:null,startedAt:0})}));export{t};

@@ -1,0 +1,1 @@
+function e(e,t,n){return e.toLocaleString(n,{minimumFractionDigits:t,maximumFractionDigits:t})}function t(e,t){let[n=``,...r]=Array.from(e);return n.toLocaleUpperCase(t)+r.join(``)}export{e as n,t};
