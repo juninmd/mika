@@ -1,3 +1,13 @@
+/** One tool Mika ran to produce a reply, as the backend stored it (short, redacted summary). */
+export type ChatToolTrace = {
+  /** Id of the stored tool row. */
+  id: string
+  name: string
+  ok: boolean
+  summary: string
+  durationMs?: number
+}
+
 export type ChatHistoryMessage = {
   id: string
   role: 'user' | 'assistant' | 'system'
@@ -5,6 +15,8 @@ export type ChatHistoryMessage = {
   timestamp: number
   /** Falada ou digitada. Ausente em mensagens gravadas antes desta coluna existir. */
   source?: 'voice' | 'text'
+  /** Tools run for this reply (assistant only); absent when she answered without any. */
+  tools?: ChatToolTrace[]
 }
 
 export function mergeHistoryMessages(

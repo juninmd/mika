@@ -14,8 +14,8 @@
 //! duas listas por isso.
 //!
 //! **Uma ponte com tabela, não três pontes.** Toda chave aqui tem o mesmo destino (as janelas do
-//! dono) e a mesma tradução (`EventKey` -> canal do contrato). Chave com política própria
-//! continua tendo ponte própria: `chat:assistant-message` decide alvo por janela e `Expression`
+//! dono; `OWNER_WIDE` também chega à `settings` com a `main` aberta) e a mesma tradução
+//! (`EventKey` -> canal do contrato). Chave com política própria continua tendo ponte própria: `chat:assistant-message` decide alvo por janela e `Expression`
 //! carrega regra de avatar.
 //!
 //! **Os literais vêm de `DESKTOP_BRIDGED_EVENT_CHANNELS`** (`packages/sdk/src/contracts/
@@ -26,7 +26,8 @@
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::events::{EventBus, EventKey};
-use crate::protocol::renderer_event_targets;
+use crate::protocol::{renderer_event_targets, WindowType};
+use crate::shell_actions::is_owner_surface;
 
 /// `EventKey` -> canal que o renderer escuta. Espelha `DESKTOP_BRIDGED_EVENT_CHANNELS`.
 const BRIDGED: &[(EventKey, &str)] = &[
@@ -75,6 +76,17 @@ const BRIDGED: &[(EventKey, &str)] = &[
     (EventKey::SensesPaused, "hud:senses-paused"),
 ];
 
+/// The settings window shows these live too (Cognição > Visão > Monitor ao Vivo), so they cannot
+/// stop at `main` like the HUD-only keys. Plugin views stay out: same owner-surface rule.
+const OWNER_WIDE: &[EventKey] = &[EventKey::ScreenObservation];
+
+fn targets_for(key: EventKey, labels: Vec<String>) -> Vec<String> {
+    if OWNER_WIDE.contains(&key) {
+        return labels.into_iter().filter(|label| is_owner_surface(WindowType::from_label(label))).collect();
+    }
+    renderer_event_targets(labels)
+}
+
 fn channel_for(key: EventKey) -> Option<&'static str> {
     BRIDGED.iter().find(|(bridged, _)| *bridged == key).map(|(_, channel)| *channel)
 }
@@ -100,7 +112,7 @@ pub fn spawn_hud_bridge(bus: &'static EventBus, app: AppHandle) {
             let Some(channel) = channel_for(envelope.key) else {
                 continue;
             };
-            for label in renderer_event_targets(app.webview_windows().keys().cloned().collect()) {
+            for label in targets_for(envelope.key, app.webview_windows().keys().cloned().collect()) {
                 let _ = app.emit_to(label.as_str(), channel, envelope.payload.clone());
             }
         }
@@ -166,6 +178,18 @@ mod tests {
     fn missing_forwards_flags_a_channel_with_no_rust_key_at_all() {
         let fake_ts = "export const MIKA_BRIDGED_EVENT_CHANNELS = {\n  'fake:channel-nobody-forwards': MIKA_EVENT_CHANNELS.fakeChannel,\n} as const\n";
         assert_eq!(missing_forwards(fake_ts), vec!["fake:channel-nobody-forwards (sem EventKey Rust nenhum)".to_string()]);
+    }
+
+    fn labels(values: &[&str]) -> Vec<String> {
+        values.iter().map(|value| (*value).to_string()).collect()
+    }
+
+    /// Monitor ao Vivo lives in the settings window; with `main` open it never got a frame.
+    #[test]
+    fn screen_observation_reaches_the_settings_window_while_main_is_open() {
+        let open = labels(&["main", "settings", "plugin-view::mika.gamer"]);
+        assert_eq!(targets_for(EventKey::ScreenObservation, open.clone()), labels(&["main", "settings"]));
+        assert_eq!(targets_for(EventKey::Notification, open), labels(&["main"]), "HUD-only keys keep stopping at main");
     }
 
     #[test]

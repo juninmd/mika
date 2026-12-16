@@ -1,5 +1,9 @@
 import type {
   ConfigChangeEvent,
+  ExtensionsInspectResponse,
+  ExtensionsInstallResponse,
+  ExtensionsListResponse,
+  ExtensionsRemoveResponse,
   FeatureSettingsDeclaration,
   LLMModelCatalogItem,
   McpOpenConfigDirResponse,
@@ -89,5 +93,12 @@ export function createSettingsRuntimeApi(): SettingsRuntimeApi {
       onChannel(DESKTOP_EVENT_CHANNELS.McpServersChanged, () => callback()),
     getSkills: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.SkillsList) as Promise<SkillsListResponse>,
     openSkillsDir: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.SkillsOpenDir) as Promise<SkillsOpenDirResponse>,
+    inspectExtension: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsInspect, payload) as Promise<ExtensionsInspectResponse>,
+    installExtension: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsInstall, payload) as Promise<ExtensionsInstallResponse>,
+    getExtensions: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsList) as Promise<ExtensionsListResponse>,
+    removeExtension: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsRemove, payload) as Promise<ExtensionsRemoveResponse>,
   }
 }

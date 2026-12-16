@@ -643,6 +643,10 @@ pub(super) fn evict_if_idle(max_idle: std::time::Duration, now_ms: u64) -> bool 
     super::evict_if_idle(engine_cache(), &LEASE, max_idle, now_ms)
 }
 
+pub(super) fn status(now_ms: u64) -> super::ModelStatus {
+    super::status_of("whisper", engine_cache(), &LEASE, now_ms)
+}
+
 fn load_engine(data_dir: &Path, spec: &WhisperModelSpec) -> Result<WhisperEngine, String> {
     let encoder_path = require_asset(data_dir, spec, ENCODER_FILE)?;
     let decoder_path = require_asset(data_dir, spec, DECODER_FILE)?;

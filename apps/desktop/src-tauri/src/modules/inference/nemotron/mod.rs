@@ -55,6 +55,10 @@ pub(super) fn evict_if_idle(max_idle: std::time::Duration, now_ms: u64) -> bool 
     super::evict_if_idle(engine_cache(), &LEASE, max_idle, now_ms)
 }
 
+pub(super) fn status(now_ms: u64) -> super::ModelStatus {
+    super::status_of("nemotron", engine_cache(), &LEASE, now_ms)
+}
+
 /// CPU in Auto (`accel::Workload::CpuMeasured`), measured on an RTX 4060 Ti with DirectML: the int4
 /// encoder fails to initialise (MatMulNBits, E_INVALIDARG); decoder/joiner run but slower (RTF 0.332
 /// vs 0.257, a copy per token); the fp16 export runs 4x faster and returns empty text for clear

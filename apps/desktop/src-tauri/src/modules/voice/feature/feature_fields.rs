@@ -245,6 +245,7 @@ pub(super) const STT_GROUP: GroupSpec = GroupSpec {
         "asrLanguage",
         "whisperModel",
         "smartTurnEnabled",
+        "adaptiveEndpointing",
         "wakeWordEnabled",
         "wakeWord",
         "wakeWordWindowSeconds",

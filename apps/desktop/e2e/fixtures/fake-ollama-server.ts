@@ -271,6 +271,43 @@ function toolCallFor(
   }
 }
 
+const CATALOG_TOOL = 'tool_catalog'
+
+const toolNameOf = (entry: unknown) => String((entry as { function?: { name?: string } })?.function?.name ?? '')
+
+function isCatalogCall(message: unknown): boolean {
+  const calls = (message as { tool_calls?: unknown[] }).tool_calls
+  return Array.isArray(calls) && calls.length > 0 && calls.every((call) => toolNameOf(call) === CATALOG_TOOL)
+}
+
+/** The conversation as if the `tool_catalog` round trip never happened: the scenarios read the last message. */
+function withoutCatalogSteps(messages: unknown[]): unknown[] {
+  const kept: unknown[] = []
+  let skippingResults = false
+  for (const message of messages) {
+    if (isCatalogCall(message)) skippingResults = true
+    else if (skippingResults && (message as { role?: string }).role === 'tool') continue
+    else skippingResults = false
+    if (!isCatalogCall(message)) kept.push(message)
+  }
+  return kept
+}
+
+/**
+ * Lazy tools (`llm.lazyTools`): a tool the scenario wants but that is only listed in the
+ * `tool_catalog` index gets loaded first, the way a real model does; the next request then calls it.
+ */
+function toolCallWithCatalog(body: Record<string, unknown>, names: string[], turn: string) {
+  const tools = Array.isArray(body.tools) ? body.tools : []
+  const messages = withoutCatalogSteps(Array.isArray(body.messages) ? body.messages : [])
+  const catalog = tools.find((entry) => toolNameOf(entry) === CATALOG_TOOL) as { function?: { description?: string } } | undefined
+  if (!catalog) return toolCallFor({ ...body, messages }, names, turn)
+  const listed = [...(catalog.function?.description ?? '').matchAll(/^- ([a-z0-9_]+):/gm)].map((m) => ({ function: { name: m[1] } }))
+  const call = toolCallFor({ ...body, messages, tools: [...tools, ...listed] }, names, turn)
+  if (!call || tools.some((entry) => toolNameOf(entry) === call.name)) return call
+  return { name: CATALOG_TOOL, args: { action: 'load', names: [call.name] } }
+}
+
 function toolCallChunk(call: { name: string; args: unknown }, model: string): string {
   return JSON.stringify({
     model,
@@ -477,7 +514,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
             ? JSON.stringify(synthesize(format as JsonSchema, 'root', names, funny))
             : null
 
-        const call = structured ? null : toolCallFor(body, names, turn)
+        const call = structured ? null : toolCallWithCatalog(body, names, turn)
         if (call) {
           res.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
           res.write(`${toolCallChunk(call, model)}\n`)

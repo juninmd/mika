@@ -28,7 +28,8 @@ const CHANNELS: &[&str] = &[CH_LIST, CH_SAVE, CH_REMOVE, CH_TEST, CH_OPEN_DIR, C
 
 pub struct McpServersModule;
 
-fn edit_lock() -> &'static tokio::sync::Mutex<()> {
+/// Também guarda a instalação de extensões, que escreve no mesmo `mcp.json`.
+pub(crate) fn edit_lock() -> &'static tokio::sync::Mutex<()> {
     static LOCK: std::sync::OnceLock<tokio::sync::Mutex<()>> = std::sync::OnceLock::new();
     LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
 }

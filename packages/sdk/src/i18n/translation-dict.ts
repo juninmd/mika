@@ -197,6 +197,9 @@ export type TranslationDict = {
   'shell.history.exportJson': string
   'shell.history.exportMd': string
   'shell.history.spokenTitle': string
+  'shell.history.toolsUsed': string
+  'shell.history.toolFailed': string
+  'shell.history.toolNoSummary': string
   'shell.history.liveListening': string
   'shell.history.viewInChat': string
   'shell.history.roleUser': string
@@ -994,6 +997,8 @@ export type TranslationDict = {
   'settings.llm.field.matchUserLanguage.description': string
   'settings.llm.field.enableMonologue.label': string
   'settings.llm.field.enableMonologue.description': string
+  'settings.llm.field.lazyTools.label': string
+  'settings.llm.field.lazyTools.description': string
   'settings.llm.field.enableSummarization.label': string
   'settings.llm.field.enableSummarization.description': string
   'settings.llm.field.enableThinking.label': string
@@ -2288,6 +2293,28 @@ export type TranslationDict = {
   'settings.skills.sourceMcp': string
   'settings.skills.invalid': string
   'settings.skills.loadFailed': string
+  'settings.extensions.title': string
+  'settings.extensions.description': string
+  'settings.extensions.sourceLabel': string
+  'settings.extensions.sourceHelp': string
+  'settings.extensions.read': string
+  'settings.extensions.reading': string
+  'settings.extensions.verified': string
+  'settings.extensions.byline': string
+  'settings.extensions.permissions': string
+  'settings.extensions.contributions': string
+  'settings.extensions.notSupported': string
+  'settings.extensions.needsSecrets': string
+  'settings.extensions.installsOff': string
+  'settings.extensions.install': string
+  'settings.extensions.installing': string
+  'settings.extensions.installed': string
+  'settings.extensions.installedList': string
+  'settings.extensions.servers': string
+  'settings.extensions.remove': string
+  'settings.extensions.removeAria': string
+  'settings.extensions.emptyTitle': string
+  'settings.extensions.emptyHint': string
   'settings.skills.emptyTitle': string
   'settings.skills.emptyHint': string
   'settings.toolsMcp.mcpSection.manage': string
@@ -2700,6 +2727,36 @@ export type TranslationDict = {
   'settings.homologation.embedding.successMessage': string
   'settings.homologation.embedding.errorMessage': string
   'settings.homologation.embedding.requestFailed': string
+  'settings.memoryUsage.title': string
+  'settings.memoryUsage.description': string
+  'settings.memoryUsage.totalLabel': string
+  'settings.memoryUsage.machineLabel': string
+  'settings.memoryUsage.refresh': string
+  'settings.memoryUsage.colProcess': string
+  'settings.memoryUsage.colKind': string
+  'settings.memoryUsage.colMemory': string
+  'settings.memoryUsage.kindBackend': string
+  'settings.memoryUsage.kindWebviewRenderer': string
+  'settings.memoryUsage.kindWebviewGpu': string
+  'settings.memoryUsage.kindWebviewUtility': string
+  'settings.memoryUsage.kindWebviewManager': string
+  'settings.memoryUsage.kindWebviewOther': string
+  'settings.memoryUsage.kindChild': string
+  'settings.memoryUsage.modelsTitle': string
+  'settings.memoryUsage.modelsDescription': string
+  'settings.memoryUsage.modelLoaded': string
+  'settings.memoryUsage.modelUnloaded': string
+  'settings.memoryUsage.modelIdle': string
+  'settings.memoryUsage.unloadAfter': string
+  'settings.memoryUsage.unloadNever': string
+  'settings.memoryUsage.loadError': string
+  'settings.memoryUsage.modelWhisper': string
+  'settings.memoryUsage.modelNemotron': string
+  'settings.memoryUsage.modelParakeet': string
+  'settings.memoryUsage.modelEmbedder': string
+  'settings.memoryUsage.modelSupertonic': string
+  'settings.memoryUsage.modelVad': string
+  'settings.memoryUsage.modelSmartTurn': string
   'settings.homologation.embedding.title': string
   'settings.homologation.embedding.description': string
   'settings.homologation.embedding.inputLabel': string
@@ -3003,6 +3060,8 @@ export type TranslationDict = {
   'settings.voiceStt.field.vadIgnoreTyping': string
   'settings.voiceStt.field.smartTurnEnabled.label': string
   'settings.voiceStt.field.smartTurnEnabled.helperText': string
+  'settings.voiceStt.field.adaptiveEndpointing.label': string
+  'settings.voiceStt.field.adaptiveEndpointing.helperText': string
   'settings.voiceStt.calibration.silenceHint': string
   'settings.voiceStt.calibration.zoneSilence': string
   'settings.voiceStt.calibration.zoneSpeech': string
@@ -3023,6 +3082,8 @@ export type TranslationDict = {
   'settings.shortcuts.muteSpeech.description': string
   'settings.shortcuts.visionScreenshot.label': string
   'settings.shortcuts.visionScreenshot.description': string
+  'settings.shortcuts.pauseSenses.label': string
+  'settings.shortcuts.pauseSenses.description': string
   'settings.shortcuts.windowMic.label': string
   'settings.shortcuts.windowMic.description': string
   'settings.shortcuts.palette.label': string

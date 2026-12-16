@@ -76,6 +76,7 @@ mod rolling_summary;
 mod send;
 mod session_adoption;
 mod turn_error;
+mod turn_tools;
 // `pub(crate)`, não privado: `turns::abort_turn` é o hook que `modules/voice/vad_audio.rs` chama
 // de FORA deste módulo quando o barge-in dispara — ver o cabeçalho de `turns.rs`.
 pub(crate) mod turns;

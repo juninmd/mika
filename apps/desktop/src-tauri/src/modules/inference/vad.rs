@@ -109,6 +109,10 @@ fn zeroed_context() -> Vec<f32> {
 /// pede `&mut self`) fica serializada pelo `Mutex` por trás do `Arc`.
 static SHARED_SESSION: OnceCell<Arc<AsyncMutex<Session>>> = OnceCell::const_new();
 
+pub(super) fn status() -> super::ModelStatus {
+    super::ModelStatus { id: "vad", loaded: SHARED_SESSION.initialized(), idle_secs: None }
+}
+
 async fn shared_session(model_path: &Path) -> anyhow::Result<Arc<AsyncMutex<Session>>> {
     let path = model_path.to_path_buf();
     let session = SHARED_SESSION

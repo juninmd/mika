@@ -32,7 +32,7 @@
 //!   cabeçalho de `session_accumulator.rs` para o porquê.
 //! - **`SessionMemoryAccumulator` — RESOLVIDO em rodada posterior.** [`super::listener`] agora
 //!   alimenta [`super::session_accumulator::accumulator`] a cada turno fechado
-//!   (`session_accumulator::local_extract`, a metade REGEX de `localExtract`); a injeção no prompt
+//!   (`session_extract::local_extract`, a metade REGEX de `localExtract`); a injeção no prompt
 //!   mora em `persona::compose_system_prompt` (fora deste diretório, mesmo lugar que as metas).
 //! - **`applyGamingInfo`/`getGamingContext`**. Depende de `extractContext` (linha acima).
 

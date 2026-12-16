@@ -104,7 +104,7 @@ impl HistoryStore {
         inner.messages = messages;
         inner.session_id = Some(session_id);
         if let Some((summary, summarized_through)) = rolling {
-            inner.rolling_summary = Some(summary);
+            inner.rolling_summary = Some(super::rolling_summary::clean_summary(&summary));
             inner.summarized_through = summarized_through;
         }
         inner.db = Some(db);
@@ -671,6 +671,21 @@ mod tests {
             store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
             assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("resumo persistido"));
         }
+    }
+
+    /// Print do usuário 2026-12-16: um resumo salvo com `<|THINKING|>` vazado aparecia no painel
+    /// e voltava ao prompt; restaurar do disco já devolve o resumo limpo.
+    #[test]
+    fn a_persisted_summary_with_a_leaked_emotion_tag_is_restored_clean() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let db = ChatDb::open(&path).unwrap();
+        let session_id = db.current_session_id().unwrap();
+        db.set_rolling_summary(&session_id, "<|THINKING|> O usuário pediu uma piada.", 0, 1).unwrap();
+
+        let store = HistoryStore::new();
+        store.attach_for_test(db).unwrap();
+        assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("O usuário pediu uma piada."));
     }
 
     /// Limpar a conversa tem de limpar o resumo dela: o resumo descreve mensagens que o usuário

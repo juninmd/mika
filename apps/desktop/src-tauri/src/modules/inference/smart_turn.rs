@@ -111,6 +111,11 @@ pub fn prepare_features(samples_16k: &[f32]) -> Vec<f32> {
 /// chamada concorrente encontra o `Arc` pronto em vez de abrir um segundo `Session` do mesmo file.
 static SESSION: Mutex<Option<Arc<Mutex<Session>>>> = Mutex::new(None);
 
+pub(super) fn status() -> super::ModelStatus {
+    let loaded = SESSION.try_lock().map_or(true, |guard| guard.is_some());
+    super::ModelStatus { id: "smart-turn", loaded, idle_secs: None }
+}
+
 /// Classificador carregado. `completion_probability` é síncrono (como `Session::run`): quem chama de
 /// uma task async deve rodar dentro de `spawn_blocking`, o mesmo contrato de `whisper.rs`.
 pub struct SmartTurn {

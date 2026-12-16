@@ -22,6 +22,7 @@ interface UseSpeechRecognitionOptions {
   vadSilenceMs?: number
   vadEndpointingEnabled?: boolean
   smartTurnEnabled?: boolean
+  adaptiveEndpointing?: boolean
 
   offlineMode?: boolean
   /** Stream partial transcripts to the live-transcript bus while the user speaks. */
@@ -41,6 +42,7 @@ export function useSpeechRecognition({
   vadSilenceMs,
   vadEndpointingEnabled,
   smartTurnEnabled,
+  adaptiveEndpointing,
   offlineMode = false,
   livePartials = false,
   onTranscript,
@@ -66,6 +68,7 @@ export function useSpeechRecognition({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
     offlineMode,
     livePartials,
   })
@@ -77,6 +80,7 @@ export function useSpeechRecognition({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
     offlineMode,
     livePartials,
   }
@@ -135,6 +139,7 @@ export function useSpeechRecognition({
       vadSilenceMs: captureVadSilenceMs,
       vadEndpointingEnabled: captureVadEndpointingEnabled,
       smartTurnEnabled: captureSmartTurnEnabled,
+      adaptiveEndpointing: captureAdaptiveEndpointing,
       livePartials: capturePartials,
     } = optionsRef.current
     const prefersBrowser = provider === 'browser'
@@ -160,6 +165,7 @@ export function useSpeechRecognition({
           vadSilenceMs: captureVadSilenceMs,
           vadEndpointingEnabled: captureVadEndpointingEnabled,
           smartTurnEnabled: captureSmartTurnEnabled,
+          adaptiveEndpointing: captureAdaptiveEndpointing,
           asrProvider: provider,
           livePartials: capturePartials,
         }) === true

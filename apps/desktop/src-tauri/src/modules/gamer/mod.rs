@@ -110,6 +110,8 @@ pub mod known_games;
 /// que ele conserta (teste que passa ou falha conforme Ollama esteja rodando na máquina).
 #[cfg(test)]
 mod llm_dead_port;
+#[cfg(test)]
+mod minigame_csp_tests;
 pub mod minigame_jokenpo;
 pub mod minigame_pong;
 pub mod minigame_pong_script;

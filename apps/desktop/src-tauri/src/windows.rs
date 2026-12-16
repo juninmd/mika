@@ -11,11 +11,14 @@ pub const WIZARD: &str = "wizard";
 /// Título literal de `create_settings`/`create_wizard` — única fonte de verdade, consultada por
 /// `vision::capture_gate` para nunca capturar/analisar a PRÓPRIA UI da Mika (WP9 item 3: "se a
 /// janela de configurações da Mika está em primeiro plano, ela deve ser excluída da captura"). O
-/// avatar (`create_main`) não entra aqui: nasce sem `.title()` (janela sem moldura), então não tem
-/// como uma sonda de SO reportar um título próprio para ele — e não expõe nada sensível como
-/// Configurações/Onboarding (chaves de API) expõem.
+/// avatar (`create_main`) não entra aqui: não expõe nada sensível como Configurações/Onboarding
+/// (chaves de API) expõem.
 pub const SETTINGS_TITLE: &str = "Mika — Settings";
 pub const WIZARD_TITLE: &str = "Mika — Onboarding";
+/// Janela sem `.title()` herda o padrão do Tauri, "Tauri App", e é isso que a barra de tarefas e o
+/// Alt+Tab mostram — vale até para a janela sem moldura do avatar.
+const APP_TITLE: &str = "Mika";
+const AGENT_CURSOR_TITLE: &str = "Mika cursor";
 
 /// `true` só para os títulos exatos acima — nome de processo (`owner`) não serve para esta checagem
 /// porque o executável muda de nome entre dev (`mika-desktop.exe`, `Cargo.toml`) e release
@@ -168,6 +171,7 @@ fn runtime_shim() -> String {
 /// Nasce escondida — quem revela é o `ready-to-show`, ou o wizard ao fechar.
 pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window = WebviewWindowBuilder::new(app, MAIN, page(MAIN, "index.html"))
+        .title(APP_TITLE)
         .initialization_script(&runtime_shim())
         .on_navigation(navigation_guard())
         .on_new_window(deny_new_window)
@@ -314,6 +318,7 @@ pub const AGENT_CURSOR: &str = "agent-cursor";
 /// the `computer` tool is acting. Static page (`public/agent-cursor.html`), no script.
 pub fn create_agent_cursor(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window = WebviewWindowBuilder::new(app, AGENT_CURSOR, page(AGENT_CURSOR, "agent-cursor.html"))
+        .title(AGENT_CURSOR_TITLE)
         .on_navigation(navigation_guard())
         .on_new_window(deny_new_window)
         .inner_size(44.0, 44.0)
@@ -479,5 +484,7 @@ mod tests {
         assert_eq!(builders, 5, "o número de janelas mudou — confira cada uma");
         assert_eq!(production.matches(".on_navigation(navigation_guard())").count(), builders);
         assert_eq!(production.matches(".on_new_window(deny_new_window)").count(), builders);
+        // Sem título a janela aparece como "Tauri App" na barra de tarefas e no Alt+Tab.
+        assert_eq!(production.matches("\n        .title(").count(), builders);
     }
 }

@@ -159,6 +159,7 @@ export function PersonCatalogCRUDPanel() {
             mergeTarget={mergeTarget}
             t={t}
             onSelect={handleCardSelect}
+            rpc={api.rpc}
           />
         </div>
       </GlassSection>

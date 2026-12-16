@@ -14,7 +14,7 @@
     "macOSPrivateApi": true,
     "windows": [],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost http://mika-live2d.localhost mika-live2d:; media-src 'self' data: blob: asset: http://asset.localhost https://storage.googleapis.com; connect-src 'self' ipc: http://ipc.localhost http://mika-live2d.localhost mika-live2d:; font-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+      "csp": "default-src 'self'; script-src 'self' 'sha256-Rzsk30PYOHYCh5vrwkvXJwHKa/PCP//hiLJKOH319FI=' 'sha256-qxVvPSnuXA22uzrIPPe2t84iE1INRFLGJuXFxXTDPkA=' 'sha256-B+rPUmccs98VD+bARZOcSea8+OJG3Ela3zkTDdtUFss='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost http://mika-live2d.localhost mika-live2d:; media-src 'self' data: blob: asset: http://asset.localhost https://storage.googleapis.com; connect-src 'self' ipc: http://ipc.localhost http://mika-live2d.localhost mika-live2d:; font-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
       "assetProtocol": {
         "enable": true,
         "scope": []

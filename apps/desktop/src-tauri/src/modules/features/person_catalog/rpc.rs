@@ -344,7 +344,7 @@ pub(crate) fn register(app: &tauri::AppHandle) -> Result<(), String> {
     let store = super::catalog_store(app)?;
     register_with_store(store);
     let config = crate::state::config_store(app)?;
-    let image = Arc::new(super::image::ImageHandler { store: config });
+    let image = Arc::new(super::image::ImageHandler { store: config, faces: store.faces_dir() });
     crate::modules::plugins::rpc::registry().register("mika.person-catalog", "person_catalog_image", image);
     Ok(())
 }

@@ -62,6 +62,7 @@ export const VOICE_COMPONENT_HANDLED_FIELDS = {
     'voice.vadEndpointingEnabled',
     'voice.vadSilenceMs',
     'voice.smartTurnEnabled',
+    'voice.adaptiveEndpointing',
     'voice.wakeWordEnabled',
     'voice.wakeWord',
     'voice.wakeWordWindowSeconds',

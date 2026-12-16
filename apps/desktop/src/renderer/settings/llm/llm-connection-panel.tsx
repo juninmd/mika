@@ -52,6 +52,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
   const maxToolSteps = pick(props.maxToolSteps, () => configNum(rawCfg, 'llm.maxToolSteps', 15))
   const contextWindow = pick(props.contextWindow, () => configNum(rawCfg, 'llm.contextWindow', 32768))
   const enableMonologue = pick(props.enableMonologue, () => configBool(rawCfg, 'llm.enableMonologue'))
+  const lazyTools = pick(props.lazyTools, () => configBool(rawCfg, 'llm.lazyTools', true))
   const enableSummarization = pick(props.enableSummarization, () => configBool(rawCfg, 'llm.enableSummarization', true))
   const matchUserLanguage = pick(props.matchUserLanguage, () => configBool(rawCfg, 'llm.matchUserLanguage', true))
   const enableThinking = pick(props.enableThinking, () => configBool(rawCfg, 'llm.enableThinking'))
@@ -172,6 +173,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
           t={t}
           limits={limits}
           enableMonologue={enableMonologue}
+          lazyTools={lazyTools}
           enableSummarization={enableSummarization}
           matchUserLanguage={matchUserLanguage}
           enableThinking={enableThinking}

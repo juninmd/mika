@@ -5,7 +5,7 @@ import { isDuplicateOfRecentInterruption, type RecentInterruption } from '../lib
 import { rendererLog } from '../lib/renderer-logger'
 import { decideSpokenTurn } from '../lib/speech-turn'
 import { decideWake } from '../lib/wake-word'
-import { isFatalSpeechError, speechErrorMessageKey } from './shell-commands'
+import { isFatalSpeechError, speechErrorNotice } from './shell-commands'
 import { useSpeechRecognition } from './useSpeechRecognition'
 
 type NotifyFn = (type: 'info' | 'success' | 'warning' | 'error', message: string, title?: string) => void
@@ -30,6 +30,7 @@ type Params = {
   vadEndpointingEnabled: boolean
   wake: { enabled: boolean; word: string; windowSeconds: number }
   smartTurnEnabled: boolean
+  adaptiveEndpointing: boolean
   offlineMode: boolean
   micEnabled: boolean
   setMicEnabled: (v: boolean | ((prev: boolean) => boolean)) => void
@@ -53,6 +54,7 @@ export function useShellVoice({
   vadEndpointingEnabled,
   wake,
   smartTurnEnabled,
+  adaptiveEndpointing,
   offlineMode,
   micEnabled,
   setMicEnabled,
@@ -166,6 +168,7 @@ export function useShellVoice({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
     offlineMode,
     livePartials: true,
     onTranscript: (text, meta) => {
@@ -193,9 +196,8 @@ export function useShellVoice({
         })
     },
     onError: (error) => {
-      const key = speechErrorMessageKey(error)
-      const message = key ? t(key) : `${t('shell.composer.micError')} ${error}`
-      addNotification('error', message, t('shell.neuralWheel.notice.microphone'))
+      const message = speechErrorNotice(error)
+      if (message) addNotification('error', message, t('shell.neuralWheel.notice.microphone'))
 
       if (isFatalSpeechError(error)) setMicEnabled(false)
     },
@@ -238,6 +240,7 @@ export function useShellVoice({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
   ])
 
   return { vadIsSpeaking, setSpeechPaused }

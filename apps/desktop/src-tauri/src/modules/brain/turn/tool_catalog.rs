@@ -1,0 +1,180 @@
+//! Ferramentas sob demanda (`llm.lazyTools`): em vez do catálogo inteiro (nativas + MCP) em todo
+//! request, o modelo recebe um núcleo fixo e a tool `tool_catalog`, cuja descrição é o ÍNDICE das
+//! demais (nome + primeira frase). Quando precisa de uma delas, chama `tool_catalog` com
+//! `action: "load"` e a definição completa entra no passo seguinte do mesmo turno.
+//!
+//! Cada servidor MCP novo somava o schema inteiro em todo turno, até em "oi, tudo bem?". O índice
+//! custa uma linha por tool; o schema só entra quando a conversa pede.
+
+use std::collections::BTreeSet;
+
+use rig_core::completion::ToolDefinition;
+use rig_core::message::ToolName;
+use serde_json::{json, Value};
+
+pub(crate) const CATALOG_TOOL: &str = "tool_catalog";
+
+/// Sempre oferecidas: as que a conversa comum usa (memória, humor, avatar, lembrete, olhar a tela).
+const CORE_TOOLS: [&str; 10] = ["avatar", "match_effect", "memory", "memory_console", "mood", "reminder", "skill", "user_profile", "vision_capture", "voice"];
+
+const SUMMARY_MAX_CHARS: usize = 90;
+
+/// O catálogo de UM turno. Sem a tool `tool_catalog` na oferta, tudo fica ativo (modo antigo).
+pub(crate) struct LazyCatalog {
+    all: Vec<ToolDefinition>,
+    loaded: BTreeSet<String>,
+    lazy: bool,
+}
+
+impl LazyCatalog {
+    pub(crate) fn new(offered: Vec<ToolDefinition>) -> Self {
+        let lazy = offered.iter().any(|tool| tool.name.as_str() == CATALOG_TOOL);
+        Self { all: offered, loaded: BTreeSet::new(), lazy }
+    }
+
+    /// O que vai ao provedor neste passo: núcleo + carregadas + o próprio catálogo.
+    pub(crate) fn active(&self) -> Vec<ToolDefinition> {
+        if !self.lazy {
+            return self.all.clone();
+        }
+        self.all.iter().filter(|tool| self.is_active(tool.name.as_str())).cloned().collect()
+    }
+
+    fn is_active(&self, name: &str) -> bool {
+        name == CATALOG_TOOL || CORE_TOOLS.contains(&name) || self.loaded.contains(name)
+    }
+
+    /// Resposta de `tool_catalog`: `load` ativa as tools pedidas que existem; `search` filtra o índice.
+    pub(crate) fn handle(&mut self, args: &Value) -> Value {
+        let names: Vec<&str> = args.get("names").and_then(Value::as_array).map(|items| items.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+        match args.get("action").and_then(Value::as_str) {
+            Some("load") => self.load(&names),
+            Some("search") => json!({ "success": true, "tools": self.search(args.get("query").and_then(Value::as_str).unwrap_or_default()) }),
+            _ => json!({ "success": false, "error": "action must be \"load\" or \"search\"" }),
+        }
+    }
+
+    fn load(&mut self, names: &[&str]) -> Value {
+        let known: Vec<String> = names.iter().filter(|name| self.deferred().any(|tool| tool.name.as_str() == **name)).map(|name| name.to_string()).collect();
+        let unknown: Vec<&str> = names.iter().filter(|name| !known.iter().any(|k| k == *name) && !self.is_active(name)).copied().collect();
+        self.loaded.extend(known.iter().cloned());
+        json!({ "success": !known.is_empty() || unknown.is_empty(), "loaded": known, "unknown": unknown, "note": "loaded tools are callable from your next step" })
+    }
+
+    fn search(&self, query: &str) -> Vec<Value> {
+        let query = query.to_lowercase();
+        self.deferred()
+            .filter(|tool| query.is_empty() || tool.name.as_str().contains(&query) || tool.description.to_lowercase().contains(&query))
+            .map(|tool| json!({ "name": tool.name.as_str(), "summary": summary(&tool.description) }))
+            .collect()
+    }
+
+    fn deferred(&self) -> impl Iterator<Item = &ToolDefinition> {
+        self.all.iter().filter(|tool| !self.is_active(tool.name.as_str()))
+    }
+}
+
+/// O catálogo completo vira núcleo + `tool_catalog` com o índice do resto. Sem nada a adiar
+/// (todas no núcleo), devolve a lista como está: a tool extra só custaria tokens.
+pub(crate) fn with_catalog(all: Vec<ToolDefinition>) -> Vec<ToolDefinition> {
+    let index: Vec<String> = all.iter().filter(|tool| !CORE_TOOLS.contains(&tool.name.as_str())).map(|tool| format!("- {}: {}", tool.name.as_str(), summary(&tool.description))).collect();
+    if index.is_empty() {
+        return all;
+    }
+    let Ok(name) = ToolName::new(CATALOG_TOOL.to_string()) else { return all };
+    let description = format!(
+        "More tools exist than are loaded. Before using one listed below, call this with action \"load\" and its names; it becomes callable in your next step. Use action \"search\" with a query when unsure.\n{}",
+        index.join("\n")
+    );
+    let schema = json!({
+        "type": "object",
+        "properties": {
+            "action": { "type": "string", "enum": ["load", "search"] },
+            "names": { "type": "array", "items": { "type": "string" }, "description": "Tool names to load" },
+            "query": { "type": "string", "description": "Words to search in tool names and descriptions" }
+        },
+        "required": ["action"]
+    });
+    let mut tools = all;
+    tools.push(ToolDefinition::new(name, description, schema));
+    tools
+}
+
+/// Primeira frase da descrição, cortada: o índice não pode crescer como o catálogo que substitui.
+fn summary(description: &str) -> String {
+    let first = description.split(['\n', '.']).find(|part| !part.trim().is_empty()).unwrap_or_default().trim();
+    match first.char_indices().nth(SUMMARY_MAX_CHARS) {
+        Some((cut, _)) => format!("{}…", &first[..cut]),
+        None => first.to_string(),
+    }
+}
+
+/// Tamanho do que vai ao provedor (nome + descrição + schema): o log de cada turno compara modos.
+pub(crate) fn offered_chars(tools: &[ToolDefinition]) -> usize {
+    tools.iter().map(|tool| tool.name.as_str().len() + tool.description.len() + tool.parameters.to_string().len()).sum()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tool(name: &str, description: &str) -> ToolDefinition {
+        ToolDefinition::new(ToolName::new(name.to_string()).unwrap(), description.to_string(), json!({ "type": "object", "properties": { "q": { "type": "string", "description": "x".repeat(400) } } }))
+    }
+
+    fn catalog() -> Vec<ToolDefinition> {
+        vec![tool("memory", "Search memories."), tool("steam", "Steam library. Owned games and hours."), tool("mcp_github_search", "Search GitHub issues.")]
+    }
+
+    fn names(tools: &[ToolDefinition]) -> Vec<String> {
+        tools.iter().map(|t| t.name.as_str().to_string()).collect()
+    }
+
+    #[test]
+    fn a_plain_turn_sends_the_core_and_an_index_instead_of_every_schema() {
+        let lazy = LazyCatalog::new(with_catalog(catalog()));
+        let active = lazy.active();
+        assert_eq!(names(&active), vec!["memory", CATALOG_TOOL]);
+        let index = &active[1].description;
+        assert!(index.contains("- steam: Steam library") && index.contains("- mcp_github_search: Search GitHub issues"), "{index}");
+        assert!(offered_chars(&active) < offered_chars(&catalog()), "o modo sob demanda tem de mandar menos que o catálogo inteiro");
+    }
+
+    #[test]
+    fn a_loaded_tool_is_offered_from_the_next_step_on() {
+        let mut lazy = LazyCatalog::new(with_catalog(catalog()));
+        let result = lazy.handle(&json!({ "action": "load", "names": ["steam", "nao_existe"] }));
+        assert_eq!(result["loaded"], json!(["steam"]));
+        assert_eq!(result["unknown"], json!(["nao_existe"]));
+        assert_eq!(names(&lazy.active()), vec!["memory", "steam", CATALOG_TOOL]);
+    }
+
+    #[test]
+    fn search_finds_deferred_tools_by_description_words() {
+        let mut lazy = LazyCatalog::new(with_catalog(catalog()));
+        let found = lazy.handle(&json!({ "action": "search", "query": "github" }));
+        assert_eq!(found["tools"], json!([{ "name": "mcp_github_search", "summary": "Search GitHub issues" }]));
+    }
+
+    #[test]
+    fn without_the_catalog_tool_every_tool_stays_active() {
+        let full = LazyCatalog::new(catalog());
+        assert_eq!(names(&full.active()), names(&catalog()));
+    }
+
+    #[test]
+    fn nothing_to_defer_means_no_extra_catalog_tool() {
+        assert_eq!(names(&with_catalog(vec![tool("memory", "Search memories.")])), vec!["memory"]);
+    }
+
+    #[test]
+    fn a_bad_action_is_an_error_the_model_can_read() {
+        let mut lazy = LazyCatalog::new(with_catalog(catalog()));
+        assert_eq!(lazy.handle(&json!({ "action": "run" }))["success"], json!(false));
+    }
+
+    #[test]
+    fn the_catalog_tool_name_is_tool_catalog() {
+        assert_eq!(CATALOG_TOOL, "tool_catalog");
+    }
+}

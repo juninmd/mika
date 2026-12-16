@@ -156,6 +156,10 @@ fn llm() -> Namespace {
                 FieldUi::new("settings.llm.field.matchUserLanguage.label")
                     .described("settings.llm.field.matchUserLanguage.description"),
             ),
+            // `brain/turn/tool_catalog.rs`: núcleo + índice em vez do catálogo inteiro em todo request.
+            boolean("lazyTools", true).with_ui(
+                FieldUi::new("settings.llm.field.lazyTools.label").described("settings.llm.field.lazyTools.description"),
+            ),
             boolean("enableMonologue", false).with_ui(
                 FieldUi::new("settings.llm.field.enableMonologue.label")
                     .described("settings.llm.field.enableMonologue.description"),

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { DESKTOP_SEND_CHANNELS, DESKTOP_SHELL_CHANNELS } from './desktop-ipc-channels'
 import { desktopPluginViewRequestSchema, emptyPayloadSchema, voidResponseSchema } from './desktop-ipc-core-schemas'
+import { DESKTOP_EXTENSIONS_ROUTES } from './desktop-ipc-extensions-schemas'
 import { DESKTOP_INTEGRATIONS_ROUTES } from './desktop-ipc-integrations-schemas'
 import { DESKTOP_MCP_ROUTES } from './desktop-ipc-mcp-schemas'
 import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
@@ -16,10 +17,19 @@ export {
   DESKTOP_SHELL_CHANNELS,
 } from './desktop-ipc-channels'
 export {
+  type DesktopMemoryUsage,
   desktopPluginViewRequestSchema,
   type InferenceAcceleration,
   type PowerProfileState,
 } from './desktop-ipc-core-schemas'
+export type {
+  ExtensionContribution,
+  ExtensionsInspectResponse,
+  ExtensionsInstallResponse,
+  ExtensionsListResponse,
+  ExtensionsRemoveResponse,
+  InstalledExtension,
+} from './desktop-ipc-extensions-schemas'
 export type {
   AcpAgent,
   IntegrationsRequest,
@@ -67,6 +77,7 @@ export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_MCP_ROUTES,
   ...DESKTOP_SKILLS_ROUTES,
   ...DESKTOP_INTEGRATIONS_ROUTES,
+  ...DESKTOP_EXTENSIONS_ROUTES,
 } as const
 
 export const DESKTOP_SHELL_INVOKE_ROUTES = {
