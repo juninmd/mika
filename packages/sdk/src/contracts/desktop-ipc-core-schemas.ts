@@ -39,6 +39,8 @@ export const desktopHealthSchema = z.object({
   updateChannel: z.enum(['steam', 'direct']),
   bootstrap: desktopBootstrapStatusSchema,
   capabilities: desktopCapabilitiesSchema,
+  /** Mic e tela pausados (bandeja ou Ctrl+Shift+F9); o HUD lê no boot, o evento só chega na troca. */
+  sensesPaused: z.boolean().optional(),
 })
 
 /** Ids e motivos espelham `Model::id`/`Reason::as_str` (Rust `modules/inference/accel.rs`, que lê este arquivo). */

@@ -289,6 +289,53 @@ describe('startMediaRecorderTranscription', () => {
       session.stop()
     })
 
+    // Fim de fala adaptativo: a transcrição antecipada (a 1/3 do hangover) já diz se a frase acabou.
+    it('frase terminada responde em ~0,5 s em vez de esperar o hangover de 1,2 s', async () => {
+      transcribeAudio.mockResolvedValue({ success: true, data: { text: 'Qual a fraqueza do chefe?' } })
+      const onTranscript = vi.fn()
+      const session = await startMediaRecorderTranscription({ lang: 'pt-BR', vadSilenceMs: 1200, onTranscript })
+      await vi.waitFor(() => expect(workletPort).not.toBeNull())
+      await silence(50)
+      await speak(200)
+      await silence(600)
+
+      expect(onTranscript).toHaveBeenCalledWith('Qual a fraqueza do chefe?', expect.anything())
+      expect(transcribeAudio).toHaveBeenCalledTimes(1)
+      session.stop()
+    })
+
+    it('frase cortada ("pensando que") espera o hangover inteiro', async () => {
+      transcribeAudio.mockResolvedValue({ success: true, data: { text: 'Então eu tava pensando que' } })
+      const onTranscript = vi.fn()
+      const session = await startMediaRecorderTranscription({ lang: 'pt-BR', vadSilenceMs: 1200, onTranscript })
+      await vi.waitFor(() => expect(workletPort).not.toBeNull())
+      await silence(50)
+      await speak(200)
+      await silence(600)
+      expect(onTranscript).not.toHaveBeenCalled()
+
+      await silence(700)
+      expect(onTranscript).toHaveBeenCalledTimes(1)
+      session.stop()
+    })
+
+    it('desligado, a frase terminada também espera o hangover', async () => {
+      transcribeAudio.mockResolvedValue({ success: true, data: { text: 'Qual a fraqueza do chefe?' } })
+      const onTranscript = vi.fn()
+      const session = await startMediaRecorderTranscription({
+        lang: 'pt-BR',
+        vadSilenceMs: 1200,
+        adaptiveEndpointing: false,
+        onTranscript,
+      })
+      await vi.waitFor(() => expect(workletPort).not.toBeNull())
+      await silence(50)
+      await speak(200)
+      await silence(600)
+      expect(onTranscript).not.toHaveBeenCalled()
+      session.stop()
+    })
+
     // The open chat shows the sentence growing while it is spoken, then hands over to the real turn.
     it('streams partials to the open chat and clears them once the turn is delivered', async () => {
       transcribeAudio

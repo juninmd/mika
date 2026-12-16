@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ADAPTIVE_MIN_SILENCE_MS,
   decideEndOfTurn,
   type EndOfTurnCheck,
   lastSmartTurnWindow,
@@ -114,5 +115,32 @@ describe('lastSmartTurnWindow — só os últimos 8 s de PCM16', () => {
   it('áudio curto passa inteiro', () => {
     const pcm = Uint8Array.from([1, 2, 3, 4])
     expect(lastSmartTurnWindow(pcm)).toBe(pcm)
+  })
+})
+
+describe('decideEndOfTurn — fim de fala adaptativo', () => {
+  it('frase terminada fecha o turno sem esperar a janela inteira', () => {
+    expect(decide({ smartTurnEnabled: false, silentForMs: ADAPTIVE_MIN_SILENCE_MS, earlyComplete: true })).toBe(
+      'finish',
+    )
+  })
+
+  it('nunca fecha antes do piso, mesmo com a frase terminada', () => {
+    expect(decide({ smartTurnEnabled: false, silentForMs: ADAPTIVE_MIN_SILENCE_MS - 1, earlyComplete: true })).toBe(
+      'wait',
+    )
+  })
+
+  it('frase cortada espera o hangover configurado', () => {
+    expect(decide({ smartTurnEnabled: false, silentForMs: 700, earlyComplete: false })).toBe('wait')
+    expect(decide({ smartTurnEnabled: false, silentForMs: HANGOVER, earlyComplete: false })).toBe('finish')
+  })
+
+  it('com o endpointing desligado, só o teto de 45 s encerra', () => {
+    expect(decide({ endpointingEnabled: false, silentForMs: 5_000, earlyComplete: true })).toBe('wait')
+  })
+
+  it('não atropela um Smart Turn que disse "incompleto"', () => {
+    expect(decide({ silentForMs: 600, earlyComplete: true, check: incomplete })).toBe('wait')
   })
 })

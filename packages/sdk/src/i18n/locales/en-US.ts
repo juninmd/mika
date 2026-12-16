@@ -177,6 +177,9 @@ export const enUS: TranslationDict = {
   'shell.history.exportJson': 'Export JSON',
   'shell.history.exportMd': 'Export Markdown',
   'shell.history.spokenTitle': 'Spoken out loud',
+  'shell.history.toolsUsed': 'What she did to answer',
+  'shell.history.toolFailed': 'failed',
+  'shell.history.toolNoSummary': 'No result details.',
   'shell.history.liveListening': 'Listening…',
   'shell.history.viewInChat': 'View in chat',
   'shell.history.roleUser': 'You',
@@ -1053,6 +1056,9 @@ export const enUS: TranslationDict = {
   'settings.llm.field.enableMonologue.label': 'Internal Monologue',
   'settings.llm.field.enableMonologue.description':
     'Generates a hidden internal thought before each response, improving context awareness. Adds an extra LLM call per message.',
+  'settings.llm.field.lazyTools.label': 'Tools on demand',
+  'settings.llm.field.lazyTools.description':
+    'Each request carries only the basic tools plus a short list of the others; she loads the rest when needed. Fewer tokens and faster replies, especially with many MCP servers.',
   'settings.llm.field.enableSummarization.label': 'Context Summarization',
   'settings.llm.field.enableSummarization.description':
     'Automatically summarizes old conversation history to save context and tokens in long chats.',
@@ -1753,6 +1759,9 @@ export const enUS: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': 'Smart end of turn (Smart Turn)',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     'Before ending your speech at a pause, a local model (Smart Turn v3, ~8.7 MB, downloaded the first time) checks whether the sentence is finished. If it sounds incomplete, Mika waits up to 3 s.',
+  'settings.voiceStt.field.adaptiveEndpointing.label': 'Adaptive end of speech',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    'When the sentence is clearly finished (a question or a full stop), she answers in about half a second. A sentence cut off midway still waits for the silence set below.',
   'settings.voiceStt.field.groqApiKey.label': 'Groq API Key',
   'settings.voiceStt.field.openaiApiKey.label': 'OpenAI API Key',
   'settings.voiceStt.panel.testing': 'Testing...',
@@ -2479,6 +2488,30 @@ export const enUS: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': 'Invalid',
   'settings.skills.loadFailed': "Couldn't read the skills right now.",
+  'settings.extensions.title': 'Community extensions',
+  'settings.extensions.description':
+    'Paste a GitHub repository with a mika-extension.json. Mika shows what it asks for before installing and downloads exactly the commit you saw.',
+  'settings.extensions.sourceLabel': 'Repository',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': 'Read manifest',
+  'settings.extensions.reading': 'Reading…',
+  'settings.extensions.verified': 'Checksummed files',
+  'settings.extensions.byline': 'by {{author}} · {{license}}',
+  'settings.extensions.permissions': 'Asks for:',
+  'settings.extensions.contributions': 'Contributions',
+  'settings.extensions.notSupported': 'Not supported yet',
+  'settings.extensions.needsSecrets': 'After installing, fill in {{keys}} on the server.',
+  'settings.extensions.installsOff':
+    'Servers are added switched off: turn each one on in the server list after checking its command.',
+  'settings.extensions.install': 'Install selected',
+  'settings.extensions.installing': 'Installing…',
+  'settings.extensions.installed': 'Installed. Servers added (off): {{names}}',
+  'settings.extensions.installedList': 'Installed extensions',
+  'settings.extensions.servers': 'Servers: {{names}}',
+  'settings.extensions.remove': 'Remove',
+  'settings.extensions.removeAria': 'Remove extension {{name}}',
+  'settings.extensions.emptyTitle': 'No extensions installed',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': 'No skills yet',
   'settings.skills.emptyHint':
     'Create a folder with a SKILL.md (name and description in the header) or connect an MCP server that offers prompts.',
@@ -3317,6 +3350,9 @@ export const enUS: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': 'Look at the screen now',
   'settings.shortcuts.visionScreenshot.description':
     'Captures and comments on the screen (needs Vision and the capture permission).',
+  'settings.shortcuts.pauseSenses.label': 'Pause mic and screen',
+  'settings.shortcuts.pauseSenses.description':
+    'Panic key: she stops listening and watching the screen at once; press again to resume. Same as the tray item.',
   'settings.shortcuts.windowMic.label': 'Toggle microphone',
   'settings.shortcuts.windowMic.description': 'Local shortcut; F9 does the same from any app.',
   'settings.shortcuts.palette.label': 'Command palette',

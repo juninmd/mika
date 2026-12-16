@@ -43,6 +43,10 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpOpenConfigDir: 'mika:mcp-open-config-dir',
   SkillsList: 'mika:skills-list',
   SkillsOpenDir: 'mika:skills-open-dir',
+  ExtensionsInspect: 'mika:extensions-inspect',
+  ExtensionsInstall: 'mika:extensions-install',
+  ExtensionsList: 'mika:extensions-list',
+  ExtensionsRemove: 'mika:extensions-remove',
 } as const
 
 export const DESKTOP_EVENT_CHANNELS = {

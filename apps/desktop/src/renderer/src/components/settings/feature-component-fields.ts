@@ -60,6 +60,7 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'llm.maxToolSteps',
     'llm.contextWindow',
     'llm.enableMonologue',
+    'llm.lazyTools',
     'llm.enableSummarization',
     'llm.matchUserLanguage',
     'llm.enableThinking',

@@ -78,6 +78,7 @@ export function useAppShell() {
     vadEndpointingEnabled,
     wake,
     smartTurnEnabled,
+    adaptiveEndpointing,
     vadEngine,
     vadIgnoreTyping,
     offlineMode,
@@ -125,6 +126,7 @@ export function useAppShell() {
     vadEndpointingEnabled,
     wake,
     smartTurnEnabled,
+    adaptiveEndpointing,
     offlineMode,
     micEnabled,
   }

@@ -58,6 +58,16 @@ export function speechErrorMessageKey(error: string): keyof TranslationDict | un
   return (SPEECH_ERROR_MESSAGE_KEYS as Record<string, keyof TranslationDict>)[error]
 }
 
+/** `voice/transcribe.rs` answers this while "Pausar mic e tela" is on (tray or Ctrl+Shift+F9). */
+const SENSES_PAUSED_ERROR = 'mic paused'
+
+/** Text of the speech error toast; `null` when there is nothing wrong (the user paused the senses). */
+export function speechErrorNotice(error: string): string | null {
+  if (error === SENSES_PAUSED_ERROR) return null
+  const key = speechErrorMessageKey(error)
+  return key ? t(key) : `${t('shell.composer.micError')} ${error}`
+}
+
 // A destructive /clear must be sent twice: a stray Enter or history recall can't wipe the chat, and
 // there is no blocking native dialog (window.confirm does not render in the Tauri WebView).
 export const CLEAR_CONFIRM_WINDOW_MS = 10_000

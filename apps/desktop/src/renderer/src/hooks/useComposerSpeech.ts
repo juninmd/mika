@@ -2,7 +2,7 @@ import { startTransition, useEffect, useState } from 'react'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
-import { speechErrorMessageKey } from './shell-commands'
+import { speechErrorNotice } from './shell-commands'
 import { useI18n } from './useI18n'
 import { useSpeechRecognition } from './useSpeechRecognition'
 
@@ -44,12 +44,8 @@ export function useComposerSpeech({ speechLang, onChange, textareaRef }: UseComp
       textareaRef.current?.focus()
     },
     onError: (error) => {
-      const key = speechErrorMessageKey(error)
-      addNotification(
-        'error',
-        key ? t(key) : `${t('shell.composer.micError')} ${error}`,
-        t('shell.neuralWheel.notice.microphone'),
-      )
+      const message = speechErrorNotice(error)
+      if (message) addNotification('error', message, t('shell.neuralWheel.notice.microphone'))
     },
   })
 

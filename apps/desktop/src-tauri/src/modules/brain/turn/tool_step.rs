@@ -7,6 +7,7 @@ use std::time::Duration;
 use rig_core::message::{AssistantContent, ToolCall, ToolResultContent, UserContent};
 use serde_json::Value;
 
+use super::tool_catalog::{LazyCatalog, CATALOG_TOOL};
 use super::{failure_tracker, llm_gate, TurnAbortSignal, TurnError, TurnEvent, TurnObserver};
 
 /// Teto de UMA tool call: o mesmo de [`llm_gate::BACKGROUND_TIMEOUT`], porque tools como `content`
@@ -26,6 +27,7 @@ pub(super) struct ToolStep {
 pub(super) async fn run(
     tool_calls: &[ToolCall],
     offered: &[String],
+    catalog: &mut LazyCatalog,
     abort: &TurnAbortSignal,
     observer: &dyn TurnObserver,
     succeeded: &mut HashMap<String, Value>,
@@ -48,6 +50,8 @@ pub(super) async fn run(
         let call_key = format!("{name}\u{0}{arguments}");
         let outcome = match succeeded.get(&call_key) {
             Some(previous) => Ok(serde_json::json!({ "success": true, "alreadyDone": true, "previous": previous })),
+            // Carregar tools é estado DESTE turno, não efeito no mundo: responde aqui, sem o registro.
+            None if name == CATALOG_TOOL && was_offered(offered, &name) => Ok(catalog.handle(&tool_call.function.arguments_value())),
             // Argumentos que não são JSON válido (resposta cortada pelo teto de tokens, por exemplo)
             // chegam aqui só como o PREFIXO que deu para ler: rodar a tool com isso executaria uma
             // ação pela metade. O modelo recebe o erro e pode refazer a chamada.

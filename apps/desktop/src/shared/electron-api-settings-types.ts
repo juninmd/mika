@@ -1,5 +1,9 @@
 import type {
   ConfigChangeEvent,
+  ExtensionsInspectResponse,
+  ExtensionsInstallResponse,
+  ExtensionsListResponse,
+  ExtensionsRemoveResponse,
   FeatureSettingsDeclaration,
   LLMModelCatalogItem,
   McpOpenConfigDirResponse,
@@ -88,4 +92,14 @@ export type SettingsRuntimeApi = {
   /** Skills da pasta do usuário (inclusive as inválidas, com o motivo) e prompts dos servidores MCP. */
   getSkills: () => Promise<SkillsListResponse>
   openSkillsDir: () => Promise<SkillsOpenDirResponse>
+  /** Lê o `mika-extension.json` de um repositório do GitHub, fixado no commit atual. */
+  inspectExtension: (payload: { source: string }) => Promise<ExtensionsInspectResponse>
+  /** Instala as contribuições escolhidas do MESMO commit que `inspectExtension` mostrou. */
+  installExtension: (payload: {
+    source: string
+    sha: string
+    contributions: string[]
+  }) => Promise<ExtensionsInstallResponse>
+  getExtensions: () => Promise<ExtensionsListResponse>
+  removeExtension: (payload: { id: string }) => Promise<ExtensionsRemoveResponse>
 }

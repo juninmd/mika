@@ -178,6 +178,9 @@ export const ruRU: TranslationDict = {
   'shell.history.exportJson': 'Экспорт в JSON',
   'shell.history.exportMd': 'Экспорт в Markdown',
   'shell.history.spokenTitle': 'Сказано вслух',
+  'shell.history.toolsUsed': 'Что она сделала для ответа',
+  'shell.history.toolFailed': 'ошибка',
+  'shell.history.toolNoSummary': 'Нет подробностей результата.',
   'shell.history.liveListening': 'Слушаю…',
   'shell.history.viewInChat': 'Показать в чате',
   'shell.history.roleUser': 'Ты',
@@ -1073,6 +1076,9 @@ export const ruRU: TranslationDict = {
   'settings.llm.field.enableMonologue.label': 'Внутренний монолог',
   'settings.llm.field.enableMonologue.description':
     'Перед каждым ответом генерирует скрытую внутреннюю мысль, улучшая понимание контекста. Добавляет один лишний вызов LLM на сообщение.',
+  'settings.llm.field.lazyTools.label': 'Инструменты по запросу',
+  'settings.llm.field.lazyTools.description':
+    'Каждый запрос несёт только базовые инструменты и краткий список остальных; остальное она загружает при необходимости. Меньше токенов и быстрее ответы, особенно с множеством MCP-серверов.',
   'settings.llm.field.enableSummarization.label': 'Сжатие контекста',
   'settings.llm.field.enableSummarization.description':
     'Автоматически сворачивает старую историю разговора в резюме, чтобы экономить контекст и токены в долгих чатах.',
@@ -1784,6 +1790,9 @@ export const ruRU: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': 'Умное завершение хода (Smart Turn)',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     'Прежде чем завершить речь на паузе, локальная модель (Smart Turn v3, ~8,7 МБ, скачивается при первом использовании) проверяет, закончилась ли фраза. Если она звучит незаконченной, Mika ждёт до 3 с.',
+  'settings.voiceStt.field.adaptiveEndpointing.label': 'Адаптивный конец речи',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    'Если фраза закончена (вопрос или точка), она отвечает примерно через полсекунды. Оборванная фраза по-прежнему ждёт тишину, заданную ниже.',
   'settings.voiceStt.field.groqApiKey.label': 'API-ключ Groq',
   'settings.voiceStt.field.openaiApiKey.label': 'API-ключ OpenAI',
   'settings.voiceStt.panel.testing': 'Проверяю...',
@@ -2533,6 +2542,29 @@ export const ruRU: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': 'Недопустима',
   'settings.skills.loadFailed': 'Сейчас не удалось прочитать skills.',
+  'settings.extensions.title': 'Расширения сообщества',
+  'settings.extensions.description':
+    'Вставьте репозиторий GitHub с mika-extension.json. Mika покажет, что он запрашивает, и скачает ровно тот коммит, который вы видели.',
+  'settings.extensions.sourceLabel': 'Репозиторий',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': 'Прочитать манифест',
+  'settings.extensions.reading': 'Чтение…',
+  'settings.extensions.verified': 'Файлы с контрольной суммой',
+  'settings.extensions.byline': '{{author}} · {{license}}',
+  'settings.extensions.permissions': 'Запрашивает:',
+  'settings.extensions.contributions': 'Компоненты',
+  'settings.extensions.notSupported': 'Пока не поддерживается',
+  'settings.extensions.needsSecrets': 'После установки заполните {{keys}} у сервера.',
+  'settings.extensions.installsOff': 'Серверы добавляются выключенными: включите их в списке, проверив команду.',
+  'settings.extensions.install': 'Установить выбранное',
+  'settings.extensions.installing': 'Установка…',
+  'settings.extensions.installed': 'Установлено. Добавлены серверы (выкл.): {{names}}',
+  'settings.extensions.installedList': 'Установленные расширения',
+  'settings.extensions.servers': 'Серверы: {{names}}',
+  'settings.extensions.remove': 'Удалить',
+  'settings.extensions.removeAria': 'Удалить расширение {{name}}',
+  'settings.extensions.emptyTitle': 'Расширения не установлены',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': 'Skills пока нет',
   'settings.skills.emptyHint':
     'Создайте папку с SKILL.md (имя и описание в заголовке) или подключите MCP-сервер с промптами.',
@@ -3382,6 +3414,9 @@ export const ruRU: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': 'Посмотреть на экран сейчас',
   'settings.shortcuts.visionScreenshot.description':
     'Делает снимок экрана и комментирует его (нужны зрение и разрешение на захват).',
+  'settings.shortcuts.pauseSenses.label': 'Пауза микрофона и экрана',
+  'settings.shortcuts.pauseSenses.description':
+    'Тревожная клавиша: она сразу перестаёт слушать и смотреть на экран; нажмите ещё раз, чтобы продолжить. То же, что пункт в трее.',
   'settings.shortcuts.windowMic.label': 'Переключить микрофон',
   'settings.shortcuts.windowMic.description': 'Локальное сочетание; F9 делает то же самое из любого приложения.',
   'settings.shortcuts.palette.label': 'Палитра команд',

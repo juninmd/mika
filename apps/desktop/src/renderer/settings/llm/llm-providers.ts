@@ -26,6 +26,7 @@ export type LlmConnectionProps = {
   maxToolSteps: number
   contextWindow: number
   enableMonologue: boolean
+  lazyTools: boolean
   enableSummarization: boolean
   matchUserLanguage: boolean
   enableThinking: boolean
