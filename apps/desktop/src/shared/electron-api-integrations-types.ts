@@ -1,4 +1,11 @@
-import type { NormalizedRect, ScreenAskCapture, SkillSuggestion, UserThemesListResponse } from '@mika/sdk/contracts'
+import type {
+  IntegrationsRequest,
+  IntegrationsView,
+  NormalizedRect,
+  ScreenAskCapture,
+  SkillSuggestion,
+  UserThemesListResponse,
+} from '@mika/sdk/contracts'
 
 /** Integrações que vieram depois do núcleo: temas por arquivo, e as que se somarem aqui. */
 export type IntegrationsRuntimeApi = {
@@ -24,4 +31,9 @@ export type IntegrationsRuntimeApi = {
   cancelScreenAsk: () => Promise<void>
   /** Atalho global: a captura já veio feita (ou `error`). */
   onScreenAskOpen: (callback: (payload: ScreenAskCapture | { error: string }) => void) => () => void
+  /** Aba Integrações: API local, webhooks, pontes e agentes de código. */
+  integrations: (request: IntegrationsRequest) => Promise<IntegrationsView>
+  revealApiToken: () => Promise<string>
+  /** Fala do usuário que chegou pela API ou por uma ponte: aparece no chat. */
+  onExternalUserMessage: (callback: (payload: { content: string; source: string }) => void) => () => void
 }

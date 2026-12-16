@@ -42,6 +42,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpOpenConfigDir: 'mika:mcp-open-config-dir',
   McpOAuth: 'mika:mcp-oauth',
   ScreenAsk: 'mika:screen-ask',
+  Integrations: 'mika:integrations',
   SkillsList: 'mika:skills-list',
   SkillsOpenDir: 'mika:skills-open-dir',
   SkillsLearn: 'mika:skills-learn',
@@ -70,6 +71,7 @@ export const DESKTOP_EVENT_CHANNELS = {
   ChatPromptSuggestion: 'mika:event:chat:prompt-suggestion',
   SkillSuggestion: 'mika:event:skills:suggestion',
   ScreenAskOpen: 'mika:event:screen-ask:open',
+  ChatExternalMessage: 'mika:event:chat:external-message',
 } as const
 
 export const DESKTOP_SHELL_CHANNELS = {

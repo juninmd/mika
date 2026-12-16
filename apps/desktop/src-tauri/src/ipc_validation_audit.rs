@@ -109,6 +109,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ),
     ("mika:mcp-server-remove", RouteAudit::Validated("owner-gated; editor::parse_name; nome inexistente no mcp.json é erro nomeado")),
     ("mika:mcp-server-test", RouteAudit::Validated("owner-gated; mesmo editor::parse_spec do save + gate de modo offline antes de spawnar; nada é gravado")),
+    ("mika:integrations", RouteAudit::Validated("owner-gated; action por match fechado; channels::apply_api (porta 1024..65535), add_webhook (https ou loopback, eventos da lista fechada, máx. 10), apply_bridge (ids só dígitos/hífen), apply_agents (id [a-z0-9-], comando não vazio, máx. 8); segredos cifrados em integrations.json")),
     ("mika:screen-ask", RouteAudit::Validated("owner-gated; action por match fechado; screen_ask::parse_request: pergunta 1..500, retângulos normalizados finitos dentro do quadro, no máx. 24 tarjas; captura pelos portões de privacidade da visão")),
     ("mika:mcp-oauth", RouteAudit::Validated("owner-gated; editor::parse_name + action por match fechado (login|logout); só servidor com url no mcp.json; token cifrado em mcp-oauth.json, nunca devolvido")),
     ("mika:mcp-open-config-dir", RouteAudit::Allowlisted("owner-gated; payload ignorado; abre só a pasta fixa <app_data>/plugins/mika.mcp")),

@@ -21,6 +21,9 @@ export {
   type PowerProfileState,
 } from './desktop-ipc-core-schemas'
 export type {
+  AcpAgent,
+  IntegrationsRequest,
+  IntegrationsView,
   NormalizedRect,
   ScreenAskCapture,
   UserTheme,

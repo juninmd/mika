@@ -190,6 +190,27 @@ pub fn clear_all_history(app: &AppHandle) -> Result<(), String> {
     history.clear_all()
 }
 
+/// Espelhado em `DESKTOP_EVENT_CHANNELS.ChatExternalMessage`: a fala do usuário que chegou por fora
+/// (API local, Telegram, Discord) aparece no chat como se tivesse sido digitada.
+pub const EXTERNAL_MESSAGE_EVENT: &str = "mika:event:chat:external-message";
+
+/// Turno de chat completo (histórico, ferramentas, persona) para uma mensagem que não veio da
+/// janela: roda como a janela principal, então ferramenta destrutiva ainda pede aprovação na tela
+/// do PC. Devolve o texto da resposta.
+pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Result<String, String> {
+    use tauri::Emitter;
+    let history = history_store();
+    history.ensure_persistence(app)?;
+    let ctx = InvokeContext { window_type: crate::protocol::WindowType::Main, window_label: crate::windows::MAIN.into(), plugin_id: None };
+    let _ = app.emit_to(crate::windows::MAIN, EXTERNAL_MESSAGE_EVENT, serde_json::json!({ "content": message, "source": source }));
+    let reply = send::handle_chat_send(app, &ctx, serde_json::json!({ "message": message }), &history, turns::registry()).await?;
+    let text = reply.get("content").and_then(Value::as_str).unwrap_or_default().trim().to_string();
+    if text.is_empty() {
+        return Err(reply.get("error").and_then(Value::as_str).unwrap_or("a Mika não respondeu").to_string());
+    }
+    Ok(text)
+}
+
 struct ChatModule {
     // `Arc`, não posse direta: 04-memory.md §"Curto prazo" — o resumo rolante roda em segundo plano
     // (`tauri::async_runtime::spawn`, ver `send.rs`), que exige uma referência `'static`. `&self`

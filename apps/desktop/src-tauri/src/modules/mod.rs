@@ -17,6 +17,7 @@ pub mod gamer;
 pub mod health;
 pub mod hud_bridge;
 pub mod inference;
+pub mod integrations;
 pub mod legal;
 #[cfg(test)]
 mod lifecycle_shutdown_gate;
@@ -58,6 +59,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     modules.extend(gamer::modules());
     modules.extend(health::modules());
     modules.extend(inference::modules());
+    modules.extend(integrations::modules());
     modules.extend(legal::modules());
     modules.extend(llm::modules());
     modules.extend(mcp::modules());
@@ -126,6 +128,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     brain::arm(app);
     skills::arm(app);
     themes::arm(app);
+    integrations::arm(app);
     brain::register(Arc::clone(&store), chat_db_path);
     features::mood::register(Arc::clone(&store));
     // Quem conta ao usuário que a afinidade subiu. `persistence.rs` publica
