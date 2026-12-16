@@ -1,14 +1,19 @@
-//! Script do jogo da velha — porte literal de `handlers/tictactoe-script.ts`. Separado do template
-//! HTML ([`super::minigame_tictactoe`]) só para manter os dois arquivos abaixo do teto de 300 linhas
-//! do AGENTS.md.
+//! Script do jogo da velha. Separado do template HTML ([`super::minigame_tictactoe`]) só para manter
+//! os dois arquivos abaixo do teto de 300 linhas do AGENTS.md.
 
 pub const TICTACTOE_SCRIPT: &str = r#"
     let board = ['', '', '', '', '', '', '', '', ''];
     let gameActive = true;
     let generation = 0;
     let mikaMoveTimeoutId = null;
+    let wins = 0;
+    let losses = 0;
     const player = 'X';
     const mika = 'O';
+    const MARKS = {
+      X: '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="ink" d="M30 30 L70 70"/><path class="ink late" d="M70 30 L30 70"/></svg>',
+      O: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ink" cx="50" cy="50" r="22"/></svg>'
+    };
 
     const winConditions = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -16,104 +21,108 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       [0, 4, 8], [2, 4, 6]
     ];
 
+    const cells = Array.from(document.querySelectorAll('[data-cell]'));
+    const status = document.getElementById('status');
+
+    function setTurn(who) {
+      document.getElementById('turn-you').classList.toggle('active', who === 'you');
+      document.getElementById('turn-mika').classList.toggle('active', who === 'mika');
+      document.getElementById('turn-mika').classList.toggle('thinking', who === 'mika');
+    }
+
+    function place(index, sym) {
+      board[index] = sym;
+      const cell = cells[index];
+      cell.innerHTML = MARKS[sym];
+      cell.className = 'cell ' + sym.toLowerCase();
+      cell.setAttribute('aria-label', 'Casa ' + (index + 1) + ': ' + (sym === player ? 'X, você' : 'O, Mika'));
+    }
+
+    function winningLine(sym) {
+      return winConditions.find(condition => condition.every(index => board[index] === sym)) || null;
+    }
+
+    function checkWin(sym) {
+      return winningLine(sym) !== null;
+    }
+
+    function drawStrike(line, tone) {
+      const boardBox = document.getElementById('board').getBoundingClientRect();
+      const center = (i) => {
+        const box = cells[i].getBoundingClientRect();
+        return [box.left - boardBox.left + box.width / 2, box.top - boardBox.top + box.height / 2];
+      };
+      const [x1, y1] = center(line[0]);
+      const [x2, y2] = center(line[2]);
+      const strike = document.getElementById('strike');
+      strike.setAttribute('viewBox', '0 0 ' + boardBox.width + ' ' + boardBox.height);
+      strike.innerHTML = '<line class="' + tone + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
+      line.forEach(i => cells[i].classList.add('winner'));
+    }
+
+    function finish(outcome, line) {
+      gameActive = false;
+      setTurn(null);
+      document.getElementById('board').classList.add('over');
+      if (outcome === 'win') {
+        wins++;
+        setScore('p-score', wins);
+        drawStrike(line, 'you');
+        showBanner(status, 'Você venceu! 🎉', 'win');
+        celebrate();
+      } else if (outcome === 'lose') {
+        losses++;
+        setScore('m-score', losses);
+        drawStrike(line, 'mika');
+        showBanner(status, 'Mika venceu! 😈', 'lose');
+        restartAnimation(document.getElementById('board'), 'shake');
+      } else {
+        showBanner(status, 'Empate! 🤝', 'draw');
+        restartAnimation(document.getElementById('board'), 'shake');
+      }
+      window.parent.postMessage({ game: 'tictactoe', result: outcome }, '*');
+    }
+
     function makeMove(index) {
       if (board[index] !== '' || !gameActive) return;
 
-      board[index] = player;
-      updateBoard();
+      place(index, player);
+      if (checkWin(player)) return finish('win', winningLine(player));
+      if (board.every(cell => cell !== '')) return finish('draw', null);
 
-      if (checkWin(player)) {
-        document.getElementById('status').innerText = 'Você venceu! 🎉';
-        document.getElementById('status').style.color = '#10b981';
-        gameActive = false;
-        window.parent.postMessage({ game: 'tictactoe', result: 'win' }, '*');
-        return;
-      }
-
-      if (board.every(cell => cell !== '')) {
-        document.getElementById('status').innerText = 'Empate! 🤝';
-        document.getElementById('status').style.color = '#eab308';
-        gameActive = false;
-        window.parent.postMessage({ game: 'tictactoe', result: 'draw' }, '*');
-        return;
-      }
-
-      document.getElementById('status').innerText = 'Mika está jogando...';
+      showBanner(status, 'Mika está pensando…', 'thinking');
       gameActive = false;
+      setTurn('mika');
       const moveGeneration = generation;
-      mikaMoveTimeoutId = setTimeout(() => mikaMove(moveGeneration), 500);
+      mikaMoveTimeoutId = setTimeout(() => mikaMove(moveGeneration), reduceMotion ? 300 : 700);
+    }
+
+    function findLineMove(sym) {
+      for (const cond of winConditions) {
+        const vals = cond.map(idx => board[idx]);
+        if (vals.filter(v => v === sym).length === 2 && vals.includes('')) return cond[vals.indexOf('')];
+      }
+      return -1;
     }
 
     function mikaMove(moveGeneration) {
       if (moveGeneration !== generation) return;
 
-      // Find empty indices
       const empties = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
       if (empties.length === 0) return;
 
-      // Smart AI: 1. check if can win, 2. check if can block player, 3. random
-      let chosenMove = -1;
+      // Win if possible, else block the player, else random.
+      let chosenMove = findLineMove(mika);
+      if (chosenMove === -1) chosenMove = findLineMove(player);
+      if (chosenMove === -1) chosenMove = empties[Math.floor(Math.random() * empties.length)];
 
-      // Check win
-      for (const cond of winConditions) {
-        const vals = cond.map(idx => board[idx]);
-        if (vals.filter(v => v === mika).length === 2 && vals.includes('')) {
-          chosenMove = cond[vals.indexOf('')];
-          break;
-        }
-      }
+      place(chosenMove, mika);
+      if (checkWin(mika)) return finish('lose', winningLine(mika));
+      if (board.every(cell => cell !== '')) return finish('draw', null);
 
-      // Check block
-      if (chosenMove === -1) {
-        for (const cond of winConditions) {
-          const vals = cond.map(idx => board[idx]);
-          if (vals.filter(v => v === player).length === 2 && vals.includes('')) {
-            chosenMove = cond[vals.indexOf('')];
-            break;
-          }
-        }
-      }
-
-      // Random
-      if (chosenMove === -1) {
-        chosenMove = empties[Math.floor(Math.random() * empties.length)];
-      }
-
-      board[chosenMove] = mika;
-      updateBoard();
-
-      if (checkWin(mika)) {
-        document.getElementById('status').innerText = 'Mika venceu! 😈';
-        document.getElementById('status').style.color = '#ef4444';
-        gameActive = false;
-        window.parent.postMessage({ game: 'tictactoe', result: 'lose' }, '*');
-        return;
-      }
-
-      if (board.every(cell => cell !== '')) {
-        document.getElementById('status').innerText = 'Empate! 🤝';
-        document.getElementById('status').style.color = '#eab308';
-        gameActive = false;
-        window.parent.postMessage({ game: 'tictactoe', result: 'draw' }, '*');
-        return;
-      }
-
-      document.getElementById('status').innerText = 'Sua vez! (X)';
+      showBanner(status, 'Sua vez!', 'turn');
+      setTurn('you');
       gameActive = true;
-    }
-
-    function checkWin(sym) {
-      return winConditions.some(condition => {
-        return condition.every(index => board[index] === sym);
-      });
-    }
-
-    function updateBoard() {
-      const cells = document.querySelectorAll('.cell');
-      board.forEach((val, idx) => {
-        cells[idx].innerText = val;
-        cells[idx].className = 'cell ' + (val ? val.toLowerCase() : '');
-      });
     }
 
     function resetBoard() {
@@ -121,14 +130,21 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       mikaMoveTimeoutId = null;
       generation++;
       board = ['', '', '', '', '', '', '', '', ''];
+      cells.forEach((cell, i) => {
+        cell.innerHTML = '';
+        cell.className = 'cell';
+        cell.setAttribute('aria-label', 'Casa ' + (i + 1) + ': vazia');
+      });
+      document.getElementById('strike').innerHTML = '';
+      document.getElementById('board').classList.remove('over');
       gameActive = true;
-      document.getElementById('status').innerText = 'Sua vez! (X)';
-      document.getElementById('status').style.color = '#f472b6';
-      updateBoard();
+      setTurn('you');
+      showBanner(status, 'Sua vez!', 'turn');
     }
 
-    document.querySelectorAll('[data-cell]').forEach((cell) => {
+    cells.forEach((cell) => {
       cell.addEventListener('click', () => makeMove(Number(cell.dataset.cell)));
     });
     document.getElementById('reset').addEventListener('click', resetBoard);
+    resetBoard();
 "#;
