@@ -57,6 +57,8 @@ test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TT
   // Only small image-input models are offered by default; the chip lets the user see the rest.
   await expect(settings.getByRole('button', { name: 'Só decisão' })).toBeVisible()
   await expect(settings.getByText('Meta: Llama 3.3 70B Instruct')).toHaveCount(0)
+  // The async Batch API tier cannot answer a frame in time, so it is not a decision model.
+  await expect(settings.getByText('Google: Gemini 3.8 Flash (batch)')).toHaveCount(0)
   await settings.screenshot({ path: artifactPath('decision-openrouter-active-model.png') })
   await settings.getByText('LiquidAI: LFM2 VL 3B').first().scrollIntoViewIfNeeded()
   await settings.screenshot({ path: artifactPath('decision-catalog-filtered.png') })

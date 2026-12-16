@@ -37,6 +37,7 @@ export type CaptureOptions = {
   vadSilenceMs?: number
   vadEndpointingEnabled?: boolean
   smartTurnEnabled?: boolean
+  adaptiveEndpointing?: boolean
   asrProvider?: string
   livePartials?: boolean
 }

@@ -1,4 +1,4 @@
-import type { ActivityPayload, PowerProfileState } from '@mika/sdk/contracts'
+import type { ActivityPayload, DesktopMemoryUsage, PowerProfileState } from '@mika/sdk/contracts'
 
 /** `EventKey::BrainProactiveThought` as the backend publishes it (`hud_bridge.rs`). */
 export type BrainProactiveThoughtPayload = {
@@ -33,6 +33,7 @@ export type EventsRuntimeApi = {
   onPersonCatalogUpdated: (callback: (payload: { personId: string; name?: string }) => void) => () => void
   onPersonCatalogDeleted: (callback: (payload: { personId: string }) => void) => () => void
 
+  getMemoryUsage: () => Promise<DesktopMemoryUsage>
   getPowerState: () => Promise<{ onBatteryPower: boolean } & Partial<PowerProfileState>>
 
   onPowerModeChanged: (callback: (payload: { onBatteryPower: boolean }) => void) => () => void

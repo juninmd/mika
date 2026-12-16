@@ -34,6 +34,8 @@ export type ChatRuntimeApi = {
 
     packaged: boolean
     updateChannel: 'steam' | 'direct'
+    /** Mic and screen paused from the tray or Ctrl+Shift+F9. */
+    sensesPaused?: boolean
     bootstrap: {
       coreMinimumReady: boolean
       pluginsReady: boolean

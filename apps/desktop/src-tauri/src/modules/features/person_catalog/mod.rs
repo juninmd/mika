@@ -26,6 +26,7 @@
 mod app_context;
 mod enrichment;
 mod events;
+mod face;
 mod forget;
 mod image;
 mod ingest;
@@ -49,6 +50,7 @@ mod tool;
 pub mod types;
 
 pub(crate) use events::publish_updated as publish_person_updated;
+pub(crate) use face::{capture_face, discard_if_unused as discard_unused_face, parse_face_box, FaceBox};
 pub(crate) use forget::forget_by_name as forget_person_everywhere;
 pub(crate) use lifecycle::spawn_lifecycle_listener;
 pub(crate) use rpc::register as register_rpc;

@@ -28,6 +28,7 @@ type Props = {
   vadEndpointingEnabled: boolean
   vadSilenceMs: number
   smartTurnEnabled: boolean
+  adaptiveEndpointing: boolean
   vadIgnoreTyping: boolean
   musicFilter: boolean
   browserStt: boolean
@@ -292,6 +293,16 @@ export function MicCalibrationCard(props: Props) {
               description={t('settings.voiceStt.field.smartTurnEnabled.helperText')}
               configPath="voice.smartTurnEnabled"
               value={props.smartTurnEnabled}
+              disabled={!props.vadEndpointingEnabled || browserStt}
+              onSave={boolSave}
+            />
+          </div>
+          <div className="mt-3">
+            <GlassToggle
+              label={t('settings.voiceStt.field.adaptiveEndpointing.label')}
+              description={t('settings.voiceStt.field.adaptiveEndpointing.helperText')}
+              configPath="voice.adaptiveEndpointing"
+              value={props.adaptiveEndpointing}
               disabled={!props.vadEndpointingEnabled || browserStt}
               onSave={boolSave}
             />

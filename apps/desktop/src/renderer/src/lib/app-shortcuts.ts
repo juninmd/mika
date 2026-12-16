@@ -59,6 +59,12 @@ export const GLOBAL_SHORTCUTS: readonly AppShortcut[] = [
     label: 'settings.shortcuts.visionScreenshot.label',
     description: 'settings.shortcuts.visionScreenshot.description',
   },
+  {
+    id: 'pauseSenses',
+    accelerator: 'CommandOrControl+Shift+F9',
+    label: 'settings.shortcuts.pauseSenses.label',
+    description: 'settings.shortcuts.pauseSenses.description',
+  },
 ]
 
 export const WINDOW_SHORTCUTS: readonly AppShortcut[] = [

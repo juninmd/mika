@@ -48,6 +48,25 @@ describe('isDecisionModel', () => {
     },
   )
 
+  it.each(['anthropic/claude-haiku-5.5:batch', 'openai/gpt-5.4-mini:batch'])(
+    'drops the batch variant %s, OpenRouter answers it asynchronously and a frame needs a verdict now',
+    (id) => {
+      expect(isDecisionModel(model(id))).toBe(false)
+    },
+  )
+
+  it.each(['openai/gpt-5.1-codex-mini', 'meta-llama/llama-guard-4-12b'])(
+    'drops %s, tuned for code or safety labels instead of reading a screen',
+    (id) => {
+      expect(isDecisionModel(model(id))).toBe(false)
+    },
+  )
+
+  it('drops an image-generation model, it paints images instead of answering the four scores', () => {
+    const painter = { ...model('google/gemini-nano-banana-3'), outputModalities: ['image', 'text'] }
+    expect(isDecisionModel(painter)).toBe(false)
+  })
+
   it('keeps a size-less cloud model out unless it is in a small tier', () => {
     expect(isDecisionModel(model('openai/gpt-4o'))).toBe(false)
   })

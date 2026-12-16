@@ -4,7 +4,9 @@
 //! o mesmo pipeline do resumo da Wikipedia em `enrichment.rs`. O tipo vem dos BYTES, nunca do
 //! header nem da extensão: só PNG/JPEG/GIF/WebP viram `data:` — SVG (pode carregar script) e HTML
 //! de página de erro ficam de fora. Sem cache aqui: o renderer já guarda as últimas 60 por URL.
+//! `mika-face:` (rosto recortado da tela, ver `face.rs`) é lido do disco, sem rede.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -50,6 +52,15 @@ async fn fetch_data_url(store: &ConfigStore, url: &str) -> Result<String, String
 
 pub(super) struct ImageHandler {
     pub(super) store: Arc<ConfigStore>,
+    /// Rostos recortados da tela (`mika-face:`) são lidos daqui, nunca da rede.
+    pub(super) faces: PathBuf,
+}
+
+async fn resolve_data_url(handler: &ImageHandler, url: &str) -> Result<String, String> {
+    match super::face::read_face(&handler.faces, url) {
+        Some(bytes) => to_data_url(&bytes?),
+        None => fetch_data_url(&handler.store, url).await,
+    }
 }
 
 #[async_trait]
@@ -58,7 +69,7 @@ impl RpcHandler for ImageHandler {
         let Some(url) = args.get("url").and_then(Value::as_str).filter(|u| !u.is_empty()) else {
             return Ok(json!({ "success": false, "error": "url is required." }));
         };
-        Ok(match fetch_data_url(&self.store, url).await {
+        Ok(match resolve_data_url(self, url).await {
             Ok(data_url) => json!({ "success": true, "data": { "dataUrl": data_url } }),
             Err(error) => json!({ "success": false, "error": error }),
         })
@@ -90,7 +101,7 @@ mod tests {
     async fn a_private_address_is_refused_before_any_network() {
         let dir = std::env::temp_dir().join(format!("mika-person-image-{}", std::process::id()));
         let store = Arc::new(ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap());
-        let handler = ImageHandler { store };
+        let handler = ImageHandler { store, faces: dir.join("person-images") };
         let response = handler.call(json!({ "url": "http://127.0.0.1/avatar.png" })).await.unwrap();
         assert_eq!(response["success"], json!(false), "{response}");
         let missing = handler.call(json!({})).await.unwrap();

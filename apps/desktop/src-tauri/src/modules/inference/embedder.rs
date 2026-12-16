@@ -98,6 +98,10 @@ pub(super) fn evict_if_idle(max_idle: std::time::Duration, now_ms: u64) -> bool 
     super::evict_if_idle(engine_cache(), &LEASE, max_idle, now_ms)
 }
 
+pub(super) fn status(now_ms: u64) -> super::ModelStatus {
+    super::status_of("embedder", engine_cache(), &LEASE, now_ms)
+}
+
 fn load(data_dir: &Path) -> Result<Engine, String> {
     if !is_downloaded(data_dir) {
         return Err(format!(

@@ -4,16 +4,34 @@ import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { BazaDots, CardBack, CardView } from './truco-card'
 import { playTurn, startTrucoRound, type TrucoGameState, type TrucoVariant } from './truco-engine'
 import { TrucoOverlays } from './truco-overlays'
+import { type TrucoRpc, useTrucoRoundReport, useTrucoTaunts } from './use-truco-commentary'
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
 
-export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialState: TrucoGameState }) {
+// Same glow as the iframe games (`minigame_shell.rs`): your side in info, Mika's in accent.
+const ARENA_GLOW = {
+  backgroundImage:
+    'radial-gradient(60% 55% at 12% 100%, color-mix(in oklab, var(--info) 14%, transparent), transparent 70%), radial-gradient(55% 50% at 90% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%)',
+} as const
+
+type Props = { initialState: TrucoGameState; rpc: TrucoRpc }
+
+export const TrucoBoard = memo(function TrucoBoard({ initialState, rpc }: Props) {
   const { t } = useI18n()
   const [state, setState] = useState<TrucoGameState>(initialState)
 
+  // A new deal keeps the trash talk already written for this match.
   useEffect(() => {
-    setState(initialState)
+    setState((prev) => ({ ...initialState, taunts: prev.taunts, tauntsUnavailable: prev.tauntsUnavailable }))
   }, [initialState])
+
+  const tauntsLoading = useTrucoTaunts(
+    rpc,
+    state.variant,
+    setState,
+    t('settings.gamerCompanion.truco.tauntsUnavailable'),
+  )
+  useTrucoRoundReport(rpc, state.roundWinner, t('settings.gamerCompanion.widget.miniGame.resultFailed'))
 
   const handlePlayCard = useCallback((cardId: string) => {
     setState((prev) => playTurn(prev, cardId))
@@ -43,6 +61,7 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialSt
 
   return (
     <div className="relative flex h-full min-h-[520px] w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-border-subtle bg-gradient-to-b from-bg-surface to-bg-deep p-4 text-text-main shadow-2xl select-none">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={ARENA_GLOW} />
       <div className="z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-raise px-3 py-1.5 backdrop-blur-md">
           <div className="text-xs font-semibold tabular-nums">
@@ -95,8 +114,12 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialSt
       </div>
 
       {state.tauntsUnavailable && (
-        <p className="z-10 text-center text-caption font-semibold text-text-subtle">
-          {t('settings.gamerCompanion.truco.tauntsUnavailable')}
+        <p className="z-10 text-center text-caption font-semibold text-text-subtle" role="status">
+          {t(
+            tauntsLoading
+              ? 'settings.gamerCompanion.truco.tauntsLoading'
+              : 'settings.gamerCompanion.truco.tauntsUnavailable',
+          )}
         </p>
       )}
 

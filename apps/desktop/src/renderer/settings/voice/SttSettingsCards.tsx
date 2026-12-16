@@ -18,6 +18,7 @@ type SttSettingsCardsProps = {
   vadEndpointingEnabled: boolean
   vadSilenceMs: number
   smartTurnEnabled: boolean
+  adaptiveEndpointing: boolean
   inputModeDraft: 'ptt' | 'continuous'
   setInputModeDraft: (value: 'ptt' | 'continuous') => void
   asrProviderDraft: string
@@ -39,6 +40,7 @@ export function SttSettingsCards({
   vadEndpointingEnabled,
   vadSilenceMs,
   smartTurnEnabled,
+  adaptiveEndpointing,
   inputModeDraft,
   setInputModeDraft,
   asrProviderDraft,
@@ -135,6 +137,7 @@ export function SttSettingsCards({
         vadEndpointingEnabled={vadEndpointingEnabled}
         vadSilenceMs={vadSilenceMs}
         smartTurnEnabled={smartTurnEnabled}
+        adaptiveEndpointing={adaptiveEndpointing}
         vadIgnoreTyping={configBool(cfg, 'voice.vadIgnoreTyping', true)}
         musicFilter={configBool(cfg, 'voice.musicFilter', true)}
         browserStt={browserStt}

@@ -534,6 +534,12 @@ fn stt_fields() -> Vec<FieldSchema> {
             FieldUi::new("settings.voiceStt.field.smartTurnEnabled.label")
                 .helper("settings.voiceStt.field.smartTurnEnabled.helperText"),
         ),
+        // Fecha o turno em ~0,5 s quando a transcrição antecipada já é frase terminada (renderer
+        // `hooks/speech-sentence-end.ts`); frase cortada espera `vadSilenceMs` como antes.
+        boolean("adaptiveEndpointing", true).with_ui(
+            FieldUi::new("settings.voiceStt.field.adaptiveEndpointing.label")
+                .helper("settings.voiceStt.field.adaptiveEndpointing.helperText"),
+        ),
         choice(
             "whisperModel",
             "onnx-community/whisper-base",
@@ -614,7 +620,8 @@ mod tests {
         // + `smartTurnEnabled` (classificador de fim de turno opt-in, `voice/smart_turn.rs`).
         // + `wakeWordEnabled`/`wakeWord`/`wakeWordWindowSeconds` (palavra de ativação, renderer `lib/wake-word.ts`).
         // + `musicFilter` (portão de música antes do STT, `voice/music_gate.rs`).
-        assert_eq!(ns.fields.len(), 71);
+        // + `adaptiveEndpointing` (fim de fala adaptativo, renderer `hooks/speech-sentence-end.ts`).
+        assert_eq!(ns.fields.len(), 72);
     }
 
     /// A credencial do ElevenLabs é de `apiKeys.elevenLabs` (o `m({ configPath })` do Zod aponta
@@ -697,6 +704,7 @@ mod tests {
         assert_eq!(field("vadIgnoreTyping").default, json!(true), "rejeição de digitação nasce ligada");
         assert_eq!(field("musicFilter").default, json!(true), "música de fundo nunca vira fala do usuário");
         assert_eq!(field("smartTurnEnabled").default, json!(false), "classificador de fim de turno é opt-in");
+        assert_eq!(field("adaptiveEndpointing").default, json!(true), "fim de fala adaptativo vem ligado: só encurta frase terminada");
     }
 
     /// Regressão: as opções de `googleTtsVoice` já gravaram nomes sem o prefixo (`"Wavenet-A"`), que a

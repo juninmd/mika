@@ -72,6 +72,7 @@ export function STTProviderPanel(props: STTProviderPanelProps) {
   const vadSpeechThreshold = configNum(rawCfg, 'voice.vadSpeechThreshold', 0.35)
   const vadEndpointingEnabled = configBool(rawCfg, 'voice.vadEndpointingEnabled', true)
   const smartTurnEnabled = configBool(rawCfg, 'voice.smartTurnEnabled', false)
+  const adaptiveEndpointing = configBool(rawCfg, 'voice.adaptiveEndpointing', true)
   // Matches the schema default (config/schemas/voice.rs) — the main listening path's hangover.
   const vadSilenceMs = configNum(rawCfg, 'voice.vadSilenceMs', 1200)
   const inputMode = (props.inputMode ?? configStr(rawCfg, 'voice.inputMode', 'continuous')) as 'ptt' | 'continuous'
@@ -112,6 +113,7 @@ export function STTProviderPanel(props: STTProviderPanelProps) {
     'voice.vadIgnoreTyping': configBool(rawCfg, 'voice.vadIgnoreTyping', true),
     'voice.musicFilter': configBool(rawCfg, 'voice.musicFilter', true),
     'voice.smartTurnEnabled': smartTurnEnabled,
+    'voice.adaptiveEndpointing': adaptiveEndpointing,
     'voice.wakeWordEnabled': configBool(rawCfg, 'voice.wakeWordEnabled', false),
     'voice.wakeWord': configStr(rawCfg, 'voice.wakeWord', 'Mika'),
     'voice.wakeWordWindowSeconds': configNum(rawCfg, 'voice.wakeWordWindowSeconds', 30),
@@ -165,6 +167,7 @@ export function STTProviderPanel(props: STTProviderPanelProps) {
           vadEndpointingEnabled={vadEndpointingEnabled}
           vadSilenceMs={vadSilenceMs}
           smartTurnEnabled={smartTurnEnabled}
+          adaptiveEndpointing={adaptiveEndpointing}
           inputModeDraft={inputModeDraft}
           setInputModeDraft={setInputModeDraft}
           asrProviderDraft={asrProviderDraft}

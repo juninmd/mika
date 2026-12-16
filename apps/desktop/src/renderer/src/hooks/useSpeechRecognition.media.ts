@@ -14,6 +14,7 @@ import {
 } from './speech-end-of-turn'
 import { createPartialTranscriber } from './speech-partials'
 import { createPreRollBuffer, preRollDurationMs } from './speech-preroll'
+import { looksLikeFinishedSentence } from './speech-sentence-end'
 import {
   capturedPcm16,
   deliverTranscript,
@@ -44,8 +45,11 @@ type MicMeter = ReturnType<typeof createMicLevelMeter>
 type Utterance = {
   preRoll: Float32Array
   pcm: Float32Array[] | null
-  early: { voiceAt: number; result: Promise<TranscribeResponse> } | null
+  early: EarlyTranscript | null
 }
+
+/** `complete` is set once the early transcript resolves: a finished sentence lets the turn close early. */
+type EarlyTranscript = { voiceAt: number; result: Promise<TranscribeResponse>; complete?: boolean }
 
 /** Fraction of the hangover after which the transcript starts: at 1200 ms, STT runs from 400 ms of
  * silence on, so up to 800 ms of it is hidden inside the wait instead of added after it. Speaking
@@ -134,6 +138,7 @@ export async function startMediaRecorderTranscription({
   vadSilenceMs,
   vadEndpointingEnabled = true,
   smartTurnEnabled = false,
+  adaptiveEndpointing = true,
   asrProvider,
   livePartials = false,
   onTranscript,
@@ -316,10 +321,21 @@ export async function startMediaRecorderTranscription({
     if (!utterance?.pcm?.length || !verdict.confirmed) return
     if (utterance.early && utterance.early.voiceAt !== lastVoiceAt) utterance.early = null
     if (utterance.early || !vadEndpointingEnabled || silentFor < hangoverMs * EARLY_TRANSCRIPT_HANGOVER_FRACTION) return
-    utterance.early = {
+    const early: EarlyTranscript = {
       voiceAt: lastVoiceAt,
       result: requestTranscript(capturedPcm16(utterance.pcm, utterance.preRoll), context),
     }
+    utterance.early = early
+    if (!adaptiveEndpointing) return
+    // A failed early transcript just keeps the full hangover; the final delivery reports the error.
+    early.result.then(
+      (result) => {
+        early.complete = result.success && looksLikeFinishedSentence(result.data?.text ?? '')
+      },
+      () => {
+        early.complete = false
+      },
+    )
   }
 
   // Uma pausa, uma classificação. A chamada é limitada por timeout e o resultado só é aceito se a
@@ -401,6 +417,8 @@ export async function startMediaRecorderTranscription({
       smartTurnEnabled: smartTurnEnabled && Boolean(utterance?.pcm?.length),
       lastVoiceAt,
       check: endOfTurnCheck,
+      earlyComplete:
+        adaptiveEndpointing && utterance?.early?.voiceAt === lastVoiceAt && utterance.early.complete === true,
     })
     if (action === 'finish') {
       finishUtterance()

@@ -27,6 +27,7 @@ pub mod plugins;
 pub mod privacy;
 pub mod provider_billing;
 pub mod settings;
+pub mod extensions;
 pub mod skills;
 pub mod sqlite_migrate;
 pub mod tools;
@@ -65,6 +66,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     modules.extend(privacy::modules());
     modules.extend(provider_billing::modules());
     modules.extend(settings::modules());
+    modules.extend(extensions::modules());
     modules.extend(skills::modules());
     modules.extend(tools::modules());
     modules.extend(system::modules());

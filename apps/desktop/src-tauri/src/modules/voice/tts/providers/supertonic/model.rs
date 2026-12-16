@@ -64,6 +64,10 @@ pub(crate) fn evict_if_idle(max_idle: std::time::Duration, now_ms: u64) -> bool 
     crate::modules::inference::evict_async_if_idle(&SHARED, &LEASE, max_idle, now_ms)
 }
 
+pub(crate) fn status(now_ms: u64) -> crate::modules::inference::ModelStatus {
+    crate::modules::inference::status_of_async("supertonic", &SHARED, &LEASE, now_ms)
+}
+
 fn load_session(load: &mut Load, path: &Path, label: &str) -> Result<AsyncMutex<Session>, String> {
     load.session(path)
         .map(AsyncMutex::new)

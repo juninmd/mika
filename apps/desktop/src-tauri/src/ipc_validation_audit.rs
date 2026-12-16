@@ -113,6 +113,11 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     // -- modules/skills/channels.rs ----------------------------------------------------------------------
     ("mika:skills-list", RouteAudit::Allowlisted("owner-gated; sem payload; só lê a pasta fixa <app_data>/skills e os prompts dos servidores MCP conectados")),
     ("mika:skills-open-dir", RouteAudit::Allowlisted("owner-gated; payload ignorado; abre só a pasta fixa <app_data>/skills")),
+    // -- modules/extensions/channels.rs ------------------------------------------------------------------
+    ("mika:extensions-inspect", RouteAudit::Validated("owner-gated; source::parse_source (owner/repo/ref no charset do GitHub, pasta sem ..) + manifest::parse (teto 64 KB, schemaVersion, id, mikaApi, permissões)")),
+    ("mika:extensions-install", RouteAudit::Validated("owner-gated; parse_source + sha de 40 hex + manifesto revalidado no commit + teto de arquivos/bytes + sha256 dos checksums; servidor entra desligado")),
+    ("mika:extensions-list", RouteAudit::Allowlisted("owner-gated; sem payload; só lê a pasta fixa <app_data>/extensions")),
+    ("mika:extensions-remove", RouteAudit::Validated("owner-gated; manifest::is_valid_id (sem / nem ..) + registro de instalação obrigatório antes de apagar")),
     // -- modules/plugins/native.rs --------------------------------------------------------------------
     ("mika:plugin-rpc", RouteAudit::Validated("rpc::dispatch: assert_caller_allowed + pluginId/method contra o regex de pluginRpcRequestSchema")),
     // -- modules/settings/mod.rs ------------------------------------------------------------------------
@@ -123,6 +128,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:plugin-test", RouteAudit::Validated("plugin_test::dispatch valida por plugin antes de rodar o teste de voz/provedor")),
     ("mika:plugin-ui-catalog", RouteAudit::Allowlisted("sem payload; leitura do catálogo de UI por plugin")),
     // -- modules/system/mod.rs --------------------------------------------------------------------------
+    ("mika:get-memory-usage", RouteAudit::Allowlisted("sem payload; leitura de RAM por processo, owner-gated em Rust")),
     ("mika:get-power-state", RouteAudit::Allowlisted("sem payload; leitura de bateria/energia")),
     ("mika:renderer-log", RouteAudit::Validated("validado byte a byte contra desktopRendererLogRequestSchema antes do logger — ver o cabeçalho do arquivo")),
     ("system:getRecentLogs", RouteAudit::Validated("owner-gated (is_owner_surface); sem payload; snapshot do buffer de log")),

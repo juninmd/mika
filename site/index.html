@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mika: sua companheira de tela para games, código e cultura nerd</title>
+    <meta
+      name="description"
+      content="Mika é uma VTuber com IA que mora na sua área de trabalho. Ela ouve, olha a tela, conversa por voz e usa ferramentas com a sua aprovação. Roda no seu PC, sem servidor."
+    />
+    <meta name="theme-color" content="#0d1117" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mika: companheira de tela com IA" />
+    <meta
+      property="og:description"
+      content="Ela ouve, olha a tela, conversa por voz e usa ferramentas com a sua aprovação. Local-first, para Windows e Linux."
+    />
+    <meta property="og:image" content="img/logo-512.png" />
+    <link rel="icon" type="image/png" href="img/logo-240.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#topo" aria-label="Mika, início">
+          <img src="img/logo-240.png" alt="" width="32" height="32" />
+          <span>Mika</span>
+        </a>
+        <nav aria-label="Seções">
+          <ul>
+            <li><a href="#como-funciona">Como funciona</a></li>
+            <li><a href="#recursos">Recursos</a></li>
+            <li><a href="#telas">Telas</a></li>
+            <li><a href="#privacidade">Privacidade</a></li>
+            <li><a href="#faq">Dúvidas</a></li>
+          </ul>
+        </nav>
+        <a class="btn btn-small" href="#baixar">Baixar</a>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero" id="topo">
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">VTuber com IA · roda no seu PC</p>
+            <h1>Uma companheira que mora na sua tela.</h1>
+            <p class="lead">
+              A Mika ouve você, olha o que está na tela, conversa por voz ou texto e usa ferramentas com a sua
+              aprovação. Para jogar junto, programar junto ou só bater papo sobre aquele anime.
+            </p>
+            <div class="cta">
+              <a class="btn" id="cta-primary" href="https://github.com/juninmd/mika/releases/latest">Baixar a Mika</a>
+              <a class="btn btn-ghost" href="#como-funciona">Ver como funciona</a>
+            </div>
+            <p class="hero-meta" id="release-meta">Windows x64 e Linux x86_64 · download direto do GitHub</p>
+          </div>
+          <figure class="hero-art">
+            <div class="glow" aria-hidden="true"></div>
+            <img
+              src="img/mika-avatar.png"
+              alt="Mika, avatar 3D de cabelo azul com jaqueta rosa, em pé sobre a área de trabalho"
+              width="400"
+              height="640"
+            />
+            <figcaption class="bubble bubble-a">Ouvindo você…</figcaption>
+            <p class="bubble bubble-b" aria-hidden="true">Esse chefe tem fraqueza a fogo 🔥</p>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="como-funciona" aria-labelledby="como-titulo">
+        <div class="wrap">
+          <p class="eyebrow">Como funciona</p>
+          <h2 id="como-titulo">Ela percebe, pensa e responde em tempo real.</h2>
+          <p class="section-lead">
+            Tudo acontece num app nativo (Tauri + Rust) na sua máquina. Nenhuma conversa, tela ou voz sai do PC, a
+            menos que você escolha um provedor remoto.
+          </p>
+          <ol class="loop">
+            <li>
+              <span class="loop-icon" aria-hidden="true">🎙️</span>
+              <h3>Ouve</h3>
+              <p>Whisper roda localmente e transcreve sua fala. Um VAD detecta quando você começa e termina de falar.</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">👀</span>
+              <h3>Olha</h3>
+              <p>Captura a tela e lê o texto (OCR). Um indicador acende em todo ciclo, então você sempre sabe.</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">🧠</span>
+              <h3>Pensa</h3>
+              <p>Um LLM local via Ollama, ou o provedor que você preferir, com memória que você pode ler e editar.</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">💬</span>
+              <h3>Fala</h3>
+              <p>A primeira frase sai antes de ela terminar de pensar. Voz local com lip-sync pelo áudio real.</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">🛠️</span>
+              <h3>Age</h3>
+              <p>Usa ferramentas e servidores MCP com aprovação por ação: você decide o que fica liberado. E pode cortar ela no meio.</p>
+            </li>
+          </ol>
+
+          <div class="steps">
+            <article class="step">
+              <span class="step-n">1</span>
+              <h3>Instale</h3>
+              <p>Baixe o instalador para Windows ou o AppImage para Linux. Atualizações chegam sozinhas.</p>
+            </article>
+            <article class="step">
+              <span class="step-n">2</span>
+              <h3>Configure em 9 passos</h3>
+              <p>Um assistente escolhe idioma, avatar, cérebro (LLM), voz, escuta e privacidade com você.</p>
+            </article>
+            <article class="step">
+              <span class="step-n">3</span>
+              <h3>Converse</h3>
+              <p>Ela fica na área de trabalho. Aperte <kbd>F9</kbd> para falar ou abra o chat e digite.</p>
+            </article>
+          </div>
+
+          <div class="shots-row">
+            <figure>
+              <img src="img/wizard-avatar.png" alt="Assistente de primeiro uso: escolha do avatar" loading="lazy" />
+              <figcaption>Escolha o avatar</figcaption>
+            </figure>
+            <figure>
+              <img src="img/wizard-llm.png" alt="Assistente de primeiro uso: escolha do LLM" loading="lazy" />
+              <figcaption>Escolha o cérebro</figcaption>
+            </figure>
+            <figure>
+              <img src="img/wizard-pronto.png" alt="Assistente de primeiro uso concluído" loading="lazy" />
+              <figcaption>Pronto para conversar</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="recursos" aria-labelledby="recursos-titulo">
+        <div class="wrap">
+          <p class="eyebrow">Recursos</p>
+          <h2 id="recursos-titulo">Feita para quem vive no PC.</h2>
+          <ul class="grid">
+            <li class="card">
+              <h3>🎮 Gamer companion</h3>
+              <p>Reage ao jogo em foco, avisa de perigo e item perdido no modo co-piloto e puxa assunto sozinha.</p>
+            </li>
+            <li class="card">
+              <h3>🃏 Minijogos</h3>
+              <p>Truco paulista e mineiro, Pong, Jogo da Velha e Pedra-Papel-Tesoura, com provocações dela.</p>
+            </li>
+            <li class="card">
+              <h3>🎙️ Voz nos dois sentidos</h3>
+              <p>Escuta e fala localmente, com sete provedores de voz se quiser outra. Dá para interromper.</p>
+            </li>
+            <li class="card">
+              <h3>📺 Reage ao que você assiste</h3>
+              <p>Comenta o vídeo, a live ou a música em foco num cartão discreto na borda da tela.</p>
+            </li>
+            <li class="card">
+              <h3>🧠 Memória que você controla</h3>
+              <p>Veja, busque, edite e apague o que ela lembra sobre você, num mapa mental navegável.</p>
+            </li>
+            <li class="card">
+              <h3>🖱️ Controle do PC</h3>
+              <p>Com permissão explícita: cursor visível, aprovação por ação e parada de emergência.</p>
+            </li>
+            <li class="card">
+              <h3>🔌 MCP e skills</h3>
+              <p>Conecte servidores MCP e pastas de skills. As ferramentas entram no mesmo fluxo de aprovação.</p>
+            </li>
+            <li class="card">
+              <h3>🎭 Live2D e VRM</h3>
+              <p>Dois motores de avatar, lip-sync pelo áudio real e a opção de importar o seu modelo.</p>
+            </li>
+            <li class="card">
+              <h3>⏰ Rotinas e lembretes</h3>
+              <p>Agende tarefas e lembretes. Ela avisa na hora, por voz ou com um cartão na tela.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="telas" aria-labelledby="telas-titulo">
+        <div class="wrap">
+          <p class="eyebrow">Telas</p>
+          <h2 id="telas-titulo">Do app real, sem retoque.</h2>
+          <p class="section-lead">
+            Capturas geradas pela suíte de testes de ponta a ponta. As falas vêm do modelo de teste, não de um LLM de
+            verdade.
+          </p>
+          <div class="gallery-tall">
+            <figure>
+              <img src="img/chat.png" alt="Chat aberto sobre o avatar com ações rápidas" loading="lazy" />
+              <figcaption>Chat com ações rápidas</figcaption>
+            </figure>
+            <figure>
+              <img src="img/ouvindo.png" alt="Microfone aberto com o selo Ouvindo você" loading="lazy" />
+              <figcaption>Ouvindo você</figcaption>
+            </figure>
+            <figure>
+              <img src="img/pensando.png" alt="Sinais de atividade: pensando e consultando memória" loading="lazy" />
+              <figcaption>Sinais de atividade</figcaption>
+            </figure>
+            <figure>
+              <img src="img/efeito-matrix.png" alt="Efeito Matrix ativo sobre a Mika com o chip do comando /matrix" loading="lazy" />
+              <figcaption>Efeitos de tela (/matrix)</figcaption>
+            </figure>
+          </div>
+          <div class="gallery-wide">
+            <figure>
+              <img src="img/memoria.png" alt="Painel de memória com fatos aprendidos editáveis" loading="lazy" />
+              <figcaption>Painel de memória</figcaption>
+            </figure>
+            <figure>
+              <img src="img/copiloto.png" alt="Gamer Companion com o modo co-piloto ligado" loading="lazy" />
+              <figcaption>Co-piloto de jogo</figcaption>
+            </figure>
+            <figure>
+              <img src="img/controle-pc.png" alt="Configurações do controle do computador com as proteções" loading="lazy" />
+              <figcaption>Controle do PC com proteções</figcaption>
+            </figure>
+            <figure>
+              <img src="img/minijogos.png" alt="Widget de minijogos com Truco, Pong e Jogo da Velha" loading="lazy" />
+              <figcaption>Minijogos</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="privacidade" aria-labelledby="priv-titulo">
+        <div class="wrap privacy">
+          <div>
+            <p class="eyebrow">Privacidade</p>
+            <h2 id="priv-titulo">Local-first de verdade.</h2>
+            <p class="section-lead">
+              A Mika é um app, não um serviço. Não há servidor da Mika no meio da conversa.
+            </p>
+          </div>
+          <ul class="checks">
+            <li><strong>Sem servidor.</strong> Voz, tela e conversa ficam no seu PC por padrão.</li>
+            <li><strong>Modelo local por padrão.</strong> Ollama roda o LLM na sua máquina.</li>
+            <li><strong>Modo offline.</strong> Uma chave corta toda saída de rede, inclusive MCP.</li>
+            <li><strong>Sinal visível.</strong> Microfone e captura de tela sempre mostram quando estão ativos.</li>
+            <li><strong>Aprovação por ação.</strong> Um "sim" para ler não autoriza apagar.</li>
+            <li>
+              <strong>Sem telemetria.</strong> Esta versão não envia dados de uso a ninguém. Veja a
+              <a href="https://github.com/juninmd/mika/blob/main/PRIVACY.md">política de privacidade</a>.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="baixar" aria-labelledby="baixar-titulo">
+        <div class="wrap">
+          <p class="eyebrow">Baixar</p>
+          <h2 id="baixar-titulo">Escolha o seu sistema.</h2>
+          <p class="section-lead" id="release-version">Sempre a versão mais recente publicada no GitHub.</p>
+          <div class="downloads">
+            <a class="download" data-os="windows" data-asset="_x64-setup.exe" href="https://github.com/juninmd/mika/releases/latest">
+              <span class="download-os">Windows</span>
+              <span class="download-detail">Instalador x64 (.exe)</span>
+            </a>
+            <a class="download" data-os="linux" data-asset="_amd64.AppImage" href="https://github.com/juninmd/mika/releases/latest">
+              <span class="download-os">Linux</span>
+              <span class="download-detail">AppImage x86_64</span>
+            </a>
+            <div class="download download-off">
+              <span class="download-os">macOS</span>
+              <span class="download-detail">Ainda sem build pronto. Dá para compilar do código-fonte.</span>
+            </div>
+          </div>
+          <p class="note">
+            Dica: instale o <a href="https://ollama.com/download">Ollama</a> antes para usar um modelo local. O
+            assistente de primeiro uso também ajuda com isso e com chaves de provedores remotos.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="faq" aria-labelledby="faq-titulo">
+        <div class="wrap faq">
+          <p class="eyebrow">Dúvidas</p>
+          <h2 id="faq-titulo">Perguntas frequentes.</h2>
+          <details>
+            <summary>Preciso pagar algum serviço de IA?</summary>
+            <p>
+              Não. Com o Ollama o modelo roda no seu PC sem custo. Se preferir, dá para usar Google, OpenRouter ou
+              qualquer endpoint compatível com OpenAI, com a sua chave.
+            </p>
+          </details>
+          <details>
+            <summary>Ela fica olhando minha tela o tempo todo?</summary>
+            <p>
+              Só se você ligar a visão. Quando liga, um indicador acende em todo ciclo de captura, mesmo quando ela
+              não comenta nada. Você escolhe a frequência e pode desligar a qualquer momento.
+            </p>
+          </details>
+          <details>
+            <summary>Ela pode mexer no meu computador sozinha?</summary>
+            <p>
+              Não sem você deixar. Ferramentas pedem aprovação por ação, e só fica liberado o que você marcar. O controle do
+              PC exige permissão explícita, mostra o cursor e tem parada de emergência.
+            </p>
+          </details>
+          <details>
+            <summary>Que PC eu preciso?</summary>
+            <p>
+              Windows x64 ou Linux x86_64. Para rodar o LLM localmente, uma GPU com alguns GB de VRAM ajuda
+              bastante. Com um provedor remoto, um PC comum dá conta.
+            </p>
+          </details>
+          <details>
+            <summary>Posso usar outro avatar?</summary>
+            <p>Sim. Ela suporta modelos VRM e Live2D, e você pode importar o seu pelas configurações de skin.</p>
+          </details>
+          <details>
+            <summary>Em que idiomas ela fala?</summary>
+            <p>A interface tem 10 idiomas, entre eles português, inglês, espanhol e japonês. A conversa segue o idioma que você escolher.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <p>
+          <img src="img/logo-240.png" alt="" width="24" height="24" />
+          Mika · software proprietário
+        </p>
+        <ul>
+          <li><a href="https://github.com/juninmd/mika">GitHub</a></li>
+          <li><a href="https://github.com/juninmd/mika/blob/main/EULA.md">Termos (EULA)</a></li>
+          <li><a href="https://github.com/juninmd/mika/blob/main/PRIVACY.md">Privacidade</a></li>
+          <li><a href="https://x.com/junin_md">X</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

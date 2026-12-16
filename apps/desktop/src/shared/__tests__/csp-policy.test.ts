@@ -5,6 +5,7 @@ import {
   DEV_CSP,
   DEV_CSP_DIRECTIVES,
   DEV_CSP_META,
+  MINIGAME_SCRIPT_HASHES,
   PROD_CSP,
   PROD_CSP_DIRECTIVES,
   PROD_CSP_META,
@@ -76,5 +77,18 @@ describe('CSP: cabeçalho e <meta> carregam o que cada canal sabe aplicar', () =
       expect(connectSrc).toBeDefined()
       for (const source of TAURI_IPC_SOURCES.split(' ')) expect(connectSrc).toContain(source)
     })
+  })
+
+  it('a <meta> e a tauri.conf.json liberam os mesmos hashes dos minijogos (vale a interseção)', () => {
+    const conf = JSON.parse(readFileSync(resolve(__dirname, '../../../src-tauri/tauri.conf.json'), 'utf8')) as {
+      app: { security: { csp: string } }
+    }
+    const confScriptSrc = /script-src ([^;]*)/.exec(conf.app.security.csp)?.[1]
+    const metaScriptSrc = /script-src ([^;]*)/.exec(PROD_CSP_META)?.[1]
+
+    for (const hash of MINIGAME_SCRIPT_HASHES.split(' ')) {
+      expect(confScriptSrc).toContain(hash)
+      expect(metaScriptSrc).toContain(hash)
+    }
   })
 })
