@@ -1100,6 +1100,9 @@ export const frFR: TranslationDict = {
   'settings.llm.field.enableSummarization.label': 'Résumé du contexte',
   'settings.llm.field.enableSummarization.description':
     'Résume automatiquement l’historique de conversation ancien pour économiser du contexte et des jetons dans les longues discussions.',
+  'settings.llm.field.lazyTools.label': 'Outils à la demande',
+  'settings.llm.field.lazyTools.description':
+    "Chaque requête n'envoie que les outils de base et une courte liste des autres ; elle charge le reste au besoin. Moins de tokens et des réponses plus rapides, surtout avec beaucoup de serveurs MCP.",
   'settings.llm.field.enableThinking.label': 'Raisonnement étendu',
   'settings.llm.field.enableThinking.description':
     'Active le mode de raisonnement (thinking) sur les modèles OpenRouter compatibles (r1/o1/o3). Désactivé par défaut : économise des jetons et de la latence, mais réduit la qualité sur les problèmes complexes.',

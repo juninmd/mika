@@ -1076,6 +1076,9 @@ export const ruRU: TranslationDict = {
   'settings.llm.field.enableSummarization.label': 'Сжатие контекста',
   'settings.llm.field.enableSummarization.description':
     'Автоматически сворачивает старую историю разговора в резюме, чтобы экономить контекст и токены в долгих чатах.',
+  'settings.llm.field.lazyTools.label': 'Инструменты по запросу',
+  'settings.llm.field.lazyTools.description':
+    'Каждый запрос несёт только базовые инструменты и краткий список остальных; остальное она загружает при необходимости. Меньше токенов и быстрее ответы, особенно с множеством MCP-серверов.',
   'settings.llm.field.enableThinking.label': 'Расширенное рассуждение',
   'settings.llm.field.enableThinking.description':
     'Включает режим рассуждения (thinking) на совместимых моделях OpenRouter (r1/o1/o3). По умолчанию выключено: экономит токены и задержку, но снижает качество на сложных задачах.',

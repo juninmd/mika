@@ -1005,6 +1005,9 @@ export const zhCN: TranslationDict = {
   'settings.llm.field.enableSummarization.label': '上下文摘要',
   'settings.llm.field.enableSummarization.description': '自动汇总旧的对话历史，在长对话中节省上下文和 Token。',
   'settings.llm.field.enableThinking.label': '扩展推理',
+  'settings.llm.field.lazyTools.label': '按需加载工具',
+  'settings.llm.field.lazyTools.description':
+    '每次请求只携带基础工具和其余工具的简短列表，需要时再加载。令牌更少、回复更快，尤其是在有很多 MCP 服务器时。',
   'settings.llm.field.enableThinking.description':
     '在兼容的 OpenRouter 模型（r1/o1/o3）上启用推理（thinking）模式。默认关闭：节省 Token 和延迟，但在复杂问题上质量会下降。',
   'settings.llm.field.thinkingMaxTokens.label': '推理预算（Token）',

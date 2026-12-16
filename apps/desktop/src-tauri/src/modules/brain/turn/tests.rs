@@ -374,7 +374,7 @@ async fn a_tool_the_turn_did_not_offer_is_never_run() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[call], &offered(&["web"]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+    let step = tool_step::run(&[call], &offered(&["web"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
 
     assert_eq!(runs.load(Ordering::SeqCst), 0);
     assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { ok: false, .. })));
@@ -393,7 +393,7 @@ async fn a_tool_call_with_truncated_json_arguments_is_never_run() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[cut_off], &offered(&["truncated_args_test_turn"]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+    let step = tool_step::run(&[cut_off], &offered(&["truncated_args_test_turn"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
 
     assert_eq!(runs.load(Ordering::SeqCst), 0);
     assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { ok: false, .. })));
@@ -753,7 +753,7 @@ async fn user_refusals_never_block_the_tool() {
     let (_handle, signal) = TurnAbortHandle::new();
     for id in ["r1", "r2", "r3", "r4"] {
         let call = rig_core::message::ToolCall::from_wire(id, rig_core::message::ToolFunction::new(ToolName::new("refused_test_turn").unwrap(), json!({ "n": id })));
-        tool_step::run(&[call], &offered(&["refused_test_turn"]), &signal, &NullObserver, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+        tool_step::run(&[call], &offered(&["refused_test_turn"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &NullObserver, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
     }
     assert!(!failure_tracker::failure_tracker().is_blocked("refused_test_turn"));
 }
@@ -1294,7 +1294,7 @@ async fn a_tool_that_outlives_the_limit_fails_the_call_with_a_timeout() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[call], &offered(&["times_out_test_turn"]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_millis(50)).await.expect("timeout é falha de tool, não do turno");
+    let step = tool_step::run(&[call], &offered(&["times_out_test_turn"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_millis(50)).await.expect("timeout é falha de tool, não do turno");
 
     assert_eq!(step.executed, vec!["times_out_test_turn".to_string()]);
     let events = observer.events();
@@ -1487,4 +1487,35 @@ async fn ollama_native_chat_carries_think_keep_alive_and_options_and_streams_ndj
     let body: Value = serde_json::from_str(body).unwrap();
     assert_eq!((&body["think"], &body["keep_alive"], &body["stream"]), (&json!(false), &json!(OLLAMA_KEEP_ALIVE), &json!(true)), "{body}");
     assert_eq!(body["options"], json!({ "num_ctx": 8192, "top_p": 0.9, "temperature": 0.5, "num_predict": 128 }), "{body}");
+}
+
+/// Ferramentas sob demanda no laço real: o primeiro request leva só o catálogo (nenhuma das tools de
+/// teste está no núcleo) e, depois de `tool_catalog load`, o passo seguinte já oferece a carregada.
+#[tokio::test]
+async fn a_tool_loaded_from_the_catalog_is_offered_and_runs_in_the_next_step() {
+    crate::modules::tools::registry().register(
+        crate::modules::tools::ToolDefinition {
+            name: "get_time_test_turn".into(),
+            description: Some("devolve um horário fixo".into()),
+            input_schema: json!({ "type": "object" }),
+            plugin_id: "test".into(),
+            requires_window: false,
+        },
+        Arc::new(FixedTimeTool),
+    );
+    let model = FakeModel::new(vec![
+        vec![FakeChunk::ToolCall { id: "c1", name: tool_catalog::CATALOG_TOOL, args: json!({ "action": "load", "names": ["get_time_test_turn"] }) }],
+        vec![FakeChunk::ToolCall { id: "c2", name: "get_time_test_turn", args: json!({}) }],
+        vec![FakeChunk::Text("São 10h.")],
+    ]);
+    let counts = Arc::clone(&model.tool_counts);
+    let (handle, signal) = TurnAbortHandle::new();
+    let observer = CollectingObserver::new();
+    let lazy = tool_catalog::with_catalog(test_turn_tools());
+    let result = run_turn(model.model(), "system".into(), vec![], "que horas são?", lazy, 6, None, None, None, signal, &observer).await;
+    drop(handle);
+
+    assert_eq!(result.unwrap().text, "São 10h.");
+    assert_eq!(*counts.lock().unwrap(), vec![1, 2, 2], "catálogo sozinho, depois catálogo + a carregada");
+    assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { name, ok: true, .. } if name == "get_time_test_turn")));
 }

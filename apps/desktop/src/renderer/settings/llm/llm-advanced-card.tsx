@@ -6,6 +6,7 @@ type LlmAdvancedCardProps = {
   t: (key: keyof TranslationDict) => string
   limits: ModelParamLimits
   enableMonologue: boolean
+  lazyTools: boolean
   enableSummarization: boolean
   matchUserLanguage: boolean
   enableThinking: boolean
@@ -20,6 +21,7 @@ export function LlmAdvancedCard({
   t,
   limits,
   enableMonologue,
+  lazyTools,
   enableSummarization,
   matchUserLanguage,
   enableThinking,
@@ -40,6 +42,13 @@ export function LlmAdvancedCard({
             description={t('settings.llm.field.enableMonologue.description')}
             configPath="llm.enableMonologue"
             value={enableMonologue}
+            onSave={boolSave}
+          />
+          <GlassToggle
+            label={t('settings.llm.field.lazyTools.label')}
+            description={t('settings.llm.field.lazyTools.description')}
+            configPath="llm.lazyTools"
+            value={lazyTools}
             onSave={boolSave}
           />
           <GlassToggle

@@ -1074,6 +1074,9 @@ export const itIT: TranslationDict = {
   'settings.llm.field.enableSummarization.label': 'Riepilogo del contesto',
   'settings.llm.field.enableSummarization.description':
     'Riassume automaticamente la cronologia di conversazione vecchia per risparmiare contesto e token nelle chat lunghe.',
+  'settings.llm.field.lazyTools.label': 'Strumenti su richiesta',
+  'settings.llm.field.lazyTools.description':
+    'Ogni richiesta porta solo gli strumenti di base e un breve elenco degli altri; carica il resto quando serve. Meno token e risposte più rapide, soprattutto con molti server MCP.',
   'settings.llm.field.enableThinking.label': 'Ragionamento esteso',
   'settings.llm.field.enableThinking.description':
     'Attiva la modalità di ragionamento (thinking) sui modelli OpenRouter compatibili (r1/o1/o3). Disattivata di default: risparmia token e latenza, ma riduce la qualità su problemi complessi.',

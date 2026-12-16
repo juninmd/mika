@@ -1088,6 +1088,9 @@ export const deDE: TranslationDict = {
   'settings.llm.field.enableSummarization.label': 'Kontext-Zusammenfassung',
   'settings.llm.field.enableSummarization.description':
     'Fasst alten Gesprächsverlauf automatisch zusammen, um in langen Chats Kontext und Tokens zu sparen.',
+  'settings.llm.field.lazyTools.label': 'Werkzeuge bei Bedarf',
+  'settings.llm.field.lazyTools.description':
+    'Jede Anfrage enthält nur die Basiswerkzeuge und eine kurze Liste der übrigen; den Rest lädt sie bei Bedarf. Weniger Tokens und schnellere Antworten, besonders mit vielen MCP-Servern.',
   'settings.llm.field.enableThinking.label': 'Erweitertes Reasoning',
   'settings.llm.field.enableThinking.description':
     'Aktiviert den Reasoning-Modus (Thinking) bei kompatiblen OpenRouter-Modellen (r1/o1/o3). Standardmäßig aus: spart Tokens und Latenz, verringert aber die Qualität bei komplexen Problemen.',

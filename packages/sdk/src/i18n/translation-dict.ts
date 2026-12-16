@@ -997,6 +997,8 @@ export type TranslationDict = {
   'settings.llm.field.enableSummarization.label': string
   'settings.llm.field.enableSummarization.description': string
   'settings.llm.field.enableThinking.label': string
+  'settings.llm.field.lazyTools.label': string
+  'settings.llm.field.lazyTools.description': string
   'settings.llm.field.enableThinking.description': string
   'settings.llm.field.thinkingMaxTokens.label': string
   'settings.llm.field.thinkingMaxTokens.description': string

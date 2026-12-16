@@ -61,6 +61,7 @@ pub fn model_and_behavior_fields() -> Vec<Value> {
         json!({ "configPath": "llm.maxToolSteps", "type": "number", "label": "settings.llm.field.maxToolSteps.label", "min": 1, "max": 50, "description": "settings.llm.field.maxToolSteps.description" }),
         json!({ "configPath": "llm.contextWindow", "type": "number", "label": "settings.llm.field.contextWindow.label", "min": 2048, "max": 1048576, "step": 1024, "description": "settings.llm.field.contextWindow.description", "visibleWhen": visible_when_provider("ollama") }),
         json!({ "configPath": "llm.matchUserLanguage", "type": "boolean", "label": "settings.llm.field.matchUserLanguage.label", "description": "settings.llm.field.matchUserLanguage.description" }),
+        json!({ "configPath": "llm.lazyTools", "type": "boolean", "label": "settings.llm.field.lazyTools.label", "description": "settings.llm.field.lazyTools.description" }),
         json!({ "configPath": "llm.enableMonologue", "type": "boolean", "label": "settings.llm.field.enableMonologue.label", "description": "settings.llm.field.enableMonologue.description" }),
         json!({ "configPath": "llm.enableSummarization", "type": "boolean", "label": "settings.llm.field.enableSummarization.label", "description": "settings.llm.field.enableSummarization.description" }),
         json!({ "configPath": "llm.enableThinking", "type": "boolean", "label": "settings.llm.field.enableThinking.label", "description": "settings.llm.field.enableThinking.description" }),
@@ -76,7 +77,7 @@ mod tests {
     #[test]
     fn field_counts_match_the_ts_schema() {
         assert_eq!(api_key_fields().len(), 8);
-        assert_eq!(model_and_behavior_fields().len(), 17);
+        assert_eq!(model_and_behavior_fields().len(), 18);
     }
 
     /// O único campo com `configPath` sobrescrito — se isso regredir para `llm.ollamaModel`, o

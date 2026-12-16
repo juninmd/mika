@@ -1056,6 +1056,9 @@ export const enUS: TranslationDict = {
   'settings.llm.field.enableSummarization.label': 'Context Summarization',
   'settings.llm.field.enableSummarization.description':
     'Automatically summarizes old conversation history to save context and tokens in long chats.',
+  'settings.llm.field.lazyTools.label': 'Tools on demand',
+  'settings.llm.field.lazyTools.description':
+    'Each request carries only the basic tools plus a short list of the others; she loads the rest when needed. Fewer tokens and faster replies, especially with many MCP servers.',
   'settings.llm.field.enableThinking.label': 'Extended Reasoning',
   'settings.llm.field.enableThinking.description':
     'Enables reasoning (thinking) mode on compatible OpenRouter models (r1/o1/o3). Off by default: saves tokens and latency but reduces quality on complex problems.',

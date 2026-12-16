@@ -1065,6 +1065,9 @@ export const ptBR: TranslationDict = {
   'settings.llm.field.enableSummarization.label': 'Resumo de Contexto',
   'settings.llm.field.enableSummarization.description':
     'Resume automaticamente o histórico de conversa antigo para economizar contexto e tokens em chats longos.',
+  'settings.llm.field.lazyTools.label': 'Ferramentas sob demanda',
+  'settings.llm.field.lazyTools.description':
+    'Cada pergunta leva só as ferramentas básicas e uma lista curta das outras; ela carrega o resto quando precisa. Menos tokens e respostas mais rápidas, principalmente com muitos servidores MCP.',
   'settings.llm.field.enableThinking.label': 'Raciocínio Estendido',
   'settings.llm.field.enableThinking.description':
     'Liga o modo de raciocínio (thinking) em modelos compatíveis da OpenRouter (r1/o1/o3). Desligado por padrão: economiza tokens e latência, mas reduz a qualidade em problemas complexos.',

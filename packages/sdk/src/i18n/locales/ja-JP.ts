@@ -1041,6 +1041,9 @@ export const jaJP: TranslationDict = {
   'settings.llm.field.enableSummarization.label': 'コンテキスト要約',
   'settings.llm.field.enableSummarization.description':
     '古い会話履歴を自動要約し、長い会話でコンテキストとトークンを節約します。',
+  'settings.llm.field.lazyTools.label': '必要なときだけツールを読み込む',
+  'settings.llm.field.lazyTools.description':
+    '各リクエストには基本ツールと他のツールの短い一覧だけを送り、必要なときに残りを読み込みます。特にMCPサーバーが多いとき、トークンが減り応答が速くなります。',
   'settings.llm.field.enableThinking.label': '拡張推論',
   'settings.llm.field.enableThinking.description':
     'OpenRouter互換モデル（r1/o1/o3）で推論（thinking）モードを有効化します。デフォルトはオフ：トークンと遅延を節約しますが、複雑な問題では品質が下がります。',

@@ -1041,6 +1041,9 @@ export const koKR: TranslationDict = {
   'settings.llm.field.enableSummarization.label': '맥락 요약',
   'settings.llm.field.enableSummarization.description':
     '긴 채팅에서 맥락과 토큰을 아끼려고 오래된 대화 기록을 자동으로 요약해요.',
+  'settings.llm.field.lazyTools.label': '필요할 때만 도구 불러오기',
+  'settings.llm.field.lazyTools.description':
+    '각 요청에는 기본 도구와 나머지의 짧은 목록만 보내고, 필요할 때 나머지를 불러옵니다. 특히 MCP 서버가 많을 때 토큰이 줄고 응답이 빨라집니다.',
   'settings.llm.field.enableThinking.label': '확장 추론',
   'settings.llm.field.enableThinking.description':
     '호환되는 OpenRouter 모델(r1/o1/o3)에서 추론(thinking) 모드를 켜요. 기본은 꺼짐이에요. 토큰과 지연 시간은 아끼지만 복잡한 문제에서는 품질이 떨어져요.',
