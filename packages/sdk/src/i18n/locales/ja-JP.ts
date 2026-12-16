@@ -1732,6 +1732,9 @@ export const jaJP: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': 'スマートな発話終了（Smart Turn）',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     '発話を無音で終える前に、ローカルモデル（Smart Turn v3、約8.7 MB、初回にダウンロード）が文が終わったか確認します。未完成に聞こえる場合、Mika は最大3秒待ちます。',
+  'settings.voiceStt.field.adaptiveEndpointing.label': '適応型の発話終了',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    '文が終わっている（質問や句点）ときは約0.5秒で返答します。途中で切れた文は下で設定した無音時間を待ちます。',
   'settings.voiceStt.field.groqApiKey.label': 'Groq API Key',
   'settings.voiceStt.field.openaiApiKey.label': 'OpenAI API Key',
   'settings.voiceStt.panel.testing': 'テスト中...',

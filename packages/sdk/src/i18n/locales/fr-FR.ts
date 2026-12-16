@@ -1818,6 +1818,9 @@ export const frFR: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': 'Fin de tour intelligente (Smart Turn)',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     "Avant de terminer votre parole sur une pause, un modèle local (Smart Turn v3, ~8,7 Mo, téléchargé la première fois) vérifie si la phrase est terminée. Si elle semble incomplète, Mika attend jusqu'à 3 s.",
+  'settings.voiceStt.field.adaptiveEndpointing.label': 'Fin de parole adaptative',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    'Quand la phrase est finie (question ou point final), elle répond en une demi-seconde environ. Une phrase coupée attend toujours le silence réglé ci-dessous.',
   'settings.voiceStt.field.groqApiKey.label': 'Groq API Key',
   'settings.voiceStt.field.openaiApiKey.label': 'OpenAI API Key',
   'settings.voiceStt.panel.testing': 'Test en cours...',

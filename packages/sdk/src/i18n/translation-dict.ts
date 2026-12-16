@@ -3030,6 +3030,8 @@ export type TranslationDict = {
   'settings.shortcuts.visionScreenshot.description': string
   'settings.shortcuts.windowMic.label': string
   'settings.shortcuts.windowMic.description': string
+  'settings.voiceStt.field.adaptiveEndpointing.label': string
+  'settings.voiceStt.field.adaptiveEndpointing.helperText': string
   'settings.shortcuts.palette.label': string
   'settings.shortcuts.palette.description': string
   'settings.shortcuts.history.label': string

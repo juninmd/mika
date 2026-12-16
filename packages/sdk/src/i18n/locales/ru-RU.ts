@@ -1790,6 +1790,9 @@ export const ruRU: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': 'Умное завершение хода (Smart Turn)',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     'Прежде чем завершить речь на паузе, локальная модель (Smart Turn v3, ~8,7 МБ, скачивается при первом использовании) проверяет, закончилась ли фраза. Если она звучит незаконченной, Mika ждёт до 3 с.',
+  'settings.voiceStt.field.adaptiveEndpointing.label': 'Адаптивный конец речи',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    'Если фраза закончена (вопрос или точка), она отвечает примерно через полсекунды. Оборванная фраза по-прежнему ждёт тишину, заданную ниже.',
   'settings.voiceStt.field.groqApiKey.label': 'API-ключ Groq',
   'settings.voiceStt.field.openaiApiKey.label': 'API-ключ OpenAI',
   'settings.voiceStt.panel.testing': 'Проверяю...',

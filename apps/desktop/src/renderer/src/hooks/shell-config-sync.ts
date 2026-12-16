@@ -13,6 +13,7 @@ export type ShellConfigPatch = Partial<{
   wakeWord: string
   wakeWordWindowSeconds: number
   smartTurnEnabled: boolean
+  adaptiveEndpointing: boolean
   vadEngine: VadEngine
   vadIgnoreTyping: boolean
   ttsVolume: number
@@ -66,6 +67,7 @@ export function parseVoiceConfig(cfg: ConfigRecord): ShellConfigPatch {
   if (cfg.vadEndpointingEnabled !== undefined) patch.vadEndpointingEnabled = cfg.vadEndpointingEnabled !== false
   Object.assign(patch, parseWakeWordConfig(cfg))
   if (cfg.smartTurnEnabled !== undefined) patch.smartTurnEnabled = cfg.smartTurnEnabled === true
+  if (cfg.adaptiveEndpointing !== undefined) patch.adaptiveEndpointing = cfg.adaptiveEndpointing !== false
   if (isVadEngine(cfg.vadEngine)) patch.vadEngine = cfg.vadEngine
   if (cfg.vadIgnoreTyping !== undefined) patch.vadIgnoreTyping = cfg.vadIgnoreTyping !== false
   if (typeof cfg.volume === 'number') patch.ttsVolume = cfg.volume
@@ -94,6 +96,7 @@ const CHANGE_PATH_PARSERS: Record<string, (value: unknown) => ShellConfigPatch> 
   'voice.wakeWord': (v) => (typeof v === 'string' ? { wakeWord: v } : {}),
   'voice.wakeWordWindowSeconds': (v) => (typeof v === 'number' ? { wakeWordWindowSeconds: v } : {}),
   'voice.smartTurnEnabled': (v) => ({ smartTurnEnabled: v === true }),
+  'voice.adaptiveEndpointing': (v) => ({ adaptiveEndpointing: v !== false }),
   'voice.vadEngine': (v) => (isVadEngine(v) ? { vadEngine: v } : {}),
   'voice.vadIgnoreTyping': (v) => ({ vadIgnoreTyping: v !== false }),
   'voice.volume': (v) => (typeof v === 'number' ? { ttsVolume: v } : {}),

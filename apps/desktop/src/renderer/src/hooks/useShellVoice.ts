@@ -30,6 +30,7 @@ type Params = {
   vadEndpointingEnabled: boolean
   wake: { enabled: boolean; word: string; windowSeconds: number }
   smartTurnEnabled: boolean
+  adaptiveEndpointing: boolean
   offlineMode: boolean
   micEnabled: boolean
   setMicEnabled: (v: boolean | ((prev: boolean) => boolean)) => void
@@ -53,6 +54,7 @@ export function useShellVoice({
   vadEndpointingEnabled,
   wake,
   smartTurnEnabled,
+  adaptiveEndpointing,
   offlineMode,
   micEnabled,
   setMicEnabled,
@@ -166,6 +168,7 @@ export function useShellVoice({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
     offlineMode,
     livePartials: true,
     onTranscript: (text, meta) => {
@@ -238,6 +241,7 @@ export function useShellVoice({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
   ])
 
   return { vadIsSpeaking, setSpeechPaused }

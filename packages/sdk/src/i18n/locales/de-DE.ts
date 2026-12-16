@@ -1805,6 +1805,9 @@ export const deDE: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': 'Intelligentes Turn-Ende (Smart Turn)',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     'Bevor deine Sprache bei einer Pause endet, prüft ein lokales Modell (Smart Turn v3, ~8,7 MB, beim ersten Mal heruntergeladen), ob der Satz zu Ende ist. Wirkt er unvollständig, wartet Mika bis zu 3 s.',
+  'settings.voiceStt.field.adaptiveEndpointing.label': 'Adaptives Sprechende',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    'Ist der Satz fertig (Frage oder Punkt), antwortet sie nach etwa einer halben Sekunde. Ein abgebrochener Satz wartet weiter die unten eingestellte Stille ab.',
   'settings.voiceStt.field.groqApiKey.label': 'Groq-API-Schlüssel',
   'settings.voiceStt.field.openaiApiKey.label': 'OpenAI-API-Schlüssel',
   'settings.voiceStt.panel.testing': 'Teste...',

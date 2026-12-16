@@ -1663,6 +1663,9 @@ export const zhCN: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': '智能结束话轮（Smart Turn）',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     '在停顿处结束语音之前，本地模型（Smart Turn v3，约 8.7 MB，首次使用时下载）会检查句子是否结束。如果听起来不完整，Mika 会最多等待 3 秒。',
+  'settings.voiceStt.field.adaptiveEndpointing.label': '自适应语音结束',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    '句子已结束（问句或句号）时，她约半秒就回答。说到一半的句子仍等待下方设置的静音时长。',
   'settings.voiceStt.field.groqApiKey.label': 'Groq API Key',
   'settings.voiceStt.field.openaiApiKey.label': 'OpenAI API Key',
   'settings.voiceStt.panel.testing': '测试中...',

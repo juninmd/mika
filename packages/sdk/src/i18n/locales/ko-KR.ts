@@ -1724,6 +1724,9 @@ export const koKR: TranslationDict = {
   'settings.voiceStt.field.smartTurnEnabled.label': '지능형 발화 종료 (Smart Turn)',
   'settings.voiceStt.field.smartTurnEnabled.helperText':
     '무음에서 발화를 끝내기 전에 로컬 모델(Smart Turn v3, 약 8.7MB, 처음 사용 시 다운로드)이 문장이 끝났는지 확인합니다. 미완성으로 들리면 Mika는 최대 3초 기다립니다.',
+  'settings.voiceStt.field.adaptiveEndpointing.label': '적응형 발화 종료',
+  'settings.voiceStt.field.adaptiveEndpointing.helperText':
+    '문장이 끝났으면(질문이나 마침표) 약 0.5초 만에 답합니다. 중간에 끊긴 문장은 아래에서 설정한 무음 시간을 기다립니다.',
   'settings.voiceStt.field.groqApiKey.label': 'Groq API 키',
   'settings.voiceStt.field.openaiApiKey.label': 'OpenAI API 키',
   'settings.voiceStt.panel.testing': '테스트 중...',
