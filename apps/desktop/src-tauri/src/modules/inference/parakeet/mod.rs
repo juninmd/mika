@@ -58,6 +58,10 @@ pub(super) fn evict_if_idle(max_idle: std::time::Duration, now_ms: u64) -> bool 
     super::evict_if_idle(engine_cache(), &LEASE, max_idle, now_ms)
 }
 
+pub(super) fn status(now_ms: u64) -> super::ModelStatus {
+    super::status_of("parakeet", engine_cache(), &LEASE, now_ms)
+}
+
 fn session(load: &mut super::session::Load, path: &Path) -> Result<Session, String> {
     load.session(path).map_err(|e| format!("ort não carregou {path:?}: {e}"))
 }

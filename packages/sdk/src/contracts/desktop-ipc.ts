@@ -15,6 +15,7 @@ export {
   DESKTOP_SHELL_CHANNELS,
 } from './desktop-ipc-channels'
 export {
+  type DesktopMemoryUsage,
   desktopPluginViewRequestSchema,
   type InferenceAcceleration,
   type PowerProfileState,
