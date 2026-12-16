@@ -8,6 +8,12 @@ import { type TrucoRpc, useTrucoRoundReport, useTrucoTaunts } from './use-truco-
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
 
+// Same glow as the iframe games (`minigame_shell.rs`): your side in info, Mika's in accent.
+const ARENA_GLOW = {
+  backgroundImage:
+    'radial-gradient(60% 55% at 12% 100%, color-mix(in oklab, var(--info) 14%, transparent), transparent 70%), radial-gradient(55% 50% at 90% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%)',
+} as const
+
 type Props = { initialState: TrucoGameState; rpc: TrucoRpc }
 
 export const TrucoBoard = memo(function TrucoBoard({ initialState, rpc }: Props) {
@@ -55,6 +61,7 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState, rpc }: Props)
 
   return (
     <div className="relative flex h-full min-h-[520px] w-full flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-border-subtle bg-gradient-to-b from-bg-surface to-bg-deep p-4 text-text-main shadow-2xl select-none">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={ARENA_GLOW} />
       <div className="z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-raise px-3 py-1.5 backdrop-blur-md">
           <div className="text-xs font-semibold tabular-nums">

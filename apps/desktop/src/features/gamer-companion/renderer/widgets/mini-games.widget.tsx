@@ -1,11 +1,12 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { toDisplayError, usePluginContext } from '@mika/sdk-ui'
 import { CircleDot, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { unwrapRpcData } from '../../../../renderer/src/lib/plugin-rpc'
 import { useUIStore } from '../../../../renderer/src/store/useUIStore'
 import { submitMiniGameResult } from './mini-game-result'
+import { readRootThemeVar, withGameTheme } from './mini-game-theme'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
 
@@ -57,6 +58,10 @@ export function MiniGamesWidget() {
   const requestIdRef = useRef(0)
   const loadingRef = useRef(false)
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const themedHtml = useMemo(
+    () => (loadedGame.html ? withGameTheme(loadedGame.html, readRootThemeVar) : null),
+    [loadedGame.html],
+  )
 
   const loadGame = useCallback(
     async (game: MiniGameId) => {
@@ -175,12 +180,12 @@ export function MiniGamesWidget() {
           <TrucoBoard initialState={loadedGame.trucoState} rpc={api.rpc} />
         )}
 
-        {loadedGame.html && activeGame && activeGame !== 'truco' && !loading && (
+        {themedHtml && activeGame && activeGame !== 'truco' && !loading && (
           <iframe
             ref={iframeRef}
             title={t('settings.gamerCompanion.widget.miniGame.iframeTitle', { game: activeGame })}
             sandbox="allow-scripts"
-            srcDoc={loadedGame.html}
+            srcDoc={themedHtml}
             className="min-h-0 w-full flex-1 rounded-xl border border-border-subtle bg-bg-deep"
           />
         )}
