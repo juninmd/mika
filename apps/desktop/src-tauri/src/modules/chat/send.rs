@@ -97,6 +97,7 @@ struct IpcTurnObserver {
     app: AppHandle,
     window_label: String,
     user_content: String,
+    tools: super::turn_tools::TurnTools,
 }
 
 /// Núcleo puro do mapeamento — sem `AppHandle`, testável sem um app Tauri de verdade (este crate
@@ -127,6 +128,7 @@ pub(super) fn turn_event_bus(event: &turn::TurnEvent, user_content: &str) -> Opt
 }
 impl turn::TurnObserver for IpcTurnObserver {
     fn emit(&self, event: turn::TurnEvent) {
+        self.tools.observe(&event);
         if let Some((key, payload)) = turn_event_bus(&event, &self.user_content) {
             bus().publish(key, payload);
         }
@@ -318,7 +320,7 @@ async fn run_chat_turn(
         return Ok(blocked_by_health_response(tool_count, &entry));
     }
 
-    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone() };
+    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone(), tools: Default::default() };
     // Histórico de turnos ANTERIORES de verdade, não mais `vec![]` — ver o cabeçalho de `mod.rs`.
     // `llm.historyLimit` (04-memory.md §"Curto prazo") corta para os mais recentes — ver o cabeçalho
     // de `HistoryStore::to_turn_history`.
@@ -373,11 +375,10 @@ async fn run_chat_turn(
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
             let id = message_id("turn");
-            persist_turn(history, turn_epoch, vec![
-                ChatMessage { id: message_id("user"), role: "user".to_string(), content: message, timestamp_ms: now_millis() },
-                ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() },
-            ])
-            .await?;
+            let mut turn_messages = vec![ChatMessage { id: message_id("user"), role: "user".to_string(), content: message, timestamp_ms: now_millis() }];
+            turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
+            turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
+            persist_turn(history, turn_epoch, turn_messages).await?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
             super::assistant_bridge::emit_to_renderer(app, &super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window));
             spawn_rolling_summary_if_overflowed(history, &store, history_limit);

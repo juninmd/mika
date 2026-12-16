@@ -136,7 +136,8 @@ impl ToolHandler for ContentHandler {
 /// Porte de `history.map(m => \`[${m.role}]: ${m.content}\`).join('\n')`
 /// (`content-pipeline.service.ts::generateDailyRecap`) — função pura, testável sem I/O nem rede.
 fn build_recap_context(history: &[crate::modules::chat::ChatMessage]) -> String {
-    history.iter().map(|m| format!("[{}]: {}", m.role, m.content)).collect::<Vec<_>>().join("\n")
+    // Linhas `tool` (o que a Mika fez, para o painel de histórico) não são fala: ficam fora do recap.
+    history.iter().filter(|m| m.role != "tool").map(|m| format!("[{}]: {}", m.role, m.content)).collect::<Vec<_>>().join("\n")
 }
 
 /// Espelha `contentTool.inputSchema`.
@@ -226,6 +227,16 @@ mod tests {
         let history = vec![
             crate::modules::chat::ChatMessage { id: "1".into(), role: "user".into(), content: "oi".into(), timestamp_ms: 1 },
             crate::modules::chat::ChatMessage { id: "2".into(), role: "assistant".into(), content: "tudo bem?".into(), timestamp_ms: 2 },
+        ];
+        assert_eq!(build_recap_context(&history), "[user]: oi\n[assistant]: tudo bem?");
+    }
+
+    #[test]
+    fn build_recap_context_leaves_out_what_mika_did_because_it_was_not_said() {
+        let history = vec![
+            crate::modules::chat::ChatMessage { id: "1".into(), role: "user".into(), content: "oi".into(), timestamp_ms: 1 },
+            crate::modules::chat::ChatMessage { id: "2".into(), role: "tool".into(), content: r#"{"name":"memory"}"#.into(), timestamp_ms: 1 },
+            crate::modules::chat::ChatMessage { id: "3".into(), role: "assistant".into(), content: "tudo bem?".into(), timestamp_ms: 2 },
         ];
         assert_eq!(build_recap_context(&history), "[user]: oi\n[assistant]: tudo bem?");
     }

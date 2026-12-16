@@ -197,6 +197,9 @@ export type TranslationDict = {
   'shell.history.exportJson': string
   'shell.history.exportMd': string
   'shell.history.spokenTitle': string
+  'shell.history.toolsUsed': string
+  'shell.history.toolFailed': string
+  'shell.history.toolNoSummary': string
   'shell.history.liveListening': string
   'shell.history.viewInChat': string
   'shell.history.roleUser': string

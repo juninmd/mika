@@ -11,3 +11,45 @@ it('shows a stored assistant reply once and keeps tags that the user typed', () 
 
   expect(history).toEqual([user, { ...liveReply, id: '2' }])
 })
+
+it('shows what Mika did under the reply it produced, never as a bubble of its own', () => {
+  const tool = (name: string, summary: string, ok = true) =>
+    ({
+      id: `t-${name}`,
+      role: 'tool',
+      content: JSON.stringify({ name, ok, summary, durationMs: 40 }),
+      timestamp: 2,
+    }) as const
+  const history = toHistoryMessages([
+    { id: '1', role: 'user', content: 'Me lembra sábado às 14h', timestamp: 1 },
+    tool('reminder', 'sáb 14:00'),
+    tool('memory_console', 'falhou', false),
+    { id: '2', role: 'assistant', content: 'Anotado!', timestamp: 3 },
+    { id: '3', role: 'user', content: 'Valeu', timestamp: 4 },
+    { id: '4', role: 'assistant', content: 'De nada', timestamp: 5 },
+  ])
+
+  expect(history.map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant'])
+  expect(history[1].tools).toEqual([
+    { id: 't-reminder', name: 'reminder', ok: true, summary: 'sáb 14:00', durationMs: 40 },
+    { id: 't-memory_console', name: 'memory_console', ok: false, summary: 'falhou', durationMs: 40 },
+  ])
+  expect(history[3].tools).toBeUndefined()
+})
+
+it('drops a tool row whose stored content is not a trace instead of breaking the panel', () => {
+  const history = toHistoryMessages([
+    { id: 't', role: 'tool', content: 'não é json', timestamp: 1 },
+    { id: 'a', role: 'assistant', content: 'Oi', timestamp: 2 },
+  ])
+  expect(history).toEqual([{ id: 'a', role: 'assistant', content: 'Oi', timestamp: 2 }])
+})
+
+it('does not carry tools of a failed turn over to the next reply', () => {
+  const history = toHistoryMessages([
+    { id: 't', role: 'tool', content: JSON.stringify({ name: 'steam', ok: true, summary: 'x' }), timestamp: 1 },
+    { id: 's', role: 'system', content: 'Erro do provedor', timestamp: 2 },
+    { id: 'a', role: 'assistant', content: 'Oi', timestamp: 3 },
+  ])
+  expect(history[1].tools).toBeUndefined()
+})
