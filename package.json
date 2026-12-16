@@ -4,7 +4,7 @@
   "private": true,
   "license": "LicenseRef-Proprietary",
   "description": "Mika — AI Assistant with plugin architecture",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "^26.14.0"
   },
@@ -81,18 +81,18 @@
     "check:release-docs": "tsx scripts/checks/release-docs.mts"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.11",
     "@mika/desktop": "workspace:*",
     "@mika/sdk": "workspace:*",
     "@playwright/test": "catalog:",
-    "@tauri-apps/cli": "^2.13.0",
-    "@types/node": "^26.6.6",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "^0.28.2",
     "playwright": "catalog:",
-    "rimraf": "^6.1.4",
-    "tsx": "^4.23.15",
-    "turbo": "^2.11.11",
+    "rimraf": "^6.1.5",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.14",
     "typescript": "catalog:",
     "vitest": "^5.1.2",
     "zod": "catalog:"

@@ -3,15 +3,7 @@ import type { AppStatus } from '../app/app-shell.types'
 
 /** One word for "what is Mika doing right now", derived from the signals the shell already has. */
 export type PresenceKind =
-  | 'error'
-  | 'confirming'
-  | 'speaking'
-  | 'thinking'
-  | 'offline'
-  | 'held'
-  | 'hearing'
-  | 'ready'
-  | 'muted'
+  'error' | 'confirming' | 'speaking' | 'thinking' | 'offline' | 'held' | 'hearing' | 'ready' | 'muted'
 
 export type PresenceInput = {
   appStatus: AppStatus

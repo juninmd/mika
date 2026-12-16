@@ -5,9 +5,7 @@ import { getElectronApi } from '../../../renderer/src/lib/shell-api'
 import { toggledSpec } from './mcp-server-form'
 
 export type McpListState =
-  | { status: 'loading' }
-  | { status: 'failed'; error: string }
-  | { status: 'ready'; data: McpServersListResponse }
+  { status: 'loading' } | { status: 'failed'; error: string } | { status: 'ready'; data: McpServersListResponse }
 
 export type McpActionError = { name: string; message: string }
 

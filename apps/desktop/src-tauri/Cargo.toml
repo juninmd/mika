@@ -106,19 +106,19 @@ image = { version = "0.25.10", default-features = false, features = ["jpeg", "pn
 # com SIMD (SSE4.1/AVX2 no x86, NEON no ARM, escolhido em runtime) — o `image` é escalar.
 # MIT/Apache-2.0, conferido em crates.io em 2026-09-28 (6.1.0). `image`: conversões para/de
 # `DynamicImage`/`RgbaImage` sem cópia extra.
-fast_image_resize = { version = "6.1", features = ["image"] }
-xcap = "0.9.11"
+fast_image_resize = { version = "6.2", features = ["image"] }
+xcap = "0.10.1"
 starship-battery = { version = "0.12", default-features = false }
 # Hora LOCAL para `character.quietHoursStart`/`End` (`modules/brain/awareness`) — já resolvia
 # transitivamente na mesma versão (via `rmcp`/`schemars`/`serde_with`, ver Cargo.lock); entra como
 # dependência DIRETA para deixar de depender de acaso de outra árvore trazê-la. `clock` (não
 # default) é a única feature usada (`chrono::Local::now`); sem `default-features`, evita puxar
 # `wasmbind`/`unstable-locales` que este alvo nunca usa.
-chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 # Fuso IANA de `user.timezone` (`brain/persona/user_clock.rs`) — `chrono` sem `tz` não valida
 # "America/Sao_Paulo". Já resolvia transitivamente na mesma versão (ver Cargo.lock), mais o banco do
 # SO no Linux/macOS e o embutido (`jiff-tzdb`) no Windows; entra direta para deixar de ser acaso.
-jiff = "0.2.44"
+jiff = "1.1.1"
 
 # --- Migração do backend para Rust (docs/tauri-rust-migration.md) --------------------------------
 # Declarados de uma vez, e não conforme o uso, porque oito frentes migram em paralelo e cada
@@ -140,17 +140,17 @@ rig-reqwest = "0.47"
 # spawn (equivalente a `isRunnable`/`where`/`which` do lado TS), inclusive shims `.cmd` do Windows
 # (`npx.cmd`) que `tokio::process::Command` sozinho não acha. `transport-streamable-http-client-reqwest`:
 # servidor MCP remoto (`"url"` no `mcp.json`) sobre o `reqwest` que já está no grafo. Ver `modules/mcp/`.
-rmcp = { version = "3.12", features = ["client", "transport-child-process", "which-command", "transport-streamable-http-client-reqwest"] }
+rmcp = { version = "3.15", features = ["client", "transport-child-process", "which-command", "transport-streamable-http-client-reqwest"] }
 ort = "2.0.0-rc.15"
 realfft = "3.5"
-tokenizers = { version = "1.0.0-rc.4", features = ["regex"] }
+tokenizers = { version = "1.0.0", features = ["regex"] }
 # TTS local Phonon (provedor `phonon`, `modules/voice/tts/providers/phonon/`): inferência 100% Rust
 # (`xn`), sem Python nem PyTorch. `hf` liga o tokenizer que lê o `tokenizer.json` do checkpoint;
 # `hub` FICA DE FORA de propósito — quem baixa os arquivos é a Mika (`phonon/assets.rs`), de revisão
 # fixa e com SHA-256/SHA-1 conferidos no streaming, como todo asset de modelo do app. O crate já
 # traz `tokenizers 0.23` (separado do 1.0.0-rc.4 acima; convivem no grafo). MIT OR Apache-2.0.
-ptts = { version = "0.8", default-features = false, features = ["hf"] }
-rusqlite = { version = "0.43", features = ["bundled"] }
+ptts = { version = "0.9", default-features = false, features = ["hf"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 sysinfo = "0.40"
 # Idioma do SO no primeiro boot (`config/locale.rs`): Windows (GetUserPreferredUILanguages), macOS
 # (CFLocale — app aberto pelo Finder não tem `LANG`) e Linux (`LC_ALL`/`LANG`) numa chamada só.
@@ -173,7 +173,7 @@ boa_gc = "0.22"
 # `espeakng` NÃO entra ainda: ele passa por `espeakng-sys` → `bindgen` → `clang-sys`, e sem LLVM
 # instalado o build da árvore INTEIRA quebra — o que trava todas as frentes, não só a de voz.
 # Quem for portar o TTS local decide entre exigir LLVM no ambiente de build ou outro caminho.
-zip = "9.5"
+zip = "9.9"
 futures = "0.3"
 async-stream = "0.3"
 # Declarados aqui, e não por quem usa, pela mesma razão do bloco acima: várias frentes em paralelo
@@ -253,7 +253,7 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 # `modules/system_signals/active_window.rs`). JÁ resolvida em `Cargo.lock` (0.13.2) — dependência
 # transitiva de `enigo` e `global-hotkey` — então esta linha não amplia a árvore de dependências, só a nomeia.
 [target.'cfg(target_os = "linux")'.dependencies]
-x11rb = "0.13"
+x11rb = "0.14"
 
 # Só afeta `cargo test`/`cargo bench` — `[dev-dependencies]` nunca entra na árvore de
 # `cargo build --release`/`tauri build`, então isto não muda o binário de produção. `tauri/test`
@@ -271,7 +271,7 @@ rig-core = { version = "0.47", features = ["test-utils"] }
 tokio = { version = "1", features = ["test-util"] }
 # Servidor MCP remoto de verdade em loopback para provar o cliente Streamable HTTP
 # (`modules/mcp/client_http_tests.rs`): o lado servidor do `rmcp` e o host `hyper` que já estão no grafo.
-rmcp = { version = "3.12", features = ["server", "transport-streamable-http-server"] }
+rmcp = { version = "3.15", features = ["server", "transport-streamable-http-server"] }
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio", "service"] }
 http-body-util = "0.1"

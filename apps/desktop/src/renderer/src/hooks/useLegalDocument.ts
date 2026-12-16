@@ -4,8 +4,7 @@ import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 
 export type LegalDocState =
-  | { status: 'idle' | 'loading' | 'error' }
-  | { status: 'ready'; text: string; version: string }
+  { status: 'idle' | 'loading' | 'error' } | { status: 'ready'; text: string; version: string }
 
 /**
  * Lê o documento EMPACOTADO (`legal:getDocument`); `null` = nada aberto. A `version` é a do aceite.

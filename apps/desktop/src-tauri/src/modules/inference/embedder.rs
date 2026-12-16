@@ -16,7 +16,7 @@ use std::sync::{Mutex, OnceLock};
 
 use ort::session::Session;
 use ort::value::Tensor;
-use tokenizers::pipeline::PipelineTokenizer;
+use tokenizers::Tokenizer;
 
 pub const MODEL_ID: &str = "onnx-community/granite-embedding-97m-multilingual-r2-ONNX";
 pub const REVISION: &str = "536a9f241cb3f02a9c5995a1e708c784bd274859";
@@ -83,7 +83,7 @@ struct Engine {
     /// Dispositivo que o plano pediu (`accel`, carga de fundo: cede a GPU ao jogo); muda → recarrega.
     device: super::session::Device,
     session: Session,
-    tokenizer: PipelineTokenizer,
+    tokenizer: Tokenizer,
 }
 
 fn engine_cache() -> &'static Mutex<Option<Engine>> {
@@ -151,7 +151,7 @@ pub fn embed_blocking(data_dir: &Path, text: &str) -> Result<Vec<f32>, String> {
         .ids()
         .iter()
         .take(MAX_TOKENS)
-        .map(|token| i64::from(token.id()))
+        .map(|&id| i64::from(id))
         .collect();
     let len = ids.len() as i64;
     let tensor =

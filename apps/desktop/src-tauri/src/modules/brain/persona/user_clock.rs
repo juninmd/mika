@@ -97,7 +97,7 @@ fn offset_label(seconds: i32) -> String {
 /// instante — o chamador de produção passa "agora", o teste passa um instante fixo.
 pub(crate) fn user_time_at(epoch_ms: i64, configured: &str) -> UserNow {
     let tz = resolve_zone(configured);
-    let zoned = jiff::Timestamp::from_millisecond(epoch_ms).unwrap_or_else(|_| jiff::Timestamp::now()).to_zoned(tz.clone());
+    let zoned = jiff::Timestamp::from_millisecond(epoch_ms).unwrap_or_else(|_| jiff::Timestamp::now()).to_zoned_datetime(tz.clone());
     let local = NaiveDate::from_ymd_opt(i32::from(zoned.year()), zoned.month() as u32, zoned.day() as u32)
         .and_then(|d| d.and_hms_opt(zoned.hour() as u32, zoned.minute() as u32, zoned.second() as u32))
         .unwrap_or_default();

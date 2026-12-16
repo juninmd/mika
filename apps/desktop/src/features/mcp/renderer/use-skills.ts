@@ -4,9 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getElectronApi } from '../../../renderer/src/lib/shell-api'
 
 export type SkillsState =
-  | { status: 'loading' }
-  | { status: 'failed'; error: string }
-  | { status: 'ready'; data: SkillsListResponse }
+  { status: 'loading' } | { status: 'failed'; error: string } | { status: 'ready'; data: SkillsListResponse }
 
 const runtime = () => getElectronApi().runtime
 
