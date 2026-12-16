@@ -3,6 +3,47 @@
 
 use super::minigame_shell::GAME_SHELL_BODY_CSS;
 
+pub const JOKENPO_SCRIPT: &str = r#"
+    let pScore = 0;
+    let mScore = 0;
+    const items = ['🪨', '📄', '✂️'];
+    const mappings = { '🪨': 'Pedra', '📄': 'Papel', '✂️': 'Tesoura' };
+
+    function play(playerChoice) {
+      const mikaChoice = items[Math.floor(Math.random() * 3)];
+      document.getElementById('choices-show').innerText = 'Você escolheu: ' + mappings[playerChoice] + ' | Mika escolheu: ' + mappings[mikaChoice];
+
+      let res = '';
+      let outcome = 'draw';
+      if (playerChoice === mikaChoice) {
+        res = 'Empate! 🤝';
+        document.getElementById('game-result').style.color = '#eab308';
+      } else if (
+        (playerChoice === '🪨' && mikaChoice === '✂️') ||
+        (playerChoice === '📄' && mikaChoice === '🪨') ||
+        (playerChoice === '✂️' && mikaChoice === '📄')
+      ) {
+        res = 'Você venceu! 🎉';
+        outcome = 'win';
+        pScore++;
+        document.getElementById('p-score').innerText = pScore;
+        document.getElementById('game-result').style.color = '#10b981';
+      } else {
+        res = 'Mika venceu! 😈';
+        outcome = 'lose';
+        mScore++;
+        document.getElementById('m-score').innerText = mScore;
+        document.getElementById('game-result').style.color = '#ef4444';
+      }
+      document.getElementById('game-result').innerText = res;
+      window.parent.postMessage({ game: 'jokenpo', result: outcome, pScore: pScore, mScore: mScore }, '*');
+    }
+
+    document.querySelectorAll('button[data-choice]').forEach((button) => {
+      button.addEventListener('click', () => play(button.dataset.choice));
+    });
+  "#;
+
 const TEMPLATE: &str = r#"<!DOCTYPE html>
 <html>
 <head>
@@ -61,55 +102,20 @@ const TEMPLATE: &str = r#"<!DOCTYPE html>
     <h2>Pedra, Papel ou Tesoura</h2>
     <div class="score">Placar - Você: <span id="p-score">0</span> | Mika: <span id="m-score">0</span></div>
     <div class="options">
-      <button onclick="play('🪨')">🪨</button>
-      <button onclick="play('📄')">📄</button>
-      <button onclick="play('✂️')">✂️</button>
+      <button data-choice="🪨">🪨</button>
+      <button data-choice="📄">📄</button>
+      <button data-choice="✂️">✂️</button>
     </div>
     <div class="choices" id="choices-show">Escolha uma opção para começar!</div>
     <div class="result" id="game-result"></div>
   </div>
 
-  <script>
-    let pScore = 0;
-    let mScore = 0;
-    const items = ['🪨', '📄', '✂️'];
-    const mappings = { '🪨': 'Pedra', '📄': 'Papel', '✂️': 'Tesoura' };
-
-    function play(playerChoice) {
-      const mikaChoice = items[Math.floor(Math.random() * 3)];
-      document.getElementById('choices-show').innerText = 'Você escolheu: ' + mappings[playerChoice] + ' | Mika escolheu: ' + mappings[mikaChoice];
-
-      let res = '';
-      let outcome = 'draw';
-      if (playerChoice === mikaChoice) {
-        res = 'Empate! 🤝';
-        document.getElementById('game-result').style.color = '#eab308';
-      } else if (
-        (playerChoice === '🪨' && mikaChoice === '✂️') ||
-        (playerChoice === '📄' && mikaChoice === '🪨') ||
-        (playerChoice === '✂️' && mikaChoice === '📄')
-      ) {
-        res = 'Você venceu! 🎉';
-        outcome = 'win';
-        pScore++;
-        document.getElementById('p-score').innerText = pScore;
-        document.getElementById('game-result').style.color = '#10b981';
-      } else {
-        res = 'Mika venceu! 😈';
-        outcome = 'lose';
-        mScore++;
-        document.getElementById('m-score').innerText = mScore;
-        document.getElementById('game-result').style.color = '#ef4444';
-      }
-      document.getElementById('game-result').innerText = res;
-      window.parent.postMessage({ game: 'jokenpo', result: outcome, pScore: pScore, mScore: mScore }, '*');
-    }
-  </script>
+  <script>__JOKENPO_SCRIPT__  </script>
 </body>
 </html>"#;
 
 pub fn jokenpo_html() -> String {
-    TEMPLATE.replace("__SHELL_CSS__", GAME_SHELL_BODY_CSS)
+    TEMPLATE.replace("__SHELL_CSS__", GAME_SHELL_BODY_CSS).replace("__JOKENPO_SCRIPT__", JOKENPO_SCRIPT)
 }
 
 #[cfg(test)]
@@ -124,9 +130,9 @@ mod tests {
     #[test]
     fn keeps_the_three_emoji_choice_buttons_and_the_result_message_channel() {
         let html = jokenpo_html();
-        assert!(html.contains("play('🪨')"));
-        assert!(html.contains("play('📄')"));
-        assert!(html.contains("play('✂️')"));
+        assert!(html.contains("data-choice=\"🪨\""));
+        assert!(html.contains("data-choice=\"📄\""));
+        assert!(html.contains("data-choice=\"✂️\""));
         assert!(html.contains("window.parent.postMessage({ game: 'jokenpo'"));
     }
 }
