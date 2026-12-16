@@ -419,11 +419,9 @@ mod tests {
         assert!(lib.contains(&format!("{gate}\n            e2e_host::start(&handle);")), "`e2e_host::start` perdeu o cfg da feature e2e");
         let windows = include_str!("../windows.rs");
         assert!(windows.contains(&format!("    {gate}\n    if crate::e2e_host::active()")), "`windows::page` perdeu o cfg da feature e2e");
+        // hyper virou dependência normal (API local opt-in); o que segura o host do E2E fora é o cfg acima.
         let manifest = include_str!("../../Cargo.toml");
-        for dep in ["hyper = ", "hyper-util = ", "http-body-util = ", "bytes = "] {
-            let line = manifest.lines().find(|l| l.starts_with(dep)).unwrap_or_else(|| panic!("dependência `{dep}` sumiu do Cargo.toml"));
-            assert!(line.contains("optional = true"), "`{dep}` deixou de ser opcional: o servidor do E2E entraria em todo binário");
-        }
+        assert!(manifest.contains("\ne2e = []"), "a feature `e2e` sumiu do Cargo.toml");
     }
 
     /// O par boot/shutdown do MCP. O shutdown importa tanto quanto o boot: servidor MCP é processo

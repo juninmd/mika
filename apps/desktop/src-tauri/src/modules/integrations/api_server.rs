@@ -106,8 +106,19 @@ pub async fn restart(port: Option<u16>, token: String, ask: Ask) -> Result<(), S
     let listener = tokio::net::TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port))).await.map_err(|e| format!("porta {port} indisponível: {e}"))?;
     let token = Arc::new(token);
     let task = tauri::async_runtime::spawn(async move {
+        let mut shutdown_rx = crate::shutdown::subscribe();
         loop {
-            let Ok((socket, _)) = listener.accept().await else { continue };
+            let accepted = tokio::select! {
+                _ = crate::shutdown::until_triggered(&mut shutdown_rx) => break,
+                accepted = listener.accept() => accepted,
+            };
+            let socket = match accepted {
+                Ok((socket, _)) => socket,
+                Err(e) => {
+                    log::warn!("API local parou de aceitar conexões: {e}");
+                    break;
+                }
+            };
             let (token, ask) = (Arc::clone(&token), Arc::clone(&ask));
             tauri::async_runtime::spawn(async move {
                 let service = service_fn(move |req| route(req, Arc::clone(&token), Arc::clone(&ask)));

@@ -15,5 +15,5 @@ export const DesktopSharedModule = defineModule({
   consumes: [],
   emits: [],
   config: [],
-  frozen: { at: '2026-12-14', hash: 'a644e4ff1650c9f6' },
+  frozen: { at: '2026-12-16', hash: '9defaaaca2dcfc6c' },
 })

@@ -147,7 +147,9 @@ mod tests {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         tokio::spawn(async move {
-            while let Ok((mut stream, _)) = listener.accept().await {
+            // Poucas conexões por teste; um laço sem fim viraria loop de fundo sem desligamento.
+            for _ in 0..8 {
+                let Ok((mut stream, _)) = listener.accept().await else { break };
                 let mut buf = vec![0u8; 4096];
                 let n = stream.read(&mut buf).await.unwrap_or(0);
                 let request = String::from_utf8_lossy(&buf[..n]).to_string();

@@ -226,12 +226,12 @@ mod tests {
     use serde_json::json;
     use std::path::PathBuf;
 
-    /// Ancora a decisão do §1: nenhum canal de IPC é reivindicado por `vision` — quem for registrar
-    /// um precisa apagar este teste de propósito, mesma garantia que
-    /// `modules/tools/mod.rs::claims_no_channels_yet` dá para o lado dele.
+    /// `vision` reivindica só o canal de "pergunte sobre a tela", e ele é restrito ao dono:
+    /// um canal novo aqui precisa mudar este teste de propósito.
     #[test]
-    fn claims_no_ipc_channel() {
-        assert!(super::modules().is_empty());
+    fn claims_only_the_screen_ask_channel() {
+        let channels: Vec<_> = super::modules().iter().flat_map(|m| m.channels().to_vec()).collect();
+        assert_eq!(channels, vec![screen_ask_channel::CH_SCREEN_ASK]);
     }
 
     /// Pin da investigação: as duas tools reais e as 6 actions que elas somam. `vision.feature.ts`

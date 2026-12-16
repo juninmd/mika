@@ -58,12 +58,7 @@ export function AgentsSection({ view, run, busy }: Props) {
         ))}
       </ul>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <AuroraField
-          label={t('settings.integrations.agents.name')}
-          value={name}
-          onChange={setName}
-          placeholder="Claude Code"
-        />
+        <AuroraField label={t('settings.integrations.agents.name')} value={name} onChange={setName} />
         <AuroraField
           label={t('settings.integrations.agents.command')}
           value={commandLine}
