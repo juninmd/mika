@@ -24,6 +24,7 @@ async function jumpTo(settings: Page, label: string) {
   await settings.keyboard.press('Enter')
   const toggle = settings.getByRole('switch', { name: label })
   await expect(toggle).toBeVisible({ timeout: 15_000 })
+  await toggle.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   return toggle
 }
 
@@ -48,6 +49,9 @@ test('the new switches are reachable and the panic shortcut pauses the senses', 
   await page.bringToFront()
   pressPanic()
   await expect.poll(async () => (await api.evaluate((r) => r.getHealth())).sensesPaused, { timeout: 15_000 }).toBe(true)
+  // Pausing is the user's choice: the capture that hits the paused backend must not raise an error toast.
+  await page.waitForTimeout(4_000)
+  await expect(page.getByText('mic paused')).toHaveCount(0)
   await page.screenshot({ path: artifactPath('panic-shortcut-paused.png') })
   pressPanic()
   await expect.poll(async () => (await api.evaluate((r) => r.getHealth())).sensesPaused, { timeout: 15_000 }).toBe(false)

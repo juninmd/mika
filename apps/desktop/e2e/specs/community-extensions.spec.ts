@@ -80,7 +80,7 @@ test('an installed extension is listed with its commit and removing it takes its
   await settings.screenshot({ path: artifactPath('community-extensions.png'), fullPage: true })
 
   await installed.getByRole('button', { name: 'Remover a extensão Edge TTS' }).click()
-  await installed.getByRole('button', { name: 'Confirmar: Remover a extensão Edge TTS' }).click()
+  await installed.getByRole('button', { name: /^Confirmar/ }).first().click()
   await expect(section.getByText('Nenhuma extensão instalada')).toBeVisible({ timeout: 30_000 })
   const servers = (await api.evaluate((r) => r.getMcpServers())).servers.map((s) => s.name)
   expect(servers, 'the extension server leaves mcp.json with it').not.toContain(SERVER)

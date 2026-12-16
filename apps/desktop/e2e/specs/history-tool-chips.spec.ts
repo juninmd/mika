@@ -21,6 +21,12 @@ test('a tool loaded from the catalog runs and shows up under her reply in the hi
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
 
+  // No STT model in the test profile: keep the mic off so its "model not downloaded" toast stays out of the print.
+  await page.evaluate(() =>
+    (
+      window as unknown as { electronAPI: { runtime: { saveSetting(p: string, v: unknown): Promise<unknown> } } }
+    ).electronAPI.runtime.saveSetting('voice.sttEnabled', false),
+  )
   await sendChat(page, 'HOMOLOGA_TOOL_LOOP: como está meu PC?')
 
   const bodies = llm.requests
