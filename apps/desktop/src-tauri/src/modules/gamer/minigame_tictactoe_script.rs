@@ -126,4 +126,9 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       document.getElementById('status').style.color = '#f472b6';
       updateBoard();
     }
+
+    document.querySelectorAll('[data-cell]').forEach((cell) => {
+      cell.addEventListener('click', () => makeMove(Number(cell.dataset.cell)));
+    });
+    document.getElementById('reset').addEventListener('click', resetBoard);
 "#;

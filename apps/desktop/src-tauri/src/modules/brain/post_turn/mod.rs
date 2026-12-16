@@ -37,6 +37,7 @@ mod facts;
 mod listener;
 mod pipeline;
 pub mod session_accumulator;
+mod session_extract;
 mod social_ingest;
 
 pub use aging_sweep::spawn_aging_sweep;

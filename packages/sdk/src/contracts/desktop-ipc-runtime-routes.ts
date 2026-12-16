@@ -9,6 +9,7 @@ import {
   desktopChatSendRequestSchema,
   desktopChatSendResponseSchema,
   desktopHealthSchema,
+  desktopMemoryUsageSchema,
   desktopPowerStateSchema,
   desktopSettingsConfigResponseSchema,
   desktopSettingsDeclarationsResponseSchema,
@@ -44,6 +45,12 @@ export const DESKTOP_RUNTIME_CORE_ROUTES = {
     responseSchema: desktopHealthSchema,
   },
 
+  getMemoryUsage: {
+    channel: DESKTOP_INVOKE_CHANNELS.GetMemoryUsage,
+    namespace: 'runtime',
+    requestSchema: emptyPayloadSchema,
+    responseSchema: desktopMemoryUsageSchema,
+  },
   getPowerState: {
     channel: DESKTOP_INVOKE_CHANNELS.GetPowerState,
     namespace: 'runtime',

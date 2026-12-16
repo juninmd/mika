@@ -102,6 +102,29 @@ export const desktopPowerStateSchema = powerProfileSchema.partial().extend({
   onBatteryPower: z.boolean(),
 })
 
+export const memoryProcessKindSchema = z.enum([
+  'backend',
+  'webview-renderer',
+  'webview-gpu',
+  'webview-utility',
+  'webview-manager',
+  'webview-other',
+  'child',
+])
+
+export const desktopMemoryUsageSchema = z.object({
+  machine: z.object({ totalMB: z.number(), usedMB: z.number() }),
+  totalMB: z.number(),
+  processes: z.array(
+    z.object({ pid: z.number(), name: z.string(), kind: memoryProcessKindSchema, memoryMB: z.number() }),
+  ),
+  models: z.array(z.object({ id: z.string(), loaded: z.boolean(), idleSeconds: z.number().nullable() })),
+  unloadAfterSeconds: z.number().nullable(),
+})
+
+/** Memória da Mika por processo e por modelo carregado (Rust `modules/system/memory_usage`). */
+export type DesktopMemoryUsage = z.infer<typeof desktopMemoryUsageSchema>
+
 export const chatAttachmentSchema = z.object({
   type: z.literal('image'),
   mimeType: z.string(),

@@ -33,6 +33,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   TokenUsageReset: 'mika:token-usage-reset',
   RendererLog: 'mika:renderer-log',
   GetPowerState: 'mika:get-power-state',
+  GetMemoryUsage: 'mika:get-memory-usage',
   WizardPrepareAsset: 'mika:wizard-prepare-asset',
   WizardReact: 'mika:wizard-react',
   McpServersList: 'mika:mcp-servers-list',

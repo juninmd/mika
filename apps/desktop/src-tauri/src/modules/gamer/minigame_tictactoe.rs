@@ -77,17 +77,17 @@ const TEMPLATE: &str = r#"<!DOCTYPE html>
     <h2>Jogo da Velha</h2>
     <div class="status" id="status">Sua vez! (X)</div>
     <div class="board" id="board">
-      <div class="cell" onclick="makeMove(0)"></div>
-      <div class="cell" onclick="makeMove(1)"></div>
-      <div class="cell" onclick="makeMove(2)"></div>
-      <div class="cell" onclick="makeMove(3)"></div>
-      <div class="cell" onclick="makeMove(4)"></div>
-      <div class="cell" onclick="makeMove(5)"></div>
-      <div class="cell" onclick="makeMove(6)"></div>
-      <div class="cell" onclick="makeMove(7)"></div>
-      <div class="cell" onclick="makeMove(8)"></div>
+      <div class="cell" data-cell="0"></div>
+      <div class="cell" data-cell="1"></div>
+      <div class="cell" data-cell="2"></div>
+      <div class="cell" data-cell="3"></div>
+      <div class="cell" data-cell="4"></div>
+      <div class="cell" data-cell="5"></div>
+      <div class="cell" data-cell="6"></div>
+      <div class="cell" data-cell="7"></div>
+      <div class="cell" data-cell="8"></div>
     </div>
-    <button class="btn" onclick="resetBoard()">Reiniciar</button>
+    <button class="btn" id="reset">Reiniciar</button>
   </div>
 
   <script>__TICTACTOE_SCRIPT__  </script>
@@ -112,7 +112,7 @@ mod tests {
     #[test]
     fn has_nine_clickable_cells_and_a_reset_button() {
         let html = tictactoe_html();
-        assert_eq!(html.matches("onclick=\"makeMove(").count(), 9);
-        assert!(html.contains("onclick=\"resetBoard()\""));
+        assert_eq!(html.matches("data-cell=").count(), 9);
+        assert!(html.contains("id=\"reset\""));
     }
 }

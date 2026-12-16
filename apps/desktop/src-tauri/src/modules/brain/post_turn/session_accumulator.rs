@@ -11,10 +11,10 @@
 //! junto de gíria/jogo/metas, na ordem de prioridade do `ContextRegistry` real — ver [`accumulator`]
 //! para o singleton.
 //!
-//! ## Produtor: [`local_extract`], não `extractContext`
+//! ## Produtor: [`super::session_extract::local_extract`], não `extractContext`
 //!
 //! TS tem DOIS extratores: `extractContext` (LLM, caminho preferido) com `localExtract` (regex) como
-//! FALLBACK quando o primeiro falha/expira. Só [`local_extract`] é portado aqui — `extractContext`
+//! FALLBACK quando o primeiro falha/expira. Só [`super::session_extract::local_extract`] é portado aqui — `extractContext`
 //! duplicaria uma segunda chamada de LLM por turno só para preencher `sessionMemory`, quando
 //! `post_turn::facts::run` já roda UMA extração via LLM a cada turno (prompt/schema próprios, outro
 //! propósito). `userPreferences` fica sempre vazio, igual ao próprio `localExtract` do TS (só
@@ -33,10 +33,8 @@
 //! turn, the listener flushes the accumulator to episodic memory and `clear()`s it — a long day of
 //! use no longer depends on a clean app exit to keep what was established.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::{Mutex, OnceLock};
-
-use regex::Regex;
 
 use crate::modules::memory::MemoryStore;
 
@@ -79,7 +77,7 @@ fn strip_diacritics(text: &str) -> String {
 
 /// Porte de `normalizeKey`: baixa caixa, tira diacrítico, mantém só alfanumérico/espaço, colapsa
 /// espaços. Usado para deduplicar fatos por conteúdo normalizado, nunca para exibição.
-fn normalize_key(text: &str) -> String {
+pub(super) fn normalize_key(text: &str) -> String {
     let stripped = strip_diacritics(&text.to_lowercase());
     let filtered: String = stripped.chars().filter(|c| c.is_ascii_alphanumeric() || c.is_whitespace()).collect();
     filtered.split_whitespace().collect::<Vec<_>>().join(" ")
@@ -178,46 +176,6 @@ pub fn accumulator() -> &'static SessionMemoryAccumulator {
     ACCUMULATOR.get_or_init(SessionMemoryAccumulator::new)
 }
 
-fn entity_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"\b[A-Z][a-záéíóúãõç]{2,}\b").unwrap())
-}
-
-/// Porte de `localExtract` (`brain/chat/pipeline.ts`) — ver o cabeçalho do arquivo para o porquê de
-/// `extractContext` (o caminho LLM preferido no TS) não ser portado. `user_preferences` sempre vazio,
-/// igual ao original.
-pub fn local_extract(user: &str, assistant: &str) -> (Vec<String>, Vec<String>, Vec<String>) {
-    let combined = format!("{user} {assistant}");
-
-    let mut entities: Vec<String> = Vec::new();
-    let mut seen = HashSet::new();
-    for m in entity_regex().find_iter(&combined) {
-        let word = m.as_str().to_string();
-        if seen.insert(word.clone()) {
-            entities.push(word);
-            if entities.len() == 5 {
-                break;
-            }
-        }
-    }
-
-    let mut freq: HashMap<String, u32> = HashMap::new();
-    for word in combined.to_lowercase().split_whitespace() {
-        if word.chars().count() <= 4 {
-            continue;
-        }
-        let clean = normalize_key(word);
-        if clean.chars().count() > 4 {
-            *freq.entry(clean).or_insert(0) += 1;
-        }
-    }
-    let mut ranked: Vec<(String, u32)> = freq.into_iter().collect();
-    ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-    let topics: Vec<String> = ranked.into_iter().take(3).map(|(word, _)| word).collect();
-
-    (Vec::new(), entities, topics)
-}
-
 #[cfg(test)]
 mod tests {
     use crate::modules::memory::episodic::EpisodicMemoryService;
@@ -311,33 +269,5 @@ mod tests {
 
         let service = EpisodicMemoryService::new(&mem);
         assert!(service.get_all().unwrap().is_empty());
-    }
-
-    // -- local_extract -------------------------------------------------------------------------
-
-    #[test]
-    fn local_extract_always_returns_empty_user_preferences() {
-        let (preferences, _entities, _topics) = local_extract("oi Godot", "olá!");
-        assert!(preferences.is_empty(), "mesmo o TS: só extractContext (LLM, não portado) preenche preferências");
-    }
-
-    #[test]
-    fn local_extract_collects_up_to_five_unique_capitalized_entities_in_order() {
-        let user = "Godot e Rust e Python e Java e Kotlin e Godot de novo e Elixir";
-        let (_preferences, entities, _topics) = local_extract(user, "");
-        assert_eq!(entities, vec!["Godot", "Rust", "Python", "Java", "Kotlin"], "seis nomes únicos, só os 5 primeiros, sem repetir Godot");
-    }
-
-    #[test]
-    fn local_extract_ranks_topics_by_frequency_among_words_longer_than_four_chars() {
-        let text = "programacao programacao programacao jogos jogos rpg";
-        let (_preferences, _entities, topics) = local_extract(text, "");
-        assert_eq!(topics.first().map(String::as_str), Some("programacao"), "palavra mais frequente com mais de 4 letras vence");
-    }
-
-    #[test]
-    fn local_extract_ignores_short_words_for_topics() {
-        let (_preferences, _entities, topics) = local_extract("oi tudo bem com voce hoje", "sim");
-        assert!(topics.is_empty(), "nenhuma palavra tem mais de 4 caracteres depois de limpa");
     }
 }

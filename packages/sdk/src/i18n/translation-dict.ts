@@ -2727,6 +2727,36 @@ export type TranslationDict = {
   'settings.homologation.embedding.successMessage': string
   'settings.homologation.embedding.errorMessage': string
   'settings.homologation.embedding.requestFailed': string
+  'settings.memoryUsage.title': string
+  'settings.memoryUsage.description': string
+  'settings.memoryUsage.totalLabel': string
+  'settings.memoryUsage.machineLabel': string
+  'settings.memoryUsage.refresh': string
+  'settings.memoryUsage.colProcess': string
+  'settings.memoryUsage.colKind': string
+  'settings.memoryUsage.colMemory': string
+  'settings.memoryUsage.kindBackend': string
+  'settings.memoryUsage.kindWebviewRenderer': string
+  'settings.memoryUsage.kindWebviewGpu': string
+  'settings.memoryUsage.kindWebviewUtility': string
+  'settings.memoryUsage.kindWebviewManager': string
+  'settings.memoryUsage.kindWebviewOther': string
+  'settings.memoryUsage.kindChild': string
+  'settings.memoryUsage.modelsTitle': string
+  'settings.memoryUsage.modelsDescription': string
+  'settings.memoryUsage.modelLoaded': string
+  'settings.memoryUsage.modelUnloaded': string
+  'settings.memoryUsage.modelIdle': string
+  'settings.memoryUsage.unloadAfter': string
+  'settings.memoryUsage.unloadNever': string
+  'settings.memoryUsage.loadError': string
+  'settings.memoryUsage.modelWhisper': string
+  'settings.memoryUsage.modelNemotron': string
+  'settings.memoryUsage.modelParakeet': string
+  'settings.memoryUsage.modelEmbedder': string
+  'settings.memoryUsage.modelSupertonic': string
+  'settings.memoryUsage.modelVad': string
+  'settings.memoryUsage.modelSmartTurn': string
   'settings.homologation.embedding.title': string
   'settings.homologation.embedding.description': string
   'settings.homologation.embedding.inputLabel': string

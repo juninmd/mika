@@ -46,7 +46,8 @@ fn non_empty(value: &Value, field: &str) -> Option<String> {
 /// Porte de `upsert_detected_people` (`watcher.rs`) para o shape de [`parse_people_response`]
 /// (`{name, type, origin, role, bio}`, não o `DetectedPerson` do GAME_SIGNAL) — mesma dedupe por
 /// nome em minúsculas dentro de UMA resposta, mesma fonte de menção (`MentionSource::Vision`).
-fn upsert_detected_people(store: &person_catalog::CatalogStore, people_list: &[Value], focus: Option<&str>, now: i64) {
+/// `images` são as que o modelo viu: `face` de cada pessoa recorta a foto da ficha (`capture_face`).
+fn upsert_detected_people(store: &person_catalog::CatalogStore, people_list: &[Value], focus: Option<&str>, images: &[String], now: i64) {
     let mut seen = std::collections::HashSet::new();
     for person in people_list {
         let Some(name) = non_empty(person, "name") else { continue };
@@ -54,7 +55,9 @@ fn upsert_detected_people(store: &person_catalog::CatalogStore, people_list: &[V
             continue;
         }
         let mention_text = focus.map(|f| format!("vision_read people: foco em \"{f}\"")).unwrap_or_else(|| "vision_read: people".to_string());
+        let face_url = person_catalog::capture_face(store, &name, person_catalog::parse_face_box(person.get("face")), images);
         let input = UpsertInput {
+            image_url: face_url.clone(),
             name,
             kind: person["type"].as_str().and_then(PersonType::parse),
             bio: non_empty(person, "bio"),
@@ -71,7 +74,9 @@ fn upsert_detected_people(store: &person_catalog::CatalogStore, people_list: &[V
             }),
             ..Default::default()
         };
-        match store.upsert(input, now, DEFAULT_MAX_MENTIONS) {
+        let outcome = store.upsert(input, now, DEFAULT_MAX_MENTIONS);
+        person_catalog::discard_unused_face(store, face_url.as_deref(), outcome.as_ref().ok().and_then(|o| o.person.as_ref()));
+        match outcome {
             Ok(outcome) => {
                 if let Some(person) = &outcome.person {
                     person_catalog::publish_person_updated(person, outcome.created);
@@ -85,7 +90,7 @@ fn upsert_detected_people(store: &person_catalog::CatalogStore, people_list: &[V
 fn people_prompt(focus: Option<&str>) -> String {
     let focus_line = focus.map(|f| format!(" Focus especially on: \"{f}\".")).unwrap_or_default();
     format!(
-        "You are an expert at identifying real people and fictional characters in screenshots. Identify EVERYONE who appears — celebrities, streamers, anime, game and movie characters, etc.{focus_line} Reply ONLY with valid JSON, no markdown, no text outside the JSON, in exactly this format: {{\"context\": \"what the user is looking at\", \"people\": [{{\"name\": \"...\", \"type\": \"real_person|fictional_character|celebrity|politician|streamer\", \"origin\": \"optional\", \"role\": \"optional\", \"bio\": \"optional\"}}]}}. If nobody is visible, return people: []."
+        "You are an expert at identifying real people and fictional characters in screenshots. Identify EVERYONE who appears — celebrities, streamers, anime, game and movie characters, etc.{focus_line} Reply ONLY with valid JSON, no markdown, no text outside the JSON, in exactly this format: {{\"context\": \"what the user is looking at\", \"people\": [{{\"name\": \"...\", \"type\": \"real_person|fictional_character|celebrity|politician|streamer\", \"origin\": \"optional\", \"role\": \"optional\", \"bio\": \"optional\", \"face\": {{\"image\": 0, \"box\": [x_min, y_min, x_max, y_max]}} or null}}]}}. `face` boxes that person's face in the image it appears in (image 0 is the first) with integers 0-1000 relative to that image's width and height; null when the face is not visible. If nobody is visible, return people: []."
     )
 }
 
@@ -159,7 +164,7 @@ pub(super) async fn people(store: &ConfigStore, app: Option<&tauri::AppHandle>, 
         Ok(parsed) => {
             let people_list = parsed["people"].as_array().cloned().unwrap_or_default();
             if let Some(catalog) = person_catalog::catalog_reader() {
-                upsert_detected_people(catalog, &people_list, focus, now_ms());
+                upsert_detected_people(catalog, &people_list, focus, &images, now_ms());
             }
             json!({
                 "success": true,
@@ -225,7 +230,7 @@ mod tests {
             "name": "Ada Lovelace", "type": "real_person", "origin": "Reino Unido",
             "role": "matemática", "bio": "pioneira da computação",
         })];
-        upsert_detected_people(&store, &people_list, Some("historical figures"), 1000);
+        upsert_detected_people(&store, &people_list, Some("historical figures"), &[], 1000);
 
         let listed = store.list(None, None, 100);
         assert_eq!(listed.len(), 1, "{listed:?}");
@@ -243,7 +248,7 @@ mod tests {
             json!({ "name": "Hideo Kojima", "type": "real_person" }),
             json!({ "name": "hideo kojima", "type": "real_person" }),
         ];
-        upsert_detected_people(&store, &people_list, None, 1000);
+        upsert_detected_people(&store, &people_list, None, &[], 1000);
 
         let listed = store.list(None, None, 100);
         assert_eq!(listed.len(), 1, "nomes repetidos na mesma resposta não deveriam duplicar: {listed:?}");
@@ -255,7 +260,7 @@ mod tests {
     fn upsert_detected_people_skips_blank_names() {
         let (store, path) = temp_catalog_store();
         let people_list = vec![json!({ "name": "   ", "type": "real_person" })];
-        upsert_detected_people(&store, &people_list, None, 1000);
+        upsert_detected_people(&store, &people_list, None, &[], 1000);
 
         assert!(store.list(None, None, 100).is_empty());
         let _ = std::fs::remove_file(path);
