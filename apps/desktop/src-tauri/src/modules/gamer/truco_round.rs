@@ -42,6 +42,8 @@ pub struct TrucoScore {
 pub struct TrucoGameState {
     pub user_hand: Vec<TrucoCard>,
     pub mika_hand: Vec<TrucoCard>,
+    /// Sempre paulista: o sorteio do backend usa vira; o mineiro é escolhido e sorteado no renderer.
+    pub variant: String,
     pub vira: TrucoCard,
     pub manilha_rank: String,
     pub score: TrucoScore,
@@ -76,6 +78,7 @@ pub fn start_truco_round() -> TrucoGameState {
     TrucoGameState {
         user_hand,
         mika_hand,
+        variant: "paulista".into(),
         vira,
         manilha_rank,
         score: TrucoScore { user: 0, mika: 0 },
@@ -120,6 +123,7 @@ mod tests {
         assert_eq!(state.score.user, 0);
         assert_eq!(state.score.mika, 0);
         assert_eq!(state.turn, "user");
+        assert_eq!(state.variant, "paulista");
         assert!(state.taunts_unavailable);
         assert!(state.taunts.taunts.is_empty());
     }

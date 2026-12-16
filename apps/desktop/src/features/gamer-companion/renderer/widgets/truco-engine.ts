@@ -1,7 +1,16 @@
-import { computeCardPower, createDeck, getManilhaRank, type Rank, shuffle, type TrucoCard } from './truco-deck'
+import {
+  computeCardPower,
+  createDeck,
+  getManilhaRank,
+  type ManilhaRule,
+  type Rank,
+  shuffle,
+  type TrucoCard,
+  type TrucoVariant,
+} from './truco-deck'
 import type { TrucoTaunts } from './truco-types'
 
-export type { Rank, Suit, TrucoCard } from './truco-deck'
+export type { Rank, Suit, TrucoCard, TrucoVariant } from './truco-deck'
 export { computeCardPower, createDeck, getManilhaRank, SUIT_COLORS, SUIT_SYMBOLS } from './truco-deck'
 
 export interface BazaRecord {
@@ -13,8 +22,10 @@ export interface BazaRecord {
 export interface TrucoGameState {
   userHand: TrucoCard[]
   mikaHand: TrucoCard[]
-  vira: TrucoCard
-  manilhaRank: Rank
+  variant: TrucoVariant
+  /** Absent in mineiro: its manilhas are fixed cards, not derived from a vira. */
+  vira?: TrucoCard
+  manilhaRank?: Rank
   score: { user: number; mika: number }
   stake: number
   bazas: BazaRecord[]
@@ -30,15 +41,17 @@ export function startTrucoRound(
   score = { user: 0, mika: 0 },
   taunts: TrucoTaunts,
   tauntsUnavailable?: boolean,
+  variant: TrucoVariant = 'paulista',
 ): TrucoGameState {
-  const rawDeck = shuffle(createDeck('4'))
-  const viraCard = rawDeck.pop() as TrucoCard
-  const manilhaRank = getManilhaRank(viraCard.rank)
+  const rawDeck = shuffle(createDeck(variant === 'mineiro' ? 'mineiro' : '4'))
+  const viraCard = variant === 'mineiro' ? undefined : (rawDeck.pop() as TrucoCard)
+  const manilhaRank = viraCard ? getManilhaRank(viraCard.rank) : undefined
+  const rule: ManilhaRule = manilhaRank ?? 'mineiro'
 
-  // Recompute power/isManilha on the SAME remaining 39 cards (vira already removed via pop) instead of
-  // building a second full 40-card deck from scratch, which could reintroduce the vira card into a hand.
+  // Recompute power/isManilha on the SAME remaining cards (vira already removed via pop) instead of
+  // building a second full deck from scratch, which could reintroduce the vira card into a hand.
   const remainingDeck = rawDeck.map((card) => {
-    const { power, isManilha } = computeCardPower(card.rank, card.suit, manilhaRank)
+    const { power, isManilha } = computeCardPower(card.rank, card.suit, rule)
     return { ...card, power, isManilha }
   })
   const userHand = remainingDeck.slice(0, 3)
@@ -47,10 +60,11 @@ export function startTrucoRound(
   return {
     userHand,
     mikaHand,
+    variant,
     vira: viraCard,
     manilhaRank,
     score,
-    stake: 1,
+    stake: variant === 'mineiro' ? 2 : 1,
     bazas: [],
     taunts,
     tauntsUnavailable,
