@@ -84,9 +84,26 @@ pub(crate) fn parse_request(payload: &Value) -> Result<(String, Option<Rect>, Ve
 }
 
 /// Captura o monitor principal (mesmos portões de privacidade da visão) e guarda o quadro.
-pub(crate) fn capture(store: &ConfigStore) -> Result<Value, String> {
+fn grab(store: &ConfigStore) -> Result<DynamicImage, String> {
+    #[cfg(feature = "e2e")]
+    if let Some(frame) = e2e_screen() {
+        return Ok(frame);
+    }
     let frames = screen_capture::capture_screen_frames(store).map_err(|refused| refused["error"].as_str().unwrap_or("captura recusada").to_string())?;
-    let frame = frames.into_iter().next().ok_or("nenhum monitor capturado")?;
+    frames.into_iter().next().ok_or_else(|| "nenhum monitor capturado".to_string())
+}
+
+/// Xvfb não captura tela: no build de E2E, `MIKA_E2E_SCREEN_PNG` faz as vezes do monitor.
+#[cfg(feature = "e2e")]
+fn e2e_screen() -> Option<DynamicImage> {
+    if std::env::var("MIKA_E2E").ok().as_deref() != Some("1") {
+        return None;
+    }
+    image::open(std::env::var("MIKA_E2E_SCREEN_PNG").ok()?).ok()
+}
+
+pub(crate) fn capture(store: &ConfigStore) -> Result<Value, String> {
+    let frame = grab(store)?;
     let preview = crate::images::fit_longest_side(frame.clone(), PREVIEW_MAX_SIDE).0.to_rgb8();
     let data_url = crate::images::jpeg_data_url(&preview, 80)?;
     let (width, height) = (frame.width(), frame.height());
