@@ -4,9 +4,14 @@
 // o esquema, sintaxe de CSP scheme-source) cobre a forma `mika-live2d://localhost` de macOS/Linux.
 const LIVE2D_SCHEME_SOURCES = 'http://mika-live2d.localhost mika-live2d:'
 
+// Minijogos (`src-tauri/src/modules/gamer/minigame_*.rs`) rodam em `<iframe srcdoc>`, que herda esta
+// CSP: o script inline de cada um só executa pelo hash. `minigame_csp_tests.rs` recalcula e cobra.
+export const MINIGAME_SCRIPT_HASHES =
+  "'sha256-hOCMjgj/u/KKWnDSxNBTe/j9LH2GbcTHqR78GuydYxw=' 'sha256-K65IXeqB+5jQ1rU0h0fFrzrbr2PwQxL6BoEbz3dh7aI=' 'sha256-PNFhTK5JoS1XldQ8pDAEcDvOkoFR5hFgsbFFZNdYhFE='"
+
 export const PROD_CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self'",
+  `script-src 'self' ${MINIGAME_SCRIPT_HASHES}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${LIVE2D_SCHEME_SOURCES}`,
   "media-src 'self' data: blob: https://storage.googleapis.com",
