@@ -1041,12 +1041,12 @@ export const koKR: TranslationDict = {
   'settings.llm.field.enableMonologue.label': '내면의 독백',
   'settings.llm.field.enableMonologue.description':
     '각 응답 전에 숨겨진 속마음을 생성해 맥락 파악을 높여요. 메시지마다 LLM 호출이 한 번 더 늘어나요.',
-  'settings.llm.field.enableSummarization.label': '맥락 요약',
-  'settings.llm.field.enableSummarization.description':
-    '긴 채팅에서 맥락과 토큰을 아끼려고 오래된 대화 기록을 자동으로 요약해요.',
   'settings.llm.field.lazyTools.label': '필요할 때만 도구 불러오기',
   'settings.llm.field.lazyTools.description':
     '각 요청에는 기본 도구와 나머지의 짧은 목록만 보내고, 필요할 때 나머지를 불러옵니다. 특히 MCP 서버가 많을 때 토큰이 줄고 응답이 빨라집니다.',
+  'settings.llm.field.enableSummarization.label': '맥락 요약',
+  'settings.llm.field.enableSummarization.description':
+    '긴 채팅에서 맥락과 토큰을 아끼려고 오래된 대화 기록을 자동으로 요약해요.',
   'settings.llm.field.enableThinking.label': '확장 추론',
   'settings.llm.field.enableThinking.description':
     '호환되는 OpenRouter 모델(r1/o1/o3)에서 추론(thinking) 모드를 켜요. 기본은 꺼짐이에요. 토큰과 지연 시간은 아끼지만 복잡한 문제에서는 품질이 떨어져요.',
@@ -2441,6 +2441,29 @@ export const koKR: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': '유효하지 않음',
   'settings.skills.loadFailed': '지금은 스킬을 읽을 수 없습니다.',
+  'settings.extensions.title': '커뮤니티 확장',
+  'settings.extensions.description':
+    'mika-extension.json이 있는 GitHub 저장소를 붙여 넣으세요. 설치 전에 요구 사항을 보여 주고 본 커밋만 내려받습니다.',
+  'settings.extensions.sourceLabel': '저장소',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': '매니페스트 읽기',
+  'settings.extensions.reading': '읽는 중…',
+  'settings.extensions.verified': '체크섬 확인',
+  'settings.extensions.byline': '{{author}} · {{license}}',
+  'settings.extensions.permissions': '요청:',
+  'settings.extensions.contributions': '기여 항목',
+  'settings.extensions.notSupported': '아직 지원 안 됨',
+  'settings.extensions.needsSecrets': '설치 후 서버에 {{keys}}를 입력하세요.',
+  'settings.extensions.installsOff': '서버는 꺼진 상태로 추가됩니다. 명령을 확인한 뒤 목록에서 켜세요.',
+  'settings.extensions.install': '선택 항목 설치',
+  'settings.extensions.installing': '설치 중…',
+  'settings.extensions.installed': '설치됨. 추가된 서버(꺼짐): {{names}}',
+  'settings.extensions.installedList': '설치된 확장',
+  'settings.extensions.servers': '서버: {{names}}',
+  'settings.extensions.remove': '제거',
+  'settings.extensions.removeAria': '{{name}} 확장 제거',
+  'settings.extensions.emptyTitle': '설치된 확장이 없습니다',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': '아직 스킬이 없습니다',
   'settings.skills.emptyHint':
     'SKILL.md(헤더에 이름과 설명)가 있는 폴더를 만들거나 프롬프트를 제공하는 MCP 서버를 연결하세요.',
@@ -3229,6 +3252,9 @@ export const koKR: TranslationDict = {
   'settings.shortcuts.muteSpeech.description': '15분 동안 음소거돼요. 다시 누르면 취소돼요.',
   'settings.shortcuts.visionScreenshot.label': '지금 화면 보기',
   'settings.shortcuts.visionScreenshot.description': '화면을 캡처해서 코멘트해요 (비전과 캡처 권한이 필요해요).',
+  'settings.shortcuts.pauseSenses.label': '마이크와 화면 일시정지',
+  'settings.shortcuts.pauseSenses.description':
+    '패닉 키: 즉시 듣기와 화면 보기를 멈춥니다. 다시 누르면 재개합니다. 트레이 항목과 같습니다.',
   'settings.shortcuts.windowMic.label': '마이크 전환',
   'settings.shortcuts.windowMic.description': '로컬 단축키예요. F9는 어느 앱에서든 같은 일을 해요.',
   'settings.shortcuts.palette.label': '명령 팔레트',
@@ -3255,9 +3281,6 @@ export const koKR: TranslationDict = {
   'shell.settingsNav.section.voz': '음성',
   'shell.commands.title': '명령',
   'shell.commands.clearArmed': '10초 안에 /clear를 한 번 더 보내면 채팅 전체를 지워요.',
-  'settings.shortcuts.pauseSenses.label': '마이크와 화면 일시정지',
-  'settings.shortcuts.pauseSenses.description':
-    '패닉 키: 즉시 듣기와 화면 보기를 멈춥니다. 다시 누르면 재개합니다. 트레이 항목과 같습니다.',
   'shell.commands.cleared': '채팅을 지웠어요.',
   'shell.commands.statsTitle': '세션',
   'shell.commands.statsBody': '메시지 {{total}}개 · 나: {{user}} · Mika: {{mika}}',

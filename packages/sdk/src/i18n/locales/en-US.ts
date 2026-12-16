@@ -1056,12 +1056,12 @@ export const enUS: TranslationDict = {
   'settings.llm.field.enableMonologue.label': 'Internal Monologue',
   'settings.llm.field.enableMonologue.description':
     'Generates a hidden internal thought before each response, improving context awareness. Adds an extra LLM call per message.',
-  'settings.llm.field.enableSummarization.label': 'Context Summarization',
-  'settings.llm.field.enableSummarization.description':
-    'Automatically summarizes old conversation history to save context and tokens in long chats.',
   'settings.llm.field.lazyTools.label': 'Tools on demand',
   'settings.llm.field.lazyTools.description':
     'Each request carries only the basic tools plus a short list of the others; she loads the rest when needed. Fewer tokens and faster replies, especially with many MCP servers.',
+  'settings.llm.field.enableSummarization.label': 'Context Summarization',
+  'settings.llm.field.enableSummarization.description':
+    'Automatically summarizes old conversation history to save context and tokens in long chats.',
   'settings.llm.field.enableThinking.label': 'Extended Reasoning',
   'settings.llm.field.enableThinking.description':
     'Enables reasoning (thinking) mode on compatible OpenRouter models (r1/o1/o3). Off by default: saves tokens and latency but reduces quality on complex problems.',
@@ -2488,6 +2488,30 @@ export const enUS: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': 'Invalid',
   'settings.skills.loadFailed': "Couldn't read the skills right now.",
+  'settings.extensions.title': 'Community extensions',
+  'settings.extensions.description':
+    'Paste a GitHub repository with a mika-extension.json. Mika shows what it asks for before installing and downloads exactly the commit you saw.',
+  'settings.extensions.sourceLabel': 'Repository',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': 'Read manifest',
+  'settings.extensions.reading': 'Reading…',
+  'settings.extensions.verified': 'Checksummed files',
+  'settings.extensions.byline': 'by {{author}} · {{license}}',
+  'settings.extensions.permissions': 'Asks for:',
+  'settings.extensions.contributions': 'Contributions',
+  'settings.extensions.notSupported': 'Not supported yet',
+  'settings.extensions.needsSecrets': 'After installing, fill in {{keys}} on the server.',
+  'settings.extensions.installsOff':
+    'Servers are added switched off: turn each one on in the server list after checking its command.',
+  'settings.extensions.install': 'Install selected',
+  'settings.extensions.installing': 'Installing…',
+  'settings.extensions.installed': 'Installed. Servers added (off): {{names}}',
+  'settings.extensions.installedList': 'Installed extensions',
+  'settings.extensions.servers': 'Servers: {{names}}',
+  'settings.extensions.remove': 'Remove',
+  'settings.extensions.removeAria': 'Remove extension {{name}}',
+  'settings.extensions.emptyTitle': 'No extensions installed',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': 'No skills yet',
   'settings.skills.emptyHint':
     'Create a folder with a SKILL.md (name and description in the header) or connect an MCP server that offers prompts.',
@@ -3295,6 +3319,9 @@ export const enUS: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': 'Look at the screen now',
   'settings.shortcuts.visionScreenshot.description':
     'Captures and comments on the screen (needs Vision and the capture permission).',
+  'settings.shortcuts.pauseSenses.label': 'Pause mic and screen',
+  'settings.shortcuts.pauseSenses.description':
+    'Panic key: she stops listening and watching the screen at once; press again to resume. Same as the tray item.',
   'settings.shortcuts.windowMic.label': 'Toggle microphone',
   'settings.shortcuts.windowMic.description': 'Local shortcut; F9 does the same from any app.',
   'settings.shortcuts.palette.label': 'Command palette',
@@ -3322,9 +3349,6 @@ export const enUS: TranslationDict = {
   'shell.commands.title': 'Command',
   'shell.commands.clearArmed': 'Send /clear again within 10 s to erase the whole chat.',
   'shell.commands.cleared': 'Chat cleared.',
-  'settings.shortcuts.pauseSenses.label': 'Pause mic and screen',
-  'settings.shortcuts.pauseSenses.description':
-    'Panic key: she stops listening and watching the screen at once; press again to resume. Same as the tray item.',
   'shell.commands.statsTitle': 'Session',
   'shell.commands.statsBody': '{{total}} msgs · You: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exported.',

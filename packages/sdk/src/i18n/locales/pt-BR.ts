@@ -1065,12 +1065,12 @@ export const ptBR: TranslationDict = {
   'settings.llm.field.enableMonologue.label': 'Monólogo Interno',
   'settings.llm.field.enableMonologue.description':
     'Gera um pensamento interno oculto antes de cada resposta, melhorando a consciência do contexto. Adiciona uma chamada LLM extra por mensagem.',
-  'settings.llm.field.enableSummarization.label': 'Resumo de Contexto',
-  'settings.llm.field.enableSummarization.description':
-    'Resume automaticamente o histórico de conversa antigo para economizar contexto e tokens em chats longos.',
   'settings.llm.field.lazyTools.label': 'Ferramentas sob demanda',
   'settings.llm.field.lazyTools.description':
     'Cada pergunta leva só as ferramentas básicas e uma lista curta das outras; ela carrega o resto quando precisa. Menos tokens e respostas mais rápidas, principalmente com muitos servidores MCP.',
+  'settings.llm.field.enableSummarization.label': 'Resumo de Contexto',
+  'settings.llm.field.enableSummarization.description':
+    'Resume automaticamente o histórico de conversa antigo para economizar contexto e tokens em chats longos.',
   'settings.llm.field.enableThinking.label': 'Raciocínio Estendido',
   'settings.llm.field.enableThinking.description':
     'Liga o modo de raciocínio (thinking) em modelos compatíveis da OpenRouter (r1/o1/o3). Desligado por padrão: economiza tokens e latência, mas reduz a qualidade em problemas complexos.',
@@ -2506,6 +2506,30 @@ export const ptBR: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': 'Inválida',
   'settings.skills.loadFailed': 'Não consegui ler as skills agora.',
+  'settings.extensions.title': 'Extensões da comunidade',
+  'settings.extensions.description':
+    'Cole um repositório do GitHub com mika-extension.json. A Mika mostra o que ele pede antes de instalar e baixa exatamente o commit que você viu.',
+  'settings.extensions.sourceLabel': 'Repositório',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//pasta ou o link do GitHub',
+  'settings.extensions.read': 'Ler manifesto',
+  'settings.extensions.reading': 'Lendo…',
+  'settings.extensions.verified': 'Arquivos com checksum',
+  'settings.extensions.byline': 'por {{author}} · {{license}}',
+  'settings.extensions.permissions': 'Pede:',
+  'settings.extensions.contributions': 'Contribuições',
+  'settings.extensions.notSupported': 'Ainda não suportado',
+  'settings.extensions.needsSecrets': 'Depois de instalar, preencha {{keys}} no servidor.',
+  'settings.extensions.installsOff':
+    'Os servidores entram desligados: ligue cada um na lista de servidores depois de conferir o comando.',
+  'settings.extensions.install': 'Instalar selecionadas',
+  'settings.extensions.installing': 'Instalando…',
+  'settings.extensions.installed': 'Instalada. Servidores criados (desligados): {{names}}',
+  'settings.extensions.installedList': 'Extensões instaladas',
+  'settings.extensions.servers': 'Servidores: {{names}}',
+  'settings.extensions.remove': 'Remover',
+  'settings.extensions.removeAria': 'Remover a extensão {{name}}',
+  'settings.extensions.emptyTitle': 'Nenhuma extensão instalada',
+  'settings.extensions.emptyHint': 'Experimente github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': 'Nenhuma skill ainda',
   'settings.skills.emptyHint':
     'Crie uma pasta com um SKILL.md (nome e descrição no cabeçalho) ou conecte um servidor MCP que ofereça prompts.',
@@ -3311,6 +3335,9 @@ export const ptBR: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': 'Olhar a tela agora',
   'settings.shortcuts.visionScreenshot.description':
     'Captura e comenta a tela (precisa da Visão e da permissão de captura).',
+  'settings.shortcuts.pauseSenses.label': 'Pausar mic e tela',
+  'settings.shortcuts.pauseSenses.description':
+    'Atalho de pânico: ela para de ouvir e de ver a tela na hora; aperte de novo para retomar. O mesmo item da bandeja.',
   'settings.shortcuts.windowMic.label': 'Liga/desliga o microfone',
   'settings.shortcuts.windowMic.description': 'Atalho local; o F9 faz o mesmo de qualquer app.',
   'settings.shortcuts.palette.label': 'Paleta de comandos',
@@ -3338,9 +3365,6 @@ export const ptBR: TranslationDict = {
   'shell.commands.title': 'Comando',
   'shell.commands.clearArmed': 'Envie /clear de novo em até 10 s para apagar a conversa inteira.',
   'shell.commands.cleared': 'Conversa limpa.',
-  'settings.shortcuts.pauseSenses.label': 'Pausar mic e tela',
-  'settings.shortcuts.pauseSenses.description':
-    'Atalho de pânico: ela para de ouvir e de ver a tela na hora; aperte de novo para retomar. O mesmo item da bandeja.',
   'shell.commands.statsTitle': 'Sessão',
   'shell.commands.statsBody': '{{total}} msgs · Você: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exportado.',

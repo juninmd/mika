@@ -997,11 +997,11 @@ export type TranslationDict = {
   'settings.llm.field.matchUserLanguage.description': string
   'settings.llm.field.enableMonologue.label': string
   'settings.llm.field.enableMonologue.description': string
+  'settings.llm.field.lazyTools.label': string
+  'settings.llm.field.lazyTools.description': string
   'settings.llm.field.enableSummarization.label': string
   'settings.llm.field.enableSummarization.description': string
   'settings.llm.field.enableThinking.label': string
-  'settings.llm.field.lazyTools.label': string
-  'settings.llm.field.lazyTools.description': string
   'settings.llm.field.enableThinking.description': string
   'settings.llm.field.thinkingMaxTokens.label': string
   'settings.llm.field.thinkingMaxTokens.description': string
@@ -2293,6 +2293,28 @@ export type TranslationDict = {
   'settings.skills.sourceMcp': string
   'settings.skills.invalid': string
   'settings.skills.loadFailed': string
+  'settings.extensions.title': string
+  'settings.extensions.description': string
+  'settings.extensions.sourceLabel': string
+  'settings.extensions.sourceHelp': string
+  'settings.extensions.read': string
+  'settings.extensions.reading': string
+  'settings.extensions.verified': string
+  'settings.extensions.byline': string
+  'settings.extensions.permissions': string
+  'settings.extensions.contributions': string
+  'settings.extensions.notSupported': string
+  'settings.extensions.needsSecrets': string
+  'settings.extensions.installsOff': string
+  'settings.extensions.install': string
+  'settings.extensions.installing': string
+  'settings.extensions.installed': string
+  'settings.extensions.installedList': string
+  'settings.extensions.servers': string
+  'settings.extensions.remove': string
+  'settings.extensions.removeAria': string
+  'settings.extensions.emptyTitle': string
+  'settings.extensions.emptyHint': string
   'settings.skills.emptyTitle': string
   'settings.skills.emptyHint': string
   'settings.toolsMcp.mcpSection.manage': string
@@ -3008,6 +3030,8 @@ export type TranslationDict = {
   'settings.voiceStt.field.vadIgnoreTyping': string
   'settings.voiceStt.field.smartTurnEnabled.label': string
   'settings.voiceStt.field.smartTurnEnabled.helperText': string
+  'settings.voiceStt.field.adaptiveEndpointing.label': string
+  'settings.voiceStt.field.adaptiveEndpointing.helperText': string
   'settings.voiceStt.calibration.silenceHint': string
   'settings.voiceStt.calibration.zoneSilence': string
   'settings.voiceStt.calibration.zoneSpeech': string
@@ -3028,10 +3052,10 @@ export type TranslationDict = {
   'settings.shortcuts.muteSpeech.description': string
   'settings.shortcuts.visionScreenshot.label': string
   'settings.shortcuts.visionScreenshot.description': string
+  'settings.shortcuts.pauseSenses.label': string
+  'settings.shortcuts.pauseSenses.description': string
   'settings.shortcuts.windowMic.label': string
   'settings.shortcuts.windowMic.description': string
-  'settings.voiceStt.field.adaptiveEndpointing.label': string
-  'settings.voiceStt.field.adaptiveEndpointing.helperText': string
   'settings.shortcuts.palette.label': string
   'settings.shortcuts.palette.description': string
   'settings.shortcuts.history.label': string
@@ -3054,8 +3078,6 @@ export type TranslationDict = {
   'shell.settingsNav.section.mika': string
   'shell.settingsNav.section.sistema': string
   'shell.settingsNav.section.voz': string
-  'settings.shortcuts.pauseSenses.label': string
-  'settings.shortcuts.pauseSenses.description': string
   'shell.commands.title': string
   'shell.commands.clearArmed': string
   'shell.commands.cleared': string

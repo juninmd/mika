@@ -1088,12 +1088,12 @@ export const deDE: TranslationDict = {
   'settings.llm.field.enableMonologue.label': 'Innerer Monolog',
   'settings.llm.field.enableMonologue.description':
     'Erzeugt vor jeder Antwort einen verborgenen inneren Gedanken, der das Kontextverständnis verbessert. Fügt pro Nachricht einen zusätzlichen LLM-Aufruf hinzu.',
-  'settings.llm.field.enableSummarization.label': 'Kontext-Zusammenfassung',
-  'settings.llm.field.enableSummarization.description':
-    'Fasst alten Gesprächsverlauf automatisch zusammen, um in langen Chats Kontext und Tokens zu sparen.',
   'settings.llm.field.lazyTools.label': 'Werkzeuge bei Bedarf',
   'settings.llm.field.lazyTools.description':
     'Jede Anfrage enthält nur die Basiswerkzeuge und eine kurze Liste der übrigen; den Rest lädt sie bei Bedarf. Weniger Tokens und schnellere Antworten, besonders mit vielen MCP-Servern.',
+  'settings.llm.field.enableSummarization.label': 'Kontext-Zusammenfassung',
+  'settings.llm.field.enableSummarization.description':
+    'Fasst alten Gesprächsverlauf automatisch zusammen, um in langen Chats Kontext und Tokens zu sparen.',
   'settings.llm.field.enableThinking.label': 'Erweitertes Reasoning',
   'settings.llm.field.enableThinking.description':
     'Aktiviert den Reasoning-Modus (Thinking) bei kompatiblen OpenRouter-Modellen (r1/o1/o3). Standardmäßig aus: spart Tokens und Latenz, verringert aber die Qualität bei komplexen Problemen.',
@@ -2554,6 +2554,30 @@ export const deDE: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': 'Ungültig',
   'settings.skills.loadFailed': 'Die Skills konnten gerade nicht gelesen werden.',
+  'settings.extensions.title': 'Community-Erweiterungen',
+  'settings.extensions.description':
+    'Füge ein GitHub-Repository mit mika-extension.json ein. Mika zeigt vor der Installation, was es verlangt, und lädt genau den angezeigten Commit.',
+  'settings.extensions.sourceLabel': 'Repository',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': 'Manifest lesen',
+  'settings.extensions.reading': 'Lese…',
+  'settings.extensions.verified': 'Dateien mit Prüfsumme',
+  'settings.extensions.byline': 'von {{author}} · {{license}}',
+  'settings.extensions.permissions': 'Verlangt:',
+  'settings.extensions.contributions': 'Beiträge',
+  'settings.extensions.notSupported': 'Noch nicht unterstützt',
+  'settings.extensions.needsSecrets': 'Nach der Installation {{keys}} am Server eintragen.',
+  'settings.extensions.installsOff':
+    'Server werden ausgeschaltet hinzugefügt: Schalte jeden nach Prüfung des Befehls in der Liste ein.',
+  'settings.extensions.install': 'Auswahl installieren',
+  'settings.extensions.installing': 'Installiere…',
+  'settings.extensions.installed': 'Installiert. Server hinzugefügt (aus): {{names}}',
+  'settings.extensions.installedList': 'Installierte Erweiterungen',
+  'settings.extensions.servers': 'Server: {{names}}',
+  'settings.extensions.remove': 'Entfernen',
+  'settings.extensions.removeAria': 'Erweiterung {{name}} entfernen',
+  'settings.extensions.emptyTitle': 'Keine Erweiterungen installiert',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': 'Noch keine Skills',
   'settings.skills.emptyHint':
     'Lege einen Ordner mit einer SKILL.md an (Name und Beschreibung im Kopfbereich) oder verbinde einen MCP-Server, der Prompts anbietet.',
@@ -3378,6 +3402,9 @@ export const deDE: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': 'Jetzt auf den Bildschirm schauen',
   'settings.shortcuts.visionScreenshot.description':
     'Nimmt den Bildschirm auf und kommentiert ihn (braucht Vision und die Aufnahmeberechtigung).',
+  'settings.shortcuts.pauseSenses.label': 'Mikro und Bildschirm pausieren',
+  'settings.shortcuts.pauseSenses.description':
+    'Paniktaste: Sie hört sofort auf zuzuhören und den Bildschirm zu sehen; erneut drücken zum Fortsetzen. Wie der Eintrag im Infobereich.',
   'settings.shortcuts.windowMic.label': 'Mikrofon umschalten',
   'settings.shortcuts.windowMic.description': 'Lokales Tastenkürzel; F9 macht dasselbe aus jeder App.',
   'settings.shortcuts.palette.label': 'Befehlspalette',
@@ -3405,9 +3432,6 @@ export const deDE: TranslationDict = {
   'shell.commands.title': 'Befehl',
   'shell.commands.clearArmed': 'Sende /clear innerhalb von 10 s erneut, um den ganzen Chat zu löschen.',
   'shell.commands.cleared': 'Chat geleert.',
-  'settings.shortcuts.pauseSenses.label': 'Mikro und Bildschirm pausieren',
-  'settings.shortcuts.pauseSenses.description':
-    'Paniktaste: Sie hört sofort auf zuzuhören und den Bildschirm zu sehen; erneut drücken zum Fortsetzen. Wie der Eintrag im Infobereich.',
   'shell.commands.statsTitle': 'Sitzung',
   'shell.commands.statsBody': '{{total}} Nachr. · Du: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exportiert.',

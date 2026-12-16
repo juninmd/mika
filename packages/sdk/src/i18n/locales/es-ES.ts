@@ -1079,12 +1079,12 @@ export const esES: TranslationDict = {
   'settings.llm.field.enableMonologue.label': 'Monólogo interno',
   'settings.llm.field.enableMonologue.description':
     'Genera un pensamiento interno oculto antes de cada respuesta, mejorando la conciencia del contexto. Agrega una llamada LLM extra por mensaje.',
-  'settings.llm.field.enableSummarization.label': 'Resumen de contexto',
-  'settings.llm.field.enableSummarization.description':
-    'Resume automáticamente el historial de conversación antiguo para ahorrar contexto y tokens en chats largos.',
   'settings.llm.field.lazyTools.label': 'Herramientas bajo demanda',
   'settings.llm.field.lazyTools.description':
     'Cada pregunta lleva solo las herramientas básicas y una lista corta de las demás; carga el resto cuando lo necesita. Menos tokens y respuestas más rápidas, sobre todo con muchos servidores MCP.',
+  'settings.llm.field.enableSummarization.label': 'Resumen de contexto',
+  'settings.llm.field.enableSummarization.description':
+    'Resume automáticamente el historial de conversación antiguo para ahorrar contexto y tokens en chats largos.',
   'settings.llm.field.enableThinking.label': 'Razonamiento extendido',
   'settings.llm.field.enableThinking.description':
     'Activa el modo de razonamiento (thinking) en modelos compatibles de OpenRouter (r1/o1/o3). Desactivado por defecto: ahorra tokens y latencia, pero reduce la calidad en problemas complejos.',
@@ -2538,6 +2538,30 @@ export const esES: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': 'No válida',
   'settings.skills.loadFailed': 'No pude leer las skills ahora.',
+  'settings.extensions.title': 'Extensiones de la comunidad',
+  'settings.extensions.description':
+    'Pega un repositorio de GitHub con mika-extension.json. Mika muestra lo que pide antes de instalar y descarga exactamente el commit que viste.',
+  'settings.extensions.sourceLabel': 'Repositorio',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': 'Leer manifiesto',
+  'settings.extensions.reading': 'Leyendo…',
+  'settings.extensions.verified': 'Archivos con checksum',
+  'settings.extensions.byline': 'de {{author}} · {{license}}',
+  'settings.extensions.permissions': 'Pide:',
+  'settings.extensions.contributions': 'Contribuciones',
+  'settings.extensions.notSupported': 'Aún no compatible',
+  'settings.extensions.needsSecrets': 'Después de instalar, completa {{keys}} en el servidor.',
+  'settings.extensions.installsOff':
+    'Los servidores se añaden apagados: enciende cada uno en la lista tras revisar el comando.',
+  'settings.extensions.install': 'Instalar seleccionadas',
+  'settings.extensions.installing': 'Instalando…',
+  'settings.extensions.installed': 'Instalada. Servidores añadidos (apagados): {{names}}',
+  'settings.extensions.installedList': 'Extensiones instaladas',
+  'settings.extensions.servers': 'Servidores: {{names}}',
+  'settings.extensions.remove': 'Quitar',
+  'settings.extensions.removeAria': 'Quitar la extensión {{name}}',
+  'settings.extensions.emptyTitle': 'Ninguna extensión instalada',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': 'Aún no hay skills',
   'settings.skills.emptyHint':
     'Crea una carpeta con un SKILL.md (nombre y descripción en la cabecera) o conecta un servidor MCP que ofrezca prompts.',
@@ -3348,6 +3372,9 @@ export const esES: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': 'Mirar la pantalla ahora',
   'settings.shortcuts.visionScreenshot.description':
     'Captura y comenta la pantalla (requiere Visión y el permiso de captura).',
+  'settings.shortcuts.pauseSenses.label': 'Pausar micrófono y pantalla',
+  'settings.shortcuts.pauseSenses.description':
+    'Tecla de pánico: deja de escuchar y de ver la pantalla al instante; pulsa de nuevo para reanudar. Igual que el elemento de la bandeja.',
   'settings.shortcuts.windowMic.label': 'Activar/desactivar micrófono',
   'settings.shortcuts.windowMic.description': 'Atajo local; F9 hace lo mismo desde cualquier app.',
   'settings.shortcuts.palette.label': 'Paleta de comandos',
@@ -3375,9 +3402,6 @@ export const esES: TranslationDict = {
   'shell.commands.title': 'Comando',
   'shell.commands.clearArmed': 'Envía /clear otra vez en 10 s para borrar todo el chat.',
   'shell.commands.cleared': 'Chat borrado.',
-  'settings.shortcuts.pauseSenses.label': 'Pausar micrófono y pantalla',
-  'settings.shortcuts.pauseSenses.description':
-    'Tecla de pánico: deja de escuchar y de ver la pantalla al instante; pulsa de nuevo para reanudar. Igual que el elemento de la bandeja.',
   'shell.commands.statsTitle': 'Sesión',
   'shell.commands.statsBody': '{{total}} msgs · Tú: {{user}} · Mika: {{mika}}',
   'shell.commands.exported': 'Chat exportado.',

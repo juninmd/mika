@@ -1100,12 +1100,12 @@ export const frFR: TranslationDict = {
   'settings.llm.field.enableMonologue.label': 'Monologue interne',
   'settings.llm.field.enableMonologue.description':
     'Génère une pensée interne cachée avant chaque réponse, améliorant la conscience du contexte. Ajoute un appel LLM supplémentaire par message.',
-  'settings.llm.field.enableSummarization.label': 'Résumé du contexte',
-  'settings.llm.field.enableSummarization.description':
-    'Résume automatiquement l’historique de conversation ancien pour économiser du contexte et des jetons dans les longues discussions.',
   'settings.llm.field.lazyTools.label': 'Outils à la demande',
   'settings.llm.field.lazyTools.description':
     "Chaque requête n'envoie que les outils de base et une courte liste des autres ; elle charge le reste au besoin. Moins de tokens et des réponses plus rapides, surtout avec beaucoup de serveurs MCP.",
+  'settings.llm.field.enableSummarization.label': 'Résumé du contexte',
+  'settings.llm.field.enableSummarization.description':
+    'Résume automatiquement l’historique de conversation ancien pour économiser du contexte et des jetons dans les longues discussions.',
   'settings.llm.field.enableThinking.label': 'Raisonnement étendu',
   'settings.llm.field.enableThinking.description':
     'Active le mode de raisonnement (thinking) sur les modèles OpenRouter compatibles (r1/o1/o3). Désactivé par défaut : économise des jetons et de la latence, mais réduit la qualité sur les problèmes complexes.',
@@ -2567,6 +2567,30 @@ export const frFR: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': 'Invalide',
   'settings.skills.loadFailed': 'Impossible de lire les skills pour le moment.',
+  'settings.extensions.title': 'Extensions de la communauté',
+  'settings.extensions.description':
+    "Collez un dépôt GitHub avec un mika-extension.json. Mika montre ce qu'il demande avant d'installer et télécharge exactement le commit affiché.",
+  'settings.extensions.sourceLabel': 'Dépôt',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': 'Lire le manifeste',
+  'settings.extensions.reading': 'Lecture…',
+  'settings.extensions.verified': 'Fichiers avec checksum',
+  'settings.extensions.byline': 'par {{author}} · {{license}}',
+  'settings.extensions.permissions': 'Demande :',
+  'settings.extensions.contributions': 'Contributions',
+  'settings.extensions.notSupported': 'Pas encore pris en charge',
+  'settings.extensions.needsSecrets': "Après l'installation, renseignez {{keys}} sur le serveur.",
+  'settings.extensions.installsOff':
+    'Les serveurs sont ajoutés désactivés : activez-les dans la liste après avoir vérifié la commande.',
+  'settings.extensions.install': 'Installer la sélection',
+  'settings.extensions.installing': 'Installation…',
+  'settings.extensions.installed': 'Installée. Serveurs ajoutés (désactivés) : {{names}}',
+  'settings.extensions.installedList': 'Extensions installées',
+  'settings.extensions.servers': 'Serveurs : {{names}}',
+  'settings.extensions.remove': 'Supprimer',
+  'settings.extensions.removeAria': "Supprimer l'extension {{name}}",
+  'settings.extensions.emptyTitle': 'Aucune extension installée',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': "Aucune skill pour l'instant",
   'settings.skills.emptyHint':
     "Créez un dossier avec un SKILL.md (nom et description dans l'en-tête) ou connectez un serveur MCP qui propose des prompts.",
@@ -3387,6 +3411,9 @@ export const frFR: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': "Regarder l'écran maintenant",
   'settings.shortcuts.visionScreenshot.description':
     "Capture et commente l'écran (nécessite la Vision et l'autorisation de capture).",
+  'settings.shortcuts.pauseSenses.label': 'Mettre en pause micro et écran',
+  'settings.shortcuts.pauseSenses.description':
+    "Touche panique : elle cesse d'écouter et de regarder l'écran tout de suite ; appuyez de nouveau pour reprendre. Comme l'élément de la zone de notification.",
   'settings.shortcuts.windowMic.label': 'Activer/couper le micro',
   'settings.shortcuts.windowMic.description': 'Raccourci local ; F9 fait de même depuis toute app.',
   'settings.shortcuts.palette.label': 'Palette de commandes',
@@ -3414,9 +3441,6 @@ export const frFR: TranslationDict = {
   'shell.commands.title': 'Commande',
   'shell.commands.clearArmed': 'Renvoyez /clear dans les 10 s pour effacer toute la conversation.',
   'shell.commands.cleared': 'Conversation effacée.',
-  'settings.shortcuts.pauseSenses.label': 'Mettre en pause micro et écran',
-  'settings.shortcuts.pauseSenses.description':
-    "Touche panique : elle cesse d'écouter et de regarder l'écran tout de suite ; appuyez de nouveau pour reprendre. Comme l'élément de la zone de notification.",
   'shell.commands.statsTitle': 'Session',
   'shell.commands.statsBody': '{{total}} msgs · Vous : {{user}} · Mika : {{mika}}',
   'shell.commands.exported': 'Conversation exportée.',

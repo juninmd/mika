@@ -1041,12 +1041,12 @@ export const jaJP: TranslationDict = {
   'settings.llm.field.enableMonologue.label': '内的独白',
   'settings.llm.field.enableMonologue.description':
     '各応答の前に隠れた内的思考を生成し、文脈理解を高めます。メッセージごとにLLM呼び出しが1回増えます。',
-  'settings.llm.field.enableSummarization.label': 'コンテキスト要約',
-  'settings.llm.field.enableSummarization.description':
-    '古い会話履歴を自動要約し、長い会話でコンテキストとトークンを節約します。',
   'settings.llm.field.lazyTools.label': '必要なときだけツールを読み込む',
   'settings.llm.field.lazyTools.description':
     '各リクエストには基本ツールと他のツールの短い一覧だけを送り、必要なときに残りを読み込みます。特にMCPサーバーが多いとき、トークンが減り応答が速くなります。',
+  'settings.llm.field.enableSummarization.label': 'コンテキスト要約',
+  'settings.llm.field.enableSummarization.description':
+    '古い会話履歴を自動要約し、長い会話でコンテキストとトークンを節約します。',
   'settings.llm.field.enableThinking.label': '拡張推論',
   'settings.llm.field.enableThinking.description':
     'OpenRouter互換モデル（r1/o1/o3）で推論（thinking）モードを有効化します。デフォルトはオフ：トークンと遅延を節約しますが、複雑な問題では品質が下がります。',
@@ -2452,6 +2452,29 @@ export const jaJP: TranslationDict = {
   'settings.skills.sourceMcp': 'MCP · {{server}}',
   'settings.skills.invalid': '無効',
   'settings.skills.loadFailed': '今はスキルを読み込めませんでした。',
+  'settings.extensions.title': 'コミュニティ拡張機能',
+  'settings.extensions.description':
+    'mika-extension.json を含む GitHub リポジトリを貼り付けてください。インストール前に要求内容を表示し、表示したコミットだけをダウンロードします。',
+  'settings.extensions.sourceLabel': 'リポジトリ',
+  'settings.extensions.sourceHelp': 'owner/repo, github:owner/repo//folder or the GitHub link',
+  'settings.extensions.read': 'マニフェストを読む',
+  'settings.extensions.reading': '読み込み中…',
+  'settings.extensions.verified': 'チェックサム付き',
+  'settings.extensions.byline': '{{author}} · {{license}}',
+  'settings.extensions.permissions': '要求:',
+  'settings.extensions.contributions': 'コントリビューション',
+  'settings.extensions.notSupported': '未対応',
+  'settings.extensions.needsSecrets': 'インストール後、サーバーに {{keys}} を設定してください。',
+  'settings.extensions.installsOff': 'サーバーはオフで追加されます。コマンドを確認してから一覧でオンにしてください。',
+  'settings.extensions.install': '選択したものをインストール',
+  'settings.extensions.installing': 'インストール中…',
+  'settings.extensions.installed': 'インストール済み。追加したサーバー（オフ）: {{names}}',
+  'settings.extensions.installedList': 'インストール済み拡張機能',
+  'settings.extensions.servers': 'サーバー: {{names}}',
+  'settings.extensions.remove': '削除',
+  'settings.extensions.removeAria': '拡張機能 {{name}} を削除',
+  'settings.extensions.emptyTitle': '拡張機能はありません',
+  'settings.extensions.emptyHint': 'Try github:juninmd/mika-extensions//extensions/tts-edge',
   'settings.skills.emptyTitle': 'スキルはまだありません',
   'settings.skills.emptyHint':
     'SKILL.md(ヘッダーに名前と説明)を入れたフォルダを作るか、プロンプトを提供する MCP サーバーを接続してください。',
@@ -3245,6 +3268,9 @@ export const jaJP: TranslationDict = {
   'settings.shortcuts.visionScreenshot.label': '今すぐ画面を見る',
   'settings.shortcuts.visionScreenshot.description':
     '画面をキャプチャしてコメントします（ビジョンとキャプチャ許可が必要）。',
+  'settings.shortcuts.pauseSenses.label': 'マイクと画面を一時停止',
+  'settings.shortcuts.pauseSenses.description':
+    'パニックキー：すぐに聞くのと画面を見るのをやめます。もう一度押すと再開します。トレイの項目と同じです。',
   'settings.shortcuts.windowMic.label': 'マイクの切り替え',
   'settings.shortcuts.windowMic.description': 'ローカルショートカット。F9はどのアプリからでも同じ動作です。',
   'settings.shortcuts.palette.label': 'コマンドパレット',
@@ -3271,9 +3297,6 @@ export const jaJP: TranslationDict = {
   'shell.settingsNav.section.voz': '音声',
   'shell.commands.title': 'コマンド',
   'shell.commands.clearArmed': '10 秒以内にもう一度 /clear を送るとチャットをすべて消去します。',
-  'settings.shortcuts.pauseSenses.label': 'マイクと画面を一時停止',
-  'settings.shortcuts.pauseSenses.description':
-    'パニックキー：すぐに聞くのと画面を見るのをやめます。もう一度押すと再開します。トレイの項目と同じです。',
   'shell.commands.cleared': 'チャットを消去しました。',
   'shell.commands.statsTitle': 'セッション',
   'shell.commands.statsBody': '{{total}} 件 · あなた: {{user}} · Mika: {{mika}}',
