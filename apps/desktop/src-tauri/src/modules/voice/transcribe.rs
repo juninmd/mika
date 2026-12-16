@@ -272,6 +272,7 @@ pub(crate) async fn transcribe_local(
     language: Option<String>,
 ) -> Result<Option<String>, String> {
     let pcm = cleaned_pcm(pcm, sample_rate);
+    let decoded_in = language.clone();
     let text = if provider == "nemotron" {
         nemotron::transcribe(data_dir, pcm, sample_rate, language).await?.map(|r| r.text)
     } else if provider == "parakeet" {
@@ -279,7 +280,7 @@ pub(crate) async fn transcribe_local(
     } else {
         whisper::transcribe(data_dir, pcm, sample_rate, language, whisper_model.to_string()).await?.map(|r| r.text)
     };
-    Ok(text.map(|t| without_annotations(&t)))
+    Ok(text.and_then(|t| super::phantom_transcript::spoken(without_annotations(&t), decoded_in.as_deref())))
 }
 
 pub(crate) async fn transcribe_pcm(store: &ConfigStore, data_dir: PathBuf, req: TranscribeRequest) -> Value {

@@ -312,6 +312,7 @@ pub(super) async fn transcribe(
     match parse_success_text(&bytes) {
         Ok(text) => {
             usage::record(provider.billing_id(), seconds);
+            let text = super::phantom_transcript::spoken(text, language.as_deref()).unwrap_or_default();
             json!({ "success": true, "data": { "text": text } })
         }
         Err(e) => json!({ "success": false, "error": e }),

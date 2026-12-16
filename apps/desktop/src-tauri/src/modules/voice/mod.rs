@@ -65,6 +65,7 @@ mod interruption_transcript;
 mod listen_actions;
 mod listening_state;
 mod pcm_wav;
+mod phantom_transcript;
 mod silence_command;
 pub(crate) mod smart_turn;
 mod speak_guard;
