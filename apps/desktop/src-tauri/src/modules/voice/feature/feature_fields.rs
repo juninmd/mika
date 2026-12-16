@@ -240,6 +240,7 @@ pub(super) const STT_GROUP: GroupSpec = GroupSpec {
         "voiceActivityThreshold",
         "vadEngine",
         "vadIgnoreTyping",
+        "musicFilter",
         "inputMode",
         "asrProvider",
         "asrLanguage",

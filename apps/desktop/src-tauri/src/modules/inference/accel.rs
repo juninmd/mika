@@ -80,6 +80,7 @@ pub enum Model {
     Supertonic,
     Silero,
     SmartTurn,
+    Yamnet,
     E5,
 }
 
@@ -94,6 +95,7 @@ impl Model {
             Self::Supertonic => "supertonic",
             Self::Silero => "silero",
             Self::SmartTurn => "smartTurn",
+            Self::Yamnet => "yamnet",
             Self::E5 => "e5",
         }
     }
@@ -102,6 +104,7 @@ impl Model {
         match self {
             Self::Silero => Workload::Tiny,
             Self::SmartTurn => Workload::Tiny,
+            Self::Yamnet => Workload::Tiny,
             Self::WhisperDecoder => Workload::PerToken,
             Self::Nemotron => Workload::CpuMeasured,
             Self::Parakeet => Workload::CpuMeasured,
@@ -362,6 +365,7 @@ mod tests {
             Model::Supertonic,
             Model::Silero,
             Model::SmartTurn,
+            Model::Yamnet,
             Model::E5,
         ];
         let reasons = [

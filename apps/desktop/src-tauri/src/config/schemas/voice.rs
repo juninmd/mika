@@ -467,6 +467,11 @@ fn stt_fields() -> Vec<FieldSchema> {
             FieldUi::new("settings.voiceStt.field.vadIgnoreTyping")
                 .described("settings.voiceStt.calibration.ignoreTypingHint"),
         ),
+        // Portão de música antes do STT (`modules/voice/music_gate.rs`, classificador YAMNet).
+        boolean("musicFilter", true).with_ui(
+            FieldUi::new("settings.voiceStt.field.musicFilter")
+                .described("settings.voiceStt.calibration.musicFilterHint"),
+        ),
         choice("inputMode", "continuous", &["ptt", "continuous"]).with_ui(
             FieldUi::new("settings.voiceStt.field.inputMode.label")
                 .control("select")
@@ -614,8 +619,9 @@ mod tests {
         // + `phononModel`/`phononVoice` (TTS local Phonon, `providers/phonon/`).
         // + `smartTurnEnabled` (classificador de fim de turno opt-in, `voice/smart_turn.rs`).
         // + `wakeWordEnabled`/`wakeWord`/`wakeWordWindowSeconds` (palavra de ativação, renderer `lib/wake-word.ts`).
+        // + `musicFilter` (portão de música antes do STT, `voice/music_gate.rs`).
         // + `adaptiveEndpointing` (fim de fala adaptativo, renderer `hooks/speech-sentence-end.ts`).
-        assert_eq!(ns.fields.len(), 71);
+        assert_eq!(ns.fields.len(), 72);
     }
 
     /// A credencial do ElevenLabs é de `apiKeys.elevenLabs` (o `m({ configPath })` do Zod aponta
@@ -696,6 +702,7 @@ mod tests {
         assert_eq!(field("asrProvider").default, json!("nemotron"));
         assert_eq!(field("whisperModel").default, json!("onnx-community/whisper-base"));
         assert_eq!(field("vadIgnoreTyping").default, json!(true), "rejeição de digitação nasce ligada");
+        assert_eq!(field("musicFilter").default, json!(true), "música de fundo nunca vira fala do usuário");
         assert_eq!(field("smartTurnEnabled").default, json!(false), "classificador de fim de turno é opt-in");
         assert_eq!(field("adaptiveEndpointing").default, json!(true), "fim de fala adaptativo vem ligado: só encurta frase terminada");
     }

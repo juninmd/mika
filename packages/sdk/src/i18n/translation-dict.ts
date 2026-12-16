@@ -2521,6 +2521,7 @@ export type TranslationDict = {
   'settings.performance.accel.model.supertonic': string
   'settings.performance.accel.model.silero': string
   'settings.performance.accel.model.smartTurn': string
+  'settings.performance.accel.model.yamnet': string
   'settings.performance.accel.model.e5': string
   'settings.performance.accel.reason.userCpu': string
   'settings.performance.accel.reason.tinyModel': string
@@ -3058,6 +3059,8 @@ export type TranslationDict = {
   'settings.voiceStt.calibration.endpointingHint': string
   'settings.voiceStt.calibration.ignoreTypingHint': string
   'settings.voiceStt.field.vadIgnoreTyping': string
+  'settings.voiceStt.field.musicFilter': string
+  'settings.voiceStt.calibration.musicFilterHint': string
   'settings.voiceStt.field.smartTurnEnabled.label': string
   'settings.voiceStt.field.smartTurnEnabled.helperText': string
   'settings.voiceStt.field.adaptiveEndpointing.label': string

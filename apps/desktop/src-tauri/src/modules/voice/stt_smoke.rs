@@ -9,9 +9,9 @@
 //!   cargo test --lib stt_smoke -- --ignored --nocapture
 //! ```
 //!
-//! `MIKA_STT_SMOKE_ONLY=<trecho do nome>` roda só os arquivos que o contêm.
-//! ```text
-//! ```
+//! `MIKA_STT_SMOKE_ONLY=<trecho do nome>` roda só os arquivos que o contêm;
+//! `MIKA_STT_SMOKE_PROVIDERS=nemotron,parakeet` só esses motores; `MIKA_STT_SMOKE_EXTRA=<dir>`
+//! soma um conjunto externo (ver [`extra_cases`]).
 //!
 //! Mede, por arquivo: o veredito do VAD (Silero + `SpeechGate`, o mesmo par de `vad_pipeline.rs`),
 //! o texto e a latência de cada motor local. Em arquivo SEM fala o STT roda mesmo assim — é o pior
@@ -114,6 +114,21 @@ fn cases() -> Vec<(String, PathBuf, bool)> {
             true,
         )
     }));
+    out.extend(extra_cases());
+    out
+}
+
+/// `MIKA_STT_SMOKE_EXTRA=<dir>`: a dataset outside the repo (licensed music can't be versioned)
+/// with `speech/` and `mix/` (speech over music: still speech) and `music/` (sung or not: no speech).
+fn extra_cases() -> Vec<(String, PathBuf, bool)> {
+    let Ok(root) = std::env::var("MIKA_STT_SMOKE_EXTRA") else { return Vec::new() };
+    let mut out = Vec::new();
+    for (sub, expect_speech) in [("speech", true), ("mix", true), ("music", false)] {
+        let Ok(entries) = std::fs::read_dir(Path::new(&root).join(sub)) else { continue };
+        let mut files: Vec<_> = entries.map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "wav")).collect();
+        files.sort();
+        out.extend(files.into_iter().map(|p| (format!("{sub}/{}", p.file_name().unwrap().to_string_lossy()), p, expect_speech)));
+    }
     out
 }
 
@@ -124,9 +139,13 @@ async fn stt_smoke_report() {
     let mut vad = SileroVad::load(&data_dir.join("vad-cache/silero_vad.onnx"))
         .await
         .unwrap();
-    let providers = ["local-whisper", "nemotron", "parakeet"];
+    let wanted = std::env::var("MIKA_STT_SMOKE_PROVIDERS").unwrap_or_default();
+    let providers: Vec<&str> = ["local-whisper", "nemotron", "parakeet"]
+        .into_iter()
+        .filter(|p| wanted.is_empty() || wanted.split(',').any(|w| w == *p))
+        .collect();
     let warm = read_wav(&fixtures_dir().join("fala-usuario-pt-br.wav"));
-    for p in providers {
+    for &p in &providers {
         stt(p, &data_dir, &warm).await; // carga das sessões fora da medida
     }
     let mut rows = Vec::new();
@@ -138,7 +157,10 @@ async fn stt_smoke_report() {
         let samples = read_wav(&path);
         let (voiced_s, first) = vad_verdict(&mut vad, &samples).await;
         let mut row = json!({ "file": name, "expectSpeech": expect_speech, "audioMs": samples.len() as u64 * 1000 / u64::from(RATE), "vadVoicedS": voiced_s, "vadFirstS": first });
-        for p in providers {
+        let pcm: Vec<f32> = samples.iter().map(|&s| f32::from(s) / 32_768.0).collect();
+        let scores = crate::modules::inference::sound_class::classify(&data_dir, &pcm).unwrap();
+        row["yamnet"] = json!({ "speechPeak": scores.speech_peak, "music": scores.music });
+        for &p in &providers {
             let (text, ms) = stt(p, &data_dir, &samples).await;
             eprintln!("{name:<38} {p:<14} {ms:>6} ms  {text:?}");
             row[p] = json!({ "text": text, "ms": ms });

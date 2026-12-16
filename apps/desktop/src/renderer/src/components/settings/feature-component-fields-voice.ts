@@ -69,6 +69,7 @@ export const VOICE_COMPONENT_HANDLED_FIELDS = {
     'voice.vadSpeechThreshold',
     'voice.vadEngine',
     'voice.vadIgnoreTyping',
+    'voice.musicFilter',
     'voice.inputMode',
     'voice.asrProvider',
     'voice.asrLanguage',

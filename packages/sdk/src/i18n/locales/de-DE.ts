@@ -2809,6 +2809,7 @@ export const deDE: TranslationDict = {
   'settings.performance.accel.model.supertonic': 'Supertonic',
   'settings.performance.accel.model.silero': 'Silero VAD',
   'settings.performance.accel.model.smartTurn': 'Smart Turn',
+  'settings.performance.accel.model.yamnet': 'YAMNet',
   'settings.performance.accel.model.e5': 'granite-Embeddings',
   'settings.performance.accel.reason.userCpu': 'In den Einstellungen gewählte CPU',
   'settings.performance.accel.reason.tinyModel':
@@ -3410,6 +3411,9 @@ export const deDE: TranslationDict = {
   'settings.voiceStt.calibration.ignoreTypingHint':
     'Tastatur- und Mausklicks zählen nie als Sprache: Sie unterbrechen Mika nicht und werden nicht zu einem Transkript.',
   'settings.voiceStt.field.vadIgnoreTyping': 'Tippen ignorieren',
+  'settings.voiceStt.field.musicFilter': 'Hintergrundmusik ignorieren',
+  'settings.voiceStt.calibration.musicFilterHint':
+    'Audio, das nach Musik klingt, gesungen oder nicht, gilt nicht als Sprache: der lokale Klangklassifikator (YAMNet) verwirft es vor der Transkription.',
   'settings.voiceStt.calibration.silenceHint':
     'Wie viel Stille als Satzende zählt. Kurz: schnelle Antworten; lang: du kannst mitten im Gedanken pausieren.',
   'settings.voiceStt.calibration.zoneSilence': 'Stille',

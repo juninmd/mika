@@ -121,6 +121,12 @@ pub(super) fn neural_vad_rejects(engine: &str, ignore_typing: bool, verdict: Opt
     verdict == Some(false) && (engine == "silero" || (ignore_typing && keystrokes))
 }
 
+/// The music gate needs a live VAD that saw no typing: keyboard clicks score as music and mask the
+/// voice under them, and `speech_gate.rs` already judges those clips.
+pub(super) fn music_gate_applies(verdict: Option<bool>, keystrokes: bool) -> bool {
+    verdict.is_some() && !keystrokes
+}
+
 /// Duração do PCM16 mono 16 kHz, mais [`NEURAL_VAD_SLACK_MS`].
 fn pcm_window_ms(pcm_len: usize) -> u64 {
     pcm_len as u64 / 2 * 1_000 / u64::from(DEFAULT_PCM_SAMPLE_RATE) + NEURAL_VAD_SLACK_MS
@@ -380,9 +386,14 @@ async fn run(app: &AppHandle, req: TranscribeRequest) -> Result<Value, String> {
     let (window_ms, now) = (pcm_window_ms(req.audio.len()), now_ms());
     let activity = super::user_speech_activity::global();
     let verdict = activity.heard_voice_within(window_ms, now);
-    if neural_vad_rejects(&engine, ignore_typing, verdict, activity.heard_keystrokes_within(window_ms, now)) {
+    let keystrokes = activity.heard_keystrokes_within(window_ms, now);
+    if neural_vad_rejects(&engine, ignore_typing, verdict, keystrokes) {
         log::debug!("[STT] trecho descartado pelo VAD neural (Silero)");
         return Ok(json!({ "success": false, "error": NEURAL_VAD_NO_SPEECH }));
+    }
+    let mime_type = req.mime_type.as_deref().unwrap_or("");
+    if music_gate_applies(verdict, keystrokes) && super::music_gate::rejects(&store, &data_dir, mime_type, &req.audio).await {
+        return Ok(json!({ "success": true, "data": { "text": "" } }));
     }
 
     Ok(transcribe_pcm(&store, data_dir, req).await)

@@ -2696,6 +2696,7 @@ export const jaJP: TranslationDict = {
   'settings.performance.accel.model.supertonic': 'Supertonic',
   'settings.performance.accel.model.silero': 'Silero VAD',
   'settings.performance.accel.model.smartTurn': 'Smart Turn',
+  'settings.performance.accel.model.yamnet': 'YAMNet',
   'settings.performance.accel.model.e5': 'granite 埋め込み',
   'settings.performance.accel.reason.userCpu': '設定で CPU を選択',
   'settings.performance.accel.reason.tinyModel': '極小モデル：GPU に送るコストが計算より大きい',
@@ -3275,6 +3276,9 @@ export const jaJP: TranslationDict = {
   'settings.voiceStt.calibration.ignoreTypingHint':
     'キーボードやマウスのクリック音は発話として扱いません。Mika を遮ったり、文字起こしされたりしません。',
   'settings.voiceStt.field.vadIgnoreTyping': 'タイピングを無視',
+  'settings.voiceStt.field.musicFilter': 'BGMを無視',
+  'settings.voiceStt.calibration.musicFilterHint':
+    '音楽に聞こえる音声は、歌の有無にかかわらず発話として扱いません。ローカルの音響分類器（YAMNet）が文字起こしの前に除外します。',
   'settings.voiceStt.calibration.silenceHint':
     'どれだけ無音が続けば文の終わりとみなすか。短いと素早く、長いと途中で考える余裕ができます。',
   'settings.voiceStt.calibration.zoneSilence': '無音',

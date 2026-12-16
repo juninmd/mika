@@ -111,6 +111,7 @@ export function STTProviderPanel(props: STTProviderPanelProps) {
     'voice.openaiSttModel': configStr(rawCfg, 'voice.openaiSttModel', 'gpt-transcribe'),
     'voice.vadEngine': configStr(rawCfg, 'voice.vadEngine', 'energy'),
     'voice.vadIgnoreTyping': configBool(rawCfg, 'voice.vadIgnoreTyping', true),
+    'voice.musicFilter': configBool(rawCfg, 'voice.musicFilter', true),
     'voice.smartTurnEnabled': smartTurnEnabled,
     'voice.adaptiveEndpointing': adaptiveEndpointing,
     'voice.wakeWordEnabled': configBool(rawCfg, 'voice.wakeWordEnabled', false),

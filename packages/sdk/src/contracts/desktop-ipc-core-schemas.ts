@@ -52,6 +52,7 @@ export const inferenceModelIdSchema = z.enum([
   'supertonic',
   'silero',
   'smartTurn',
+  'yamnet',
   'e5',
 ])
 export const inferenceReasonSchema = z.enum([

@@ -139,6 +139,7 @@ export function SttSettingsCards({
         smartTurnEnabled={smartTurnEnabled}
         adaptiveEndpointing={adaptiveEndpointing}
         vadIgnoreTyping={configBool(cfg, 'voice.vadIgnoreTyping', true)}
+        musicFilter={configBool(cfg, 'voice.musicFilter', true)}
         browserStt={browserStt}
         numSave={numSave}
         boolSave={boolSave}

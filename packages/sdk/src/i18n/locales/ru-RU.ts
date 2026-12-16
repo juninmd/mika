@@ -2797,6 +2797,7 @@ export const ruRU: TranslationDict = {
   'settings.performance.accel.model.supertonic': 'Supertonic',
   'settings.performance.accel.model.silero': 'Silero VAD',
   'settings.performance.accel.model.smartTurn': 'Smart Turn',
+  'settings.performance.accel.model.yamnet': 'YAMNet',
   'settings.performance.accel.model.e5': 'Эмбеддинги granite',
   'settings.performance.accel.reason.userCpu': 'CPU выбран в настройках',
   'settings.performance.accel.reason.tinyModel': 'крошечная модель: отправка на GPU обходится дороже самих вычислений',
@@ -3390,6 +3391,9 @@ export const ruRU: TranslationDict = {
   'settings.voiceStt.calibration.ignoreTypingHint':
     'Клавиатура и клики мышью никогда не считаются речью: они не перебивают Mika и не превращаются в транскрипт.',
   'settings.voiceStt.field.vadIgnoreTyping': 'Игнорировать набор текста',
+  'settings.voiceStt.field.musicFilter': 'Игнорировать фоновую музыку',
+  'settings.voiceStt.calibration.musicFilterHint':
+    'Звук, похожий на музыку, с пением или без, не считается речью: локальный классификатор звуков (YAMNet) отбрасывает его до распознавания.',
   'settings.voiceStt.calibration.silenceHint':
     'Сколько тишины считается концом фразы. Коротко — быстрые ответы; долго — можно делать паузы посреди мысли.',
   'settings.voiceStt.calibration.zoneSilence': 'тишина',

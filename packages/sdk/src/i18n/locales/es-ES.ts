@@ -2790,6 +2790,7 @@ export const esES: TranslationDict = {
   'settings.performance.accel.model.supertonic': 'Supertonic',
   'settings.performance.accel.model.silero': 'Silero VAD',
   'settings.performance.accel.model.smartTurn': 'Smart Turn',
+  'settings.performance.accel.model.yamnet': 'YAMNet',
   'settings.performance.accel.model.e5': 'Embeddings granite',
   'settings.performance.accel.reason.userCpu': 'CPU elegida en Ajustes',
   'settings.performance.accel.reason.tinyModel': 'modelo diminuto: enviarlo a la GPU cuesta más que calcularlo',
@@ -3380,6 +3381,9 @@ export const esES: TranslationDict = {
   'settings.voiceStt.calibration.ignoreTypingHint':
     'Los clics de teclado y ratón nunca cuentan como voz: no interrumpen a Mika ni se transcriben.',
   'settings.voiceStt.field.vadIgnoreTyping': 'Ignorar escritura',
+  'settings.voiceStt.field.musicFilter': 'Ignorar música de fondo',
+  'settings.voiceStt.calibration.musicFilterHint':
+    'El audio que suena a música, cantada o no, no se toma como voz: el clasificador de sonido local (YAMNet) lo descarta antes de transcribir.',
   'settings.voiceStt.calibration.silenceHint':
     'Cuánto silencio cuenta como fin de la frase. Corto responde rápido; largo te deja pensar en medio.',
   'settings.voiceStt.calibration.zoneSilence': 'silencio',
