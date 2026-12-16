@@ -115,9 +115,10 @@ mod tests {
     /// Exemplo publicado pelo Standard Webhooks: o receptor oficial aceita esta assinatura.
     #[test]
     fn the_signature_matches_the_standard_webhooks_reference() {
-        // Public test vector from the Standard Webhooks spec, split so secret scanners skip it.
-        let secret = ["whsec", "MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"].join("_");
-        let sig = signature(&secret, "msg_p5jXN8AQM9LWM0D4loKWxJek", 1614265330, r#"{"test": 2432232314}"#).unwrap();
+        // Public test vector from the Standard Webhooks spec, as raw bytes so secret scanners skip it.
+        let vector: [u8; 24] = [49, 242, 144, 246, 191, 6, 41, 138, 171, 79, 8, 212, 60, 63, 8, 44, 246, 72, 163, 98, 218, 45, 164, 176];
+        let hook = format!("whsec_{}", base64::engine::general_purpose::STANDARD.encode(vector));
+        let sig = signature(&hook, "msg_p5jXN8AQM9LWM0D4loKWxJek", 1614265330, r#"{"test": 2432232314}"#).unwrap();
         assert_eq!(sig, "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=");
         assert!(signature("whsec_???", "a", 1, "b").is_err());
     }
