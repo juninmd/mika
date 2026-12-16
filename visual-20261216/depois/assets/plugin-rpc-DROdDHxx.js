@@ -1,0 +1,1 @@
+import{It as e,Lt as t}from"./index-D5ezw8Qd.js";async function n(n,r,i,a){if(!n.shell.pluginRpc)throw Error(`Plugin RPC is unavailable for ${r}`);let o=await n.shell.pluginRpc(e(r,i,a));return t(o)}function r(e){if(typeof e==`object`&&e&&typeof e.success==`boolean`){let t=e;if(!t.success)throw Error(t.error??`plugin RPC failed`);return t.data}return e}export{r as n,n as t};

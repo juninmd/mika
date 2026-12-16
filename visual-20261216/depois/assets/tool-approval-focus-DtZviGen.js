@@ -1,0 +1,1 @@
+var e=`button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])`;function t(t,n){let r=t?.querySelectorAll(e);if(!r||r.length===0)return;let i=r[0],a=r[r.length-1],o=document.activeElement;n.shiftKey&&(o===i||o===t)?(n.preventDefault(),a.focus()):!n.shiftKey&&o===a&&(n.preventDefault(),i.focus())}export{t as n,e as t};
