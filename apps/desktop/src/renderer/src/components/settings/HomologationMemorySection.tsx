@@ -71,7 +71,7 @@ export function HomologationMemorySection() {
         <button
           type="button"
           onClick={refresh}
-          className="inline-flex h-8 items-center gap-2 rounded-lg border border-border-subtle px-3 text-xs font-semibold text-text-muted transition hover:text-text active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="inline-flex h-8 items-center gap-2 rounded-lg border border-border-subtle px-3 text-xs font-semibold text-text-muted transition hover:text-text-main active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <RefreshCw size={12} aria-hidden="true" />
           {t('settings.memoryUsage.refresh')}
@@ -113,7 +113,7 @@ export function HomologationMemorySection() {
                   key={model.id}
                   className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-raise/20 px-4 py-2 text-xs"
                 >
-                  <span className="text-text">
+                  <span className="text-text-main">
                     {model.id in MODEL_KEYS ? t(MODEL_KEYS[model.id as keyof typeof MODEL_KEYS]) : model.id}
                   </span>
                   <StatusPill
@@ -159,11 +159,11 @@ function ProcessTable({ usage }: { usage: DesktopMemoryUsage }) {
         <tbody className="divide-y divide-border-subtle">
           {usage.processes.map((process) => (
             <tr key={process.pid}>
-              <td className="px-4 py-2 text-text">
+              <td className="px-4 py-2 text-text-main">
                 {process.name} <span className="text-text-muted">({process.pid})</span>
               </td>
               <td className="px-4 py-2 text-text-muted">{t(KIND_KEYS[process.kind])}</td>
-              <td className="px-4 py-2 text-right tabular-nums text-text">
+              <td className="px-4 py-2 text-right tabular-nums text-text-main">
                 {formatMb(process.memoryMB)}
                 <div className="ml-auto mt-1 h-1 w-24 overflow-hidden rounded-full bg-surface-raise">
                   <div className="h-full bg-accent" style={{ width: `${(process.memoryMB / peak) * 100}%` }} />
