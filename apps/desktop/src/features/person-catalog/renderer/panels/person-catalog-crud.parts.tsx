@@ -2,7 +2,7 @@ import { ConfirmButton, EmptyState } from '@mika/sdk-ui/settings'
 import { Loader2, SearchX, Users } from 'lucide-react'
 import type { Translate } from '../../../../renderer/src/hooks/useI18n'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
-import { type CardPerson, PersonCard } from '../components/person-card'
+import { type CardPerson, PersonCard, type PersonCardRpc } from '../components/person-card'
 import type { PersonRecord } from '../person-catalog.types'
 import type { PendingDelete } from './person-catalog-crud.actions'
 import { PersonForm } from './person-form'
@@ -143,6 +143,7 @@ export function ResultsSection({
   mergeTarget,
   t,
   onSelect,
+  rpc,
 }: {
   loading: boolean
   loadingLabel: string
@@ -154,6 +155,7 @@ export function ResultsSection({
   mergeTarget: CardPerson | null
   t: Translate
   onSelect: (person: CardPerson) => void
+  rpc: PersonCardRpc
 }) {
   if (loading) return <EmptyState icon={Loader2} title={loadingLabel} />
   if (filtered.length === 0) {
@@ -176,6 +178,7 @@ export function ResultsSection({
           person={p}
           onSelect={(id) => onSelect(persons.find((x) => x.id === id) ?? p)}
           highlight={merging && mergeTarget?.id === p.id}
+          rpc={rpc}
         />
       ))}
     </div>

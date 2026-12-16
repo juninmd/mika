@@ -106,8 +106,16 @@ impl CatalogStore {
 
     pub fn delete(&self, id: &str) -> Result<(), String> {
         let mut index = self.lock();
+        let image = index.persons.iter().find(|p| p.id == id).and_then(|p| p.image_url.clone());
         delete_person(&mut index, id)?;
-        self.save(&index)
+        self.save(&index)?;
+        super::face::remove_unreferenced(&self.faces_dir(), &index.persons, image.as_deref());
+        Ok(())
+    }
+
+    /// Pasta dos rostos recortados da tela (`super::face`), ao lado de `catalog.json`.
+    pub(crate) fn faces_dir(&self) -> PathBuf {
+        super::face::faces_dir(&self.path)
     }
 
     /// specs/08-gamer-companion.md ("Pessoas no jogo") — único chamador de produção:
@@ -149,9 +157,11 @@ impl CatalogStore {
     /// `mergePersons` do TS.
     pub fn merge(&self, target_id: &str, source_id: &str, now: i64, max_mentions: usize) -> Result<MergeOutcome, String> {
         let mut index = self.lock();
+        let source_image = index.persons.iter().find(|p| p.id == source_id).and_then(|p| p.image_url.clone());
         let outcome = merge_two_persons(&mut index, target_id, source_id, now, max_mentions)?;
         if !outcome.already_merged {
             self.save(&index)?;
+            super::face::remove_unreferenced(&self.faces_dir(), &index.persons, source_image.as_deref());
         }
         Ok(outcome)
     }
