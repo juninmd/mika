@@ -54,6 +54,10 @@ impl Lease {
         self.0.store(uptime_ms(), Ordering::Relaxed);
     }
 
+    fn idle_secs(&self, now_ms: u64) -> u64 {
+        now_ms.saturating_sub(self.0.load(Ordering::Relaxed)) / 1000
+    }
+
     fn idle_for(&self, max_idle: Duration, now_ms: u64) -> bool {
         now_ms.saturating_sub(self.0.load(Ordering::Relaxed)) >= max_idle.as_millis() as u64
     }
@@ -77,6 +81,40 @@ pub(crate) fn evict_async_if_idle<T>(cache: &tokio::sync::Mutex<Option<T>>, leas
     }
     let Ok(mut guard) = cache.try_lock() else { return false };
     guard.take().is_some()
+}
+
+/// Estado de um modelo para a tela de memória: carregado em RAM e há quanto tempo ninguém o usa.
+/// Lock tomado = em uso, portanto carregado.
+pub struct ModelStatus {
+    pub id: &'static str,
+    pub loaded: bool,
+    pub idle_secs: Option<u64>,
+}
+
+fn status_from(id: &'static str, loaded: bool, lease: &Lease, now_ms: u64) -> ModelStatus {
+    ModelStatus { id, loaded, idle_secs: loaded.then(|| lease.idle_secs(now_ms)) }
+}
+
+fn status_of<T>(id: &'static str, cache: &Mutex<Option<T>>, lease: &Lease, now_ms: u64) -> ModelStatus {
+    status_from(id, cache.try_lock().map_or(true, |guard| guard.is_some()), lease, now_ms)
+}
+
+pub(crate) fn status_of_async<T>(id: &'static str, cache: &tokio::sync::Mutex<Option<T>>, lease: &Lease, now_ms: u64) -> ModelStatus {
+    status_from(id, cache.try_lock().map_or(true, |guard| guard.is_some()), lease, now_ms)
+}
+
+/// Todo modelo ONNX residente do processo (VAD e smart-turn não têm lease: ficam até o fim).
+pub fn model_statuses() -> Vec<ModelStatus> {
+    let now = uptime_ms();
+    vec![
+        whisper::status(now),
+        nemotron::status(now),
+        parakeet::status(now),
+        embedder::status(now),
+        crate::modules::voice::tts::providers::supertonic::status(now),
+        vad::status(),
+        smart_turn::status(),
+    ]
 }
 
 /// Descarrega todo modelo ocioso — chamado pelo governador (`modules::system::governor`). Bloqueante

@@ -7,6 +7,7 @@ import { BentoGrid, GlassSection, PageHero, StatTile, StatusPill } from './ds'
 import { type BuildIdentity, HomologationBuildCard } from './HomologationBuildCard'
 import { HomologationDevDetails } from './HomologationDevDetails'
 import { FeatureRow, type FeatureTestResult } from './HomologationFeatureRow'
+import { HomologationMemorySection } from './HomologationMemorySection'
 import { HomologationEmbeddingSection } from './homologation-embedding-section'
 import { HomologationVadSection } from './homologation-vad-section'
 
@@ -139,6 +140,8 @@ export function HomologationPanel({ declarations, onSelectTab }: HomologationPan
       <BentoGrid cols="auto">
         <HomologationBuildCard build={build} />
       </BentoGrid>
+
+      <HomologationMemorySection />
 
       <GlassSection title={t('settings.homologation.panel.modulesStatus')} icon={Cpu} badge={String(total)}>
         <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface-raise/20">
