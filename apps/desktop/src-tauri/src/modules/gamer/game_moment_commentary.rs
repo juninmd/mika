@@ -6,7 +6,8 @@
 //! tem consumidor real, `voice::auto_speak`), gate próprio em [`CommentaryState`].
 //!
 //! **Gates portados, na MESMA ordem do TS `isCommentBlocked`:**
-//! `gamer-companion.backseatGamingEnabled` (desligado por padrão — `false`, mesmo default do TS) →
+//! `gamer-companion.backseatGamingEnabled` (desligado por padrão — `false`, mesmo default do TS; um
+//! momento de minijogo, `source: "minigame"`, passa direto: é a Mika jogando contra o usuário) →
 //! tensão de jogo (`brain::awareness::tension::GameTensionState`, MESMA instância que o motor
 //! proativo consulta) → `voice::tts::speech_mute::is_muted` → jogo competitivo fora de
 //! vitória/derrota → piso de 15s entre QUALQUER comentário → cooldown por tipo
@@ -274,7 +275,10 @@ pub async fn maybe_comment_on_game_moment(
         return false;
     }
 
-    let backseat_enabled = config_bool(store, "gamer-companion.backseatGamingEnabled", false);
+    // Minijogo é a Mika jogando contra o usuário: a zoeira dela não espera o Modo Backseat (dica
+    // para jogo de verdade). Mute, tensão e cooldowns continuam valendo.
+    let from_minigame = payload.get("source").and_then(Value::as_str) == Some("minigame");
+    let backseat_enabled = from_minigame || config_bool(store, "gamer-companion.backseatGamingEnabled", false);
     let muted = is_muted(now_ms as i64);
     let competitive_blocks = is_competitive_game(game) && moment_type != "victory" && moment_type != "defeat";
     let cooldown_ms = cooldown_override_ms(store, moment_type).unwrap_or_else(|| default_cooldown_ms(moment_type));

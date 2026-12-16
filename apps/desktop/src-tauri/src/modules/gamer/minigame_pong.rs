@@ -81,4 +81,10 @@ mod tests {
         assert!(html.contains("First to 7 wins"));
         assert!(html.contains("const WIN_SCORE = 7;"));
     }
+
+    /// O placar final sobe para o widget (`mini-game:result`): sem isso a Mika não comenta o Pong.
+    #[test]
+    fn reports_the_match_result_to_the_widget() {
+        assert!(pong_html().contains("window.parent.postMessage({ game: 'pong', result: result }"));
+    }
 }

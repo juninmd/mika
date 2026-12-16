@@ -330,9 +330,10 @@ export const OPENROUTER_KEY_STATUS = {
   is_free_tier: false,
 }
 
-/** `GET /api/v1/models` do OpenRouter: catálogo curto, com modelos de visão e um só de texto. */
+/** `GET /api/v1/models` do OpenRouter: catálogo curto, com modelos de visão, um só de texto e uma variante `:batch`. */
 export const OPENROUTER_MODELS = [
   ['google/gemini-3.8-flash', 'Google: Gemini 3.8 Flash', ['text', 'image'], '0.0000003', '0.0000025', 1_048_576],
+  ['google/gemini-3.8-flash:batch', 'Google: Gemini 3.8 Flash (batch)', ['text', 'image'], '0.00000015', '0.00000125', 1_048_576],
   ['liquid/lfm2-vl-3b', 'LiquidAI: LFM2 VL 3B', ['text', 'image'], '0.00000002', '0.00000008', 32_768],
   ['qwen/qwen3-vl-8b-instruct', 'Qwen: Qwen3 VL 8B Instruct', ['text', 'image'], '0.00000018', '0.0000007', 131_072],
   ['meta-llama/llama-3.3-70b-instruct', 'Meta: Llama 3.3 70B Instruct', ['text'], '0.0000001', '0.00000032', 131_072],

@@ -19,7 +19,7 @@ export function TrucoOverlays({
       {state.roundWinner && !state.matchWinner && (
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
+          animate={{ opacity: 1, scale: 1, transition: { delay: 1.1 } }}
           exit={{ opacity: 0 }}
           className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-bg-surface/95 p-6 backdrop-blur-md text-center"
         >
@@ -34,6 +34,9 @@ export function TrucoOverlays({
               ? t('settings.gamerCompanion.truco.recipientYou')
               : t('settings.gamerCompanion.truco.recipientMika')}
           </div>
+          {state.currentTaunt && (
+            <p className="mb-4 max-w-[320px] text-sm font-semibold text-accent">💬 "{state.currentTaunt}"</p>
+          )}
           <button
             type="button"
             onClick={handleNextHand}
@@ -47,7 +50,7 @@ export function TrucoOverlays({
       {state.matchWinner && (
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
+          animate={{ opacity: 1, scale: 1, transition: { delay: 1.1 } }}
           exit={{ opacity: 0 }}
           className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-bg-surface/95 p-6 backdrop-blur-lg text-center"
         >

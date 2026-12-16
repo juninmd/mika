@@ -2012,6 +2012,7 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': string
   'settings.gamerCompanion.truco.stakeUnit': string
   'settings.gamerCompanion.truco.tauntsUnavailable': string
+  'settings.gamerCompanion.truco.tauntsLoading': string
   'settings.gamerCompanion.truco.viraLabel': string
   'settings.gamerCompanion.truco.manilhaLabel': string
   'settings.gamerCompanion.truco.yourCardLabel': string
@@ -2029,6 +2030,11 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.matchWinMika': string
   'settings.gamerCompanion.truco.finalScoreLabel': string
   'settings.gamerCompanion.truco.rematchButton': string
+  'settings.gamerCompanion.truco.variantLabel': string
+  'settings.gamerCompanion.truco.variant.paulista': string
+  'settings.gamerCompanion.truco.variant.mineiro': string
+  'settings.gamerCompanion.truco.fixedManilhasLabel': string
+  'settings.gamerCompanion.truco.fixedManilhasOrder': string
   'settings.audioDevices.micLevelAriaLabel': string
   'settings.audioDevices.systemDefault': string
   'settings.audioDevices.title': string
