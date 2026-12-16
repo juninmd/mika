@@ -3907,4 +3907,9 @@ export const enUS: TranslationDict = {
     'Mika learned this from one of your corrections. Save it so she uses it next time.',
   'settings.skills.suggestion.save': 'Save skill',
   'settings.skills.suggestion.dismiss': 'Dismiss',
+  'settings.mcp.oauth.login': 'Sign in to {{name}} with OAuth',
+  'settings.mcp.oauth.logout': 'Sign out of {{name}}',
+  'settings.mcp.oauth.loginShort': 'Sign in',
+  'settings.mcp.oauth.logoutShort': 'Sign out',
+  'settings.mcp.oauth.waiting': 'Finish signing in in the browser that opened',
 }

@@ -3922,4 +3922,9 @@ export const ptBR: TranslationDict = {
   'settings.skills.suggestion.hint': 'A Mika aprendeu isso com uma correção sua. Salve para ela usar da próxima vez.',
   'settings.skills.suggestion.save': 'Salvar skill',
   'settings.skills.suggestion.dismiss': 'Descartar',
+  'settings.mcp.oauth.login': 'Entrar no servidor {{name}} com OAuth',
+  'settings.mcp.oauth.logout': 'Sair do servidor {{name}}',
+  'settings.mcp.oauth.loginShort': 'Entrar',
+  'settings.mcp.oauth.logoutShort': 'Sair',
+  'settings.mcp.oauth.waiting': 'Termine o login no navegador que abriu',
 }

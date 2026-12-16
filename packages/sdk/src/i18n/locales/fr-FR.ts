@@ -4009,4 +4009,9 @@ export const frFR: TranslationDict = {
     "Mika a appris cela d'une de vos corrections. Enregistrez-le pour qu'elle l'utilise la prochaine fois.",
   'settings.skills.suggestion.save': 'Enregistrer le skill',
   'settings.skills.suggestion.dismiss': 'Ignorer',
+  'settings.mcp.oauth.login': 'Se connecter à {{name}} avec OAuth',
+  'settings.mcp.oauth.logout': 'Se déconnecter de {{name}}',
+  'settings.mcp.oauth.loginShort': 'Se connecter',
+  'settings.mcp.oauth.logoutShort': 'Déconnexion',
+  'settings.mcp.oauth.waiting': 'Terminez la connexion dans le navigateur ouvert',
 }

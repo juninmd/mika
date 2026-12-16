@@ -3965,4 +3965,9 @@ export const esES: TranslationDict = {
     'Mika aprendió esto de una corrección tuya. Guárdalo para que lo use la próxima vez.',
   'settings.skills.suggestion.save': 'Guardar skill',
   'settings.skills.suggestion.dismiss': 'Descartar',
+  'settings.mcp.oauth.login': 'Iniciar sesión en {{name}} con OAuth',
+  'settings.mcp.oauth.logout': 'Cerrar sesión en {{name}}',
+  'settings.mcp.oauth.loginShort': 'Entrar',
+  'settings.mcp.oauth.logoutShort': 'Salir',
+  'settings.mcp.oauth.waiting': 'Termina el inicio de sesión en el navegador que se abrió',
 }

@@ -3578,4 +3578,9 @@ export type TranslationDict = {
   'settings.skills.suggestion.hint': string
   'settings.skills.suggestion.save': string
   'settings.skills.suggestion.dismiss': string
+  'settings.mcp.oauth.login': string
+  'settings.mcp.oauth.logout': string
+  'settings.mcp.oauth.loginShort': string
+  'settings.mcp.oauth.logoutShort': string
+  'settings.mcp.oauth.waiting': string
 } & PluralVariants

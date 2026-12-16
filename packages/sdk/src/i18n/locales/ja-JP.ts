@@ -3848,4 +3848,9 @@ export const jaJP: TranslationDict = {
   'settings.skills.suggestion.hint': 'あなたの訂正から Mika が学んだ内容です。次回使えるよう保存してください。',
   'settings.skills.suggestion.save': 'スキルを保存',
   'settings.skills.suggestion.dismiss': '破棄',
+  'settings.mcp.oauth.login': 'OAuth で {{name}} にサインイン',
+  'settings.mcp.oauth.logout': '{{name}} からサインアウト',
+  'settings.mcp.oauth.loginShort': 'サインイン',
+  'settings.mcp.oauth.logoutShort': 'サインアウト',
+  'settings.mcp.oauth.waiting': '開いたブラウザーでサインインを完了してください',
 }

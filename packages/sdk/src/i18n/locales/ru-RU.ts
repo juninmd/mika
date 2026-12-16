@@ -3974,4 +3974,9 @@ export const ruRU: TranslationDict = {
     'Mika узнала это из вашего исправления. Сохраните, чтобы она использовала это в следующий раз.',
   'settings.skills.suggestion.save': 'Сохранить навык',
   'settings.skills.suggestion.dismiss': 'Отклонить',
+  'settings.mcp.oauth.login': 'Войти в {{name}} через OAuth',
+  'settings.mcp.oauth.logout': 'Выйти из {{name}}',
+  'settings.mcp.oauth.loginShort': 'Войти',
+  'settings.mcp.oauth.logoutShort': 'Выйти',
+  'settings.mcp.oauth.waiting': 'Завершите вход в открывшемся браузере',
 }

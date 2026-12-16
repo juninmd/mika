@@ -109,6 +109,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ),
     ("mika:mcp-server-remove", RouteAudit::Validated("owner-gated; editor::parse_name; nome inexistente no mcp.json é erro nomeado")),
     ("mika:mcp-server-test", RouteAudit::Validated("owner-gated; mesmo editor::parse_spec do save + gate de modo offline antes de spawnar; nada é gravado")),
+    ("mika:mcp-oauth", RouteAudit::Validated("owner-gated; editor::parse_name + action por match fechado (login|logout); só servidor com url no mcp.json; token cifrado em mcp-oauth.json, nunca devolvido")),
     ("mika:mcp-open-config-dir", RouteAudit::Allowlisted("owner-gated; payload ignorado; abre só a pasta fixa <app_data>/plugins/mika.mcp")),
     // -- modules/skills/channels.rs ----------------------------------------------------------------------
     ("mika:skills-list", RouteAudit::Allowlisted("owner-gated; sem payload; só lê a pasta fixa <app_data>/skills e os prompts dos servidores MCP conectados")),

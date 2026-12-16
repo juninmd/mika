@@ -3998,4 +3998,9 @@ export const deDE: TranslationDict = {
     'Mika hat das aus einer deiner Korrekturen gelernt. Speichere es, damit sie es nächstes Mal nutzt.',
   'settings.skills.suggestion.save': 'Skill speichern',
   'settings.skills.suggestion.dismiss': 'Verwerfen',
+  'settings.mcp.oauth.login': 'Bei {{name}} mit OAuth anmelden',
+  'settings.mcp.oauth.logout': 'Von {{name}} abmelden',
+  'settings.mcp.oauth.loginShort': 'Anmelden',
+  'settings.mcp.oauth.logoutShort': 'Abmelden',
+  'settings.mcp.oauth.waiting': 'Schließe die Anmeldung im geöffneten Browser ab',
 }

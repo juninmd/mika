@@ -3830,4 +3830,9 @@ export const koKR: TranslationDict = {
   'settings.skills.suggestion.hint': 'Mika가 당신의 수정에서 배운 내용입니다. 다음에 쓰도록 저장하세요.',
   'settings.skills.suggestion.save': '스킬 저장',
   'settings.skills.suggestion.dismiss': '버리기',
+  'settings.mcp.oauth.login': 'OAuth로 {{name}}에 로그인',
+  'settings.mcp.oauth.logout': '{{name}}에서 로그아웃',
+  'settings.mcp.oauth.loginShort': '로그인',
+  'settings.mcp.oauth.logoutShort': '로그아웃',
+  'settings.mcp.oauth.waiting': '열린 브라우저에서 로그인을 마치세요',
 }

@@ -3682,4 +3682,9 @@ export const zhCN: TranslationDict = {
   'settings.skills.suggestion.hint': '这是 Mika 从你的纠正中学到的。保存后她下次会使用。',
   'settings.skills.suggestion.save': '保存技能',
   'settings.skills.suggestion.dismiss': '忽略',
+  'settings.mcp.oauth.login': '用 OAuth 登录 {{name}}',
+  'settings.mcp.oauth.logout': '退出 {{name}}',
+  'settings.mcp.oauth.loginShort': '登录',
+  'settings.mcp.oauth.logoutShort': '退出',
+  'settings.mcp.oauth.waiting': '请在打开的浏览器中完成登录',
 }

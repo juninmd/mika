@@ -75,6 +75,7 @@ function ServersBody({ mcp, onAdd, onEdit }: ServersBodyProps) {
               onToggle={(enabled) => void mcp.toggle(server, enabled)}
               onEdit={() => onEdit(server)}
               onRemove={() => void mcp.remove(server.name)}
+              onOAuth={(action) => void mcp.oauth(server.name, action)}
             />
           ))}
         </AnimatePresence>

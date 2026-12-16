@@ -66,6 +66,7 @@ pub async fn start_server(app: &AppHandle, name: &str, spec: &ServerSpec) -> Res
     let my_generation = GENERATION.load(Ordering::SeqCst);
     let epochs = super::edit_epochs(std::iter::once(name));
 
+    let spec = &super::oauth::attach_one(name, spec, &super::config::mcp_data_dir(app)?, &store).await;
     let connected = match client::connect_one(name, spec, timeout).await {
         Ok(connected) => connected,
         Err(error) => {

@@ -3957,4 +3957,9 @@ export const itIT: TranslationDict = {
     "Mika l'ha imparato da una tua correzione. Salvalo perché lo usi la prossima volta.",
   'settings.skills.suggestion.save': 'Salva skill',
   'settings.skills.suggestion.dismiss': 'Scarta',
+  'settings.mcp.oauth.login': 'Accedi a {{name}} con OAuth',
+  'settings.mcp.oauth.logout': 'Esci da {{name}}',
+  'settings.mcp.oauth.loginShort': 'Accedi',
+  'settings.mcp.oauth.logoutShort': 'Esci',
+  'settings.mcp.oauth.waiting': "Completa l'accesso nel browser che si è aperto",
 }

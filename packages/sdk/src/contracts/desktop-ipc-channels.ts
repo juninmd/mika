@@ -40,6 +40,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpServerRemove: 'mika:mcp-server-remove',
   McpServerTest: 'mika:mcp-server-test',
   McpOpenConfigDir: 'mika:mcp-open-config-dir',
+  McpOAuth: 'mika:mcp-oauth',
   SkillsList: 'mika:skills-list',
   SkillsOpenDir: 'mika:skills-open-dir',
   SkillsLearn: 'mika:skills-learn',

@@ -2,6 +2,7 @@ import type {
   ConfigChangeEvent,
   FeatureSettingsDeclaration,
   LLMModelCatalogItem,
+  McpOAuthRequest,
   McpOpenConfigDirResponse,
   McpServerRemoveResponse,
   McpServerSaveRequest,
@@ -83,6 +84,8 @@ export type SettingsRuntimeApi = {
   /** Sobe, lista tools e fecha — nada é gravado. */
   testMcpServer: (payload: McpServerTestRequest) => Promise<McpServerTestResponse>
   openMcpConfigDir: () => Promise<McpOpenConfigDirResponse>
+  /** Login OAuth de servidor remoto (abre o navegador) ou sair. */
+  mcpOAuth: (payload: McpOAuthRequest) => Promise<McpServerRemoveResponse>
   /** Servidor salvo/removido, rodada de conexão terminou ou MCP desligou — releia a lista. */
   onMcpServersChanged: (callback: () => void) => () => void
   /** Skills da pasta do usuário (inclusive as inválidas, com o motivo) e prompts dos servidores MCP. */

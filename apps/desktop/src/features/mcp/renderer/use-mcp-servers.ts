@@ -94,6 +94,11 @@ export function useMcpServers(mcpEnabled: boolean) {
 
   const remove = useCallback((name: string) => withBusy(name, () => runtime().removeMcpServer({ name })), [withBusy])
 
+  const oauth = useCallback(
+    (name: string, action: 'login' | 'logout') => withBusy(name, () => runtime().mcpOAuth({ name, action })),
+    [withBusy],
+  )
+
   const openConfigDir = useCallback(async () => {
     setActionError(null)
     try {
@@ -104,5 +109,15 @@ export function useMcpServers(mcpEnabled: boolean) {
     }
   }, [])
 
-  return { state, busy, actionError, dismissError: () => setActionError(null), reload, toggle, remove, openConfigDir }
+  return {
+    state,
+    busy,
+    actionError,
+    dismissError: () => setActionError(null),
+    reload,
+    toggle,
+    remove,
+    oauth,
+    openConfigDir,
+  }
 }
