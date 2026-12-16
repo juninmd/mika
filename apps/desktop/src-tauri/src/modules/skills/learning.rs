@@ -162,7 +162,10 @@ mod tests {
         assert_eq!(parse_suggestion(r#"{"skill": null}"#), None);
         assert_eq!(parse_suggestion(r#"{"skill": {"name": "../x", "description": "d", "instructions": "i"}}"#), None);
         assert_eq!(parse_suggestion(r#"{"skill": {"name": "ok", "description": "", "instructions": "i"}}"#), None);
-        assert_eq!(parse_suggestion(r#"{"skill": {"name": "ok", "description": "d", "instructions": "token sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789"}}"#), None);
+        // Fake key built at runtime so credential scanners don't flag the test itself.
+        let fake_key = ["sk", "ant", "api03", "abcdefghijklmnopqrstuvwxyz0123456789"].join("-");
+        let leaked = format!(r#"{{"skill": {{"name": "ok", "description": "d", "instructions": "token {fake_key}"}}}}"#);
+        assert_eq!(parse_suggestion(&leaked), None);
     }
 
     #[test]
