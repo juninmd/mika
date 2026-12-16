@@ -22,7 +22,7 @@ use tauri::AppHandle;
 use super::assembler::TurnAssembler;
 use super::cadence::HeavyCadence;
 use super::pipeline;
-use super::session_accumulator;
+use super::{session_accumulator, session_extract};
 use super::super::reflection::{self, ReflectionCadence, ReflectionOutcome};
 use crate::config::store::ConfigStore;
 use crate::events::{bus, EventKey};
@@ -135,7 +135,7 @@ pub fn spawn_post_turn_listener(app: AppHandle, store: Arc<ConfigStore>) {
                     // sessão a cada turno fechado, mesmo gatilho do TS. A injeção no prompt mora em
                     // `turn::build_raw_system_prompt` (`session_accumulator.rs` documenta o porquê).
                     // Rápido/síncrono (regex em memória) — continua aqui, não no worker.
-                    let (preferences, entities, topics) = session_accumulator::local_extract(&user, &assistant);
+                    let (preferences, entities, topics) = session_extract::local_extract(&user, &assistant);
                     session_accumulator::accumulator().add_facts(&preferences, &entities, &topics);
 
                     // `pipeline::run`/`reflection::run_reflection` (LLM) ficam no worker — ver o
