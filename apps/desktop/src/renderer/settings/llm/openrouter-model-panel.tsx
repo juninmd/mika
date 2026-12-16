@@ -42,7 +42,8 @@ export function OpenRouterModelPanel({
   const [onlyTools, setOnlyTools] = useState(false)
   const [onlyVision, setOnlyVision] = useState(visionOnly)
   const [onlyDecision, setOnlyDecision] = useState(decisionOnly)
-  const [sortBy, setSortBy] = useState<SortBy>('name')
+  // Each frame is billed, so the decision screen lists the cheapest first.
+  const [sortBy, setSortBy] = useState<SortBy>(decisionOnly ? 'price' : 'name')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const requestRef = useRef<string | null>(null)
