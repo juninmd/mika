@@ -78,6 +78,7 @@ pub fn register_app_shortcuts(app: &AppHandle) {
 
     register_mute_shortcut(app);
     register_vision_screenshot_shortcut(app);
+    crate::modules::vision::register_screen_ask_shortcut(app);
     register_push_to_talk_shortcut(app);
     register_dock_talk_shortcut(app);
     register_pause_senses_shortcut(app);

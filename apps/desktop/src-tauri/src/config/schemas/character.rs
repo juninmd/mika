@@ -6,7 +6,7 @@
 //! `ConfigKey.Character` ('character'), por isso viram um único `Namespace`.
 
 use super::super::registry::Namespace;
-use super::super::schema::{boolean, choice, float_range, map, text, FieldUi, UiOption};
+use super::super::schema::{boolean, choice, float_range, map, text, FieldKind, FieldSchema, FieldUi, UiOption};
 
 pub fn namespaces() -> Vec<Namespace> {
     vec![Namespace {
@@ -138,23 +138,12 @@ pub fn namespaces() -> Vec<Namespace> {
             // --- character.schema.ts: grupo "appearance" (tema) ---
             // `dark`, `cyberpunk`, `neon-mint` e `synthwave` saíram da lista, mas seguem aceitos: quem os
             // tem salvo cai no tema mais próximo via `LEGACY_THEME_IDS` (renderer/src/themes.ts).
-            choice("theme",
-                "neural-glass",
-                &[
-                    "neural-glass",
-                    "dark",
-                    "light",
-                    "sakura",
-                    "cyberpunk",
-                    "neon-mint",
-                    "aurora",
-                    "synthwave",
-                    "midnight-galaxy",
-                    "ocean-deep",
-                    "lilac",
-                    "graphite",
-                ],
-            )
+            // Texto, não enum: um tema por arquivo vira `user:<arquivo>` (`user-themes.ts`). Id
+            // desconhecido cai no tema padrão em `getTheme`.
+            FieldSchema {
+                kind: FieldKind::Str { min_len: Some(1), max_len: Some(48) },
+                ..text("theme", "neural-glass")
+            }
             .with_ui(
                 FieldUi::new("settings.character.field.theme.label")
                     .described("settings.character.field.theme.description")
@@ -435,11 +424,20 @@ mod tests {
         let ids: Vec<String> = renderer.iter().flat_map(|src| id_re.captures_iter(src).map(|c| c[1].to_string())).collect();
         assert!(ids.len() >= 5, "extração de temas quebrou: {ids:?}");
         let theme = field("theme");
-        let FieldKind::Enum { variants } = theme.kind else { panic!("theme deveria ser enum") };
         for id in &ids {
-            assert!(variants.contains(&id.as_str()), "THEMES tem '{id}' e o schema recusa");
+            assert!(theme.validate("character.theme", &serde_json::json!(id)).is_ok(), "THEMES tem '{id}' e o schema recusa");
         }
         assert!(ids.iter().any(|id| theme.default == *id), "default {} não existe no renderer", theme.default);
+    }
+
+    /// A theme file becomes `user:<file name>` (`user-themes.ts`); refusing it made picking one a
+    /// click that silently snapped back to the built-in theme.
+    #[test]
+    fn a_user_theme_file_id_is_a_valid_theme() {
+        let theme = field("theme");
+        assert!(theme.validate("character.theme", &serde_json::json!("user:tema-do-arquivo")).is_ok());
+        assert!(theme.validate("character.theme", &serde_json::json!("")).is_err());
+        assert!(theme.validate("character.theme", &serde_json::json!("x".repeat(80))).is_err());
     }
 
     /// The renderer applies `DEFAULT_WIND_STRENGTH` until the config arrives: the schema default must

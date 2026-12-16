@@ -17,6 +17,7 @@ pub mod gamer;
 pub mod health;
 pub mod hud_bridge;
 pub mod inference;
+pub mod integrations;
 pub mod legal;
 #[cfg(test)]
 mod lifecycle_shutdown_gate;
@@ -34,6 +35,7 @@ pub mod tools;
 pub mod system;
 pub mod system_signals;
 pub mod telemetry;
+pub mod themes;
 pub mod token_usage;
 pub mod update;
 pub mod update_backup;
@@ -58,6 +60,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     modules.extend(gamer::modules());
     modules.extend(health::modules());
     modules.extend(inference::modules());
+    modules.extend(integrations::modules());
     modules.extend(legal::modules());
     modules.extend(llm::modules());
     modules.extend(mcp::modules());
@@ -71,6 +74,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     modules.extend(tools::modules());
     modules.extend(system::modules());
     modules.extend(telemetry::modules());
+    modules.extend(themes::modules());
     modules.extend(update::modules());
     modules.extend(vision::modules());
     modules.extend(voice::modules());
@@ -125,6 +129,8 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     };
     brain::arm(app);
     skills::arm(app);
+    themes::arm(app);
+    integrations::arm(app);
     brain::register(Arc::clone(&store), chat_db_path);
     features::mood::register(Arc::clone(&store));
     // Quem conta ao usuário que a afinidade subiu. `persistence.rs` publica
@@ -415,11 +421,9 @@ mod tests {
         assert!(lib.contains(&format!("{gate}\n            e2e_host::start(&handle);")), "`e2e_host::start` perdeu o cfg da feature e2e");
         let windows = include_str!("../windows.rs");
         assert!(windows.contains(&format!("    {gate}\n    if crate::e2e_host::active()")), "`windows::page` perdeu o cfg da feature e2e");
+        // hyper virou dependência normal (API local opt-in); o que segura o host do E2E fora é o cfg acima.
         let manifest = include_str!("../../Cargo.toml");
-        for dep in ["hyper = ", "hyper-util = ", "http-body-util = ", "bytes = "] {
-            let line = manifest.lines().find(|l| l.starts_with(dep)).unwrap_or_else(|| panic!("dependência `{dep}` sumiu do Cargo.toml"));
-            assert!(line.contains("optional = true"), "`{dep}` deixou de ser opcional: o servidor do E2E entraria em todo binário");
-        }
+        assert!(manifest.contains("\ne2e = []"), "a feature `e2e` sumiu do Cargo.toml");
     }
 
     /// O par boot/shutdown do MCP. O shutdown importa tanto quanto o boot: servidor MCP é processo

@@ -14,6 +14,7 @@ import { MikaContextMenu } from './components/MikaContextMenu'
 import { NeuralWheel } from './components/NeuralWheel'
 import { NotificationContainer } from './components/NotificationToast'
 import { ProactiveThoughtBubble } from './components/ProactiveThoughtBubble'
+import { ScreenAskOverlay } from './components/screen-ask/ScreenAskOverlay'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { useAppShell } from './hooks/useAppShell'
 import { useClickThrough } from './hooks/useClickThrough'
@@ -23,8 +24,10 @@ import { useMikaContextMenu } from './hooks/useMikaContextMenu'
 import { useMikaMenuItems } from './hooks/useMikaMenuItems'
 import { useMiniMode, useMiniModeGuard, useMiniModeStyle } from './hooks/useMiniMode'
 import { useNeuralWheel } from './hooks/useNeuralWheel'
+import { usePromptSuggestionSync } from './hooks/usePromptSuggestionSync'
 import { useProviderHealthIndicator } from './hooks/useProviderHealthIndicator'
 import { useRuntimeEvents } from './hooks/useRuntimeEvents'
+import { useScreenAskSync } from './hooks/useScreenAskSync'
 import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
@@ -37,6 +40,8 @@ import { useUIStore } from './store/useUIStore'
 export const App = memo(function App() {
   useTheme()
   useClickThrough()
+  usePromptSuggestionSync()
+  useScreenAskSync()
   const update = useUpdateChecker()
   const providerDown = useProviderHealthIndicator()
   const { isOpen: wheelOpen, position: wheelPos, openWheel, closeWheel } = useNeuralWheel()
@@ -145,6 +150,8 @@ export const App = memo(function App() {
         <StageBackdrop backgroundMode={backgroundMode} backgroundSolidColor={backgroundSolidColor} />
 
         <EffectOverlay />
+
+        <ScreenAskOverlay />
 
         {!mikaReady && !isTransparentMode && <BootOverlay />}
 

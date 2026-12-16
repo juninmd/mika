@@ -8,6 +8,7 @@ import type { getElectronApi } from '../lib/shell-api'
 import { isHeldSpeechStale } from '../lib/speech-turn'
 import { useChatStore } from '../store/useChatStore'
 import { useEffectsStore } from '../store/useEffectsStore'
+import { useScreenAskStore } from '../store/useScreenAskStore'
 import { stripActionTags } from './mika-events-helpers'
 import { type ClearGuard, handleSlashCommand } from './shell-commands'
 import { appendAssistantMessage, isFailedTurn, toShortErrorMessage } from './shell-message-utils'
@@ -107,6 +108,7 @@ export function useShellMessaging({
         onEffectCommand: (effect) => {
           useEffectsStore.getState().applyMatchEffect({ effect, mode: 'toggle' })
         },
+        onScreenAsk: () => void useScreenAskStore.getState().start(),
       }),
     [doClearHistory, messages, addNotification, setAppStatus, setBubbleVisible],
   )

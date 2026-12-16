@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { DESKTOP_SEND_CHANNELS, DESKTOP_SHELL_CHANNELS } from './desktop-ipc-channels'
 import { desktopPluginViewRequestSchema, emptyPayloadSchema, voidResponseSchema } from './desktop-ipc-core-schemas'
 import { DESKTOP_EXTENSIONS_ROUTES } from './desktop-ipc-extensions-schemas'
+import { DESKTOP_INTEGRATIONS_ROUTES } from './desktop-ipc-integrations-schemas'
 import { DESKTOP_MCP_ROUTES } from './desktop-ipc-mcp-schemas'
 import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
 import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
@@ -29,7 +30,17 @@ export type {
   ExtensionsRemoveResponse,
   InstalledExtension,
 } from './desktop-ipc-extensions-schemas'
+export type {
+  AcpAgent,
+  IntegrationsRequest,
+  IntegrationsView,
+  NormalizedRect,
+  ScreenAskCapture,
+  UserTheme,
+  UserThemesListResponse,
+} from './desktop-ipc-integrations-schemas'
 export {
+  type McpOAuthRequest,
   type McpOpenConfigDirResponse,
   type McpServerRemoveResponse,
   type McpServerSaveRequest,
@@ -53,13 +64,19 @@ export {
   type WizardReactStep,
   wizardReactStepSchema,
 } from './desktop-ipc-plugin-schemas'
-export type { SkillEntry, SkillsListResponse, SkillsOpenDirResponse } from './desktop-ipc-skills-schemas'
+export type {
+  SkillEntry,
+  SkillSuggestion,
+  SkillsListResponse,
+  SkillsOpenDirResponse,
+} from './desktop-ipc-skills-schemas'
 
 export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_RUNTIME_CORE_ROUTES,
   ...DESKTOP_RUNTIME_OPS_ROUTES,
   ...DESKTOP_MCP_ROUTES,
   ...DESKTOP_SKILLS_ROUTES,
+  ...DESKTOP_INTEGRATIONS_ROUTES,
   ...DESKTOP_EXTENSIONS_ROUTES,
 } as const
 

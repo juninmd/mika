@@ -48,6 +48,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
   const topP = pick(props.topP, () => configNum(rawCfg, 'llm.topP', 0.95))
   const maxTokens = pick(props.maxTokens, () => configNum(rawCfg, 'llm.maxTokens', 4096))
   const historyLimit = pick(props.historyLimit, () => configNum(rawCfg, 'llm.historyLimit', 20))
+  const historyContextShare = pick(props.historyContextShare, () => configNum(rawCfg, 'llm.historyContextShare', 40))
   const maxToolSteps = pick(props.maxToolSteps, () => configNum(rawCfg, 'llm.maxToolSteps', 15))
   const contextWindow = pick(props.contextWindow, () => configNum(rawCfg, 'llm.contextWindow', 32768))
   const enableMonologue = pick(props.enableMonologue, () => configBool(rawCfg, 'llm.enableMonologue'))
@@ -161,6 +162,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
           topP={topP}
           maxTokens={maxTokens}
           historyLimit={historyLimit}
+          historyContextShare={historyContextShare}
           maxToolSteps={maxToolSteps}
           contextWindow={contextWindow}
           limits={limits}

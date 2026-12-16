@@ -137,6 +137,23 @@ impl turn::TurnObserver for IpcTurnObserver {
     }
 }
 
+/// `llm.historyContextShare` (%) da janela de contexto do modelo é o teto do histórico cru: com
+/// mensagens longas, o corte por contagem (`historyLimit`) sozinho estourava a janela. O que não
+/// couber vai para o resumo rolante, que recebe este mesmo limite. Janela desconhecida: só a contagem.
+async fn budget_history_limit(history: &HistoryStore, store: &ConfigStore, provider: &str, model: &str, limit: usize) -> usize {
+    let share = store.get("llm.historyContextShare").and_then(|v| v.as_u64()).unwrap_or(40).clamp(10, 80) as usize;
+    let Some(window) = crate::modules::llm::model_profile::effective_context_window(store, provider, model).await.filter(|w| *w > 0) else {
+        return limit;
+    };
+    match history.budgeted_limit(limit, window as usize * share / 100) {
+        Ok(fitted) => fitted.max(1),
+        Err(error) => {
+            log::warn!("mika: orçamento do histórico indisponível, usando só historyLimit: {error}");
+            limit
+        }
+    }
+}
+
 /// 04-memory.md §"Curto prazo": chamado DEPOIS que o turno já gravou as duas mensagens no
 /// histórico — nunca atrasa a resposta atual. `overflow_for_summary` só devolve `Some` quando há
 /// excedente novo além do que o resumo já cobre (ver o cabeçalho de `history_store.rs`); mesmo
@@ -325,6 +342,7 @@ async fn run_chat_turn(
     // `llm.historyLimit` (04-memory.md §"Curto prazo") corta para os mais recentes — ver o cabeçalho
     // de `HistoryStore::to_turn_history`.
     let history_limit = store.get("llm.historyLimit").and_then(|v| v.as_u64()).unwrap_or(20) as usize;
+    let history_limit = budget_history_limit(history, &store, &health_provider, &health_model, history_limit).await;
     // Geração ANTES do snapshot: um clear entre os dois só descarta o turno (conservador), nunca o inverso.
     let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
@@ -382,6 +400,14 @@ async fn run_chat_turn(
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
             super::assistant_bridge::emit_to_renderer(app, &super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window));
             spawn_rolling_summary_if_overflowed(history, &store, history_limit);
+            if super::prompt_suggestion::enabled(&store) {
+                if let Ok(messages) = history.all() {
+                    super::prompt_suggestion::spawn(app.clone(), ctx.window_label.clone(), Arc::clone(store), messages);
+                }
+            }
+            if let Ok(messages) = history.all() {
+                crate::modules::skills::learning::consider(app.clone(), Arc::clone(store), messages);
+            }
             json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant" })
         }
         Err(err) => {

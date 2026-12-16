@@ -1,5 +1,5 @@
 import { toDisplayError } from '@mika/sdk-ui'
-import { GlassCard, GlassSection } from '@mika/sdk-ui/settings'
+import { GlassSection } from '@mika/sdk-ui/settings'
 import { Palette } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { configStr } from '../../../renderer/src/components/settings/settings-utils'
@@ -7,6 +7,8 @@ import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { applyThemeById } from '../../../renderer/src/lib/apply-theme'
 import { useUIStore } from '../../../renderer/src/store/useUIStore'
 import { getTheme, THEMES } from '../../../renderer/src/themes'
+import { ThemeCard } from './theme-card'
+import { UserThemesSection } from './user-themes-section'
 
 type ThemePickerPanelProps = {
   config?: Record<string, unknown>
@@ -42,6 +44,13 @@ export function ThemePickerPanel(props: ThemePickerPanelProps) {
     [onSave, t],
   )
 
+  const pick = (id: string) => {
+    const previousTheme = displayTheme
+    setPreview(id)
+    applyThemeById(id)
+    void doSave('character.theme', id, previousTheme)
+  }
+
   return (
     <GlassSection
       title={t('settings.character.field.theme.label')}
@@ -49,47 +58,23 @@ export function ThemePickerPanel(props: ThemePickerPanelProps) {
       badge={t('settings.character.themePanel.badge')}
     >
       <div className="grid gap-3 sm:grid-cols-5">
-        {THEMES.map((t) => {
-          const active = displayTheme === t.id
-          const isSaving = saving === 'character.theme' && preview === t.id
-          return (
-            <GlassCard key={t.id} accent={active} accentHue={t.id === 'light' ? 45 : 270}>
-              <button
-                type="button"
-                aria-pressed={active}
-                disabled={saving !== null}
-                onClick={() => {
-                  const previousTheme = displayTheme
-                  setPreview(t.id)
-                  applyThemeById(t.id)
-                  doSave('character.theme', t.id, previousTheme)
-                }}
-                className={(() => {
-                  const baseClass =
-                    'w-full text-center transition duration-200 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none rounded-lg p-1'
-                  return isSaving ? `${baseClass} animate-pulse` : baseClass
-                })()}
-              >
-                <div className="flex gap-1 justify-center mb-2">
-                  {(
-                    [
-                      ['background', t.colors.background],
-                      ['surface', t.colors.surface],
-                      ['accent', t.colors.accent],
-                    ] as const
-                  ).map(([role, color]) => (
-                    <div key={role} className="h-8 w-6 rounded-md" style={{ backgroundColor: color }} />
-                  ))}
-                </div>
-                <div className={`text-caption font-bold ${active ? 'text-accent' : 'text-text-muted'}`}>{t.name}</div>
-                {active && (
-                  <div aria-hidden="true" className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-accent" />
-                )}
-              </button>
-            </GlassCard>
-          )
-        })}
+        {THEMES.map((theme) => (
+          <ThemeCard
+            key={theme.id}
+            theme={theme}
+            active={displayTheme === theme.id}
+            saving={saving === 'character.theme' && preview === theme.id}
+            disabled={saving !== null}
+            onPick={() => pick(theme.id)}
+          />
+        ))}
       </div>
+      <UserThemesSection
+        activeId={displayTheme}
+        savingId={saving === 'character.theme' ? preview : null}
+        busy={saving !== null}
+        onPick={pick}
+      />
     </GlassSection>
   )
 }

@@ -40,7 +40,7 @@ pub struct RoutineRun {
     pub ran_at: i64,
     /// `schedule` (relógio) ou `manual` (botão "Rodar agora").
     pub origin: String,
-    /// `ok`, `silent` (o modelo não gerou fala) ou `skipped`.
+    /// `ok`, `quiet` (o modelo respondeu `[PASS]`: nada a dizer), `silent` (o turno não gerou fala) ou `skipped`.
     pub status: String,
     pub detail: Option<String>,
 }

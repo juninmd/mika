@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { ChevronDown, FolderOpen, KeyRound, Pencil, Server, Trash2, TriangleAlert, Wrench } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
+import { McpOAuthButton } from './mcp-oauth-button'
 import { commandPreview, errorHint } from './mcp-server-form'
 import { BTN } from './mcp-ui'
 
@@ -131,9 +132,10 @@ type ServerCardProps = {
   onToggle: (enabled: boolean) => void
   onEdit: () => void
   onRemove: () => void
+  onOAuth: (action: 'login' | 'logout') => void
 }
 
-export function McpServerCard({ server, busy, actionError, onToggle, onEdit, onRemove }: ServerCardProps) {
+export function McpServerCard({ server, busy, actionError, onToggle, onEdit, onRemove, onOAuth }: ServerCardProps) {
   const { t } = useI18n()
   const look = serverLook(server, t)
   const preview = server.url ?? commandPreview(server.command, server.args)
@@ -171,6 +173,7 @@ export function McpServerCard({ server, busy, actionError, onToggle, onEdit, onR
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <McpOAuthButton server={server} busy={busy} onOAuth={onOAuth} />
           <div className="w-11">
             <GlassToggle
               label={t('settings.mcp.card.toggle').replace('{{name}}', server.name)}

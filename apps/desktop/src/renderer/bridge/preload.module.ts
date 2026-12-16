@@ -9,6 +9,7 @@ export const PreloadModule = defineModule({
     'apps/desktop/src/renderer/bridge/mika-runtime-channel.ts',
     'apps/desktop/src/renderer/bridge/mika-runtime-chat.ts',
     'apps/desktop/src/renderer/bridge/mika-runtime-events.ts',
+    'apps/desktop/src/renderer/bridge/mika-runtime-integrations.ts',
     'apps/desktop/src/renderer/bridge/mika-runtime-settings.ts',
     'apps/desktop/src/renderer/bridge/mika-runtime-system.ts',
   ],
@@ -16,5 +17,5 @@ export const PreloadModule = defineModule({
   consumes: [],
   emits: [],
   config: [],
-  frozen: { at: '2026-11-30', hash: '873ed0dc27587744' },
+  frozen: { at: '2026-12-16', hash: '862bf0f5cb4f53ba' },
 })

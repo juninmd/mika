@@ -136,6 +136,11 @@ fn llm() -> Namespace {
                 FieldUi::new("settings.llm.field.historyLimit.label")
                     .described("settings.llm.field.historyLimit.description"),
             ),
+            // Teto do histórico cru em % da janela de contexto do modelo (`chat/send.rs`).
+            int_range("historyContextShare", 40, 10, 80).with_ui(
+                FieldUi::new("settings.llm.field.historyContextShare.label")
+                    .described("settings.llm.field.historyContextShare.description"),
+            ),
             int_range("maxToolSteps", 15, 1, 50).with_ui(
                 FieldUi::new("settings.llm.field.maxToolSteps.label")
                     .described("settings.llm.field.maxToolSteps.description"),
@@ -163,6 +168,16 @@ fn llm() -> Namespace {
             boolean("enableSummarization", true).with_ui(
                 FieldUi::new("settings.llm.field.enableSummarization.label")
                     .described("settings.llm.field.enableSummarization.description"),
+            ),
+            // Próxima mensagem sugerida no compositor (`chat/prompt_suggestion.rs`): um pedido a
+            // mais por turno no modelo de fundo, então nasce desligado.
+            boolean("suggestNextPrompt", false).with_ui(
+                FieldUi::new("settings.llm.field.suggestNextPrompt.label")
+                    .described("settings.llm.field.suggestNextPrompt.description"),
+            ),
+            // Skill aprendida com correções (`skills/learning.rs`): só pergunta, nunca grava sozinha.
+            boolean("skillLearning", true).with_ui(
+                FieldUi::new("settings.llm.field.skillLearning.label").described("settings.llm.field.skillLearning.description"),
             ),
             boolean("enableThinking", false).with_ui(
                 FieldUi::new("settings.llm.field.enableThinking.label")

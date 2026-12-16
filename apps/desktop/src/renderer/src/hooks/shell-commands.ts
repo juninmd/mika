@@ -19,6 +19,8 @@ export const SLASH_COMMAND_DEFS: SlashCommandDef[] = [
   { command: 'estatisticas', descriptionKey: 'shell.composer.commands.stats' },
   { command: 'export', descriptionKey: 'shell.composer.commands.export' },
   { command: 'exportar', descriptionKey: 'shell.composer.commands.export' },
+  { command: 'tela', descriptionKey: 'shell.composer.commands.screen' },
+  { command: 'screen', descriptionKey: 'shell.composer.commands.screen' },
   ...MATCH_EFFECT_IDS.map((id) => ({ command: id, descriptionKey: 'shell.composer.commands.effect' as const })),
 ]
 
@@ -102,9 +104,28 @@ type HandleSlashCommandParams = {
   setAppStatus: (s: AppStatus) => void
 
   onEffectCommand?: (effect: MatchEffectId) => void
+  /** `/tela`: abre o seletor de recorte da tela. */
+  onScreenAsk?: () => void
 }
 
 const EFFECT_SLASH = new Set<string>(MATCH_EFFECT_IDS)
+
+/** Commands that only fire a UI action: a match effect or the screen-crop picker. */
+function runInstantCommand(
+  lower: string,
+  onEffectCommand?: (effect: MatchEffectId) => void,
+  onScreenAsk?: () => void,
+): boolean {
+  if (EFFECT_SLASH.has(lower)) {
+    onEffectCommand?.(lower as MatchEffectId)
+    return true
+  }
+  if ((lower === 'tela' || lower === 'screen') && onScreenAsk) {
+    onScreenAsk()
+    return true
+  }
+  return false
+}
 
 export function handleSlashCommand({
   text,
@@ -114,14 +135,14 @@ export function handleSlashCommand({
   addNotification,
   setAppStatus,
   onEffectCommand,
+  onScreenAsk,
   clearGuard,
   now = Date.now(),
 }: HandleSlashCommandParams): boolean {
   const [cmd] = text.slice(1).split(/\s+/)
   const lower = cmd.toLowerCase()
 
-  if (EFFECT_SLASH.has(lower)) {
-    onEffectCommand?.(lower as MatchEffectId)
+  if (runInstantCommand(lower, onEffectCommand, onScreenAsk)) {
     setAppStatus('idle')
     return true
   }

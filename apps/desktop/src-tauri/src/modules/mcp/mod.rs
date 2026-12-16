@@ -63,6 +63,7 @@ pub mod editor;
 pub mod env_secrets;
 pub mod feature;
 pub mod lifecycle;
+pub mod oauth;
 mod plugin_test;
 pub mod register;
 pub mod servers;
@@ -184,6 +185,7 @@ pub async fn connect_and_register(app: &AppHandle) -> Result<ConnectOutcome, Str
     let mut servers = config::read_servers(&data_dir);
     env_secrets::open_specs(&mut servers, &store);
     servers.retain(|_, spec| !spec.disabled);
+    oauth::attach(&mut servers, &data_dir, &store).await;
     if servers.is_empty() {
         return Ok(ConnectOutcome::NoServersDeclared);
     }

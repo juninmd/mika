@@ -58,6 +58,8 @@ export const mcpServerSummarySchema = z.object({
   /** Só os nomes dos cabeçalhos, nunca os valores. */
   headerKeys: z.array(z.string()).optional(),
   enabled: z.boolean(),
+  /** Servidor remoto com login OAuth feito pela Mika (o token nunca vem para a UI). */
+  oauthSignedIn: z.boolean().optional(),
   status: mcpServerStatusSchema,
   error: z.string().optional(),
   tools: z.array(mcpServerToolSchema),
@@ -99,6 +101,12 @@ export const mcpServerSaveResponseSchema = z.union([
 export const mcpServerRemoveRequestSchema = z.object({ name: mcpExistingServerNameSchema })
 
 export const mcpServerRemoveResponseSchema = z.union([z.object({ ok: z.literal(true) }), mcpFailureSchema])
+
+export const mcpOAuthRequestSchema = z.object({
+  name: mcpExistingServerNameSchema,
+  action: z.enum(['login', 'logout']),
+})
+export type McpOAuthRequest = z.infer<typeof mcpOAuthRequestSchema>
 
 export const mcpServerTestRequestSchema = z.object({
   spec: mcpServerSpecInputSchema,
@@ -150,6 +158,12 @@ export const DESKTOP_MCP_ROUTES = {
     namespace: 'runtime',
     requestSchema: mcpServerTestRequestSchema,
     responseSchema: mcpServerTestResponseSchema,
+  },
+  mcpOAuth: {
+    channel: DESKTOP_INVOKE_CHANNELS.McpOAuth,
+    namespace: 'runtime',
+    requestSchema: mcpOAuthRequestSchema,
+    responseSchema: mcpServerRemoveResponseSchema,
   },
   mcpOpenConfigDir: {
     channel: DESKTOP_INVOKE_CHANNELS.McpOpenConfigDir,

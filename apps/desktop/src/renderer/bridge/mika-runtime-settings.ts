@@ -85,6 +85,8 @@ export function createSettingsRuntimeApi(): SettingsRuntimeApi {
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpServerRemove, payload) as Promise<McpServerRemoveResponse>,
     testMcpServer: (payload) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpServerTest, payload) as Promise<McpServerTestResponse>,
+    mcpOAuth: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpOAuth, payload) as Promise<McpServerRemoveResponse>,
     openMcpConfigDir: () =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpOpenConfigDir) as Promise<McpOpenConfigDirResponse>,
     onMcpServersChanged: (callback: () => void) =>

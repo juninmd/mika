@@ -3,6 +3,8 @@
 //! Duas origens, uma só lista:
 //! - **Locais**: `<app_data>/skills/<nome>/SKILL.md` (front matter `name` + `description`, corpo em
 //!   markdown) — [`local`], [`parse`].
+//! - **Compartilhadas**: `~/.agents/skills/<nome>/SKILL.md`, a pasta do padrão Agent Skills que
+//!   outras ferramentas também leem. Só leitura; uma local de mesmo nome vence — [`local`].
 //! - **MCP**: os `prompts` que servidores MCP conectados anunciam, como `mcp:<servidor>/<prompt>` —
 //!   [`mcp_source`].
 //!
@@ -11,6 +13,7 @@
 //! (`action=load`) — [`tool`]. A tela de Skills usa os canais de [`channels`].
 
 mod channels;
+pub mod learning;
 mod local;
 mod mcp_source;
 mod parse;
@@ -29,6 +32,7 @@ pub use channels::modules;
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Source {
     Local,
+    Shared,
     Mcp { server: String },
 }
 
@@ -44,19 +48,50 @@ pub struct Entry {
 }
 
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
+static SHARED_ROOT: OnceLock<PathBuf> = OnceLock::new();
 
-/// Guarda a pasta de skills (`<app_data>/skills`) para o prompt e a tool, que não têm `AppHandle`.
+/// Guarda as pastas de skills (`<app_data>/skills` e `~/.agents/skills`) para o prompt e a tool,
+/// que não têm `AppHandle`.
 pub fn arm(app: &tauri::AppHandle) {
+    use tauri::Manager;
     match crate::state::app_data_dir(app) {
         Ok(dir) => {
             let _ = ROOT.set(dir.join("skills"));
         }
         Err(error) => log::warn!("skills: não resolveu app_data_dir: {error}"),
     }
+    match app.path().home_dir() {
+        Ok(home) => {
+            let _ = SHARED_ROOT.set(shared_dir(&home));
+        }
+        Err(error) => log::warn!("skills: não resolveu a pasta pessoal: {error}"),
+    }
+}
+
+/// `~/.agents/skills`: a pasta que as ferramentas do padrão Agent Skills compartilham.
+pub(crate) fn shared_dir(home: &std::path::Path) -> PathBuf {
+    home.join(".agents").join("skills")
 }
 
 pub(crate) fn root() -> Option<&'static PathBuf> {
     ROOT.get()
+}
+
+pub(crate) fn shared_root() -> Option<&'static PathBuf> {
+    SHARED_ROOT.get()
+}
+
+/// Locais e compartilhadas, com a local vencendo quando as duas têm o mesmo nome.
+fn scan_folders(local: Option<&std::path::Path>, shared: Option<&std::path::Path>) -> Vec<Entry> {
+    let mut entries = local.map(|root| local::scan(root, Source::Local)).unwrap_or_default();
+    let taken: std::collections::HashSet<String> = entries.iter().map(|e| e.id.clone()).collect();
+    let extra = shared.map(|root| local::scan(root, Source::Shared)).unwrap_or_default();
+    entries.extend(extra.into_iter().filter(|e| !taken.contains(&e.id)));
+    entries
+}
+
+fn scan_all() -> Vec<Entry> {
+    scan_folders(root().map(PathBuf::as_path), shared_root().map(PathBuf::as_path))
 }
 
 /// Atualiza o catálogo de prompts MCP (chamado quando a lista de servidores muda).
@@ -69,12 +104,11 @@ const SCAN_TTL: Duration = Duration::from_secs(5);
 /// Skills locais, relidas no máximo a cada [`SCAN_TTL`]: o turno monta o prompt toda vez.
 fn local_entries() -> Vec<Entry> {
     static CACHE: Mutex<Option<(Instant, Vec<Entry>)>> = Mutex::new(None);
-    let Some(root) = root() else { return Vec::new() };
     let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
     if let Some((_, entries)) = cache.as_ref().filter(|(at, _)| at.elapsed() < SCAN_TTL) {
         return entries.clone();
     }
-    let entries = local::scan(root);
+    let entries = scan_all();
     *cache = Some((Instant::now(), entries.clone()));
     entries
 }
@@ -110,9 +144,7 @@ pub fn prompt_block() -> Option<String> {
 
 /// Lista completa para a tela: locais (inclusive os inválidos) e MCP.
 pub(crate) async fn list_all() -> Vec<Entry> {
-    local::scan(root().map(PathBuf::as_path).unwrap_or(std::path::Path::new("")))
-        .into_iter()
-        .chain(mcp_source::refresh().await)
+    scan_all().into_iter().chain(mcp_source::refresh().await)
         .collect()
 }
 
@@ -141,6 +173,32 @@ mod tests {
         let broken = Entry { error: Some("bad".into()), ..entry("broken", "") };
         let ids: Vec<_> = usable(vec![entry("ok", "d"), broken]).map(|e| e.id).collect();
         assert_eq!(ids, ["ok"]);
+    }
+
+    fn write_skill(root: &std::path::Path, name: &str, description: &str) {
+        let dir = root.join(name);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("SKILL.md"), format!("---\nname: {name}\ndescription: {description}\n---\nbody")).unwrap();
+    }
+
+    /// The shared folder adds skills the user already has for other tools, but a Mika skill of the
+    /// same name is the one she loads: the user customised it for her.
+    #[test]
+    fn shared_skills_are_listed_and_a_local_one_of_the_same_name_wins() {
+        let tmp = std::env::temp_dir().join(format!("mika-skills-{}", std::process::id()));
+        let (local, shared) = (tmp.join("local"), tmp.join("shared"));
+        write_skill(&local, "git-helper", "mine");
+        write_skill(&shared, "git-helper", "theirs");
+        write_skill(&shared, "pdf-tools", "shared one");
+        let entries = scan_folders(Some(&local), Some(&shared));
+        let got: Vec<_> = entries.iter().map(|e| (e.id.as_str(), e.description.as_str(), e.source.clone())).collect();
+        let _ = std::fs::remove_dir_all(&tmp);
+        assert_eq!(got, [("git-helper", "mine", Source::Local), ("pdf-tools", "shared one", Source::Shared)]);
+    }
+
+    #[test]
+    fn the_shared_folder_is_the_agent_skills_one_under_home() {
+        assert_eq!(shared_dir(std::path::Path::new("/home/u")), std::path::Path::new("/home/u/.agents/skills"));
     }
 
     #[test]

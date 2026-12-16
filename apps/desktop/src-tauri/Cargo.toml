@@ -32,7 +32,7 @@ steam = ["dep:steamworks"]
 # liga mais nada. O E2E builda com `pnpm --filter @mika/desktop build:e2e`
 # (`tauri build --no-bundle --features e2e`); NUNCA distribua esse binário. `check:tauri-custom-protocol`
 # recusa `--features ...e2e` em workflow de release/Steam.
-e2e = ["dep:hyper", "dep:hyper-util", "dep:http-body-util", "dep:bytes"]
+e2e = []
 # GPU opcional para os modelos ONNX (`modules/inference/session.rs`, política em `accel.rs`).
 # Windows (DirectML) e macOS (CoreML) já vêm ligados por alvo, lá embaixo — estas são extras e
 # TROCAM o binário do ORT que o `ort` baixa, por isso nunca entram por padrão:
@@ -49,12 +49,13 @@ gpu-webgpu = ["ort/webgpu"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-# Só com `--features e2e`: o host HTTP em loopback do E2E fora do Windows (`src/e2e_host.rs`).
-# Todas já estão no grafo (reqwest/tauri); aqui só ganham a face de servidor.
-hyper = { version = "1", features = ["server", "http1"], optional = true }
-hyper-util = { version = "0.1", features = ["tokio"], optional = true }
-http-body-util = { version = "0.1", optional = true }
-bytes = { version = "1", optional = true }
+# Servidor HTTP em loopback: a API local (`modules/integrations/api_server.rs`) e, com
+# `--features e2e`, o host do E2E (`src/e2e_host.rs`). Todas já estão no grafo (reqwest/tauri);
+# aqui só ganham a face de servidor.
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
 # `macos-private-api`: transparência da janela do avatar no macOS.
 # `protocol-asset`: o renderer carrega modelos Live2D/VRM do disco; em file:// o fetch de blob é bloqueado.
 tauri = { version = "2", features = [

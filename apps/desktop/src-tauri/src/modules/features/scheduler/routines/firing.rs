@@ -11,6 +11,7 @@ use serde_json::json;
 use tauri::AppHandle;
 
 use crate::events::{bus, EventKey};
+use crate::modules::chat::proactive::RoutineReply;
 
 use super::super::store::SchedulerStore;
 use super::model::{next_after_fire, Routine};
@@ -56,30 +57,42 @@ pub(super) async fn run_routine(app: &AppHandle, store: &SchedulerStore, routine
     };
     let locale = crate::config::locale::app_locale(&config);
     let now_ms = Local::now().timestamp_millis();
-    let source = crate::modules::settings::t("settings.routines.tab.label", &locale);
-    bus().publish(EventKey::Notification, json!({ "type": "info", "source": source, "message": routine.name }));
     let mut timed = routine.clone();
     timed.next_run_at = due_at;
     let vars = prompt_vars(&timed, now_ms, &locale);
-    let spoken = match crate::modules::chat::load_prompt_no_handle("scheduler", "routine-run", &vars) {
+    let reply = match crate::modules::chat::load_prompt_no_handle("scheduler", "routine-run", &vars) {
         Ok(prompt) => speak(app, &config, &prompt).await,
         Err(error) => return log::error!("rotina sem prompt: {error}"),
     };
-    let (status, detail) = if spoken.is_empty() { ("silent", None) } else { ("ok", Some(clip(&spoken))) };
+    let (status, detail) = run_status(&reply);
+    // Only a spoken run notifies: a quiet one ("nada novo") must not ping the user every hour.
+    if status == "ok" {
+        let source = crate::modules::settings::t("settings.routines.tab.label", &locale);
+        bus().publish(EventKey::Notification, json!({ "type": "info", "source": source, "message": routine.name }));
+    }
     if let Err(error) = store.record_run(&routine.id, now_ms, origin, status, detail.as_deref()) {
         log::warn!("histórico da rotina não gravado: {error}");
     }
     log::info!("rotina executada ({origin}, {status})");
 }
 
-async fn speak(app: &AppHandle, config: &crate::config::store::ConfigStore, prompt: &str) -> String {
+/// History status: `quiet` is the model's choice and is not retried; `silent` is a failed turn.
+pub(super) fn run_status(reply: &RoutineReply) -> (&'static str, Option<String>) {
+    match reply {
+        RoutineReply::Spoken(text) => ("ok", Some(clip(text))),
+        RoutineReply::Passed => ("quiet", None),
+        RoutineReply::Silent => ("silent", None),
+    }
+}
+
+async fn speak(app: &AppHandle, config: &crate::config::store::ConfigStore, prompt: &str) -> RoutineReply {
     for _ in 0..2 {
-        let text = crate::modules::chat::proactive::send_reminder(app, config, prompt).await;
-        if !text.is_empty() {
-            return text;
+        match crate::modules::chat::proactive::send_routine(app, config, prompt).await {
+            RoutineReply::Silent => continue,
+            reply => return reply,
         }
     }
-    String::new()
+    RoutineReply::Silent
 }
 
 async fn sweep(app: &AppHandle, store: &SchedulerStore) {
@@ -164,6 +177,23 @@ mod tests {
         let r = store.get_routine("a").unwrap().unwrap();
         assert_eq!(prompt_vars(&r, LATE_NOTICE_MS, "pt-BR")["lateLine"], "");
         assert!(prompt_vars(&r, 42 * 60_000, "pt-BR")["lateLine"].contains("42 minutes"));
+    }
+
+    // A pass is the model's choice: kept apart from a failed turn so it is not retried or notified.
+    #[test]
+    fn a_pass_is_recorded_quiet_and_a_spoken_run_keeps_its_line() {
+        assert_eq!(run_status(&RoutineReply::Passed), ("quiet", None));
+        assert_eq!(run_status(&RoutineReply::Silent), ("silent", None));
+        assert_eq!(run_status(&RoutineReply::Spoken("oi".into())), ("ok", Some("oi".into())));
+    }
+
+    #[test]
+    fn the_routine_prompt_offers_the_pass_token() {
+        let store = SchedulerStore::open_in_memory().unwrap();
+        add(&store, "a", "interval", 0);
+        let r = store.get_routine("a").unwrap().unwrap();
+        let prompt = crate::modules::chat::load_prompt_no_handle("scheduler", "routine-run", &prompt_vars(&r, 0, "pt-BR")).unwrap();
+        assert!(prompt.contains(crate::modules::chat::proactive_novelty::PASS_TOKEN), "{prompt}");
     }
 
     #[test]

@@ -59,6 +59,20 @@ export function LlmAdvancedCard({
             onSave={boolSave}
           />
           <GlassToggle
+            label={t('settings.llm.field.suggestNextPrompt.label')}
+            description={t('settings.llm.field.suggestNextPrompt.description')}
+            configPath="llm.suggestNextPrompt"
+            value={cfg['llm.suggestNextPrompt'] === true}
+            onSave={boolSave}
+          />
+          <GlassToggle
+            label={t('settings.llm.field.skillLearning.label')}
+            description={t('settings.llm.field.skillLearning.description')}
+            configPath="llm.skillLearning"
+            value={cfg['llm.skillLearning'] !== false}
+            onSave={boolSave}
+          />
+          <GlassToggle
             label={t('settings.llm.field.matchUserLanguage.label')}
             description={t('settings.llm.field.matchUserLanguage.description')}
             configPath="llm.matchUserLanguage"
