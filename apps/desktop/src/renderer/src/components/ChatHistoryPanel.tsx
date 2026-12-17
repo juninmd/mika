@@ -74,7 +74,7 @@ export function ChatHistoryPanel({
     <>
       <button
         type="button"
-        className="fixed inset-0 z-40 cursor-default border-0 bg-surface-raise/20 p-0 backdrop-blur-[1px] transition-opacity animate-in fade-in duration-300"
+        className="fixed inset-0 z-40 cursor-default border-0 bg-surface-raise/20 p-0 transition-opacity animate-in fade-in duration-300"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
         onClick={onClose}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
@@ -86,7 +86,7 @@ export function ChatHistoryPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="chat-history-title"
-        className="fixed right-0 top-0 z-50 flex h-full w-[min(92vw,400px)] flex-col border-l border-border-subtle bg-bg-surface/90 backdrop-blur-[100px] rounded-l-[2rem] text-text-main shadow-[0_8px_32px_rgba(0,0,0,0.15)] transition-transform animate-in slide-in-from-right duration-300 ease-out"
+        className="fixed right-0 top-0 z-50 flex h-full w-[min(92vw,400px)] flex-col border-l border-border-subtle bg-bg-surface/90 backdrop-blur-xl rounded-l-[2rem] text-text-main shadow-[0_8px_32px_rgba(0,0,0,0.15)] transition-transform animate-in slide-in-from-right duration-300 ease-out"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
         onKeyDown={(e) => {
           // Swallowed here (React stops the native event at the root) so the shell's Escape binding does not

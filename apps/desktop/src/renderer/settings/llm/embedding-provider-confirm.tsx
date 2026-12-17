@@ -25,7 +25,7 @@ export function ProviderChangeConfirm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border border-border-subtle px-2 py-1 text-caption font-semibold text-text-muted transition-colors hover:border-border-strong hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+          className="rounded-lg border border-border-subtle px-2 py-1 text-caption font-semibold text-text-muted transition-colors hover:border-border-strong hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           {t('button.cancel')}
         </button>

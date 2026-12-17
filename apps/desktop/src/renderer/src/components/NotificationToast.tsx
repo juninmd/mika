@@ -151,7 +151,7 @@ export const NotificationContainer = memo(function NotificationContainer({
             onClick={() => useUIStore.getState().dismissAllNotifications()}
             title={t('shell.toast.dismissAllAria')}
             aria-label={t('shell.toast.dismissAllAria')}
-            className="self-end rounded border border-border-subtle bg-bg-surface/95 px-2.5 py-1.5 tabular-nums text-micro font-bold text-text-muted transition-colors hover:border-danger-rim hover:bg-danger-soft hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="self-end rounded-lg border border-border-subtle bg-bg-surface/95 px-2.5 py-1.5 tabular-nums text-micro font-bold text-text-muted transition-colors hover:border-danger-rim hover:bg-danger-soft hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             {t('shell.toast.dismissAll')} (+{queued}{' '}
             {queued === 1 ? t('shell.toast.queuedOne') : t('shell.toast.queuedMany')})

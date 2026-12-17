@@ -102,7 +102,7 @@ function PasswordReveal({ shown, onToggle }: { shown: boolean; onToggle: () => v
       type="button"
       aria-label={shown ? t('sdkUi.auroraField.hidePassword') : t('sdkUi.auroraField.showPassword')}
       onClick={onToggle}
-      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
       {shown ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
     </button>
