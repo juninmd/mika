@@ -46,7 +46,15 @@ pub struct TrucoGameState {
     pub manilha_rank: String,
     pub score: TrucoScore,
     pub stake: i32,
+    pub truco_level: u8,
     pub bazas: Vec<serde_json::Value>,
+    pub hand_number: u32,
+    pub dealer: String,
+    pub leader: String,
+    pub phase: String,
+    pub hand_mode: String,
+    pub iron_hand: bool,
+    pub hand_points_awarded: u32,
     pub taunts: TrucoTaunts,
     pub taunts_unavailable: bool,
     pub turn: String,
@@ -80,7 +88,15 @@ pub fn start_truco_round() -> TrucoGameState {
         manilha_rank,
         score: TrucoScore { user: 0, mika: 0 },
         stake: 1,
+        truco_level: 0,
         bazas: vec![],
+        hand_number: 1,
+        dealer: "mika".into(),
+        leader: "user".into(),
+        phase: "playing".into(),
+        hand_mode: "normal".into(),
+        iron_hand: false,
+        hand_points_awarded: 0,
         taunts: TrucoTaunts::default(),
         taunts_unavailable: true,
         turn: "user".into(),
@@ -115,11 +131,18 @@ mod tests {
     }
 
     #[test]
-    fn starts_scoreless_with_the_user_going_first_and_no_taunts_available() {
+    fn starts_scoreless_with_mika_dealing_and_the_user_going_first() {
         let state = start_truco_round();
         assert_eq!(state.score.user, 0);
         assert_eq!(state.score.mika, 0);
         assert_eq!(state.turn, "user");
+        assert_eq!(state.dealer, "mika");
+        assert_eq!(state.leader, "user");
+        assert_eq!(state.hand_number, 1);
+        assert_eq!(state.phase, "playing");
+        assert_eq!(state.hand_mode, "normal");
+        assert_eq!(state.stake, 1);
+        assert!(!state.iron_hand);
         assert!(state.taunts_unavailable);
         assert!(state.taunts.taunts.is_empty());
     }
