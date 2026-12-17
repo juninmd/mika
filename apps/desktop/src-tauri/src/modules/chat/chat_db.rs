@@ -167,15 +167,28 @@ impl ChatDb {
 
     /// Grava uma mensagem em `seq`. `HistoryStore` mantém `seq` sob o MESMO lock do array em
     /// memória — duas chamadas concorrentes nunca disputam `seq` (teste em `history_store.rs`).
+    ///
+    /// **Id duplicado é ERRO, nunca sobrescrita.** O contrato anterior (`ON CONFLICT(id) DO UPDATE
+    /// SET content = excluded.content`) trocava o texto de uma linha já gravada pelo texto novo e
+    /// ainda devolvia `Ok` — quando dois turnos recebiam o mesmo id (o relógio só fornecia o
+    /// milissegundo, ver `send.rs::message_id`), uma mensagem era destruída em silêncio, em qualquer
+    /// sessão. Aqui a linha existente fica intacta e a perda é reportada a quem chamou.
+    ///
+    /// `ON CONFLICT(id)` só cobre a colisão de PRIMARY KEY: a de `UNIQUE(session_id, seq)` continua
+    /// subindo como erro do SQLite, que é o sinal que `chat_write::is_seq_conflict` usa para retentar.
     pub fn append(&self, session_id: &str, seq: i64, message: &ChatMessage) -> Result<(), String> {
         let conn = self.lock()?;
-        conn.execute(
-            "INSERT INTO messages (id, session_id, seq, role, content, created_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
-             ON CONFLICT(id) DO UPDATE SET content = excluded.content",
-            params![message.id, session_id, seq, message.role, message.content, message.timestamp_ms as i64],
-        )
-        .map_err(|e| format!("append: {e}"))?;
+        let inserted = conn
+            .execute(
+                "INSERT INTO messages (id, session_id, seq, role, content, created_at) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
+                 ON CONFLICT(id) DO NOTHING",
+                params![message.id, session_id, seq, message.role, message.content, message.timestamp_ms as i64],
+            )
+            .map_err(|e| format!("append: {e}"))?;
+        if inserted == 0 {
+            return Err(format!("append: id de mensagem duplicado: {}", message.id));
+        }
         Ok(())
     }
 
@@ -312,6 +325,25 @@ mod tests {
         assert_eq!(messages[0].content, "oi");
         assert_eq!(messages[1].content, "oi, tudo bem?");
         assert_eq!(next_seq, 2);
+    }
+
+    /// Um id repetido NUNCA pode reescrever a linha já gravada: o antigo
+    /// `ON CONFLICT(id) DO UPDATE SET content = excluded.content` trocava o texto de uma mensagem de
+    /// OUTRA sessão pelo texto da nova e ainda devolvia `Ok` — a mensagem original sumia em silêncio
+    /// (ver `send.rs`, cujo id era só o milissegundo). O contrato agora é "duplicado é erro", e a
+    /// linha existente fica intacta.
+    #[test]
+    fn appending_a_duplicate_id_never_overwrites_the_stored_row() {
+        let db = ChatDb::open_in_memory().unwrap();
+        let first = ChatMessage { id: "x".into(), role: "user".into(), content: "A".into(), timestamp_ms: 1 };
+        let second = ChatMessage { id: "x".into(), role: "user".into(), content: "B".into(), timestamp_ms: 2 };
+
+        db.append("s1", 0, &first).unwrap();
+        let error = db.append("s2", 0, &second).expect_err("id duplicado tem de ser reportado, não engolido");
+
+        assert!(error.contains("duplicado") && error.contains('x'), "{error}");
+        assert_eq!(db.restore("s1").unwrap().0[0].content, "A", "a mensagem já gravada em s1 foi reescrita");
+        assert!(db.restore("s2").unwrap().0.is_empty(), "s2 não pode ganhar uma linha com o id de outra sessão");
     }
 
     #[test]

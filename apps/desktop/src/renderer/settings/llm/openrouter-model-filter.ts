@@ -1,6 +1,7 @@
 import type { LLMModelCatalogItem } from '@mika/sdk/contracts'
 import { getLocale } from '@mika/sdk/i18n'
 import { dedupeBy } from '@mika/sdk/utils/dedupe'
+import { isDecisionModel } from '../../src/components/settings/model-catalog'
 
 export type SortBy = 'name' | 'context' | 'price'
 
@@ -10,12 +11,13 @@ export type ModelFilter = {
   onlyFree: boolean
   onlyTools: boolean
   onlyVision: boolean
+  onlyDecision?: boolean
   sortBy: SortBy
 }
 
 export function filterAndSortModels(
   models: LLMModelCatalogItem[],
-  { query, vendor, onlyFree, onlyTools, onlyVision, sortBy }: ModelFilter,
+  { query, vendor, onlyFree, onlyTools, onlyVision, onlyDecision = false, sortBy }: ModelFilter,
 ): LLMModelCatalogItem[] {
   const q = query.trim().toLowerCase()
   const filtered = models.filter((m) => {
@@ -28,7 +30,7 @@ export function filterAndSortModels(
     const f = !onlyFree || Boolean(m.isFree)
     const t = !onlyTools || Boolean(m.supportsTools)
     const vi = !onlyVision || Boolean(m.supportsVision)
-    return s && v && f && t && vi
+    return s && v && f && t && vi && (!onlyDecision || isDecisionModel(m))
   })
   switch (sortBy) {
     case 'context':

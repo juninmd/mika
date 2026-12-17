@@ -135,6 +135,20 @@ fn run_get(store: &ConfigStore, social: Option<SocialMemoryService<'static>>, qu
     })
 }
 
+/// Espelho de conveniência (`user.name`/`user.profession` quando vazios): o fato já foi gravado
+/// em `learnedByLLM`, então a falha do espelho não derruba o learn — mas é NOMEADA (log + aviso na
+/// resposta) em vez de descartada em silêncio com um `let _ =` que afirmaria persistência completa.
+fn mirror_learned_fact(store: &ConfigStore, field: &str, fact: &str) -> Option<String> {
+    let current = store.get(field).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
+    if !current.is_empty() {
+        return None;
+    }
+    store.set(field, json!(fact)).err().map(|error| {
+        log::warn!("user_profile learn: espelho {field} não gravado: {error}");
+        format!("fact learned, but the {field} mirror write failed: {error}")
+    })
+}
+
 fn run_learn(store: &ConfigStore, fact: &str, category: &str) -> Value {
     // "Aprender" é gravar memória: com `memory.enabled=false` nada é escrito (antes só o perfil
     // social era gateado; `user.learnedByLLM`, `user.name` e `user.profession` entravam mesmo assim).
@@ -149,22 +163,22 @@ fn run_learn(store: &ConfigStore, fact: &str, category: &str) -> Value {
         return json!({ "success": false, "error": error, "errorCode": "unavailable" });
     }
 
-    if category == "name" {
-        let current_name = store.get("user.name").and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
-        if current_name.is_empty() {
-            let _ = store.set("user.name", json!(fact));
-        }
-    } else if category == "profession" {
-        let current_profession = store.get("user.profession").and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
-        if current_profession.is_empty() {
-            let _ = store.set("user.profession", json!(fact));
-        }
+    let warning = match category {
+        "name" => mirror_learned_fact(store, "user.name", fact),
+        "profession" => mirror_learned_fact(store, "user.profession", fact),
+        _ => None,
+    };
+
+    let mut data = json!({
+        "fact": fact,
+        "category": category,
+        "message": format!("Successfully learned and persisted: {fact}"),
+    });
+    if let Some(warning) = &warning {
+        data["warning"] = json!(warning);
     }
 
-    json!({
-        "success": true,
-        "data": { "fact": fact, "category": category, "message": format!("Successfully learned and persisted: {fact}") },
-    })
+    json!({ "success": true, "data": data })
 }
 
 fn tool_definition() -> ToolDefinition {
@@ -405,6 +419,35 @@ mod tests {
 
         handler.call(json!({ "action": "learn", "fact": "Outro", "category": "name" })).await.unwrap();
         assert_eq!(store.get("user.name"), Some(json!("Original")));
+    }
+
+    /// Espelho recusado não pode sumir em silêncio: o fato FOI aprendido (`learnedByLLM` gravado,
+    /// `success: true`), mas a cópia em `user.name` falhou — a resposta nomeia o aviso em vez de
+    /// afirmar persistência completa. O schema de teste declara `name` como boolean de propósito:
+    /// é o jeito de fazer o `set` do espelho falhar a validação sem seam de produção.
+    #[tokio::test]
+    async fn tool_learn_warns_when_the_name_mirror_write_is_refused() {
+        let dir = TempDir::new();
+        let schema = SchemaRegistry::new(vec![
+            Namespace {
+                name: "user",
+                fields: vec![
+                    crate::config::schema::boolean("name", false),
+                    text("profession", ""),
+                    text("learnedByLLM", ""),
+                ],
+            },
+            Namespace { name: "memory", fields: vec![crate::config::schema::boolean("enabled", true)] },
+        ]);
+        let store = Arc::new(ConfigStore::open(&dir.0, schema).unwrap());
+        let handler = UserProfileToolHandler { store: Arc::clone(&store), social: social_unavailable() };
+
+        let result = handler.call(json!({ "action": "learn", "fact": "Bruno", "category": "name" })).await.unwrap();
+
+        assert_eq!(result["success"], json!(true), "o fato foi aprendido: {result}");
+        assert_ne!(store.get("user.name"), Some(json!("Bruno")), "espelho recusado não gravou");
+        let warning = result["data"]["warning"].as_str().expect("a resposta nomeia o espelho recusado");
+        assert!(warning.contains("user.name"), "got: {warning}");
     }
 
     #[tokio::test]

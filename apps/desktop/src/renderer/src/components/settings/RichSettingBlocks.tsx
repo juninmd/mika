@@ -69,21 +69,22 @@ export function SettingsTagInput({
   label,
   tags,
   onChange,
-  placeholder = 'Adicionar item…',
+  placeholder,
 }: {
   label: string
   tags: string[]
   onChange: (tags: string[]) => void
   placeholder?: string
 }) {
+  const { t } = useI18n()
   return (
     <TagList
       label={label}
       tags={tags}
       onChange={onChange}
-      placeholder={placeholder}
-      addLabel="Adicionar"
-      removeLabel="Remover"
+      placeholder={placeholder ?? t('settings.tagList.placeholder')}
+      addLabel={t('settings.tagList.add')}
+      removeLabel={t('settings.tagList.remove')}
     />
   )
 }

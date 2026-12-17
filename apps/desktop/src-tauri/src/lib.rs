@@ -222,7 +222,7 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("falha ao montar o app")
         .run(|app, event| {
-            // Saída que não passou pelo `ExitRequested` (ex.: `app.exit(0)` do fim do desligamento, SO).
+            // Saída que não passou pelo `ExitRequested` (ex.: encerramento pelo SO).
             if matches!(event, RunEvent::Exit) {
                 modules::system::log_files::flush();
             }
@@ -232,11 +232,19 @@ pub fn run() {
                 // Segura o encerramento até o backend rodar os shutdown hooks — mesmo
                 // contrato do `createQuitGate`. Sem isso o store salva pela metade. Vale também
                 // para o 2º pedido de saída (clique repetido em Sair): sem isto o processo morre
-                // no meio do flush; o `app.exit(0)` do fim do desligamento não passa por aqui.
-                api.prevent_exit();
-                if shell.shutdown_started.swap(true, Ordering::Relaxed) {
-                    return;
+                // no meio do flush; o `app.exit(0)` do fim do desligamento passa por aqui, e `shutdown_finished` o libera.
+                match shutdown::exit_decision(
+                    shell.shutdown_started.load(Ordering::Relaxed),
+                    shell.shutdown_finished.load(Ordering::Relaxed),
+                ) {
+                    shutdown::ExitDecision::Allow => return,
+                    shutdown::ExitDecision::Hold => {
+                        api.prevent_exit();
+                        return;
+                    }
+                    shutdown::ExitDecision::HoldAndRun => api.prevent_exit(),
                 }
+                shell.shutdown_started.store(true, Ordering::Relaxed);
 
                 // Um disparo só, para todo loop de fundo assinado via `shutdown::subscribe()`
                 // (`modules::lifecycle_shutdown_gate` prova quem assina) — ver o cabeçalho de
@@ -271,6 +279,8 @@ pub fn run() {
                     tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
                     // Lote final de log (a razão da saída incluída) em disco antes de o processo morrer.
                     let _ = tauri::async_runtime::spawn_blocking(modules::system::log_files::flush).await;
+                    // Libera o `ExitRequested` que este `exit` gera (senão `prevent_exit` o seguraria).
+                    app.state::<ShellState>().shutdown_finished.store(true, Ordering::Relaxed);
                     app.exit(0);
                 });
             }

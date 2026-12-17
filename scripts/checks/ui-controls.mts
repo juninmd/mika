@@ -3,18 +3,17 @@
  * design system, exigido por AGENTS.md §3.6. Ignora `packages/sdk-ui` (dono desses elementos).
  * Exceção só entra na ALLOWLIST com arquivo + motivo.
  */
-import { isSource, isTest, lineOf, read, report, type Violation, walk } from './lib.mts'
+import { exists, isSource, isTest, lineOf, read, report, type Violation, walk } from './lib.mts'
 
-const ROOTS = ['apps/desktop/src/renderer/src', 'apps/desktop/src/features', 'apps/desktop/src/main/services']
+const ROOTS = ['apps/desktop/src/renderer/src', 'apps/desktop/src/features']
 
 const FEATURE_UI = /^apps\/desktop\/src\/features\/[^/]+\/renderer\//
-const SERVICE_UI = /^apps\/desktop\/src\/main\/services\/[^/]+\/renderer\//
 const SHELL_UI = /^apps\/desktop\/src\/renderer\/src\//
 
 function inScope(rel: string): boolean {
   if (!isSource(rel) || isTest(rel)) return false
   if (rel.startsWith('packages/sdk-ui/')) return false
-  return SHELL_UI.test(rel) || FEATURE_UI.test(rel) || SERVICE_UI.test(rel)
+  return SHELL_UI.test(rel) || FEATURE_UI.test(rel)
 }
 
 // arquivo → quantos controles crus pode ter e por quê (quantidade, não linha, que muda a cada edição).
@@ -72,17 +71,43 @@ const RULES: Rule[] = [
   },
 ]
 
-const files = ROOTS.flatMap((root) => walk(root, inScope))
+const files = ROOTS.filter(exists).flatMap((root) => walk(root, inScope))
 
 const violations: Violation[] = []
+
+// Raiz declarada que sumiu do disco é escopo que desapareceu em silêncio: o piso de arquivos
+// varridos não distingue uma raiz morta de uma árvore pequena. Falhe alto antes de confiar no verde.
+for (const root of ROOTS) {
+  if (exists(root)) continue
+  violations.push({
+    file: 'scripts/checks/ui-controls.mts',
+    line: 1,
+    message: `ROOTS declara "${root}", que não existe no disco — o escopo do gate sumiu em silêncio`,
+  })
+}
+
+/**
+ * Índice do `<` da tag que contém `index`, ou o próprio índice quando a regra casou fora de uma tag.
+ * `<input type="checkbox">` casa com `/<input\b/` e `/type=["']checkbox["']/` em índices diferentes;
+ * sem reduzir as duas à mesma tag, um único controle consumia duas unidades da ALLOWLIST.
+ */
+function controlStart(source: string, index: number): number {
+  const tagStart = source.lastIndexOf('<', index)
+  return tagStart > source.lastIndexOf('>', index) ? tagStart : index
+}
 
 for (const file of files) {
   const source = read(file)
   let allowance = ALLOWLIST[file]?.count ?? 0
+  const counted = new Set<number>()
   for (const rule of RULES) {
     for (const match of source.matchAll(rule.pattern)) {
+      const index = match.index ?? 0
+      const control = controlStart(source, index)
+      if (counted.has(control)) continue
+      counted.add(control)
       if (allowance-- > 0) continue
-      violations.push({ file, line: lineOf(source, match.index ?? 0), message: rule.message })
+      violations.push({ file, line: lineOf(source, index), message: rule.message })
     }
   }
 }

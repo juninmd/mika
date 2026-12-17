@@ -20,16 +20,6 @@ export const deDE: WizardCopy = {
     asleep: 'Sie schläft noch — gib ihr im nächsten Schritt ein Gehirn, dann wacht sie auf.',
     awake: 'Sie ist wach und verfolgt jede deiner Entscheidungen.',
     thinking: 'Mika denkt nach…',
-    stepHints: {
-      avatar: 'Skin-Schritt: Wähle den Körper, der auf deinem Desktop erscheint.',
-      llm: 'Gehirn-Schritt: Ohne Modell kann sie weder denken noch antworten.',
-      tts: 'Stimm-Schritt: Tippe auf „Stimme anhören“, bevor du dich entscheidest.',
-      stt: 'Schritt zum Hören: hier wählst du, wer deine Stimme versteht — das Mikrofon selbst wird im Privatsphären-Schritt aktiviert.',
-      embedding: 'Gedächtnis-Schritt: Legt fest, was sie zwischen Gesprächen behält.',
-      privacy: 'Sinne-Schritt: Bildschirm und Mikrofon werden nur mit deiner Erlaubnis aktiv.',
-      identity: 'Über dich: der Name, mit dem sie dich ansprechen wird.',
-      done: 'Letzter Schritt: Teste dein Mikrofon und prüfe die Tastenkürzel, bevor du eintrittst.',
-    },
   },
   language: {
     step: 'Schritt 1 von 8',

@@ -14,6 +14,8 @@ type UseChatComposerKeyboardOptions = {
   stopListening: () => void
   onClose: () => void
   onRecallLastMessage?: () => void
+  /** Tab no campo vazio: aceita a próxima mensagem sugerida. `false` quando não há sugestão. */
+  onAcceptSuggestion?: () => boolean
   slashMenu?: SlashMenuControls
 }
 
@@ -54,6 +56,7 @@ type BaseKeyHandlers = {
   stopListening: () => void
   onClose: () => void
   onRecallLastMessage?: () => void
+  onAcceptSuggestion?: () => boolean
 }
 
 /** The composer's baseline shortcuts (Enter/ArrowUp/Escape) once no slash menu intercepted the key. */
@@ -61,6 +64,11 @@ function handleBaseComposerKey(e: React.KeyboardEvent<HTMLTextAreaElement>, opts
   if (e.key === 'Enter' && !e.shiftKey && opts.canSend) {
     e.preventDefault()
     e.currentTarget.form?.requestSubmit()
+    return
+  }
+
+  if (e.key === 'Tab' && !e.shiftKey && !e.currentTarget.value && opts.onAcceptSuggestion?.()) {
+    e.preventDefault()
     return
   }
 
@@ -86,6 +94,7 @@ export function useChatComposerKeyboard({
   stopListening,
   onClose,
   onRecallLastMessage,
+  onAcceptSuggestion,
   slashMenu,
 }: UseChatComposerKeyboardOptions) {
   const handleKeyDown = useCallback(
@@ -93,9 +102,9 @@ export function useChatComposerKeyboard({
       if (isComposingKeyEvent(isComposingRef, e)) return
       if (slashMenu && handleSlashMenuKey(e, slashMenu)) return
 
-      handleBaseComposerKey(e, { canSend, listening, stopListening, onClose, onRecallLastMessage })
+      handleBaseComposerKey(e, { canSend, listening, stopListening, onClose, onRecallLastMessage, onAcceptSuggestion })
     },
-    [isComposingRef, canSend, listening, stopListening, onClose, onRecallLastMessage, slashMenu],
+    [isComposingRef, canSend, listening, stopListening, onClose, onRecallLastMessage, onAcceptSuggestion, slashMenu],
   )
 
   return { handleKeyDown }

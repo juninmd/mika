@@ -100,7 +100,15 @@ export function serializeBackup(payload: BackupPayload, format: BackupFormat): s
 
 /** Lê o texto do arquivo escolhido e devolve os pares `namespace.campo` a aplicar. */
 export function parseBackupText(text: string, filename: string): Record<string, unknown> {
-  if (backupFormatFor(filename, text) === 'json') return parseBackupPayload(JSON.parse(text))
+  if (backupFormatFor(filename, text) === 'json') {
+    let raw: unknown
+    try {
+      raw = JSON.parse(text)
+    } catch {
+      throw new Error(t('settings.backup.import.readError'))
+    }
+    return parseBackupPayload(raw)
+  }
   let raw: Record<string, unknown>
   try {
     raw = parseToml(text)

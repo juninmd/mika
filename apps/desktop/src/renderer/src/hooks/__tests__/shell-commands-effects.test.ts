@@ -20,6 +20,15 @@ function base() {
   }
 }
 
+describe('handleSlashCommand — /tela', () => {
+  it.each(['/tela', '/screen'])('%s abre o seletor de recorte e não vai para o modelo', (text) => {
+    const deps = { ...base(), onScreenAsk: vi.fn() }
+    expect(handleSlashCommand({ ...deps, text })).toBe(true)
+    expect(deps.onScreenAsk).toHaveBeenCalledOnce()
+    expect(deps.setAppStatus).toHaveBeenCalledWith('idle')
+  })
+})
+
 describe('handleSlashCommand — efeitos por comando direto', () => {
   it.each(MATCH_EFFECT_IDS)('/%s dispara o toggle do efeito correspondente', (id) => {
     const deps = { ...base(), onEffectCommand: vi.fn() }
@@ -95,11 +104,13 @@ describe('handleSlashCommand — /clear e /limpar exigem confirmação em dois p
     expect(deps.doClearHistory).toHaveBeenCalledTimes(1)
   })
 
-  it('repetir dentro da janela apaga e desarma (/clear e /limpar misturados)', () => {
+  it('repetir dentro da janela apaga e desarma (/clear e /limpar misturados)', async () => {
     const deps = base()
+    deps.doClearHistory.mockResolvedValue(true)
 
     handleSlashCommand({ ...deps, text: '/clear', now: 0 })
     handleSlashCommand({ ...deps, text: '/limpar', now: CLEAR_CONFIRM_WINDOW_MS })
+    await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(deps.doClearHistory).toHaveBeenCalledTimes(1)
     expect(deps.setBubbleVisible).toHaveBeenCalledWith(false)
@@ -107,6 +118,38 @@ describe('handleSlashCommand — /clear e /limpar exigem confirmação em dois p
     expect(deps.addNotification).toHaveBeenLastCalledWith(
       'success',
       t('shell.commands.cleared'),
+      t('shell.commands.title'),
+    )
+  })
+
+  it('recusa do backend (false) não anuncia sucesso nem esconde o balão — avisa a falha', async () => {
+    const deps = base()
+    deps.doClearHistory.mockResolvedValue(false)
+
+    handleSlashCommand({ ...deps, text: '/clear', now: 0 })
+    handleSlashCommand({ ...deps, text: '/clear', now: 1 })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(deps.setBubbleVisible).not.toHaveBeenCalled()
+    expect(deps.addNotification).toHaveBeenLastCalledWith(
+      'error',
+      t('shell.history.clearFailed'),
+      t('shell.commands.title'),
+    )
+  })
+
+  it('rejeição do backend não vira sucesso nem rejection não tratada — avisa a falha e mantém o balão', async () => {
+    const deps = base()
+    deps.doClearHistory.mockRejectedValue(new Error('ipc down'))
+
+    handleSlashCommand({ ...deps, text: '/clear', now: 0 })
+    handleSlashCommand({ ...deps, text: '/clear', now: 1 })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(deps.setBubbleVisible).not.toHaveBeenCalled()
+    expect(deps.addNotification).toHaveBeenLastCalledWith(
+      'error',
+      t('shell.history.clearFailed'),
       t('shell.commands.title'),
     )
   })
@@ -140,7 +183,8 @@ describe('handleSlashCommand — textos saem do dicionário do locale', () => {
     expect(title).toBe(t('shell.composer.commands.title'))
     expect(message).toContain(`/clear — ${t('shell.composer.commands.clear')}`)
     expect(message).not.toContain('/limpar')
-    expect(message.split('\n')).toHaveLength(5)
+    expect(message).toContain(`/tela — ${t('shell.composer.commands.screen')}`)
+    expect(message.split('\n')).toHaveLength(6)
   })
 
   it('/stats interpola as contagens sem sobrar placeholder', () => {

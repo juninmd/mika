@@ -369,6 +369,8 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
           // ver `guarded_fetch::e2e_wiki_override` (dupla trava com `MIKA_E2E=1`, nunca uma chave
           // de config; sem esta env var o backend bate na Wikipedia real como sempre).
           MIKA_E2E_WIKI_BASE_URL: wiki.baseUrl,
+          // Xvfb não captura tela: "pergunte sobre a tela" recorta esta imagem (`screen_ask::e2e_screen`).
+          MIKA_E2E_SCREEN_PNG: join(__dirname, 'screen', 'desktop.png'),
           // Google e OpenRouter têm URL fixa: com esta env var (dupla trava com `MIKA_E2E=1`, só no
           // binário `e2e`) o turno deles vai para o mesmo dublê local — ver `llm_provider::e2e_cloud_base`.
           MIKA_E2E_CLOUD_BASE_URL: llm.baseUrl,

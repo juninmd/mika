@@ -56,6 +56,16 @@ pub(super) fn read_compression_config(store: &ConfigStore) -> CompressionConfig 
     }
 }
 
+/// `vision.captureQuality` — the ceiling both capture paths ask the encoder for. It is declared as a
+/// FLOAT in the schema (`float_range("captureQuality", 80.0, 1.0, 100.0)`) and reading it as an
+/// integer was the bug: `as_u64()` returns `None` for ANY JSON float — `80.0` and the `62.5` the
+/// renderer slider writes — and the caller silently fell back to its hard-coded default. One reader
+/// here, so `watcher` and `media_reaction` cannot drift apart again.
+pub(super) fn read_capture_quality(store: &ConfigStore, fallback: u8) -> u8 {
+    let configured = store.get("vision.captureQuality").and_then(|value| value.as_f64()).unwrap_or(f64::from(fallback));
+    configured.round().clamp(1.0, 100.0) as u8
+}
+
 /// Decisão PURA: dado o tamanho atual (KB) e os limites configurados, qual a próxima qualidade a
 /// tentar — `None` quando o tamanho já está aceitável (nada a fazer) ou quando o passo não mudaria
 /// a qualidade (já no piso/teto, evita loop infinito de "tentar de novo o mesmo valor").
@@ -176,6 +186,70 @@ mod tests {
         assert_eq!(read.max_dimension, 1280);
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // -- read_capture_quality: `vision.captureQuality` é FLOAT no schema -------------------------
+
+    fn temp_config_dir() -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicU32, Ordering};
+
+        static COUNTER: AtomicU32 = AtomicU32::new(0);
+        let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("mika-vision-quality-test-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn store_with_quality(quality: serde_json::Value) -> (ConfigStore, std::path::PathBuf) {
+        let dir = temp_config_dir();
+        let store = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+        store.set("vision.captureQuality", quality).unwrap();
+        (store, dir)
+    }
+
+    /// O schema declara `captureQuality` com `float_range` e o renderer grava `62.5` — ler com
+    /// `as_u64()` devolvia `None` para TODO float (`80.0` inclusive) e o valor do usuário era
+    /// silenciosamente trocado pelo default. A decisão é arredondar e clampar 1..=100.
+    #[test]
+    fn a_fractional_capture_quality_is_rounded_to_the_nearest_step() {
+        let (store, dir) = store_with_quality(serde_json::json!(62.5));
+        assert_eq!(read_capture_quality(&store, 80), 63);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn an_integral_capture_quality_written_as_a_float_is_honored() {
+        let (store, dir) = store_with_quality(serde_json::json!(80.0));
+        assert_eq!(read_capture_quality(&store, 42), 80);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_capture_quality_rounding_below_the_floor_is_clamped_to_one() {
+        let (store, dir) = store_with_quality(serde_json::json!(1.4));
+        assert_eq!(read_capture_quality(&store, 80), 1);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Valor fora da faixa do schema não passa por `set`, mas continua possível num `config.json`
+    /// escrito à mão ou por outra versão — o leitor não pode confiar no validador de escrita.
+    #[test]
+    fn a_capture_quality_above_the_ceiling_is_clamped_to_one_hundred() {
+        let dir = temp_config_dir();
+        std::fs::write(dir.join("config.json"), r#"{"vision":{"captureQuality":150.0}}"#).unwrap();
+        let store = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+        assert_eq!(read_capture_quality(&store, 80), 100);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Com o schema real a chave sempre existe (default do schema quando o usuário nunca mexeu);
+    /// o fallback do leitor só entra em cena quando o CAMPO está ausente do schema/config.
+    #[test]
+    fn an_unset_capture_quality_falls_back_to_the_callers_default() {
+        let dir = temp_config_dir();
+        let store = ConfigStore::open(&dir, crate::config::registry::SchemaRegistry::new(Vec::new())).unwrap();
+        assert_eq!(read_capture_quality(&store, 55), 55);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     // -- compress_images_for_llm: caminho real de encode ------------------------------------------

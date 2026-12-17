@@ -1,0 +1,50 @@
+{
+  "normal": {
+    "achievements": [
+      {
+        "description": "Derrotou o Hornet",
+        "game": "Hollow Knight"
+      }
+    ],
+    "byGame": [
+      {
+        "duration": "0min",
+        "game": "Hollow Knight"
+      }
+    ],
+    "currentStreakDays": 1,
+    "day": "2026-12-11",
+    "deaths": 1,
+    "highlights": [
+      {
+        "game": "Hollow Knight",
+        "summary": "vi passar Hollow Knight e Summarize — anotei pra cobrar (1658)"
+      }
+    ],
+    "passengerMode": false,
+    "sessionCount": 1,
+    "totalDuration": "0min",
+    "totalMs": 10006
+  },
+  "passenger": {
+    "achievements": [
+      {
+        "description": "Derrotou o Hornet",
+        "game": "Hollow Knight"
+      }
+    ],
+    "byGame": [
+      {
+        "duration": "0min",
+        "game": "Hollow Knight"
+      }
+    ],
+    "currentStreakDays": 1,
+    "day": "2026-12-11",
+    "deaths": 1,
+    "passengerMode": true,
+    "sessionCount": 1,
+    "totalDuration": "0min",
+    "totalMs": 10006
+  }
+}

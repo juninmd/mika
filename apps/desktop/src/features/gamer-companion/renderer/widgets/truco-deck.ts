@@ -41,7 +41,27 @@ export function getManilhaRank(viraRank: Rank): Rank {
   return RANK_ORDER[(idx + 1) % RANK_ORDER.length] ?? '4'
 }
 
-export function computeCardPower(rank: Rank, suit: Suit, manilhaRank: Rank): { power: number; isManilha: boolean } {
+export type TrucoVariant = 'paulista' | 'mineiro'
+/** Paulista derives the manilha from the vira; mineiro has four fixed manilhas and no vira. */
+export type ManilhaRule = Rank | 'mineiro'
+
+const MINEIRO_MANILHAS: Record<string, number> = {
+  '4-paus': 14,
+  '7-copas': 13,
+  'A-espadas': 12,
+  '7-ouros': 11,
+}
+
+export function computeCardPower(
+  rank: Rank,
+  suit: Suit,
+  manilhaRank: ManilhaRule,
+): { power: number; isManilha: boolean } {
+  if (manilhaRank === 'mineiro') {
+    const fixed = MINEIRO_MANILHAS[`${rank}-${suit}`]
+    if (fixed) return { power: fixed, isManilha: true }
+    return { power: RANK_ORDER.indexOf(rank) + 1, isManilha: false }
+  }
   if (rank === manilhaRank) {
     return { power: SUIT_MANILHA_POWER[suit], isManilha: true }
   }
@@ -49,7 +69,7 @@ export function computeCardPower(rank: Rank, suit: Suit, manilhaRank: Rank): { p
   return { power: basePower, isManilha: false }
 }
 
-export function createDeck(manilhaRank: Rank): TrucoCard[] {
+export function createDeck(manilhaRank: ManilhaRule): TrucoCard[] {
   const deck: TrucoCard[] = []
   for (const rank of RANK_ORDER) {
     for (const suit of SUITS) {

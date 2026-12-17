@@ -1,0 +1,27 @@
+$ turbo run typecheck
+
+Attention:
+Turborepo now collects completely anonymous telemetry regarding usage.
+This information is used to shape the Turborepo roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://turborepo.dev/docs/telemetry
+
+
+   • Packages in scope: @mika/desktop, @mika/mobile, @mika/sdk, @mika/sdk-ui
+   • Running typecheck in 4 packages
+   • Remote caching disabled
+
+@mika/desktop:typecheck: cache miss, executing c668b0cc64ce2dea
+@mika/mobile:typecheck: cache miss, executing a04805824293df5b
+@mika/sdk:typecheck: cache miss, executing 01400c9380abdbc1
+@mika/sdk-ui:typecheck: cache miss, executing be07abe76299fa26
+@mika/mobile:typecheck: $ tsc --noEmit
+@mika/sdk-ui:typecheck: $ tsc --noEmit
+@mika/desktop:typecheck: $ tsc --noEmit && tsc --noEmit -p tsconfig.e2e.json
+@mika/sdk:typecheck: $ tsc --noEmit
+
+ Tasks:    4 successful, 4 total
+Cached:    0 cached, 4 total
+  Time:    6.405s 
+
+exit 0

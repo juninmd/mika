@@ -1,11 +1,14 @@
-export type IframeResultPayload = { game: 'jokenpo' | 'tictactoe'; result: 'win' | 'lose' | 'draw' }
+export type MiniGameResultPayload = {
+  game: 'jokenpo' | 'tictactoe' | 'pong' | 'truco'
+  result: 'win' | 'lose' | 'draw'
+}
 
-export type MiniGameRpc = { call: (method: string, args: IframeResultPayload) => Promise<unknown> }
+export type MiniGameRpc = { call: (method: string, args: MiniGameResultPayload) => Promise<unknown> }
 
 // Envia o resultado de uma partida ao backend; a falha vai para `onError`, nunca é engolida.
 export async function submitMiniGameResult(
   rpc: MiniGameRpc,
-  payload: IframeResultPayload,
+  payload: MiniGameResultPayload,
   onError: (err: unknown) => void,
 ): Promise<void> {
   try {

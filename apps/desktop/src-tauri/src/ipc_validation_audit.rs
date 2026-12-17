@@ -43,6 +43,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("plugin-view:open", RouteAudit::Validated("shell_actions::handle: pluginId/viewId contra regex [a-z0-9.-]")),
     ("open-external", RouteAudit::Validated("shell_actions::external_url_allowed: https sem credencial/porta e host na allowlist EXTERNAL_HOSTS")),
     ("reveal-path", RouteAudit::Validated("shell_actions::reveal_target: kind por match fechado (data|logs), nunca caminho do payload")),
+    ("import-character-card", RouteAudit::Validated("card_import::pick: payload ignorado, arquivo vem do diálogo nativo; teto de 8 MB, campos cortados e sem controles, só prévia")),
     ("import-avatar-model", RouteAudit::Validated("import_model::import: payload ignorado, arquivo vem do diálogo nativo; glTF/Moc conferidos, cópia com teto e sem symlink")),
     ("app-quit", RouteAudit::Allowlisted("payload ignorado; encerra o app, mesma sequência do item Sair da bandeja")),
     // -- modules/credentials/mod.rs ------------------------------------------------------------------
@@ -108,7 +109,21 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ),
     ("mika:mcp-server-remove", RouteAudit::Validated("owner-gated; editor::parse_name; nome inexistente no mcp.json é erro nomeado")),
     ("mika:mcp-server-test", RouteAudit::Validated("owner-gated; mesmo editor::parse_spec do save + gate de modo offline antes de spawnar; nada é gravado")),
+    ("mika:integrations", RouteAudit::Validated("owner-gated; action por match fechado; channels::apply_api (porta 1024..65535), add_webhook (https ou loopback, eventos da lista fechada, máx. 10), apply_bridge (ids só dígitos/hífen), apply_agents (id [a-z0-9-], comando não vazio, máx. 8); segredos cifrados em integrations.json")),
+    ("mika:screen-ask", RouteAudit::Validated("owner-gated; action por match fechado; screen_ask::parse_request: pergunta 1..500, retângulos normalizados finitos dentro do quadro, no máx. 24 tarjas; captura pelos portões de privacidade da visão")),
+    ("mika:mcp-oauth", RouteAudit::Validated("owner-gated; editor::parse_name + action por match fechado (login|logout); só servidor com url no mcp.json; token cifrado em mcp-oauth.json, nunca devolvido")),
     ("mika:mcp-open-config-dir", RouteAudit::Allowlisted("owner-gated; payload ignorado; abre só a pasta fixa <app_data>/plugins/mika.mcp")),
+    // -- modules/skills/channels.rs ----------------------------------------------------------------------
+    ("mika:skills-list", RouteAudit::Allowlisted("owner-gated; sem payload; só lê a pasta fixa <app_data>/skills e os prompts dos servidores MCP conectados")),
+    ("mika:skills-open-dir", RouteAudit::Allowlisted("owner-gated; payload ignorado; abre só a pasta fixa <app_data>/skills")),
+    ("mika:skills-learn", RouteAudit::Validated("owner-gated; action por match fechado (pending|save|dismiss); save grava só a proposta pendente já validada por learning::parse_suggestion, em <app_data>/skills/<nome válido>")),
+    // -- modules/themes/channels.rs ------------------------------------------------------------------
+    ("mika:user-themes", RouteAudit::Validated("themes::channels: action por match fechado (list|open-dir); plugin/unknown recusados, open-dir só dono; só a pasta fixa <app_data>/themes")),
+    // -- modules/extensions/channels.rs ------------------------------------------------------------------
+    ("mika:extensions-inspect", RouteAudit::Validated("owner-gated; source::parse_source (owner/repo/ref no charset do GitHub, pasta sem ..) + manifest::parse (teto 64 KB, schemaVersion, id, mikaApi, permissões)")),
+    ("mika:extensions-install", RouteAudit::Validated("owner-gated; parse_source + sha de 40 hex + manifesto revalidado no commit + teto de arquivos/bytes + sha256 dos checksums; servidor entra desligado")),
+    ("mika:extensions-list", RouteAudit::Allowlisted("owner-gated; sem payload; só lê a pasta fixa <app_data>/extensions")),
+    ("mika:extensions-remove", RouteAudit::Validated("owner-gated; manifest::is_valid_id (sem / nem ..) + registro de instalação obrigatório antes de apagar")),
     // -- modules/plugins/native.rs --------------------------------------------------------------------
     ("mika:plugin-rpc", RouteAudit::Validated("rpc::dispatch: assert_caller_allowed + pluginId/method contra o regex de pluginRpcRequestSchema")),
     // -- modules/settings/mod.rs ------------------------------------------------------------------------
@@ -119,6 +134,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:plugin-test", RouteAudit::Validated("plugin_test::dispatch valida por plugin antes de rodar o teste de voz/provedor")),
     ("mika:plugin-ui-catalog", RouteAudit::Allowlisted("sem payload; leitura do catálogo de UI por plugin")),
     // -- modules/system/mod.rs --------------------------------------------------------------------------
+    ("mika:get-memory-usage", RouteAudit::Allowlisted("sem payload; leitura de RAM por processo, owner-gated em Rust")),
     ("mika:get-power-state", RouteAudit::Allowlisted("sem payload; leitura de bateria/energia")),
     ("mika:renderer-log", RouteAudit::Validated("validado byte a byte contra desktopRendererLogRequestSchema antes do logger — ver o cabeçalho do arquivo")),
     ("system:getRecentLogs", RouteAudit::Validated("owner-gated (is_owner_surface); sem payload; snapshot do buffer de log")),

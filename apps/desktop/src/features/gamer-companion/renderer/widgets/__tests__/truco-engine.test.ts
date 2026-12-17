@@ -29,6 +29,7 @@ function card(rank: Rank, suit: Suit, manilhaRank: Rank = 'Q'): TrucoCard {
 
 function baseState(overrides: Partial<TrucoGameState> = {}): TrucoGameState {
   return {
+    variant: 'paulista',
     userHand: [card('3', 'paus'), card('2', 'copas'), card('4', 'ouros')],
     mikaHand: [card('A', 'espadas'), card('K', 'paus'), card('7', 'copas')],
     vira: card('J', 'ouros'),
@@ -68,7 +69,7 @@ describe('truco deck rules', () => {
     const state = startTrucoRound({ user: 0, mika: 0 }, EMPTY_TAUNTS, true)
     expect(state.userHand).toHaveLength(3)
     expect(state.mikaHand).toHaveLength(3)
-    expect(state.vira.id).not.toBe(state.userHand[0]?.id)
+    expect(state.vira?.id).not.toBe(state.userHand[0]?.id)
     expect(state.dealer).toBe('mika')
     expect(state.leader).toBe('user')
     expect(state.turn).toBe('user')

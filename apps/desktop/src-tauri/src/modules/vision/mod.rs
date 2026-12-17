@@ -157,6 +157,8 @@ mod observation_events;
 mod people_tool;
 mod read_tool;
 mod responses;
+mod screen_ask;
+mod screen_ask_channel;
 mod screen_capture;
 mod screenshot_thought;
 mod text_density;
@@ -173,13 +175,14 @@ pub(crate) use media_classify::is_watching;
 pub use clipboard_watch::spawn_clipboard_watch;
 pub use feature::register_feature;
 pub use media_reaction::spawn_media_reactions;
+pub use screen_ask_channel::register_shortcut as register_screen_ask_shortcut;
 pub(crate) use screenshot_thought::proactive_thought_payload_for_screenshot;
 #[cfg(any(test, feature = "e2e"))]
 pub use watcher::ingest_analysis_for_e2e;
 pub use watcher::spawn_screen_watcher;
 
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
-    vec![]
+    vec![Box::new(screen_ask_channel::ScreenAskModule)]
 }
 
 /// Registra `vision_capture`/`vision_read` no `ToolRegistry` nativo. Chame UMA VEZ, com o
@@ -223,12 +226,12 @@ mod tests {
     use serde_json::json;
     use std::path::PathBuf;
 
-    /// Ancora a decisão do §1: nenhum canal de IPC é reivindicado por `vision` — quem for registrar
-    /// um precisa apagar este teste de propósito, mesma garantia que
-    /// `modules/tools/mod.rs::claims_no_channels_yet` dá para o lado dele.
+    /// `vision` reivindica só o canal de "pergunte sobre a tela", e ele é restrito ao dono:
+    /// um canal novo aqui precisa mudar este teste de propósito.
     #[test]
-    fn claims_no_ipc_channel() {
-        assert!(super::modules().is_empty());
+    fn claims_only_the_screen_ask_channel() {
+        let channels: Vec<_> = super::modules().iter().flat_map(|m| m.channels().to_vec()).collect();
+        assert_eq!(channels, vec![screen_ask_channel::CH_SCREEN_ASK]);
     }
 
     /// Pin da investigação: as duas tools reais e as 6 actions que elas somam. `vision.feature.ts`

@@ -83,6 +83,33 @@ pub fn declaration() -> Value {
     })
 }
 
+/// Aba "Rotinas": tela própria das rotinas (`routines/`). O interruptor é o MESMO `scheduler.enabled`
+/// dos lembretes — um mestre só para a agenda inteira — então a aba declara esse campo, com rótulo próprio.
+pub fn routines_declaration() -> Value {
+    json!({
+        "tabId": "routines",
+        "tabLabel": "settings.routines.tab.label",
+        "tabIcon": "Repeat",
+        "tabGroup": "settings.scheduler.tab.group",
+        "tabDescription": "settings.routines.tab.description",
+        "accentColor": "violet",
+        "component": "RoutinesPanel",
+        "enabledConfigPath": "scheduler.enabled",
+        "groups": [{
+            "title": "settings.routines.tab.label",
+            "component": "RoutinesPanel",
+            "groupPrefix": "scheduler",
+            "columns": 2,
+            "fields": [{
+                "configPath": "scheduler.enabled",
+                "type": "boolean",
+                "label": "settings.routines.field.enabled",
+                "description": "settings.routines.field.enabled",
+            }],
+        }],
+    })
+}
+
 /// Registra a aba `scheduler` no `FeatureRegistry` compartilhado sob `mika.scheduler` — mesmo
 /// `pluginId` de `manifest.id`. Chame UMA VEZ no boot.
 pub fn register_feature() {
@@ -90,7 +117,7 @@ pub fn register_feature() {
         SCHEDULER_PLUGIN_ID,
         FeatureRegistration {
             enabled: true,
-            settings: vec![declaration()],
+            settings: vec![declaration(), routines_declaration()],
             ..Default::default()
         },
     );
@@ -114,7 +141,7 @@ mod tests {
     /// namespace da feature, silenciosamente.
     #[test]
     fn every_field_config_path_is_under_the_scheduler_namespace() {
-        for field in declaration()["groups"][0]["fields"].as_array().unwrap() {
+        for field in declaration()["groups"][0]["fields"].as_array().unwrap().iter().chain(routines_declaration()["groups"][0]["fields"].as_array().unwrap()) {
             let path = field["configPath"].as_str().unwrap();
             assert!(path.starts_with("scheduler."), "configPath fora do namespace: {path}");
         }
@@ -155,5 +182,6 @@ mod tests {
             .expect("mika.scheduler registrado");
         assert!(registered.enabled);
         assert_eq!(registered.settings[0]["tabId"], json!("scheduler"));
+        assert_eq!(registered.settings[1]["tabId"], json!("routines"));
     }
 }

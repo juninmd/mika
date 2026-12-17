@@ -34,7 +34,7 @@ fn invalid_args(message: &str) -> Value {
 }
 
 /// `"HH:mm"` 24h estrito (`HHMM_PATTERN` do TS): o modelo só manda o texto, o epoch é do código.
-fn parse_hh_mm(text: &str) -> Option<(u32, u32)> {
+pub(super) fn parse_hh_mm(text: &str) -> Option<(u32, u32)> {
     let (h, m) = text.split_once(':')?;
     let digits = |s: &str| s.len() == 2 && s.bytes().all(|b| b.is_ascii_digit());
     if !digits(h) || !digits(m) {
@@ -203,6 +203,7 @@ pub fn register(app: &tauri::AppHandle) -> Result<(), String> {
     // `register_config_bound_tools` (chamador, fora do meu escopo) só chega aqui depois de já ter
     // resolvido o MESMO `ConfigStore` com sucesso — ver o cabeçalho daquela função.
     let config = crate::state::config_store(app)?;
+    super::routines::register(Arc::clone(&store), Arc::clone(&config), app);
     crate::modules::tools::registry().register(tool_definition(), Arc::new(ReminderToolHandler { store, config }));
     super::plugin_test::register();
     Ok(())

@@ -1,4 +1,13 @@
-import { computeCardPower, createDeck, getManilhaRank, type Rank, shuffle, type TrucoCard } from './truco-deck'
+import {
+  computeCardPower,
+  createDeck,
+  getManilhaRank,
+  type ManilhaRule,
+  type Rank,
+  shuffle,
+  type TrucoCard,
+  type TrucoVariant,
+} from './truco-deck'
 import {
   EMPTY_TAUNTS,
   type HandMode,
@@ -11,7 +20,7 @@ import {
   type TrucoTaunts,
 } from './truco-types'
 
-export type { Rank, Suit, TrucoCard } from './truco-deck'
+export type { Rank, Suit, TrucoCard, TrucoVariant } from './truco-deck'
 export { computeCardPower, createDeck, getManilhaRank, SUIT_COLORS, SUIT_SYMBOLS } from './truco-deck'
 export type {
   HandMode,
@@ -37,8 +46,10 @@ export type TrucoPhase = 'playing' | 'responding' | 'maoDeOnze' | 'handOver' | '
 export interface TrucoGameState {
   userHand: TrucoCard[]
   mikaHand: TrucoCard[]
-  vira: TrucoCard
-  manilhaRank: Rank
+  variant: TrucoVariant
+  /** Absent in mineiro: its manilhas are fixed cards, not derived from a vira. */
+  vira?: TrucoCard
+  manilhaRank?: Rank
   score: { user: number; mika: number }
   stake: number
   trucoLevel: TrucoLevel
@@ -69,8 +80,22 @@ export interface StartTrucoOptions {
   dealer?: Player
 }
 
-export const TRUCO_CALL_STAKES: Record<TrucoCallLevel, number> = { 1: 3, 2: 6, 3: 9, 4: 12 }
-export const TRUCO_FOLD_POINTS: Record<TrucoCallLevel, number> = { 1: 1, 2: 3, 3: 6, 4: 9 }
+export const TRUCO_CALL_STAKES: Record<TrucoVariant, Record<TrucoCallLevel, number>> = {
+  paulista: { 1: 3, 2: 6, 3: 9, 4: 12 },
+  mineiro: { 1: 4, 2: 8, 3: 10, 4: 12 },
+}
+export const TRUCO_FOLD_POINTS: Record<TrucoVariant, Record<TrucoCallLevel, number>> = {
+  paulista: { 1: 1, 2: 3, 3: 6, 4: 9 },
+  mineiro: { 1: 2, 2: 4, 3: 8, 4: 10 },
+}
+
+export function callStake(variant: TrucoVariant, level: TrucoCallLevel): number {
+  return TRUCO_CALL_STAKES[variant][level]
+}
+
+export function foldPoints(variant: TrucoVariant, level: TrucoCallLevel): number {
+  return TRUCO_FOLD_POINTS[variant][level]
+}
 
 const MATCH_TARGET = 12
 const OPPONENT: Record<Player, Player> = { user: 'mika', mika: 'user' }
@@ -82,13 +107,19 @@ function opponent(player: Player): Player {
   return OPPONENT[player]
 }
 
-function dealHand(): { userHand: TrucoCard[]; mikaHand: TrucoCard[]; vira: TrucoCard; manilhaRank: Rank } {
-  const rawDeck = shuffle(createDeck('4'))
-  const vira = rawDeck.pop() as TrucoCard
-  const manilhaRank = getManilhaRank(vira.rank)
-  // Recompute power/isManilha on the SAME remaining 39 cards (vira already removed via pop).
+function dealHand(variant: TrucoVariant): {
+  userHand: TrucoCard[]
+  mikaHand: TrucoCard[]
+  vira?: TrucoCard
+  manilhaRank?: Rank
+} {
+  const rawDeck = shuffle(createDeck(variant === 'mineiro' ? 'mineiro' : '4'))
+  const vira = variant === 'paulista' ? (rawDeck.pop() as TrucoCard) : undefined
+  const manilhaRank = vira ? getManilhaRank(vira.rank) : undefined
+  const rule: ManilhaRule = manilhaRank ?? 'mineiro'
+  // Recompute power/isManilha on the SAME remaining cards (vira removed via pop in paulista).
   const remaining = rawDeck.map((card) => {
-    const { power, isManilha } = computeCardPower(card.rank, card.suit, manilhaRank)
+    const { power, isManilha } = computeCardPower(card.rank, card.suit, rule)
     return { ...card, power, isManilha }
   })
   return {
@@ -99,7 +130,8 @@ function dealHand(): { userHand: TrucoCard[]; mikaHand: TrucoCard[]; vira: Truco
   }
 }
 
-function resolveHandMode(score: { user: number; mika: number }): HandMode {
+function resolveHandMode(score: { user: number; mika: number }, variant: TrucoVariant): HandMode {
+  if (variant !== 'paulista') return 'normal'
   if (score.user === 11 && score.mika === 11) return 'maoDeFerro'
   if (score.user === 11 || score.mika === 11) return 'maoDeOnze'
   return 'normal'
@@ -143,17 +175,19 @@ export function startTrucoRound(
   score = { user: 0, mika: 0 },
   taunts: TrucoTaunts = EMPTY_TAUNTS,
   tauntsUnavailable?: boolean,
+  variant: TrucoVariant = 'paulista',
   options: StartTrucoOptions = {},
 ): TrucoGameState {
-  const dealt = dealHand()
+  const dealt = dealHand(variant)
   const handNumber = options.handNumber ?? 1
   const dealer = options.dealer ?? 'mika'
   const leader = opponent(dealer)
-  const handMode = resolveHandMode(score)
+  const handMode = resolveHandMode(score, variant)
   const base: TrucoGameState = {
     ...dealt,
+    variant,
     score: { ...score },
-    stake: handMode === 'normal' ? 1 : 3,
+    stake: handMode === 'normal' ? (variant === 'mineiro' ? 2 : 1) : 3,
     trucoLevel: 0,
     bazas: [],
     handNumber,
@@ -180,14 +214,14 @@ export function hasGuaranteedHand(hand: TrucoCard[]): boolean {
 }
 
 export function startNextHand(state: TrucoGameState): TrucoGameState {
-  return startTrucoRound(state.score, state.taunts, state.tauntsUnavailable, {
+  return startTrucoRound(state.score, state.taunts, state.tauntsUnavailable, state.variant, {
     handNumber: state.handNumber + 1,
     dealer: opponent(state.dealer),
   })
 }
 
 export function restartTrucoMatch(state: TrucoGameState): TrucoGameState {
-  return startTrucoRound({ user: 0, mika: 0 }, state.taunts, state.tauntsUnavailable, {
+  return startTrucoRound({ user: 0, mika: 0 }, state.taunts, state.tauntsUnavailable, state.variant, {
     handNumber: 1,
     dealer: 'mika',
   })
@@ -336,7 +370,7 @@ export function callTruco(state: TrucoGameState, player: Player): TrucoGameState
 }
 
 function acceptCall(state: TrucoGameState, pending: PendingCall, responder: Player): TrucoGameState {
-  const stake = TRUCO_CALL_STAKES[pending.level]
+  const stake = callStake(state.variant, pending.level)
   const lastCall: LastCall = {
     by: pending.by,
     level: pending.level,
@@ -355,7 +389,7 @@ function acceptCall(state: TrucoGameState, pending: PendingCall, responder: Play
 }
 
 function foldCall(state: TrucoGameState, pending: PendingCall, responder: Player): TrucoGameState {
-  const points = TRUCO_FOLD_POINTS[pending.level]
+  const points = foldPoints(state.variant, pending.level)
   const lastCall: LastCall = {
     by: pending.by,
     level: pending.level,

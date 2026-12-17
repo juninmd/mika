@@ -137,6 +137,16 @@ export const MANUAL_ASSETS: readonly ManualAsset[] = [
     textFile: 'silero-vad-mit.txt',
   },
   {
+    name: 'YAMNet (yamnet.onnx)',
+    role: 'Local sound classifier: drops music before speech recognition',
+    license: 'Apache-2.0',
+    holder: 'Google',
+    source: 'https://huggingface.co/zeropointnine/yamnet-onnx',
+    delivery: 'bundled',
+    note: 'ONNX conversion of Google YAMNet (revision ac2ca3bd45d12ec1f19f1144205ea529b4e9dedf). Model included in the binary and verified by SHA-256 before filling the local cache.',
+    textFile: 'apache-2.0.txt',
+  },
+  {
     name: 'Smart Turn v3.2 (smart-turn-v3.2-cpu.onnx)',
     role: 'End-of-turn classifier (opt-in)',
     license: 'BSD-2-Clause',

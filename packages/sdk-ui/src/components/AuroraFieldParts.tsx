@@ -2,7 +2,7 @@ import { t } from '@mika/sdk/i18n'
 import { Check, Eye, EyeOff, Search } from 'lucide-react'
 import { resolveFieldHeader } from './aurora-field-helpers'
 
-export function FieldNotes({ description, saveError, warning, warningId }: FieldNotesProps) {
+export function FieldNotes({ description, descriptionId, saveError, warning, warningId }: FieldNotesProps) {
   return (
     <>
       {saveError && (
@@ -21,7 +21,11 @@ export function FieldNotes({ description, saveError, warning, warningId }: Field
         </p>
       )}
 
-      {description && <p className="text-caption leading-snug text-text-muted">{description}</p>}
+      {description && (
+        <p id={descriptionId} className="text-caption leading-snug text-text-muted">
+          {description}
+        </p>
+      )}
     </>
   )
 }
@@ -98,7 +102,7 @@ function PasswordReveal({ shown, onToggle }: { shown: boolean; onToggle: () => v
       type="button"
       aria-label={shown ? t('sdkUi.auroraField.hidePassword') : t('sdkUi.auroraField.showPassword')}
       onClick={onToggle}
-      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+      className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
       {shown ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
     </button>
@@ -107,6 +111,7 @@ function PasswordReveal({ shown, onToggle }: { shown: boolean; onToggle: () => v
 
 interface FieldNotesProps {
   description?: string
+  descriptionId: string
   saveError: string | null
   warning?: string
   warningId: string

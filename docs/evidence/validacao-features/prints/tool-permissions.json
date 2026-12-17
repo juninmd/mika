@@ -1,0 +1,5 @@
+{
+  "grantKey": "desktop:launch:gnome-calculator",
+  "grantsAfterRevoke": [],
+  "askedAgainAfterRevoke": true
+}

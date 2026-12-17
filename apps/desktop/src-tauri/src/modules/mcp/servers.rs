@@ -22,12 +22,14 @@ pub const CH_SAVE: &str = "mika:mcp-server-save";
 pub const CH_REMOVE: &str = "mika:mcp-server-remove";
 pub const CH_TEST: &str = "mika:mcp-server-test";
 pub const CH_OPEN_DIR: &str = "mika:mcp-open-config-dir";
+pub const CH_OAUTH: &str = "mika:mcp-oauth";
 
-const CHANNELS: &[&str] = &[CH_LIST, CH_SAVE, CH_REMOVE, CH_TEST, CH_OPEN_DIR];
+const CHANNELS: &[&str] = &[CH_LIST, CH_SAVE, CH_REMOVE, CH_TEST, CH_OPEN_DIR, CH_OAUTH];
 
 pub struct McpServersModule;
 
-fn edit_lock() -> &'static tokio::sync::Mutex<()> {
+/// Também guarda a instalação de extensões, que escreve no mesmo `mcp.json`.
+pub(crate) fn edit_lock() -> &'static tokio::sync::Mutex<()> {
     static LOCK: std::sync::OnceLock<tokio::sync::Mutex<()>> = std::sync::OnceLock::new();
     LOCK.get_or_init(|| tokio::sync::Mutex::new(()))
 }
@@ -56,6 +58,7 @@ impl NativeModule for McpServersModule {
             CH_REMOVE => remove(app, &data_dir, &payload).await,
             CH_TEST => test(app, &data_dir, &payload).await,
             CH_OPEN_DIR => open_dir(&data_dir),
+            CH_OAUTH => super::oauth::handle(app, &data_dir, &payload).await,
             other => return Err(format!("canal '{other}' declarado em `mcp` mas não tratado")),
         };
         Ok(outcome.unwrap_or_else(|error| json!({ "ok": false, "error": error })))
@@ -71,8 +74,13 @@ fn list(app: &AppHandle, data_dir: &std::path::Path) -> Value {
             log::warn!("mcp: mcp.json não migrou para env cifrado: {error}");
         }
     }
+    let signed_in = super::oauth::signed_in(data_dir);
+    let with_oauth = |name: &str, mut row: Value| {
+        row["oauthSignedIn"] = json!(signed_in.iter().any(|n| n == name));
+        row
+    };
     let (servers, error) = match editor::load_document(data_dir) {
-        Ok(doc) => (editor::entries(&doc).into_iter().map(|(name, spec)| row(&name, spec, store.as_deref())).collect(), None),
+        Ok(doc) => (editor::entries(&doc).into_iter().map(|(name, spec)| with_oauth(&name, row(&name, spec, store.as_deref()))).collect(), None),
         Err(error) => (Vec::new(), Some(error)),
     };
     json!({

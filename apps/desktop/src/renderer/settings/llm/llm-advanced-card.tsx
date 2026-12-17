@@ -6,6 +6,7 @@ type LlmAdvancedCardProps = {
   t: (key: keyof TranslationDict) => string
   limits: ModelParamLimits
   enableMonologue: boolean
+  lazyTools: boolean
   enableSummarization: boolean
   matchUserLanguage: boolean
   enableThinking: boolean
@@ -20,6 +21,7 @@ export function LlmAdvancedCard({
   t,
   limits,
   enableMonologue,
+  lazyTools,
   enableSummarization,
   matchUserLanguage,
   enableThinking,
@@ -43,10 +45,31 @@ export function LlmAdvancedCard({
             onSave={boolSave}
           />
           <GlassToggle
+            label={t('settings.llm.field.lazyTools.label')}
+            description={t('settings.llm.field.lazyTools.description')}
+            configPath="llm.lazyTools"
+            value={lazyTools}
+            onSave={boolSave}
+          />
+          <GlassToggle
             label={t('settings.llm.field.enableSummarization.label')}
             description={t('settings.llm.field.enableSummarization.description')}
             configPath="llm.enableSummarization"
             value={enableSummarization}
+            onSave={boolSave}
+          />
+          <GlassToggle
+            label={t('settings.llm.field.suggestNextPrompt.label')}
+            description={t('settings.llm.field.suggestNextPrompt.description')}
+            configPath="llm.suggestNextPrompt"
+            value={cfg['llm.suggestNextPrompt'] === true}
+            onSave={boolSave}
+          />
+          <GlassToggle
+            label={t('settings.llm.field.skillLearning.label')}
+            description={t('settings.llm.field.skillLearning.description')}
+            configPath="llm.skillLearning"
+            value={cfg['llm.skillLearning'] !== false}
             onSave={boolSave}
           />
           <GlassToggle

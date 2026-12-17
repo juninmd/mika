@@ -7,7 +7,14 @@ import { useI18n } from '../../hooks/useI18n'
 import { useUIStore } from '../../store/useUIStore'
 import { CatalogNotices, EmbeddingChangeConfirm, ModelRow } from './ModelPickerParts'
 import type { ModelCapability, ModelCatalogKind } from './model-catalog'
-import { hasCapability, isEmbeddingModelChange, resolvePlaceholder, useModelCatalog } from './model-catalog'
+import {
+  capabilityLabelKey,
+  catalogReportsCapability,
+  hasCapability,
+  isEmbeddingModelChange,
+  resolvePlaceholder,
+  useModelCatalog,
+} from './model-catalog'
 
 export type { ModelCatalogKind }
 
@@ -75,7 +82,7 @@ export function ModelPickerField({
 
   const capabilityMatches = useMemo(() => models.filter((m) => hasCapability(m, capability)), [models, capability])
 
-  const providerReportsCapability = capabilityMatches.length > 0
+  const providerReportsCapability = catalogReportsCapability(models, capability)
   const filterActive = Boolean(capability) && providerReportsCapability && !showAll
 
   const visible = useMemo(() => {
@@ -132,7 +139,7 @@ export function ModelPickerField({
               type="button"
               onClick={() => setSearch('')}
               aria-label={t('settings.modelPicker.clearSearchAriaLabel')}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-raise text-text-subtle hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-raise text-text-subtle hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <X aria-hidden="true" size={16} />
             </button>
@@ -160,11 +167,9 @@ export function ModelPickerField({
 
       {hiddenByFilter > 0 ? (
         <GlassToggle
-          label={`${t('settings.modelPicker.showAllLabel')} (${hiddenByFilter} ${t('settings.modelPicker.hiddenNoSupportFor')} ${
-            capability === 'vision'
-              ? t('settings.modelPicker.capabilityVision')
-              : t('settings.modelPicker.capabilityTools')
-          } ${t('settings.modelPicker.hiddenHidden')})`}
+          label={`${t('settings.modelPicker.showAllLabel')} (${hiddenByFilter} ${t('settings.modelPicker.hiddenNoSupportFor')} ${t(
+            capabilityLabelKey(capability),
+          )} ${t('settings.modelPicker.hiddenHidden')})`}
           value={showAll}
           onChange={setShowAll}
         />

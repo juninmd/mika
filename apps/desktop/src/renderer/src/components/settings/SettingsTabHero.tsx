@@ -1,5 +1,5 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
-import { PageHero, type PillVariant, StatusPill } from '@mika/sdk-ui/settings'
+import { PageHero, StatusPill } from '@mika/sdk-ui/settings'
 import { ChevronLeft } from 'lucide-react'
 import { memo } from 'react'
 import { useI18n } from '../../hooks/useI18n'
@@ -18,24 +18,10 @@ type SettingsTabHeroProps = {
   onBack?: () => void
 }
 
-type TranslationKey = Parameters<ReturnType<typeof useI18n>['t']>[0]
-
-// "Always on" is a fixed fact, not a state: status colors are reserved for on/off.
-function resolveFeatureBadge(
-  enabledConfigPath: string | undefined,
-  enabled: boolean,
-): { labelKey: TranslationKey; variant: PillVariant } {
-  if (!enabledConfigPath) return { labelKey: 'settings.tabHero.alwaysOn', variant: 'neutral' }
-  return enabled
-    ? { labelKey: 'settings.tabHero.active', variant: 'ok' }
-    : { labelKey: 'settings.tabHero.inactive', variant: 'inactive' }
-}
-
 export const SettingsTabHero = memo(function SettingsTabHero({ active, config, onSave, onBack }: SettingsTabHeroProps) {
   const { t } = useI18n()
   const statePath = active.enabledConfigPath
   const featureEnabled = statePath ? Boolean(getByPath(config, statePath)) : true
-  const featureBadge = resolveFeatureBadge(statePath, featureEnabled)
   const visual = resolvePluginVisual(active)
   const validation = useFeatureValidation(active)
 
@@ -52,12 +38,7 @@ export const SettingsTabHero = memo(function SettingsTabHero({ active, config, o
       title={active.tabLabel}
       description={active.tabDescription}
       note={active.heroNote}
-      pills={
-        <>
-          {active.tabGroup && <StatusPill variant="neutral" label={active.tabGroup} />}
-          <StatusPill variant={featureBadge.variant} label={t(featureBadge.labelKey)} dot />
-        </>
-      }
+      pills={featureEnabled ? undefined : <StatusPill variant="inactive" label={t('settings.tabHero.inactive')} dot />}
       leading={
         onBack && (
           <button

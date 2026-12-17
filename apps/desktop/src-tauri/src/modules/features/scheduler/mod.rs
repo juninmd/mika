@@ -21,6 +21,7 @@
 pub mod feature;
 mod firing;
 mod plugin_test;
+mod routines;
 mod store;
 mod tool;
 

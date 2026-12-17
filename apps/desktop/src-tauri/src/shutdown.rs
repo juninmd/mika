@@ -73,9 +73,38 @@ pub async fn within<F: std::future::Future>(step: &str, limit: std::time::Durati
     outcome
 }
 
+/// O que fazer com um `ExitRequested`. O Tauri emite um para TODA saída (`app.exit` incluído), então
+/// o `app.exit(0)` que fecha o desligamento volta pelo mesmo handler: segurá-lo de novo deixava o
+/// app aberto para sempre depois do "Sair" da bandeja.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ExitDecision {
+    /// Desligamento já concluído: deixa o processo sair.
+    Allow,
+    /// Primeiro pedido: segura a saída e roda os shutdown hooks.
+    HoldAndRun,
+    /// Pedido repetido durante o desligamento: só segura.
+    Hold,
+}
+
+pub fn exit_decision(started: bool, finished: bool) -> ExitDecision {
+    match (started, finished) {
+        (_, true) => ExitDecision::Allow,
+        (false, false) => ExitDecision::HoldAndRun,
+        (true, false) => ExitDecision::Hold,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Regressão do "Sair" que não sai: o exit final, pedido depois dos hooks, não pode ser segurado.
+    #[test]
+    fn the_final_exit_after_shutdown_is_allowed_through() {
+        assert_eq!(exit_decision(false, false), ExitDecision::HoldAndRun);
+        assert_eq!(exit_decision(true, false), ExitDecision::Hold);
+        assert_eq!(exit_decision(true, true), ExitDecision::Allow);
+    }
 
     /// Uma etapa que nunca volta não pode segurar o encerramento além do teto.
     #[tokio::test]

@@ -68,9 +68,9 @@ export function CatalogNotices({
 
       {capabilityUnknown ? (
         <p className="text-caption text-text-muted">
-          {capability === 'vision'
-            ? t('settings.modelPicker.capabilityUnknownVision')
-            : t('settings.modelPicker.capabilityUnknownTools')}
+          {capability === 'tools'
+            ? t('settings.modelPicker.capabilityUnknownTools')
+            : t('settings.modelPicker.capabilityUnknownVision')}
         </p>
       ) : null}
     </>
@@ -102,7 +102,7 @@ export function EmbeddingChangeConfirm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded border border-border-subtle px-2 py-1 text-caption font-semibold text-text-muted transition-colors hover:border-border-strong hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+          className="rounded-lg border border-border-subtle px-2 py-1 text-caption font-semibold text-text-muted transition-colors hover:border-border-strong hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           {t('button.cancel')}
         </button>

@@ -1,13 +1,11 @@
 import { SparkIcon } from '../Icons'
 import type { MikaReaction } from './use-mika-reaction'
 import type { WizardCopy } from './wizard-copy'
-import type { Step } from './wizard-data'
 
 type MikaBubbleProps = {
   copy: WizardCopy['mika']
   llmConfigured: boolean
   reaction: MikaReaction
-  step: Step
 }
 
 // Her own words only ever come from the LLM; the asleep/thinking lines are UI copy about her state.
@@ -19,7 +17,6 @@ function bubbleText({ copy, llmConfigured, reaction }: MikaBubbleProps): { text:
 
 export function MikaBubble(props: MikaBubbleProps) {
   const { text, spoken } = bubbleText(props)
-  const hint = props.step === 'language' ? undefined : props.copy.stepHints[props.step]
   return (
     <div className="flex items-start gap-2.5">
       <span
@@ -40,10 +37,6 @@ export function MikaBubble(props: MikaBubbleProps) {
       >
         <div className="text-micro font-semibold text-primary">{props.copy.label}</div>
         <p className={`mt-0.5 text-xs leading-5 ${spoken ? 'text-text-main' : 'italic text-text-muted'}`}>{text}</p>
-        {/* What this step is for, as narration about the UI — not her voice (her lines come only from the LLM). */}
-        {hint && (
-          <p className="mt-1 border-t border-border-subtle pt-1 text-caption leading-4 text-text-muted">{hint}</p>
-        )}
       </div>
     </div>
   )

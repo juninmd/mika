@@ -161,7 +161,7 @@ export function ReminderList({
                     })
                   }
                   aria-label={`${t('settings.scheduler.edit.button')}: ${reminder.subject}`}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption text-text-muted transition-colors hover:border-accent-rim hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus disabled:opacity-50"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption text-text-muted transition-colors hover:border-accent-rim hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
                 >
                   <Pencil size={11} aria-hidden="true" />
                   {t('settings.scheduler.edit.button')}

@@ -1,4 +1,4 @@
-import type { ActivityPayload, PowerProfileState } from '@mika/sdk/contracts'
+import type { ActivityPayload, DesktopMemoryUsage, PowerProfileState } from '@mika/sdk/contracts'
 import { DESKTOP_INVOKE_CHANNELS, DESKTOP_RENDERER_EVENT_CHANNELS, DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
 import type { BrainProactiveThoughtPayload, EventsRuntimeApi } from '../../shared/electron-api-types'
 import { MIKA_EVENT_CHANNELS } from '../../shared/mika-event-channels'
@@ -42,6 +42,7 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
       onChannel(MIKA_EVENT_CHANNELS.personCatalogUpdated, callback),
     onPersonCatalogDeleted: (callback: (payload: { personId: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.personCatalogDeleted, callback),
+    getMemoryUsage: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.GetMemoryUsage) as Promise<DesktopMemoryUsage>,
     getPowerState: () =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.GetPowerState) as Promise<
         { onBatteryPower: boolean } & Partial<PowerProfileState>

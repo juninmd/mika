@@ -34,6 +34,7 @@ describe('mika-runtime-api bulk coverage', () => {
       api.getTools,
       api.getPluginUi,
       api.getPowerState,
+      api.getMemoryUsage,
       api.checkForUpdates,
       api.downloadUpdate,
       api.quitAndInstall,

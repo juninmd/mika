@@ -1,5 +1,9 @@
 import type {
   ConfigChangeEvent,
+  ExtensionsInspectResponse,
+  ExtensionsInstallResponse,
+  ExtensionsListResponse,
+  ExtensionsRemoveResponse,
   FeatureSettingsDeclaration,
   LLMModelCatalogItem,
   McpOpenConfigDirResponse,
@@ -7,6 +11,8 @@ import type {
   McpServerSaveResponse,
   McpServersListResponse,
   McpServerTestResponse,
+  SkillsListResponse,
+  SkillsOpenDirResponse,
 } from '@mika/sdk/contracts'
 import { DESKTOP_EVENT_CHANNELS, DESKTOP_INVOKE_CHANNELS } from '@mika/sdk/contracts'
 import type { PromptSummaryPayload, SettingsRuntimeApi } from '../../shared/electron-api-types'
@@ -79,9 +85,20 @@ export function createSettingsRuntimeApi(): SettingsRuntimeApi {
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpServerRemove, payload) as Promise<McpServerRemoveResponse>,
     testMcpServer: (payload) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpServerTest, payload) as Promise<McpServerTestResponse>,
+    mcpOAuth: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpOAuth, payload) as Promise<McpServerRemoveResponse>,
     openMcpConfigDir: () =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.McpOpenConfigDir) as Promise<McpOpenConfigDirResponse>,
     onMcpServersChanged: (callback: () => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.McpServersChanged, () => callback()),
+    getSkills: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.SkillsList) as Promise<SkillsListResponse>,
+    openSkillsDir: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.SkillsOpenDir) as Promise<SkillsOpenDirResponse>,
+    inspectExtension: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsInspect, payload) as Promise<ExtensionsInspectResponse>,
+    installExtension: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsInstall, payload) as Promise<ExtensionsInstallResponse>,
+    getExtensions: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsList) as Promise<ExtensionsListResponse>,
+    removeExtension: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsRemove, payload) as Promise<ExtensionsRemoveResponse>,
   }
 }

@@ -23,10 +23,16 @@ use super::history::ChatMessage;
 /// quando o excedente novo for grande (ex.: `historyLimit` reduzido a posteriori).
 pub(super) const MAX_MESSAGES: usize = 40;
 
+/// Tags de emoção da Mika (`<|THINKING|>`, `<|HAPPY|>`) são do avatar, não da conversa: o modelo as
+/// copiava do histórico para o resumo, que aparecia assim no painel de memória e no prompt.
+pub(super) fn clean_summary(text: &str) -> String {
+    crate::modules::voice::strip_emotion_tags(text)
+}
+
 fn summary_prompt(existing_summary: Option<&str>, overflow: &[ChatMessage]) -> String {
     let start = overflow.len().saturating_sub(MAX_MESSAGES);
-    let lines: Vec<String> = overflow[start..].iter().map(|m| format!("{}: {}", m.role, m.content)).collect();
-    let previous = existing_summary.map(|s| format!("Previous summary: {s}\n")).unwrap_or_default();
+    let lines: Vec<String> = overflow[start..].iter().map(|m| format!("{}: {}", m.role, clean_summary(&m.content))).collect();
+    let previous = existing_summary.map(|s| format!("Previous summary: {}\n", clean_summary(s))).unwrap_or_default();
     format!(
         "Update the rolling summary of this conversation with the new turns below, same language as \
          the turns, one short paragraph (max ~500 characters), keeping facts from the previous summary \
@@ -51,7 +57,7 @@ pub async fn summarize_overflow_with_llm(
     abort: TurnAbortSignal,
 ) -> Result<String, String> {
     let prompt = summary_prompt(existing_summary, overflow);
-    turn::run_turn_llm_raw(store, None, &prompt, abort, &NullObserver).await.map(|r| r.text.trim().to_string()).map_err(|e| e.to_string())
+    turn::run_turn_llm_raw(store, None, &prompt, abort, &NullObserver).await.map(|r| clean_summary(&r.text)).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -75,6 +81,17 @@ mod tests {
     fn summary_prompt_carries_the_previous_summary_forward() {
         let overflow = vec![message("user", "parou de jogar Valorant")];
         let prompt = summary_prompt(Some("Jogava Valorant."), &overflow);
+        assert!(prompt.contains("Previous summary: Jogava Valorant."), "{prompt}");
+    }
+
+    /// Uma tag de emoção da Mika no histórico era copiada pelo modelo para o resumo (print
+    /// 2026-12-16: "<|THINKING|> O usuário continuou..."). O prompt já não leva tag nenhuma.
+    #[test]
+    fn summary_prompt_drops_emotion_tags_from_turns_and_previous_summary() {
+        let overflow = vec![message("assistant", "<|THINKING|> <|HAPPY|> que rank?")];
+        let prompt = summary_prompt(Some("<|THINKING|> Jogava Valorant."), &overflow);
+        assert!(!prompt.contains("<|"), "{prompt}");
+        assert!(prompt.contains("assistant: que rank?"), "{prompt}");
         assert!(prompt.contains("Previous summary: Jogava Valorant."), "{prompt}");
     }
 

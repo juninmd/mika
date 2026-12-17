@@ -6,10 +6,12 @@ import { useState } from 'react'
 import type { FeatureComponentProps } from '../../../renderer/src/components/settings/feature-components'
 import { configBool, configNum } from '../../../renderer/src/components/settings/settings-utils'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
+import { McpExtensionsSection } from './mcp-extensions-section'
 import { ConfigPathRow, McpBanners, McpEmptyState, McpLoadFailed, McpSkeleton } from './mcp-panel-parts'
 import { McpServerCard } from './mcp-server-card'
 import { type EditorTarget, McpServerEditor } from './mcp-server-editor'
 import { emptyForm, formFromServer, formFromTemplate } from './mcp-server-form'
+import { McpSkillsSection } from './mcp-skills-section'
 import { McpTemplatesGallery } from './mcp-templates-gallery'
 import { BTN } from './mcp-ui'
 import { useMcpServers } from './use-mcp-servers'
@@ -74,6 +76,7 @@ function ServersBody({ mcp, onAdd, onEdit }: ServersBodyProps) {
               onToggle={(enabled) => void mcp.toggle(server, enabled)}
               onEdit={() => onEdit(server)}
               onRemove={() => void mcp.remove(server.name)}
+              onOAuth={(action) => void mcp.oauth(server.name, action)}
             />
           ))}
         </AnimatePresence>
@@ -140,6 +143,9 @@ export function McpPanel({ config, onSave }: FeatureComponentProps) {
           onPick={(template) => setEditor({ form: formFromTemplate(template, names), template })}
         />
       </GlassSection>
+
+      <McpSkillsSection />
+      <McpExtensionsSection />
 
       <GlassSection
         title={t('settings.mcp.advanced.title')}

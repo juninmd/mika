@@ -21,16 +21,6 @@ export const ptBR: WizardCopy = {
     asleep: 'Ela ainda está dormindo — dê um cérebro a ela no próximo passo e ela acorda.',
     awake: 'Ela está acordada e acompanhando cada escolha sua.',
     thinking: 'Mika está pensando…',
-    stepHints: {
-      avatar: 'Etapa da skin: escolha o corpo que vai aparecer na sua área de trabalho.',
-      llm: 'Etapa do cérebro: sem um modelo, ela não pensa nem responde.',
-      tts: 'Etapa da voz: toque em “Ouvir voz” para escutar antes de decidir.',
-      stt: 'Etapa da escuta: aqui você escolhe quem entende sua voz — o microfone em si liga na etapa de privacidade.',
-      embedding: 'Etapa da memória: decide o que ela guarda entre conversas.',
-      privacy: 'Etapa dos sentidos: tela e microfone só ligam com a sua permissão.',
-      identity: 'Etapa sobre você: o nome que ela vai usar ao falar com você.',
-      done: 'Última etapa: teste o microfone e confira os atalhos antes de entrar.',
-    },
   },
   language: {
     step: 'Etapa 1 de 8',
@@ -155,8 +145,8 @@ export const ptBR: WizardCopy = {
   },
   done: {
     badge: 'Mika pronta',
-    title: 'Setup concluído. Hora de abrir o palco.',
-    description: 'Suas preferências iniciais foram salvas. Continue lapidando a Mika nas configurações.',
+    title: 'Tudo pronto.',
+    description: 'Suas escolhas ficaram salvas. Você muda qualquer uma depois, em Configurações.',
     brainLabel: 'Motor de IA',
     brainValue: 'Ativo',
     brainDescription: 'O motor principal de IA está configurado.',

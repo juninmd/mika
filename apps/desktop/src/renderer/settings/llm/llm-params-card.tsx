@@ -12,6 +12,7 @@ type LlmParamsCardProps = {
   topP: number
   maxTokens: number
   historyLimit: number
+  historyContextShare: number
   maxToolSteps: number
   contextWindow: number
   limits: ModelParamLimits
@@ -30,6 +31,7 @@ export function LlmParamsCard({
   topP,
   maxTokens,
   historyLimit,
+  historyContextShare,
   maxToolSteps,
   contextWindow,
   limits,
@@ -79,6 +81,17 @@ export function LlmParamsCard({
           min={1}
           max={100}
           showValue={(v) => `${v}`}
+          onSave={numSave}
+        />
+        <GlassSlider
+          label={t('settings.llm.field.historyContextShare.label')}
+          description={t('settings.llm.field.historyContextShare.description')}
+          configPath="llm.historyContextShare"
+          value={historyContextShare}
+          min={10}
+          max={80}
+          step={5}
+          showValue={(v) => `${v}%`}
           onSave={numSave}
         />
         <GlassSlider

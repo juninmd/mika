@@ -32,7 +32,7 @@
 //!   cabeçalho de `session_accumulator.rs` para o porquê.
 //! - **`SessionMemoryAccumulator` — RESOLVIDO em rodada posterior.** [`super::listener`] agora
 //!   alimenta [`super::session_accumulator::accumulator`] a cada turno fechado
-//!   (`session_accumulator::local_extract`, a metade REGEX de `localExtract`); a injeção no prompt
+//!   (`session_extract::local_extract`, a metade REGEX de `localExtract`); a injeção no prompt
 //!   mora em `persona::compose_system_prompt` (fora deste diretório, mesmo lugar que as metas).
 //! - **`applyGamingInfo`/`getGamingContext`**. Depende de `extractContext` (linha acima).
 
@@ -99,6 +99,7 @@ pub async fn run(app: &AppHandle, config: &ConfigStore, cadence: &mut HeavyCaden
     if should_record_turn(user, assistant, used_tools) {
         let episode_id = store_turn_memory(app, config, user, assistant).await;
         super::facts::run(app, config, user, assistant, episode_id.as_deref()).await;
+        crate::modules::brain::open_loops::extract::run(app, config, user, assistant).await;
     } else {
         log::warn!("post_turn: resposta afirma ação sem tool call, pulando memória episódica/fatos (achado real: memória envenenada)");
     }

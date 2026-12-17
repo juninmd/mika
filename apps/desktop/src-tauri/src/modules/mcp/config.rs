@@ -35,16 +35,6 @@ pub struct ServerSpec {
     pub disabled: bool,
 }
 
-/// As duas grafias que `readServers` aceita para a chave de topo — `mcpServers` primeiro, e
-/// `mcp_servers` (legado) só se a primeira estiver AUSENTE, mesma ordem do `??` no TS.
-#[derive(Debug, Deserialize, Default)]
-struct McpConfigFile {
-    #[serde(rename = "mcpServers")]
-    mcp_servers: Option<BTreeMap<String, ServerSpec>>,
-    #[serde(rename = "mcp_servers")]
-    mcp_servers_snake_case: Option<BTreeMap<String, ServerSpec>>,
-}
-
 /// `<app_data_dir>/plugins/mika.mcp` — o mesmo `ctx.dataDir` que `plugin-activation.ts` monta para
 /// o plugin `mika.mcp` hoje.
 pub fn mcp_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -64,7 +54,8 @@ pub fn sanitize(name: &str) -> String {
 
 /// Espelha `readServers`. Primeira leitura sem `mcp.json` cria o template vazio sem lançar; JSON
 /// inválido loga e devolve vazio SEM tocar no arquivo — nunca sobrescreve config que o usuário já
-/// tem, mesmo quebrada.
+/// tem, mesmo quebrada. Cada servidor é desserializado sozinho: uma entrada com tipo errado vira um
+/// `warn` com o nome dela e é descartada, sem esconder as demais.
 pub fn read_servers(data_dir: &Path) -> BTreeMap<String, ServerSpec> {
     let path = data_dir.join(MCP_CONFIG_FILE);
 
@@ -84,12 +75,39 @@ pub fn read_servers(data_dir: &Path) -> BTreeMap<String, ServerSpec> {
         }
     };
 
-    match serde_json::from_str::<McpConfigFile>(&text) {
-        Ok(raw) => raw.mcp_servers.or(raw.mcp_servers_snake_case).unwrap_or_default(),
+    let document = match serde_json::from_str::<serde_json::Value>(&text) {
+        Ok(document) => document,
         Err(error) => {
             log::error!("mcp.json is not valid JSON — no server was loaded, file left untouched: {error}");
-            BTreeMap::new()
+            return BTreeMap::new();
         }
+    };
+
+    let Some(servers) = servers_map(&document) else {
+        log::warn!("mcp.json has no mcpServers/mcp_servers object — no server was loaded");
+        return BTreeMap::new();
+    };
+
+    servers
+        .iter()
+        .filter_map(|(name, raw)| match serde_json::from_value::<ServerSpec>(raw.clone()) {
+            Ok(spec) => Some((name.clone(), spec)),
+            Err(error) => {
+                log::warn!("mcp.json: server '{name}' is malformed and was skipped: {error}");
+                None
+            }
+        })
+        .collect()
+}
+
+/// As duas grafias que `readServers` aceita para a chave de topo — `mcpServers` primeiro, e
+/// `mcp_servers` (legado) só se a primeira estiver AUSENTE, mesma ordem do `??` no TS. Presente
+/// vence mesmo vazio (ou com tipo errado); `null` conta como ausente, como no `Option` do `serde`.
+fn servers_map(root: &serde_json::Value) -> Option<&serde_json::Map<String, serde_json::Value>> {
+    let root = root.as_object()?;
+    match root.get("mcpServers") {
+        Some(serde_json::Value::Null) | None => root.get("mcp_servers").and_then(serde_json::Value::as_object),
+        Some(value) => value.as_object(),
     }
 }
 
@@ -188,6 +206,66 @@ mod tests {
 
         assert_eq!(servers.len(), 1);
         assert_eq!(servers["fs"].command, "npx");
+    }
+
+    /// REGRESSÃO — um único servidor com tipo errado (`command` numérico) derrubava o arquivo
+    /// inteiro no `serde_json::from_str::<McpConfigFile>` e TODOS os servidores sumiam da UI. O
+    /// válido tem que sobreviver; só a entrada quebrada é descartada.
+    #[test]
+    fn keeps_the_valid_servers_when_one_entry_is_malformed() {
+        let dir = TempDir::new();
+        fs::write(
+            dir.0.join(MCP_CONFIG_FILE),
+            serde_json::json!({ "mcpServers": { "good": { "command": "npx" }, "bad": { "command": 123 } } })
+                .to_string(),
+        )
+        .unwrap();
+
+        let servers = read_servers(&dir.0);
+
+        assert_eq!(servers.len(), 1);
+        assert_eq!(servers["good"].command, "npx");
+        assert!(!servers.contains_key("bad"));
+    }
+
+    /// Mesma regressão para os outros tipos que já quebraram config real: `args` como string e
+    /// `env` como array. O servidor bom continua carregando ao lado deles.
+    #[test]
+    fn keeps_the_valid_servers_when_one_entry_has_a_wrong_args_or_env_type() {
+        let dir = TempDir::new();
+        fs::write(
+            dir.0.join(MCP_CONFIG_FILE),
+            serde_json::json!({
+                "mcpServers": {
+                    "good": { "command": "npx", "args": ["mcp-fs"] },
+                    "bad_args": { "command": "npx", "args": "mcp-fs" },
+                    "bad_env": { "command": "npx", "env": [] },
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let servers = read_servers(&dir.0);
+
+        assert_eq!(servers.len(), 1);
+        assert_eq!(servers["good"].args, vec!["mcp-fs".to_string()]);
+        assert!(!servers.contains_key("bad_args"));
+        assert!(!servers.contains_key("bad_env"));
+    }
+
+    /// A precedência do TS (`raw.mcpServers ?? raw.mcp_servers`) é "chave presente vence", não
+    /// "mapa não-vazio vence": `mcpServers: {}` continua escondendo o `mcp_servers` legado.
+    #[test]
+    fn a_present_but_empty_mcp_servers_still_suppresses_the_snake_case_form() {
+        let dir = TempDir::new();
+        fs::write(
+            dir.0.join(MCP_CONFIG_FILE),
+            serde_json::json!({ "mcpServers": {}, "mcp_servers": { "fs": { "command": "npx" } } }).to_string(),
+        )
+        .unwrap();
+
+        assert!(read_servers(&dir.0).is_empty());
     }
 
     /// NEGATIVO — o caso que o comentário do TS chama pelo nome: JSON quebrado não pode apagar a

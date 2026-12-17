@@ -1,7 +1,12 @@
 import type {
   ConfigChangeEvent,
+  ExtensionsInspectResponse,
+  ExtensionsInstallResponse,
+  ExtensionsListResponse,
+  ExtensionsRemoveResponse,
   FeatureSettingsDeclaration,
   LLMModelCatalogItem,
+  McpOAuthRequest,
   McpOpenConfigDirResponse,
   McpServerRemoveResponse,
   McpServerSaveRequest,
@@ -9,6 +14,8 @@ import type {
   McpServersListResponse,
   McpServerTestRequest,
   McpServerTestResponse,
+  SkillsListResponse,
+  SkillsOpenDirResponse,
   WizardReactStep,
 } from '@mika/sdk/contracts'
 
@@ -81,6 +88,21 @@ export type SettingsRuntimeApi = {
   /** Sobe, lista tools e fecha — nada é gravado. */
   testMcpServer: (payload: McpServerTestRequest) => Promise<McpServerTestResponse>
   openMcpConfigDir: () => Promise<McpOpenConfigDirResponse>
+  /** Login OAuth de servidor remoto (abre o navegador) ou sair. */
+  mcpOAuth: (payload: McpOAuthRequest) => Promise<McpServerRemoveResponse>
   /** Servidor salvo/removido, rodada de conexão terminou ou MCP desligou — releia a lista. */
   onMcpServersChanged: (callback: () => void) => () => void
+  /** Skills da pasta do usuário (inclusive as inválidas, com o motivo) e prompts dos servidores MCP. */
+  getSkills: () => Promise<SkillsListResponse>
+  openSkillsDir: () => Promise<SkillsOpenDirResponse>
+  /** Lê o `mika-extension.json` de um repositório do GitHub, fixado no commit atual. */
+  inspectExtension: (payload: { source: string }) => Promise<ExtensionsInspectResponse>
+  /** Instala as contribuições escolhidas do MESMO commit que `inspectExtension` mostrou. */
+  installExtension: (payload: {
+    source: string
+    sha: string
+    contributions: string[]
+  }) => Promise<ExtensionsInstallResponse>
+  getExtensions: () => Promise<ExtensionsListResponse>
+  removeExtension: (payload: { id: string }) => Promise<ExtensionsRemoveResponse>
 }

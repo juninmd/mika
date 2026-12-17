@@ -1,0 +1,34 @@
+{
+  "neural-glass": {
+    "bg": "#1a1f28",
+    "text": "#c8cfda"
+  },
+  "graphite": {
+    "bg": "#1c1c1e",
+    "text": "#cfcfd2"
+  },
+  "lilac": {
+    "bg": "#1d1a24",
+    "text": "#d0cadb"
+  },
+  "midnight-galaxy": {
+    "bg": "#191b25",
+    "text": "#cbcfde"
+  },
+  "ocean-deep": {
+    "bg": "#162024",
+    "text": "#c6d4d7"
+  },
+  "aurora": {
+    "bg": "#181e21",
+    "text": "#c9d4d1"
+  },
+  "light": {
+    "bg": "#f2f1ed",
+    "text": "#34363b"
+  },
+  "sakura": {
+    "bg": "#f6efef",
+    "text": "#3e3135"
+  }
+}

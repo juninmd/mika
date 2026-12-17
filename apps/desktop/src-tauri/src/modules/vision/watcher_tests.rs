@@ -277,7 +277,7 @@ fn parse_people_drops_entries_with_a_blank_or_missing_name() {
         { "confidence": "high" },
         { "name": "Rosalind Vermeer", "confidence": "high" },
     ])));
-    assert_eq!(people, vec![DetectedPerson { name: "Rosalind Vermeer".into(), kind: None, confidence: Some("high".into()) }]);
+    assert_eq!(people, vec![DetectedPerson { name: "Rosalind Vermeer".into(), kind: None, confidence: Some("high".into()), face: None }]);
 }
 
 #[test]
@@ -320,7 +320,7 @@ fn observation_payload_carries_is_funny_and_omits_people_when_none_detected() {
 fn observation_payload_carries_the_detected_people() {
     let signal = GameSignal {
         is_funny: true,
-        people: vec![DetectedPerson { name: "Ada".into(), kind: Some("real_person".into()), confidence: Some("high".into()) }],
+        people: vec![DetectedPerson { name: "Ada".into(), kind: Some("real_person".into()), confidence: Some("high".into()), face: None }],
         ..GameSignal::default()
     };
     let payload = observation_payload("comentário", 1, &signal, None);
@@ -340,15 +340,33 @@ fn temp_catalog_store() -> (CatalogStore, std::path::PathBuf) {
     (store, path)
 }
 
+/// O rosto que o modelo marcou na tela vira a foto da ficha: antes, o card do catálogo só mostrava o
+/// ícone do tipo para quem a Mika viu (nenhum `imageUrl` saía da visão).
+#[test]
+fn a_character_seen_with_a_face_box_gets_that_face_as_catalog_photo() {
+    let (store, path) = temp_catalog_store();
+    let screen = crate::images::jpeg_data_url(&image::RgbImage::from_pixel(800, 600, image::Rgb([200, 40, 40])), 90).unwrap();
+    let raw = r#"Jill na tela.
+GAME_SIGNAL: {"isLikelyGame":true,"people":[{"name":"Jill Valentine","type":"fictional_character","confidence":"high","face":{"image":0,"box":[400,200,550,450]}}]}"#;
+    let (comment, signal) = split_game_signal(raw);
+    upsert_detected_people(&store, &signal.people, &comment, &[screen], 1000);
+
+    let jill = store.find_by_alias("Jill Valentine").unwrap();
+    let url = jill.image_url.expect("o rosto virou a foto");
+    assert!(url.starts_with("mika-face:face-"), "{url}");
+    store.delete(&jill.id).unwrap();
+    let _ = std::fs::remove_file(path);
+}
+
 #[test]
 fn upsert_detected_people_excludes_low_confidence_and_blank_names() {
     let (store, path) = temp_catalog_store();
     let people = vec![
-        DetectedPerson { name: "Blurry Person".into(), kind: None, confidence: Some("low".into()) },
-        DetectedPerson { name: "   ".into(), kind: None, confidence: Some("high".into()) },
-        DetectedPerson { name: "Solid Snake".into(), kind: Some("fictional_character".into()), confidence: Some("high".into()) },
+        DetectedPerson { name: "Blurry Person".into(), kind: None, confidence: Some("low".into()), face: None },
+        DetectedPerson { name: "   ".into(), kind: None, confidence: Some("high".into()), face: None },
+        DetectedPerson { name: "Solid Snake".into(), kind: Some("fictional_character".into()), confidence: Some("high".into()), face: None },
     ];
-    upsert_detected_people(&store, &people, "análise", 1000);
+    upsert_detected_people(&store, &people, "análise", &[], 1000);
     let listed = store.list(None, None, 100);
     assert_eq!(listed.len(), 1, "só a pessoa de confiança não-baixa e nome não-vazio devia entrar: {listed:?}");
     assert_eq!(listed[0].primary_name, "Solid Snake");
@@ -359,11 +377,11 @@ fn upsert_detected_people_excludes_low_confidence_and_blank_names() {
 fn upsert_detected_people_calls_upsert_once_per_distinct_name() {
     let (store, path) = temp_catalog_store();
     let people = vec![
-        DetectedPerson { name: "Hideo Kojima".into(), kind: Some("author".into()), confidence: Some("high".into()) },
-        DetectedPerson { name: "Hideo Kojima".into(), kind: Some("author".into()), confidence: Some("high".into()) },
-        DetectedPerson { name: "hideo kojima".into(), kind: Some("author".into()), confidence: Some("high".into()) },
+        DetectedPerson { name: "Hideo Kojima".into(), kind: Some("author".into()), confidence: Some("high".into()), face: None },
+        DetectedPerson { name: "Hideo Kojima".into(), kind: Some("author".into()), confidence: Some("high".into()), face: None },
+        DetectedPerson { name: "hideo kojima".into(), kind: Some("author".into()), confidence: Some("high".into()), face: None },
     ];
-    upsert_detected_people(&store, &people, "análise", 1000);
+    upsert_detected_people(&store, &people, "análise", &[], 1000);
     let listed = store.list(None, None, 100);
     assert_eq!(listed.len(), 1, "nomes duplicados no mesmo tick não deviam virar pessoas duplicadas: {listed:?}");
     assert_eq!(listed[0].mention_count, 1, "um upsert só, não um por entrada repetida: {listed:?}");
@@ -379,6 +397,7 @@ fn vision_never_catalogs_a_private_individual_and_needs_high_confidence_for_publ
         name: name.into(),
         kind: kind.map(str::to_string),
         confidence: Some(confidence.into()),
+        face: None,
     };
     let people = vec![
         person("Maria da Silva", Some("real_person"), "high"),
@@ -388,7 +407,7 @@ fn vision_never_catalogs_a_private_individual_and_needs_high_confidence_for_publ
         person("Felix Kjellberg", Some("streamer"), "high"),
         person("Lara Croft", Some("fictional_character"), "medium"),
     ];
-    upsert_detected_people(&store, &people, "análise", 1000);
+    upsert_detected_people(&store, &people, "análise", &[], 1000);
     let mut names: Vec<String> = store.list(None, None, 100).into_iter().map(|p| p.primary_name).collect();
     names.sort();
     assert_eq!(names, ["Felix Kjellberg", "Lara Croft"], "{names:?}");
@@ -442,30 +461,30 @@ fn the_tick_prompt_tells_the_model_the_screen_is_data_and_what_newfacts_may_hold
     assert!(DEFAULT_TICK_PROMPT.contains("what the user is doing, watching, playing or listening to"));
 }
 
-// -- read_tick_config: defaults quando a chave está ausente --------------------------------------
+// -- read_tick_config: captureQuality é FLOAT no schema ------------------------------------------
+
+/// Diretório isolado por teste (mesmo padrão de `privacy.rs`).
+struct TempDir(std::path::PathBuf);
+
+impl TempDir {
+    fn new() -> Self {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        static COUNTER: AtomicU32 = AtomicU32::new(0);
+        let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!("mika-vision-watcher-test-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 #[test]
 fn read_tick_config_uses_the_same_defaults_as_the_ts_schema() {
-    use std::path::PathBuf;
-
-    struct TempDir(PathBuf);
-    impl TempDir {
-        fn new() -> Self {
-            use std::sync::atomic::{AtomicU32, Ordering};
-            static COUNTER: AtomicU32 = AtomicU32::new(0);
-            let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let path =
-                std::env::temp_dir().join(format!("mika-vision-watcher-test-{}-{unique}", std::process::id()));
-            std::fs::create_dir_all(&path).unwrap();
-            Self(path)
-        }
-    }
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-
     let dir = TempDir::new();
     let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
     let cfg = read_tick_config(&store);
@@ -482,6 +501,26 @@ fn read_tick_config_uses_the_same_defaults_as_the_ts_schema() {
     assert_eq!(cfg.analysis_mode, DEFAULT_ANALYSIS_MODE);
     assert!(!cfg.visual_diary_enabled);
     assert_eq!(cfg.visual_diary_interval_cycles, 10);
+}
+
+/// `vision.captureQuality` é `float_range` no schema e o renderer grava `62.5`. Lendo com
+/// `as_u64()` o tick recebia `None` e usava o 80 fixo — o valor do usuário sumia sem erro. Este
+/// teste fixa o caminho REAL que `run_tick` usa, e não só o helper de leitura.
+#[test]
+fn read_tick_config_honors_a_fractional_capture_quality() {
+    let dir = TempDir::new();
+    let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
+    store.set("vision.captureQuality", json!(62.5)).unwrap();
+    assert_eq!(read_tick_config(&store).quality, 63);
+}
+
+/// Mesma regra para o valor integral escrito como float: `80.0` também não é `as_u64()`.
+#[test]
+fn read_tick_config_honors_an_integral_capture_quality_written_as_a_float() {
+    let dir = TempDir::new();
+    let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
+    store.set("vision.captureQuality", json!(80.0)).unwrap();
+    assert_eq!(read_tick_config(&store).quality, 80);
 }
 
 // -- active_interval_ms --------------------------------------------------------------------------

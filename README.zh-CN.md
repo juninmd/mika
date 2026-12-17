@@ -422,7 +422,6 @@ pnpm lint && pnpm gates && pnpm typecheck && pnpm test:unit && pnpm build && pnp
 | `check:prompt-files`               | 每个 `loadPrompt('x')` 都有 `x.md`，且每个 `prompts/` 文件夹都进入了打包产物吗？                                                                                |
 | `test:rust` › `tool_coverage_gate` | LLM 目录中没有测试调用过的工具？                                                                                                                                 |
 | `check:test-reach`                 | 单元测试套件覆盖的文件比以前更少了吗？                                                                                                                          |
-| `check:homologation-freshness`     | 已存的同等性验证属于今日的产物吗？有没有从未验证过的模块？                                                                                                       |
 | `check:settings-nav`               | 侧栏没有任何分区能到达的设置标签？                                                                                                                              |
 | `check:ui-controls`                | 设计系统之外的原始表单控件？                                                                                                                                    |
 | `check:dead-ui`                    | 没人导入的 React 界面组件？                                                                                                                                     |

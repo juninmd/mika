@@ -1,4 +1,3 @@
-import { toDisplayError } from '@mika/sdk-ui'
 import { ConfirmButton } from '@mika/sdk-ui/settings'
 import { Trash2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
@@ -6,7 +5,6 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
 import { rendererLog } from '../lib/renderer-logger'
-import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
 import { ActionBtn, ChatHistoryExportMenu, HistoryScrollContent, type Message } from './chat-history-components'
 import { downloadBlob, historyToMarkdown } from './chat-history-panel-utils'
@@ -18,7 +16,7 @@ import { useHistoryAutoScroll, useHistoryEscape } from './use-chat-history-scrol
 type ChatHistoryPanelProps = {
   messages: Message[]
   onClose: () => void
-  onClear: () => void
+  onClear: () => Promise<boolean>
   onRegenerateLast?: () => void
 }
 
@@ -76,7 +74,7 @@ export function ChatHistoryPanel({
     <>
       <button
         type="button"
-        className="fixed inset-0 z-40 cursor-default border-0 bg-surface-raise/20 p-0 backdrop-blur-[1px] transition-opacity animate-in fade-in duration-300"
+        className="fixed inset-0 z-40 cursor-default border-0 bg-surface-raise/20 p-0 transition-opacity animate-in fade-in duration-300"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
         onClick={onClose}
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
@@ -88,7 +86,7 @@ export function ChatHistoryPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="chat-history-title"
-        className="fixed right-0 top-0 z-50 flex h-full w-[min(92vw,400px)] flex-col border-l border-border-subtle bg-bg-surface/90 backdrop-blur-[100px] rounded-l-[2rem] text-text-main shadow-[0_8px_32px_rgba(0,0,0,0.15)] transition-transform animate-in slide-in-from-right duration-300 ease-out"
+        className="fixed right-0 top-0 z-50 flex h-full w-[min(92vw,400px)] flex-col border-l border-border-subtle bg-bg-surface/90 backdrop-blur-xl rounded-l-[2rem] text-text-main shadow-[0_8px_32px_rgba(0,0,0,0.15)] transition-transform animate-in slide-in-from-right duration-300 ease-out"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
         onKeyDown={(e) => {
           // Swallowed here (React stops the native event at the root) so the shell's Escape binding does not
@@ -121,16 +119,17 @@ export function ChatHistoryPanel({
                 ariaLabel={t('shell.history.clearAria')}
                 icon={Trash2}
                 onConfirm={async () => {
-                  try {
-                    await getElectronApi().runtime.clearChatHistory()
-                    setHistory([])
-                    setSearch('')
-                    onClear()
-                    useUIStore.getState().addNotification('success', t('shell.history.cleared'))
-                  } catch (err) {
-                    rendererLog.error('[ChatHistory] clear failed', { error: err })
-                    useUIStore.getState().addNotification('error', toDisplayError(err, t('shell.history.clearFailed')))
+                  // Uma única chamada ao backend, pela dona (`doClearHistory`): ela só limpa a store
+                  // com `{ success: true }` e resolve `false` na recusa/erro. Limpar o painel local e
+                  // anunciar sucesso antes disso dessincronizava painel × store × backend.
+                  const cleared = await onClear().catch(() => false)
+                  if (!cleared) {
+                    useUIStore.getState().addNotification('error', t('shell.history.clearFailed'))
+                    return
                   }
+                  setHistory([])
+                  setSearch('')
+                  useUIStore.getState().addNotification('success', t('shell.history.cleared'))
                 }}
               />
             )}

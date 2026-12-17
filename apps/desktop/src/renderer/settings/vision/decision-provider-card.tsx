@@ -69,7 +69,7 @@ export function DecisionProviderCard({
               value={model}
               configPath="vision.decisionModel"
               onSave={onSave}
-              capability="vision"
+              capability="decision"
             />
           ) : (
             <div className="space-y-2">

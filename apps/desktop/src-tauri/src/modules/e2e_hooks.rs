@@ -222,11 +222,13 @@ fn handle_add_brain_goal(app: &AppHandle, payload: &Value) -> Result<Value, Stri
 /// MESMO formato que `vision::watcher::DEFAULT_TICK_PROMPT` pede). Existe porque o auto-upsert vive
 /// dentro do tick do watcher, não no barramento: publicar `vision:screen-observation` direto via
 /// `publish-event` (acima) NUNCA aciona o auto-upsert — só este gancho passa pelo parse de verdade.
+/// `payload.images` (data URLs, opcional) faz o papel das imagens que o modelo viu (recorte de rosto).
 /// Devolve o payload publicado, para a spec conferir sem precisar assinar o barramento.
 fn handle_vision_ingest(app: &AppHandle, payload: &Value) -> Result<Value, String> {
     let raw = payload["raw"].as_str().ok_or("raw ausente")?;
+    let images: Vec<String> = payload["images"].as_array().map(|list| list.iter().filter_map(|v| v.as_str().map(str::to_string)).collect()).unwrap_or_default();
     let store = crate::state::config_store(app)?;
-    Ok(crate::modules::vision::ingest_analysis_for_e2e(app, &store, bus(), raw))
+    Ok(crate::modules::vision::ingest_analysis_for_e2e(app, &store, bus(), raw, &images))
 }
 
 /// Lê de volta pelo mesmo `MemoryStore` — prova que a escrita chegou ao disco sem depender de um

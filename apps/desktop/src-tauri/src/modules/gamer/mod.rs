@@ -110,6 +110,8 @@ pub mod known_games;
 /// que ele conserta (teste que passa ou falha conforme Ollama esteja rodando na máquina).
 #[cfg(test)]
 mod llm_dead_port;
+#[cfg(test)]
+mod minigame_csp_tests;
 pub mod minigame_jokenpo;
 pub mod minigame_pong;
 pub mod minigame_pong_script;
@@ -136,6 +138,7 @@ pub mod steam_top_games;
 pub mod test_support;
 pub mod truco_deck;
 pub mod truco_round;
+pub mod truco_taunts;
 pub mod vdf;
 
 use crate::config::store::ConfigStore;

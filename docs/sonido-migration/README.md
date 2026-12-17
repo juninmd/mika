@@ -24,8 +24,11 @@ os 50+ usos de `StatusPill`, 23 de `ConfirmButton`, 15 de `StatTile`, 11 de `Emp
 `data-theme` nunca teve consumidor no CSS do mika; agora é a chave de tema do Sonido, gravada em
 `apply-theme.ts`: `light`/`sakura → light`, `aurora → aurora`, todo o resto → `dark`. O tema antigo
 continua em `data-mika-theme`, e a paleta do app segue nos tokens inline (`--bg`, `--accent`, …).
-O CSS do Sonido (o `styles.css` do pacote) entra uma vez em `renderer/src/main.tsx`, antes de
-`styles.css`, para que a base do app (Tailwind + fontes empacotadas) tenha a última palavra.
+O CSS do Sonido entra uma vez em `renderer/src/main.tsx`, antes de `styles.css`, para que a base do
+app (Tailwind + fontes empacotadas) tenha a última palavra. Só entram as folhas usadas: a `base` do pacote
+(tokens, temas, base e motion) e a de cada componente que o `sdk-ui` renderiza (`Badge`, `EmptyState`,
+`ConfirmButton`). O `styles.css` inteiro tinha ~450 KB para ~250 componentes. Componente novo do Sonido
+no `sdk-ui` precisa da sua folha `<Nome>.css` em `main.tsx`; o teste `sonido-stylesheets.test.ts` cobra isso.
 
 ## O que ficou de fora
 

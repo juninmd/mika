@@ -20,16 +20,6 @@ export const enUS: WizardCopy = {
     asleep: 'She is still asleep — give her a brain in the next step and she wakes up.',
     awake: 'She is awake and following every choice you make.',
     thinking: 'Mika is thinking…',
-    stepHints: {
-      avatar: 'Skin step: pick the body that will show up on your desktop.',
-      llm: 'Brain step: without a model she can neither think nor reply.',
-      tts: 'Voice step: tap “Hear voice” to listen before you decide.',
-      stt: 'Listening step: pick who understands your voice — the microphone itself switches on at the privacy step.',
-      embedding: 'Memory step: decides what she keeps between conversations.',
-      privacy: 'Senses step: screen and microphone only turn on with your permission.',
-      identity: 'About you: the name she will use when talking to you.',
-      done: 'Last step: test your microphone and check the shortcuts before entering.',
-    },
   },
   language: {
     step: 'Step 1 of 8',

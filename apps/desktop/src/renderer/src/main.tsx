@@ -3,7 +3,15 @@ import './lib/expose-plugin-globals'
 import './layer-order.css'
 // Tokens, base and component CSS come first: `./styles.css` (Tailwind + the app's theme tokens)
 // is imported later and keeps the last word on body/typography.
-import '@juninmd/sonido/styles.css'
+// Only the Sonido sheets the app renders: `base.css` (tokens, themes, base and motion layers) plus
+// the three components wrapped in `@mika/sdk-ui` (StatusPill → Badge, EmptyState, ConfirmButton,
+// whose sheet already carries Button and Spinner). The full `styles.css` is ~450 KB of CSS for
+// ~250 components and was ~80% of the stylesheet every window parsed on boot. A new Sonido
+// component in `sdk-ui` needs its `css/<Name>.css` added here.
+import '@juninmd/sonido/css/base.css'
+import '@juninmd/sonido/css/Badge.css'
+import '@juninmd/sonido/css/EmptyState.css'
+import '@juninmd/sonido/css/ConfirmButton.css'
 import { MotionConfig } from 'framer-motion'
 import React, { lazy, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'

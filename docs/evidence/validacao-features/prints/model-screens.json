@@ -1,0 +1,5 @@
+{
+  "visionModel": "qwen/qwen3-vl-8b-instruct",
+  "decisionModel": "liquid/lfm2-vl-3b",
+  "ttsActiveVoice": "F3"
+}

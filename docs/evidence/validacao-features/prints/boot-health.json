@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "capabilities": {
+    "canLearn": true,
+    "canListenAudio": true,
+    "canSeeScreen": false,
+    "canSpeak": true,
+    "canUseTerminal": true,
+    "hasLLM": true,
+    "plugins": 15
+  }
+}

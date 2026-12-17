@@ -109,7 +109,7 @@ export function PromptCard({ prompt, onSave, onReset }: PromptCardProps) {
               <button
                 type="button"
                 onClick={() => setShowDefault((v) => !v)}
-                className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption text-text-muted transition-colors hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+                className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption text-text-muted transition-colors hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 {showDefault ? t('settings.prompts.viewDefaultClose') : t('settings.prompts.viewDefault')}
               </button>
@@ -124,7 +124,7 @@ export function PromptCard({ prompt, onSave, onReset }: PromptCardProps) {
                 type="button"
                 onClick={handleSave}
                 disabled={!dirty || saving}
-                className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded border border-accent-rim bg-accent-soft px-2.5 py-1.5 text-caption font-medium text-accent transition-colors hover:bg-accent-soft/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus disabled:opacity-50"
+                className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-accent-rim bg-accent-soft px-2.5 py-1.5 text-caption font-medium text-accent transition-colors hover:bg-accent-soft/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
               >
                 <Save size={11} aria-hidden="true" />
                 {t('settings.prompts.save')}

@@ -111,6 +111,10 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       setExpression(payload.expression, payload.intensity)
     })
 
+    const unsubExternal = eAPI.runtime.onExternalUserMessage?.(({ content }) =>
+      setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'user', content, timestamp: Date.now() }]),
+    )
+
     const unsubMsg = eAPI.runtime.onAssistantMessage(({ content, timestamp, usage }) => {
       aggregator.flush()
       // Replies that never streamed (or streamed only a partial tag) still get their pose.
@@ -186,6 +190,7 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       unsubChunk,
       unsubExpr,
       unsubMsg,
+      unsubExternal,
       unsubToolCall,
       unsubToolResult,
       unsubThinkingStart,

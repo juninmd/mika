@@ -1,5 +1,6 @@
+import { t } from '@mika/sdk/i18n'
 import { describe, expect, it } from 'vitest'
-import { isFatalSpeechError, speechErrorMessageKey } from '../shell-commands'
+import { isFatalSpeechError, speechErrorMessageKey, speechErrorNotice } from '../shell-commands'
 import { describeMicOpenFailure } from '../speech-recognition-browser'
 
 // `getUserMedia` rejects with a DOMException whose human `message` ("Permission denied") used to be what
@@ -60,5 +61,16 @@ describe('speechErrorMessageKey → localized toast per failure class', () => {
 
   it('unknown codes have no dedicated message (the caller appends the raw detail)', () => {
     expect(speechErrorMessageKey('decoder exploded')).toBeUndefined()
+  })
+})
+
+describe('speechErrorNotice → what the error toast says', () => {
+  it('a turn refused because the user paused mic and screen is not a failure: no toast', () => {
+    expect(speechErrorNotice('mic paused')).toBeNull()
+  })
+
+  it('known codes use their message and unknown ones keep the raw detail', () => {
+    expect(speechErrorNotice('not-allowed')).toBe(t('shell.composer.micDenied'))
+    expect(speechErrorNotice('decoder exploded')).toBe(`${t('shell.composer.micError')} decoder exploded`)
   })
 })

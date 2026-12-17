@@ -1,14 +1,11 @@
-//! `startTrucoRound` — porte de `handlers/truco-engine.ts` + `handlers/truco-game.ts::trucoPayload`.
-//! Só o SORTEIO inicial (vira, mãos, manilha): `playTurn` continua exclusivamente client-side
-//! (`renderer/widgets/TrucoBoard.tsx`) tanto no TS quanto aqui — nenhum dos dois lados chama
-//! `playTurn` do processo principal, então não há gap ao deixá-lo de fora deste porte.
+//! `startTrucoRound` ÔÇö porte de `handlers/truco-engine.ts` + `handlers/truco-game.ts::trucoPayload`.
+//! S├│ o SORTEIO inicial (vira, m├úos, manilha): `playTurn` continua exclusivamente client-side
+//! (`renderer/widgets/TrucoBoard.tsx`) tanto no TS quanto aqui ÔÇö nenhum dos dois lados chama
+//! `playTurn` do processo principal, ent├úo n├úo h├í gap ao deix├í-lo de fora deste porte.
 //!
-//! **Zoeira da Mika (`taunts`) sempre vazia.** `generateTrucoTaunts` (`handlers/truco-taunts.ts`)
-//! chama `generateText` contra `ILLMFactory` e já cai para `EMPTY_TAUNTS` se a chamada falhar ou
-//! estourar o timeout de 3s — o MESMO fallback que este porte sempre toma, porque não há cliente de
-//! LLM alcançável a partir de `modules/gamer/` hoje (mesma lacuna documentada em `session_memory.rs`
-//! para `buildSummary`). `tauntsUnavailable: true` é honesto com o estado real, não uma simulação de
-//! resposta de LLM.
+//! **Zoeira da Mika (`taunts`) chega depois.** O sorteio sai vazio e com `tauntsUnavailable: true`
+//! para a mesa abrir na hora; o renderer pede as falas ├á RPC `mini-game:truco-taunts`
+//! ([`super::truco_taunts`], LLM) e s├│ ent├úo as liga.
 
 use rand::seq::SliceRandom;
 use serde::Serialize;
@@ -34,14 +31,16 @@ pub struct TrucoScore {
     pub mika: i32,
 }
 
-/// `bazas` fica sempre vazio aqui: só é populado por `playTurn`, que não é chamado deste lado (ver o
-/// cabeçalho do arquivo) — o tipo `Vec<serde_json::Value>` evita declarar `BazaRecord` sem nenhum
+/// `bazas` fica sempre vazio aqui: s├│ ├® populado por `playTurn`, que n├úo ├® chamado deste lado (ver o
+/// cabe├ºalho do arquivo) ÔÇö o tipo `Vec<serde_json::Value>` evita declarar `BazaRecord` sem nenhum
 /// produtor.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TrucoGameState {
     pub user_hand: Vec<TrucoCard>,
     pub mika_hand: Vec<TrucoCard>,
+    /// Sempre paulista: o sorteio do backend usa vira; o mineiro ├® escolhido e sorteado no renderer.
+    pub variant: String,
     pub vira: TrucoCard,
     pub manilha_rank: String,
     pub score: TrucoScore,
@@ -60,16 +59,16 @@ pub struct TrucoGameState {
     pub turn: String,
 }
 
-/// Porte de `startTrucoRound(score = { user: 0, mika: 0 }, EMPTY_TAUNTS, true)` — a chamada de
+/// Porte de `startTrucoRound(score = { user: 0, mika: 0 }, EMPTY_TAUNTS, true)` ÔÇö a chamada de
 /// `trucoPayload` sempre passa placar zerado para uma partida nova.
 pub fn start_truco_round() -> TrucoGameState {
     let mut deck = create_deck("4");
     deck.shuffle(&mut rand::rng());
-    let vira = deck.pop().expect("baralho de truco recém-criado tem 40 cartas");
+    let vira = deck.pop().expect("baralho de truco rec├®m-criado tem 40 cartas");
     let manilha_rank = get_manilha_rank(&vira.rank);
 
-    // Recomputa power/isManilha nas 39 cartas restantes contra a manilha REAL — mesma correção que
-    // `truco-engine.ts` já documenta (a vira já saiu via `pop()`, então não pode reentrar nas mãos).
+    // Recomputa power/isManilha nas 39 cartas restantes contra a manilha REAL ÔÇö mesma corre├º├úo que
+    // `truco-engine.ts` j├í documenta (a vira j├í saiu via `pop()`, ent├úo n├úo pode reentrar nas m├úos).
     let remaining: Vec<TrucoCard> = deck
         .into_iter()
         .map(|card| {
@@ -84,6 +83,7 @@ pub fn start_truco_round() -> TrucoGameState {
     TrucoGameState {
         user_hand,
         mika_hand,
+        variant: "paulista".into(),
         vira,
         manilha_rank,
         score: TrucoScore { user: 0, mika: 0 },
@@ -117,7 +117,7 @@ mod tests {
             state.user_hand.iter().chain(state.mika_hand.iter()).map(|c| c.id.as_str()).collect();
         ids.push(state.vira.id.as_str());
         let unique: std::collections::HashSet<&str> = ids.iter().copied().collect();
-        assert_eq!(unique.len(), 7, "vira e as 6 cartas das mãos devem ser todas distintas");
+        assert_eq!(unique.len(), 7, "vira e as 6 cartas das m├úos devem ser todas distintas");
     }
 
     #[test]
@@ -136,6 +136,7 @@ mod tests {
         assert_eq!(state.score.user, 0);
         assert_eq!(state.score.mika, 0);
         assert_eq!(state.turn, "user");
+        assert_eq!(state.variant, "paulista");
         assert_eq!(state.dealer, "mika");
         assert_eq!(state.leader, "user");
         assert_eq!(state.hand_number, 1);

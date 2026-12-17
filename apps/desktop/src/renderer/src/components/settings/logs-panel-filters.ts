@@ -39,6 +39,23 @@ type LogFilters = {
 
 const LEVEL_RANK: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 }
 
+/** Shared, immutable index for "no query": reading it is a miss, which `matchesFilters` never does anyway. */
+const EMPTY_SEARCH_INDEX = new Map<number, string>()
+
+/**
+ * Lowercased `msg + scope + meta` per line, for a case-insensitive substring search. `logs` changes on
+ * every flush while the app logs, so it is only worth building when a query actually reads it.
+ */
+export function buildSearchIndex(logs: StampedLog[], hasQuery: boolean): Map<number, string> {
+  if (!hasQuery) return EMPTY_SEARCH_INDEX
+  const map = new Map<number, string>()
+  for (const { seq, item } of logs) {
+    const meta = item.meta ? JSON.stringify(item.meta).toLowerCase() : ''
+    map.set(seq, `${item.msg.toLowerCase()} ${item.scope.toLowerCase()} ${meta}`)
+  }
+  return map
+}
+
 export function matchesFilters({ seq, item }: StampedLog, filters: LogFilters): boolean {
   if (filters.audienceFilter !== 'all' && (item.audience ?? 'ai') !== filters.audienceFilter) return false
   if (filters.traceFilter && item.traceId !== filters.traceFilter) return false

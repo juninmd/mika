@@ -23,7 +23,7 @@ export function ModulesToolbar({ bulkSaving, bulkTogglePlan, search, setSearch, 
           disabled={bulkSaving || bulkTogglePlan.paths.length === 0}
           aria-busy={bulkSaving}
           title={t('settings.modules.toolbar.enableAllTitle').replace('{{count}}', String(bulkTogglePlan.paths.length))}
-          className="inline-flex min-h-8 items-center rounded border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption font-semibold text-text-main transition-colors hover:border-border-strong hover:bg-surface-raise-strong disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="inline-flex min-h-8 items-center rounded-lg border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption font-semibold text-text-main transition-colors hover:border-border-strong hover:bg-surface-raise-strong disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           {t('settings.modules.toolbar.enableAll').replace('{{count}}', String(bulkTogglePlan.paths.length))}
         </button>
@@ -54,7 +54,7 @@ export function ModulesToolbar({ bulkSaving, bulkTogglePlan, search, setSearch, 
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label={t('settings.modelPicker.clearSearchAriaLabel')}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-raise text-text-subtle hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-raise text-text-subtle hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <XIcon className="size-3.5" aria-hidden="true" />
               </button>

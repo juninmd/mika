@@ -33,6 +33,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   TokenUsageReset: 'mika:token-usage-reset',
   RendererLog: 'mika:renderer-log',
   GetPowerState: 'mika:get-power-state',
+  GetMemoryUsage: 'mika:get-memory-usage',
   WizardPrepareAsset: 'mika:wizard-prepare-asset',
   WizardReact: 'mika:wizard-react',
   McpServersList: 'mika:mcp-servers-list',
@@ -40,6 +41,17 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpServerRemove: 'mika:mcp-server-remove',
   McpServerTest: 'mika:mcp-server-test',
   McpOpenConfigDir: 'mika:mcp-open-config-dir',
+  McpOAuth: 'mika:mcp-oauth',
+  ScreenAsk: 'mika:screen-ask',
+  Integrations: 'mika:integrations',
+  SkillsList: 'mika:skills-list',
+  SkillsOpenDir: 'mika:skills-open-dir',
+  SkillsLearn: 'mika:skills-learn',
+  UserThemes: 'mika:user-themes',
+  ExtensionsInspect: 'mika:extensions-inspect',
+  ExtensionsInstall: 'mika:extensions-install',
+  ExtensionsList: 'mika:extensions-list',
+  ExtensionsRemove: 'mika:extensions-remove',
 } as const
 
 export const DESKTOP_EVENT_CHANNELS = {
@@ -60,6 +72,11 @@ export const DESKTOP_EVENT_CHANNELS = {
   ChatThinkingStart: 'mika:event:chat:thinking-start',
   ChatThinkingStop: 'mika:event:chat:thinking-stop',
   McpServersChanged: 'mika:event:mcp:servers-changed',
+  UserThemesChanged: 'mika:event:user-themes-changed',
+  ChatPromptSuggestion: 'mika:event:chat:prompt-suggestion',
+  SkillSuggestion: 'mika:event:skills:suggestion',
+  ScreenAskOpen: 'mika:event:screen-ask:open',
+  ChatExternalMessage: 'mika:event:chat:external-message',
 } as const
 
 export const DESKTOP_SHELL_CHANNELS = {
@@ -79,6 +96,7 @@ export const DESKTOP_SHELL_CHANNELS = {
   OpenExternal: 'open-external',
   RevealPath: 'reveal-path',
   ImportAvatarModel: 'import-avatar-model',
+  ImportCharacterCard: 'import-character-card',
   AppQuit: 'app-quit',
 } as const
 

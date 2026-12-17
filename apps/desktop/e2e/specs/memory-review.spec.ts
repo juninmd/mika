@@ -49,7 +49,7 @@ test('facts learned this week are reviewed, fixed and accepted on the Memória s
   const reviewedAt = await api.evaluate(async (r) => (await r.getSettingsConfig()).config.memory?.reviewedAt ?? 0)
   expect(reviewedAt, 'accepting records when the review happened').toBeGreaterThan(0)
   // Accepted, not deleted: the fact stays in the regular list.
-  await expect(settings.getByText('gosta de café sem açúcar')).toBeVisible()
+  await expect(settings.locator('p', { hasText: 'gosta de café sem açúcar' }).first()).toBeVisible()
 
   writeArtifact('memory-review', { reviewedAtRecorded: reviewedAt > 0, keptFact: 'gosta de café sem açúcar', deletedFact: 'mora em Marte' })
 })

@@ -6,6 +6,7 @@ import { highlightText } from '../lib/highlight-text'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
+import { ChatHistoryTools } from './chat-history-tools'
 import type { ChatHistoryMessage } from './chat-history-utils'
 import { FencedText } from './FencedText'
 import { SparkIcon } from './Icons'
@@ -156,7 +157,7 @@ export const MessageBubble = memo(function MessageBubble({
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 100px' }}
     >
       <div
-        className={`group relative px-4 py-3 transition-[transform,box-shadow] duration-150 ease-out backdrop-blur-md hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none ${meta.style}`}
+        className={`group relative px-4 py-3 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none ${meta.style}`}
       >
         <div className="mb-1.5 flex items-center gap-2 text-micro font-bold text-text-muted">
           {!isUser && !isSystem && <SparkIcon className="h-3 w-3 text-accent" aria-hidden="true" />}
@@ -183,6 +184,7 @@ export const MessageBubble = memo(function MessageBubble({
         <div className={`text-[13px] leading-relaxed whitespace-pre-wrap ${meta.textClass}`}>
           <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
         </div>
+        {isAssistant && message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
         <div
           className="mt-2 text-caption tabular-nums tracking-tight text-text-muted/80 font-medium"
           title={new Date(message.timestamp).toLocaleString(locale)}

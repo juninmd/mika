@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
+use uuid::Uuid;
 
 use super::history::ChatMessage;
 use super::history_store::HistoryStore;
@@ -96,6 +97,7 @@ struct IpcTurnObserver {
     app: AppHandle,
     window_label: String,
     user_content: String,
+    tools: super::turn_tools::TurnTools,
 }
 
 /// Núcleo puro do mapeamento — sem `AppHandle`, testável sem um app Tauri de verdade (este crate
@@ -126,11 +128,29 @@ pub(super) fn turn_event_bus(event: &turn::TurnEvent, user_content: &str) -> Opt
 }
 impl turn::TurnObserver for IpcTurnObserver {
     fn emit(&self, event: turn::TurnEvent) {
+        self.tools.observe(&event);
         if let Some((key, payload)) = turn_event_bus(&event, &self.user_content) {
             bus().publish(key, payload);
         }
         let (channel, payload) = turn_event_ipc(event, &self.user_content);
         let _ = self.app.emit_to(self.window_label.as_str(), channel, payload);
+    }
+}
+
+/// `llm.historyContextShare` (%) da janela de contexto do modelo é o teto do histórico cru: com
+/// mensagens longas, o corte por contagem (`historyLimit`) sozinho estourava a janela. O que não
+/// couber vai para o resumo rolante, que recebe este mesmo limite. Janela desconhecida: só a contagem.
+async fn budget_history_limit(history: &HistoryStore, store: &ConfigStore, provider: &str, model: &str, limit: usize) -> usize {
+    let share = store.get("llm.historyContextShare").and_then(|v| v.as_u64()).unwrap_or(40).clamp(10, 80) as usize;
+    let Some(window) = crate::modules::llm::model_profile::effective_context_window(store, provider, model).await.filter(|w| *w > 0) else {
+        return limit;
+    };
+    match history.budgeted_limit(limit, window as usize * share / 100) {
+        Ok(fitted) => fitted.max(1),
+        Err(error) => {
+            log::warn!("mika: orçamento do histórico indisponível, usando só historyLimit: {error}");
+            limit
+        }
     }
 }
 
@@ -189,6 +209,14 @@ async fn persist_turn(history: &Arc<HistoryStore>, epoch: u64, messages: Vec<Cha
 
 pub(super) fn now_millis() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// Id único de uma mensagem do turno gravada no histórico. O antigo `format!("turn-{}", now_millis())`
+/// colidia entre dois turnos no MESMO milissegundo (ou com o relógio andando para trás), e o
+/// `ON CONFLICT(id)` de `ChatDb::append` destruía a mensagem já gravada. UUID v4 não colide por
+/// construção; o prefixo só mantém o id legível — nada o interpreta.
+pub(super) fn message_id(prefix: &str) -> String {
+    format!("{prefix}-{}", Uuid::new_v4())
 }
 
 /// Espelha a checagem de `validateAttachments` de `chat/ipc.ts` só na medida do que este módulo
@@ -309,11 +337,12 @@ async fn run_chat_turn(
         return Ok(blocked_by_health_response(tool_count, &entry));
     }
 
-    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone() };
+    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone(), tools: Default::default() };
     // Histórico de turnos ANTERIORES de verdade, não mais `vec![]` — ver o cabeçalho de `mod.rs`.
     // `llm.historyLimit` (04-memory.md §"Curto prazo") corta para os mais recentes — ver o cabeçalho
     // de `HistoryStore::to_turn_history`.
     let history_limit = store.get("llm.historyLimit").and_then(|v| v.as_u64()).unwrap_or(20) as usize;
+    let history_limit = budget_history_limit(history, &store, &health_provider, &health_model, history_limit).await;
     // Geração ANTES do snapshot: um clear entre os dois só descarta o turno (conservador), nunca o inverso.
     let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
@@ -363,15 +392,22 @@ async fn run_chat_turn(
                 emit_provider_health(app, &provider_health::healthy_payload(&health_provider, &health_model));
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
-            let id = format!("turn-{}", now_millis());
-            persist_turn(history, turn_epoch, vec![
-                ChatMessage { id: format!("user-{}", now_millis()), role: "user".to_string(), content: message, timestamp_ms: now_millis() },
-                ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() },
-            ])
-            .await?;
+            let id = message_id("turn");
+            let mut turn_messages = vec![ChatMessage { id: message_id("user"), role: "user".to_string(), content: message, timestamp_ms: now_millis() }];
+            turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
+            turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
+            persist_turn(history, turn_epoch, turn_messages).await?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
             super::assistant_bridge::emit_to_renderer(app, &super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window));
             spawn_rolling_summary_if_overflowed(history, &store, history_limit);
+            if super::prompt_suggestion::enabled(&store) {
+                if let Ok(messages) = history.all() {
+                    super::prompt_suggestion::spawn(app.clone(), ctx.window_label.clone(), Arc::clone(store), messages);
+                }
+            }
+            if let Ok(messages) = history.all() {
+                crate::modules::skills::learning::consider(app.clone(), Arc::clone(store), messages);
+            }
             json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant" })
         }
         Err(err) => {
@@ -451,6 +487,23 @@ mod tests {
         assert_eq!(failure["toolCount"], json!(3));
         assert!(failure["content"].as_str().unwrap().contains("disco cheio"), "{failure}");
         assert_eq!(with_crisis_region(Err("disco cheio".to_string()), None, 3), Err("disco cheio".to_string()));
+    }
+
+    // -- message_id -------------------------------------------------------------------------------
+
+    /// Dois ids gerados colados no tempo (o antigo `format!("turn-{}", now_millis())` produzia o
+    /// MESMO valor dentro do mesmo milissegundo) têm de ser diferentes: era essa colisão que fazia
+    /// `ChatDb::append` substituir a mensagem já gravada em vez de gravá-la.
+    #[test]
+    fn message_ids_built_back_to_back_are_unique_and_carry_the_uuid() {
+        let first = message_id("turn");
+        let second = message_id("turn");
+
+        assert_ne!(first, second);
+        for id in [&first, &second] {
+            let uuid = id.strip_prefix("turn-").unwrap_or_else(|| panic!("prefixo perdido em {id}"));
+            assert!(Uuid::parse_str(uuid).is_ok(), "{id} não termina num UUID");
+        }
     }
 
     // -- turn_event_ipc ---------------------------------------------------------------------------

@@ -10,17 +10,11 @@ const BAR_TONE = {
   upcoming: 'bg-border-subtle',
 } as const
 
-const LABEL_TONE = {
-  completed: 'text-ok',
-  active: 'text-text-main',
-  upcoming: 'text-text-muted',
-} as const
-
 type StepState = keyof typeof BAR_TONE
 
 /** One segment of the progress bar: the bar fills as the step completes, the label names the step. */
 function StepSegment({ index, state, name }: { index: number; state: StepState; name: string }) {
-  const Icon = state === 'completed' ? CheckIcon : (STEP_ICONS[index] ?? CheckIcon)
+  const Icon = STEP_ICONS[index] ?? CheckIcon
   return (
     <>
       <span aria-hidden="true" className="relative block h-1 overflow-hidden rounded-full bg-border-subtle">
@@ -29,12 +23,12 @@ function StepSegment({ index, state, name }: { index: number; state: StepState; 
           style={{ transform: `scaleX(${state === 'upcoming' ? 0 : 1})` }}
         />
       </span>
+      {/* Only where she is: nine names at once read as a form, one name reads as a path. */}
       <span
-        className={`mt-1.5 flex min-w-0 items-center gap-1 text-micro font-semibold transition-colors duration-300 ${LABEL_TONE[state]}`}
+        className={`mt-1.5 flex min-w-0 items-center gap-1 text-micro font-semibold text-text-main ${state === 'active' ? '' : 'sr-only'}`}
       >
-        <Icon aria-hidden="true" className={`size-3 shrink-0 ${state === 'completed' ? 'pop-in' : ''}`} />
-        {/* Narrow cards keep only the active name; wider ones show every step. */}
-        <span className={`truncate ${state === 'active' ? '' : 'max-sm:sr-only'}`}>{name}</span>
+        <Icon aria-hidden="true" className="size-3 shrink-0" />
+        <span className="truncate">{name}</span>
       </span>
     </>
   )

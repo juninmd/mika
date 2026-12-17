@@ -66,6 +66,7 @@ pub async fn start_server(app: &AppHandle, name: &str, spec: &ServerSpec) -> Res
     let my_generation = GENERATION.load(Ordering::SeqCst);
     let epochs = super::edit_epochs(std::iter::once(name));
 
+    let spec = &super::oauth::attach_one(name, spec, &super::config::mcp_data_dir(app)?, &store).await;
     let connected = match client::connect_one(name, spec, timeout).await {
         Ok(connected) => connected,
         Err(error) => {
@@ -119,6 +120,8 @@ pub fn live_status(name: &str) -> Value {
 
 /// Mesma regra de `settings::broadcast_config_changed`: toda janela menos `plugin-view`.
 pub fn notify_changed<R: tauri::Runtime>(app: &AppHandle<R>) {
+    // Servidor entrou ou saiu: o catálogo de skills (prompts MCP) acompanha, sem esperar a tela.
+    tauri::async_runtime::spawn(crate::modules::skills::refresh_mcp());
     for label in app.webview_windows().keys().cloned().collect::<Vec<_>>() {
         if WindowType::from_label(&label) == WindowType::PluginView {
             continue;

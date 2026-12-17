@@ -1,9 +1,12 @@
 import { z } from 'zod'
 import { DESKTOP_SEND_CHANNELS, DESKTOP_SHELL_CHANNELS } from './desktop-ipc-channels'
 import { desktopPluginViewRequestSchema, emptyPayloadSchema, voidResponseSchema } from './desktop-ipc-core-schemas'
+import { DESKTOP_EXTENSIONS_ROUTES } from './desktop-ipc-extensions-schemas'
+import { DESKTOP_INTEGRATIONS_ROUTES } from './desktop-ipc-integrations-schemas'
 import { DESKTOP_MCP_ROUTES } from './desktop-ipc-mcp-schemas'
 import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
 import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
+import { DESKTOP_SKILLS_ROUTES } from './desktop-ipc-skills-schemas'
 
 export {
   DESKTOP_BRIDGED_EVENT_CHANNELS,
@@ -14,11 +17,30 @@ export {
   DESKTOP_SHELL_CHANNELS,
 } from './desktop-ipc-channels'
 export {
+  type DesktopMemoryUsage,
   desktopPluginViewRequestSchema,
   type InferenceAcceleration,
   type PowerProfileState,
 } from './desktop-ipc-core-schemas'
+export type {
+  ExtensionContribution,
+  ExtensionsInspectResponse,
+  ExtensionsInstallResponse,
+  ExtensionsListResponse,
+  ExtensionsRemoveResponse,
+  InstalledExtension,
+} from './desktop-ipc-extensions-schemas'
+export type {
+  AcpAgent,
+  IntegrationsRequest,
+  IntegrationsView,
+  NormalizedRect,
+  ScreenAskCapture,
+  UserTheme,
+  UserThemesListResponse,
+} from './desktop-ipc-integrations-schemas'
 export {
+  type McpOAuthRequest,
   type McpOpenConfigDirResponse,
   type McpServerRemoveResponse,
   type McpServerSaveRequest,
@@ -42,11 +64,20 @@ export {
   type WizardReactStep,
   wizardReactStepSchema,
 } from './desktop-ipc-plugin-schemas'
+export type {
+  SkillEntry,
+  SkillSuggestion,
+  SkillsListResponse,
+  SkillsOpenDirResponse,
+} from './desktop-ipc-skills-schemas'
 
 export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_RUNTIME_CORE_ROUTES,
   ...DESKTOP_RUNTIME_OPS_ROUTES,
   ...DESKTOP_MCP_ROUTES,
+  ...DESKTOP_SKILLS_ROUTES,
+  ...DESKTOP_INTEGRATIONS_ROUTES,
+  ...DESKTOP_EXTENSIONS_ROUTES,
 } as const
 
 export const DESKTOP_SHELL_INVOKE_ROUTES = {
@@ -130,6 +161,22 @@ export const DESKTOP_SHELL_INVOKE_ROUTES = {
     namespace: 'shell',
     requestSchema: emptyPayloadSchema,
     responseSchema: z.object({ modelPath: z.string() }).nullable(),
+  },
+  // Prévia de um card de personagem: o arquivo vem do diálogo nativo e nada é gravado no Rust.
+  importCharacterCard: {
+    channel: DESKTOP_SHELL_CHANNELS.ImportCharacterCard,
+    namespace: 'shell',
+    requestSchema: emptyPayloadSchema,
+    responseSchema: z
+      .object({
+        name: z.string(),
+        persona: z.string(),
+        greeting: z.string(),
+        examples: z.string(),
+        systemPrompt: z.string(),
+        tags: z.array(z.string()),
+      })
+      .nullable(),
   },
   // Encerra o app inteiro (não só a janela): quem recusa o EULA no primeiro uso sai por aqui.
   appQuit: {

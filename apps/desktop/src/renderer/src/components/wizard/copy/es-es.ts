@@ -20,16 +20,6 @@ export const esES: WizardCopy = {
     asleep: 'Todavía está dormida — dale un cerebro en el siguiente paso y despertará.',
     awake: 'Está despierta y sigue cada elección que haces.',
     thinking: 'Mika está pensando…',
-    stepHints: {
-      avatar: 'Paso de skin: elige el cuerpo que aparecerá en tu escritorio.',
-      llm: 'Paso del cerebro: sin un modelo no puede pensar ni responder.',
-      tts: 'Paso de voz: toca “Escuchar voz” para oírla antes de decidir.',
-      stt: 'Etapa de la escucha: aquí eliges quién entiende tu voz — el micrófono en sí se activa en la etapa de privacidad.',
-      embedding: 'Paso de memoria: decide qué guarda entre conversaciones.',
-      privacy: 'Paso de sentidos: pantalla y micrófono solo se activan con tu permiso.',
-      identity: 'Sobre ti: el nombre que usará al hablar contigo.',
-      done: 'Último paso: prueba el micrófono y revisa los atajos antes de entrar.',
-    },
   },
   language: {
     step: 'Paso 1 de 8',

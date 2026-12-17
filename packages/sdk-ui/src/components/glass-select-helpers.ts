@@ -93,6 +93,15 @@ export function readCurrentValue({ config, configPath, value }: GlassSelectProps
   return raw != null ? String(raw) : ''
 }
 
+/** Descrição própria (quando presente) + id externo de ajuda/erro, na ordem lida pelo leitor de tela. */
+export function selectDescribedBy(
+  description: string | undefined,
+  descriptionId: string,
+  describedBy: string | undefined,
+): string | undefined {
+  return [description ? descriptionId : null, describedBy].filter(Boolean).join(' ') || undefined
+}
+
 export function containerClass(disabled: boolean): string {
   return cn('flex flex-col gap-2', disabled && 'opacity-50')
 }
@@ -117,8 +126,17 @@ export function yieldsKeyToTextField(key: string, targetTagName: string | undefi
   return targetTagName === 'INPUT' && (key === 'Home' || key === 'End')
 }
 
-/** Mesma regra de filtro do painel: rótulo contém o texto de busca, sem diferenciar maiúsculas. */
+/** Minúsculas, sem acentos e sem espaço sobrando, para "jose" achar "José" numa busca em pt-BR. */
+function foldForSearch(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+}
+
+/** Mesma regra de filtro do painel: rótulo contém o texto de busca, ignorando caixa, acentos e espaço sobrando. */
 export function filterOptions(options: GlassSelectOption[], search: string): GlassSelectOption[] {
-  const query = search.toLowerCase()
-  return options.filter((o) => o.label.toLowerCase().includes(query))
+  const query = foldForSearch(search)
+  return options.filter((o) => foldForSearch(o.label).includes(query))
 }

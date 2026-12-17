@@ -23,9 +23,11 @@ export type LlmConnectionProps = {
   topP: number
   maxTokens: number
   historyLimit: number
+  historyContextShare?: number
   maxToolSteps: number
   contextWindow: number
   enableMonologue: boolean
+  lazyTools: boolean
   enableSummarization: boolean
   matchUserLanguage: boolean
   enableThinking: boolean

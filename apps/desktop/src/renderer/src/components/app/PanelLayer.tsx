@@ -6,7 +6,7 @@ interface PanelLayerProps {
   showHistory: boolean
   messages: AppMessage[]
   closeOverlays: () => void
-  handleClearHistory: () => void
+  handleClearHistory: () => Promise<boolean>
   onRegenerateLast?: () => void
 }
 

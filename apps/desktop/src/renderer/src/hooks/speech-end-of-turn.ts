@@ -15,6 +15,9 @@ export type EndOfTurnCheck =
   | { status: 'incomplete'; voiceAt: number; probability: number | null; latencyMs: number }
   | { status: 'error'; voiceAt: number }
 
+/** Piso do fim de fala adaptativo: com a frase já terminada, ninguém fecha o turno antes disto. */
+export const ADAPTIVE_MIN_SILENCE_MS = 450
+
 export type EndOfTurnInput = {
   silentForMs: number
   elapsedMs: number
@@ -24,6 +27,8 @@ export type EndOfTurnInput = {
   smartTurnEnabled: boolean
   lastVoiceAt: number
   check: EndOfTurnCheck
+  /** A transcrição antecipada DESTA pausa terminou como frase completa (fim de fala adaptativo). */
+  earlyComplete?: boolean
 }
 
 export type EndOfTurnAction = 'finish' | 'check' | 'wait'
@@ -39,6 +44,10 @@ function activeCheck(check: EndOfTurnCheck, lastVoiceAt: number): EndOfTurnCheck
   return check.status !== 'idle' && check.voiceAt === lastVoiceAt ? check : { status: 'idle' }
 }
 
+function smartTurnSaysIncomplete(input: EndOfTurnInput): boolean {
+  return input.smartTurnEnabled && activeCheck(input.check, input.lastVoiceAt).status === 'incomplete'
+}
+
 /**
  * Máquina de decisão do fim de turno, sem timers nem rede. `finish` encerra a utterance; `check`
  * pede UMA classificação Smart Turn; `wait` mantém a escuta.
@@ -49,6 +58,9 @@ function activeCheck(check: EndOfTurnCheck, lastVoiceAt: number): EndOfTurnCheck
 export function decideEndOfTurn(input: EndOfTurnInput): EndOfTurnAction {
   if (input.elapsedMs >= MAX_UTTERANCE_MS) return 'finish'
   if (!input.endpointingEnabled) return 'wait'
+  if (input.earlyComplete && input.silentForMs >= ADAPTIVE_MIN_SILENCE_MS && !smartTurnSaysIncomplete(input)) {
+    return 'finish'
+  }
   if (!input.smartTurnEnabled) return input.silentForMs >= input.hangoverMs ? 'finish' : 'wait'
 
   // Piso de segurança primeiro: uma classificação pendente ou "incompleta" não pode esticar a pausa

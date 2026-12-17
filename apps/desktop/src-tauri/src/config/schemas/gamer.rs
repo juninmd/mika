@@ -8,7 +8,7 @@
 use serde_json::{json, Value};
 
 use super::super::registry::Namespace;
-use super::super::schema::{boolean, float_range, int_range, map, text, FieldSchema, FieldUi};
+use super::super::schema::{boolean, choice, float_range, int_range, map, text, FieldSchema, FieldUi, UiOption};
 
 /// Sobrescreve o default de um `FieldSchema` já construído — usado para campos com default
 /// estruturado que os construtores curtos (`boolean`, `text`, `map`...) não expressam sozinhos.
@@ -95,6 +95,20 @@ fn gamer_companion() -> Namespace {
             boolean("helpLadderEnabled", true).with_ui(
                 FieldUi::new("settings.gamerCompanion.field.helpLadderEnabled.label")
                     .described("settings.gamerCompanion.field.helpLadderEnabled.description"),
+            ),
+            // Teto da ajuda sem spoiler (`game_knowledge_tool::help_ceiling`): global e por jogo.
+            choice("helpCeiling", "solution", &["hint", "tip", "solution"]).with_ui(
+                FieldUi::new("settings.gamerCompanion.field.helpCeiling.label")
+                    .described("settings.gamerCompanion.field.helpCeiling.description")
+                    .options(&[
+                        UiOption { label: "settings.gamerCompanion.field.helpCeiling.option.hint", value: "hint" },
+                        UiOption { label: "settings.gamerCompanion.field.helpCeiling.option.tip", value: "tip" },
+                        UiOption { label: "settings.gamerCompanion.field.helpCeiling.option.solution", value: "solution" },
+                    ]),
+            ),
+            map("helpCeilingByGame").with_ui(
+                FieldUi::new("settings.gamerCompanion.field.helpCeilingByGame.label")
+                    .described("settings.gamerCompanion.field.helpCeilingByGame.description"),
             ),
             // "Jogos personalizados": `{ "processo.exe": "Título" }`, lido por
             // `gamer::game_detection::custom_games` a cada passada do watcher.

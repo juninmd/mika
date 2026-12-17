@@ -4,7 +4,8 @@ import type { AppStatus, MessageSource } from '../components/app/app-shell.types
 import { isDuplicateOfRecentInterruption, type RecentInterruption } from '../lib/interruption-dedupe'
 import { rendererLog } from '../lib/renderer-logger'
 import { decideSpokenTurn } from '../lib/speech-turn'
-import { isFatalSpeechError, speechErrorMessageKey } from './shell-commands'
+import { decideWake } from '../lib/wake-word'
+import { isFatalSpeechError, speechErrorNotice } from './shell-commands'
 import { useSpeechRecognition } from './useSpeechRecognition'
 
 type NotifyFn = (type: 'info' | 'success' | 'warning' | 'error', message: string, title?: string) => void
@@ -27,7 +28,9 @@ type Params = {
   vadThreshold: number
   vadSilenceMs: number
   vadEndpointingEnabled: boolean
+  wake: { enabled: boolean; word: string; windowSeconds: number }
   smartTurnEnabled: boolean
+  adaptiveEndpointing: boolean
   offlineMode: boolean
   micEnabled: boolean
   setMicEnabled: (v: boolean | ((prev: boolean) => boolean)) => void
@@ -49,7 +52,9 @@ export function useShellVoice({
   vadThreshold,
   vadSilenceMs,
   vadEndpointingEnabled,
+  wake,
   smartTurnEnabled,
+  adaptiveEndpointing,
   offlineMode,
   micEnabled,
   setMicEnabled,
@@ -69,6 +74,8 @@ export function useShellVoice({
   // review, blocker). Payloads without a transcript (the silence-endpoint ping, `is_interruption`
   // absent) never got a spoken reply from Rust, so they never overwrite this ref.
   const lastInterruptionRef = useRef<RecentInterruption | null>(null)
+  // When the wake word last opened (or kept open) the conversation; null until she is addressed.
+  const engagedAtRef = useRef<number | null>(null)
   useEffect(() => {
     const off = eAPI.runtime.onInterruption?.((payload) => {
       if (!payload.is_interruption || !payload.transcript) return
@@ -77,29 +84,54 @@ export function useShellVoice({
     return off
   }, [eAPI])
 
+  /** Text to send, or null when the wake word gate swallowed the speech (dropped, or only the name was said). */
+  const applyWakeWord = (heard: string): string | null => {
+    if (!wake.enabled) return heard
+    const decision = decideWake({
+      text: heard,
+      word: wake.word,
+      engagedAt: engagedAtRef.current,
+      now: Date.now(),
+      windowMs: wake.windowSeconds * 1000,
+    })
+    if (decision.action === 'drop') {
+      rendererLog.debug('[STT] fala sem a palavra de ativação — não vira turno', { chars: heard.length })
+      return null
+    }
+    engagedAtRef.current = Date.now()
+    if (decision.action === 'wake') {
+      addNotification('info', t('settings.voiceStt.wakeWord.listening', { word: wake.word }))
+      return null
+    }
+    return decision.text
+  }
+
   // The busy/hold turn decision, unchanged from before the silence-command fast path — extracted so
   // `onTranscript` can gate it behind `checkSilenceCommand` without nesting the whole thing.
-  const handleSpokenTurn = (spoken: string, meta?: { durationMs?: number }) => {
+  const handleSpokenTurn = (heard: string, meta?: { durationMs?: number }) => {
     // busy must be isSendingRef, not appStatus — a stuck status once locked the queue permanently.
     const decision = decideSpokenTurn({
-      text: spoken,
+      text: heard,
       durationMs: meta?.durationMs,
       busy: isSendingRef.current,
     })
 
     if (decision === 'too-short') {
-      rendererLog.debug('[STT] fala curta demais para virar turno', { chars: spoken.length })
+      rendererLog.debug('[STT] fala curta demais para virar turno', { chars: heard.length })
       return
     }
 
     if (decision === 'implausible') {
       rendererLog.info('[STT] transcrição não cabe no áudio — alucinação do Whisper, não vira turno', {
-        texto: spoken,
-        chars: spoken.length,
+        texto: heard,
+        chars: heard.length,
         durationMs: meta?.durationMs,
       })
       return
     }
+
+    const spoken = applyWakeWord(heard)
+    if (spoken === null) return
 
     window.dispatchEvent(new CustomEvent('stt-transcript', { detail: spoken }))
 
@@ -136,6 +168,7 @@ export function useShellVoice({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
     offlineMode,
     livePartials: true,
     onTranscript: (text, meta) => {
@@ -163,9 +196,8 @@ export function useShellVoice({
         })
     },
     onError: (error) => {
-      const key = speechErrorMessageKey(error)
-      const message = key ? t(key) : `${t('shell.composer.micError')} ${error}`
-      addNotification('error', message, t('shell.neuralWheel.notice.microphone'))
+      const message = speechErrorNotice(error)
+      if (message) addNotification('error', message, t('shell.neuralWheel.notice.microphone'))
 
       if (isFatalSpeechError(error)) setMicEnabled(false)
     },
@@ -208,6 +240,7 @@ export function useShellVoice({
     vadSilenceMs,
     vadEndpointingEnabled,
     smartTurnEnabled,
+    adaptiveEndpointing,
   ])
 
   return { vadIsSpeaking, setSpeechPaused }

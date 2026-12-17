@@ -1,12 +1,14 @@
 import { ConfigKey } from '@mika/sdk/contracts'
 import { t } from '@mika/sdk/i18n'
 import { toDisplayError } from '@mika/sdk-ui'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { applyTheme } from '../lib/apply-theme'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
 import { DEFAULT_THEME_ID, getTheme } from '../themes'
+import { useUserThemeStore } from '../user-themes'
+import { useUserThemesSync } from './useUserThemesSync'
 
 export function useTheme() {
   const [themeId, setThemeId] = useState(DEFAULT_THEME_ID)
@@ -48,7 +50,13 @@ export function useTheme() {
     return unsub
   }, [])
 
-  const currentTheme = getTheme(themeId)
+  useUserThemesSync()
+  const userThemes = useUserThemeStore((state) => state.themes)
+  // A user theme file can arrive (or change) after the saved id was read: resolve again then.
+  const currentTheme = useMemo(() => {
+    void userThemes
+    return getTheme(themeId)
+  }, [themeId, userThemes])
 
   useEffect(() => {
     applyTheme(currentTheme)

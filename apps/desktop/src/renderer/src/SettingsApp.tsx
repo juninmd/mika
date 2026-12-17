@@ -14,22 +14,15 @@ import { toAccentTriple } from './lib/apply-theme'
 import { isPaletteShortcut, modifierKeyLabel } from './lib/keyboard-shortcuts'
 
 function SettingsBackground() {
+  // Theme tokens only (no hex fallback: `:root` in styles.css always defines `--bg`). The accent
+  // glow is a plain radial gradient: the old `filter: blur(48px)` on top of a gradient that already
+  // fades to transparent cost a full-layer blur pass and changed nothing visible.
   return (
-    <div className="pointer-events-none absolute inset-0">
-      <div
-        className="absolute inset-0 transition duration-[1400ms] ease-out"
-        style={{
-          background: `var(--bg, #070812)`,
-        }}
-      />
-      <div
-        className="absolute left-0 bottom-0 h-[260px] w-[260px] transition duration-[1400ms] ease-out"
-        style={{
-          background: 'radial-gradient(circle, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 70%)',
-          filter: 'blur(48px)',
-          transform: 'translate(-20%, 20%)',
-        }}
-      />
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 bg-bg-deep transition-colors duration-[1400ms] ease-out"
+    >
+      <div className="absolute -bottom-24 -left-24 size-[420px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--accent)_7%,transparent),transparent)]" />
     </div>
   )
 }
@@ -56,7 +49,7 @@ function TopBar({
           aria-label={t('shell.settingsPalette.triggerLabel')}
           className="flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-surface px-2.5 py-1 text-caption text-text-muted transition hover:text-text-main"
         >
-          <Search size={12} />
+          <Search size={12} aria-hidden="true" />
           <span>{t('button.search')}</span>
           <kbd className="ml-1 rounded bg-surface-raise px-1 py-0.5 font-sans text-caption">{modifierKeyLabel()} K</kbd>
         </button>
@@ -67,7 +60,7 @@ function TopBar({
           title={`${t('button.close')} (Esc)`}
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-bg-surface text-text-muted transition hover:bg-surface-raise hover:text-text-main"
         >
-          <X size={13} />
+          <X size={13} aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -118,10 +111,7 @@ export function SettingsApp() {
   if (ctrl.loading) return <SettingsSkeleton />
 
   return (
-    <div
-      className="relative flex h-screen w-screen overflow-hidden font-sans antialiased text-text-main"
-      style={undefined}
-    >
+    <div className="relative flex h-screen w-screen overflow-hidden font-sans antialiased text-text-main">
       <SettingsBackground />
 
       {paletteOpen && (
@@ -175,7 +165,7 @@ export function SettingsApp() {
 
 function SettingsSkeleton() {
   return (
-    <div className="flex h-screen w-screen overflow-hidden" style={{ background: 'var(--bg, #04050e)' }}>
+    <div className="flex h-screen w-screen overflow-hidden bg-bg-deep" aria-busy="true">
       <div className="w-[136px] border-r border-border-subtle" />
       <div className="flex flex-1 flex-col">
         <div className="h-11 shrink-0 border-b border-border-subtle" />

@@ -41,6 +41,13 @@ impl SessionMemory {
         Self { db, current: Mutex::new(None) }
     }
 
+    /// Acesso só de teste ao banco — os testes de `game_watcher` forçam falhas reais de escrita
+    /// (`SessionDb::test_sql`) para provar a ordem "só marca o jogo ativo depois que a sessão abre".
+    #[cfg(test)]
+    pub fn db(&self) -> &SessionDb {
+        &self.db
+    }
+
     /// Se já havia uma sessão em andamento, ela é encerrada primeiro — mesma regra de
     /// `startSession` no TS (nunca duas sessões concorrentes).
     pub fn start_session(&self, game_id: &str, game_name: &str) -> Result<GameSession, String> {

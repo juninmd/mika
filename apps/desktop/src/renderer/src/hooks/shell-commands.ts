@@ -19,6 +19,8 @@ export const SLASH_COMMAND_DEFS: SlashCommandDef[] = [
   { command: 'estatisticas', descriptionKey: 'shell.composer.commands.stats' },
   { command: 'export', descriptionKey: 'shell.composer.commands.export' },
   { command: 'exportar', descriptionKey: 'shell.composer.commands.export' },
+  { command: 'tela', descriptionKey: 'shell.composer.commands.screen' },
+  { command: 'screen', descriptionKey: 'shell.composer.commands.screen' },
   ...MATCH_EFFECT_IDS.map((id) => ({ command: id, descriptionKey: 'shell.composer.commands.effect' as const })),
 ]
 
@@ -58,6 +60,16 @@ export function speechErrorMessageKey(error: string): keyof TranslationDict | un
   return (SPEECH_ERROR_MESSAGE_KEYS as Record<string, keyof TranslationDict>)[error]
 }
 
+/** `voice/transcribe.rs` answers this while "Pausar mic e tela" is on (tray or Ctrl+Shift+F9). */
+const SENSES_PAUSED_ERROR = 'mic paused'
+
+/** Text of the speech error toast; `null` when there is nothing wrong (the user paused the senses). */
+export function speechErrorNotice(error: string): string | null {
+  if (error === SENSES_PAUSED_ERROR) return null
+  const key = speechErrorMessageKey(error)
+  return key ? t(key) : `${t('shell.composer.micError')} ${error}`
+}
+
 // A destructive /clear must be sent twice: a stray Enter or history recall can't wipe the chat, and
 // there is no blocking native dialog (window.confirm does not render in the Tauri WebView).
 export const CLEAR_CONFIRM_WINDOW_MS = 10_000
@@ -92,9 +104,28 @@ type HandleSlashCommandParams = {
   setAppStatus: (s: AppStatus) => void
 
   onEffectCommand?: (effect: MatchEffectId) => void
+  /** `/tela`: abre o seletor de recorte da tela. */
+  onScreenAsk?: () => void
 }
 
 const EFFECT_SLASH = new Set<string>(MATCH_EFFECT_IDS)
+
+/** Commands that only fire a UI action: a match effect or the screen-crop picker. */
+function runInstantCommand(
+  lower: string,
+  onEffectCommand?: (effect: MatchEffectId) => void,
+  onScreenAsk?: () => void,
+): boolean {
+  if (EFFECT_SLASH.has(lower)) {
+    onEffectCommand?.(lower as MatchEffectId)
+    return true
+  }
+  if ((lower === 'tela' || lower === 'screen') && onScreenAsk) {
+    onScreenAsk()
+    return true
+  }
+  return false
+}
 
 export function handleSlashCommand({
   text,
@@ -104,14 +135,14 @@ export function handleSlashCommand({
   addNotification,
   setAppStatus,
   onEffectCommand,
+  onScreenAsk,
   clearGuard,
   now = Date.now(),
 }: HandleSlashCommandParams): boolean {
   const [cmd] = text.slice(1).split(/\s+/)
   const lower = cmd.toLowerCase()
 
-  if (EFFECT_SLASH.has(lower)) {
-    onEffectCommand?.(lower as MatchEffectId)
+  if (runInstantCommand(lower, onEffectCommand, onScreenAsk)) {
     setAppStatus('idle')
     return true
   }
@@ -124,10 +155,26 @@ export function handleSlashCommand({
       return true
     }
     clearGuard.armedAt = null
-    void doClearHistory()
-    setBubbleVisible(false)
-    addNotification('success', t('shell.commands.cleared'), t('shell.commands.title'))
     setAppStatus('idle')
+    // O sucesso só pode ser anunciado depois da confirmação do backend: `doClearHistory` resolve
+    // `false` quando o apagar é recusado, e uma rejeição/throw síncrono não pode virar "conversa limpa"
+    // com o balão escondido enquanto o histórico continua lá (o painel de histórico relê o backend).
+    const reportFailure = () => addNotification('error', t('shell.history.clearFailed'), t('shell.commands.title'))
+    let clearing: Promise<unknown>
+    try {
+      clearing = Promise.resolve(doClearHistory())
+    } catch {
+      reportFailure()
+      return true
+    }
+    void clearing.then((cleared) => {
+      if (cleared === false) {
+        reportFailure()
+        return
+      }
+      setBubbleVisible(false)
+      addNotification('success', t('shell.commands.cleared'), t('shell.commands.title'))
+    }, reportFailure)
     return true
   }
 

@@ -63,6 +63,7 @@ pub mod editor;
 pub mod env_secrets;
 pub mod feature;
 pub mod lifecycle;
+pub mod oauth;
 mod plugin_test;
 pub mod register;
 pub mod servers;
@@ -83,6 +84,13 @@ static CONNECTIONS: OnceLock<Mutex<Vec<client::ConnectedServer>>> = OnceLock::ne
 
 fn connections() -> &'static Mutex<Vec<client::ConnectedServer>> {
     CONNECTIONS.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+/// Conexões vivas (nome do servidor + par de chamada), para quem fala com o servidor depois do
+/// handshake sem segurar o `Mutex` através de um `await` (`modules/skills`: `prompts/list` e `get`).
+pub(crate) fn live_peers() -> Vec<(String, rmcp::service::Peer<rmcp::RoleClient>)> {
+    let live = connections().lock().unwrap_or_else(|e| e.into_inner());
+    live.iter().map(|server| (server.name.clone(), server.service.peer().clone())).collect()
 }
 
 /// Port de `activationGeneration` (`mcp/index.ts`): avança a cada `connect_and_register`/
@@ -177,6 +185,7 @@ pub async fn connect_and_register(app: &AppHandle) -> Result<ConnectOutcome, Str
     let mut servers = config::read_servers(&data_dir);
     env_secrets::open_specs(&mut servers, &store);
     servers.retain(|_, spec| !spec.disabled);
+    oauth::attach(&mut servers, &data_dir, &store).await;
     if servers.is_empty() {
         return Ok(ConnectOutcome::NoServersDeclared);
     }

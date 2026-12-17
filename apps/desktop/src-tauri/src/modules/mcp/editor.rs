@@ -329,11 +329,15 @@ fn create_private(path: &Path) -> std::io::Result<fs::File> {
 }
 
 /// Aperta um `mcp.json` que já existia (criado antes da cifra, com a permissão padrão do usuário).
+/// Best-effort com nome: se o chmod falha, o arquivo de segredos continua legível por outros —
+/// isso não pode passar em silêncio num caminho de migração de segredos.
 pub fn restrict_to_owner(data_dir: &Path) {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(data_dir.join(MCP_CONFIG_FILE), fs::Permissions::from_mode(0o600));
+        if let Err(error) = fs::set_permissions(data_dir.join(MCP_CONFIG_FILE), fs::Permissions::from_mode(0o600)) {
+            log::warn!("mcp: permissões de {MCP_CONFIG_FILE} não apertadas para 0600: {error}");
+        }
     }
     #[cfg(not(unix))]
     let _ = data_dir;
@@ -341,9 +345,14 @@ pub fn restrict_to_owner(data_dir: &Path) {
 
 /// Temporário no MESMO diretório + `rename`: o leitor vê o arquivo antigo ou o novo, nunca meio.
 pub fn write_atomic(data_dir: &Path, doc: &Value) -> Result<(), String> {
+    write_atomic_named(data_dir, MCP_CONFIG_FILE, doc)
+}
+
+/// [`write_atomic`] para outro arquivo da pasta (ex.: os tokens OAuth), também 0600.
+pub fn write_atomic_named(data_dir: &Path, file_name: &str, doc: &Value) -> Result<(), String> {
     fs::create_dir_all(data_dir).map_err(|error| format!("não criou {}: {error}", data_dir.display()))?;
-    let target = data_dir.join(MCP_CONFIG_FILE);
-    let temp = data_dir.join(format!(".{MCP_CONFIG_FILE}.{}.tmp", std::process::id()));
+    let target = data_dir.join(file_name);
+    let temp = data_dir.join(format!(".{file_name}.{}.tmp", std::process::id()));
     let bytes = serde_json::to_vec_pretty(doc).map_err(|error| error.to_string())?;
     let written = create_private(&temp).and_then(|mut file| {
         file.write_all(&bytes)?;

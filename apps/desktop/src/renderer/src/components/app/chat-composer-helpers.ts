@@ -1,5 +1,5 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
-import { Dices, Gamepad2, type LucideIcon, MessageCircleHeart, Monitor, UserSearch } from 'lucide-react'
+import { Dices, Gamepad2, type LucideIcon, Monitor } from 'lucide-react'
 import type { SlashCommandDef } from '../../hooks/shell-commands'
 import { slashCommandOptionId } from '../../hooks/useSlashCommandSuggestions'
 
@@ -12,8 +12,6 @@ export const QUICK_ACTIONS: ReadonlyArray<{
 }> = [
   { label: 'shell.composer.quick.screen', msg: 'shell.composer.quick.screenMsg', icon: Monitor },
   { label: 'shell.composer.quick.game', msg: 'shell.composer.quick.gameMsg', icon: Gamepad2 },
-  { label: 'shell.composer.quick.who', msg: 'shell.composer.quick.whoMsg', icon: UserSearch },
-  { label: 'shell.composer.quick.react', msg: 'shell.composer.quick.reactMsg', icon: MessageCircleHeart },
   { label: 'shell.composer.quick.surprise', msg: 'shell.composer.quick.surpriseMsg', icon: Dices },
 ]
 

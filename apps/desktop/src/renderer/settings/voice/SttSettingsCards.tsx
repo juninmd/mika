@@ -6,6 +6,7 @@ import { MicCalibrationCard } from './mic-calibration-card'
 import { ShortcutsCard } from './shortcuts-card'
 import { asrLanguageOptions, sttCardId, sttProviderChoices, vadEngineChoices } from './stt-provider-choices'
 import { SileroVadDetails, SttProviderDetails } from './stt-provider-details'
+import { WakeWordCard } from './wake-word-card'
 
 type Option = { label: string; value: string; description?: string; icon?: ReactNode }
 
@@ -17,6 +18,7 @@ type SttSettingsCardsProps = {
   vadEndpointingEnabled: boolean
   vadSilenceMs: number
   smartTurnEnabled: boolean
+  adaptiveEndpointing: boolean
   inputModeDraft: 'ptt' | 'continuous'
   setInputModeDraft: (value: 'ptt' | 'continuous') => void
   asrProviderDraft: string
@@ -38,6 +40,7 @@ export function SttSettingsCards({
   vadEndpointingEnabled,
   vadSilenceMs,
   smartTurnEnabled,
+  adaptiveEndpointing,
   inputModeDraft,
   setInputModeDraft,
   asrProviderDraft,
@@ -125,6 +128,8 @@ export function SttSettingsCards({
         />
       </GlassCard>
 
+      <WakeWordCard cfg={cfg} asrProvider={asrProviderDraft} onSave={onSave} boolSave={boolSave} numSave={numSave} />
+
       <MicCalibrationCard
         t={t}
         voiceActivityThreshold={voiceActivityThreshold}
@@ -132,7 +137,9 @@ export function SttSettingsCards({
         vadEndpointingEnabled={vadEndpointingEnabled}
         vadSilenceMs={vadSilenceMs}
         smartTurnEnabled={smartTurnEnabled}
+        adaptiveEndpointing={adaptiveEndpointing}
         vadIgnoreTyping={configBool(cfg, 'voice.vadIgnoreTyping', true)}
+        musicFilter={configBool(cfg, 'voice.musicFilter', true)}
         browserStt={browserStt}
         numSave={numSave}
         boolSave={boolSave}

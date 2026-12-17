@@ -25,9 +25,9 @@ describe('hudPolicy', () => {
     expect(p.gameHud).toBe('chip')
   })
 
-  it('solid: the window owns its pixels — dock stays, telemetry and the game panel show at rest', () => {
+  it('solid: the window owns its pixels — dock stays and the game panel shows; telemetry waits for a hover', () => {
     const p = hudPolicy('solid')
-    expect(p).toMatchObject({ density: 'full', dockAutoHide: false, telemetryAtRest: true, gameHud: 'panel' })
+    expect(p).toMatchObject({ density: 'full', dockAutoHide: false, telemetryAtRest: false, gameHud: 'panel' })
     expect(p.ambientGlow).toBe(true)
     expect(p.presenceLabelAtRest).toBe(true)
   })

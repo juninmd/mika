@@ -48,6 +48,7 @@ export function GlassSlider({
   describedBy,
 }: GlassSliderProps) {
   const id = useId()
+  const descriptionId = `${id}-description`
   // Out-of-range config values (e.g. maxTokens below min) must not reach the thumb, label or aria.
   const clamped = clampSliderValue(value, min, max)
   const [draft, setDraft] = useState(clamped)
@@ -129,7 +130,9 @@ export function GlassSlider({
               aria-valuemin={min}
               aria-valuemax={max}
               aria-valuetext={displayValue ?? undefined}
-              aria-describedby={describedBy}
+              aria-describedby={
+                [describedBy, description ? descriptionId : null].filter(Boolean).join(' ') || undefined
+              }
               onChange={handleChange}
               onMouseUp={() => void handleCommit()}
               onTouchEnd={() => void handleCommit()}
@@ -169,7 +172,11 @@ export function GlassSlider({
         </p>
       )}
 
-      {description && <p className="text-caption leading-snug text-text-muted">{description}</p>}
+      {description && (
+        <p id={descriptionId} className="text-caption leading-snug text-text-muted">
+          {description}
+        </p>
+      )}
     </div>
   )
 }

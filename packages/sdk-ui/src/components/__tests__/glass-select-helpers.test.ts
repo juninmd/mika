@@ -3,9 +3,11 @@ import {
   computePosition,
   containerClass,
   ESTIMATED_PANEL_HEIGHT,
+  filterOptions,
   nextIndexFor,
   readCurrentValue,
   rendersAsCards,
+  selectDescribedBy,
   triggerClass,
   yieldsKeyToTextField,
 } from '../glass-select-helpers'
@@ -164,5 +166,57 @@ describe('yieldsKeyToTextField', () => {
     expect(yieldsKeyToTextField('ArrowUp', 'INPUT')).toBe(false)
     expect(yieldsKeyToTextField('Enter', 'INPUT')).toBe(false)
     expect(yieldsKeyToTextField('Escape', 'INPUT')).toBe(false)
+  })
+})
+
+describe('filterOptions', () => {
+  const options = [
+    { label: 'qwen3:8b', value: 'qwen3:8b' },
+    { label: 'Llama 3.1', value: 'llama3.1' },
+    { label: 'José', value: 'jose' },
+  ]
+
+  it('ignores a trailing space instead of emptying the dropdown', () => {
+    expect(filterOptions(options, 'qwen3 ')).toEqual([options[0]])
+  })
+
+  it('ignores leading and repeated spaces around the query', () => {
+    expect(filterOptions(options, '  qwen3')).toEqual([options[0]])
+    expect(filterOptions(options, 'qwen3   ')).toEqual([options[0]])
+  })
+
+  it('finds an accented label when the query is typed without accents', () => {
+    expect(filterOptions(options, 'jose')).toEqual([options[2]])
+  })
+
+  it('finds an accented label when the query is typed with uppercase accents', () => {
+    expect(filterOptions(options, 'JOSÉ')).toEqual([options[2]])
+  })
+
+  it('shows every option, in order, for a blank query', () => {
+    expect(filterOptions(options, '')).toEqual(options)
+    expect(filterOptions(options, '   ')).toEqual(options)
+  })
+
+  it('still returns nothing when no label matches', () => {
+    expect(filterOptions(options, 'gpt')).toEqual([])
+  })
+})
+
+describe('selectDescribedBy', () => {
+  it('lists own description first, then the external help id', () => {
+    expect(selectDescribedBy('Ajuda', 'sel-description', 'ext-help')).toBe('sel-description ext-help')
+  })
+
+  it('keeps only the external id when there is no description', () => {
+    expect(selectDescribedBy(undefined, 'sel-description', 'ext-help')).toBe('ext-help')
+  })
+
+  it('keeps only the description id when there is no external id', () => {
+    expect(selectDescribedBy('Ajuda', 'sel-description', undefined)).toBe('sel-description')
+  })
+
+  it('omits the attribute entirely when nothing describes the control', () => {
+    expect(selectDescribedBy(undefined, 'sel-description', undefined)).toBeUndefined()
   })
 })

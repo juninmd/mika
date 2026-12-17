@@ -62,7 +62,8 @@ export function useSettingsController() {
       setHealth(settledValue(healthResult, 'health', null))
       setTools(settledValue(toolsResult, 'tools', { tools: [] }).tools)
       setPluginUi(settledValue(pluginUiResult, 'plugin UI catalog', EMPTY_PLUGIN_UI))
-      setActiveTab((prev) => prev ?? 'overview')
+      const loaded = settledValue(declarationsResult, 'declarations', { declarations: [] }).declarations
+      setActiveTab((prev) => prev ?? (loaded.some((d) => d.tabId === 'character') ? 'character' : 'overview'))
     } finally {
       setLoading(false)
     }

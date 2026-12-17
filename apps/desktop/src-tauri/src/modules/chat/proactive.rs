@@ -79,6 +79,24 @@ pub async fn send_reminder(app: &AppHandle, store: &ConfigStore, prompt: &str) -
     run_proactive_turn(app, store, prompt, signal, &|| false, None, false).await.into_text()
 }
 
+/// How a routine turn ended: `Passed` is the model saying there was nothing to report.
+pub enum RoutineReply {
+    Spoken(String),
+    Passed,
+    Silent,
+}
+
+/// A routine run: like a reminder, but the model may answer [`super::proactive_novelty::PASS_TOKEN`]
+/// when the instruction only asks it to speak if something holds, so "nada novo" is not spoken.
+pub async fn send_routine(app: &AppHandle, store: &ConfigStore, prompt: &str) -> RoutineReply {
+    let (_handle, signal) = turn::TurnAbortHandle::new();
+    match run_proactive_turn(app, store, prompt, signal, &|| false, None, false).await {
+        ProactiveReply::Spoken(text) => RoutineReply::Spoken(text),
+        ProactiveReply::HeldBack => RoutineReply::Passed,
+        ProactiveReply::Silent => RoutineReply::Silent,
+    }
+}
+
 /// How a proactive turn ended. `HeldBack` is a choice (a repeat, or the model passed), not a failure:
 /// the awareness engine keeps its cooldown for it so she waits instead of rephrasing right away.
 enum ProactiveReply {

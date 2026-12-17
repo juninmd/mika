@@ -7,6 +7,8 @@ import { useConfigFlag } from '../../src/hooks/useConfigFlag'
 import { useI18n } from '../../src/hooks/useI18n'
 import { MemoryHero } from './memory-hero'
 import { MemoryLayers } from './memory-layers'
+import { MemoryMapCard } from './memory-map-card'
+import { MemoryOpenLoopsCard } from './memory-open-loops-card'
 import {
   EpisodicCard,
   ErrorNote,
@@ -89,6 +91,10 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
       />
 
       <BentoGrid cols="auto">
+        <MemoryMapCard source={{ facts, people, relationships, episodic }} />
+      </BentoGrid>
+
+      <BentoGrid cols="auto">
         <GlassCard span="full">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -147,6 +153,8 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
               onAccept={() => void onSave('memory.reviewedAt', Date.now())}
               writeBlocked={writeBlocked}
             />
+
+            <MemoryOpenLoopsCard />
 
             <EpisodicCard
               memories={episodic}

@@ -173,7 +173,7 @@ mod tests {
         body.update(|c| c.satisfy(Need::Drink, t0 + HOUR_MS));
 
         let reopened = Body::open(&dir, t0 + 2 * HOUR_MS);
-        assert_eq!(reopened.snapshot().drank_at_ms, t0 + HOUR_MS);
+        assert_eq!(reopened.snapshot().drank_at_ms, t0 + 3 * HOUR_MS, "o que bebeu vale, e as 2h fechada não contam como sede");
         assert_eq!(reopened.snapshot().woke_at_ms, t0, "2h fechado não é sono");
 
         let next_morning = Body::open(&dir, t0 + 14 * HOUR_MS);

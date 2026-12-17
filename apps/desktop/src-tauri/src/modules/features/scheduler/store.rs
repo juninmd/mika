@@ -65,11 +65,11 @@ impl SchedulerStore {
     fn from_connection(conn: Connection) -> Result<Self, String> {
         apply_pragmas(&conn)?;
         let migration_1 = [CREATE_TABLE, CREATE_INDEX].join(";\n");
-        crate::modules::sqlite_migrate::migrate(&conn, &[&migration_1, ADD_AT_MINUTES]).map_err(|e| format!("scheduler.db: {e}"))?;
+        crate::modules::sqlite_migrate::migrate(&conn, &[&migration_1, ADD_AT_MINUTES, super::routines::MIGRATION]).map_err(|e| format!("scheduler.db: {e}"))?;
         Ok(Self { conn: Mutex::new(conn) })
     }
 
-    fn lock(&self) -> Result<MutexGuard<'_, Connection>, String> {
+    pub(super) fn lock(&self) -> Result<MutexGuard<'_, Connection>, String> {
         self.conn.lock().map_err(|_| "banco de lembretes envenenado".to_string())
     }
 
@@ -125,7 +125,9 @@ impl SchedulerStore {
     /// quantas linhas saíram, nunca finge sucesso sobre uma tabela já vazia.
     pub fn clear_all(&self) -> Result<usize, String> {
         let conn = self.lock()?;
-        conn.execute("DELETE FROM reminders", []).map_err(|e| format!("limpar lembretes: {e}"))
+        let reminders = conn.execute("DELETE FROM reminders", []).map_err(|e| format!("limpar lembretes: {e}"))?;
+        drop(conn);
+        Ok(reminders + self.clear_routines()?)
     }
 }
 

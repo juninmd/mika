@@ -7,7 +7,7 @@ mod model;
 mod text;
 mod wav;
 
-pub(crate) use model::evict_if_idle;
+pub(crate) use model::{evict_if_idle, status};
 /// O encoder WAV `f32` → PCM16 também serve ao Phonon (mesma saída mono, mesmo cabeçalho de
 /// `hound`); reexportar evita uma segunda cópia do RIFF que pode divergir.
 pub(crate) use wav::encode_wav_pcm16;

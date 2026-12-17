@@ -97,10 +97,6 @@ export type TranslationDict = {
   'shell.composer.quick.screenMsg': string
   'shell.composer.quick.game': string
   'shell.composer.quick.gameMsg': string
-  'shell.composer.quick.who': string
-  'shell.composer.quick.whoMsg': string
-  'shell.composer.quick.react': string
-  'shell.composer.quick.reactMsg': string
   'shell.composer.quick.surprise': string
   'shell.composer.quick.surpriseMsg': string
   'shell.composer.ph1': string
@@ -201,6 +197,9 @@ export type TranslationDict = {
   'shell.history.exportJson': string
   'shell.history.exportMd': string
   'shell.history.spokenTitle': string
+  'shell.history.toolsUsed': string
+  'shell.history.toolFailed': string
+  'shell.history.toolNoSummary': string
   'shell.history.liveListening': string
   'shell.history.viewInChat': string
   'shell.history.roleUser': string
@@ -998,6 +997,8 @@ export type TranslationDict = {
   'settings.llm.field.matchUserLanguage.description': string
   'settings.llm.field.enableMonologue.label': string
   'settings.llm.field.enableMonologue.description': string
+  'settings.llm.field.lazyTools.label': string
+  'settings.llm.field.lazyTools.description': string
   'settings.llm.field.enableSummarization.label': string
   'settings.llm.field.enableSummarization.description': string
   'settings.llm.field.enableThinking.label': string
@@ -1066,6 +1067,7 @@ export type TranslationDict = {
   'settings.modelPicker.hiddenHidden': string
   'settings.modelPicker.capabilityVision': string
   'settings.modelPicker.capabilityTools': string
+  'settings.modelPicker.capabilityDecision': string
   'settings.modelPicker.loadingCatalog': string
   'settings.modelPicker.noModelsFound': string
   'settings.llm.panel.description': string
@@ -1093,6 +1095,10 @@ export type TranslationDict = {
   'settings.prompts.loading': string
   'settings.prompts.emptyTitle': string
   'settings.prompts.emptyHint': string
+  'settings.tagList.add': string
+  'settings.tagList.remove': string
+  'settings.tagList.placeholder': string
+  'settings.tagList.items': string
   'settings.prompts.ns.brain.title': string
   'settings.prompts.ns.brain.description': string
   'settings.prompts.ns.chat.title': string
@@ -1957,6 +1963,7 @@ export type TranslationDict = {
   'settings.openrouter.panel.filterFree': string
   'settings.openrouter.panel.filterTools': string
   'settings.openrouter.panel.filterVision': string
+  'settings.openrouter.panel.filterDecision': string
   'settings.openrouter.panel.activeModel': string
   'settings.openrouter.panel.noneSelected': string
   'settings.openrouter.panel.noResultsFor': string
@@ -2010,6 +2017,7 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.stakeLabel': string
   'settings.gamerCompanion.truco.stakeUnit': string
   'settings.gamerCompanion.truco.tauntsUnavailable': string
+  'settings.gamerCompanion.truco.tauntsLoading': string
   'settings.gamerCompanion.truco.viraLabel': string
   'settings.gamerCompanion.truco.manilhaLabel': string
   'settings.gamerCompanion.truco.yourCardLabel': string
@@ -2056,6 +2064,11 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.handTied': string
   'settings.gamerCompanion.truco.maoDeOnzeNotice': string
   'settings.gamerCompanion.truco.showGuaranteedHand': string
+  'settings.gamerCompanion.truco.variantLabel': string
+  'settings.gamerCompanion.truco.variant.paulista': string
+  'settings.gamerCompanion.truco.variant.mineiro': string
+  'settings.gamerCompanion.truco.fixedManilhasLabel': string
+  'settings.gamerCompanion.truco.fixedManilhasOrder': string
   'settings.audioDevices.micLevelAriaLabel': string
   'settings.audioDevices.systemDefault': string
   'settings.audioDevices.title': string
@@ -2302,6 +2315,37 @@ export type TranslationDict = {
   'settings.mcp.advanced.pathLabel': string
   'settings.mcp.advanced.pathHint': string
   'settings.mcp.advanced.openDir': string
+  'settings.skills.title': string
+  'settings.skills.description': string
+  'settings.skills.openDir': string
+  'settings.skills.sourceLocal': string
+  'settings.skills.sourceMcp': string
+  'settings.skills.invalid': string
+  'settings.skills.loadFailed': string
+  'settings.extensions.title': string
+  'settings.extensions.description': string
+  'settings.extensions.sourceLabel': string
+  'settings.extensions.sourceHelp': string
+  'settings.extensions.read': string
+  'settings.extensions.reading': string
+  'settings.extensions.verified': string
+  'settings.extensions.byline': string
+  'settings.extensions.permissions': string
+  'settings.extensions.contributions': string
+  'settings.extensions.notSupported': string
+  'settings.extensions.needsSecrets': string
+  'settings.extensions.installsOff': string
+  'settings.extensions.install': string
+  'settings.extensions.installing': string
+  'settings.extensions.installed': string
+  'settings.extensions.installedList': string
+  'settings.extensions.servers': string
+  'settings.extensions.remove': string
+  'settings.extensions.removeAria': string
+  'settings.extensions.emptyTitle': string
+  'settings.extensions.emptyHint': string
+  'settings.skills.emptyTitle': string
+  'settings.skills.emptyHint': string
   'settings.toolsMcp.mcpSection.manage': string
   'settings.personCatalog.panel.privacyNote': string
   'settings.scheduler.panel.infoTitle': string
@@ -2377,7 +2421,6 @@ export type TranslationDict = {
   'settings.memory.hero.relationships': string
   'settings.memory.hero.relationshipsValue': string
   'settings.character.identityPanel.customInstructionsPlaceholder': string
-  'settings.overview.shortcutsAriaLabel': string
   'settings.skin.panel.ariaLabel': string
   'settings.skin.panel.title': string
   'settings.skin.panel.description': string
@@ -2409,15 +2452,10 @@ export type TranslationDict = {
   'settings.backup.import.readError': string
   'settings.backup.import.success': string
   'settings.backup.import.error': string
-  'settings.overview.eyebrow': string
   'settings.overview.title': string
   'settings.overview.description': string
   'settings.overview.llmLabel': string
   'settings.overview.llmHint': string
-  'settings.overview.modulesLabel': string
-  'settings.overview.modulesHint': string
-  'settings.overview.toolsLabel': string
-  'settings.overview.toolsHint': string
   'settings.overview.themeLabel': string
   'settings.overview.themeHint': string
   'settings.performance.title': string
@@ -2512,6 +2550,7 @@ export type TranslationDict = {
   'settings.performance.accel.model.supertonic': string
   'settings.performance.accel.model.silero': string
   'settings.performance.accel.model.smartTurn': string
+  'settings.performance.accel.model.yamnet': string
   'settings.performance.accel.model.e5': string
   'settings.performance.accel.reason.userCpu': string
   'settings.performance.accel.reason.tinyModel': string
@@ -2718,6 +2757,36 @@ export type TranslationDict = {
   'settings.homologation.embedding.successMessage': string
   'settings.homologation.embedding.errorMessage': string
   'settings.homologation.embedding.requestFailed': string
+  'settings.memoryUsage.title': string
+  'settings.memoryUsage.description': string
+  'settings.memoryUsage.totalLabel': string
+  'settings.memoryUsage.machineLabel': string
+  'settings.memoryUsage.refresh': string
+  'settings.memoryUsage.colProcess': string
+  'settings.memoryUsage.colKind': string
+  'settings.memoryUsage.colMemory': string
+  'settings.memoryUsage.kindBackend': string
+  'settings.memoryUsage.kindWebviewRenderer': string
+  'settings.memoryUsage.kindWebviewGpu': string
+  'settings.memoryUsage.kindWebviewUtility': string
+  'settings.memoryUsage.kindWebviewManager': string
+  'settings.memoryUsage.kindWebviewOther': string
+  'settings.memoryUsage.kindChild': string
+  'settings.memoryUsage.modelsTitle': string
+  'settings.memoryUsage.modelsDescription': string
+  'settings.memoryUsage.modelLoaded': string
+  'settings.memoryUsage.modelUnloaded': string
+  'settings.memoryUsage.modelIdle': string
+  'settings.memoryUsage.unloadAfter': string
+  'settings.memoryUsage.unloadNever': string
+  'settings.memoryUsage.loadError': string
+  'settings.memoryUsage.modelWhisper': string
+  'settings.memoryUsage.modelNemotron': string
+  'settings.memoryUsage.modelParakeet': string
+  'settings.memoryUsage.modelEmbedder': string
+  'settings.memoryUsage.modelSupertonic': string
+  'settings.memoryUsage.modelVad': string
+  'settings.memoryUsage.modelSmartTurn': string
   'settings.homologation.embedding.title': string
   'settings.homologation.embedding.description': string
   'settings.homologation.embedding.inputLabel': string
@@ -2858,7 +2927,6 @@ export type TranslationDict = {
   'shell.usageBadge.unknownCost': string
   'shell.usageBadge.tooltip': string
   'settings.tabHero.alwaysOn': string
-  'settings.tabHero.active': string
   'settings.tabHero.inactive': string
   'settings.tabHero.back': string
   'settings.tabHero.backToModules': string
@@ -3020,8 +3088,12 @@ export type TranslationDict = {
   'settings.voiceStt.calibration.endpointingHint': string
   'settings.voiceStt.calibration.ignoreTypingHint': string
   'settings.voiceStt.field.vadIgnoreTyping': string
+  'settings.voiceStt.field.musicFilter': string
+  'settings.voiceStt.calibration.musicFilterHint': string
   'settings.voiceStt.field.smartTurnEnabled.label': string
   'settings.voiceStt.field.smartTurnEnabled.helperText': string
+  'settings.voiceStt.field.adaptiveEndpointing.label': string
+  'settings.voiceStt.field.adaptiveEndpointing.helperText': string
   'settings.voiceStt.calibration.silenceHint': string
   'settings.voiceStt.calibration.zoneSilence': string
   'settings.voiceStt.calibration.zoneSpeech': string
@@ -3042,6 +3114,8 @@ export type TranslationDict = {
   'settings.shortcuts.muteSpeech.description': string
   'settings.shortcuts.visionScreenshot.label': string
   'settings.shortcuts.visionScreenshot.description': string
+  'settings.shortcuts.pauseSenses.label': string
+  'settings.shortcuts.pauseSenses.description': string
   'settings.shortcuts.windowMic.label': string
   'settings.shortcuts.windowMic.description': string
   'settings.shortcuts.palette.label': string
@@ -3446,7 +3520,211 @@ export type TranslationDict = {
   'settings.memory.review.title': string
   'settings.memory.review.description': string
   'settings.memory.review.accept': string
+  'settings.memory.map.title': string
+  'settings.memory.map.description': string
+  'settings.memory.map.root': string
+  'settings.memory.map.branch.you': string
+  'settings.memory.map.branch.people': string
+  'settings.memory.map.branch.moments': string
+  'settings.memory.map.zoomIn': string
+  'settings.memory.map.zoomOut': string
+  'settings.memory.map.reset': string
+  'settings.memory.map.canvasLabel': string
+  'settings.memory.map.emptyTitle': string
+  'settings.memory.map.emptyHint': string
+  'settings.memory.map.detail.hint': string
+  'settings.memory.map.detail.root': string
+  'settings.memory.map.detail.confidence': string
+  'settings.memory.map.detail.learned': string
+  'settings.memory.map.detail.aliases': string
+  'settings.memory.map.detail.facts': string
+  'settings.memory.map.detail.shown': string
+  'settings.memory.map.readonly': string
   'settings.permissions.frequent.title': string
   'settings.permissions.frequent.description': string
   'settings.permissions.frequent.times': string
+  'settings.routines.tab.label': string
+  'settings.routines.tab.description': string
+  'settings.routines.field.enabled': string
+  'settings.routines.panel.badge': string
+  'settings.routines.panel.description': string
+  'settings.routines.panel.disabledNotice': string
+  'settings.routines.stat.active': string
+  'settings.routines.stat.paused': string
+  'settings.routines.stat.next': string
+  'settings.routines.form.createTitle': string
+  'settings.routines.form.editTitle': string
+  'settings.routines.form.cancelEdit': string
+  'settings.routines.form.nameLabel': string
+  'settings.routines.form.namePlaceholder': string
+  'settings.routines.form.promptLabel': string
+  'settings.routines.form.promptPlaceholder': string
+  'settings.routines.form.modeLabel': string
+  'settings.routines.form.timeLabel': string
+  'settings.routines.form.amountLabel': string
+  'settings.routines.form.unitLabel': string
+  'settings.routines.form.actionHint': string
+  'settings.routines.form.create': string
+  'settings.routines.form.save': string
+  'settings.routines.form.saving': string
+  'settings.routines.mode.interval': string
+  'settings.routines.mode.intervalHint': string
+  'settings.routines.mode.daily': string
+  'settings.routines.mode.dailyHint': string
+  'settings.routines.mode.onceIn': string
+  'settings.routines.mode.onceInHint': string
+  'settings.routines.mode.onceAt': string
+  'settings.routines.mode.onceAtHint': string
+  'settings.routines.unit.minutes': string
+  'settings.routines.unit.hours': string
+  'settings.routines.unit.days': string
+  'settings.routines.error.nameRequired': string
+  'settings.routines.error.promptRequired': string
+  'settings.routines.error.timeRequired': string
+  'settings.routines.error.amountRequired': string
+  'settings.routines.error.intervalTooShort': string
+  'settings.routines.error.save': string
+  'settings.routines.error.load': string
+  'settings.routines.error.action': string
+  'settings.routines.error.history': string
+  'settings.routines.created': string
+  'settings.routines.saved': string
+  'settings.routines.list.title': string
+  'settings.routines.list.empty': string
+  'settings.routines.list.emptyHint': string
+  'settings.routines.loading': string
+  'settings.routines.preset.water.name': string
+  'settings.routines.preset.water.prompt': string
+  'settings.routines.preset.checkin.name': string
+  'settings.routines.preset.checkin.prompt': string
+  'settings.routines.preset.break.name': string
+  'settings.routines.preset.break.prompt': string
+  'settings.routines.state.active': string
+  'settings.routines.state.paused': string
+  'settings.routines.state.done': string
+  'settings.routines.toggleLabel': string
+  'settings.routines.runNow': string
+  'settings.routines.runStarted': string
+  'settings.routines.lastRun': string
+  'settings.routines.runCount': string
+  'settings.routines.history.title': string
+  'settings.routines.history.empty': string
+  'settings.routines.run.ok': string
+  'settings.routines.run.silent': string
+  'settings.routines.run.skipped': string
+  'settings.routines.origin.schedule': string
+  'settings.routines.origin.manual': string
+  'settings.routines.trigger.daily': string
+  'settings.routines.trigger.everyDays': string
+  'settings.routines.trigger.everyHours': string
+  'settings.routines.trigger.everyMinutes': string
+  'settings.routines.trigger.once': string
+  'settings.routines.info.title': string
+  'settings.routines.info.text': string
+  'settings.character.cardImport.title': string
+  'settings.character.cardImport.description': string
+  'settings.character.cardImport.button': string
+  'settings.character.cardImport.previewTitle': string
+  'settings.character.cardImport.persona': string
+  'settings.character.cardImport.greeting': string
+  'settings.character.cardImport.apply': string
+  'settings.character.cardImport.discard': string
+  'settings.character.cardImport.success': string
+  'settings.character.cardImport.error': string
+  'settings.memory.openLoops.title': string
+  'settings.memory.openLoops.description': string
+  'settings.memory.openLoops.empty': string
+  'settings.memory.openLoops.delete': string
+  'settings.voiceStt.wakeWord.title': string
+  'settings.voiceStt.wakeWord.description': string
+  'settings.voiceStt.wakeWord.enabled.label': string
+  'settings.voiceStt.wakeWord.word.label': string
+  'settings.voiceStt.wakeWord.window.label': string
+  'settings.voiceStt.wakeWord.cloudWarning': string
+  'settings.voiceStt.wakeWord.listening': string
+  'settings.gamerCompanion.field.helpCeiling.label': string
+  'settings.gamerCompanion.field.helpCeiling.description': string
+  'settings.gamerCompanion.field.helpCeiling.option.hint': string
+  'settings.gamerCompanion.field.helpCeiling.option.tip': string
+  'settings.gamerCompanion.field.helpCeiling.option.solution': string
+  'settings.gamerCompanion.field.helpCeilingByGame.label': string
+  'settings.gamerCompanion.field.helpCeilingByGame.description': string
+  'settings.gamerCompanion.helpCeiling.gamePlaceholder': string
+  'settings.gamerCompanion.helpCeiling.remove': string
+  'settings.routines.run.quiet': string
+  'settings.skills.sourceShared': string
+  'settings.skills.sharedHint': string
+  'settings.character.userThemes.title': string
+  'settings.character.userThemes.openDir': string
+  'settings.character.userThemes.hint': string
+  'settings.character.userThemes.invalidTitle': string
+  'settings.character.userThemes.openFailed': string
+  'settings.llm.field.historyContextShare.label': string
+  'settings.llm.field.historyContextShare.description': string
+  'settings.llm.field.suggestNextPrompt.label': string
+  'settings.llm.field.suggestNextPrompt.description': string
+  'shell.composer.suggestionHint': string
+  'settings.llm.field.skillLearning.label': string
+  'settings.llm.field.skillLearning.description': string
+  'settings.skills.suggestion.new': string
+  'settings.skills.suggestion.update': string
+  'settings.skills.suggestion.hint': string
+  'settings.skills.suggestion.save': string
+  'settings.skills.suggestion.dismiss': string
+  'settings.mcp.oauth.login': string
+  'settings.mcp.oauth.logout': string
+  'settings.mcp.oauth.loginShort': string
+  'settings.mcp.oauth.logoutShort': string
+  'settings.mcp.oauth.waiting': string
+  'shell.composer.commands.screen': string
+  'shell.screenAsk.title': string
+  'shell.screenAsk.hint': string
+  'shell.screenAsk.modeCrop': string
+  'shell.screenAsk.modeRedact': string
+  'shell.screenAsk.wholeScreen': string
+  'shell.screenAsk.placeholder': string
+  'shell.screenAsk.send': string
+  'shell.screenAsk.asking': string
+  'shell.screenAsk.capturing': string
+  'shell.screenAsk.previewAlt': string
+  'shell.screenAsk.close': string
+  'shell.screenAsk.clearRedactions': string
+  'settings.integrations.tab.label': string
+  'settings.integrations.tab.description': string
+  'settings.integrations.on': string
+  'settings.integrations.off': string
+  'settings.integrations.save': string
+  'settings.integrations.api.title': string
+  'settings.integrations.api.description': string
+  'settings.integrations.api.enable': string
+  'settings.integrations.api.port': string
+  'settings.integrations.api.copyToken': string
+  'settings.integrations.api.copied': string
+  'settings.integrations.api.rotate': string
+  'settings.integrations.api.cli': string
+  'settings.integrations.webhooks.title': string
+  'settings.integrations.webhooks.description': string
+  'settings.integrations.webhooks.url': string
+  'settings.integrations.webhooks.event.notification': string
+  'settings.integrations.webhooks.event.assistant': string
+  'settings.integrations.webhooks.add': string
+  'settings.integrations.webhooks.test': string
+  'settings.integrations.webhooks.sent': string
+  'settings.integrations.webhooks.remove': string
+  'settings.integrations.webhooks.secret': string
+  'settings.integrations.telegram.title': string
+  'settings.integrations.telegram.description': string
+  'settings.integrations.telegram.allowed': string
+  'settings.integrations.discord.title': string
+  'settings.integrations.discord.description': string
+  'settings.integrations.discord.allowed': string
+  'settings.integrations.bridge.token': string
+  'settings.integrations.bridge.tokenKept': string
+  'settings.integrations.bridge.enable': string
+  'settings.integrations.agents.title': string
+  'settings.integrations.agents.description': string
+  'settings.integrations.agents.name': string
+  'settings.integrations.agents.command': string
+  'settings.integrations.agents.add': string
+  'settings.integrations.agents.remove': string
 } & PluralVariants

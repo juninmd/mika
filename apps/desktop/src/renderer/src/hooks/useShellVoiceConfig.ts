@@ -24,7 +24,11 @@ export function useShellVoiceConfig(eAPI: ElectronApi, ttsVolumeRef: { current: 
   // getSettingsConfig() resolves.
   const [vadSilenceMs, setVadSilenceMs] = useState(1200)
   const [vadEndpointingEnabled, setVadEndpointingEnabled] = useState(true)
+  const [wakeWordEnabled, setWakeWordEnabled] = useState(false)
+  const [wakeWord, setWakeWord] = useState('Mika')
+  const [wakeWordWindowSeconds, setWakeWordWindowSeconds] = useState(30)
   const [smartTurnEnabled, setSmartTurnEnabled] = useState(false)
+  const [adaptiveEndpointing, setAdaptiveEndpointing] = useState(true)
   const [vadEngine, setVadEngine] = useState<VadEngine>('energy')
   const [vadIgnoreTyping, setVadIgnoreTyping] = useState(true)
   const [offlineMode, setOfflineMode] = useState(false)
@@ -44,7 +48,11 @@ export function useShellVoiceConfig(eAPI: ElectronApi, ttsVolumeRef: { current: 
       vadThreshold: setVadThreshold,
       vadSilenceMs: setVadSilenceMs,
       vadEndpointingEnabled: setVadEndpointingEnabled,
+      wakeWordEnabled: setWakeWordEnabled,
+      wakeWord: setWakeWord,
+      wakeWordWindowSeconds: setWakeWordWindowSeconds,
       smartTurnEnabled: setSmartTurnEnabled,
+      adaptiveEndpointing: setAdaptiveEndpointing,
       vadEngine: setVadEngine,
       vadIgnoreTyping: setVadIgnoreTyping,
       ttsVolume: (v) => {
@@ -87,7 +95,9 @@ export function useShellVoiceConfig(eAPI: ElectronApi, ttsVolumeRef: { current: 
     vadThreshold,
     vadSilenceMs,
     vadEndpointingEnabled,
+    wake: { enabled: wakeWordEnabled, word: wakeWord, windowSeconds: wakeWordWindowSeconds },
     smartTurnEnabled,
+    adaptiveEndpointing,
     vadEngine,
     vadIgnoreTyping,
     offlineMode,

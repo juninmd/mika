@@ -189,8 +189,7 @@ fn describe_exposes_env_keys_but_never_env_values() {
     assert!(!described.to_string().contains("s3cret"), "valor de env vazou: {described}");
 }
 
-/// Uma entrada malformada não esconde as outras — diferente de `read_servers`, que desserializa o
-/// mapa inteiro de uma vez.
+/// Uma entrada malformada não esconde as outras — mesma regra do `read_servers`.
 #[test]
 fn a_malformed_entry_is_reported_per_server() {
     // `{ "url": ... }` sem `command` virou servidor remoto válido; malformado agora é tipo errado.

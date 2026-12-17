@@ -12,6 +12,7 @@ import {
   type GlassSelectProps,
   LIST_MAX_HEIGHT,
   rendersAsCards,
+  selectDescribedBy,
   triggerClass,
 } from './glass-select-helpers'
 import { useGlassSelect } from './use-glass-select'
@@ -41,6 +42,7 @@ export function GlassSelect(props: GlassSelectProps) {
     handlePanelKeyDown,
     activeDescendant,
   } = useGlassSelect(props)
+  const descriptionId = `${selectId}-description`
 
   if (rendersAsCards(props)) {
     return (
@@ -71,7 +73,7 @@ export function GlassSelect(props: GlassSelectProps) {
         type="button"
         disabled={disabled}
         aria-haspopup="listbox"
-        aria-describedby={describedBy}
+        aria-describedby={selectDescribedBy(description, descriptionId, describedBy)}
         aria-expanded={isOpen}
         aria-controls={isOpen ? listboxId : undefined}
         aria-labelledby={`${selectId}-label ${selectId}`}
@@ -179,7 +181,11 @@ export function GlassSelect(props: GlassSelectProps) {
         </p>
       )}
 
-      {description && <p className="text-caption leading-snug text-text-muted">{description}</p>}
+      {description && (
+        <p id={descriptionId} className="text-caption leading-snug text-text-muted">
+          {description}
+        </p>
+      )}
     </div>
   )
 }

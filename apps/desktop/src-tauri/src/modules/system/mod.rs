@@ -26,6 +26,7 @@ pub mod log_files;
 pub mod log_trace;
 pub mod log_redact;
 pub mod log_stream;
+mod memory_usage;
 mod tools;
 pub mod governor;
 
@@ -38,8 +39,9 @@ use crate::native::NativeModule;
 use crate::power;
 use crate::protocol::{InvokeContext, WindowType};
 
-const CHANNELS: [&str; 4] = [
+const CHANNELS: [&str; 5] = [
     "mika:get-power-state",
+    "mika:get-memory-usage",
     "mika:renderer-log",
     "system:getRecentLogs",
     "system:preventSleep",
@@ -75,6 +77,7 @@ impl NativeModule for SystemModule {
     ) -> Result<Value, String> {
         match channel {
             "mika:get-power-state" => Ok(get_power_state()),
+            "mika:get-memory-usage" => get_memory_usage(ctx).await,
             "mika:renderer-log" => renderer_log(ctx, &payload),
             "system:getRecentLogs" => get_recent_logs(ctx),
             "system:preventSleep" => prevent_sleep(&self.sleep_blocker_id, &payload),
@@ -93,6 +96,14 @@ fn get_power_state() -> Value {
     let mut state = governor::snapshot();
     state["onBatteryPower"] = json!(power::on_battery_power().unwrap_or(false));
     state
+}
+
+/// Nomes de processos filhos (MCP de terceiros) e o estado dos modelos: só a superfície do dono.
+async fn get_memory_usage(ctx: &InvokeContext) -> Result<Value, String> {
+    if !crate::shell_actions::is_owner_surface(ctx.window_type) {
+        return Err("mika:get-memory-usage negado: janela não é superfície do dono".to_string());
+    }
+    tokio::task::spawn_blocking(memory_usage::snapshot).await.map_err(|error| error.to_string())?
 }
 
 /// `system:getRecentLogs` no Node lia um buffer em memória (`getRecentLogs()` de `@mika/sdk`)
@@ -236,8 +247,16 @@ mod tests {
         }
     }
 
+    /// Nomes de processos filhos (MCP de terceiros) não vazam para uma plugin-view.
+    #[tokio::test]
+    async fn memory_usage_is_refused_outside_the_owner_surface() {
+        for window in [WindowType::PluginView, WindowType::Unknown] {
+            assert!(get_memory_usage(&ctx(window, Some("mika.evil"))).await.is_err(), "{window:?}");
+        }
+    }
+
     #[test]
-    fn claims_exactly_the_four_channels() {
+    fn claims_exactly_its_channels() {
         let module = SystemModule {
             sleep_blocker_id: Mutex::new(None),
         };
@@ -245,6 +264,7 @@ mod tests {
             module.channels(),
             &[
                 "mika:get-power-state",
+                "mika:get-memory-usage",
                 "mika:renderer-log",
                 "system:getRecentLogs",
                 "system:preventSleep",
@@ -262,7 +282,7 @@ mod tests {
         let routes_contract =
             include_str!("../../../../../../packages/sdk/src/contracts/desktop-ipc.ts");
 
-        for channel in ["mika:get-power-state", "mika:renderer-log"] {
+        for channel in ["mika:get-power-state", "mika:get-memory-usage", "mika:renderer-log"] {
             assert!(
                 channels_contract.contains(&format!("'{channel}'")),
                 "canal {channel} não existe em desktop-ipc-channels.ts"

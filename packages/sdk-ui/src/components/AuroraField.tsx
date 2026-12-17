@@ -101,7 +101,9 @@ export function AuroraField(props: AuroraFieldProps) {
   const sharedProps = {
     id,
     'data-sdk-control': 'field',
-    'aria-describedby': [describedBy, warning && `${id}-warning`].filter(Boolean).join(' ') || undefined,
+    'aria-describedby':
+      [describedBy, description && `${id}-description`, warning && `${id}-warning`].filter(Boolean).join(' ') ||
+      undefined,
     'aria-invalid': invalid || undefined,
     // Chave de API revelada pelo olho não pode virar texto corrigido/autocompletado pelo sistema.
     autoComplete: type === 'password' ? 'off' : undefined,
@@ -167,7 +169,13 @@ export function AuroraField(props: AuroraFieldProps) {
         {trailing}
       </div>
 
-      <FieldNotes description={description} saveError={saveError} warning={warning} warningId={`${id}-warning`} />
+      <FieldNotes
+        description={description}
+        descriptionId={`${id}-description`}
+        saveError={saveError}
+        warning={warning}
+        warningId={`${id}-warning`}
+      />
     </div>
   )
 }

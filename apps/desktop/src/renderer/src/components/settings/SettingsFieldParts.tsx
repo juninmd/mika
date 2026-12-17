@@ -108,7 +108,7 @@ export function FieldExamples({
           type="button"
           title={t('settings.fields.useExample').replace('{{example}}', ex)}
           disabled={saving}
-          className="rounded-md border border-border-subtle bg-surface-raise px-2 py-1 text-caption text-text-muted transition-colors hover:border-accent-rim hover:bg-accent-soft hover:text-accent active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus disabled:opacity-50 disabled:pointer-events-none"
+          className="rounded-lg border border-border-subtle bg-surface-raise px-2 py-1 text-caption text-text-muted transition-colors hover:border-accent-rim hover:bg-accent-soft hover:text-accent active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50 disabled:pointer-events-none"
           onClick={() => onPick(ex)}
         >
           {ex}
@@ -132,7 +132,7 @@ export function FieldRangeAndLink({ field }: { field: SettingsField }) {
         <button
           type="button"
           onClick={() => void openExternalLink(field.learnMoreUrl ?? '', t('settings.providerCredentials.getKeyError'))}
-          className="rounded text-accent hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus"
+          className="rounded text-accent hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           {t('settings.fields.documentation')}
         </button>

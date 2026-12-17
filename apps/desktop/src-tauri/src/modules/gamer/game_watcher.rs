@@ -106,6 +106,15 @@ impl GameWatcher {
     /// para ser testável sem SO/Steam real. `is_last_process_running` vai direto para
     /// [`decide_transition`], que só a chama quando a graça de `handleNoGame` pode se aplicar.
     ///
+    /// **Estado só depois do banco.** `last_game_name`/`last_game_process` são a memória de "jogo
+    /// ativo" que [`decide_transition`] compara no tick seguinte; marcá-los antes de a escrita
+    /// confirmar fazia todo tick posterior cair em `Transition::None` quando o INSERT falhava (banco
+    /// ocupado/read-only/disco cheio) — a sessão inteira era perdida e nunca retentada. Por isso o
+    /// `Started` só marca e publica depois de `start_session` devolver `Ok`, e o `Stopped` só limpa e
+    /// publica depois de `end_session` devolver `Ok`; em `Err` o estado fica como está (o `Started`
+    /// deixa em `None`, porque a sessão anterior já foi encerrada) para o próximo tick refazer a
+    /// MESMA transição. Nada é publicado sem a sessão correspondente aberta/fechada de verdade.
+    ///
     /// Devolve a sessão que acabou de ser ENCERRADA (por `Stopped` ou por um `Started` que trocou de
     /// jogo sem passar por `Stopped`), se houver — [`Self::tick`] usa isto para disparar o resumo por
     /// LLM em segundo plano (`Self::spawn_llm_summary`), nunca daqui: `apply` continua síncrono e
@@ -125,12 +134,6 @@ impl GameWatcher {
         match transition {
             Transition::None => None,
             Transition::Started { game_id, game_name, game_process } => {
-                if let Ok(mut guard) = self.last_game_name.lock() {
-                    *guard = Some(game_name.clone());
-                }
-                if let Ok(mut guard) = self.last_game_process.lock() {
-                    *guard = Some(game_process);
-                }
                 // SHOULD (specs/08-gamer-companion.md, "Sessão"): puxa a sessão anterior DO MESMO
                 // jogo antes de abrir a nova — consultado ANTES de `start_session` fechar a corrente,
                 // então uma sessão anterior deste mesmo `game_id` (se houver) ainda é a mais recente.
@@ -149,6 +152,16 @@ impl GameWatcher {
                 };
                 if let Err(error) = self.session_memory.start_session(&game_id, &game_name) {
                     log::warn!("gamer: falha ao iniciar sessão para {game_name}: {error}");
+                    // Sessão anterior já encerrada, nenhuma sessão aberta: sem jogo ativo marcado,
+                    // o próximo tick refaz `Started` em vez de achar que este jogo já está aberto.
+                    self.clear_last_game();
+                    return ended;
+                }
+                if let Ok(mut guard) = self.last_game_name.lock() {
+                    *guard = Some(game_name.clone());
+                }
+                if let Ok(mut guard) = self.last_game_process.lock() {
+                    *guard = Some(game_process);
                 }
                 crate::events::bus().publish(
                     crate::events::EventKey::GameChanged,
@@ -160,25 +173,32 @@ impl GameWatcher {
                 ended
             }
             Transition::Stopped => {
-                if let Ok(mut guard) = self.last_game_name.lock() {
-                    *guard = None;
-                }
-                if let Ok(mut guard) = self.last_game_process.lock() {
-                    *guard = None;
-                }
                 let ended = match self.session_memory.end_session() {
                     Ok(session) => session,
                     Err(error) => {
                         log::warn!("gamer: falha ao encerrar sessão: {error}");
-                        None
+                        // Mantém nome/processo: o próximo tick tenta `Stopped` de novo e o payload
+                        // de `GameStopped` (que usa o último nome) continua correto no retry.
+                        return None;
                     }
                 };
+                self.clear_last_game();
                 crate::events::bus().publish(
                     crate::events::EventKey::GameStopped,
                     serde_json::json!({ "game": last_name.clone().unwrap_or_default(), "source": "watcher" }),
                 );
                 ended
             }
+        }
+    }
+
+    /// Zera a memória de "jogo ativo" — só depois de o banco confirmar (ver [`Self::apply`]).
+    fn clear_last_game(&self) {
+        if let Ok(mut guard) = self.last_game_name.lock() {
+            *guard = None;
+        }
+        if let Ok(mut guard) = self.last_game_process.lock() {
+            *guard = None;
         }
     }
 
@@ -456,6 +476,99 @@ mod tests {
     fn apply_returns_none_when_nothing_transitioned() {
         let (w, _dir) = watcher(true);
         assert_eq!(w.apply(None, None, Source::ProcessWatcher, || false), None);
+    }
+
+    /// Coleta, até o fim da janela, os envelopes de `key` cujo payload carrega `game == name`.
+    /// Filtra pelo NOME ÚNICO de cada teste: `bus()` é singleton do processo e os outros testes
+    /// deste arquivo publicam `GameChanged` para "Hades"/"Dota 2" em paralelo (aviso no topo de
+    /// `events/bus.rs`). A assinatura é criada pelo teste ANTES da ação, para que a janela negativa
+    /// realmente cubra a chamada.
+    async fn game_events_named(
+        sub: &mut crate::events::EventSubscription,
+        key: crate::events::EventKey,
+        name: &str,
+        window: std::time::Duration,
+    ) -> Vec<crate::events::EventEnvelope> {
+        let deadline = tokio::time::Instant::now() + window;
+        let mut found = Vec::new();
+        loop {
+            match tokio::time::timeout_at(deadline, sub.recv()).await {
+                Ok(Some(envelope)) if envelope.key == key && envelope.payload["game"] == name => found.push(envelope),
+                Ok(Some(_)) => continue, // evento de outro teste concorrente
+                Ok(None) | Err(_) => return found,
+            }
+        }
+    }
+
+    /// Regressão: `Started` marcava `last_game_name` ANTES de `start_session`. Com o INSERT falhando,
+    /// o watcher acreditava no jogo novo e todo tick seguinte virava `Transition::None` — a sessão
+    /// inteira era perdida e nunca retentada, mesmo com `GameChanged` já publicado.
+    #[tokio::test]
+    async fn apply_does_not_mark_the_game_active_when_starting_the_session_fails_and_retries() {
+        const NAME: &str = "Retry Started Game";
+        let (w, _dir) = watcher(true);
+        w.session_memory
+            .db()
+            .test_sql("CREATE TRIGGER block_session_inserts BEFORE INSERT ON game_sessions BEGIN SELECT RAISE(ABORT, 'disco cheio'); END;")
+            .unwrap();
+        let mut sub = crate::events::bus().subscribe();
+
+        let ended = w.apply(Some(&game(NAME, Some("9001"))), Some("retrystarted"), Source::ForegroundWindow, || false);
+
+        assert!(ended.is_none());
+        assert_eq!(*w.last_game_name.lock().unwrap(), None, "jogo não pode ser marcado ativo sem sessão aberta");
+        assert_eq!(*w.last_game_process.lock().unwrap(), None);
+        assert_eq!(w.session_memory.current_session(), None);
+        assert!(
+            game_events_named(&mut sub, crate::events::EventKey::GameChanged, NAME, std::time::Duration::from_millis(200)).await.is_empty(),
+            "nada de `GameChanged` sem sessão de verdade"
+        );
+
+        // Banco volta a aceitar escrita: a PRÓXIMA passada precisa retentar `Started`.
+        w.session_memory.db().test_sql("DROP TRIGGER block_session_inserts").unwrap();
+        let retried = w.apply(Some(&game(NAME, Some("9001"))), Some("retrystarted"), Source::ForegroundWindow, || false);
+
+        assert!(retried.is_none());
+        assert_eq!(w.session_memory.current_session().map(|s| s.game_name), Some(NAME.to_string()), "o retry tinha de abrir a sessão");
+        assert_eq!(*w.last_game_name.lock().unwrap(), Some(NAME.to_string()));
+        let published = game_events_named(&mut sub, crate::events::EventKey::GameChanged, NAME, std::time::Duration::from_millis(300)).await;
+        assert_eq!(published.len(), 1, "o retry publica exatamente um GameChanged");
+    }
+
+    /// Regressão: `Stopped` limpava nome/processo ANTES de `end_session`. Com o UPDATE falhando, a
+    /// linha ficava aberta e o watcher ficava sem nome para retentar.
+    #[tokio::test]
+    async fn apply_keeps_the_game_active_when_ending_the_session_fails_and_retries() {
+        const NAME: &str = "Retry Stopped Game";
+        let (w, _dir) = watcher(true);
+        w.apply(Some(&game(NAME, Some("9002"))), Some("retrystopped"), Source::ForegroundWindow, || false);
+        let open = w.session_memory.current_session().expect("sessão deveria estar aberta");
+        w.session_memory
+            .db()
+            .test_sql("CREATE TRIGGER block_session_updates BEFORE UPDATE ON game_sessions BEGIN SELECT RAISE(ABORT, 'banco read-only'); END;")
+            .unwrap();
+        let mut sub = crate::events::bus().subscribe();
+
+        let ended = w.apply(None, None, Source::ProcessWatcher, || true);
+
+        assert!(ended.is_none());
+        assert_eq!(*w.last_game_name.lock().unwrap(), Some(NAME.to_string()), "o nome tem de ficar para a próxima tentativa");
+        assert_eq!(*w.last_game_process.lock().unwrap(), Some("retrystopped".to_string()));
+        assert_eq!(w.session_memory.current_session().map(|s| s.id), Some(open.id.clone()), "a sessão continua aberta");
+        assert!(
+            game_events_named(&mut sub, crate::events::EventKey::GameStopped, NAME, std::time::Duration::from_millis(200)).await.is_empty(),
+            "nada de `GameStopped` enquanto a sessão não encerrou de verdade"
+        );
+
+        w.session_memory.db().test_sql("DROP TRIGGER block_session_updates").unwrap();
+        let retried = w.apply(None, None, Source::ProcessWatcher, || true);
+
+        assert_eq!(retried.map(|s| s.game_name), Some(NAME.to_string()));
+        assert_eq!(*w.last_game_name.lock().unwrap(), None);
+        assert_eq!(*w.last_game_process.lock().unwrap(), None);
+        assert_eq!(w.session_memory.current_session(), None);
+        let published = game_events_named(&mut sub, crate::events::EventKey::GameStopped, NAME, std::time::Duration::from_millis(300)).await;
+        assert_eq!(published.len(), 1, "o retry publica exatamente um GameStopped");
     }
 
     /// SHOULD do spec (08-gamer-companion.md, "Sessão"): reabrir o MESMO jogo publica o resumo da

@@ -6,8 +6,7 @@
 export type InlineNode = { type: 'text'; value: string } | { type: 'code'; value: string }
 
 export type FencedBlock =
-  | { type: 'text'; nodes: InlineNode[] }
-  | { type: 'code-block'; lang: string | null; code: string }
+  { type: 'text'; nodes: InlineNode[] } | { type: 'code-block'; lang: string | null; code: string }
 
 const FENCE = '```'
 // Lang tags are short bare identifiers (js, ts, python, c++) — anything else on the fence's first

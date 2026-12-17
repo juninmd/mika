@@ -170,9 +170,13 @@ export function ComposerForm({
         </div>
       </div>
 
-      <div className="mx-5 h-px bg-surface-raise" />
-
-      <QuickActionsBar onChange={onChange} textareaRef={textareaRef} />
+      {/* Suggestions are for an empty page: once she is typing, nothing else asks for attention. */}
+      {value === '' && (
+        <>
+          <div className="mx-5 h-px bg-surface-raise" />
+          <QuickActionsBar onChange={onChange} textareaRef={textareaRef} />
+        </>
+      )}
 
       <motion.div
         className="h-px w-full"

@@ -1,0 +1,5 @@
+{
+  "decisionServer": "http://127.0.0.1:36185",
+  "framesAsked": 1,
+  "visionLlmCalls": 1
+}

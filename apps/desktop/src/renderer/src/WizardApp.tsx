@@ -91,9 +91,7 @@ export function WizardApp({ onComplete }: { onComplete: () => void }) {
         <div className="my-auto flex w-full max-w-[720px] flex-col gap-2">
           <div className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-bg-surface p-4">
             <WizardProgress activeStepIndex={activeStepIndex} copy={copy} />
-            {step !== 'language' && (
-              <MikaBubble copy={copy.mika} llmConfigured={llmConfigured} reaction={reaction} step={step} />
-            )}
+            {step !== 'language' && <MikaBubble copy={copy.mika} llmConfigured={llmConfigured} reaction={reaction} />}
           </div>
 
           {/* Keyed by step: each step enters with the shared page motion (no exit — Next never waits). */}

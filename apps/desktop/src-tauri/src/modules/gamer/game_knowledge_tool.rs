@@ -93,6 +93,28 @@ async fn ask_response(store: &ConfigStore, game: &str, topic: Option<&str>, spoi
 const HELP_LADDER_RESET_MS: u64 = 30 * 60_000;
 const HELP_LEVELS: [&str; 3] = ["hint", "tip", "solution"];
 
+fn help_rank(level: &str) -> usize {
+    HELP_LEVELS.iter().position(|l| *l == level).unwrap_or(HELP_LEVELS.len() - 1)
+}
+
+fn game_key(game: &str) -> String {
+    game.trim().to_lowercase()
+}
+
+/// Teto de ajuda do jogo: o do mapa por jogo, senão o global, senão a solução (sem teto).
+fn help_ceiling(store: &ConfigStore, game: &str) -> &'static str {
+    let by_game = store
+        .get("gamer-companion.helpCeilingByGame")
+        .and_then(|map| map.as_object().cloned())
+        .and_then(|map| map.into_iter().find(|(name, _)| game_key(name) == game_key(game)).map(|(_, level)| level));
+    let global = store.get("gamer-companion.helpCeiling");
+    [by_game, global]
+        .into_iter()
+        .flatten()
+        .find_map(|value| HELP_LEVELS.into_iter().find(|level| Some(*level) == value.as_str()))
+        .unwrap_or("solution")
+}
+
 /// Escada de ajuda sem spoiler (`gamer-companion.helpLadderEnabled`): o mesmo jogo+tópico pedido de
 /// novo sobe um degrau — pista, depois dica, depois solução. Em memória de processo: é o
 /// travamento de agora, não preferência para gravar.
@@ -100,7 +122,14 @@ const HELP_LEVELS: [&str; 3] = ["hint", "tip", "solution"];
 pub struct HelpLadder(std::sync::Mutex<std::collections::HashMap<String, (usize, u64)>>);
 
 impl HelpLadder {
+    /// O degrau pedido, nunca acima do teto do usuário (`helpCeilingByGame[jogo]`, senão `helpCeiling`).
     pub fn level(&self, store: &ConfigStore, game: &str, topic: Option<&str>, explicit: Option<&str>, now_ms: u64) -> &'static str {
+        let wanted = self.climb(store, game, topic, explicit, now_ms);
+        let ceiling = help_ceiling(store, game);
+        if help_rank(wanted) > help_rank(ceiling) { ceiling } else { wanted }
+    }
+
+    fn climb(&self, store: &ConfigStore, game: &str, topic: Option<&str>, explicit: Option<&str>, now_ms: u64) -> &'static str {
         if let Some(level) = HELP_LEVELS.into_iter().find(|level| Some(*level) == explicit) {
             return level;
         }
@@ -382,6 +411,27 @@ mod tests {
 
         store.set("gamer-companion.helpLadderEnabled", json!(false)).unwrap();
         assert_eq!(climb("Grimm", None), "solution");
+    }
+
+    /// O teto da ajuda vale mesmo para pedido explícito e para a escada desligada: quem escolheu
+    /// "só pista" num jogo narrativo não recebe a solução porque o modelo pediu.
+    #[test]
+    fn the_help_ceiling_caps_every_path_and_a_per_game_ceiling_beats_the_global_one() {
+        let dir = TempDir::new();
+        let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
+        let ladder = HelpLadder::default();
+        store.set("gamer-companion.helpCeiling", json!("tip")).unwrap();
+        store.set("gamer-companion.helpCeilingByGame", json!({ "Hollow Knight": "hint" })).unwrap();
+
+        let level = |game: &str, topic: &str, explicit: Option<&str>| ladder.level(&store, game, Some(topic), explicit, 0);
+        assert_eq!(level("Hollow Knight", "Hornet", Some("solution")), "hint", "explícito também é cortado");
+        assert_eq!(level("hollow knight ", "Grimm", None), "hint", "chave do jogo ignora caixa e espaço");
+        assert_eq!(level("Hades", "Zagreus", None), "hint");
+        assert_eq!(level("Hades", "Zagreus", None), "tip");
+        assert_eq!(level("Hades", "Zagreus", None), "tip", "teto global: nunca passa da dica");
+
+        store.set("gamer-companion.helpLadderEnabled", json!(false)).unwrap();
+        assert_eq!(level("Hades", "Hades", None), "tip", "sem escada o padrão é a solução, ainda cortada pelo teto");
     }
 
     #[test]

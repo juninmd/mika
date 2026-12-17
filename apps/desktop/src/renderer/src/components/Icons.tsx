@@ -28,6 +28,7 @@ const SettingsIcon = wrap(L.Sliders)
 export const CopyIcon = wrap(L.Copy)
 export const CoinsIcon = wrap(L.Coins)
 const AlarmClockIcon = wrap(L.AlarmClock)
+const RepeatIcon = wrap(L.Repeat)
 const ArchiveIcon = wrap(L.Archive)
 const BookOpenIcon = wrap(L.BookOpen)
 const CheckSquareIcon = wrap(L.CheckSquare)
@@ -85,6 +86,7 @@ export const KeyboardIcon = wrap(L.Keyboard)
 const NAMED_ICON_MAP: Record<string, NamedIconComponent> = {
   Palette: PaletteIcon,
   AlarmClock: AlarmClockIcon,
+  Repeat: RepeatIcon,
   Archive: ArchiveIcon,
   BookOpen: BookOpenIcon,
   Brain: BrainIcon,

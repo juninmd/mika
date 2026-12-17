@@ -63,3 +63,5 @@ export function SchedulerPanel({ config }: Props) {
     </GlassSection>
   )
 }
+
+export { RoutinesPanel } from './routines-panel'

@@ -39,6 +39,8 @@ export const desktopHealthSchema = z.object({
   updateChannel: z.enum(['steam', 'direct']),
   bootstrap: desktopBootstrapStatusSchema,
   capabilities: desktopCapabilitiesSchema,
+  /** Mic e tela pausados (bandeja ou Ctrl+Shift+F9); o HUD lê no boot, o evento só chega na troca. */
+  sensesPaused: z.boolean().optional(),
 })
 
 /** Ids e motivos espelham `Model::id`/`Reason::as_str` (Rust `modules/inference/accel.rs`, que lê este arquivo). */
@@ -50,6 +52,7 @@ export const inferenceModelIdSchema = z.enum([
   'supertonic',
   'silero',
   'smartTurn',
+  'yamnet',
   'e5',
 ])
 export const inferenceReasonSchema = z.enum([
@@ -99,6 +102,29 @@ export type PowerProfileState = z.infer<typeof powerProfileSchema>
 export const desktopPowerStateSchema = powerProfileSchema.partial().extend({
   onBatteryPower: z.boolean(),
 })
+
+export const memoryProcessKindSchema = z.enum([
+  'backend',
+  'webview-renderer',
+  'webview-gpu',
+  'webview-utility',
+  'webview-manager',
+  'webview-other',
+  'child',
+])
+
+export const desktopMemoryUsageSchema = z.object({
+  machine: z.object({ totalMB: z.number(), usedMB: z.number() }),
+  totalMB: z.number(),
+  processes: z.array(
+    z.object({ pid: z.number(), name: z.string(), kind: memoryProcessKindSchema, memoryMB: z.number() }),
+  ),
+  models: z.array(z.object({ id: z.string(), loaded: z.boolean(), idleSeconds: z.number().nullable() })),
+  unloadAfterSeconds: z.number().nullable(),
+})
+
+/** Memória da Mika por processo e por modelo carregado (Rust `modules/system/memory_usage`). */
+export type DesktopMemoryUsage = z.infer<typeof desktopMemoryUsageSchema>
 
 export const chatAttachmentSchema = z.object({
   type: z.literal('image'),

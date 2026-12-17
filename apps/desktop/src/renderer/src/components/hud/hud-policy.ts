@@ -4,7 +4,7 @@
  * Transparent (the default) floats over someone else's game or desktop: at rest it keeps only the
  * small presence orb, everything else shows up while it is in use and leaves nothing behind — no
  * resting panels, no glows or shadows tinting the screen underneath. Semi-transparent allows light
- * glass but still hides; solid owns every pixel of its window and can show the full HUD.
+ * glass but still hides; solid owns every pixel of its window but still keeps the HUD to the orb and the dock: senses, mood and cost open on hover.
  */
 export type BackgroundMode = 'transparent' | 'semi-transparent' | 'solid'
 
@@ -47,7 +47,7 @@ const POLICIES: Record<BackgroundMode, HudPolicy> = {
     dockAutoHide: false,
     dockSurface: 'solid',
     ambientGlow: true,
-    telemetryAtRest: true,
+    telemetryAtRest: false,
     presenceLabelAtRest: true,
     gameHud: 'panel',
   },

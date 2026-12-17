@@ -104,7 +104,7 @@ impl HistoryStore {
         inner.messages = messages;
         inner.session_id = Some(session_id);
         if let Some((summary, summarized_through)) = rolling {
-            inner.rolling_summary = Some(summary);
+            inner.rolling_summary = Some(super::rolling_summary::clean_summary(&summary));
             inner.summarized_through = summarized_through;
         }
         inner.db = Some(db);
@@ -209,6 +209,15 @@ impl HistoryStore {
         Ok(history)
     }
 
+    /// Quantas das mensagens mais recentes (até `limit`) cabem em `max_tokens`, estimando 4
+    /// caracteres por token. O que sobra fica para o resumo rolante, como o corte por `limit`.
+    /// Sempre deixa a última mensagem: um texto enorme ainda precisa da resposta anterior a ele.
+    pub fn budgeted_limit(&self, limit: usize, max_tokens: usize) -> Result<usize, String> {
+        let inner = self.lock()?;
+        let sizes: Vec<usize> = inner.messages.iter().filter(|m| m.to_rig().is_some()).map(|m| estimate_tokens(&m.content)).collect();
+        Ok(fit_to_budget(&sizes, limit, max_tokens))
+    }
+
     /// Quanto do histórico ainda não entrou no resumo rolante, no formato que
     /// `rolling_summary::summarize_overflow_with_llm` precisa — `None` quando não há excedente novo
     /// (nada além de `historyLimit` desde o último resumo). `limit` é o MESMO `historyLimit`
@@ -280,6 +289,27 @@ fn push_locked(inner: &mut Inner, message: ChatMessage) -> Result<(), String> {
 
 fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// Estimativa grosseira de tokens: ~4 caracteres por token, arredondado para cima. Serve para
+/// orçar o histórico; o provedor conta de verdade e devolve em `usage`.
+pub(crate) fn estimate_tokens(text: &str) -> usize {
+    text.chars().count().div_ceil(4)
+}
+
+/// Das mais novas para as mais velhas, quantas cabem em `max_tokens` (no máximo `limit`, no
+/// mínimo 1 quando há mensagem).
+pub(crate) fn fit_to_budget(sizes: &[usize], limit: usize, max_tokens: usize) -> usize {
+    let mut used = 0usize;
+    let mut kept = 0usize;
+    for size in sizes.iter().rev().take(limit) {
+        if kept > 0 && used + size > max_tokens {
+            break;
+        }
+        used += size;
+        kept += 1;
+    }
+    kept
 }
 
 impl Default for HistoryStore {
@@ -470,6 +500,25 @@ mod tests {
     }
 
     #[test]
+    fn the_budget_keeps_the_newest_messages_that_fit_and_never_less_than_one() {
+        assert_eq!(fit_to_budget(&[100, 100, 100, 100], 20, 250), 2, "two newest fit, the third would pass 250");
+        assert_eq!(fit_to_budget(&[100, 100, 100], 2, 10_000), 2, "historyLimit still caps the window");
+        assert_eq!(fit_to_budget(&[5, 9_000], 20, 100), 1, "a huge last message still goes alone");
+        assert_eq!(fit_to_budget(&[], 20, 100), 0);
+    }
+
+    #[test]
+    fn budgeted_limit_ignores_failed_turns_like_the_turn_history_does() {
+        let store = HistoryStore::new();
+        store.push(message("user", &"a".repeat(400))).unwrap();
+        store.push(message("system", &"erro ".repeat(10_000))).unwrap();
+        store.push(message("assistant", &"b".repeat(400))).unwrap();
+        assert_eq!(store.budgeted_limit(20, 250).unwrap(), 2);
+        assert_eq!(store.budgeted_limit(20, 150).unwrap(), 1);
+        assert_eq!(estimate_tokens("abcde"), 2);
+    }
+
+    #[test]
     fn to_turn_history_keeps_only_user_and_assistant_in_order() {
         let store = HistoryStore::new();
         store.push(message("user", "primeira pergunta")).unwrap();
@@ -622,6 +671,21 @@ mod tests {
             store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
             assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("resumo persistido"));
         }
+    }
+
+    /// Print do usuário 2026-12-16: um resumo salvo com `<|THINKING|>` vazado aparecia no painel
+    /// e voltava ao prompt; restaurar do disco já devolve o resumo limpo.
+    #[test]
+    fn a_persisted_summary_with_a_leaked_emotion_tag_is_restored_clean() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let db = ChatDb::open(&path).unwrap();
+        let session_id = db.current_session_id().unwrap();
+        db.set_rolling_summary(&session_id, "<|THINKING|> O usuário pediu uma piada.", 0, 1).unwrap();
+
+        let store = HistoryStore::new();
+        store.attach_for_test(db).unwrap();
+        assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("O usuário pediu uma piada."));
     }
 
     /// Limpar a conversa tem de limpar o resumo dela: o resumo descreve mensagens que o usuário

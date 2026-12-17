@@ -10,7 +10,6 @@ import { koKR } from './copy/ko-kr'
 import { ptBR } from './copy/pt-br'
 import { ruRU } from './copy/ru-ru'
 import { zhCN } from './copy/zh-cn'
-import type { Step } from './wizard-data'
 
 type TtsOptionId = 'none' | 'supertonic' | 'elevenlabs'
 
@@ -59,7 +58,6 @@ export interface WizardCopy {
     awake: string
     thinking: string
     /** What each step is for, narration shown under her line, never presented as her speech. */
-    stepHints: Record<Exclude<Step, 'language'>, string>
   }
   language: {
     step: string

@@ -214,3 +214,44 @@ describe('crossfade suave nas bordas', () => {
     expect(angle).toBeCloseTo(1.2, 2)
   })
 })
+
+// `VrmAvatar.load()` substitui o modelo na mesma instância (vrm-adapter.ts): o `adopt` do segundo
+// modelo precisa esquecer a ação do mixer anterior — senão `playing` reporta o clipe do modelo
+// descartado e o `play` em loop curto-circuita sem ligar ação nenhuma no mixer novo.
+describe('troca de modelo no mesmo mixer (re-adopt)', () => {
+  function rigWithBone() {
+    const root = new THREE.Object3D()
+    const bone = new THREE.Object3D()
+    bone.name = 'arm'
+    root.add(bone)
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 1.2).toArray()
+    const clip = new THREE.AnimationClip('idle', 10, [
+      new THREE.QuaternionKeyframeTrack('arm.quaternion', [0, 10], [0, 0, 0, 1, ...q]),
+    ])
+    const angle = () => 2 * Math.acos(Math.min(1, Math.abs(bone.quaternion.w)))
+    return { root, bone, clip, angle }
+  }
+
+  it('não reporta o clipe do modelo anterior e o loop volta a mover o osso novo', () => {
+    const layer = new VrmClipLayer()
+    const first = rigWithBone()
+    layer.adopt(first.root, undefined, new Map([['idle', first.clip]]))
+    layer.play('idle', { loop: true, fade: 0 })
+    for (let t = 0; t < 1; t += FRAME) {
+      first.bone.quaternion.identity()
+      layer.blend(FRAME)
+    }
+    expect(first.angle()).toBeGreaterThan(0)
+
+    const second = rigWithBone()
+    layer.adopt(second.root, undefined, new Map([['idle', second.clip]]))
+    expect(layer.playing).toBeUndefined()
+
+    layer.play('idle', { loop: true, fade: 0 })
+    for (let t = 0; t < 5; t += FRAME) {
+      second.bone.quaternion.identity()
+      layer.blend(FRAME)
+    }
+    expect(second.angle()).toBeGreaterThan(0.4)
+  })
+})

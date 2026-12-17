@@ -115,4 +115,8 @@ describe('backup em TOML', () => {
   it('TOML quebrado vira erro de leitura, não exceção crua do parser', () => {
     expect(() => parseBackupText('[fields\nname = ', 'x.toml')).toThrow(/inválido/i)
   })
+
+  it('JSON quebrado vira erro de leitura, não exceção crua do parser', () => {
+    expect(() => parseBackupText('{"fields":', 'x.json')).toThrow(/ler o arquivo/i)
+  })
 })

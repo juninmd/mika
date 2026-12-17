@@ -8,4 +8,3 @@ export {
   PIXI_FULL_DESTROY,
   resolveModelStem,
 } from './live2d-loader'
-export { showPlaceholder } from './placeholder-avatar'

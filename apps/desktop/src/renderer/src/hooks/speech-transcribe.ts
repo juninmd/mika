@@ -27,6 +27,8 @@ export type MediaRecorderFallbackOptions = {
   /** Classificador local de fim de turno (opt-in `voice.smartTurnEnabled`). Sem ele, a decisão de
    * fim continua puramente acústica. */
   smartTurnEnabled?: boolean
+  /** Close the turn early when the early transcript is a finished sentence (`voice.adaptiveEndpointing`). */
+  adaptiveEndpointing?: boolean
   // Not used to pick the engine (the backend resolves that from its own config) — only to label
   // the durable milestone log with which one config asked for at capture time.
   asrProvider?: string

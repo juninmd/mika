@@ -1,14 +1,15 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Zap } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { memo, useCallback, useEffect, useState } from 'react'
 import { type Translate, useI18n } from '../../../../renderer/src/hooks/useI18n'
-import { BazaDots, BeanScore, CardView } from './truco-card'
+import { BazaDots, BeanScore, CardBack, CardView } from './truco-card'
 import {
   type CallResponse,
+  callStake,
   callTruco,
   canCallTruco,
   canConcealCard,
+  foldPoints,
   hasGuaranteedHand,
   type MaoDeOnzeAction,
   mikaRespondToCall,
@@ -18,19 +19,25 @@ import {
   respondToCall,
   restartTrucoMatch,
   startNextHand,
-  TRUCO_CALL_STAKES,
-  TRUCO_FOLD_POINTS,
+  startTrucoRound,
   type TrucoCallLevel,
   type TrucoGameState,
+  type TrucoVariant,
 } from './truco-engine'
 import { TrucoOverlays } from './truco-overlays'
+import { type TrucoRpc, useTrucoRoundReport, useTrucoTaunts } from './use-truco-commentary'
 
+const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
 const CALL_KEYS: Record<TrucoCallLevel, keyof TranslationDict> = {
   1: 'settings.gamerCompanion.truco.callTruco',
   2: 'settings.gamerCompanion.truco.callSeis',
   3: 'settings.gamerCompanion.truco.callNove',
   4: 'settings.gamerCompanion.truco.callDoze',
 }
+const ARENA_GLOW = {
+  backgroundImage:
+    'radial-gradient(60% 55% at 12% 100%, color-mix(in oklab, var(--info) 14%, transparent), transparent 70%), radial-gradient(55% 50% at 90% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%)',
+} as const
 
 function callLabel(t: Translate, level: TrucoCallLevel): string {
   return t(CALL_KEYS[level])
@@ -66,39 +73,66 @@ function statusText(state: TrucoGameState, t: Translate): string | undefined {
   return undefined
 }
 
+function VariantSwitch({
+  state,
+  t,
+  onSelect,
+}: {
+  state: TrucoGameState
+  t: Translate
+  onSelect: (variant: TrucoVariant) => void
+}) {
+  return (
+    <fieldset className="m-0 flex min-w-0 items-center gap-1 rounded-xl border border-border-subtle bg-surface-raise p-1">
+      <legend className="sr-only">{t('settings.gamerCompanion.truco.variantLabel')}</legend>
+      {VARIANTS.map((variant) => (
+        <button
+          key={variant}
+          type="button"
+          aria-pressed={state.variant === variant}
+          onClick={() => onSelect(variant)}
+          className={`rounded-lg px-3 py-1 text-caption font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+            state.variant === variant
+              ? 'bg-accent-soft text-accent'
+              : 'text-text-muted hover:bg-surface-raise-strong hover:text-text-main'
+          }`}
+        >
+          {t(`settings.gamerCompanion.truco.variant.${variant}`)}
+        </button>
+      ))}
+    </fieldset>
+  )
+}
+
 function ScoreHeader({ state, t }: { state: TrucoGameState; t: Translate }) {
   return (
-    <div className="flex items-start justify-between gap-2 z-10">
-      <div className="flex flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface-raise px-3 py-2 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="text-micro font-bold uppercase tracking-[0.12em] text-info">
-              {t('settings.gamerCompanion.truco.scoreYouLabel')}
-            </span>
-            <span className="text-xs font-bold tabular-nums text-info">{state.score.user}</span>
-            <BeanScore score={state.score.user} tone="user" />
-          </div>
-          <span className="text-caption font-bold text-text-muted">x</span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-micro font-bold uppercase tracking-[0.12em] text-accent">
-              {t('settings.gamerCompanion.truco.scoreMikaLabel')}
-            </span>
-            <span className="text-xs font-bold tabular-nums text-accent">{state.score.mika}</span>
-            <BeanScore score={state.score.mika} tone="mika" />
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption font-semibold text-text-muted">
-          <span>{t('settings.gamerCompanion.truco.handLabel', { number: state.handNumber })}</span>
-          <span className="opacity-50">·</span>
-          <span>{t('settings.gamerCompanion.truco.dealerLabel', { name: playerName(t, state.dealer) })}</span>
-          <span className="opacity-50">·</span>
-          <span className="text-warn">
-            {t('settings.gamerCompanion.truco.stakeLabel')} {state.stake} {t('settings.gamerCompanion.truco.stakeUnit')}
+    <div className="flex flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface-raise px-3 py-2 backdrop-blur-md">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1.5">
+          <span className="text-micro font-bold uppercase tracking-[0.12em] text-info">
+            {t('settings.gamerCompanion.truco.scoreYouLabel')}
           </span>
+          <span className="text-xs font-bold tabular-nums text-info">{state.score.user}</span>
+          <BeanScore score={state.score.user} tone="user" />
+        </div>
+        <span className="text-caption font-bold text-text-muted">x</span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-micro font-bold uppercase tracking-[0.12em] text-accent">
+            {t('settings.gamerCompanion.truco.scoreMikaLabel')}
+          </span>
+          <span className="text-xs font-bold tabular-nums text-accent">{state.score.mika}</span>
+          <BeanScore score={state.score.mika} tone="mika" />
         </div>
       </div>
-
-      <BazaDots bazas={state.bazas} />
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption font-semibold text-text-muted">
+        <span>{t('settings.gamerCompanion.truco.handLabel', { number: state.handNumber })}</span>
+        <span className="opacity-50">·</span>
+        <span>{t('settings.gamerCompanion.truco.dealerLabel', { name: playerName(t, state.dealer) })}</span>
+        <span className="opacity-50">·</span>
+        <span className="text-warn">
+          {t('settings.gamerCompanion.truco.stakeLabel')} {state.stake} {t('settings.gamerCompanion.truco.stakeUnit')}
+        </span>
+      </div>
     </div>
   )
 }
@@ -116,12 +150,6 @@ function StatusArea({
 }) {
   return (
     <>
-      {state.tauntsUnavailable && !status && !state.currentTaunt && (
-        <p className="z-10 text-center text-caption font-semibold text-text-subtle">
-          {t('settings.gamerCompanion.truco.tauntsUnavailable')}
-        </p>
-      )}
-
       {status && (
         <motion.p
           initial={{ opacity: 0, y: -4 }}
@@ -139,7 +167,7 @@ function StatusArea({
             initial={{ opacity: 0, scale: 0.5, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.7 }}
-            className="pointer-events-none absolute inset-x-0 top-20 z-20 flex justify-center"
+            className="pointer-events-none absolute inset-x-0 top-24 z-20 flex justify-center"
           >
             <span className="rounded-2xl border-2 border-warn/70 bg-bg-surface/90 px-5 py-1.5 text-4xl font-black uppercase tracking-[0.12em] text-warn shadow-2xl backdrop-blur-md">
               {callLabel(t, pending.level)}!
@@ -151,68 +179,90 @@ function StatusArea({
   )
 }
 
-function MikaHand({ state }: { state: TrucoGameState }) {
+function MikaHand({ state, reduce }: { state: TrucoGameState; reduce: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 z-10">
-      {state.currentTaunt && (
-        <motion.div
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-[280px] rounded-full border border-accent-rim/40 bg-accent-soft/60 px-3 py-1 text-center text-xs font-semibold text-accent backdrop-blur-md shadow-md"
-        >
-          💬 "{state.currentTaunt}"
-        </motion.div>
-      )}
-
-      <div className="flex gap-2">
-        {state.mikaHand.map((card) => (
-          <div
-            key={card.id}
-            className="h-16 w-12 rounded-lg border border-border-subtle bg-surface-raise-strong p-1 shadow-md flex items-center justify-center"
+    <div className="z-10 flex flex-col items-center gap-2">
+      <AnimatePresence>
+        {state.currentTaunt && (
+          <motion.div
+            key={state.currentTaunt}
+            initial={{ opacity: 0, y: 6, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0 }}
+            className="max-w-[300px] rounded-full border border-accent-rim/40 bg-accent-soft/60 px-3 py-1 text-center text-xs font-semibold text-accent shadow-md backdrop-blur-md"
           >
-            <Zap size={14} className="text-accent" aria-hidden="true" />
-          </div>
-        ))}
+            💬 "{state.currentTaunt}"
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <div className="flex">
+        <AnimatePresence>
+          {state.mikaHand.map((card, i) => (
+            <motion.div
+              key={card.id}
+              layout
+              initial={reduce ? false : { opacity: 0, y: -60, rotate: 0 }}
+              animate={{ opacity: 1, y: 0, rotate: -(i - (state.mikaHand.length - 1) / 2) * 5 }}
+              exit={{ opacity: 0, y: 40, scale: 0.8 }}
+              className="-mx-2 origin-top scale-75"
+            >
+              <CardBack />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   )
 }
 
-function ViraPanel({ state, t }: { state: TrucoGameState; t: Translate }) {
+function ViraPanel({ state, t, reduce }: { state: TrucoGameState; t: Translate; reduce: boolean }) {
+  if (!state.vira) {
+    return (
+      <div className="flex flex-col items-center gap-1">
+        <span className="rounded-full border border-warn bg-surface-raise px-2 py-0.5 text-caption font-semibold text-warn">
+          {t('settings.gamerCompanion.truco.fixedManilhasLabel')}
+        </span>
+        <span className="text-micro font-bold text-text-muted">
+          {t('settings.gamerCompanion.truco.fixedManilhasOrder')}
+        </span>
+      </div>
+    )
+  }
   return (
-    <div className="flex flex-col items-center gap-1">
+    <motion.div
+      key={`${state.handNumber}-${state.vira.id}`}
+      initial={reduce ? false : { rotateY: 90, opacity: 0 }}
+      animate={{ rotateY: 0, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.3 }}
+      className="flex flex-col items-center gap-1"
+    >
       <span className="text-micro font-bold text-text-muted">{t('settings.gamerCompanion.truco.viraLabel')}</span>
-      <motion.div
-        key={`${state.handNumber}-${state.vira.id}`}
-        initial={{ rotateY: 180, scale: 0.8, opacity: 0.5 }}
-        animate={{ rotateY: 0, scale: 0.75, opacity: 1 }}
-        transition={{ duration: 0.55 }}
-        className="origin-center"
-      >
-        <CardView card={state.vira} isUser={false} disabled />
-      </motion.div>
-      <span className="rounded-full bg-surface-raise border border-warn px-2 py-0.5 text-caption font-semibold text-warn">
+      <div className="scale-75 origin-center">
+        <CardView card={state.vira} isUser={false} />
+      </div>
+      <span className="rounded-full border border-warn bg-surface-raise px-2 py-0.5 text-caption font-semibold text-warn">
         {t('settings.gamerCompanion.truco.manilhaLabel')} {state.manilhaRank}
       </span>
       <span className="text-caption font-semibold text-text-muted">
         {t('settings.gamerCompanion.truco.viraTurnedBy', { name: playerName(t, state.dealer) })}
       </span>
-    </div>
+    </motion.div>
   )
 }
 
 function TableCenter({ state, t, revealHidden }: { state: TrucoGameState; t: Translate; revealHidden: boolean }) {
   const currentBaza = state.bazas[state.bazas.length - 1]
   return (
-    <div className="flex items-center gap-4 min-h-[120px] rounded-2xl border border-border-subtle bg-surface-raise/50 p-3 backdrop-blur-sm">
+    <div className="flex min-h-[150px] min-w-[260px] items-center justify-center gap-6 rounded-3xl border border-border-subtle bg-surface-raise/40 p-4 backdrop-blur-sm">
       {currentBaza?.userCard && (
         <div className="flex flex-col items-center gap-1">
           <span className="text-caption font-bold text-info">{t('settings.gamerCompanion.truco.yourCardLabel')}</span>
-          <div className="scale-90 origin-center">
+          <div className="origin-center -rotate-3">
             <CardView
               card={currentBaza.userCard}
               isUser={false}
-              disabled
+              highlight={currentBaza.winner === 'user'}
+              dimmed={currentBaza.winner === 'mika'}
               hidden={Boolean(currentBaza.userHidden && !revealHidden)}
             />
           </div>
@@ -222,11 +272,12 @@ function TableCenter({ state, t, revealHidden }: { state: TrucoGameState; t: Tra
       {currentBaza?.mikaCard && (
         <div className="flex flex-col items-center gap-1">
           <span className="text-caption font-bold text-accent">{t('settings.gamerCompanion.truco.mikaCardLabel')}</span>
-          <div className="scale-90 origin-center">
+          <div className="origin-center rotate-3">
             <CardView
               card={currentBaza.mikaCard}
               isUser={false}
-              disabled
+              highlight={currentBaza.winner === 'mika'}
+              dimmed={currentBaza.winner === 'user'}
               hidden={Boolean(currentBaza.mikaHidden && !revealHidden)}
             />
           </div>
@@ -234,7 +285,7 @@ function TableCenter({ state, t, revealHidden }: { state: TrucoGameState; t: Tra
       )}
 
       {!currentBaza && (
-        <div className="text-xs font-bold text-text-muted/60 px-4 py-4 text-center">
+        <div className="px-6 py-4 text-center text-xs font-bold text-text-muted/70">
           {state.ironHand
             ? t('settings.gamerCompanion.truco.maoDeFerroHint')
             : t('settings.gamerCompanion.truco.playPrompt')}
@@ -263,7 +314,7 @@ function ResponseControls({
         onClick={() => onRespond('accept')}
         className="rounded-lg border border-info-rim bg-info-soft px-3 py-1.5 text-caption font-bold text-info hover:bg-info/25 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
-        {t('settings.gamerCompanion.truco.acceptCall', { points: TRUCO_CALL_STAKES[pending.level] })}
+        {t('settings.gamerCompanion.truco.acceptCall', { points: callStake(state.variant, pending.level) })}
       </button>
       <button
         type="button"
@@ -272,7 +323,7 @@ function ResponseControls({
       >
         {t('settings.gamerCompanion.truco.foldCall', {
           name: playerName(t, 'mika'),
-          points: TRUCO_FOLD_POINTS[pending.level],
+          points: foldPoints(state.variant, pending.level),
         })}
       </button>
       {nextLevel && (
@@ -396,6 +447,7 @@ function ActionArea({
   state,
   t,
   concealNext,
+  reduce,
   onToggleConceal,
   onCall,
   onRespond,
@@ -405,6 +457,7 @@ function ActionArea({
   state: TrucoGameState
   t: Translate
   concealNext: boolean
+  reduce: boolean
   onToggleConceal: () => void
   onCall: () => void
   onRespond: (response: CallResponse) => void
@@ -414,7 +467,7 @@ function ActionArea({
   const canUserPlay = state.phase === 'playing' && state.turn === 'user' && !state.pendingCall
   const pending = state.pendingCall
   return (
-    <div className="flex flex-col items-center gap-1.5 z-10">
+    <div className="z-10 flex flex-col items-center gap-3">
       {state.phase === 'maoDeOnze' && state.maoDeOnzePlayer === 'user' && (
         <MaoDeOnzeControls t={t} canShowGuaranteed={hasGuaranteedHand(state.userHand)} onResolve={onMaoDeOnze} />
       )}
@@ -427,17 +480,32 @@ function ActionArea({
         </p>
       )}
 
-      <div className="flex gap-3">
-        {state.userHand.map((card) => (
-          <CardView
-            key={card.id}
-            card={card}
-            isUser={true}
-            hidden={state.ironHand && state.phase === 'playing'}
-            disabled={!canUserPlay}
-            onClick={() => onPlayCard(card.id)}
-          />
-        ))}
+      <div className="flex">
+        <AnimatePresence>
+          {state.userHand.map((card, i) => (
+            <motion.div
+              key={card.id}
+              layout
+              initial={reduce ? false : { opacity: 0, y: 70, rotate: 0 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                rotate: (i - (state.userHand.length - 1) / 2) * 5,
+                transition: { type: 'spring', stiffness: 260, damping: 22, delay: 0.2 + i * 0.1 },
+              }}
+              exit={{ opacity: 0, y: -80, scale: 0.85 }}
+              className="-mx-1 origin-bottom"
+            >
+              <CardView
+                card={card}
+                isUser={true}
+                hidden={state.ironHand && state.phase === 'playing'}
+                disabled={!canUserPlay}
+                onClick={() => onPlayCard(card.id)}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
 
       <PlayControls state={state} t={t} concealNext={concealNext} onToggleConceal={onToggleConceal} onCall={onCall} />
@@ -445,15 +513,34 @@ function ActionArea({
   )
 }
 
-export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialState: TrucoGameState }) {
+export const TrucoBoard = memo(function TrucoBoard({
+  initialState,
+  rpc,
+}: {
+  initialState: TrucoGameState
+  rpc: TrucoRpc
+}) {
   const { t } = useI18n()
   const [state, setState] = useState<TrucoGameState>(initialState)
   const [concealNext, setConcealNext] = useState(false)
+  const reduce = useReducedMotion() ?? false
 
   useEffect(() => {
-    setState(initialState)
+    setState((prev) => ({ ...initialState, taunts: prev.taunts, tauntsUnavailable: prev.tauntsUnavailable }))
     setConcealNext(false)
   }, [initialState])
+
+  const tauntsLoading = useTrucoTaunts(
+    rpc,
+    state.variant,
+    setState,
+    t('settings.gamerCompanion.truco.tauntsUnavailable'),
+  )
+  useTrucoRoundReport(
+    rpc,
+    state.handWinner === 'draw' ? undefined : state.handWinner,
+    t('settings.gamerCompanion.widget.miniGame.resultFailed'),
+  )
 
   useEffect(() => {
     const shouldAnswer = state.phase === 'responding' && state.pendingCall?.by === 'user'
@@ -496,20 +583,46 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialSt
     setConcealNext(false)
     setState((prev) => restartTrucoMatch(prev))
   }, [])
+  const handleSelectVariant = useCallback((variant: TrucoVariant) => {
+    setConcealNext(false)
+    setState((prev) =>
+      prev.variant === variant
+        ? prev
+        : startTrucoRound({ user: 0, mika: 0 }, prev.taunts, prev.tauntsUnavailable, variant),
+    )
+  }, [])
 
   const revealHidden = Boolean(state.handWinner || state.matchWinner)
   const status = statusText(state, t)
   const pending = state.pendingCall
 
   return (
-    <div className="relative flex h-full min-h-[560px] w-full flex-col justify-between gap-1.5 rounded-2xl border border-border-subtle bg-bg-surface/90 p-3 text-text-main shadow-2xl overflow-hidden select-none">
-      <ScoreHeader state={state} t={t} />
+    <div className="relative flex h-full min-h-[560px] w-full flex-col justify-between gap-2 overflow-hidden rounded-2xl border border-border-subtle bg-gradient-to-b from-bg-surface to-bg-deep p-4 text-text-main shadow-2xl select-none">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={ARENA_GLOW} />
+      <div className="z-10 flex flex-wrap items-center justify-between gap-2">
+        <ScoreHeader state={state} t={t} />
+        <VariantSwitch state={state} t={t} onSelect={handleSelectVariant} />
+        <BazaDots bazas={state.bazas} />
+      </div>
+
+      {state.tauntsUnavailable && (
+        <p className="z-10 text-center text-caption font-semibold text-text-subtle" role="status">
+          {t(
+            tauntsLoading
+              ? 'settings.gamerCompanion.truco.tauntsLoading'
+              : 'settings.gamerCompanion.truco.tauntsUnavailable',
+          )}
+        </p>
+      )}
+
       <StatusArea state={state} t={t} status={status} pending={pending} />
-      <MikaHand state={state} />
-      <div className="my-1 flex items-center justify-center gap-6 z-10">
-        <ViraPanel state={state} t={t} />
+      <MikaHand state={state} reduce={reduce} />
+
+      <div className="z-10 flex items-center justify-center gap-6">
+        <ViraPanel state={state} t={t} reduce={reduce} />
         <TableCenter state={state} t={t} revealHidden={revealHidden} />
       </div>
+
       {state.ironHand && (state.phase === 'playing' || state.phase === 'responding') && (
         <p className="z-10 self-center text-center text-caption font-bold text-warn">
           {t('settings.gamerCompanion.truco.maoDeFerroTitle')} {t('settings.gamerCompanion.truco.maoDeFerroHint')}
@@ -520,10 +633,12 @@ export const TrucoBoard = memo(function TrucoBoard({ initialState }: { initialSt
           {t('settings.gamerCompanion.truco.maoDeOnzeNotice')}
         </p>
       )}
+
       <ActionArea
         state={state}
         t={t}
         concealNext={concealNext}
+        reduce={reduce}
         onToggleConceal={() => setConcealNext((prev) => !prev)}
         onCall={handleCall}
         onRespond={handleRespond}

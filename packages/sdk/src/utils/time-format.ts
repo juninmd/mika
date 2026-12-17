@@ -17,6 +17,16 @@ export function formatRelativeTime(epochMs: number, translate: RelativeTimeTrans
   return translate('time.monthsAgo').replace('{{count}}', String(Math.floor(days / 30)))
 }
 
+// Elapsed milliseconds of a game session. A session with `endIso` is frozen at `end - start`;
+// a running one (no `endIso`) advances with `nowMs`. Invalid input yields 0 instead of NaN.
+export function sessionElapsedMs(startIso: string, endIso: string | undefined, nowMs: number): number {
+  const start = Date.parse(startIso)
+  if (!Number.isFinite(start)) return 0
+  const end = endIso ? Date.parse(endIso) : Number.NaN
+  const reference = Number.isFinite(end) ? end : nowMs
+  return Number.isFinite(reference) ? Math.max(0, reference - start) : 0
+}
+
 export function formatDurationMs(ms: number | undefined): string {
   if (!ms || ms <= 0) return '0min'
   const minutes = Math.round(ms / 60_000)

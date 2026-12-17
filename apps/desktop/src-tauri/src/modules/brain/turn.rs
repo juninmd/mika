@@ -71,6 +71,7 @@ mod llm_gate;
 mod monologue;
 mod narration_filter;
 mod tag_loop;
+mod tool_catalog;
 mod tool_step;
 
 /// Porte literal do texto pedido pra tarefa — nudge de UMA rodada corretiva quando o turno afirma
@@ -123,6 +124,7 @@ mod prompt_trace {
 }
 
 pub(crate) use prompt_trace::last as last_prompt_trace;
+pub(crate) use tool_catalog::CATALOG_TOOL;
 
 const OLLAMA_DEFAULT_BASE_URL: &str = llm_defaults::OLLAMA_BASE_URL;
 const OLLAMA_DEFAULT_MODEL: &str = llm_defaults::OLLAMA_MODEL;
@@ -403,6 +405,10 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         prompt.push_str("\n\n");
         prompt.push_str(&note);
     }
+    if let Some(block) = crate::modules::skills::prompt_block() {
+        prompt.push_str("\n\n");
+        prompt.push_str(&block);
+    }
     super::crisis::with_note(prompt, user_content, &crate::config::locale::app_locale(store))
 }
 
@@ -586,6 +592,7 @@ async fn run_turn_once(
     // ver `log_buffer::audience_for`): tempo até o primeiro token e ms totais + nº de tools no fim.
     // Nunca o CONTEÚDO do turno na linha, só números.
     let offered_tools: Vec<String> = tools.iter().map(|tool| tool.name.to_string()).collect();
+    let mut catalog = tool_catalog::LazyCatalog::new(tools.clone());
     let turn_started = std::time::Instant::now();
     // Mesmos números, agora também no anel que a aba LLM mostra (`llm::turn_metrics`).
     crate::modules::llm::turn_metrics::begin_turn();
@@ -631,8 +638,9 @@ async fn run_turn_once(
         let active_tools: Vec<ToolDefinition> = if wrap_up_started {
             Vec::new()
         } else {
-            tools.iter().filter(|t| !failure_tracker::failure_tracker().is_blocked(&t.name)).cloned().collect()
+            catalog.active().into_iter().filter(|t| !failure_tracker::failure_tracker().is_blocked(&t.name)).collect()
         };
+        log::debug!("turno: {} tools oferecidas ({} chars)", active_tools.len(), tool_catalog::offered_chars(&active_tools));
 
         // `preamble` entra como a PRIMEIRA mensagem `system` da conversa; um resumo rolante de
         // `HistoryStore::to_turn_history` vem logo depois, e os provedores juntam as `system` iniciais.
@@ -787,7 +795,7 @@ async fn run_turn_once(
         if !step_text.trim().is_empty() {
             assistant_content.push(AssistantContent::text(step_text));
         }
-        let executed = tool_step::run(&step_tool_calls, &offered_tools, &abort, observer, &mut succeeded_calls, tool_step::TOOL_CALL_TIMEOUT).await?;
+        let executed = tool_step::run(&step_tool_calls, &offered_tools, &mut catalog, &abort, observer, &mut succeeded_calls, tool_step::TOOL_CALL_TIMEOUT).await?;
         assistant_content.extend(executed.calls);
         messages.push(Message::from(assistant_content));
         messages.push(Message::from(executed.results));
@@ -818,8 +826,14 @@ async fn run_turn_once(
 /// O catálogo do registro compartilhado no formato do provedor, em ordem estável: `get_all` sai de um
 /// `HashMap`, e a ordem das tools muda o prefixo do prompt — turno a turno o KV-cache do servidor
 /// (llama.cpp `id_slot`, Ollama) invalidava no catálogo inteiro sem nenhuma tool ter mudado.
-fn chat_tool_definitions() -> Vec<ToolDefinition> {
-    tool_definitions(|_| true)
+fn chat_tool_definitions(store: &ConfigStore) -> Vec<ToolDefinition> {
+    let all = tool_definitions(|_| true);
+    if lazy_tools_enabled(store) { tool_catalog::with_catalog(all) } else { all }
+}
+
+/// `llm.lazyTools` (padrão ligado): núcleo + índice em vez do catálogo inteiro em todo request.
+fn lazy_tools_enabled(store: &ConfigStore) -> bool {
+    store.get("llm.lazyTools").and_then(|v| v.as_bool()).unwrap_or(true)
 }
 
 /// As tools do registro que `allowed` aceita, em ordem estável de nome.
@@ -871,7 +885,7 @@ pub async fn run_turn_ollama(
     prompt_trace::record(&system_prompt, user_content);
     let additional_params = Some(build_ollama_additional_params(&config));
 
-    let tools = chat_tool_definitions();
+    let tools = chat_tool_definitions(store);
 
     run_turn(
         model,
@@ -1009,7 +1023,7 @@ async fn run_turn_remote(
     log::debug!("turno: prompt montado em {}ms", prompt_started.elapsed().as_millis());
     prompt_trace::record(&system_prompt, user_content);
 
-    let tools = chat_tool_definitions();
+    let tools = chat_tool_definitions(store);
 
     run_turn(
         model,

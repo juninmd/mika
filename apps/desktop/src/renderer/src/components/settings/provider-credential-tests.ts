@@ -9,13 +9,7 @@ import { getByPath } from './settings-utils'
  * (one cheap authenticated GET in Rust, offline-gated, key never logged).
  */
 export type CredentialTestKind =
-  | 'google'
-  | 'openrouter'
-  | 'openaiCompatible'
-  | 'unsloth'
-  | 'ollama'
-  | 'elevenLabs'
-  | CredentialTestRequest['provider']
+  'google' | 'openrouter' | 'openaiCompatible' | 'unsloth' | 'ollama' | 'elevenLabs' | CredentialTestRequest['provider']
 
 export type CredentialTestOutcome = {
   ok: boolean

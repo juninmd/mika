@@ -10,5 +10,5 @@ export const SdkUiModule = defineModule({
   consumes: [],
   emits: [],
   config: [],
-  frozen: { at: '2026-10-06', hash: '5e481c21177d9eff' },
+  frozen: { at: '2026-12-06', hash: 'c757fd3a31ab234c' },
 })

@@ -41,6 +41,9 @@ const PrivacyPanel = lazyPanel(() =>
 const SchedulerPanel = lazyPanel(() =>
   import('../../../../features/scheduler/renderer/settings').then((m) => m.SchedulerPanel),
 )
+const RoutinesPanel = lazyPanel(() =>
+  import('../../../../features/scheduler/renderer/settings').then((m) => m.RoutinesPanel),
+)
 const UserProfilePanel = lazyPanel(() =>
   import('../../../../features/user/renderer/settings').then((m) => m.UserProfilePanel),
 )
@@ -55,11 +58,15 @@ const VisionSettingsPanel = lazyPanel(() =>
 )
 const STTProviderPanel = lazyPanel(() => voice().then((m) => m.STTProviderPanel))
 const TTSProviderPanel = lazyPanel(() => voice().then((m) => m.TTSProviderPanel))
+const IntegrationsPanel = lazyPanel(() =>
+  import('../../../settings/integrations/settings').then((m) => m.IntegrationsPanel),
+)
 const LogsPanel = lazyPanel(() => import('./LogsPanel').then((m) => m.LogsPanel))
 
 export const FEATURE_COMPONENTS: Record<string, ComponentType<FeatureComponentProps>> = {
   BehaviorPanel: (props) => <BehaviorPanel {...props} />,
   LogsPanel: (props) => <LogsPanel {...props} />,
+  IntegrationsPanel: () => <IntegrationsPanel />,
   TTSProviderPanel: (props) => <TTSProviderPanel {...props} />,
   STTProviderPanel: (props) => <STTProviderPanel {...props} />,
   OpenRouterModelPanel: (props) => {
@@ -81,6 +88,7 @@ export const FEATURE_COMPONENTS: Record<string, ComponentType<FeatureComponentPr
   CharacterIdentityPanel: (props) => <CharacterIdentityPanel {...props} />,
   GamerCompanionPanel: (props) => <GamerCompanionPanel {...props} />,
   SchedulerPanel: (props) => <SchedulerPanel {...props} />,
+  RoutinesPanel: (props) => <RoutinesPanel {...props} />,
   MoodPanel: (props) => <MoodPanel {...props} />,
   PersonCatalogPanel: (props) => <PersonCatalogPanel {...props} />,
   PrivacyPanel: (props) => <PrivacyPanel {...props} />,
