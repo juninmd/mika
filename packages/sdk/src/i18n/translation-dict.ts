@@ -2035,6 +2035,35 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.matchWinMika': string
   'settings.gamerCompanion.truco.finalScoreLabel': string
   'settings.gamerCompanion.truco.rematchButton': string
+  'settings.gamerCompanion.truco.handLabel': string
+  'settings.gamerCompanion.truco.dealerLabel': string
+  'settings.gamerCompanion.truco.viraTurnedBy': string
+  'settings.gamerCompanion.truco.beansLabel': string
+  'settings.gamerCompanion.truco.coveredCard': string
+  'settings.gamerCompanion.truco.callTruco': string
+  'settings.gamerCompanion.truco.callSeis': string
+  'settings.gamerCompanion.truco.callNove': string
+  'settings.gamerCompanion.truco.callDoze': string
+  'settings.gamerCompanion.truco.calledBy': string
+  'settings.gamerCompanion.truco.callRaised': string
+  'settings.gamerCompanion.truco.callAccepted': string
+  'settings.gamerCompanion.truco.callFolded': string
+  'settings.gamerCompanion.truco.acceptCall': string
+  'settings.gamerCompanion.truco.foldCall': string
+  'settings.gamerCompanion.truco.raiseCall': string
+  'settings.gamerCompanion.truco.mikaThinking': string
+  'settings.gamerCompanion.truco.turnYou': string
+  'settings.gamerCompanion.truco.turnMika': string
+  'settings.gamerCompanion.truco.concealToggle': string
+  'settings.gamerCompanion.truco.concealHint': string
+  'settings.gamerCompanion.truco.maoDeOnzePrompt': string
+  'settings.gamerCompanion.truco.maoDeOnzePlay': string
+  'settings.gamerCompanion.truco.maoDeOnzeRun': string
+  'settings.gamerCompanion.truco.maoDeFerroTitle': string
+  'settings.gamerCompanion.truco.maoDeFerroHint': string
+  'settings.gamerCompanion.truco.handTied': string
+  'settings.gamerCompanion.truco.maoDeOnzeNotice': string
+  'settings.gamerCompanion.truco.showGuaranteedHand': string
   'settings.gamerCompanion.truco.variantLabel': string
   'settings.gamerCompanion.truco.variant.paulista': string
   'settings.gamerCompanion.truco.variant.mineiro': string

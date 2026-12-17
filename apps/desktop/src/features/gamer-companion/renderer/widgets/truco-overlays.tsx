@@ -40,9 +40,11 @@ export function TrucoOverlays({
 }) {
   const reduce = useReducedMotion()
   const enter = reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }
+  const handOver = state.handWinner !== undefined && !state.matchWinner
+  const handIsDraw = state.handWinner === 'draw'
   return (
     <AnimatePresence>
-      {state.roundWinner && !state.matchWinner && (
+      {handOver && (
         <motion.div
           initial={enter}
           animate={{ opacity: 1, scale: 1, transition: { delay: 1.1 } }}
@@ -50,16 +52,20 @@ export function TrucoOverlays({
           className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-bg-surface/95 p-6 backdrop-blur-md text-center"
         >
           <div className="text-2xl font-semibold mb-1">
-            {state.roundWinner === 'user'
-              ? t('settings.gamerCompanion.truco.roundWinUser')
-              : t('settings.gamerCompanion.truco.roundWinMika')}
+            {handIsDraw
+              ? t('settings.gamerCompanion.truco.handTied')
+              : state.handWinner === 'user'
+                ? t('settings.gamerCompanion.truco.roundWinUser')
+                : t('settings.gamerCompanion.truco.roundWinMika')}
           </div>
-          <div className="text-xs font-semibold text-text-muted mb-4">
-            +{state.stake} {t('settings.gamerCompanion.truco.pointsToLabel')}{' '}
-            {state.roundWinner === 'user'
-              ? t('settings.gamerCompanion.truco.recipientYou')
-              : t('settings.gamerCompanion.truco.recipientMika')}
-          </div>
+          {!handIsDraw && (
+            <div className="text-xs font-semibold text-text-muted mb-4">
+              +{state.handPointsAwarded} {t('settings.gamerCompanion.truco.pointsToLabel')}{' '}
+              {state.handWinner === 'user'
+                ? t('settings.gamerCompanion.truco.recipientYou')
+                : t('settings.gamerCompanion.truco.recipientMika')}
+            </div>
+          )}
           {state.currentTaunt && (
             <p className="mb-4 max-w-[320px] text-sm font-semibold text-accent">💬 "{state.currentTaunt}"</p>
           )}
