@@ -19,14 +19,7 @@ import { type BadgeKind, providerBadges } from '../../src/components/settings/pr
 import type { Translate } from '../../src/hooks/useI18n'
 
 export type TTSProvider =
-  | 'elevenlabs'
-  | 'azure-tts'
-  | 'google-tts'
-  | 'openai-tts'
-  | 'piper'
-  | 'phonon'
-  | 'supertonic'
-  | 'system'
+  'elevenlabs' | 'azure-tts' | 'google-tts' | 'openai-tts' | 'piper' | 'phonon' | 'supertonic' | 'system'
 
 type TKey = keyof TranslationDict
 

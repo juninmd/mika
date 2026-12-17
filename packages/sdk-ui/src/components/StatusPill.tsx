@@ -3,16 +3,7 @@ import type { TranslationDict } from '@mika/sdk/i18n'
 import { t } from '@mika/sdk/i18n'
 
 export type PillVariant =
-  | 'ok'
-  | 'warn'
-  | 'error'
-  | 'loading'
-  | 'inactive'
-  | 'new'
-  | 'pending'
-  | 'neutral'
-  | 'accent'
-  | 'info'
+  'ok' | 'warn' | 'error' | 'loading' | 'inactive' | 'new' | 'pending' | 'neutral' | 'accent' | 'info'
 
 interface StatusPillProps {
   variant: PillVariant

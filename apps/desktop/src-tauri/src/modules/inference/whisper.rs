@@ -35,7 +35,7 @@ use realfft::{RealFftPlanner, RealToComplex};
 
 use super::accel::Model;
 use ort::value::Tensor;
-use tokenizers::pipeline::PipelineTokenizer;
+use tokenizers::{DecodeOptions, Tokenizer};
 
 // --- Modelo selecionável — espelha `modules/desktop.rs::prepare_whisper` -------------------------
 //
@@ -627,7 +627,7 @@ struct WhisperEngine {
     encoder: Session,
     decoder: Session,
     kv: DecoderShape,
-    tokenizer: PipelineTokenizer,
+    tokenizer: Tokenizer,
     mel_filters: Vec<Vec<f32>>,
 }
 
@@ -755,7 +755,7 @@ fn transcribe_window(engine: &mut WhisperEngine, samples: &[f32], lang_token: Op
         return Ok((String::new(), lang_token));
     }
     let ids_u32: Vec<u32> = decoded.tokens.iter().map(|&id| id as u32).collect();
-    let text = engine.tokenizer.decode(&ids_u32, true).map_err(|e| format!("tokenizer não decodificou os ids gerados: {e}"))?.trim().to_string();
+    let text = engine.tokenizer.decode(&ids_u32, &DecodeOptions::default()).map_err(|e| format!("tokenizer não decodificou os ids gerados: {e}"))?.trim().to_string();
     Ok((text, lang_token))
 }
 

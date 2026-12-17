@@ -1,13 +1,5 @@
 export type SettingsFieldType =
-  | 'text'
-  | 'number'
-  | 'range'
-  | 'boolean'
-  | 'select'
-  | 'password'
-  | 'textarea'
-  | 'url'
-  | 'object'
+  'text' | 'number' | 'range' | 'boolean' | 'select' | 'password' | 'textarea' | 'url' | 'object'
 
 export interface ToolParameterDetail {
   name: string
