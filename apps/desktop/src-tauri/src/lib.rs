@@ -127,12 +127,22 @@ pub fn run() {
         // (estático, não acompanha `MIKA_PROFILE_DIR`).
         .register_uri_scheme_protocol(live2d_protocol::SCHEME, live2d_protocol::handler)
         .manage(ShellState::new())
+        .manage(modules::integrations::acp::AcpState::default())
         .invoke_handler(tauri::generate_handler![
             bridge::mika_invoke,
             bridge::mika_send,
             bridge::mika_send_pcm,
             bridge::mika_transcribe_pcm,
-            bridge::mika_smart_turn_pcm
+            bridge::mika_smart_turn_pcm,
+            modules::integrations::acp::commands::acp_probe_agent,
+            modules::integrations::acp::commands::acp_permission_response,
+            modules::integrations::acp::commands::acp_session_create,
+            modules::integrations::acp::commands::acp_session_list,
+            modules::integrations::acp::commands::acp_session_resume,
+            modules::integrations::acp::commands::acp_session_prompt,
+            modules::integrations::acp::commands::acp_session_set_config,
+            modules::integrations::acp::commands::acp_session_cancel,
+            modules::integrations::acp::commands::acp_session_close
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -276,6 +286,9 @@ pub fn run() {
                     // que o mata. Sair sem isto deixa processo órfão.
                     // Com teto: um servidor que não responde ao fechar não segura o app aberto.
                     shutdown::within("desconectar MCP", shutdown::STEP_TIMEOUT, async { modules::mcp::disconnect_all().await }).await;
+                    // Sessões/processos ACP também são filhos do SO: fecha todos (inclusive
+                    // tarefas/probes em voo) para não deixar harness órfão ao sair.
+                    shutdown::within("desligar ACP", shutdown::STEP_TIMEOUT, async { modules::integrations::shutdown_acp(&app).await }).await;
                     tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
                     // Lote final de log (a razão da saída incluída) em disco antes de o processo morrer.
                     let _ = tauri::async_runtime::spawn_blocking(modules::system::log_files::flush).await;

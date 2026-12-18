@@ -74,6 +74,10 @@ const BRIDGED: &[(EventKey, &str)] = &[
     (EventKey::Interruption, "hud:interruption"),
     // "Pausar mic e tela" da bandeja (`privacy/senses.rs`): o HUD/SensesMonitor mostram os sentidos desligados.
     (EventKey::SensesPaused, "hud:senses-paused"),
+    // Streaming isolado do harness ACP (nunca entra no stream de fala/TTS/memória da Mika) e
+    // pedido interativo de permissão (`AcpPermissionRequest`) para a UI escolher a opção exata.
+    (EventKey::AcpSessionUpdate, "mika:event:acp:session-update"),
+    (EventKey::AcpPermissionRequest, "mika:event:acp:permission-request"),
 ];
 
 /// The settings window shows these live too (Cognição > Visão > Monitor ao Vivo), so they cannot

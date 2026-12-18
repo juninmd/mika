@@ -1,0 +1,611 @@
+//! Testes de integração do cliente ACP com um servidor mock em Node (stdio JSON-RPC), cobrindo
+//! probe, streaming, permissões, negociação modelo/modo/preset, sessões persistentes, env
+//! isolation e shutdown.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Duration;
+
+use serde_json::json;
+
+use crate::events::{EventBus, EventEnvelope, EventKey};
+use crate::modules::integrations::acp::emit::EventSink;
+use crate::modules::integrations::acp::manager::{
+    AcpState, CreateSessionRequest, SessionPromptRequest, SetSessionConfigRequest,
+};
+use crate::modules::integrations::acp::permissions::DenyPermissionHandler;
+use crate::modules::integrations::acp::process;
+use crate::modules::integrations::acp::probe::probe_agent;
+use crate::modules::integrations::acp::protocol::{classify, Inbound};
+use crate::modules::integrations::acp::task::run_task;
+use crate::modules::integrations::settings::{AcpAgent, AcpPreset, Settings};
+
+const MOCK_SERVER: &str = r#"
+const readline = require('readline');
+const scenario = process.argv[2] || 'plain';
+const extraArgs = process.argv.slice(2);
+const calls = [];
+const state = { sessionId: 'mock-session-1', permissionWaiters: new Map() };
+function send(obj) { process.stdout.write(JSON.stringify(obj) + '\n'); }
+function respond(id, result) { send({ jsonrpc: '2.0', id, result }); }
+function fail(id, code, message) { send({ jsonrpc: '2.0', id, error: { code, message } }); }
+function update(sessionId, u) { send({ jsonrpc: '2.0', method: 'session/update', params: { sessionId, update: u } }); }
+function envInfo() {
+  return {
+    leakedMaster: !!process.env.MIKA_MASTER_KEY,
+    leakedMikaTest: !!process.env.MIKA_TEST_ACP_MASTER_KEY,
+    declared: process.env.MOCK_DECLARED || null,
+    allowlisted: process.env.MOCK_ALLOWED || null,
+    presetEnv: process.env.ACP_PRESET_ENV || null,
+    args: extraArgs,
+  };
+}
+function trace(sid) {
+  update(sid, { sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'trace:' + JSON.stringify(calls) + '|' + JSON.stringify(envInfo()) } });
+}
+function modelsResult(sid) {
+  return {
+    sessionId: sid,
+    models: { availableModels: [{ id: 'sonnet', name: 'Sonnet' }, { id: 'opus', name: 'Opus' }], currentModelId: 'sonnet' },
+    modes: { availableModes: [{ id: 'code', name: 'Code' }, { id: 'plan', name: 'Plan' }], currentModeId: 'code' },
+  };
+}
+function configOptions() {
+  return [
+    { id: 'model', category: 'model', type: 'select', currentValue: 'sonnet', options: [{ value: 'sonnet', name: 'Sonnet' }, { value: 'opus', name: 'Opus' }] },
+    { id: 'mode', category: 'mode', type: 'select', currentValue: 'code', options: [{ value: 'code', name: 'Code' }, { value: 'plan', name: 'Plan' }] },
+  ];
+}
+function handle(msg) {
+  if (msg.method) {
+    const id = msg.id;
+    const sid = (msg.params && msg.params.sessionId) || state.sessionId;
+    if (msg.method === 'initialize') {
+      const loadSession = scenario !== 'plain' && scenario !== 'unsupportedresume';
+      respond(id, {
+        protocolVersion: 1,
+        agentCapabilities: { loadSession, promptCapabilities: { image: true }, mock: envInfo() },
+        agentInfo: { name: 'Mock ACP', version: '1.2.3', title: 'Mock Agent' },
+      });
+      return;
+    }
+    if (msg.method === 'session/new') {
+      calls.push('session/new');
+      if (scenario === 'probe') {
+        respond(id, {
+          sessionId: state.sessionId,
+          models: modelsResult(state.sessionId).models,
+          modes: modelsResult(state.sessionId).modes,
+          configOptions: [{ id: 'reasoning', category: 'config', type: 'select', currentValue: 'medium', options: [{ value: 'low' }, { value: 'medium' }, { value: 'high' }] }],
+        });
+        return;
+      }
+      if (scenario === 'configopts') {
+        respond(id, { sessionId: state.sessionId, configOptions: configOptions() });
+        return;
+      }
+      if (scenario === 'models' || scenario === 'resume') {
+        respond(id, modelsResult(state.sessionId));
+        return;
+      }
+      respond(id, { sessionId: state.sessionId });
+      return;
+    }
+    if (msg.method === 'session/load' || msg.method === 'session/resume') {
+      calls.push(msg.method);
+      if (scenario === 'unsupportedresume') { fail(id, -32601, 'method not found'); return; }
+      state.sessionId = 'loaded-session-1';
+      respond(id, {
+        sessionId: state.sessionId,
+        models: { availableModels: [{ id: 'resumed-model', name: 'Resumed' }], currentModelId: 'resumed-model' },
+        modes: { availableModes: [{ id: 'code', name: 'Code' }], currentModeId: 'code' },
+      });
+      return;
+    }
+    if (msg.method === 'session/set_config_option') {
+      calls.push('session/set_config_option:' + msg.params.configId + '=' + msg.params.value);
+      if (scenario === 'presetonly') { fail(id, -32601, 'method not found'); return; }
+      respond(id, {});
+      return;
+    }
+    if (msg.method === 'session/set_model') {
+      calls.push('session/set_model:' + msg.params.modelId);
+      if (scenario === 'presetonly') { fail(id, -32601, 'method not found'); return; }
+      respond(id, {});
+      return;
+    }
+    if (msg.method === 'session/set_mode') {
+      calls.push('session/set_mode:' + msg.params.modeId);
+      if (scenario === 'presetonly') { fail(id, -32601, 'method not found'); return; }
+      respond(id, {});
+      return;
+    }
+    if (msg.method === 'session/prompt') {
+      calls.push('session/prompt');
+      if (scenario === 'hangcancel') return;
+      if (scenario === 'permission') {
+        trace(sid);
+        const reqId = 'perm-' + Math.random().toString(36).slice(2);
+        state.permissionWaiters.set(reqId, (result) => {
+          const outcome = (result && result.outcome) || {};
+          const label = outcome.optionId || outcome.outcome || 'none';
+          update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'reply:' + label } });
+          respond(id, { stopReason: outcome.outcome === 'cancelled' ? 'cancelled' : 'end_turn' });
+        });
+        send({
+          jsonrpc: '2.0', id: reqId, method: 'session/request_permission',
+          params: {
+            sessionId: sid,
+            toolCall: {
+              toolCallId: 'tc1', title: 'Rodar comando', kind: 'execute',
+              rawInput: { cmd: 'ls' }, content: [{ type: 'diff', path: 'a.txt', oldText: 'a', newText: 'b' }],
+            },
+            options: [
+              { optionId: 'allow_once', name: 'Permitir uma vez', kind: 'allow_once' },
+              { optionId: 'allow_always', name: 'Permitir sempre', kind: 'allow_always' },
+              { optionId: 'reject_once', name: 'Recusar', kind: 'reject_once' },
+              { optionId: 'reject_always', name: 'Recusar sempre', kind: 'reject_always' },
+            ],
+          },
+        });
+        return;
+      }
+      trace(sid);
+      if (scenario === 'streaming') {
+        update(sid, { sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'pensando' } });
+        update(sid, { sessionUpdate: 'tool_call', toolCallId: 'tc1', title: 'Ler arquivo', kind: 'read', status: 'pending', rawInput: { path: 'a.rs' }, locations: [{ path: 'a.rs' }] });
+        update(sid, { sessionUpdate: 'tool_call_update', toolCallId: 'tc1', status: 'completed', content: [{ type: 'text', text: 'ok' }] });
+        update(sid, { sessionUpdate: 'plan', entries: [{ content: 'passo 1', status: 'completed' }, { content: 'passo 2', status: 'pending' }] });
+        update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'hello ' } });
+        update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'world' } });
+        respond(id, { stopReason: 'end_turn' });
+        return;
+      }
+      update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'feito' } });
+      respond(id, { stopReason: 'end_turn' });
+      return;
+    }
+    if (msg.method === 'session/cancel') {
+      calls.push('session/cancel');
+      return;
+    }
+    if (id) fail(id, -32601, 'method not found');
+    return;
+  }
+  if (msg.id && state.permissionWaiters.has(msg.id)) {
+    const cb = state.permissionWaiters.get(msg.id);
+    state.permissionWaiters.delete(msg.id);
+    cb(msg.result);
+  }
+}
+readline.createInterface({ input: process.stdin }).on('line', (line) => {
+  try { handle(JSON.parse(line)); } catch (_) {}
+});
+"#;
+
+struct TestDir {
+    path: PathBuf,
+}
+
+impl TestDir {
+    fn new(tag: &str) -> Self {
+        let path = std::env::temp_dir().join(format!("mika-acp-test-{tag}-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&path).unwrap();
+        Self { path }
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.path);
+    }
+}
+
+fn mock_agent(dir: &TestDir, scenario: &str) -> AcpAgent {
+    let script = dir.path.join("mock-acp.js");
+    std::fs::write(&script, MOCK_SERVER).unwrap();
+    AcpAgent {
+        id: "mock".into(),
+        name: "Mock Agent".into(),
+        command: "node".into(),
+        args: vec![script.to_string_lossy().to_string(), scenario.to_string()],
+        ..Default::default()
+    }
+}
+
+fn settings_with(agent: AcpAgent) -> Settings {
+    Settings { acp_agents: vec![agent], ..Default::default() }
+}
+
+fn cwd_string(dir: &TestDir) -> String {
+    let canonical = std::fs::canonicalize(&dir.path).unwrap();
+    canonical.to_string_lossy().to_string()
+}
+
+async fn drain_events(mut sub: crate::events::EventSubscription) -> Vec<EventEnvelope> {
+    let mut events = Vec::new();
+    while let Ok(Some(envelope)) = tokio::time::timeout(Duration::from_millis(80), sub.recv()).await {
+        events.push(envelope);
+    }
+    events
+}
+
+async fn run_task_with_events(
+    agent: &AcpAgent,
+    preset: Option<&AcpPreset>,
+    cwd: &Path,
+    model: Option<&str>,
+    mode: Option<&str>,
+    task: &str,
+) -> (Result<crate::modules::integrations::acp::task::TaskOutcome, String>, Vec<EventEnvelope>) {
+    let bus = Arc::new(EventBus::new());
+    let sub = bus.subscribe();
+    let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::clone(&bus))));
+    let permission = state.permission_handler();
+    let result = run_task(
+        agent,
+        preset,
+        cwd,
+        model,
+        mode,
+        task,
+        Duration::from_secs(10),
+        state.events(),
+        permission,
+    )
+    .await;
+    let events = drain_events(sub).await;
+    (result, events)
+}
+
+fn thought_trace(events: &[EventEnvelope]) -> String {
+    events
+        .iter()
+        .filter(|event| event.key == EventKey::AcpSessionUpdate)
+        .filter_map(|event| event.payload["text"].as_str().map(str::to_string))
+        .find(|text| text.starts_with("trace:"))
+        .unwrap_or_default()
+}
+
+#[tokio::test]
+async fn probe_discovers_capabilities_models_modes_and_config_options() {
+    let dir = TestDir::new("probe");
+    let agent = mock_agent(&dir, "probe");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let result = probe_agent(&agent, None, &cwd, None, None, Duration::from_secs(10), Arc::new(DenyPermissionHandler)).await;
+    assert_eq!(result["ok"], json!(true), "probe falhou: {result}");
+    assert_eq!(result["name"], json!("Mock ACP"));
+    assert_eq!(result["version"], json!("1.2.3"));
+    assert_eq!(result["protocolVersion"], json!(1));
+    assert_eq!(result["capabilities"]["loadSession"], json!(true));
+    assert_eq!(result["models"]["availableModels"].as_array().unwrap().len(), 2);
+    assert_eq!(result["modes"]["availableModes"].as_array().unwrap().len(), 2);
+    assert_eq!(result["configOptions"].as_array().unwrap().len(), 1);
+    assert_eq!(result["availableModels"].as_array().unwrap().len(), 2);
+    assert_eq!(result["availableModes"].as_array().unwrap().len(), 2);
+    assert_eq!(result["currentModelId"], json!("sonnet"));
+    assert_eq!(result["currentModeId"], json!("code"));
+    assert!(result["latencyMs"].as_u64().is_some());
+}
+
+#[tokio::test]
+async fn probe_with_unknown_command_reports_error_not_panic() {
+    let dir = TestDir::new("probe-err");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let agent = AcpAgent { id: "bad".into(), name: "Bad".into(), command: "definitely-not-a-real-acp-binary-mika".into(), ..Default::default() };
+    let result = probe_agent(&agent, None, &cwd, None, None, Duration::from_secs(3), Arc::new(DenyPermissionHandler)).await;
+    assert_eq!(result["ok"], json!(false));
+    assert!(result["error"].as_str().unwrap().contains("PATH"));
+}
+
+#[tokio::test]
+async fn streaming_emits_isolated_session_updates_and_report() {
+    let dir = TestDir::new("streaming");
+    let agent = mock_agent(&dir, "streaming");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let (result, events) = run_task_with_events(&agent, None, &cwd, None, None, "faça algo").await;
+    let outcome = result.unwrap();
+    assert_eq!(outcome.report, "hello world");
+    assert!(outcome.stop_reason == "end_turn");
+    assert!(events.iter().all(|event| event.key == EventKey::AcpSessionUpdate));
+    let kinds: Vec<&str> = events.iter().filter_map(|event| event.payload["kind"].as_str()).collect();
+    for expected in ["agent_thought_chunk", "tool_call", "tool_call_update", "plan", "agent_message_chunk", "status"] {
+        assert!(kinds.contains(&expected), "faltou evento {expected} em {kinds:?}");
+    }
+    let tool_call = events.iter().find(|event| event.payload["kind"] == json!("tool_call")).unwrap();
+    assert_eq!(tool_call.payload["update"]["title"], json!("Ler arquivo"));
+    assert_eq!(tool_call.payload["agentId"], json!("mock"));
+    assert_eq!(tool_call.payload["acpSessionId"], json!(outcome.session_id));
+    assert!(tool_call.payload["sessionId"].as_str().unwrap().starts_with("delegate-"));
+}
+
+#[tokio::test]
+async fn dynamic_model_and_mode_use_config_options_first() {
+    let dir = TestDir::new("configopts");
+    let agent = mock_agent(&dir, "configopts");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let (result, events) = run_task_with_events(&agent, None, &cwd, Some("opus"), Some("plan"), "troque").await;
+    let outcome = result.unwrap();
+    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
+    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
+    let trace = thought_trace(&events);
+    assert!(trace.contains("session/set_config_option:model=opus"), "{trace}");
+    assert!(trace.contains("session/set_config_option:mode=plan"), "{trace}");
+    assert!(!trace.contains("set_model"), "{trace}");
+}
+
+#[tokio::test]
+async fn dynamic_model_and_mode_fall_back_to_set_model_and_set_mode() {
+    let dir = TestDir::new("models");
+    let agent = mock_agent(&dir, "models");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let (result, events) = run_task_with_events(&agent, None, &cwd, Some("opus"), Some("plan"), "troque").await;
+    let outcome = result.unwrap();
+    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
+    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
+    let trace = thought_trace(&events);
+    assert!(trace.contains("session/set_model:opus"), "{trace}");
+    assert!(trace.contains("session/set_mode:plan"), "{trace}");
+    let invalid = run_task_with_events(&agent, None, &cwd, Some("bogus"), None, "x").await.0;
+    assert!(invalid.unwrap_err().contains("não está disponível"));
+}
+
+#[tokio::test]
+async fn preset_fallback_applies_cli_args_and_env_when_dynamic_switching_is_absent() {
+    let dir = TestDir::new("preset");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let mut agent = mock_agent(&dir, "presetonly");
+    let preset = AcpPreset {
+        id: "opus".into(),
+        name: "Opus".into(),
+        model: Some("opus".into()),
+        mode: Some("plan".into()),
+        args: vec!["--preset-flag".into(), "x".into()],
+        env: [("ACP_PRESET_ENV".to_string(), "preset-ok".to_string())].into_iter().collect(),
+        ..Default::default()
+    };
+    agent.presets.push(preset.clone());
+    let (result, events) = run_task_with_events(&agent, Some(&preset), &cwd, Some("opus"), Some("plan"), "x").await;
+    let outcome = result.unwrap();
+    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
+    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
+    assert_eq!(outcome.used.preset.as_deref(), Some("opus"));
+    let trace = thought_trace(&events);
+    assert!(trace.contains("--preset-flag"), "args do preset não chegaram: {trace}");
+    assert!(trace.contains("preset-ok"), "env do preset não chegou: {trace}");
+
+    let (err, _) = run_task_with_events(&agent, None, &cwd, Some("outro"), None, "x").await;
+    assert!(err.unwrap_err().contains("não expõe troca dinâmica de modelo"));
+}
+
+#[tokio::test]
+async fn env_isolation_hides_mika_and_undeclared_variables_but_passes_declared_and_allowlisted() {
+    std::env::set_var("MOCK_ALLOWED", "ok-allow");
+    std::env::set_var("MOCK_DECLARED", "wrong-parent");
+    std::env::set_var("MIKA_TEST_ACP_MASTER_KEY", "must-not-leak");
+    let dir = TestDir::new("env");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let mut agent = mock_agent(&dir, "probe");
+    agent.env_allowlist = Some(vec!["MOCK_ALLOWED".into()]);
+    agent.env = [("MOCK_DECLARED".to_string(), "declared-ok".to_string())].into_iter().collect();
+    let result = probe_agent(&agent, None, &cwd, None, None, Duration::from_secs(10), Arc::new(DenyPermissionHandler)).await;
+    std::env::remove_var("MOCK_ALLOWED");
+    std::env::remove_var("MOCK_DECLARED");
+    std::env::remove_var("MIKA_TEST_ACP_MASTER_KEY");
+    assert_eq!(result["ok"], json!(true), "{result}");
+    let mock = &result["capabilities"]["mock"];
+    assert_eq!(mock["leakedMaster"], json!(false));
+    assert_eq!(mock["leakedMikaTest"], json!(false), "MIKA_* herdado: {mock}");
+    assert_eq!(mock["allowlisted"], json!("ok-allow"));
+    assert_eq!(mock["declared"], json!("declared-ok"), "env declarado deve vencer o herdado");
+}
+
+#[tokio::test]
+async fn permission_approve_and_reject_flows_return_the_exact_chosen_option() {
+    for (option, expected) in [("allow_once", "reply:allow_once"), ("reject_once", "reply:reject_once")] {
+        let dir = TestDir::new("permission");
+        let agent = mock_agent(&dir, "permission");
+        let cwd = std::fs::canonicalize(&dir.path).unwrap();
+        let bus = Arc::new(EventBus::new());
+        let mut sub = bus.subscribe();
+        let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::clone(&bus))));
+        let permission = state.permission_handler();
+        let agent_task = agent.clone();
+        let cwd_task = cwd.clone();
+        let task = tokio::spawn(async move { run_task(&agent_task, None, &cwd_task, None, None, "rode", Duration::from_secs(10), EventSink::from_bus(bus), permission).await });
+        let envelope = loop {
+            let event = tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal");
+            if event.key == EventKey::AcpPermissionRequest {
+                break event;
+            }
+        };
+        let payload = envelope.payload;
+        assert_eq!(payload["agentId"], json!("mock"));
+        assert_eq!(payload["title"], json!("Rodar comando"));
+        assert_eq!(payload["kind"], json!("execute"));
+        assert_eq!(payload["arguments"]["cmd"], json!("ls"));
+        assert_eq!(payload["options"].as_array().unwrap().len(), 4);
+        assert_eq!(payload["diff"][0]["type"], json!("diff"));
+        let request_id = payload["requestId"].as_str().unwrap().to_string();
+        assert!(state.resolve_permission(&request_id, Some(option)).unwrap());
+        let outcome = tokio::time::timeout(Duration::from_secs(5), task).await.expect("prompt terminou").unwrap().unwrap();
+        assert!(outcome.report.contains(expected), "{}", outcome.report);
+    }
+}
+
+#[tokio::test]
+async fn persistent_session_lifecycle_list_config_resume_and_close() {
+    let dir = TestDir::new("manager-sessions");
+    let cwd_dir = TestDir::new("manager-cwd");
+    let agent = mock_agent(&cwd_dir, "models");
+    let settings = settings_with(agent);
+    let bus = Arc::new(EventBus::new());
+    let _sub = bus.subscribe();
+    let state = AcpState::with_events(EventSink::from_bus(bus));
+
+    let meta = state
+        .create_session(
+            &dir.path,
+            &settings,
+            CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), model: Some("opus".into()), mode: Some("plan".into()), ..Default::default() },
+        )
+        .await
+        .unwrap();
+    assert_eq!(meta.status, "ready");
+    assert_eq!(meta.acp_session_id, "mock-session-1");
+    assert_eq!(meta.model.as_deref(), Some("opus"));
+    assert_eq!(meta.mode.as_deref(), Some("plan"));
+    assert_eq!(meta.models.available_models.len(), 2);
+    assert!(meta.resumable);
+
+    let listed = state.list_sessions(&dir.path).unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].id, meta.id);
+
+    let outcome = state.prompt_session(&dir.path, &settings, SessionPromptRequest { session_id: meta.id.clone(), text: "oi".into(), ..Default::default() }).await.unwrap();
+    assert_eq!(outcome.stop_reason, "end_turn");
+    assert!(outcome.text.contains("feito"));
+    assert_eq!(outcome.model.as_deref(), Some("opus"));
+
+    let configured = state
+        .set_session_config(&dir.path, &settings, SetSessionConfigRequest { session_id: meta.id.clone(), model: Some("sonnet".into()), mode: Some("code".into()), config_option: None })
+        .await
+        .unwrap();
+    assert_eq!(configured.model.as_deref(), Some("sonnet"));
+    assert_eq!(configured.mode.as_deref(), Some("code"));
+
+    let closed = state.close_session(&dir.path, &meta.id).await.unwrap();
+    assert_eq!(closed.status, "closed");
+    let after_close = state.list_sessions(&dir.path).unwrap();
+    assert_eq!(after_close[0].status, "closed");
+
+    let resumed = state.resume_session(&dir.path, &settings, super::manager::ResumeSessionRequest { session_id: meta.id.clone(), model: None, mode: None, timeout_seconds: None }).await.unwrap();
+    assert_eq!(resumed.status, "ready");
+    assert_eq!(resumed.acp_session_id, "loaded-session-1");
+    assert_eq!(resumed.model.as_deref(), Some("resumed-model"));
+    let prompt_after_resume = state.prompt_session(&dir.path, &settings, SessionPromptRequest { session_id: meta.id.clone(), text: "de novo".into(), ..Default::default() }).await.unwrap();
+    assert!(prompt_after_resume.text.contains("feito"));
+    state.close_session(&dir.path, &meta.id).await.unwrap();
+
+    // Novo estado (simula reinício do app): lista e retoma do disco.
+    let restart = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let listed_again = restart.list_sessions(&dir.path).unwrap();
+    assert_eq!(listed_again.len(), 1);
+    assert_eq!(listed_again[0].id, meta.id);
+    let resumed_again = restart.resume_session(&dir.path, &settings, super::manager::ResumeSessionRequest { session_id: meta.id.clone(), model: None, mode: None, timeout_seconds: None }).await.unwrap();
+    assert_eq!(resumed_again.status, "ready");
+    restart.close_session(&dir.path, &meta.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn resume_reports_clear_error_when_harness_lacks_load_support() {
+    let dir = TestDir::new("resume-unsupported");
+    let cwd_dir = TestDir::new("resume-cwd");
+    let agent = mock_agent(&cwd_dir, "plain");
+    let settings = settings_with(agent);
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    assert!(!meta.resumable);
+    state.close_session(&dir.path, &meta.id).await.unwrap();
+    let error = state.resume_session(&dir.path, &settings, super::manager::ResumeSessionRequest { session_id: meta.id.clone(), model: None, mode: None, timeout_seconds: None }).await.unwrap_err();
+    assert!(error.contains("não suporta retomar"), "{error}");
+}
+
+#[tokio::test]
+async fn cancelling_while_waiting_for_permission_auto_answers_cancelled() {
+    let dir = TestDir::new("cancel-perm");
+    let cwd_dir = TestDir::new("cancel-cwd");
+    let agent = mock_agent(&cwd_dir, "permission");
+    let settings = settings_with(agent);
+    let bus = Arc::new(EventBus::new());
+    let mut sub = bus.subscribe();
+    let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::clone(&bus))));
+    let meta = state
+        .create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() })
+        .await
+        .unwrap();
+    let prompt_state = Arc::clone(&state);
+    let prompt_settings = settings.clone();
+    let prompt_dir = dir.path.clone();
+    let session_id = meta.id.clone();
+    let task = tokio::spawn(async move {
+        prompt_state
+            .prompt_session(&prompt_dir, &prompt_settings, SessionPromptRequest { session_id, text: "rode".into(), ..Default::default() })
+            .await
+    });
+    loop {
+        let event = tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("evento").expect("canal");
+        if event.key == EventKey::AcpPermissionRequest {
+            break;
+        }
+    }
+    state.cancel_session(&meta.id).await.unwrap();
+    let result = tokio::time::timeout(Duration::from_secs(6), task).await.expect("prompt terminou após cancelar").unwrap();
+    match result {
+        Ok(outcome) => assert!(outcome.cancelled, "esperava cancelado: {outcome:?}"),
+        Err(error) => assert!(error.contains("cancelada"), "{error}"),
+    }
+    state.close_session(&dir.path, &meta.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn cancel_kills_process_when_harness_ignores_session_cancel() {
+    let dir = TestDir::new("hangcancel");
+    let cwd_dir = TestDir::new("hangcwd");
+    let agent = mock_agent(&cwd_dir, "hangcancel");
+    let settings = settings_with(agent);
+    let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new()))));
+    let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    let prompt_state = Arc::clone(&state);
+    let prompt_settings = settings.clone();
+    let prompt_dir = dir.path.clone();
+    let session_id = meta.id.clone();
+    let task = tokio::spawn(async move {
+        prompt_state
+            .prompt_session(&prompt_dir, &prompt_settings, SessionPromptRequest { session_id, text: "trave".into(), ..Default::default() })
+            .await
+    });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    state.cancel_session(&meta.id).await.unwrap();
+    let result = tokio::time::timeout(Duration::from_secs(6), task).await.expect("kill fallback em 6s").unwrap();
+    assert!(result.is_err(), "esperava erro após kill: {result:?}");
+    let listed = state.list_sessions(&dir.path).unwrap();
+    assert!(matches!(listed[0].status.as_str(), "disconnected" | "error" | "cancelled"));
+    state.close_session(&dir.path, &meta.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn shutdown_all_drains_sessions_and_kills_child_processes() {
+    let dir = TestDir::new("shutdown");
+    let cwd_dir = TestDir::new("shutdown-cwd");
+    let agent = mock_agent(&cwd_dir, "models");
+    let settings = settings_with(agent);
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    state.shutdown_all().await;
+    assert!(state.cancel_session(&meta.id).await.is_err(), "sessão encerrada deve sair do mapa vivo");
+}
+
+#[tokio::test]
+async fn spawn_process_kill_removes_child_from_registry() {
+    let dir = TestDir::new("kill");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let agent = AcpAgent { id: "sleep".into(), name: "Sleep".into(), command: "node".into(), args: vec!["-e".into(), "setInterval(()=>{}, 1000)".into()], ..Default::default() };
+    let (proc_handle, _stdin, _stdout, _stderr) = process::spawn_process(&agent, None, &cwd).await.unwrap();
+    let id = proc_handle.id();
+    assert!(process::is_child_live(id));
+    proc_handle.kill().await;
+    assert!(!process::is_child_live(id));
+}
+
+#[test]
+fn protocol_classify_handles_string_ids_and_errors() {
+    match classify(r#"{"jsonrpc":"2.0","id":"x","result":{"ok":true}}"#) {
+        Inbound::Response { id, result } => {
+            assert_eq!(id, "x");
+            assert!(result.is_ok());
+        }
+        other => panic!("{other:?}"),
+    }
+    let _ = Arc::new(DenyPermissionHandler);
+}

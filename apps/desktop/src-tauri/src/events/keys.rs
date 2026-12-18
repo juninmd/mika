@@ -85,6 +85,8 @@
 //! contabilizada (`crate::events::lagged_total`), nunca silenciosa. Nenhuma delas tem frequência de
 //! disparo perto da de `VadAudio`/`VadSample` (a única de fato contínua), o que mantém a
 //! probabilidade de cair numa janela de lag baixa mesmo sem essa garantia formal.
+//! | `AcpSessionUpdate` | Sim | É progresso de UI (`agent_message_chunk`, `tool_call`, `plan`); o relatório final da tarefa/sessão volta pela resposta da tool/prompt, não por este stream. |
+//! | `AcpPermissionRequest` | **Não** (risco aceito, baixa frequência) | É a única apresentação do pedido de permissão do harness; perder significa esperar até o timeout/cancelamento. Baixa frequência (só quando o harness pede permissão). |
 
 /// Chave tipada de evento — ver o cabeçalho deste arquivo para o critério de quando uma variante
 /// nova entra e a tabela de tolerância a perda.
@@ -222,6 +224,18 @@ pub enum EventKey {
     /// `modules/privacy/senses.rs`. Consumidor: a ponte HUD (`hud:senses-paused`), que faz o
     /// `SensesMonitor` mostrar mic e visão desligados.
     SensesPaused,
+
+    /// Atualização isolada de sessão ACP (`agent_message_chunk`, `agent_thought_chunk`,
+    /// `tool_call`, `tool_call_update`, `plan`, status). Publicada por
+    /// `modules::integrations::acp` e encaminhada pela ponte HUD ao renderer; NUNCA entra no
+    /// stream de fala/TTS/memória da Mika. Tolera perda? Sim — é progresso de UI, o relatório
+    /// final chega pelo resultado da tool/sessão.
+    AcpSessionUpdate,
+    /// Pedido interativo de permissão de uma tool do harness ACP (`session/request_permission`).
+    /// Payload traz `requestId`, `sessionId`, `agentId`, `toolCall`, `options` exatas e é resolvido
+    /// pelo comando `acp_permission_response`. Tolera perda? Não — é a única vez que o pedido é
+    /// apresentado; sem ele o harness fica esperando até o timeout/cancelamento.
+    AcpPermissionRequest,
 }
 
 impl EventKey {
@@ -270,6 +284,8 @@ impl EventKey {
         Self::PersonMentionAdded,
         Self::HardwareAlert,
         Self::SensesPaused,
+        Self::AcpSessionUpdate,
+        Self::AcpPermissionRequest,
     ];
 
     /// O literal exato do lado TypeScript (`packages/sdk/src/svc/events.ts`). O consumidor real
@@ -318,6 +334,8 @@ impl EventKey {
             Self::PersonMentionAdded => "person-catalog:mention-added",
             Self::HardwareAlert => "hardware:alert",
             Self::SensesPaused => "privacy:senses-paused",
+            Self::AcpSessionUpdate => "acp:session-update",
+            Self::AcpPermissionRequest => "acp:permission-request",
         }
     }
 }

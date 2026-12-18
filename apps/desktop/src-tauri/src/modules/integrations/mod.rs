@@ -2,7 +2,7 @@
 //! chat (Telegram e Discord com o bot do próprio usuário) e delegação de código a agentes ACP.
 //! Tudo nasce desligado; a aba "Integrações" liga cada uma. Configuração em `integrations.json`.
 
-mod acp;
+pub mod acp;
 mod api_server;
 mod channels;
 mod delegate_tool;
@@ -82,4 +82,9 @@ pub fn arm(app: &AppHandle) {
             log::warn!("integrações: {error}");
         }
     });
+}
+
+/// Desliga tudo do ACP no encerramento do app: sessões vivas e processos registrados.
+pub async fn shutdown_acp(app: &AppHandle) {
+    acp::shutdown_all(app).await;
 }

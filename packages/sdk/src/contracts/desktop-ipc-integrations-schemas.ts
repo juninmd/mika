@@ -34,11 +34,38 @@ export const screenAskRequestSchema = z.discriminatedUnion('action', [
 export const screenAskCaptureSchema = z.object({ preview: z.string(), width: z.number(), height: z.number() })
 
 const bridgeViewSchema = z.object({ enabled: z.boolean(), tokenSet: z.boolean(), allowed: z.array(z.string()) })
+export const acpPresetSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+  name: z.string().trim().min(1).max(60),
+  label: z.string().max(120).optional(),
+  model: z.string().max(256).optional(),
+  mode: z.string().max(256).optional(),
+  args: z.array(z.string().max(1024)).max(32).optional(),
+  env: z.record(z.string(), z.string()).optional(),
+  envKeys: z.array(z.string()).optional(),
+})
+
+export const acpProjectOverrideSchema = z.object({
+  cwd: z.string().min(1).max(4096),
+  agentId: z.string().max(40).nullable().optional(),
+  preset: z.string().max(40).nullable().optional(),
+  model: z.string().max(256).nullable().optional(),
+  mode: z.string().max(256).nullable().optional(),
+})
+
 export const acpAgentSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,40}$/),
   name: z.string().trim().min(1).max(60),
   command: z.string().trim().min(1).max(1024),
   args: z.array(z.string().max(1024)).max(32),
+  defaultModel: z.string().max(256).nullable().optional(),
+  defaultMode: z.string().max(256).nullable().optional(),
+  defaultPreset: z.string().max(40).nullable().optional(),
+  timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+  envAllowlist: z.array(z.string().max(128)).max(64).nullable().optional(),
+  env: z.record(z.string(), z.string()).optional(),
+  envKeys: z.array(z.string()).optional(),
+  presets: z.array(acpPresetSchema).max(16).optional(),
 })
 
 /** Aba Integrações: nunca traz o valor de um segredo, só se ele está definido. */
@@ -48,6 +75,8 @@ export const integrationsViewSchema = z.object({
   telegram: bridgeViewSchema,
   discord: bridgeViewSchema,
   acpAgents: z.array(acpAgentSchema),
+  acpDefaultAgent: z.string().max(40).nullable().optional(),
+  acpProjects: z.array(acpProjectOverrideSchema).max(64).optional(),
   applyError: z.string().nullable().optional(),
   /** Só na resposta de `add-webhook`: o segredo aparece uma vez, para configurar quem recebe. */
   secret: z.string().optional(),
@@ -73,6 +102,11 @@ export const integrationsRequestSchema = z.discriminatedUnion('action', [
     allowed: z.array(z.string().max(32)).max(50),
   }),
   z.object({ action: z.literal('save-agents'), agents: z.array(acpAgentSchema).max(8) }),
+  z.object({
+    action: z.literal('save-acp-settings'),
+    defaultAgent: z.string().max(40).nullable().optional(),
+    projects: z.array(acpProjectOverrideSchema).max(64).optional(),
+  }),
 ])
 
 export type IntegrationsView = z.infer<typeof integrationsViewSchema>

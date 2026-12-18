@@ -1,23 +1,33 @@
 //! Tool `delegate_code`: a Mika passa uma tarefa de programação a um agente ACP configurado pelo
 //! usuário (Claude Code, Gemini CLI, Codex...) numa pasta do PC. Registrada como destrutiva: cada
 //! chamada mostra a tarefa e a pasta na tela e só roda com o OK do usuário.
+//!
+//! Evolução ACP: aceita `model`/`mode`/`preset` opcionais, resolve a precedência
+//! chamada > projeto/sessão > default do agente, aplica dinamicamente quando o harness suporta
+//! (ou cai no preset de spawn), devolve o que foi realmente usado e rotula o relatório como
+//! conteúdo externo não confiável antes de voltar ao LLM.
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use async_trait::async_trait;
 use serde_json::{json, Value};
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 
-use super::settings::{self, AcpAgent};
+use super::acp::{self, AcpState};
+use super::settings::{self, AcpAgent, AcpPreset, Settings};
+use crate::modules::browser::label_untrusted_content;
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
 pub const NAME: &str = "delegate_code";
 const MAX_TASK_CHARS: usize = 4000;
+const TOOL_GRACE: Duration = Duration::from_secs(5);
 
 const DESCRIPTION: &str = "Hand a coding task to the user's coding agent (configured in Settings > Integrations) and get its final report. \
 Use for real code work in a folder on the user's PC: fix a bug, write tests, explain a repo. Needs the folder's absolute path. \
-The user approves every call.";
+Optional agent/model/mode/preset select the harness/model; the result reports what was actually used. \
+The user approves every call and every permission request the harness asks for.";
 
 fn schema() -> Value {
     json!({
@@ -25,24 +35,67 @@ fn schema() -> Value {
         "properties": {
             "task": { "type": "string", "description": "What the agent must do, with all context it needs." },
             "cwd": { "type": "string", "description": "Absolute path of the project folder." },
-            "agent": { "type": "string", "description": "Agent id; omit for the first configured agent." }
+            "agent": { "type": "string", "description": "Agent id; omit for the default/first configured agent." },
+            "model": { "type": "string", "description": "Optional model id to use (or a configured preset's model)." },
+            "mode": { "type": "string", "description": "Optional session mode id to use." },
+            "preset": { "type": "string", "description": "Optional configured preset id for CLI/env model selection." }
         },
         "required": ["task", "cwd"]
     })
 }
 
-/// Valida os argumentos e escolhe o agente. Pasta precisa existir e ser absoluta.
-pub(crate) fn plan(args: &Value, agents: &[AcpAgent]) -> Result<(AcpAgent, PathBuf, String), String> {
-    let task = args["task"].as_str().map(str::trim).filter(|t| !t.is_empty() && t.chars().count() <= MAX_TASK_CHARS).ok_or("task must have 1 to 4000 characters")?;
-    let cwd = PathBuf::from(args["cwd"].as_str().unwrap_or_default());
-    if !cwd.is_absolute() || !cwd.is_dir() {
-        return Err(format!("cwd must be an existing absolute folder, got '{}'", cwd.display()));
-    }
-    let agent = match args["agent"].as_str() {
-        Some(id) => agents.iter().find(|a| a.id == id).ok_or(format!("no agent with id '{id}'"))?,
-        None => agents.first().ok_or("no coding agent configured: add one in Settings > Integrations")?,
+#[derive(Debug, Clone)]
+pub(crate) struct DelegatePlan {
+    pub task: String,
+    pub cwd: PathBuf,
+    pub agent: AcpAgent,
+    pub preset: Option<AcpPreset>,
+    pub model: Option<String>,
+    pub mode: Option<String>,
+    pub timeout: Duration,
+}
+
+fn arg_string(args: &Value, key: &str) -> Option<String> {
+    args.get(key)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
+}
+
+/// Resolve argumentos, cwd canônico e seleção de agente/preset/modelo/modo contra as configurações.
+pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<DelegatePlan, String> {
+    let task = args["task"]
+        .as_str()
+        .map(str::trim)
+        .filter(|t| !t.is_empty() && t.chars().count() <= MAX_TASK_CHARS)
+        .ok_or("task must have 1 to 4000 characters")?
+        .to_string();
+    let raw_cwd = args["cwd"].as_str().unwrap_or_default();
+    let cwd = acp::validate_cwd(raw_cwd)?;
+    let call = acp::CallSelection {
+        agent: arg_string(args, "agent"),
+        model: arg_string(args, "model"),
+        mode: arg_string(args, "mode"),
+        preset: arg_string(args, "preset"),
     };
-    Ok((agent.clone(), cwd, task.to_string()))
+    let resolved = acp::resolve_selection_inner(settings, Some(&cwd), &call, &acp::ContextSelection::default())?;
+    Ok(DelegatePlan {
+        task,
+        cwd,
+        agent: resolved.agent,
+        preset: resolved.preset,
+        model: resolved.model,
+        mode: resolved.mode,
+        timeout: resolved.timeout,
+    })
+}
+
+/// Wrapper de teste/chamada antiga: só a lista de agentes importa.
+#[cfg(test)]
+pub(crate) fn plan(args: &Value, agents: &[AcpAgent]) -> Result<DelegatePlan, String> {
+    let settings = Settings { acp_agents: agents.to_vec(), ..Default::default() };
+    plan_with_settings(args, &settings)
 }
 
 struct DelegateHandler {
@@ -54,45 +107,119 @@ impl ToolHandler for DelegateHandler {
     async fn call(&self, args: Value) -> Result<Value, String> {
         let dir = crate::state::app_data_dir(&self.app).map_err(|e| e.to_string())?;
         let store = crate::state::config_store(&self.app)?;
-        let agents = settings::load(&dir, &store).acp_agents;
-        let (agent, cwd, task) = match plan(&args, &agents) {
+        let settings = settings::load(&dir, &store);
+        let planned = match plan_with_settings(&args, &settings) {
             Ok(plan) => plan,
             Err(error) => return Ok(json!({ "success": false, "error": error })),
         };
-        Ok(match super::acp::run_task(&agent, &cwd, &task).await {
-            Ok(report) => json!({ "success": true, "data": { "agent": agent.name, "report": report } }),
-            Err(error) => json!({ "success": false, "error": error }),
-        })
+        let state = self.app.state::<AcpState>();
+        let outcome = match acp::run_task(
+            &planned.agent,
+            planned.preset.as_ref(),
+            &planned.cwd,
+            planned.model.as_deref(),
+            planned.mode.as_deref(),
+            &planned.task,
+            planned.timeout,
+            state.events(),
+            state.permission_handler(),
+        )
+        .await
+        {
+            Ok(outcome) => outcome,
+            Err(error) => return Ok(json!({ "success": false, "error": error })),
+        };
+        let origin = format!("ACP_{}", planned.agent.id.to_uppercase());
+        let report = label_untrusted_content(&origin, &outcome.report);
+        Ok(json!({
+            "success": true,
+            "data": {
+                "agent": outcome.used.agent_name,
+                "agentId": outcome.used.agent_id,
+                "model": outcome.used.model,
+                "mode": outcome.used.mode,
+                "preset": outcome.used.preset,
+                "sessionId": outcome.session_id,
+                "stopReason": outcome.stop_reason,
+                "durationMs": outcome.duration_ms,
+                "report": report,
+            }
+        }))
+    }
+
+    fn timeout_hint(&self, args: &Value) -> Option<Duration> {
+        let dir = crate::state::app_data_dir(&self.app).ok()?;
+        let store = crate::state::config_store(&self.app).ok()?;
+        let settings = settings::load(&dir, &store);
+        let planned = plan_with_settings(args, &settings).ok()?;
+        // Um pouco acima do prazo interno do ACP para o cliente ter tempo de mandar
+        // `session/cancel`, matar o processo e devolver o erro limpo ao laço de tools.
+        Some(planned.timeout + TOOL_GRACE)
     }
 }
 
 pub fn register(app: AppHandle) {
-    let definition = ToolDefinition { name: NAME.into(), description: Some(DESCRIPTION.into()), input_schema: schema(), plugin_id: super::INTEGRATIONS_PLUGIN_ID.into(), requires_window: false };
+    let definition = ToolDefinition {
+        name: NAME.into(),
+        description: Some(DESCRIPTION.into()),
+        input_schema: schema(),
+        plugin_id: super::INTEGRATIONS_PLUGIN_ID.into(),
+        requires_window: false,
+    };
     crate::modules::tools::registry().register_destructive(definition, Arc::new(DelegateHandler { app }));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::modules::integrations::settings::{AcpPreset, AcpProjectOverride};
 
     fn agents() -> Vec<AcpAgent> {
-        vec![AcpAgent { id: "claude".into(), name: "Claude Code".into(), command: "claude-code-acp".into(), args: vec![] }]
+        vec![AcpAgent { id: "claude".into(), name: "Claude Code".into(), command: "claude-code-acp".into(), ..Default::default() }]
     }
 
     #[test]
-    fn the_tool_name_is_stable() {
+    fn the_tool_name_is_stable_and_schema_advertises_selection_fields() {
         assert_eq!(NAME, "delegate_code");
+        let schema = schema();
+        for field in ["task", "cwd", "agent", "model", "mode", "preset"] {
+            assert!(schema["properties"].get(field).is_some(), "campo {field} ausente no schema");
+        }
     }
 
     #[test]
     fn a_task_needs_an_existing_absolute_folder_and_a_configured_agent() {
         let tmp = std::env::temp_dir();
         let ok = json!({ "task": "rode os testes", "cwd": tmp });
-        assert_eq!(plan(&ok, &agents()).unwrap().0.id, "claude");
+        assert_eq!(plan(&ok, &agents()).unwrap().agent.id, "claude");
         assert!(plan(&json!({ "task": "x", "cwd": "relative/dir" }), &agents()).is_err());
         assert!(plan(&json!({ "task": "x", "cwd": "/definitely/not/here/mika" }), &agents()).is_err());
         assert!(plan(&json!({ "task": " ", "cwd": tmp }), &agents()).is_err());
-        assert!(plan(&ok, &[]).unwrap_err().contains("Integrations"));
+        assert!(plan(&ok, &[]).unwrap_err().contains("Integrações"));
         assert!(plan(&json!({ "task": "x", "cwd": tmp, "agent": "other" }), &agents()).is_err());
+    }
+
+    #[test]
+    fn model_mode_and_preset_follow_precedence_and_preset_hints() {
+        let tmp = std::env::temp_dir();
+        let canonical = std::fs::canonicalize(&tmp).unwrap();
+        let settings = Settings {
+            acp_agents: vec![AcpAgent {
+                default_model: Some("sonnet".into()),
+                default_mode: Some("code".into()),
+                presets: vec![AcpPreset { id: "opus".into(), name: "Opus".into(), model: Some("opus".into()), mode: Some("plan".into()), args: vec!["--opus".into()], ..Default::default() }],
+                ..agents().remove(0)
+            }],
+            acp_projects: vec![AcpProjectOverride { cwd: canonical.to_string_lossy().to_string(), model: Some("project-model".into()), ..Default::default() }],
+            ..Default::default()
+        };
+        let base = plan_with_settings(&json!({ "task": "t", "cwd": tmp }), &settings).unwrap();
+        assert_eq!(base.model.as_deref(), Some("project-model"));
+        assert_eq!(base.mode.as_deref(), Some("code"));
+        let call = plan_with_settings(&json!({ "task": "t", "cwd": tmp, "preset": "opus", "model": "opus" }), &settings).unwrap();
+        assert_eq!(call.preset.as_ref().map(|p| p.id.as_str()), Some("opus"));
+        assert_eq!(call.model.as_deref(), Some("opus"));
+        assert_eq!(call.mode.as_deref(), Some("plan"));
+        assert_eq!(call.timeout, Duration::from_secs(180));
     }
 }

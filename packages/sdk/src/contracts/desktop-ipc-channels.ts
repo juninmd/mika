@@ -77,6 +77,8 @@ export const DESKTOP_EVENT_CHANNELS = {
   SkillSuggestion: 'mika:event:skills:suggestion',
   ScreenAskOpen: 'mika:event:screen-ask:open',
   ChatExternalMessage: 'mika:event:chat:external-message',
+  AcpSessionUpdate: 'mika:event:acp:session-update',
+  AcpPermissionRequest: 'mika:event:acp:permission-request',
 } as const
 
 export const DESKTOP_SHELL_CHANNELS = {

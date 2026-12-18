@@ -70,6 +70,9 @@ export const Events = {
   VISION_CLIPBOARD_IMAGE: 'vision:clipboard-image',
 
   ACTIVITY_CHANGED: 'mika:activity',
+
+  ACP_SESSION_UPDATE: 'acp:session-update',
+  ACP_PERMISSION_REQUEST: 'acp:permission-request',
 } as const
 
 export type EventKey = (typeof Events)[keyof typeof Events]
