@@ -295,9 +295,10 @@ suíte Playwright em Linux. Os textos das falas vêm do LLM dublê dos testes, n
 
 ## 🧩 Arquitetura
 
-Não há separação entre API e frontend, nem plugins externos, nem pacote por capacidade. O app é um
-só; cada capacidade é uma pasta nomeada pelo **contexto** que cobre. Onde ela mora é decidido pelo
-ciclo de boot, não por gosto — detalhe em [`specs/01-architecture.md`](specs/01-architecture.md).
+Não há separação entre API e frontend nem pacote por capacidade. O app é um só; cada capacidade é uma pasta
+nomeada pelo **contexto** que cobre — incluindo MCP, skills locais e extensões da comunidade instaladas de
+commits fixos do GitHub. Onde ela mora é decidido pelo ciclo de boot, não por gosto — detalhe em
+[`specs/01-architecture.md`](specs/01-architecture.md).
 
 ```mermaid
 flowchart LR
@@ -318,13 +319,17 @@ flowchart LR
 apps/desktop/src-tauri/src/modules/   backend Rust: núcleo + features/<contexto>
 apps/desktop/src/features/<contexto>/ UI de cada feature (renderer/)
 apps/desktop/src/renderer/            a UI e a ponte (bridge/)
+apps/mobile/                          protótipo Android (avatar VRM + chat)
 packages/sdk/                         contratos de IPC, tipos e i18n compartilhados
 packages/sdk-ui/                      componentes e hooks React compartilhados
+scripts/checks/                       gates de invariante (rodados por `pnpm gates`)
 ```
 
-**Núcleo** (`modules/`): `brain`, `browser`, `chat`, `inference`, `llm`, `memory`, `telemetry`,
-`vision`, `voice`. **Features** (`modules/features/`): `character`, `code_runner`, `computer_use`, `desktop`, `gamer`, `mcp`, `mood`,
-`person_catalog`, `privacy`, `scheduler`, `user`.
+**Núcleo** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
+`vision`, `voice`, além de contextos de apoio como `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
+`settings`, `skills`, `system`, `themes`, `tools` e `update`. **Features** (`modules/features/`): `character`,
+`code_runner`, `computer_use`, `desktop`, `mood`, `person_catalog`, `privacy`, `scheduler`, `user`. `gamer`
+fica em `modules/gamer/`; as UIs de feature ficam em `apps/desktop/src/features/`.
 
 > [!IMPORTANT]
 > **O roster é a governança.** Nada carrega por descoberta automática. No backend (Rust), uma
@@ -367,16 +372,16 @@ isso) ou exporte `GOOGLE_API_KEY` / `OPENROUTER_API_KEY` / `OLLAMA_BASE_URL` no 
 Todo push na `main` vira uma tag `vX.Y.Z` e duas entregas de canais que nunca se misturam — ver
 [`.github/workflows/release.yml`](.github/workflows/release.yml) e [`steam/README.md`](steam/README.md):
 
-- **direct (GitHub):** instalador NSIS (`Mika_X.Y.Z_x64-setup.exe`), AppImage (Linux x86_64) e dmg
-  (macOS arm64), cada um com a assinatura `.sig`, e o `latest.json` que o `tauri-plugin-updater` lê
-  para o auto-update. Só publica com `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_UPDATER_PUBKEY`.
+- **direct (GitHub):** instalador NSIS (`Mika_X.Y.Z_x64-setup.exe`) e AppImage (Linux x86_64), cada um
+  com a assinatura `.sig`, e o `latest.json` que o `tauri-plugin-updater` lê para o auto-update. Só publica
+  com `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_UPDATER_PUBKEY`.
 - **Steam:** build `--features steam` (sem o updater do Tauri), enviada com `steamcmd` ao branch `beta`;
   quem atualiza é o cliente Steam. `default` (produção) só por dispatch manual com confirmação.
 
 A versão sai dos commits convencionais desde a última tag: `feat` sobe o minor, `!`/`BREAKING CHANGE`
 sobe o major (o minor antes do 1.0), o resto sobe o patch. `[skip ci]` na mensagem do commit pula a
 release. Pull requests passam por [`ci.yml`](.github/workflows/ci.yml) (lint, gates, tipos, unidade e
-`cargo check` nos três sistemas); [`audit.yml`](.github/workflows/audit.yml) roda toda semana
+`cargo check` em Linux e Windows); [`audit.yml`](.github/workflows/audit.yml) roda toda semana
 (`cargo deny`, `pnpm audit`, gitleaks).
 
 ### ⌨️ Atalhos globais

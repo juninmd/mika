@@ -283,12 +283,12 @@
 
 ## ⬇️ ダウンロード
 
-インストーラーは [GitHub Releases](https://github.com/juninmd/mika/releases/latest) で公開されています。現在のリリースは **v0.32.34**（2026-12-05）です。
+インストーラーは [GitHub Releases](https://github.com/juninmd/mika/releases/latest) で公開されています。各リリースは `vX.Y.Z` タグで、ミラーされる Pages サイトが GitHub API から最新アセットを解決します。
 
 | プラットフォーム | パッケージ |
 | --- | --- |
-| **Windows x64** | [NSIS インストーラー](https://github.com/juninmd/mika/releases/latest)（`Mika_0.32.34_x64-setup.exe`） |
-| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest)（`Mika_0.32.34_amd64.AppImage`） |
+| **Windows x64** | [NSIS インストーラー](https://github.com/juninmd/mika/releases/latest)（`Mika_<version>_x64-setup.exe`） |
+| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest)（`Mika_<version>_amd64.AppImage`） |
 
 どちらのパッケージにも `.sig` 署名が同梱され、`latest.json` が Tauri アップデーターに供給します。Steam ビルドは別チャンネルです——[`steam/README.md`](steam/README.md) を参照してください。
 
@@ -297,7 +297,7 @@
 
 ## 🧩 アーキテクチャ
 
-API／フロントエンドの分割も、外部プラグインも、機能ごとのパッケージもありません。アプリは単一の部品であり、各機能はカバーする**コンテキスト**の名を冠したフォルダーです。どこに置かれるかは好みではなくブートサイクルで決まります——詳細は [`specs/01-architecture.md`](specs/01-architecture.md) を参照してください。
+API／フロントエンドの分割も、機能ごとのパッケージもありません。アプリは単一の部品であり、各機能はカバーする**コンテキスト**の名を冠したフォルダーです——MCP、ローカル skills、固定した GitHub コミットからインストールするコミュニティ拡張も含みます。どこに置かれるかは好みではなくブートサイクルで決まります——詳細は [`specs/01-architecture.md`](specs/01-architecture.md) を参照してください。
 
 ```mermaid
 flowchart LR
@@ -318,13 +318,15 @@ flowchart LR
 apps/desktop/src-tauri/src/modules/   Rust バックエンド：コア + features/<context>
 apps/desktop/src/features/<context>/  各フィーチャーの UI（renderer/）
 apps/desktop/src/renderer/            UI とブリッジ（bridge/）
+apps/mobile/                          Android プロトタイプ（VRM アバター + チャット）
 packages/sdk/                         共有 IPC コントラクト、型、i18n
 packages/sdk-ui/                      共有 React コンポーネントと hooks
+scripts/checks/                       不変条件ゲート（`pnpm gates` が実行）
 ```
 
-**コア**（`modules/`）：`brain`、`browser`、`chat`、`inference`、`llm`、`memory`、`telemetry`、
-`vision`、`voice`。**フィーチャー**（`modules/features/`）：`character`、`code_runner`、`computer_use`、`desktop`、`gamer`、`mcp`、`mood`、
-`person_catalog`、`privacy`、`scheduler`、`user`。
+**コア**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
+`vision`、`voice`。さらに `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
+`system`、`themes`、`tools`、`update` などの支援コンテキストがあります。**フィーチャー**（`modules/features/`）：`character`、`code_runner`、`computer_use`、`desktop`、`mood`、`person_catalog`、`privacy`、`scheduler`、`user`。`gamer` は `modules/gamer/` にあり、レンダラーの各フィーチャーは `apps/desktop/src/features/` にあります。
 
 > [!IMPORTANT]
 > **名簿が統治です。** 自動発見による読み込みはありません。Rust バックエンドでは、誰かが
@@ -370,7 +372,7 @@ LLM キー：アプリは **`.env` を読みません** —— 設定 › LLM �
 - **direct（GitHub）：** Windows x64 NSIS インストーラー（`Mika_X.Y.Z_x64-setup.exe`）、Linux x86_64 AppImage、それぞれ `.sig` 署名付きで、さらに `tauri-plugin-updater` 自動アップデート用の `latest.json` を備えます。`TAURI_SIGNING_PRIVATE_KEY` と `TAURI_UPDATER_PUBKEY` がある場合のみ公開されます。
 - **Steam：** `--features steam` ビルド（Tauri アップデーターなし）を `steamcmd` で `beta` ブランチへアップロードし、アップデートは Steam クライアントが担います。`default`（本番）は確認付き手動ディスパッチのみです。
 
-バージョンは前回タグからの Conventional Commits から決まります：`feat` はマイナーを上げ、`!`/`BREAKING CHANGE` はメジャーを上げ（1.0 前はマイナー）、それ以外はパッチを上げます。コミット メッセージ内の `[skip ci]` でリリースをスキップできます。プルリクエストは [`ci.yml`](.github/workflows/ci.yml)（lint、ゲート、型、ユニット テスト、3 システムでの `cargo check`）を通過し、[`audit.yml`](.github/workflows/audit.yml) は週次で実行されます（`cargo deny`、`pnpm audit`、gitleaks）。
+バージョンは前回タグからの Conventional Commits から決まります：`feat` はマイナーを上げ、`!`/`BREAKING CHANGE` はメジャーを上げ（1.0 前はマイナー）、それ以外はパッチを上げます。コミット メッセージ内の `[skip ci]` でリリースをスキップできます。プルリクエストは [`ci.yml`](.github/workflows/ci.yml)（lint、ゲート、型、ユニット テスト、Linux と Windows での `cargo check`）を通過し、[`audit.yml`](.github/workflows/audit.yml) は週次で実行されます（`cargo deny`、`pnpm audit`、gitleaks）。
 
 ### ⌨️ グローバル ショートカット
 
