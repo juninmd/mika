@@ -139,6 +139,7 @@ impl SessionDb {
         collect_sessions(&mut stmt, params![limit])
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn by_game_id(&self, game_id: &str) -> Result<Option<GameSession>, String> {
         let conn = self.lock()?;
         let mut stmt = conn

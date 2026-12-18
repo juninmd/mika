@@ -2,11 +2,13 @@ import { REVEAL } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { Search, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { AcpPermissionGate } from './components/acp/AcpPermissionDialog'
 import { MikaNavRail, SubTabBar, sectionForTab } from './components/settings/MikaNavRail'
 import { SettingsCommandPalette } from './components/settings/SettingsCommandPalette'
 import { flushPendingSettingsCommits } from './components/settings/SettingsFieldCard'
 import { PanelContent } from './components/settings/SettingsPanelContent'
 import { SUB_TAB_PANEL_ID, subTabId } from './components/settings/sub-tab-navigation'
+import { useAcpEventBridge } from './hooks/useAcpEventBridge'
 import { useI18n } from './hooks/useI18n'
 import { useSettingsController } from './hooks/useSettingsController'
 import { useTheme } from './hooks/useTheme'
@@ -69,6 +71,7 @@ function TopBar({
 
 export function SettingsApp() {
   const { currentTheme } = useTheme()
+  useAcpEventBridge()
   const ctrl = useSettingsController()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const openPalette = useCallback(() => setPaletteOpen(true), [])
@@ -159,6 +162,7 @@ export function SettingsApp() {
           </motion.div>
         </div>
       </main>
+      {ctrl.activeTabId !== 'acp' && <AcpPermissionGate variant="modal" />}
     </div>
   )
 }

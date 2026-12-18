@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useState } from 'react'
 import { AppAvatarLayer, AppDialogs } from './AppLayers'
+import { AcpPermissionGate } from './components/acp/AcpPermissionDialog'
 import { BootOverlay } from './components/app/BootOverlay'
 import { ChatComposer } from './components/app/ChatComposer'
 import { HudLayer } from './components/app/HudLayer'
@@ -16,6 +17,7 @@ import { NotificationContainer } from './components/NotificationToast'
 import { ProactiveThoughtBubble } from './components/ProactiveThoughtBubble'
 import { ScreenAskOverlay } from './components/screen-ask/ScreenAskOverlay'
 import { UpdatePrompt } from './components/UpdatePrompt'
+import { useAcpEventBridge } from './hooks/useAcpEventBridge'
 import { useAppShell } from './hooks/useAppShell'
 import { useClickThrough } from './hooks/useClickThrough'
 import { useHudLayout } from './hooks/useHudLayout'
@@ -39,6 +41,7 @@ import { useUIStore } from './store/useUIStore'
 
 export const App = memo(function App() {
   useTheme()
+  useAcpEventBridge()
   useClickThrough()
   usePromptSuggestionSync()
   useScreenAskSync()
@@ -152,6 +155,7 @@ export const App = memo(function App() {
         <EffectOverlay />
 
         <ScreenAskOverlay />
+        <AcpPermissionGate variant="modal" />
 
         {!mikaReady && !isTransparentMode && <BootOverlay />}
 

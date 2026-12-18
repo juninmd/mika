@@ -156,6 +156,11 @@ function isBinarySmartTurnPayload(
   return (payload as { audio?: unknown }).audio instanceof Uint8Array
 }
 
+/** Direct Tauri command invocation (commands registered with `tauri::generate_handler!`). */
+export function invokeTauriCommand<T = unknown>(command: string, args?: Record<string, unknown>): Promise<T> {
+  return invoke(command, args) as Promise<T>
+}
+
 export const ipcRenderer = {
   // biome-ignore lint/suspicious/noExplicitAny: mesma permissividade de Promise<any> do ipcRenderer.invoke real do Electron — cada chamador em src/renderer/bridge/ já tipa o retorno.
   invoke(channel: string, payload?: unknown): Promise<any> {

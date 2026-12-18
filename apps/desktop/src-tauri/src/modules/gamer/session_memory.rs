@@ -97,6 +97,7 @@ impl SessionMemory {
         self.db.history(limit)
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn session_for_game(&self, game_id: &str) -> Result<Option<GameSession>, String> {
         self.db.by_game_id(game_id)
     }

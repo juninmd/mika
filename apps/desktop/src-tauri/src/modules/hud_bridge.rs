@@ -80,9 +80,14 @@ const BRIDGED: &[(EventKey, &str)] = &[
     (EventKey::AcpPermissionRequest, "mika:event:acp:permission-request"),
 ];
 
-/// The settings window shows these live too (Cognição > Visão > Monitor ao Vivo), so they cannot
-/// stop at `main` like the HUD-only keys. Plugin views stay out: same owner-surface rule.
-const OWNER_WIDE: &[EventKey] = &[EventKey::ScreenObservation];
+/// The settings window shows these live too (Cognição > Visão > Monitor ao Vivo and Tools >
+/// Coding Agents), so they cannot stop at `main` like the HUD-only keys. Plugin views stay out:
+/// same owner-surface rule.
+const OWNER_WIDE: &[EventKey] = &[
+    EventKey::ScreenObservation,
+    EventKey::AcpSessionUpdate,
+    EventKey::AcpPermissionRequest,
+];
 
 fn targets_for(key: EventKey, labels: Vec<String>) -> Vec<String> {
     if OWNER_WIDE.contains(&key) {

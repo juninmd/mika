@@ -37,8 +37,21 @@ fn tab() -> serde_json::Value {
     })
 }
 
+fn acp_tab() -> serde_json::Value {
+    json!({
+        "tabId": "acp",
+        "tabLabel": "settings.acp.tab.label",
+        "tabIcon": "Terminal",
+        "tabGroup": "settings.mcp.tab.group",
+        "tabDescription": "settings.acp.tab.description",
+        "accentColor": "cyan",
+        "component": "AcpPanel",
+        "groups": [{ "title": "settings.acp.tab.label", "component": "AcpPanel", "groupPrefix": "acp", "columns": 1, "fields": [] }],
+    })
+}
+
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
-    feature_registry::shared().register(INTEGRATIONS_PLUGIN_ID, FeatureRegistration { enabled: true, settings: vec![tab()], ..Default::default() });
+    feature_registry::shared().register(INTEGRATIONS_PLUGIN_ID, FeatureRegistration { enabled: true, settings: vec![tab(), acp_tab()], ..Default::default() });
     vec![Box::new(channels::IntegrationsModule)]
 }
 
