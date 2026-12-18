@@ -1,5 +1,5 @@
 /**
- * check:avatar-parity — pega método de AvatarEngine que existe só num backend (Live2D ou VRM).
+ * check:avatar-parity — pega método de AvatarEngine que existe só num backend (Live2D, VRM ou sprite).
  * Não aparece em typecheck (`?.`) nem em teste (ambos exigem WebGL, não sobem fora do navegador).
  * A paridade do vocabulário de expressões mora em `expression-parity.mts`.
  */
@@ -10,6 +10,7 @@ const AVATAR_CONTRACT = 'apps/desktop/src/renderer/src/components/avatar/avatar-
 const ENGINES = [
   { name: 'Live2DEngine', file: 'apps/desktop/src/renderer/src/components/live2d/live2d-engine.ts' },
   { name: 'VrmAvatar', file: 'apps/desktop/src/renderer/src/components/avatar/vrm-adapter.ts' },
+  { name: 'SpriteEngine', file: 'apps/desktop/src/renderer/src/components/avatar/sprite-engine.ts' },
 ]
 
 const quoted = (body: string): Set<string> => new Set([...body.matchAll(/'([^']+)'/g)].map((m) => m[1]))

@@ -23,7 +23,7 @@ use serde_json::{json, Value};
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
 
-use super::model_inventory::{live2d_inventory, vrm_inventory, ModelInventory, EXPRESSIONS};
+use super::model_inventory::{live2d_inventory, sprite_inventory, vrm_inventory, ModelInventory, EXPRESSIONS};
 
 /// `DEFAULT_MODEL_PATH`/fallback de `inspectLive2DModel` — mesmos 3 candidatos do TS, na mesma
 /// ordem: `modelPath` explícito, senão `live2d/<modelName>/<modelName>.model3.json` quando
@@ -115,8 +115,11 @@ fn inspect_model_in(model_name: &str, model_path: &str, base_dirs: &[PathBuf]) -
     let relative_path = resolve_relative_path(model_name, model_path);
     let (content, full_path) = read_model_file(&relative_path, base_dirs)?;
 
-    let inventory = if relative_path.to_lowercase().ends_with(".vrm") {
+    let lower = relative_path.to_lowercase();
+    let inventory = if lower.ends_with(".vrm") {
         vrm_inventory(&content)?
+    } else if lower.starts_with("sprite/") && (lower.ends_with(".webp") || lower.ends_with(".png")) {
+        sprite_inventory()
     } else {
         let parsed: Value = serde_json::from_slice(&content).map_err(|error| format!("Failed to parse model file: {error}"))?;
         live2d_inventory(&parsed)
@@ -243,6 +246,14 @@ mod tests {
     // `apps/desktop/src/renderer/public` é a MESMA árvore que `candidate_base_dirs` resolve via
     // `CARGO_MANIFEST_DIR` em dev/teste — o teste abaixo prova o caminho de produção
     // ponta a ponta, contra os ativos reais do avatar, não uma cópia sintética.
+
+    #[test]
+    fn inspect_model_reads_the_real_bundled_sprite_fixture() {
+        let result = inspect_model("default", "sprite/mika-pixel.webp", None).expect("fixture sprite real do repositório");
+        assert_eq!(result["kind"], json!("sprite"));
+        assert_eq!(result["expressions"].as_array().unwrap().len(), EXPRESSIONS.len());
+        assert!(result["motions"].as_array().unwrap().iter().any(|m| m["name"] == json!("wave")));
+    }
 
     #[test]
     fn inspect_model_reads_the_real_default_vrm_fixture() {

@@ -2,7 +2,15 @@
 
 **Idioma:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-<img src="docs/assets/mika-avatar.png" alt="Mika, avatar VRM sorrindo" width="220" />
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/assets/mika-3d-keyart.webp" alt="Mika em key art 3D, sorrindo e acenando" height="280" /><br/><sub><b>3D</b> · key art do visual VRM</sub></td>
+    <td align="center" width="33%"><img src="docs/assets/mika-pixel-keyart.webp" alt="Mika em pixel art, sorrindo e acenando" height="280" /><br/><sub><b>Pixel</b> · skin sprite no app</sub></td>
+    <td align="center" width="33%"><img src="docs/assets/mika-anime-keyart.webp" alt="Mika em anime 2D, sorrindo e acenando" height="280" /><br/><sub><b>Anime</b> · skin sprite no app</sub></td>
+  </tr>
+</table>
+
+<sub>Key art dos três estilos da Mika. No app, o 3D é o modelo VRM renderizado ao vivo e pixel/anime são skins sprite selecionáveis; as capturas reais do app estão em <a href="#-telas">Telas</a>.</sub>
 
 # Mika
 

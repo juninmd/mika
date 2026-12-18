@@ -21,6 +21,7 @@ export function SkinArt({ model, label, className }: { model: Live2DModelOption;
       decoding="async"
       draggable={false}
       onError={() => setBroken(true)}
+      style={model.path.includes('pixel') ? { imageRendering: 'pixelated' } : undefined}
       className={className}
     />
   )

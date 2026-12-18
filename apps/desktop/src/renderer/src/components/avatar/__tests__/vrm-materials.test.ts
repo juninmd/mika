@@ -26,7 +26,10 @@ describe('acabamento anime dos materiais VRoid', () => {
     expect(materialRole('EyeHighlight_00_EYE')).toBe('eye')
     expect(materialRole('Face_00_SKIN')).toBe('face')
     expect(materialRole('Body_00_SKIN')).toBe('skin')
-    expect(materialRole('Haru_Blazer')).toBe('other')
+    expect(materialRole('Haru_Blazer')).toBe('cloth')
+    expect(materialRole('Hair_00_HAIR')).toBe('hair')
+    expect(materialRole('Renewal_Jacket')).toBe('cloth')
+    expect(materialRole('Aurora_PearlBomber')).toBe('cloth')
   })
 
   /** Íris com sombra fica opaca: o olhar é a primeira coisa que perde a vida num VRoid. */
@@ -39,7 +42,7 @@ describe('acabamento anime dos materiais VRoid', () => {
     expect(iris.shadeColorFactor.getHex()).toBe(0xffffff)
     expect(face.shadingShiftFactor).toBe(FACE_SHADING_SHIFT_MIN)
     expect(face.parametricRimColorFactor.getHex()).toBe(0)
-    expect(cloth.shadingShiftFactor).toBe(-0.1)
+    expect(cloth.shadingShiftFactor).toBeGreaterThan(-0.1)
   })
 
   it('não diminui um shift de rosto que o autor já abriu mais', () => {
@@ -141,5 +144,43 @@ describe('nitidez das texturas', () => {
     expect(color.minFilter).toBe(THREE.LinearMipmapLinearFilter)
     expect(flat.anisotropy).toBe(1)
     expect(flat.minFilter).toBe(THREE.LinearFilter)
+  })
+})
+
+describe('render suave (referência 3D macia, sem bandas duras de toon)', () => {
+  it('derruba o shadingToonyFactor autoral por papel, sem endurecer quem já é suave', () => {
+    const hair = mtoon('Hair_00_HAIR', { shadingToonyFactor: 0.88 })
+    const jacket = mtoon('Renewal_Jacket', { shadingToonyFactor: 0.7 })
+    const skin = mtoon('Body_00_SKIN', { shadingToonyFactor: 0.88 })
+    const alreadySoft = mtoon('Renewal_Sleeves', { shadingToonyFactor: 0.2 })
+    tuneAnimeMaterials(meshWith(hair, jacket, skin, alreadySoft))
+    expect(hair.shadingToonyFactor).toBeLessThanOrEqual(0.35)
+    expect(jacket.shadingToonyFactor).toBeLessThanOrEqual(0.4)
+    expect(skin.shadingToonyFactor).toBeLessThanOrEqual(0.3)
+    expect(alreadySoft.shadingToonyFactor).toBe(0.2)
+  })
+
+  it('cabelo ganha rim azul-menta suave e roupa ganha rim discreto', () => {
+    const hair = mtoon('HairBack_00_HAIR')
+    const jacket = mtoon('Renewal_Jacket')
+    tuneAnimeMaterials(meshWith(hair, jacket))
+    const rim = hair.parametricRimColorFactor
+    expect(rim.b).toBeGreaterThan(rim.r)
+    expect(rim.b).toBeGreaterThan(0.15)
+    expect(hair.parametricRimFresnelPowerFactor).toBeGreaterThanOrEqual(2)
+    expect(jacket.parametricRimColorFactor.getHex()).not.toBe(0)
+  })
+
+  it('contorno perde o preto duro: clareia em direção à cor do material', () => {
+    const outline = mtoon('Hair_00_HAIR (Outline)', {
+      outlineWidthMode: 'worldCoordinates',
+      outlineWidthFactor: 0.0007,
+      outlineColorFactor: new THREE.Color(0.01, 0.01, 0.03),
+    })
+    outline.isOutline = true
+    tuneAnimeMaterials(meshWith(outline))
+    const c = outline.outlineColorFactor
+    expect(c.r + c.g + c.b).toBeGreaterThan(0.05)
+    expect(c.b).toBeGreaterThan(c.r)
   })
 })

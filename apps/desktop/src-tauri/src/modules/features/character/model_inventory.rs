@@ -129,6 +129,13 @@ pub const VRM_BODY_ACTIONS: &[&str] = &[
     "tada",
 ];
 
+/// `SPRITE_ACTIONS` (`sprite-engine.ts`) — ações por transform das skins sprite embutidas.
+pub const SPRITE_ACTIONS: &[&str] = &[
+    "wave", "bounce", "bow", "heart", "peace", "cheer", "celebrate", "tada", "victory", "clap",
+    "thumbs-up", "nod", "shakehead", "shrug", "thinking", "shy", "laugh", "sigh", "stretch",
+    "presenting", "point", "salute", "beckon", "curious", "groove", "fist-pump",
+];
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ExpressionInfo {
     pub name: String,
@@ -182,6 +189,17 @@ pub fn vrm_inventory(bytes: &[u8]) -> Result<ModelInventory, String> {
         .collect();
 
     Ok(ModelInventory { kind: "vrm", expressions, motions })
+}
+
+/// Sprite (imagem única): expressões e ações moram no renderer (`sprite-engine.ts`), não no arquivo.
+pub fn sprite_inventory() -> ModelInventory {
+    let expressions =
+        EXPRESSIONS.iter().map(|name| ExpressionInfo { name: (*name).to_string(), file: String::new() }).collect();
+    let motions = SPRITE_ACTIONS
+        .iter()
+        .map(|name| MotionInfo { group: "sprite".to_string(), name: (*name).to_string(), file: String::new() })
+        .collect();
+    ModelInventory { kind: "sprite", expressions, motions }
 }
 
 fn normalize_expression(expression: &Value) -> ExpressionInfo {

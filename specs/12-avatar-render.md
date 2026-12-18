@@ -1,4 +1,4 @@
-# 12 — Avatar: Live2D e VRM
+# 12 — Avatar: Live2D, VRM e sprite
 
 Como a Mika se move. Cobre a camada procedural (springs, respiração, piscada, lip-sync), as
 **ações** — motions autorais geradas por JSON, sem Cubism Editor — e os **dois backends de
@@ -6,25 +6,34 @@ renderização**.
 
 ## Dois backends, um contrato
 
-**MUST** — existem dois motores de avatar e os dois são de produção:
+**MUST** — existem três motores de avatar e os três são de produção:
 
 | Backend | Stack                                                           | Modelo         |
 | ------- | --------------------------------------------------------------- | -------------- |
 | Live2D  | `pixi-live2d-display` + Cubism Core (`live2dcubismcore.min.js`) | `.model3.json` |
 | VRM     | `three.js` + `@pixiv/three-vrm` (MIT), sem Cubism Core          | `.vrm`         |
+| Sprite  | imagem única + transform (`sprite-engine.ts`)                   | `sprite/*.webp` |
 
-A escolha é feita pela **extensão do arquivo de modelo**, em
+A escolha é feita pelo **caminho do modelo**, em
 `apps/desktop/src/renderer/src/AppLayers.tsx` (`isVrmModelPath`, de
-`apps/desktop/src/renderer/src/components/avatar/vrm-look.ts`) — `.vrm` monta `VrmCanvas`, qualquer
-outra coisa monta `Live2DCanvas`. Os dois componentes recebem exatamente as mesmas props, tipadas
-uma vez em `apps/desktop/src/renderer/src/components/avatar/avatar-canvas.types.ts`.
+`apps/desktop/src/renderer/src/components/avatar/vrm-look.ts`, e `isSpriteModelPath`, de
+`sprite-engine.ts`) — `.vrm` monta `VrmCanvas`, `sprite/*` monta `SpriteCanvas`, qualquer outra
+coisa monta `Live2DCanvas`. Os três componentes recebem exatamente as mesmas props, tipadas uma
+vez em `apps/desktop/src/renderer/src/components/avatar/avatar-canvas.types.ts`.
+
+**Sprite** — as skins embutidas pixel e anime (`public/sprite/mika-pixel.webp`,
+`mika-anime.webp`) são uma imagem só animada por transform: respiração, balanço com vento,
+piscada por achatamento, bounce pelo RMS real do TTS, humor por expressão, ações nomeadas por
+balanço/salto/reverência, poke e head-pat. Não há rig de corpo nem blend shapes — declarado em
+`capabilities.bodyRig: false` e nos fatos da Central de Modelos, nunca silenciado. Pixel renderiza
+com `image-rendering: pixelated`.
 
 **MUST** — todo motor implementa `AvatarEngine`
 (`apps/desktop/src/renderer/src/components/avatar/avatar-engine.ts`). Gate:
 `pnpm check:avatar-parity`.
 
 **MUST** — diferença de capacidade entre backends é **declarada** em `capabilities`, nunca
-silenciada. **[Atualizado]** os dois backends já declaram `bodyRig: true`
+silenciada. **[Atualizado]** Live2D e VRM declaram `bodyRig: true`; o sprite declara `false`
 (`apps/desktop/src/renderer/src/components/live2d/live2d-engine.ts` e
 `apps/desktop/src/renderer/src/components/avatar/vrm-adapter.ts`) — o VRM ganhou coreografia de
 corpo própria em `apps/desktop/src/renderer/src/components/avatar/vrm-body-rig.ts`
@@ -41,6 +50,22 @@ uma capacidade divergir de novo entre os dois, ela é declarada, não silenciada
 **MUST NOT** — o contrato cobre comportamento de avatar, não o host de render. A
 `PIXI.Application` de um e o `WebGLRenderer` do outro são genuinamente diferentes; forçá-los ao
 mesmo molde seria camada que só repassa chamada.
+
+## Render suave do VRM
+
+**MUST** — o acabamento do VRM mira um 3D macio de gradiente contínuo (a key art 3D da Mika), não
+bandas duras de toon. O VRoid autora `shadingToonyFactor` 0,7–0,88; `tuneAnimeMaterials`
+(`vrm-materials.ts`) derruba esse valor por papel de material (rosto 0,25 · pele 0,3 · cabelo 0,35 ·
+roupa 0,4), abre o terminador (`shadingShiftFactor`), soma rim paramétrico suave azul-menta no
+cabelo e lavanda discreta na roupa, e levanta o contorno do quase-preto autoral para um
+azul-violeta escuro. Nunca endurece um autor já suave (`min`/`max`, não atribuição cega), então
+modelos importados mantêm a intenção do autor. Shine do cabelo (`vrm-shine.ts`), blush de repouso
+(`vrm-blush.ts`) e a grade do post-FX (`vrm-postfx.ts`: menos sharpen, mais glow/saturação) seguem
+a mesma referência. A skin candidata **Mika Suave** (`mika-suave.vrm`, gerada de forma determinística
+de `mika.vrm` por `scripts/generators/generate-mika-suave-vrm.mjs`) leva esse acabamento para dentro
+do arquivo — geometria remodelada, texturas repintadas e MToon suave embutido — para comparação lado
+a lado; o modelo padrão continua sendo a Mika Aurora. Os previews da Central de Modelos são renderizados do modelo real
+(`pnpm vrm:previews`) sorrindo e acenando — key art gerada nunca substitui captura do app.
 
 ## O sinal de lip-sync é agnóstico de backend
 

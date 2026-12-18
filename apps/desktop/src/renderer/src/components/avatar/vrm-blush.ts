@@ -6,7 +6,7 @@ const BLUSH_EXPRESSIONS = new Set(['shy', 'embarrassed', 'love'])
 const BLUSH_ACTIONS = new Set(['shy', 'heart'])
 const HELD_BLUSH = 0.8
 // Faint pink the Live2D Haru keeps at rest; the strokes only read once the flush rises.
-export const RESTING_BLUSH = 0.15
+export const RESTING_BLUSH = 0.22
 
 export function blushTarget(expression: string, action: string, pulse: number): number {
   const fromAction = BLUSH_ACTIONS.has(action) && Number.isFinite(pulse) ? Math.min(1, Math.max(0, pulse)) : 0

@@ -2,6 +2,7 @@ import { AnimatePresence } from 'framer-motion'
 import { lazy, Suspense } from 'react'
 import { AvatarAura } from './components/app/AvatarAura'
 import { AvatarStageBoundary } from './components/app/AvatarStageBoundary'
+import { isSpriteModelPath } from './components/avatar/sprite-engine'
 import { isVrmModelPath } from './components/avatar/vrm-look'
 import { CrisisResourcesCard } from './components/CrisisResourcesCard'
 import { EmojiReactionLayer } from './components/EmojiReaction'
@@ -14,6 +15,7 @@ import { layerStyle } from './lib/layer-styles'
 
 const Live2DCanvas = lazy(() => import('./components/Live2DCanvas').then((m) => ({ default: m.Live2DCanvas })))
 const VrmCanvas = lazy(() => import('./components/VrmCanvas').then((m) => ({ default: m.VrmCanvas })))
+const SpriteCanvas = lazy(() => import('./components/SpriteCanvas').then((m) => ({ default: m.SpriteCanvas })))
 
 type AvatarLayerProps = { shell: ReturnType<typeof useAppShell>; headOnly: boolean }
 
@@ -32,8 +34,12 @@ export function AppAvatarLayer({ shell, headOnly }: AvatarLayerProps) {
     handleAvatarInteract,
     expressionIntensity,
   } = shell
-  // A extensão do modelo decide o canvas: .vrm → three-vrm, senão Live2D.
-  const AvatarCanvas = isVrmModelPath(live2dModelPath) ? VrmCanvas : Live2DCanvas
+  // O caminho do modelo decide o canvas: .vrm → three-vrm, sprite/* → imagem animada, senão Live2D.
+  const AvatarCanvas = isVrmModelPath(live2dModelPath)
+    ? VrmCanvas
+    : isSpriteModelPath(live2dModelPath)
+      ? SpriteCanvas
+      : Live2DCanvas
   // `key` on the boundary: picking another skin remounts it, so one failed model doesn't blank the stage for good.
 
   return (

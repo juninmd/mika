@@ -34,4 +34,5 @@ There is no macOS build in the current release.
 - Demo GIF: [assets/demo.gif](assets/demo.gif)
 - Logos: [assets/logo-512.png](assets/logo-512.png) · [assets/logo-240.png](assets/logo-240.png)
 - Gallery: [assets/gallery-01.png](assets/gallery-01.png) · [assets/gallery-02.png](assets/gallery-02.png) · [assets/gallery-03.png](assets/gallery-03.png) · [assets/gallery-04.png](assets/gallery-04.png)
+- Key art (three styles): [assets/mika-3d-keyart.webp](assets/mika-3d-keyart.webp) · [assets/mika-pixel-keyart.webp](assets/mika-pixel-keyart.webp) · [assets/mika-anime-keyart.webp](assets/mika-anime-keyart.webp)
 - Maker on X: https://x.com/junin_md

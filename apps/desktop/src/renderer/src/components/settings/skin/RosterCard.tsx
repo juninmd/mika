@@ -15,6 +15,7 @@ const PARALLAX_PX = 6
 const FRAME: Record<SkinKind, string> = {
   vrm: 'from-accent via-accent-rim to-info-rim',
   live2d: 'from-warn via-warn-rim to-border-strong',
+  sprite: 'from-info via-info-rim to-accent-rim',
 }
 
 type Props = {
@@ -119,7 +120,7 @@ export function RosterCard(props: Props) {
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg-deep via-bg-deep/80 to-transparent px-2.5 pb-2 pt-8">
           <span className="block truncate text-sm font-bold text-text-main">{label}</span>
           <span className="block text-micro font-semibold text-text-muted">
-            {t(kind === 'vrm' ? 'settings.skin.kind.vrmShort' : 'settings.skin.kind.live2dShort')}
+            {t(`settings.skin.kind.${kind}Short` as Parameters<typeof t>[0])}
           </span>
         </span>
         <CardBadges model={model} applied={applied} applying={applying} />

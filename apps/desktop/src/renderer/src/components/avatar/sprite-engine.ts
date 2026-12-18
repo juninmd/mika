@@ -1,0 +1,264 @@
+import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
+
+/**
+ * Backend sprite: uma imagem só (pixel art ou anime 2D) animada por transform.
+ * Sem rig de corpo — a capacidade ausente é declarada, não silenciada (specs/12-avatar-render.md).
+ * O estado é puro e o relógio entra por parâmetro: `frame(nowMs)` é testável sem navegador.
+ */
+
+export function isSpriteModelPath(path: string | null | undefined): boolean {
+  return typeof path === 'string' && /^sprite\/[\w-]+\.(webp|png)$/i.test(path.trim())
+}
+
+/** Ações nomeadas que o sprite sabe encenar por transform (balanço, salto, reverência…). */
+export const SPRITE_ACTIONS = [
+  'wave',
+  'bounce',
+  'bow',
+  'heart',
+  'peace',
+  'cheer',
+  'celebrate',
+  'tada',
+  'victory',
+  'clap',
+  'thumbs-up',
+  'nod',
+  'shakehead',
+  'shrug',
+  'thinking',
+  'shy',
+  'laugh',
+  'sigh',
+  'stretch',
+  'presenting',
+  'point',
+  'salute',
+  'beckon',
+  'curious',
+  'groove',
+  'fist-pump',
+] as const
+
+export interface SpriteFrame {
+  /** Deslocamento horizontal em px CSS. */
+  x: number
+  /** Deslocamento vertical em px CSS (negativo = sobe). */
+  y: number
+  /** Rotação em graus. */
+  rotate: number
+  scaleX: number
+  scaleY: number
+}
+
+const REST: SpriteFrame = { x: 0, y: 0, rotate: 0, scaleX: 1, scaleY: 1 }
+
+/** Famílias de movimento por expressão: toda expressão do vocabulário cai numa família visível. */
+type Mood = 'bright' | 'droop' | 'tense' | 'pop' | 'sleepy' | 'tilt' | 'shrink' | 'pulse' | 'calm'
+
+const MOOD: Record<string, Mood> = {
+  happy: 'bright',
+  laugh: 'bright',
+  excited: 'bright',
+  celebrate: 'bright',
+  cheer: 'bright',
+  victory: 'bright',
+  tada: 'bright',
+  bounce: 'bright',
+  groove: 'bright',
+  'fist-pump': 'bright',
+  clap: 'bright',
+  'thumbs-up': 'bright',
+  peace: 'bright',
+  '22': 'bright',
+  wave: 'bright',
+  presenting: 'bright',
+  point: 'bright',
+  salute: 'bright',
+  beckon: 'bright',
+  'six-seven': 'bright',
+  floss: 'bright',
+  'orange-justice': 'bright',
+  senbonzakura: 'bright',
+  drink: 'bright',
+  'throw-tomato': 'bright',
+  heart: 'pulse',
+  love: 'pulse',
+  sad: 'droop',
+  sigh: 'droop',
+  slump: 'droop',
+  bored: 'droop',
+  angry: 'tense',
+  evil: 'tense',
+  serious: 'tense',
+  disgusted: 'tense',
+  determined: 'tense',
+  pout: 'tense',
+  facepalm: 'tense',
+  rage: 'tense',
+  smug: 'tilt',
+  surprised: 'pop',
+  panic: 'pop',
+  scared: 'pop',
+  confused: 'pop',
+  gasp: 'pop',
+  sleep: 'sleepy',
+  tired: 'sleepy',
+  sleepy: 'sleepy',
+  relaxed: 'sleepy',
+  doze: 'sleepy',
+  yawn: 'sleepy',
+  sitting: 'sleepy',
+  reading: 'tilt',
+  thinking: 'tilt',
+  curious: 'tilt',
+  whisper: 'tilt',
+  wink: 'tilt',
+  focus: 'tilt',
+  shy: 'shrink',
+  embarrassed: 'shrink',
+  neutral: 'calm',
+  nod: 'calm',
+  shakehead: 'calm',
+  headshake: 'calm',
+  shrug: 'calm',
+  bow: 'calm',
+  stretch: 'calm',
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+/** Pulso 0→1→0 com decaimento, para poke/head-pat/ação. */
+const pulse = (ageMs: number, lifeMs: number) =>
+  ageMs < 0 || ageMs > lifeMs ? 0 : Math.sin((ageMs / lifeMs) * Math.PI)
+
+export class SpriteEngine implements AvatarEngine {
+  readonly capabilities: AvatarEngineCapabilities = { bodyRig: false, namedActions: true }
+
+  private expression: VTuberExpression = 'neutral'
+  private intensity = 1
+  private speaking = false
+  private volume?: NumberRef
+  private cursorX = 0
+  private wind = 0
+  private action: { name: string; startedAt: number } | null = null
+  private pokeAt = Number.NEGATIVE_INFINITY
+  private headPatAt = Number.NEGATIVE_INFINITY
+  private disposed = false
+
+  setLipSyncSources(volume?: NumberRef, _vowels?: VowelsRef): void {
+    this.volume = volume
+  }
+
+  setExpression(expression: VTuberExpression, intensity = 1): void {
+    this.expression = expression
+    this.intensity = clamp01(intensity)
+  }
+
+  setSpeaking(speaking: boolean): void {
+    this.speaking = speaking
+  }
+
+  playAction(name: string, nowMs = performance.now()): void {
+    if ((SPRITE_ACTIONS as readonly string[]).includes(name)) this.action = { name, startedAt: nowMs }
+  }
+
+  setCursorTarget(x: number, _y: number): void {
+    this.cursorX = Math.min(1, Math.max(-1, x))
+  }
+
+  reactToPoke(nowMs = performance.now()): void {
+    this.pokeAt = nowMs
+  }
+
+  reactToHeadPat(nowMs = performance.now()): void {
+    this.headPatAt = nowMs
+  }
+
+  setWind(strength: number): void {
+    this.wind = clamp01(strength)
+  }
+
+  dispose(): void {
+    this.disposed = true
+  }
+
+  /** Transform do sprite neste instante: respiração, humor, fala, piscada e reações somados. */
+  frame(nowMs: number): SpriteFrame {
+    if (this.disposed) return { ...REST }
+    const t = nowMs / 1000
+    const f: SpriteFrame = { ...REST }
+    // Respiração + balanço ocioso; vento alarga o balanço como no cabelo do VRM.
+    f.y += Math.sin(t * 1.6) * 3
+    f.x += Math.sin(t * 0.7) * (2 + this.wind * 7) + this.cursorX * 6
+    f.rotate += Math.sin(t * 0.9) * (0.6 + this.wind * 1.8) + this.cursorX * 1.6
+    this.applyMood(f, t)
+    // Fala: o RMS real do TTS vira bounce (sem boca desenhada, o corpo inteiro acompanha).
+    if (this.speaking) {
+      const volume = clamp01(this.volume?.current ?? 0)
+      f.y -= volume * 9
+      f.scaleY += volume * 0.015
+    }
+    // Piscada: achata de leve a cada ~3,7 s por ~140 ms — sprite de imagem única não tem pálpebra.
+    const blinkPhase = nowMs % 3700
+    if (blinkPhase < 140) f.scaleY -= 0.02 * Math.sin((blinkPhase / 140) * Math.PI)
+    f.rotate += pulse(nowMs - this.pokeAt, 700) * 3.2
+    f.y += pulse(nowMs - this.headPatAt, 900) * 5
+    f.scaleY -= pulse(nowMs - this.headPatAt, 900) * 0.015
+    this.applyAction(f, nowMs)
+    return f
+  }
+
+  private applyMood(f: SpriteFrame, t: number): void {
+    const mood = MOOD[this.expression] ?? 'calm'
+    const amp = 0.4 + 0.6 * this.intensity
+    if (mood === 'bright') f.y -= (2 + Math.abs(Math.sin(t * 3.2)) * 4) * amp
+    else if (mood === 'droop') {
+      f.y += 5 * amp
+      f.rotate += 1.2 * amp
+      f.scaleY -= 0.012 * amp
+    } else if (mood === 'tense') {
+      f.x += Math.sin(t * 26) * 1.1 * amp
+      f.rotate -= amp
+    } else if (mood === 'pop') {
+      f.y -= 4 * amp
+      f.scaleX += 0.02 * amp
+      f.scaleY += 0.02 * amp
+    } else if (mood === 'sleepy') {
+      f.y += 3 * amp
+      f.rotate += Math.sin(t * 0.8) * 1.6 * amp
+      f.scaleY -= 0.01 * amp
+    } else if (mood === 'tilt') f.rotate += 2.4 * amp
+    else if (mood === 'shrink') {
+      f.y += 3 * amp
+      f.scaleX -= 0.02 * amp
+      f.scaleY -= 0.02 * amp
+      f.rotate += 1.4 * amp
+    } else if (mood === 'pulse') {
+      const s = 0.025 * amp * (0.5 + 0.5 * Math.sin(t * 4))
+      f.scaleX += s
+      f.scaleY += s
+    }
+  }
+
+  private applyAction(f: SpriteFrame, nowMs: number): void {
+    if (!this.action) return
+    const age = nowMs - this.action.startedAt
+    const p = pulse(age, 1400)
+    if (p === 0 && age > 1400) {
+      this.action = null
+      return
+    }
+    const name = this.action.name
+    if (name === 'wave' || name === 'beckon') f.rotate += Math.sin(age / 90) * 3.4 * p
+    else if (name === 'bow') {
+      f.rotate += 4 * p
+      f.y += 6 * p
+    } else if (name === 'nod') f.y += Math.abs(Math.sin(age / 130)) * 5 * p
+    else if (name === 'shakehead') f.x += Math.sin(age / 80) * 5 * p
+    else if (name === 'heart' || name === 'shy') {
+      f.scaleX += 0.03 * p
+      f.scaleY += 0.03 * p
+    } else f.y -= Math.abs(Math.sin(age / 150)) * 10 * p
+  }
+}

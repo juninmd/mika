@@ -9,11 +9,11 @@ import * as THREE from 'three'
 const SIZE = 128
 /** Linha (0..1) e meia-altura da faixa; ajustados contra o render real do cabelo. */
 const BAND_CENTER = 0.3
-const BAND_HALF = 0.07
+const BAND_HALF = 0.1
 /** Quanto da largura o reflexo cobre antes de sumir nas laterais, onde a normal já vira de lado. */
 const WINDOW = 0.78
 /** Lavanda clara: um branco puro sobre cabelo roxo lê como mancha, não como brilho. */
-const TINT = [0.82, 0.8, 0.96] as const
+const TINT = [0.7, 0.82, 1] as const
 const PEAK = 0.9
 
 export function shinePixels(): Uint8Array {
@@ -61,7 +61,7 @@ function shineTexture(): THREE.DataTexture {
 }
 
 /** Intensidade do reflexo sobre o cabelo: acento, não faixa de néon. */
-export const SHINE_STRENGTH = 1.6
+export const SHINE_STRENGTH = 1.85
 
 export function applyHairShine(root: THREE.Object3D): void {
   root.traverse((object) => {

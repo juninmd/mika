@@ -10,6 +10,8 @@ export type Live2DModelOption = {
   path: string
   catalogKey: string
 
+  /** Chave i18n do nome exibido, quando o nome não é nome próprio (skins sprite). */
+  labelKey?: string
   preview?: string
   /** Zoom (from the top) that turns a full-body preview into the roster card's bust crop. */
   previewZoom?: number
@@ -29,7 +31,29 @@ export const VRM_MODELS: readonly Live2DModelOption[] = [...VRM_LOOKS, ...HARU_O
   bundled: true,
 }))
 
-export const AVATAR_MODELS: readonly Live2DModelOption[] = VRM_MODELS
+/** Skins sprite embutidas: imagem única animada por transform (sprite-engine.ts), sem rig de corpo. */
+export const SPRITE_MODELS: readonly Live2DModelOption[] = [
+  {
+    id: 'sprite-pixel',
+    label: 'sprite-pixel',
+    labelKey: 'settings.skin.model.pixel',
+    path: 'sprite/mika-pixel.webp',
+    catalogKey: 'sprite-pixel',
+    preview: 'sprite/mika-pixel.webp',
+    bundled: true,
+  },
+  {
+    id: 'sprite-anime',
+    label: 'sprite-anime',
+    labelKey: 'settings.skin.model.anime',
+    path: 'sprite/mika-anime.webp',
+    catalogKey: 'sprite-anime',
+    preview: 'sprite/mika-anime.webp',
+    bundled: true,
+  },
+]
+
+export const AVATAR_MODELS: readonly Live2DModelOption[] = [...VRM_MODELS, ...SPRITE_MODELS]
 
 type Live2DModelPathInput = {
   modelName?: string | null

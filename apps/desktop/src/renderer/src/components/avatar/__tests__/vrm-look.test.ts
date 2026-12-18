@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXPRESSION_ACTION_MAP } from '../../live2d/live2d-animator-config'
-import { AVATAR_MODELS, VRM_MODELS } from '../../live2d/model-path'
+import { AVATAR_MODELS, SPRITE_MODELS, VRM_MODELS } from '../../live2d/model-path'
 import {
   ACTION_EXPRESSION,
   actionFaceWeight,
@@ -41,7 +41,7 @@ describe('avatar VRM — parte pura', () => {
   })
 
   it('toda skin tinta cabelo, olhos e roupa do modelo de amostra e deixa pele e rosto intactos', () => {
-    for (const look of VRM_LOOKS.filter((l) => l !== ORIGINAL_LOOK)) {
+    for (const look of VRM_LOOKS.filter((l) => l !== ORIGINAL_LOOK && !l.file)) {
       for (const material of [
         'Hair_00_HAIR',
         'HairBack_00_HAIR',
@@ -63,8 +63,8 @@ describe('avatar VRM — parte pura', () => {
     }
   })
 
-  it('a lista do painel só oferece VRM embarcado, sem id repetido', () => {
-    expect(AVATAR_MODELS).toEqual(VRM_MODELS)
+  it('a lista do painel oferece VRM e sprite embutidos, sem id repetido', () => {
+    expect(AVATAR_MODELS).toEqual([...VRM_MODELS, ...SPRITE_MODELS])
     const ids = AVATAR_MODELS.map((m) => m.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const model of VRM_MODELS) {
@@ -73,10 +73,10 @@ describe('avatar VRM — parte pura', () => {
       // A skin haru virou um modelo próprio (47408f55): arquivo redesenhado, sem tinta por cima.
       // O traje maid é peça oculta dentro do haru.vrm.
       const outfit = HARU_OUTFITS.some((l) => `vrm-${l.id}` === model.id)
-      const expected =
-        model.id === 'vrm-haru'
-          ? { url: 'vrm/mika/haru.vrm', look: 'original' }
-          : { url: outfit ? 'vrm/mika/haru.vrm' : 'vrm/mika/mika.vrm', look: model.id.slice(4) }
+      const ownFile = VRM_LOOKS.find((l) => `vrm-${l.id}` === model.id)?.file
+      const expected = ownFile
+        ? { url: `vrm/mika/${ownFile}`, look: 'original' }
+        : { url: outfit ? 'vrm/mika/haru.vrm' : 'vrm/mika/mika.vrm', look: model.id.slice(4) }
       expect({ url, look: look.id }, model.id).toEqual(expected)
       expect(model.preview, model.id).toBe(`vrm/mika/preview-${model.id.slice(4)}.png`)
     }
@@ -90,10 +90,10 @@ describe('avatar VRM — parte pura', () => {
     expect(ORIGINAL_LOOK.tints).toHaveLength(0)
   })
 
-  it('toda skin VRM além da original tinge cabelo, íris e roupa', () => {
+  it('toda skin VRM de tinta tinge cabelo, íris e roupa; as de arquivo próprio não tingem', () => {
     expect(VRM_LOOKS.map((l) => l.id)).toContain('original')
     for (const look of VRM_LOOKS) {
-      if (look.id === 'original') continue
+      if (look.id === 'original' || look.file) continue
       for (const material of ['Hair_00_HAIR', 'EyeIris_00_EYE', 'Tops_01_CLOTH']) {
         expect(tintFor(material, look), `${look.id}:${material}`).not.toBeNull()
       }

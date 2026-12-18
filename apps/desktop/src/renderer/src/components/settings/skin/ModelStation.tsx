@@ -3,7 +3,7 @@ import { Box, FolderCog } from 'lucide-react'
 import { type KeyboardEvent, useRef, useState } from 'react'
 import { type Translate, useI18n } from '../../../hooks/useI18n'
 import { useUIStore } from '../../../store/useUIStore'
-import { type Live2DModelOption, resolveLive2DModelPath, VRM_MODELS } from '../../live2d/model-path'
+import { AVATAR_MODELS, type Live2DModelOption, resolveLive2DModelPath } from '../../live2d/model-path'
 import { AuroraField, GlassSection, SectionLabel } from '../ds'
 import { configStr } from '../settings-utils'
 import { ImportModelButton } from './ImportModelButton'
@@ -11,14 +11,9 @@ import { RosterCard } from './RosterCard'
 import { rosterKeyTarget } from './roster-nav'
 import { SkinDetails } from './SkinDetails'
 import { SkinStage } from './SkinStage'
-import { skinFacts } from './skin-catalog'
+import { resolveSkinLabel, skinFacts } from './skin-catalog'
 
-const ROSTER: readonly Live2DModelOption[] = VRM_MODELS
-
-// The only label that is not a proper name; keeps the "(VRM)" suffix its siblings carry.
-function resolveModelLabel(model: Live2DModelOption, t: Translate): string {
-  return model.id === 'vrm-original' ? `${t('settings.skin.modelStation.originalLook')} (VRM)` : model.label
-}
+const ROSTER: readonly Live2DModelOption[] = AVATAR_MODELS
 
 /** Roster cards shown on the first grid row: the column count arrow Up/Down jump by, at any width. */
 function gridColumns(grid: HTMLElement | null): number {
@@ -62,7 +57,7 @@ export function ModelStation({ config, save }: ModelStationProps) {
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([])
   const previewed = ROSTER.find((m) => m.id === previewId) ?? (ROSTER[0] as Live2DModelOption)
   const facts = skinFacts(previewed)
-  const label = resolveModelLabel(previewed, t)
+  const label = resolveSkinLabel(previewed, t)
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (e.key === 'Enter') {
@@ -108,7 +103,7 @@ export function ModelStation({ config, save }: ModelStationProps) {
                 <RosterCard
                   key={model.id}
                   model={model}
-                  label={resolveModelLabel(model, t)}
+                  label={resolveSkinLabel(model, t)}
                   kind={skinFacts(model).kind}
                   previewed={model.id === previewed.id}
                   applied={model.path === appliedPath}
