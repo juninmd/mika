@@ -31,4 +31,22 @@ describe('setup check', () => {
       ).join('\n'),
     ).toContain('abaixo do piso')
   })
+
+  it('checks the patch segment of the manifest floor', () => {
+    const output = findSetupProblems(
+      'darwin',
+      () => true,
+      () => 'rustc 1.100.0 (abc 2026-01-01)',
+    ).join('\n')
+    expect(output).toContain('rustc 1.100.0 abaixo do piso 1.100.1')
+  })
+
+  it('accepts a rustc exactly at the manifest floor', () => {
+    const output = findSetupProblems(
+      'darwin',
+      () => true,
+      () => 'rustc 1.100.1 (abc 2026-01-01)',
+    ).join('\n')
+    expect(output).not.toContain('abaixo do piso')
+  })
 })

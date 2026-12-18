@@ -20,10 +20,17 @@ const LINUX_PKG_CONFIG = [
 
 const versionOf = (text: string) =>
   text
-    .match(/(\d+)\.(\d+)/)
-    ?.slice(1, 3)
-    .map(Number) ?? [0, 0]
-const isOlder = (a: number[], b: number[]) => (a[0] ?? 0) < (b[0] ?? 0) || (a[0] === b[0] && (a[1] ?? 0) < (b[1] ?? 0))
+    .match(/(\d+)\.(\d+)(?:\.(\d+))?/)
+    ?.slice(1, 4)
+    .map((part) => Number(part ?? 0)) ?? [0, 0, 0]
+const isOlder = (a: number[], b: number[]) => {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const left = a[i] ?? 0
+    const right = b[i] ?? 0
+    if (left !== right) return left < right
+  }
+  return false
+}
 
 /** O `rust-version` do manifesto é o piso: abaixo dele o build falha no meio, com erro de crate. */
 function rustTooOld(rustcVersion: () => string): string | null {

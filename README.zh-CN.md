@@ -283,12 +283,12 @@
 
 ## ⬇️ 下载
 
-安装包发布在 [GitHub Releases](https://github.com/juninmd/mika/releases/latest)。当前版本是 **v0.32.34**（2026-12-05）。
+安装包发布在 [GitHub Releases](https://github.com/juninmd/mika/releases/latest)。每个版本都带有 `vX.Y.Z` 标签，镜像的 Pages 站点通过 GitHub API 解析最新资源。
 
 | 平台 | 安装包 |
 | --- | --- |
-| **Windows x64** | [NSIS 安装程序](https://github.com/juninmd/mika/releases/latest)（`Mika_0.32.34_x64-setup.exe`） |
-| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest)（`Mika_0.32.34_amd64.AppImage`） |
+| **Windows x64** | [NSIS 安装程序](https://github.com/juninmd/mika/releases/latest)（`Mika_<version>_x64-setup.exe`） |
+| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest)（`Mika_<version>_amd64.AppImage`） |
 
 两个安装包都带有 `.sig` 签名，`latest.json` 为 Tauri 更新器提供更新信息。Steam 版本是独立渠道——参见 [`steam/README.md`](steam/README.md)。
 
@@ -297,7 +297,7 @@
 
 ## 🧩 架构
 
-没有 API/前端拆分，没有外部插件，也没有按功能划分的包。应用是一个整体；每个功能是一个以其所覆盖的**上下文**命名的文件夹。它位于何处由启动周期决定，而不是由个人喜好——详情见 [`specs/01-architecture.md`](specs/01-architecture.md)。
+没有 API/前端拆分，也没有按功能划分的包。应用是一个整体；每个功能是一个以其所覆盖的**上下文**命名的文件夹——包括 MCP、本地 skills，以及从固定 GitHub 提交安装的社区扩展。它位于何处由启动周期决定，而不是由个人喜好——详情见 [`specs/01-architecture.md`](specs/01-architecture.md)。
 
 ```mermaid
 flowchart LR
@@ -318,13 +318,17 @@ flowchart LR
 apps/desktop/src-tauri/src/modules/   Rust 后端：核心 + features/<context>
 apps/desktop/src/features/<context>/  每个功能的界面（renderer/）
 apps/desktop/src/renderer/            界面与桥接（bridge/）
+apps/mobile/                          Android 原型（VRM 头像 + 聊天）
 packages/sdk/                         共享 IPC 契约、类型与 i18n
 packages/sdk-ui/                      共享 React 组件与 hooks
+scripts/checks/                       不变式门禁（由 `pnpm gates` 运行）
 ```
 
-**核心**（`modules/`）：`brain`、`browser`、`chat`、`inference`、`llm`、`memory`、`telemetry`、
-`vision`、`voice`。**功能**（`modules/features/`）：`character`、`code_runner`、`computer_use`、`desktop`、`gamer`、`mcp`、`mood`、
-`person_catalog`、`privacy`、`scheduler`、`user`。
+**核心**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
+`vision`、`voice`，以及 `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
+`system`、`themes`、`tools`、`update` 等支撑上下文。**功能**（`modules/features/`）：`character`、
+`code_runner`、`computer_use`、`desktop`、`mood`、`person_catalog`、`privacy`、`scheduler`、`user`。
+`gamer` 位于 `modules/gamer/`，各功能的界面位于 `apps/desktop/src/features/`。
 
 > [!IMPORTANT]
 > **名册就是治理。** 不会通过自动发现加载任何东西。在 Rust 后端，功能之所以存在，是因为有人在
@@ -370,7 +374,7 @@ LLM 密钥：应用**不读取 `.env`**——请在“设置 › LLM”中保存
 - **direct（GitHub）：** Windows x64 NSIS 安装程序（`Mika_X.Y.Z_x64-setup.exe`）、Linux x86_64 AppImage，各带 `.sig` 签名，外加供 `tauri-plugin-updater` 自动更新的 `latest.json`。仅在存在 `TAURI_SIGNING_PRIVATE_KEY` 与 `TAURI_UPDATER_PUBKEY` 时发布。
 - **Steam：** `--features steam` 构建（不带 Tauri 更新器），用 `steamcmd` 上传到 `beta` 分支；更新由 Steam 客户端处理。`default`（生产）仅可通过带确认的手动分发。
 
-版本号来自上个标签以来的约定式提交：`feat` 提升次版本号，`!`/`BREAKING CHANGE` 提升主版本号（1.0 之前提升次版本号），其余提升补丁版本号。提交信息中的 `[skip ci]` 会跳过本次发布。拉取请求需通过 [`ci.yml`](.github/workflows/ci.yml)（lint、门禁、类型、单元测试、三系统上的 `cargo check`）；[`audit.yml`](.github/workflows/audit.yml) 每周运行（`cargo deny`、`pnpm audit`、gitleaks）。
+版本号来自上个标签以来的约定式提交：`feat` 提升次版本号，`!`/`BREAKING CHANGE` 提升主版本号（1.0 之前提升次版本号），其余提升补丁版本号。提交信息中的 `[skip ci]` 会跳过本次发布。拉取请求需通过 [`ci.yml`](.github/workflows/ci.yml)（lint、门禁、类型、单元测试、Linux 与 Windows 上的 `cargo check`）；[`audit.yml`](.github/workflows/audit.yml) 每周运行（`cargo deny`、`pnpm audit`、gitleaks）。
 
 ### ⌨️ 全局快捷键
 

@@ -20,10 +20,10 @@ Proprietary. See [LICENSE](../LICENSE). End-user terms: [EULA.md](../EULA.md).
 
 ## Platforms
 
-Available in the current GitHub Release (**v0.32.34**):
+Available in the current GitHub Release (see `vX.Y.Z` tags on [Releases](https://github.com/juninmd/mika/releases/latest)):
 
-- **Windows x64** — NSIS installer (`Mika_0.32.34_x64-setup.exe`)
-- **Linux x86_64** — AppImage (`Mika_0.32.34_amd64.AppImage`)
+- **Windows x64** — NSIS installer (`Mika_<version>_x64-setup.exe`)
+- **Linux x86_64** — AppImage (`Mika_<version>_amd64.AppImage`)
 
 There is no macOS build in the current release.
 

@@ -303,13 +303,13 @@ by the Playwright suite on Linux. The spoken lines come from the test stub LLM, 
 
 ## ⬇️ Download
 
-Installers are published on [GitHub Releases](https://github.com/juninmd/mika/releases/latest). The current
-release is **v0.32.34** (2026-12-05).
+Installers are published on [GitHub Releases](https://github.com/juninmd/mika/releases/latest). Each release
+is tagged `vX.Y.Z`, and the mirrored Pages site resolves the latest assets through the GitHub API.
 
 | Platform | Package |
 | --- | --- |
-| **Windows x64** | [NSIS installer](https://github.com/juninmd/mika/releases/latest) (`Mika_0.32.34_x64-setup.exe`) |
-| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest) (`Mika_0.32.34_amd64.AppImage`) |
+| **Windows x64** | [NSIS installer](https://github.com/juninmd/mika/releases/latest) (`Mika_<version>_x64-setup.exe`) |
+| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest) (`Mika_<version>_amd64.AppImage`) |
 
 Both packages ship with a `.sig` signature, and `latest.json` feeds the Tauri updater. The Steam build is a
 separate channel — see [`steam/README.md`](steam/README.md).
@@ -320,9 +320,10 @@ separate channel — see [`steam/README.md`](steam/README.md).
 
 ## 🧩 Architecture
 
-There is no API/frontend split, no external plugins, and no per-capability package. The app is a single
-piece; each capability is a folder named after the **context** it covers. Where it lives is decided by the
-boot cycle, not by taste — details in [`specs/01-architecture.md`](specs/01-architecture.md).
+There is no API/frontend split and no per-capability package. The app is a single piece; each capability is a
+folder named after the **context** it covers — including MCP, local skills and community extensions installed
+from pinned GitHub commits. Where it lives is decided by the boot cycle, not by taste — details in
+[`specs/01-architecture.md`](specs/01-architecture.md).
 
 ```mermaid
 flowchart LR
@@ -343,13 +344,17 @@ flowchart LR
 apps/desktop/src-tauri/src/modules/   Rust backend: core + features/<context>
 apps/desktop/src/features/<context>/  UI for each feature (renderer/)
 apps/desktop/src/renderer/            the UI and the bridge (bridge/)
+apps/mobile/                          Android prototype (VRM avatar + chat)
 packages/sdk/                         shared IPC contracts, types and i18n
 packages/sdk-ui/                      shared React components and hooks
+scripts/checks/                       invariant gates (run by `pnpm gates`)
 ```
 
-**Core** (`modules/`): `brain`, `browser`, `chat`, `inference`, `llm`, `memory`, `telemetry`,
-`vision`, `voice`. **Features** (`modules/features/`): `character`, `code_runner`, `computer_use`, `desktop`, `gamer`, `mcp`, `mood`,
-`person_catalog`, `privacy`, `scheduler`, `user`.
+**Core** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
+`vision`, `voice`, plus supporting contexts such as `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
+`settings`, `skills`, `system`, `themes`, `tools` and `update`. **Features** (`modules/features/`): `character`,
+`code_runner`, `computer_use`, `desktop`, `mood`, `person_catalog`, `privacy`, `scheduler`, `user`. `gamer`
+lives in `modules/gamer/`; renderer features live in `apps/desktop/src/features/`.
 
 > [!IMPORTANT]
 > **The roster is the governance.** Nothing loads by automatic discovery. In the Rust backend, a
@@ -408,7 +413,7 @@ Every push to `main` becomes a `vX.Y.Z` tag and two channel deliveries that neve
 The version comes from conventional commits since the last tag: `feat` raises the minor, `!`/`BREAKING CHANGE`
 raises the major (minor before 1.0), everything else raises the patch. `[skip ci]` in the commit message skips
 the release. Pull requests go through [`ci.yml`](.github/workflows/ci.yml) (lint, gates, types, unit tests and
-`cargo check` on all three systems); [`audit.yml`](.github/workflows/audit.yml) runs weekly (`cargo deny`,
+`cargo check` on Linux and Windows); [`audit.yml`](.github/workflows/audit.yml) runs weekly (`cargo deny`,
 `pnpm audit`, gitleaks).
 
 ### ⌨️ Global shortcuts
