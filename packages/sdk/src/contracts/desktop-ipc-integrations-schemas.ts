@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DESKTOP_INVOKE_CHANNELS } from './desktop-ipc-channels'
+import { DESKTOP_ACP_COMMANDS, DESKTOP_INVOKE_CHANNELS } from './desktop-ipc-channels'
 
 /** Tema lido de `<app_data>/themes/<id>.json`. Com `error`, `colors` vem vazio e o tema não é usado. */
 export const userThemeSchema = z.object({
@@ -34,12 +34,254 @@ export const screenAskRequestSchema = z.discriminatedUnion('action', [
 export const screenAskCaptureSchema = z.object({ preview: z.string(), width: z.number(), height: z.number() })
 
 const bridgeViewSchema = z.object({ enabled: z.boolean(), tokenSet: z.boolean(), allowed: z.array(z.string()) })
+
+const optionalText = (max: number) => z.string().max(max).nullable().optional()
+const timestampSchema = z.number().optional()
+
+export const acpPresetSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+  name: z.string().trim().min(1).max(60),
+  label: optionalText(120),
+  model: optionalText(256),
+  mode: optionalText(256),
+  args: z.array(z.string().max(1024)).max(32).optional(),
+  env: z.record(z.string(), z.string()).optional(),
+  envKeys: z.array(z.string()).optional(),
+})
+
+export const acpProjectOverrideSchema = z.object({
+  cwd: z.string().min(1).max(4096),
+  agentId: optionalText(40),
+  preset: optionalText(40),
+  model: optionalText(256),
+  mode: optionalText(256),
+})
+
 export const acpAgentSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,40}$/),
   name: z.string().trim().min(1).max(60),
   command: z.string().trim().min(1).max(1024),
   args: z.array(z.string().max(1024)).max(32),
+  defaultModel: optionalText(256),
+  defaultMode: optionalText(256),
+  defaultPreset: optionalText(40),
+  timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+  envAllowlist: z.array(z.string().max(128)).max(64).nullable().optional(),
+  env: z.record(z.string(), z.string()).optional(),
+  envKeys: z.array(z.string()).optional(),
+  presets: z.array(acpPresetSchema).max(16).optional(),
 })
+
+export const acpModelInfoSchema = z.object({
+  id: z.string(),
+  name: optionalText(256),
+  description: optionalText(1024),
+})
+
+export const acpModeInfoSchema = z.object({
+  id: z.string(),
+  name: optionalText(256),
+  description: optionalText(1024),
+})
+
+export const acpConfigOptionChoiceSchema = z.object({
+  value: z.unknown(),
+  name: optionalText(256),
+  description: optionalText(1024),
+})
+
+export const acpConfigOptionSchema = z.object({
+  id: z.string(),
+  name: optionalText(256),
+  description: optionalText(1024),
+  category: optionalText(64),
+  type: optionalText(64),
+  currentValue: z.unknown().optional(),
+  options: z.array(acpConfigOptionChoiceSchema).optional(),
+})
+
+export const acpSessionModelStateSchema = z.object({
+  availableModels: z.array(acpModelInfoSchema).optional(),
+  currentModelId: optionalText(256),
+})
+
+export const acpSessionModeStateSchema = z.object({
+  availableModes: z.array(acpModeInfoSchema).optional(),
+  currentModeId: optionalText(256),
+})
+
+export const acpHistorySummarySchema = z.object({
+  eventCount: z.number().optional(),
+  messageChars: z.number().optional(),
+  lastUpdateKind: optionalText(128),
+  lastToolCallTitle: optionalText(512),
+  planSteps: z.number().optional(),
+  lastReportPreview: optionalText(2048),
+})
+
+export const acpSessionMetadataSchema = z.object({
+  id: z.string(),
+  acpSessionId: z.string().optional(),
+  agentId: z.string().optional(),
+  agentName: z.string().optional(),
+  cwd: z.string().optional(),
+  model: optionalText(256),
+  mode: optionalText(256),
+  preset: optionalText(40),
+  status: z.string(),
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+  capabilities: z.record(z.string(), z.unknown()).optional(),
+  models: acpSessionModelStateSchema.optional(),
+  modes: acpSessionModeStateSchema.optional(),
+  configOptions: z.array(acpConfigOptionSchema).optional(),
+  historySummary: acpHistorySummarySchema.optional(),
+  resumable: z.boolean().optional(),
+})
+
+export const acpProbeAgentRequestSchema = z.object({
+  agentId: optionalText(40),
+  agent: acpAgentSchema.optional(),
+  cwd: optionalText(4096),
+  model: optionalText(256),
+  mode: optionalText(256),
+  preset: optionalText(40),
+  timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+})
+
+export const acpProbeResultSchema = z.object({
+  ok: z.boolean(),
+  agentId: optionalText(40),
+  agentName: optionalText(120),
+  name: optionalText(256),
+  version: optionalText(128),
+  title: optionalText(256),
+  protocolVersion: z.number().optional(),
+  capabilities: z.record(z.string(), z.unknown()).optional(),
+  loadSession: z.boolean().optional(),
+  resumeSession: z.boolean().optional(),
+  promptCapabilities: z.unknown().optional(),
+  models: acpSessionModelStateSchema.optional(),
+  modes: acpSessionModeStateSchema.optional(),
+  configOptions: z.array(acpConfigOptionSchema).optional(),
+  availableModels: z.array(acpModelInfoSchema).optional(),
+  availableModes: z.array(acpModeInfoSchema).optional(),
+  currentModelId: optionalText(256),
+  currentModeId: optionalText(256),
+  sessionId: optionalText(256),
+  appliedModel: optionalText(256),
+  appliedMode: optionalText(256),
+  latencyMs: z.number().optional(),
+  error: optionalText(4096),
+})
+
+export const acpCreateSessionRequestSchema = z.object({
+  agentId: optionalText(40),
+  preset: optionalText(40),
+  cwd: z.string().trim().min(1).max(4096),
+  model: optionalText(256),
+  mode: optionalText(256),
+  timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+})
+
+export const acpResumeSessionRequestSchema = z.object({
+  sessionId: z.string().min(1).max(256),
+  model: optionalText(256),
+  mode: optionalText(256),
+  timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+})
+
+export const acpSessionPromptRequestSchema = z.object({
+  sessionId: z.string().min(1).max(256),
+  text: z.string().trim().min(1).max(20000),
+  model: optionalText(256),
+  mode: optionalText(256),
+  timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+})
+
+export const acpSessionPromptResponseSchema = z.object({
+  sessionId: z.string(),
+  acpSessionId: z.string(),
+  agentId: z.string(),
+  agentName: z.string(),
+  model: optionalText(256),
+  mode: optionalText(256),
+  preset: optionalText(40),
+  stopReason: z.string(),
+  text: z.string(),
+  cancelled: z.boolean(),
+  durationMs: z.number(),
+})
+
+export const acpConfigOptionPatchSchema = z.object({
+  configId: z.string().trim().min(1).max(128),
+  value: z.unknown(),
+})
+
+export const acpSetSessionConfigRequestSchema = z.object({
+  sessionId: z.string().min(1).max(256),
+  model: optionalText(256),
+  mode: optionalText(256),
+  configOption: acpConfigOptionPatchSchema.optional(),
+})
+
+export const acpPermissionOptionSchema = z
+  .object({
+    optionId: z.string().min(1).max(128),
+    name: optionalText(256),
+    kind: optionalText(64),
+  })
+  .passthrough()
+
+export const acpPermissionResponseRequestSchema = z.object({
+  requestId: z.string().min(1).max(256),
+  optionId: optionalText(128),
+  cancelled: z.boolean().optional(),
+})
+
+export const acpPermissionResponseResultSchema = z.object({ resolved: z.boolean() })
+
+export const acpPermissionRequestPayloadSchema = z
+  .object({
+    requestId: z.string(),
+    sessionId: z.string(),
+    acpSessionId: z.string().optional(),
+    agentId: z.string().optional(),
+    agentName: z.string().optional(),
+    title: z.string(),
+    kind: optionalText(64),
+    arguments: z.unknown().optional(),
+    diff: z.unknown().optional(),
+    toolCall: z.record(z.string(), z.unknown()).optional(),
+    options: z.array(acpPermissionOptionSchema),
+    createdAt: timestampSchema,
+  })
+  .passthrough()
+
+export const acpSessionUpdatePayloadSchema = z
+  .object({
+    kind: z.string(),
+    text: z.string().optional(),
+    sessionId: z.string(),
+    acpSessionId: z.string().optional(),
+    agentId: z.string().optional(),
+    agentName: z.string().optional(),
+    timestamp: timestampSchema,
+    update: z.record(z.string(), z.unknown()).optional(),
+    status: z.string().optional(),
+    model: optionalText(256),
+    mode: optionalText(256),
+    preset: optionalText(40),
+    error: z.string().optional(),
+    stopReason: z.string().optional(),
+    resumed: z.boolean().optional(),
+    configOptions: z.array(acpConfigOptionSchema).optional(),
+  })
+  .passthrough()
+
+export const acpSessionListResponseSchema = z.object({ sessions: z.array(acpSessionMetadataSchema) })
+
+export const acpSessionIdRequestSchema = z.object({ sessionId: z.string().min(1).max(256) })
 
 /** Aba Integrações: nunca traz o valor de um segredo, só se ele está definido. */
 export const integrationsViewSchema = z.object({
@@ -48,10 +290,60 @@ export const integrationsViewSchema = z.object({
   telegram: bridgeViewSchema,
   discord: bridgeViewSchema,
   acpAgents: z.array(acpAgentSchema),
+  acpDefaultAgent: z.string().max(40).nullable().optional(),
+  acpProjects: z.array(acpProjectOverrideSchema).max(64).optional(),
   applyError: z.string().nullable().optional(),
   /** Só na resposta de `add-webhook`: o segredo aparece uma vez, para configurar quem recebe. */
   secret: z.string().optional(),
 })
+
+export const DESKTOP_ACP_ROUTES = {
+  probeAgent: {
+    command: DESKTOP_ACP_COMMANDS.ProbeAgent,
+    requestSchema: acpProbeAgentRequestSchema,
+    responseSchema: acpProbeResultSchema,
+  },
+  sessionList: {
+    command: DESKTOP_ACP_COMMANDS.SessionList,
+    requestSchema: z.undefined(),
+    responseSchema: acpSessionListResponseSchema,
+  },
+  sessionCreate: {
+    command: DESKTOP_ACP_COMMANDS.SessionCreate,
+    requestSchema: acpCreateSessionRequestSchema,
+    responseSchema: acpSessionMetadataSchema,
+  },
+  sessionResume: {
+    command: DESKTOP_ACP_COMMANDS.SessionResume,
+    requestSchema: acpResumeSessionRequestSchema,
+    responseSchema: acpSessionMetadataSchema,
+  },
+  sessionPrompt: {
+    command: DESKTOP_ACP_COMMANDS.SessionPrompt,
+    requestSchema: acpSessionPromptRequestSchema,
+    responseSchema: acpSessionPromptResponseSchema,
+  },
+  sessionSetConfig: {
+    command: DESKTOP_ACP_COMMANDS.SessionSetConfig,
+    requestSchema: acpSetSessionConfigRequestSchema,
+    responseSchema: acpSessionMetadataSchema,
+  },
+  sessionCancel: {
+    command: DESKTOP_ACP_COMMANDS.SessionCancel,
+    requestSchema: acpSessionIdRequestSchema,
+    responseSchema: acpSessionMetadataSchema,
+  },
+  sessionClose: {
+    command: DESKTOP_ACP_COMMANDS.SessionClose,
+    requestSchema: acpSessionIdRequestSchema,
+    responseSchema: acpSessionMetadataSchema,
+  },
+  permissionResponse: {
+    command: DESKTOP_ACP_COMMANDS.PermissionResponse,
+    requestSchema: acpPermissionResponseRequestSchema,
+    responseSchema: acpPermissionResponseResultSchema,
+  },
+} as const
 
 export const integrationsRequestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('get') }),
@@ -73,11 +365,37 @@ export const integrationsRequestSchema = z.discriminatedUnion('action', [
     allowed: z.array(z.string().max(32)).max(50),
   }),
   z.object({ action: z.literal('save-agents'), agents: z.array(acpAgentSchema).max(8) }),
+  z.object({
+    action: z.literal('save-acp-settings'),
+    defaultAgent: z.string().max(40).nullable().optional(),
+    projects: z.array(acpProjectOverrideSchema).max(64).optional(),
+  }),
 ])
 
 export type IntegrationsView = z.infer<typeof integrationsViewSchema>
 export type IntegrationsRequest = z.infer<typeof integrationsRequestSchema>
 export type AcpAgent = z.infer<typeof acpAgentSchema>
+export type AcpPreset = z.infer<typeof acpPresetSchema>
+export type AcpProjectOverride = z.infer<typeof acpProjectOverrideSchema>
+export type AcpModelInfo = z.infer<typeof acpModelInfoSchema>
+export type AcpModeInfo = z.infer<typeof acpModeInfoSchema>
+export type AcpConfigOptionChoice = z.infer<typeof acpConfigOptionChoiceSchema>
+export type AcpConfigOption = z.infer<typeof acpConfigOptionSchema>
+export type AcpSessionModelState = z.infer<typeof acpSessionModelStateSchema>
+export type AcpSessionModeState = z.infer<typeof acpSessionModeStateSchema>
+export type AcpSessionMetadata = z.infer<typeof acpSessionMetadataSchema>
+export type AcpProbeAgentRequest = z.infer<typeof acpProbeAgentRequestSchema>
+export type AcpProbeResult = z.infer<typeof acpProbeResultSchema>
+export type AcpCreateSessionRequest = z.infer<typeof acpCreateSessionRequestSchema>
+export type AcpResumeSessionRequest = z.infer<typeof acpResumeSessionRequestSchema>
+export type AcpSessionPromptRequest = z.infer<typeof acpSessionPromptRequestSchema>
+export type AcpSessionPromptResponse = z.infer<typeof acpSessionPromptResponseSchema>
+export type AcpConfigOptionPatch = z.infer<typeof acpConfigOptionPatchSchema>
+export type AcpSetSessionConfigRequest = z.infer<typeof acpSetSessionConfigRequestSchema>
+export type AcpPermissionOption = z.infer<typeof acpPermissionOptionSchema>
+export type AcpPermissionResponseRequest = z.infer<typeof acpPermissionResponseRequestSchema>
+export type AcpPermissionRequestPayload = z.infer<typeof acpPermissionRequestPayloadSchema>
+export type AcpSessionUpdatePayload = z.infer<typeof acpSessionUpdatePayloadSchema>
 export type NormalizedRect = z.infer<typeof normalizedRectSchema>
 export type ScreenAskCapture = z.infer<typeof screenAskCaptureSchema>
 export type UserTheme = z.infer<typeof userThemeSchema>

@@ -9,6 +9,7 @@ import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
 import { DESKTOP_SKILLS_ROUTES } from './desktop-ipc-skills-schemas'
 
 export {
+  DESKTOP_ACP_COMMANDS,
   DESKTOP_BRIDGED_EVENT_CHANNELS,
   DESKTOP_EVENT_CHANNELS,
   DESKTOP_INVOKE_CHANNELS,
@@ -32,6 +33,27 @@ export type {
 } from './desktop-ipc-extensions-schemas'
 export type {
   AcpAgent,
+  AcpConfigOption,
+  AcpConfigOptionChoice,
+  AcpConfigOptionPatch,
+  AcpCreateSessionRequest,
+  AcpModeInfo,
+  AcpModelInfo,
+  AcpPermissionOption,
+  AcpPermissionRequestPayload,
+  AcpPermissionResponseRequest,
+  AcpPreset,
+  AcpProbeAgentRequest,
+  AcpProbeResult,
+  AcpProjectOverride,
+  AcpResumeSessionRequest,
+  AcpSessionMetadata,
+  AcpSessionModelState,
+  AcpSessionModeState,
+  AcpSessionPromptRequest,
+  AcpSessionPromptResponse,
+  AcpSessionUpdatePayload,
+  AcpSetSessionConfigRequest,
   IntegrationsRequest,
   IntegrationsView,
   NormalizedRect,
@@ -39,6 +61,7 @@ export type {
   UserTheme,
   UserThemesListResponse,
 } from './desktop-ipc-integrations-schemas'
+export { DESKTOP_ACP_ROUTES } from './desktop-ipc-integrations-schemas'
 export {
   type McpOAuthRequest,
   type McpOpenConfigDirResponse,

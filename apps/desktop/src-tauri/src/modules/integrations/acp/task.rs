@@ -1,0 +1,211 @@
+//! Execução avulsa de uma tarefa ACP (`delegate_code`): uma sessão nova, streaming isolado no
+//! barramento ACP, permissões interativas e relatório final. O texto do harness nunca vira fala da
+//! Mika; o retorno da tool é rotulado como conteúdo externo por `delegate_tool`.
+
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use serde_json::Value;
+
+use super::cancel::CancelFlag;
+use super::emit::{session_update_payload, status_update_payload, EventSink};
+use super::negotiate::apply_selection;
+use super::permissions::{PermissionContext, PermissionHandler};
+use super::protocol::translate_session_update;
+use super::selection::UsedSelection;
+use super::session::{open_session, AcpSession};
+use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
+
+const MAX_REPORT_CHARS: usize = 6000;
+
+#[derive(Debug, Clone)]
+pub struct TaskOutcome {
+    pub report: String,
+    pub stop_reason: String,
+    pub used: UsedSelection,
+    pub session_id: String,
+    pub duration_ms: u64,
+}
+
+struct TaskStream {
+    events: EventSink,
+    session_id: String,
+    acp_session_id: Arc<Mutex<Option<String>>>,
+    agent_id: String,
+    agent_name: String,
+    report: Arc<Mutex<String>>,
+}
+
+impl TaskStream {
+    fn on_update(&self, params: &Value) {
+        let Some(mut translated) = translate_session_update(params) else { return };
+        let kind = translated["kind"].as_str().unwrap_or("").to_string();
+        if matches!(kind.as_str(), "agent_message_chunk") {
+            if let Some(text) = translated["text"].as_str() {
+                if let Ok(mut report) = self.report.lock() {
+                    report.push_str(text);
+                }
+            }
+        }
+        let acp_id = params
+            .get("sessionId")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .or_else(|| self.acp_session_id.lock().ok().and_then(|guard| guard.clone()))
+            .unwrap_or_default();
+        if let Ok(mut guard) = self.acp_session_id.lock() {
+            if guard.is_none() && !acp_id.is_empty() {
+                *guard = Some(acp_id.clone());
+            }
+        }
+        if let Some(obj) = translated.as_object_mut() {
+            obj.insert("sessionId".into(), Value::String(self.session_id.clone()));
+        }
+        translated = session_update_payload(&self.session_id, &acp_id, &self.agent_id, &self.agent_name, translated);
+        self.events.session_update(translated);
+    }
+
+    fn status(&self, status: &str, extra: Value) {
+        let acp_id = self.acp_session_id.lock().ok().and_then(|guard| guard.clone()).unwrap_or_default();
+        let payload = status_update_payload(&self.session_id, &acp_id, &self.agent_id, &self.agent_name, status, extra);
+        self.events.session_update(payload);
+    }
+}
+
+fn remaining(started: Instant, timeout: Duration) -> Result<Duration, String> {
+    let deadline = started + timeout;
+    let now = Instant::now();
+    if now >= deadline {
+        return Err(format!("prazo de {}s da tarefa ACP esgotado", timeout.as_secs()));
+    }
+    Ok(deadline - now)
+}
+
+fn final_report(raw: &str, stop_reason: &str) -> String {
+    let text: String = raw.trim().chars().take(MAX_REPORT_CHARS).collect();
+    if stop_reason == "end_turn" {
+        text
+    } else {
+        format!("{text}\n[o agente parou: {stop_reason}]")
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn run_task(
+    agent: &AcpAgent,
+    preset: Option<&AcpPreset>,
+    cwd: &Path,
+    model: Option<&str>,
+    mode: Option<&str>,
+    task: &str,
+    timeout: Duration,
+    events: EventSink,
+    permission: Arc<dyn PermissionHandler>,
+) -> Result<TaskOutcome, String> {
+    let started = Instant::now();
+    let session_id = format!("delegate-{}", uuid::Uuid::new_v4());
+    let cancel = CancelFlag::new();
+    let stream = Arc::new(TaskStream {
+        events,
+        session_id: session_id.clone(),
+        acp_session_id: Arc::new(Mutex::new(None)),
+        agent_id: agent.id.clone(),
+        agent_name: agent.name.clone(),
+        report: Arc::new(Mutex::new(String::new())),
+    });
+    let context = PermissionContext {
+        session_id: session_id.clone(),
+        agent_id: agent.id.clone(),
+        agent_name: agent.name.clone(),
+        cancel: cancel.clone(),
+    };
+    let stream_for_update = Arc::clone(&stream);
+    let on_update = Arc::new(move |params: &Value| stream_for_update.on_update(params));
+
+    stream.status("starting", serde_json::json!({ "preset": preset.map(|p| p.id.clone()) }));
+    let session: AcpSession = match open_session(
+        agent,
+        preset,
+        cwd,
+        permission,
+        context,
+        on_update,
+        remaining(started, timeout)?,
+    )
+    .await
+    {
+        Ok(session) => session,
+        Err(error) => {
+            stream.status("error", serde_json::json!({ "error": error }));
+            return Err(error);
+        }
+    };
+    if let Ok(mut guard) = stream.acp_session_id.lock() {
+        *guard = Some(session.acp_session_id.clone());
+    }
+
+    let mut caps = session.capabilities.clone();
+    let applied = match apply_selection(
+        &session.client,
+        &session.acp_session_id,
+        &mut caps,
+        model,
+        mode,
+        preset,
+        remaining(started, timeout)?,
+    )
+    .await
+    {
+        Ok(applied) => applied,
+        Err(error) => {
+            stream.status("error", serde_json::json!({ "error": error }));
+            session.kill().await;
+            return Err(error);
+        }
+    };
+    let used = UsedSelection {
+        agent_id: agent.id.clone(),
+        agent_name: agent.name.clone(),
+        model: caps.current_model().or(applied.model),
+        mode: caps.current_mode().or(applied.mode),
+        preset: preset.map(|p| p.id.clone()),
+    };
+    stream.status(
+        "running",
+        serde_json::json!({ "model": used.model, "mode": used.mode, "preset": used.preset }),
+    );
+
+    let prompt = match session.prompt(task, &cancel, remaining(started, timeout)?).await {
+        Ok(outcome) => outcome,
+        Err(error) => {
+            stream.status("error", serde_json::json!({ "error": error }));
+            session.kill().await;
+            return Err(error);
+        }
+    };
+    let report_raw = stream.report.lock().map(|guard| guard.clone()).unwrap_or_default();
+    let report = final_report(&report_raw, &prompt.stop_reason);
+    let status = if prompt.stop_reason == "cancelled" { "cancelled" } else { "completed" };
+    stream.status(status, serde_json::json!({ "stopReason": prompt.stop_reason, "model": used.model, "mode": used.mode }));
+    session.kill().await;
+    Ok(TaskOutcome {
+        report,
+        stop_reason: prompt.stop_reason,
+        used,
+        session_id: session.acp_session_id.clone(),
+        duration_ms: started.elapsed().as_millis() as u64,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn final_report_truncates_and_marks_non_end_turn_stop_reasons() {
+        let long = "á".repeat(MAX_REPORT_CHARS + 10);
+        assert_eq!(final_report(&long, "end_turn").chars().count(), MAX_REPORT_CHARS);
+        assert!(final_report("parcial", "max_tokens").ends_with("[o agente parou: max_tokens]"));
+    }
+}

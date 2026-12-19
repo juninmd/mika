@@ -98,7 +98,7 @@ type HandleSlashCommandParams = {
   messages: AppMessage[]
   clearGuard: ClearGuard
   now?: number
-  doClearHistory: () => Promise<unknown> | void
+  doClearHistory: () => Promise<unknown>
   setBubbleVisible: (v: boolean) => void
   addNotification: (type: 'info' | 'success' | 'warning' | 'error', message: string, title?: string) => void
   setAppStatus: (s: AppStatus) => void

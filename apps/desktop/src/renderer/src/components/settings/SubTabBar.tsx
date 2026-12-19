@@ -31,6 +31,7 @@ import {
   Shirt,
   Smile,
   Stethoscope,
+  Terminal,
   UserRound,
   VenetianMask,
 } from 'lucide-react'
@@ -69,6 +70,7 @@ const TAB_ICONS: Record<string, LucideIcon> = {
   'tools-mcp': BookOpen,
   permissions: ShieldCheck,
   'computer-use': MousePointerClick,
+  acp: Terminal,
   credentials: KeyRound,
   privacy: Shield,
   backup: Archive,

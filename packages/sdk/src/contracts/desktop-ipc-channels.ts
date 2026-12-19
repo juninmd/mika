@@ -54,6 +54,19 @@ export const DESKTOP_INVOKE_CHANNELS = {
   ExtensionsRemove: 'mika:extensions-remove',
 } as const
 
+/** Direct Tauri commands (`#[tauri::command]` in `modules/integrations/acp/commands.rs`). */
+export const DESKTOP_ACP_COMMANDS = {
+  ProbeAgent: 'acp_probe_agent',
+  PermissionResponse: 'acp_permission_response',
+  SessionCreate: 'acp_session_create',
+  SessionList: 'acp_session_list',
+  SessionResume: 'acp_session_resume',
+  SessionPrompt: 'acp_session_prompt',
+  SessionSetConfig: 'acp_session_set_config',
+  SessionCancel: 'acp_session_cancel',
+  SessionClose: 'acp_session_close',
+} as const
+
 export const DESKTOP_EVENT_CHANNELS = {
   ConfigChanged: 'config-changed',
   ShortcutToggleInput: 'shortcut:toggle-input',
@@ -77,6 +90,8 @@ export const DESKTOP_EVENT_CHANNELS = {
   SkillSuggestion: 'mika:event:skills:suggestion',
   ScreenAskOpen: 'mika:event:screen-ask:open',
   ChatExternalMessage: 'mika:event:chat:external-message',
+  AcpSessionUpdate: 'mika:event:acp:session-update',
+  AcpPermissionRequest: 'mika:event:acp:permission-request',
 } as const
 
 export const DESKTOP_SHELL_CHANNELS = {

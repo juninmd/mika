@@ -1,0 +1,108 @@
+//! Metadados persistentes das sessões ACP (`<app_data>/acp-sessions.json`) e resumo de histórico
+//! para `acp_session_list`. O arquivo guarda só metadados — nunca o texto completo do harness nem
+//! credenciais; sessões vivas sobrepõem o registro em memória por `id`.
+
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+use super::protocol::{ConfigOption, SessionModeState, SessionModelState};
+
+pub const SESSIONS_FILE: &str = "acp-sessions.json";
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AcpHistorySummary {
+    pub event_count: u64,
+    pub message_chars: u64,
+    pub last_update_kind: Option<String>,
+    pub last_tool_call_title: Option<String>,
+    pub plan_steps: u64,
+    pub last_report_preview: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AcpSessionMetadata {
+    pub id: String,
+    pub acp_session_id: String,
+    pub agent_id: String,
+    pub agent_name: String,
+    pub cwd: String,
+    pub model: Option<String>,
+    pub mode: Option<String>,
+    pub preset: Option<String>,
+    pub status: String,
+    pub created_at: u64,
+    pub updated_at: u64,
+    /// `agentCapabilities` anunciadas no `initialize`.
+    pub capabilities: Value,
+    pub models: SessionModelState,
+    pub modes: SessionModeState,
+    pub config_options: Vec<ConfigOption>,
+    pub history_summary: AcpHistorySummary,
+    pub resumable: bool,
+}
+
+pub fn load_sessions(dir: &Path) -> Vec<AcpSessionMetadata> {
+    let Some(text) = std::fs::read_to_string(dir.join(SESSIONS_FILE)).ok() else { return Vec::new() };
+    let doc: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+    let list = doc
+        .get("sessions")
+        .and_then(Value::as_array)
+        .cloned()
+        .or_else(|| doc.as_array().cloned())
+        .unwrap_or_default();
+    list.into_iter().filter_map(|item| serde_json::from_value::<AcpSessionMetadata>(item).ok()).collect()
+}
+
+pub fn save_sessions(dir: &Path, sessions: &[AcpSessionMetadata]) -> Result<(), String> {
+    let doc = json!({ "version": 1, "sessions": sessions });
+    crate::modules::mcp::editor::write_atomic_named(dir, SESSIONS_FILE, &doc)
+}
+
+/// Combina o disco com os metadados vivos/overlay por `id`, preservando sessões antigas fechadas.
+pub fn merge_sessions(persisted: Vec<AcpSessionMetadata>, live: Vec<AcpSessionMetadata>) -> Vec<AcpSessionMetadata> {
+    let mut out = persisted;
+    for metadata in live {
+        match out.iter_mut().find(|existing| existing.id == metadata.id) {
+            Some(existing) => *existing = metadata,
+            None => out.push(metadata),
+        }
+    }
+    out.sort_by_key(|a| std::cmp::Reverse(a.updated_at));
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sessions_round_trip_and_merge_by_id() {
+        let dir = std::env::temp_dir().join(format!("mika-acp-store-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut old = AcpSessionMetadata {
+            id: "s1".into(),
+            acp_session_id: "acp1".into(),
+            agent_id: "claude".into(),
+            status: "closed".into(),
+            updated_at: 10,
+            ..Default::default()
+        };
+        save_sessions(&dir, &[old.clone()]).unwrap();
+        let loaded = load_sessions(&dir);
+        assert_eq!(loaded, vec![old.clone()]);
+        old.status = "ready".into();
+        old.updated_at = 20;
+        let second = AcpSessionMetadata { id: "s2".into(), updated_at: 30, ..Default::default() };
+        let merged = merge_sessions(loaded, vec![old.clone(), second]);
+        assert_eq!(merged.len(), 2);
+        assert_eq!(merged[0].id, "s2");
+        assert_eq!(merged[1].status, "ready");
+        let raw = std::fs::read_to_string(dir.join(SESSIONS_FILE)).unwrap();
+        assert!(raw.contains("\"sessions\""));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

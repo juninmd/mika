@@ -69,6 +69,7 @@ fn volume(args: &Value, backend: &dyn InputBackend) -> Value {
 }
 
 /// Exact title (case-insensitive) beats a substring match; Mika's own windows never count.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 pub(super) fn pick_window(windows: &[(String, u32)], query: &str, own_pid: u32) -> Option<usize> {
     let query = query.trim().to_lowercase();
     if query.is_empty() {

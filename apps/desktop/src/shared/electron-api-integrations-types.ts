@@ -1,4 +1,15 @@
 import type {
+  AcpCreateSessionRequest,
+  AcpPermissionRequestPayload,
+  AcpPermissionResponseRequest,
+  AcpProbeAgentRequest,
+  AcpProbeResult,
+  AcpResumeSessionRequest,
+  AcpSessionMetadata,
+  AcpSessionPromptRequest,
+  AcpSessionPromptResponse,
+  AcpSessionUpdatePayload,
+  AcpSetSessionConfigRequest,
   IntegrationsRequest,
   IntegrationsView,
   NormalizedRect,
@@ -36,4 +47,22 @@ export type IntegrationsRuntimeApi = {
   revealApiToken: () => Promise<string>
   /** Fala do usuário que chegou pela API ou por uma ponte: aparece no chat. */
   onExternalUserMessage: (callback: (payload: { content: string; source: string }) => void) => () => void
+}
+
+/** ACP: probe, sessões persistentes, permissões e streaming isolado do harness. */
+export type AcpRuntimeApi = {
+  /** Probe/"Testar" de um agente configurado (initialize + session/new, depois encerra). */
+  probeAcpAgent: (request: AcpProbeAgentRequest) => Promise<AcpProbeResult>
+  /** Sessões persistentes (vivas + salvas em disco). */
+  listAcpSessions: () => Promise<{ sessions: AcpSessionMetadata[] }>
+  createAcpSession: (request: AcpCreateSessionRequest) => Promise<AcpSessionMetadata>
+  resumeAcpSession: (request: AcpResumeSessionRequest) => Promise<AcpSessionMetadata>
+  promptAcpSession: (request: AcpSessionPromptRequest) => Promise<AcpSessionPromptResponse>
+  setAcpSessionConfig: (request: AcpSetSessionConfigRequest) => Promise<AcpSessionMetadata>
+  cancelAcpSession: (sessionId: string) => Promise<AcpSessionMetadata>
+  closeAcpSession: (sessionId: string) => Promise<AcpSessionMetadata>
+  /** Resposta a `session/request_permission`: opção exata do harness ou cancelamento. */
+  resolveAcpPermission: (request: AcpPermissionResponseRequest) => Promise<{ resolved: boolean }>
+  onAcpSessionUpdate: (callback: (payload: AcpSessionUpdatePayload) => void) => () => void
+  onAcpPermissionRequest: (callback: (payload: AcpPermissionRequestPayload) => void) => () => void
 }

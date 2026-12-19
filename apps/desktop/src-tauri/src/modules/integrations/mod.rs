@@ -2,7 +2,7 @@
 //! chat (Telegram e Discord com o bot do próprio usuário) e delegação de código a agentes ACP.
 //! Tudo nasce desligado; a aba "Integrações" liga cada uma. Configuração em `integrations.json`.
 
-mod acp;
+pub mod acp;
 mod api_server;
 mod channels;
 mod delegate_tool;
@@ -37,8 +37,21 @@ fn tab() -> serde_json::Value {
     })
 }
 
+fn acp_tab() -> serde_json::Value {
+    json!({
+        "tabId": "acp",
+        "tabLabel": "settings.acp.tab.label",
+        "tabIcon": "Terminal",
+        "tabGroup": "settings.mcp.tab.group",
+        "tabDescription": "settings.acp.tab.description",
+        "accentColor": "cyan",
+        "component": "AcpPanel",
+        "groups": [{ "title": "settings.acp.tab.label", "component": "AcpPanel", "groupPrefix": "acp", "columns": 1, "fields": [] }],
+    })
+}
+
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
-    feature_registry::shared().register(INTEGRATIONS_PLUGIN_ID, FeatureRegistration { enabled: true, settings: vec![tab()], ..Default::default() });
+    feature_registry::shared().register(INTEGRATIONS_PLUGIN_ID, FeatureRegistration { enabled: true, settings: vec![tab(), acp_tab()], ..Default::default() });
     vec![Box::new(channels::IntegrationsModule)]
 }
 
@@ -82,4 +95,9 @@ pub fn arm(app: &AppHandle) {
             log::warn!("integrações: {error}");
         }
     });
+}
+
+/// Desliga tudo do ACP no encerramento do app: sessões vivas e processos registrados.
+pub async fn shutdown_acp(app: &AppHandle) {
+    acp::shutdown_all(app).await;
 }

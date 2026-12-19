@@ -1,5 +1,6 @@
 import type { MikaRuntimeApi } from '../../shared/electron-api-types'
 import { ipcRenderer } from '../../shared/tauri-renderer-runtime'
+import { createAcpRuntimeApi } from './mika-runtime-acp'
 import { createChatRuntimeApi } from './mika-runtime-chat'
 import { createEventsRuntimeApi } from './mika-runtime-events'
 import { createIntegrationsRuntimeApi } from './mika-runtime-integrations'
@@ -17,5 +18,6 @@ export function createMikaRuntimeApi(): MikaRuntimeApi {
     ...createEventsRuntimeApi(),
     ...createSystemRuntimeApi(),
     ...createIntegrationsRuntimeApi(),
+    ...createAcpRuntimeApi(),
   }
 }

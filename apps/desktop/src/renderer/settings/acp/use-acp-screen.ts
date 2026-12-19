@@ -1,0 +1,258 @@
+import type { AcpPreset, AcpProbeResult, AcpSessionMetadata, AcpSetSessionConfigRequest } from '@mika/sdk/contracts'
+import { toErrorMessage } from '@mika/sdk/utils/object'
+import { useCallback, useEffect, useState } from 'react'
+import { useAcpEventBridge } from '../../src/hooks/useAcpEventBridge'
+import { canPrompt, isLiveStatus, normalizeAcpStatus } from '../../src/lib/acp-session-helpers'
+import { rendererLog } from '../../src/lib/renderer-logger'
+import { getElectronApi } from '../../src/lib/shell-api'
+import { useAcpStore } from '../../src/store/useAcpStore'
+import { useIntegrations } from '../integrations/use-integrations'
+
+export type AcpProbeState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ok'; result: AcpProbeResult }
+  | { status: 'error'; error: string }
+
+const runtime = () => getElectronApi().runtime
+
+export function useAcpScreen() {
+  useAcpEventBridge()
+  const { view, error: integrationsError, busy: integrationsBusy } = useIntegrations()
+  const sessions = useAcpStore((state) => state.sessions)
+  const activeSessionId = useAcpStore((state) => state.activeSessionId)
+  const timelines = useAcpStore((state) => state.timelines)
+  const setSessions = useAcpStore((state) => state.setSessions)
+  const upsertSession = useAcpStore((state) => state.upsertSession)
+  const selectSession = useAcpStore((state) => state.selectSession)
+  const addUserPrompt = useAcpStore((state) => state.addUserPrompt)
+
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [cwd, setCwd] = useState('')
+  const [agentId, setAgentId] = useState('')
+  const [model, setModel] = useState('')
+  const [mode, setMode] = useState('')
+  const [preset, setPreset] = useState('')
+  const [probe, setProbe] = useState<AcpProbeState>({ status: 'idle' })
+
+  const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
+
+  useEffect(() => {
+    if (!view || agentId) return
+    const fallback = view.acpDefaultAgent || view.acpAgents[0]?.id || ''
+    if (!fallback) return
+    const agent = view.acpAgents.find((item) => item.id === fallback)
+    setAgentId(fallback)
+    setModel(agent?.defaultModel ?? '')
+    setMode(agent?.defaultMode ?? '')
+    setPreset(agent?.defaultPreset ?? '')
+  }, [view, agentId])
+
+  const refreshSessions = useCallback(async () => {
+    try {
+      const result = await runtime().listAcpSessions()
+      setSessions(result.sessions)
+    } catch (reason) {
+      setError(toErrorMessage(reason))
+    }
+  }, [setSessions])
+
+  useEffect(() => {
+    void refreshSessions()
+  }, [refreshSessions])
+
+  const perform = useCallback(async (task: () => Promise<void>) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await task()
+      return true
+    } catch (reason) {
+      rendererLog.warn('[ACP] action failed', reason)
+      setError(toErrorMessage(reason))
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }, [])
+
+  const chooseAgent = useCallback(
+    (nextId: string) => {
+      setAgentId(nextId)
+      setProbe({ status: 'idle' })
+      const agent = view?.acpAgents.find((item) => item.id === nextId)
+      setModel(agent?.defaultModel ?? '')
+      setMode(agent?.defaultMode ?? '')
+      setPreset(agent?.defaultPreset ?? '')
+    },
+    [view],
+  )
+
+  const createSession = useCallback(
+    () =>
+      perform(async () => {
+        if (!cwd.trim()) return
+        const meta = await runtime().createAcpSession({
+          cwd: cwd.trim(),
+          agentId: agentId || undefined,
+          model: model.trim() || undefined,
+          mode: mode.trim() || undefined,
+          preset: preset.trim() || undefined,
+        })
+        upsertSession(meta, true)
+      }),
+    [perform, cwd, agentId, model, mode, preset, upsertSession],
+  )
+
+  const resumeSession = useCallback(
+    (session: AcpSessionMetadata) =>
+      perform(async () => {
+        const meta = await runtime().resumeAcpSession({ sessionId: session.id })
+        upsertSession(meta, true)
+      }),
+    [perform, upsertSession],
+  )
+
+  const closeSession = useCallback(
+    (session: AcpSessionMetadata) =>
+      perform(async () => {
+        const meta = await runtime().closeAcpSession(session.id)
+        upsertSession(meta)
+        if (useAcpStore.getState().activeSessionId === session.id) selectSession(null)
+      }),
+    [perform, upsertSession, selectSession],
+  )
+
+  const cancelSession = useCallback(() => {
+    if (!activeSession) return Promise.resolve(false)
+    return perform(async () => {
+      await runtime().cancelAcpSession(activeSession.id)
+      upsertSession({ ...activeSession, status: 'cancelling' })
+    })
+  }, [activeSession, perform, upsertSession])
+
+  const setConfig = useCallback(
+    (patch: Omit<AcpSetSessionConfigRequest, 'sessionId'>) =>
+      perform(async () => {
+        if (!activeSession) return
+        const meta = await runtime().setAcpSessionConfig({ sessionId: activeSession.id, ...patch })
+        upsertSession(meta)
+      }),
+    [activeSession, perform, upsertSession],
+  )
+
+  const changeModel = useCallback(
+    (value: string) => {
+      if (!activeSession) return setModel(value)
+      if (!value || value === activeSession.model) return
+      void setConfig({ model: value })
+    },
+    [activeSession, setConfig],
+  )
+
+  const changeMode = useCallback(
+    (value: string) => {
+      if (!activeSession) return setMode(value)
+      if (!value || value === activeSession.mode) return
+      void setConfig({ mode: value })
+    },
+    [activeSession, setConfig],
+  )
+
+  const changePreset = useCallback(
+    (value: string) => {
+      const agent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
+      const chosen: AcpPreset | undefined = agent?.presets?.find((item) => item.id === value)
+      if (!activeSession) {
+        setPreset(value)
+        if (chosen?.model) setModel(chosen.model)
+        if (chosen?.mode) setMode(chosen.mode)
+        return
+      }
+      const next = { ...activeSession, preset: value || null }
+      if (chosen?.model || chosen?.mode) {
+        void perform(async () => {
+          const meta = await runtime().setAcpSessionConfig({
+            sessionId: activeSession.id,
+            ...(chosen.model ? { model: chosen.model } : {}),
+            ...(chosen.mode ? { mode: chosen.mode } : {}),
+          })
+          upsertSession({ ...meta, preset: value || null })
+        })
+        return
+      }
+      upsertSession(next)
+    },
+    [view, activeSession, agentId, perform, upsertSession],
+  )
+
+  const sendPrompt = useCallback(
+    async (text: string): Promise<boolean> => {
+      if (!activeSession || !text.trim()) return false
+      addUserPrompt(activeSession.id, text)
+      setError(null)
+      try {
+        await runtime().promptAcpSession({ sessionId: activeSession.id, text })
+        return true
+      } catch (reason) {
+        rendererLog.warn('[ACP] prompt failed', reason)
+        setError(toErrorMessage(reason))
+        return false
+      }
+    },
+    [activeSession, addUserPrompt],
+  )
+
+  const probeAgent = useCallback(async () => {
+    if (!agentId) return
+    setProbe({ status: 'loading' })
+    try {
+      const result = await runtime().probeAcpAgent({
+        agentId,
+        cwd: cwd.trim() || undefined,
+        preset: preset.trim() || undefined,
+      })
+      setProbe(result.ok ? { status: 'ok', result } : { status: 'error', error: result.error ?? '' })
+    } catch (reason) {
+      setProbe({ status: 'error', error: toErrorMessage(reason) })
+    }
+  }, [agentId, cwd, preset])
+
+  const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
+  const presets = selectedAgent?.presets ?? []
+
+  return {
+    view,
+    integrationsError,
+    integrationsBusy,
+    sessions,
+    activeSession,
+    timeline: activeSession ? (timelines[activeSession.id] ?? []) : [],
+    error,
+    busy,
+    cwd,
+    setCwd,
+    agentId,
+    chooseAgent,
+    model,
+    mode,
+    preset,
+    changeModel,
+    changeMode,
+    changePreset,
+    presets,
+    probe,
+    probeAgent,
+    createSession,
+    resumeSession,
+    closeSession,
+    cancelSession,
+    sendPrompt,
+    selectSession,
+    isLive: (session: AcpSessionMetadata) => isLiveStatus(normalizeAcpStatus(session.status)),
+    canPromptActive: activeSession ? canPrompt(activeSession.status) : false,
+  }
+}
+
+export type AcpScreen = ReturnType<typeof useAcpScreen>

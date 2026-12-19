@@ -3,6 +3,7 @@
 //! recebe só se cada um está definido, nunca o valor — exceto o token da API, que o dono pede
 //! explicitamente para copiar.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -45,6 +46,20 @@ pub struct BridgeSettings {
     pub allowed: Vec<String>,
 }
 
+/// Preset nomeado de um agente ACP para harnesses que só aceitam escolher modelo/modo por
+/// argumentos de linha de comando ou variáveis de ambiente no spawn (Claude Code, OpenCode etc.).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AcpPreset {
+    pub id: String,
+    pub name: String,
+    pub label: Option<String>,
+    pub model: Option<String>,
+    pub mode: Option<String>,
+    pub args: Vec<String>,
+    pub env: BTreeMap<String, String>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AcpAgent {
@@ -52,6 +67,28 @@ pub struct AcpAgent {
     pub name: String,
     pub command: String,
     pub args: Vec<String>,
+    pub default_model: Option<String>,
+    pub default_mode: Option<String>,
+    pub default_preset: Option<String>,
+    /// Prazo da tarefa/sessão em segundos. Ausente = 180 s (o mesmo teto do laço de tools).
+    pub timeout_seconds: Option<u64>,
+    /// Nomes adicionais do ambiente do app que podem ser herdados pelo processo filho. A
+    /// allowlist base é a mesma do cliente MCP; `MIKA_*` nunca é herdado.
+    pub env_allowlist: Option<Vec<String>>,
+    /// Variáveis extras entregues ao filho (cifradas em disco como os demais segredos).
+    pub env: BTreeMap<String, String>,
+    pub presets: Vec<AcpPreset>,
+}
+
+/// Override de agente/modelo/modo/preset por pasta de projeto (cwd canônico).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AcpProjectOverride {
+    pub cwd: String,
+    pub agent_id: Option<String>,
+    pub preset: Option<String>,
+    pub model: Option<String>,
+    pub mode: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -62,12 +99,20 @@ pub struct Settings {
     pub telegram: BridgeSettings,
     pub discord: BridgeSettings,
     pub acp_agents: Vec<AcpAgent>,
+    pub acp_default_agent: Option<String>,
+    pub acp_projects: Vec<AcpProjectOverride>,
 }
 
 impl Settings {
     fn secrets_mut(&mut self) -> Vec<&mut String> {
         let mut out = vec![&mut self.api.token, &mut self.telegram.token, &mut self.discord.token];
         out.extend(self.webhooks.iter_mut().map(|w| &mut w.secret));
+        for agent in &mut self.acp_agents {
+            out.extend(agent.env.values_mut());
+            for preset in &mut agent.presets {
+                out.extend(preset.env.values_mut());
+            }
+        }
         out
     }
 }
@@ -97,15 +142,34 @@ pub fn random_secret() -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
 }
 
-/// O que a UI vê: tudo menos os valores dos segredos.
+/// O que a UI vê: tudo menos os valores dos segredos. Para agentes ACP, `env` e `presets[].env`
+/// saem com os valores apagados (só `envKeys`/`preset.envKeys`), nunca o segredo em claro.
 pub fn describe(settings: &Settings) -> Value {
     let bridge = |b: &BridgeSettings| json!({ "enabled": b.enabled, "tokenSet": !b.token.is_empty(), "allowed": b.allowed });
+    let agent_view = |a: &AcpAgent| {
+        let mut view = serde_json::to_value(a).unwrap_or_else(|_| json!({}));
+        if let Some(obj) = view.as_object_mut() {
+            obj.insert("envKeys".into(), json!(a.env.keys().collect::<Vec<_>>()));
+            obj.insert("env".into(), json!({}));
+            if let Some(presets) = obj.get_mut("presets").and_then(Value::as_array_mut) {
+                for (preset_view, preset) in presets.iter_mut().zip(a.presets.iter()) {
+                    if let Some(pobj) = preset_view.as_object_mut() {
+                        pobj.insert("envKeys".into(), json!(preset.env.keys().collect::<Vec<_>>()));
+                        pobj.insert("env".into(), json!({}));
+                    }
+                }
+            }
+        }
+        view
+    };
     json!({
         "api": { "enabled": settings.api.enabled, "port": settings.api.port, "tokenSet": !settings.api.token.is_empty() },
         "webhooks": settings.webhooks.iter().map(|w| json!({ "id": w.id, "url": w.url, "events": w.events })).collect::<Vec<_>>(),
         "telegram": bridge(&settings.telegram),
         "discord": bridge(&settings.discord),
-        "acpAgents": settings.acp_agents,
+        "acpAgents": settings.acp_agents.iter().map(agent_view).collect::<Vec<_>>(),
+        "acpDefaultAgent": settings.acp_default_agent,
+        "acpProjects": settings.acp_projects,
     })
 }
 
@@ -122,11 +186,20 @@ mod tests {
         settings.api.token = "api-secret-1".into();
         settings.telegram = BridgeSettings { enabled: true, token: "123:tg-secret".into(), allowed: vec!["42".into()] };
         settings.webhooks.push(Webhook { id: "w".into(), url: "https://x".into(), secret: ["whsec", "c2VjcmV0"].join("_"), events: vec!["notification".into()] });
+        let mut agent = AcpAgent { id: "claude".into(), name: "Claude".into(), command: "claude".into(), ..Default::default() };
+        agent.env.insert("ANTHROPIC_API_KEY".into(), "acp-agent-secret".into());
+        agent.presets.push(AcpPreset {
+            id: "opus".into(),
+            name: "Opus".into(),
+            env: [("ACP_PRESET_SECRET".to_string(), "acp-preset-secret".to_string())].into_iter().collect(),
+            ..Default::default()
+        });
+        settings.acp_agents.push(agent);
         save(&dir, &store, &settings).unwrap();
         let raw = std::fs::read_to_string(dir.join(FILE)).unwrap();
         let loaded = load(&dir, &store);
         let _ = std::fs::remove_dir_all(&dir);
-        for secret in ["api-secret-1", "tg-secret", "c2VjcmV0"] {
+        for secret in ["api-secret-1", "tg-secret", "c2VjcmV0", "acp-agent-secret", "acp-preset-secret"] {
             assert!(!raw.contains(secret), "{secret} em claro: {raw}");
             assert!(!describe(&settings).to_string().contains(secret));
         }

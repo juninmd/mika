@@ -9,7 +9,7 @@ use crate::modules::memory::MemoryStore;
 
 use super::mention_extract::{ExtractedRelationship, ExtractionResult};
 use super::normalize::catalog_key;
-use super::people_memory::{PersonOp, PersonRef};
+use super::people_memory::PersonOp;
 use super::pii::redact_pii;
 use super::store::CatalogStore;
 use super::types::{PersonRelationship, UpsertInput};
@@ -262,7 +262,7 @@ mod tests {
     fn ingest_extraction_redacts_contact_data_in_a_fact_before_it_reaches_the_catalog() {
         let dir = TempDir::new();
         let catalog = open_catalog(&dir);
-        let fact = PersonOp::AddFact { target: PersonRef { name: Some("Dani".to_string()), ..Default::default() }, fact: "email dela é dani@example.com".to_string(), confidence: Some(0.9) };
+        let fact = PersonOp::AddFact { target: super::super::people_memory::PersonRef { name: Some("Dani".to_string()), ..Default::default() }, fact: "email dela é dani@example.com".to_string(), confidence: Some(0.9) };
         let extracted = ExtractionResult { ops: vec![extracted_person("Dani", Some("esposa")), fact], relationships: vec![] };
 
         ingest_extraction(&catalog, None, true, &extracted, "o email da minha esposa é dani@example.com", 1, 100, "Mika");

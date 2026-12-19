@@ -61,12 +61,14 @@ const TTSProviderPanel = lazyPanel(() => voice().then((m) => m.TTSProviderPanel)
 const IntegrationsPanel = lazyPanel(() =>
   import('../../../settings/integrations/settings').then((m) => m.IntegrationsPanel),
 )
+const AcpPanel = lazyPanel(() => import('../../../settings/acp/settings').then((m) => m.AcpPanel))
 const LogsPanel = lazyPanel(() => import('./LogsPanel').then((m) => m.LogsPanel))
 
 export const FEATURE_COMPONENTS: Record<string, ComponentType<FeatureComponentProps>> = {
   BehaviorPanel: (props) => <BehaviorPanel {...props} />,
   LogsPanel: (props) => <LogsPanel {...props} />,
   IntegrationsPanel: () => <IntegrationsPanel />,
+  AcpPanel: () => <AcpPanel />,
   TTSProviderPanel: (props) => <TTSProviderPanel {...props} />,
   STTProviderPanel: (props) => <STTProviderPanel {...props} />,
   OpenRouterModelPanel: (props) => {
