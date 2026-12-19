@@ -51,10 +51,6 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 2,
     reason: 'nome de provedor e chave de agrupamento (`General`, identificador e não texto)',
   },
-  'apps/desktop/src/renderer/src/components/settings/skin/SkinPanel.tsx': {
-    count: 1,
-    reason: 'nome da tecnologia (Live2D)',
-  },
   'apps/desktop/src/renderer/src/components/use-neural-wheel-items.tsx': { count: 1, reason: 'marca (Steam)' },
   'apps/desktop/src/renderer/src/hooks/useAudioPlayback.ts': {
     count: 1,

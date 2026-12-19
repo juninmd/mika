@@ -40,7 +40,8 @@ function StageBackdrop() {
   )
 }
 
-function Live2DStage({ model, label }: { model: Live2DModelOption; label: string }) {
+/** Palco das skins de imagem (Live2D importada e sprite embutida): a arte flutua sobre o palco. */
+function ArtStage({ model, label }: { model: Live2DModelOption; label: string }) {
   return (
     <motion.div
       key={model.id}
@@ -110,11 +111,11 @@ export function SkinStage({ model, label, facts }: Props) {
       className="relative isolate h-[500px] overflow-hidden rounded-3xl border border-border-subtle bg-bg-deep shadow-[inset_0_1px_0_var(--surface-raise)]"
     >
       <StageBackdrop />
-      {isVrm ? <VrmStage model={model} label={label} /> : <Live2DStage model={model} label={label} />}
+      {isVrm ? <VrmStage model={model} label={label} /> : <ArtStage model={model} label={label} />}
       <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 bg-gradient-to-t from-bg-deep via-bg-deep/70 to-transparent px-5 pb-4 pt-16">
         <div className="min-w-0">
           <p className="text-micro font-semibold text-accent-text">
-            {t(isVrm ? 'settings.skin.kind.vrm' : 'settings.skin.kind.live2d')}
+            {t(`settings.skin.kind.${facts.kind}` as Parameters<typeof t>[0])}
           </p>
           <p className="truncate text-3xl font-semibold tracking-tight text-text-main">{label}</p>
         </div>

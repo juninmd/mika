@@ -12,6 +12,7 @@ import { Sparkles, Wand2 } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { AVATAR_MODELS, resolveLive2DModelPath } from '../../../renderer/src/components/live2d/model-path'
 import { RelationshipSelector } from '../../../renderer/src/components/settings/RelationshipSelector'
+import { resolveSkinLabel } from '../../../renderer/src/components/settings/skin/skin-catalog'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { CharacterCardImport } from './character-card-import'
 import {
@@ -51,8 +52,8 @@ export function CharacterIdentityPanel(props: CharacterIdentityPanelProps) {
   )
 
   const resolvedModelPath = resolveLive2DModelPath({ modelName, modelPath })
-  const modelLabel =
-    AVATAR_MODELS.find((m) => m.path === resolvedModelPath)?.label ?? t('settings.character.identityPanel.customModel')
+  const activeModel = AVATAR_MODELS.find((m) => m.path === resolvedModelPath)
+  const modelLabel = activeModel ? resolveSkinLabel(activeModel, t) : t('settings.character.identityPanel.customModel')
   const isEnabled = enabled
 
   return (

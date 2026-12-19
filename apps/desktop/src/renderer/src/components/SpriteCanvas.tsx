@@ -1,0 +1,104 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { useAvatarWind } from '../hooks/useAvatarWind'
+import { useI18n } from '../hooks/useI18n'
+import { prefersReducedMotion } from '../lib/effect-quality'
+import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
+import { isHeadHitArea } from './avatar/avatar-hit-area'
+import { SpriteEngine } from './avatar/sprite-engine'
+
+/**
+ * Canvas do backend sprite (pixel/anime): a imagem inteira respira, balança, pisca por achatamento
+ * e faz bounce com o volume do TTS. Mesmas props dos outros canvases; clique na cabeça é head-pat.
+ */
+export const SpriteCanvas = React.memo(function SpriteCanvas({
+  expression,
+  intensity = 1.0,
+  modelPath,
+  action = null,
+  volumeRef,
+  mouseRef,
+  isSpeaking = false,
+  onAvatarInteract,
+  headOnly = false,
+}: AvatarCanvasProps) {
+  const imgRef = useRef<HTMLImageElement>(null)
+  const engineRef = useRef<SpriteEngine | null>(null)
+  const prevActionRef = useRef<string | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const { t } = useI18n()
+  const wind = useAvatarWind()
+
+  const stateRef = useRef({ expression, intensity, isSpeaking, volumeRef, mouseRef, wind })
+  stateRef.current = { expression, intensity, isSpeaking, volumeRef, mouseRef, wind }
+  const interactRef = useRef(onAvatarInteract)
+  interactRef.current = onAvatarInteract
+
+  useEffect(() => {
+    const engine = new SpriteEngine()
+    engineRef.current = engine
+    setLoaded(false)
+    setLoadError(false)
+    let raf = 0
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame)
+      const img = imgRef.current
+      if (!img || document.hidden) return
+      const s = stateRef.current
+      engine.setExpression(s.expression, s.intensity)
+      engine.setSpeaking(s.isSpeaking)
+      engine.setLipSyncSources(s.volumeRef)
+      engine.setWind(prefersReducedMotion() && !s.isSpeaking ? 0 : s.wind)
+      const cursor = s.mouseRef?.current
+      if (cursor) engine.setCursorTarget(cursor.x, cursor.y)
+      const f =
+        prefersReducedMotion() && !s.isSpeaking ? { x: 0, y: 0, rotate: 0, scaleX: 1, scaleY: 1 } : engine.frame(now)
+      img.style.transform = `translate(${f.x.toFixed(2)}px, ${f.y.toFixed(2)}px) rotate(${f.rotate.toFixed(3)}deg) scale(${f.scaleX.toFixed(4)}, ${f.scaleY.toFixed(4)})`
+    }
+    raf = requestAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(raf)
+      engine.dispose()
+      engineRef.current = null
+    }
+  }, [modelPath])
+
+  useEffect(() => {
+    if (action !== null && action !== prevActionRef.current) {
+      prevActionRef.current = action
+      engineRef.current?.playAction(action)
+    }
+  }, [action])
+
+  const pixelated = modelPath.includes('pixel')
+  return (
+    <>
+      <div className="electron-no-drag absolute inset-0 flex cursor-pointer items-end justify-center overflow-hidden">
+        <img
+          ref={imgRef}
+          src={modelPath}
+          alt=""
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoadError(true)}
+          onPointerDown={(e) => {
+            const bounds = e.currentTarget.getBoundingClientRect()
+            if (!bounds.width || !bounds.height) return
+            const xFrac = (e.clientX - bounds.left) / bounds.width
+            const yFrac = (e.clientY - bounds.top) / bounds.height
+            if (headOnly || isHeadHitArea({ xFrac, yFrac })) engineRef.current?.reactToHeadPat()
+            else engineRef.current?.reactToPoke()
+            interactRef.current?.(e.clientX, e.clientY)
+          }}
+          className={`max-w-full object-contain will-change-transform ${loaded ? 'avatar-enter' : 'opacity-0'} ${headOnly ? 'h-[190%] max-h-none object-top' : 'max-h-full object-bottom'}`}
+          style={pixelated ? { imageRendering: 'pixelated' } : undefined}
+        />
+      </div>
+      {loadError && (
+        <div className="pointer-events-none absolute left-1/2 top-11 z-3 max-w-[420px] -translate-x-1/2 rounded-2xl border border-danger-rim bg-danger-soft px-3 py-2 text-xs leading-relaxed text-danger">
+          {t('shell.avatar.errorSprite')}
+        </div>
+      )}
+    </>
+  )
+})

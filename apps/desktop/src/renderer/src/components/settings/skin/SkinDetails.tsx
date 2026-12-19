@@ -58,10 +58,7 @@ export function SkinDetails({ model, label, facts, applied, applying, onApply }:
     <div className="flex h-full flex-col gap-4 rounded-2xl border border-border-subtle bg-glass p-4">
       <div className="space-y-2">
         <div className="flex flex-wrap gap-1.5">
-          <StatusPill
-            variant="accent"
-            label={t(facts.kind === 'vrm' ? 'settings.skin.kind.vrm' : 'settings.skin.kind.live2d')}
-          />
+          <StatusPill variant="accent" label={t(`settings.skin.kind.${facts.kind}` as Parameters<typeof t>[0])} />
           {model.bundled ? (
             <StatusPill variant="ok" label={t('settings.skin.details.bundled')} dot />
           ) : (

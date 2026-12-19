@@ -165,6 +165,8 @@ export interface VrmLook {
   // Tint by MToon material name prefix; empty = model as shipped. `flat` drops the base texture since
   // tint only multiplies — light colors over a dark texture would otherwise render flat regardless.
   tints: Array<{ material: RegExp; color: string; shade?: string; flat?: boolean }>
+  // Skin com arquivo próprio ao lado do mika.vrm (modelo redesenhado, sem tinta por cima).
+  file?: string
   // Outfits authored inside haru.vrm: `show` reveals their hidden `Outfit_*` meshes, `hide` drops
   // the blazer pieces the outfit replaces.
   show?: RegExp
@@ -178,12 +180,15 @@ const TOPS = /^Tops/i
 const BOTTOMS = /^Bottoms/i
 const SHOES = /^Shoes/i
 
-// Haru resolves to its own haru.vrm (see vrmModelPath); the entry keeps the saved `#look=haru` id valid.
+// Haru e Mika Suave resolvem para arquivo próprio (see vrmModelPath); a entrada da Haru mantém o
+// `#look=haru` salvo válido, e a Suave é a candidata remodelada para comparar com a Aurora.
 export const VRM_LOOKS: readonly VrmLook[] = [
   { id: 'original', name: 'Mika Aurora', tints: [] },
+  { id: 'suave', name: 'Mika Suave', tints: [], file: 'mika-suave.vrm' },
   {
     id: 'haru',
     name: 'Haru',
+    file: 'haru.vrm',
     tints: [
       tint(HAIR, '#4a3a63', '#211a30'),
       tint(IRIS, '#8ccaff', '#3d86d6'),
@@ -230,7 +235,8 @@ export function parseVrmModelPath(path: string): { url: string; look: VrmLook } 
 }
 
 export function vrmModelPath(url: string, lookId: string): string {
-  if (lookId === 'haru' && url.endsWith('vrm/mika/mika.vrm')) return url.replace(/mika\.vrm$/, 'haru.vrm')
+  const file = VRM_LOOKS.find((look) => look.id === lookId)?.file
+  if (file && url.endsWith('vrm/mika/mika.vrm')) return url.replace(/mika\.vrm$/, file)
   if (isOutfit(lookId)) return `${url.replace(/mika\.vrm$/, 'haru.vrm')}#look=${lookId}`
   return lookId === ORIGINAL_LOOK.id ? url : `${url}#look=${lookId}`
 }

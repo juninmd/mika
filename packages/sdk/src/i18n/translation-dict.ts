@@ -83,6 +83,7 @@ export type TranslationDict = {
   'shell.avatar.errorLive2D': string
   'shell.avatar.loadingVRM': string
   'shell.avatar.errorVRM': string
+  'shell.avatar.errorSprite': string
   'shell.boundary.title': string
   'shell.boundary.message': string
   'shell.boundary.reload': string
@@ -2854,8 +2855,12 @@ export type TranslationDict = {
   'settings.skin.stage.specialMove': string
   'settings.skin.kind.vrm': string
   'settings.skin.kind.live2d': string
+  'settings.skin.kind.sprite': string
   'settings.skin.kind.vrmShort': string
   'settings.skin.kind.live2dShort': string
+  'settings.skin.kind.spriteShort': string
+  'settings.skin.model.pixel': string
+  'settings.skin.model.anime': string
   'settings.skin.roster.title': string
   'settings.skin.roster.hint': string
   'settings.skin.roster.inUse': string
@@ -2876,9 +2881,11 @@ export type TranslationDict = {
   'settings.skin.details.source.pixiv': string
   'settings.skin.details.source.haru': string
   'settings.skin.details.source.live2d': string
+  'settings.skin.details.source.mikaArt': string
   'settings.skin.details.license.pixiv': string
   'settings.skin.details.license.haru': string
   'settings.skin.details.license.live2d': string
+  'settings.skin.details.license.mikaArt': string
   'settings.skin.studioChangeBar.revertAllError': string
   'settings.skin.studioChangeBar.revertOneError': string
   'settings.skin.studioChangeBar.pendingChangesAriaLabel': string

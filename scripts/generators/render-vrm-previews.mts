@@ -1,6 +1,7 @@
 /** Regenerates the VRM skin thumbnails (`public/vrm/mika/preview-<look>.png`) with the real adapter. */
 // Roster-card portraits for the Skin screen's character select: bust framing at a 3/4 angle
-// (`frameShowcase`), the same studio lights as the live stage (`mountShowcaseStage`), a light smile,
+// (`frameShowcase`), the same studio lights as the live stage (`mountShowcaseStage`), a bright smile
+// with the wave pose the happy expression triggers in the rig (the key-art greeting),
 // and a transparent background so the card's own themed gradient shows through. The full-body
 // front shots before this were a speck of face in a tall card. Math.random is seeded, so blink and
 // idle never land mid-frame differently between runs: same input, same PNG.
@@ -36,9 +37,13 @@ const bundle = await build({
         avatar.setIdleEnabled(false);
         const { url, look } = parseVrmModelPath(vrmModelPath('/vrm/mika/mika.vrm', id));
         await avatar.load(url, look);
-        avatar.setExpression('happy', 0.35);
-        // Let the expression spring settle (~0.3 s) before the shot.
-        for (let i = 0; i < 40; i++) avatar.update(1 / 60);
+        // Sorriso de olhos abertos (acima de ~0.5 o preset happy fecha os olhos no ^^) + aceno
+        // explícito do rig. 60 quadros = 1,0 s: pose já levantada, mas antes do pico do envelope —
+        // no pico o peso facial da ação soma ao happy e fecha os olhos no ^^.
+        avatar.setExpression('happy', 0.42);
+        avatar.setCursorTarget(0, 0);
+        avatar.playAction('wave');
+        for (let i = 0; i < 60; i++) avatar.update(1 / 60);
         // Measured on the settled pose: the rest pose leans the head away from where load left it.
         const { bounds, head } = avatar.modelFrame();
         mountShowcaseStage(avatar.scene, bounds.min.y, bounds.max.x - bounds.min.x, ${RIM});

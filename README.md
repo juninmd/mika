@@ -2,7 +2,15 @@
 
 **Language:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-<img src="docs/assets/logo-512.png" alt="Mika app icon" width="160" />
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/assets/mika-3d-keyart.webp" alt="Mika in 3D key art, smiling and waving" height="280" /><br/><sub><b>3D</b> · key art of the VRM look</sub></td>
+    <td align="center" width="33%"><img src="docs/assets/mika-pixel-keyart.webp" alt="Mika in pixel art, smiling and waving" height="280" /><br/><sub><b>Pixel</b> · sprite skin in the app</sub></td>
+    <td align="center" width="33%"><img src="docs/assets/mika-anime-keyart.webp" alt="Mika in 2D anime style, smiling and waving" height="280" /><br/><sub><b>Anime</b> · sprite skin in the app</sub></td>
+  </tr>
+</table>
+
+<sub>Key art of Mika's three styles. In the app, 3D is the live-rendered VRM model and pixel/anime are selectable sprite skins; real app screenshots are under Screens.</sub>
 
 # Mika
 

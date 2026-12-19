@@ -7,6 +7,7 @@ import { SkinWindSection } from '../SkinWindSection'
 import { configStr } from '../settings-utils'
 import { ModelStation } from './ModelStation'
 import { StudioChangeBar } from './StudioChangeBar'
+import { resolveSkinLabel } from './skin-catalog'
 import { useChangeJournal } from './useChangeJournal'
 
 type SkinPanelProps = {
@@ -23,7 +24,11 @@ export function SkinPanel({ config, saveSetting }: SkinPanelProps) {
     modelPath: configStr(config, 'character.modelPath'),
   })
   const activeModel = AVATAR_MODELS.find((m) => m.path === resolvedPath)
-  const isVrm = resolvedPath.toLowerCase().endsWith('.vrm')
+  const kind = resolvedPath.toLowerCase().endsWith('.vrm')
+    ? 'vrm'
+    : resolvedPath.startsWith('sprite/')
+      ? 'sprite'
+      : 'live2d'
 
   return (
     <section aria-label={t('settings.skin.panel.ariaLabel')} className="space-y-6">
@@ -33,10 +38,10 @@ export function SkinPanel({ config, saveSetting }: SkinPanelProps) {
         description={t('settings.skin.panel.description')}
         pills={
           <>
-            <StatusPill variant="accent" label={isVrm ? 'VRM' : 'Live2D'} />
+            <StatusPill variant="accent" label={t(`settings.skin.kind.${kind}Short` as Parameters<typeof t>[0])} />
             <StatusPill
               variant={activeModel ? 'ok' : 'info'}
-              label={activeModel?.label ?? t('settings.skin.panel.customModel')}
+              label={activeModel ? resolveSkinLabel(activeModel, t) : t('settings.skin.panel.customModel')}
               dot
             />
             <StatusPill

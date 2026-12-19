@@ -4,11 +4,11 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
 import type { EffectQuality } from '../../lib/effect-quality'
 
 export const ANIME_GRADE = {
-  sharpen: 0.35,
+  sharpen: 0.22,
   /** Força do bloom seletivo (só as áreas emissivas); o antigo brilho por luminância lavava pele e tecido claro. */
-  glow: 0.55,
-  split: 0.1,
-  saturation: 1.08,
+  glow: 0.7,
+  split: 0.13,
+  saturation: 1.12,
   shadowTint: new THREE.Color('#5c5a9a'),
   lightTint: new THREE.Color('#ffe6d6'),
 }
