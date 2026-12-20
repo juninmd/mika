@@ -7,6 +7,7 @@ import { useChatStore } from '../store/useChatStore'
 import { useTrackingStore } from '../store/useTrackingStore'
 import { useUIStore } from '../store/useUIStore'
 import { needsNeuralVadFeed } from './shell-config-sync'
+import { useAcpAvatarReactions } from './useAcpAvatarReactions'
 import { useAudioPlayback } from './useAudioPlayback'
 import { useDesktopShellBootstrap } from './useDesktopShellBootstrap'
 import { useGlobalShortcuts } from './useGlobalShortcuts'
@@ -195,6 +196,12 @@ export function useAppShell() {
   const { live2dReady } = useShellEvents({
     platform: eAPI.platform,
     spawnReaction,
+    setExpression,
+    scheduleExpressionReset,
+  })
+
+  useAcpAvatarReactions({
+    speaking: appStatus === 'speaking' || ttsIsPlaying,
     setExpression,
     scheduleExpressionReset,
   })

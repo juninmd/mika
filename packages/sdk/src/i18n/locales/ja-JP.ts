@@ -669,6 +669,9 @@ export const jaJP: TranslationDict = {
   'settings.character.field.windEnabled.label': 'アバターに風',
   'settings.character.field.windEnabled.description':
     'そよ風がMikaの髪・スカート・リボンを揺らします（千本桜の花びらも運びます）。視差効果を減らす設定では自動でオフになります。',
+  'settings.character.field.musicSway.label': '音楽に合わせて踊る',
+  'settings.character.field.musicSway.description':
+    '聞き取りがオンのとき、マイクから音楽が聞こえると、ビートに合わせて頭と体を揺らします。視差効果を減らす設定では自動でオフになります。',
   'settings.character.field.windStrength.label': '風の強さ',
   'settings.character.field.windStrength.description': 'そよ風から嵐の日まで。',
   'settings.character.field.formalityLevel.description': 'Mikaがどれくらいフォーマルかカジュアルかを表します。',
@@ -3030,6 +3033,8 @@ export const jaJP: TranslationDict = {
   'settings.skin.wind.description': '髪・スカート・花びらにそよ風 — 3D と Live2D の両方で。',
   'settings.skin.wind.calm': '無風',
   'settings.skin.wind.storm': '強風',
+  'settings.skin.music.title': '音楽',
+  'settings.skin.music.description': 'マイクから聞こえる音楽のリズムに乗ります。',
   'settings.skin.modelStation.description':
     'モデルをクリックして Mika のアバターを切り替え — 3D (VRM) または 2D (Live2D)。',
   'settings.skin.modelStation.swapError': 'モデルの切り替えに失敗しました',

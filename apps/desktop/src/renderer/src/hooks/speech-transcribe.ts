@@ -1,13 +1,15 @@
 import { float32ArrayToInt16 } from '@mika/sdk/utils/audio'
 import { clamp01 } from '@mika/sdk/utils/clamp'
 import { toDisplayError } from '@mika/sdk-ui'
+import { markMusicHeard } from '../lib/music-beat'
 import { rendererLog } from '../lib/renderer-logger'
 import type { getElectronApi } from '../lib/shell-api'
 import { prependPreRoll, preRollDurationMs } from './speech-preroll'
 
 export type TranscribeResponse = {
   success: boolean
-  data?: { text: string }
+  /** `music`: the backend music gate dropped the utterance (the avatar sways to the beat). */
+  data?: { text: string; music?: boolean }
   error?: string
 }
 
@@ -166,6 +168,7 @@ export async function deliverTranscript(
   try {
     const result = await pending
     if (result.success) {
+      if (result.data?.music) markMusicHeard()
       const transcript = result.data?.text?.trim()
       rendererLog.debug('[STT] transcrição concluida', { chars: transcript?.length ?? 0, durationMs: totalDurationMs })
       // Audio window travels with the transcript so later checks can ask if the text plausibly came from that sound.

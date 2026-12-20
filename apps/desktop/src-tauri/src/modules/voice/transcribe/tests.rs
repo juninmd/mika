@@ -288,3 +288,11 @@ fn pcm_window_covers_the_utterance_plus_slack() {
     assert_eq!(pcm_window_ms(32_000), 1_000 + NEURAL_VAD_SLACK_MS);
     assert_eq!(pcm_window_ms(0), NEURAL_VAD_SLACK_MS);
 }
+
+#[test]
+fn music_rejection_is_an_empty_transcript_flagged_as_music() {
+    let response = music_rejected_response();
+    assert_eq!(response["success"], json!(true));
+    assert_eq!(response["data"]["text"], json!(""), "música nunca vira mensagem do usuário");
+    assert_eq!(response["data"]["music"], json!(true), "o renderer só balança o avatar com a flag");
+}

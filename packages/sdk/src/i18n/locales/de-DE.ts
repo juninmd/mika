@@ -697,6 +697,9 @@ export const deDE: TranslationDict = {
   'settings.character.field.windEnabled.label': 'Wind am Avatar',
   'settings.character.field.windEnabled.description':
     'Eine Brise lässt Mikas Haare, Rock und Schleifen schwingen (und trägt die Senbonzakura-Blütenblätter). Schaltet sich bei reduzierter Bewegung selbst aus.',
+  'settings.character.field.musicSway.label': 'Zur Musik tanzen',
+  'settings.character.field.musicSway.description':
+    'Wenn das Zuhören aktiv ist und sie Musik über das Mikrofon hört, wippt sie mit Kopf und Körper im Takt. Schaltet sich bei reduzierter Bewegung selbst aus.',
   'settings.character.field.windStrength.label': 'Windstärke',
   'settings.character.field.windStrength.description': 'Von einer leichten Brise bis zu einem stürmischen Tag.',
   'settings.character.field.formalityLevel.description': 'Wie förmlich oder locker Mika kommuniziert.',
@@ -3150,6 +3153,8 @@ export const deDE: TranslationDict = {
   'settings.skin.wind.description': 'Eine Brise in Haaren, Rock und Blütenblättern — in 3D und Live2D.',
   'settings.skin.wind.calm': 'Windstill',
   'settings.skin.wind.storm': 'Stürmisch',
+  'settings.skin.music.title': 'Musik',
+  'settings.skin.music.description': 'Sie folgt dem Rhythmus der Musik, die sie über das Mikrofon hört.',
   'settings.skin.modelStation.description':
     'Klicke auf ein Modell, um Mikas Avatar zu wechseln — 3D (VRM) oder 2D (Live2D).',
   'settings.skin.modelStation.swapError': 'Modell konnte nicht gewechselt werden',

@@ -4,6 +4,7 @@ import { useI18n } from '../hooks/useI18n'
 import { prefersReducedMotion } from '../lib/effect-quality'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
+import { attachHeadPatHover } from './avatar/head-pat-hover'
 import { SpriteEngine } from './avatar/sprite-engine'
 
 /**
@@ -62,6 +63,21 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
       engineRef.current = null
     }
   }, [modelPath])
+
+  const headOnlyRef = useRef(headOnly)
+  headOnlyRef.current = headOnly
+  useEffect(() => {
+    const img = imgRef.current
+    if (!img) return
+    return attachHeadPatHover(
+      img,
+      (xFrac, yFrac) => headOnlyRef.current || isHeadHitArea({ xFrac, yFrac }),
+      (e) => {
+        engineRef.current?.reactToHeadPat()
+        interactRef.current?.(e.clientX, e.clientY)
+      },
+    )
+  }, [])
 
   useEffect(() => {
     if (action !== null && action !== prevActionRef.current) {

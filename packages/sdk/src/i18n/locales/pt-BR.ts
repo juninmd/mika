@@ -681,6 +681,9 @@ export const ptBR: TranslationDict = {
   'settings.character.field.windEnabled.label': 'Vento no avatar',
   'settings.character.field.windEnabled.description':
     'Uma brisa balança o cabelo, a saia e as fitas da Mika (e leva as pétalas da Senbonzakura). Desliga sozinho com movimento reduzido.',
+  'settings.character.field.musicSway.label': 'Dançar com a música',
+  'settings.character.field.musicSway.description':
+    'Com a escuta ligada, quando ela percebe música no microfone, balança a cabeça e o corpo na batida. Desliga sozinho com movimento reduzido.',
   'settings.character.field.windStrength.label': 'Força do vento',
   'settings.character.field.windStrength.description': 'De uma brisa leve a um dia de ventania.',
   'settings.character.field.formalityLevel.description': 'Quão formal ou informal a Mika é ao se comunicar.',
@@ -3091,6 +3094,8 @@ export const ptBR: TranslationDict = {
   'settings.skin.wind.description': 'Brisa no cabelo, na saia e nas pétalas, em 3D e em Live2D.',
   'settings.skin.wind.calm': 'Calmo',
   'settings.skin.wind.storm': 'Ventania',
+  'settings.skin.music.title': 'Música',
+  'settings.skin.music.description': 'Ela acompanha o ritmo da música que ouve pelo microfone.',
   'settings.skin.modelStation.description':
     'Clique num modelo para trocar o avatar da Mika: 3D (VRM), 2D (Live2D) ou sprite.',
   'settings.skin.modelStation.swapError': 'Falha ao trocar o modelo',

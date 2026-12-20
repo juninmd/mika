@@ -235,6 +235,15 @@ function toolCallFor(
     return { name: 'desktop', args: { action: 'launch', target: 'calculadora' } }
   }
 
+  // A coding task for the ACP agent (`puppet-ideas.spec.ts`); the folder rides in the turn. Before
+  // `HOMOLOGA_DELEGAR`, which this marker contains.
+  const code = /HOMOLOGA_DELEGAR_CODIGO (\S+)/.exec(turn)
+  if (code && available.has('delegate_code')) {
+    const messages = Array.isArray(body.messages) ? body.messages : []
+    if ((messages.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
+    return { name: 'delegate_code', args: { task: 'rode os testes', cwd: code[1] } }
+  }
+
   // Coordinator hands two tasks to subagents (`llm-roles.spec.ts`); `_FUNDO` asks for background mode.
   if (turn.includes('HOMOLOGA_DELEGAR') && available.has('delegate')) {
     const messages = Array.isArray(body.messages) ? body.messages : []

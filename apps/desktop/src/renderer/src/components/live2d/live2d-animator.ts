@@ -1,4 +1,5 @@
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
+import type { BeatSample } from '../../lib/music-beat'
 import { rendererLog } from '../../lib/renderer-logger'
 import { LIVE2D_ACTION_CATALOG } from './live2d-action-catalog.generated'
 import { type ActionTable, pickAvailableAction, startAction, updateActiveAction } from './live2d-animator-actions'
@@ -119,6 +120,10 @@ export class Live2DAnimator {
 
   public setWind(strength: number) {
     this.s.windStrength = strength
+  }
+
+  public setBeat(beat: BeatSample) {
+    this.s.beat = beat
   }
 
   public setMood(mood: Mood) {

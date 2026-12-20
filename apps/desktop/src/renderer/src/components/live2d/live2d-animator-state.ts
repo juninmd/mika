@@ -1,4 +1,5 @@
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
+import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { DEFAULT_WIND_STRENGTH, type Vec3 } from '../avatar/vrm-wind'
 import type { Mood } from './live2d-animator-config'
 import type { Live2DBodyRig } from './live2d-body-rig'
@@ -57,6 +58,8 @@ export interface AnimatorState {
   /** Wind strength 0..1 and this frame's wind (`vrm-wind.ts` field, shared with the VRM backend). */
   windStrength: number
   wind: Vec3
+  /** This tick's music beat (`music-beat.ts`), added to the head and body angles. */
+  beat: BeatSample
   glitchVal: number
   nerdVal: number
   nodTimer: number
@@ -125,6 +128,7 @@ export function createAnimatorState(): AnimatorState {
     shiverVal: 0,
     windStrength: DEFAULT_WIND_STRENGTH,
     wind: { x: 0, y: 0, z: 0 },
+    beat: NO_BEAT,
     glitchVal: 0,
     nerdVal: 0,
     nodTimer: 0,

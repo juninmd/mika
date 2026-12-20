@@ -96,14 +96,19 @@ export function applyPhysicsWind(s: AnimatorState, physics: { getOption?: () => 
   option.wind.y = 0
 }
 
+/** Peak head nod and body rock (degrees) at a full music beat pulse. */
+const BEAT_NOD_DEG = 8
+const BEAT_ROCK_DEG = 4
+
 export function applyToModel(s: AnimatorState, cm: Live2DCoreModel, dt: number) {
   windInto(s.wind, s.time, s.windStrength)
   write(s, cm, 'ParamAngleX', s.headX.current + s.proceduralOffsetX)
-  write(s, cm, 'ParamAngleY', s.headY.current + s.proceduralOffsetY)
+  const { pulse, side } = s.beat
+  write(s, cm, 'ParamAngleY', s.headY.current + s.proceduralOffsetY - pulse * BEAT_NOD_DEG)
   write(s, cm, 'ParamAngleZ', s.headZ.current + s.proceduralOffsetZ)
 
   write(s, cm, 'ParamBodyAngleX', s.bodyX.current + s.hips.current * 0.5)
-  write(s, cm, 'ParamBodyAngleZ', s.bodyZ.current + s.hips.current * 0.3)
+  write(s, cm, 'ParamBodyAngleZ', s.bodyZ.current + s.hips.current * 0.3 + side * pulse * BEAT_ROCK_DEG)
 
   write(s, cm, 'ParamEyeBallX', s.eyeX.current)
   write(s, cm, 'ParamEyeBallY', s.eyeY.current)

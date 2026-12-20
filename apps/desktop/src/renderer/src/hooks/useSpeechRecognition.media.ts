@@ -2,6 +2,7 @@ import { hasLiveTranscriptListeners, publishLiveTranscript } from '../lib/live-t
 import { createMicLevelMeter, getUserMediaWithFallback } from '../lib/mic-analyser'
 import { publishMicLevel, resetMicLevel } from '../lib/mic-level-bus'
 import { stopStream } from '../lib/mic-stream'
+import { feedMusicAudio } from '../lib/music-beat'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { logVadSetupFailure, VAD_WORKLET_PATH } from './audio-playback-vad'
@@ -196,6 +197,7 @@ export async function startMediaRecorderTranscription({
   let tapLive = false
   let current: Utterance | null = null
   const onTapAudio = (chunk: Float32Array) => {
+    feedMusicAudio(chunk)
     preRoll.push(chunk)
     current?.pcm?.push(chunk)
   }

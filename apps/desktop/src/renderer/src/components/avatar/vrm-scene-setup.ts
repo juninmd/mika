@@ -161,7 +161,11 @@ export function writeBlink(
   em.setValue('blink', blink.advance(dt, winking ? 1 : eyesBusy, gazeSpeed, speaking))
 }
 
-export function readVrmLife(vrm: VRM | null, renderer: THREE.WebGLRenderer, postFx: boolean): VrmLifeSnapshot {
+export function readVrmLife(
+  vrm: VRM | null,
+  renderer: THREE.WebGLRenderer,
+  postFx: boolean,
+): Omit<VrmLifeSnapshot, 'expression' | 'beat'> {
   const humanoid = vrm?.humanoid
   const em = vrm?.expressionManager
   let springPose = 0
