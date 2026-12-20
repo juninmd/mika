@@ -3,8 +3,8 @@
 
 /** Stroking time over the head that makes one pat. */
 export const PAT_STROKE_MS = 1200
-/** A gap between moves longer than this is a pause, not stroking. */
-const STROKE_GAP_MS = 250
+/** A gap between moves longer than this is a pause, not stroking; moves follow frames, so a busy renderer spaces them out. */
+const STROKE_GAP_MS = 600
 /** One pat per stroke: keeping on stroking pats again only after this. */
 export const PAT_REARM_MS = 2500
 

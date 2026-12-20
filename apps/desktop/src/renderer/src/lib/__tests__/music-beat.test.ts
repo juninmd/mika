@@ -1,49 +1,65 @@
 import { describe, expect, it } from 'vitest'
-import { publishMicLevel } from '../mic-level-bus'
-import { BeatDetector, MUSIC_HOLD_MS, markMusicHeard, NO_BEAT, sampleMusicBeat } from '../music-beat'
+import { BeatDetector, feedMusicAudio, MUSIC_HOLD_MS, markMusicHeard, NO_BEAT, sampleMusicBeat } from '../music-beat'
 
-/** Feeds the detector at 10 samples/s, like the mic-level bus; returns the beat timestamps. */
-function feed(detector: BeatDetector, levels: number[], start = 0): number[] {
-  return levels.flatMap((level, i) => (detector.push(level, start + i * 100) ? [start + i * 100] : []))
+const CHUNK_MS = 20
+
+/** Feeds one energy per 20 ms chunk, like the speech tap; returns the beat timestamps. */
+function feed(detector: BeatDetector, energies: number[], start = 0): number[] {
+  return energies.flatMap((energy, i) => (detector.push(energy, start + i * CHUNK_MS) ? [start + i * CHUNK_MS] : []))
 }
 
+/** 120 BPM: a loud chunk every 500 ms over a steady bed. */
+const groove = (chunks: number) => Array.from({ length: chunks }, (_, i) => (i % 25 === 0 ? 0.2 : 0.02))
+
 describe('BeatDetector', () => {
-  it('volume constante não é batida: música baixa e fala contínua não fazem o corpo pular', () => {
-    expect(feed(new BeatDetector(), Array(60).fill(0.3))).toEqual([])
+  it('steady energy is no beat: a sustained note or continuous speech does not make the body jump', () => {
+    expect(feed(new BeatDetector(), Array(300).fill(0.05))).toEqual([])
   })
 
-  it('picos regulares sobre o fundo viram batidas, alternando o lado do balanço', () => {
+  it('peaks over the bed become beats at the music tempo, alternating the sway side', () => {
     const detector = new BeatDetector()
     const sides: number[] = []
-    for (let i = 0; i < 60; i++) {
-      if (detector.push(i % 5 === 0 ? 0.6 : 0.15, i * 100)) sides.push(detector.sample(i * 100).side)
-    }
-    expect(sides.length).toBeGreaterThanOrEqual(10)
+    const beats: number[] = []
+    groove(300).forEach((energy, i) => {
+      if (!detector.push(energy, i * CHUNK_MS)) return
+      beats.push(i * CHUNK_MS)
+      sides.push(detector.sample(i * CHUNK_MS).side)
+    })
+    expect(beats.length).toBeGreaterThanOrEqual(10)
+    expect(beats.slice(2).every((at, i) => at - (beats[i + 1] ?? 0) === 500)).toBe(true)
     expect(sides.every((side, i) => i === 0 || side === -(sides[i - 1] ?? 0))).toBe(true)
   })
 
-  it('silêncio abaixo do piso nunca dispara, mesmo com razão alta sobre um fundo quase zero', () => {
-    const levels = Array.from({ length: 40 }, (_, i) => (i % 4 === 0 ? 0.03 : 0.001))
-    expect(feed(new BeatDetector(), levels)).toEqual([])
+  it('a quiet room never fires, even with a high ratio over a near-silent bed', () => {
+    const energies = Array.from({ length: 200 }, (_, i) => (i % 25 === 0 ? 0.0015 : 0.00001))
+    expect(feed(new BeatDetector(), energies)).toEqual([])
   })
 
-  it('o pulso decai entre batidas em vez de ficar ligado', () => {
+  it('the pulse decays between beats instead of staying on', () => {
     const detector = new BeatDetector()
-    feed(detector, Array(20).fill(0.1))
-    expect(detector.push(0.7, 2000)).toBe(true)
-    const right = detector.sample(2000).pulse
-    expect(right).toBeGreaterThan(0.3)
-    expect(detector.sample(2400).pulse).toBeLessThan(right * 0.15)
+    feed(detector, Array(50).fill(0.02))
+    expect(detector.push(0.3, 1000)).toBe(true)
+    const peak = detector.sample(1000).pulse
+    expect(peak).toBeGreaterThan(0.3)
+    expect(detector.sample(1400).pulse).toBeLessThan(peak * 0.15)
+    // The tail settles at rest instead of nudging the bones forever.
+    expect(detector.sample(3000).pulse).toBe(0)
   })
 })
 
 describe('markMusicHeard', () => {
-  it('liga a escuta da batida só pela janela do veredito de música', () => {
-    const now = performance.now()
+  const chunk = (amplitude: number) => new Float32Array(320).fill(amplitude)
+
+  it('listens for beats only inside the music verdict window', () => {
+    feedMusicAudio(chunk(0.9), 0)
+    expect(sampleMusicBeat(0)).toBe(NO_BEAT)
+
+    const now = 10_000
     markMusicHeard(now)
-    for (let i = 0; i < 20; i++) publishMicLevel({ level: 0.1, hearing: false })
-    publishMicLevel({ level: 0.8, hearing: false })
-    expect(sampleMusicBeat(performance.now()).pulse).toBeGreaterThan(0)
+    for (let i = 0; i < 50; i++) feedMusicAudio(chunk(0.1), now + i * CHUNK_MS)
+    feedMusicAudio(chunk(0.6), now + 1000)
+    expect(sampleMusicBeat(now + 1000).pulse).toBeGreaterThan(0)
+    expect(sampleMusicBeat(now + 1000, false)).toBe(NO_BEAT)
     expect(sampleMusicBeat(now + MUSIC_HOLD_MS + 1)).toBe(NO_BEAT)
   })
 })

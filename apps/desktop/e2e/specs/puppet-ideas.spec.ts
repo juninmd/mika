@@ -1,13 +1,14 @@
-import { mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { clickDockButton } from '../fixtures/dock'
 import { expect, test } from '../fixtures/tauri-app'
-import { writeBeatLoop } from '../fixtures/voice/synth-beat'
+import { writeMusicLoop } from '../fixtures/voice/music-loop'
 
 type ShellWindow = { electronAPI: import('../../src/shared/electron-api-types').ElectronShellApi }
 
+const VAD_MODEL = join(__dirname, '..', '..', 'src-tauri', 'models', 'silero_vad.onnx')
 const FAKE_AGENT = join(__dirname, '..', 'fixtures', 'fake-acp-agent.mjs')
 // Optional: frames for a GIF of the motion, written only when asked for (PR material, not an assertion).
 const FRAMES_DIR = process.env.MIKA_E2E_FRAMES_DIR
@@ -19,14 +20,21 @@ async function waitForVrm(page: Page): Promise<void> {
   await expect.poll(async () => (await life(page)).geometries, { timeout: 60_000 }).toBeGreaterThan(0)
 }
 
-/** Avatar screenshots while `until` is false: GIF frames when `MIKA_E2E_FRAMES_DIR` is set. */
+/** Avatar frames for `ms` (CDP screencast, screenshots are too slow on a software GPU): GIF material, only with `MIKA_E2E_FRAMES_DIR`. */
 async function recordFrames(page: Page, name: string, ms: number): Promise<void> {
   if (!FRAMES_DIR) return
   const dir = join(FRAMES_DIR, name)
   mkdirSync(dir, { recursive: true })
-  for (let i = 0, end = Date.now() + ms; Date.now() < end; i++) {
-    await page.screenshot({ path: join(dir, `${String(i).padStart(4, '0')}.png`) })
-  }
+  const cdp = await page.context().newCDPSession(page)
+  let count = 0
+  cdp.on('Page.screencastFrame', ({ data, sessionId }) => {
+    writeFileSync(join(dir, `${String(count++).padStart(4, '0')}.jpg`), Buffer.from(data, 'base64'))
+    void cdp.send('Page.screencastFrameAck', { sessionId })
+  })
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85 })
+  await page.waitForTimeout(ms)
+  await cdp.send('Page.stopScreencast')
+  await cdp.detach()
 }
 
 test.describe('ideias do Puppet no avatar', () => {
@@ -45,15 +53,16 @@ test.describe('ideias do Puppet no avatar', () => {
     })()
     const cwd = test.info().outputDir
     mkdirSync(cwd, { recursive: true })
+    // The real path: the chat model hands the task to the agent with `delegate_code`, the user approves.
     const prompt = page.evaluate(async ({ script, cwd }) => {
       const runtime = (window as unknown as ShellWindow).electronAPI.runtime
       await runtime.integrations({
         action: 'save-agents',
         agents: [{ id: 'fake', name: 'Fake ACP', command: 'node', args: [script] }],
       })
-      const session = await runtime.createAcpSession({ agentId: 'fake', cwd })
-      return runtime.promptAcpSession({ sessionId: session.id, text: 'rode os testes' })
+      await runtime.sendChatMessage(`HOMOLOGA_DELEGAR_CODIGO ${cwd}`)
     }, { script: FAKE_AGENT, cwd })
+    await page.getByRole('button', { name: 'Permitir', exact: true }).click({ timeout: 30_000 })
     const frames = recordFrames(page, 'acp', 7_000)
     await Promise.all([prompt, watch, frames])
 
@@ -72,8 +81,10 @@ test.describe('ideias do Puppet no avatar', () => {
     if (!box) throw new Error('canvas do avatar sem caixa')
     const head = { x: box.x + box.width * 0.5, y: box.y + box.height * 0.14 }
 
-    // A quick pass over the head (well under the 1.2 s stroke) leaves her face alone.
-    for (let i = 0; i < 6; i++) await page.mouse.move(head.x + (i % 2 ? 30 : -30), head.y, { steps: 2 })
+    // One swipe across the head and away (well under the 1.2 s stroke) leaves her face alone.
+    await page.mouse.move(head.x - 40, head.y)
+    await page.mouse.move(head.x + 40, head.y)
+    await page.mouse.move(head.x, box.y + box.height * 0.6)
     expect((await life(page)).expression).toBe('neutral')
 
     const frames = recordFrames(page, 'headpat', 3_500)
@@ -91,10 +102,13 @@ test.describe('ideias do Puppet no avatar', () => {
 
 test.describe('ideias do Puppet: música no microfone', () => {
   // The fake mic reads its file when the browser starts, so the loop must exist before the app does.
-  test.beforeEach(() => {
+  test.beforeEach(({ profile }) => {
     mkdirSync(test.info().outputDir, { recursive: true })
-    const wav = join(test.info().outputDir, 'beat-loop.wav')
-    writeBeatLoop(wav)
+    // The music gate only judges audio while the neural VAD runs, and the VAD needs Silero.
+    mkdirSync(join(profile.userDataDir, 'vad-cache'), { recursive: true })
+    copyFileSync(VAD_MODEL, join(profile.userDataDir, 'vad-cache', 'silero_vad.onnx'))
+    const wav = join(test.info().outputDir, 'chorus-loop.wav')
+    writeMusicLoop(wav)
     process.env.MIKA_E2E_FAKE_AUDIO = wav
   })
   test.afterEach(() => {
@@ -102,7 +116,7 @@ test.describe('ideias do Puppet: música no microfone', () => {
   })
 
   test('ouvindo música no microfone ela balança na batida, e a opção da aba Skin desliga', async ({ app }) => {
-    test.setTimeout(240_000)
+    test.setTimeout(330_000)
     const page = await app.firstWindow()
     await waitForVrm(page)
     await page.evaluate(async () => {
@@ -112,7 +126,7 @@ test.describe('ideias do Puppet: música no microfone', () => {
       await runtime.saveSetting('voice.inputMode', 'continuous')
     })
 
-    await expect.poll(async () => (await life(page)).beat, { timeout: 120_000, intervals: [50] }).toBeGreaterThan(0.2)
+    await expect.poll(async () => (await life(page)).beat, { timeout: 200_000, intervals: [50] }).toBeGreaterThan(0.1)
     const pitches: number[] = []
     for (let end = Date.now() + 4_000; Date.now() < end; ) {
       pitches.push((await life(page)).headPitch)
@@ -135,6 +149,8 @@ test.describe('ideias do Puppet: música no microfone', () => {
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-checked', 'false')
 
+    // The setting reaches the avatar window through a config event; then the music keeps playing, still.
+    await page.waitForTimeout(1_500)
     const off: number[] = []
     for (let end = Date.now() + 3_000; Date.now() < end; ) {
       off.push((await life(page)).beat)

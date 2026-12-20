@@ -37,6 +37,10 @@ describe('HeadPatHover', () => {
     expect(stroke(hover, PAT_STROKE_MS + 2000, 300)).toEqual([])
   })
 
+  it('a busy renderer that delivers moves every 400 ms still pats', () => {
+    expect(stroke(new HeadPatHover(), 0, PAT_STROKE_MS * 2, 400)).toHaveLength(1)
+  })
+
   it('stroking on pats again only after the re-arm delay', () => {
     const pats = stroke(new HeadPatHover(), 0, PAT_STROKE_MS * 4)
     expect(pats.length).toBeGreaterThanOrEqual(2)
