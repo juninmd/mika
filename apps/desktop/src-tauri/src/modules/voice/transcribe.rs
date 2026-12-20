@@ -393,13 +393,14 @@ async fn run(app: &AppHandle, req: TranscribeRequest) -> Result<Value, String> {
     let activity = super::user_speech_activity::global();
     let verdict = activity.heard_voice_within(window_ms, now);
     let keystrokes = activity.heard_keystrokes_within(window_ms, now);
-    if neural_vad_rejects(&engine, ignore_typing, verdict, keystrokes) {
-        log::debug!("[STT] trecho descartado pelo VAD neural (Silero)");
-        return Ok(json!({ "success": false, "error": NEURAL_VAD_NO_SPEECH }));
-    }
+    // Music first: a song with no voice is also "no speech", and only the music verdict lets the avatar dance.
     let mime_type = req.mime_type.as_deref().unwrap_or("");
     if music_gate_applies(verdict, keystrokes) && super::music_gate::rejects(&store, &data_dir, mime_type, &req.audio).await {
         return Ok(music_rejected_response());
+    }
+    if neural_vad_rejects(&engine, ignore_typing, verdict, keystrokes) {
+        log::debug!("[STT] trecho descartado pelo VAD neural (Silero)");
+        return Ok(json!({ "success": false, "error": NEURAL_VAD_NO_SPEECH }));
     }
 
     Ok(transcribe_pcm(&store, data_dir, req).await)

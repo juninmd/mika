@@ -414,7 +414,8 @@ async fn process_payload(
         // acumula streak enquanto `self.speaking` (ver o cabeçalho de `user_speech_activity.rs`).
         // Veredito do `SpeechGate` (voz, não tecla — `speech_gate.rs`), nenhuma segunda inferência.
         let is_voice = outcome.user_voice && outcome.speech_probability >= NEURAL_SPEECH_THRESHOLD;
-        user_speech_activity::global().note_window(is_voice, outcome.keystroke, now_ms);
+        // Epoch, not `now_ms`: every reader of the tracker asks with wall-clock time.
+        user_speech_activity::global().note_window(is_voice, outcome.keystroke, epoch_ms_of(now_ms));
         if is_voice {
             // Carrega o modelo do chat enquanto o usuário ainda fala — ver `brain::ollama_warmup`.
             crate::modules::brain::ollama_warmup::nudge();
@@ -743,6 +744,17 @@ mod tests {
 
         assert_eq!(vad_audio, 2, "áudio nunca é descartado, mesmo dentro da janela de throttle");
         assert_eq!(vad_sample, 1, "o segundo VadSample, 5ms depois, devia ser suprimido pelo throttle de 100Hz");
+    }
+
+    /// The tracker's readers (`transcribe.rs`, proactive speech) compare on the epoch clock: a
+    /// monotonic heartbeat looks decades stale there, so the music gate and the Silero filter never ran.
+    #[tokio::test]
+    async fn speech_activity_heartbeat_is_on_the_clock_its_readers_use() {
+        let mut session = real_session().await;
+        let bus: &'static EventBus = Box::leak(Box::new(EventBus::new()));
+        process_payload(&mut session, bus, "test-window", vec![0.0_f32; FRAME_SAMPLES], 0.1, now_ms()).await;
+        let verdict = user_speech_activity::global().heard_voice_within(2_000, wall_epoch_ms());
+        assert!(verdict.is_some(), "a live VAD must answer the epoch-clock readers");
     }
 
     /// Prova 2: barge-in publica `ForceStopTts` E chama `chat::turns::abort_turn` — as DUAS ações,
