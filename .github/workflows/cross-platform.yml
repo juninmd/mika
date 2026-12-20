@@ -1,0 +1,174 @@
+# Validação cross-platform (Rust e E2E) que é cara demais para cada push/PR: roda só em tags `v*`
+# ou manualmente (`workflow_dispatch`). O CI padrão (PR e main) fica em Ubuntu 1x no ci.yml.
+name: Cross-platform
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  # Sem debuginfo em dev/test: compila e linka mais rápido e o cache do Rust fica menor.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+  APT_DEB_CACHE: /home/runner/.cache/apt-debs
+  LINUX_DEPS: >-
+    libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev
+    libxss-dev libxdo-dev libxkbcommon-dev libxcb1-dev libxrandr-dev libdbus-1-dev
+    libpipewire-0.3-dev libgbm-dev libegl-dev libwayland-dev libclang-dev
+
+jobs:
+  rust:
+    name: cargo check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS continua desativado (2026-11-24); Windows só em tag/dispatch para evitar o 2x por push.
+        os: [ubuntu-24.04, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Rust stable atualizado
+        run: rustup update stable --no-self-update && rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: cross-${{ matrix.os }}
+          cache-on-failure: true
+
+      # Chave pela imagem do runner: .deb de outra imagem pode depender de versão que ela não tem.
+      - name: Chave do cache do apt
+        if: runner.os == 'Linux'
+        id: apt
+        run: |
+          echo "key=apt-debs-$ImageOS-$ImageVersion-" >> "$GITHUB_OUTPUT"
+          echo "prefix=apt-debs-$ImageOS-" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: runner.os == 'Linux'
+        with:
+          path: ${{ env.APT_DEB_CACHE }}
+          key: ${{ steps.apt.outputs.key }}
+          restore-keys: ${{ steps.apt.outputs.prefix }}
+
+      - name: Dependências do sistema (Linux)
+        if: runner.os == 'Linux'
+        run: ./.github/scripts/apt-install.sh $LINUX_DEPS
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build do renderer e dos prompts
+        run: pnpm --filter @mika/desktop build
+
+      - name: cargo check --lib
+        run: cargo check --lib --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+
+      # Código atrás de `--features steam` (`src/steam.rs`) só compila aqui.
+      - name: cargo check --lib --features steam
+        run: cargo check --lib --locked --features steam --manifest-path apps/desktop/src-tauri/Cargo.toml
+
+  e2e:
+    name: E2E (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      # A imagem do runner troca o rustc no meio do rollout: o hash do rust-cache muda junto.
+      - name: Rust stable atualizado
+        run: rustup update stable --no-self-update && rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: cross-e2e-ubuntu
+          cache-on-failure: true
+
+      # Chave pela imagem do runner: .deb de outra imagem pode depender de versão que ela não tem.
+      - name: Chave do cache do apt
+        id: apt
+        run: |
+          echo "key=apt-debs-$ImageOS-$ImageVersion-" >> "$GITHUB_OUTPUT"
+          echo "prefix=apt-debs-$ImageOS-" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: apt-cache
+        with:
+          path: ${{ env.APT_DEB_CACHE }}
+          key: ${{ steps.apt.outputs.key }}
+          restore-keys: ${{ steps.apt.outputs.prefix }}
+
+      - name: Dependências do sistema (Linux)
+        run: ./.github/scripts/apt-install.sh $LINUX_DEPS xvfb dbus-x11
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Versão do Playwright
+        id: pw
+        run: |
+          version=$(pnpm --filter @mika/desktop exec playwright --version | sed -nE 's/^Version ([0-9]+\.[0-9]+\.[0-9]+).*$/\1/p' | head -n 1)
+          test -n "$version" || { echo "::error::versão do Playwright não encontrada"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # O download do Chromium (~150 MB) só muda com a versão do Playwright.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: Chromium do Playwright
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @mika/desktop exec playwright install chromium
+
+      - name: Dependências do Chromium (Linux)
+        run: pnpm --filter @mika/desktop exec playwright install-deps chromium
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.apt-cache.outputs.cache-hit != 'true' && github.ref_type == 'tag'
+        with:
+          path: ${{ env.APT_DEB_CACHE }}
+          key: ${{ steps.apt.outputs.key }}
+
+      - name: Build do binário E2E
+        run: pnpm --filter @mika/desktop build:e2e
+
+      - name: Specs @smoke (display virtual)
+        run: xvfb-run -a dbus-run-session -- pnpm --filter @mika/desktop exec playwright test -c e2e/playwright.config.ts --grep @smoke
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: e2e-screenshots-ubuntu-24.04
+          path: apps/desktop/e2e/screenshots/
+          if-no-files-found: ignore

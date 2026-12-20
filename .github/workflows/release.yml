@@ -1,4 +1,5 @@
-# Todo push na main vira tag vX.Y.Z e duas entregas, de canais que NUNCA se misturam:
+# Release (e Steam) rodam só em tag de versão `vX.Y.Z` ou `workflow_dispatch` — nunca em cada push/PR.
+# Duas entregas, de canais que NUNCA se misturam:
 #
 #  - `direct` (site/GitHub): instalador NSIS/AppImage/dmg + `.sig` + `latest.json`, o feed do
 #    `tauri-plugin-updater` (endpoint https://github.com/<repo>/releases/latest/download/latest.json).
@@ -18,7 +19,7 @@ name: Release
 
 on:
   push:
-    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       steam_branch:
@@ -84,15 +85,21 @@ jobs:
       - name: Próxima versão
         id: version
         # Atribuição separada: sob `bash -e`, script quebrado derruba o passo em vez de virar "nada a lançar".
-        # Dispatch sem commits novos: HEAD == última tag, então a versão é a da tag e o passo só republica.
+        # Tag `vX.Y.Z` é a fonte da verdade; dispatch sem commits novos republica a última tag no Steam.
         run: |
-          version=$(pnpm -s exec tsx scripts/versioning/next-version.mts)
+          version=''
           republish=false
-          if [ -z "$version" ] && [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
-            version=${tag#v}
-            republish=true
-            echo "::notice::sem commits novos: republicando v$version (só o Steam)."
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+            echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::tag inválida: $GITHUB_REF_NAME"; exit 1; }
+          else
+            version=$(pnpm -s exec tsx scripts/versioning/next-version.mts)
+            if [ -z "$version" ] && [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*')
+              version=${tag#v}
+              republish=true
+              echo "::notice::sem commits novos: republicando v$version (só o Steam)."
+            fi
           fi
           echo "value=$version" >> "$GITHUB_OUTPUT"
           echo "republish=$republish" >> "$GITHUB_OUTPUT"
@@ -128,9 +135,9 @@ jobs:
           if [ "$direct" = true ] && [ "$REPUBLISH" = true ]; then
             direct=false; echo "::notice::direct desligado: republicação não refaz a release do GitHub."
           fi
-          if [ "$GITHUB_REF" != refs/heads/main ]; then
+          if [ "$GITHUB_REF" != refs/heads/main ] && [ "$GITHUB_REF_TYPE" != tag ]; then
             direct=false steam=false
-            echo "::warning::$GITHUB_REF não é a main: nada é publicado (direct e steam desligados)."
+            echo "::warning::$GITHUB_REF não é a main nem tag: nada é publicado (direct e steam desligados)."
           fi
           echo "direct=$direct" >> "$GITHUB_OUTPUT"
           echo "steam=$steam" >> "$GITHUB_OUTPUT"
@@ -414,9 +421,16 @@ jobs:
           cd dist
           # Rascunho órfão de uma execução anterior que falhou no meio (nome de tag igual).
           gh release delete "v$VERSION" --repo "$GITHUB_REPOSITORY" --yes || true
-          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Mika $VERSION" --notes-file notes.md --generate-notes --draft \
-            *-setup.exe *-setup.exe.sig *.AppImage *.AppImage.sig latest.json
+          # Tag já existe em push de tag: o release aponta para ela sem recriá-la.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" \
+              --title "Mika $VERSION" --notes-file notes.md --generate-notes --draft \
+              *-setup.exe *-setup.exe.sig *.AppImage *.AppImage.sig latest.json
+          else
+            gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Mika $VERSION" --notes-file notes.md --generate-notes --draft \
+              *-setup.exe *-setup.exe.sig *.AppImage *.AppImage.sig latest.json
+          fi
           # Com macOS: *.dmg *.app.tar.gz *.app.tar.gz.sig
           gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
 
