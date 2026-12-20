@@ -2,6 +2,7 @@ import { Wand2 } from 'lucide-react'
 import { useI18n } from '../../../hooks/useI18n'
 import { AVATAR_MODELS, resolveLive2DModelPath } from '../../live2d/model-path'
 import { PageHero, StatusPill } from '../ds'
+import { SkinMusicSection } from '../SkinMusicSection'
 import { SkinRenderSection } from '../SkinRenderSection'
 import { SkinWindSection } from '../SkinWindSection'
 import { configStr } from '../settings-utils'
@@ -56,6 +57,8 @@ export function SkinPanel({ config, saveSetting }: SkinPanelProps) {
       <ModelStation config={config} save={journal.trackedSave} />
 
       <SkinWindSection config={config} save={saveSetting} />
+
+      <SkinMusicSection config={config} save={saveSetting} />
 
       <SkinRenderSection config={config} save={saveSetting} />
 

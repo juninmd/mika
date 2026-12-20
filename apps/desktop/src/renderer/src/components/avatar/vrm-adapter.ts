@@ -2,12 +2,14 @@ import { clamp01 } from '@mika/sdk/utils/clamp'
 import { type VRM, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import type { EffectQuality } from '../../lib/effect-quality'
+import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
 import { rendererLog } from '../../lib/renderer-logger'
 import { useEffectsStore } from '../../store/useEffectsStore'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
 import { mountHaruLighting } from './haru-lighting'
 import { VrmActionClock } from './vrm-action-clock'
+import { applyBeat } from './vrm-beat'
 import { BlinkDriver } from './vrm-blink'
 import { blushTarget, VrmBlush } from './vrm-blush'
 import { VrmBodyDriver } from './vrm-body-driver'
@@ -85,6 +87,7 @@ export class VrmAvatar implements AvatarEngine {
   private height = 1
   private disposed = false
   private headOnly = false
+  private beat: BeatSample = NO_BEAT
   /** Head bone to crown (hair, hat) in the rest pose, measured once per loaded model. */
   private headHeight = MIN_HEAD_HEIGHT
   /** Camera position relative to the head bone, fixed when the head shot is framed. */
@@ -300,6 +303,11 @@ export class VrmAvatar implements AvatarEngine {
     this.windStrength = strength
   }
 
+  /** This frame's music beat (`sampleMusicBeat`); `NO_BEAT` keeps her still. */
+  setBeat(beat: BeatSample): void {
+    this.beat = beat
+  }
+
   /** Debug bridge: holds one of the long idle states now (it still yields to speech and gestures). */
   playIdleState(name: string): boolean {
     if (!(IDLE_STATES as readonly string[]).includes(name)) return false
@@ -327,6 +335,7 @@ export class VrmAvatar implements AvatarEngine {
     this.elapsed += dt
     this.updateExpressions(vrm, dt)
     this.body.update(vrm, dt, this.elapsed, this.action, this.speaking, this.mouthOpen, this.idleEnabled)
+    applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
     windInto(this.windNow, this.elapsed, this.windStrength)
@@ -365,7 +374,11 @@ export class VrmAvatar implements AvatarEngine {
 
   // Debug bridge read: lets E2E prove gaze, blink, mouth and spring physics in the real app.
   readLife(): VrmLifeSnapshot {
-    return readVrmLife(this.vrm, this.renderer, this.postFxEnabled)
+    return {
+      ...readVrmLife(this.vrm, this.renderer, this.postFxEnabled),
+      expression: this.expressionName,
+      beat: this.beat.pulse,
+    }
   }
 
   render(): void {

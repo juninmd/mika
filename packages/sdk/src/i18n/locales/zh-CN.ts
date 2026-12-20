@@ -651,6 +651,9 @@ export const zhCN: TranslationDict = {
   'settings.character.field.windEnabled.label': '虚拟形象上的风',
   'settings.character.field.windEnabled.description':
     '微风吹动 Mika 的头发、裙子和丝带（还会带走千本樱的花瓣）。开启“减少动态效果”时自动关闭。',
+  'settings.character.field.musicSway.label': '跟着音乐摇摆',
+  'settings.character.field.musicSway.description':
+    '开启聆听时，如果她从麦克风听到音乐，会随节拍摇头晃身。开启“减少动态效果”时自动关闭。',
   'settings.character.field.windStrength.label': '风力',
   'settings.character.field.windStrength.description': '从轻柔微风到狂风大作。',
   'settings.character.field.formalityLevel.description': '米卡在沟通时的正式或随意程度。',
@@ -2898,6 +2901,8 @@ export const zhCN: TranslationDict = {
   'settings.skin.wind.description': '头发、裙子和花瓣上的微风 — 3D 与 Live2D 通用。',
   'settings.skin.wind.calm': '无风',
   'settings.skin.wind.storm': '狂风',
+  'settings.skin.music.title': '音乐',
+  'settings.skin.music.description': '她会跟上从麦克风听到的音乐节奏。',
   'settings.skin.modelStation.description': '点击模型即可切换 Mika 的形象——3D (VRM) 或 2D (Live2D)。',
   'settings.skin.modelStation.swapError': '切换模型失败',
   'settings.skin.modelStation.thirdPartyBadge': '第三方',

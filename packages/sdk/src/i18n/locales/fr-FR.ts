@@ -698,6 +698,9 @@ export const frFR: TranslationDict = {
   'settings.character.field.windEnabled.label': "Vent sur l'avatar",
   'settings.character.field.windEnabled.description':
     'Une brise fait onduler les cheveux, la jupe et les rubans de Mika (et emporte les pétales de Senbonzakura). Se coupe tout seul en mouvement réduit.',
+  'settings.character.field.musicSway.label': 'Danser sur la musique',
+  'settings.character.field.musicSway.description':
+    "Quand l'écoute est active et qu'elle entend de la musique au micro, elle bouge la tête et le corps en rythme. Se coupe tout seul en mouvement réduit.",
   'settings.character.field.windStrength.label': 'Force du vent',
   'settings.character.field.windStrength.description': "D'une légère brise à un jour de tempête.",
   'settings.character.field.formalityLevel.description':
@@ -3160,6 +3163,8 @@ export const frFR: TranslationDict = {
   'settings.skin.wind.description': 'Une brise dans les cheveux, la jupe et les pétales — en 3D et en Live2D.',
   'settings.skin.wind.calm': 'Calme',
   'settings.skin.wind.storm': 'Tempête',
+  'settings.skin.music.title': 'Musique',
+  'settings.skin.music.description': "Elle suit le rythme de la musique qu'elle entend au micro.",
   'settings.skin.modelStation.description':
     "Cliquez sur un modèle pour changer l'avatar de Mika — 3D (VRM) ou 2D (Live2D).",
   'settings.skin.modelStation.swapError': 'Échec du changement de modèle',

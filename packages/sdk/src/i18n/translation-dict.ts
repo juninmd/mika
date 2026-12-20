@@ -657,6 +657,8 @@ export type TranslationDict = {
   'settings.character.field.energyLevel.description': string
   'settings.character.field.windEnabled.label': string
   'settings.character.field.windEnabled.description': string
+  'settings.character.field.musicSway.label': string
+  'settings.character.field.musicSway.description': string
   'settings.character.field.windStrength.label': string
   'settings.character.field.windStrength.description': string
   'settings.character.field.formalityLevel.description': string
@@ -2837,6 +2839,8 @@ export type TranslationDict = {
   'settings.skin.wind.description': string
   'settings.skin.wind.calm': string
   'settings.skin.wind.storm': string
+  'settings.skin.music.title': string
+  'settings.skin.music.description': string
   'settings.skin.modelStation.description': string
   'settings.skin.modelStation.swapError': string
   'settings.skin.modelStation.thirdPartyBadge': string

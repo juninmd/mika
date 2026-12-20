@@ -197,7 +197,8 @@ export const desktopTranscribeRequestSchema = z.object({
 
 export const desktopTranscribeResponseSchema = z.object({
   success: z.boolean(),
-  data: z.object({ text: z.string() }).optional(),
+  // `music`: the music gate (`voice/music_gate.rs`) dropped the utterance as background music.
+  data: z.object({ text: z.string(), music: z.boolean().optional() }).optional(),
   error: z.string().optional(),
 })
 

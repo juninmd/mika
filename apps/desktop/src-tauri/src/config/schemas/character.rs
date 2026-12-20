@@ -121,6 +121,12 @@ pub fn namespaces() -> Vec<Namespace> {
                 FieldUi::new("settings.character.field.windStrength.label")
                     .described("settings.character.field.windStrength.description"),
             ),
+            // Beat sway: the avatar bobs to music the STT music gate heard. Read by the renderer
+            // (`useMusicSway.ts` → `music-beat.ts`), toggle on the Skin tab.
+            boolean("musicSway", true).with_ui(
+                FieldUi::new("settings.character.field.musicSway.label")
+                    .described("settings.character.field.musicSway.description"),
+            ),
             // Nitidez do render do avatar (densidade de pixels dos canvases VRM/Live2D). Lida pelo
             // renderer (`useRenderSharpness.ts` → `render-pixel-ratio.ts`), controle na aba Skin.
             choice("renderSharpness", "auto", &["auto", "performance", "sharp"]).with_ui(
@@ -452,6 +458,14 @@ mod tests {
         let FieldKind::Float { min, max } = strength.kind else { panic!("windStrength deveria ser número") };
         assert_eq!((min, max), (Some(0.0), Some(100.0)));
         assert_eq!(field("windEnabled").default, serde_json::json!(true));
+    }
+
+    /// `useMusicSway` treats a missing value as on: the schema default must agree.
+    #[test]
+    fn music_sway_defaults_on_like_the_renderer() {
+        let renderer = include_str!("../../../../src/renderer/src/hooks/useMusicSway.ts");
+        assert_eq!(field("musicSway").default, serde_json::json!(true));
+        assert!(renderer.contains("musicSway !== false"), "renderer default diverge do schema");
     }
 
     /// The Skin tab offers the renderer's sharpness modes: one the schema refuses is a click that

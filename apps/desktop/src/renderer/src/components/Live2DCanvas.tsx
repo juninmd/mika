@@ -3,6 +3,7 @@ import * as PIXI from 'pixi.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useI18n } from '../hooks/useI18n'
+import { useMusicSway } from '../hooks/useMusicSway'
 import { useRenderSharpness } from '../hooks/useRenderSharpness'
 import { subscribePower } from '../lib/power-profile'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
@@ -41,6 +42,8 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   const frozenRef = useRef(false)
 
   const onBatteryRef = useRef(false)
+  const musicSwayRef = useRef(true)
+  musicSwayRef.current = useMusicSway()
 
   useEffect(() => {
     isSpeakingRef.current = isSpeaking
@@ -78,6 +81,7 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
       volumeRef,
       vowelsRef,
       mouseRef,
+      musicSwayRef,
       setLoadError,
       setIsModelLoading,
     })

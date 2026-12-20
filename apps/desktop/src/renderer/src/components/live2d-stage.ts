@@ -14,6 +14,7 @@ import { rendererLog } from '../lib/renderer-logger'
 import { createRecheckTimer } from '../lib/ticker-recheck'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
+import { attachHeadPatHover } from './avatar/head-pat-hover'
 import { installLive2DDebugBridge, loadLive2DModel, PIXI_FULL_DESTROY } from './live2d'
 import { applyResponsiveModelLayout, type Live2DStageContext, wireLive2DModel } from './live2d-stage-model'
 
@@ -171,6 +172,14 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
   window.addEventListener('blur', syncTickerActive)
   document.addEventListener('visibilitychange', syncTickerActive)
   app.view.addEventListener('pointerdown', handlePointerDown)
+  const detachHeadPat = attachHeadPatHover(
+    app.view as HTMLCanvasElement,
+    (xFrac, yFrac) => isHeadHitArea({ xFrac, yFrac }),
+    (e) => {
+      engineRef.current?.reactToHeadPat()
+      onAvatarInteractRef.current?.(e.clientX, e.clientY)
+    },
+  )
   syncTickerActive()
 
   return () => {
@@ -185,6 +194,7 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
     document.removeEventListener('visibilitychange', syncTickerActive)
     reducedMotionQuery?.removeEventListener?.('change', syncTickerActive)
     app.view.removeEventListener('pointerdown', handlePointerDown)
+    detachHeadPat()
     removeDebugBridge()
     frozenRef.current = false
     syncTickerRef.current = null

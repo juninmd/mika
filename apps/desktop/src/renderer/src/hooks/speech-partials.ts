@@ -1,3 +1,4 @@
+import { markMusicHeard } from '../lib/music-beat'
 import type { TranscribeResponse } from './speech-transcribe'
 
 /** Gap between partial STT calls while the user talks: ~1 refresh/s without stacking Whisper runs. */
@@ -30,6 +31,7 @@ export function createPartialTranscriber({
     lastAt = now
     transcribe(pcm)
       .then((result) => {
+        if (result.data?.music) markMusicHeard()
         const text = result.success ? result.data?.text?.trim() : ''
         if (text && mine === utterance) publish(text)
       })

@@ -680,6 +680,9 @@ export const enUS: TranslationDict = {
   'settings.character.field.windEnabled.label': 'Wind on the avatar',
   'settings.character.field.windEnabled.description':
     "A breeze sways Mika's hair, skirt and ribbons (and carries the Senbonzakura petals). Turns itself off under reduced motion.",
+  'settings.character.field.musicSway.label': 'Dance to music',
+  'settings.character.field.musicSway.description':
+    'While listening, when she hears music through the mic, she bobs her head and body to the beat. Turns itself off under reduced motion.',
   'settings.character.field.windStrength.label': 'Wind strength',
   'settings.character.field.windStrength.description': 'From a light breeze to a stormy day.',
   'settings.character.field.formalityLevel.description': 'How formal or informal Mika is when communicating.',
@@ -3075,6 +3078,8 @@ export const enUS: TranslationDict = {
   'settings.skin.wind.description': 'A breeze in the hair, skirt and petals — in 3D and Live2D.',
   'settings.skin.wind.calm': 'Calm',
   'settings.skin.wind.storm': 'Stormy',
+  'settings.skin.music.title': 'Music',
+  'settings.skin.music.description': 'She follows the rhythm of the music she hears through the mic.',
   'settings.skin.modelStation.description': "Click a model to switch Mika's avatar — 3D (VRM), 2D (Live2D), or sprite.",
   'settings.skin.modelStation.swapError': 'Failed to swap the model',
   'settings.skin.modelStation.thirdPartyBadge': '3rd-party',

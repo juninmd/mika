@@ -1,5 +1,6 @@
 import type * as PIXI from 'pixi.js'
 import type { RefObject } from 'react'
+import { sampleMusicBeat } from '../lib/music-beat'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
 import {
   Live2DAnimator,
@@ -26,6 +27,8 @@ export interface Live2DStageContext {
   volumeRef: AvatarCanvasProps['volumeRef']
   vowelsRef: AvatarCanvasProps['vowelsRef']
   mouseRef: AvatarCanvasProps['mouseRef']
+  /** `character.musicSway` (`useMusicSway`), read every tick. */
+  musicSwayRef: RefObject<boolean>
   setLoadError: (error: string | null) => void
   setIsModelLoading: (loading: boolean) => void
 }
@@ -37,7 +40,7 @@ export function wireLive2DModel(
   width: number,
   height: number,
 ): void {
-  const { modelRef, engineRef, volumeRef, vowelsRef, mouseRef, setLoadError, setIsModelLoading } = ctx
+  const { modelRef, engineRef, volumeRef, vowelsRef, mouseRef, musicSwayRef, setLoadError, setIsModelLoading } = ctx
   modelRef.current = model
   setLoadError(null)
   setIsModelLoading(false)
@@ -52,6 +55,7 @@ export function wireLive2DModel(
   animator.start()
 
   app.ticker.add(() => {
+    animator.setBeat(sampleMusicBeat(performance.now(), musicSwayRef.current))
     model.update(app.ticker.deltaMS)
     animator.update(app.ticker.deltaMS / 1000)
     if (mouseRef?.current) {

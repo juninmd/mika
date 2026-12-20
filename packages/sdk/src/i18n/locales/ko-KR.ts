@@ -672,6 +672,9 @@ export const koKR: TranslationDict = {
   'settings.character.field.windEnabled.label': '아바타에 바람',
   'settings.character.field.windEnabled.description':
     '산들바람이 Mika의 머리카락, 치마, 리본을 흔들어요 (센본자쿠라 꽃잎도 날려요). 동작 줄이기 설정에서는 저절로 꺼져요.',
+  'settings.character.field.musicSway.label': '음악에 맞춰 춤추기',
+  'settings.character.field.musicSway.description':
+    '듣기가 켜져 있을 때 마이크로 음악이 들리면 박자에 맞춰 머리와 몸을 흔들어요. 동작 줄이기 설정에서는 저절로 꺼져요.',
   'settings.character.field.windStrength.label': '바람 세기',
   'settings.character.field.windStrength.description': '가벼운 미풍부터 폭풍우 치는 날까지.',
   'settings.character.field.formalityLevel.description': 'Mika가 소통할 때 얼마나 격식을 차리는지 정해요.',
@@ -3017,6 +3020,8 @@ export const koKR: TranslationDict = {
   'settings.skin.wind.description': '머리카락, 치마, 꽃잎에 부는 산들바람이에요. 3D와 Live2D 모두에서 작동해요.',
   'settings.skin.wind.calm': '잔잔함',
   'settings.skin.wind.storm': '폭풍',
+  'settings.skin.music.title': '음악',
+  'settings.skin.music.description': '마이크로 들리는 음악의 리듬을 따라가요.',
   'settings.skin.modelStation.description': '모델을 클릭하면 Mika의 아바타가 바뀌어요. 3D(VRM) 또는 2D(Live2D)예요.',
   'settings.skin.modelStation.swapError': '모델을 바꾸지 못했어요',
   'settings.skin.modelStation.thirdPartyBadge': '서드파티',

@@ -689,6 +689,9 @@ export const itIT: TranslationDict = {
   'settings.character.field.windEnabled.label': "Vento sull'avatar",
   'settings.character.field.windEnabled.description':
     'Una brezza muove capelli, gonna e nastri di Mika (e porta via i petali di Senbonzakura). Si spegne da solo con movimento ridotto.',
+  'settings.character.field.musicSway.label': 'Ballare con la musica',
+  'settings.character.field.musicSway.description':
+    "Con l'ascolto attivo, quando sente musica dal microfono, muove testa e corpo a ritmo. Si spegne da solo con movimento ridotto.",
   'settings.character.field.windStrength.label': 'Forza del vento',
   'settings.character.field.windStrength.description': 'Da una brezza leggera a una giornata di burrasca.',
   'settings.character.field.formalityLevel.description': 'Quanto Mika è formale o informale nel comunicare.',
@@ -3117,6 +3120,8 @@ export const itIT: TranslationDict = {
   'settings.skin.wind.description': 'Brezza tra capelli, gonna e petali — in 3D e in Live2D.',
   'settings.skin.wind.calm': 'Calmo',
   'settings.skin.wind.storm': 'Burrasca',
+  'settings.skin.music.title': 'Musica',
+  'settings.skin.music.description': 'Segue il ritmo della musica che sente dal microfono.',
   'settings.skin.modelStation.description': "Clicca un modello per cambiare l'avatar di Mika — 3D (VRM) o 2D (Live2D).",
   'settings.skin.modelStation.swapError': 'Impossibile cambiare il modello',
   'settings.skin.modelStation.thirdPartyBadge': 'Terze parti',

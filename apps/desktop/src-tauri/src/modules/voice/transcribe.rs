@@ -127,6 +127,12 @@ pub(super) fn music_gate_applies(verdict: Option<bool>, keystrokes: bool) -> boo
     verdict.is_some() && !keystrokes
 }
 
+/// Empty transcript flagged as music: the renderer turns it into the avatar's beat sway
+/// (`music-beat.ts`) instead of a user message. Shape mirrors `desktopTranscribeResponseSchema`.
+pub(super) fn music_rejected_response() -> Value {
+    json!({ "success": true, "data": { "text": "", "music": true } })
+}
+
 /// Duração do PCM16 mono 16 kHz, mais [`NEURAL_VAD_SLACK_MS`].
 fn pcm_window_ms(pcm_len: usize) -> u64 {
     pcm_len as u64 / 2 * 1_000 / u64::from(DEFAULT_PCM_SAMPLE_RATE) + NEURAL_VAD_SLACK_MS
@@ -393,7 +399,7 @@ async fn run(app: &AppHandle, req: TranscribeRequest) -> Result<Value, String> {
     }
     let mime_type = req.mime_type.as_deref().unwrap_or("");
     if music_gate_applies(verdict, keystrokes) && super::music_gate::rejects(&store, &data_dir, mime_type, &req.audio).await {
-        return Ok(json!({ "success": true, "data": { "text": "" } }));
+        return Ok(music_rejected_response());
     }
 
     Ok(transcribe_pcm(&store, data_dir, req).await)

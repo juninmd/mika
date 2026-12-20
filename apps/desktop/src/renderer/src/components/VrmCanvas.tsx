@@ -2,15 +2,18 @@ import { toErrorMessage } from '@mika/sdk/utils/object'
 import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useI18n } from '../hooks/useI18n'
+import { useMusicSway } from '../hooks/useMusicSway'
 import { useRenderSharpness } from '../hooks/useRenderSharpness'
 import { publishAvatarFace } from '../lib/avatar-face-bus'
 import { prefersReducedMotion, resolveEffectQuality, subscribeWindowDragging } from '../lib/effect-quality'
+import { sampleMusicBeat } from '../lib/music-beat'
 import { getPowerSnapshot, subscribePower } from '../lib/power-profile'
 import { watchRenderPixelRatio } from '../lib/render-pixel-ratio'
 import { rendererLog } from '../lib/renderer-logger'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
+import { attachHeadPatHover } from './avatar/head-pat-hover'
 import { VrmAvatar } from './avatar/vrm-adapter'
 import { installVrmDebugBridge } from './avatar/vrm-debug-bridge'
 import { frameDelta, gateFrame, nextLoopStep, vrmFramePolicy } from './avatar/vrm-frame-policy'
@@ -68,6 +71,8 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   mouseRefRef.current = mouseRef
   const headOnlyRef = useRef(headOnly)
   headOnlyRef.current = headOnly
+  const musicSwayRef = useRef(true)
+  musicSwayRef.current = useMusicSway()
   const onBatteryRef = useRef(false)
   const syncQualityRef = useRef<(() => void) | null>(null)
 
@@ -116,6 +121,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       const cursor = mouseRefRef.current?.current
       if (cursor) avatar.setCursorTarget(cursor.x, cursor.y)
       avatar.setSpeaking(lipSyncSpeakingOverrideRef.current ?? isSpeakingRef.current)
+      avatar.setBeat(sampleMusicBeat(now, musicSwayRef.current))
       avatar.update(dt)
       avatar.render()
       facePublishedAt = publishFaceEvery(avatar, now, facePublishedAt)
@@ -219,6 +225,14 @@ export const VrmCanvas = React.memo(function VrmCanvas({
         },
       })
     }
+    const detachHeadPat = attachHeadPatHover(
+      canvas,
+      (xFrac, yFrac) => headOnlyRef.current || isHeadHitArea({ xFrac, yFrac }),
+      (e) => {
+        avatar.reactToHeadPat()
+        onAvatarInteractRef.current?.(e.clientX, e.clientY)
+      },
+    )
     window.addEventListener('resize', handleResize)
     const stopDprWatch = watchRenderPixelRatio(handleResize)
     window.addEventListener('focus', syncQuality)
@@ -238,6 +252,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       window.removeEventListener('blur', syncQuality)
       document.removeEventListener('visibilitychange', syncQuality)
       canvas.removeEventListener('pointerdown', handlePointerDown)
+      detachHeadPat()
       avatar.dispose()
       avatarRef.current = null
       publishAvatarFace(null)

@@ -51,5 +51,6 @@ export const PROFILE_COMPONENT_HANDLED_FIELDS = {
     'character.affinityScore',
   ],
   SkinWindSection: ['character.windEnabled', 'character.windStrength'],
+  SkinMusicSection: ['character.musicSway'],
   SkinRenderSection: ['character.renderSharpness'],
 } as const
