@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{meta.title}}</title>
+    <meta name="description" content="{{meta.description}}" />
+    <meta name="theme-color" content="#0d1117" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="{{ogLocale}}" />
+    <meta property="og:title" content="{{meta.ogTitle}}" />
+    <meta property="og:description" content="{{meta.ogDescription}}" />
+    <meta property="og:image" content="{{base}}img/logo-512.png" />
+    {{alternates}}
+    <link rel="icon" type="image/png" href="{{base}}img/logo-240.png" />
+    <link rel="stylesheet" href="{{base}}styles.css" />
+    <script src="{{base}}main.js" defer></script>
+  </head>
+  <body
+    data-lang="{{lang}}"
+    data-cta-os="{{js.ctaOs}}"
+    data-version-meta="{{js.versionMeta}}"
+    data-version-lead="{{js.versionLead}}"
+  >
+    <a class="skip" href="#conteudo">{{nav.skip}}</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#topo" aria-label="{{nav.home}}">
+          <img src="{{base}}img/logo-240.png" alt="" width="32" height="32" />
+          <span>Mika</span>
+        </a>
+        <nav aria-label="{{nav.sections}}">
+          <ul>
+            <li><a href="#como-funciona">{{nav.how}}</a></li>
+            <li><a href="#recursos">{{nav.features}}</a></li>
+            <li><a href="#telas">{{nav.screens}}</a></li>
+            <li><a href="#privacidade">{{nav.privacy}}</a></li>
+            <li><a href="#faq">{{nav.faq}}</a></li>
+          </ul>
+        </nav>
+        <nav class="lang-nav" aria-label="{{nav.language}}">{{languages}}</nav>
+        <a class="btn btn-small" href="#baixar">{{nav.download}}</a>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero" id="topo">
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">{{hero.eyebrow}}</p>
+            <h1>{{hero.title}}</h1>
+            <p class="lead">{{hero.lead}}</p>
+            <div class="cta">
+              <a class="btn" id="cta-primary" href="https://github.com/juninmd/mika/releases/latest">{{hero.cta}}</a>
+              <a class="btn btn-ghost" href="#como-funciona">{{hero.ctaHow}}</a>
+            </div>
+            <p class="hero-meta" id="release-meta">{{hero.meta}}</p>
+          </div>
+          <figure class="hero-art">
+            <div class="glow" aria-hidden="true"></div>
+            <img src="{{base}}img/mika-3d-keyart.webp" alt="{{hero.alt}}" width="400" height="366" />
+            <figcaption class="bubble bubble-a">{{hero.bubbleListening}}</figcaption>
+            <p class="bubble bubble-b" aria-hidden="true">{{hero.bubbleTip}}</p>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="estilos" aria-labelledby="estilos-titulo">
+        <div class="wrap">
+          <p class="eyebrow">{{styles.eyebrow}}</p>
+          <h2 id="estilos-titulo">{{styles.title}}</h2>
+          <p class="section-lead">{{styles.lead}}</p>
+          <div class="styles-row">
+            <figure>
+              <img src="{{base}}img/mika-3d-keyart.webp" alt="{{styles.alt3d}}" loading="lazy" />
+              <figcaption><b>3D</b> · {{styles.cap3d}}</figcaption>
+            </figure>
+            <figure>
+              <img class="pixelated" src="{{base}}img/mika-pixel-keyart.webp" alt="{{styles.altPixel}}" loading="lazy" />
+              <figcaption><b>Pixel</b> · {{styles.capSprite}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{base}}img/mika-anime-keyart.webp" alt="{{styles.altAnime}}" loading="lazy" />
+              <figcaption><b>Anime</b> · {{styles.capSprite}}</figcaption>
+            </figure>
+          </div>
+          <p class="section-lead">{{styles.note}}</p>
+        </div>
+      </section>
+
+      <section class="section" id="como-funciona" aria-labelledby="como-titulo">
+        <div class="wrap">
+          <p class="eyebrow">{{how.eyebrow}}</p>
+          <h2 id="como-titulo">{{how.title}}</h2>
+          <p class="section-lead">{{how.lead}}</p>
+          <ol class="loop">
+            <li>
+              <span class="loop-icon" aria-hidden="true">🎙️</span>
+              <h3>{{how.hearTitle}}</h3>
+              <p>{{how.hearText}}</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">👀</span>
+              <h3>{{how.seeTitle}}</h3>
+              <p>{{how.seeText}}</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">🧠</span>
+              <h3>{{how.thinkTitle}}</h3>
+              <p>{{how.thinkText}}</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">💬</span>
+              <h3>{{how.speakTitle}}</h3>
+              <p>{{how.speakText}}</p>
+            </li>
+            <li>
+              <span class="loop-icon" aria-hidden="true">🛠️</span>
+              <h3>{{how.actTitle}}</h3>
+              <p>{{how.actText}}</p>
+            </li>
+          </ol>
+
+          <div class="steps">
+            <article class="step">
+              <span class="step-n">1</span>
+              <h3>{{how.step1Title}}</h3>
+              <p>{{how.step1Text}}</p>
+            </article>
+            <article class="step">
+              <span class="step-n">2</span>
+              <h3>{{how.step2Title}}</h3>
+              <p>{{how.step2Text}}</p>
+            </article>
+            <article class="step">
+              <span class="step-n">3</span>
+              <h3>{{how.step3Title}}</h3>
+              <p>{{how.step3Text}}</p>
+            </article>
+          </div>
+
+          <div class="shots-row">
+            <figure>
+              <img src="{{shots}}wizard-avatar.png" alt="{{how.altWizardAvatar}}" loading="lazy" />
+              <figcaption>{{how.capWizardAvatar}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}wizard-llm.png" alt="{{how.altWizardLlm}}" loading="lazy" />
+              <figcaption>{{how.capWizardLlm}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}wizard-pronto.png" alt="{{how.altWizardDone}}" loading="lazy" />
+              <figcaption>{{how.capWizardDone}}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="recursos" aria-labelledby="recursos-titulo">
+        <div class="wrap">
+          <p class="eyebrow">{{features.eyebrow}}</p>
+          <h2 id="recursos-titulo">{{features.title}}</h2>
+          <ul class="grid">
+            <li class="card">
+              <h3>🎮 {{features.gamerTitle}}</h3>
+              <p>{{features.gamerText}}</p>
+            </li>
+            <li class="card">
+              <h3>🃏 {{features.gamesTitle}}</h3>
+              <p>{{features.gamesText}}</p>
+            </li>
+            <li class="card">
+              <h3>🎙️ {{features.voiceTitle}}</h3>
+              <p>{{features.voiceText}}</p>
+            </li>
+            <li class="card">
+              <h3>📺 {{features.reactTitle}}</h3>
+              <p>{{features.reactText}}</p>
+            </li>
+            <li class="card">
+              <h3>🧠 {{features.memoryTitle}}</h3>
+              <p>{{features.memoryText}}</p>
+            </li>
+            <li class="card">
+              <h3>🖱️ {{features.pcTitle}}</h3>
+              <p>{{features.pcText}}</p>
+            </li>
+            <li class="card">
+              <h3>🔌 {{features.mcpTitle}}</h3>
+              <p>{{features.mcpText}}</p>
+            </li>
+            <li class="card">
+              <h3>🎭 {{features.avatarTitle}}</h3>
+              <p>{{features.avatarText}}</p>
+            </li>
+            <li class="card">
+              <h3>⏰ {{features.routinesTitle}}</h3>
+              <p>{{features.routinesText}}</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="telas" aria-labelledby="telas-titulo">
+        <div class="wrap">
+          <p class="eyebrow">{{screens.eyebrow}}</p>
+          <h2 id="telas-titulo">{{screens.title}}</h2>
+          <p class="section-lead">{{screens.lead}}</p>
+          <div class="gallery-tall">
+            <figure>
+              <img src="{{shots}}chat.png" alt="{{screens.altChat}}" loading="lazy" />
+              <figcaption>{{screens.capChat}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}ouvindo.png" alt="{{screens.altListening}}" loading="lazy" />
+              <figcaption>{{screens.capListening}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}pensando.png" alt="{{screens.altThinking}}" loading="lazy" />
+              <figcaption>{{screens.capThinking}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}efeito-matrix.png" alt="{{screens.altMatrix}}" loading="lazy" />
+              <figcaption>{{screens.capMatrix}}</figcaption>
+            </figure>
+          </div>
+          <div class="gallery-wide">
+            <figure>
+              <img src="{{shots}}memoria.png" alt="{{screens.altMemory}}" loading="lazy" />
+              <figcaption>{{screens.capMemory}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}copiloto.png" alt="{{screens.altCopilot}}" loading="lazy" />
+              <figcaption>{{screens.capCopilot}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}controle-pc.png" alt="{{screens.altPc}}" loading="lazy" />
+              <figcaption>{{screens.capPc}}</figcaption>
+            </figure>
+            <figure>
+              <img src="{{shots}}minijogos.png" alt="{{screens.altGames}}" loading="lazy" />
+              <figcaption>{{screens.capGames}}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="privacidade" aria-labelledby="priv-titulo">
+        <div class="wrap privacy">
+          <div>
+            <p class="eyebrow">{{privacy.eyebrow}}</p>
+            <h2 id="priv-titulo">{{privacy.title}}</h2>
+            <p class="section-lead">{{privacy.lead}}</p>
+          </div>
+          <ul class="checks">
+            <li>{{privacy.noServer}}</li>
+            <li>{{privacy.localModel}}</li>
+            <li>{{privacy.offline}}</li>
+            <li>{{privacy.signal}}</li>
+            <li>{{privacy.approval}}</li>
+            <li>{{privacy.telemetry}}</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="baixar" aria-labelledby="baixar-titulo">
+        <div class="wrap">
+          <p class="eyebrow">{{download.eyebrow}}</p>
+          <h2 id="baixar-titulo">{{download.title}}</h2>
+          <p class="section-lead" id="release-version">{{download.lead}}</p>
+          <div class="downloads">
+            <a class="download" data-os="windows" data-asset="_x64-setup.exe" href="https://github.com/juninmd/mika/releases/latest">
+              <span class="download-os">Windows</span>
+              <span class="download-detail">{{download.windows}}</span>
+            </a>
+            <a class="download" data-os="linux" data-asset="_amd64.AppImage" href="https://github.com/juninmd/mika/releases/latest">
+              <span class="download-os">Linux</span>
+              <span class="download-detail">{{download.linux}}</span>
+            </a>
+            <div class="download download-off">
+              <span class="download-os">macOS</span>
+              <span class="download-detail">{{download.mac}}</span>
+            </div>
+          </div>
+          <p class="note">{{download.tip}}</p>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="faq" aria-labelledby="faq-titulo">
+        <div class="wrap faq">
+          <p class="eyebrow">{{faq.eyebrow}}</p>
+          <h2 id="faq-titulo">{{faq.title}}</h2>
+          <details>
+            <summary>{{faq.payQ}}</summary>
+            <p>{{faq.payA}}</p>
+          </details>
+          <details>
+            <summary>{{faq.screenQ}}</summary>
+            <p>{{faq.screenA}}</p>
+          </details>
+          <details>
+            <summary>{{faq.controlQ}}</summary>
+            <p>{{faq.controlA}}</p>
+          </details>
+          <details>
+            <summary>{{faq.pcQ}}</summary>
+            <p>{{faq.pcA}}</p>
+          </details>
+          <details>
+            <summary>{{faq.avatarQ}}</summary>
+            <p>{{faq.avatarA}}</p>
+          </details>
+          <details>
+            <summary>{{faq.langQ}}</summary>
+            <p>{{faq.langA}}</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <p>
+          <img src="{{base}}img/logo-240.png" alt="" width="24" height="24" />
+          {{footer.license}}
+        </p>
+        <ul>
+          <li><a href="https://github.com/juninmd/mika">GitHub</a></li>
+          <li><a href="https://github.com/juninmd/mika/blob/main/EULA.md">{{footer.terms}}</a></li>
+          <li><a href="https://github.com/juninmd/mika/blob/main/PRIVACY.md">{{footer.privacy}}</a></li>
+          <li><a href="https://x.com/junin_md">X</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
