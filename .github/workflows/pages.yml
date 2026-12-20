@@ -9,15 +9,25 @@ on:
       - scripts/site/**
       - docs/assets/**
       - docs/screenshots/readme-pt-BR/**
+      - docs/screenshots/readme/**
+      - .github/workflows/pages.yml
+  # Em PR só monta o site: chave de tradução faltando ou imagem sumida falha antes do merge.
+  pull_request:
+    paths:
+      - site/**
+      - scripts/site/**
+      - docs/assets/**
+      - docs/screenshots/readme-pt-BR/**
+      - docs/screenshots/readme/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Um deploy por vez; o mais novo não cancela o que já está publicando.
+# Um deploy por vez; o mais novo não cancela o que já está publicando. PR tem fila própria.
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: false
 
 jobs:
@@ -34,12 +44,15 @@ jobs:
         with:
           node-version: 26
       - run: node scripts/site/build-site.mts
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: out/site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -52,5 +65,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      - name: Health check
-        run: curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "${{ steps.deployment.outputs.page_url }}" -o /dev/null
+      - name: Health check (todos os idiomas)
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for lang in "" en/ es/ ja/ zh-CN/; do
+            curl -fsS --retry 5 --retry-delay 10 --retry-all-errors "${PAGE_URL}${lang}" -o /dev/null
+          done
