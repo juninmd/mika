@@ -88,7 +88,7 @@ mod recording;
 pub(crate) mod redact;
 mod settings;
 pub(crate) mod social;
-mod text;
+pub(crate) mod text;
 
 use crate::native::NativeModule;
 

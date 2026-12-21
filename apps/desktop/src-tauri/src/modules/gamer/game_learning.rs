@@ -39,36 +39,10 @@ use crate::modules::brain::turn::{self, NullObserver, TurnAbortHandle};
 use crate::modules::chat::load_prompt_no_handle;
 use crate::modules::features::person_catalog::pii::redact_secrets;
 use crate::modules::memory::MemoryStore;
+use crate::modules::memory::text::strip_diacritics;
 
 const WIKI_TTL_SECONDS: i64 = 7 * 24 * 60 * 60;
 const SEARCH_RESULTS_TAKEN: usize = 4;
-
-/// Cópia local da mesma tabela fixa que `brain::guards`/`memory::text`/`features::person_catalog`
-/// já têm — mesma decisão de não puxar `unicode-normalization` como dependência (ver o cabeçalho de
-/// `guards.rs`).
-fn strip_diacritics(text: &str) -> String {
-    text.chars()
-        .map(|ch| match ch {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'Á' | 'À' | 'Â' | 'Ã' | 'Ä' | 'Å' => 'A',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'É' | 'È' | 'Ê' | 'Ë' => 'E',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'Í' | 'Ì' | 'Î' | 'Ï' => 'I',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
-            'Ó' | 'Ò' | 'Ô' | 'Õ' | 'Ö' => 'O',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'Ú' | 'Ù' | 'Û' | 'Ü' => 'U',
-            'ç' => 'c',
-            'Ç' => 'C',
-            'ñ' => 'n',
-            'Ñ' => 'N',
-            'ý' | 'ÿ' => 'y',
-            'Ý' => 'Y',
-            other => other,
-        })
-        .collect()
-}
 
 /// Port de `normalizeGameName`.
 fn normalize_game_name(name: &str) -> String {

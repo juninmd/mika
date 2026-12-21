@@ -37,6 +37,7 @@ use std::collections::HashSet;
 use std::sync::{Mutex, OnceLock};
 
 use crate::modules::memory::MemoryStore;
+use crate::modules::memory::text::strip_diacritics;
 
 /// = `MAX_TOKENS_APPROX * CHARS_PER_TOKEN` (`session-memory.ts`).
 const TRIM_LIMIT_CHARS: usize = 300 * 4;
@@ -54,26 +55,6 @@ struct Inner {
 
 /// Porte de `SessionMemoryAccumulator`. Ver o cabeçalho do arquivo para o que NÃO tem chamador ainda.
 pub struct SessionMemoryAccumulator(Mutex<Inner>);
-
-/// Mesmo mapa de acentos latinos já aceito em `modules/memory/text.rs`/`modules/brain/guards.rs` —
-/// duplicado, não reaproveitado: os dois vivem em módulos fora do meu escopo nesta rodada
-/// (`memory`/`brain::guards`), e abrir a visibilidade deles só para esta função pediria editar um
-/// arquivo que não é meu. Mesmo precedente já documentado em `chat/prompt.rs` sobre duplicar leitura
-/// pequena através de um limite de módulo.
-fn strip_diacritics(text: &str) -> String {
-    text.chars()
-        .map(|ch| match ch {
-            'á' | 'à' | 'â' | 'ã' | 'ä' => 'a',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'ç' => 'c',
-            'ñ' => 'n',
-            other => other,
-        })
-        .collect()
-}
 
 /// Porte de `normalizeKey`: baixa caixa, tira diacrítico, mantém só alfanumérico/espaço, colapsa
 /// espaços. Usado para deduplicar fatos por conteúdo normalizado, nunca para exibição.

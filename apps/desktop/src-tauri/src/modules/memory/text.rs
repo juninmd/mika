@@ -1,38 +1,15 @@
-//! `stripDiacritics` compartilhado — porte de `packages/sdk/src/utils/text-normalize.ts`, usado
-//! tanto por `episodic::search` (`normalizeMemoryText`) quanto por `social::rules`
-//! (`normalizeText`), exatamente como o TS importa a MESMA função dos dois lados.
-//!
-//! **Divergência aceita, não nova**: o original usa `text.normalize('NFD').replace(/\p{Diacritic}/gu, '')`
-//! — decomposição Unicode completa, cobre acento de QUALQUER script (vietnamita, grego, cirílico).
-//! `unicode-normalization` não está em `Cargo.toml` e esta frente não pode declarar dependência nova
-//! (ver `AGENTS.md` da tarefa). O mapa de caracteres abaixo é o MESMO padrão já aceito em
-//! `modules/brain/guards.rs::strip_diacritics` (cobre pt-BR e línguas românicas vizinhas) — reaproveitado
-//! aqui em vez de duplicado, para as duas frentes nunca divergirem por acidente. Um acento fora dessa
-//! tabela (ex. "Hà Nội" em vietnamita) sobrevive ao normalizador — mesma lacuna, mesmo motivo.
+//! `stripDiacritics` compartilhado — porte de `packages/sdk/src/utils/text-normalize.ts`
+//! (`text.normalize('NFD').replace(/\p{Diacritic}/gu, '')`). Fonte única do backend: busca de
+//! memória, regras sociais, guardas de repetição, catálogo de pessoas, jogos, atalhos e transcrição
+//! usam esta função em vez de cada um manter uma tabela de acentos própria.
 
-/// Cobre os acentos latinos comuns (pt-BR e vizinhos). Ver divergência no cabeçalho do módulo.
-pub fn strip_diacritics(text: &str) -> String {
-    text.chars()
-        .map(|ch| match ch {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'Á' | 'À' | 'Â' | 'Ã' | 'Ä' | 'Å' => 'A',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'É' | 'È' | 'Ê' | 'Ë' => 'E',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'Í' | 'Ì' | 'Î' | 'Ï' => 'I',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
-            'Ó' | 'Ò' | 'Ô' | 'Õ' | 'Ö' => 'O',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'Ú' | 'Ù' | 'Û' | 'Ü' => 'U',
-            'ç' => 'c',
-            'Ç' => 'C',
-            'ñ' => 'n',
-            'Ñ' => 'N',
-            'ý' | 'ÿ' => 'y',
-            'Ý' => 'Y',
-            other => other,
-        })
-        .collect()
+use unicode_normalization::UnicodeNormalization;
+
+/// NFD sem as marcas combinantes latinas (U+0300–U+036F), recomposto em NFC: cobre acento de
+/// qualquer script latino ("Hà Nội"), e kana/hangul voltam intactos (o dakuten U+3099 fica fora
+/// da faixa de propósito: "が" não é "か" acentuado).
+pub(crate) fn strip_diacritics(text: &str) -> String {
+    text.nfd().filter(|c| !matches!(c, '\u{0300}'..='\u{036F}')).nfc().collect()
 }
 
 #[cfg(test)]
@@ -42,6 +19,16 @@ mod tests {
     #[test]
     fn strips_common_pt_br_accents() {
         assert_eq!(strip_diacritics("São Paulo é ótimo"), "Sao Paulo e otimo");
+    }
+
+    #[test]
+    fn strips_accents_outside_the_old_pt_br_table() {
+        assert_eq!(strip_diacritics("Hà Nội, Kraków, Ångström"), "Ha Noi, Krakow, Angstrom");
+    }
+
+    #[test]
+    fn keeps_kana_and_hangul_composed() {
+        assert_eq!(strip_diacritics("がっこう 한국"), "がっこう 한국");
     }
 
     #[test]

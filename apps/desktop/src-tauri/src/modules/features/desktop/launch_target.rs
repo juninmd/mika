@@ -6,6 +6,8 @@
 //! primeiras barreiras de `action=launch` (formato + denylist de interpretador), antes do
 //! chokepoint de modo offline (`crate::modules::privacy`, terceira barreira — ver `launch.rs`).
 
+use crate::modules::memory::text::strip_diacritics;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum LaunchTarget {
     App(String),
@@ -72,31 +74,6 @@ const BLOCKED_EXECUTABLES: &[&str] = &[
 pub(super) fn is_blocked_executable(command: &str) -> bool {
     let lower = command.to_ascii_lowercase();
     BLOCKED_EXECUTABLES.contains(&lower.as_str())
-}
-
-/// Substituto aproximado de `stripDiacritics` (`packages/sdk/src/utils/text-normalize.ts`, que usa
-/// `text.normalize('NFD')` + remoção de marcas diacríticas via Unicode) — sem `unicode-normalization`
-/// disponível nesta frente, cobre os acentos latinos (pt-BR/es) que os alias acima realmente usam.
-/// Chave de lookup para um mapa fixo de apelidos, não redação de segurança — aproximação aceitável.
-fn strip_diacritics(value: &str) -> String {
-    value
-        .chars()
-        .map(|c| match c {
-            'á' | 'à' | 'â' | 'ã' | 'ä' => 'a',
-            'Á' | 'À' | 'Â' | 'Ã' | 'Ä' => 'A',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'É' | 'È' | 'Ê' | 'Ë' => 'E',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'Í' | 'Ì' | 'Î' | 'Ï' => 'I',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
-            'Ó' | 'Ò' | 'Ô' | 'Õ' | 'Ö' => 'O',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'Ú' | 'Ù' | 'Û' | 'Ü' => 'U',
-            'ç' => 'c',
-            'Ç' => 'C',
-            other => other,
-        })
-        .collect()
 }
 
 fn normalize(value: &str) -> String {

@@ -32,6 +32,7 @@
 
 use super::listening_state;
 use super::speak_guard;
+use crate::modules::memory::text::strip_diacritics;
 
 /// Mesmos números de `transcript-plausibility.ts` — medidos num log de sessão real (chars/seg
 /// separa limpo: alucinação ~0.09-0.52 c/s, fala real ~4.35-11.11 c/s).
@@ -44,27 +45,6 @@ const MIN_MEASURABLE_MS: u64 = 1_200;
 /// pontua baixo).
 const MIN_DENSITY_TEXT_CHARS: usize = 12;
 const FILLER_MAX_CHARS_PER_SECOND: f64 = 6.0;
-
-/// Cópia privada da mesma tabela fixa de `person_catalog/normalize.rs`/`memory/text.rs` — `mod
-/// text` de `modules/memory` é privado, e este módulo não pode alcançá-lo sem editar
-/// `modules/memory/mod.rs`, fora do escopo desta tarefa. Cobre acentos latinos comuns (pt-BR);
-/// divergência aceita do original (`\p{Diacritic}` cobre QUALQUER script) já documentada nas
-/// outras cópias.
-fn strip_diacritics(text: &str) -> String {
-    text.chars()
-        .map(|ch| match ch {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'ç' => 'c',
-            'ñ' => 'n',
-            'ý' | 'ÿ' => 'y',
-            other => other,
-        })
-        .collect()
-}
 
 fn normalize(text: &str) -> String {
     let lowered = strip_diacritics(&text.to_lowercase());
