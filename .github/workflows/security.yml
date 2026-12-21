@@ -2,8 +2,12 @@ name: Security Scan
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 0 * * 0"
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
