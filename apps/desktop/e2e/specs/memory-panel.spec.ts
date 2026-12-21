@@ -71,9 +71,9 @@ test('painel de memória: ver, buscar, editar e apagar; modo passageiro só deix
   expect(await storedFacts(page)).not.toContain('gosta de café expresso')
   await settings.screenshot({ path: artifactPath('memory-panel-edited.png') })
 
-  // Apagar
-  await settings.getByRole('button', { name: 'Apagar fato: trabalha com Rust', exact: true }).click()
-  await settings.getByRole('button', { name: 'Apagar: Apagar fato: trabalha com Rust' }).click()
+  // Apagar (the armed step is a plain "Apagar" button next to "Cancelar")
+  await factsCard.getByRole('button', { name: 'Apagar fato: trabalha com Rust', exact: true }).click()
+  await factsCard.getByRole('button', { name: 'Apagar', exact: true }).click()
   await expect(factRow('trabalha com Rust')).toHaveCount(0)
   await expect.poll(() => storedFacts(page)).not.toContain('trabalha com Rust')
 
@@ -82,18 +82,18 @@ test('painel de memória: ver, buscar, editar e apagar; modo passageiro só deix
   const notice = settings.getByText(/Modo passageiro ligado/)
   await expect(notice).toBeVisible()
   await expect(settings.getByRole('button', { name: 'Adicionar', exact: true })).toBeDisabled()
-  await expect(settings.getByRole('button', { name: 'Editar fato: gosta de café coado' })).toBeDisabled()
+  await expect(factRow('gosta de café coado')).toBeDisabled()
   const blocked = (await tool(page, { action: 'add_fact', fact: 'não pode gravar' })) as { success: boolean }
   expect(blocked.success).toBe(false)
   await settings.screenshot({ path: artifactPath('memory-panel-passenger.png') })
 
-  await settings.getByRole('button', { name: 'Apagar fato: joga Hades no fim de semana', exact: true }).click()
-  await settings.getByRole('button', { name: 'Apagar: Apagar fato: joga Hades no fim de semana' }).click()
+  await factsCard.getByRole('button', { name: 'Apagar fato: joga Hades no fim de semana', exact: true }).click()
+  await factsCard.getByRole('button', { name: 'Apagar', exact: true }).click()
   await expect.poll(() => storedFacts(page)).not.toContain('joga Hades no fim de semana')
 
   await setPassenger(page, false)
   await expect(notice).toHaveCount(0)
-  await expect(settings.getByRole('button', { name: 'Editar fato: gosta de café coado' })).toBeEnabled()
+  await expect(factRow('gosta de café coado')).toBeEnabled()
 
   const finalFacts = await storedFacts(page)
   expect(finalFacts).toEqual(['gosta de café coado'])
