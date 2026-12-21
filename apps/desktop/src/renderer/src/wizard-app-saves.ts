@@ -63,6 +63,16 @@ function readSavedPrivacy(config: Record<string, unknown>): PrivacyChoices {
   }
 }
 
+// The model the wizard itself saved under the provider's own key; '' (a fresh install) keeps the wizard default.
+function readSavedLlm(config: Record<string, unknown>): { provider: ProviderId; model: string } | undefined {
+  const llm = config.llm as Record<string, unknown> | undefined
+  const provider = LLM_PROVIDERS.find((item) => item.id === llm?.provider)?.id
+  if (!provider || !llm) return undefined
+  const modelKey = MODEL_KEY_FOR_PROVIDER[provider]?.split('.').pop()
+  const saved = modelKey ? llm[modelKey] : undefined
+  return { provider, model: typeof saved === 'string' ? saved : '' }
+}
+
 export function readWizardRestore(config: Record<string, unknown>) {
   const setup = config.setup as Record<string, unknown> | undefined
   const savedStep = setup?.wizardCurrentStep
@@ -79,6 +89,7 @@ export function readWizardRestore(config: Record<string, unknown>) {
     stt: readSavedStt(config as Record<string, unknown>),
     privacy: readSavedPrivacy(config as Record<string, unknown>),
     memory: (config.memory as Record<string, unknown> | undefined)?.enabled === true,
+    llm: readSavedLlm(config),
     llmConfigured,
   }
 }

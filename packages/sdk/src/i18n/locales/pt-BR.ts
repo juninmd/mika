@@ -280,6 +280,7 @@ export const ptBR: TranslationDict = {
     'Puxa um assunto comigo agora, do nada. Use o que você já sabe sobre mim e o que está acontecendo no meu PC. Uma ou duas frases.',
   'shell.menu.history': 'Histórico de conversas',
   'shell.menu.micOn': 'Ligar microfone',
+  'shell.menu.micOff': 'Desligar microfone',
   'shell.menu.pinOn': 'Fixar no topo',
   'shell.menu.pinOff': 'Desfixar do topo',
   'shell.menu.mic': 'Microfone',

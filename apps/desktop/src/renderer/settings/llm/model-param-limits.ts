@@ -1,7 +1,7 @@
 import type { LlmModelProfile } from '../../../shared/electron-api-system-types'
 
-/** Teto do slider de saída quando o provedor não informou o do modelo (o backend ainda corta). */
-const UNKNOWN_MAX_OUTPUT = 32768
+/** `llm.maxTokens` schema max (config/schemas/llm.rs): the save rejects anything above it. */
+const SCHEMA_MAX_OUTPUT = 32768
 const UNKNOWN_THINKING_BUDGET = 100000
 /** Só Google e OpenRouter recebem orçamento de raciocínio; Ollama/llama.cpp só ligam ou desligam. */
 const THINKING_BUDGET_PROVIDERS = new Set(['google', 'openrouter'])
@@ -23,7 +23,7 @@ export function modelParamLimits(provider: string, profile: LlmModelProfile): Mo
     showThinking: profile.reasoning !== false,
     showThinkingBudget: profile.reasoning === true && THINKING_BUDGET_PROVIDERS.has(provider),
     thinkingBudgetMax: profile.thinkingBudgetMax ?? UNKNOWN_THINKING_BUDGET,
-    maxTokensMax: profile.maxOutputTokens ?? UNKNOWN_MAX_OUTPUT,
+    maxTokensMax: Math.min(profile.maxOutputTokens ?? SCHEMA_MAX_OUTPUT, SCHEMA_MAX_OUTPUT),
     contextMax: profile.contextWindow ?? undefined,
     contextEditable: provider === 'ollama',
   }

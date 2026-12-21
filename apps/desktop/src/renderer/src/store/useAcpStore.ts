@@ -21,6 +21,8 @@ type AcpStoreState = {
   applySessionUpdate: (payload: AcpSessionUpdatePayload) => void
   enqueuePermission: (request: AcpPermissionRequestPayload) => void
   removePermission: (requestId: string) => void
+  /** The backend answers a session's pending permissions as cancelled when it cancels or closes it. */
+  dropSessionPermissions: (sessionId: string) => void
   markPermissionResolved: (sessionId: string) => void
   reset: () => void
 }
@@ -94,6 +96,8 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
         session.id === request.sessionId ? { ...session, status: 'awaiting_permission' } : session,
       ),
     })),
+  dropSessionPermissions: (sessionId) =>
+    set((state) => ({ pendingPermissions: state.pendingPermissions.filter((item) => item.sessionId !== sessionId) })),
   removePermission: (requestId) =>
     set((state) => ({
       pendingPermissions: state.pendingPermissions.filter((item) => item.requestId !== requestId),

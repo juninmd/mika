@@ -277,6 +277,7 @@ export const koKR: TranslationDict = {
     '지금 바로 갑자기 나한테 말을 걸어줘. 나에 대해 이미 알고 있는 것과 내 PC에서 일어나는 일을 활용해서. 한두 문장으로.',
   'shell.menu.history': '채팅 기록',
   'shell.menu.micOn': '마이크 켜기',
+  'shell.menu.micOff': '마이크 끄기',
   'shell.menu.pinOn': '맨 위에 고정',
   'shell.menu.pinOff': '맨 위 고정 해제',
   'shell.menu.mic': '마이크',

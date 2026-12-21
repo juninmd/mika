@@ -44,7 +44,7 @@ export function buildInitialTasks(
     }
   }
 
-  if (tts) {
+  if (tts && tts !== 'none') {
     list.push({
       id: 'tts',
       label: copy.ttsLabel,

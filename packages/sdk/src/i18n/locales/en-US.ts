@@ -280,6 +280,7 @@ export const enUS: TranslationDict = {
     'Start a conversation with me right now, out of the blue. Use what you already know about me and what is happening on my PC. One or two sentences.',
   'shell.menu.history': 'Chat history',
   'shell.menu.micOn': 'Turn on microphone',
+  'shell.menu.micOff': 'Turn off microphone',
   'shell.menu.pinOn': 'Pin to top',
   'shell.menu.pinOff': 'Unpin from top',
   'shell.menu.mic': 'Microphone',

@@ -90,10 +90,6 @@ export function useWizardState() {
     return index === -1 ? 0 : index
   }, [step])
 
-  useEffect(() => {
-    setModel(selectedProvider.modelDefault)
-  }, [selectedProvider.modelDefault])
-
   // O modelo escolhido sempre existe na lista visível: padrão não instalado (Ollama) ou provedor sem
   // modelo de fábrica (Unsloth) caem no primeiro da lista viva.
   useEffect(() => {
@@ -113,6 +109,10 @@ export function useWizardState() {
         setStt(restored.stt)
         setPrivacyChoices(restored.privacy)
         setMemoryEnabled(restored.memory)
+        if (restored.llm) {
+          setProvider(restored.llm.provider)
+          setModel(restored.llm.model || getWizardProvider(restored.llm.provider).modelDefault)
+        }
         if (restored.llmConfigured) {
           setLlmConfigured(true)
           setHadExistingSetup(true)
@@ -187,6 +187,7 @@ export function useWizardState() {
   // salva sob a chave de credencial do provedor seguinte, e o erro só aparecia no primeiro request.
   const handleProviderChange = useCallback((next: ProviderId) => {
     setProvider(next)
+    setModel(getWizardProvider(next).modelDefault)
     setApiKey('')
     setError('')
   }, [])

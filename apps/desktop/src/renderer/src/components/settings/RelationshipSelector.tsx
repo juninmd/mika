@@ -1,5 +1,5 @@
 import { Check, Gamepad2, Handshake, Heart, type LucideIcon, Users } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { useUIStore } from '../../store/useUIStore'
 import { GlassSlider, SectionHeader } from './ds'
@@ -68,6 +68,7 @@ export function RelationshipSelector({ value, affinityScore, onSave }: Props) {
   const { t } = useI18n()
   const OPTIONS = useRelationshipOptions()
   const [saving, setSaving] = useState(false)
+  const buttons = useRef(new Map<Relationship, HTMLButtonElement>())
 
   const doSave = useCallback(
     async (v: Relationship) => {
@@ -99,17 +100,23 @@ export function RelationshipSelector({ value, affinityScore, onSave }: Props) {
             <button
               key={opt.id}
               type="button"
+              ref={(el) => {
+                if (el) buttons.current.set(opt.id, el)
+              }}
               aria-pressed={active}
-              disabled={saving}
-              onClick={() => doSave(opt.id)}
+              // aria-disabled, not disabled: a disabled button drops the keyboard focus mid-save.
+              aria-disabled={saving}
+              onClick={() => !saving && doSave(opt.id)}
               onKeyDown={(e) => {
                 if (saving) return
-                const nextId = nextRelationshipIdForKey(e.key, OPTIONS, opt.id)
+                // Step from the saved value: the focused button is not the selection after an arrow press.
+                const nextId = nextRelationshipIdForKey(e.key, OPTIONS, value)
                 if (!nextId) return
                 e.preventDefault()
+                buttons.current.get(nextId)?.focus()
                 doSave(nextId)
               }}
-              className={`relative overflow-hidden rounded-xl border p-3 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed ${
+              className={`relative overflow-hidden rounded-xl border p-3 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus aria-disabled:cursor-not-allowed ${
                 active
                   ? 'border-accent-rim bg-accent-soft'
                   : 'border-border-subtle bg-surface-raise enabled:hover:-translate-y-0.5 enabled:hover:border-border-strong enabled:hover:bg-surface-raise-strong'

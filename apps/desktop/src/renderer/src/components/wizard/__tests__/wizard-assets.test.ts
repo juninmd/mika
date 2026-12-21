@@ -96,4 +96,9 @@ describe('buildInitialTasks — escuta condicionada', () => {
     const tasks = buildInitialTasks(copy as unknown as AssetsCopy, false, true, 'qwen3.5:4b', null, true, 'nemotron')
     expect(taskIds(tasks)).toEqual(['vad', 'nemotron', 'local-embedding'])
   })
+
+  it('"Sem voz" escolhido no passo de voz: nenhuma tarefa de TTS', () => {
+    const tasks = buildInitialTasks(copy as unknown as AssetsCopy, false, true, 'qwen3.5:4b', 'none', true, 'nemotron')
+    expect(taskIds(tasks)).toEqual(['vad', 'nemotron', 'local-embedding'])
+  })
 })

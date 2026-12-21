@@ -275,6 +275,7 @@ export const zhCN: TranslationDict = {
   'shell.menu.topicPrompt': '现在突然跟我聊个话题吧。结合你对我的了解以及我电脑上正在进行的事，一两句话即可。',
   'shell.menu.history': '对话历史',
   'shell.menu.micOn': '开启麦克风',
+  'shell.menu.micOff': '关闭麦克风',
   'shell.menu.pinOn': '固定在顶部',
   'shell.menu.pinOff': '取消置顶',
   'shell.menu.mic': '麦克风',

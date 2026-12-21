@@ -79,6 +79,13 @@ export function VisionSettingsEnabledCards({
   numSave,
   stringSave,
 }: VisionSettingsEnabledCardsProps) {
+  // A model id belongs to its provider: keeping "llava:7b" after a switch to OpenRouter sends it there.
+  const switchVisionProvider = async (next: string) => {
+    if (next === provider) return
+    await stringSave('vision.provider', next)
+    await stringSave('vision.model', '')
+  }
+
   return (
     <>
       <VisionMissionPanel
@@ -103,7 +110,7 @@ export function VisionSettingsEnabledCards({
         <ProviderChoiceGrid
           providers={getProviderChoices(t)}
           activeId={provider}
-          onSelect={(p) => void stringSave('vision.provider', p.id)}
+          onSelect={(p) => void switchVisionProvider(p.id)}
           renderDetails={(p) =>
             (p.id === 'default' ? chatProvider : p.id) === 'openrouter' ? (
               <p className="text-caption text-text-muted">{t('settings.llm.panel.modelPickedInCatalogBelow')}</p>
@@ -154,7 +161,9 @@ export function VisionSettingsEnabledCards({
         <SliderCard key={control.configPath} control={control} onSave={numSave} />
       ))}
 
-      <SliderCard control={captureSliders[6]} onSave={numSave} />
+      {captureSliders.slice(6).map((control) => (
+        <SliderCard key={control.configPath} control={control} onSave={numSave} />
+      ))}
 
       <GlassCard span="full">
         <GlassSelect

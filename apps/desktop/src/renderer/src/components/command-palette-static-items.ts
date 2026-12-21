@@ -7,6 +7,7 @@ export interface StaticPaletteDeps extends PaletteDeps {
   toggleOverlay: (overlay: 'input' | 'history') => void
   pinned: boolean
   setPinned: (pinned: boolean) => void
+  micEnabled: boolean
 }
 
 export function buildStaticItems({
@@ -17,6 +18,7 @@ export function buildStaticItems({
   toggleOverlay,
   pinned,
   setPinned,
+  micEnabled,
 }: StaticPaletteDeps): PaletteItem[] {
   return [
     {
@@ -115,7 +117,7 @@ export function buildStaticItems({
     },
     {
       id: 'toggle-mic',
-      label: t('shell.menu.micOn'),
+      label: micEnabled ? t('shell.menu.micOff') : t('shell.menu.micOn'),
       description: 'Ctrl+M / F9',
       icon: Mic,
       group: t('shell.palette.group.system'),

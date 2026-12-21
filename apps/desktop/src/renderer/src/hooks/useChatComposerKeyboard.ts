@@ -80,6 +80,8 @@ function handleBaseComposerKey(e: React.KeyboardEvent<HTMLTextAreaElement>, opts
 
   if (e.key === 'Escape') {
     if (opts.listening) {
+      // The window Escape handler hides the composer and turns the mic off; this Escape only stops dictation.
+      e.stopPropagation()
       opts.stopListening()
     } else {
       opts.onClose()

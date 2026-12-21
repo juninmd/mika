@@ -248,7 +248,7 @@ export const App = memo(function App() {
             <NotificationContainer notifications={notifications} onDismiss={dismiss} anchor={hudLayout.toasts} />
             <ProactiveThoughtBubble anchor={hudLayout.toasts} />
             <UpdatePrompt update={update} anchor={hudLayout.toasts} />
-            <CommandPalette />
+            <CommandPalette micEnabled={micEnabled} />
 
             <NeuralWheel
               isOpen={wheelOpen}

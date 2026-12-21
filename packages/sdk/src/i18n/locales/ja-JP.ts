@@ -276,6 +276,7 @@ export const jaJP: TranslationDict = {
   'shell.menu.topicPrompt': '今すぐ、唐突に私に話しかけて。私のことやPCで起きていることを使って、1〜2文で。',
   'shell.menu.history': '会話の履歴',
   'shell.menu.micOn': 'マイクをオン',
+  'shell.menu.micOff': 'マイクをオフ',
   'shell.menu.pinOn': '最前面に固定',
   'shell.menu.pinOff': '固定を解除',
   'shell.menu.mic': 'マイク',

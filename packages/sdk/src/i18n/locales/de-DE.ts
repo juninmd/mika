@@ -282,6 +282,7 @@ export const deDE: TranslationDict = {
     'Fang jetzt ganz spontan ein Gespräch mit mir an. Nutze, was du schon über mich weißt und was gerade auf meinem PC passiert. Ein oder zwei Sätze.',
   'shell.menu.history': 'Chatverlauf',
   'shell.menu.micOn': 'Mikrofon einschalten',
+  'shell.menu.micOff': 'Mikrofon ausschalten',
   'shell.menu.pinOn': 'Oben anheften',
   'shell.menu.pinOff': 'Von oben lösen',
   'shell.menu.mic': 'Mikrofon',

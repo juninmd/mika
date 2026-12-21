@@ -23,6 +23,12 @@ export function LlmRolesCard({ t, config, onSave }: LlmRolesCardProps) {
     { value: '', label: emptyLabel },
     ...PROVIDERS.map((p) => ({ value: p.id, label: providerDisplayLabel(p.id, p.label, t) })),
   ]
+  // The role's model belongs to its provider: an Ollama tag kept after a switch to Google breaks every call.
+  const switchRoleProvider = async (role: Role, next: string) => {
+    if (next === configStr(config, role.providerPath)) return
+    await onSave(role.providerPath, next)
+    await onSave(role.modelPath, '')
+  }
   const roles: Role[] = [
     {
       providerPath: 'llm.backgroundProvider',
@@ -52,7 +58,7 @@ export function LlmRolesCard({ t, config, onSave }: LlmRolesCardProps) {
               description={role.description}
               options={providerOptions(t('settings.llm.roles.sameAsChat'))}
               value={configStr(config, role.providerPath)}
-              onChange={(value) => void onSave(role.providerPath, value)}
+              onChange={(value) => void switchRoleProvider(role, value)}
             />
             <AuroraField
               label={role.modelLabel}

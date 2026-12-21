@@ -14,7 +14,7 @@ import { CommandPaletteResults } from './CommandPaletteResults'
 import { buildEffectItems, buildToolItems, groupPaletteItems } from './command-palette-items'
 import { buildStaticItems } from './command-palette-static-items'
 
-export const CommandPalette = memo(function CommandPalette() {
+export const CommandPalette = memo(function CommandPalette({ micEnabled }: { micEnabled: boolean }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -84,14 +84,14 @@ export const CommandPalette = memo(function CommandPalette() {
 
   const { grouped, flat } = useMemo(() => {
     const deps = { t, eAPI, close, addNotification }
-    const staticItems = buildStaticItems({ ...deps, toggleOverlay, pinned, setPinned })
+    const staticItems = buildStaticItems({ ...deps, toggleOverlay, pinned, setPinned, micEnabled })
     const toolItems = buildToolItems(tools, deps)
     const effectItems = buildEffectItems(tools, deps)
 
     const allItems = [...staticItems, ...effectItems, ...toolItems]
 
     return groupPaletteItems(allItems, query, t)
-  }, [query, tools, eAPI, close, addNotification, toggleOverlay, t, setPinned, pinned])
+  }, [query, tools, eAPI, close, addNotification, toggleOverlay, t, setPinned, pinned, micEnabled])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

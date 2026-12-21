@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { getElectronApi } from '../../../renderer/src/lib/shell-api'
 import { useUIStore } from '../../../renderer/src/store/useUIStore'
-import { QUICK_WHEN, type QuickWhen, quickWhenArgs } from './reminder-time'
+import { formWhenArgs, QUICK_WHEN, type QuickWhen } from './reminder-time'
 import { assertToolSuccess } from './reminder-tool'
 import type { Recurrence, ReminderDraft, ScheduleToolResult } from './reminder-types'
 
@@ -43,6 +43,7 @@ export function ReminderForm({
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const editId = preset?.editId
+  const editDueAt = preset?.dueAt
 
   useEffect(() => {
     if (!preset) return
@@ -74,7 +75,7 @@ export function ReminderForm({
       if (invalid) return
       setSubmitting(true)
       try {
-        const when = quick ? quickWhenArgs(quick, new Date()) : { atTime }
+        const when = formWhenArgs({ quick, atTime, recurrence, editDueAt }, new Date())
         await schedule({ subject: subject.trim(), recurrence, ...when }, t('settings.scheduler.panel.createError'))
         if (editId) {
           const cancelled = (await runTool('reminder', { action: 'cancel', id: editId })) as ScheduleToolResult
@@ -92,7 +93,7 @@ export function ReminderForm({
         setSubmitting(false)
       }
     },
-    [subject, atTime, quick, recurrence, t, onCreated, disabled, validate, editId, reset],
+    [subject, atTime, quick, recurrence, t, onCreated, disabled, validate, editId, editDueAt, reset],
   )
 
   const busy = submitting || disabled
