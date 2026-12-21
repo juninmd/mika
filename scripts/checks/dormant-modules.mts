@@ -2,8 +2,7 @@
  * check:dormant-modules — pega módulo escrito, testado e verde que nenhum caminho de produção chama
  * (só teste importa). "Export não usado" não pega isso porque o teste conta como consumidor.
  */
-import { dirname, posix } from 'node:path'
-import { exists, isSource, isTest, read, report, sourceRoots, type Violation, walk } from './lib.mts'
+import { importedBy, isSource, isTest, report, sourceRoots, type Violation, walk } from './lib.mts'
 
 const ROOTS = sourceRoots()
 
@@ -35,39 +34,7 @@ const all = ROOTS.flatMap((root) => walk(root, isSource))
 const sources = all.filter((rel) => !isTest(rel))
 const tests = all.filter(isTest)
 
-// Convenção de exportação dos pacotes (`"./*": "./src/*.ts"`); sem isto, import via subpath
-// público (`@mika/sdk/utils/...`) virava falso positivo de "só teste importa". O import nu
-// (`@mika/sdk-ui`) cai no entrypoint do pacote (`src/index.ts|tsx`), que é como o renderer o consome.
-const PACKAGE_IMPORT = /^@mika\/([a-z-]+)(?:\/(.+))?$/
-
-function packagePath(spec: string): string | null {
-  const match = PACKAGE_IMPORT.exec(spec)
-  if (match === null) return null
-  return match[2] === undefined ? `packages/${match[1]}/src/index` : `packages/${match[1]}/src/${match[2]}`
-}
-
-function resolveImport(fromFile: string, spec: string): string | null {
-  const base = spec.startsWith('.') ? posix.normalize(posix.join(dirname(fromFile), spec)) : packagePath(spec)
-  if (base === null) return null
-
-  for (const candidate of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`, base]) {
-    if (exists(candidate) && isSource(candidate)) return candidate
-  }
-  return null
-}
-
-const importedByProduction = new Set<string>()
-const importedByTest = new Set<string>()
-
-for (const file of all) {
-  const source = read(file)
-  const target = isTest(file) ? importedByTest : importedByProduction
-
-  for (const match of source.matchAll(/(?:from|import)\s*\(?\s*['"]((?:\.|@mika\/)[^'"]+)['"]/g)) {
-    const resolved = resolveImport(file, match[1])
-    if (resolved !== null) target.add(resolved)
-  }
-}
+const { production: importedByProduction, test: importedByTest } = importedBy(all)
 
 const violations: Violation[] = []
 

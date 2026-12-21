@@ -7,7 +7,7 @@
 //! and becomes a clarification instead of a guess. Ex-partners are multi on purpose: "ex-esposa"
 //! is a different person from "esposa", and there can be more than one.
 
-use super::super::normalize::strip_diacritics;
+use crate::modules::memory::text::strip_diacritics;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Cardinality {

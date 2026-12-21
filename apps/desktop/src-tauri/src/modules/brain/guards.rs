@@ -12,45 +12,14 @@
 //!   `apps/desktop/src/main/services/brain/repetition/repetition-guard.ts` +
 //!   `repetition/similarity.ts`.
 //!
-//! ## Divergência de paridade (documentada, não acidental)
-//!
-//! **`strip_diacritics`** usa uma tabela fixa (á/à/â/ã/ä/ç/ñ/…) em vez de NFD Unicode genérico
-//! (`text.normalize('NFD').replace(/\p{Diacritic}/gu, '')`). A tabela cobre todo acento usado em
-//! pt-BR e nas línguas românicas vizinhas. Para qualquer caractere fora da tabela, o passo seguinte
-//! de `normalize_text` (mantém só `[a-z0-9]`) já reduz a espaço — igual ao TS, cujo regex
-//! `[^a-z0-9\s]` também descarta sobrevivente não-ASCII.
+//! Acentos caem via [`strip_diacritics`] (NFD, `memory::text`), igual ao `normalize('NFD')` do TS.
 
 use std::collections::HashSet;
+use crate::modules::memory::text::strip_diacritics;
 
 // ============================================================================================
 // Normalização e similaridade de texto — port de `repetition/similarity.ts`.
 // ============================================================================================
-
-/// Cobre os acentos que aparecem em pt-BR (e línguas românicas vizinhas). Ver a divergência no
-/// cabeçalho do módulo.
-fn strip_diacritics(text: &str) -> String {
-    text.chars()
-        .map(|ch| match ch {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'Á' | 'À' | 'Â' | 'Ã' | 'Ä' | 'Å' => 'A',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'É' | 'È' | 'Ê' | 'Ë' => 'E',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'Í' | 'Ì' | 'Î' | 'Ï' => 'I',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
-            'Ó' | 'Ò' | 'Ô' | 'Õ' | 'Ö' => 'O',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'Ú' | 'Ù' | 'Û' | 'Ü' => 'U',
-            'ç' => 'c',
-            'Ç' => 'C',
-            'ñ' => 'n',
-            'Ñ' => 'N',
-            'ý' | 'ÿ' => 'y',
-            'Ý' => 'Y',
-            other => other,
-        })
-        .collect()
-}
 
 /// = `normalizeText` em `similarity.ts`: acento fora, minúsculo, só `[a-z0-9\s]`, espaço colapsado.
 fn normalize_text(text: &str) -> String {

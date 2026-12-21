@@ -5,7 +5,7 @@
  * `specs/11-quality-gates.md` é a fonte do que cada um protege e de por que ele existe.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { dirname, join, posix, relative, resolve, sep } from 'node:path'
 
 export const REPO_ROOT = resolve(import.meta.dirname, '..', '..')
 
@@ -96,6 +96,39 @@ export function read(relPath: string): string {
 export const isSource = (rel: string): boolean => /\.(ts|tsx|mts|mjs)$/.test(rel) && !rel.endsWith('.d.ts')
 
 export const isTest = (rel: string): boolean => rel.includes('/__tests__/') || /\.(test|spec)\.[cm]?tsx?$/.test(rel)
+
+// Convenção de exportação dos pacotes (`"./*": "./src/*.ts"`); o import nu (`@mika/sdk-ui`) cai no
+// entrypoint do pacote (`src/index.ts|tsx`), que é como o renderer o consome.
+const PACKAGE_IMPORT = /^@mika\/([a-z-]+)(?:\/(.+))?$/
+
+function packagePath(spec: string): string | null {
+  const match = PACKAGE_IMPORT.exec(spec)
+  if (match === null) return null
+  return match[2] === undefined ? `packages/${match[1]}/src/index` : `packages/${match[1]}/src/${match[2]}`
+}
+
+function resolveImport(fromFile: string, spec: string): string | null {
+  const base = spec.startsWith('.') ? posix.normalize(posix.join(dirname(fromFile), spec)) : packagePath(spec)
+  if (base === null) return null
+  for (const candidate of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`, base]) {
+    if (exists(candidate) && isSource(candidate)) return candidate
+  }
+  return null
+}
+
+/** Arquivos importados estaticamente por fonte de produção e por teste (`dead-ui`, `dormant-modules`). */
+export function importedBy(files: string[]): { production: Set<string>; test: Set<string> } {
+  const production = new Set<string>()
+  const test = new Set<string>()
+  for (const file of files) {
+    const target = isTest(file) ? test : production
+    for (const match of read(file).matchAll(/(?:from|import)\s*\(?\s*['"]((?:\.|@mika\/)[^'"]+)['"]/g)) {
+      const resolved = resolveImport(file, match[1])
+      if (resolved !== null) target.add(resolved)
+    }
+  }
+  return { production, test }
+}
 
 /**
  * Todo campo declarado em `apps/desktop/src-tauri/src/config/schemas/*.rs` — `${namespace}.${key}`

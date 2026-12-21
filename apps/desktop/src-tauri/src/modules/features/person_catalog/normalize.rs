@@ -1,36 +1,8 @@
 //! Normalização de nomes — porte de
 //! `apps/desktop/src/features/person-catalog/services/person-normalize.ts` e
 //! `services/person-name-quality.ts::isLikelyPersonName`.
-//!
-//! `strip_diacritics` é uma cópia privada da MESMA tabela fixa que `modules/memory/text.rs` e
-//! `modules/brain/guards.rs` já usam — `mod text` de `modules/memory` é privado (`mod`, não `pub
-//! mod`) e este módulo não pode alcançá-lo sem editar `modules/memory/mod.rs`, fora do meu
-//! diretório. Cobre acentos latinos comuns (pt-BR e vizinhos); a divergência aceita com o original
-//! (`text.normalize('NFD').replace(/\p{Diacritic}/gu, '')`, que cobre QUALQUER script) já está
-//! documentada nas outras duas cópias.
-pub(super) fn strip_diacritics(text: &str) -> String {
-    text.chars()
-        .map(|ch| match ch {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'Á' | 'À' | 'Â' | 'Ã' | 'Ä' | 'Å' => 'A',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'É' | 'È' | 'Ê' | 'Ë' => 'E',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'Í' | 'Ì' | 'Î' | 'Ï' => 'I',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
-            'Ó' | 'Ò' | 'Ô' | 'Õ' | 'Ö' => 'O',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'Ú' | 'Ù' | 'Û' | 'Ü' => 'U',
-            'ç' => 'c',
-            'Ç' => 'C',
-            'ñ' => 'n',
-            'Ñ' => 'N',
-            'ý' | 'ÿ' => 'y',
-            'Ý' => 'Y',
-            other => other,
-        })
-        .collect()
-}
+
+use crate::modules::memory::text::strip_diacritics;
 
 /// Porte de `catalogKey` — chave de identidade para `aliasMap`/`blocked` (mantém pontuação, só o
 /// acento cai).
