@@ -96,6 +96,15 @@ export function DoneStep({
       </div>
       <h2 className="mt-2 text-xl font-semibold tracking-tight text-text-main md:text-2xl">{copy.title}</h2>
       <p className="mt-1 text-xs leading-relaxed text-text-muted">{copy.description}</p>
+      {/* Skipping the brain step must not end on a "ready" screen that never says chat won't answer. */}
+      {!llmConfigured && (
+        <div role="status" className="mt-3 rounded-2xl border border-warn-rim bg-warn-soft p-3 text-caption text-warn">
+          <p className="font-semibold">
+            {copy.brainLabel}: {copy.brainPendingValue}
+          </p>
+          <p className="mt-0.5 leading-relaxed">{copy.brainPendingDescription}</p>
+        </div>
+      )}
 
       <AssetPreparationProgress
         copy={assetsCopy}
