@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createMicStateGuard } from '../lib/mic-state-guard'
+import { rendererLog } from '../lib/renderer-logger'
 import type { getElectronApi } from '../lib/shell-api'
 
 type ElectronApi = ReturnType<typeof getElectronApi>
@@ -37,9 +38,12 @@ export function useShellMic({ eAPI, voiceConfigLoaded, sttEnabled, inputMode }: 
 
   useEffect(() => {
     if (!micEnabled) return
-    void eAPI.shell.system?.preventSleep?.(true)
+    // Keep-awake is best effort: without an OS inhibitor (Linux with no system D-Bus/logind) it rejects.
+    const preventSleep = (enabled: boolean) =>
+      eAPI.shell.system?.preventSleep?.(enabled)?.catch((e) => rendererLog.warn('[Mic] keep-awake unavailable:', e))
+    void preventSleep(true)
     return () => {
-      void eAPI.shell.system?.preventSleep?.(false)
+      void preventSleep(false)
     }
   }, [eAPI.shell.system, micEnabled])
 
