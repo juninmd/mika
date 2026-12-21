@@ -31,6 +31,9 @@ test('tela cheia: interruptor de Configurações e F11 comandam a janela real e 
   await clickDockButton(main, 'Configurações')
   const settings = await settingsPromise
   await settings.waitForLoadState('domcontentloaded')
+  // The window-mode card lives on Sistema > Resumo since the settings were regrouped.
+  await settings.getByRole('navigation', { name: /configura/i }).getByRole('button', { name: 'Sistema', exact: true }).click()
+  await settings.locator('[role="tablist"]').getByRole('tab', { name: 'Resumo', exact: true }).first().click()
 
   const toggle = settings.getByRole('switch', { name: /Tela cheia/i })
   await toggle.scrollIntoViewIfNeeded()

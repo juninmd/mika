@@ -22,6 +22,9 @@ export const API_CALL_ARGS: Record<string, unknown[]> = {
   'runtime.resetPrompt': [{ namespace: 'homologacao', key: 'inexistente' }],
   'shell.window.setIgnoreMouseEvents': [false],
   'shell.window.moveBy': [0, 0],
+  'shell.window.setMiniMode': [false],
+  'runtime.integrations': [{ action: 'get' }],
+  'runtime.getProviderBilling': ['ollama'],
 
   'shell.system.preventSleep': [false],
   'shell.pluginRpc': [{ pluginId: 'mika.mood', method: 'mood_get', args: {} }],
@@ -58,4 +61,24 @@ export const API_UNSAFE: string[] = [
   'runtime.pullLlmModel',
   'runtime.testCredential',
   'runtime.wizardReact',
+  // Native file picker: blocks until a person picks a file, so the call never settles headless.
+  'shell.system.importAvatarModel',
+  'shell.system.importCharacterCard',
+  // Open the OS file manager, like revealPath.
+  'runtime.openSkillsDir',
+  'runtime.openUserThemesDir',
+  // Need a real pending state or model: a skill suggestion, the Smart Turn weights, the vision LLM.
+  'runtime.saveSkillSuggestion',
+  'runtime.classifyTurnEnd',
+  'runtime.askAboutScreen',
+  // ACP goes through direct Tauri commands, not `mika_invoke`; the E2E host only routes `mika_invoke`.
+  'runtime.probeAcpAgent',
+  'runtime.listAcpSessions',
+  'runtime.createAcpSession',
+  'runtime.resumeAcpSession',
+  'runtime.promptAcpSession',
+  'runtime.setAcpSessionConfig',
+  'runtime.cancelAcpSession',
+  'runtime.closeAcpSession',
+  'runtime.resolveAcpPermission',
 ]

@@ -43,23 +43,30 @@ test('painel de memória: ver, buscar, editar e apagar; modo passageiro só deix
   await settings.getByLabel('Buscar configurações').fill('Memória')
   await settings.keyboard.press('Enter')
 
+  // The same fact also shows in the memory map and the weekly review (which has its own edit button):
+  // assert on the facts card, the one holding the facts filter.
+  const factsCard = settings
+    .locator('div.bg-surface-raise', { has: settings.getByLabel('Filtrar os fatos já exibidos') })
+    .last()
+  const factRow = (fact: string) => factsCard.getByRole('button', { name: `Editar fato: ${fact}`, exact: true })
+
   // Ver
-  await expect(settings.getByText('gosta de café expresso')).toBeVisible({ timeout: 15_000 })
-  await expect(settings.getByText('trabalha com Rust')).toBeVisible()
+  await expect(factRow('gosta de café expresso')).toBeVisible({ timeout: 15_000 })
+  await expect(factRow('trabalha com Rust')).toBeVisible()
 
   // Buscar
   const filter = settings.getByLabel('Filtrar os fatos já exibidos')
   await filter.fill('hades')
-  await expect(settings.getByText('joga Hades no fim de semana')).toBeVisible()
-  await expect(settings.getByText('gosta de café expresso')).toHaveCount(0)
+  await expect(factRow('joga Hades no fim de semana')).toBeVisible()
+  await expect(factRow('gosta de café expresso')).toHaveCount(0)
   await filter.fill('')
 
   // Editar
-  await settings.getByRole('button', { name: 'Editar fato: gosta de café expresso' }).click()
+  await factRow('gosta de café expresso').click()
   const editField = settings.getByLabel('Editar fato', { exact: true })
   await editField.fill('gosta de café coado')
   await settings.getByRole('button', { name: 'Salvar fato' }).click()
-  await expect(settings.getByText('gosta de café coado')).toBeVisible()
+  await expect(factRow('gosta de café coado')).toBeVisible()
   await expect.poll(() => storedFacts(page)).toContain('gosta de café coado')
   expect(await storedFacts(page)).not.toContain('gosta de café expresso')
   await settings.screenshot({ path: artifactPath('memory-panel-edited.png') })
@@ -67,7 +74,7 @@ test('painel de memória: ver, buscar, editar e apagar; modo passageiro só deix
   // Apagar
   await settings.getByRole('button', { name: 'Apagar fato: trabalha com Rust', exact: true }).click()
   await settings.getByRole('button', { name: 'Apagar: Apagar fato: trabalha com Rust' }).click()
-  await expect(settings.getByText('trabalha com Rust')).toHaveCount(0)
+  await expect(factRow('trabalha com Rust')).toHaveCount(0)
   await expect.poll(() => storedFacts(page)).not.toContain('trabalha com Rust')
 
   // Modo passageiro: aviso visível, gravar/editar travados na UI e no backend, apagar segue liberado.
