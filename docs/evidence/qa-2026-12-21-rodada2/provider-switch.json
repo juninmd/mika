@@ -1,0 +1,7 @@
+{
+  "backgroundProvider": "google",
+  "backgroundModel": "",
+  "visionProvider": "openrouter",
+  "visionModel": "",
+  "proactiveCommentaryChance": 0.4
+}
