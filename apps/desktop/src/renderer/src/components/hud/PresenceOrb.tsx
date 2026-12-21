@@ -284,6 +284,8 @@ export const PresenceOrb = memo(function PresenceOrb({
         style={{ left: HUD_MARGIN - anchor.x }}
       >
         {labelSide === 'below' && <StatusWord side="below" tone={presence.tone} text={status} visible={showLabel} />}
+        {/* Above the flyout: opening it on focus/hover must not push the chip out from under the pointer. */}
+        <div className="pointer-events-auto empty:hidden">{pinned}</div>
         {showDetails && (
           <section
             aria-label={t('shell.hud.telemetryAriaLabel')}
@@ -293,7 +295,6 @@ export const PresenceOrb = memo(function PresenceOrb({
           </section>
         )}
         <PassengerChip />
-        <div className="pointer-events-auto empty:hidden">{pinned}</div>
       </div>
     </div>
   )
