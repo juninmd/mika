@@ -13,13 +13,16 @@ describe('settings sub-tab bar', () => {
   })
   afterEach(cleanup)
 
-  it.each(MIKA_NAV_SECTIONS.map((section) => [section.id, section] as const))('every %s tab has an icon', (_id, section) => {
-    const declarations = section.tabIds.map((tabId) => ({ tabId, tabLabel: `tab ${tabId}` }))
-    render(<SubTabBar activeTabId={null} declarations={declarations} section={section} onSelectTab={() => {}} />)
-    const withoutIcon = screen
-      .getAllByRole('tab')
-      .filter((tab) => !tab.querySelector('svg'))
-      .map((tab) => tab.textContent)
-    expect(withoutIcon).toEqual([])
-  })
+  it.each(MIKA_NAV_SECTIONS.map((section) => [section.id, section] as const))(
+    'every %s tab has an icon',
+    (_id, section) => {
+      const declarations = section.tabIds.map((tabId) => ({ tabId, tabLabel: `tab ${tabId}` }))
+      render(<SubTabBar activeTabId={null} declarations={declarations} section={section} onSelectTab={() => {}} />)
+      const withoutIcon = screen
+        .getAllByRole('tab')
+        .filter((tab) => !tab.querySelector('svg'))
+        .map((tab) => tab.textContent)
+      expect(withoutIcon).toEqual([])
+    },
+  )
 })
