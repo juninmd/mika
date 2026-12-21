@@ -1,0 +1,19 @@
+{
+  "order": [
+    "initial",
+    "flipped",
+    "restored"
+  ],
+  "states": {
+    "llm.suggestNextPrompt": [
+      false,
+      true,
+      false
+    ],
+    "llm.skillLearning": [
+      true,
+      false,
+      true
+    ]
+  }
+}

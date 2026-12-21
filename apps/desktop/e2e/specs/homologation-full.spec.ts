@@ -133,7 +133,7 @@ test.describe('Homologação 100% — Web Interfaces', () => {
     const wizardPage = await winPromise
     await wizardPage.waitForLoadState('domcontentloaded')
 
-    await expect(wizardPage.getByText('Onboarding da Mika')).toBeVisible({ timeout: 5000 })
+    await expect(wizardPage.getByText('Escolha seu idioma')).toBeVisible({ timeout: 5000 })
     await wizardPage.screenshot({ path: shotPath('wizard-language-step'), fullPage: true })
     await wizardPage.close()
   })

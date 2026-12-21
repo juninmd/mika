@@ -61,8 +61,10 @@ export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, on
 
   useLayoutEffect(() => {
     if (!anchor || !menuRef.current) return
-    const rect = menuRef.current.getBoundingClientRect()
-    setCoords(clampToViewport(anchor, rect.width || MENU_WIDTH, rect.height || estimateMenuHeight(items)))
+    // Layout size, not getBoundingClientRect: the menu-pop entry animation starts at scale(0.94), so the
+    // transformed box under-measured the width and the menu spilled ~14 px past the right edge.
+    const { offsetWidth, offsetHeight } = menuRef.current
+    setCoords(clampToViewport(anchor, offsetWidth || MENU_WIDTH, offsetHeight || estimateMenuHeight(items)))
   }, [anchor, items])
 
   useEffect(() => {

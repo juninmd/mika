@@ -130,7 +130,7 @@ test.describe('Homologação Extras — Missing Interfaces', () => {
     )
     const wizard = await winPromise
     await wizard.waitForLoadState('domcontentloaded')
-    await expect(wizard.getByText('Onboarding da Mika')).toBeVisible({ timeout: 10_000 })
+    await expect(wizard.getByText('Escolha seu idioma')).toBeVisible({ timeout: 10_000 })
 
     const next = (name = 'Continuar') => wizard.getByRole('button', { name, exact: true }).click()
 

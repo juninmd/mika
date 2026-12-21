@@ -64,7 +64,7 @@ test.describe('Homologação — Capture ALL Surfaces', () => {
     )
     const wizardPage = await winPromise
     await wizardPage.waitForLoadState('domcontentloaded')
-    await expect(wizardPage.getByText('Onboarding da Mika')).toBeVisible({ timeout: 10_000 })
+    await expect(wizardPage.getByText('Escolha seu idioma')).toBeVisible({ timeout: 10_000 })
 
     for (const step of WIZARD_STEPS) {
       await expect(wizardPage.getByText(step.marker)).toBeVisible()

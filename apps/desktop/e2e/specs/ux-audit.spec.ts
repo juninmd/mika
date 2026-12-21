@@ -139,7 +139,7 @@ test.describe(`UX audit capture (${PHASE})`, () => {
         (window as unknown as BridgeWindow).electronAPI!.runtime.saveSetting('setup.wizardCompleted', false),
       )
     })
-    await expect(wizard.getByText('Onboarding da Mika')).toBeVisible({ timeout: 10_000 })
+    await expect(wizard.getByText('Escolha seu idioma')).toBeVisible({ timeout: 10_000 })
 
     const steps = [
       { shot: 'wizard-01-language', marker: 'Etapa 1 de 8', next: 'Continuar' },

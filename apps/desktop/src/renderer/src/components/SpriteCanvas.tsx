@@ -25,8 +25,11 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   const imgRef = useRef<HTMLImageElement>(null)
   const engineRef = useRef<SpriteEngine | null>(null)
   const prevActionRef = useRef<string | null>(null)
-  const [loadError, setLoadError] = useState(false)
-  const [loaded, setLoaded] = useState(false)
+  // Keyed by path so a skin swap resets both flags without re-creating the engine.
+  const [loadedPath, setLoadedPath] = useState<string | null>(null)
+  const [failedPath, setFailedPath] = useState<string | null>(null)
+  const loaded = loadedPath === modelPath
+  const loadError = failedPath === modelPath
   const { t } = useI18n()
   const wind = useAvatarWind()
 
@@ -38,8 +41,6 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   useEffect(() => {
     const engine = new SpriteEngine()
     engineRef.current = engine
-    setLoaded(false)
-    setLoadError(false)
     let raf = 0
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
@@ -62,7 +63,7 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
       engine.dispose()
       engineRef.current = null
     }
-  }, [modelPath])
+  }, [])
 
   const headOnlyRef = useRef(headOnly)
   headOnlyRef.current = headOnly
@@ -95,8 +96,8 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
           src={modelPath}
           alt=""
           draggable={false}
-          onLoad={() => setLoaded(true)}
-          onError={() => setLoadError(true)}
+          onLoad={() => setLoadedPath(modelPath)}
+          onError={() => setFailedPath(modelPath)}
           onPointerDown={(e) => {
             const bounds = e.currentTarget.getBoundingClientRect()
             if (!bounds.width || !bounds.height) return

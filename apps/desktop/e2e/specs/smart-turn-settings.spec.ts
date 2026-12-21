@@ -56,7 +56,7 @@ test('Smart Turn toggle is opt-in and persists voice.smartTurnEnabled', async ({
     await expect.poll(() => readConfigPath(settings, CONFIG_PATH)).toBe(true)
 
     // O card de calibração inteiro, com o toggle ligado — o artefato visual da mudança.
-    const card = toggle.locator('xpath=ancestor::div[contains(@class,"bg-glass")][1]')
+    const card = toggle.locator('xpath=ancestor::div[contains(@class,"bg-surface-raise")][1]')
     await card.scrollIntoViewIfNeeded()
     await card.screenshot({ path: artifactPath('smart-turn-settings.png') })
 

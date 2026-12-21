@@ -214,7 +214,8 @@ test.describe('Jornada do usuário — todas as features numa sessão só', () =
       await flipSwitch(settings, 'Catálogo de Pessoas')
       await expect(settings.getByText(/Desligado|Inativo/).first()).toBeVisible()
       await flipSwitch(settings, 'Catálogo de Pessoas')
-      await expect(settings.getByText('Ativo').first()).toBeVisible()
+      // The module header pill reads "Ligado" since the settings heroes were unified.
+      await expect(settings.getByText('Ligado', { exact: true }).first()).toBeVisible()
       await snapTop(settings, shot('05-settings-person-catalog'))
 
       await navigateSettingsTab(settings, 'Privacidade')

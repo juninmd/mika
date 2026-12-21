@@ -215,7 +215,7 @@ test.describe('Homologação Completa de UI — Componentes e Telas', () => {
     })
 
     await wizardWin.waitForLoadState('domcontentloaded')
-    await expect(wizardWin.getByText(/Onboarding da Mika/i)).toBeVisible({ timeout: 10_000 })
+    await expect(wizardWin.getByText('Escolha seu idioma')).toBeVisible({ timeout: 10_000 })
 
     // Valida dimensões da janela do Wizard (980x720 conforme especificação)
     const bounds = await wizardWin.evaluate(() => ({

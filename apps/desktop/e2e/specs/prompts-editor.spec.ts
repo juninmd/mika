@@ -83,7 +83,7 @@ test('editor de prompts lista tudo sem contaminação, edita aninhado, persiste 
   await settings.screenshot({ path: join(__dirname, '../screenshots/prompts-editor-list.png') })
 
   await nestedCard.click()
-  const expandedCard = settings.locator('div.rounded-xl', { has: settings.locator('textarea') }).last()
+  const expandedCard = settings.locator('div.rounded-lg', { has: settings.locator('textarea') }).last()
   await expect(expandedCard).toHaveClass(/col-span-full/)
 
   const textarea = settings.locator('textarea').first()
