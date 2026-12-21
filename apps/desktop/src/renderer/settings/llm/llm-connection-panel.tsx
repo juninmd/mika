@@ -108,6 +108,9 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
     'llm.openaiCompatibleModel': openaiCompatibleModel,
     'llm.unslothModel': unslothModel,
     'llm.systemPrompt': systemPrompt,
+    // Without these two the toggles read `undefined`, stayed frozen and every click saved the same value.
+    'llm.suggestNextPrompt': configBool(rawCfg, 'llm.suggestNextPrompt'),
+    'llm.skillLearning': configBool(rawCfg, 'llm.skillLearning', true),
   }
 
   // O que o modelo escolhido aceita, pela mesma fonte do turno: esconde e limita os controles.
