@@ -3,8 +3,7 @@
  * "parecendo" ligada, mas nada monta). Consumidor só em teste não conta. `*.module.ts` e
  * entrypoints puros (main.tsx, pacote "main"/"exports") escapam por convenção, não import estático.
  */
-import { dirname, posix } from 'node:path'
-import { exists, isSource, isTest, read, report, type Violation, walk } from './lib.mts'
+import { importedBy, isSource, isTest, report, type Violation, walk } from './lib.mts'
 
 const ROOTS = ['apps/desktop/src/renderer/src', 'apps/desktop/src/features', 'packages/sdk-ui/src']
 
@@ -33,35 +32,7 @@ const targets = ROOTS.flatMap((root) =>
   walk(root, (rel) => isSource(rel) && !isTest(rel) && !isModuleManifest(rel)),
 ).filter(inScope)
 
-const PACKAGE_IMPORT = /^@mika\/([a-z-]+)\/(.+)$/
-
-function packagePath(spec: string): string | null {
-  const match = PACKAGE_IMPORT.exec(spec)
-  return match === null ? null : `packages/${match[1]}/src/${match[2]}`
-}
-
-function resolveImport(fromFile: string, spec: string): string | null {
-  const base = spec.startsWith('.') ? posix.normalize(posix.join(dirname(fromFile), spec)) : packagePath(spec)
-  if (base === null) return null
-
-  for (const candidate of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`, base]) {
-    if (exists(candidate) && isSource(candidate)) return candidate
-  }
-  return null
-}
-
-const importedByProduction = new Set<string>()
-const importedByTest = new Set<string>()
-
-for (const file of all) {
-  const source = read(file)
-  const target = isTest(file) ? importedByTest : importedByProduction
-
-  for (const match of source.matchAll(/(?:from|import)\s*\(?\s*['"]((?:\.|@mika\/)[^'"]+)['"]/g)) {
-    const resolved = resolveImport(file, match[1])
-    if (resolved !== null) target.add(resolved)
-  }
-}
+const { production: importedByProduction, test: importedByTest } = importedBy(all)
 
 const violations: Violation[] = []
 
