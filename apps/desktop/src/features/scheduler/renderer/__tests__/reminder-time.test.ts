@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDue, minutesUntilTomorrowAt9, quickWhenArgs, toHhMm } from '../reminder-time'
+import { editWhenArgs, formatDue, minutesUntilTomorrowAt9, quickWhenArgs, toHhMm } from '../reminder-time'
 
 const t = (key: string) =>
   ({ 'settings.scheduler.due.today': 'hoje', 'settings.scheduler.due.tomorrow': 'amanhã' })[key] ?? key
@@ -30,5 +30,24 @@ describe('reminder due label', () => {
 
   it('edits start from the reminder local HH:mm', () => {
     expect(toHhMm(new Date(2026, 8, 28, 7, 5).getTime())).toBe('07:05')
+  })
+})
+
+// `atTime` alone means "the next HH:mm": editing the title of a reminder set for 25/12 moved it to today.
+describe('editing a reminder keeps its day', () => {
+  const now = new Date(2026, 11, 21, 12, 0)
+  const dueAt = new Date(2026, 11, 25, 18, 30).getTime()
+
+  it('same time: stays on 25/12 18:30', () => {
+    expect(editWhenArgs('18:30', dueAt, now)).toEqual({ amount: (4 * 24 + 6) * 60 + 30, unit: 'minutes' })
+  })
+
+  it('new time: moves within the same day', () => {
+    expect(editWhenArgs('09:00', dueAt, now)).toEqual({ amount: (3 * 24 + 21) * 60, unit: 'minutes' })
+  })
+
+  it('a day that already passed at the new time falls back to the next HH:mm', () => {
+    const todayAt13 = new Date(2026, 11, 21, 13, 0).getTime()
+    expect(editWhenArgs('08:00', todayAt13, now)).toEqual({ atTime: '08:00' })
   })
 })

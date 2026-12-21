@@ -26,6 +26,29 @@ export function quickWhenArgs(id: QuickWhen['id'], now: Date): { amount: number;
   return { amount: minutesUntilTomorrowAt9(now), unit: 'minutes' }
 }
 
+/** Edit args that keep the reminder's day: `atTime` alone would land on the next HH:mm, not on its date. */
+export function editWhenArgs(
+  atTime: string,
+  dueAt: number,
+  now: Date,
+): { amount: number; unit: 'minutes' } | { atTime: string } {
+  const [hours, minutes] = atTime.split(':').map(Number)
+  const target = new Date(dueAt)
+  target.setHours(hours ?? 0, minutes ?? 0, 0, 0)
+  const amount = Math.ceil((target.getTime() - now.getTime()) / 60_000)
+  return amount > 0 ? { amount, unit: 'minutes' } : { atTime }
+}
+
+/** The `when` the form sends: a quick chip, the edited reminder's own day, or the next HH:mm. */
+export function formWhenArgs(
+  form: { quick: QuickWhen['id'] | null; atTime: string; recurrence: string; editDueAt?: number },
+  now: Date,
+) {
+  if (form.quick) return quickWhenArgs(form.quick, now)
+  if (form.editDueAt !== undefined && form.recurrence === 'once') return editWhenArgs(form.atTime, form.editDueAt, now)
+  return { atTime: form.atTime }
+}
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** `HH:mm` of an epoch in local time — what the form's time field expects when editing. */

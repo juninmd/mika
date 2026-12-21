@@ -31,6 +31,8 @@ pub fn delete_memory(store: &MemoryStore, id: &str) -> Result<bool, String> {
     let Some(tier) = locate_tier(store, id)? else { return Ok(false) };
     store.del(&key(tier, id))?;
     store.z_rem(&index_key(tier), id)?;
+    // Same reason as `clear`: the RAM caches hold the TEXT of what the user just erased.
+    super::embedding::clear_caches();
     Ok(true)
 }
 
@@ -60,6 +62,9 @@ fn sweep_mentions(store: &MemoryStore, terms: &[String], delete: bool) -> Result
             }
             matched += 1;
         }
+    }
+    if delete && matched > 0 {
+        super::embedding::clear_caches();
     }
     Ok(matched)
 }
@@ -224,6 +229,22 @@ mod tests {
         let kv = MemoryStore::open_in_memory().unwrap();
         clear(&kv).unwrap();
         assert!(!crate::modules::memory::episodic::embedding::cache_has_for_test("texto apagado"), "o cache em RAM guardava o texto e o vetor do que o usuário mandou apagar");
+    }
+
+    #[test]
+    fn forgetting_a_person_or_one_memory_also_drops_the_cached_vectors() {
+        use crate::modules::memory::episodic::embedding::{cache_has_for_test, cache_put_for_test};
+        let kv = MemoryStore::open_in_memory().unwrap();
+        write_store(&kv, &write_cfg(), true, "Bruna mora em Recife", None, None).unwrap();
+        cache_put_for_test("Bruna mora em Recife", vec![1.0]);
+        assert_eq!(forget_mentions(&kv, &["Bruna".to_string()]).unwrap(), 1);
+        assert!(!cache_has_for_test("Bruna mora em Recife"), "forget left the forgotten text in the RAM cache");
+
+        write_store(&kv, &write_cfg(), true, "senha do wifi anotada", None, None).unwrap();
+        cache_put_for_test("senha do wifi anotada", vec![1.0]);
+        let id = get_all(&kv, &cfg()).unwrap()[0].id.clone();
+        assert!(delete_memory(&kv, &id).unwrap());
+        assert!(!cache_has_for_test("senha do wifi anotada"), "delete left the erased text in the RAM cache");
     }
 
     #[test]

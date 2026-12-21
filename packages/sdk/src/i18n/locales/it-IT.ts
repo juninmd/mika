@@ -281,6 +281,7 @@ export const itIT: TranslationDict = {
     'Avvia una conversazione con me ora, all’improvviso. Usa quello che sai su di me e cosa sta succedendo sul mio PC. Una o due frasi.',
   'shell.menu.history': 'Cronologia chat',
   'shell.menu.micOn': 'Attiva microfono',
+  'shell.menu.micOff': 'Disattiva microfono',
   'shell.menu.pinOn': 'Fissa in alto',
   'shell.menu.pinOff': 'Sblocca dall’alto',
   'shell.menu.mic': 'Microfono',

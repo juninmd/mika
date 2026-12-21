@@ -196,6 +196,18 @@ describe('WIZARD_STEPS', () => {
 })
 
 describe('readWizardRestore', () => {
+  // Reopening the wizard showed Ollama + its default model, and "Continuar" overwrote llm.provider.
+  it('restores the saved provider and the model saved under that provider key', () => {
+    const restored = readWizardRestore({ llm: { provider: 'google', googleModel: 'gemini-3.8-flash', model: 'old' } })
+    expect(restored.llm).toEqual({ provider: 'google', model: 'gemini-3.8-flash' })
+    // Fresh install: schema defaults only, so the wizard keeps its own default model.
+    expect(readWizardRestore({ llm: { provider: 'ollama', ollamaModel: '', model: 'x' } }).llm).toEqual({
+      provider: 'ollama',
+      model: '',
+    })
+    expect(readWizardRestore({ llm: { provider: 'nope' } }).llm).toBeUndefined()
+  })
+
   it('restaura mic/tela do que já está salvo, em vez de sempre começar desligado', () => {
     const restored = readWizardRestore({
       voice: { sttEnabled: true },

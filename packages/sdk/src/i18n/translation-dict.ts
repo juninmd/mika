@@ -296,6 +296,7 @@ export type TranslationDict = {
   'shell.menu.topicPrompt': string
   'shell.menu.history': string
   'shell.menu.micOn': string
+  'shell.menu.micOff': string
   'shell.menu.mic': string
   'shell.menu.pin': string
   'shell.menu.miniMode': string

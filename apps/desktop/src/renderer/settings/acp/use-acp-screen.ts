@@ -119,6 +119,7 @@ export function useAcpScreen() {
       perform(async () => {
         const meta = await runtime().closeAcpSession(session.id)
         upsertSession(meta)
+        useAcpStore.getState().dropSessionPermissions(session.id)
         if (useAcpStore.getState().activeSessionId === session.id) selectSession(null)
       }),
     [perform, upsertSession, selectSession],
@@ -129,6 +130,7 @@ export function useAcpScreen() {
     return perform(async () => {
       await runtime().cancelAcpSession(activeSession.id)
       upsertSession({ ...activeSession, status: 'cancelling' })
+      useAcpStore.getState().dropSessionPermissions(activeSession.id)
     })
   }, [activeSession, perform, upsertSession])
 

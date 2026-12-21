@@ -263,4 +263,27 @@ describe('Coding Agents (ACP) screen', () => {
     fireEvent.click(cancel)
     await waitFor(() => expect(runtime.cancelAcpSession).toHaveBeenCalledWith('s1'))
   })
+
+  // The backend auto-answers a pending permission as cancelled when its session is cancelled; the
+  // dialog stayed open and its buttons answered a request that no longer existed.
+  it('drops the pending permission of a session that is cancelled', async () => {
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [{ ...session, status: 'running' }] })
+    runtime.cancelAcpSession.mockResolvedValue({ ...session, status: 'cancelling' })
+    render(<AcpPanel />)
+    const sessionItem = await screen.findByTestId('acp-session-s1')
+    fireEvent.click(within(sessionItem).getAllByRole('button')[0] as HTMLElement)
+    act(() => {
+      useAcpStore.getState().enqueuePermission({
+        requestId: 'p1',
+        sessionId: 's1',
+        title: 'Write file',
+        options: [{ optionId: 'allow', name: 'Allow', kind: 'allow_once' }],
+        createdAt: 1,
+      })
+    })
+    expect(useAcpStore.getState().pendingPermissions).toHaveLength(1)
+    fireEvent.click(await screen.findByTestId('acp-cancel-session'))
+    await waitFor(() => expect(runtime.cancelAcpSession).toHaveBeenCalledWith('s1'))
+    await waitFor(() => expect(useAcpStore.getState().pendingPermissions).toHaveLength(0))
+  })
 })

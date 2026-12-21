@@ -282,6 +282,7 @@ export const frFR: TranslationDict = {
     'Lance une conversation avec moi maintenant. Utilise ce que tu sais sur moi et ce qui se passe sur mon PC. Une ou deux phrases.',
   'shell.menu.history': 'Historique de chat',
   'shell.menu.micOn': 'Activer le micro',
+  'shell.menu.micOff': 'Couper le micro',
   'shell.menu.pinOn': 'Épingler en haut',
   'shell.menu.pinOff': 'Détacher du haut',
   'shell.menu.mic': 'Microphone',

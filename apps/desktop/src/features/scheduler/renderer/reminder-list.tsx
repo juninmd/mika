@@ -158,6 +158,7 @@ export function ReminderList({
                       atTime: toHhMm(reminder.dueAt),
                       recurrence: reminder.recurrence,
                       editId: reminder.id,
+                      dueAt: reminder.dueAt,
                     })
                   }
                   aria-label={`${t('settings.scheduler.edit.button')}: ${reminder.subject}`}

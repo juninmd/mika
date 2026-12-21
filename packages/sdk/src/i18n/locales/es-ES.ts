@@ -280,6 +280,7 @@ export const esES: TranslationDict = {
     'Inicia una conversación conmigo ahora de la nada. Usa lo que sabes sobre mí y lo que pasa en mi PC. Una o dos frases.',
   'shell.menu.history': 'Historial de chat',
   'shell.menu.micOn': 'Activar micrófono',
+  'shell.menu.micOff': 'Desactivar micrófono',
   'shell.menu.pinOn': 'Fijar arriba',
   'shell.menu.pinOff': 'Desfijar de arriba',
   'shell.menu.mic': 'Micrófono',

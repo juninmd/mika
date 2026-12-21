@@ -67,7 +67,7 @@ pub async fn deliver(store: &crate::config::store::ConfigStore, hook: &Webhook, 
         .body(body)
         .send()
         .await
-        .map_err(|e| format!("webhook inacessível: {e}"))?;
+        .map_err(|e| format!("webhook inacessível: {}", e.without_url()))?;
     if response.status().is_success() {
         Ok(())
     } else {
@@ -121,6 +121,18 @@ mod tests {
         let sig = signature(&hook, "msg_p5jXN8AQM9LWM0D4loKWxJek", 1614265330, r#"{"test": 2432232314}"#).unwrap();
         assert_eq!(sig, "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=");
         assert!(signature("whsec_???", "a", 1, "b").is_err());
+    }
+
+    /// The URL often carries a token (Discord, Slack); a transport error must not echo it into the log.
+    #[tokio::test]
+    async fn a_delivery_error_does_not_leak_the_webhook_url() {
+        let dir = std::env::temp_dir().join(format!("mika-webhook-url-leak-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = crate::config::store::ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+        let hook = Webhook { url: "http://127.0.0.1:9/hooks/tok-SECRET".into(), secret: new_secret(), ..Default::default() };
+        let error = deliver(&store, &hook, "test", &json!({})).await.unwrap_err();
+        assert!(!error.contains("tok-SECRET") && !error.contains("127.0.0.1"), "{error}");
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

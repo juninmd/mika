@@ -36,11 +36,18 @@ describe('modelParamLimits', () => {
     }
     const limits = modelParamLimits('google', flash)
     expect(limits).toMatchObject({
-      maxTokensMax: 65536,
+      maxTokensMax: 32768,
       contextMax: 1048576,
       showThinkingBudget: true,
       thinkingBudgetMax: 24576,
     })
+  })
+
+  // Gemini Flash reports 65536, but the config schema (`llm.maxTokens`, 256..32768) rejects any save
+  // above 32768: a slider past that point only offered a value that fails to save.
+  it('never offers more output tokens than the config schema accepts', () => {
+    expect(modelParamLimits('google', { ...UNKNOWN, maxOutputTokens: 65536 }).maxTokensMax).toBe(32768)
+    expect(modelParamLimits('google', { ...UNKNOWN, maxOutputTokens: 8192 }).maxTokensMax).toBe(8192)
   })
 
   // Ollama/llama.cpp só ligam ou desligam o raciocínio; o turno nunca envia orçamento a eles.
