@@ -8,7 +8,7 @@
 //! - [`cadence`] — o contador "só a cada 5º turno" (`ReflectionCadence`).
 //! - [`prompts`] — monta o PEDIDO: o recorte da conversa e o carregamento dos dois prompts
 //!   (`reflection-system`, `reflection-subconscious`, via
-//!   [`crate::modules::brain::prompt_loader`], compartilhado com `post_turn::facts`).
+//!   [`crate::modules::chat::load_prompt_no_handle`], o loader único de prompts).
 //! - [`parsing`] — o que fazer com a RESPOSTA do modelo: interpretar o JSON (via
 //!   [`crate::modules::brain::response_json`], compartilhado), aceitar ou descartar.
 //! - [`goals`] — porte mínimo de `GoalsService.addGoal`, só o lado de ESCRITA (ver seção abaixo).
@@ -100,7 +100,7 @@ pub async fn run_reflection(
     if !crate::modules::memory::memory_recording_allowed(store) {
         return ReflectionOutcome::MemoryDisabled;
     }
-    let request = match prepare_reflection_step(app, cadence, user, assistant) {
+    let request = match prepare_reflection_step(cadence, user, assistant) {
         ReflectionStep::NotDue => return ReflectionOutcome::NotDue,
         ReflectionStep::PromptUnavailable(error) => return ReflectionOutcome::PromptUnavailable(error),
         ReflectionStep::Ready(request) => request,

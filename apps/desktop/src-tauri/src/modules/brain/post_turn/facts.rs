@@ -21,7 +21,8 @@ use crate::config::store::ConfigStore;
 use crate::modules::memory::MemoryStore;
 use crate::modules::memory::social::{resolve_self_subject, AddFactInput, SocialMemoryService, USER_SUBJECT};
 
-use super::super::{prompt_loader::load_prompt, response_json::extract_json_object, turn};
+use super::super::{response_json::extract_json_object, turn};
+use crate::modules::chat::load_prompt_no_handle;
 use super::social_ingest::ingest_social_message;
 
 /// = `EXTRACTION_CONTENT_LIMIT` (`brain/engine/constants.ts`).
@@ -111,12 +112,12 @@ fn build_extraction_prompt(user: &str, assistant: &str) -> String {
 /// cada lado do turno, os ÚLTIMOS 800 caracteres), chama o modelo via `call_llm` (ver cabeçalho — injetável para teste) e
 /// interpreta a resposta. Nunca propaga erro do modelo: uma extração falha vira lista vazia, igual
 /// ao `catch` do TS (`log.warn` + `EMPTY_RESULT`).
-async fn extract_facts<F, Fut>(app: &AppHandle, user: &str, assistant: &str, call_llm: F) -> Vec<FactItem>
+async fn extract_facts<F, Fut>(user: &str, assistant: &str, call_llm: F) -> Vec<FactItem>
 where
     F: FnOnce(String, String) -> Fut,
     Fut: Future<Output = Result<String, String>>,
 {
-    let system_prompt = match load_prompt(app, PROMPT_KEY, &HashMap::new()) {
+    let system_prompt = match load_prompt_no_handle("brain", PROMPT_KEY, &HashMap::new()) {
         Ok(prompt) => prompt,
         Err(error) => {
             log::warn!("extração de fatos: prompt indisponível: {error}");
@@ -164,7 +165,7 @@ pub async fn run(app: &AppHandle, store: &ConfigStore, user: &str, assistant: &s
     let social_text = user.to_string();
     let _ = tauri::async_runtime::spawn_blocking(move || ingest_social_message(mem_store, recording_allowed, &social_text, now_ms)).await;
 
-    let facts = extract_facts(app, user, assistant, |system_prompt, user_prompt| async move {
+    let facts = extract_facts(user, assistant, |system_prompt, user_prompt| async move {
         let (_handle, signal) = turn::TurnAbortHandle::new();
         turn::run_turn_llm_raw(store, Some(&system_prompt), &user_prompt, signal, &turn::NullObserver).await.map(|result| result.text).map_err(|error| error.to_string())
     })
@@ -263,10 +264,21 @@ mod tests {
     }
 
     // --- extract_facts (closure injetada) --------------------------------------------------------
-    // `extract_facts` chama `load_prompt`, que precisa de `AppHandle` — sem forjar um Tauri de
-    // verdade (mesma limitação documentada em `reflection/prompts.rs`), a cobertura de
-    // `call_llm`/parsing fica em `parse_facts_json` (acima) e no comportamento de `run` observado
-    // pelos testes de `post_turn::pipeline`.
+    /// The model must receive the real `fact-extraction.md` as system prompt, and its JSON must
+    /// come back parsed; a failing model degrades to no facts instead of an error.
+    #[tokio::test]
+    async fn extract_facts_sends_the_real_prompt_and_parses_the_reply() {
+        let facts = extract_facts("moro em Recife", "legal!", |system, user| async move {
+            assert!(!system.trim().is_empty());
+            assert!(user.contains("moro em Recife"));
+            Ok(r#"{"facts": [{"content": "mora em Recife", "confidence": 0.9, "subject": "user"}]}"#.to_string())
+        })
+        .await;
+        assert_eq!(facts.iter().map(|f| f.content.as_str()).collect::<Vec<_>>(), vec!["mora em Recife"]);
+
+        let none = extract_facts("oi", "olá", |_, _| async { Err("offline".to_string()) }).await;
+        assert!(none.is_empty());
+    }
 
     // --- correção pt-BR ponta a ponta (item 5 do brief) ------------------------------------------
 

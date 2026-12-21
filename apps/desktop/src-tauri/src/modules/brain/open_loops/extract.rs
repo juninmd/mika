@@ -5,7 +5,8 @@ use serde::Deserialize;
 use tauri::AppHandle;
 
 use crate::config::store::ConfigStore;
-use crate::modules::brain::{prompt_loader::load_prompt, response_json::extract_json_object, turn};
+use crate::modules::brain::{response_json::extract_json_object, turn};
+use crate::modules::chat::load_prompt_no_handle;
 
 const PROMPT_KEY: &str = "open-loops";
 const CONFIDENCE_THRESHOLD: f64 = 0.8;
@@ -46,7 +47,7 @@ pub async fn run(app: &AppHandle, config: &ConfigStore, user: &str, assistant: &
         return;
     }
     let Ok(store) = crate::modules::memory::memory_store(app) else { return };
-    let system = match load_prompt(app, PROMPT_KEY, &Default::default()) {
+    let system = match load_prompt_no_handle("brain", PROMPT_KEY, &Default::default()) {
         Ok(prompt) => prompt,
         Err(error) => return log::warn!("open_loops: prompt indisponível: {error}"),
     };

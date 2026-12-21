@@ -12,7 +12,8 @@ use tauri::AppHandle;
 
 use crate::config::store::ConfigStore;
 
-use super::super::{prompt_loader::load_prompt_namespaced, turn};
+use super::super::turn;
+use crate::modules::chat::load_prompt_no_handle;
 
 /// = `CONSOLIDATION_THRESHOLD` (`pipeline.ts`): só tenta consolidar quando o tier curto já passou
 /// disso — `consolidateOld` internamente ainda exige um lote CHEIO (`batch_size`) para agir.
@@ -63,7 +64,7 @@ pub(super) async fn maybe_consolidate(app: &AppHandle, store: &ConfigStore) {
     }
 
     let language = crate::config::locale::app_language(store);
-    let system_prompt = match load_prompt_namespaced(app, CONSOLIDATION_PROMPT_NAMESPACE, CONSOLIDATION_PROMPT_KEY, &std::collections::HashMap::from([("language".to_string(), language)])) {
+    let system_prompt = match load_prompt_no_handle(CONSOLIDATION_PROMPT_NAMESPACE, CONSOLIDATION_PROMPT_KEY, &std::collections::HashMap::from([("language".to_string(), language)])) {
         Ok(prompt) => prompt,
         Err(error) => {
             log::warn!("post_turn::consolidation: prompt indisponível: {error}");

@@ -1,13 +1,10 @@
 //! Monta o PEDIDO de reflexão: o recorte da conversa e a amarração com a cadência. O carregamento
-//! dos `.md` em si mora em [`crate::modules::brain::prompt_loader`], compartilhado com
-//! [`super::super::post_turn::facts`] (ambos os prompts vivem no mesmo namespace `brain`).
+//! dos `.md` usa o loader único [`crate::modules::chat::load_prompt_no_handle`] (namespace `brain`).
 
 use std::collections::HashMap;
 
-use tauri::AppHandle;
-
 use super::cadence::ReflectionCadence;
-use super::super::prompt_loader::load_prompt;
+use crate::modules::chat::load_prompt_no_handle;
 
 const CONVERSATION_SNIPPET_CHARS: usize = 400;
 const PROMPT_SYSTEM_KEY: &str = "reflection-system";
@@ -46,7 +43,6 @@ pub enum ReflectionStep {
 /// prompts (`reflection-subconscious` com `conversationText`, `reflection-system` sem variáveis —
 /// mesma ordem de `maybeRun`, que monta o prompt do usuário antes de resolver o modelo).
 pub fn prepare_reflection_step(
-    app: &AppHandle,
     cadence: &mut ReflectionCadence,
     user: &str,
     assistant: &str,
@@ -58,11 +54,11 @@ pub fn prepare_reflection_step(
     let mut vars = HashMap::new();
     vars.insert("conversationText".to_string(), build_conversation_text(user, assistant));
 
-    let user_prompt = match load_prompt(app, PROMPT_USER_KEY, &vars) {
+    let user_prompt = match load_prompt_no_handle("brain", PROMPT_USER_KEY, &vars) {
         Ok(prompt) => prompt,
         Err(error) => return ReflectionStep::PromptUnavailable(error),
     };
-    let system_prompt = match load_prompt(app, PROMPT_SYSTEM_KEY, &HashMap::new()) {
+    let system_prompt = match load_prompt_no_handle("brain", PROMPT_SYSTEM_KEY, &HashMap::new()) {
         Ok(prompt) => prompt,
         Err(error) => return ReflectionStep::PromptUnavailable(error),
     };
@@ -106,9 +102,18 @@ mod tests {
         assert_eq!(user_part.chars().count(), CONVERSATION_SNIPPET_CHARS);
     }
 
-    // `prepare_reflection_step` precisa de `AppHandle` (via `load_prompt`), que não dá para forjar
-    // num teste de unidade sem subir o Tauri — mesma limitação que `modules/memory.rs::memory_store`
-    // documenta para `AppHandle`. O gate de cadência já é coberto sem `AppHandle` por `cadence.rs`;
-    // o carregamento de prompt em si (`load_prompt_in`) é coberto sem `AppHandle` em
-    // `crate::modules::brain::prompt_loader`.
+    /// The 5th turn must reach the model with the real `.md` prompts and the conversation inlined.
+    #[test]
+    fn prepare_reflection_step_loads_both_real_prompts_on_the_fifth_turn() {
+        let mut cadence = ReflectionCadence::new();
+        for _ in 0..4 {
+            assert!(matches!(prepare_reflection_step(&mut cadence, "oi", "olá"), ReflectionStep::NotDue));
+        }
+        let ReflectionStep::Ready(request) = prepare_reflection_step(&mut cadence, "zelda é bom?", "demais!") else {
+            panic!("o 5º turno deveria montar o pedido com os prompts reais");
+        };
+        assert!(request.user_prompt.contains("User: zelda é bom?\nMika: demais!"));
+        assert!(!request.user_prompt.contains("{{conversationText}}"));
+        assert!(!request.system_prompt.trim().is_empty());
+    }
 }
