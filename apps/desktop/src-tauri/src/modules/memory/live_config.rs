@@ -41,8 +41,11 @@ fn f64_or(config: &ConfigStore, path: &str, fallback: f64) -> f64 {
     config.get(path).and_then(|v| v.as_f64()).unwrap_or(fallback)
 }
 
+/// `memory.episodicListLimit` schema max: `open` merges config.json unvalidated, so the read enforces it.
+const EPISODIC_LIST_LIMIT_MAX: i64 = 5000;
+
 pub(super) fn list_limit_from(config: &ConfigStore) -> i64 {
-    config.get("memory.episodicListLimit").and_then(|v| v.as_i64()).filter(|&n| n != 0).unwrap_or(EPISODIC_LIST_LIMIT_DEFAULT)
+    config.get("memory.episodicListLimit").and_then(|v| v.as_i64()).filter(|n| (1..=EPISODIC_LIST_LIMIT_MAX).contains(n)).unwrap_or(EPISODIC_LIST_LIMIT_DEFAULT)
 }
 
 pub(super) fn scoring_from(config: &ConfigStore) -> EpisodicScoringConfig {
@@ -121,12 +124,24 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// The schema range is enforced only on `set`; a hand-edited config.json must not turn into `LIMIT -1`.
+    #[test]
+    fn a_hand_edited_out_of_range_list_limit_falls_back_to_the_default() {
+        for bad in [-1, 0, 999_999] {
+            let (_, dir) = store();
+            std::fs::write(dir.join("config.json"), format!(r#"{{"memory":{{"episodicListLimit":{bad}}}}}"#)).unwrap();
+            let config = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+            assert_eq!(list_limit_from(&config), EPISODIC_LIST_LIMIT_DEFAULT, "{bad}");
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+
     #[test]
     fn defaults_hold_when_a_value_is_missing_or_zero() {
         let (config, dir) = store();
         let embedding = embedding_from(&config);
         assert_eq!((embedding.base_url.as_str(), embedding.dimensions), ("http://localhost:11434", 0));
-        assert_eq!(list_limit_from(&config), config.get("memory.episodicListLimit").and_then(|v| v.as_i64()).filter(|&n| n != 0).unwrap_or(500));
+        assert_eq!(list_limit_from(&config), 500);
         let _ = std::fs::remove_dir_all(dir);
     }
 }
