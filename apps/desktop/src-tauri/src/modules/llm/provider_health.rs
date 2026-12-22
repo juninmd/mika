@@ -64,6 +64,16 @@ pub struct HealthEntry {
 }
 
 impl HealthEntry {
+    /// Só lê: não consome a meia-abertura de [`is_blocked`].
+    pub fn is_disabled(&self) -> bool {
+        self.state == "disabled"
+    }
+
+    /// O motivo da última falha, redigido ao gravar.
+    pub fn reason(&self) -> Option<&str> {
+        self.reason.as_deref()
+    }
+
     /// `pub`: `chat::send::handle_chat_send` precisa do payload exato para emitir
     /// `llm:provider-health` ao renderer depois de [`record_failure`]/[`reset`].
     pub fn to_json(&self) -> Value {
@@ -184,7 +194,8 @@ pub fn record_failure_for_surface(provider: &str, model: &str, reason: &str, sta
         config_fingerprint: None,
     });
     entry.failure_count += 1;
-    entry.reason = Some(reason.to_string());
+    // Shown in the banner and the chat, and a raw Gemini URL carries `?key=<secret>`.
+    entry.reason = Some(crate::modules::system::log_redact::redact(reason));
     entry.status_code = status_code;
     entry.since_ms = now_ms();
     // Sticky: uma vez fatal, continua fatal mesmo que uma falha posterior (ex.: rede caiu enquanto
@@ -250,6 +261,26 @@ pub fn release_if_reconfigured(provider: &str, model: &str, fingerprint: u64) ->
     changed
 }
 
+/// Credenciais e endereços de provedor (`apiKeys.*`, ver `llm/feature_fields.rs`). Trocar qualquer um
+/// deles é uma configuração nova, então uma falha registrada com a antiga não deve mais travar o par.
+const CREDENTIAL_PATHS: [&str; 8] = [
+    "apiKeys.googleAI",
+    "apiKeys.openrouter",
+    "apiKeys.ollamaBaseUrl",
+    "apiKeys.ollamaApiKey",
+    "apiKeys.openaiCompatibleBaseUrl",
+    "apiKeys.openaiCompatibleApiKey",
+    "apiKeys.unslothBaseUrl",
+    "apiKeys.unslothApiKey",
+];
+
+/// Impressão digital das credenciais atuais, lida do store (decifrada) só para hashear.
+pub fn credential_fingerprint(store: &crate::config::store::ConfigStore) -> u64 {
+    fingerprint_of(CREDENTIAL_PATHS.iter().map(|path| {
+        store.get(path).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default()
+    }))
+}
+
 /// Impressão digital de uma configuração de credenciais. Hash só em memória de processo: o segredo
 /// em si nunca fica no registro nem em log.
 pub fn fingerprint_of<I: IntoIterator<Item = String>>(values: I) -> u64 {
@@ -313,6 +344,15 @@ mod tests {
     fn only_the_openrouter_data_policy_404_is_a_policy_mismatch() {
         assert!(is_data_policy_mismatch("Invalid status code 404 Not Found: No endpoints found matching your data policy (Zero data retention)"));
         assert!(!is_data_policy_mismatch("Invalid status code 404 Not Found: model not found"));
+    }
+
+    /// Vision recorded the raw error, and the banner shows whatever was recorded.
+    #[test]
+    fn the_recorded_reason_never_carries_the_key_from_the_request_url() {
+        let (provider, model) = unique_key("redacted");
+        let raw = "error sending request for url (https://generativelanguage.googleapis.com/v1beta/m?key=SEGREDO123)";
+        let entry = record_failure_for_surface(&provider, &model, raw, None, "vision");
+        assert!(!entry.reason().unwrap().contains("SEGREDO123"));
     }
 
     #[test]

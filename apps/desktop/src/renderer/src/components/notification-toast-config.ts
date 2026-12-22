@@ -20,11 +20,18 @@ export const KIND_CONFIG: Record<NotificationKind, { text: string; label: keyof 
   },
 }
 
-export const DISMISS_DURATION_S: Record<NotificationKind, number> = {
+const MIN_DURATION_S: Record<NotificationKind, number> = {
   info: 3,
   success: 2.5,
   warning: 4.5,
   error: 6,
+}
+
+const READING_CHARS_PER_S = 15
+
+/** A long warning stays long enough to be read, not only as long as its kind. */
+export function toastDurationS(kind: NotificationKind, message: string): number {
+  return Math.max(MIN_DURATION_S[kind], message.length / READING_CHARS_PER_S)
 }
 
 export const PROGRESS_KEYFRAMES =

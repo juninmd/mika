@@ -86,8 +86,17 @@ Ollama também falhar, o erro devolvido é o do provedor ORIGINAL (não o do Oll
 do provedor configurado é gravada em `provider_health` mesmo quando o failover TEM sucesso
 (`TurnResult::served_by_failover`) — sem isso, o registro de saúde "esqueceria" que o par configurado
 está quebrado só porque o usuário recebeu uma resposta (ver [03](03-resilience.md)). Não portado:
-failover para visão/embeddings, e failover encadeado entre os 3 provedores remotos (só remoto→ollama,
-nunca remoto→remoto).
+failover para visão/embeddings. A cadeia é o reserva escolhido (`llm.fallbackProvider`), se houver, e
+por fim o Ollama (`model_route::fallbacks`).
+
+**MUST**: com o par configurado já travado pelo latch, o turno vai DIRETO para a cadeia de reserva
+(`brain::turn::run_turn_failover`), sem requisição ao provedor travado e sem novo strike. Só quando não
+há reserva (o configurado é o próprio Ollama) ou ela também cai a resposta é "Provedor desativado".
+Tarefas de fundo e subagentes seguem a mesma regra (`model_route::around_outage`). A família `Chat` das
+fachadas raw nunca é desviada: é por ela que o botão "Validar" testa o provedor escolhido.
+
+**MUST**: resposta da reserva nunca é silenciosa. `chat-send` devolve `notice` (`chat::failover::notice`),
+que diz qual provedor caiu, se foi a **chave** recusada e quem respondeu; a UI mostra uma vez por queda.
 
 ## Cloud ou local é escolha do usuário, não do código
 

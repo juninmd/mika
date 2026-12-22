@@ -1,0 +1,121 @@
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
+use rig_core::message::{ToolFunction, ToolName};
+use serde_json::json;
+
+use super::super::TurnAbortHandle;
+use super::*;
+use crate::modules::tools::{registry, ApprovalDecision, ApprovalHandler, ApprovalRequest, ApprovalScope, ToolDefinition, ToolHandler};
+
+#[derive(Default)]
+struct Events(Mutex<Vec<TurnEvent>>);
+
+impl TurnObserver for Events {
+    fn emit(&self, event: TurnEvent) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+/// Counts the calls that finished; `delay` keeps one in flight long enough to be stopped.
+struct Slow {
+    finished: Arc<AtomicUsize>,
+    delay: Duration,
+}
+
+#[async_trait]
+impl ToolHandler for Slow {
+    async fn call(&self, _args: Value) -> Result<Value, String> {
+        tokio::time::sleep(self.delay).await;
+        self.finished.fetch_add(1, Ordering::SeqCst);
+        Ok(json!({ "success": true }))
+    }
+}
+
+const STOPPED_TOOL: &str = "erases_test_step";
+
+/// The registry is shared by the whole test process: approves only this file's tool, and denies the
+/// rest exactly like a registry without a handler does.
+struct ApprovesOnlyTheStoppedTool;
+
+#[async_trait]
+impl ApprovalHandler for ApprovesOnlyTheStoppedTool {
+    async fn decide(&self, request: ApprovalRequest) -> Result<ApprovalDecision, String> {
+        Ok(ApprovalDecision { approved: request.tool_name == STOPPED_TOOL, scope: ApprovalScope::Once })
+    }
+}
+
+fn definition(name: &str) -> ToolDefinition {
+    ToolDefinition { name: name.into(), description: None, input_schema: json!({ "type": "object" }), plugin_id: "test".into(), requires_window: false }
+}
+
+fn call(id: usize, name: &str) -> ToolCall {
+    ToolCall::from_wire(format!("t{id}"), ToolFunction::new(ToolName::new(name).unwrap(), json!({ "n": id })))
+}
+
+async fn run_step(calls: &[ToolCall], name: &str, abort: &TurnAbortSignal, events: &Events) -> Result<ToolStep, TurnError> {
+    run(calls, &[name.to_string()], &mut LazyCatalog::new(vec![]), abort, events, &mut HashMap::new(), Duration::from_secs(5)).await
+}
+
+/// `maxToolSteps` caps rounds, not calls: a small model asking for 40 tools in ONE round ran all 40.
+/// The excess never runs, and each skipped call still gets an answer (providers reject a call
+/// without a result) that is not counted as the tool being broken.
+#[tokio::test]
+async fn a_round_runs_at_most_the_cap_and_answers_the_calls_it_skipped() {
+    let name = "flood_test_step";
+    let finished = Arc::new(AtomicUsize::new(0));
+    registry().register(definition(name), Arc::new(Slow { finished: Arc::clone(&finished), delay: Duration::ZERO }));
+    let calls: Vec<ToolCall> = (0..40).map(|id| call(id, name)).collect();
+    let (_handle, signal) = TurnAbortHandle::new();
+    let events = Events::default();
+
+    let step = run_step(&calls, name, &signal, &events).await.unwrap();
+
+    assert_eq!(finished.load(Ordering::SeqCst), 8);
+    assert_eq!((step.calls.len(), step.results.len(), step.executed.len()), (40, 40, 8));
+    let shown = events.0.lock().unwrap().iter().filter(|event| matches!(event, TurnEvent::ToolCallStarted { .. })).count();
+    assert_eq!(shown, 8, "a skipped call is not shown as something she did");
+    assert!(!failure_tracker::failure_tracker().is_blocked(name));
+}
+
+async fn stop_midway(name: &'static str) -> Value {
+    let (handle, signal) = TurnAbortHandle::new();
+    let events = Events::default();
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        handle.abort();
+    });
+    let outcome = run_step(&[call(1, name)], name, &signal, &events).await;
+    assert!(matches!(outcome, Err(TurnError::Aborted)));
+    let events = events.0.into_inner().unwrap();
+    events
+        .into_iter()
+        .find_map(|event| match event {
+            TurnEvent::ToolCallFinished { ok: false, result, .. } => Some(result),
+            _ => None,
+        })
+        .expect("the stopped call is reported")
+}
+
+/// Stopping does not interrupt an approved destructive action, yet it was reported as "cancelled":
+/// the user believed nothing had been erased.
+#[tokio::test]
+async fn stopping_says_when_the_action_was_not_interrupted() {
+    registry().set_approval_handler(Arc::new(ApprovesOnlyTheStoppedTool));
+    let finished = Arc::new(AtomicUsize::new(0));
+    let handler = || Arc::new(Slow { finished: Arc::clone(&finished), delay: Duration::from_millis(200) });
+    registry().register_destructive(definition(STOPPED_TOOL), handler());
+
+    let result = stop_midway(STOPPED_TOOL).await;
+    assert_eq!(result["stillRunning"], json!(true), "{result}");
+    assert_ne!(result["error"], json!("cancelled"), "{result}");
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert_eq!(finished.load(Ordering::SeqCst), 1, "the action really went on after the stop");
+
+    registry().register(definition("reads_test_step"), handler());
+    let result = stop_midway("reads_test_step").await;
+    assert_eq!(result, json!({ "success": false, "error": "cancelled" }));
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert_eq!(finished.load(Ordering::SeqCst), 1, "a plain read is really dropped");
+}

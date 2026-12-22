@@ -16,6 +16,14 @@ import { appendAssistantMessage, isFailedTurn, toShortErrorMessage } from './she
 type ElectronApi = ReturnType<typeof getElectronApi>
 type NotifyFn = (type: 'info' | 'success' | 'warning' | 'error', message: string, title?: string) => void
 
+type SendResponse = {
+  content?: string
+  id?: string
+  role?: string
+  crisisRegion?: CrisisRegion
+  notice?: string
+}
+
 type Params = {
   eAPI: ElectronApi
   messages: AppMessage[]
@@ -48,9 +56,13 @@ export function useShellMessaging({
   const flushHeldSpeechRef = useRef<(() => void) | null>(null)
   const [speechHeld, setSpeechHeld] = useState(false)
 
+  // One warning per outage: the same notice rides every reply until the configured provider is back.
+  const shownNoticeRef = useRef<string | undefined>(undefined)
   const handleSendResponse = useCallback(
-    (response: { content?: string; id?: string; role?: string; crisisRegion?: CrisisRegion }) => {
+    (response: SendResponse) => {
       if (response.crisisRegion) useChatStore.getState().setCrisisRegion(response.crisisRegion)
+      if (response.notice && response.notice !== shownNoticeRef.current) addNotification('warning', response.notice)
+      shownNoticeRef.current = response.notice
       const responseContent = stripActionTags(response.content ?? '')
       if (responseContent) {
         setBubble(responseContent, true)
@@ -64,7 +76,7 @@ export function useShellMessaging({
       }
       scheduleExpressionReset(() => setExpression('neutral'), 4000)
     },
-    [setBubble, setMessages, setAppStatus, setExpression, scheduleExpressionReset],
+    [setBubble, setMessages, setAppStatus, setExpression, scheduleExpressionReset, addNotification],
   )
 
   const handleSendError = useCallback(

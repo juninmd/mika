@@ -184,7 +184,7 @@ export const MessageBubble = memo(function MessageBubble({
         <div className={`text-[13px] leading-relaxed whitespace-pre-wrap ${meta.textClass}`}>
           <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
         </div>
-        {isAssistant && message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
+        {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
         <div
           className="mt-2 text-caption tabular-nums tracking-tight text-text-muted/80 font-medium"
           title={new Date(message.timestamp).toLocaleString(locale)}

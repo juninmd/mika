@@ -52,15 +52,13 @@ pub fn count_mentions(store: &MemoryStore, terms: &[String]) -> Result<usize, St
 fn sweep_mentions(store: &MemoryStore, terms: &[String], delete: bool) -> Result<usize, String> {
     let mut matched = 0usize;
     for tier in [MemoryTier::Short, MemoryTier::Long] {
-        for entry in load_tier(store, tier, None)? {
-            if !terms.iter().any(|term| mentions_name(&entry.content, term)) {
-                continue;
-            }
-            if delete {
-                store.del(&key(tier, &entry.id))?;
-                store.z_rem(&index_key(tier), &entry.id)?;
-            }
-            matched += 1;
+        let (index, prefix) = (index_key(tier), key(tier, ""));
+        let mut ids = store.z_members_field(&index, &prefix, "content")?;
+        ids.retain(|(_, content)| terms.iter().any(|term| mentions_name(content, term)));
+        matched += ids.len();
+        if delete && !ids.is_empty() {
+            let ids: Vec<String> = ids.into_iter().map(|(id, _)| id).collect();
+            store.z_del_members(&index, &prefix, &ids)?;
         }
     }
     if delete && matched > 0 {

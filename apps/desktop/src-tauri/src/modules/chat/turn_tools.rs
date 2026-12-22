@@ -14,6 +14,8 @@ use super::history::ChatMessage;
 use crate::modules::brain::turn::TurnEvent;
 
 pub(super) const TOOL_ROLE: &str = "tool";
+/// The request of a turn that acted but never replied: shown to the user, never sent to the model.
+pub(super) const UNANSWERED_ROLE: &str = "user-unanswered";
 const SUMMARY_MAX_CHARS: usize = 160;
 const MAX_TOOLS_PER_TURN: usize = 12;
 const SUMMARY_KEYS: [&str; 6] = ["summary", "message", "text", "content", "result", "error"];
@@ -31,8 +33,19 @@ impl TurnTools {
         }
         let Ok(mut tools) = self.0.lock() else { return };
         if tools.len() < MAX_TOOLS_PER_TURN {
-            tools.push(json!({ "name": name, "action": action, "ok": ok, "summary": summarize(result), "durationMs": duration_ms }));
+            let mut row = json!({ "name": name, "action": action, "ok": ok, "summary": summarize(result), "durationMs": duration_ms });
+            if is_still_running(result) {
+                row["stillRunning"] = json!(true);
+                row["summary"] = json!("");
+            }
+            tools.push(row);
         }
+    }
+
+    /// Whether something happened that a turn WITHOUT a reply (stopped, failed) must still leave in the
+    /// history: a tool that worked, or one that stopping did not interrupt.
+    pub(super) fn left_a_mark(&self) -> bool {
+        self.0.lock().is_ok_and(|tools| tools.iter().any(|tool| tool["ok"] == true || tool["stillRunning"] == true))
     }
 
     /// Uma `ChatMessage` por tool, com o mesmo instante: entram entre a pergunta e a resposta.
@@ -40,6 +53,11 @@ impl TurnTools {
         let tools = self.0.into_inner().unwrap_or_default();
         tools.into_iter().map(|tool| ChatMessage { id: id(), role: TOOL_ROLE.into(), content: tool.to_string(), timestamp_ms }).collect()
     }
+}
+
+/// `brain::turn::tool_step`: the user stopped the turn, but this action was not interrupted.
+fn is_still_running(result: &Value) -> bool {
+    result.get("stillRunning").and_then(Value::as_bool).unwrap_or(false)
 }
 
 /// Primeiro texto útil do resultado (campos comuns das tools), senão o JSON compacto; cortado e redigido.
@@ -96,6 +114,25 @@ mod tests {
     fn opening_the_tool_catalog_is_not_shown_as_something_she_did() {
         let rows = collected(&[finished("tool_catalog", json!({ "loaded": ["steam"] })), finished("steam", json!({ "message": "3 jogos" }))]);
         assert_eq!(rows.iter().map(|r| r["name"].as_str().unwrap()).collect::<Vec<_>>(), vec!["steam"]);
+    }
+
+    /// A turn stopped midway used to leave nothing in the history, even with the erase still going.
+    #[test]
+    fn only_a_turn_that_did_something_leaves_a_mark_without_a_reply() {
+        let failed = |result: Value| TurnEvent::ToolCallFinished { name: "memory_console".into(), action: None, ok: false, result, duration_ms: 1 };
+        let left_a_mark = |event: TurnEvent| {
+            let tools = TurnTools::default();
+            tools.observe(&event);
+            tools.left_a_mark()
+        };
+        assert!(!TurnTools::default().left_a_mark());
+        assert!(!left_a_mark(failed(json!({ "success": false, "error": "cancelled" }))));
+        assert!(left_a_mark(finished("reminder", json!({ "id": 1 }))));
+
+        let still_running = failed(json!({ "success": false, "stillRunning": true }));
+        assert!(left_a_mark(still_running.clone()));
+        let row = &collected(&[still_running])[0];
+        assert_eq!((&row["stillRunning"], &row["ok"], &row["summary"]), (&json!(true), &json!(false), &json!("")));
     }
 
     #[test]

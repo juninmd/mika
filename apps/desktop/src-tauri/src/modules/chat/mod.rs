@@ -60,6 +60,7 @@ mod assistant_bridge;
 mod chat_db;
 mod chat_recap;
 mod chat_write;
+mod failover;
 mod history;
 mod history_store;
 mod persona_composer;

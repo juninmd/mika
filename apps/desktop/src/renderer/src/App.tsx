@@ -245,7 +245,12 @@ export const App = memo(function App() {
               />
             </div>
 
-            <NotificationContainer notifications={notifications} onDismiss={dismiss} anchor={hudLayout.toasts} />
+            <NotificationContainer
+              notifications={notifications}
+              onDismiss={dismiss}
+              anchor={hudLayout.toasts}
+              covered={approvalPending !== null}
+            />
             <ProactiveThoughtBubble anchor={hudLayout.toasts} />
             <UpdatePrompt update={update} anchor={hudLayout.toasts} />
             <CommandPalette micEnabled={micEnabled} />

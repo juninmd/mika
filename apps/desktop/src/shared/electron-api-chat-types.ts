@@ -60,6 +60,8 @@ export type ChatRuntimeApi = {
     id: string
     content: string
     toolCount: number
+    /** A backup provider answered instead of the configured one: the localized warning to show. */
+    notice?: string
     /** `assistant` = she replied; `system` = the turn failed and `content` is the error message. */
     role?: string
     crisisRegion?: CrisisRegion

@@ -180,6 +180,7 @@ export const ptBR: TranslationDict = {
   'shell.history.spokenTitle': 'Falado em voz alta',
   'shell.history.toolsUsed': 'O que ela fez para responder',
   'shell.history.toolFailed': 'falhou',
+  'shell.history.toolStillRunning': 'desfecho não acompanhado',
   'shell.history.toolNoSummary': 'Sem detalhes do resultado.',
   'shell.history.liveListening': 'Ouvindo você…',
   'shell.history.viewInChat': 'Ver no chat',
@@ -3761,6 +3762,13 @@ export const ptBR: TranslationDict = {
   'shell.history.reportTooLong': 'Essa mensagem é longa demais para ser reportada (limite: {{max}} caracteres).',
   'settings.privacy.panel.clearSkipped': 'Ainda não cobertos: {{stores}}.',
   'chat.effectFailed': 'Não consegui fazer isso.',
+  'chat.failover.invalidKey':
+    'A chave de API do {{provider}} foi recusada, então respondi com o {{fallback}}. Corrija a chave em Configurações > LLM.',
+  'chat.failover.unavailable':
+    'Não consegui usar o {{provider}}, então respondi com o {{fallback}}. Confira em Configurações > LLM.',
+  'chat.stopped': 'Resposta interrompida.',
+  'shell.chat.toolStillRunning':
+    '{{tool}}: parar a resposta não cancela esta ação. Se ela já foi aprovada, ou for aprovada agora, termina em segundo plano.',
   'settings.about.aiLive': 'Conteúdo gerado por IA ao vivo',
   'shell.tray.pauseSenses': 'Pausar mic e tela',
   'shell.tray.statusPaused': 'mic e tela pausados',

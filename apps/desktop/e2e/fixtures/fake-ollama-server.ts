@@ -9,6 +9,8 @@ export interface FakeOllama {
   requests: { path: string; body: unknown }[]
   /** Atraso (ms) antes do 1º token das respostas em stream: o "pensando" de um turno real, observável. */
   setChatDelay: (ms: number) => void
+  /** `true`: the pretend cloud (Google/OpenRouter) refuses the key with a 401, like an expired credential. */
+  refuseCloudKey: (refuse: boolean) => void
   close: () => Promise<void>
 }
 
@@ -399,6 +401,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
   // A new observation takes the next template, a repeated one keeps its own: hashing collided
   // often enough that three distinct replies shared a verb and tripped the topic-saturation guard.
   let chatDelayMs = 0
+  let cloudKeyRefused = false
   const variants = new Map<string, number>()
   const variantFor = (turn: string): number => {
     const key = `${observedContent(turn) ?? turn}|${bioLine(turn) ?? ''}`
@@ -477,6 +480,12 @@ export async function startFakeOllama(): Promise<FakeOllama> {
 
       // Nuvem de mentirinha: o app aponta o Google e o OpenRouter para cá (`MIKA_E2E_CLOUD_BASE_URL`,
       // só no binário `e2e`), então o fluxo real do provedor roda sem chamar — nem cobrar — a nuvem.
+      if (cloudKeyRefused && (path.includes(':streamGenerateContent') || path === '/api/v1/chat/completions')) {
+        res.writeHead(401, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ error: { code: 401, message: 'API key not valid. Please pass a valid API key.', status: 'UNAUTHENTICATED' } }))
+        return
+      }
+
       const gemini = path.match(/^\/v1beta\/models\/([^:/]+):streamGenerateContent$/)
       if (gemini) {
         const part = (text: string, last: boolean) =>
@@ -571,6 +580,9 @@ export async function startFakeOllama(): Promise<FakeOllama> {
     requests,
     setChatDelay: (ms) => {
       chatDelayMs = ms
+    },
+    refuseCloudKey: (refuse) => {
+      cloudKeyRefused = refuse
     },
     close: () =>
       new Promise<void>((resolve) => {

@@ -149,6 +149,7 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       setAppStatus,
       setToolClearTimer,
       clearToolClearTimer,
+      addNotification,
     })
 
     const unsubChatError = eAPI.runtime.onChatError?.(({ message }) => {

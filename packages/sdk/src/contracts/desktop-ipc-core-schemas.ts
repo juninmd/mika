@@ -149,6 +149,8 @@ export const desktopChatSendResponseSchema = z.object({
   role: z.string().min(1),
   /** Set when the user's message carried a self-harm signal (`brain/crisis.rs`): the UI shows the crisis-resources card for this region. */
   crisisRegion: z.enum(CRISIS_REGIONS).optional(),
+  /** Set when a backup provider answered instead of the configured one: the localized warning to show. */
+  notice: z.string().optional(),
 })
 
 export const desktopChatHistoryResponseSchema = z.object({

@@ -180,6 +180,7 @@ export const jaJP: TranslationDict = {
   'shell.history.spokenTitle': '音声で話された',
   'shell.history.toolsUsed': '返答のために行ったこと',
   'shell.history.toolFailed': '失敗',
+  'shell.history.toolStillRunning': '結果は未追跡',
   'shell.history.toolNoSummary': '結果の詳細はありません。',
   'shell.history.liveListening': '聞き取り中…',
   'shell.history.viewInChat': 'チャットで見る',
@@ -3691,6 +3692,13 @@ export const jaJP: TranslationDict = {
   'shell.history.reportTooLong': 'このメッセージは長すぎて報告できません（上限：{{max}}文字）。',
   'settings.privacy.panel.clearSkipped': 'まだ対象外：{{stores}}。',
   'chat.effectFailed': 'それはできませんでした。',
+  'chat.failover.invalidKey':
+    '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',
+  'chat.failover.unavailable':
+    '{{provider}}を使えなかったため、{{fallback}}で答えました。「設定 > LLM」で確認してください。',
+  'chat.stopped': '返答を停止しました。',
+  'shell.chat.toolStillRunning':
+    '{{tool}}：返答を止めても、この操作は取り消されません。承認済みか、これから承認した場合は、バックグラウンドで完了します。',
   'settings.about.aiLive': 'AIがリアルタイムで生成するコンテンツ',
   'shell.tray.pauseSenses': 'マイクと画面を一時停止',
   'shell.tray.statusPaused': 'マイクと画面は一時停止中',

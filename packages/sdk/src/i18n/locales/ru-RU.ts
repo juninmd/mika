@@ -181,6 +181,7 @@ export const ruRU: TranslationDict = {
   'shell.history.spokenTitle': 'Сказано вслух',
   'shell.history.toolsUsed': 'Что она сделала для ответа',
   'shell.history.toolFailed': 'ошибка',
+  'shell.history.toolStillRunning': 'итог не отслежен',
   'shell.history.toolNoSummary': 'Нет подробностей результата.',
   'shell.history.liveListening': 'Слушаю…',
   'shell.history.viewInChat': 'Показать в чате',
@@ -3810,6 +3811,13 @@ export const ruRU: TranslationDict = {
   'shell.history.reportTooLong': 'Это сообщение слишком длинное для жалобы (максимум {{max}} символов).',
   'settings.privacy.panel.clearSkipped': 'Пока не затронуто: {{stores}}.',
   'chat.effectFailed': 'У меня не получилось это сделать.',
+  'chat.failover.invalidKey':
+    '{{provider}} отклонил API-ключ, поэтому я ответила через {{fallback}}. Исправь ключ в Настройки > LLM.',
+  'chat.failover.unavailable':
+    'Не удалось использовать {{provider}}, поэтому я ответила через {{fallback}}. Проверь в Настройки > LLM.',
+  'chat.stopped': 'Ответ остановлен.',
+  'shell.chat.toolStillRunning':
+    '{{tool}}: остановка ответа не отменяет это действие. Если оно уже одобрено или будет одобрено сейчас, оно завершится в фоне.',
   'settings.about.aiLive': 'Контент, генерируемый ИИ в реальном времени',
   'shell.tray.pauseSenses': 'Приостановить микрофон и экран',
   'shell.tray.statusPaused': 'микрофон и экран приостановлены',
