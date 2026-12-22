@@ -4,7 +4,7 @@ import { parseMatchEffectToolResult } from '../lib/match-effect'
 import { rendererLog } from '../lib/renderer-logger'
 import type { getElectronApi } from '../lib/shell-api'
 import { isForegroundToolEvent } from '../lib/tool-call-origin'
-import { getFriendlyToolLabel } from '../lib/tool-labels'
+import { finishedToolLabel, getFriendlyToolLabel } from '../lib/tool-labels'
 import { useChatStore } from '../store/useChatStore'
 import { useEffectsStore } from '../store/useEffectsStore'
 import type { useUIStore } from '../store/useUIStore'
@@ -72,11 +72,16 @@ type ToolEventDeps = {
   setAppStatus: SetAppStatus
   setToolClearTimer: (callback: () => void, ms: number) => void
   clearToolClearTimer: () => void
+  addNotification: Notify
 }
+
+/** The turn was stopped but this action was not: it goes on in the backend (`tool_step.rs`). */
+const isStillRunning = (result: unknown): boolean =>
+  (result as { stillRunning?: unknown } | null)?.stillRunning === true
 
 export function subscribeToolEvents(
   eAPI: ElectronApi,
-  { setActiveTool, setAppStatus, setToolClearTimer, clearToolClearTimer }: ToolEventDeps,
+  { setActiveTool, setAppStatus, setToolClearTimer, clearToolClearTimer, addNotification }: ToolEventDeps,
 ) {
   const unsubToolCall = eAPI.runtime.onToolCall(({ name, origin }) => {
     // Only origin: 'turn' lights the thinking HUD; background jobs (mood/fact/context) aren't visible conversation.
@@ -95,6 +100,9 @@ export function subscribeToolEvents(
     updateActiveTool({ name, success, durationMs, finishedAt })
     setToolClearTimer(() => setActiveTool(null), 1500)
     setAppStatus((s) => (s === 'acting' ? 'thinking' : s))
+    if (isStillRunning(result)) {
+      addNotification('warning', t('shell.chat.toolStillRunning', { tool: finishedToolLabel(name) }))
+    }
 
     if (name === 'play_minigame' && success) {
       eAPI.shell.pluginViews?.open({ pluginId: 'mika.gamer-companion', viewId: 'gamer-companion.mini-games' })

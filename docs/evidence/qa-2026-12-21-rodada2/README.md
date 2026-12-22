@@ -48,12 +48,12 @@ Visão depois da troca para OpenRouter: ![visão](provider-switch-vision.png)
 
 ## Sugestões (não corrigidas aqui, pedem decisão ou rodada própria)
 
-- Backend de conversa: um provedor remoto bloqueado (401) retorna antes do failover, então o Ollama local não responde até a config mudar (`chat/send.rs`).
-- Backend de conversa: parar durante uma ferramenta destrutiva diz "cancelado", mas a ação continua e o histórico fica sem a linha (`brain/turn/tool_step.rs`).
-- Backend de conversa: `maxToolSteps` limita rodadas, não chamadas por rodada; um modelo pequeno pode disparar 40 ferramentas de uma vez.
+- ✅ Backend de conversa: um provedor remoto bloqueado (401) retorna antes do failover, então o Ollama local não responde até a config mudar (`chat/send.rs`). Corrigido em [qa-2026-12-22](../qa-2026-12-22/README.md).
+- ✅ Backend de conversa: parar durante uma ferramenta destrutiva diz "cancelado", mas a ação continua e o histórico fica sem a linha (`brain/turn/tool_step.rs`). Corrigido em [qa-2026-12-22](../qa-2026-12-22/README.md).
+- ✅ Backend de conversa: `maxToolSteps` limita rodadas, não chamadas por rodada; um modelo pequeno pode disparar 40 ferramentas de uma vez. Corrigido em [qa-2026-12-22](../qa-2026-12-22/README.md).
 - Voz: o dispositivo de saída é salvo na config mas lido só do localStorage; o soltar do push-to-talk pode se perder num re-render; um mic USB desconectado cai no padrão sem aviso.
 - Onboarding: falha ao baixar voz é marcada como ok (`desktop.rs`).
 - Mika: aplicar um character card troca personalidade e instruções sem confirmação; idade e fuso aceitam qualquer valor e mostram o erro cru do Rust.
 - Integrações: não dá para apagar um segredo de env salvo de um agente ACP.
 - Pong: a raquete continua subindo se a janela perde o foco com a tecla apertada (mexe no hash de CSP do script).
-- Memória: `forget_mentions` lê a memória inteira com uma consulta por item (N+1).
+- ✅ Memória: `forget_mentions` lê a memória inteira com uma consulta por item (N+1). Corrigido em [qa-2026-12-22](../qa-2026-12-22/README.md).

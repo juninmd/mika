@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { type AppNotification, useUIStore } from '../store/useUIStore'
 import type { HudRect } from './hud/hud-layout'
-import { DISMISS_DURATION_S, KIND_CONFIG, PROGRESS_KEYFRAMES } from './notification-toast-config'
+import { KIND_CONFIG, PROGRESS_KEYFRAMES, toastDurationS } from './notification-toast-config'
 
 function XIcon() {
   return (
@@ -29,13 +29,15 @@ function XIcon() {
 interface NotificationToastProps {
   notification: AppNotification
   onDismiss: (id: string) => void
+  covered: boolean
 }
 
-function NotificationToastItem({ notification, onDismiss }: NotificationToastProps) {
+function NotificationToastItem({ notification, onDismiss, covered }: NotificationToastProps) {
   const { t } = useI18n()
   const config = KIND_CONFIG[notification.kind] ?? KIND_CONFIG.info
-  const duration = DISMISS_DURATION_S[notification.kind] ?? 4
+  const duration = toastDurationS(notification.kind, notification.message)
   const [isHovered, setIsHovered] = useState(false)
+  const isPaused = isHovered || covered
   const remainingMsRef = useRef(duration * 1000)
   const startTimestampRef = useRef(Date.now())
 
@@ -44,7 +46,7 @@ function NotificationToastItem({ notification, onDismiss }: NotificationToastPro
   }, [notification.id])
 
   useEffect(() => {
-    if (isHovered) return
+    if (isPaused) return
     startTimestampRef.current = Date.now()
     const timer = setTimeout(() => {
       onDismiss(notification.id)
@@ -55,7 +57,7 @@ function NotificationToastItem({ notification, onDismiss }: NotificationToastPro
       const elapsed = Date.now() - startTimestampRef.current
       remainingMsRef.current = Math.max(500, remainingMsRef.current - elapsed)
     }
-  }, [isHovered, notification.id, onDismiss])
+  }, [isPaused, notification.id, onDismiss])
 
   return (
     <motion.div
@@ -83,7 +85,7 @@ function NotificationToastItem({ notification, onDismiss }: NotificationToastPro
         </div>
         <p
           title={notification.message}
-          className="mt-0.5 line-clamp-2 break-words text-caption leading-snug text-text-muted [overflow-wrap:anywhere]"
+          className="mt-0.5 line-clamp-6 break-words text-caption leading-snug text-text-muted [overflow-wrap:anywhere]"
         >
           {notification.message}
         </p>
@@ -101,7 +103,7 @@ function NotificationToastItem({ notification, onDismiss }: NotificationToastPro
           className={`h-full origin-left bg-current opacity-70 ${config.text}`}
           style={{
             animation: `toast-progress ${duration}s linear forwards`,
-            animationPlayState: isHovered ? 'paused' : 'running',
+            animationPlayState: isPaused ? 'paused' : 'running',
           }}
         />
       </div>
@@ -114,6 +116,8 @@ interface NotificationContainerProps {
   onDismiss: (id: string) => void
   /** Toast column from `hud-layout`: right side, below the bubble zone, clear of her face. */
   anchor: HudRect
+  /** The approval dialog is over the toasts: they wait, or a warning would expire without ever being read. */
+  covered: boolean
 }
 
 const MAX_VISIBLE_TOASTS = 2
@@ -122,6 +126,7 @@ export const NotificationContainer = memo(function NotificationContainer({
   notifications,
   onDismiss,
   anchor,
+  covered,
 }: NotificationContainerProps) {
   const { t } = useI18n()
   if (notifications.length === 0) return null
@@ -159,7 +164,7 @@ export const NotificationContainer = memo(function NotificationContainer({
         )}
         <AnimatePresence mode="popLayout">
           {visible.map((n) => (
-            <NotificationToastItem key={n.id} notification={n} onDismiss={onDismiss} />
+            <NotificationToastItem key={n.id} notification={n} onDismiss={onDismiss} covered={covered} />
           ))}
         </AnimatePresence>
       </div>

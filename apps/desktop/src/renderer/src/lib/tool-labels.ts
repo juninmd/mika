@@ -29,3 +29,6 @@ export function getFriendlyToolLabel(toolName: string): string {
   const key = TOOL_LABEL_KEYS[toolName]
   return key ? t(key) : toolName
 }
+
+/** The labels are written for the live "working on it" status; once it ended the dots read wrong. */
+export const finishedToolLabel = (toolName: string): string => getFriendlyToolLabel(toolName).replace(/(\.\.\.|…)$/, '')

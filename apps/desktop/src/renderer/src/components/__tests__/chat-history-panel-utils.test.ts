@@ -53,3 +53,16 @@ it('does not carry tools of a failed turn over to the next reply', () => {
   ])
   expect(history[1].tools).toBeUndefined()
 })
+
+it('shows the action that went on after the user stopped the reply, marked as not interrupted', () => {
+  const erase = { name: 'memory_console', ok: false, stillRunning: true, summary: '' }
+  const history = toHistoryMessages([
+    { id: 'u', role: 'user-unanswered', content: 'Apaga tudo', timestamp: 1 },
+    { id: 't', role: 'tool', content: JSON.stringify(erase), timestamp: 2 },
+    { id: 's', role: 'system', content: 'Resposta interrompida.', timestamp: 3 },
+    { id: 'a', role: 'assistant', content: 'Oi', timestamp: 4 },
+  ])
+  expect(history[0]).toMatchObject({ role: 'user', content: 'Apaga tudo' })
+  expect(history[1].tools).toEqual([{ id: 't', ...erase }])
+  expect(history[2].tools).toBeUndefined()
+})

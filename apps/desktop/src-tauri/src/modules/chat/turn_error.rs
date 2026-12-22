@@ -22,6 +22,8 @@ const KEY_MARKERS: [&str; 5] = ["api key", "api_key", "unauthorized", "authentic
 pub(super) fn user_message(err: &TurnError, provider: &str, locale: &str) -> String {
     match err {
         TurnError::Provider(reason) | TurnError::ProviderBeforeSideEffects(reason) => provider_message(reason, provider, locale),
+        // Stopping is what the user asked for, not an internal error to be read out ("turno abortado").
+        TurnError::Aborted => t("chat.stopped", locale),
         other => redact(&other.to_string()),
     }
 }
@@ -36,14 +38,20 @@ fn provider_message(reason: &str, provider: &str, locale: &str) -> String {
     }
 }
 
+/// The provider refused the credential (as opposed to being down).
+pub(super) fn is_invalid_key(reason: &str) -> bool {
+    let lower = reason.to_lowercase();
+    matches!(extract_http_status(reason), Some(401 | 403)) || KEY_MARKERS.iter().any(|marker| lower.contains(marker))
+}
+
 fn classify(reason: &str, provider: &str) -> Option<&'static str> {
     if is_data_policy_mismatch(reason) {
         return Some("chat.error.noZdrEndpoint");
     }
-    let lower = reason.to_lowercase();
-    if matches!(extract_http_status(reason), Some(401 | 403)) || KEY_MARKERS.iter().any(|marker| lower.contains(marker)) {
+    if is_invalid_key(reason) {
         return Some("chat.error.invalidKey");
     }
+    let lower = reason.to_lowercase();
     if NETWORK_MARKERS.iter().any(|marker| lower.contains(marker)) {
         return Some(if provider == "ollama" { "chat.error.ollamaMissing" } else { "chat.error.network" });
     }
@@ -114,8 +122,10 @@ mod tests {
         assert_ne!(user_message(&provider(reason), "google", "pt-BR"), user_message(&provider(reason), "google", "en-US"));
     }
 
+    /// Stopping is the user's own choice: it reads as such, in their language, not as an internal error.
     #[test]
-    fn errors_that_are_not_from_the_provider_keep_their_own_text() {
-        assert_eq!(user_message(&TurnError::Aborted, "ollama", "en-US"), TurnError::Aborted.to_string());
+    fn a_stopped_reply_is_told_in_the_language_of_the_user() {
+        assert_eq!(user_message(&TurnError::Aborted, "ollama", "en-US"), "Reply stopped.");
+        assert_eq!(user_message(&TurnError::Aborted, "ollama", "pt-BR"), "Resposta interrompida.");
     }
 }

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 export async function waitForSettled(page: Page, selector: string): Promise<void> {
   await expect
@@ -79,4 +79,17 @@ export async function snapTop(page: Page, path: string): Promise<void> {
   })
   await waitForUiIdle(page)
   await page.screenshot({ path })
+}
+
+/** `toBeVisible` also passes for text cut by a line clamp or covered by a dialog; the user reads neither. */
+export async function expectFullyShown(text: Locator): Promise<void> {
+  await expect
+    .poll(() =>
+      text.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return { cut: el.scrollHeight > el.clientHeight + 1, covered: !el.contains(top) }
+      }),
+    )
+    .toEqual({ cut: false, covered: false })
 }

@@ -196,6 +196,8 @@ mod window_approval;
 // instala o handler real só precisa de `WindowApprovalHandler` (abaixo), que já implementa o trait
 // por baixo. `WindowApprovalHandler` é o handler real, instalado no boot — ver o parágrafo acima.
 pub use registry::{registry, ToolDefinition, ToolHandler, ToolOrigin, ToolRegistry};
+#[cfg(test)]
+pub(crate) use approval::{ApprovalDecision, ApprovalHandler, ApprovalRequest, ApprovalScope};
 // `WindowApprovalHandler` NÃO é reexportado: quem instala chama `install_approval_handler`, que
 // faz as duas metades (registro + alcance para `resolve`). Expor o construtor ao lado convidaria a
 // instalar pela metade de novo — e essa metade some sem erro nenhum, só com o clique do usuário

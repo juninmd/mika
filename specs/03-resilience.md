@@ -53,7 +53,8 @@ porque a chave passa a ser outra. Não é preciso invalidação explícita.
 **MUST**: o latch é desfeito quando muda config relevante (credencial, base URL) ou por ação
 explícita do usuário na UI.
 
-**MUST**: uma chamada bloqueada pelo latch falha **antes de qualquer I/O de rede**.
+**MUST**: uma chamada bloqueada pelo latch falha **antes de qualquer I/O de rede** para aquele par. No
+chat, quem responde então é a cadeia de reserva ([02](02-providers.md)).
 
 **[Estado real]** A chave `provider:model` sobrevive: `provider_health::HealthEntry` usa exatamente
 essa chave (`key(provider, model)`, `apps/desktop/src-tauri/src/modules/llm/provider_health.rs`), e

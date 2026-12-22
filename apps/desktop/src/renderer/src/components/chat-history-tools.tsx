@@ -1,10 +1,7 @@
 import { useId, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
-import { getFriendlyToolLabel } from '../lib/tool-labels'
+import { finishedToolLabel } from '../lib/tool-labels'
 import type { ChatToolTrace } from './chat-history-utils'
-
-// The labels are written for the live "working on it" status; under a finished reply the dots read wrong.
-const chipLabel = (name: string) => getFriendlyToolLabel(name).replace(/(\.\.\.|…)$/, '')
 
 /** What Mika did to produce a reply: one chip per tool, the stored summary on demand. */
 export function ChatHistoryTools({ tools }: { tools: ChatToolTrace[] }) {
@@ -27,8 +24,8 @@ export function ChatHistoryTools({ tools }: { tools: ChatToolTrace[] }) {
                   : 'border-danger-rim bg-danger-soft text-danger'
               }`}
             >
-              {chipLabel(tool.name)}
-              {!tool.ok && ` · ${t('shell.history.toolFailed')}`}
+              {finishedToolLabel(tool.name)}
+              {!tool.ok && ` · ${t(tool.stillRunning ? 'shell.history.toolStillRunning' : 'shell.history.toolFailed')}`}
             </button>
           </li>
         ))}

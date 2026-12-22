@@ -925,11 +925,36 @@ pub async fn run_turn_llm(
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
 ) -> Result<TurnResult, TurnError> {
+    run_chat_turn(store, history, user_content, None, abort, observer).await
+}
+
+/// [`run_turn_llm`] with the configured provider already known to be down (`provider_health` latch):
+/// goes straight to the backup chain, without a request to the provider that refused. `reason` is the
+/// recorded failure. An error is the BACKUP's own: `ProviderBeforeSideEffects` when none even started.
+pub async fn run_turn_failover(
+    store: &ConfigStore,
+    history: Vec<Message>,
+    user_content: &str,
+    reason: &str,
+    abort: TurnAbortSignal,
+    observer: &dyn TurnObserver,
+) -> Result<TurnResult, TurnError> {
+    run_chat_turn(store, history, user_content, Some(reason), abort, observer).await
+}
+
+async fn run_chat_turn(
+    store: &ConfigStore,
+    history: Vec<Message>,
+    user_content: &str,
+    known_down: Option<&str>,
+    abort: TurnAbortSignal,
+    observer: &dyn TurnObserver,
+) -> Result<TurnResult, TurnError> {
     let announcer = ThinkingAnnouncer::start(observer);
     // Guarda por resultado (`effect_guard`): tool de efeito só com falha não termina em "pronto, fiz".
     let notice = crate::modules::settings::t("chat.effectFailed", &crate::config::locale::app_locale(store));
     let guard = effect_guard::EffectGuard::new(&announcer, notice);
-    let result = llm_gate::in_chat_turn(run_turn_llm_routed(store, history, user_content, abort, &guard)).await;
+    let result = llm_gate::in_chat_turn(run_turn_llm_routed(store, history, user_content, known_down, abort, &guard)).await;
     let result = guard.finish(result);
     announcer.finish();
     result
@@ -939,6 +964,7 @@ async fn run_turn_llm_routed(
     store: &ConfigStore,
     history: Vec<Message>,
     user_content: &str,
+    known_down: Option<&str>,
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
 ) -> Result<TurnResult, TurnError> {
@@ -947,8 +973,13 @@ async fn run_turn_llm_routed(
         return run_turn_ollama(store, history, user_content, abort, observer).await;
     }
 
-    let first = run_turn_remote(store, &provider, history.clone(), user_content, abort.clone(), observer).await;
-    let Err(TurnError::ProviderBeforeSideEffects(reason)) = first else { return first };
+    let reason = match known_down {
+        Some(reason) => reason.to_string(),
+        None => match run_turn_remote(store, &provider, history.clone(), user_content, abort.clone(), observer).await {
+            Err(TurnError::ProviderBeforeSideEffects(reason)) => reason,
+            first => return first,
+        },
+    };
 
     let model = super::llm_provider::resolve_remote_config(store, &provider).model;
     let mut fallback = Err(TurnError::Provider(reason.clone()));
@@ -956,8 +987,9 @@ async fn run_turn_llm_routed(
     for next in super::model_route::fallbacks(store, &provider) {
         // Tier humano (specs/10-observability.md, "Dois públicos, dois tiers"): frase com o
         // EFEITO explícito ("caí para X"), não o evento cru ("provider failover").
+        // Com a queda já conhecida, uma linha por mensagem seria repetição (03-resilience.md, "Disciplina de log").
         crate::human_log!(
-            log::Level::Warn,
+            if known_down.is_some() { log::Level::Debug } else { log::Level::Warn },
             "mika: caí para o provedor {next} porque o provedor {provider} falhou antes de \
              qualquer efeito colateral ({reason}) (02-providers.md)"
         );
@@ -972,7 +1004,11 @@ async fn run_turn_llm_routed(
             break;
         }
     }
-    failover_outcome(fallback, &provider, &model, reason).map(|result| TurnResult { failover_paid: served_remotely, ..result })
+    let outcome = match known_down {
+        Some(_) => fallback.map(|result| TurnResult { served_by_failover: true, ..result }),
+        None => failover_outcome(fallback, &provider, &model, reason),
+    };
+    outcome.map(|result| TurnResult { failover_paid: served_remotely, ..result })
 }
 
 /// Resultado do failover. Mesmo com o Ollama de socorro respondendo, o par CONFIGURADO continua
@@ -980,12 +1016,12 @@ async fn run_turn_llm_routed(
 /// falha é gravada aqui. Se o socorro também falhou, NÃO grava: o `TurnError::Provider` sobe e
 /// `chat::send` grava a mesma falha; gravar nos dois lugares contava um turno como dois strikes.
 fn failover_outcome(fallback: Result<TurnResult, TurnError>, provider: &str, model: &str, reason: String) -> Result<TurnResult, TurnError> {
+    if fallback.is_ok() && !crate::modules::llm::provider_health::is_data_policy_mismatch(&reason) {
+        let status_code = crate::modules::llm::provider_health::extract_http_status(&reason);
+        crate::modules::llm::provider_health::record_failure(provider, model, &reason, status_code);
+    }
     match fallback {
         Ok(mut result) => {
-            if !crate::modules::llm::provider_health::is_data_policy_mismatch(&reason) {
-                let status_code = crate::modules::llm::provider_health::extract_http_status(&reason);
-                crate::modules::llm::provider_health::record_failure(provider, model, &reason, status_code);
-            }
             result.served_by_failover = true;
             Ok(result)
         }
@@ -1161,10 +1197,12 @@ async fn run_turn_llm_raw_provider(
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
 ) -> Result<TurnResult, TurnError> {
-    let chat_route = super::model_route::resolve(store, super::model_route::ModelRole::Chat);
-    let route = match prompt_family {
-        PromptFamily::Chat => chat_route.clone(),
-        PromptFamily::Background => super::model_route::resolve(store, super::model_route::ModelRole::Background),
+    use super::model_route::{around_outage, resolve, ModelRole};
+    let chat_route = resolve(store, ModelRole::Chat);
+    let (route, chat_route) = match prompt_family {
+        // Never rerouted: "Validar" tests the chosen provider through this family.
+        PromptFamily::Chat => (chat_route.clone(), chat_route),
+        PromptFamily::Background => (around_outage(store, resolve(store, ModelRole::Background)), around_outage(store, chat_route)),
     };
     // A fala proativa (`Chat`) já é gravada como "chat" por `chat::proactive`, com o custo dela.
     let surface = (prompt_family == PromptFamily::Background).then_some("background");
@@ -1231,8 +1269,9 @@ pub(crate) async fn run_subagent(
     tool_names: &[&str],
     abort: TurnAbortSignal,
 ) -> Result<TurnResult, TurnError> {
-    let chat_route = super::model_route::resolve(store, super::model_route::ModelRole::Chat);
-    let route = super::model_route::resolve(store, super::model_route::ModelRole::Subagent);
+    let healthy = |role| super::model_route::around_outage(store, super::model_route::resolve(store, role));
+    let chat_route = healthy(super::model_route::ModelRole::Chat);
+    let route = healthy(super::model_route::ModelRole::Subagent);
     let raw_tools = || RawTools { tools: tool_definitions(|name| tool_names.contains(&name)), max_steps: SUBAGENT_MAX_TOOL_STEPS };
     let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, Some(task_prompt), user_content, raw_tools, abort.clone(), &NullObserver);
     llm_gate::run_background(&abort, llm_gate::Preempted::Requeue, attempt).await

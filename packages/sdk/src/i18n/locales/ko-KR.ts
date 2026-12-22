@@ -180,6 +180,7 @@ export const koKR: TranslationDict = {
   'shell.history.spokenTitle': '소리 내어 말한 내용',
   'shell.history.toolsUsed': '답변을 위해 한 일',
   'shell.history.toolFailed': '실패',
+  'shell.history.toolStillRunning': '결과 추적 안 됨',
   'shell.history.toolNoSummary': '결과 세부 정보가 없습니다.',
   'shell.history.liveListening': '듣는 중…',
   'shell.history.viewInChat': '채팅에서 보기',
@@ -3673,6 +3674,13 @@ export const koKR: TranslationDict = {
   'shell.history.reportTooLong': '이 메시지는 너무 길어서 신고할 수 없어요 (최대 {{max}}자).',
   'settings.privacy.panel.clearSkipped': '아직 지워지지 않는 항목: {{stores}}.',
   'chat.effectFailed': '그건 하지 못했어요.',
+  'chat.failover.invalidKey':
+    '{{provider}}에서 API 키를 거부해서 {{fallback}}(으)로 답했어요. 설정 > LLM에서 키를 수정해 주세요.',
+  'chat.failover.unavailable':
+    '{{provider}}을(를) 사용할 수 없어 {{fallback}}(으)로 답했어요. 설정 > LLM에서 확인해 주세요.',
+  'chat.stopped': '답변을 중지했어요.',
+  'shell.chat.toolStillRunning':
+    '{{tool}}: 답변을 멈춰도 이 작업은 취소되지 않아요. 이미 승인했거나 지금 승인하면 백그라운드에서 완료돼요.',
   'settings.about.aiLive': 'AI가 실시간으로 생성하는 콘텐츠',
   'shell.tray.pauseSenses': '마이크와 화면 일시 중지',
   'shell.tray.statusPaused': '마이크와 화면 일시 중지됨',

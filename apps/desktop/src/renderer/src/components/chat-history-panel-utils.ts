@@ -25,6 +25,7 @@ function parseToolTrace(id: string, content: string): ChatToolTrace | null {
       id,
       name: row.name,
       ok: row.ok !== false,
+      ...(row.stillRunning === true ? { stillRunning: true } : {}),
       summary: typeof row.summary === 'string' ? row.summary : '',
       durationMs,
     }
@@ -33,11 +34,17 @@ function parseToolTrace(id: string, content: string): ChatToolTrace | null {
   }
 }
 
-/** Stored rows → bubbles. `tool` rows are not speech: they attach to the reply that follows them. */
+/** The request of a stopped or failed turn is the user's to read, but the backend never sends it to the model again. */
+function withShownRole(message: StoredMessage): StoredMessage {
+  return message.role === 'user-unanswered' ? { ...message, role: 'user' } : message
+}
+
+/** Stored rows → bubbles. `tool` rows are not speech: they attach to the reply, or to the notice of a stopped/failed turn, that follows them. */
 export function toHistoryMessages(messages: StoredMessage[]): Message[] {
   const result: Message[] = []
   let pendingTools: ChatToolTrace[] = []
-  for (const message of messages) {
+  for (const stored of messages) {
+    const message = withShownRole(stored)
     if (message.role === 'tool') {
       const trace = parseToolTrace(message.id, message.content)
       if (trace) pendingTools.push(trace)
@@ -45,12 +52,9 @@ export function toHistoryMessages(messages: StoredMessage[]): Message[] {
     }
     if (message.role !== 'user' && message.role !== 'assistant' && message.role !== 'system') continue
     const bubble = message as Message
-    if (bubble.role === 'assistant') {
-      const tools = pendingTools.length > 0 ? { tools: pendingTools } : {}
-      result.push({ ...bubble, content: stripActionTags(bubble.content), ...tools })
-    } else {
-      result.push(bubble)
-    }
+    const tools = pendingTools.length > 0 && bubble.role !== 'user' ? { tools: pendingTools } : {}
+    const content = bubble.role === 'assistant' ? stripActionTags(bubble.content) : bubble.content
+    result.push({ ...bubble, content, ...tools })
     pendingTools = []
   }
   return result

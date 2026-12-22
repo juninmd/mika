@@ -402,6 +402,37 @@ impl MemoryStore {
         rows.collect::<Result<Vec<_>, _>>().map_err(|e| format!("z_range_by_score: {e}"))
     }
 
+    /// `(member, field value)` of every live member of a sorted set whose hash lives at
+    /// `<prefix><member>`: one query instead of one `h_get_all` per member.
+    pub fn z_members_field(&self, index: &str, prefix: &str, field: &str) -> Result<Vec<(String, String)>, String> {
+        let conn = self.lock()?;
+        let mut stmt = conn
+            .prepare_cached(
+                "SELECT z.field, h.value FROM memory_entries z \
+                 JOIN memory_entries h ON h.key = ?2 || z.field AND h.field = ?3 \
+                 WHERE z.key = ?1 AND z.score IS NOT NULL AND (z.expires_at IS NULL OR z.expires_at > ?4) \
+                 AND (h.expires_at IS NULL OR h.expires_at > ?4)",
+            )
+            .map_err(|e| format!("z_members_field: {e}"))?;
+        let rows = stmt
+            .query_map(params![index, prefix, field, now_millis()], |row| Ok((row.get(0)?, row.get(1)?)))
+            .map_err(|e| format!("z_members_field: {e}"))?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(|e| format!("z_members_field: {e}"))
+    }
+
+    /// Deletes the hash and the sorted-set entry of each member in ONE transaction: a failure midway
+    /// erases nothing instead of leaving half of them.
+    pub fn z_del_members(&self, index: &str, prefix: &str, members: &[String]) -> Result<(), String> {
+        let mut conn = self.lock()?;
+        let tx = conn.transaction().map_err(|e| format!("z_del_members: {e}"))?;
+        for member in members {
+            tx.prepare_cached("DELETE FROM memory_entries WHERE key = ?1 || ?2 OR (key = ?3 AND field = ?2)")
+                .and_then(|mut stmt| stmt.execute(params![prefix, member, index]))
+                .map_err(|e| format!("z_del_members: {e}"))?;
+        }
+        tx.commit().map_err(|e| format!("z_del_members: {e}"))
+    }
+
     /// Porte de `keys`. Sem `LIMIT` — ver nota de paginação no topo do arquivo.
     pub fn keys(&self, pattern: &str) -> Result<Vec<String>, String> {
         let like = glob_to_like(pattern);

@@ -14,7 +14,7 @@ use super::history_store::HistoryStore;
 use super::turns;
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn;
-use crate::modules::llm::provider_health;
+use crate::modules::llm::provider_health::{self, credential_fingerprint};
 use crate::events::{bus, EventKey};
 use crate::protocol::{renderer_event_targets, InvokeContext};
 use crate::shell_actions::is_owner_surface;
@@ -37,6 +37,12 @@ pub(super) fn resolve_health_key(store: &ConfigStore) -> (String, String) {
         Some("unsloth") => "unsloth",
         _ => "ollama",
     };
+    health_key_for(store, provider)
+}
+
+/// The pair (`provider`, its configured model) for a provider that may not be the chosen one.
+pub(super) fn health_key_for(store: &ConfigStore, provider: &str) -> (String, String) {
+    let get_str = |path: &str| store.get(path).and_then(|v| v.as_str().map(str::to_string)).filter(|s| !s.is_empty());
     let model = match provider {
         "google" => get_str("llm.googleModel").unwrap_or_else(|| llm_defaults::GOOGLE_MODEL.to_string()),
         "openrouter" => get_str("llm.openrouterModel").unwrap_or_else(|| llm_defaults::OPENROUTER_MODEL.to_string()),
@@ -45,26 +51,6 @@ pub(super) fn resolve_health_key(store: &ConfigStore) -> (String, String) {
         _ => get_str("llm.ollamaModel").or_else(|| get_str("llm.model")).unwrap_or_else(|| llm_defaults::OLLAMA_MODEL.to_string()),
     };
     (provider.to_string(), model)
-}
-
-/// Credenciais e endereços de provedor (`apiKeys.*`, ver `llm/feature_fields.rs`). Trocar qualquer um
-/// deles é uma configuração nova, então uma falha registrada com a antiga não deve mais travar o par.
-const CREDENTIAL_PATHS: [&str; 8] = [
-    "apiKeys.googleAI",
-    "apiKeys.openrouter",
-    "apiKeys.ollamaBaseUrl",
-    "apiKeys.ollamaApiKey",
-    "apiKeys.openaiCompatibleBaseUrl",
-    "apiKeys.openaiCompatibleApiKey",
-    "apiKeys.unslothBaseUrl",
-    "apiKeys.unslothApiKey",
-];
-
-/// Impressão digital das credenciais atuais, lida do store (decifrada) só para hashear.
-fn credential_fingerprint(store: &ConfigStore) -> u64 {
-    provider_health::fingerprint_of(CREDENTIAL_PATHS.iter().map(|path| {
-        store.get(path).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default()
-    }))
 }
 
 /// `renderer_event_targets`, nunca `app.emit` — mesma regra de superfície de
@@ -207,6 +193,15 @@ async fn persist_turn(history: &Arc<HistoryStore>, epoch: u64, messages: Vec<Cha
         .map_err(|e| format!("gravar histórico: {e}"))?
 }
 
+/// O que fica no histórico de um turno que agiu e não respondeu (parado ou com erro): o pedido, as
+/// tools e, como `system`, por que não há resposta. Nenhuma dessas linhas volta ao modelo.
+fn unanswered_turn(message: String, tools: super::turn_tools::TurnTools, ending: String) -> Vec<ChatMessage> {
+    let mut messages = vec![ChatMessage { id: message_id("user"), role: super::turn_tools::UNANSWERED_ROLE.to_string(), content: message, timestamp_ms: now_millis() }];
+    messages.extend(tools.into_messages(|| message_id("tool"), now_millis()));
+    messages.push(ChatMessage { id: message_id("stopped"), role: "system".to_string(), content: ending, timestamp_ms: now_millis() });
+    messages
+}
+
 pub(super) fn now_millis() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
@@ -325,24 +320,28 @@ async fn run_chat_turn(
     turn_registry: &turns::Turns,
 ) -> Result<Value, String> {
     // `03-resilience.md`, "Latch fatal": consulta ANTES de qualquer I/O — um par `disabled` nunca
-    // sai para a rede. Resolvido aqui (não mais só depois do turno) exatamente para poder checar
-    // isto antes de `run_turn_llm`.
+    // sai para a rede. Quem responde então é a reserva (02-providers.md), a mesma cadeia do turno em
+    // que ele caiu: sem ela, só a PRIMEIRA mensagem depois de um 401 tinha resposta.
     let (health_provider, health_model) = resolve_health_key(&store);
     let credentials = credential_fingerprint(&store);
     // Troca de chave/endereço desde a falha: o latch era de uma config que não existe mais.
     if provider_health::release_if_reconfigured(&health_provider, &health_model, credentials) {
         emit_provider_health(app, &provider_health::healthy_payload(&health_provider, &health_model));
     }
-    if let Some(entry) = provider_health::is_blocked(&health_provider, &health_model) {
-        return Ok(blocked_by_health_response(tool_count, &entry));
+    let blocked = provider_health::is_blocked(&health_provider, &health_model);
+    let backup = blocked.as_ref().and_then(|_| super::failover::first_backup(store, &health_provider));
+    if let (Some(entry), None) = (&blocked, &backup) {
+        return Ok(blocked_by_health_response(tool_count, entry));
     }
+    // Quem vai atender dita o tamanho do turno (e o par bloqueado não é consultado nem para isso).
+    let (window_provider, window_model) = backup.unwrap_or_else(|| (health_provider.clone(), health_model.clone()));
 
     let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone(), tools: Default::default() };
     // Histórico de turnos ANTERIORES de verdade, não mais `vec![]` — ver o cabeçalho de `mod.rs`.
     // `llm.historyLimit` (04-memory.md §"Curto prazo") corta para os mais recentes — ver o cabeçalho
     // de `HistoryStore::to_turn_history`.
     let history_limit = store.get("llm.historyLimit").and_then(|v| v.as_u64()).unwrap_or(20) as usize;
-    let history_limit = budget_history_limit(history, &store, &health_provider, &health_model, history_limit).await;
+    let history_limit = budget_history_limit(history, &store, &window_provider, &window_model, history_limit).await;
     // Geração ANTES do snapshot: um clear entre os dois só descarta o turno (conservador), nunca o inverso.
     let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
@@ -359,7 +358,12 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        turn::run_turn_llm(&store, history_vec, &message, signal, &observer),
+        async {
+            match &blocked {
+                Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
+                None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
+            }
+        },
     )
     .await;
     let turn_took = turn_started.elapsed();
@@ -375,19 +379,25 @@ async fn run_chat_turn(
                 crate::modules::token_usage::cost_for(app, &health_provider, &health_model, &result.usage)
             };
             crate::modules::token_usage::record_timed(app, "chat", &health_provider, &health_model, &result.usage, cost, turn_took);
-            let context_window = crate::modules::llm::model_profile::effective_context_window(&store, &health_provider, &health_model).await;
+            let context_window = crate::modules::llm::model_profile::effective_context_window(&store, &window_provider, &window_model).await;
             // `served_by_failover`: a resposta veio do Ollama de socorro, não do par CONFIGURADO —
             // `turn::run_turn_llm` já gravou a falha real dele antes do failover. Marcar
             // `health_provider`/`health_model` como saudável aqui apagaria esse registro e
             // esconderia que o provedor escolhido pelo usuário continua quebrado (ver o comentário
             // de `TurnResult::served_by_failover`).
+            let mut notice = None;
             if result.served_by_failover {
                 // A falha do par configurado já foi gravada por `turn::run_turn_llm` antes do
                 // failover — emite AGORA para o banner não esperar o próximo turno bloqueado.
-                provider_health::stamp_config(&health_provider, &health_model, credentials);
-                if let Some(entry) = provider_health::get(&health_provider, &health_model) {
+                if blocked.is_none() {
+                    provider_health::stamp_config(&health_provider, &health_model, credentials);
+                }
+                let failure = provider_health::get(&health_provider, &health_model);
+                if let Some(entry) = &failure {
                     emit_provider_health(app, &entry.to_json());
                 }
+                let locale = crate::config::locale::app_locale(store);
+                notice = Some(super::failover::notice(store, &health_provider, failure.as_ref(), result.failover_paid, &locale));
             } else if provider_health::record_success(&health_provider, &health_model).is_some() {
                 emit_provider_health(app, &provider_health::healthy_payload(&health_provider, &health_model));
             }
@@ -408,7 +418,11 @@ async fn run_chat_turn(
             if let Ok(messages) = history.all() {
                 crate::modules::skills::learning::consider(app.clone(), Arc::clone(store), messages);
             }
-            json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant" })
+            let mut response = json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant" });
+            if let Some(notice) = notice {
+                response["notice"] = json!(notice);
+            }
+            response
         }
         Err(err) => {
             // Abort é o usuário mandando parar (barge-in, cancelar) — não é falha real de provedor,
@@ -418,13 +432,26 @@ async fn run_chat_turn(
             // `TurnError::Provider` (rede, autenticação, HTTP de erro) é falha real de provedor.
             // Mensagem localizada e redigida (`turn_error.rs`): o erro cru do provedor pode ter a URL
             // com `?key=<segredo>` e nunca vira texto de chat.
-            let error_text = super::turn_error::user_message(&err, &health_provider, &crate::config::locale::app_locale(&store));
+            let locale = crate::config::locale::app_locale(store);
+            // Reserva que caiu no meio (já tinha falado ou agido) fala por si; só quando ela nem começou
+            // o erro que volta é o do par configurado.
+            let backup_failed_midway = blocked.is_some() && !matches!(err, turn::TurnError::ProviderBeforeSideEffects(_));
+            let failed_provider = if backup_failed_midway { &window_provider } else { &health_provider };
+            let error_text = super::turn_error::user_message(&err, failed_provider, &locale);
+            if observer.tools.left_a_mark() {
+                persist_turn(history, turn_epoch, unanswered_turn(message, observer.tools, error_text.clone())).await?;
+            }
+            // Nenhuma reserva começou: o par configurado segue bloqueado, sem strike novo (ele não foi chamado).
+            if let (Some(entry), false) = (&blocked, backup_failed_midway) {
+                return Ok(blocked_by_health_response(tool_count, entry));
+            }
             if !matches!(err, turn::TurnError::Aborted) {
                 bus().publish(EventKey::ChatError, json!({ "message": error_text }));
             }
             // Filtro ZDR sem endpoint para o modelo (404 do OpenRouter) é política, não saúde: a
             // mensagem acionável já foi para o chat, e o par não ganha strike.
             let counted = match &err {
+                _ if blocked.is_some() => None,
                 turn::TurnError::Provider(reason) if !provider_health::is_data_policy_mismatch(reason) => Some(reason),
                 _ => None,
             };
@@ -466,6 +493,19 @@ mod tests {
     use super::*;
 
     // -- crisis ---------------------------------------------------------------------------------
+
+    /// A stopped "erase everything" left as an open request would be carried out again by the next turn.
+    #[test]
+    fn an_unanswered_turn_is_kept_for_the_user_but_never_reaches_the_model() {
+        let tools = super::super::turn_tools::TurnTools::default();
+        tools.observe(&turn::TurnEvent::ToolCallFinished { name: "memory_console".into(), action: None, ok: true, result: json!({}), duration_ms: 1 });
+        let history = HistoryStore::new();
+        for message in unanswered_turn("apaga tudo".into(), tools, "Resposta interrompida.".into()) {
+            history.push(message).unwrap();
+        }
+        assert_eq!(history.all().unwrap().len(), 3);
+        assert!(history.to_turn_history(20).unwrap().is_empty());
+    }
 
     #[test]
     fn a_crisis_region_rides_the_response_only_when_the_message_carried_the_signal() {

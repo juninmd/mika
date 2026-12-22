@@ -182,6 +182,7 @@ export const frFR: TranslationDict = {
   'shell.history.spokenTitle': 'Dit à voix haute',
   'shell.history.toolsUsed': "Ce qu'elle a fait pour répondre",
   'shell.history.toolFailed': 'échec',
+  'shell.history.toolStillRunning': 'résultat non suivi',
   'shell.history.toolNoSummary': 'Aucun détail du résultat.',
   'shell.history.liveListening': 'J’écoute…',
   'shell.history.viewInChat': 'Voir dans le chat',
@@ -3844,6 +3845,13 @@ export const frFR: TranslationDict = {
   'shell.history.reportTooLong': 'Ce message est trop long pour être signalé (limite : {{max}} caractères).',
   'settings.privacy.panel.clearSkipped': 'Pas encore couverts : {{stores}}.',
   'chat.effectFailed': 'Je n’ai pas réussi à le faire.',
+  'chat.failover.invalidKey':
+    '{{provider}} a refusé la clé d’API, j’ai donc répondu avec {{fallback}}. Corrige la clé dans Paramètres > LLM.',
+  'chat.failover.unavailable':
+    'Je n’ai pas pu utiliser {{provider}}, j’ai donc répondu avec {{fallback}}. Vérifie dans Paramètres > LLM.',
+  'chat.stopped': 'Réponse interrompue.',
+  'shell.chat.toolStillRunning':
+    '{{tool}} : arrêter la réponse n’annule pas cette action. Si elle est déjà approuvée, ou l’est maintenant, elle se termine en arrière-plan.',
   'settings.about.aiLive': 'Contenu généré par IA en direct',
   'shell.tray.pauseSenses': 'Suspendre micro et écran',
   'shell.tray.statusPaused': 'micro et écran suspendus',

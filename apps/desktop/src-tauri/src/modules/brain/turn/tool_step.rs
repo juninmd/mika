@@ -15,6 +15,10 @@ use super::{failure_tracker, llm_gate, TurnAbortSignal, TurnError, TurnEvent, Tu
 /// o turno — e o HUD "pensando" — presos para sempre.
 pub(super) const TOOL_CALL_TIMEOUT: Duration = llm_gate::BACKGROUND_TIMEOUT;
 
+/// Calls one round may run. `llm.maxToolSteps` caps the ROUNDS; without this a small model asking for
+/// 40 tools at once ran all 40. The skipped ones are answered, so the model can ask again next round.
+const MAX_CALLS_PER_STEP: usize = 8;
+
 pub(super) struct ToolStep {
     pub(super) calls: Vec<AssistantContent>,
     pub(super) results: Vec<UserContent>,
@@ -34,8 +38,16 @@ pub(super) async fn run(
     limit: Duration,
 ) -> Result<ToolStep, TurnError> {
     let mut step = ToolStep { calls: Vec::new(), results: Vec::new(), executed: Vec::new() };
-    for tool_call in tool_calls {
+    if tool_calls.len() > MAX_CALLS_PER_STEP {
+        log::warn!("turno: o modelo pediu {} tools numa rodada, só as {MAX_CALLS_PER_STEP} primeiras rodam", tool_calls.len());
+    }
+    for (index, tool_call) in tool_calls.iter().enumerate() {
         step.calls.push(AssistantContent::ToolCall(tool_call.clone()));
+        if index >= MAX_CALLS_PER_STEP {
+            let skipped = format!("Not run: at most {MAX_CALLS_PER_STEP} tool calls per round. Call it again in the next round only if it is still needed.");
+            step.results.push(UserContent::tool_result(tool_call.id.clone(), tool_call.function.name.clone(), vec![ToolResultContent::text(skipped)]));
+            continue;
+        }
         let name = tool_call.function.name.to_string();
         let action = tool_call.function.arguments.get("action").and_then(Value::as_str).map(str::to_owned);
         let arguments = tool_call.function.arguments_value();
@@ -61,9 +73,13 @@ pub(super) async fn run(
             None if !was_offered(offered, &name) => Err("this tool is not available in this turn; nothing was run".to_string()),
             None if tool_call.function.invalid_arguments.is_some() => Err("tool arguments were not valid JSON (the call was cut off); nothing was run".to_string()),
             None => match execute_observing_abort(&name, arguments, abort, call_limit).await {
-                Some(outcome) => outcome,
-                None => {
-                    let result = serde_json::json!({ "success": false, "error": "cancelled" });
+                Ok(outcome) => outcome,
+                Err(Stopped { still_running }) => {
+                    let result = if still_running {
+                        serde_json::json!({ "success": false, "stillRunning": true })
+                    } else {
+                        serde_json::json!({ "success": false, "error": "cancelled" })
+                    };
                     observer.emit(TurnEvent::ToolCallFinished { name, action, ok: false, result, duration_ms: started.elapsed().as_millis() as u64 });
                     observer.emit(TurnEvent::ThinkingStop);
                     return Err(TurnError::Aborted);
@@ -90,7 +106,13 @@ fn was_offered(offered: &[String], name: &str) -> bool {
     offered.iter().any(|candidate| normalize(candidate) == wanted)
 }
 
-/// Executa a tool numa task própria e espera por ela, pelo abort e pelo teto. `None` = abortado.
+/// O usuário parou o turno durante a chamada. `still_running`: ela não foi interrompida, e dizer
+/// "cancelado" seria mentira.
+struct Stopped {
+    still_running: bool,
+}
+
+/// Executa a tool numa task própria e espera por ela, pelo abort e pelo teto.
 ///
 /// O que o abort/teto cancelam é a ESPERA, e só uma chamada de efeito nulo é de fato interrompida
 /// (`JoinHandle::abort`: ler/consultar é seguro de largar no meio). "Destrutiva" aqui é a tool
@@ -100,16 +122,16 @@ fn was_offered(offered: &[String], name: &str) -> bool {
 /// meio de um `delete`/`launch` deixaria o efeito pela metade, e o turno só deixa de esperar o
 /// resultado (que o modelo não vai mais ler). Custo aceito: uma aprovação concedida DEPOIS do abort
 /// ainda executa a ação que o próprio usuário aprovou.
-async fn execute_observing_abort(name: &str, args: Value, abort: &TurnAbortSignal, limit: Duration) -> Option<Result<Value, String>> {
+async fn execute_observing_abort(name: &str, args: Value, abort: &TurnAbortSignal, limit: Duration) -> Result<Result<Value, String>, Stopped> {
     let registry = crate::modules::tools::registry();
     let destructive = registry.must_finish_once_started(name, &args);
     let owned_name = name.to_string();
     let mut task = tauri::async_runtime::spawn(llm_gate::carry_turn_context(async move { registry.execute_as(crate::modules::tools::ToolOrigin::Llm, &owned_name, args).await }));
     let mut abort = abort.clone();
     let outcome = tokio::select! {
-        joined = &mut task => return Some(joined.unwrap_or_else(|e| Err(format!("tool task failed: {e}")))),
-        _ = abort.wait_aborted() => None,
-        _ = tokio::time::sleep(limit) => Some(Err(format!("timeout: {name} did not finish within {}s", limit.as_secs()))),
+        joined = &mut task => return Ok(joined.unwrap_or_else(|e| Err(format!("tool task failed: {e}")))),
+        _ = abort.wait_aborted() => Err(Stopped { still_running: destructive }),
+        _ = tokio::time::sleep(limit) => Ok(Err(format!("timeout: {name} did not finish within {}s", limit.as_secs()))),
     };
     if !destructive {
         task.abort();
@@ -135,3 +157,7 @@ fn record_outcome(name: &str, ok: bool, outcome: &Result<Value, String>, call_ke
         log::warn!("{hint}");
     }
 }
+
+#[cfg(test)]
+#[path = "tool_step_tests.rs"]
+mod tests;

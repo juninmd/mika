@@ -200,6 +200,7 @@ export type TranslationDict = {
   'shell.history.spokenTitle': string
   'shell.history.toolsUsed': string
   'shell.history.toolFailed': string
+  'shell.history.toolStillRunning': string
   'shell.history.toolNoSummary': string
   'shell.history.liveListening': string
   'shell.history.viewInChat': string
@@ -3464,6 +3465,10 @@ export type TranslationDict = {
   'shell.history.reportTooLong': string
   'settings.privacy.panel.clearSkipped': string
   'chat.effectFailed': string
+  'chat.failover.invalidKey': string
+  'chat.failover.unavailable': string
+  'chat.stopped': string
+  'shell.chat.toolStillRunning': string
   'settings.about.aiLive': string
   'shell.tray.pauseSenses': string
   'shell.tray.statusPaused': string

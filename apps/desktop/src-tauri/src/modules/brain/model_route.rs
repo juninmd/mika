@@ -61,6 +61,19 @@ pub fn fallbacks(store: &ConfigStore, failed: &str) -> Vec<String> {
     chain
 }
 
+/// `route`, or its first backup while the health latch holds that pair: work outside the conversation
+/// runs after every reply, so without this each message sent several calls to a provider that refused.
+/// Reads the latch without `is_blocked`, whose half-open attempt belongs to the chat turn.
+pub fn around_outage(store: &ConfigStore, route: ModelRoute) -> ModelRoute {
+    if route.provider == "ollama" {
+        return route;
+    }
+    let model = route.model.clone().unwrap_or_else(|| super::llm_provider::resolve_remote_config(store, &route.provider).model);
+    let down = crate::modules::llm::provider_health::get(&route.provider, &model).is_some_and(|entry| entry.is_disabled());
+    let backup = fallbacks(store, &route.provider).into_iter().next().filter(|_| down);
+    backup.map_or(route, |provider| ModelRoute { provider, model: None })
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -109,6 +122,25 @@ mod tests {
         assert_eq!(fallbacks(&store, "openrouter"), ["ollama"]);
         store.set("llm.fallbackProvider", json!("ollama")).unwrap();
         assert_eq!(fallbacks(&store, "google"), ["ollama"]);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Memory, summary and suggestions run after every reply: with a refused key they must not keep
+    /// knocking on that provider, and a new failure there must not be needed to find the backup.
+    #[test]
+    fn work_outside_the_chat_goes_to_the_backup_only_while_the_provider_is_latched() {
+        use crate::modules::llm::provider_health;
+        let (store, dir) = store();
+        store.set("llm.provider", json!("google")).unwrap();
+        store.set("llm.googleModel", json!("test-around-outage")).unwrap();
+        let route = resolve(&store, ModelRole::Background);
+        assert_eq!(around_outage(&store, route.clone()), route, "healthy provider keeps the work");
+
+        provider_health::record_failure("google", "test-around-outage", "status 401 Unauthorized", Some(401));
+        assert_eq!(around_outage(&store, route.clone()), ModelRoute { provider: "ollama".into(), model: None });
+
+        provider_health::reset("google", "test-around-outage");
+        assert_eq!(around_outage(&store, route.clone()), route);
         let _ = std::fs::remove_dir_all(dir);
     }
 }

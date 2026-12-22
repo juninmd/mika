@@ -1,0 +1,16 @@
+{
+  "cloudCallsWhileRefused": 1,
+  "second": {
+    "content": "vi passar Bond With The User\nCurrent e Established In This Conversation — anotei pra cobrar (68760)",
+    "id": "turn-5bc3ac8f-0701-4832-b225-5534017b9a1f",
+    "notice": "A chave de API do Google Gemini foi recusada, então respondi com o Ollama (local). Corrija a chave em Configurações > LLM.",
+    "role": "assistant",
+    "toolCount": 34
+  },
+  "third": {
+    "content": "Oi! Aqui é a Mika, respondendo pelo provedor de nuvem de mentirinha do teste.",
+    "id": "turn-2c423cef-9df2-4eed-b0b3-6d4ec4973355",
+    "role": "assistant",
+    "toolCount": 34
+  }
+}

@@ -601,12 +601,12 @@ async fn run_tick(
         }
         Err(err) => {
             *last_hash = hash_after_tick(last_hash, &settled_hash, TickOutcome::Failed).to_string();
-            record_vision_failure(vision_provider, &vision_model, &err);
+            record_vision_failure(&store, vision_provider, &vision_model, &err);
         }
     }
 }
 
-fn record_vision_failure(vision_provider: &str, vision_model: &str, err: &llm_client::VisionLlmError) {
+fn record_vision_failure(store: &ConfigStore, vision_provider: &str, vision_model: &str, err: &llm_client::VisionLlmError) {
     // Só `Provider` é falha REAL de provedor — mesma distinção de `chat::send::handle_chat_send`
     // para `TurnError::Provider`. `Privacy` é o chokepoint recusando por config (não é o
     // provedor que está fora do ar) e `EmptyOutput` é o provedor tendo respondido vazio.
@@ -615,6 +615,8 @@ fn record_vision_failure(vision_provider: &str, vision_model: &str, err: &llm_cl
         // WP9 item 6: superfície "vision" — distingue esta falha de uma falha de chat no
         // banner quando o mesmo par provider:model serve as duas superfícies.
         let entry = provider_health::record_failure_for_surface(vision_provider, vision_model, reason, status_code, "vision");
+        // Sem o carimbo, corrigir a chave não soltava o par que a visão travou.
+        provider_health::stamp_config(vision_provider, vision_model, provider_health::credential_fingerprint(store));
         // "Disciplina de log" (03-resilience.md): uma linha na transição para `disabled` —
         // depois disto o gate de saúde no topo deste tick barra o próximo ciclo antes da
         // captura, então isto só bate de novo depois de um reset/sucesso.

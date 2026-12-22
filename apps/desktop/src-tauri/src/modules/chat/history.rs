@@ -54,6 +54,8 @@ impl ChatMessage {
     /// fala real confundiria o próximo turno sobre o que de fato foi dito.
     pub(super) fn to_rig(&self) -> Option<RigMessage> {
         match self.role.as_str() {
+            // `UNANSWERED_ROLE` stays out: a request without its reply reads as still pending, and the
+            // next turn would run the stopped action again.
             "user" => Some(RigMessage::user(&self.content)),
             "assistant" => Some(RigMessage::assistant(&self.content)),
             _ => None,

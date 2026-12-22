@@ -4,6 +4,8 @@ export type ChatToolTrace = {
   id: string
   name: string
   ok: boolean
+  /** Stopping the turn did not interrupt it, so its real outcome is unknown. */
+  stillRunning?: boolean
   summary: string
   durationMs?: number
 }
