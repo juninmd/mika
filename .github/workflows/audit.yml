@@ -1,10 +1,8 @@
-# Auditoria semanal (e sob demanda): advisories e licenças do Rust, vulnerabilidades do npm de produção
+# Auditoria sob demanda: advisories e licenças do Rust, vulnerabilidades do npm de produção
 # e segredos no histórico. Falhar aqui é o ponto: o relatório vermelho é o aviso.
 name: Audit
 
 on:
-  schedule:
-    - cron: "17 6 * * 1"
   workflow_dispatch:
 
 concurrency:

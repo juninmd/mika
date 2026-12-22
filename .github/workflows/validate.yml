@@ -1,0 +1,21 @@
+# Validação de PR e da main pelo gate padrão da frota (lint, tipos, unidade, build, audit e segredos).
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: juninmd/base-actions/.github/workflows/reusable-validate.yml@main
+    with:
+      # `pnpm test` na raiz é o E2E (Playwright); a unidade é o que este gate genérico cobre.
+      test-script: test:unit

@@ -218,6 +218,7 @@ paths = [
   '''\.pnpm/''',
   '''tmp-homologation/''',
   '''\.github/instructions/''',
+  '''(^|/)(visual|deps)-\d{8}/''',
   '''packages/sdk/src/llm/llm-catalog-data\.ts''',
   '''packages/sdk/src/contracts/desktop-ipc\.ts''',
   '''packages/contracts/src/desktop-ipc\.ts''',
@@ -248,4 +249,6 @@ regexTarget = "match"
 regexes = [
   '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIn0\.[\w-]+''',
   '''(?i)elevenlabs\s+-{10,}''',
+  '''sk-or-v1-chave-de-teste-nunca-real''',
+  '''sk-or-v1-chave-nova-0123456789abcdef''',
 ]

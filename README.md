@@ -409,8 +409,9 @@ system dependencies listed above.
 
 ### 📦 Releases
 
-Every push to `main` becomes a `vX.Y.Z` tag and two channel deliveries that never mix — see
-[`.github/workflows/release.yml`](.github/workflows/release.yml) and [`steam/README.md`](steam/README.md):
+Every release is published on a `v*` tag or by manual `workflow_dispatch`, with two channel deliveries that
+never mix — see [`.github/workflows/release.yml`](.github/workflows/release.yml) and
+[`steam/README.md`](steam/README.md):
 
 - **direct (GitHub):** Windows x64 NSIS installer (`Mika_X.Y.Z_x64-setup.exe`), Linux x86_64 AppImage, each
   with its `.sig` signature, plus `latest.json` for the `tauri-plugin-updater` auto-update. It only publishes
@@ -420,8 +421,14 @@ Every push to `main` becomes a `vX.Y.Z` tag and two channel deliveries that neve
 
 The version comes from conventional commits since the last tag: `feat` raises the minor, `!`/`BREAKING CHANGE`
 raises the major (minor before 1.0), everything else raises the patch. `[skip ci]` in the commit message skips
-the release. Pull requests go through [`ci.yml`](.github/workflows/ci.yml) (lint, gates, types, unit tests and
-`cargo check` on Linux and Windows); [`audit.yml`](.github/workflows/audit.yml) runs weekly (`cargo deny`,
+the release. Pull requests and pushes to `main` run [`validate.yml`](.github/workflows/validate.yml) (lint,
+types, unit tests, build, audit and secret scan), [`ci.yml`](.github/workflows/ci.yml) (Ubuntu 24.04: lint,
+types, unit tests, build, gates and `cargo test`, plus full module homologation on `main`),
+[`security.yml`](.github/workflows/security.yml) (history secret scan) and
+[`sast.yml`](.github/workflows/sast.yml) (filesystem SAST). [`comments-scan.yml`](.github/workflows/comments-scan.yml)
+scans secrets in issues, PRs, reviews, comments and releases when they are created or edited, and on demand.
+Cross-platform builds and E2E smoke tests in [`cross-platform.yml`](.github/workflows/cross-platform.yml) run
+only on `v*` tags or manual dispatch; [`audit.yml`](.github/workflows/audit.yml) runs on demand (`cargo deny`,
 `pnpm audit`, gitleaks).
 
 ### ⌨️ Global shortcuts
