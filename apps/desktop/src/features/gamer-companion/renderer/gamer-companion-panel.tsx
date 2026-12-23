@@ -13,10 +13,11 @@ import { GamerCompanionStyle } from './gamer-companion-style'
 import { GamerCustomGames } from './gamer-custom-games'
 import { GamerDiscoveriesMap } from './gamer-discoveries-map'
 import { GamerHelpCeiling } from './gamer-help-ceiling'
+import { GamerMomentsAlbum } from './gamer-moments-album'
 import { GamerPartnerLoopPanel } from './gamer-partner-loop-panel'
 
 export function GamerCompanionPanel({ config, onSave }: FeatureComponentProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const enabled = configBool(config, 'gamer-companion.enabled', true)
   const watcherEnabled = configBool(config, 'gamer-companion.gameWatcherEnabled', true)
   const watcherIntervalSeconds = configNum(config, 'gamer-companion.gameWatcherIntervalSeconds', 30)
@@ -100,6 +101,7 @@ export function GamerCompanionPanel({ config, onSave }: FeatureComponentProps) {
 
         <GamerHelpCeiling t={t} config={config} onSave={onSave} />
 
+        <GamerMomentsAlbum t={t} locale={locale} />
         <GamerDiscoveriesMap t={t} />
 
         <GamerCompanionSteam t={t} config={config} onSave={onSave} />

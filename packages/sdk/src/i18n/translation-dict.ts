@@ -3672,6 +3672,27 @@ export type TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.label': string
   'settings.gamerCompanion.field.helpCeilingByGame.description': string
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': string
+  'settings.gamerCompanion.album.title': string
+  'settings.gamerCompanion.album.description': string
+  'settings.gamerCompanion.album.export': string
+  'settings.gamerCompanion.album.error': string
+  'settings.gamerCompanion.album.recent': string
+  'settings.gamerCompanion.album.noRecent': string
+  'settings.gamerCompanion.album.empty': string
+  'settings.gamerCompanion.album.save': string
+  'settings.gamerCompanion.album.remove': string
+  'settings.gamerCompanion.album.caption': string
+  'settings.gamerCompanion.album.captionPlaceholder': string
+  'settings.gamerCompanion.album.narrate': string
+  'settings.gamerCompanion.album.kind.cutscene': string
+  'settings.gamerCompanion.album.kind.combat': string
+  'settings.gamerCompanion.album.kind.exploration': string
+  'settings.gamerCompanion.album.kind.dialogue': string
+  'settings.gamerCompanion.album.kind.death': string
+  'settings.gamerCompanion.album.kind.achievement': string
+  'settings.gamerCompanion.album.kind.screenshot': string
+  'settings.gamerCompanion.album.kind.victory': string
+  'settings.gamerCompanion.album.kind.defeat': string
   'settings.gamerCompanion.field.companionStyleByGame.label': string
   'settings.gamerCompanion.field.companionStyleByGame.description': string
   'settings.gamerCompanion.field.companionStyleByGame.option.quiet': string

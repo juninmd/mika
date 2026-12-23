@@ -75,7 +75,8 @@ impl SessionDb {
     fn from_connection(conn: Connection) -> Result<Self, String> {
         apply_pragmas(&conn)?;
         let migration_1 = [CREATE_SESSIONS, CREATE_LOCATIONS].join(";\n");
-        crate::modules::sqlite_migrate::migrate(&conn, &[&migration_1]).map_err(|e| format!("sessões de jogo: {e}"))?;
+        // v2: álbum de momentos (`album.rs`).
+        crate::modules::sqlite_migrate::migrate(&conn, &[&migration_1, super::album::CREATE_ALBUM]).map_err(|e| format!("sessões de jogo: {e}"))?;
         Ok(Self { conn: Mutex::new(conn) })
     }
 

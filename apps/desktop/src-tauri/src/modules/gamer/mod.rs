@@ -89,6 +89,8 @@
 //!   desde a rodada anterior (`game_watcher::start`, chamado por
 //!   `modules::register_config_bound_tools`) — não é mais uma lacuna, listado aqui só por histórico.
 
+pub mod album;
+mod album_rpc;
 pub mod companion_style;
 pub mod copilot;
 pub mod daily_summary;
