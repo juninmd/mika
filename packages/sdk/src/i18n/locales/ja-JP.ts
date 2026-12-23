@@ -3962,6 +3962,19 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.companionStyle.explain.helpful':
     '探索向け。からかう代わりに、いま起きたことへの実用的なヒントをくれます。',
   'settings.gamerCompanion.companionStyle.remove': '{{game}} の性格を削除',
+  'settings.gamerCompanion.discoveries.title': 'あなたの発見マップ',
+  'settings.gamerCompanion.discoveries.description':
+    'プレイ中に Mika が記録した場所を、たどり着いた順に表示します。攻略ではありません。すでに見た場所だけが出ます。',
+  'settings.gamerCompanion.discoveries.empty':
+    'まだ記録された場所はありません。今いる場所を Mika に伝えるか、Mika がゲーム内の新しい場所に気づくと、ここに表示されます。',
+  'settings.gamerCompanion.discoveries.refresh': 'マップを更新',
+  'settings.gamerCompanion.discoveries.error': 'マップを読み込めませんでした。',
+  'settings.gamerCompanion.discoveries.game': 'ゲーム',
+  'settings.gamerCompanion.discoveries.places': '{{count}} か所',
+  'settings.gamerCompanion.discoveries.items': 'アイテム',
+  'settings.gamerCompanion.discoveries.paths': '行き先',
+  'settings.gamerCompanion.discoveries.unvisited': '未訪問',
+  'settings.gamerCompanion.discoveries.goTo': '{{place}} へ移動',
   'settings.gamerCompanion.helpCeiling.remove': '{{game}} の上限を削除',
   'settings.routines.run.quiet': '報告なし',
   'settings.skills.sourceShared': '共有',

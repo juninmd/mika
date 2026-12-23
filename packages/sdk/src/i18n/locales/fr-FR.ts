@@ -4124,6 +4124,20 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.companionStyle.explain.helpful':
     "Pour l'exploration : remplace les taquineries par un conseil pratique sur ce qui vient de se passer.",
   'settings.gamerCompanion.companionStyle.remove': 'Retirer la personnalité de {{game}}',
+  'settings.gamerCompanion.discoveries.title': 'Carte de vos découvertes',
+  'settings.gamerCompanion.discoveries.description':
+    "Les lieux que Mika a notés pendant que vous jouiez, dans l'ordre où vous les avez atteints. Pas une soluce : seul ce que vous avez déjà vu apparaît.",
+  'settings.gamerCompanion.discoveries.empty':
+    "Aucun lieu noté pour l'instant. Quand vous dites à Mika où vous êtes ou qu'elle reconnaît un nouveau lieu du jeu, il apparaît ici.",
+  'settings.gamerCompanion.discoveries.refresh': 'Actualiser la carte',
+  'settings.gamerCompanion.discoveries.error': 'Impossible de charger la carte.',
+  'settings.gamerCompanion.discoveries.game': 'Jeu',
+  'settings.gamerCompanion.discoveries.places': '{{count}} lieux',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} lieu',
+  'settings.gamerCompanion.discoveries.items': 'Objets',
+  'settings.gamerCompanion.discoveries.paths': 'Chemins',
+  'settings.gamerCompanion.discoveries.unvisited': 'pas encore visité',
+  'settings.gamerCompanion.discoveries.goTo': 'Aller à {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Retirer le plafond de {{game}}',
   'settings.routines.run.quiet': 'Rien à dire',
   'settings.skills.sourceShared': 'Partagée',

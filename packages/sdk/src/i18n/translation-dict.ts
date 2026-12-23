@@ -4,6 +4,7 @@
  * Lidas por `t(key, { count })` — ver `resolvePlural` em `./index`.
  */
 export type PluralBase =
+  | 'settings.gamerCompanion.discoveries.places'
   | 'settings.mcp.summary.tools'
   | 'settings.mcp.card.toolCount'
   | 'settings.mcp.card.secretCount'
@@ -3680,6 +3681,17 @@ export type TranslationDict = {
   'settings.gamerCompanion.companionStyle.explain.playful': string
   'settings.gamerCompanion.companionStyle.explain.helpful': string
   'settings.gamerCompanion.companionStyle.remove': string
+  'settings.gamerCompanion.discoveries.title': string
+  'settings.gamerCompanion.discoveries.description': string
+  'settings.gamerCompanion.discoveries.empty': string
+  'settings.gamerCompanion.discoveries.refresh': string
+  'settings.gamerCompanion.discoveries.error': string
+  'settings.gamerCompanion.discoveries.game': string
+  'settings.gamerCompanion.discoveries.places': string
+  'settings.gamerCompanion.discoveries.items': string
+  'settings.gamerCompanion.discoveries.paths': string
+  'settings.gamerCompanion.discoveries.unvisited': string
+  'settings.gamerCompanion.discoveries.goTo': string
   'settings.gamerCompanion.helpCeiling.remove': string
   'settings.routines.run.quiet': string
   'settings.skills.sourceShared': string

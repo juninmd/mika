@@ -3942,6 +3942,19 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.companionStyle.explain.helpful':
     '탐험용: 놀리는 대신 방금 일어난 일에 맞는 실용적인 팁을 줍니다.',
   'settings.gamerCompanion.companionStyle.remove': '{{game}}의 성격 삭제',
+  'settings.gamerCompanion.discoveries.title': '내가 발견한 곳 지도',
+  'settings.gamerCompanion.discoveries.description':
+    '플레이하는 동안 Mika가 기록한 장소를 도착한 순서대로 보여 줍니다. 공략이 아니라 이미 본 곳만 나옵니다.',
+  'settings.gamerCompanion.discoveries.empty':
+    '아직 기록된 장소가 없어요. 지금 어디 있는지 Mika에게 말하거나 Mika가 게임 속 새 장소를 알아보면 여기에 나타나요.',
+  'settings.gamerCompanion.discoveries.refresh': '지도 새로 고침',
+  'settings.gamerCompanion.discoveries.error': '지도를 불러오지 못했어요.',
+  'settings.gamerCompanion.discoveries.game': '게임',
+  'settings.gamerCompanion.discoveries.places': '{{count}}곳',
+  'settings.gamerCompanion.discoveries.items': '아이템',
+  'settings.gamerCompanion.discoveries.paths': '갈 수 있는 곳',
+  'settings.gamerCompanion.discoveries.unvisited': '아직 안 가 봄',
+  'settings.gamerCompanion.discoveries.goTo': '{{place}}(으)로 이동',
   'settings.gamerCompanion.helpCeiling.remove': '{{game}} 상한 삭제',
   'settings.routines.run.quiet': '할 말 없음',
   'settings.skills.sourceShared': '공유',

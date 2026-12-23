@@ -259,7 +259,8 @@ pub(super) fn register(memory: Arc<SessionMemory>, config: Arc<ConfigStore>) {
     let registry = registry();
     registry.register(PLUGIN_ID, "session-list", Arc::new(SessionList { memory: Arc::clone(&memory) }));
     registry.register(PLUGIN_ID, "session-current", Arc::new(SessionCurrent { memory: Arc::clone(&memory) }));
-    registry.register(PLUGIN_ID, "session-stats", Arc::new(SessionStats { memory }));
+    registry.register(PLUGIN_ID, "session-stats", Arc::new(SessionStats { memory: Arc::clone(&memory) }));
+    super::discoveries::register(memory);
     registry.register(PLUGIN_ID, "steam:root", Arc::new(SteamRoot { config: Arc::clone(&config) }));
     registry.register(PLUGIN_ID, "steam:top-games", Arc::new(SteamTopGamesHandler { config: Arc::clone(&config) }));
     registry.register(PLUGIN_ID, "steam:game-art", Arc::new(SteamGameArtHandler { config: Arc::clone(&config) }));

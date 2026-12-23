@@ -4087,6 +4087,20 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.companionStyle.explain.helpful':
     'Для исследования: вместо подколок даёт практичный совет о том, что только что произошло.',
   'settings.gamerCompanion.companionStyle.remove': 'Убрать характер для {{game}}',
+  'settings.gamerCompanion.discoveries.title': 'Карта ваших открытий',
+  'settings.gamerCompanion.discoveries.description':
+    'Места, которые Мика отметила, пока вы играли, в порядке, в каком вы до них дошли. Не прохождение: только то, что вы уже видели.',
+  'settings.gamerCompanion.discoveries.empty':
+    'Пока нет отмеченных мест. Когда вы скажете Мике, где находитесь, или она узнает новое место в игре, оно появится здесь.',
+  'settings.gamerCompanion.discoveries.refresh': 'Обновить карту',
+  'settings.gamerCompanion.discoveries.error': 'Не удалось загрузить карту.',
+  'settings.gamerCompanion.discoveries.game': 'Игра',
+  'settings.gamerCompanion.discoveries.places': 'мест: {{count}}',
+  'settings.gamerCompanion.discoveries.places.one': 'мест: {{count}}',
+  'settings.gamerCompanion.discoveries.items': 'Предметы',
+  'settings.gamerCompanion.discoveries.paths': 'Пути',
+  'settings.gamerCompanion.discoveries.unvisited': 'не посещено',
+  'settings.gamerCompanion.discoveries.goTo': 'Перейти к {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Убрать предел для {{game}}',
   'settings.routines.run.quiet': 'Нечего сказать',
   'settings.skills.sourceShared': 'Общая',
