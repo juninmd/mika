@@ -3930,6 +3930,18 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     '특정 게임에만 다른 상한을 정할 수 있습니다. 예를 들어 스토리 게임에서는 힌트만 허용합니다.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': '게임 이름',
+  'settings.gamerCompanion.field.companionStyleByGame.label': '게임별 성격',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    '게임마다 Mika가 함께하는 방식을 고르세요. 목록에 없는 게임은 평소 설정을 따릅니다.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': '조용히',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': '장난스럽게',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': '도움 주기',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    '스토리 게임용: 이기거나 졌을 때만 짧게 한마디 하고, 코멘트 간격을 두 배로 둡니다.',
+  'settings.gamerCompanion.companionStyle.explain.playful': '가벼운 판용: 소파 옆 친구처럼 유쾌하게 놀립니다.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    '탐험용: 놀리는 대신 방금 일어난 일에 맞는 실용적인 팁을 줍니다.',
+  'settings.gamerCompanion.companionStyle.remove': '{{game}}의 성격 삭제',
   'settings.gamerCompanion.discoveries.title': '내가 발견한 곳 지도',
   'settings.gamerCompanion.discoveries.description':
     '플레이하는 동안 Mika가 기록한 장소를 도착한 순서대로 보여 줍니다. 공략이 아니라 이미 본 곳만 나옵니다.',

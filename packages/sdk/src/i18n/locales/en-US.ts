@@ -4009,6 +4009,19 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Pick a different ceiling for a specific game, such as a hint only in a story game.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Game name',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Personality per game',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Choose how Mika keeps you company in each game. Games not on the list keep the usual settings.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Quiet',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Playful',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Helpful',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    'For story games: speaks only on a win or a loss, in one short line, and waits twice as long between comments.',
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'For casual matches: teases with good humor, like a friend on the couch.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    'For exploration: swaps the teasing for a practical tip about what just happened.',
+  'settings.gamerCompanion.companionStyle.remove': 'Remove personality for {{game}}',
   'settings.gamerCompanion.discoveries.title': 'Map of your discoveries',
   'settings.gamerCompanion.discoveries.description':
     'The places Mika recorded while you played, in the order you reached them. Not a walkthrough: only what you have already seen shows up.',

@@ -3779,6 +3779,16 @@ export const zhCN: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.label': '按游戏设置上限',
   'settings.gamerCompanion.field.helpCeilingByGame.description': '可为特定游戏选择不同的上限，例如剧情类游戏只给暗示。',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': '游戏名称',
+  'settings.gamerCompanion.field.companionStyleByGame.label': '按游戏设置性格',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    '为每款游戏选择 Mika 陪你的方式。不在列表里的游戏沿用平常的设置。',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': '安静',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': '调皮',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': '热心',
+  'settings.gamerCompanion.companionStyle.explain.quiet': '适合剧情游戏：只在胜利或失败时说一句短话，评论间隔加倍。',
+  'settings.gamerCompanion.companionStyle.explain.playful': '适合休闲对局：像沙发上的朋友一样，开心地逗你。',
+  'settings.gamerCompanion.companionStyle.explain.helpful': '适合探索：不开玩笑，针对刚发生的事给一个实用提示。',
+  'settings.gamerCompanion.companionStyle.remove': '移除 {{game}} 的性格设置',
   'settings.gamerCompanion.discoveries.title': '你的探索地图',
   'settings.gamerCompanion.discoveries.description':
     '你玩游戏时 Mika 记录下的地点，按你到达的顺序排列。这不是攻略：只显示你已经见过的地方。',

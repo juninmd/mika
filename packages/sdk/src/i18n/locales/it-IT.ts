@@ -4057,6 +4057,19 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Scegli un limite diverso per un gioco specifico, come solo un indizio in un gioco narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome del gioco',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Personalità per gioco',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Scegli come Mika ti accompagna in ogni gioco. I giochi fuori dalla lista mantengono le impostazioni di sempre.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Silenziosa',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Provocatrice',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Disponibile',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    "Per i giochi narrativi: parla solo alla vittoria o alla sconfitta, con una frase breve, e aspetta il doppio tra un commento e l'altro.",
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    "Per le partite casual: prende in giro con buon umore, come un'amica sul divano.",
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    "Per l'esplorazione: al posto delle battute, un consiglio pratico su ciò che è appena successo.",
+  'settings.gamerCompanion.companionStyle.remove': 'Rimuovi la personalità di {{game}}',
   'settings.gamerCompanion.discoveries.title': 'Mappa delle tue scoperte',
   'settings.gamerCompanion.discoveries.description':
     "I luoghi che Mika ha registrato mentre giocavi, nell'ordine in cui li hai raggiunti. Non è una guida: compare solo ciò che hai già visto.",

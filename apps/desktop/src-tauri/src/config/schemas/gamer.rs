@@ -110,6 +110,11 @@ fn gamer_companion() -> Namespace {
                 FieldUi::new("settings.gamerCompanion.field.helpCeilingByGame.label")
                     .described("settings.gamerCompanion.field.helpCeilingByGame.description"),
             ),
+            // Personalidade de companhia por jogo (`gamer::companion_style`): quiet | playful | helpful.
+            map("companionStyleByGame").with_ui(
+                FieldUi::new("settings.gamerCompanion.field.companionStyleByGame.label")
+                    .described("settings.gamerCompanion.field.companionStyleByGame.description"),
+            ),
             // "Jogos personalizados": `{ "processo.exe": "Título" }`, lido por
             // `gamer::game_detection::custom_games` a cada passada do watcher.
             map("customGames").with_ui(

@@ -4074,6 +4074,19 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Выберите другой предел для конкретной игры, например только намёк в сюжетной игре.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Название игры',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Характер для каждой игры',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Выберите, как Мика будет составлять вам компанию в каждой игре. Игры не из списка используют обычные настройки.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Тихая',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Задиристая',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Помощница',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    'Для сюжетных игр: говорит только при победе или поражении, одной короткой фразой, и ждёт вдвое дольше между комментариями.',
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'Для лёгких партий: по-доброму подшучивает, как подруга на диване.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    'Для исследования: вместо подколок даёт практичный совет о том, что только что произошло.',
+  'settings.gamerCompanion.companionStyle.remove': 'Убрать характер для {{game}}',
   'settings.gamerCompanion.discoveries.title': 'Карта ваших открытий',
   'settings.gamerCompanion.discoveries.description':
     'Места, которые Мика отметила, пока вы играли, в порядке, в каком вы до них дошли. Не прохождение: только то, что вы уже видели.',

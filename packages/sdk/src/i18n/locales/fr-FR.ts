@@ -4111,6 +4111,19 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Choisissez un plafond différent pour un jeu précis, par exemple un indice seulement dans un jeu narratif.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nom du jeu',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Personnalité par jeu',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Choisissez comment Mika vous accompagne dans chaque jeu. Les jeux hors de la liste gardent les réglages habituels.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Discrète',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Taquine',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Serviable',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    "Pour les jeux narratifs : ne parle qu'à la victoire ou à la défaite, en une phrase courte, et attend deux fois plus entre deux commentaires.",
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'Pour les parties détente : taquine avec bonne humeur, comme une amie sur le canapé.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    "Pour l'exploration : remplace les taquineries par un conseil pratique sur ce qui vient de se passer.",
+  'settings.gamerCompanion.companionStyle.remove': 'Retirer la personnalité de {{game}}',
   'settings.gamerCompanion.discoveries.title': 'Carte de vos découvertes',
   'settings.gamerCompanion.discoveries.description':
     "Les lieux que Mika a notés pendant que vous jouiez, dans l'ordre où vous les avez atteints. Pas une soluce : seul ce que vous avez déjà vu apparaît.",
