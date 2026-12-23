@@ -346,7 +346,10 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
         vision: { enabled: false },
       }
       const skinId = skin ?? process.env.MIKA_E2E_SKIN
-      if (skinId) {
+      if (skinId?.startsWith('live2d/')) {
+        // Modelo importado: não está no catálogo, o caminho É a escolha (como o `import_model.rs` grava).
+        config.character = { modelPath: skinId }
+      } else if (skinId) {
         const model = AVATAR_MODELS.find((option) => option.id === skinId)
         if (!model) {
           const known = AVATAR_MODELS.map((option) => option.id).join(', ')

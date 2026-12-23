@@ -7,7 +7,7 @@
  * Sem a máscara a motion é calculada e sobrescrita no mesmo frame, e o efeito visível é zero.
  */
 export interface Live2DActionEntry {
-  /** Posição no grupo `Action` — é por índice que o pixi-live2d-display toca. */
+  /** Posição no grupo `Action` — é por índice que a engine Live2D toca. */
   readonly index: number
   readonly duration: number
   readonly fadeIn: number

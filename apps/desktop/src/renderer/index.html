@@ -12,9 +12,9 @@
       do onboarding.
     -->
     <!--
-      Cubism4 Core SDK (639 KB) is NOT loaded here on purpose.
+      Cubism Core SDK (639 KB) is NOT loaded here on purpose.
 
-      It only has to be in place before pixi-live2d-display builds a model, and
+      It only has to be in place before untitled-pixi-live2d-engine builds a model, and
       `ensureCubismCoreLoaded()` in live2d/live2d-loader.ts already injects and awaits it
       on demand — it handles both the "tag exists" and "no tag" cases. Loading it here
       made every window pay for it at boot, including Settings, which never draws an

@@ -1,10 +1,11 @@
 import { t } from '@mika/sdk/i18n'
 import { toErrorMessage } from '@mika/sdk/utils/object'
-import type * as PIXI from 'pixi.js'
+import type { Application, Container } from 'pixi.js'
+import { acceptParameterNames } from './live2d-parameter-ids'
 
 const CUBISM_CORE_PATH = 'live2dcubismcore.min.js'
 
-type Live2DModelInstance = PIXI.Container & {
+type Live2DModelInstance = Container & {
   expression: (name?: string | number) => void
   motion: (group: string, index: number, priority?: number) => Promise<boolean>
   update: (delta: number) => void
@@ -77,7 +78,7 @@ const STAGE_HEIGHT_FILL = 0.95
 const STAGE_WIDTH_FILL = 1.0
 
 export function fitModelToStage(model: Live2DModelInstance, stageWidth: number, stageHeight: number): void {
-  const container = model as unknown as PIXI.Container
+  const container = model as unknown as Container
   container.scale.set(1)
 
   const naturalWidth = model.internalModel?.width || container.width
@@ -97,7 +98,7 @@ export function fitModelToStage(model: Live2DModelInstance, stageWidth: number, 
 export function layoutModelForStage(model: Live2DModelInstance, stageWidth: number, stageHeight: number): void {
   fitModelToStage(model, stageWidth, stageHeight)
   ;(model as unknown as { anchor?: { set: (x: number, y: number) => void } }).anchor?.set(0.5, 1.0)
-  const container = model as unknown as PIXI.Container
+  const container = model as unknown as Container
   container.x = stageWidth * 0.5
   container.y = stageHeight - stageHeight * 0.005
 }
@@ -115,8 +116,8 @@ export function resolveModelStem(model: Live2DModelInstance): string | undefined
   return settings?.name || undefined
 }
 
-/** Texture-owning destroy: Pixi leaves GPU textures behind unless `texture`/`baseTexture` are asked for. */
-export const PIXI_FULL_DESTROY = { children: true, texture: true, baseTexture: true } as const
+/** Texture-owning destroy: Pixi asks for the GPU source as `textureSource`, the Live2D engine still as `baseTexture`. */
+export const PIXI_FULL_DESTROY = { children: true, texture: true, textureSource: true, baseTexture: true } as const
 
 /** The stage unmounted while the model was loading: nothing owns it, so free it instead of parenting it. */
 export function discardIfCancelled(model: Live2DModelInstance, isCancelled: () => boolean): boolean {
@@ -125,13 +126,18 @@ export function discardIfCancelled(model: Live2DModelInstance, isCancelled: () =
   return true
 }
 
+/** The Cubism engine throws on import unless the Core script is already on the page. */
+export async function loadLive2DRuntime() {
+  await ensureCubismCoreLoaded()
+  return import('untitled-pixi-live2d-engine/cubism')
+}
+
 export async function loadLive2DModel(
-  app: PIXI.Application,
+  app: Application,
   modelPath?: string,
   isCancelled: () => boolean = () => false,
 ): Promise<Live2DModelInstance | null> {
-  await ensureCubismCoreLoaded()
-  const { Live2DModel } = await import('pixi-live2d-display/cubism4')
+  const { Live2DModel } = await loadLive2DRuntime()
 
   const modelUrl = resolveLive2DAssetUrl(normalizeModelPath(modelPath))
   const screenWidth = app.screen?.width || 320
@@ -140,16 +146,22 @@ export async function loadLive2DModel(
   // No Live2D ships with the app: a broken user model surfaces as an error, not a silent swap.
   let model: Live2DModelInstance
   try {
-    model = (await Live2DModel.from(modelUrl)) as unknown as Live2DModelInstance
+    // The stage ticker already updates the model; the engine's own would run every motion at double speed.
+    // <img> textures: Pixi's worker loader fetches from a blob worker, which the `mika-live2d` scheme may refuse.
+    model = (await Live2DModel.from(modelUrl, {
+      autoUpdate: false,
+      textureOptions: { preferCreateImageBitmap: false },
+    })) as unknown as Live2DModelInstance
   } catch (error: unknown) {
     throw new Error(`Falha ao carregar Live2D em ${modelUrl}: ${toErrorMessage(error)}`)
   }
 
   if (discardIfCancelled(model, isCancelled)) return null
 
+  acceptParameterNames(model.internalModel.coreModel as unknown as Parameters<typeof acceptParameterNames>[0])
   layoutModelForStage(model, screenWidth, screenHeight)
 
-  app.stage.addChild(model as PIXI.Container)
+  app.stage.addChild(model as Container)
   return model
 }
 

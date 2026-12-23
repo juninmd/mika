@@ -51,7 +51,7 @@ Documento canônico de referências, especificações e repositórios consultado
   - [Tailwind CSS v4 Documentation](https://tailwindcss.com/)
 - **Biome 2**: Linter e formatador de código de alta performance.
   - [Biomejs](https://biomejs.dev/)
-- **Pixi.js v7**: Renderizador WebGL 2D para modelos Live2D Cubism 4.
+- **Pixi.js v8** + [untitled-pixi-live2d-engine](https://github.com/Untitled-Story/untitled-pixi-live2d-engine): Renderizador WebGL 2D para modelos Live2D (Cubism 3 a 5).
   - [PixiJS](https://pixijs.com/)
 - **Three.js & @pixiv/three-vrm**: Renderização 3D de avatares no padrão VRM 1.0.
   - [three-vrm Documentation](https://github.com/pixiv/three-vrm)

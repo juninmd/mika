@@ -1,52 +1,42 @@
-# 12a — Migração Live2D: pixi.js v6 → v8 (spike 2026-09-26, NÃO migrado)
+# 12a — Live2D em pixi.js v8 (migrado em 2026-12-23)
 
-Apêndice de [12-avatar-render.md](./12-avatar-render.md). Registra o resultado do feasibility spike
-do work package Live2D-at-VRM-parity: por que a migração não aconteceu nesta rodada e o que falta
-para decidir de verdade.
+Apêndice de [12-avatar-render.md](./12-avatar-render.md). `pixi-live2d-display@0.4.0` não publicava desde
+2022-09-04 e prendia o app ao `pixi.js` 6. O backend agora é `untitled-pixi-live2d-engine` (MIT, Cubism 3 a
+5, peer `pixi.js ^8.13`), pela entrada `/cubism`. O Cubism Core do repositório não mudou.
 
-**Contexto:** `pixi-live2d-display@0.4.0` (peer `pixi.js ^6`) não publica desde 2022-09-04; `pixi.js`
-está travado em `6.5.10`, dois majors atrás do `8.21.0` atual. `untitled-pixi-live2d-engine@1.4.0`
-(MIT, peer `pixi.js ^8.13.1`, Cubism 2-5, `push` 6 dias antes desta rodada) é o único fork vivo que
-salta direto para pixi v8 — `pixi-live2d-display-advanced` fica em v7, um passo intermediário.
+**MUST** — o modelo passa por `acceptParameterNames` (`live2d-parameter-ids.ts`) antes de chegar ao animador.
 
-**API do model (o que os 14 arquivos `Live2DAnimator*.ts` tocam) é quase idêntica** — confirmado lendo
-o arquivo de tipos (index.d.ts, pasta types) do pacote empacotado (não a documentação): `Live2DModel.motion()`/`.expression()`,
-`internalModel.coreModel.setParameterValueById`/`getParameterValueById`, `internalModel.motionManager
-.stopAllMotions()`, `internalModel.settings.name`/`.url`, `internalModel.width`/`.height` — todos
-presentes com a mesma assinatura. `live2d-animator.ts` e os 13 arquivos irmãos não precisariam mudar.
+> **Por quê:** o framework do Cubism 5 procura o parâmetro pelo _handle_ do id, não pelo nome. Com o nome
+> puro, `setParameterValueById('ParamAngleX', v)` grava num parâmetro virtual: nenhum erro, nenhum teste de
+> unidade vermelho, e a Mika fica parada (cabeça, piscada, boca, corpo). O spike de 2026-09-26 leu os tipos
+> e deu a API por idêntica; não era.
 
-**O que quebra, além de `live2d-loader.ts`:**
-- `PIXI.Application` vira `new Application()` + `await app.init(options)` assíncrono (v6 era
-  construtor síncrono) e `app.view` vira `app.canvas` — `live2d-stage.ts` monta a ordem
-  `containerRef.appendChild → carregar modelo → ligar ticker` de forma síncrona hoje; o `mount`
-  inteiro precisa virar assíncrono, não só o loader.
-- É preciso `extensions.add(Live2DPlugin)` **antes** de criar o `Application` — passo novo, sem
-  equivalente hoje.
-- `PIXI.Graphics` (`beginFill`/`drawCircle`/`endFill`, `lineStyle`+`arc`) e o construtor posicional de
-  `PIXI.Text(str, style)` foram removidos em v8 (API fluente + `Text({ text, style })`) —
-  `placeholder-avatar.ts` (o fallback quando o modelo falha ao carregar) precisa de reescrita completa,
-  não só ajuste de import.
+**MUST** — `Live2DModel.from` recebe `autoUpdate: false`.
 
-**Bloqueio real, verificado — não especulado:** `apps/desktop/src-tauri/tauri.conf.json` fixa
-`script-src 'self'` (sem `unsafe-eval`). `@pixi/unsafe-eval` está no `package.json` exatamente por
-isso — ele substitui a geração de código via `new Function()` que o pixi.js usa internamente por uma
-alternativa compatível com esse CSP. Conferido no npm: `@pixi/unsafe-eval` nunca publicou build para
-pixi.js v8 (`npm view @pixi/unsafe-eval versions` para no `7.4.3`, cujo `peerDependencies` ainda pede
-`@pixi/core@7.4.3`). **Não verificado nesta rodada** (E2E proibido neste run, e é a única forma real
-de checar): se o renderer do pixi.js v8 ainda gera código via `Function()` em algum caminho (batching,
-geometria) sob este CSP, o canvas quebra em silêncio — sem erro de typecheck, sem teste unitário, só
-um console CSP violation e uma tela preta que só um screenshot pegaria. A alternativa (adicionar
-`unsafe-eval` ao CSP) é regressão de segurança que esta rodada não tem mandato para decidir sozinha.
+> **Por quê:** o ticker do palco já chama `model.update`. O automático da biblioteca soma o mesmo tempo de
+> novo e as motions tocam em velocidade dobrada, inclusive com o ticker do palco pausado.
 
-**Decisão:** não migrar agora. Escopo de arquivo é contido (7 arquivos, todos dentro da área do
-Live2D — `live2d-loader.ts`, `live2d-stage.ts`, `live2d-stage-model.ts`, `Live2DCanvas.tsx`,
-`placeholder-avatar.ts`, `live2d-action-catalog.generated.ts`, `pixi-unsafe-eval.ts` —, não
-renderer-wide), mas o bloqueio de CSP/`unsafe-eval` só se resolve rodando o binário real sob esse CSP
-e lendo o console — exatamente o que este run não permite. Migrar sem essa checagem arrisca trocar
-"dependência travada há 2 anos" por "avatar quebrado em produção, descoberto só no primeiro
-screenshot".
+**MUST** — as texturas carregam por `<img>` (`preferCreateImageBitmap: false`), não pelo worker do Pixi.
 
-**Próximo passo concreto:** rodada com E2E liberado — `tauri build --no-bundle`, subir
-`untitled-pixi-live2d-engine` + `pixi.js@8` num branch descartável, abrir o app real e ler o console
-do devtools por violação de CSP ao interagir com o avatar. Se limpo, o resto (reescrever
-`live2d-stage.ts` + `placeholder-avatar.ts`) é o trabalho mecânico já mapeado acima.
+> **Por quê:** o worker roda num `blob:` e busca a textura de lá; o esquema `mika-live2d` só é garantido na
+> página.
+
+**MUST** — `pixi.js/unsafe-eval` é importado antes do palco (`apps/desktop/src/renderer/src/lib/pixi-unsafe-eval.ts`).
+
+> **Por quê:** a CSP de produção é `script-src 'self'`. O pacote separado `@pixi/unsafe-eval` parou no v7; no
+> v8 o substituto vem dentro do próprio `pixi.js`. A CSP não foi afrouxada.
+
+O `Application` do v8 inicia de forma assíncrona: `mountLive2DStage` devolve a limpeza na hora e desfaz o
+palco mesmo que o desmonte chegue no meio do `init`. O renderer é `webgl`; o caminho WebGPU da biblioteca
+ainda é experimental.
+
+## Prova
+
+`e2e/specs/live2d-avatar.spec.ts`, com um modelo do usuário (nenhum vem no repositório):
+
+```sh
+MIKA_E2E_LIVE2D_DIR=/pasta/do/modelo pnpm exec playwright test -c e2e/playwright.config.ts e2e/specs/live2d-avatar.spec.ts
+```
+
+Ele roda no binário real, falha com qualquer erro de CSP/WebGL no console, vira a cabeça e abre a boca por
+parâmetro medindo os pixels que mudam, e troca de skin e volta (textura em cache destruída reapareceria aqui).

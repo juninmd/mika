@@ -1,7 +1,7 @@
 import { t } from '@mika/sdk/i18n'
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import { toDisplayError } from '@mika/sdk-ui'
-import * as PIXI from 'pixi.js'
+import { Application, extensions } from 'pixi.js'
 import {
   EFFECT_QUALITY_MAX_FPS,
   prefersReducedMotion,
@@ -15,7 +15,7 @@ import { createRecheckTimer } from '../lib/ticker-recheck'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
 import { attachHeadPatHover } from './avatar/head-pat-hover'
-import { installLive2DDebugBridge, loadLive2DModel, PIXI_FULL_DESTROY } from './live2d'
+import { installLive2DDebugBridge, loadLive2DModel, loadLive2DRuntime, PIXI_FULL_DESTROY } from './live2d'
 import { applyResponsiveModelLayout, type Live2DStageContext, wireLive2DModel } from './live2d-stage-model'
 
 export type { Live2DStageContext } from './live2d-stage-model'
@@ -23,7 +23,50 @@ export type { Live2DStageContext } from './live2d-stage-model'
 /** Same cadence as VrmCanvas's QUALITY_RECHECK_MS: a paused avatar is re-evaluated twice a second. */
 const PAUSED_RECHECK_MS = 500
 
+/** Mounts the stage once Pixi is up; its init is async, so an unmount may arrive before there is anything to undo. */
 export function mountLive2DStage(ctx: Live2DStageContext): () => void {
+  const app = new Application()
+  let isMounted = true
+  let unmountStage: (() => void) | null = null
+
+  const start = async () => {
+    try {
+      await initPixi(app)
+      if (isMounted) unmountStage = runStage(ctx, app)
+      else app.destroy(true, PIXI_FULL_DESTROY)
+    } catch (err: unknown) {
+      if (!isMounted) return
+      ctx.setLoadError(toDisplayError(err, t('shell.avatar.canvasInitFailed')))
+      ctx.setIsModelLoading(false)
+      rendererLog.error('[Live2DCanvas] Failed to initialize PixiJS:', err)
+    }
+  }
+  void start()
+
+  return () => {
+    isMounted = false
+    unmountStage?.()
+  }
+}
+
+async function initPixi(app: Application): Promise<void> {
+  const { Live2DPlugin } = await loadLive2DRuntime()
+  extensions.add(Live2DPlugin)
+  await app.init({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    // The engine's WebGPU path is still experimental.
+    preference: 'webgl',
+    backgroundAlpha: 0,
+    antialias: true,
+    autoDensity: true,
+    resolution: currentRenderPixelRatio(),
+    powerPreference: 'high-performance',
+  })
+  app.ticker.maxFPS = 60
+}
+
+function runStage(ctx: Live2DStageContext, app: Application): () => void {
   const {
     containerRef,
     appRef,
@@ -40,17 +83,6 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
   } = ctx
   const { innerWidth: width, innerHeight: height } = window
   let isMounted = true
-
-  const app = new PIXI.Application({
-    width,
-    height,
-    backgroundAlpha: 0,
-    antialias: true,
-    autoDensity: true,
-    resolution: currentRenderPixelRatio(),
-    powerPreference: 'high-performance',
-  })
-  app.ticker.maxFPS = 60
 
   const wireUpLoadedModel = (model: Awaited<ReturnType<typeof loadLive2DModel>>) =>
     wireLive2DModel(ctx, app, model, width, height)
@@ -69,25 +101,11 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
     }
   }
 
-  const initApp = async () => {
-    try {
-      if (!isMounted || !containerRef.current) {
-        app.destroy(true, PIXI_FULL_DESTROY)
-        return
-      }
-
-      containerRef.current.appendChild(app.view as unknown as HTMLCanvasElement)
-      appRef.current = app
-
-      await loadAndWireModel()
-    } catch (err: unknown) {
-      setLoadError(toDisplayError(err, t('shell.avatar.canvasInitFailed')))
-      setIsModelLoading(false)
-      rendererLog.error('[Live2DCanvas] Failed to initialize PixiJS:', err)
-    }
-  }
-
-  void initApp()
+  // The window may have been resized while Pixi was still initializing.
+  app.renderer.resize(width, height, currentRenderPixelRatio())
+  containerRef.current?.appendChild(app.canvas)
+  appRef.current = app
+  void loadAndWireModel()
 
   let resizeTimer: ReturnType<typeof setTimeout> | null = null
   const handleResize = () => {
@@ -111,8 +129,7 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
       onClick: (e) => {
         const engine = engineRef.current
         if (!engine || !appRef.current) return
-        const view = appRef.current.view as HTMLCanvasElement
-        const bounds = view.getBoundingClientRect()
+        const bounds = appRef.current.canvas.getBoundingClientRect()
         if (!bounds.width || !bounds.height) return
         const xFrac = (e.clientX - bounds.left) / bounds.width
         const yFrac = (e.clientY - bounds.top) / bounds.height
@@ -161,7 +178,7 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
     },
 
     renderFrame: () => {
-      app.renderer.render(app.stage)
+      app.render()
     },
   })
 
@@ -171,9 +188,9 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
   const unsubscribeDrag = subscribeWindowDragging(syncTickerActive)
   window.addEventListener('blur', syncTickerActive)
   document.addEventListener('visibilitychange', syncTickerActive)
-  app.view.addEventListener('pointerdown', handlePointerDown)
+  app.canvas.addEventListener('pointerdown', handlePointerDown)
   const detachHeadPat = attachHeadPatHover(
-    app.view as HTMLCanvasElement,
+    app.canvas,
     (xFrac, yFrac) => isHeadHitArea({ xFrac, yFrac }),
     (e) => {
       engineRef.current?.reactToHeadPat()
@@ -193,7 +210,7 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
     window.removeEventListener('blur', syncTickerActive)
     document.removeEventListener('visibilitychange', syncTickerActive)
     reducedMotionQuery?.removeEventListener?.('change', syncTickerActive)
-    app.view.removeEventListener('pointerdown', handlePointerDown)
+    app.canvas.removeEventListener('pointerdown', handlePointerDown)
     detachHeadPat()
     removeDebugBridge()
     frozenRef.current = false
@@ -203,7 +220,7 @@ export function mountLive2DStage(ctx: Live2DStageContext): () => void {
       engineRef.current.dispose()
       engineRef.current = null
     }
-    if (app.view) app.destroy(true, PIXI_FULL_DESTROY)
+    app.destroy(true, PIXI_FULL_DESTROY)
     appRef.current = null
   }
 }

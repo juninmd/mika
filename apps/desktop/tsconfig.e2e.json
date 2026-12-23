@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["e2e", "src/renderer/src/components/avatar/vrm-debug-bridge.ts"]
+  "include": ["e2e", "src/renderer/src/components/avatar/vrm-debug-bridge.ts", "src/renderer/src/components/live2d/live2d-debug-bridge.ts"]
 }

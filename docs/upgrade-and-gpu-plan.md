@@ -160,9 +160,8 @@ não compensa a complexidade.
 
 ## Fase 5 — decisões que não são upgrade
 
-- **`pixi.js` 6 → 8: bloqueado.** `pixi-live2d-display` 0.4.0 (última) exige pixi `^6`. Pixi 8 só
-  com troca de engine Live2D (`untitled-pixi-live2d-engine` 1.4.0, peer `pixi.js ^8.13`) — é
-  reescrita do adaptador Live2D, não bump. Ganho: renderer WebGPU do pixi 8. Decidir se vale.
+- **`pixi.js` 6 → 8: feito em 2026-12-23**, com a troca da engine Live2D por
+  `untitled-pixi-live2d-engine` (ver `specs/12a-live2d-pixi-migration.md`). O renderer continua WebGL.
 - **GPUI (Zed): não recomendado.** GPUI é um framework de UI nativo em Rust que substituiria a
   WebView inteira. Mika renderiza avatar com three.js/`@pixiv/three-vrm` e Live2D (Cubism Web),
   que não existem em GPUI; seria reescrever renderer, avatar e as 20+ telas de settings. O gargalo

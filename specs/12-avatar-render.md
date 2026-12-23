@@ -10,7 +10,7 @@ renderização**.
 
 | Backend | Stack                                                           | Modelo         |
 | ------- | --------------------------------------------------------------- | -------------- |
-| Live2D  | `pixi-live2d-display` + Cubism Core (`live2dcubismcore.min.js`) | `.model3.json` |
+| Live2D  | `untitled-pixi-live2d-engine` + Cubism Core (`live2dcubismcore.min.js`) | `.model3.json` |
 | VRM     | `three.js` + `@pixiv/three-vrm` (MIT), sem Cubism Core          | `.vrm`         |
 | Sprite  | imagem única + transform (`sprite-engine.ts`)                   | `sprite/*.webp` |
 
@@ -84,10 +84,8 @@ negar, se envergonhar — e existem só onde a skin consegue expressá-las.
 
 ## Migração Live2D: pixi.js v6 → v8
 
-`pixi-live2d-display@0.4.0` está abandonado, travado em `pixi.js ^6`. Spike de feasibility
-(2026-09-26) mapeou a migração para `untitled-pixi-live2d-engine` + `pixi.js@8`: escopo de arquivo é
-contido, mas um bloqueio de CSP (`script-src 'self'`, sem `unsafe-eval`) só se verifica rodando o
-binário real — não migrado nesta rodada. Detalhe completo, mapeamento de API e próximo passo:
+Feita em 2026-12-23: `pixi-live2d-display@0.4.0` (parado desde 2022, preso ao `pixi.js ^6`) deu lugar a
+`untitled-pixi-live2d-engine` + `pixi.js@8`. O que mudou, as armadilhas e como provar:
 [12a-live2d-pixi-migration.md](./12a-live2d-pixi-migration.md).
 
 ## A Mika nunca fica travada na tela
