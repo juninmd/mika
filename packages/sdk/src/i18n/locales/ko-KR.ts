@@ -863,6 +863,9 @@ export const koKR: TranslationDict = {
   'settings.computerUse.field.enabled.label': '컴퓨터 제어 허용',
   'settings.computerUse.field.enabled.description':
     '기본값은 꺼짐. 켜면 Mika가 마우스 이동, 클릭, 입력, 볼륨 조절, 창 전환을 할 수 있어요. 클릭과 입력은 승인을 요청해요.',
+  'settings.computerUse.field.screenGuard.label': '화면을 읽은 뒤에는 승인 요청',
+  'settings.computerUse.field.screenGuard.description':
+    'Mika가 화면, 페이지 또는 MCP 결과를 읽은 뒤 10분 동안은 "항상 허용"이나 yolo 모드에서도 결과가 따르는 동작에 승인을 요청합니다: 보내기, 구매, 삭제, 말하지 않은 내용 입력, 붙여넣기, 앱이나 링크 열기, 코드 실행. 스크롤, 읽기, 요청한 곳 클릭은 바로 진행됩니다.',
   'settings.computerUse.panel.description':
     'Mika는 이미 열려 있는 것 안에서만 마우스와 키보드를 조작해요. 언제나 내 승인을 받은 뒤에요.',
   'settings.computerUse.panel.statusOn': '켜짐',
@@ -889,6 +892,9 @@ export const koKR: TranslationDict = {
   'settings.computerUse.panel.actionKeyText': 'ctrl+c나 enter 같은 조합을 눌러요.',
   'settings.computerUse.panel.guardStopTitle': '비상 정지',
   'settings.computerUse.panel.guardStopText': 'Ctrl+Alt+End로 어디서든 즉시 제어를 꺼요. 다시 켜려면 여기서 켜세요.',
+  'settings.computerUse.panel.guardScreenTitle': '화면을 읽은 뒤 승인',
+  'settings.computerUse.panel.guardScreenText':
+    '외부 내용을 읽은 뒤에는 yolo 모드에서도 보내기, 구매, 삭제, 붙여넣기, 링크 열기, 말하지 않은 내용 입력만 승인을 요청합니다.',
   'settings.computerUse.panel.guardCursorTitle': 'Mika의 커서',
   'settings.computerUse.panel.guardCursorText': '클릭 전에 행동할 위치에 분홍색 포인터가 나타나요.',
   'settings.computerUse.panel.actionMouse': '마우스',

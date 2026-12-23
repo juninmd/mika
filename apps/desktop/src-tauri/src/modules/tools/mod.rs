@@ -187,6 +187,9 @@ mod grants;
 mod native;
 pub mod outcome;
 mod registry;
+pub(crate) mod untrusted_instructions;
+pub(crate) mod untrusted_lock;
+pub(crate) mod untrusted_lock_risk;
 mod validation;
 mod window_approval;
 

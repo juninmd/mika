@@ -197,5 +197,5 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
   ],
   TokenUsagePanel: [],
   LogsPanel: ['system.logLevel'],
-  ComputerUsePanel: ['computer-use.enabled'],
+  ComputerUsePanel: ['computer-use.enabled', 'computer-use.screenGuard'],
 } as const

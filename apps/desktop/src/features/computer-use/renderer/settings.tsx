@@ -10,6 +10,7 @@ import {
   OctagonX,
   Power,
   ScanSearch,
+  ScanText,
   ShieldBan,
   TextCursorInput,
   Volume2,
@@ -39,6 +40,7 @@ export function ComputerUsePanel({ config, onSave }: FeatureComponentProps) {
   const { t } = useI18n()
   const saveBool = onSave as (path: string, value: boolean) => Promise<void>
   const enabled = configBool(config, 'computer-use.enabled', false)
+  const screenGuard = configBool(config, 'computer-use.screenGuard', true)
 
   return (
     <GlassSection title={t('settings.computerUse.tab.label')} icon={MousePointerClick}>
@@ -60,6 +62,15 @@ export function ComputerUsePanel({ config, onSave }: FeatureComponentProps) {
               dot
             />
           </div>
+          <div className="mt-4 border-t border-border-subtle pt-4">
+            <GlassToggle
+              label={t('settings.computerUse.field.screenGuard.label')}
+              description={t('settings.computerUse.field.screenGuard.description')}
+              configPath="computer-use.screenGuard"
+              value={screenGuard}
+              onSave={(_p, v) => saveBool('computer-use.screenGuard', v as boolean)}
+            />
+          </div>
         </GlassCard>
 
         <GlassCard span="full" hover={false}>
@@ -67,7 +78,7 @@ export function ComputerUsePanel({ config, onSave }: FeatureComponentProps) {
           <p className="mt-1 text-xs leading-relaxed text-text-muted">
             {t('settings.computerUse.panel.safeguardsDescription')}
           </p>
-          <div className="mt-4 grid gap-2 md:grid-cols-3 xl:grid-cols-5">
+          <div className="mt-4 grid gap-2 md:grid-cols-3">
             <InfoTile
               icon={Power}
               title={t('settings.computerUse.panel.guardSwitchTitle')}
@@ -92,6 +103,11 @@ export function ComputerUsePanel({ config, onSave }: FeatureComponentProps) {
               icon={MousePointer2}
               title={t('settings.computerUse.panel.guardCursorTitle')}
               text={t('settings.computerUse.panel.guardCursorText')}
+            />
+            <InfoTile
+              icon={ScanText}
+              title={t('settings.computerUse.panel.guardScreenTitle')}
+              text={t('settings.computerUse.panel.guardScreenText')}
             />
           </div>
 

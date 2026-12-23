@@ -16,6 +16,7 @@ pub(crate) const ACCELERATOR: &str = "CommandOrControl+Alt+End";
 
 pub(super) fn stop(store: &ConfigStore) -> Result<(), String> {
     super::cursor_overlay::hide();
+    crate::modules::tools::untrusted_lock::clear();
     store.set("computer-use.enabled", serde_json::Value::Bool(false))
 }
 

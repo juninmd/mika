@@ -216,10 +216,17 @@ fn audio() -> Namespace {
 fn computer_use() -> Namespace {
     Namespace {
         name: "computer-use",
-        fields: vec![boolean("enabled", false).with_ui(
-            FieldUi::new("settings.computerUse.field.enabled.label")
-                .described("settings.computerUse.field.enabled.description"),
-        )],
+        fields: vec![
+            boolean("enabled", false).with_ui(
+                FieldUi::new("settings.computerUse.field.enabled.label")
+                    .described("settings.computerUse.field.enabled.description"),
+            ),
+            // Depois de ler conteúdo de fora, o `computer` sempre pede aprovação (`tools/untrusted_lock.rs`).
+            boolean("screenGuard", true).with_ui(
+                FieldUi::new("settings.computerUse.field.screenGuard.label")
+                    .described("settings.computerUse.field.screenGuard.description"),
+            ),
+        ],
     }
 }
 

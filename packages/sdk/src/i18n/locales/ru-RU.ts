@@ -885,6 +885,9 @@ export const ruRU: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'Разрешить управление компьютером',
   'settings.computerUse.field.enabled.description':
     'По умолчанию выключено. Включив, Мика может двигать мышь, кликать, печатать, менять громкость и окна. Клики и ввод требуют твоего одобрения.',
+  'settings.computerUse.field.screenGuard.label': 'Спрашивать одобрение после чтения экрана',
+  'settings.computerUse.field.screenGuard.description':
+    'После того как Mika прочитала экран, страницу или результат MCP, действия с последствиями 10 минут требуют твоего одобрения, даже с «Всегда разрешать» или в режиме yolo: отправка, покупка, удаление, ввод того, чего ты не говорил, вставка, открытие приложения или ссылки и запуск кода. Прокрутка, чтение и клики по тому, о чём ты просил, проходят сразу.',
   'settings.computerUse.panel.description':
     'Mika управляет мышью и клавиатурой внутри уже открытого — и всегда только после твоего одобрения.',
   'settings.computerUse.panel.statusOn': 'Вкл.',
@@ -915,6 +918,9 @@ export const ruRU: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': 'Экстренная остановка',
   'settings.computerUse.panel.guardStopText':
     'Ctrl+Alt+End сразу отключает управление откуда угодно. Включить снова можно здесь.',
+  'settings.computerUse.panel.guardScreenTitle': 'Одобрение после чтения экрана',
+  'settings.computerUse.panel.guardScreenText':
+    'После чтения внешнего содержимого одобрения требуют только отправка, покупка, удаление, вставка, открытие ссылок и ввод того, чего ты не говорил, даже в режиме yolo.',
   'settings.computerUse.panel.guardCursorTitle': 'Курсор Мики',
   'settings.computerUse.panel.guardCursorText': 'Розовый указатель показывает, где она будет действовать, до клика.',
   'settings.computerUse.panel.actionMouse': 'Мышь',
