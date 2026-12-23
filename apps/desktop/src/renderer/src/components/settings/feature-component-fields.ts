@@ -171,6 +171,7 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'gamer-companion.helpLadderEnabled',
     'gamer-companion.helpCeiling',
     'gamer-companion.helpCeilingByGame',
+    'gamer-companion.companionStyleByGame',
   ],
   MoodPanel: [
     'mood.enabled',

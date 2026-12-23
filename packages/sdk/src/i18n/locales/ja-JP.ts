@@ -3949,6 +3949,19 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     '特定のゲームだけ別の上限を選べます。たとえば物語重視のゲームではヒントだけにします。',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'ゲーム名',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'ゲームごとの性格',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'ゲームごとに Mika の付き添い方を選べます。リストにないゲームはいつもの設定のままです。',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': '静か',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'からかい',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'お助け',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    'ストーリー重視のゲーム向け。勝ったときと負けたときだけ短くひと言。コメントの間隔は 2 倍です。',
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    '気軽な対戦向け。ソファの隣の友だちのように、楽しくからかいます。',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    '探索向け。からかう代わりに、いま起きたことへの実用的なヒントをくれます。',
+  'settings.gamerCompanion.companionStyle.remove': '{{game}} の性格を削除',
   'settings.gamerCompanion.helpCeiling.remove': '{{game}} の上限を削除',
   'settings.routines.run.quiet': '報告なし',
   'settings.skills.sourceShared': '共有',

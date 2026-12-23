@@ -97,21 +97,14 @@ fn help_rank(level: &str) -> usize {
     HELP_LEVELS.iter().position(|l| *l == level).unwrap_or(HELP_LEVELS.len() - 1)
 }
 
-fn game_key(game: &str) -> String {
-    game.trim().to_lowercase()
-}
-
 /// Teto de ajuda do jogo: o do mapa por jogo, senão o global, senão a solução (sem teto).
 fn help_ceiling(store: &ConfigStore, game: &str) -> &'static str {
-    let by_game = store
-        .get("gamer-companion.helpCeilingByGame")
-        .and_then(|map| map.as_object().cloned())
-        .and_then(|map| map.into_iter().find(|(name, _)| game_key(name) == game_key(game)).map(|(_, level)| level));
-    let global = store.get("gamer-companion.helpCeiling");
+    let by_game = super::companion_style::per_game_value(store, "gamer-companion.helpCeilingByGame", game);
+    let global = store.get("gamer-companion.helpCeiling").and_then(|v| v.as_str().map(str::to_string));
     [by_game, global]
         .into_iter()
         .flatten()
-        .find_map(|value| HELP_LEVELS.into_iter().find(|level| Some(*level) == value.as_str()))
+        .find_map(|value| HELP_LEVELS.into_iter().find(|level| *level == value))
         .unwrap_or("solution")
 }
 

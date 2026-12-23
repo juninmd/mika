@@ -4067,6 +4067,19 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Elige un tope distinto para un juego concreto, como solo una pista en un juego narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nombre del juego',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Personalidad por juego',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Elige cómo te acompaña Mika en cada juego. Los juegos fuera de la lista siguen la configuración de siempre.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Silenciosa',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Provocadora',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Servicial',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    'Para juegos de historia: solo habla al ganar o perder, con una frase corta, y espera el doble entre comentarios.',
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'Para partidas casuales: bromea con buen humor, como una amiga en el sofá.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    'Para exploración: cambia las bromas por un consejo práctico sobre lo que acaba de pasar.',
+  'settings.gamerCompanion.companionStyle.remove': 'Quitar la personalidad de {{game}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Quitar tope de {{game}}',
   'settings.routines.run.quiet': 'Nada que decir',
   'settings.skills.sourceShared': 'Compartida',

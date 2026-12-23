@@ -3671,6 +3671,15 @@ export type TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.label': string
   'settings.gamerCompanion.field.helpCeilingByGame.description': string
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': string
+  'settings.gamerCompanion.field.companionStyleByGame.label': string
+  'settings.gamerCompanion.field.companionStyleByGame.description': string
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': string
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': string
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': string
+  'settings.gamerCompanion.companionStyle.explain.quiet': string
+  'settings.gamerCompanion.companionStyle.explain.playful': string
+  'settings.gamerCompanion.companionStyle.explain.helpful': string
+  'settings.gamerCompanion.companionStyle.remove': string
   'settings.gamerCompanion.helpCeiling.remove': string
   'settings.routines.run.quiet': string
   'settings.skills.sourceShared': string

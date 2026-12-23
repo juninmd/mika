@@ -31,6 +31,7 @@ use crate::config::store::ConfigStore;
 use crate::modules::brain::awareness::tension::GameTensionState;
 use crate::modules::brain::turn::{self, NullObserver, TurnAbortHandle};
 use crate::modules::chat::load_prompt_no_handle;
+use crate::modules::gamer::companion_style::{style_for_game, CompanionStyle};
 use crate::modules::gamer::gaming_state::{GamingState, VISION_GAME_SIGNAL_MAX_AGE_MS};
 use crate::modules::gamer::known_games::find_known_game;
 use crate::modules::voice::tts::speech_mute::is_muted;
@@ -280,10 +281,14 @@ pub async fn maybe_comment_on_game_moment(
     let from_minigame = payload.get("source").and_then(Value::as_str) == Some("minigame");
     let backseat_enabled = from_minigame || config_bool(store, "gamer-companion.backseatGamingEnabled", false);
     let muted = is_muted(now_ms as i64);
+    // Perfil escolhido para ESTE jogo (`companion_style`): `quiet` só fala no fim da luta e espera o dobro.
+    let style = style_for_game(store, game);
     let competitive_blocks = is_competitive_game(game) && moment_type != "victory" && moment_type != "defeat";
-    let cooldown_ms = cooldown_override_ms(store, moment_type).unwrap_or_else(|| default_cooldown_ms(moment_type));
+    let style_blocks = style.is_some_and(|s| !s.allows_moment(moment_type));
+    let cooldown_ms = cooldown_override_ms(store, moment_type).unwrap_or_else(|| default_cooldown_ms(moment_type))
+        * style.map_or(1, CompanionStyle::cooldown_factor);
 
-    if state.is_blocked(moment_type, backseat_enabled, tense, muted, competitive_blocks, cooldown_ms, now_ms) {
+    if state.is_blocked(moment_type, backseat_enabled, tense, muted, competitive_blocks || style_blocks, cooldown_ms, now_ms) {
         return false;
     }
 
@@ -301,6 +306,7 @@ pub async fn maybe_comment_on_game_moment(
         ("bossLine".to_string(), boss_line),
         ("aggressiveness".to_string(), aggressiveness.to_string()),
         ("language".to_string(), language),
+        ("styleLine".to_string(), style.map(CompanionStyle::prompt_line).unwrap_or_default().to_string()),
     ]
     .into_iter()
     .collect();

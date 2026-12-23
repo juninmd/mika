@@ -4101,6 +4101,19 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Wähle für ein bestimmtes Spiel eine andere Grenze, etwa nur einen Hinweis in einem Story-Spiel.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Spielname',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Persönlichkeit pro Spiel',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Wähle, wie Mika dich in jedem Spiel begleitet. Spiele, die nicht auf der Liste stehen, behalten die üblichen Einstellungen.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Leise',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Frech',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Hilfsbereit',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    'Für Story-Spiele: spricht nur bei Sieg oder Niederlage, mit einem kurzen Satz, und wartet doppelt so lange zwischen Kommentaren.',
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'Für lockere Runden: zieht dich gut gelaunt auf, wie eine Freundin auf dem Sofa.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    'Für Erkundung: statt Sticheleien ein praktischer Tipp zu dem, was gerade passiert ist.',
+  'settings.gamerCompanion.companionStyle.remove': 'Persönlichkeit für {{game}} entfernen',
   'settings.gamerCompanion.helpCeiling.remove': 'Grenze für {{game}} entfernen',
   'settings.routines.run.quiet': 'Nichts zu sagen',
   'settings.skills.sourceShared': 'Geteilt',
