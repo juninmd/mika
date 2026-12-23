@@ -21,7 +21,7 @@ export function DiscoveryStop({
       id={`discovery-${stop.id}`}
       className={`relative rounded-xl border px-3 py-2.5 transition ${focused ? 'border-accent-rim bg-accent-soft' : 'border-border-subtle bg-surface-raise/40'}`}
     >
-      <span className="absolute -left-[31px] top-2.5 flex h-5 w-5 items-center justify-center rounded-full border border-accent-rim bg-surface-base text-micro font-bold text-accent">
+      <span className="absolute -left-[31px] top-2.5 flex h-5 w-5 items-center justify-center rounded-full border border-accent-rim bg-surface-sunken text-micro font-bold text-accent">
         {stop.step}
       </span>
       <p className="text-xs font-bold text-text-main">{stop.name}</p>
