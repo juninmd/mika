@@ -103,8 +103,13 @@ function softenShading(material: MToonLike, role: MaterialRole): void {
   }
 }
 
+/** Skin de anime: `extras.mikaCel` no glTF pede a banda dura autoral, sem o passe suave por cima. */
+function isCelAuthored(material: MToonLike): boolean {
+  return material.userData.mikaCel === true
+}
+
 function tuneRole(material: MToonLike, role: MaterialRole): void {
-  softenShading(material, role)
+  if (!isCelAuthored(material)) softenShading(material, role)
   if (role === 'eye') {
     // Olho sempre iluminado: íris e brilho com sombra ficam opacos, sem vida.
     material.shadeColorFactor?.setRGB(1, 1, 1)

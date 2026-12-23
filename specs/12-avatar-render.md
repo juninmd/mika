@@ -62,9 +62,10 @@ azul-violeta escuro. Nunca endurece um autor já suave (`min`/`max`, não atribu
 modelos importados mantêm a intenção do autor. Shine do cabelo (`vrm-shine.ts`), blush de repouso
 (`vrm-blush.ts`) e a grade do post-FX (`vrm-postfx.ts`: menos sharpen, mais glow/saturação) seguem
 a mesma referência. A skin candidata **Mika Suave** (`mika-suave.vrm`, gerada de forma determinística
-de `mika.vrm` por `scripts/generators/generate-mika-suave-vrm.mjs`) leva esse acabamento para dentro
-do arquivo — geometria remodelada, texturas repintadas e MToon suave embutido — para comparação lado
-a lado; o modelo padrão continua sendo a Mika Aurora. Os previews da Central de Modelos são renderizados do modelo real
+de `mika.vrm` por `scripts/generators/generate-mika-suave-vrm.mjs`) é a exceção em estilo anime:
+cabelo azul curto, olhos maiores e banda cel autoral. Os materiais dela levam `extras.mikaCel` no
+glTF, e `tuneAnimeMaterials` não aplica o passe suave a material marcado. O modelo padrão continua
+sendo a Mika Aurora. Os previews da Central de Modelos são renderizados do modelo real
 (`pnpm vrm:previews`) sorrindo e acenando — key art gerada nunca substitui captura do app.
 
 ## O sinal de lip-sync é agnóstico de backend

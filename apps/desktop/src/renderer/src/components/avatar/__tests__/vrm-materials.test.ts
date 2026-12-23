@@ -160,6 +160,14 @@ describe('render suave (referência 3D macia, sem bandas duras de toon)', () => 
     expect(alreadySoft.shadingToonyFactor).toBe(0.2)
   })
 
+  it('skin de anime (`mikaCel`) mantém a banda dura que o arquivo autorou', () => {
+    const hair = mtoon('Hair_00_HAIR', { shadingToonyFactor: 0.95, shadingShiftFactor: -0.08 })
+    hair.userData.mikaCel = true
+    tuneAnimeMaterials(meshWith(hair))
+    expect(hair.shadingToonyFactor).toBe(0.95)
+    expect(hair.shadingShiftFactor).toBe(-0.08)
+  })
+
   it('cabelo ganha rim azul-menta suave e roupa ganha rim discreto', () => {
     const hair = mtoon('HairBack_00_HAIR')
     const jacket = mtoon('Renewal_Jacket')
