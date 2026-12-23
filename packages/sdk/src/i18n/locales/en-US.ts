@@ -874,7 +874,7 @@ export const enUS: TranslationDict = {
     'Off by default. When on, Mika can move the mouse, click, type, change the volume and switch windows. Clicks and typing ask for your approval.',
   'settings.computerUse.field.screenGuard.label': 'Ask for approval after reading the screen',
   'settings.computerUse.field.screenGuard.description':
-    'After Mika reads the screen, a web page or an MCP result, clicks and typing ask for your approval for 10 minutes, even with "Always allow" or yolo mode.',
+    'After Mika reads the screen, a page or an MCP result, actions with consequences ask for your approval for 10 minutes, even with "Always allow" or yolo mode: sending, buying, deleting, typing what you didn\'t say, pasting, opening an app or link and running code. Scrolling, reading and clicking what you asked for go straight through.',
   'settings.computerUse.panel.description':
     'Mika drives the mouse and keyboard inside what is already open — always after your approval.',
   'settings.computerUse.panel.statusOn': 'On',
@@ -905,7 +905,7 @@ export const enUS: TranslationDict = {
     'Ctrl+Alt+End turns control off at once, from anywhere. Turn it back on here.',
   'settings.computerUse.panel.guardScreenTitle': 'Approval after reading the screen',
   'settings.computerUse.panel.guardScreenText':
-    'After reading outside content, clicks and typing always ask for your approval, even in yolo mode.',
+    "After reading outside content, only sending, buying, deleting, pasting, opening links and typing what you didn't say ask for approval, even in yolo mode.",
   'settings.computerUse.panel.guardCursorTitle': "Mika's cursor",
   'settings.computerUse.panel.guardCursorText': 'A pink pointer shows where she is about to act, before the click.',
   'settings.computerUse.panel.actionMouse': 'Mouse',

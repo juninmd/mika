@@ -879,7 +879,7 @@ export const ptBR: TranslationDict = {
     'Desligado por padrão. Ligado, a Mika pode mover o mouse, clicar, digitar, mudar o volume e trocar de janela. Cliques e digitação pedem sua aprovação.',
   'settings.computerUse.field.screenGuard.label': 'Pedir aprovação depois de ler a tela',
   'settings.computerUse.field.screenGuard.description':
-    'Depois que a Mika lê a tela, uma página ou um resultado de MCP, cliques e digitação pedem sua aprovação por 10 minutos, mesmo com "Permitir sempre" ou o yolo mode.',
+    'Depois que a Mika lê a tela, uma página ou um resultado de MCP, ações com consequência pedem sua aprovação por 10 minutos, mesmo com "Permitir sempre" ou o yolo mode: enviar, comprar, apagar, digitar o que você não disse, colar, abrir app ou link e rodar código. Rolar, ler e clicar no que você pediu seguem direto.',
   'settings.computerUse.panel.description':
     'A Mika opera mouse e teclado dentro do que já está aberto, sempre depois da sua aprovação.',
   'settings.computerUse.panel.statusOn': 'Ativo',
@@ -912,7 +912,7 @@ export const ptBR: TranslationDict = {
     'Ctrl+Alt+End desliga o controle na hora, de qualquer lugar. Para voltar, ligue aqui de novo.',
   'settings.computerUse.panel.guardScreenTitle': 'Aprovação depois de ler a tela',
   'settings.computerUse.panel.guardScreenText':
-    'Depois de ler conteúdo de fora, cliques e digitação sempre pedem sua aprovação, mesmo no yolo mode.',
+    'Depois de ler conteúdo de fora, só enviar, comprar, apagar, colar, abrir links e digitar o que você não disse pedem aprovação, mesmo no yolo mode.',
   'settings.computerUse.panel.guardCursorTitle': 'Cursor da Mika',
   'settings.computerUse.panel.guardCursorText': 'Um ponteiro rosa aparece onde ela vai agir, antes do clique.',
   'settings.computerUse.panel.actionMouse': 'Mouse',

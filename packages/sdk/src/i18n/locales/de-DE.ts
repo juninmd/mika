@@ -897,7 +897,7 @@ export const deDE: TranslationDict = {
     'Standardmäßig aus. Eingeschaltet kann Mika die Maus bewegen, klicken, tippen, die Lautstärke ändern und Fenster wechseln. Klicks und Tippen fragen nach deiner Freigabe.',
   'settings.computerUse.field.screenGuard.label': 'Nach dem Lesen des Bildschirms um Freigabe bitten',
   'settings.computerUse.field.screenGuard.description':
-    'Nachdem Mika den Bildschirm, eine Webseite oder ein MCP-Ergebnis gelesen hat, fragen Klicks und Tippen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder im Yolo-Modus.',
+    'Nachdem Mika den Bildschirm, eine Seite oder ein MCP-Ergebnis gelesen hat, fragen Aktionen mit Folgen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder dem Yolo-Modus: Senden, Kaufen, Löschen, Tippen von etwas, das du nicht gesagt hast, Einfügen, Öffnen einer App oder eines Links und Ausführen von Code. Scrollen, Lesen und Klicken auf das, worum du gebeten hast, laufen direkt.',
   'settings.computerUse.panel.description':
     'Mika steuert Maus und Tastatur innerhalb dessen, was bereits geöffnet ist — immer erst nach deiner Freigabe.',
   'settings.computerUse.panel.statusOn': 'An',
@@ -931,7 +931,7 @@ export const deDE: TranslationDict = {
     'Strg+Alt+Ende schaltet die Steuerung sofort ab, von überall. Hier wieder einschalten.',
   'settings.computerUse.panel.guardScreenTitle': 'Freigabe nach dem Lesen des Bildschirms',
   'settings.computerUse.panel.guardScreenText':
-    'Nach dem Lesen fremder Inhalte fragen Klicks und Tippen immer nach deiner Freigabe, auch im Yolo-Modus.',
+    'Nach dem Lesen fremder Inhalte fragen nur Senden, Kaufen, Löschen, Einfügen, Öffnen von Links und Tippen von Ungesagtem nach Freigabe, auch im Yolo-Modus.',
   'settings.computerUse.panel.guardCursorTitle': 'Mikas Cursor',
   'settings.computerUse.panel.guardCursorText': 'Ein rosa Zeiger zeigt vor dem Klick, wo sie handeln wird.',
   'settings.computerUse.panel.actionMouse': 'Maus',

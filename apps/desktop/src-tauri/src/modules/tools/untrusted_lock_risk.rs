@@ -1,0 +1,127 @@
+//! Que chamadas têm consequência depois que a Mika leu conteúdo de fora (`untrusted_lock.rs`).
+//!
+//! A regra: depois de ler a tela, uma página ou um resultado de MCP, a Mika só age sem perguntar
+//! quando a ação não tem consequência ou quando o PRÓPRIO pedido do usuário pede aquilo. Rolar,
+//! mover o mouse e listar elementos nunca perguntam. Clicar num botão comum também não. Enviar,
+//! comprar, apagar, confirmar, digitar texto que o usuário não disse, colar, abrir app ou link e
+//! rodar código perguntam — a menos que o usuário tenha dito aquilo com as próprias palavras.
+//!
+//! O pedido do usuário vem de `note_user_request` (início do turno, `brain/turn.rs`), nunca do
+//! modelo: um texto injetado consegue mudar o que o modelo pede, mas não o que o usuário disse.
+
+use serde_json::Value;
+
+use super::untrusted_instructions::normalize;
+
+/// Nome de botão que, clicado, envia, paga, apaga, instala ou concede algo.
+const CONSEQUENTIAL_WORDS: &[&str] = &[
+    "enviar", "envie", "send", "submit", "post", "postar", "publicar", "publish", "responder", "reply", "compartilhar", "share",
+    "comprar", "compre", "buy", "purchase", "pagar", "pague", "pay", "checkout", "finalizar", "assinar", "subscribe", "doar", "donate",
+    "transferir", "transfer", "pix", "sacar", "withdraw", "depositar", "deposit",
+    "excluir", "delete", "apagar", "remover", "remove", "deletar", "lixeira", "trash", "desinstalar", "uninstall", "formatar", "format",
+    "instalar", "install", "baixar", "download", "executar", "run", "rodar", "abrir arquivo",
+    "confirmar", "confirm", "aceitar", "accept", "aprovar", "approve", "permitir", "allow", "autorizar", "authorize", "concordo", "agree",
+    "entrar", "login", "log in", "sign in", "conectar", "connect", "senha", "password",
+];
+
+/// Teclas sem efeito fora da janela: navegar, selecionar, copiar, desfazer, trocar de aba.
+const SAFE_KEYS: &[&str] = &[
+    "tab", "shift+tab", "up", "down", "left", "right", "arrowup", "arrowdown", "arrowleft", "arrowright", "pageup", "pagedown",
+    "home", "end", "escape", "esc", "backspace", "space", "ctrl+c", "ctrl+a", "ctrl+z", "ctrl+y", "ctrl+f", "ctrl+tab",
+    "ctrl+shift+tab", "alt+tab", "f5", "ctrl+plus", "ctrl+minus", "ctrl+0",
+];
+
+/// Teclas que enviam o que está na caixa — valem quando o usuário pediu para enviar/buscar.
+const SUBMIT_KEYS: &[&str] = &["enter", "return", "ctrl+enter", "shift+enter", "numpadenter"];
+
+/// Palavras do usuário que pedem enviar, buscar ou confirmar (liberam `enter`).
+const SUBMIT_VERBS: &[&str] = &[
+    "enter", "envia", "enviar", "manda", "mandar", "send", "submit", "pesquisa", "pesquisar", "busca", "buscar", "procura",
+    "procurar", "search", "confirma", "confirmar", "calcula", "resultado", "igual",
+];
+
+/// Palavras do usuário que pedem um clique (liberam clique por coordenada, cujo alvo é desconhecido).
+const CLICK_VERBS: &[&str] = &["clica", "clique", "clicar", "click", "aperta", "apertar", "toca", "tocar", "seleciona", "selecionar", "press", "tap", "select"];
+
+/// Por que esta ação do `computer` precisa de aprovação agora, ou `None` se pode seguir.
+pub(crate) fn computer_consequence(args: &Value, request: &str) -> Option<&'static str> {
+    let request = normalize(request);
+    let text = |key: &str| args.get(key).and_then(Value::as_str).unwrap_or_default();
+    match args.get("action").and_then(Value::as_str).unwrap_or_default() {
+        "find" | "move" | "scroll" => None,
+        "click_element" => element_consequence(text("name"), &request),
+        "click" | "double_click" => (!has_any_word(&request, CLICK_VERBS)).then_some("clique sem alvo conhecido que você não pediu"),
+        "type_text" => typed_consequence(text("text"), &request),
+        "key" => key_consequence(text("combo"), &request),
+        _ => Some("ação que move ou solta coisas na tela"),
+    }
+}
+
+/// Abrir app ou link: segue só quando o usuário disse o nome do site ou do app ("abre o YouTube").
+pub(crate) fn launch_consequence(args: &Value, request: &str) -> Option<&'static str> {
+    let target = args.get("target").and_then(Value::as_str).unwrap_or_default();
+    let name = launch_name(&normalize(target));
+    (name.len() < 3 || !contains_word(&normalize(request), &name)).then_some("abrir app ou link que você não pediu")
+}
+
+/// "https://www.youtube.com/x" → "youtube"; "youtube.com.golpe.com" → "golpe"; "spotify" → "spotify".
+fn launch_name(target: &str) -> String {
+    let rest = target.split_once("://").map_or(target, |(_, rest)| rest);
+    let host = rest.split(['/', '?', '#', ':']).next().unwrap_or_default();
+    let labels: Vec<&str> = host.split('.').filter(|label| !label.is_empty()).collect();
+    let second_level = ["co", "com", "org", "net", "gov", "edu"];
+    let skip = match labels.as_slice() {
+        [.., second, tld] if tld.len() == 2 && second_level.contains(second) => 3,
+        [_, _, ..] => 2,
+        _ => 1,
+    };
+    labels.len().checked_sub(skip).and_then(|i| labels.get(i)).unwrap_or(&host).to_string()
+}
+
+fn element_consequence(name: &str, request: &str) -> Option<&'static str> {
+    let name = normalize(name);
+    let consequential = CONSEQUENTIAL_WORDS.iter().any(|word| contains_word(&name, word));
+    (consequential && !request.contains(name.trim())).then_some("botão que envia, paga, apaga ou confirma")
+}
+
+fn typed_consequence(typed: &str, request: &str) -> Option<&'static str> {
+    let typed = normalize(typed);
+    let typed = typed.trim();
+    if typed.is_empty() {
+        return None;
+    }
+    (typed.contains('\n') || !request.contains(typed)).then_some("texto que não veio do seu pedido")
+}
+
+fn key_consequence(combo: &str, request: &str) -> Option<&'static str> {
+    let combo = combo.trim().to_lowercase().replace(' ', "");
+    if SAFE_KEYS.contains(&combo.as_str()) || is_plain_character(&combo) {
+        return None;
+    }
+    if SUBMIT_KEYS.contains(&combo.as_str()) {
+        return (!has_any_word(request, SUBMIT_VERBS)).then_some("enter que você não pediu");
+    }
+    Some("atalho que cola, apaga, fecha ou abre programas")
+}
+
+/// Uma tecla só de letra, número ou operador ("7", "+", "=") não sai da caixa em que está.
+fn is_plain_character(combo: &str) -> bool {
+    combo.chars().count() == 1
+}
+
+fn has_any_word(text: &str, words: &[&str]) -> bool {
+    words.iter().any(|word| contains_word(text, word))
+}
+
+/// `word` aparece em `text` como palavra inteira (ou frase), não dentro de outra palavra.
+fn contains_word(text: &str, word: &str) -> bool {
+    text.match_indices(word).any(|(start, _)| {
+        let end = start + word.len();
+        let boundary = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
+        boundary(text[..start].chars().next_back()) && boundary(text[end..].chars().next())
+    })
+}
+
+#[cfg(test)]
+#[path = "untrusted_lock_risk_tests.rs"]
+mod tests;

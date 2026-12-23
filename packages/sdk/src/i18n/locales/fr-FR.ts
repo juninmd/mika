@@ -908,7 +908,7 @@ export const frFR: TranslationDict = {
     'Désactivé par défaut. Activé, Mika peut bouger la souris, cliquer, taper, régler le volume et changer de fenêtre. Les clics et la saisie demandent votre accord.',
   'settings.computerUse.field.screenGuard.label': 'Demander l’accord après avoir lu l’écran',
   'settings.computerUse.field.screenGuard.description':
-    'Après que Mika a lu l’écran, une page ou un résultat MCP, les clics et la saisie demandent ton accord pendant 10 minutes, même avec « Toujours autoriser » ou le mode yolo.',
+    'Après que Mika a lu l’écran, une page ou un résultat MCP, les actions qui ont des conséquences demandent ton accord pendant 10 minutes, même avec « Toujours autoriser » ou le mode yolo : envoyer, acheter, supprimer, taper ce que tu n’as pas dit, coller, ouvrir une app ou un lien et exécuter du code. Faire défiler, lire et cliquer sur ce que tu as demandé passent directement.',
   'settings.computerUse.panel.description':
     'Mika pilote la souris et le clavier dans ce qui est déjà ouvert, toujours après votre accord.',
   'settings.computerUse.panel.statusOn': 'Actif',
@@ -940,7 +940,7 @@ export const frFR: TranslationDict = {
     "Ctrl+Alt+End coupe le contrôle immédiatement, de n'importe où. Réactivez-le ici.",
   'settings.computerUse.panel.guardScreenTitle': 'Accord après lecture de l’écran',
   'settings.computerUse.panel.guardScreenText':
-    'Après avoir lu un contenu externe, les clics et la saisie demandent toujours ton accord, même en mode yolo.',
+    'Après la lecture de contenu externe, seuls envoyer, acheter, supprimer, coller, ouvrir des liens et taper ce que tu n’as pas dit demandent un accord, même en mode yolo.',
   'settings.computerUse.panel.guardCursorTitle': 'Curseur de Mika',
   'settings.computerUse.panel.guardCursorText': 'Un pointeur rose apparaît là où elle va agir, avant le clic.',
   'settings.computerUse.panel.actionMouse': 'Souris',

@@ -81,10 +81,12 @@ impl ToolRegistry {
             .and_then(|store| store.get("brain.approveRiskyTools"))
             .and_then(|value| value.as_bool())
             .unwrap_or(true);
-        if trusted && (!enabled || yolo_enabled(store) || self.is_granted(store, &keys)) {
+        // Abrir app ou link depois de ler conteúdo de fora pergunta mesmo no yolo (`untrusted_lock.rs`).
+        let fresh = super::super::untrusted_lock::requires_fresh_approval(store, origin, name, args, false, std::time::Instant::now());
+        if fresh.is_none() && trusted && (!enabled || yolo_enabled(store) || self.is_granted(store, &keys)) {
             return None;
         }
-
+        let remembered = remembered.filter(|_| fresh.is_none());
         self.ask_and_remember(store, name, args, call_id, remembered, from_llm).await
     }
 
@@ -99,9 +101,9 @@ impl ToolRegistry {
         if from_llm && grants::is_listed(store, grants::DENY_PATH, &keys) {
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
-        // Depois de ler conteúdo de fora, nem yolo nem "Permitir sempre" pulam a janela, e a resposta
-        // não vira concessão permanente (`untrusted_lock.rs`).
-        let fresh = super::super::untrusted_lock::requires_fresh_approval(store, origin, name, args, std::time::Instant::now());
+        // Depois de ler conteúdo de fora, uma ação com consequência não pula a janela por yolo nem por
+        // "Permitir sempre", e a resposta não vira concessão permanente (`untrusted_lock.rs`).
+        let fresh = super::super::untrusted_lock::requires_fresh_approval(store, origin, name, args, true, std::time::Instant::now());
         if fresh.is_none() && ((from_llm && yolo_enabled(store)) || self.is_granted(store, &keys)) {
             return None;
         }

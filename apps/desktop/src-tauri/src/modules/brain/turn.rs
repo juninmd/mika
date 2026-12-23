@@ -587,6 +587,8 @@ async fn run_turn_once(
     }
 
     observer.emit(TurnEvent::ThinkingStart);
+    // Só as palavras do usuário liberam uma ação com consequência depois de ler a tela.
+    crate::modules::tools::untrusted_lock::note_user_request(user_content);
 
     // Observabilidade (specs/10-observability.md, tier humano — `info` cai em "human" por nível,
     // ver `log_buffer::audience_for`): tempo até o primeiro token e ms totais + nº de tools no fim.

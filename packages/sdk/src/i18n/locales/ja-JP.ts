@@ -863,7 +863,7 @@ export const jaJP: TranslationDict = {
     '既定ではオフ。オンにすると、Mikaはマウス操作・クリック・入力・音量変更・ウィンドウ切り替えができます。クリックと入力はあなたの承認が必要です。',
   'settings.computerUse.field.screenGuard.label': '画面を読んだ後は承認を求める',
   'settings.computerUse.field.screenGuard.description':
-    'ミカが画面、ウェブページ、MCPの結果を読んだ後の10分間は、「常に許可」やyoloモードでも、クリックと入力に承認が必要です。',
+    'Mika が画面、ページ、MCP の結果を読んだ後 10 分間は、「常に許可」や yolo モードでも、影響のある操作に承認が必要です: 送信、購入、削除、あなたが言っていない文字の入力、貼り付け、アプリやリンクを開く、コードの実行。スクロール、読み取り、頼んだものへのクリックはそのまま進みます。',
   'settings.computerUse.panel.description':
     'Mikaは開いているアプリ内でマウスとキーボードを操作します。必ずあなたの承認後に。',
   'settings.computerUse.panel.statusOn': 'オン',
@@ -893,7 +893,7 @@ export const jaJP: TranslationDict = {
     'Ctrl+Alt+End でどこからでも即座に操作をオフにします。再開はここでオンに。',
   'settings.computerUse.panel.guardScreenTitle': '画面を読んだ後の承認',
   'settings.computerUse.panel.guardScreenText':
-    '外部の内容を読んだ後は、yoloモードでもクリックと入力に必ず承認が必要です。',
+    '外部の内容を読んだ後は、yolo モードでも、送信・購入・削除・貼り付け・リンクを開く・言っていない文字の入力だけに承認が必要です。',
   'settings.computerUse.panel.guardCursorTitle': 'Mikaのカーソル',
   'settings.computerUse.panel.guardCursorText': 'クリックの前に、操作する場所にピンクのポインターが表示されます。',
   'settings.computerUse.panel.actionMouse': 'マウス',

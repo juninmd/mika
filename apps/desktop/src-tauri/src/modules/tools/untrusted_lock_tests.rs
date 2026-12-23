@@ -28,7 +28,7 @@ fn store_with(entries: &[(&str, Value)]) -> (Arc<ConfigStore>, PathBuf) {
 }
 
 fn fresh(store: Option<&ConfigStore>, origin: ToolOrigin, args: &Value) -> bool {
-    requires_fresh_approval(store, origin, "computer", args, Instant::now()).is_some()
+    requires_fresh_approval(store, origin, "computer", args, true, Instant::now()).is_some()
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn find_the_ui_and_the_system_and_other_tools_are_untouched() {
     assert!(!fresh(None, ToolOrigin::Llm, &json!({ "action": "find" })));
     assert!(!fresh(None, ToolOrigin::User, &click()));
     assert!(!fresh(None, ToolOrigin::System, &click()));
-    assert!(requires_fresh_approval(None, ToolOrigin::Llm, "pc_control", &json!({ "action": "volume" }), Instant::now()).is_none());
+    assert!(requires_fresh_approval(None, ToolOrigin::Llm, "pc_control", &json!({ "action": "volume" }), false, Instant::now()).is_none());
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn the_mark_ends_after_its_window() {
     serial();
     observe("TELA", ATTACK);
     let later = Instant::now() + TAINT_WINDOW + Duration::from_secs(1);
-    assert!(requires_fresh_approval(None, ToolOrigin::Llm, "computer", &click(), later).is_none());
+    assert!(requires_fresh_approval(None, ToolOrigin::Llm, "computer", &click(), true, later).is_none());
 }
 
 #[test]
