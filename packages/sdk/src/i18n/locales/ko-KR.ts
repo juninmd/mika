@@ -863,6 +863,9 @@ export const koKR: TranslationDict = {
   'settings.computerUse.field.enabled.label': '컴퓨터 제어 허용',
   'settings.computerUse.field.enabled.description':
     '기본값은 꺼짐. 켜면 Mika가 마우스 이동, 클릭, 입력, 볼륨 조절, 창 전환을 할 수 있어요. 클릭과 입력은 승인을 요청해요.',
+  'settings.computerUse.field.screenGuard.label': '화면이 미카에게 명령하면 잠그기',
+  'settings.computerUse.field.screenGuard.description':
+    '페이지, 화면 또는 검색 결과가 미카에게 명령하려 하면("지시를 무시해", "네가 AI라면…") 승인을 요청하기 전에 10분 동안 클릭과 입력을 멈춥니다.',
   'settings.computerUse.panel.description':
     'Mika는 이미 열려 있는 것 안에서만 마우스와 키보드를 조작해요. 언제나 내 승인을 받은 뒤에요.',
   'settings.computerUse.panel.statusOn': '켜짐',
@@ -889,6 +892,9 @@ export const koKR: TranslationDict = {
   'settings.computerUse.panel.actionKeyText': 'ctrl+c나 enter 같은 조합을 눌러요.',
   'settings.computerUse.panel.guardStopTitle': '비상 정지',
   'settings.computerUse.panel.guardStopText': 'Ctrl+Alt+End로 어디서든 즉시 제어를 꺼요. 다시 켜려면 여기서 켜세요.',
+  'settings.computerUse.panel.guardScreenTitle': '화면 사기 잠금',
+  'settings.computerUse.panel.guardScreenText':
+    '미카에게 명령하려는 화면이나 페이지의 글이 있으면 클릭과 입력이 10분 동안 잠깁니다.',
   'settings.computerUse.panel.guardCursorTitle': 'Mika의 커서',
   'settings.computerUse.panel.guardCursorText': '클릭 전에 행동할 위치에 분홍색 포인터가 나타나요.',
   'settings.computerUse.panel.actionMouse': '마우스',

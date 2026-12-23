@@ -837,6 +837,8 @@ export type TranslationDict = {
   'settings.computerUse.tab.label': string
   'settings.computerUse.field.enabled.label': string
   'settings.computerUse.field.enabled.description': string
+  'settings.computerUse.field.screenGuard.label': string
+  'settings.computerUse.field.screenGuard.description': string
   'settings.computerUse.panel.description': string
   'settings.computerUse.panel.statusOn': string
   'settings.computerUse.panel.statusOff': string
@@ -860,6 +862,8 @@ export type TranslationDict = {
   'settings.computerUse.panel.actionKeyText': string
   'settings.computerUse.panel.guardStopTitle': string
   'settings.computerUse.panel.guardStopText': string
+  'settings.computerUse.panel.guardScreenTitle': string
+  'settings.computerUse.panel.guardScreenText': string
   'settings.computerUse.panel.guardCursorTitle': string
   'settings.computerUse.panel.guardCursorText': string
   'settings.computerUse.panel.actionMouse': string

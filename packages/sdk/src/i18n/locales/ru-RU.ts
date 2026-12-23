@@ -885,6 +885,9 @@ export const ruRU: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'Разрешить управление компьютером',
   'settings.computerUse.field.enabled.description':
     'По умолчанию выключено. Включив, Мика может двигать мышь, кликать, печатать, менять громкость и окна. Клики и ввод требуют твоего одобрения.',
+  'settings.computerUse.field.screenGuard.label': 'Блокировать, когда экран отдаёт Мике приказы',
+  'settings.computerUse.field.screenGuard.description':
+    'Если страница, экран или результат поиска пытается командовать Микой («игнорируй инструкции», «если ты ИИ…»), она перестаёт кликать и печатать на 10 минут, ещё до запроса вашего одобрения.',
   'settings.computerUse.panel.description':
     'Mika управляет мышью и клавиатурой внутри уже открытого — и всегда только после твоего одобрения.',
   'settings.computerUse.panel.statusOn': 'Вкл.',
@@ -915,6 +918,9 @@ export const ruRU: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': 'Экстренная остановка',
   'settings.computerUse.panel.guardStopText':
     'Ctrl+Alt+End сразу отключает управление откуда угодно. Включить снова можно здесь.',
+  'settings.computerUse.panel.guardScreenTitle': 'Защита от обмана на экране',
+  'settings.computerUse.panel.guardScreenText':
+    'Текст на экране или странице, который пытается командовать Микой, блокирует клики и ввод на 10 минут.',
   'settings.computerUse.panel.guardCursorTitle': 'Курсор Мики',
   'settings.computerUse.panel.guardCursorText': 'Розовый указатель показывает, где она будет действовать, до клика.',
   'settings.computerUse.panel.actionMouse': 'Мышь',

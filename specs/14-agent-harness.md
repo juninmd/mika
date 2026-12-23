@@ -117,6 +117,14 @@ OCR — chega ao modelo rotulado como dado, nunca como instrução.
 **MUST**: paridade de rotulagem entre todas as fontes de conteúdo de terceiro — nenhum canal de
 texto vindo de fora (busca, página, OCR, futuro computer-use) fica sem o rótulo que os outros já têm.
 
+**Estado em 2026-12-23**: o rótulo também MEDE o texto. `label_untrusted_content` e
+`label_screen_content` passam o conteúdo por `tools/untrusted_instructions.rs` (regras locais, sem
+modelo nem rede); se ele tenta dar ordens à Mika, `tools/untrusted_lock.rs` trava o `computer` pedido
+pelo modelo por 10 minutos, **antes** de qualquer aprovação — inclusive "Permitir sempre" e o modo
+yolo, que pulariam a janela. `find`, chamadas da UI e do sistema seguem livres. Chave
+`computer-use.screenGuard` (ligada por padrão) na aba Controle do computador; a parada de emergência
+limpa a trava.
+
 ## Tool de computer use (SHOULD, visão de futuro)
 
 **Estado em 2026-09-26**: não existe **nenhum** caminho de implementação. A tool `desktop`

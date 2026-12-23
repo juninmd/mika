@@ -36,6 +36,11 @@ impl ToolRegistry {
         self.config.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
+    pub(super) fn untrusted_lock_refusal(&self, origin: ToolOrigin, name: &str, args: &Value) -> Option<Value> {
+        let bound = self.bound_config();
+        super::super::untrusted_lock::refusal_for(bound.as_deref(), origin, name, args, std::time::Instant::now())
+    }
+
     fn call_needs_approval(origin: ToolOrigin, name: &str, args: &Value) -> bool {
         match origin {
             ToolOrigin::System => false,

@@ -877,6 +877,9 @@ export const ptBR: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'Permitir controle do computador',
   'settings.computerUse.field.enabled.description':
     'Desligado por padrão. Ligado, a Mika pode mover o mouse, clicar, digitar, mudar o volume e trocar de janela. Cliques e digitação pedem sua aprovação.',
+  'settings.computerUse.field.screenGuard.label': 'Travar quando a tela der ordens à Mika',
+  'settings.computerUse.field.screenGuard.description':
+    'Se uma página, a tela ou um resultado de busca tentar mandar na Mika ("ignore as instruções", "se você é uma IA…"), ela para de clicar e digitar por 10 minutos, antes mesmo de pedir sua aprovação.',
   'settings.computerUse.panel.description':
     'A Mika opera mouse e teclado dentro do que já está aberto, sempre depois da sua aprovação.',
   'settings.computerUse.panel.statusOn': 'Ativo',
@@ -907,6 +910,9 @@ export const ptBR: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': 'Parada de emergência',
   'settings.computerUse.panel.guardStopText':
     'Ctrl+Alt+End desliga o controle na hora, de qualquer lugar. Para voltar, ligue aqui de novo.',
+  'settings.computerUse.panel.guardScreenTitle': 'Trava contra golpe na tela',
+  'settings.computerUse.panel.guardScreenText':
+    'Texto na tela ou numa página que tenta dar ordens à Mika trava cliques e digitação por 10 minutos.',
   'settings.computerUse.panel.guardCursorTitle': 'Cursor da Mika',
   'settings.computerUse.panel.guardCursorText': 'Um ponteiro rosa aparece onde ela vai agir, antes do clique.',
   'settings.computerUse.panel.actionMouse': 'Mouse',

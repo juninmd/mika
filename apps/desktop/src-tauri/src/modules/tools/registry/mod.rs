@@ -331,6 +331,12 @@ impl ToolRegistry {
         let args = coerce_args(&schema, args);
         validate_args(&schema, &args)?;
 
+        // Antes de QUALQUER aprovação (e de "Permitir sempre"/yolo): a pessoa não deve aprovar um
+        // clique que uma página acabou de pedir. Ver `untrusted_lock.rs`.
+        if let Some(refusal) = self.untrusted_lock_refusal(origin, &clean_name, &args) {
+            return Ok(refusal);
+        }
+
         if let Some(denial) = self.gate_llm_call(origin, &clean_name, &args).await {
             return Ok(denial);
         }

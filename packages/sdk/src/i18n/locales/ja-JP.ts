@@ -861,6 +861,9 @@ export const jaJP: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'パソコンの操作を許可',
   'settings.computerUse.field.enabled.description':
     '既定ではオフ。オンにすると、Mikaはマウス操作・クリック・入力・音量変更・ウィンドウ切り替えができます。クリックと入力はあなたの承認が必要です。',
+  'settings.computerUse.field.screenGuard.label': '画面がミカに命令したらロックする',
+  'settings.computerUse.field.screenGuard.description':
+    'ページや画面、検索結果がミカに命令しようとすると（「指示を無視して」「あなたがAIなら…」）、承認を求める前に10分間クリックと入力を止めます。',
   'settings.computerUse.panel.description':
     'Mikaは開いているアプリ内でマウスとキーボードを操作します。必ずあなたの承認後に。',
   'settings.computerUse.panel.statusOn': 'オン',
@@ -888,6 +891,9 @@ export const jaJP: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': '緊急停止',
   'settings.computerUse.panel.guardStopText':
     'Ctrl+Alt+End でどこからでも即座に操作をオフにします。再開はここでオンに。',
+  'settings.computerUse.panel.guardScreenTitle': '画面の詐欺ロック',
+  'settings.computerUse.panel.guardScreenText':
+    'ミカに命令しようとする画面やページの文章があると、クリックと入力が10分間ロックされます。',
   'settings.computerUse.panel.guardCursorTitle': 'Mikaのカーソル',
   'settings.computerUse.panel.guardCursorText': 'クリックの前に、操作する場所にピンクのポインターが表示されます。',
   'settings.computerUse.panel.actionMouse': 'マウス',
