@@ -41,9 +41,8 @@ impl SessionMemory {
         Self { db, current: Mutex::new(None) }
     }
 
-    /// Acesso só de teste ao banco — os testes de `game_watcher` forçam falhas reais de escrita
-    /// (`SessionDb::test_sql`) para provar a ordem "só marca o jogo ativo depois que a sessão abre".
-    #[cfg(test)]
+    /// A conexão compartilhada: o álbum (`album.rs`) grava nela, e os testes de `game_watcher`
+    /// forçam falhas reais de escrita (`SessionDb::test_sql`).
     pub fn db(&self) -> &SessionDb {
         &self.db
     }
