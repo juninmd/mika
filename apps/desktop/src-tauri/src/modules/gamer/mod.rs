@@ -91,8 +91,10 @@
 
 pub mod album;
 mod album_rpc;
+pub mod companion_style;
 pub mod copilot;
 pub mod daily_summary;
+mod discoveries;
 pub mod feature;
 pub mod game_detection;
 #[cfg(test)]

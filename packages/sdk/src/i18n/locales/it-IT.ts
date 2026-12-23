@@ -4079,6 +4079,33 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.album.kind.screenshot': 'Screenshot',
   'settings.gamerCompanion.album.kind.victory': 'Vittoria',
   'settings.gamerCompanion.album.kind.defeat': 'Sconfitta',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Personalità per gioco',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Scegli come Mika ti accompagna in ogni gioco. I giochi fuori dalla lista mantengono le impostazioni di sempre.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Silenziosa',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Provocatrice',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Disponibile',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    "Per i giochi narrativi: parla solo alla vittoria o alla sconfitta, con una frase breve, e aspetta il doppio tra un commento e l'altro.",
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    "Per le partite casual: prende in giro con buon umore, come un'amica sul divano.",
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    "Per l'esplorazione: al posto delle battute, un consiglio pratico su ciò che è appena successo.",
+  'settings.gamerCompanion.companionStyle.remove': 'Rimuovi la personalità di {{game}}',
+  'settings.gamerCompanion.discoveries.title': 'Mappa delle tue scoperte',
+  'settings.gamerCompanion.discoveries.description':
+    "I luoghi che Mika ha registrato mentre giocavi, nell'ordine in cui li hai raggiunti. Non è una guida: compare solo ciò che hai già visto.",
+  'settings.gamerCompanion.discoveries.empty':
+    'Nessun luogo registrato per ora. Quando dici a Mika dove sei o lei riconosce un luogo nuovo nel gioco, compare qui.',
+  'settings.gamerCompanion.discoveries.refresh': 'Aggiorna mappa',
+  'settings.gamerCompanion.discoveries.error': 'Impossibile caricare la mappa.',
+  'settings.gamerCompanion.discoveries.game': 'Gioco',
+  'settings.gamerCompanion.discoveries.places': '{{count}} luoghi',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} luogo',
+  'settings.gamerCompanion.discoveries.items': 'Oggetti',
+  'settings.gamerCompanion.discoveries.paths': 'Percorsi',
+  'settings.gamerCompanion.discoveries.unvisited': 'non visitato',
+  'settings.gamerCompanion.discoveries.goTo': 'Vai a {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Rimuovi il limite di {{game}}',
   'settings.routines.run.quiet': 'Niente da dire',
   'settings.skills.sourceShared': 'Condivisa',

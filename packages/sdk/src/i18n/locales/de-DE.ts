@@ -4124,6 +4124,33 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.album.kind.screenshot': 'Screenshot',
   'settings.gamerCompanion.album.kind.victory': 'Sieg',
   'settings.gamerCompanion.album.kind.defeat': 'Niederlage',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Persönlichkeit pro Spiel',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Wähle, wie Mika dich in jedem Spiel begleitet. Spiele, die nicht auf der Liste stehen, behalten die üblichen Einstellungen.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Leise',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Frech',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Hilfsbereit',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    'Für Story-Spiele: spricht nur bei Sieg oder Niederlage, mit einem kurzen Satz, und wartet doppelt so lange zwischen Kommentaren.',
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'Für lockere Runden: zieht dich gut gelaunt auf, wie eine Freundin auf dem Sofa.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    'Für Erkundung: statt Sticheleien ein praktischer Tipp zu dem, was gerade passiert ist.',
+  'settings.gamerCompanion.companionStyle.remove': 'Persönlichkeit für {{game}} entfernen',
+  'settings.gamerCompanion.discoveries.title': 'Karte deiner Entdeckungen',
+  'settings.gamerCompanion.discoveries.description':
+    'Die Orte, die Mika beim Spielen festgehalten hat, in der Reihenfolge, in der du sie erreicht hast. Keine Komplettlösung: nur was du schon gesehen hast.',
+  'settings.gamerCompanion.discoveries.empty':
+    'Noch keine Orte festgehalten. Wenn du Mika sagst, wo du bist, oder sie einen neuen Ort im Spiel erkennt, erscheint er hier.',
+  'settings.gamerCompanion.discoveries.refresh': 'Karte aktualisieren',
+  'settings.gamerCompanion.discoveries.error': 'Die Karte konnte nicht geladen werden.',
+  'settings.gamerCompanion.discoveries.game': 'Spiel',
+  'settings.gamerCompanion.discoveries.places': '{{count}} Orte',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} Ort',
+  'settings.gamerCompanion.discoveries.items': 'Gegenstände',
+  'settings.gamerCompanion.discoveries.paths': 'Wege',
+  'settings.gamerCompanion.discoveries.unvisited': 'nicht besucht',
+  'settings.gamerCompanion.discoveries.goTo': 'Zu {{place}} springen',
   'settings.gamerCompanion.helpCeiling.remove': 'Grenze für {{game}} entfernen',
   'settings.routines.run.quiet': 'Nichts zu sagen',
   'settings.skills.sourceShared': 'Geteilt',

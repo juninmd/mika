@@ -139,6 +139,10 @@ impl SessionMemory {
     pub fn find_locations(&self, game_name: &str, query: Option<&str>) -> Result<Vec<super::game_locations::GameLocation>, String> {
         super::game_locations::find_locations(&self.db, game_name, query)
     }
+
+    pub fn discovered_games(&self) -> Result<Vec<super::discoveries::DiscoveredGame>, String> {
+        super::discoveries::discovered_games(&self.db)
+    }
 }
 
 /// Prompt mínimo do resumo por LLM — não é o template de comentário narrado (`commentary.md`, usado

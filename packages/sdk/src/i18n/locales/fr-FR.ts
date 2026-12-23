@@ -4133,6 +4133,33 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.album.kind.screenshot': 'Capture',
   'settings.gamerCompanion.album.kind.victory': 'Victoire',
   'settings.gamerCompanion.album.kind.defeat': 'Défaite',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Personnalité par jeu',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Choisissez comment Mika vous accompagne dans chaque jeu. Les jeux hors de la liste gardent les réglages habituels.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Discrète',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Taquine',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Serviable',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    "Pour les jeux narratifs : ne parle qu'à la victoire ou à la défaite, en une phrase courte, et attend deux fois plus entre deux commentaires.",
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'Pour les parties détente : taquine avec bonne humeur, comme une amie sur le canapé.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    "Pour l'exploration : remplace les taquineries par un conseil pratique sur ce qui vient de se passer.",
+  'settings.gamerCompanion.companionStyle.remove': 'Retirer la personnalité de {{game}}',
+  'settings.gamerCompanion.discoveries.title': 'Carte de vos découvertes',
+  'settings.gamerCompanion.discoveries.description':
+    "Les lieux que Mika a notés pendant que vous jouiez, dans l'ordre où vous les avez atteints. Pas une soluce : seul ce que vous avez déjà vu apparaît.",
+  'settings.gamerCompanion.discoveries.empty':
+    "Aucun lieu noté pour l'instant. Quand vous dites à Mika où vous êtes ou qu'elle reconnaît un nouveau lieu du jeu, il apparaît ici.",
+  'settings.gamerCompanion.discoveries.refresh': 'Actualiser la carte',
+  'settings.gamerCompanion.discoveries.error': 'Impossible de charger la carte.',
+  'settings.gamerCompanion.discoveries.game': 'Jeu',
+  'settings.gamerCompanion.discoveries.places': '{{count}} lieux',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} lieu',
+  'settings.gamerCompanion.discoveries.items': 'Objets',
+  'settings.gamerCompanion.discoveries.paths': 'Chemins',
+  'settings.gamerCompanion.discoveries.unvisited': 'pas encore visité',
+  'settings.gamerCompanion.discoveries.goTo': 'Aller à {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Retirer le plafond de {{game}}',
   'settings.routines.run.quiet': 'Rien à dire',
   'settings.skills.sourceShared': 'Partagée',

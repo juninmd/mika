@@ -9,7 +9,9 @@ import { useUIStore } from '../../../renderer/src/store/useUIStore'
 import { GamerCompanionCooldowns } from './gamer-companion-cooldowns'
 import { GamerCompanionDetection } from './gamer-companion-detection'
 import { GamerCompanionSteam } from './gamer-companion-steam'
+import { GamerCompanionStyle } from './gamer-companion-style'
 import { GamerCustomGames } from './gamer-custom-games'
+import { GamerDiscoveriesMap } from './gamer-discoveries-map'
 import { GamerHelpCeiling } from './gamer-help-ceiling'
 import { GamerMomentsAlbum } from './gamer-moments-album'
 import { GamerPartnerLoopPanel } from './gamer-partner-loop-panel'
@@ -95,9 +97,12 @@ export function GamerCompanionPanel({ config, onSave }: FeatureComponentProps) {
 
         <GamerCompanionCooldowns t={t} config={config} onSave={onSave} />
 
+        <GamerCompanionStyle t={t} config={config} onSave={onSave} />
+
         <GamerHelpCeiling t={t} config={config} onSave={onSave} />
 
         <GamerMomentsAlbum t={t} locale={locale} />
+        <GamerDiscoveriesMap t={t} />
 
         <GamerCompanionSteam t={t} config={config} onSave={onSave} />
 

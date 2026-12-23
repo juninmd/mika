@@ -4046,6 +4046,33 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.album.kind.screenshot': 'Captura',
   'settings.gamerCompanion.album.kind.victory': 'Vitória',
   'settings.gamerCompanion.album.kind.defeat': 'Derrota',
+  'settings.gamerCompanion.field.companionStyleByGame.label': 'Personalidade por jogo',
+  'settings.gamerCompanion.field.companionStyleByGame.description':
+    'Escolha como a Mika te acompanha em cada jogo. Jogo fora da lista segue as configurações de sempre.',
+  'settings.gamerCompanion.field.companionStyleByGame.option.quiet': 'Silenciosa',
+  'settings.gamerCompanion.field.companionStyleByGame.option.playful': 'Provocadora',
+  'settings.gamerCompanion.field.companionStyleByGame.option.helpful': 'Prestativa',
+  'settings.gamerCompanion.companionStyle.explain.quiet':
+    'Para jogos de história: só fala na vitória ou na derrota, com uma frase curta, e espera o dobro entre comentários.',
+  'settings.gamerCompanion.companionStyle.explain.playful':
+    'Para partidas casuais: zoa com bom humor, como amiga no sofá.',
+  'settings.gamerCompanion.companionStyle.explain.helpful':
+    'Para exploração: troca a zoeira por uma dica prática sobre o que acabou de acontecer.',
+  'settings.gamerCompanion.companionStyle.remove': 'Remover personalidade de {{game}}',
+  'settings.gamerCompanion.discoveries.title': 'Mapa das suas descobertas',
+  'settings.gamerCompanion.discoveries.description':
+    'Os lugares que a Mika registrou enquanto você jogava, na ordem em que você chegou neles. Não é walkthrough: só aparece o que você já viu.',
+  'settings.gamerCompanion.discoveries.empty':
+    'Nenhum lugar registrado ainda. Quando você contar onde está ou a Mika reconhecer um lugar novo no jogo, ele aparece aqui.',
+  'settings.gamerCompanion.discoveries.refresh': 'Atualizar mapa',
+  'settings.gamerCompanion.discoveries.error': 'Não foi possível carregar o mapa.',
+  'settings.gamerCompanion.discoveries.game': 'Jogo',
+  'settings.gamerCompanion.discoveries.places': '{{count}} lugares',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} lugar',
+  'settings.gamerCompanion.discoveries.items': 'Itens',
+  'settings.gamerCompanion.discoveries.paths': 'Caminhos',
+  'settings.gamerCompanion.discoveries.unvisited': 'não visitado',
+  'settings.gamerCompanion.discoveries.goTo': 'Ir para {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Remover teto de {{game}}',
   'settings.routines.run.quiet': 'Nada a dizer',
   'settings.skills.sourceShared': 'Compartilhada',
