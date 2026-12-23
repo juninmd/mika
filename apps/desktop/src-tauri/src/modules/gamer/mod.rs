@@ -91,6 +91,7 @@
 
 pub mod copilot;
 pub mod daily_summary;
+mod discoveries;
 pub mod feature;
 pub mod game_detection;
 #[cfg(test)]

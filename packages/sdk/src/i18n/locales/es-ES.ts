@@ -4067,6 +4067,20 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Elige un tope distinto para un juego concreto, como solo una pista en un juego narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nombre del juego',
+  'settings.gamerCompanion.discoveries.title': 'Mapa de tus descubrimientos',
+  'settings.gamerCompanion.discoveries.description':
+    'Los lugares que Mika registró mientras jugabas, en el orden en que llegaste. No es una guía: solo aparece lo que ya viste.',
+  'settings.gamerCompanion.discoveries.empty':
+    'Aún no hay lugares registrados. Cuando le digas a Mika dónde estás o ella reconozca un lugar nuevo del juego, aparecerá aquí.',
+  'settings.gamerCompanion.discoveries.refresh': 'Actualizar mapa',
+  'settings.gamerCompanion.discoveries.error': 'No se pudo cargar el mapa.',
+  'settings.gamerCompanion.discoveries.game': 'Juego',
+  'settings.gamerCompanion.discoveries.places': '{{count}} lugares',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} lugar',
+  'settings.gamerCompanion.discoveries.items': 'Objetos',
+  'settings.gamerCompanion.discoveries.paths': 'Caminos',
+  'settings.gamerCompanion.discoveries.unvisited': 'no visitado',
+  'settings.gamerCompanion.discoveries.goTo': 'Ir a {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Quitar tope de {{game}}',
   'settings.routines.run.quiet': 'Nada que decir',
   'settings.skills.sourceShared': 'Compartida',

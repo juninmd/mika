@@ -4057,6 +4057,20 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Scegli un limite diverso per un gioco specifico, come solo un indizio in un gioco narrativo.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Nome del gioco',
+  'settings.gamerCompanion.discoveries.title': 'Mappa delle tue scoperte',
+  'settings.gamerCompanion.discoveries.description':
+    "I luoghi che Mika ha registrato mentre giocavi, nell'ordine in cui li hai raggiunti. Non è una guida: compare solo ciò che hai già visto.",
+  'settings.gamerCompanion.discoveries.empty':
+    'Nessun luogo registrato per ora. Quando dici a Mika dove sei o lei riconosce un luogo nuovo nel gioco, compare qui.',
+  'settings.gamerCompanion.discoveries.refresh': 'Aggiorna mappa',
+  'settings.gamerCompanion.discoveries.error': 'Impossibile caricare la mappa.',
+  'settings.gamerCompanion.discoveries.game': 'Gioco',
+  'settings.gamerCompanion.discoveries.places': '{{count}} luoghi',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} luogo',
+  'settings.gamerCompanion.discoveries.items': 'Oggetti',
+  'settings.gamerCompanion.discoveries.paths': 'Percorsi',
+  'settings.gamerCompanion.discoveries.unvisited': 'non visitato',
+  'settings.gamerCompanion.discoveries.goTo': 'Vai a {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Rimuovi il limite di {{game}}',
   'settings.routines.run.quiet': 'Niente da dire',
   'settings.skills.sourceShared': 'Condivisa',

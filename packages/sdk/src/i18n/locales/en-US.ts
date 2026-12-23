@@ -4009,6 +4009,20 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Pick a different ceiling for a specific game, such as a hint only in a story game.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Game name',
+  'settings.gamerCompanion.discoveries.title': 'Map of your discoveries',
+  'settings.gamerCompanion.discoveries.description':
+    'The places Mika recorded while you played, in the order you reached them. Not a walkthrough: only what you have already seen shows up.',
+  'settings.gamerCompanion.discoveries.empty':
+    'No places recorded yet. When you tell Mika where you are or she recognizes a new place in the game, it shows up here.',
+  'settings.gamerCompanion.discoveries.refresh': 'Refresh map',
+  'settings.gamerCompanion.discoveries.error': 'Could not load the map.',
+  'settings.gamerCompanion.discoveries.game': 'Game',
+  'settings.gamerCompanion.discoveries.places': '{{count}} places',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} place',
+  'settings.gamerCompanion.discoveries.items': 'Items',
+  'settings.gamerCompanion.discoveries.paths': 'Paths',
+  'settings.gamerCompanion.discoveries.unvisited': 'not visited',
+  'settings.gamerCompanion.discoveries.goTo': 'Go to {{place}}',
   'settings.gamerCompanion.helpCeiling.remove': 'Remove ceiling for {{game}}',
   'settings.routines.run.quiet': 'Nothing to say',
   'settings.skills.sourceShared': 'Shared',

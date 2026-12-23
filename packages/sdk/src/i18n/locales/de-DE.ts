@@ -4101,6 +4101,20 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.field.helpCeilingByGame.description':
     'Wähle für ein bestimmtes Spiel eine andere Grenze, etwa nur einen Hinweis in einem Story-Spiel.',
   'settings.gamerCompanion.helpCeiling.gamePlaceholder': 'Spielname',
+  'settings.gamerCompanion.discoveries.title': 'Karte deiner Entdeckungen',
+  'settings.gamerCompanion.discoveries.description':
+    'Die Orte, die Mika beim Spielen festgehalten hat, in der Reihenfolge, in der du sie erreicht hast. Keine Komplettlösung: nur was du schon gesehen hast.',
+  'settings.gamerCompanion.discoveries.empty':
+    'Noch keine Orte festgehalten. Wenn du Mika sagst, wo du bist, oder sie einen neuen Ort im Spiel erkennt, erscheint er hier.',
+  'settings.gamerCompanion.discoveries.refresh': 'Karte aktualisieren',
+  'settings.gamerCompanion.discoveries.error': 'Die Karte konnte nicht geladen werden.',
+  'settings.gamerCompanion.discoveries.game': 'Spiel',
+  'settings.gamerCompanion.discoveries.places': '{{count}} Orte',
+  'settings.gamerCompanion.discoveries.places.one': '{{count}} Ort',
+  'settings.gamerCompanion.discoveries.items': 'Gegenstände',
+  'settings.gamerCompanion.discoveries.paths': 'Wege',
+  'settings.gamerCompanion.discoveries.unvisited': 'nicht besucht',
+  'settings.gamerCompanion.discoveries.goTo': 'Zu {{place}} springen',
   'settings.gamerCompanion.helpCeiling.remove': 'Grenze für {{game}} entfernen',
   'settings.routines.run.quiet': 'Nichts zu sagen',
   'settings.skills.sourceShared': 'Geteilt',
