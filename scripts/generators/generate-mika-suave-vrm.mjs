@@ -6,15 +6,17 @@
  * a Mika Aurora (jaqueta arcade, acessórios, meias), que só existe no arquivo aprovado. A regra do
  * gerador da Haru ("mika.vrm nunca é entrada") protege a regeneração da Haru a partir da base
  * licenciada; aqui a derivação é explícita, determinística e mantém meta/licença VRMC_vrm intactos
- * (ver LICENSE-ASSETS.md). O alvo visual é a key art 3D: bochechas redondas, queixo suave, olhos
- * grandes, cabelo glossy preto→azul com fluxo lateral e roupa com volume de tricô.
+ * (ver LICENSE-ASSETS.md). O alvo visual é anime: chanel azul com mecha entre os olhos, olhos
+ * grandes, sombreado cel e roupa com volume de tricô.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { compactGltf } from './haru-compact.mjs'
-import { decodePng, encodePng, recodePng } from './haru-png.mjs'
+import { recodePng } from './haru-png.mjs'
 import { subdividePrimitive } from './haru-subdivision.mjs'
 import { gauss, smooth, warpNormal } from './haru-warp.mjs'
+import { bobAxis, polar, restyleHair } from './suave-hair.mjs'
+import { bodyNormalPng, facePng, hairPng, irisPng, knitPng, shineMatcapPng } from './suave-textures.mjs'
 
 const require = createRequire(new URL('../../apps/desktop/package.json', import.meta.url))
 const T = require('three')
@@ -126,7 +128,8 @@ function headScale([x, y, z], amount = 1) {
   ]
 }
 
-function facePoint([x, y, z]) {
+function facePoint(point) {
+  let [x, y, z] = eyeField(point)
   const front = smooth(z, 0.0, 0.05)
   // Bochechas redondas: empurra para fora e para frente na altura da maçã do rosto.
   const cheek = gauss(Math.abs(x), 0.052, 0.032) * gauss(y, 1.408, 0.038) * front
@@ -141,20 +144,20 @@ function facePoint([x, y, z]) {
   return headScale([x, y, z])
 }
 
-function eyePoint([x, y, z], scaleX, scaleY, lift = 0) {
+/** Olho de anime: íris, cílios e a abertura na pele crescem juntos, senão a pálpebra cobre a íris. */
+function eyeField([x, y, z]) {
   const cx = Math.sign(x || 1) * EYE_X
-  return headScale([cx + (x - cx) * scaleX, EYE_Y + lift + (y - EYE_Y) * scaleY, z + 0.0015])
+  const near = 1 - smooth(Math.hypot((x - cx) / 1.15, y - EYE_Y), 0.022, 0.042)
+  return [cx + (x - cx) * (1 + 0.14 * near), EYE_Y + (y - EYE_Y) * (1 + 0.34 * near), z]
+}
+const eyePoint = (p) => {
+  const [x, y, z] = eyeField(p)
+  return headScale([x, y, z + 0.0015])
 }
 
 function hairPoint([x, y, z]) {
-  // Volume no topo e fluxo lateral nas pontas: o cabelo "voa" para os lados como na referência.
-  const low = 1 - smooth(y, 1.05, 1.38)
-  const side = smooth(Math.abs(x), 0.03, 0.13)
-  x *= 1 + 0.05 * (1 - low) + 0.1 * low * side
-  x += Math.sign(x) * 0.022 * low * side + Math.sin(y * 17 + Math.sign(x)) * 0.0035 * low
-  z += (z < 0 ? -0.018 : 0.006) * low
-  y -= 0.012 * low * side
-  return headScale([x, y, z], 0.7)
+  const [sx, sy, sz] = headScale([x, y, z], 0.9)
+  return [sx * 1.03, sy, sz]
 }
 
 function garmentPoint([x, y, z], kind) {
@@ -183,10 +186,11 @@ function bodyPoint([x, y, z]) {
 }
 
 const FACE_WARPS = [
-  [/^Eye(Iris|White|Highlight)/, (p) => eyePoint(p, 1.15, 1.17, 0.002)],
-  [/^FaceEyeline/, (p) => eyePoint(p, 1.12, 1.1, 0.002)],
-  [/^FaceBrow/, (p) => eyePoint(p, 1.08, 1.05, 0.005)],
-  [/^FaceMouth/, ([x, y, z]) => headScale([x * 1.14, 1.384 + (y - 1.384) * 1.16, z + 0.001])],
+  [/^Eye(Iris|White|Highlight)/, eyePoint],
+  // Segue a pele e fica à frente dela: no piscar, o cílio afundava na bochecha e o olho sumia.
+  [/^FaceEyeline/, ([x, y, z]) => facePoint([x, y, z]).map((v, axis) => (axis === 2 ? v + 0.0035 : v))],
+  [/^FaceBrow/, ([x, y, z]) => headScale([x, y + 0.012, z + 0.002])],
+  [/^FaceMouth/, ([x, y, z]) => headScale([x * 1.04, 1.384 + (y - 1.384) * 1.12, z + 0.001])],
 ]
 
 function warpFor(meshName, materialName) {
@@ -254,6 +258,56 @@ function warpPrimitive(primitive, warp) {
   })
 }
 
+// --- Corte curto: malha e ossos do cabelo encolhem pela mesma função ---
+
+const skin = gltf.skins[0]
+const jointIndex = (name) => {
+  const index = skin.joints.findIndex((node) => gltf.nodes[node].name === name)
+  if (index < 0) throw new Error(`Osso ausente: ${name}`)
+  return index
+}
+const hairMesh = gltf.meshes.find((mesh) => mesh.name === 'Hair').primitives[0]
+const channels = {
+  positions: ['POSITION', 3, Float32Array],
+  normals: ['NORMAL', 3, Float32Array],
+  uvs: ['TEXCOORD_0', 2, Float32Array],
+  joints: ['JOINTS_0', 4, Uint16Array],
+  weights: ['WEIGHTS_0', 4, Float32Array],
+}
+const restyled = restyleHair(
+  T,
+  {
+    ...Object.fromEntries(
+      Object.entries(channels).map(([key, [name]]) => [key, data(hairMesh.attributes[name]).slice()]),
+    ),
+    indices: data(hairMesh.indices).slice(),
+  },
+  jointIndex,
+)
+for (const [key, [name, size, Type]] of Object.entries(channels))
+  hairMesh.attributes[name] = attribute(Type.from(restyled[key]), size)
+hairMesh.indices = attribute(Uint32Array.from(restyled.indices), 1)
+
+const inverseBinds = data(skin.inverseBindMatrices).slice()
+/** Reposiciona a corrente no bind sem girar os ossos; a posição local sai do pai já movido. */
+function moveHairBone(node, parentWorld, root) {
+  const slot = skin.joints.indexOf(node) * 16
+  const world = new T.Matrix4().fromArray(inverseBinds, slot).invert()
+  const position = new T.Vector3().setFromMatrixPosition(world).toArray()
+  const origin = root ?? polar(position)
+  world.setPosition(...hairPoint(bobAxis(position, origin)))
+  gltf.nodes[node].translation = new T.Vector3()
+    .setFromMatrixPosition(world)
+    .applyMatrix4(parentWorld.clone().invert())
+    .toArray()
+  world.clone().invert().toArray(inverseBinds, slot)
+  for (const child of gltf.nodes[node].children ?? []) moveHairBone(child, world, origin)
+}
+const headWorld = new T.Matrix4().fromArray(inverseBinds, jointIndex('J_Bip_C_Head') * 16).invert()
+for (const child of gltf.nodes[skin.joints[jointIndex('J_Bip_C_Head')]].children)
+  if (/^J_Sec_Hair1_/.test(gltf.nodes[child].name)) moveHairBone(child, headWorld)
+skin.inverseBindMatrices = attribute(inverseBinds, 16)
+
 for (const mesh of gltf.meshes) {
   for (const primitive of mesh.primitives) {
     const warp = warpFor(mesh.name, gltf.materials[primitive.material]?.name ?? '')
@@ -275,130 +329,6 @@ for (const mesh of gltf.meshes) {
 
 // --- Texturas repintadas ---
 
-const clamp255 = (v) => Math.max(0, Math.min(255, Math.round(v)))
-const mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
-
-function upscale(image, width, height) {
-  const rgba = new Uint8Array(width * height * 4)
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const sx = ((x + 0.5) / width) * image.width - 0.5
-      const sy = ((y + 0.5) / height) * image.height - 0.5
-      const x0 = Math.max(0, Math.floor(sx))
-      const y0 = Math.max(0, Math.floor(sy))
-      const x1 = Math.min(image.width - 1, x0 + 1)
-      const y1 = Math.min(image.height - 1, y0 + 1)
-      const fx = Math.min(1, Math.max(0, sx - x0))
-      const fy = Math.min(1, Math.max(0, sy - y0))
-      const o = (y * width + x) * 4
-      for (let c = 0; c < 4; c++) {
-        const top =
-          image.rgba[(y0 * image.width + x0) * 4 + c] * (1 - fx) + image.rgba[(y0 * image.width + x1) * 4 + c] * fx
-        const bottom =
-          image.rgba[(y1 * image.width + x0) * 4 + c] * (1 - fx) + image.rgba[(y1 * image.width + x1) * 4 + c] * fx
-        rgba[o + c] = clamp255(top * (1 - fy) + bottom * fy)
-      }
-    }
-  }
-  return { width, height, rgba }
-}
-
-/** Cabelo: gradiente preto→azul com mechas finas e faixa de brilho ondulada, em 1024×2048. */
-function hairPng() {
-  const width = 1024
-  const height = 2048
-  const rgba = new Uint8Array(width * height * 4)
-  const stops = [
-    [0, [13, 14, 30]],
-    [0.2, [16, 18, 40]],
-    [0.5, [13, 17, 42]],
-    [0.68, [15, 30, 82]],
-    [0.84, [22, 60, 176]],
-    [0.95, [34, 92, 240]],
-    [1, [96, 184, 255]],
-  ]
-  for (let y = 0; y < height; y++) {
-    const v = y / (height - 1)
-    const i = Math.max(
-      1,
-      stops.findIndex(([at]) => at >= v),
-    )
-    const [a, ca] = stops[i - 1]
-    const [b, cb] = stops[Math.min(i, stops.length - 1)]
-    const base = mix3(ca, cb, Math.min(1, Math.max(0, (v - a) / (b - a))))
-    for (let x = 0; x < width; x++) {
-      const u = x / width
-      const strand = Math.sin(u * 420 + Math.sin(v * 11 + u * 46) * 2.4)
-      const band = Math.exp(-(((v - 0.27 - Math.sin(u * 21) * 0.008) / 0.032) ** 2))
-      let color = base.map((c) => c * (1 + strand * 0.075))
-      color = mix3(color, [116, 140, 255], band * 0.42)
-      color = mix3(color, [170, 220, 255], band * Math.max(0, strand) * 0.18)
-      rgba.set([...color.map((c) => clamp255(Math.round(c / 3) * 3)), 255], (y * width + x) * 4)
-    }
-  }
-  return encodePng(width, height, rgba)
-}
-
-/** Rosto em 2048²: blush em gradiente nas maçãs, nariz e lábio suaves sobre a pintura original. */
-function facePng(png) {
-  const image = upscale(decodePng(png), 2048, 2048)
-  const { width, height, rgba } = image
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const u = x / width
-      const v = y / height
-      const blush = Math.exp(-(((Math.abs(u - 0.5) - 0.21) / 0.085) ** 2 + ((v - 0.645) / 0.065) ** 2)) * 0.27
-      const nose = Math.exp(-(((u - 0.5) / 0.012) ** 2) - ((v - 0.672) / 0.02) ** 2) * 0.1
-      const lip = Math.exp(-(((u - 0.5) / 0.055) ** 2) - ((v - 0.757) / 0.012) ** 2) * 0.22
-      const o = (y * width + x) * 4
-      const warm = [255, 150, 148]
-      for (let c = 0; c < 3; c++) {
-        rgba[o + c] = clamp255(rgba[o + c] * (1 - blush - nose) + warm[c] * (blush + nose * 0.7))
-        rgba[o + c] = clamp255(rgba[o + c] * (1 - lip) + [196, 96, 104][c] * lip)
-      }
-    }
-  }
-  return encodePng(width, height, rgba)
-}
-
-/** Íris em 2048×1024: saturação, raios radiais e anel de luz, sem apagar os reflexos pintados. */
-function irisPng(png) {
-  const image = upscale(decodePng(png), 2048, 1024)
-  const { width, height, rgba } = image
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const o = (y * width + x) * 4
-      const [r, g, b] = [rgba[o], rgba[o + 1], rgba[o + 2]]
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b
-      const cx = x < width / 2 ? width * 0.25 : width * 0.75
-      const dx = (x - cx) / (width * 0.11)
-      const dy = (y - height * 0.52) / (height * 0.34)
-      const radius = Math.hypot(dx, dy)
-      const spokes = radius > 0.25 && radius < 1 ? Math.sin(Math.atan2(dy, dx) * 36) * 0.04 : 0
-      const ring = Math.exp(-(((radius - 0.92) / 0.07) ** 2)) * 0.25
-      const boost = 1.16 + spokes + ring
-      rgba[o] = clamp255(lum + (r - lum) * boost)
-      rgba[o + 1] = clamp255(lum + (g - lum) * boost)
-      rgba[o + 2] = clamp255(lum + (b - lum) * boost)
-    }
-  }
-  return encodePng(width, height, rgba)
-}
-
-/** Tricô sobre a estampa: trama fina multiplicada, mantendo os motivos pixel. */
-function knitPng(png) {
-  const { width, height, rgba } = decodePng(png)
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      // Trama em período de 16px: lê como tricô e não destrói a compressão do PNG.
-      const weave = Math.sin((x / 16) * Math.PI * 2) * 0.028 + (((x >> 3) + (y >> 3)) % 2 ? 0.012 : -0.012)
-      const o = (y * width + x) * 4
-      for (let c = 0; c < 3; c++) rgba[o + c] = clamp255(rgba[o + c] * (1 + weave))
-    }
-  }
-  return encodePng(width, height, rgba)
-}
-
 const hair = hairPng()
 replaceImage('Hair_00', hair)
 gltf.images[imageIndex('HairBack_00')].bufferView = gltf.images[imageIndex('Suave_Hair_00')].bufferView
@@ -407,16 +337,6 @@ replaceImage('Face_00', facePng(imageBytes(imageIndex('Face_00'))))
 replaceImage('EyeIris_00', irisPng(imageBytes(imageIndex('EyeIris_00'))))
 replaceImage('Renewal_Jacket_print', knitPng(imageBytes(imageIndex('Renewal_Jacket_print'))))
 replaceImage('Renewal_Sleeves_print', knitPng(imageBytes(imageIndex('Renewal_Sleeves_print'))))
-/** Normal do corpo em 1024² renormalizada: o detalhe fino fica sob a roupa e custa 2,8 MB em 2048². */
-function bodyNormalPng(png) {
-  const image = upscale(decodePng(png), 1024, 1024)
-  for (let o = 0; o < image.rgba.length; o += 4) {
-    const v = [0, 1, 2].map((c) => image.rgba[o + c] / 127.5 - 1)
-    const length = Math.hypot(...v) || 1
-    for (let c = 0; c < 3; c++) image.rgba[o + c] = clamp255((v[c] / length + 1) * 127.5)
-  }
-  return encodePng(1024, 1024, image.rgba)
-}
 replaceImage('Body_00_nml', bodyNormalPng(imageBytes(imageIndex('Body_00_nml'))))
 // As demais texturas só recodificam mais apertadas, compensando o crescimento da malha.
 for (const image of [...gltf.images]) {
@@ -424,16 +344,17 @@ for (const image of [...gltf.images]) {
     replaceImage(image.name, recodePng(imageBytes(imageIndex(image.name))))
 }
 
-// --- Materiais suaves embutidos (mesmos valores do passe de runtime, para valer em qualquer viewer) ---
+// --- Materiais de anime (cel): `mikaCel` avisa o passe de runtime para não derreter a banda ---
 
-const SOFT = {
-  eye: { toony: 0.2, shift: 1, rim: [0, 0, 0], outline: [0, 0, 0] },
-  face: { toony: 0.25, shift: 0.5, rim: [0, 0, 0], outline: [0.16, 0.1, 0.16] },
-  skin: { toony: 0.3, shift: 0.12, rim: [0, 0, 0], outline: [0.16, 0.1, 0.16] },
-  hair: { toony: 0.35, shift: 0.02, rim: [0.08, 0.26, 0.48], outline: [0.04, 0.06, 0.16] },
-  cloth: { toony: 0.4, shift: 0.05, rim: [0.07, 0.06, 0.16], outline: [0.06, 0.05, 0.13] },
-  other: { toony: 0.45, shift: 0, rim: [0.05, 0.05, 0.12], outline: [0.08, 0.08, 0.16] },
+const CEL = {
+  eye: { toony: 0.95, shift: 1, rim: 0 },
+  face: { toony: 0.95, shift: 0.5, rim: 0 },
+  skin: { toony: 0.95, shift: -0.05, rim: 0, shade: [0.96, 0.72, 0.76] },
+  hair: { toony: 0.95, shift: -0.08, rim: 0.12, shade: [0.5, 0.52, 0.8] },
+  cloth: { toony: 0.93, shift: -0.05, rim: 0.05 },
+  other: { toony: 0.93, shift: -0.05, rim: 0 },
 }
+const INK = { eye: [0, 0, 0], face: [0.2, 0.08, 0.14], skin: [0.2, 0.08, 0.14], hair: [0.02, 0.04, 0.2] }
 function roleOf(name) {
   if (/^Eye(Iris|White|Highlight)/i.test(name)) return 'eye'
   if (/^Face_\d+_SKIN/i.test(name)) return 'face'
@@ -442,19 +363,32 @@ function roleOf(name) {
   if (/(_CLOTH$|^(Renewal_|Aurora_|Tops|Bottoms|Shoes))/i.test(name)) return 'cloth'
   return 'other'
 }
+gltf.images.push({ name: 'Suave_Shine', mimeType: 'image/png', bufferView: blob(shineMatcapPng()) })
+const shineTexture = gltf.textures.push({ source: gltf.images.length - 1, sampler: gltf.textures[0].sampler }) - 1
 for (const material of gltf.materials) {
   const toon = material.extensions?.VRMC_materials_mtoon
   if (!toon) continue
-  const soft = SOFT[roleOf(material.name)]
-  toon.shadingToonyFactor = Math.min(toon.shadingToonyFactor ?? 1, soft.toony)
-  toon.shadingShiftFactor = Math.max(toon.shadingShiftFactor ?? 0, soft.shift)
-  const rim = toon.parametricRimColorFactor ?? [0, 0, 0]
-  toon.parametricRimColorFactor = rim.map((v, i) => Math.max(v, soft.rim[i]))
-  toon.parametricRimFresnelPowerFactor = Math.max(toon.parametricRimFresnelPowerFactor ?? 0, 2.5)
-  toon.parametricRimLiftFactor = Math.max(toon.parametricRimLiftFactor ?? 0, 0.15)
-  const outline = toon.outlineColorFactor ?? [0, 0, 0]
-  toon.outlineColorFactor = outline.map((v, i) => Math.max(v, soft.outline[i]))
-  if (toon.outlineWidthFactor) toon.outlineWidthFactor *= 0.8
+  const role = roleOf(material.name)
+  const cel = CEL[role]
+  material.extras = { ...material.extras, mikaCel: true }
+  toon.shadingToonyFactor = cel.toony
+  toon.shadingShiftFactor = cel.shift
+  if (cel.shade) toon.shadeColorFactor = cel.shade
+  toon.parametricRimColorFactor = [cel.rim * 0.5, cel.rim * 0.8, cel.rim]
+  toon.outlineColorFactor = INK[role] ?? [0.07, 0.05, 0.14]
+  if (role === 'hair') {
+    toon.matcapTexture = { index: shineTexture }
+    toon.matcapFactor = [1, 1, 1]
+  }
+}
+
+// Mecha curta segura o corte: mais rígida, leve e com raio menor, senão os ombros a empurram para cima.
+for (const spring of gltf.extensions.VRMC_springBone.springs.filter((entry) => entry.name === 'Hair')) {
+  for (const joint of spring.joints) {
+    joint.stiffness = Math.max(joint.stiffness, 1.1)
+    joint.gravityPower = Math.min(joint.gravityPower, 0.03)
+    joint.hitRadius = Math.min(joint.hitRadius, 0.01)
+  }
 }
 
 // Colisores do cabelo acompanham o volume novo; springs e ossos ficam como estavam.
@@ -465,7 +399,7 @@ for (const collider of gltf.extensions.VRMC_springBone.colliders) {
 
 const meta = gltf.extensions.VRMC_vrm.meta
 meta.name = 'Mika Suave — candidata'
-meta.version = '1.0.0-candidata'
+meta.version = '2.0.0-candidata'
 meta.authors.push('Mika project — remodelagem procedural a partir da Mika Aurora')
 const preview = new URL('preview-suave.png', folder)
 if (existsSync(preview) && meta.thumbnailImage !== undefined) {

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 /**
  * Contrato da Mika Suave, skin candidata gerada por `scripts/generators/generate-mika-suave-vrm.mjs`
  * a partir do `mika.vrm` aprovado: mesma identidade/esqueleto/expressões, geometria e texturas
- * remodeladas, materiais suaves embutidos — e tamanho sob controle para uma companheira de desktop.
+ * remodeladas (chanel azul), materiais cel embutidos — e tamanho sob controle para uma companheira de desktop.
  */
 interface Accessor {
   bufferView?: number
@@ -23,8 +23,11 @@ interface Asset {
   meshes: { name: string; primitives: { attributes: Record<string, number>; indices: number; material: number }[] }[]
   materials: {
     name: string
-    extensions?: { VRMC_materials_mtoon?: { shadingToonyFactor?: number; outlineColorFactor?: number[] } }
+    extras?: { mikaCel?: boolean }
+    extensions?: { VRMC_materials_mtoon?: { shadingToonyFactor?: number } }
   }[]
+  nodes: { name: string }[]
+  skins: { joints: number[]; inverseBindMatrices: number }[]
   images: { name?: string; bufferView: number }[]
   extensions: {
     VRMC_vrm: {
@@ -90,14 +93,31 @@ describe('mika-suave.vrm — candidata remodelada', () => {
     }
   })
 
-  it('materiais MToon suaves embutidos: nenhum volta ao cel duro do arquivo original', () => {
+  it('cabelo curto: malha e ossos das molas terminam no ombro, não nas costas', () => {
+    const hair = asset.meshes.find((mesh) => mesh.name === 'Hair')
+    const lowest = Math.min(
+      ...(hair?.primitives ?? []).map((p) => asset.accessors[p.attributes.POSITION].min?.[1] ?? 0),
+    )
+    expect(lowest).toBeGreaterThan(1.26)
+    // Osso que fica no comprimento antigo balança mechas que não existem mais e deforma o corte.
+    const skin = asset.skins[0]
+    const binds = floats(asset.accessors[skin.inverseBindMatrices])
+    const bones = skin.joints
+      .map((node, slot) => ({ name: asset.nodes[node].name, m: binds.slice(slot * 16, slot * 16 + 16) }))
+      .filter(({ name }) => name.startsWith('J_Sec_Hair'))
+    expect(bones.length).toBeGreaterThan(0)
+    for (const { name, m } of bones) {
+      const worldY = -(m[4] * m[12] + m[5] * m[13] + m[6] * m[14])
+      expect(worldY, name).toBeGreaterThan(1.26)
+    }
+  })
+
+  it('materiais de anime: banda dura marcada para o passe de runtime não derreter', () => {
     for (const material of asset.materials) {
       const toon = material.extensions?.VRMC_materials_mtoon
-      expect(toon, material.name).toBeDefined()
-      expect(toon?.shadingToonyFactor, material.name).toBeLessThanOrEqual(0.45)
+      expect(toon?.shadingToonyFactor, material.name).toBeGreaterThanOrEqual(0.9)
+      expect(material.extras?.mikaCel, material.name).toBe(true)
     }
-    const hair = asset.materials.find((m) => m.name === 'Hair_00_HAIR')
-    expect(hair?.extensions?.VRMC_materials_mtoon?.shadingToonyFactor).toBeLessThanOrEqual(0.35)
   })
 
   it('texturas repintadas presentes, com rosto e cabelo em resolução maior', () => {
