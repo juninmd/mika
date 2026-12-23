@@ -1474,6 +1474,22 @@ export type TranslationDict = {
   'settings.voiceTts.group.azure': string
   'settings.voiceTts.group.google': string
   'settings.voiceTts.group.openai': string
+  'settings.voiceTts.group.gptSovits': string
+  'settings.voiceTts.field.ttsProvider.option.gptSovits': string
+  'settings.voiceTts.field.gptSovitsBaseUrl.label': string
+  'settings.voiceTts.field.gptSovitsRefAudioPath.label': string
+  'settings.voiceTts.field.gptSovitsRefAudioPath.helperText': string
+  'settings.voiceTts.field.gptSovitsPromptText.label': string
+  'settings.voiceTts.field.gptSovitsPromptText.helperText': string
+  'settings.voiceTts.field.gptSovitsPromptLang.label': string
+  'settings.voiceTts.field.gptSovitsTextLang.label': string
+  'settings.voiceTts.field.gptSovitsLang.option.auto': string
+  'settings.voiceTts.field.gptSovitsLang.option.zh': string
+  'settings.voiceTts.field.gptSovitsLang.option.en': string
+  'settings.voiceTts.field.gptSovitsLang.option.ja': string
+  'settings.voiceTts.field.gptSovitsLang.option.ko': string
+  'settings.voiceTts.field.gptSovitsLang.option.yue': string
+  'settings.voiceTts.panel.gptSovitsHint': string
   'settings.voiceTts.testAction.label': string
   'settings.voiceTts.field.ttsProvider.label': string
   'settings.voiceTts.field.ttsProvider.helperText': string

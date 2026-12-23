@@ -1,6 +1,7 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { renderAzureFields, renderElevenLabsFields, renderGoogleFields } from './tts-cloud-provider-fields'
 import {
+  renderGptSovitsFields,
   renderOpenAiFields,
   renderPhononFields,
   renderPiperFields,
@@ -37,6 +38,7 @@ export type ProviderSpecificFieldsProps = {
   supertonicRate: number
   supertonicSteps: number
   openaiTtsSpeed: number
+  gptSovitsSpeed: number
   googleTtsSpeakingRate: number
   googleTtsPitch: number
   googleTtsTextLimit: number
@@ -53,6 +55,7 @@ export function ProviderSpecificFields(props: ProviderSpecificFieldsProps) {
   if (ttsProvider === 'supertonic') return renderSupertonicFields(props)
   if (ttsProvider === 'google-tts') return renderGoogleFields(props)
   if (ttsProvider === 'openai-tts') return renderOpenAiFields(props)
+  if (ttsProvider === 'gpt-sovits') return renderGptSovitsFields(props)
   if (ttsProvider === 'system') return renderSystemFields(props)
   return null
 }

@@ -49,6 +49,12 @@ describe('ttsCoverageNotice', () => {
     )
     expect(ttsCoverageNotice('phonon', 'pt-BR', 'x', 'phonon-31m-en')).toBe('settings.voiceTts.coverage.unsupported')
   })
+
+  it('GPT-SoVITS warns a Portuguese interface, whose text the api_v2 server cannot pronounce', () => {
+    expect(ttsCoverageNotice('gpt-sovits', 'pt-BR', 'x')).toBe('settings.voiceTts.coverage.unsupported')
+    expect(ttsCoverageNotice('gpt-sovits', 'ja-JP', 'x')).toBeNull()
+    expect(ttsCoverageNotice('gpt-sovits', 'en-US', 'x')).toBeNull()
+  })
 })
 
 describe('Phonon catalog mirrors the Rust provider', () => {

@@ -4,6 +4,7 @@
 //!
 //! | Provedor | Tratamento | Por quê |
 //! |---|---|---|
+//! | `gpt-sovits` | gerador real — `providers/remote/gpt_sovits.rs` | clonagem de voz num servidor `api_v2.py` que o usuário roda no próprio PC; devolve WAV e não entra na cobrança. |
 //! | `phonon` | gerador real — `providers/phonon/` | TTS neural LOCAL em Rust puro (`ptts` 0.7.1, sem Python/PyTorch). Checkpoint do Hugging Face sob demanda, revisão fixa e hash conferido; os 40m são CC BY-NC (token + aceite dos termos), o 31m-en é Apache-2.0. |
 //! | Kokoro | CORTE NOMEADO — `Err` | fonemização depende de `espeak-ng` (pacote npm `espeak-ng`, WASM via Emscripten). `Cargo.toml` já documenta a decisão: `espeakng` (a única rota nativa) passa por `bindgen`/`clang-sys` e quebra o build da árvore inteira sem LLVM no ambiente — "quem for portar o TTS local decide entre exigir LLVM ou outro caminho" (comentário no `[dependencies]`). Nenhuma outra rota Rust verificada para IPA fiel ao espeak-ng nesta rodada. |
 //! | `system` | sucesso silencioso — `Ok(None)` | porte fiel do TS (`factory.ts`: `// 'system' or unknown: no runtime audio generation`, devolve `null`). Não é um corte: é a escolha do usuário de não ter voz nenhuma (`TTSProviderPanel.tsx`: "Sistema — Não gera áudio"). `Err` aqui faria `speak_chunk` (`speaker/chunk.rs`) logar um erro por FRASE para um usuário que pediu exatamente isto. |
@@ -27,7 +28,7 @@ use crate::events::{bus, EventKey};
 use crate::modules::voice::tts::abort_registry::CancelHandle;
 use crate::modules::voice::tts::providers::phonon::{self, PhononOptions};
 use crate::modules::voice::tts::providers::piper::{self, PiperOptions};
-use crate::modules::voice::tts::providers::remote::{generate_azure, generate_elevenlabs, generate_google, generate_openai};
+use crate::modules::voice::tts::providers::remote::{generate_azure, generate_elevenlabs, generate_google, generate_gpt_sovits, generate_openai};
 use crate::modules::voice::tts::providers::supertonic::{self, SupertonicOptions};
 use crate::modules::voice::tts::state::TtsState;
 
@@ -194,6 +195,8 @@ pub async fn generate_with_provider(
         "openai-tts" => Ok(Some(remote_audio("openai-tts", text, generate_openai(text, &state.openai_tts, store, cancel).await?))),
         "azure-tts" => Ok(Some(remote_audio("azure-tts", text, generate_azure(text, &state.azure_tts, store, cancel).await?))),
         "google-tts" => Ok(Some(remote_audio("google-tts", text, generate_google(text, &state.google_tts, store, cancel).await?))),
+        // The user's own server: WAV back, nothing billed.
+        "gpt-sovits" => Ok(Some(GeneratedAudio { audio: generate_gpt_sovits(text, &state.gpt_sovits, store, cancel).await?, mime_type: "audio/wav" })),
         other if CUT_PROVIDERS.contains(&other) => Err(format!(
             "provedor de TTS '{other}' ainda não foi portado para Rust — ver o cabeçalho de dispatch.rs \
              para o porquê do corte. Selecione 'supertonic' para voz local."

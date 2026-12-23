@@ -8,7 +8,7 @@
 //! ## Duas abas, UM namespace — e por que o grupo "outros" mora só em `voice`
 //!
 //! `declare_fields` (local, [`feature_fields`]) devolve os MESMOS 67 campos do namespace `voice`
-//! para as duas chamadas abaixo. [`declaration_voice`] reivindica 54 (`VOICE_GROUPS`: runtime + 7
+//! para as duas chamadas abaixo. [`declaration_voice`] reivindica 60 (`VOICE_GROUPS`: runtime + 8
 //! grupos de provedor de TTS); [`declaration_stt`] reivindica os 13 do ASR (`STT_GROUP`).
 //!
 //! Se as DUAS calculassem leftover e emitissem "outros", cada campo do ASR apareceria como "não
@@ -127,7 +127,7 @@ mod tests {
     }
 
     #[test]
-    fn voice_tab_has_the_eight_ts_groups_in_order_no_leftover() {
+    fn voice_tab_has_the_nine_provider_groups_in_order_no_leftover() {
         let d = declaration_voice(&schema()).unwrap();
         assert_eq!(d["tabId"], json!("voice"));
         assert_eq!(d["tabIcon"], json!("Volume2"));
@@ -137,9 +137,9 @@ mod tests {
         assert!(d.get("enabledConfigPath").is_none());
 
         let groups = d["groups"].as_array().unwrap();
-        // 8, nunca 9: se aparecer um 9º grupo é porque "outros" não ficou vazio. `kokoro` saiu
+        // 9, nunca 10: se aparecer um 10º grupo é porque "outros" não ficou vazio. `kokoro` saiu
         // (provedor cortado, `dispatch.rs::CUT_PROVIDERS`) sem deixar campo órfão para trás.
-        assert_eq!(groups.len(), 8, "grupo 'outros' apareceu na aba voice — algum campo não foi reivindicado");
+        assert_eq!(groups.len(), 9, "grupo 'outros' apareceu na aba voice — algum campo não foi reivindicado");
 
         let titles: Vec<&str> = groups.iter().map(|g| g["title"].as_str().unwrap()).collect();
         assert_eq!(
@@ -153,12 +153,13 @@ mod tests {
                 "settings.voiceTts.group.azure",
                 "settings.voiceTts.group.google",
                 "settings.voiceTts.group.openai",
+                "settings.voiceTts.group.gptSovits",
             ]
         );
 
         let counts: Vec<usize> = groups.iter().map(|g| g["fields"].as_array().unwrap().len()).collect();
-        assert_eq!(counts, vec![17, 9, 4, 2, 3, 7, 7, 5]);
-        assert_eq!(counts.iter().sum::<usize>(), 54);
+        assert_eq!(counts, vec![17, 9, 4, 2, 3, 7, 7, 5, 6]);
+        assert_eq!(counts.iter().sum::<usize>(), 60);
     }
 
     #[test]
@@ -181,6 +182,7 @@ mod tests {
             (5, "azure-tts"),
             (6, "google-tts"),
             (7, "openai-tts"),
+            (8, "gpt-sovits"),
         ];
         for (index, equals) in expected {
             assert_eq!(groups[index]["visibleWhen"]["configPath"], json!("voice.ttsProvider"), "grupo {index}");
@@ -193,7 +195,7 @@ mod tests {
         let d = declaration_voice(&schema()).unwrap();
         assert_eq!(d["groups"][1]["testAction"]["label"], json!("settings.voiceTts.testAction.label"));
         // Nenhum outro grupo tem `testAction` — só `elevenlabs` em `voice.schema.ts`.
-        for index in [0, 2, 3, 4, 5, 6, 7] {
+        for index in [0, 2, 3, 4, 5, 6, 7, 8] {
             assert!(d["groups"][index].get("testAction").is_none(), "grupo {index} não devia ter testAction");
         }
     }
@@ -239,14 +241,14 @@ mod tests {
         );
     }
 
-    /// NEGATIVO — a classe de defeito que este arquivo existe para não repetir: os 72 campos do
+    /// NEGATIVO — a classe de defeito que este arquivo existe para não repetir: os 78 campos do
     /// namespace `voice` aparecem exatamente uma vez, somando as duas abas. Um campo em falta
     /// deriva de uma chave errada em `VOICE_GROUPS`/`STT_GROUP`; um campo em dobro, de uma chave
     /// repetida entre os dois.
     #[test]
     fn every_field_of_the_namespace_appears_exactly_once_across_both_tabs() {
         let all_fields = declare_fields(&schema()).unwrap();
-        assert_eq!(all_fields.len(), 72, "config/schemas/voice.rs mudou de tamanho — releia antes de ajustar isto");
+        assert_eq!(all_fields.len(), 78, "config/schemas/voice.rs mudou de tamanho — releia antes de ajustar isto");
 
         let voice = declaration_voice(&schema()).unwrap();
         let stt = declaration_stt(&schema()).unwrap();
@@ -292,6 +294,7 @@ mod tests {
             "settings.voiceTts.group.azure",
             "settings.voiceTts.group.google",
             "settings.voiceTts.group.openai",
+            "settings.voiceTts.group.gptSovits",
         ];
 
         let declaration = declaration_voice(&schema()).unwrap();

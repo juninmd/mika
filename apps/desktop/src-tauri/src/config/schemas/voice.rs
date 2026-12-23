@@ -30,6 +30,7 @@ fn runtime_fields() -> Vec<FieldSchema> {
                 "openai-tts",
                 "azure-tts",
                 "google-tts",
+                "gpt-sovits",
                 "piper",
                 "phonon",
                 "kokoro",
@@ -68,6 +69,10 @@ fn runtime_fields() -> Vec<FieldSchema> {
                     UiOption {
                         label: "settings.voiceTts.field.ttsProvider.option.openai",
                         value: "openai-tts",
+                    },
+                    UiOption {
+                        label: "settings.voiceTts.field.ttsProvider.option.gptSovits",
+                        value: "gpt-sovits",
                     },
                     UiOption {
                         label: "settings.voiceTts.field.ttsProvider.option.system",
@@ -262,6 +267,42 @@ fn openai_fields() -> Vec<FieldSchema> {
                 .helper("settings.voiceTts.field.openaiTtsModel.helperText"),
         ),
         float_range("openaiTtsSpeed", 1.0, 0.25, 4.0)
+            .with_ui(FieldUi::new("settings.voiceTts.field.speechRate.label").control("range")),
+    ]
+}
+
+const GPT_SOVITS_LANG_OPTIONS: &[UiOption] = &[
+    UiOption { label: "settings.voiceTts.field.gptSovitsLang.option.auto", value: "auto" },
+    UiOption { label: "settings.voiceTts.field.gptSovitsLang.option.zh", value: "zh" },
+    UiOption { label: "settings.voiceTts.field.gptSovitsLang.option.en", value: "en" },
+    UiOption { label: "settings.voiceTts.field.gptSovitsLang.option.ja", value: "ja" },
+    UiOption { label: "settings.voiceTts.field.gptSovitsLang.option.ko", value: "ko" },
+    UiOption { label: "settings.voiceTts.field.gptSovitsLang.option.yue", value: "yue" },
+];
+
+/// GPT-SoVITS (`providers/remote/gpt_sovits.rs`): the user's own `api_v2.py` server.
+fn gpt_sovits_fields() -> Vec<FieldSchema> {
+    use crate::modules::voice::tts::providers::remote::GPT_SOVITS_LANGUAGES;
+    vec![
+        text("gptSovitsBaseUrl", "http://127.0.0.1:9880")
+            .with_ui(FieldUi::new("settings.voiceTts.field.gptSovitsBaseUrl.label").control("text")),
+        text("gptSovitsRefAudioPath", "").with_ui(
+            FieldUi::new("settings.voiceTts.field.gptSovitsRefAudioPath.label")
+                .control("text")
+                .helper("settings.voiceTts.field.gptSovitsRefAudioPath.helperText"),
+        ),
+        text("gptSovitsPromptText", "").with_ui(
+            FieldUi::new("settings.voiceTts.field.gptSovitsPromptText.label")
+                .control("text")
+                .helper("settings.voiceTts.field.gptSovitsPromptText.helperText"),
+        ),
+        choice("gptSovitsPromptLang", "auto", GPT_SOVITS_LANGUAGES).with_ui(
+            FieldUi::new("settings.voiceTts.field.gptSovitsPromptLang.label").control("select").options(GPT_SOVITS_LANG_OPTIONS),
+        ),
+        choice("gptSovitsTextLang", "auto", GPT_SOVITS_LANGUAGES).with_ui(
+            FieldUi::new("settings.voiceTts.field.gptSovitsTextLang.label").control("select").options(GPT_SOVITS_LANG_OPTIONS),
+        ),
+        float_range("gptSovitsSpeed", 1.0, 0.5, 2.0)
             .with_ui(FieldUi::new("settings.voiceTts.field.speechRate.label").control("range")),
     ]
 }
@@ -587,6 +628,7 @@ pub fn namespaces() -> Vec<Namespace> {
     fields.extend(azure_fields());
     fields.extend(google_fields());
     fields.extend(openai_fields());
+    fields.extend(gpt_sovits_fields());
     fields.extend(piper_fields());
     fields.extend(phonon_fields());
     fields.extend(supertonic_fields());
@@ -621,7 +663,8 @@ mod tests {
         // + `wakeWordEnabled`/`wakeWord`/`wakeWordWindowSeconds` (palavra de ativação, renderer `lib/wake-word.ts`).
         // + `musicFilter` (portão de música antes do STT, `voice/music_gate.rs`).
         // + `adaptiveEndpointing` (fim de fala adaptativo, renderer `hooks/speech-sentence-end.ts`).
-        assert_eq!(ns.fields.len(), 72);
+        // + 6 campos do GPT-SoVITS (`gpt_sovits_fields`).
+        assert_eq!(ns.fields.len(), 78);
     }
 
     /// A credencial do ElevenLabs é de `apiKeys.elevenLabs` (o `m({ configPath })` do Zod aponta

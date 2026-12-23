@@ -4,6 +4,7 @@ import {
   AudioLines,
   AudioWaveform,
   Cloud,
+  Copy,
   Cpu,
   Feather,
   Gauge,
@@ -19,7 +20,7 @@ import { type BadgeKind, providerBadges } from '../../src/components/settings/pr
 import type { Translate } from '../../src/hooks/useI18n'
 
 export type TTSProvider =
-  'elevenlabs' | 'azure-tts' | 'google-tts' | 'openai-tts' | 'piper' | 'phonon' | 'supertonic' | 'system'
+  'elevenlabs' | 'azure-tts' | 'google-tts' | 'openai-tts' | 'gpt-sovits' | 'piper' | 'phonon' | 'supertonic' | 'system'
 
 type TKey = keyof TranslationDict
 
@@ -67,6 +68,12 @@ export const PROVIDERS: { id: TTSProvider; name: string; tagKey?: TKey; desc: st
   { id: 'azure-tts', name: 'Azure Speech', desc: 'Vozes Microsoft cognitivas' },
   { id: 'google-tts', name: 'Google Cloud', desc: 'Vozes Google AI' },
   { id: 'openai-tts', name: 'OpenAI TTS', desc: 'Vozes OpenAI / Kokoro' },
+  {
+    id: 'gpt-sovits',
+    name: 'GPT-SoVITS',
+    tagKey: 'settings.voiceTts.voiceTag.local',
+    desc: 'Clona uma voz a partir de um áudio seu',
+  },
   { id: 'system', name: 'Sistema', desc: 'Não gera áudio' },
 ]
 
@@ -78,6 +85,7 @@ const LOOK: Record<TTSProvider, { icon: ProviderChoice['icon']; badges: BadgeKin
   'azure-tts': { icon: Cloud, badges: ['cloud', 'apiKey'] },
   'google-tts': { icon: Mic2, badges: ['cloud', 'apiKey'] },
   'openai-tts': { icon: Cpu, badges: ['cloud', 'apiKey'] },
+  'gpt-sovits': { icon: Copy, badges: ['local', 'gpu'] },
   system: { icon: VolumeX, badges: [] },
 }
 
@@ -324,6 +332,16 @@ export function elevenModels(t: Translate) {
 
 export const OPENAI_TTS_VOICE_HINT =
   'Kokoro: af_heart, af_bella, am_michael, pf_dora (pt-BR). OpenAI: alloy, echo, fable, onyx, nova, shimmer.'
+
+/** Languages `api_v2.py` accepts (`voice.rs::GPT_SOVITS_LANG_OPTIONS`); `auto` detects per sentence. */
+export const GPT_SOVITS_LANGUAGES = ['auto', 'zh', 'en', 'ja', 'ko', 'yue'] as const
+/** Interface languages (`ja-JP` → `ja`) the server can pronounce; `yue` has no interface locale. */
+export const GPT_SOVITS_SPOKEN: readonly string[] = ['zh', 'en', 'ja', 'ko']
+export function gptSovitsLanguages(t: Translate) {
+  return GPT_SOVITS_LANGUAGES.map((code) =>
+    choiceOption(t(`settings.voiceTts.field.gptSovitsLang.option.${code}`), code),
+  )
+}
 
 export function audioMimeFromBase64(audio: string): string {
   return audio.startsWith('UklGR') ? 'audio/wav' : 'audio/mpeg'

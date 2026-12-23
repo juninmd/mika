@@ -138,7 +138,7 @@ pub(super) fn build_group(spec: &GroupSpec, by_key: &mut HashMap<String, Value>)
 }
 
 /// `VOICE_SETTINGS.groups` (`voice.schema.ts`), na mesma ordem: runtime, elevenlabs, supertonic,
-/// phonon, piper, azure, google, openai. 54 campos ao todo (17+8+3+4+2+3+5+7+4) — `kokoro` saiu do
+/// phonon, piper, azure, google, openai, gpt-sovits. 60 campos ao todo (17+8+3+4+2+3+5+7+4+6) — `kokoro` saiu do
 /// grupo próprio (provedor cortado, `dispatch.rs::CUT_PROVIDERS`) sem sair do enum `ttsProvider`.
 pub(super) const VOICE_GROUPS: &[GroupSpec] = &[
     GroupSpec {
@@ -227,6 +227,12 @@ pub(super) const VOICE_GROUPS: &[GroupSpec] = &[
         title: "settings.voiceTts.group.openai",
         keys: &["openaiTtsApiKey", "openaiTtsBaseUrl", "openaiTtsVoice", "openaiTtsModel", "openaiTtsSpeed"],
         visible_when_equals: Some("openai-tts"),
+        test_action_label: None,
+    },
+    GroupSpec {
+        title: "settings.voiceTts.group.gptSovits",
+        keys: &["gptSovitsBaseUrl", "gptSovitsRefAudioPath", "gptSovitsPromptText", "gptSovitsPromptLang", "gptSovitsTextLang", "gptSovitsSpeed"],
+        visible_when_equals: Some("gpt-sovits"),
         test_action_label: None,
     },
 ];

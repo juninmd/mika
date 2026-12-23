@@ -36,6 +36,8 @@ export function activeVoiceName(t: Translate, f: Fields): string {
       return f.elevenLabsVoiceId
     case 'openai-tts':
       return f.openaiTtsVoice
+    case 'gpt-sovits':
+      return f.gptSovitsRefAudioPath.split(/[\\/]/).pop() ?? ''
     default:
       return ''
   }

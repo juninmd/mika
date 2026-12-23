@@ -21,10 +21,12 @@
 mod azure;
 mod elevenlabs;
 mod google;
+mod gpt_sovits;
 mod http;
 mod openai;
 
 pub use azure::{generate as generate_azure, AzureTtsOptions};
 pub use elevenlabs::{generate as generate_elevenlabs, ElevenLabsOptions};
 pub use google::{generate as generate_google, GoogleTtsOptions};
+pub use gpt_sovits::{generate as generate_gpt_sovits, GptSovitsOptions, GPT_SOVITS_LANGUAGES};
 pub use openai::{generate as generate_openai, OpenAiTtsOptions};

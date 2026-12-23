@@ -7,7 +7,7 @@
 
 use crate::config::store::ConfigStore;
 use crate::modules::voice::tts::preprocessor::TextPreprocessorOptions;
-use crate::modules::voice::tts::providers::remote::{AzureTtsOptions, ElevenLabsOptions, GoogleTtsOptions, OpenAiTtsOptions};
+use crate::modules::voice::tts::providers::remote::{AzureTtsOptions, ElevenLabsOptions, GoogleTtsOptions, GptSovitsOptions, OpenAiTtsOptions};
 
 pub const DEFAULT_SUPERTONIC_STEPS: u32 = 5;
 
@@ -28,6 +28,7 @@ pub struct TtsState {
     pub openai_tts: OpenAiTtsOptions,
     pub azure_tts: AzureTtsOptions,
     pub google_tts: GoogleTtsOptions,
+    pub gpt_sovits: GptSovitsOptions,
     pub preprocessor: TextPreprocessorOptions,
 }
 
@@ -49,6 +50,7 @@ impl Default for TtsState {
             openai_tts: OpenAiTtsOptions::default(),
             azure_tts: AzureTtsOptions::default(),
             google_tts: GoogleTtsOptions::default(),
+            gpt_sovits: GptSovitsOptions::default(),
             preprocessor: TextPreprocessorOptions::default(),
         }
     }
@@ -97,6 +99,7 @@ impl TtsState {
             openai_tts: OpenAiTtsOptions::from_config(store),
             azure_tts: AzureTtsOptions::from_config(store),
             google_tts: GoogleTtsOptions::from_config(store),
+            gpt_sovits: GptSovitsOptions::from_config(store),
             preprocessor: TextPreprocessorOptions {
                 ignore_brackets: get_bool(store, "voice.ttsIgnoreBrackets", defaults.preprocessor.ignore_brackets),
                 ignore_parentheses: get_bool(store, "voice.ttsIgnoreParentheses", defaults.preprocessor.ignore_parentheses),

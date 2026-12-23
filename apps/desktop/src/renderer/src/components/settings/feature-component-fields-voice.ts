@@ -52,6 +52,12 @@ export const VOICE_COMPONENT_HANDLED_FIELDS = {
     'voice.openaiTtsVoice',
     'voice.openaiTtsModel',
     'voice.openaiTtsSpeed',
+    'voice.gptSovitsBaseUrl',
+    'voice.gptSovitsRefAudioPath',
+    'voice.gptSovitsPromptText',
+    'voice.gptSovitsPromptLang',
+    'voice.gptSovitsTextLang',
+    'voice.gptSovitsSpeed',
 
     'voice.openaiTtsApiKey',
     'voice.openaiTtsBaseUrl',

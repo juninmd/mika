@@ -51,6 +51,12 @@ type Props = {
   openaiTtsVoice: string
   openaiTtsModel: string
   openaiTtsSpeed: number
+  gptSovitsBaseUrl: string
+  gptSovitsRefAudioPath: string
+  gptSovitsPromptText: string
+  gptSovitsPromptLang: string
+  gptSovitsTextLang: string
+  gptSovitsSpeed: number
   googleTtsVoice: string
   googleTtsLanguageCode: string
   googleTtsSpeakingRate: number
@@ -141,6 +147,14 @@ export function resolveTtsFields(props: TTSProviderPanelProps, rawCfg: Record<st
     openaiTtsVoice: pick(props.openaiTtsVoice, () => configStr(rawCfg, 'voice.openaiTtsVoice', 'af_heart')),
     openaiTtsModel: pick(props.openaiTtsModel, () => configStr(rawCfg, 'voice.openaiTtsModel', 'kokoro')),
     openaiTtsSpeed: pick(props.openaiTtsSpeed, () => configNum(rawCfg, 'voice.openaiTtsSpeed', 1)),
+    gptSovitsBaseUrl: pick(props.gptSovitsBaseUrl, () =>
+      configStr(rawCfg, 'voice.gptSovitsBaseUrl', 'http://127.0.0.1:9880'),
+    ),
+    gptSovitsRefAudioPath: pick(props.gptSovitsRefAudioPath, () => configStr(rawCfg, 'voice.gptSovitsRefAudioPath')),
+    gptSovitsPromptText: pick(props.gptSovitsPromptText, () => configStr(rawCfg, 'voice.gptSovitsPromptText')),
+    gptSovitsPromptLang: pick(props.gptSovitsPromptLang, () => configStr(rawCfg, 'voice.gptSovitsPromptLang', 'auto')),
+    gptSovitsTextLang: pick(props.gptSovitsTextLang, () => configStr(rawCfg, 'voice.gptSovitsTextLang', 'auto')),
+    gptSovitsSpeed: pick(props.gptSovitsSpeed, () => configNum(rawCfg, 'voice.gptSovitsSpeed', 1)),
     googleTtsVoice: pick(props.googleTtsVoice, () =>
       googleVoiceForLocale(configStr(rawCfg, 'voice.googleTtsVoice', 'pt-BR-Wavenet-A'), getLocale()),
     ),
@@ -176,6 +190,11 @@ export function buildTtsCfg(fields: TtsFields): Record<string, unknown> {
     'voice.supertonicLanguage': fields.supertonicLanguage,
     'voice.openaiTtsVoice': fields.openaiTtsVoice,
     'voice.openaiTtsModel': fields.openaiTtsModel,
+    'voice.gptSovitsBaseUrl': fields.gptSovitsBaseUrl,
+    'voice.gptSovitsRefAudioPath': fields.gptSovitsRefAudioPath,
+    'voice.gptSovitsPromptText': fields.gptSovitsPromptText,
+    'voice.gptSovitsPromptLang': fields.gptSovitsPromptLang,
+    'voice.gptSovitsTextLang': fields.gptSovitsTextLang,
     'voice.elevenLabsTextLimit': fields.elevenLabsTextLimit,
     'voice.elevenLabsTimeoutMs': fields.elevenLabsTimeoutMs,
   }

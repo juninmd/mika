@@ -1623,6 +1623,25 @@ export const itIT: TranslationDict = {
   'settings.voiceTts.group.azure': 'Azure TTS',
   'settings.voiceTts.group.google': 'Google TTS',
   'settings.voiceTts.group.openai': 'OpenAI TTS',
+  'settings.voiceTts.group.gptSovits': 'GPT-SoVITS',
+  'settings.voiceTts.field.ttsProvider.option.gptSovits': 'GPT-SoVITS (clonazione vocale locale)',
+  'settings.voiceTts.field.gptSovitsBaseUrl.label': 'Indirizzo del server GPT-SoVITS',
+  'settings.voiceTts.field.gptSovitsRefAudioPath.label': 'Audio di riferimento',
+  'settings.voiceTts.field.gptSovitsRefAudioPath.helperText':
+    'Percorso di un WAV da 3 a 10 secondi sul PC dove gira il server. Mika parla con quel timbro.',
+  'settings.voiceTts.field.gptSovitsPromptText.label': "Testo dell'audio di riferimento",
+  'settings.voiceTts.field.gptSovitsPromptText.helperText':
+    "Ciò che si dice nell'audio di riferimento, parola per parola.",
+  'settings.voiceTts.field.gptSovitsPromptLang.label': "Lingua dell'audio di riferimento",
+  'settings.voiceTts.field.gptSovitsTextLang.label': 'Lingua del parlato',
+  'settings.voiceTts.field.gptSovitsLang.option.auto': 'Automatico',
+  'settings.voiceTts.field.gptSovitsLang.option.zh': 'Cinese',
+  'settings.voiceTts.field.gptSovitsLang.option.en': 'Inglese',
+  'settings.voiceTts.field.gptSovitsLang.option.ja': 'Giapponese',
+  'settings.voiceTts.field.gptSovitsLang.option.ko': 'Coreano',
+  'settings.voiceTts.field.gptSovitsLang.option.yue': 'Cantonese',
+  'settings.voiceTts.panel.gptSovitsHint':
+    'Avvia il server di GPT-SoVITS sul tuo PC con python api_v2.py (porta 9880). Non parla portoghese: usalo per voci in giapponese, inglese, cinese, coreano o cantonese.',
   'settings.voiceTts.testAction.label': 'Testa API',
   'settings.voiceTts.field.ttsProvider.label': 'Provider vocale (TTS)',
   'settings.voiceTts.field.ttsProvider.helperText':

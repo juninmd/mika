@@ -2,6 +2,7 @@ import { AuroraField, GlassSelect, GlassSlider } from '@mika/sdk-ui/settings'
 import { openExternalLink } from '../../src/lib/shell-links'
 import type { ProviderSpecificFieldsProps } from './TtsProviderSpecificFields'
 import {
+  gptSovitsLanguages,
   OPENAI_TTS_VOICE_HINT,
   phononIsNonCommercial,
   phononModelPage,
@@ -202,6 +203,72 @@ export function renderOpenAiFields(props: ProviderSpecificFieldsProps) {
         />
         <p className="sm:col-span-2 text-caption leading-snug text-text-muted">
           {t('settings.voiceTts.panel.openaiHint')} {OPENAI_TTS_VOICE_HINT}
+        </p>
+      </div>
+    </TtsSettingsCard>
+  )
+}
+
+/** GPT-SoVITS `api_v2.py` on the user's own PC: the reference clip is a path on that machine's disk. */
+export function renderGptSovitsFields(props: ProviderSpecificFieldsProps) {
+  const { t, cfg, onSave, numSave, strSave, gptSovitsSpeed } = props
+  const languages = gptSovitsLanguages(t)
+  return (
+    <TtsSettingsCard>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <AuroraField
+            label={t('settings.voiceTts.field.gptSovitsBaseUrl.label')}
+            configPath="voice.gptSovitsBaseUrl"
+            config={cfg}
+            onSave={onSave}
+            placeholder="http://127.0.0.1:9880"
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <AuroraField
+            label={t('settings.voiceTts.field.gptSovitsRefAudioPath.label')}
+            configPath="voice.gptSovitsRefAudioPath"
+            config={cfg}
+            onSave={onSave}
+            description={t('settings.voiceTts.field.gptSovitsRefAudioPath.helperText')}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <AuroraField
+            label={t('settings.voiceTts.field.gptSovitsPromptText.label')}
+            configPath="voice.gptSovitsPromptText"
+            config={cfg}
+            onSave={onSave}
+            description={t('settings.voiceTts.field.gptSovitsPromptText.helperText')}
+          />
+        </div>
+        <GlassSelect
+          label={t('settings.voiceTts.field.gptSovitsPromptLang.label')}
+          configPath="voice.gptSovitsPromptLang"
+          options={languages}
+          config={cfg}
+          onSave={strSave}
+        />
+        <GlassSelect
+          label={t('settings.voiceTts.field.gptSovitsTextLang.label')}
+          configPath="voice.gptSovitsTextLang"
+          options={languages}
+          config={cfg}
+          onSave={strSave}
+        />
+        <GlassSlider
+          label={t('settings.voiceTts.panel.speedLabel')}
+          configPath="voice.gptSovitsSpeed"
+          value={gptSovitsSpeed}
+          min={0.5}
+          max={2}
+          step={0.05}
+          showValue={(v) => `${v.toFixed(2)}x`}
+          onSave={numSave}
+        />
+        <p className="sm:col-span-2 text-caption leading-snug text-text-muted">
+          {t('settings.voiceTts.panel.gptSovitsHint')}
         </p>
       </div>
     </TtsSettingsCard>
