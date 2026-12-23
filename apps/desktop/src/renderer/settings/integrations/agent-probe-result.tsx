@@ -2,10 +2,7 @@ import type { AcpProbeResult } from '@mika/sdk/contracts'
 import { StatusPill } from '@mika/sdk-ui/settings'
 import { Check, X } from 'lucide-react'
 import { useI18n } from '../../src/hooks/useI18n'
-
-function names(items: Array<{ id: string; name?: string | null }> | undefined): string[] {
-  return (items ?? []).map((item) => item.name?.trim() || item.id)
-}
+import { probeChoices } from './agents-config'
 
 export function AgentProbeResultView({ result }: { result: AcpProbeResult }) {
   const { t } = useI18n()
@@ -19,8 +16,8 @@ export function AgentProbeResultView({ result }: { result: AcpProbeResult }) {
       </p>
     )
   }
-  const models = names(result.availableModels ?? result.models?.availableModels)
-  const modes = names(result.availableModes ?? result.modes?.availableModes)
+  const models = probeChoices(result, 'model').map((choice) => choice.label)
+  const modes = probeChoices(result, 'mode').map((choice) => choice.label)
   const configOptions = (result.configOptions ?? []).map((option) => option.name?.trim() || option.id).filter(Boolean)
   const capabilityKeys = Object.keys(result.capabilities ?? {}).filter((key) => key !== 'promptCapabilities')
   return (

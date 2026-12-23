@@ -101,6 +101,10 @@ pub struct Settings {
     pub acp_agents: Vec<AcpAgent>,
     pub acp_default_agent: Option<String>,
     pub acp_projects: Vec<AcpProjectOverride>,
+    /// Desliga a configuração automática dos CLIs detectados (nasce ligada).
+    pub acp_auto_detect_off: bool,
+    /// Agentes detectados que o usuário removeu: a varredura não os traz de volta.
+    pub acp_ignored: Vec<String>,
 }
 
 impl Settings {
@@ -170,6 +174,7 @@ pub fn describe(settings: &Settings) -> Value {
         "acpAgents": settings.acp_agents.iter().map(agent_view).collect::<Vec<_>>(),
         "acpDefaultAgent": settings.acp_default_agent,
         "acpProjects": settings.acp_projects,
+        "acpAutoDetect": !settings.acp_auto_detect_off,
     })
 }
 

@@ -4271,4 +4271,20 @@ export const esES: TranslationDict = {
   'settings.integrations.agents.probe.yes': 'Sí',
   'settings.integrations.agents.timeout': 'Tiempo límite (segundos)',
   'settings.integrations.agents.timeoutHint': 'Tiempo máximo para una tarea o indicación; por defecto 180 segundos.',
+  'settings.integrations.agents.detect.again': 'Detectar de nuevo',
+  'settings.integrations.agents.detect.found': 'Encontrados en este PC: {{names}}',
+  'settings.integrations.agents.detect.none':
+    'No se encontró ningún agente en este PC. Instala Claude Code, Codex, Gemini CLI u OpenCode y vuelve a detectar.',
+  'settings.integrations.agents.detect.auto': 'Configurar automáticamente',
+  'settings.integrations.agents.detect.autoHint':
+    'Los agentes de código instalados se añaden listos para usar. Los que quites no vuelven.',
+  'settings.integrations.agents.detect.badge': 'Detectado',
+  'settings.integrations.agents.detect.missingNode': 'Instala Node.js 22 o posterior para usar este agente.',
+  'settings.integrations.agents.detect.use': 'Usar este agente',
+  'settings.integrations.agents.detect.restore': 'Usar la configuración detectada',
+  'settings.integrations.agents.customize': 'Personalizar',
+  'settings.integrations.agents.choicesHint': 'Prueba el agente para elegir de su propia lista.',
+  'settings.integrations.agents.agentDefault': 'Predeterminado del agente',
+  'settings.integrations.agents.probe.installing':
+    'El primer uso descarga el adaptador del agente y puede tardar unos minutos.',
 }

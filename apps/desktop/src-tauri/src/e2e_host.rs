@@ -135,6 +135,7 @@ async fn route(host: Arc<Host>, req: Request<Incoming>) -> Result<Response<Body>
         (Method::GET, "/__e2e/windows") => json_reply(windows(&host.app)),
         (Method::GET, "/__e2e/stream") => stream_response(&host, query(&req, "id").unwrap_or_default()),
         (Method::POST, "/__e2e/invoke") => json_reply(invoke(&host, body_json(req).await).await),
+        (Method::POST, "/__e2e/acp-probe") => json_reply(acp_probe(&host, body_json(req).await).await),
         (Method::POST, "/__e2e/listen") => json_reply(listen(&host, body_json(req).await)),
         (Method::POST, "/__e2e/unlisten") => json_reply(unlisten(&host, body_json(req).await)),
         (Method::GET, p) if p.starts_with("/__e2e/live2d/") => live2d(&host.app, &p["/__e2e/live2d".len()..]),
@@ -201,6 +202,16 @@ async fn invoke(host: &Host, body: Value) -> Value {
     let ctx = crate::bridge::context_from_label(label);
     match crate::bridge::dispatch(&host.app, &ctx, channel, payload).await {
         Ok(value) => json!({ "ok": value }),
+        Err(error) => json!({ "err": error }),
+    }
+}
+
+/// `acp_probe_agent` é um comando Tauri direto (fora do `mika_invoke`): a mesma função, sem o `Webview`.
+async fn acp_probe(host: &Host, body: Value) -> Value {
+    use crate::modules::integrations::acp::commands::{probe, ProbeAgentRequest};
+    let request = serde_json::from_value::<ProbeAgentRequest>(body).map_err(|e| e.to_string());
+    match request {
+        Ok(request) => probe(&host.app, &request).await.map_or_else(|error| json!({ "err": error }), |value| json!({ "ok": value })),
         Err(error) => json!({ "err": error }),
     }
 }

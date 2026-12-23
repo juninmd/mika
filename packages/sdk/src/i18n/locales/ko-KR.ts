@@ -4131,4 +4131,20 @@ export const koKR: TranslationDict = {
   'settings.integrations.agents.probe.yes': '예',
   'settings.integrations.agents.timeout': '시간제한(초)',
   'settings.integrations.agents.timeoutHint': '작업 또는 프롬프트의 최대 시간. 기본값은 180초입니다.',
+  'settings.integrations.agents.detect.again': '다시 감지',
+  'settings.integrations.agents.detect.found': '이 PC에서 찾음: {{names}}',
+  'settings.integrations.agents.detect.none':
+    '이 PC에서 에이전트를 찾지 못했습니다. Claude Code, Codex, Gemini CLI 또는 OpenCode를 설치한 뒤 다시 감지하세요.',
+  'settings.integrations.agents.detect.auto': '자동으로 설정',
+  'settings.integrations.agents.detect.autoHint':
+    '설치된 코드 에이전트를 바로 쓸 수 있게 추가합니다. 제거한 에이전트는 다시 추가되지 않습니다.',
+  'settings.integrations.agents.detect.badge': '감지됨',
+  'settings.integrations.agents.detect.missingNode': '이 에이전트를 쓰려면 Node.js 22 이상을 설치하세요.',
+  'settings.integrations.agents.detect.use': '이 에이전트 사용',
+  'settings.integrations.agents.detect.restore': '감지된 설정 사용',
+  'settings.integrations.agents.customize': '사용자 지정',
+  'settings.integrations.agents.choicesHint': '테스트하면 에이전트의 목록에서 고를 수 있습니다.',
+  'settings.integrations.agents.agentDefault': '에이전트 기본값',
+  'settings.integrations.agents.probe.installing':
+    '처음 사용할 때 에이전트 어댑터를 내려받으며 몇 분 걸릴 수 있습니다.',
 }

@@ -37,6 +37,7 @@ export type {
   AcpConfigOptionChoice,
   AcpConfigOptionPatch,
   AcpCreateSessionRequest,
+  AcpDetectedAgent,
   AcpModeInfo,
   AcpModelInfo,
   AcpPermissionOption,

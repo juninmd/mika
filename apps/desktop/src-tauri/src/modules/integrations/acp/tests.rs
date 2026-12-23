@@ -298,6 +298,17 @@ async fn probe_with_unknown_command_reports_error_not_panic() {
     assert!(result["error"].as_str().unwrap().contains("PATH"));
 }
 
+/// `claude --acp` morre reclamando no stderr; sem isso o usuário só vê "o agente encerrou a conexão".
+#[tokio::test]
+async fn probe_of_an_agent_that_dies_says_what_it_printed() {
+    let dir = TestDir::new("probe-dies");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let script = "console.error(\"error: unknown option '--acp'\"); process.exit(1)";
+    let agent = AcpAgent { id: "bad".into(), name: "Bad".into(), command: "node".into(), args: vec!["-e".into(), script.into()], ..Default::default() };
+    let result = probe_agent(&agent, None, &cwd, None, None, Duration::from_secs(10), Arc::new(DenyPermissionHandler)).await;
+    assert!(result["error"].as_str().unwrap().contains("unknown option '--acp'"), "{result}");
+}
+
 #[tokio::test]
 async fn streaming_emits_isolated_session_updates_and_report() {
     let dir = TestDir::new("streaming");

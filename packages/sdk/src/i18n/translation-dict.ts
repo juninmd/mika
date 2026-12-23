@@ -3860,4 +3860,17 @@ export type TranslationDict = {
   'settings.integrations.agents.probe.yes': string
   'settings.integrations.agents.timeout': string
   'settings.integrations.agents.timeoutHint': string
+  'settings.integrations.agents.detect.again': string
+  'settings.integrations.agents.detect.found': string
+  'settings.integrations.agents.detect.none': string
+  'settings.integrations.agents.detect.auto': string
+  'settings.integrations.agents.detect.autoHint': string
+  'settings.integrations.agents.detect.badge': string
+  'settings.integrations.agents.detect.missingNode': string
+  'settings.integrations.agents.detect.use': string
+  'settings.integrations.agents.detect.restore': string
+  'settings.integrations.agents.customize': string
+  'settings.integrations.agents.choicesHint': string
+  'settings.integrations.agents.agentDefault': string
+  'settings.integrations.agents.probe.installing': string
 } & PluralVariants

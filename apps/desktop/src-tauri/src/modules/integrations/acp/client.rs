@@ -16,11 +16,13 @@ use tokio::sync::{oneshot, Mutex as AsyncMutex};
 use tokio::task::JoinHandle;
 
 use super::permissions::{PermissionContext, PermissionHandler};
-use super::process::{spawn_process, spawn_stderr_logger, validate_cwd_path, SpawnedProcess};
+use super::process::{spawn_process, spawn_stderr_logger, validate_cwd_path, LastStderr, SpawnedProcess};
 use super::protocol::{classify, Inbound};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
 
 pub type NotificationHandler = Arc<dyn Fn(&str, &Value) + Send + Sync>;
+
+const STDERR_DRAIN: Duration = Duration::from_millis(200);
 
 struct Inner {
     stdin: AsyncMutex<ChildStdin>,
@@ -135,6 +137,7 @@ pub struct AcpClient {
     process: SpawnedProcess,
     reader: JoinHandle<()>,
     stderr: Option<JoinHandle<()>>,
+    last_stderr: LastStderr,
 }
 
 impl AcpClient {
@@ -148,7 +151,8 @@ impl AcpClient {
     ) -> Result<Self, String> {
         let cwd = validate_cwd_path(cwd)?;
         let (process, stdin, stdout, stderr) = spawn_process(agent, preset, &cwd).await?;
-        let stderr_task = stderr.map(|stream| spawn_stderr_logger(agent.id.clone(), stream));
+        let last_stderr = LastStderr::default();
+        let stderr_task = stderr.map(|stream| spawn_stderr_logger(agent.id.clone(), stream, last_stderr.clone()));
         let inner = Arc::new(Inner {
             stdin: AsyncMutex::new(stdin),
             pending: Mutex::new(HashMap::new()),
@@ -159,11 +163,23 @@ impl AcpClient {
             permission_context,
         });
         let reader = tokio::spawn(read_loop(Arc::clone(&inner), stdout));
-        Ok(Self { inner, process, reader, stderr: stderr_task })
+        Ok(Self { inner, process, reader, stderr: stderr_task, last_stderr })
     }
 
     pub fn is_closed(&self) -> bool {
         self.inner.closed.load(Ordering::SeqCst)
+    }
+
+    /// Última linha do stderr de um agente que fechou a conexão: é onde o CLI diz o motivo
+    /// ("unknown option '--acp'"). Vazio se ele segue vivo ou saiu calado.
+    pub async fn exit_reason(&self) -> String {
+        if !self.is_closed() {
+            return String::new();
+        }
+        // O stdout fecha antes de o stderr terminar de ser lido.
+        tokio::time::sleep(STDERR_DRAIN).await;
+        let line = self.last_stderr.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        if line.is_empty() { line } else { format!(" ({line})") }
     }
 
     /// Envia uma notificação JSON-RPC (sem id). Usado no `session/cancel`.

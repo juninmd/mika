@@ -4152,4 +4152,21 @@ export const jaJP: TranslationDict = {
   'settings.integrations.agents.probe.yes': 'はい',
   'settings.integrations.agents.timeout': 'タイムアウト（秒）',
   'settings.integrations.agents.timeoutHint': 'タスクまたはプロンプトの最大時間。既定は180秒です。',
+  'settings.integrations.agents.detect.again': '再検出',
+  'settings.integrations.agents.detect.found': 'このPCで見つかったエージェント: {{names}}',
+  'settings.integrations.agents.detect.none':
+    'このPCにエージェントが見つかりません。Claude Code、Codex、Gemini CLI、OpenCodeのいずれかをインストールして再検出してください。',
+  'settings.integrations.agents.detect.auto': '自動で設定する',
+  'settings.integrations.agents.detect.autoHint':
+    'インストール済みのコードエージェントをすぐ使える状態で追加します。削除したものは戻りません。',
+  'settings.integrations.agents.detect.badge': '検出済み',
+  'settings.integrations.agents.detect.missingNode':
+    'このエージェントを使うにはNode.js 22以降をインストールしてください。',
+  'settings.integrations.agents.detect.use': 'このエージェントを使う',
+  'settings.integrations.agents.detect.restore': '検出した設定を使う',
+  'settings.integrations.agents.customize': 'カスタマイズ',
+  'settings.integrations.agents.choicesHint': 'テストするとエージェントの一覧から選べます。',
+  'settings.integrations.agents.agentDefault': 'エージェントの既定値',
+  'settings.integrations.agents.probe.installing':
+    '初回はエージェントのアダプターをダウンロードするため、数分かかることがあります。',
 }
