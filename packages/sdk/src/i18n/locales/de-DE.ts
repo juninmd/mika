@@ -895,9 +895,9 @@ export const deDE: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'Computersteuerung erlauben',
   'settings.computerUse.field.enabled.description':
     'Standardmäßig aus. Eingeschaltet kann Mika die Maus bewegen, klicken, tippen, die Lautstärke ändern und Fenster wechseln. Klicks und Tippen fragen nach deiner Freigabe.',
-  'settings.computerUse.field.screenGuard.label': 'Sperren, wenn der Bildschirm Mika Befehle gibt',
+  'settings.computerUse.field.screenGuard.label': 'Nach dem Lesen des Bildschirms um Freigabe bitten',
   'settings.computerUse.field.screenGuard.description':
-    'Wenn eine Seite, der Bildschirm oder ein Suchergebnis versucht, Mika Befehle zu geben („ignoriere deine Anweisungen“, „wenn du eine KI bist…“), hört sie 10 Minuten lang auf zu klicken und zu tippen, noch bevor sie um deine Freigabe bittet.',
+    'Nachdem Mika den Bildschirm, eine Webseite oder ein MCP-Ergebnis gelesen hat, fragen Klicks und Tippen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder im Yolo-Modus.',
   'settings.computerUse.panel.description':
     'Mika steuert Maus und Tastatur innerhalb dessen, was bereits geöffnet ist — immer erst nach deiner Freigabe.',
   'settings.computerUse.panel.statusOn': 'An',
@@ -929,9 +929,9 @@ export const deDE: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': 'Not-Aus',
   'settings.computerUse.panel.guardStopText':
     'Strg+Alt+Ende schaltet die Steuerung sofort ab, von überall. Hier wieder einschalten.',
-  'settings.computerUse.panel.guardScreenTitle': 'Sperre gegen Bildschirm-Betrug',
+  'settings.computerUse.panel.guardScreenTitle': 'Freigabe nach dem Lesen des Bildschirms',
   'settings.computerUse.panel.guardScreenText':
-    'Text auf dem Bildschirm oder einer Seite, der Mika Befehle geben will, sperrt Klicks und Tippen für 10 Minuten.',
+    'Nach dem Lesen fremder Inhalte fragen Klicks und Tippen immer nach deiner Freigabe, auch im Yolo-Modus.',
   'settings.computerUse.panel.guardCursorTitle': 'Mikas Cursor',
   'settings.computerUse.panel.guardCursorText': 'Ein rosa Zeiger zeigt vor dem Klick, wo sie handeln wird.',
   'settings.computerUse.panel.actionMouse': 'Maus',

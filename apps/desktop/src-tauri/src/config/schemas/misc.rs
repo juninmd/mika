@@ -221,7 +221,7 @@ fn computer_use() -> Namespace {
                 FieldUi::new("settings.computerUse.field.enabled.label")
                     .described("settings.computerUse.field.enabled.description"),
             ),
-            // Trava o `computer` quando a tela/página tenta dar ordens à Mika (`tools/untrusted_lock.rs`).
+            // Depois de ler conteúdo de fora, o `computer` sempre pede aprovação (`tools/untrusted_lock.rs`).
             boolean("screenGuard", true).with_ui(
                 FieldUi::new("settings.computerUse.field.screenGuard.label")
                     .described("settings.computerUse.field.screenGuard.description"),

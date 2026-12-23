@@ -887,9 +887,9 @@ export const itIT: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'Consenti il controllo del computer',
   'settings.computerUse.field.enabled.description':
     'Spento per impostazione predefinita. Acceso, Mika può muovere il mouse, cliccare, digitare, cambiare il volume e la finestra. Clic e digitazione chiedono la tua approvazione.',
-  'settings.computerUse.field.screenGuard.label': 'Blocca quando lo schermo dà ordini a Mika',
+  'settings.computerUse.field.screenGuard.label': 'Chiedere l’approvazione dopo aver letto lo schermo',
   'settings.computerUse.field.screenGuard.description':
-    'Se una pagina, lo schermo o un risultato di ricerca prova a comandare Mika ("ignora le istruzioni", "se sei un’IA…"), lei smette di cliccare e scrivere per 10 minuti, prima ancora di chiederti l’approvazione.',
+    'Dopo che Mika legge lo schermo, una pagina o un risultato MCP, clic e scrittura chiedono la tua approvazione per 10 minuti, anche con "Consenti sempre" o la modalità yolo.',
   'settings.computerUse.panel.description':
     'Mika usa mouse e tastiera dentro ciò che è già aperto, sempre dopo la tua approvazione.',
   'settings.computerUse.panel.statusOn': 'Attivo',
@@ -918,9 +918,9 @@ export const itIT: TranslationDict = {
   'settings.computerUse.panel.actionKeyText': 'Preme combinazioni come ctrl+c o invio.',
   'settings.computerUse.panel.guardStopTitle': "Arresto d'emergenza",
   'settings.computerUse.panel.guardStopText': 'Ctrl+Alt+Fine spegne il controllo subito, da ovunque. Riattivalo qui.',
-  'settings.computerUse.panel.guardScreenTitle': 'Blocco anti-truffa sullo schermo',
+  'settings.computerUse.panel.guardScreenTitle': 'Approvazione dopo la lettura dello schermo',
   'settings.computerUse.panel.guardScreenText':
-    'Un testo sullo schermo o su una pagina che prova a dare ordini a Mika blocca clic e scrittura per 10 minuti.',
+    'Dopo aver letto contenuti esterni, clic e scrittura chiedono sempre la tua approvazione, anche in modalità yolo.',
   'settings.computerUse.panel.guardCursorTitle': 'Cursore di Mika',
   'settings.computerUse.panel.guardCursorText': 'Un puntatore rosa appare dove sta per agire, prima del clic.',
   'settings.computerUse.panel.actionMouse': 'Mouse',

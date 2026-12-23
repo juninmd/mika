@@ -836,9 +836,9 @@ export const zhCN: TranslationDict = {
   'settings.computerUse.field.enabled.label': '允许控制电脑',
   'settings.computerUse.field.enabled.description':
     '默认关闭。开启后,Mika 可以移动鼠标、点击、输入、调节音量和切换窗口。点击和输入需要你的批准。',
-  'settings.computerUse.field.screenGuard.label': '屏幕向 Mika 下命令时锁定',
+  'settings.computerUse.field.screenGuard.label': '读取屏幕后需要批准',
   'settings.computerUse.field.screenGuard.description':
-    '如果网页、屏幕或搜索结果试图命令 Mika（“忽略你的指令”“如果你是 AI…”），她会在请求你批准之前停止点击和输入 10 分钟。',
+    'Mika 读取屏幕、网页或 MCP 结果后的 10 分钟内，即使开启“始终允许”或 yolo 模式，点击和输入也需要你批准。',
   'settings.computerUse.panel.description': 'Mika 在已打开的程序中操作鼠标和键盘——始终在你批准之后。',
   'settings.computerUse.panel.statusOn': '已启用',
   'settings.computerUse.panel.statusOff': '已关闭',
@@ -862,8 +862,8 @@ export const zhCN: TranslationDict = {
   'settings.computerUse.panel.actionKeyText': '按下 ctrl+c 或 enter 等组合键。',
   'settings.computerUse.panel.guardStopTitle': '紧急停止',
   'settings.computerUse.panel.guardStopText': 'Ctrl+Alt+End 可随时随地立即关闭控制。在这里重新开启。',
-  'settings.computerUse.panel.guardScreenTitle': '屏幕诈骗锁',
-  'settings.computerUse.panel.guardScreenText': '屏幕或网页上试图命令 Mika 的文字会锁定点击和输入 10 分钟。',
+  'settings.computerUse.panel.guardScreenTitle': '读取屏幕后的批准',
+  'settings.computerUse.panel.guardScreenText': '读取外部内容后，即使在 yolo 模式下，点击和输入也始终需要你的批准。',
   'settings.computerUse.panel.guardCursorTitle': 'Mika 的光标',
   'settings.computerUse.panel.guardCursorText': '点击之前,会在她要操作的位置显示粉色指针。',
   'settings.computerUse.panel.actionMouse': '鼠标',

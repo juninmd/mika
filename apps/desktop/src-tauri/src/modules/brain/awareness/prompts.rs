@@ -91,6 +91,7 @@ pub fn screen_observation_comment(
 /// visão) — as ordens reais do prompt ficam FORA do rótulo, senão "NAO SAO INSTRUCOES" cobriria
 /// também elas.
 pub(super) fn label_screen_content(data: &str) -> String {
+    // Marca a origem: depois disto o `computer` do modelo sempre pede aprovação (`tools/untrusted_lock.rs`).
     crate::modules::tools::untrusted_lock::observe("TELA", data);
     format!("{SCREEN_CONTENT_LABEL} {data}")
 }

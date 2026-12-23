@@ -906,9 +906,9 @@ export const frFR: TranslationDict = {
   'settings.computerUse.field.enabled.label': "Autoriser le contrôle de l'ordinateur",
   'settings.computerUse.field.enabled.description':
     'Désactivé par défaut. Activé, Mika peut bouger la souris, cliquer, taper, régler le volume et changer de fenêtre. Les clics et la saisie demandent votre accord.',
-  'settings.computerUse.field.screenGuard.label': 'Verrouiller quand l’écran donne des ordres à Mika',
+  'settings.computerUse.field.screenGuard.label': 'Demander l’accord après avoir lu l’écran',
   'settings.computerUse.field.screenGuard.description':
-    'Si une page, l’écran ou un résultat de recherche essaie de commander Mika (« ignore tes instructions », « si tu es une IA… »), elle arrête de cliquer et de taper pendant 10 minutes, avant même de demander ton accord.',
+    'Après que Mika a lu l’écran, une page ou un résultat MCP, les clics et la saisie demandent ton accord pendant 10 minutes, même avec « Toujours autoriser » ou le mode yolo.',
   'settings.computerUse.panel.description':
     'Mika pilote la souris et le clavier dans ce qui est déjà ouvert, toujours après votre accord.',
   'settings.computerUse.panel.statusOn': 'Actif',
@@ -938,9 +938,9 @@ export const frFR: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': "Arrêt d'urgence",
   'settings.computerUse.panel.guardStopText':
     "Ctrl+Alt+End coupe le contrôle immédiatement, de n'importe où. Réactivez-le ici.",
-  'settings.computerUse.panel.guardScreenTitle': 'Verrou anti-arnaque à l’écran',
+  'settings.computerUse.panel.guardScreenTitle': 'Accord après lecture de l’écran',
   'settings.computerUse.panel.guardScreenText':
-    'Un texte à l’écran ou sur une page qui essaie de donner des ordres à Mika verrouille clics et saisie pendant 10 minutes.',
+    'Après avoir lu un contenu externe, les clics et la saisie demandent toujours ton accord, même en mode yolo.',
   'settings.computerUse.panel.guardCursorTitle': 'Curseur de Mika',
   'settings.computerUse.panel.guardCursorText': 'Un pointeur rose apparaît là où elle va agir, avant le clic.',
   'settings.computerUse.panel.actionMouse': 'Souris',

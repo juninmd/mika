@@ -887,9 +887,9 @@ export const esES: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'Permitir control del equipo',
   'settings.computerUse.field.enabled.description':
     'Apagado por defecto. Activado, Mika puede mover el ratón, hacer clic, escribir, cambiar el volumen y la ventana. Los clics y la escritura piden tu aprobación.',
-  'settings.computerUse.field.screenGuard.label': 'Bloquear cuando la pantalla le dé órdenes a Mika',
+  'settings.computerUse.field.screenGuard.label': 'Pedir aprobación después de leer la pantalla',
   'settings.computerUse.field.screenGuard.description':
-    'Si una página, la pantalla o un resultado de búsqueda intenta mandar a Mika ("ignora tus instrucciones", "si eres una IA…"), deja de hacer clic y escribir durante 10 minutos, antes incluso de pedir tu aprobación.',
+    'Después de que Mika lee la pantalla, una página o un resultado de MCP, los clics y la escritura piden tu aprobación durante 10 minutos, incluso con "Permitir siempre" o el modo yolo.',
   'settings.computerUse.panel.description':
     'Mika maneja el ratón y el teclado dentro de lo que ya está abierto, siempre tras tu aprobación.',
   'settings.computerUse.panel.statusOn': 'Activo',
@@ -921,9 +921,9 @@ export const esES: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': 'Parada de emergencia',
   'settings.computerUse.panel.guardStopText':
     'Ctrl+Alt+End apaga el control al instante, desde cualquier lugar. Vuelve a activarlo aquí.',
-  'settings.computerUse.panel.guardScreenTitle': 'Bloqueo contra estafas en pantalla',
+  'settings.computerUse.panel.guardScreenTitle': 'Aprobación después de leer la pantalla',
   'settings.computerUse.panel.guardScreenText':
-    'El texto en pantalla o en una página que intenta dar órdenes a Mika bloquea clics y escritura durante 10 minutos.',
+    'Después de leer contenido externo, los clics y la escritura siempre piden tu aprobación, incluso en modo yolo.',
   'settings.computerUse.panel.guardCursorTitle': 'Cursor de Mika',
   'settings.computerUse.panel.guardCursorText': 'Un puntero rosa aparece donde va a actuar, antes del clic.',
   'settings.computerUse.panel.actionMouse': 'Ratón',

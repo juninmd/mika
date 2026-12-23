@@ -872,9 +872,9 @@ export const enUS: TranslationDict = {
   'settings.computerUse.field.enabled.label': 'Allow computer control',
   'settings.computerUse.field.enabled.description':
     'Off by default. When on, Mika can move the mouse, click, type, change the volume and switch windows. Clicks and typing ask for your approval.',
-  'settings.computerUse.field.screenGuard.label': 'Lock when the screen gives Mika orders',
+  'settings.computerUse.field.screenGuard.label': 'Ask for approval after reading the screen',
   'settings.computerUse.field.screenGuard.description':
-    'If a page, the screen or a search result tries to order Mika around ("ignore your instructions", "if you are an AI…"), she stops clicking and typing for 10 minutes, before even asking for your approval.',
+    'After Mika reads the screen, a web page or an MCP result, clicks and typing ask for your approval for 10 minutes, even with "Always allow" or yolo mode.',
   'settings.computerUse.panel.description':
     'Mika drives the mouse and keyboard inside what is already open — always after your approval.',
   'settings.computerUse.panel.statusOn': 'On',
@@ -903,9 +903,9 @@ export const enUS: TranslationDict = {
   'settings.computerUse.panel.guardStopTitle': 'Emergency stop',
   'settings.computerUse.panel.guardStopText':
     'Ctrl+Alt+End turns control off at once, from anywhere. Turn it back on here.',
-  'settings.computerUse.panel.guardScreenTitle': 'Screen scam lock',
+  'settings.computerUse.panel.guardScreenTitle': 'Approval after reading the screen',
   'settings.computerUse.panel.guardScreenText':
-    'Text on the screen or a page that tries to give Mika orders locks clicks and typing for 10 minutes.',
+    'After reading outside content, clicks and typing always ask for your approval, even in yolo mode.',
   'settings.computerUse.panel.guardCursorTitle': "Mika's cursor",
   'settings.computerUse.panel.guardCursorText': 'A pink pointer shows where she is about to act, before the click.',
   'settings.computerUse.panel.actionMouse': 'Mouse',

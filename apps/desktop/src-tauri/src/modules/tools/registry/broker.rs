@@ -36,11 +36,6 @@ impl ToolRegistry {
         self.config.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
-    pub(super) fn untrusted_lock_refusal(&self, origin: ToolOrigin, name: &str, args: &Value) -> Option<Value> {
-        let bound = self.bound_config();
-        super::super::untrusted_lock::refusal_for(bound.as_deref(), origin, name, args, std::time::Instant::now())
-    }
-
     fn call_needs_approval(origin: ToolOrigin, name: &str, args: &Value) -> bool {
         match origin {
             ToolOrigin::System => false,
@@ -104,11 +99,15 @@ impl ToolRegistry {
         if from_llm && grants::is_listed(store, grants::DENY_PATH, &keys) {
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
-        if (from_llm && yolo_enabled(store)) || self.is_granted(store, &keys) {
+        // Depois de ler conteúdo de fora, nem yolo nem "Permitir sempre" pulam a janela, e a resposta
+        // não vira concessão permanente (`untrusted_lock.rs`).
+        let fresh = super::super::untrusted_lock::requires_fresh_approval(store, origin, name, args, std::time::Instant::now());
+        if fresh.is_none() && ((from_llm && yolo_enabled(store)) || self.is_granted(store, &keys)) {
             return None;
         }
+        let remembered = if fresh.is_some() { None } else { keys.exact };
         let call_id = format!("tool-{name}-{}", uuid::Uuid::new_v4());
-        self.ask_and_remember(store, name, args, &call_id, keys.exact, from_llm).await
+        self.ask_and_remember(store, name, args, &call_id, remembered, from_llm).await
     }
 
     /// Pergunta ao usuário e grava a decisão ("sempre"/"sessão"/"negar sempre") sob `remembered`.
