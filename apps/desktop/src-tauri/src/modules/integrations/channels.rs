@@ -5,6 +5,7 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 use tauri::AppHandle;
 
+use super::acp::detect::{self, MAX_AGENTS};
 use super::settings::{self, AcpAgent, AcpProjectOverride, BridgeSettings, Settings, Webhook};
 use crate::native::NativeModule;
 use crate::protocol::InvokeContext;
@@ -12,7 +13,6 @@ use crate::shell_actions::is_owner_surface;
 
 pub const CH_INTEGRATIONS: &str = "mika:integrations";
 const MAX_WEBHOOKS: usize = 10;
-const MAX_AGENTS: usize = 8;
 const MAX_PRESETS: usize = 16;
 const MAX_PROJECTS: usize = 64;
 
@@ -51,7 +51,7 @@ fn find_agent<'a>(s: &'a Settings, id: &str) -> Option<&'a AcpAgent> {
 
 /// Preserva valor de env já salvo quando a UI reenvia a chave com string vazia ou quando o payload
 /// da UI (que nunca recebe segredos) omite o mapa — a UI só manda `env` com valores ao trocar.
-fn merge_agent_secrets(incoming: &mut AcpAgent, previous: Option<&AcpAgent>) {
+pub(super) fn merge_agent_secrets(incoming: &mut AcpAgent, previous: Option<&AcpAgent>) {
     let Some(previous) = previous else { return };
     for (key, value) in &previous.env {
         incoming.env.entry(key.clone()).or_insert_with(|| value.clone());
@@ -66,6 +66,9 @@ fn merge_agent_secrets(incoming: &mut AcpAgent, previous: Option<&AcpAgent>) {
 }
 
 fn apply_acp_settings(s: &mut Settings, payload: &Value) -> Result<(), String> {
+    if let Some(on) = payload.get("autoDetect").and_then(Value::as_bool) {
+        s.acp_auto_detect_off = !on;
+    }
     if let Some(agent) = payload.get("defaultAgent") {
         s.acp_default_agent = match agent {
             Value::Null => None,
@@ -174,7 +177,8 @@ pub(crate) fn apply_agents(s: &mut Settings, payload: &Value) -> Result<(), Stri
     if agents.is_empty() {
         s.acp_default_agent = None;
     }
-    s.acp_agents = agents;
+    let previous = std::mem::replace(&mut s.acp_agents, agents);
+    detect::remember_removed(s, &previous);
     Ok(())
 }
 
@@ -198,6 +202,7 @@ impl NativeModule for IntegrationsModule {
         let mut extra = json!({});
         match text(&payload, "action") {
             "get" => return Ok(settings::describe(&current)),
+            "detect-agents" => return super::detect_agents(app).await,
             "reveal-api-token" => return Ok(json!({ "token": current.api.token })),
             "test-webhook" => {
                 let hook = current.webhooks.iter().find(|w| w.id == text(&payload, "id")).ok_or("webhook não existe")?;

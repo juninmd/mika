@@ -6,7 +6,9 @@
 mod cancel;
 mod client;
 pub mod commands;
+pub mod detect;
 mod emit;
+mod locate;
 mod manager;
 mod metadata;
 mod negotiate;

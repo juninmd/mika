@@ -4278,4 +4278,21 @@ export const ruRU: TranslationDict = {
   'settings.integrations.agents.probe.yes': 'Да',
   'settings.integrations.agents.timeout': 'Тайм-аут (секунды)',
   'settings.integrations.agents.timeoutHint': 'Максимальное время задачи или запроса; по умолчанию 180 секунд.',
+  'settings.integrations.agents.detect.again': 'Найти снова',
+  'settings.integrations.agents.detect.found': 'Найдены на этом ПК: {{names}}',
+  'settings.integrations.agents.detect.none':
+    'На этом ПК агентов не найдено. Установите Claude Code, Codex, Gemini CLI или OpenCode и повторите поиск.',
+  'settings.integrations.agents.detect.auto': 'Настраивать автоматически',
+  'settings.integrations.agents.detect.autoHint':
+    'Установленные агенты для кода добавляются готовыми к работе. Удалённые вами не возвращаются.',
+  'settings.integrations.agents.detect.badge': 'Обнаружен',
+  'settings.integrations.agents.detect.missingNode':
+    'Установите Node.js 22 или новее, чтобы использовать этого агента.',
+  'settings.integrations.agents.detect.use': 'Использовать этого агента',
+  'settings.integrations.agents.detect.restore': 'Взять найденную настройку',
+  'settings.integrations.agents.customize': 'Настроить',
+  'settings.integrations.agents.choicesHint': 'Проверьте агента, чтобы выбрать из его списка.',
+  'settings.integrations.agents.agentDefault': 'По умолчанию у агента',
+  'settings.integrations.agents.probe.installing':
+    'При первом запуске скачивается адаптер агента, это может занять несколько минут.',
 }

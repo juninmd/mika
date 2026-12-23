@@ -3976,4 +3976,18 @@ export const zhCN: TranslationDict = {
   'settings.integrations.agents.probe.yes': '是',
   'settings.integrations.agents.timeout': '超时（秒）',
   'settings.integrations.agents.timeoutHint': '任务或提示的最长时间；默认 180 秒。',
+  'settings.integrations.agents.detect.again': '重新检测',
+  'settings.integrations.agents.detect.found': '在这台电脑上找到：{{names}}',
+  'settings.integrations.agents.detect.none':
+    '这台电脑上没有找到代理。请安装 Claude Code、Codex、Gemini CLI 或 OpenCode 后重新检测。',
+  'settings.integrations.agents.detect.auto': '自动配置',
+  'settings.integrations.agents.detect.autoHint': '已安装的代码代理会自动添加并可直接使用。你移除的不会再出现。',
+  'settings.integrations.agents.detect.badge': '已检测到',
+  'settings.integrations.agents.detect.missingNode': '请安装 Node.js 22 或更高版本以使用此代理。',
+  'settings.integrations.agents.detect.use': '使用此代理',
+  'settings.integrations.agents.detect.restore': '使用检测到的配置',
+  'settings.integrations.agents.customize': '自定义',
+  'settings.integrations.agents.choicesHint': '测试代理后可从它的列表中选择。',
+  'settings.integrations.agents.agentDefault': '代理默认值',
+  'settings.integrations.agents.probe.installing': '首次使用会下载代理适配器，可能需要几分钟。',
 }

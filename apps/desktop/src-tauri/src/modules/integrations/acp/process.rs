@@ -1,5 +1,5 @@
 //! Processo filho ACP com as mesmas garantias do cliente MCP (`modules/mcp/client.rs`):
-//! allowlist de ambiente (nunca herda `MIKA_*`, chaves de API ou tokens do app), `which_command`
+//! allowlist de ambiente (nunca herda `MIKA_*`, chaves de API ou tokens do app), `locate`
 //! para resolver shims `.cmd`/`.bat` no Windows, `CREATE_NO_WINDOW`, stderr capturado e logado,
 //! `kill_on_drop(true)`, limite de processos simultâneos e registro global para encerrar todos no
 //! shutdown do app.
@@ -11,11 +11,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 
-use rmcp::transport::which_command;
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 use tokio::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command};
 use tokio::sync::{Mutex as AsyncMutex, OwnedSemaphorePermit, Semaphore};
 
+use super::locate::{find_command, search_path};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
 
 /// Limite de processos ACP vivos ao mesmo tempo no processo inteiro (sessões persistentes +
@@ -105,7 +105,7 @@ pub(crate) fn combined_env(agent: &AcpAgent, preset: Option<&AcpPreset>) -> BTre
     env
 }
 
-/// Resolve o comando pelo PATH (inclui `.cmd`/`.bat` no Windows) e aplica args/env/cwd/stdio.
+/// Resolve o comando pelo PATH ampliado de `locate` (inclui `.cmd`/`.bat` no Windows) e aplica args/env/cwd/stdio.
 /// Nunca loga o ambiente. `stderr` é `piped` para ser drenado ao log.
 pub(crate) fn build_command(
     agent: &AcpAgent,
@@ -113,8 +113,14 @@ pub(crate) fn build_command(
     cwd: &Path,
 ) -> Result<Command, String> {
     let args = combined_args(agent, preset);
-    let env = child_env(utf8_vars(std::env::vars_os()), &combined_env(agent, preset), agent.env_allowlist.as_deref());
-    let mut cmd = which_command(&agent.command).map_err(|error| format!("comando '{}' não encontrado no PATH: {error}", agent.command))?;
+    let declared = combined_env(agent, preset);
+    let mut env = child_env(utf8_vars(std::env::vars_os()), &declared, agent.env_allowlist.as_deref());
+    let path = search_path();
+    let mut cmd = Command::new(find_command(&agent.command, &path)?);
+    if !declared.keys().any(|name| name.eq_ignore_ascii_case("PATH")) {
+        env.retain(|name, _| !name.eq_ignore_ascii_case("PATH"));
+        env.insert("PATH".into(), path.to_string_lossy().into_owned());
+    }
     cmd.args(&args);
     cmd.env_clear();
     cmd.envs(&env);
@@ -217,6 +223,10 @@ pub async fn spawn_process(
     Ok((register_spawned(child, permit), stdin, stdout, stderr))
 }
 
+/// Última linha não vazia do stderr, para explicar uma queda no handshake.
+pub(crate) type LastStderr = Arc<Mutex<String>>;
+const MAX_REASON_CHARS: usize = 300;
+
 const MAX_STDERR_LINE_CHARS: usize = 2000;
 
 fn truncate_stderr_line(line: &str) -> &str {
@@ -239,9 +249,12 @@ where
 
 /// Drena o stderr do agente em segundo plano até o EOF, logando truncado. Retorna handle para o
 /// cliente abortar no drop.
-pub(crate) fn spawn_stderr_logger(agent_id: String, stderr: ChildStderr) -> tokio::task::JoinHandle<()> {
+pub(crate) fn spawn_stderr_logger(agent_id: String, stderr: ChildStderr, last: LastStderr) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         let result = read_stderr_lines(stderr, |line| {
+            if !line.trim().is_empty() {
+                *last.lock().unwrap_or_else(|e| e.into_inner()) = line.trim().chars().take(MAX_REASON_CHARS).collect();
+            }
             let lower = line.to_ascii_lowercase();
             if lower.contains("error") || lower.contains("warn") {
                 log::warn!("ACP agent stderr (agent={agent_id}): {line}");
@@ -282,6 +295,19 @@ pub(crate) fn is_child_live(id: u64) -> bool {
 /// Prazo padrão de tarefa ACP, alinhado ao teto de tool call do chat (`180 s`). Agentes podem
 /// sobrescrever com `timeoutSeconds`.
 pub const DEFAULT_TASK_TIMEOUT: Duration = Duration::from_secs(180);
+
+/// `npx` e afins baixam o pacote antes de responder ao `initialize`.
+const RUNNER_START: Duration = Duration::from_secs(300);
+
+fn downloads_first(agent: &AcpAgent) -> bool {
+    let stem = Path::new(&agent.command).file_stem().map(|s| s.to_string_lossy().to_ascii_lowercase());
+    matches!(stem.as_deref(), Some("npx" | "pnpx" | "bunx" | "uvx"))
+}
+
+/// Teto da partida do processo: curto para um executável local, longo quando há download.
+pub fn start_limit(agent: &AcpAgent, local: Duration) -> Duration {
+    if downloads_first(agent) { RUNNER_START } else { local }
+}
 
 pub fn effective_timeout(agent: &AcpAgent) -> Duration {
     let seconds = agent.timeout_seconds.unwrap_or(DEFAULT_TASK_TIMEOUT.as_secs()).clamp(1, 86_400);
@@ -336,6 +362,14 @@ mod tests {
         std::fs::write(&file, "x").unwrap();
         assert!(validate_cwd(&file.to_string_lossy()).unwrap_err().contains("pasta"));
         let _ = std::fs::remove_file(file);
+    }
+
+    #[test]
+    fn a_package_runner_gets_time_to_download_before_the_handshake() {
+        let local = Duration::from_secs(30);
+        let with = |command: &str| start_limit(&AcpAgent { command: command.into(), ..Default::default() }, local);
+        assert_eq!(with("gemini"), local);
+        assert!(with("npx") > local && with("C:/node/npx.cmd") > local);
     }
 
     #[test]

@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use super::cancel::CancelFlag;
 use super::client::{AcpClient, NotificationHandler};
 use super::permissions::{PermissionContext, PermissionHandler};
-use super::process::validate_cwd_path;
+use super::process::{start_limit, validate_cwd_path};
 use super::protocol::{
     parse_initialize_result, parse_session_capabilities, InitializeInfo, SessionCapabilities,
 };
@@ -48,6 +48,7 @@ fn wrap_update_handler(on_update: Arc<dyn Fn(&Value) + Send + Sync>) -> Notifica
 
 async fn handshake(
     client: &AcpClient,
+    agent: &AcpAgent,
     timeout: Duration,
 ) -> Result<InitializeInfo, String> {
     let result = client
@@ -58,11 +59,13 @@ async fn handshake(
                 "clientCapabilities": client_capabilities(),
                 "clientInfo": { "name": "Mika", "version": env!("CARGO_PKG_VERSION") }
             }),
-            timeout.min(HANDSHAKE_MAX),
+            timeout.min(start_limit(agent, HANDSHAKE_MAX)),
         )
-        .await
-        .map_err(|error| format!("initialize falhou: {error}"))?;
-    Ok(parse_initialize_result(&result))
+        .await;
+    match result {
+        Ok(result) => Ok(parse_initialize_result(&result)),
+        Err(error) => Err(format!("initialize falhou: {error}{}", client.exit_reason().await)),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -77,7 +80,7 @@ pub async fn open_session(
 ) -> Result<AcpSession, String> {
     let cwd = validate_cwd_path(cwd)?;
     let client = AcpClient::spawn(agent, preset, &cwd, wrap_update_handler(on_update), permission, permission_context).await?;
-    let initialize = match handshake(&client, timeout).await {
+    let initialize = match handshake(&client, agent, timeout).await {
         Ok(info) => info,
         Err(error) => {
             client.kill().await;
@@ -118,7 +121,7 @@ pub async fn open_resumed_session(
 ) -> Result<AcpSession, String> {
     let cwd = validate_cwd_path(cwd)?;
     let client = AcpClient::spawn(agent, preset, &cwd, wrap_update_handler(on_update), permission, permission_context).await?;
-    let initialize = match handshake(&client, timeout).await {
+    let initialize = match handshake(&client, agent, timeout).await {
         Ok(info) => info,
         Err(error) => {
             client.kill().await;

@@ -283,6 +283,18 @@ export const acpSessionListResponseSchema = z.object({ sessions: z.array(acpSess
 
 export const acpSessionIdRequestSchema = z.object({ sessionId: z.string().min(1).max(256) })
 
+/** CLI de agente achado no PC (`integrations/acp/detect.rs`) e como a Mika o executa. */
+export const acpDetectedAgentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  path: z.string(),
+  command: z.string(),
+  args: z.array(z.string()),
+  via: z.enum(['native', 'adapter', 'npx', 'missing-node']),
+  agentId: z.string().nullable(),
+  envAllowlist: z.array(z.string()),
+})
+
 /** Aba Integrações: nunca traz o valor de um segredo, só se ele está definido. */
 export const integrationsViewSchema = z.object({
   api: z.object({ enabled: z.boolean(), port: z.number().int(), tokenSet: z.boolean() }),
@@ -292,6 +304,9 @@ export const integrationsViewSchema = z.object({
   acpAgents: z.array(acpAgentSchema),
   acpDefaultAgent: z.string().max(40).nullable().optional(),
   acpProjects: z.array(acpProjectOverrideSchema).max(64).optional(),
+  acpAutoDetect: z.boolean().optional(),
+  /** Só na resposta de `detect-agents`. */
+  acpDetected: z.array(acpDetectedAgentSchema).optional(),
   applyError: z.string().nullable().optional(),
   /** Só na resposta de `add-webhook`: o segredo aparece uma vez, para configurar quem recebe. */
   secret: z.string().optional(),
@@ -347,6 +362,7 @@ export const DESKTOP_ACP_ROUTES = {
 
 export const integrationsRequestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('get') }),
+  z.object({ action: z.literal('detect-agents') }),
   z.object({ action: z.literal('reveal-api-token') }),
   z.object({ action: z.literal('rotate-api-token') }),
   z.object({ action: z.literal('save-api'), enabled: z.boolean(), port: z.number().int().min(1024).max(65535) }),
@@ -368,6 +384,7 @@ export const integrationsRequestSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('save-acp-settings'),
     defaultAgent: z.string().max(40).nullable().optional(),
+    autoDetect: z.boolean().optional(),
     projects: z.array(acpProjectOverrideSchema).max(64).optional(),
   }),
 ])
@@ -375,6 +392,7 @@ export const integrationsRequestSchema = z.discriminatedUnion('action', [
 export type IntegrationsView = z.infer<typeof integrationsViewSchema>
 export type IntegrationsRequest = z.infer<typeof integrationsRequestSchema>
 export type AcpAgent = z.infer<typeof acpAgentSchema>
+export type AcpDetectedAgent = z.infer<typeof acpDetectedAgentSchema>
 export type AcpPreset = z.infer<typeof acpPresetSchema>
 export type AcpProjectOverride = z.infer<typeof acpProjectOverrideSchema>
 export type AcpModelInfo = z.infer<typeof acpModelInfoSchema>

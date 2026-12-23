@@ -5,12 +5,13 @@ import { useState } from 'react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
 import { useI18n } from '../../src/hooks/useI18n'
 import { AgentCard } from './agent-card'
-import { splitArgs } from './agents-config'
+import { detectedToAgent, splitArgs } from './agents-config'
+import { AgentsDetection } from './agents-detection'
 import type { useIntegrations } from './use-integrations'
 
 type Props = { view: IntegrationsView; run: ReturnType<typeof useIntegrations>['run']; busy: boolean }
 
-/** `claude-code-acp --flag` → id `claude-code-acp`, comando e argumentos. */
+/** Nome e linha de comando → id, comando e argumentos. */
 export function agentFrom(name: string, commandLine: string): AcpAgent | null {
   const [command, ...args] = splitArgs(commandLine)
   const id = name
@@ -41,6 +42,10 @@ export function AgentsSection({ view, run, busy }: Props) {
   const saveAgent = (updated: AcpAgent) =>
     save(view.acpAgents.map((agent) => (agent.id === updated.id ? updated : agent))).then(Boolean)
 
+  const setAutoDetect = async (autoDetect: boolean) => {
+    if ((await run({ action: 'save-acp-settings', autoDetect })) && autoDetect) await run({ action: 'detect-agents' })
+  }
+
   const setDefaultAgent = (agentId: string) => void run({ action: 'save-acp-settings', defaultAgent: agentId || null })
 
   const defaultOptions = [
@@ -54,6 +59,14 @@ export function AgentsSection({ view, run, busy }: Props) {
         {t('settings.integrations.agents.title')}
       </h4>
       <p className="mt-1 text-caption text-text-muted">{t('settings.integrations.agents.description')}</p>
+
+      <AgentsDetection
+        view={view}
+        busy={busy}
+        onDetect={() => void run({ action: 'detect-agents' })}
+        onAutoDetect={(enabled) => void setAutoDetect(enabled)}
+        onUse={(item) => void save([...view.acpAgents, detectedToAgent(item)])}
+      />
 
       <div className="mt-3">
         <GlassSelect
@@ -72,6 +85,7 @@ export function AgentsSection({ view, run, busy }: Props) {
           <AgentCard
             key={agent.id}
             agent={agent}
+            detected={view.acpDetected?.find((item) => (item.agentId ?? item.id) === agent.id)}
             busy={busy}
             onSave={saveAgent}
             onRemove={() => void save(view.acpAgents.filter((a) => a.id !== agent.id))}
@@ -85,7 +99,7 @@ export function AgentsSection({ view, run, busy }: Props) {
           label={t('settings.integrations.agents.command')}
           value={commandLine}
           onChange={setCommandLine}
-          placeholder="claude-code-acp"
+          placeholder="my-agent --acp"
         />
       </div>
       <button

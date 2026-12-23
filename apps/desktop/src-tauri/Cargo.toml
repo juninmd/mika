@@ -140,6 +140,8 @@ rig-reqwest = "0.47"
 # spawn (equivalente a `isRunnable`/`where`/`which` do lado TS), inclusive shims `.cmd` do Windows
 # (`npx.cmd`) que `tokio::process::Command` sozinho não acha. `transport-streamable-http-client-reqwest`:
 # servidor MCP remoto (`"url"` no `mcp.json`) sobre o `reqwest` que já está no grafo. Ver `modules/mcp/`.
+# Já no grafo via `rmcp`: `modules/integrations/acp/locate.rs` precisa de `which_in` (PATH próprio), que o `rmcp` não expõe.
+which = "8.0"
 rmcp = { version = "3.15", features = ["client", "transport-child-process", "which-command", "transport-streamable-http-client-reqwest"] }
 ort = "2.0.0-rc.15"
 realfft = "3.5"

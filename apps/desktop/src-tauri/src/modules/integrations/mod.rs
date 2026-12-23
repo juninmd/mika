@@ -85,12 +85,32 @@ pub async fn apply(app: &AppHandle) -> Result<(), String> {
     api
 }
 
-/// Boot: tool de delegação, entregador de webhooks e o que estiver ligado no arquivo.
+/// Procura CLIs de agentes no PC, configura os que faltam (se a detecção estiver ligada) e devolve
+/// a visão da UI com o que foi achado. As pontes e a API não são reiniciadas: nada delas muda aqui.
+pub(crate) async fn detect_agents(app: &AppHandle) -> Result<serde_json::Value, String> {
+    let mut detected = tokio::task::spawn_blocking(acp::detect::scan).await.map_err(|e| e.to_string())?;
+    let dir = crate::state::app_data_dir(app).map_err(|e| e.to_string())?;
+    let store = crate::state::config_store(app)?;
+    let mut current = settings::load(&dir, &store);
+    if acp::detect::configure(&mut current, &detected) {
+        settings::save(&dir, &store, &current)?;
+        log::info!("agentes ACP detectados e configurados: {}", current.acp_agents.len());
+    }
+    acp::detect::link(&current, &mut detected);
+    let mut view = settings::describe(&current);
+    view["acpDetected"] = json!(detected);
+    Ok(view)
+}
+
+/// Boot: agentes de código detectados, tool de delegação, entregador de webhooks e o que estiver ligado no arquivo.
 pub fn arm(app: &AppHandle) {
     delegate_tool::register(app.clone());
     webhooks::spawn_dispatcher(app.clone());
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
+        if let Err(error) = detect_agents(&app).await {
+            log::warn!("detecção de agentes ACP: {error}");
+        }
         if let Err(error) = apply(&app).await {
             log::warn!("integrações: {error}");
         }
