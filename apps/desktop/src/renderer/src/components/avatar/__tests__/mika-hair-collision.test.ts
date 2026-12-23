@@ -5,7 +5,6 @@ import { createVRMAnimationClip, type VRMAnimation, VRMAnimationLoaderPlugin } f
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { describe, expect, it } from 'vitest'
-import { applySpringBoneLimits } from '../vrm-spring-limit'
 
 /**
  * Os colisores do cabelo vieram do corpo VRoid; a jaqueta, a camisa e as mangas ficam 1 a 4 cm por fora
@@ -57,7 +56,6 @@ async function load(path: string, edit?: (gltf: Json) => void): Promise<{ vrm?: 
     ? withoutTextures(file, edit)
     : file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)
   const gltf = await loader.parseAsync(data, '')
-  if (gltf.userData.vrm) applySpringBoneLimits(gltf, gltf.userData.vrm)
   return gltf.userData
 }
 

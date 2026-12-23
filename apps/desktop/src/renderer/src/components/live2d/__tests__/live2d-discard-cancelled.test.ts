@@ -12,7 +12,12 @@ describe('discardIfCancelled', () => {
   it('destroys the model with its textures when the stage went away while it loaded', () => {
     const { model, destroy } = fakeModel()
     expect(discardIfCancelled(model, () => true)).toBe(true)
-    expect(destroy).toHaveBeenCalledExactlyOnceWith({ children: true, texture: true, baseTexture: true })
+    expect(destroy).toHaveBeenCalledExactlyOnceWith({
+      children: true,
+      texture: true,
+      textureSource: true,
+      baseTexture: true,
+    })
   })
 
   it('keeps the model when the stage is still mounted', () => {

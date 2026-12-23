@@ -5,6 +5,7 @@ export {
   type Live2DModelInstance,
   layoutModelForStage,
   loadLive2DModel,
+  loadLive2DRuntime,
   PIXI_FULL_DESTROY,
   resolveModelStem,
 } from './live2d-loader'

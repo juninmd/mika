@@ -1,5 +1,5 @@
 import '../lib/pixi-unsafe-eval'
-import * as PIXI from 'pixi.js'
+import type { Application } from 'pixi.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useI18n } from '../hooks/useI18n'
@@ -10,7 +10,6 @@ import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
 
 import type { Live2DEngine, Live2DModelInstance } from './live2d'
 import { mountLive2DStage } from './live2d-stage'
-;(window as unknown as Record<string, unknown>).PIXI = PIXI
 
 export const Live2DCanvas = React.memo(function Live2DCanvas({
   expression,
@@ -24,7 +23,7 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   onAvatarInteract,
 }: AvatarCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const appRef = useRef<PIXI.Application | null>(null)
+  const appRef = useRef<Application | null>(null)
   const modelRef = useRef<Live2DModelInstance | null>(null)
   const engineRef = useRef<Live2DEngine | null>(null)
   const prevExpressionRef = useRef<string>('neutral')

@@ -1,4 +1,4 @@
-import type * as PIXI from 'pixi.js'
+import type { Application } from 'pixi.js'
 import type { RefObject } from 'react'
 import { sampleMusicBeat } from '../lib/music-beat'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
@@ -15,7 +15,7 @@ export const applyResponsiveModelLayout = layoutModelForStage
 
 export interface Live2DStageContext {
   containerRef: RefObject<HTMLDivElement | null>
-  appRef: RefObject<PIXI.Application | null>
+  appRef: RefObject<Application | null>
   modelRef: RefObject<Live2DModelInstance | null>
   engineRef: RefObject<Live2DEngine | null>
   onAvatarInteractRef: RefObject<AvatarCanvasProps['onAvatarInteract']>
@@ -35,7 +35,7 @@ export interface Live2DStageContext {
 
 export function wireLive2DModel(
   ctx: Live2DStageContext,
-  app: PIXI.Application,
+  app: Application,
   model: Awaited<ReturnType<typeof loadLive2DModel>>,
   width: number,
   height: number,
@@ -65,5 +65,5 @@ export function wireLive2DModel(
 
   model.update(16)
   animator.update(16 / 1000)
-  app.renderer.render(app.stage)
+  app.render()
 }
