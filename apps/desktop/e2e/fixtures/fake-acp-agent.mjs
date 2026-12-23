@@ -3,6 +3,18 @@
 import { createInterface } from 'node:readline'
 
 const STEP_MS = 1500
+const select = (id, choices) => ({
+  id,
+  category: id,
+  type: 'select',
+  name: id,
+  currentValue: choices[0][0],
+  options: choices.map(([value, name]) => ({ value, name })),
+})
+const CONFIG_OPTIONS = [
+  select('model', [['default', 'Recomendado'], ['opus', 'Opus'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku']]),
+  select('mode', [['default', 'Manual'], ['plan', 'Planejar']]),
+]
 const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
 const update = (sessionId, body) => send({ method: 'session/update', params: { sessionId, update: body } })
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -23,7 +35,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (message.method === 'initialize') {
     send({ id: message.id, result: { protocolVersion: 1, agentCapabilities: {}, agentInfo: { name: 'Fake ACP', version: '1.0.0' } } })
   } else if (message.method === 'session/new') {
-    send({ id: message.id, result: { sessionId: 'fake-session' } })
+    send({ id: message.id, result: { sessionId: 'fake-session', configOptions: CONFIG_OPTIONS } })
   } else if (message.method === 'session/prompt') {
     void prompt(message.id, message.params.sessionId)
   } else if (message.id !== undefined && message.method) {

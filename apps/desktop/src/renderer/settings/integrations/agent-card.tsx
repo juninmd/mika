@@ -1,51 +1,51 @@
-import type { AcpAgent, AcpProbeResult } from '@mika/sdk/contracts'
-import { toErrorMessage } from '@mika/sdk/utils/object'
-import { AuroraField, GlassCard, StatusPill } from '@mika/sdk-ui/settings'
-import { Play, Save, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import type { AcpAgent, AcpDetectedAgent } from '@mika/sdk/contracts'
+import { Collapsible, GlassCard, StatusPill } from '@mika/sdk-ui/settings'
+import { ChevronDown, Play, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { useId, useState } from 'react'
 import { BTN, MONO_CHIP } from '../../../features/mcp/renderer/mcp-ui'
 import { useI18n } from '../../src/hooks/useI18n'
-import { getElectronApi } from '../../src/lib/shell-api'
-import { AgentEnvEditor } from './agent-env-editor'
-import { AgentPresetsEditor } from './agent-presets-editor'
+import { AgentParameters } from './agent-parameters'
 import { AgentProbeResultView } from './agent-probe-result'
-import { type AgentDraft, agentToDraft, draftToAgent } from './agents-config'
+import { type AgentDraft, agentToDraft, draftToAgent, formatArgs } from './agents-config'
+import { useAgentProbe } from './use-agent-probe'
 
 type Props = {
   agent: AcpAgent
+  detected: AcpDetectedAgent | undefined
   busy: boolean
   onSave: (agent: AcpAgent) => Promise<boolean>
   onRemove: () => void
 }
 
-export function AgentCard({ agent, busy, onSave, onRemove }: Props) {
-  const { t } = useI18n()
+/** Rascunho que se refaz quando o agente gravado muda (salvar ou nova detecção). */
+function useAgentDraft(agent: AcpAgent) {
+  const saved = JSON.stringify(agent)
+  const [synced, setSynced] = useState(saved)
   const [draft, setDraft] = useState<AgentDraft>(() => agentToDraft(agent))
-  const [probing, setProbing] = useState(false)
-  const [probeResult, setProbeResult] = useState<AcpProbeResult | null>(null)
-  const [probeError, setProbeError] = useState<string | null>(null)
-  const patch = (next: Partial<AgentDraft>) => setDraft((current) => ({ ...current, ...next }))
-
-  const test = async () => {
-    setProbing(true)
-    setProbeError(null)
-    setProbeResult(null)
-    try {
-      const result = await getElectronApi().runtime.probeAcpAgent({ agentId: agent.id })
-      setProbeResult(result)
-    } catch (reason) {
-      setProbeError(toErrorMessage(reason))
-    } finally {
-      setProbing(false)
-    }
+  if (saved !== synced) {
+    setSynced(saved)
+    setDraft(agentToDraft(agent))
   }
+  const edited = draftToAgent(draft, agent)
+  const dirty = JSON.stringify(edited) !== JSON.stringify(draftToAgent(agentToDraft(agent), agent))
+  const patch = (next: Partial<AgentDraft>) => setDraft((current) => ({ ...current, ...next }))
+  return { draft, edited, dirty, patch }
+}
+
+export function AgentCard({ agent, detected, busy, onSave, onRemove }: Props) {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const regionId = useId()
+  const { draft, edited, dirty, patch } = useAgentDraft(agent)
+  const { probing, result, error, choices, test, clear } = useAgentProbe(agent.id)
 
   const save = async () => {
-    if (await onSave(draftToAgent(draft, agent))) {
-      setProbeResult(null)
-      setProbeError(null)
-    }
+    if (await onSave(edited)) clear()
   }
+
+  const detectedArgs = formatArgs(detected?.args)
+  const canRestore =
+    detected && detected.via !== 'missing-node' && (draft.command !== detected.command || draft.args !== detectedArgs)
 
   return (
     <GlassCard hover={false} data-testid={`agent-card-${agent.id}`}>
@@ -56,20 +56,29 @@ export function AgentCard({ agent, busy, onSave, onRemove }: Props) {
             {[agent.command, ...(agent.args ?? [])].join(' ')}
           </code>
         </div>
-        {probeResult && (
-          <StatusPill
-            variant={probeResult.ok ? 'ok' : 'error'}
-            dot
-            label={t('settings.integrations.agents.probe.status')}
-          />
+        {detected && !result && (
+          <StatusPill variant="ok" dot label={t('settings.integrations.agents.detect.badge')} title={detected.path} />
         )}
-        <button type="button" className={BTN.ghost} disabled={probing} onClick={() => void test()}>
+        {result && (
+          <StatusPill variant={result.ok ? 'ok' : 'error'} dot label={t('settings.integrations.agents.probe.status')} />
+        )}
+        <button type="button" className={BTN.ghost} disabled={probing} onClick={() => void test(dirty ? edited : null)}>
           <Play size={13} aria-hidden="true" />
           {t(probing ? 'settings.integrations.agents.probe.testing' : 'settings.integrations.agents.probe.test')}
         </button>
-        <button type="button" className={BTN.ghost} disabled={busy} onClick={() => void save()}>
-          <Save size={13} aria-hidden="true" />
-          {t('settings.integrations.save')}
+        <button
+          type="button"
+          className={BTN.ghost}
+          aria-expanded={open}
+          aria-controls={regionId}
+          onClick={() => setOpen((current) => !current)}
+        >
+          {t('settings.integrations.agents.customize')}
+          <ChevronDown
+            size={13}
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          />
         </button>
         <button
           type="button"
@@ -82,79 +91,43 @@ export function AgentCard({ agent, busy, onSave, onRemove }: Props) {
         </button>
       </div>
 
-      {probeError && (
+      {probing && draft.command.trim() === 'npx' && (
+        <p role="status" className="mt-2 text-caption text-text-muted">
+          {t('settings.integrations.agents.probe.installing')}
+        </p>
+      )}
+      {error && (
         <p
           role="alert"
           className="mt-2 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-caption text-danger"
         >
-          {probeError}
+          {error}
         </p>
       )}
-      {probeResult && <AgentProbeResultView result={probeResult} />}
+      {result && <AgentProbeResultView result={result} />}
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <AuroraField
-          label={t('settings.integrations.agents.name')}
-          value={draft.name}
-          disabled={busy}
-          onChange={(name) => patch({ name })}
-        />
-        <AuroraField
-          label={t('settings.integrations.agents.command')}
-          value={draft.command}
-          disabled={busy}
-          onChange={(command) => patch({ command })}
-        />
-        <AuroraField
-          label={t('settings.integrations.agents.args')}
-          value={draft.args}
-          disabled={busy}
-          onChange={(args) => patch({ args })}
-          placeholder="--flag"
-        />
-        <AuroraField
-          label={t('settings.integrations.agents.timeout')}
-          type="number"
-          value={draft.timeoutSeconds}
-          disabled={busy}
-          onChange={(timeoutSeconds) => patch({ timeoutSeconds })}
-          description={t('settings.integrations.agents.timeoutHint')}
-        />
-        <AuroraField
-          label={t('settings.integrations.agents.defaultModel')}
-          value={draft.defaultModel}
-          disabled={busy}
-          onChange={(defaultModel) => patch({ defaultModel })}
-        />
-        <AuroraField
-          label={t('settings.integrations.agents.defaultMode')}
-          value={draft.defaultMode}
-          disabled={busy}
-          onChange={(defaultMode) => patch({ defaultMode })}
-        />
-        <AuroraField
-          label={t('settings.integrations.agents.defaultPreset')}
-          value={draft.defaultPreset}
-          disabled={busy}
-          onChange={(defaultPreset) => patch({ defaultPreset })}
-          placeholder={t('settings.integrations.agents.defaultPresetHint')}
-        />
-        <AuroraField
-          label={t('settings.integrations.agents.envAllowlist')}
-          value={draft.envAllowlist}
-          disabled={busy}
-          onChange={(envAllowlist) => patch({ envAllowlist })}
-          description={t('settings.integrations.agents.envAllowlistHint')}
-        />
-      </div>
-
-      <div className="mt-4">
-        <AgentEnvEditor rows={draft.envRows} disabled={busy} onChange={(envRows) => patch({ envRows })} />
-      </div>
-
-      <div className="mt-4">
-        <AgentPresetsEditor presets={draft.presets} disabled={busy} onChange={(presets) => patch({ presets })} />
-      </div>
+      <Collapsible open={open} id={regionId}>
+        <div className="pt-3">
+          <AgentParameters draft={draft} models={choices.models} modes={choices.modes} busy={busy} patch={patch} />
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            {canRestore && (
+              <button
+                type="button"
+                className={BTN.ghost}
+                disabled={busy}
+                onClick={() => patch({ command: detected.command, args: detectedArgs })}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                {t('settings.integrations.agents.detect.restore')}
+              </button>
+            )}
+            <button type="button" className={BTN.primary} disabled={busy || !dirty} onClick={() => void save()}>
+              <Save size={13} aria-hidden="true" />
+              {t('settings.integrations.save')}
+            </button>
+          </div>
+        </div>
+      </Collapsible>
     </GlassCard>
   )
 }

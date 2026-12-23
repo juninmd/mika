@@ -1,4 +1,4 @@
-import type { AcpAgent, AcpPreset } from '@mika/sdk/contracts'
+import type { AcpAgent, AcpDetectedAgent, AcpPreset, AcpProbeResult } from '@mika/sdk/contracts'
 
 export type EnvRowDraft = { id: string; key: string; value: string; existing: boolean }
 
@@ -173,4 +173,24 @@ export function draftToAgent(draft: AgentDraft, original: AcpAgent): AcpAgent {
     env: envMapFromRows(draft.envRows),
     presets: draft.presets.map(presetFromDraft),
   }
+}
+
+export type AgentChoice = { value: string; label: string }
+
+/** Modelos ou modos do agente: a lista dedicada do ACP ou, sem ela, a `configOption` da categoria. */
+export function probeChoices(result: AcpProbeResult, kind: 'model' | 'mode'): AgentChoice[] {
+  const listed =
+    kind === 'model'
+      ? (result.availableModels ?? result.models?.availableModels)
+      : (result.availableModes ?? result.modes?.availableModes)
+  if (listed?.length) return listed.map((item) => ({ value: item.id, label: item.name?.trim() || item.id }))
+  const option = result.configOptions?.find((item) => item.category === kind || item.id === kind)
+  return (option?.options ?? []).flatMap((choice) =>
+    typeof choice.value === 'string' ? [{ value: choice.value, label: choice.name?.trim() || choice.value }] : [],
+  )
+}
+
+export function detectedToAgent(detected: AcpDetectedAgent): AcpAgent {
+  const { id, name, command, args, envAllowlist } = detected
+  return { id, name, command, args, envAllowlist: envAllowlist.length ? envAllowlist : null }
 }

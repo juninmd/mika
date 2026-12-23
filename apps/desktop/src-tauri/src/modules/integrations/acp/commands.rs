@@ -12,9 +12,10 @@ use super::manager::{
     AcpState, CreateSessionRequest, PermissionResponseRequest, ResumeSessionRequest, SessionPromptRequest,
     SetSessionConfigRequest,
 };
-use super::process::validate_cwd_path;
+use super::process::{start_limit, validate_cwd_path};
 use super::probe::probe_denied;
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
+use crate::modules::integrations::channels::merge_agent_secrets;
 use crate::modules::integrations::settings::{self, AcpAgent, Settings};
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -75,6 +76,10 @@ fn resolve_probe_selection(app: &AppHandle, request: &ProbeAgentRequest) -> Resu
         preset: request.preset.clone(),
     };
     let (agent, preset, model, mode, timeout) = if let Some(mut agent) = request.agent.clone() {
+        // A UI testa o rascunho sem nunca ter visto os segredos: completa com os já salvos.
+        let (_, saved) = load_settings(app)?;
+        let previous = saved.acp_agents.iter().find(|old| old.id == agent.id);
+        merge_agent_secrets(&mut agent, previous);
         if agent.id.trim().is_empty() {
             agent.id = "probe".into();
         }
@@ -90,14 +95,19 @@ fn resolve_probe_selection(app: &AppHandle, request: &ProbeAgentRequest) -> Resu
     let timeout = request
         .timeout_seconds
         .map(|seconds| Duration::from_secs(seconds.clamp(1, 86_400)))
-        .unwrap_or_else(|| timeout.min(Duration::from_secs(60)));
+        .unwrap_or_else(|| start_limit(&agent, timeout.min(Duration::from_secs(60))));
     Ok(ProbeResolved { agent, preset_id: preset, model, mode, cwd, timeout })
 }
 
 #[tauri::command]
 pub async fn acp_probe_agent(webview: Webview, app: AppHandle, request: ProbeAgentRequest) -> Result<Value, String> {
     ensure_owner(&webview, "acp_probe_agent")?;
-    let resolved = match resolve_probe_selection(&app, &request) {
+    probe(&app, &request).await
+}
+
+/// Corpo de `acp_probe_agent`, também servido pelo host E2E (sem `Webview`).
+pub(crate) async fn probe(app: &AppHandle, request: &ProbeAgentRequest) -> Result<Value, String> {
+    let resolved = match resolve_probe_selection(app, request) {
         Ok(resolved) => resolved,
         Err(error) => return Ok(json!({ "ok": false, "error": error, "latencyMs": 0 })),
     };

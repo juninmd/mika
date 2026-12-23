@@ -78,6 +78,7 @@ describe('Integrations AgentsSection', () => {
     const run = vi.fn().mockResolvedValue(view)
     render(<AgentsSection view={view} run={run} busy={false} />)
     const card = screen.getByTestId('agent-card-claude')
+    fireEvent.click(within(card).getByRole('button', { name: 'Customize' }))
 
     fireEvent.change(within(card).getByLabelText('Default model'), { target: { value: 'opus' } })
     fireEvent.change(within(card).getByLabelText('Default mode'), { target: { value: 'plan' } })
@@ -158,5 +159,48 @@ describe('Integrations AgentsSection', () => {
     const card = screen.getByTestId('agent-card-claude')
     fireEvent.click(within(card).getByRole('button', { name: 'Test' }))
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'command not found')
+  })
+
+  it('tests what is on screen and then offers the models the agent announced', async () => {
+    probeAcpAgent.mockResolvedValue({
+      ok: true,
+      availableModels: [],
+      configOptions: [{ id: 'model', category: 'model', options: [{ value: 'haiku', name: 'Haiku' }] }],
+    })
+    const run = vi.fn().mockResolvedValue(view)
+    render(<AgentsSection view={view} run={run} busy={false} />)
+    const card = screen.getByTestId('agent-card-claude')
+    fireEvent.click(within(card).getByRole('button', { name: 'Customize' }))
+    fireEvent.change(within(card).getByLabelText('Extra arguments'), { target: { value: '--acp' } })
+    fireEvent.click(within(card).getByRole('button', { name: 'Test' }))
+    await waitFor(() => expect(probeAcpAgent.mock.calls[0]?.[0].agent).toMatchObject({ id: 'claude', args: ['--acp'] }))
+
+    fireEvent.click(await within(card).findByRole('button', { name: /Default model/ }))
+    fireEvent.click(await screen.findByRole('option', { name: 'Haiku' }))
+    fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(run.mock.calls[0]?.[0].agents[0]).toMatchObject({ defaultModel: 'haiku' }))
+  })
+
+  it('offers a detected agent that is not in the list, unless it cannot run yet', async () => {
+    const run = vi.fn().mockResolvedValue(view)
+    const gemini = {
+      id: 'gemini',
+      name: 'Gemini CLI',
+      path: '/usr/bin/gemini',
+      command: 'gemini',
+      args: ['--acp'],
+      via: 'native' as const,
+      agentId: null,
+      envAllowlist: [],
+    }
+    const codex = { ...gemini, id: 'codex', name: 'Codex', via: 'missing-node' as const }
+    render(<AgentsSection view={{ ...view, acpDetected: [gemini, codex] }} run={run} busy={false} />)
+    const detection = screen.getByTestId('agents-detection')
+    expect(within(detection).getByRole('status').textContent).toContain('Gemini CLI, Codex')
+    expect(within(detection).getByText(/Install Node\.js/)).toBeTruthy()
+    fireEvent.click(within(detection).getByRole('button', { name: 'Use this agent' }))
+    await waitFor(() =>
+      expect(run.mock.calls[0]?.[0].agents.at(-1)).toMatchObject({ id: 'gemini', command: 'gemini', args: ['--acp'] }),
+    )
   })
 })

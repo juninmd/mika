@@ -5,6 +5,12 @@ import { getElectronApi } from '../../src/lib/shell-api'
 
 const runtime = () => getElectronApi().runtime
 
+/** Só `detect-agents` varre o PC: as outras respostas mantêm a última detecção. */
+const keepDetected = (next: IntegrationsView) => (previous: IntegrationsView | null) => ({
+  ...next,
+  acpDetected: next.acpDetected ?? previous?.acpDetected,
+})
+
 /** Estado da aba Integrações: cada ação grava no backend e devolve a visão atualizada. */
 export function useIntegrations() {
   const [view, setView] = useState<IntegrationsView | null>(null)
@@ -13,7 +19,7 @@ export function useIntegrations() {
 
   useEffect(() => {
     runtime()
-      .integrations({ action: 'get' })
+      .integrations({ action: 'detect-agents' })
       .then(setView)
       .catch((e: unknown) => setError(toErrorMessage(e)))
   }, [])
@@ -23,7 +29,7 @@ export function useIntegrations() {
     setError(null)
     try {
       const next = await runtime().integrations(request)
-      if ('api' in next) setView(next)
+      if ('api' in next) setView(keepDetected(next))
       setError(next.applyError ?? null)
       return next
     } catch (e) {
