@@ -35,7 +35,7 @@ use realfft::{RealFftPlanner, RealToComplex};
 
 use super::accel::Model;
 use ort::value::Tensor;
-use tokenizers::{DecodeOptions, Tokenizer};
+use tokenizers::{DecodeOptions, EncodeOptions, Tokenizer};
 
 // --- Modelo selecionável — espelha `modules/desktop.rs::prepare_whisper` -------------------------
 //
@@ -303,6 +303,10 @@ fn log_mel_spectrogram(samples: &[f32], filters: &[Vec<f32>]) -> Vec<f32> {
 // mesmo problema de chokepoint de rede que os pesos ONNX têm (ver cabeçalho do módulo).
 
 const DECODER_START_TOKEN: i64 = 50258;
+/// `<|startofprev|>`: o texto depois dele é o "contexto anterior" — o prompt do Whisper original.
+const START_OF_PREV_TOKEN: i64 = 50361;
+/// Metade do contexto do decoder menos um, o mesmo teto do `whisper` original para o prompt.
+const MAX_PROMPT_TOKENS: usize = 223;
 const TASK_TRANSCRIBE_TOKEN: i64 = 50359;
 const NO_TIMESTAMPS_TOKEN: i64 = 50363;
 const EOS_TOKEN: i64 = 50257;
@@ -542,6 +546,21 @@ impl Decoded {
 
 /// Decodificação gulosa (sem beam search). Para no EOS, num laço de repetição (que fica com uma só
 /// ocorrência) ou em `MAX_NEW_TOKENS`, o mesmo tipo de teto de `generation_config.json.max_length`.
+/// Prefixo forçado do decoder. Com prompt (`voice.vocabulary`), vem antes do
+/// `<|startoftranscript|>` atrás de `<|startofprev|>`, como no Whisper original. Devolve também a
+/// posição do `<|startoftranscript|>`, de onde sai o `no_speech_prob`.
+fn forced_prefix(prompt: &[i64], lang_token: i64) -> (Vec<i64>, usize) {
+    let mut prefix = Vec::with_capacity(prompt.len() + 5);
+    if !prompt.is_empty() {
+        prefix.push(START_OF_PREV_TOKEN);
+        prefix.extend_from_slice(&prompt[prompt.len().saturating_sub(MAX_PROMPT_TOKENS)..]);
+    }
+    let sot_at = prefix.len();
+    prefix.extend_from_slice(&[DECODER_START_TOKEN, lang_token, TASK_TRANSCRIBE_TOKEN, NO_TIMESTAMPS_TOKEN]);
+    (prefix, sot_at)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn greedy_generate(
     decoder: &mut Session,
     kv: DecoderShape,
@@ -549,14 +568,10 @@ fn greedy_generate(
     enc_seq_len: i64,
     hidden: i64,
     lang_token: i64,
+    prompt: &[i64],
 ) -> Result<Decoded, String> {
-    let forced_prefix = [
-        DECODER_START_TOKEN,
-        lang_token,
-        TASK_TRANSCRIBE_TOKEN,
-        NO_TIMESTAMPS_TOKEN,
-    ];
-    let mut generated: Vec<i64> = forced_prefix.to_vec();
+    let (forced_prefix, sot_at) = forced_prefix(prompt, lang_token);
+    let mut generated: Vec<i64> = forced_prefix.clone();
     let mut past_decoder = empty_decoder_cache(kv);
     let mut past_encoder: Option<Vec<KvCache>> = None;
     let (mut no_speech_prob, mut sum_logprob) = (0.0f32, 0.0f32);
@@ -579,7 +594,7 @@ fn greedy_generate(
             past_encoder.as_deref(),
         )?;
         if step == 0 {
-            no_speech_prob = log_softmax_at(&logits[..vocab], NO_SPEECH_TOKEN).exp();
+            no_speech_prob = log_softmax_at(&logits[sot_at * vocab..(sot_at + 1) * vocab], NO_SPEECH_TOKEN).exp();
         }
         let mut last = logits[logits.len() - vocab..].to_vec();
         suppress(&mut last, step == 0);
@@ -735,7 +750,20 @@ fn quietest_cut(samples: &[f32], from: usize, to: usize) -> usize {
 }
 
 /// Uma janela de até 30 s → texto + idioma usado. `lang_token` `None` detecta o idioma nesta janela.
-fn transcribe_window(engine: &mut WhisperEngine, samples: &[f32], lang_token: Option<i64>) -> Result<(String, i64), String> {
+/// Ids do prompt (`" " + vocabulário`), sem tokens especiais — o espaço inicial é o que o
+/// `whisper` original põe antes do texto anterior.
+fn prompt_ids(tokenizer: &Tokenizer, vocabulary: Option<&str>) -> Result<Vec<i64>, String> {
+    let Some(text) = vocabulary.filter(|v| !v.trim().is_empty()) else {
+        return Ok(Vec::new());
+    };
+    let encodings = tokenizer
+        .encode(&format!(" {}", text.trim()), &EncodeOptions::no_specials())
+        .wait()
+        .map_err(|e| format!("tokenizer não codificou o vocabulário: {e}"))?;
+    Ok(encodings.first().map(|e| e.ids().iter().map(|&id| i64::from(id)).collect()).unwrap_or_default())
+}
+
+fn transcribe_window(engine: &mut WhisperEngine, samples: &[f32], lang_token: Option<i64>, prompt: &[i64]) -> Result<(String, i64), String> {
     let mel = log_mel_spectrogram(samples, &engine.mel_filters);
     let input_features = Tensor::from_array(([1i64, N_MELS as i64, N_FRAMES_30S as i64], mel)).map_err(|e| e.to_string())?;
     let enc_outputs = engine.encoder.run(ort::inputs!["input_features" => input_features]).map_err(|e| format!("encoder Whisper falhou: {e}"))?;
@@ -749,7 +777,7 @@ fn transcribe_window(engine: &mut WhisperEngine, samples: &[f32], lang_token: Op
         None => detect_language(&mut engine.decoder, engine.kv, &hidden_states, enc_seq_len, hidden)?,
     };
 
-    let decoded = greedy_generate(&mut engine.decoder, engine.kv, &hidden_states, enc_seq_len, hidden, lang_token)?;
+    let decoded = greedy_generate(&mut engine.decoder, engine.kv, &hidden_states, enc_seq_len, hidden, lang_token, prompt)?;
     if decoded.is_silence() {
         log::debug!("[STT] janela Whisper descartada como silêncio (no_speech {:.2}, logprob {:.2})", decoded.no_speech_prob, decoded.avg_logprob);
         return Ok((String::new(), lang_token));
@@ -770,7 +798,7 @@ fn transcribe_window(engine: &mut WhisperEngine, samples: &[f32], lang_token: Op
 /// contra o allowlist fixo (`whisper_model_spec`) e só então construir qualquer path — nunca passar
 /// o `&str` cru adiante para `load_engine`/`require_asset`/`whisper_cache_path`, que montariam o
 /// caminho a partir dele (travessia de diretório com uma string arbitrária no `config.json`).
-fn transcribe_blocking(data_dir: &Path, pcm: &[u8], sample_rate: u32, language: Option<&str>, model_id: &str) -> Result<Option<WhisperResult>, String> {
+fn transcribe_blocking(data_dir: &Path, pcm: &[u8], sample_rate: u32, language: Option<&str>, model_id: &str, vocabulary: Option<&str>) -> Result<Option<WhisperResult>, String> {
     let spec = whisper_model_spec(model_id);
     let samples = pcm16_to_f32(pcm, sample_rate)?;
     if samples.len() < MIN_SAMPLES {
@@ -784,12 +812,13 @@ fn transcribe_blocking(data_dir: &Path, pcm: &[u8], sample_rate: u32, language: 
     // O idioma é detectado na primeira janela e reaproveitado nas demais: detectar por janela
     // trocaria de idioma no meio de uma fala só.
     let mut lang_token = language.map(language_token_id).transpose()?;
+    let prompt = prompt_ids(&engine.tokenizer, vocabulary)?;
     let mut parts: Vec<String> = Vec::new();
     for window in plan_windows(&samples) {
         if window.len() < MIN_SAMPLES {
             continue;
         }
-        let (text, used) = transcribe_window(engine, &samples[window], lang_token)?;
+        let (text, used) = transcribe_window(engine, &samples[window], lang_token, &prompt)?;
         lang_token = Some(used);
         if !text.is_empty() {
             parts.push(text);
@@ -802,8 +831,9 @@ fn transcribe_blocking(data_dir: &Path, pcm: &[u8], sample_rate: u32, language: 
 
 /// API pública deste módulo — `modules/voice/transcribe.rs` é quem liga `mika:voice-transcribe` a
 /// esta função, resolvendo `model_id` a partir de `voice.whisperModel` (`resolve_whisper_model`).
-pub async fn transcribe(data_dir: PathBuf, pcm: Vec<u8>, sample_rate: u32, language: Option<String>, model_id: String) -> Result<Option<WhisperResult>, String> {
-    tokio::task::spawn_blocking(move || transcribe_blocking(&data_dir, &pcm, sample_rate, language.as_deref(), &model_id))
+/// `vocabulary`: "palavras que você usa" já montadas (`voice::vocabulary::resolve`), viram o prompt.
+pub async fn transcribe(data_dir: PathBuf, pcm: Vec<u8>, sample_rate: u32, language: Option<String>, model_id: String, vocabulary: Option<String>) -> Result<Option<WhisperResult>, String> {
+    tokio::task::spawn_blocking(move || transcribe_blocking(&data_dir, &pcm, sample_rate, language.as_deref(), &model_id, vocabulary.as_deref()))
         .await
         .map_err(|e| format!("worker de transcrição não completou: {e}"))?
 }
@@ -901,7 +931,7 @@ mod tests {
     fn transcribe_blocking_never_builds_a_path_outside_the_allowlist_for_a_path_like_model_id() {
         let malicious = "..\\..\\..\\Windows\\System32\\evil";
         let pcm = vec![0u8; MIN_SAMPLES * 2]; // silêncio, mas longo o bastante para passar do corte de MIN_SAMPLES
-        let err = transcribe_blocking(Path::new("/data"), &pcm, REQUIRED_SAMPLE_RATE, None, malicious).unwrap_err();
+        let err = transcribe_blocking(Path::new("/data"), &pcm, REQUIRED_SAMPLE_RATE, None, malicious, None).unwrap_err();
 
         assert!(!err.contains(".."), "path não pode carregar segmentos de travessia: {err}");
         assert!(
@@ -1170,7 +1200,7 @@ mod tests {
 
         // `MIKA_WHISPER_TEST_MODEL` troca o tamanho (tiny/small têm outra forma de decoder que o base).
         let model_id = std::env::var("MIKA_WHISPER_TEST_MODEL").unwrap_or_else(|_| DEFAULT_WHISPER_MODEL_ID.to_string());
-        let result = transcribe_blocking(Path::new(&data_dir), &pcm, REQUIRED_SAMPLE_RATE, Some("pt"), &model_id)
+        let result = transcribe_blocking(Path::new(&data_dir), &pcm, REQUIRED_SAMPLE_RATE, Some("pt"), &model_id, None)
             .expect("transcrição não deveria falhar com os assets presentes")
             .expect("áudio real não deveria ser tratado como curto demais");
 
@@ -1184,5 +1214,45 @@ mod tests {
             assert!(!result.text.trim().is_empty(), "{model_id} não transcreveu nada");
         }
         eprintln!("{model_id}: {:?}", result.text);
+    }
+
+    #[test]
+    fn without_vocabulary_the_prefix_is_the_original_four_tokens() {
+        let (prefix, sot_at) = forced_prefix(&[], 50267);
+        assert_eq!(prefix, vec![DECODER_START_TOKEN, 50267, TASK_TRANSCRIBE_TOKEN, NO_TIMESTAMPS_TOKEN]);
+        assert_eq!(sot_at, 0);
+    }
+
+    #[test]
+    fn the_vocabulary_goes_before_startoftranscript_behind_startofprev() {
+        let (prefix, sot_at) = forced_prefix(&[10, 11], 50267);
+        assert_eq!(prefix, vec![START_OF_PREV_TOKEN, 10, 11, DECODER_START_TOKEN, 50267, TASK_TRANSCRIBE_TOKEN, NO_TIMESTAMPS_TOKEN]);
+        assert_eq!(prefix[sot_at], DECODER_START_TOKEN, "no_speech sai da posição do <|startoftranscript|>");
+    }
+
+    #[test]
+    fn a_long_prompt_keeps_only_its_last_tokens() {
+        let prompt: Vec<i64> = (0..300).collect();
+        let (prefix, sot_at) = forced_prefix(&prompt, 50267);
+        assert_eq!(sot_at, 1 + MAX_PROMPT_TOKENS);
+        assert_eq!(prefix[1], 300 - MAX_PROMPT_TOKENS as i64);
+        assert_eq!(prefix[sot_at - 1], 299);
+    }
+
+    // Verificação real do vocabulário, mesmos pesos do teste acima. `MIKA_WHISPER_VOCAB_WAV` é um WAV
+    // PCM16 mono 16 kHz com nomes que o modelo erra; `MIKA_WHISPER_VOCAB` a lista ("Pobrelingo, ...").
+    // Imprime a transcrição sem e com a lista; a asserção é só que as duas rodam.
+    #[test]
+    #[ignore = "precisa dos pesos ONNX + um WAV com nomes próprios (rede) — ver comentário acima"]
+    fn vocabulary_changes_how_names_are_written() {
+        let data_dir = std::env::var("MIKA_WHISPER_TEST_DATA_DIR").expect("defina MIKA_WHISPER_TEST_DATA_DIR");
+        let wav = std::env::var("MIKA_WHISPER_VOCAB_WAV").expect("defina MIKA_WHISPER_VOCAB_WAV");
+        let vocabulary = std::env::var("MIKA_WHISPER_VOCAB").expect("defina MIKA_WHISPER_VOCAB");
+        let model_id = std::env::var("MIKA_WHISPER_TEST_MODEL").unwrap_or_else(|_| DEFAULT_WHISPER_MODEL_ID.to_string());
+        let mut reader = hound::WavReader::open(&wav).expect("WAV não encontrado");
+        let pcm: Vec<u8> = reader.samples::<i16>().flat_map(|s| s.unwrap().to_le_bytes()).collect();
+        let run = |vocab: Option<&str>| transcribe_blocking(Path::new(&data_dir), &pcm, REQUIRED_SAMPLE_RATE, Some("pt"), &model_id, vocab).unwrap().unwrap().text;
+        println!("sem a lista: {:?}", run(None));
+        println!("com a lista: {:?}", run(Some(&vocabulary)));
     }
 }

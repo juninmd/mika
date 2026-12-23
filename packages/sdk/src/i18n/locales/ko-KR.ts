@@ -3905,6 +3905,13 @@ export const koKR: TranslationDict = {
     '대화에서 미뤄 둔 일입니다. Mika가 잠시 뒤 한 번 꺼낼 수 있으며, 그 뒤에는 목록에서 사라집니다. 3일 후 만료됩니다.',
   'settings.memory.openLoops.empty': '지금은 미해결 항목이 없습니다.',
   'settings.memory.openLoops.delete': '주제 삭제: {{text}}',
+  'settings.voiceStt.vocabulary.title': '자주 쓰는 말',
+  'settings.voiceStt.vocabulary.description':
+    '음성 인식이 틀리는 게임, 친구, 프로젝트 이름. 미카는 이 말들이 나올 수 있다는 걸 알고 듣습니다.',
+  'settings.voiceStt.vocabulary.label': '단어 목록',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    '선택한 음성 엔진은 이 목록을 쓰지 않습니다. 로컬 Whisper와 Groq 또는 OpenAI에서 작동합니다.',
   'settings.voiceStt.wakeWord.title': '호출어',
   'settings.voiceStt.wakeWord.description':
     '마이크가 켜져 있을 때 “야, {{word}}”로 시작하는 말만 대화가 됩니다. 이후 정한 시간 동안은 이름을 다시 부르지 않아도 계속 듣습니다.',

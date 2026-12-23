@@ -73,6 +73,7 @@ export const VOICE_COMPONENT_HANDLED_FIELDS = {
     'voice.inputMode',
     'voice.asrProvider',
     'voice.asrLanguage',
+    'voice.vocabulary',
     'voice.whisperModel',
     'voice.groqApiKey',
     'voice.openaiApiKey',

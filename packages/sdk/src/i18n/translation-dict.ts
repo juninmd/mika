@@ -3652,6 +3652,11 @@ export type TranslationDict = {
   'settings.memory.openLoops.description': string
   'settings.memory.openLoops.empty': string
   'settings.memory.openLoops.delete': string
+  'settings.voiceStt.vocabulary.title': string
+  'settings.voiceStt.vocabulary.description': string
+  'settings.voiceStt.vocabulary.label': string
+  'settings.voiceStt.vocabulary.placeholder': string
+  'settings.voiceStt.vocabulary.engineNote': string
   'settings.voiceStt.wakeWord.title': string
   'settings.voiceStt.wakeWord.description': string
   'settings.voiceStt.wakeWord.enabled.label': string

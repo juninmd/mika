@@ -4076,6 +4076,13 @@ export const deDE: TranslationDict = {
     'Was du in einem Gespräch offen gelassen hast. Mika kann es nach einer Pause einmal ansprechen, dann verschwindet es aus der Liste. Es verfällt nach 3 Tagen.',
   'settings.memory.openLoops.empty': 'Vorerst nichts offen.',
   'settings.memory.openLoops.delete': 'Thema löschen: {{text}}',
+  'settings.voiceStt.vocabulary.title': 'Wörter, die du benutzt',
+  'settings.voiceStt.vocabulary.description':
+    'Namen von Spielen, Freunden und Projekten, die die Spracherkennung falsch versteht. Mika hört schon mit dem Wissen zu, dass sie vorkommen können.',
+  'settings.voiceStt.vocabulary.label': 'Wortliste',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    'Die gewählte Spracherkennung nutzt diese Liste nicht. Sie gilt für lokales Whisper und für Groq oder OpenAI.',
   'settings.voiceStt.wakeWord.title': 'Aktivierungswort',
   'settings.voiceStt.wakeWord.description':
     'Bei offenem Mikrofon wird nur das zur Unterhaltung, was mit „Hey, {{word}}“ beginnt. Danach hört sie für die gewählte Zeit weiter zu, ohne dass du den Namen wiederholst.',

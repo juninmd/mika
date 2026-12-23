@@ -282,6 +282,7 @@ pub(crate) async fn transcribe_local(
     pcm: Vec<u8>,
     sample_rate: u32,
     language: Option<String>,
+    vocabulary: Option<String>,
 ) -> Result<Option<String>, String> {
     let pcm = cleaned_pcm(pcm, sample_rate);
     let text = if provider == "nemotron" {
@@ -289,7 +290,7 @@ pub(crate) async fn transcribe_local(
     } else if provider == "parakeet" {
         parakeet::transcribe(data_dir, pcm, sample_rate, language).await?.map(|r| r.text)
     } else {
-        whisper::transcribe(data_dir, pcm, sample_rate, language, whisper_model.to_string()).await?.map(|r| r.text)
+        whisper::transcribe(data_dir, pcm, sample_rate, language, whisper_model.to_string(), vocabulary).await?.map(|r| r.text)
     };
     Ok(text.map(|t| without_annotations(&t)))
 }
@@ -316,7 +317,8 @@ pub(crate) async fn transcribe_pcm(store: &ConfigStore, data_dir: PathBuf, req: 
     let language = resolve_language(store, req.language);
     let whisper_model = resolve_whisper_model(store);
 
-    match transcribe_local(&provider, &whisper_model, data_dir, req.audio, sample_rate, language).await {
+    let vocabulary = super::vocabulary::resolve(store);
+    match transcribe_local(&provider, &whisper_model, data_dir, req.audio, sample_rate, language, vocabulary).await {
         Ok(Some(text)) => json!({ "success": true, "data": { "text": without_annotations(&text) } }),
         // Áudio curto demais (< 100ms) não é erro — mesmo contrato do "no-speech" que o gate do TS
         // já devolvia como texto vazio, e não como falha.

@@ -3999,6 +3999,13 @@ export const ptBR: TranslationDict = {
     'O que você deixou pendente numa conversa. A Mika pode puxar o assunto uma vez, depois de uma pausa, e ele sai da lista. Vence em 3 dias.',
   'settings.memory.openLoops.empty': 'Nada pendente por enquanto.',
   'settings.memory.openLoops.delete': 'Apagar assunto: {{text}}',
+  'settings.voiceStt.vocabulary.title': 'Palavras que você usa',
+  'settings.voiceStt.vocabulary.description':
+    'Nomes de jogos, amigos e projetos que o reconhecimento de voz erra. A Mika ouve já sabendo que eles podem aparecer.',
+  'settings.voiceStt.vocabulary.label': 'Lista de palavras',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    'O motor de voz escolhido não usa esta lista. Ela vale para o Whisper local e para Groq ou OpenAI.',
   'settings.voiceStt.wakeWord.title': 'Palavra de ativação',
   'settings.voiceStt.wakeWord.description':
     'Com o microfone aberto, só vira conversa o que começa com “Ei, {{word}}”. Depois disso ela segue ouvindo pelo tempo escolhido, sem repetir o nome.',

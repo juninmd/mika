@@ -3984,6 +3984,13 @@ export const enUS: TranslationDict = {
     'What you left pending in a conversation. Mika may bring it up once, after a pause, and it leaves the list. It expires in 3 days.',
   'settings.memory.openLoops.empty': 'Nothing pending for now.',
   'settings.memory.openLoops.delete': 'Delete topic: {{text}}',
+  'settings.voiceStt.vocabulary.title': 'Words you use',
+  'settings.voiceStt.vocabulary.description':
+    'Names of games, friends and projects that speech recognition gets wrong. Mika listens already knowing they may come up.',
+  'settings.voiceStt.vocabulary.label': 'Word list',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    'The chosen speech engine does not use this list. It works with local Whisper and with Groq or OpenAI.',
   'settings.voiceStt.wakeWord.title': 'Wake word',
   'settings.voiceStt.wakeWord.description':
     'With the mic open, only speech that starts with “Hey, {{word}}” becomes a conversation. After that she keeps listening for the time you choose, without repeating the name.',

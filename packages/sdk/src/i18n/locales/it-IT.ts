@@ -4032,6 +4032,13 @@ export const itIT: TranslationDict = {
     "Ciò che hai lasciato in sospeso in una conversazione. Mika può riprenderlo una volta, dopo una pausa, e poi esce dall'elenco. Scade dopo 3 giorni.",
   'settings.memory.openLoops.empty': 'Nulla in sospeso per ora.',
   'settings.memory.openLoops.delete': 'Elimina argomento: {{text}}',
+  'settings.voiceStt.vocabulary.title': 'Parole che usi',
+  'settings.voiceStt.vocabulary.description':
+    'Nomi di giochi, amici e progetti che il riconoscimento vocale sbaglia. Mika ascolta sapendo già che possono comparire.',
+  'settings.voiceStt.vocabulary.label': 'Elenco di parole',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    'Il motore vocale scelto non usa questo elenco. Vale per Whisper locale e per Groq o OpenAI.',
   'settings.voiceStt.wakeWord.title': 'Parola di attivazione',
   'settings.voiceStt.wakeWord.description':
     'Con il microfono aperto, diventa conversazione solo ciò che inizia con “Ehi, {{word}}”. Poi continua ad ascoltare per il tempo scelto, senza ripetere il nome.',

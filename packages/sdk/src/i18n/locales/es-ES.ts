@@ -4042,6 +4042,13 @@ export const esES: TranslationDict = {
     'Lo que dejaste pendiente en una conversación. Mika puede retomarlo una vez, tras una pausa, y sale de la lista. Caduca en 3 días.',
   'settings.memory.openLoops.empty': 'Nada pendiente por ahora.',
   'settings.memory.openLoops.delete': 'Borrar tema: {{text}}',
+  'settings.voiceStt.vocabulary.title': 'Palabras que usas',
+  'settings.voiceStt.vocabulary.description':
+    'Nombres de juegos, amigos y proyectos que el reconocimiento de voz confunde. Mika escucha sabiendo que pueden aparecer.',
+  'settings.voiceStt.vocabulary.label': 'Lista de palabras',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    'El motor de voz elegido no usa esta lista. Sirve para Whisper local y para Groq u OpenAI.',
   'settings.voiceStt.wakeWord.title': 'Palabra de activación',
   'settings.voiceStt.wakeWord.description':
     'Con el micrófono abierto, solo se convierte en conversación lo que empieza con “Oye, {{word}}”. Después sigue escuchando el tiempo elegido, sin repetir el nombre.',

@@ -3755,6 +3755,12 @@ export const zhCN: TranslationDict = {
     '你在对话中留下的未决事项。Mika 可能在停顿后提起一次，之后会从列表中移除。3 天后过期。',
   'settings.memory.openLoops.empty': '目前没有未决事项。',
   'settings.memory.openLoops.delete': '删除话题：{{text}}',
+  'settings.voiceStt.vocabulary.title': '你常用的词',
+  'settings.voiceStt.vocabulary.description':
+    '语音识别经常听错的游戏、朋友和项目名称。Mika 会带着这些词可能出现的预期去听。',
+  'settings.voiceStt.vocabulary.label': '词语列表',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote': '所选的语音引擎不使用此列表。它适用于本地 Whisper 以及 Groq 或 OpenAI。',
   'settings.voiceStt.wakeWord.title': '唤醒词',
   'settings.voiceStt.wakeWord.description':
     '麦克风开启时，只有以“嘿，{{word}}”开头的话才会成为对话。之后在你设定的时间内会继续聆听，无需再叫名字。',

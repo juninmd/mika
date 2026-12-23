@@ -207,6 +207,7 @@ fn build_multipart_body(
     file_mime_type: &str,
     model: &str,
     language: Option<&str>,
+    prompt: Option<&str>,
 ) -> Vec<u8> {
     let mut body = Vec::with_capacity(file_bytes.len() + 512);
 
@@ -221,6 +222,10 @@ fn build_multipart_body(
     push_field(&mut body, "response_format", "json");
     if let Some(lang) = language {
         push_field(&mut body, "language", lang);
+    }
+    // "Palavras que você usa" (`voice/vocabulary.rs`): o `prompt` das APIs Whisper de Groq/OpenAI.
+    if let Some(prompt) = prompt {
+        push_field(&mut body, "prompt", prompt);
     }
 
     body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
@@ -284,7 +289,8 @@ pub(super) async fn transcribe(
     let filename = filename_for(&upload_mime);
     let boundary = format!("mika-stt-{}", uuid::Uuid::new_v4());
     let language = language.as_deref().map(iso_language);
-    let body = build_multipart_body(&boundary, &upload_bytes, &filename, &upload_mime, provider.model(store), language.as_deref());
+    let prompt = super::vocabulary::resolve(store);
+    let body = build_multipart_body(&boundary, &upload_bytes, &filename, &upload_mime, provider.model(store), language.as_deref(), prompt.as_deref());
 
     let response = match http_client()
         .post(provider.endpoint())

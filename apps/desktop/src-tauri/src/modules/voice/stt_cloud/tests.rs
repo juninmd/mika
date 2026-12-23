@@ -101,7 +101,7 @@ fn filename_for_normalizes_known_mime_types() {
 
 #[test]
 fn multipart_body_contains_every_field_and_closes_with_the_final_boundary() {
-    let body = build_multipart_body("BOUND", b"RIFF...", "audio.wav", "audio/wav", "whisper-1", Some("pt"));
+    let body = build_multipart_body("BOUND", b"RIFF...", "audio.wav", "audio/wav", "whisper-1", Some("pt"), None);
     let text = String::from_utf8_lossy(&body);
     assert!(text.contains("name=\"model\"\r\n\r\nwhisper-1"));
     assert!(text.contains("name=\"response_format\"\r\n\r\njson"));
@@ -113,7 +113,7 @@ fn multipart_body_contains_every_field_and_closes_with_the_final_boundary() {
 
 #[test]
 fn multipart_body_omits_language_field_when_absent() {
-    let body = build_multipart_body("BOUND", b"x", "audio.wav", "audio/wav", "whisper-1", None);
+    let body = build_multipart_body("BOUND", b"x", "audio.wav", "audio/wav", "whisper-1", None, None);
     let text = String::from_utf8_lossy(&body);
     assert!(!text.contains("name=\"language\""));
 }
@@ -207,4 +207,12 @@ async fn transcribe_refuses_pcm_at_a_rate_other_than_16khz_before_the_network() 
     let overflow = transcribe(&store, CloudSttProvider::Groq, vec![0; 10], "audio/pcm;rate=4000000000", 4_000_000_000, None).await;
     assert_eq!(overflow["success"], json!(false));
     assert!(overflow["error"].as_str().unwrap().contains("4000000000"));
+}
+
+#[test]
+fn the_vocabulary_goes_in_the_prompt_field_only_when_there_is_one() {
+    let body = String::from_utf8_lossy(&build_multipart_body("BOUND", b"x", "audio.wav", "audio/wav", "whisper-1", Some("pt"), Some("Pobrelingo, Canto Widget"))).to_string();
+    assert!(body.contains("name=\"prompt\"\r\n\r\nPobrelingo, Canto Widget\r\n"), "{body}");
+    let without = String::from_utf8_lossy(&build_multipart_body("BOUND", b"x", "audio.wav", "audio/wav", "whisper-1", Some("pt"), None)).to_string();
+    assert!(!without.contains("name=\"prompt\""));
 }

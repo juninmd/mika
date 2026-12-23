@@ -3924,6 +3924,13 @@ export const jaJP: TranslationDict = {
     '会話で保留にしたこと。Mika は間をおいて一度だけ話題にすることがあり、その後は一覧から消えます。3日で期限切れになります。',
   'settings.memory.openLoops.empty': '今のところ保留はありません。',
   'settings.memory.openLoops.delete': '話題を削除：{{text}}',
+  'settings.voiceStt.vocabulary.title': 'よく使う言葉',
+  'settings.voiceStt.vocabulary.description':
+    '音声認識が間違えるゲーム、友だち、プロジェクトの名前。ミカはそれらが出てくるかもしれないと知った上で聞き取ります。',
+  'settings.voiceStt.vocabulary.label': '単語リスト',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    '選んだ音声エンジンはこのリストを使いません。ローカルの Whisper と Groq または OpenAI で使えます。',
   'settings.voiceStt.wakeWord.title': 'ウェイクワード',
   'settings.voiceStt.wakeWord.description':
     'マイクがオンのとき、「ねえ、{{word}}」で始まる発話だけが会話になります。その後は選んだ時間のあいだ、名前を呼ばなくても聞き続けます。',

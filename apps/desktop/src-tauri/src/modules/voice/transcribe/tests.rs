@@ -222,9 +222,9 @@ async fn transcribe_pcm_routes_cloud_providers_to_stt_cloud_instead_of_unsupport
 async fn transcribe_local_routes_nemotron_to_nemotron_not_whisper() {
     let missing = std::env::temp_dir().join("mika-transcribe-local-no-models");
     let pcm = vec![0u8; 16_000 * 2];
-    let error = transcribe_local("nemotron", whisper::DEFAULT_WHISPER_MODEL_ID, missing.clone(), pcm.clone(), 16_000, None).await.unwrap_err();
+    let error = transcribe_local("nemotron", whisper::DEFAULT_WHISPER_MODEL_ID, missing.clone(), pcm.clone(), 16_000, None, None).await.unwrap_err();
     assert!(error.contains("Nemotron"), "esperava o erro do Nemotron, veio: {error}");
-    let error = transcribe_local("local-whisper", whisper::DEFAULT_WHISPER_MODEL_ID, missing, pcm, 16_000, None).await.unwrap_err();
+    let error = transcribe_local("local-whisper", whisper::DEFAULT_WHISPER_MODEL_ID, missing, pcm, 16_000, None, None).await.unwrap_err();
     assert!(!error.contains("Nemotron"), "Whisper não deve cair no Nemotron: {error}");
 }
 
@@ -234,7 +234,7 @@ async fn transcribe_local_routes_nemotron_to_nemotron_not_whisper() {
 async fn transcribe_local_routes_parakeet_to_parakeet_not_whisper() {
     let missing = std::env::temp_dir().join("mika-transcribe-local-no-parakeet");
     let pcm = vec![0u8; 16_000 * 2];
-    let error = transcribe_local("parakeet", whisper::DEFAULT_WHISPER_MODEL_ID, missing, pcm, 16_000, None).await.unwrap_err();
+    let error = transcribe_local("parakeet", whisper::DEFAULT_WHISPER_MODEL_ID, missing, pcm, 16_000, None, None).await.unwrap_err();
     assert!(error.contains("Parakeet"), "esperava o erro do Parakeet, veio: {error}");
     assert!(!error.contains("Whisper"), "Parakeet não deve cair no Whisper: {error}");
 }

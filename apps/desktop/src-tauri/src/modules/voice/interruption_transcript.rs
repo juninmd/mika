@@ -180,7 +180,7 @@ pub async fn process_interruption_audio(
     let duration_ms = (audio.samples.len() as f64 / audio.sample_rate as f64 * 1000.0).round() as u64;
     let pcm = i16_to_le_bytes(&audio.samples);
 
-    let transcript = match super::transcribe::transcribe_local(provider, whisper_model, data_dir, pcm, audio.sample_rate, language).await {
+    let transcript = match super::transcribe::transcribe_local(provider, whisper_model, data_dir, pcm, audio.sample_rate, language, None).await {
         Ok(Some(text)) => text.trim().to_string(),
         Ok(None) => return None,
         Err(e) => {

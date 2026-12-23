@@ -4049,6 +4049,13 @@ export const ruRU: TranslationDict = {
     'Что вы оставили незавершённым в разговоре. Mika может один раз вернуться к этому после паузы, и тема исчезнет из списка. Срок — 3 дня.',
   'settings.memory.openLoops.empty': 'Пока ничего не ожидает.',
   'settings.memory.openLoops.delete': 'Удалить тему: {{text}}',
+  'settings.voiceStt.vocabulary.title': 'Слова, которые вы используете',
+  'settings.voiceStt.vocabulary.description':
+    'Названия игр, имена друзей и проектов, которые распознавание речи путает. Мика слушает, зная, что они могут прозвучать.',
+  'settings.voiceStt.vocabulary.label': 'Список слов',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    'Выбранный движок распознавания не использует этот список. Он работает с локальным Whisper и с Groq или OpenAI.',
   'settings.voiceStt.wakeWord.title': 'Слово активации',
   'settings.voiceStt.wakeWord.description':
     'При включённом микрофоне разговором становится только фраза, начинающаяся с «Эй, {{word}}». Дальше она слушает выбранное время без повторения имени.',

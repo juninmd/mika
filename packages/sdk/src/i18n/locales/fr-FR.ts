@@ -4086,6 +4086,13 @@ export const frFR: TranslationDict = {
     'Ce que vous avez laissé en suspens dans une conversation. Mika peut y revenir une fois, après une pause, puis le sujet quitte la liste. Il expire en 3 jours.',
   'settings.memory.openLoops.empty': "Rien en suspens pour l'instant.",
   'settings.memory.openLoops.delete': 'Supprimer le sujet : {{text}}',
+  'settings.voiceStt.vocabulary.title': 'Mots que tu utilises',
+  'settings.voiceStt.vocabulary.description':
+    'Noms de jeux, d’amis et de projets que la reconnaissance vocale comprend mal. Mika écoute en sachant qu’ils peuvent apparaître.',
+  'settings.voiceStt.vocabulary.label': 'Liste de mots',
+  'settings.voiceStt.vocabulary.placeholder': 'Pobrelingo, Canto Widget, juninmd',
+  'settings.voiceStt.vocabulary.engineNote':
+    'Le moteur vocal choisi n’utilise pas cette liste. Elle fonctionne avec Whisper local et avec Groq ou OpenAI.',
   'settings.voiceStt.wakeWord.title': "Mot d'activation",
   'settings.voiceStt.wakeWord.description':
     "Micro ouvert, seule la parole qui commence par « Hé, {{word}} » devient une conversation. Ensuite elle continue d'écouter pendant la durée choisie, sans répéter le nom.",

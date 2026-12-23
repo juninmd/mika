@@ -527,6 +527,10 @@ fn stt_fields() -> Vec<FieldSchema> {
         ),
         // Vazio = fala no idioma de `app.locale` (`transcribe::configured_language`).
         text("asrLanguage", "").with_ui(FieldUi::new("settings.voiceStt.field.asrLanguage.label")),
+        // "Palavras que você usa": vira o prompt do Whisper local e de Groq/OpenAI (`voice/vocabulary.rs`).
+        text("vocabulary", "").with_ui(
+            FieldUi::new("settings.voiceStt.vocabulary.title").helper("settings.voiceStt.vocabulary.description"),
+        ),
         // Opt-in: o primeiro uso baixa ~8,7 MB e muda o comportamento de escuta (o silêncio deixa
         // de encerrar uma frase que parece incompleta). Desligado, `voice:smart-turn` responde
         // `disabled` sem carregar nada — ver `modules/voice/smart_turn.rs`.
@@ -621,7 +625,8 @@ mod tests {
         // + `wakeWordEnabled`/`wakeWord`/`wakeWordWindowSeconds` (palavra de ativação, renderer `lib/wake-word.ts`).
         // + `musicFilter` (portão de música antes do STT, `voice/music_gate.rs`).
         // + `adaptiveEndpointing` (fim de fala adaptativo, renderer `hooks/speech-sentence-end.ts`).
-        assert_eq!(ns.fields.len(), 72);
+        // + `vocabulary` (palavras que o reconhecimento de voz deve esperar, `voice/vocabulary.rs`).
+        assert_eq!(ns.fields.len(), 73);
     }
 
     /// A credencial do ElevenLabs é de `apiKeys.elevenLabs` (o `m({ configPath })` do Zod aponta

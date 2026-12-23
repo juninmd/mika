@@ -71,6 +71,7 @@ async fn stt(provider: &str, data_dir: &Path, samples: &[i16]) -> (String, u128)
         pcm,
         RATE,
         Some("pt".into()),
+        None,
     )
     .await
     .unwrap_or_else(|e| panic!("{provider}: {e}"))

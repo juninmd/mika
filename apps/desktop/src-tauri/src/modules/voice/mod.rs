@@ -85,6 +85,7 @@ pub mod user_speech_activity;
 pub mod vad_audio;
 mod vad_bridge;
 mod vad_pipeline;
+pub(crate) mod vocabulary;
 mod voice_tool;
 
 /// A fala automática de chat — quem liga `voice.autoSpeak` ao runtime real (ver o cabeçalho de
