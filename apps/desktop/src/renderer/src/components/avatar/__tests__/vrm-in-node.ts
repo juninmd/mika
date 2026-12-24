@@ -81,20 +81,39 @@ function outside(p: Float32Array, i: number, j: number, k: number, lo: THREE.Vec
   return false
 }
 
+/** A posed garment, its triangles filed by height so that a query only looks at the ones near it. */
+export type Surface = { p: Float32Array; slabs: Map<number, number[]> }
+
+const slabOf = (y: number) => Math.floor(y / 0.01)
+
+export function surfaceOf(mesh: THREE.SkinnedMesh): Surface {
+  const p = skinnedPositions(mesh)
+  const index = mesh.geometry.index?.array ?? []
+  const slabs = new Map<number, number[]>()
+  for (let t = 0; t < index.length; t += 3) {
+    const corners = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3]
+    const y = corners.map((corner) => p[corner + 1])
+    for (let slab = slabOf(Math.min(...y)); slab <= slabOf(Math.max(...y)); slab++) {
+      const filed = slabs.get(slab)
+      if (filed) filed.push(...corners)
+      else slabs.set(slab, corners.slice())
+    }
+  }
+  return { p, slabs }
+}
+
 /** Whether the segment passes through any triangle of a posed surface. */
-export function pierces(
-  from: THREE.Vector3,
-  to: THREE.Vector3,
-  surfaces: { p: Float32Array; index: ArrayLike<number> }[],
-): boolean {
+export function pierces(from: THREE.Vector3, to: THREE.Vector3, surfaces: Surface[]): boolean {
   const [a, b, c, hit] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
   const lo = from.clone().min(to).subScalar(0.01)
   const hi = from.clone().max(to).addScalar(0.01)
   const length = from.distanceTo(to)
   const ray = new THREE.Ray(from, to.clone().sub(from).normalize())
-  return surfaces.some(({ p, index }) => {
-    for (let t = 0; t < index.length; t += 3) {
-      const [i, j, k] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3]
+  const heights = Array.from({ length: slabOf(hi.y) - slabOf(lo.y) + 1 }, (_, n) => slabOf(lo.y) + n)
+  const near = surfaces.flatMap(({ p, slabs }) => heights.map((slab) => ({ p, corners: slabs.get(slab) ?? [] })))
+  return near.some(({ p, corners }) => {
+    for (let t = 0; t < corners.length; t += 3) {
+      const [i, j, k] = [corners[t], corners[t + 1], corners[t + 2]]
       if (outside(p, i, j, k, lo, hi)) continue
       a.fromArray(p, i)
       b.fromArray(p, j)
@@ -108,7 +127,7 @@ export function pierces(
 /** Joints of the matching spring chains whose segment (joint → child) passes through a garment. */
 export function crossings(vrm: VRM, chains: RegExp, garments: THREE.SkinnedMesh[]): number {
   vrm.scene.updateMatrixWorld(true)
-  const surfaces = garments.map((mesh) => ({ p: skinnedPositions(mesh), index: mesh.geometry.index?.array ?? [] }))
+  const surfaces = garments.map(surfaceOf)
   return [...(vrm.springBoneManager?.joints ?? [])].filter(
     ({ bone, child }) =>
       child &&

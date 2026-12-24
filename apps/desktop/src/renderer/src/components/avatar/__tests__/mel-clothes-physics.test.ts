@@ -7,7 +7,7 @@ import { VrmBodyDriver } from '../vrm-body-driver'
 import { IDLE_CLIP } from '../vrm-clips'
 import { stepVrm } from '../vrm-scene-setup'
 import { DEFAULT_WIND_STRENGTH, SpringWind, windInto } from '../vrm-wind'
-import { crossings, load, pierces, publicFile, skinnedPositions } from './vrm-in-node'
+import { crossings, load, pierces, publicFile, skinnedPositions, surfaceOf } from './vrm-in-node'
 
 /**
  * Owner's complaint (2026-12-24): fix all of Mika Mel's physics. Seated, both legs came out through the
@@ -31,7 +31,7 @@ async function mel() {
 /** Leg vertices that ended up outside the skirt: the way from the bone to the leg's surface crosses cloth. */
 function legsThrough({ vrm, wearing }: Model, skirt: RegExp): number {
   vrm.scene.updateMatrixWorld(true)
-  const cloth = wearing(skirt).map((mesh) => ({ p: skinnedPositions(mesh), index: mesh.geometry.index?.array ?? [] }))
+  const cloth = wearing(skirt).map(surfaceOf)
   const legs = skinnedPositions(wearing(/^Haru_Stockings$/)[0])
   const bones = (['left', 'right'] as const).map((side) =>
     (['UpperLeg', 'LowerLeg', 'Foot'] as const).map(
@@ -56,7 +56,7 @@ const BACK_OF_HAND = 0.015
 /** Knuckles with cloth right above them: a resting hand has the skirt under it, not over it. */
 function handsUnder({ vrm, wearing }: Model, skirt: RegExp): number {
   vrm.scene.updateMatrixWorld(true)
-  const cloth = wearing(skirt).map((mesh) => ({ p: skinnedPositions(mesh), index: mesh.geometry.index?.array ?? [] }))
+  const cloth = wearing(skirt).map(surfaceOf)
   return (['left', 'right'] as const).filter((side) => {
     const hand = vrm.humanoid.getRawBoneNode(`${side}MiddleProximal`)
     if (!hand) throw new Error('mão ausente')
@@ -101,6 +101,12 @@ async function play(action: string, from: number, look: (model: Model, seconds: 
 describe('física da roupa da Mika Mel', () => {
   // The clips are fetched by URL; the same files are read from disk here.
   beforeEach(() => {
+    // Idle glances and fidgets are drawn at random: the same draw every run, or a failure can't be repeated.
+    let seed = 1
+    vi.spyOn(Math, 'random').mockImplementation(() => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 2147483647
+    })
     vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(function (this: GLTFLoader, url: string) {
       // Only the idle loop plays under these actions; building the other captures would triple the run.
       if (!url.includes(IDLE_CLIP)) return Promise.resolve({ userData: {} } as GLTF)
