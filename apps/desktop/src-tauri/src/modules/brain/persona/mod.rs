@@ -6,6 +6,7 @@
 //!   (`{{personaAxes}}`).
 //! - [`personality`] — port de `persona-personality.ts`: os 4 perfis (`{{personalityProfile}}`).
 //! - [`user_context`] — port de `user-profile-context.ts`: o bloco "USER PROFILE AND HABITS".
+//! - [`profile_block`] — what the user asked for in conversation (name, pronouns, tone).
 //! - [`gaming_context`] — fatia jogo+duração de `brain/engine/gaming-context.ts` (pull-based, ver o
 //!   cabeçalho do arquivo), [`screen_context`] — "o que está na tela agora" (pull-based sobre um
 //!   holder alimentado por assinante de `EventKey::ScreenObservation`, fecha specs/08-gamer-
@@ -37,6 +38,7 @@ mod facts_block;
 pub mod gaming_context;
 mod people_block;
 pub mod personality;
+mod profile_block;
 mod routine_context;
 pub mod screen_context;
 pub mod system_prompt;
@@ -80,6 +82,7 @@ use crate::config::store::ConfigStore;
 /// esperando o vetor e só então montava o resto.
 pub async fn compose_system_prompt(store: &ConfigStore, user_content: &str) -> Result<system_prompt::TurnPrompt, String> {
     let (episodic, mut dynamic_context) = tokio::join!(build_episodic_context_block(user_content), async { local_context_blocks(store) });
+    dynamic_context.push_str(&profile_block::build_social_profile_block(store));
     // After recall: the message's embedding is now cached, so ranking facts by it costs no wait.
     dynamic_context.push_str(&facts_block::build_long_term_facts_block(user_content));
     dynamic_context.push_str(&people_block::build_mentioned_people_block(user_content));

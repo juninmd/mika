@@ -87,6 +87,12 @@ fn resolve_zone(configured: &str) -> jiff::tz::TimeZone {
     })
 }
 
+/// Whether `raw` is a zone the clock understands — [`resolve_zone`] would silently use the OS one.
+pub(crate) fn is_known_zone(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    parse_fixed_offset(trimmed).is_some() || jiff::tz::TimeZone::get(trimmed).is_ok()
+}
+
 fn offset_label(seconds: i32) -> String {
     let sign = if seconds < 0 { '-' } else { '+' };
     let abs = seconds.abs();

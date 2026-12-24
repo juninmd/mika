@@ -260,7 +260,7 @@ impl ToolHandler for UserProfileToolHandler {
                     (_, None) => Ok(json!({ "success": false, "error": "category is required for action=learn.", "errorCode": "invalid_args" })),
                 }
             }
-            "set" => Ok(self.with_social(|social| social_actions::handle_set(social, self.recording_allowed(), &args, now_ms()))),
+            "set" => Ok(self.with_social(|social| social_actions::handle_set(&self.store, social, self.recording_allowed(), &args, now_ms()))),
             "forget" => Ok(self.with_social(|social| social_actions::handle_forget(&self.store, social, self.recording_allowed(), &args, now_ms()))),
             "set_personality" => Ok(self.with_social(|social| social_actions::handle_set_personality(social, self.recording_allowed(), &args, now_ms()))),
             other => Err(format!("user_profile: unknown action \"{other}\"")),

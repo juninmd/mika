@@ -104,13 +104,19 @@ fn user_hour_of_day(store: &ConfigStore) -> u32 {
     user_clock_now(store).hour()
 }
 
+/// What to call the user: what they asked for in conversation or in the Memory panel, then the
+/// Settings nickname and name.
 fn nickname(store: &ConfigStore) -> String {
-    store
-        .get("user.nickname")
-        .and_then(|v| v.as_str().map(str::to_string))
-        .filter(|s| !s.is_empty())
-        .or_else(|| store.get("user.name").and_then(|v| v.as_str().map(str::to_string)))
-        .filter(|s| !s.is_empty())
+    let asked = crate::modules::memory::social_reader().and_then(|social| social.get_user_profile().ok().flatten()).and_then(|p| p.preferred_name);
+    choose_nickname(asked, store)
+}
+
+fn choose_nickname(asked: Option<String>, store: &ConfigStore) -> String {
+    let setting = |key: &str| store.get(key).and_then(|v| v.as_str().map(str::to_string));
+    [asked, setting("user.nickname"), setting("user.name")]
+        .into_iter()
+        .flatten()
+        .find(|name| !name.trim().is_empty())
         .unwrap_or_else(|| "senpai".to_string())
 }
 
@@ -470,6 +476,19 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
 
         assert_eq!((east + 24 - west) % 24, 2, "east={east} west={west}");
+    }
+
+    /// "Pode me chamar de Bia" was stored and the lines she starts herself kept saying "senpai".
+    #[test]
+    fn the_name_asked_for_in_conversation_wins_over_the_settings_ones() {
+        let dir = std::env::temp_dir().join(format!("mika-awareness-nickname-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+        assert_eq!(choose_nickname(None, &store), "senpai");
+        store.set("user.name", serde_json::json!("Beatriz")).unwrap();
+        assert_eq!(choose_nickname(Some(" ".into()), &store), "Beatriz");
+        assert_eq!(choose_nickname(Some("Bia".into()), &store), "Bia");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// O ponto central desta rodada: `spawn_reaction` (usado por CADA braço do `match` que termina
