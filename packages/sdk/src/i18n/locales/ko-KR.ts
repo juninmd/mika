@@ -2026,6 +2026,8 @@ export const koKR: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': '이미 표시된 사실 필터링',
   'settings.memory.panel.factsEmptyFiltered': '다음이 들어간 사실이 없어요:',
   'settings.memory.panel.factsEmptyDefault': '아직 알게 된 사실이 없어요.',
+  'settings.memory.panel.factChanged': '이전: “{{fact}}” · {{date}}에 변경됨',
+  'settings.memory.panel.factDeleteRestores': '이 항목을 삭제하면 이전 내용이 돌아옵니다.',
   'settings.memory.panel.deleteFactAriaPrefix': '사실 삭제:',
   'settings.memory.panel.editFactAriaPrefix': '사실 편집:',
   'settings.memory.panel.editFactLabel': '사실 편집',

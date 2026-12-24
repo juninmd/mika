@@ -2038,6 +2038,8 @@ export const jaJP: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': '表示済みの事実をフィルタリング',
   'settings.memory.panel.factsEmptyFiltered': '一致する事実はありません：',
   'settings.memory.panel.factsEmptyDefault': 'まだ学習した事実はありません。',
+  'settings.memory.panel.factChanged': '以前：「{{fact}}」・{{date}}に変更',
+  'settings.memory.panel.factDeleteRestores': 'これを削除すると前の内容に戻ります。',
   'settings.memory.panel.deleteFactAriaPrefix': '事実を削除：',
   'settings.memory.panel.editFactAriaPrefix': '事実を編集：',
   'settings.memory.panel.editFactLabel': '事実を編集',

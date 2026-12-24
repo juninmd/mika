@@ -63,6 +63,7 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
     people,
     relationships,
     facts,
+    replaced,
     hasData,
   } = useMemoryConsole()
   const passenger = useConfigFlag(PASSENGER_PATH, false)
@@ -148,6 +149,7 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
 
             <MemoryReviewCard
               facts={reviewFacts}
+              replaced={replaced}
               onDelete={(id) => void deleteFact(id)}
               onUpdate={updateFact}
               onAccept={() => void onSave('memory.reviewedAt', Date.now())}
@@ -168,6 +170,7 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
 
             <FactsCard
               facts={facts}
+              replaced={replaced}
               filter={factFilter}
               onFilterChange={setFactFilter}
               newFact={newFactText}

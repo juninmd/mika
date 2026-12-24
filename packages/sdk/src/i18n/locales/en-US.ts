@@ -2067,6 +2067,8 @@ export const enUS: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': 'Filter the facts already shown',
   'settings.memory.panel.factsEmptyFiltered': 'No listed fact contains',
   'settings.memory.panel.factsEmptyDefault': 'No facts learned yet.',
+  'settings.memory.panel.factChanged': 'Before: “{{fact}}” · changed on {{date}}',
+  'settings.memory.panel.factDeleteRestores': 'Deleting this one brings the previous one back.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Delete fact:',
   'settings.memory.panel.editFactAriaPrefix': 'Edit fact:',
   'settings.memory.panel.editFactLabel': 'Edit fact',
