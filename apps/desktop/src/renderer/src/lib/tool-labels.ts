@@ -22,6 +22,22 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   voice: 'shell.toolLabel.voice',
   desktop: 'shell.toolLabel.desktop',
   reminder: 'shell.toolLabel.reminder',
+  web: 'shell.toolLabel.web',
+  code: 'shell.toolLabel.code',
+  computer: 'shell.toolLabel.computer',
+  pc_control: 'shell.toolLabel.pc_control',
+  routine: 'shell.toolLabel.routine',
+  skill: 'shell.toolLabel.skill',
+  speak: 'shell.toolLabel.speak',
+  delegate: 'shell.toolLabel.delegate',
+  needs: 'shell.toolLabel.needs',
+  habits: 'shell.toolLabel.habits',
+  app_update: 'shell.toolLabel.app_update',
+  export_data: 'shell.toolLabel.export_data',
+  list_memories: 'shell.toolLabel.list_memories',
+  calculator: 'shell.toolLabel.calculator',
+  dice: 'shell.toolLabel.dice',
+  unit_converter: 'shell.toolLabel.unit_converter',
 }
 
 /** Localized "what she is doing" line for a tool; an unmapped tool keeps its raw name. */
