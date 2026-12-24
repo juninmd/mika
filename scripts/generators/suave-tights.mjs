@@ -1,3 +1,6 @@
+import { smooth } from './haru-warp.mjs'
+import { outlineAround } from './vrm-fit.mjs'
+
 /** Tights over the whole leg: the body's bare thigh, and the sock below it, where the body has no mesh. */
 function tightsMaterial(gltf, skin) {
   const material = structuredClone(skin)
@@ -9,12 +12,37 @@ function tightsMaterial(gltf, skin) {
   return gltf.materials.push(material) - 1
 }
 
+/** The sock's elastic drew a ledge across the knee; as tights it slips under the thigh with no edge. */
+function blendKnee(socks, positions, data) {
+  for (const { primitives } of socks) {
+    const pieces = primitives.map((primitive) => data(primitive.attributes.POSITION))
+    const top = Math.max(...pieces.map((p) => p.reduce((high, v, i) => (i % 3 === 1 ? Math.max(high, v) : high), 0)))
+    const axis = { x: Math.sign(pieces[0][0]) * 0.077, z: 0 }
+    const leg = positions.filter((_, i) => positions[i - (i % 3)] * axis.x > 0)
+    const thigh = outlineAround(leg, axis, [top - 0.012, top + 0.006])
+    for (const p of pieces) {
+      for (let i = 0; i < p.length; i += 3) {
+        const [dx, dz] = [p[i] - axis.x, p[i + 2] - axis.z]
+        const radius = Math.hypot(dx, dz)
+        const excess = Math.max(0, radius - thigh(p[i], p[i + 2]) + 0.003) * smooth(p[i + 1], top - 0.07, top - 0.01)
+        p[i] -= (dx / radius) * excess
+        p[i + 2] -= (dz / radius) * excess
+      }
+    }
+  }
+}
+
 /** Moves the leg triangles below the skirt line to a primitive of their own. */
 export function addTights(gltf, data, attribute) {
   const { primitives } = gltf.meshes.find((mesh) => mesh.name === 'Body')
   const body = primitives.find((primitive) => gltf.materials[primitive.material].name === 'Body_00_SKIN')
   const positions = data(body.attributes.POSITION)
   const indices = data(body.indices)
+  blendKnee(
+    gltf.nodes.filter((node) => /KnitSock/.test(node.name)).map((node) => gltf.meshes[node.mesh]),
+    positions,
+    data,
+  )
   const Index = positions.length / 3 > 0xffff ? Uint32Array : Uint16Array
   const skinFaces = []
   const legFaces = []

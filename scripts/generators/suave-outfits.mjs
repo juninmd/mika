@@ -66,8 +66,11 @@ function hakamaWeights(joint, torso) {
     const waist = smooth(y, 0.95, 1.06)
     const free = 1 - smooth(y, 0.7, 0.9)
     const front = smooth(z, -0.08, 0.07)
-    const leg = free * (0.35 + 0.65 * front)
-    const knee = leg * front * 0.75 * (1 - smooth(y, 0.57, 0.7))
+    const shin = 1 - smooth(y, 0.48, 0.62)
+    // Sentada, o pano rodado com a coxa inteira armava uma tenda 9 cm acima dela e engolia as mãos.
+    const drape = 0.22 * smooth(front, 0.7, 1) * (1 - smooth(y, 0.68, 0.79)) * (1 - shin)
+    const leg = free * (0.35 + 0.65 * front - drape)
+    const knee = leg * front * 0.75 * shin
     const sway = free * 0.22 * (1 - front)
     const left = smooth(x, -0.11, 0.11)
     const part = Math.atan2(z, Math.abs(x)) < -0.75 ? 'Back' : 'Side'
