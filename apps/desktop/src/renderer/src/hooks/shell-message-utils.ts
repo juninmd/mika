@@ -27,3 +27,9 @@ export function appendAssistantMessage(prev: AppMessage[], response: { id?: stri
 export function isFailedTurn(response: { role?: string }): boolean {
   return response.role === 'system'
 }
+
+/** Who said how much. System notices (a failed turn) are nobody's line, so they count for neither side. */
+export function countBySpeaker(messages: readonly { role: string }[]): { user: number; mika: number } {
+  const said = (role: string) => messages.filter((message) => message.role === role).length
+  return { user: said('user'), mika: said('assistant') }
+}
