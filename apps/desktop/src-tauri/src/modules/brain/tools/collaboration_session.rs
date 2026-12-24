@@ -28,20 +28,14 @@
 //! já foi encontrada como bug real nesta migração ("abort tem que propagar", achado em revisão
 //! anterior) — reproduzir o buraco do TS aqui seria copiar um defeito conhecido, não paridade.
 //!
-//! **Emissão no EventBus e gravação em `chat.db`, ambas fechadas nesta rodada.** Cada turno
-//! (abertura inclusive) publica `EventKey::AssistantMessage` (`super::assistant_message::
-//! publish_debate_turn`, mesmo `[agente]: fala` do TS) e grava `user`/`assistant` no `chat.db`
-//! compartilhado (`super::collaboration_history::persist_debate_turn`) — mesma ordem do TS
-//! (`nextTurn`): emite ANTES do `waitPacing`, grava depois que a geração seguinte termina com
-//! sucesso. `chat_db_path` chega já resolvido pelo chamador (mesmo desenho de `content.rs`);
-//! `None` só pula a persistência (log, ver `collaboration_history.rs`), o resto segue igual.
-//!
-//! **Paridade exata, inclusive a lacuna do TS: o ÚLTIMO turno gerado nunca aparece no chat.** O
-//! laço emite a fala de `current_speaker` no TOPO da iteração — a que a iteração ANTERIOR acabou de
-//! gerar — antes de pedir a próxima. Ao atingir [`MAX_DEBATE_TURNS`], o laço para ANTES dessa
-//! emissão da última geração: ela foi gerada e GRAVADA (`persist_debate_turn` roda em todo `Ok`),
-//! mas nunca publicada. Mesmo comportamento de `nextTurn` no TS (o corte de teto acontece antes do
-//! `emit` da chamada recursiva seguinte) — reproduzido de propósito, não lacuna nova.
+//! **O que aparece é o que fica gravado.** Cada fala gerada é publicada na hora
+//! (`EventKey::AssistantMessage`, `super::assistant_message::publish_debate_turn`) e gravada no
+//! `chat.db` com o MESMO texto `[agente]: fala` (`super::collaboration_history`), sempre como
+//! `assistant`; só o tópico entra como `user`. O porte literal do TS gravava a fala anterior de novo
+//! como se fosse do usuário (o histórico dizia que ele tinha dito metade do debate, e o próximo
+//! turno de chat lia isso) e gerava uma última fala, no teto, que nunca chegava à tela.
+//! `chat_db_path` chega já resolvido pelo chamador (mesmo desenho de `content.rs`); `None` só pula a
+//! persistência (log, ver `collaboration_history.rs`), o resto segue igual.
 //!
 //! **Log: nomes de agente, tópico, contagem de turnos — nunca o texto gerado.** Mesma disciplina do
 //! TS (`this.logger.info(\`Starting debate between ${a} and ${b} on topic: ${topic}\`)`,
@@ -59,9 +53,10 @@ use tokio::sync::Notify;
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn::{self, NullObserver, TurnAbortHandle, TurnAbortSignal};
 
+use super::collaboration_history::persist_debate_line;
 use super::prompts;
 
-/// Mesmo teto de `CollaborationService` (`MAX_DEBATE_TURNS = 8`).
+/// Falas do debate, abertura inclusive. Nenhuma fala é gerada além das que aparecem.
 const MAX_DEBATE_TURNS: u32 = 8;
 /// Mesmo intervalo de `waitPacing(3000)`.
 const PACING_MS: u64 = 3000;
@@ -145,12 +140,52 @@ async fn wait_pacing(ms: u64, stop_notify: &Notify) {
     }
 }
 
-/// O laço inteiro: abertura + turnos alternados até o teto ou uma falha de geração. Iterativo (não
-/// recursivo como o `nextTurn` do TS) só para não precisar de `Box::pin` — o comportamento
-/// observável é o mesmo: teto de [`MAX_DEBATE_TURNS`], pausa cancelável entre turnos, guarda de
-/// sessão (`is_current`) antes e depois de cada geração. `registry: &'static Registry` explícito
-/// (não `registry()` lido por conta própria aqui dentro) — só `start` decide qual registry esta
-/// task usa, mesmo padrão de dependência explícita do resto do arquivo.
+/// Uma sessão viva: a guarda (`is_current`) e a pausa cancelável de que o laço depende.
+struct LiveDebate<'a> {
+    registry: &'a Registry,
+    id: u64,
+    stop_notify: &'a Notify,
+    pacing_ms: u64,
+}
+
+/// Alterna as falas até o teto, um `stop`/sessão nova ou uma falha de geração. `say` recebe
+/// (quem fala, fala); `generate` recebe (quem responde, a quem, a fala anterior).
+async fn alternate<G, F>(debate: LiveDebate<'_>, agents: (&str, &str), opening: String, mut say: impl FnMut(&str, &str), mut generate: G)
+where
+    G: FnMut(String, String, String) -> F,
+    F: std::future::Future<Output = Result<String, String>>,
+{
+    let (mut speaker, mut listener) = agents;
+    let mut line = opening;
+    for turns_taken in 1..=MAX_DEBATE_TURNS {
+        if !is_current(debate.registry, debate.id) {
+            return;
+        }
+        say(speaker, &line);
+        if turns_taken == MAX_DEBATE_TURNS {
+            break;
+        }
+        wait_pacing(debate.pacing_ms, debate.stop_notify).await;
+        if !is_current(debate.registry, debate.id) {
+            return;
+        }
+        log::debug!("collaboration: turno {speaker} -> {listener}");
+        line = match generate(listener.to_string(), speaker.to_string(), line).await {
+            Ok(text) => text,
+            Err(error) => {
+                log::warn!("collaboration: debate interrompido por falha na geração: {error}");
+                break;
+            }
+        };
+        std::mem::swap(&mut speaker, &mut listener);
+    }
+    clear_if_current(debate.registry, debate.id);
+}
+
+/// Abertura + [`alternate`]. `registry: &'static Registry` explícito (não `registry()` lido por
+/// conta própria aqui dentro) — só `start` decide qual registry esta task usa, mesmo padrão de
+/// dependência explícita do resto do arquivo.
+#[allow(clippy::too_many_arguments)]
 async fn run_debate(
     registry: &'static Registry,
     store: Arc<ConfigStore>,
@@ -163,15 +198,8 @@ async fn run_debate(
     stop_notify: Arc<Notify>,
 ) {
     let opening_directive = prompts::render(prompts::COLLABORATION_OPENING, &[("agentA", &agent_a), ("agentB", &agent_b), ("topic", &topic)]);
-
-    let mut last_message = match turn::run_turn_llm_raw(&store, Some(&opening_directive), &topic, signal.clone(), &NullObserver).await {
-        Ok(result) => {
-            // Porte de `startDebate`'s `generateRaw(topic, { systemPrompt: openingDirective,
-            // saveToHistory: true })` — o TS grava (user: topic, assistant: openingLine) assim que a
-            // abertura termina, antes mesmo do primeiro `nextTurn`.
-            super::collaboration_history::persist_debate_turn(&chat_db_path, &topic, &result.text);
-            result.text
-        }
+    let opening = match turn::run_turn_llm_raw(&store, Some(&opening_directive), &topic, signal.clone(), &NullObserver).await {
+        Ok(result) => result.text,
         Err(error) => {
             log::warn!("collaboration: debate nao comecou: {error}");
             clear_if_current(registry, id);
@@ -182,56 +210,23 @@ async fn run_debate(
         return;
     }
 
-    let mut current_speaker = agent_a.clone();
-    let mut turns_taken = 0u32;
-
-    loop {
-        if turns_taken >= MAX_DEBATE_TURNS {
-            log::info!("collaboration: debate encerrado no teto de turnos ({turns_taken}), tópico: {topic}");
-            clear_if_current(registry, id);
-            return;
+    persist_debate_line(&chat_db_path, "user", &topic);
+    let say = |speaker: &str, line: &str| {
+        let shown = format!("[{speaker}]: {line}");
+        super::assistant_message::publish_debate_turn(crate::events::bus(), &shown);
+        persist_debate_line(&chat_db_path, "assistant", &shown);
+    };
+    let generate = |speaker: String, listener: String, last: String| {
+        let directive = prompts::render(prompts::COLLABORATION_TURN, &[("speaker", &speaker), ("listener", &listener), ("topic", &topic)]);
+        let (store, signal) = (&store, signal.clone());
+        async move {
+            let result = turn::run_turn_llm_raw(store, Some(&directive), &last, signal, &NullObserver).await;
+            result.map(|turn| turn.text).map_err(|error| error.to_string())
         }
-        turns_taken += 1;
-
-        let other_speaker = if current_speaker == agent_a { agent_b.clone() } else { agent_a.clone() };
-        log::debug!("collaboration: turno {current_speaker} -> {other_speaker}");
-
-        // Porte de `nextTurn`'s `eventBusPort()?.emit(Events.ASSISTANT_MESSAGE, { content:
-        // \`[${currentAgent}]: ${lastMessage}\`, ... })` — emitido ANTES do `waitPacing`, mesma
-        // ordem do TS: é a fala que ACABOU de ser gerada (abertura ou turno anterior), não a que
-        // este laço está prestes a pedir.
-        super::assistant_message::publish_debate_turn(crate::events::bus(), &format!("[{current_speaker}]: {last_message}"));
-
-        wait_pacing(PACING_MS, &stop_notify).await;
-        if !is_current(registry, id) {
-            return;
-        }
-
-        let task_directive =
-            prompts::render(prompts::COLLABORATION_TURN, &[("speaker", &other_speaker), ("listener", &current_speaker), ("topic", &topic)]);
-
-        let input_for_turn = last_message.clone();
-        last_message = match turn::run_turn_llm_raw(&store, Some(&task_directive), &input_for_turn, signal.clone(), &NullObserver).await {
-            Ok(result) => {
-                // Porte de `generateRaw(lastMessage, { systemPrompt: taskDirective, saveToHistory:
-                // true })` — o TS grava (user: input do turno, assistant: resposta nova) a cada
-                // volta, com sucesso ou sem, independente do turno ainda virar `ASSISTANT_MESSAGE`
-                // (o último gerado antes do teto de turnos nunca chega a ser emitido — ver o
-                // cabeçalho do arquivo — mas ainda assim é gravado, igual ao TS).
-                super::collaboration_history::persist_debate_turn(&chat_db_path, &input_for_turn, &result.text);
-                result.text
-            }
-            Err(error) => {
-                log::warn!("collaboration: debate interrompido por falha na geração: {error}");
-                clear_if_current(registry, id);
-                return;
-            }
-        };
-        if !is_current(registry, id) {
-            return;
-        }
-        current_speaker = other_speaker;
-    }
+    };
+    let debate = LiveDebate { registry, id, stop_notify: &stop_notify, pacing_ms: PACING_MS };
+    alternate(debate, (&agent_a, &agent_b), opening, say, generate).await;
+    log::info!("collaboration: debate encerrado, tópico: {topic}");
 }
 
 #[cfg(test)]
@@ -284,6 +279,45 @@ mod tests {
         assert!(!is_current(&registry, id));
         // Chamar de novo sem sessão ativa não deveria panicar.
         stop_on(&registry);
+    }
+
+    fn live<'a>(registry: &'a Registry, id: u64, stop_notify: &'a Notify) -> LiveDebate<'a> {
+        LiveDebate { registry, id, stop_notify, pacing_ms: 0 }
+    }
+
+    /// The TypeScript port generated a ninth line that was saved but never shown: the debate ended
+    /// mid-argument and paid for a line nobody read.
+    #[tokio::test]
+    async fn every_generated_line_is_said_once_with_the_speakers_alternating() {
+        let registry = local_registry();
+        let (id, _signal, stop_notify) = begin(&registry);
+        let (mut said, mut generated) = (Vec::new(), 1);
+        let generate = |speaker: String, _listener: String, last: String| {
+            generated += 1;
+            std::future::ready(Ok(format!("{speaker} responde a ({})", last.len())))
+        };
+
+        alternate(live(&registry, id, &stop_notify), ("Mika", "Haru"), "abertura".into(), |who, line| said.push((who.to_string(), line.to_string())), generate).await;
+
+        assert_eq!(said.len(), MAX_DEBATE_TURNS as usize);
+        assert_eq!(generated, MAX_DEBATE_TURNS, "no line is generated beyond the ones shown");
+        assert_eq!(said[0], ("Mika".to_string(), "abertura".to_string()));
+        assert!(said[1].0 == "Haru" && said[1].1.starts_with("Haru responde"), "{:?}", said[1]);
+        assert_eq!(said[7].0, "Haru");
+        assert!(!is_current(&registry, id), "the slot is free when the debate ends");
+    }
+
+    #[tokio::test]
+    async fn a_stop_in_the_middle_says_nothing_more() {
+        let registry = local_registry();
+        let (id, _signal, stop_notify) = begin(&registry);
+        let mut said = 0;
+        let generate = |_: String, _: String, _: String| {
+            stop_on(&registry);
+            std::future::ready(Ok("tarde demais".to_string()))
+        };
+        alternate(live(&registry, id, &stop_notify), ("Mika", "Haru"), "abertura".into(), |_, _| said += 1, generate).await;
+        assert_eq!(said, 1);
     }
 
     #[test]

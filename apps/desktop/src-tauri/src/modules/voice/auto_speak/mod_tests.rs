@@ -1,6 +1,6 @@
 //! Casos de `mod.rs`, extraídos por causa do teto de 300 linhas do AGENTS.md.
 
-use super::assistant_message::{speech_request_text, was_already_spoken};
+use super::assistant_message::{handle_assistant_message, speech_request_text, was_already_spoken};
 use super::*;
 use crate::config::schemas;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
@@ -107,6 +107,29 @@ async fn thinking_stop_after_an_abort_never_speaks_the_leftover() {
     assert_eq!(turn.stream_buffer, sentence, "aborted: flush não deve nem tocar o buffer");
     let now = now_millis();
     assert!(!was_already_spoken(now, sentence, now));
+}
+
+/// "Bora, vou chamar os dois!" + a abertura do debate: descontada do que o turno já tinha dito, a
+/// primeira fala inteira sumia (o mesmo com o recap). E a frase que o turno ainda tinha no buffer
+/// não pode se perder por causa dela.
+#[tokio::test]
+async fn a_debate_line_during_a_chat_turn_is_spoken_whole_and_leaves_the_turn_alone() {
+    let _serial = GLOBAL_STATE_LOCK.lock().await;
+    let (store, _dir) = store();
+    let (tx, mut jobs) = tokio::sync::mpsc::unbounded_channel();
+    let generation = AtomicU64::new(0);
+    let mut turn = TurnState::new();
+    handle_stream_chunk(&mut turn, &store, &tx, &generation, "Bora, vou chamar os dois pro debate da abertura! E já");
+    let payload = serde_json::json!({ "content": "[Mika]: abertura do teste de debate que tem de tocar", "timestamp": now_millis() });
+    handle_assistant_message(&store, &tx, &generation, &payload);
+    handle_thinking_stop(&mut turn, &tx, &generation);
+
+    let mut spoken = Vec::new();
+    while let Ok(job) = jobs.try_recv() {
+        spoken.push(job.text);
+    }
+    assert!(spoken.iter().any(|text| text.contains("abertura do teste de debate que tem de tocar")), "{spoken:?}");
+    assert_eq!(spoken.last().map(String::as_str), Some("E já"), "{spoken:?}");
 }
 
 /// O gap central pedido pela coordenação: `voice::auto_speak` tinha seu próprio `SpeakGuard`,

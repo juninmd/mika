@@ -14,7 +14,7 @@
 //! existir, ver `events/keys.rs`):
 //! - Emissão no EventBus por turno (`super::assistant_message::publish_debate_turn`, mesmo
 //!   `[agente]: fala` do TS) — `modules::chat::spawn_assistant_message_bridge` encaminha à janela.
-//! - Gravação no `chat.db` compartilhado (`super::collaboration_history::persist_debate_turn`, via
+//! - Gravação no `chat.db` compartilhado (`super::collaboration_history::persist_debate_line`, via
 //!   `modules::chat::append_message` — o chokepoint de ESCRITA que essa rodada abriu, sem alargar o
 //!   campo privado `HistoryStore` de `ChatModule`). `chat_db_path` chega aqui do mesmo jeito que já
 //!   chega em `content.rs` (resolvido uma vez em `modules/mod.rs::register_config_bound_tools`).

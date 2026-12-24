@@ -96,7 +96,7 @@ pub(super) fn register_config_bound_tools(store: Arc<ConfigStore>, chat_db_path:
     registry.register(
         definition("collaboration", collaboration::DESCRIPTION, collaboration::schema()),
         // Mesmo `chat_db_path` de `content` (mesmo arquivo `chat.db`) — cada turno do debate grava
-        // ali via `collaboration_history::persist_debate_turn`; ver o cabeçalho de
+        // ali via `collaboration_history::persist_debate_line`; ver o cabeçalho de
         // `collaboration_session.rs`.
         Arc::new(collaboration::CollaborationHandler::new(store, chat_db_path)),
     );

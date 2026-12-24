@@ -108,25 +108,6 @@ impl TurnState {
 
         if super::speech_text::has_speakable_text(clean) { Some(clean.to_string()) } else { None }
     }
-
-    /// Porte de `AutoSpeakTurn.remainingToSpeak`: o que da mensagem final AINDA não foi dito pelo
-    /// stream. Diverge para o buffer pendente (ainda não cortado em frase) se o prefixo streamado
-    /// não bater com o texto final — mesma degradação do TS.
-    pub fn remaining_to_speak(&self, clean: &str) -> String {
-        if self.stream_aborted {
-            return String::new();
-        }
-        if self.stream_spoken.is_empty() {
-            return clean.to_string();
-        }
-
-        let final_norm = normalize_for_compare(clean);
-        if let Some(rest) = final_norm.strip_prefix(self.stream_spoken.as_str()) {
-            return rest.trim().to_string();
-        }
-
-        normalize_for_compare(&self.stream_buffer)
-    }
 }
 
 #[cfg(test)]
@@ -201,26 +182,6 @@ mod tests {
 
         assert!(turn.stream_aborted);
         assert!(turn.stream_buffer.is_empty());
-    }
-
-    #[test]
-    fn remaining_to_speak_is_empty_after_a_barge_in() {
-        let mut turn = TurnState::new();
-        turn.on_barge_in();
-        assert_eq!(turn.remaining_to_speak("Frase um. Frase dois."), "");
-    }
-
-    #[test]
-    fn remaining_to_speak_is_the_whole_text_when_nothing_streamed_yet() {
-        let turn = TurnState::new();
-        assert_eq!(turn.remaining_to_speak("resposta inteira"), "resposta inteira");
-    }
-
-    #[test]
-    fn remaining_to_speak_subtracts_the_streamed_prefix() {
-        let mut turn = TurnState::new();
-        turn.record_streamed_sentence("Frase um.");
-        assert_eq!(turn.remaining_to_speak("Frase um. Frase dois."), "Frase dois.");
     }
 
     #[test]
