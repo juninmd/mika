@@ -1322,6 +1322,7 @@ export const jaJP: TranslationDict = {
   'settings.user.panel.interestsTitle': '好みとレパートリー',
   'settings.user.panel.interestsDescription': '文化的な好みや趣味は、おすすめや会話をより自然にします。',
   'settings.user.panel.hobbiesLabel': '趣味',
+  'settings.user.panel.hobbiesPlaceholder': 'ゲーム、アニメ、コード...',
   'settings.user.panel.peopleTitle': '大切な人',
   'settings.user.panel.peopleDescription':
     '日付や境界線、好み、身近な人についての話し方を覚えておくための関係性の文脈。',
@@ -2038,6 +2039,8 @@ export const jaJP: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': '表示済みの事実をフィルタリング',
   'settings.memory.panel.factsEmptyFiltered': '一致する事実はありません：',
   'settings.memory.panel.factsEmptyDefault': 'まだ学習した事実はありません。',
+  'settings.memory.panel.factChanged': '以前：「{{fact}}」・{{date}}に変更',
+  'settings.memory.panel.factDeleteRestores': 'これを削除すると前の内容に戻ります。',
   'settings.memory.panel.deleteFactAriaPrefix': '事実を削除：',
   'settings.memory.panel.editFactAriaPrefix': '事実を編集：',
   'settings.memory.panel.editFactLabel': '事実を編集',
@@ -3246,8 +3249,11 @@ export const jaJP: TranslationDict = {
   'settings.provider.model.ready': 'モデル準備完了',
   'settings.scheduler.panel.loadingReminders': 'リマインダーを読み込み中…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'コーヒー休憩',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'コーヒーかお茶でひと休みしよう。',
   'settings.scheduler.panel.preset.drinkWater.label': '水を飲む',
+  'settings.scheduler.panel.preset.drinkWater.subject': 'コップ一杯の水を飲む時間だよ！',
   'settings.scheduler.panel.preset.stretch.label': 'ストレッチ',
+  'settings.scheduler.panel.preset.stretch.subject': '体を伸ばして目を休めよう。',
   'settings.scheduler.panel.remindersEmptyHint':
     '隣で新しいリマインダーを作成するか、下のクイック候補を選んでください：',
   'settings.skin.modelStation.originalLook': 'オリジナル',

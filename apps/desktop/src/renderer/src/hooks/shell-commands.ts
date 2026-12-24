@@ -4,6 +4,7 @@ import { escapeRegExp } from '@mika/sdk/utils/regex'
 import type { AppMessage, AppStatus } from '../components/app/app-shell.types'
 import { downloadBlobAs } from '../lib/download-blob'
 import { MATCH_EFFECT_IDS, type MatchEffectId } from '../lib/match-effect'
+import { countBySpeaker } from './shell-message-utils'
 
 export const MIN_TRANSCRIPT_CHARS = 2
 
@@ -185,13 +186,11 @@ export function handleSlashCommand({
   }
 
   if (lower === 'stats' || lower === 'estatisticas') {
-    const total = messages.length
-    const user = messages.filter((m) => m.role === 'user').length
-    const mikaCount = total - user
+    const { user, mika } = countBySpeaker(messages)
     const body = t('shell.commands.statsBody')
-      .replace('{{total}}', String(total))
+      .replace('{{total}}', String(user + mika))
       .replace('{{user}}', String(user))
-      .replace('{{mika}}', String(mikaCount))
+      .replace('{{mika}}', String(mika))
     addNotification('info', body, t('shell.commands.statsTitle'))
     setAppStatus('idle')
     return true

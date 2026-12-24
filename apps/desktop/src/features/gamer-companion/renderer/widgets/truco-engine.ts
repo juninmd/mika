@@ -334,6 +334,21 @@ function evaluateHandStrength(hand: TrucoCard[]): number {
   return hand.reduce((total, card) => total + cardStrength(card), 0)
 }
 
+/** A won trick is worth a strong card: with it, she only needs one more. */
+const WON_TRICK_STRENGTH = 3
+
+/**
+ * What Mika still has to win this hand: the cards she holds, the one she just put on the table and
+ * the tricks she is ahead. Counting only the hand, she ran from every truco called after her last
+ * card, whatever that card was.
+ */
+function mikaStrength(state: TrucoGameState): number {
+  const current = state.bazas[state.bazas.length - 1]
+  const onTable = current?.mikaCard && !current.mikaHidden && current.winner === undefined ? [current.mikaCard] : []
+  const ahead = state.bazas.reduce((sum, { winner }) => sum + (winner === 'mika' ? 1 : winner === 'user' ? -1 : 0), 0)
+  return evaluateHandStrength([...state.mikaHand, ...onTable]) + Math.max(0, ahead) * WON_TRICK_STRENGTH
+}
+
 function chooseMikaPlay(state: TrucoGameState): { card: TrucoCard; hidden: boolean } {
   const hand = state.mikaHand
   if (state.handMode === 'maoDeFerro' || hand.length === 1) {
@@ -422,7 +437,7 @@ export function respondToCall(state: TrucoGameState, responder: Player, response
 }
 
 function chooseMikaCallResponse(state: TrucoGameState, level: TrucoCallLevel): CallResponse {
-  const strength = evaluateHandStrength(state.mikaHand)
+  const strength = mikaStrength(state)
   if (level < 4 && strength >= MIKA_RAISE_THRESHOLD[level]) return 'raise'
   if (strength >= MIKA_ACCEPT_THRESHOLD[level]) return 'accept'
   return 'fold'
@@ -437,7 +452,7 @@ export function mikaRespondToCall(state: TrucoGameState): TrucoGameState {
 function shouldMikaCall(state: TrucoGameState): boolean {
   if (!canCallTruco(state, 'mika')) return false
   const nextLevel = (state.trucoLevel + 1) as TrucoCallLevel
-  return evaluateHandStrength(state.mikaHand) >= MIKA_CALL_THRESHOLD[nextLevel]
+  return mikaStrength(state) >= MIKA_CALL_THRESHOLD[nextLevel]
 }
 
 export function playMikaTurn(state: TrucoGameState): TrucoGameState {

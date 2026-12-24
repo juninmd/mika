@@ -1379,6 +1379,7 @@ export const deDE: TranslationDict = {
   'settings.user.panel.interestsDescription':
     'Kulturelle Vorlieben und Hobbys machen Empfehlungen und Gespräche natürlicher.',
   'settings.user.panel.hobbiesLabel': 'Hobbys',
+  'settings.user.panel.hobbiesPlaceholder': 'Spiele, Anime, Code...',
   'settings.user.panel.peopleTitle': 'Wichtige Personen',
   'settings.user.panel.peopleDescription':
     'Beziehungskontext, um Daten, Grenzen, Vorlieben und den Umgang beim Sprechen über dir nahestehende Personen zu merken.',
@@ -2122,6 +2123,8 @@ export const deDE: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': 'Die bereits angezeigten Fakten filtern',
   'settings.memory.panel.factsEmptyFiltered': 'Kein aufgelisteter Fakt enthält',
   'settings.memory.panel.factsEmptyDefault': 'Noch keine Fakten gelernt.',
+  'settings.memory.panel.factChanged': 'Vorher: „{{fact}}“ · geändert am {{date}}',
+  'settings.memory.panel.factDeleteRestores': 'Wenn du diesen löschst, kommt der vorherige zurück.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Fakt löschen:',
   'settings.memory.panel.editFactAriaPrefix': 'Fakt bearbeiten:',
   'settings.memory.panel.editFactLabel': 'Fakt bearbeiten',
@@ -3374,8 +3377,11 @@ export const deDE: TranslationDict = {
   'settings.provider.model.ready': 'Modell bereit',
   'settings.scheduler.panel.loadingReminders': 'Erinnerungen werden geladen…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'Kaffee & Pause',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'Kurze Pause für einen Kaffee oder Tee.',
   'settings.scheduler.panel.preset.drinkWater.label': 'Wasser trinken',
+  'settings.scheduler.panel.preset.drinkWater.subject': 'Zeit für ein Glas Wasser!',
   'settings.scheduler.panel.preset.stretch.label': 'Dehnen',
+  'settings.scheduler.panel.preset.stretch.subject': 'Pause zum Dehnen und Ausruhen der Augen.',
   'settings.scheduler.panel.remindersEmptyHint':
     'Lege daneben eine neue Erinnerung an oder wähle unten einen Schnellvorschlag:',
   'settings.skin.modelStation.originalLook': 'Original',

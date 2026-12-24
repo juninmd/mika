@@ -1392,6 +1392,7 @@ export const frFR: TranslationDict = {
   'settings.user.panel.interestsDescription':
     'Les préférences culturelles et les loisirs rendent les recommandations et les conversations plus naturelles.',
   'settings.user.panel.hobbiesLabel': 'Loisirs',
+  'settings.user.panel.hobbiesPlaceholder': 'jeux, anime, code...',
   'settings.user.panel.peopleTitle': 'Personnes importantes',
   'settings.user.panel.peopleDescription':
     'Contexte relationnel pour se souvenir des dates, limites, préférences et comment parler des personnes proches.',
@@ -2138,6 +2139,8 @@ export const frFR: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': 'Filtrer les faits déjà affichés',
   'settings.memory.panel.factsEmptyFiltered': 'Aucun fait listé ne contient',
   'settings.memory.panel.factsEmptyDefault': "Aucun fait appris pour l'instant.",
+  'settings.memory.panel.factChanged': 'Avant : « {{fact}} » · modifié le {{date}}',
+  'settings.memory.panel.factDeleteRestores': 'Supprimer celui-ci rétablit le précédent.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Supprimer le fait :',
   'settings.memory.panel.editFactAriaPrefix': 'Modifier le fait :',
   'settings.memory.panel.editFactLabel': 'Modifier le fait',
@@ -3380,8 +3383,11 @@ export const frFR: TranslationDict = {
   'settings.provider.model.ready': 'Modèle prêt',
   'settings.scheduler.panel.loadingReminders': 'Chargement des rappels…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'Café & Pause',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'Petite pause pour un café ou un thé.',
   'settings.scheduler.panel.preset.drinkWater.label': "Boire de l'eau",
+  'settings.scheduler.panel.preset.drinkWater.subject': 'C’est l’heure de boire un verre d’eau !',
   'settings.scheduler.panel.preset.stretch.label': 'Étirement',
+  'settings.scheduler.panel.preset.stretch.subject': 'Une pause pour s’étirer et reposer les yeux.',
   'settings.scheduler.panel.remindersEmptyHint':
     'Créez un nouveau rappel à côté ou choisissez une suggestion rapide ci-dessous :',
   'settings.skin.modelStation.originalLook': 'Original',

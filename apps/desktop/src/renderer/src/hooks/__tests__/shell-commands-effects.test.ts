@@ -204,6 +204,19 @@ describe('handleSlashCommand — textos saem do dicionário do locale', () => {
     expect(message).toMatch(/^3 .*1.*2$/)
   })
 
+  it('/stats does not count a failed-turn notice as something Mika said', () => {
+    const deps = {
+      ...base(),
+      messages: [
+        { role: 'user', content: 'a' },
+        { role: 'system', content: 'falhou' },
+        { role: 'assistant', content: 'b' },
+      ] as never,
+    }
+    handleSlashCommand({ ...deps, text: '/stats' })
+    expect(deps.addNotification.mock.calls[0]?.[1]).toMatch(/^2 .*1.*1$/)
+  })
+
   it('buildHelpText acompanha SLASH_COMMAND_DEFS (mesma lista do autocomplete)', () => {
     expect(buildHelpText()).toContain(`/export — ${t('shell.composer.commands.export')}`)
   })

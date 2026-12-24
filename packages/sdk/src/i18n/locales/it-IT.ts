@@ -1364,6 +1364,7 @@ export const itIT: TranslationDict = {
   'settings.user.panel.interestsDescription':
     'Le preferenze culturali e gli hobby rendono consigli e conversazioni più naturali.',
   'settings.user.panel.hobbiesLabel': 'Hobby',
+  'settings.user.panel.hobbiesPlaceholder': 'giochi, anime, codice...',
   'settings.user.panel.peopleTitle': 'Persone importanti',
   'settings.user.panel.peopleDescription':
     'Contesto relazionale per ricordare date, limiti, preferenze e come parlare delle persone vicine.',
@@ -2103,6 +2104,8 @@ export const itIT: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': 'Filtra i fatti già mostrati',
   'settings.memory.panel.factsEmptyFiltered': 'Nessun fatto elencato contiene',
   'settings.memory.panel.factsEmptyDefault': 'Ancora nessun fatto appreso.',
+  'settings.memory.panel.factChanged': 'Prima: “{{fact}}” · cambiato il {{date}}',
+  'settings.memory.panel.factDeleteRestores': 'Eliminando questo torna quello precedente.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Elimina fatto:',
   'settings.memory.panel.editFactAriaPrefix': 'Modifica fatto:',
   'settings.memory.panel.editFactLabel': 'Modifica fatto',
@@ -3336,8 +3339,11 @@ export const itIT: TranslationDict = {
   'settings.provider.model.ready': 'Modello pronto',
   'settings.scheduler.panel.loadingReminders': 'Caricamento promemoria…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'Caffè e Pausa',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'Pausa veloce per un caffè o un tè.',
   'settings.scheduler.panel.preset.drinkWater.label': 'Bere acqua',
+  'settings.scheduler.panel.preset.drinkWater.subject': 'È ora di bere un bicchiere d’acqua!',
   'settings.scheduler.panel.preset.stretch.label': 'Stretching',
+  'settings.scheduler.panel.preset.stretch.subject': 'Pausa per fare stretching e riposare gli occhi.',
   'settings.scheduler.panel.remindersEmptyHint':
     'Crea un nuovo promemoria a lato o scegli un suggerimento rapido qui sotto:',
   'settings.skin.modelStation.originalLook': 'Originale',

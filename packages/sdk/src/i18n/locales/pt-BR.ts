@@ -1351,6 +1351,7 @@ export const ptBR: TranslationDict = {
   'settings.user.panel.interestsDescription':
     'Preferências culturais e hobbies deixam recomendações e conversas mais naturais.',
   'settings.user.panel.hobbiesLabel': 'Hobbies',
+  'settings.user.panel.hobbiesPlaceholder': 'games, anime, código...',
   'settings.user.panel.peopleTitle': 'Pessoas importantes',
   'settings.user.panel.peopleDescription':
     'Contexto relacional para lembrar datas, limites, preferências e como falar sobre pessoas proximas.',
@@ -2083,6 +2084,8 @@ export const ptBR: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': 'Filtrar os fatos já exibidos',
   'settings.memory.panel.factsEmptyFiltered': 'Nenhum fato listado contém',
   'settings.memory.panel.factsEmptyDefault': 'Nenhum fato aprendido ainda.',
+  'settings.memory.panel.factChanged': 'Antes: “{{fact}}” · mudou em {{date}}',
+  'settings.memory.panel.factDeleteRestores': 'Apagar este traz o anterior de volta.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Apagar fato:',
   'settings.memory.panel.editFactAriaPrefix': 'Editar fato:',
   'settings.memory.panel.editFactLabel': 'Editar fato',
@@ -3309,8 +3312,11 @@ export const ptBR: TranslationDict = {
   'settings.provider.model.ready': 'Modelo pronto',
   'settings.scheduler.panel.loadingReminders': 'Carregando lembretes…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'Café & Pausa',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'Pausa rápida para um café ou chá.',
   'settings.scheduler.panel.preset.drinkWater.label': 'Beber água',
+  'settings.scheduler.panel.preset.drinkWater.subject': 'Hora de beber um copo d’água e hidratar!',
   'settings.scheduler.panel.preset.stretch.label': 'Alongamento',
+  'settings.scheduler.panel.preset.stretch.subject': 'Pausa para esticar o corpo e relaxar os olhos.',
   'settings.scheduler.panel.remindersEmptyHint': 'Crie um novo lembrete ao lado ou escolha uma sugestão rápida abaixo:',
   'settings.skin.modelStation.originalLook': 'Original',
   'settings.stt.provider.browser': 'Navegador (Web Speech)',
