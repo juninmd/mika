@@ -64,7 +64,8 @@ modelos importados mantêm a intenção do autor. Shine do cabelo (`vrm-shine.ts
 a mesma referência. A skin candidata **Mika Suave** (`mika-suave.vrm`, gerada de forma determinística
 de `mika.vrm` por `scripts/generators/generate-mika-suave-vrm.mjs`) é a exceção em estilo anime:
 cabelo azul curto, olhos maiores e banda cel autoral. Os materiais dela levam `extras.mikaCel` no
-glTF, e `tuneAnimeMaterials` não aplica o passe suave a material marcado. O modelo padrão continua
+glTF, e `tuneAnimeMaterials` não aplica o passe suave a material marcado. O traje **Haikara** dela é
+peça oculta (`Outfit_Haikara_*`) no mesmo arquivo, revelada por `#look=haikara`. O modelo padrão continua
 sendo a Mika Aurora. Os previews da Central de Modelos são renderizados do modelo real
 (`pnpm vrm:previews`) sorrindo e acenando — key art gerada nunca substitui captura do app.
 

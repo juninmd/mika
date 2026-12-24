@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { meshVisibleInLook, ORIGINAL_LOOK, SUAVE_OUTFITS } from '../vrm-look'
 
 /**
  * Contrato da Mika Suave, skin candidata gerada por `scripts/generators/generate-mika-suave-vrm.mjs`
@@ -26,7 +27,8 @@ interface Asset {
     extras?: { mikaCel?: boolean }
     extensions?: { VRMC_materials_mtoon?: { shadingToonyFactor?: number } }
   }[]
-  nodes: { name: string }[]
+  nodes: { name: string; mesh?: number; skin?: number; children?: number[] }[]
+  scenes: { nodes: number[] }[]
   skins: { joints: number[]; inverseBindMatrices: number }[]
   images: { name?: string; bufferView: number }[]
   extensions: {
@@ -133,5 +135,33 @@ describe('mika-suave.vrm — candidata remodelada', () => {
     expect(sizeOf('Suave_Hair_00')).toEqual([1024, 2048])
     expect(sizeOf('Suave_Face_00')).toEqual([2048, 2048])
     expect(sizeOf('Suave_EyeIris_00')).toEqual([2048, 1024])
+  })
+
+  it('traje haikara: cobre o corpo cortado sob a roupa, sem peça dupla nem vazar na Suave comum', () => {
+    const [look] = SUAVE_OUTFITS
+    const worn = asset.nodes.filter((node) => node.mesh !== undefined)
+    const shown = worn.filter((node) => meshVisibleInLook(node.name, look)).map((node) => node.name)
+    // A malha do corpo não existe sob a roupa: faltar tronco, manga ou saia abre um buraco na avatar.
+    for (const piece of ['Yoke', 'PanelLeft', 'PanelRight', 'SleeveLeft', 'SleeveRight', 'Obi', 'Hakama']) {
+      expect(shown).toContain(`Outfit_Haikara_${piece}`)
+    }
+    expect(shown.filter((name) => /Jacket|Shirt|Skirt|Gamepad|PixelHeart/.test(name))).toEqual([])
+    const plain = worn.filter((node) => meshVisibleInLook(node.name, ORIGINAL_LOOK)).map((node) => node.name)
+    expect(plain.filter((name) => name.startsWith('Outfit_'))).toEqual([])
+    expect(plain).toContain('Renewal_CroppedJacket')
+  })
+
+  it('traje haikara: toda peça está na cena, presa ao esqueleto com pesos normalizados', () => {
+    const reachable = new Set([...asset.scenes[0].nodes, ...asset.nodes.flatMap((node) => node.children ?? [])])
+    for (const [index, node] of asset.nodes.entries()) {
+      if (!node.name?.startsWith('Outfit_')) continue
+      expect(reachable.has(index), node.name).toBe(true)
+      expect(node.skin, node.name).toBe(0)
+      const { attributes } = asset.meshes[node.mesh ?? -1].primitives[0]
+      const weights = floats(asset.accessors[attributes.WEIGHTS_0])
+      for (let i = 0; i < weights.length; i += 4) {
+        expect(weights[i] + weights[i + 1] + weights[i + 2] + weights[i + 3], node.name).toBeCloseTo(1, 4)
+      }
+    }
   })
 })
