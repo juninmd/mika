@@ -17,10 +17,22 @@ static EMOTION_TAG_REGEX: LazyLock<Regex> = LazyLock::new(|| {
 static MULTI_SPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s{2,}").expect("padrão de espaço inválido"));
 static ALL_WHITESPACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\s+").expect("padrão de espaço inválido"));
 
+/// `[Discord](https://…)` tem a cara de `[laugh]`, mas é texto que a resposta quis dizer: sem isto a
+/// frase saía "entra no por aqui". O crate `regex` não tem lookahead, daí olhar o próximo caractere.
+fn strip_tags_but_keep_links(text: &str) -> String {
+    EMOTION_TAG_REGEX
+        .replace_all(text, |tag: &regex::Captures| {
+            let whole = tag.get(0).expect("grupo 0 sempre existe");
+            let is_link = whole.as_str().starts_with('[') && text[whole.end()..].starts_with('(');
+            if is_link { whole.as_str().to_string() } else { String::new() }
+        })
+        .to_string()
+}
+
 /// Único ponto onde texto vira fala; remove tags de emoção e blocos de raciocínio antes do TTS.
 pub fn strip_emotion_tags(text: &str) -> String {
     let without_reasoning = strip_reasoning_spans(text);
-    let without_tags = EMOTION_TAG_REGEX.replace_all(&without_reasoning, "");
+    let without_tags = strip_tags_but_keep_links(&without_reasoning);
     MULTI_SPACE.replace_all(&without_tags, " ").trim().to_string()
 }
 
@@ -55,6 +67,12 @@ mod tests {
     #[test]
     fn strips_hyphenated_action_tags() {
         assert_eq!(strip_emotion_tags("[THROW-TOMATO] De novo? <|six-seven|> kkk"), "De novo? kkk");
+    }
+
+    #[test]
+    fn a_one_word_link_keeps_its_label() {
+        let text = "entra no [Discord](https://discord.gg/x) por aqui [laugh]";
+        assert_eq!(strip_emotion_tags(text), "entra no [Discord](https://discord.gg/x) por aqui");
     }
 
     #[test]

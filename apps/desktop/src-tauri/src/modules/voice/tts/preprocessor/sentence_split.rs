@@ -1,6 +1,22 @@
 //! Porte de `splitIntoSentences` — separado de `preprocessor.rs` só por tamanho (AGENTS.md, teto de
 //! 300 linhas), mesma lógica pura de sempre. `SENTENCE_SPLIT_MIN_LENGTH` mirrors `constants.ts` (60).
 
+use regex::Regex;
+use std::sync::OnceLock;
+
+/// Faixas que `sanitize_text` só reconhece INTEIRAS: bloco de código (vira uma deixa falada), link e
+/// parênteses/colchetes (somem). Ela roda por trecho, então cortar no meio de uma delas fazia a Mika
+/// ler código e o resto de um parêntese em voz alta.
+fn whole_spans(text: &str) -> Vec<(usize, usize)> {
+    static SPAN: OnceLock<Regex> = OnceLock::new();
+    let span = SPAN.get_or_init(|| Regex::new(r"(?s)```.*?```|\([^()]*\)|\[[^\[\]]*\]").expect("padrão de faixa inteira inválido"));
+    span.find_iter(text).map(|m| (m.start(), m.end())).collect()
+}
+
+fn inside_whole_span(spans: &[(usize, usize)], at: usize) -> bool {
+    spans.iter().any(|&(start, end)| at > start && at < end)
+}
+
 /// Mesmo espírito de `voice::auto_speak::stream_sentences::ABBREVIATIONS` (duplicada de propósito:
 /// os dois cortadores de frase moram em módulos que não se importam um do outro — mesmo precedente
 /// aceito no repo para uma leitura pequena atravessar um limite de módulo, ver o cabeçalho de
@@ -31,12 +47,17 @@ fn ends_in_abbreviation(text: &str, dot_index: usize) -> bool {
 /// espaço nenhum entre os dígitos).
 fn split_after_terminal_punctuation(text: &str) -> Vec<&str> {
     let bytes: Vec<(usize, char)> = text.char_indices().collect();
+    let spans = whole_spans(text);
     let mut parts = Vec::new();
     let mut start = 0;
     let mut i = 0;
 
     while i < bytes.len() {
         let (byte_idx, c) = bytes[i];
+        if inside_whole_span(&spans, byte_idx) {
+            i += 1;
+            continue;
+        }
         let next_is_whitespace = bytes.get(i + 1).is_some_and(|&(_, next)| next.is_whitespace());
         if matches!(c, '。' | '！' | '？') {
             // CJK não tem espaço depois do ponto; os fechadores (」』）) ficam na mesma frase.
@@ -111,8 +132,9 @@ pub fn split_first_clause(sentence: &str) -> Vec<String> {
     if sentence.chars().count() <= FIRST_CLAUSE_SPLIT_FROM {
         return vec![sentence.to_string()];
     }
+    let spans = whole_spans(sentence);
     let cut = sentence.char_indices().zip(sentence.chars().skip(1)).enumerate().find_map(|(n, ((i, c), next))| {
-        let is_pause = matches!(c, ',' | ';' | ':') && next.is_whitespace() && n + 1 >= CLAUSE_MIN_CHARS;
+        let is_pause = matches!(c, ',' | ';' | ':') && next.is_whitespace() && n + 1 >= CLAUSE_MIN_CHARS && !inside_whole_span(&spans, i);
         (is_pause && sentence[i + 1..].trim_start().chars().count() >= CLAUSE_MIN_CHARS).then_some(i + 1)
     });
     match cut {
@@ -162,6 +184,22 @@ mod tests {
         assert_eq!(split_into_sentences("こんにちは。元気ですか？はい！"), vec!["こんにちは。", "元気ですか？", "はい！"]);
         assert_eq!(split_into_sentences("你好。今天天气很好！"), vec!["你好。", "今天天气很好！"]);
         assert_eq!(split_into_sentences("彼は「行こう。」と言った。"), vec!["彼は「行こう。」", "と言った。"]);
+    }
+
+    /// `sanitize_text` roda por trecho e só troca a cerca INTEIRA pela deixa: cortada no `; ` ou no
+    /// `. ` de dentro, a Mika lia o código em voz alta.
+    #[test]
+    fn a_code_block_stays_whole_so_it_is_never_read_aloud() {
+        let code = "Usa assim: ```js\nconst nome = 'Ana'; // pega o nome. Depois mostra\nconsole.log(nome);\n``` e roda.";
+        for part in split_into_sentences(code).iter().flat_map(|s| split_first_clause(s)) {
+            assert_eq!(part.matches("```").count() % 2, 0, "cerca cortada no meio: {part:?}");
+        }
+    }
+
+    #[test]
+    fn a_parenthesis_stays_whole_so_its_tail_is_never_read_aloud() {
+        let out = split_into_sentences("Abri o mapa (é o da fase 2. Tem dois chefes) pra você. Quer ver?");
+        assert_eq!(out, vec!["Abri o mapa (é o da fase 2. Tem dois chefes) pra você.", "Quer ver?"]);
     }
 
     #[test]
