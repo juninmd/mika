@@ -24,10 +24,10 @@ const bundle = await build({
   stdin: {
     contents: `
       import { VrmAvatar } from './apps/desktop/src/renderer/src/components/avatar/vrm-adapter';
-      import { HARU_OUTFITS, VRM_LOOKS, parseVrmModelPath, vrmModelPath } from './apps/desktop/src/renderer/src/components/avatar/vrm-look';
+      import { VRM_OUTFITS, VRM_LOOKS, parseVrmModelPath, vrmModelPath } from './apps/desktop/src/renderer/src/components/avatar/vrm-look';
       import { mountShowcaseStage } from './apps/desktop/src/renderer/src/components/avatar/vrm-showcase';
       import { frameShowcase } from './apps/desktop/src/renderer/src/components/avatar/vrm-showcase-framing';
-      window.looks = [...VRM_LOOKS, ...HARU_OUTFITS].map((look) => look.id);
+      window.looks = [...VRM_LOOKS, ...VRM_OUTFITS].map((look) => look.id);
       window.renderLook = async (id) => {
         globalThis.__reseed();
         document.querySelector('canvas')?.remove();

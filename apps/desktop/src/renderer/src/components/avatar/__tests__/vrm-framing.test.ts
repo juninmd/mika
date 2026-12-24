@@ -45,4 +45,22 @@ describe('fitCamera', () => {
     const spanY = Math.max(...corners.map((c) => c.y)) - Math.min(...corners.map((c) => c.y))
     expect(Math.max(spanX, spanY)).toBeGreaterThan(1.5)
   })
+
+  it('ignora peça de traje escondida: o laço do Haikara não afasta a câmera da Suave comum', () => {
+    const plain = new THREE.PerspectiveCamera(28, 1, 0.1, 20)
+    fitCamera(plain, 400, 640, fakeVrm(0.6, 1.6))
+
+    const vrm = fakeVrm(0.6, 1.6)
+    const bow = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3))
+    bow.position.y = 1.8
+    bow.visible = false
+    vrm.scene.add(bow)
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20)
+    fitCamera(camera, 400, 640, vrm)
+    expect(camera.position.toArray()).toEqual(plain.position.toArray())
+
+    bow.visible = true
+    fitCamera(camera, 400, 640, vrm)
+    expect(camera.position.z).toBeGreaterThan(plain.position.z)
+  })
 })

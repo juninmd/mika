@@ -167,8 +167,8 @@ export interface VrmLook {
   tints: Array<{ material: RegExp; color: string; shade?: string; flat?: boolean }>
   // Skin com arquivo próprio ao lado do mika.vrm (modelo redesenhado, sem tinta por cima).
   file?: string
-  // Outfits authored inside haru.vrm: `show` reveals their hidden `Outfit_*` meshes, `hide` drops
-  // the blazer pieces the outfit replaces.
+  // Outfits authored inside `file`: `show` reveals their hidden `Outfit_*` meshes, `hide` drops
+  // the pieces of the base clothes the outfit replaces.
   show?: RegExp
   hide?: RegExp
 }
@@ -206,18 +206,33 @@ export const HARU_OUTFITS: readonly VrmLook[] = [
   {
     id: 'maid',
     name: 'Maid',
+    file: 'haru.vrm',
     tints: [tint(HARU_BLAZER, '#2b2735', '#121019'), tint(HARU_PIPING, '#fbfaff', '#c4c3d6')],
     show: /^Outfit_Maid_/,
     hide: /^Haru_(Lapel|Pocket|Button|CenterSeam|Shirt|Scarf|Skirt|Seam|Tights)/,
   },
 ]
 
+const SUAVE_BOOT = /^(Renewal_-?1_Sock|Shoes_|Aurora_Sole)/
+
+export const SUAVE_OUTFITS: readonly VrmLook[] = [
+  {
+    id: 'haikara',
+    name: 'Suave Haikara',
+    file: 'mika-suave.vrm',
+    tints: [tint(SUAVE_BOOT, '#4b2a2c', '#26131c')],
+    show: /^Outfit_Haikara_/,
+    hide: /^(Renewal_(CroppedJacket|FittedShirt|Gamepad|PixelHeart|PleatedSkirt)|Aurora_SneakerSignal)/,
+  },
+]
+
+/** Every outfit hidden inside a skin file, whichever skin owns it. */
+export const VRM_OUTFITS: readonly VrmLook[] = [...HARU_OUTFITS, ...SUAVE_OUTFITS]
+
 export const ORIGINAL_LOOK = VRM_LOOKS[0] as VrmLook
 export function lookById(id: string | undefined): VrmLook {
-  return [...VRM_LOOKS, ...HARU_OUTFITS].find((look) => look.id === id) ?? ORIGINAL_LOOK
+  return [...VRM_LOOKS, ...VRM_OUTFITS].find((look) => look.id === id) ?? ORIGINAL_LOOK
 }
-
-const isOutfit = (lookId: string) => HARU_OUTFITS.some((look) => look.id === lookId)
 
 export function meshVisibleInLook(meshName: string, look: VrmLook): boolean {
   if (/^Outfit_/.test(meshName)) return look.show?.test(meshName) ?? false
@@ -237,7 +252,8 @@ export function parseVrmModelPath(path: string): { url: string; look: VrmLook } 
 export function vrmModelPath(url: string, lookId: string): string {
   const file = VRM_LOOKS.find((look) => look.id === lookId)?.file
   if (file && url.endsWith('vrm/mika/mika.vrm')) return url.replace(/mika\.vrm$/, file)
-  if (isOutfit(lookId)) return `${url.replace(/mika\.vrm$/, 'haru.vrm')}#look=${lookId}`
+  const outfit = VRM_OUTFITS.find((look) => look.id === lookId)
+  if (outfit?.file) return `${url.replace(/mika\.vrm$/, outfit.file)}#look=${lookId}`
   return lookId === ORIGINAL_LOOK.id ? url : `${url}#look=${lookId}`
 }
 
