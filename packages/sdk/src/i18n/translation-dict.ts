@@ -3397,6 +3397,15 @@ export type TranslationDict = {
   'shell.voice.offlineBlocksBrowserStt': string
   'shell.voice.browserSttUnavailable': string
   'shell.voice.unsupported': string
+  'shell.quickCommand.title': string
+  'shell.quickCommand.volumeUp': string
+  'shell.quickCommand.volumeDown': string
+  'shell.quickCommand.volumeMute': string
+  'shell.quickCommand.playPause': string
+  'shell.quickCommand.nextTrack': string
+  'shell.quickCommand.previousTrack': string
+  'shell.quickCommand.reminder': string
+  'shell.quickCommand.timer': string
   'settings.gamerCompanion.widget.miniGame.loadFailed': string
   'settings.gamerCompanion.widget.miniGame.timeout': string
   'settings.gamerCompanion.widget.miniGame.iframeTitle': string
