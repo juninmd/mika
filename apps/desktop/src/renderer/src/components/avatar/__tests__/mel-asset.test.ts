@@ -153,13 +153,20 @@ describe('artefato Mika Mel VRM distribuído', () => {
     expect(bytes.length).toBeLessThan(64 * 1024 * 1024)
     for (const view of asset.bufferViews) expect(view.byteOffset + view.byteLength).toBeLessThanOrEqual(binary.length)
     expect(asset.images.map((image) => image.name)).toEqual(
-      expect.arrayContaining(['Haru_EyeIris_00', 'Haru_Hair_00', 'Haru_Body_00', 'Haru_WovenCloth', 'Haru_Knit']),
+      expect.arrayContaining([
+        'Haru_EyeIris_00',
+        'Haru_Hair_00',
+        'Haru_Body_00',
+        'Haru_WovenCloth',
+        'Haru_Knit',
+        'Haru_Embroidery',
+      ]),
     )
   })
 
   it('mantém autoria, permissão de redistribuição e morphs faciais do modelo base', () => {
     const vrm = asset.extensions.VRMC_vrm
-    expect(vrm.meta.version).toBe('6.0.0')
+    expect(vrm.meta.version).toBe('7.0.0')
     expect(vrm.meta.authors).toContain('pixiv Inc.')
     expect(vrm.meta.modification).toBe('allowModificationRedistribution')
     for (const expression of ['happy', 'sad', 'blink', 'blinkLeft', 'aa', 'ih', 'ou', 'ee', 'oh']) {
@@ -214,7 +221,7 @@ describe('artefato Mika Mel VRM distribuído', () => {
     const springs = asset.extensions.VRMC_springBone.springs.filter((spring) => spring.name.startsWith('Haru_'))
     const count = (prefix: string) => springs.filter((spring) => spring.name.startsWith(prefix)).length
     expect([count('Haru_Tail'), count('Haru_Lock'), count('Haru_Ribbon')]).toEqual([1, 2, 2])
-    expect([count('Haru_Skirt'), count('Haru_Fringe')]).toEqual([12, 3])
+    expect([count('Haru_Skirt'), count('Haru_Fringe')]).toEqual([20, 3])
     const seen = new Set<number>()
     for (const spring of springs) {
       expectSpringColliderGroupsValid(spring)

@@ -107,7 +107,30 @@ export function addCardigan({ T, add, m, torsoMix, skirtWeights, bonePosition })
       m.rib,
     )
   }
+  sprigs({ T, add, m, weights })
   sleeves({ T, add, m, bonePosition })
+}
+
+/** Small felt blossoms sewn above each pocket. */
+function sprigs({ T, add, m, weights }) {
+  for (const [u, y, size] of [
+    [0.085, 0.905, 0.0105],
+    [0.12, 0.92, 0.0075],
+    [0.915, 0.905, 0.0105],
+    [0.88, 0.92, 0.0075],
+  ]) {
+    const at = new T.Vector3(...cardiganPoint(u, y, 0.0115))
+    const out = new T.Vector3(...cardiganPoint(u, y, 0.03)).sub(at).normalize()
+    const turn = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), out)
+    const sew = (geometry, mat) =>
+      add('Haru_CardiganSprig', geometry.applyQuaternion(turn).translate(...at), mat, 'chest', weights)
+    for (let k = 0; k < 5; k++) {
+      const turnAt = (k / 5) * Math.PI * 2
+      const petal = new T.SphereGeometry(size * 0.55, 14, 8).scale(1, 1, 0.35)
+      sew(petal.translate(Math.cos(turnAt) * size * 0.7, Math.sin(turnAt) * size * 0.7, 0), m.bow)
+    }
+    sew(new T.SphereGeometry(size * 0.35, 12, 8).scale(1, 1, 0.6).translate(0, 0, size * 0.2), m.pearl)
+  }
 }
 
 function sleeves({ T, add, m, bonePosition }) {
