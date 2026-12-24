@@ -1,4 +1,5 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
+import { foldForSearch } from '@mika/sdk-ui'
 import { builtInTabEntries } from './built-in-tab-labels'
 
 export type PaletteItem = {
@@ -43,9 +44,10 @@ export function buildItems(
   return items
 }
 
-export function rank(item: PaletteItem, query: string): number {
-  const id = item.id.toLowerCase()
-  const label = item.label.toLowerCase()
+export function rank(item: PaletteItem, search: string): number {
+  const query = foldForSearch(search)
+  const id = foldForSearch(item.id)
+  const label = foldForSearch(item.label)
   const isTab = !id.includes(':')
   if (isTab && (id === query || label === query)) return 0
   if (isTab && (id.startsWith(query) || label.startsWith(query))) return 1

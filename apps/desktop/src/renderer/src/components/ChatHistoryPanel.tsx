@@ -1,3 +1,4 @@
+import { matchesSearch, searchPattern } from '@mika/sdk-ui'
 import { ConfirmButton } from '@mika/sdk-ui/settings'
 import { Trash2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
@@ -56,17 +57,11 @@ export function ChatHistoryPanel({
   const deferredSearch = useDeferredValue(search)
   const filtered = useMemo(() => {
     if (!deferredSearch.trim()) return history
-    const q = deferredSearch.trim().toLowerCase()
-    return history.filter((m) => m.content.toLowerCase().includes(q))
+    return history.filter((m) => matchesSearch(deferredSearch, m.content))
   }, [history, deferredSearch])
 
   // `highlightText` recebe a régua de recorte; sem ela o painel filtra mas nunca marca o trecho.
-  // Grupo de captura para o `split` preservar o casamento, e escape para o texto virar literal.
-  const highlightRegex = useMemo(() => {
-    const q = deferredSearch.trim()
-    if (!q) return null
-    return new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi')
-  }, [deferredSearch])
+  const highlightRegex = useMemo(() => searchPattern(deferredSearch), [deferredSearch])
 
   const said = useMemo(() => countBySpeaker(history), [history])
 
