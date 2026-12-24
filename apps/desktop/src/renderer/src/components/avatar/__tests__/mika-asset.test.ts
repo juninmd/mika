@@ -16,7 +16,6 @@ interface Gltf {
   nodes: unknown[]
   meshes: unknown[]
   skins: unknown[]
-  accessors: unknown[]
   materials: {
     name: string
     pbrMetallicRoughness: { baseColorTexture?: { index: number }; baseColorFactor?: number[] }
@@ -124,7 +123,7 @@ describe('mika.vrm — o que o redesenho não pode quebrar', () => {
     expect(Object.keys(gltf.extensions.VRMC_vrm.humanoid.humanBones)).toHaveLength(54)
     expect(Object.keys(gltf.extensions.VRMC_vrm.expressions.preset)).toHaveLength(18)
     expect(gltf.extensions.VRMC_springBone.springs).toHaveLength(22)
-    expect([gltf.nodes.length, gltf.meshes.length, gltf.skins.length, gltf.accessors.length]).toEqual([188, 20, 1, 995])
+    expect([gltf.nodes.length, gltf.meshes.length, gltf.skins.length]).toEqual([188, 20, 1])
     expect(gltf.materials).toHaveLength(28)
   })
 })

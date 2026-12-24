@@ -103,6 +103,10 @@ export async function loadVrmGltf(url: string): Promise<{ gltf: GLTF; vrm: VRM }
   VRMUtils.removeUnnecessaryVertices(gltf.scene)
   VRMUtils.combineSkeletons(gltf.scene)
   VRMUtils.rotateVRM0(vrm)
+  // three culls a skinned mesh by the bounds of its first pose: when she sat down, legs and shoes vanished.
+  vrm.scene.traverse((object) => {
+    object.frustumCulled = false
+  })
   return { gltf, vrm }
 }
 

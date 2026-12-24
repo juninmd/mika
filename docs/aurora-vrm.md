@@ -19,6 +19,20 @@ O arquivo foi promovido sem regeneração. A base anterior ficou preservada em
 O gerador da Haru lê essa base, para que futuras regenerações não dependam do design oficial.
 Créditos e termos da base estão em `LICENSE-ASSETS.md` e `THIRD-PARTY-NOTICES.md`.
 
+## Reparo de roupa e acessórios (2026-12-24)
+
+`scripts/avatar/repair-mika.mjs` corrige o modelo entregue sem mexer no desenho: a saia passa a seguir
+as coxas (antes era presa só ao quadril e as pernas a atravessavam), o cós cobre a barra da camisa, a
+presilha encosta no cabelo, e meia, tênis e brincos deixam de furar. Ele também descarta dados órfãos do
+arquivo, que cai de 15,9 MB para 12,2 MB. A entrada é sempre o arquivo anterior ao reparo:
+
+```bash
+git show f084079:apps/desktop/src/renderer/public/vrm/mika/mika.vrm > antes.vrm
+node scripts/avatar/repair-mika.mjs antes.vrm apps/desktop/src/renderer/public/vrm/mika/mika.vrm
+```
+
+Depois, regenere a Mika Suave, que deriva deste arquivo (ver `SUAVE.md`).
+
 ## Integração no runtime
 
 A roupa oficial é Arcade Varsity. A pose `peace` e a nova pose `22` usam as rotações de braço
