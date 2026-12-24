@@ -1,6 +1,6 @@
 /**
  * Anime outfits authored as extra meshes inside mika-mel.vrm, hidden unless a VRM look reveals its own
- * `Outfit_<Look>_*` pieces (see HARU_OUTFITS in vrm-look.ts). Torso and sleeves stay Haru's: the
+ * `Outfit_<Look>_*` pieces (see HARU_OUTFITS in vrm-look.ts). Torso and legwear stay Haru's: the
  * body mesh under them was cut away, so each outfit retints them instead of replacing them.
  */
 import { curvedPanel, garmentFront, torsoSection } from './haru-garments.mjs'
@@ -31,7 +31,7 @@ export function addOutfits({ T, add, material, clothMap, skirtWeights, hair }) {
 }
 
 function maid({ T, add, m, skirtWeights, head }) {
-  const skirt = { length: 0.32, flare: 0.06, depth: 0.014 }
+  const skirt = { length: 0.5, flare: 0.04, depth: 0.014 }
   add('Outfit_Maid_Skirt', flaredSkirt(T, skirt), m.black, 'hips', skirtWeights)
   add('Outfit_Maid_Petticoat', petticoat(T, skirt, 0.024), m.white, 'hips', skirtWeights)
   add('Outfit_Maid_Apron', apron(T, skirt), m.white, 'hips', skirtWeights)

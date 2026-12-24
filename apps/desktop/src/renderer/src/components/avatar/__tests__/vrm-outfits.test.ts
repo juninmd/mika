@@ -33,17 +33,17 @@ describe('trajes da Mika Mel', () => {
     expect(meshVisibleInLook('Haru_CardiganSleeve', look)).toBe(true)
   })
 
-  it('cada traje mostra só as próprias peças e troca saia, cardigã e meias pelos dele', () => {
+  it('cada traje mostra só as próprias peças e troca saia e cardigã pelos dele', () => {
     for (const id of outfitIds) {
       const look = byId(id)
       if (!look) throw new Error(id)
       const own = `Outfit_${id[0]?.toUpperCase()}${id.slice(1)}_Skirt`
       expect(meshVisibleInLook(own, look), own).toBe(true)
       expect(meshVisibleInLook('Outfit_Other_Skirt', look), `${id}: peça de outro traje`).toBe(false)
-      expect(meshVisibleInLook('Haru_Skirt', look), `${id}: saia florida`).toBe(false)
-      expect(meshVisibleInLook('Haru_Petticoat', look), `${id}: anágua`).toBe(false)
+      expect(meshVisibleInLook('Haru_Skirt', look), `${id}: saia do dia a dia`).toBe(false)
       expect(meshVisibleInLook('Haru_CardiganSleeve', look), `${id}: cardigã`).toBe(false)
-      expect(meshVisibleInLook('Haru_Sock', look), `${id}: meia de tricô`).toBe(false)
+      // Shared by every look: hiding the tights would leave the skirt with no legs under it.
+      expect(meshVisibleInLook('Haru_Stockings', look), `${id}: meia-calça`).toBe(true)
       // The blouse carries the chest the body mesh no longer has: never hidden.
       expect(meshVisibleInLook('Haru_Blouse', look), `${id}: tronco`).toBe(true)
       expect(tintFor('Haru_Blouse', look), `${id}: cor do tronco`).not.toBeNull()

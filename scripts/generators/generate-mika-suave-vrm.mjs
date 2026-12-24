@@ -18,6 +18,7 @@ import { gauss, smooth, warpNormal } from './haru-warp.mjs'
 import { bobAxis, polar, restyleHair } from './suave-hair.mjs'
 import { addHaikara } from './suave-outfits.mjs'
 import { bodyNormalPng, facePng, hairPng, irisPng, knitPng, shineMatcapPng } from './suave-textures.mjs'
+import { addTights } from './suave-tights.mjs'
 
 const require = createRequire(new URL('../../apps/desktop/package.json', import.meta.url))
 const T = require('three')
@@ -121,25 +122,26 @@ const HEAD = [0, 1.46, 0]
 const EYE_Y = 1.444
 const EYE_X = 0.043
 
+/** Never above Mika Aurora's head size: she is an adult, and a bigger head on the same body read younger. */
 function headScale([x, y, z], amount = 1) {
   return [
-    HEAD[0] + (x - HEAD[0]) * (1 + 0.035 * amount),
-    HEAD[1] + (y - HEAD[1]) * (1 + 0.02 * amount),
-    HEAD[2] + (z - HEAD[2]) * (1 + 0.03 * amount),
+    HEAD[0] + (x - HEAD[0]) * (1 - 0.02 * amount),
+    HEAD[1] + (y - HEAD[1]) * (1 - 0.02 * amount),
+    HEAD[2] + (z - HEAD[2]) * (1 - 0.02 * amount),
   ]
 }
 
 function facePoint(point) {
   let [x, y, z] = eyeField(point)
   const front = smooth(z, 0.0, 0.05)
-  // Bochechas redondas: empurra para fora e para frente na altura da maçã do rosto.
+  // Maçã do rosto discreta: bochecha cheia rejuvenescia o rosto.
   const cheek = gauss(Math.abs(x), 0.052, 0.032) * gauss(y, 1.408, 0.038) * front
-  x += Math.sign(x) * 0.0075 * cheek
-  z += 0.0045 * cheek
-  // Mandíbula mais estreita e queixo curto/redondo, como na key art.
+  x += Math.sign(x) * 0.002 * cheek
+  z += 0.0015 * cheek
+  // Mandíbula mais estreita e queixo alongado, de rosto adulto.
   const jaw = gauss(y, 1.378, 0.03) * front
   x *= 1 - jaw * 0.06
-  y += 0.007 * gauss(y, 1.358, 0.024) * front * (1 - smooth(Math.abs(x), 0.02, 0.06))
+  y -= 0.005 * gauss(y, 1.358, 0.024) * front * (1 - smooth(Math.abs(x), 0.02, 0.06))
   // Testa macia: leve avanço no centro, sem quina de sobrancelha.
   z += 0.0025 * gauss(x, 0, 0.05) * gauss(y, 1.5, 0.05) * front
   return headScale([x, y, z])
@@ -149,7 +151,7 @@ function facePoint(point) {
 function eyeField([x, y, z]) {
   const cx = Math.sign(x || 1) * EYE_X
   const near = 1 - smooth(Math.hypot((x - cx) / 1.15, y - EYE_Y), 0.022, 0.042)
-  return [cx + (x - cx) * (1 + 0.14 * near), EYE_Y + (y - EYE_Y) * (1 + 0.34 * near), z]
+  return [cx + (x - cx) * (1 + 0.12 * near), EYE_Y + (y - EYE_Y) * (1 + 0.16 * near), z]
 }
 const eyePoint = (p) => {
   const [x, y, z] = eyeField(p)
@@ -315,6 +317,9 @@ for (const mesh of gltf.meshes) {
     if (warp) warpPrimitive(primitive, warp)
   }
 }
+
+// Meia-calça no lugar da meia escolar.
+addTights(gltf, data, attribute)
 
 // Subdivisão curva onde a silhueta aparece: rosto, boca e cabelo (a roupa já nasceu subdividida).
 for (const mesh of gltf.meshes) {

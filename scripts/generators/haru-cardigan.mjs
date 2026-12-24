@@ -1,24 +1,24 @@
-/** Oversized knit cardigan, worn open: it hangs off the shoulders and rides on the skirt's own chains. */
+/** Long knit cardigan, worn open: it falls past the hip and rides on the skirt's own chains. */
 import { gatheredSleeve, SKIRT_WAIST, torsoSection } from './haru-garments.mjs'
 import { line3 } from './haru-outfit-shapes.mjs'
 import { drapePoint } from './haru-skirt.mjs'
 import { smooth } from './haru-warp.mjs'
 
-const [TOP, HEM] = [1.322, 0.815]
+const [TOP, HEM] = [1.322, 0.72]
 const FRONT = Math.PI / 2
 
-// Radius along the arm: dropped shoulder, wide forearm, bunched above a ribbed cuff that covers the wrist.
+// Radius along the arm: dropped shoulder, wide forearm, bunched above a ribbed cuff at the wrist.
 const SLEEVE = [
   [0, 0.016],
-  [0.07, 0.05],
-  [0.17, 0.06],
-  [0.32, 0.053],
-  [0.5, 0.047],
-  [0.68, 0.052],
-  [0.82, 0.058],
-  [0.91, 0.052],
-  [0.955, 0.037],
-  [1, 0.036],
+  [0.07, 0.047],
+  [0.17, 0.053],
+  [0.32, 0.045],
+  [0.5, 0.041],
+  [0.68, 0.044],
+  [0.82, 0.048],
+  [0.91, 0.043],
+  [0.955, 0.034],
+  [1, 0.0325],
 ]
 
 /** Half-angle left open at the front, asymmetric because one side always slips further. */
@@ -33,12 +33,12 @@ function cardiganPoint(u, y, lift = 0) {
   const start = FRONT - opening(y, 1)
   const end = FRONT + opening(y, -1) - 2 * Math.PI
   const angle = start + (end - start) * u
-  const loose = 0.0135 + 0.0145 * smooth(TOP - y, 0, 0.26)
+  const loose = 0.0175 + 0.0105 * smooth(TOP - y, 0, 0.26)
   const [width, front, back] = torsoSection(Math.max(y, 0.94))
   const s = Math.sin(angle)
   const c = Math.cos(angle)
   // Loose knit bridges the hollow of the back and the waist instead of tracing them.
-  const slack = Math.exp(-(((y - 1.05) / 0.12) ** 2)) * 0.04
+  const slack = Math.exp(-(((y - 1.05) / 0.12) ** 2)) * 0.01
   const torso = [c * (width + loose + slack), y, s * ((s > 0 ? front : back) + loose + slack)]
   const over = drapePoint(angle, SKIRT_WAIST - y, 0.027)
   const k = smooth(SKIRT_WAIST + 0.03 - y, 0, 0.075)
@@ -91,7 +91,7 @@ export function addCardigan({ T, add, m, torsoMix, skirtWeights, bonePosition })
   }
   const nape = Array.from({ length: 60 }, (_, i) => cardiganPoint(i / 59, TOP, 0.001))
   line3(T, add, 'Haru_CardiganRib', nape, 0.0075, m.rib, 'chest', 160, weights)
-  for (const y of [1.1, 1.03, 0.96, 0.89]) {
+  for (const y of [1.08, 1.0, 0.92, 0.84]) {
     const [x, , z] = cardiganPoint(0, y, 0.0085)
     const button = new T.SphereGeometry(0.0075, 20, 12).scale(1, 1, 0.55).translate(x, y, z)
     add('Haru_CardiganButton', button, m.button, 'chest', weights)
@@ -103,7 +103,7 @@ export function addCardigan({ T, add, m, torsoMix, skirtWeights, bonePosition })
     const [from, to] = span[0] < span[1] ? span : [span[1], span[0]]
     knit(
       'Haru_CardiganPocket',
-      patch(T, [from, to], [0.925, 0.855], [24, 20], () => 0.005),
+      patch(T, [from, to], [0.88, 0.79], [24, 20], () => 0.005),
       m.rib,
     )
   }
@@ -114,7 +114,7 @@ function sleeves({ T, add, m, bonePosition }) {
   for (const side of ['left', 'right']) {
     const [shoulder, elbow, wrist] = ['UpperArm', 'LowerArm', 'Hand'].map((bone) => bonePosition(side + bone))
     const along = wrist.clone().sub(elbow).normalize()
-    const end = wrist.clone().addScaledVector(along, 0.03)
+    const end = wrist.clone().addScaledVector(along, 0.008)
     const sleeve = gatheredSleeve(T, shoulder, elbow, end, SLEEVE, slouch)
     const mix = (p, i) => {
       const lower = sleeve.lowerWeight(p, i)
@@ -124,7 +124,7 @@ function sleeves({ T, add, m, bonePosition }) {
       ]
     }
     add('Haru_CardiganSleeve', alongArm(sleeve.geometry, 2, 3), m.knit, `${side}UpperArm`, mix)
-    const cuff = new T.CylinderGeometry(0.0375, 0.0365, 0.034, 64, 4, true)
+    const cuff = new T.CylinderGeometry(0.034, 0.033, 0.034, 64, 4, true)
       .applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), along))
       .translate(...end.clone().addScaledVector(along, -0.012).toArray())
     add('Haru_CardiganRib', scaleUv(cuff, 1.2, 0.3), m.rib, `${side}LowerArm`)

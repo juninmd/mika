@@ -1,17 +1,21 @@
-# Mika Mel (ex-Haru) — VRM 5
+# Mika Mel (ex-Haru) — VRM 6
 
-Variante 3D de cabelo mel em duas caudas onduladas e olhos âmbar. Até 24/12/2026 chamava-se Haru
+Variante 3D adulta, de cabelo mel em rabo baixo ondulado e olhos âmbar. Até 24/12/2026 chamava-se Haru
 (`haru.vrm`) e vestia um uniforme de blazer e saia lápis. As peças e os módulos do gerador mantêm o
 prefixo interno `Haru_`/`haru-`.
 
-Roupa: cardigã de tricô grande demais, usado aberto (`haru-cardigan.mjs`), blusa marfim com gola redonda
-e laço de pontas longas (`haru-dress.mjs`), saia florida franzida em dois andares (`haru-skirt.mjs`),
-meias de tricô caídas e sapatos de tira (`haru-shoes.mjs`). O traje **Maid** usa o mesmo corpo e a mesma
-blusa, tingida, com mangas e meias próprias.
+**Regra do dono (24/12/2026):** a Mika é adulta em toda skin, no padrão de idade da Mika Aurora: adulta e
+fofa, nunca infantil. `adult-proportions.test.ts` compara cabeça e ombros de cada skin com os da Aurora.
+Rabo duplo, saia curta de boneca, meia caída e cabeça grande já leram como criança e saíram por isso.
 
-Corpo (`haru-proportions.mjs`, `haru-anatomy.mjs`, `haru-garments.mjs`): cerca de 6 cabeças de altura,
-ombros estreitos e caídos, coluna em S, coxas que convergem para o joelho e canela mais curta. O
-esqueleto acompanha cada mudança.
+Roupa: cardigã de tricô longo, usado aberto (`haru-cardigan.mjs`), blusa marfim com laço fino
+(`haru-dress.mjs`), saia midi vinho (`haru-skirt.mjs`), meia-calça (`haru-legwear.mjs`) e sapato de
+salto (`haru-shoes.mjs`). O traje **Maid** usa o mesmo corpo, a mesma meia-calça e a mesma blusa,
+tingida, com mangas e saia próprias.
+
+Corpo (`haru-proportions.mjs`, `haru-anatomy.mjs`, `haru-garments.mjs`): cerca de 6,6 cabeças de altura
+(a Aurora tem 6,1), ombros suaves, coluna em S e coxas que convergem para o joelho. O esqueleto
+acompanha cada mudança. Sob a saia não há malha: a meia-calça começa no joelho.
 
 Direção de arte (revisão de 15/09/2026, substitui a "HD" de 14/09, que usava PBR e ACES e deixava a
 figura com aspecto de boneco de plástico):
@@ -22,12 +26,12 @@ figura com aspecto de boneco de plástico):
   (`recolorPng`): pupila, reflexos e gradientes sobrevivem. O rosto fica quase sempre iluminado.
 - O penteado dobra as mechas longas da base até o rosto e a nuca, preservando as pontas afiladas.
 - Estúdio de luz próprio, sem tone mapping; as outras skins mantêm a iluminação padrão.
-- Densidade: ~317 mil triângulos (base: 36 mil). Corpo em dois níveis de tesselação curva;
+- Densidade: ~465 mil triângulos (base: 36 mil). Corpo em dois níveis de tesselação curva;
   rosto e boca em um nível, com as 57 expressões interpoladas e regravadas como morphs esparsos.
 - O gerador compacta o binário no fim (`haru-compact.mjs`): só vai ao arquivo o que o glTF referencia.
 
-Física (`haru-springs.mjs`): 8 cadeias na saia, 2 nas caudas, 2 nas mechas laterais, 3 na franja, 2 no
-laço e 1 no fio solto do topo, com colisores de cabeça, tronco, ombros e coxas. Cada cadeia fica mais
+Física (`haru-springs.mjs`): 12 cadeias na saia, 1 no rabo, 2 nas mechas laterais, 3 na franja e 2 no
+laço, com colisores de cabeça, tronco, ombros, coxas e joelhos. Cada cadeia fica mais
 solta em direção à ponta. A saia pende só do quadril e é empurrada pelas coxas; presa aos ossos da
 perna, ela girava junto como uma casca. É movimento secundário por ossos, não simulação de tecido.
 

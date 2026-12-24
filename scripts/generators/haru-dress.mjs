@@ -95,7 +95,7 @@ function collar({ T, add, m }) {
   add('Haru_Collar', curvedPanel(T, rounded(T, nape), 0.009, garmentBack), m.cream, 'chest')
 }
 
-/** Soft cloth belt: wrinkles that wander around the waist, tied in a bow off centre. */
+/** Soft cloth belt: wrinkles that wander around the waist. */
 function sash({ T, add, m }) {
   const at = (angle, y, lift) => {
     const [width, front, back] = torsoSection(y)
@@ -112,19 +112,17 @@ function sash({ T, add, m }) {
   }
   geometry.computeVertexNormals()
   add('Haru_Sash', geometry, m.ribbon, 'chest')
-  const [x, y, z] = at(Math.PI / 2 + 0.16, 0.995, 0.018)
-  bow(T, add, 'Haru_SashBow', m.ribbon, 'spine', [x, y, z], 0.078, -0.12)
 }
 
 function ribbon({ T, add, m, springChain }) {
-  const [, y, z] = garmentFront(0, 1.3, 0.021)
-  bow(T, add, 'Haru_RibbonBow', m.ribbon, 'neck', [0, y, z], 0.062)
+  const [, y, z] = garmentFront(0, 1.3, 0.019)
+  bow(T, add, 'Haru_RibbonBow', m.ribbon, 'neck', [0, y, z], 0.042)
   for (const side of [-1, 1]) {
-    const length = side > 0 ? 0.2 : 0.17
+    const length = side > 0 ? 0.21 : 0.185
     const stops = [0, 0.27, 0.52, 0.76, 1]
     const drape = stops.map((t) => garmentFront(side * (0.008 + 0.026 * t), 1.296 - length * t, 0.021 - 0.002 * t))
     const chain = springChain(`Haru_RibbonSpring${side > 0 ? 'L' : 'R'}`, 'chest', drape)
-    add('Haru_RibbonTail', scarfTail(T, drape, 0.0135), m.ribbon, 'chest', (_, vertex) =>
+    add('Haru_RibbonTail', scarfTail(T, drape, 0.0095), m.ribbon, 'chest', (_, vertex) =>
       chainMix('chest', chain, stops, Math.floor(vertex / 17) / 64, 0.12),
     )
   }

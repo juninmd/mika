@@ -11,13 +11,13 @@ export const PALETTE = {
   ink: '#4a1e1c',
   blouse: ['#fff6e6', '#d3b3ab'],
   cream: ['#fffaf0', '#cdb4b4'],
-  ribbon: ['#b8434f', '#742034'],
+  ribbon: ['#8f3140', '#541a2c'],
   knit: ['#fff0d8', '#d9ab92'],
-  sock: ['#fff6e8', '#d6b3a6'],
+  stockings: ['#54352f', '#2a1614'],
   rib: ['#fbe3c2', '#cf9c82'],
-  skirt: ['#ffffff', '#b98a9c'],
+  skirt: ['#9c4a4c', '#5c2338'],
   hair: ['#f0c48e', '#b26f4c'],
-  shoes: ['#8a4c30', '#4a2219'],
+  shoes: ['#6b3626', '#371812'],
   sole: ['#3a1d1c', '#160909'],
 }
 
@@ -139,22 +139,6 @@ export function hairStrokes(color, u, v) {
   const light = smooth(Math.cos((wave + 0.031) * Math.PI * 34), 0.985, 1) * smooth(v, 0.18, 0.3)
   const ring = Math.exp(-(((v - 0.27 - Math.sin(u * 19) * 0.012) / 0.028) ** 2)) * 0.55
   return mix(mix(color, [150, 76, 58], dark * 0.25), [255, 240, 214], Math.min(1, light * 0.35 + ring * 0.6))
-}
-
-/** Berry cotton with scattered little cream flowers and a lace stripe near the hem. */
-export function blossomColor(u, v) {
-  const [columns, rows] = [22, 7]
-  const row = Math.floor(v * rows)
-  const x = (((u * columns + (row % 2) * 0.5) % 1) + 1) % 1
-  const y = v * rows - row
-  const turn = Math.sin(row * 12.9 + Math.floor(u * columns + (row % 2) * 0.5) * 78.2) * 3
-  const [dx, dy] = [(x - 0.5) * 1.05, y - 0.5]
-  const radius = Math.hypot(dx, dy)
-  const petal = 0.1 + 0.045 * Math.cos(Math.atan2(dy, dx) * 5 + turn)
-  let color = mix([222, 122, 112], [200, 88, 96], smooth(1 - v, 0.2, 1))
-  color = mix(color, [255, 232, 208], 0.92 * (1 - smooth(radius, petal - 0.02, petal + 0.02)))
-  color = mix(color, [240, 176, 84], 1 - smooth(radius, 0.03, 0.05))
-  return [...color, 255]
 }
 
 /** Chunky knit: soft vertical columns, with a twisted cable drawn every other one. */

@@ -153,20 +153,13 @@ describe('artefato Mika Mel VRM distribuído', () => {
     expect(bytes.length).toBeLessThan(64 * 1024 * 1024)
     for (const view of asset.bufferViews) expect(view.byteOffset + view.byteLength).toBeLessThanOrEqual(binary.length)
     expect(asset.images.map((image) => image.name)).toEqual(
-      expect.arrayContaining([
-        'Haru_EyeIris_00',
-        'Haru_Hair_00',
-        'Haru_Body_00',
-        'Haru_WovenCloth',
-        'Haru_Blossom',
-        'Haru_Knit',
-      ]),
+      expect.arrayContaining(['Haru_EyeIris_00', 'Haru_Hair_00', 'Haru_Body_00', 'Haru_WovenCloth', 'Haru_Knit']),
     )
   })
 
   it('mantém autoria, permissão de redistribuição e morphs faciais do modelo base', () => {
     const vrm = asset.extensions.VRMC_vrm
-    expect(vrm.meta.version).toBe('5.0.0')
+    expect(vrm.meta.version).toBe('6.0.0')
     expect(vrm.meta.authors).toContain('pixiv Inc.')
     expect(vrm.meta.modification).toBe('allowModificationRedistribution')
     for (const expression of ['happy', 'sad', 'blink', 'blinkLeft', 'aa', 'ih', 'ou', 'ee', 'oh']) {
@@ -202,8 +195,8 @@ describe('artefato Mika Mel VRM distribuído', () => {
     for (const mesh of asset.meshes) expectMeshIndicesWithinVertexCount(mesh)
     const body = asset.meshes.find((mesh) => mesh.name === 'Body')?.primitives[0]
     expect(body).toBeDefined()
-    // The feet are cut away inside the shoes; one tessellation level less would drop this below 25k.
-    if (body) expect(asset.accessors[body.indices].count / 3).toBeGreaterThan(80_000)
+    // Only what clothes leave bare (head, neck, hands) keeps skin; one tessellation level less would drop this below 15k.
+    if (body) expect(asset.accessors[body.indices].count / 3).toBeGreaterThan(50_000)
   })
 
   it('toda peça visível é MToon com contorno: PBR sem traço foi o que deixou a Haru com cara de boneco N64', () => {
@@ -220,9 +213,8 @@ describe('artefato Mika Mel VRM distribuído', () => {
   it('cabelo, laço e saia têm cadeias físicas com colisores válidos', () => {
     const springs = asset.extensions.VRMC_springBone.springs.filter((spring) => spring.name.startsWith('Haru_'))
     const count = (prefix: string) => springs.filter((spring) => spring.name.startsWith(prefix)).length
-    // One chain per side: without it, one side stays rigid while the other swings.
-    expect([count('Haru_Tail'), count('Haru_Lock'), count('Haru_Ribbon')]).toEqual([2, 2, 2])
-    expect([count('Haru_Skirt'), count('Haru_Fringe'), count('Haru_Ahoge')]).toEqual([8, 3, 1])
+    expect([count('Haru_Tail'), count('Haru_Lock'), count('Haru_Ribbon')]).toEqual([1, 2, 2])
+    expect([count('Haru_Skirt'), count('Haru_Fringe')]).toEqual([12, 3])
     const seen = new Set<number>()
     for (const spring of springs) {
       expectSpringColliderGroupsValid(spring)

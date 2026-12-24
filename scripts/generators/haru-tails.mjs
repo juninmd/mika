@@ -1,15 +1,16 @@
-/** Loose wavy low twin tails, and the chains that let the fringe and side locks move on the head. */
+/** Loose wavy low ponytail, and the chains that let the fringe and side locks move on the head. */
 import { chainMix, strongest } from './haru-springs.mjs'
 import { smooth } from './haru-warp.mjs'
 
-const TIE = [0.096, 1.408, -0.106]
-// Down the tail, from the tie: it leaves the head outward and then falls behind the shoulder.
+const TIE = [0.034, 1.385, -0.118]
+// Down the tail, from the nape: it leaves the head backward and falls behind her left shoulder.
 const TAIL = [
-  [0.096, 1.408, -0.106],
-  [0.142, 1.345, -0.112],
-  [0.156, 1.265, -0.104],
-  [0.158, 1.18, -0.094],
-  [0.15, 1.095, -0.082],
+  TIE,
+  [0.056, 1.325, -0.142],
+  [0.076, 1.24, -0.14],
+  [0.088, 1.145, -0.128],
+  [0.092, 1.045, -0.122],
+  [0.086, 0.94, -0.128],
 ]
 const LOCK_STOPS = [1.45, 1.39, 1.335, 1.268]
 const FRINGE_STOPS = [1.53, 1.488, 1.446]
@@ -99,70 +100,29 @@ function wavyLock(T, path, { width, thick, wave, turns, phase, facing }) {
   return geometry
 }
 
-// Offsets across the tail (out, back), length share and look of each lock; the outer ones flick out.
+// Offsets across the tail (out, back), length share and look of each lock.
 const LOCKS = [
-  { out: 0, back: 0, reach: 1, width: 0.03, wave: 0.013, phase: 0.3 },
-  { out: 0.017, back: 0.012, reach: 0.93, width: 0.024, wave: 0.016, phase: 1.7 },
-  { out: -0.016, back: 0.012, reach: 0.96, width: 0.024, wave: 0.014, phase: 3.1 },
-  { out: 0.014, back: -0.015, reach: 0.84, width: 0.022, wave: 0.017, phase: 4.4 },
-  { out: -0.014, back: -0.016, reach: 0.88, width: 0.022, wave: 0.015, phase: 5.5 },
-  { out: 0.028, back: -0.002, reach: 0.7, width: 0.015, wave: 0.019, phase: 2.4 },
-  { out: -0.026, back: 0, reach: 0.62, width: 0.014, wave: 0.017, phase: 0.9 },
+  { out: 0, back: 0, reach: 1, width: 0.034, wave: 0.013, phase: 0.3 },
+  { out: 0.026, back: 0.004, reach: 0.93, width: 0.028, wave: 0.015, phase: 1.7 },
+  { out: -0.026, back: 0.006, reach: 0.96, width: 0.028, wave: 0.014, phase: 3.1 },
+  { out: 0.012, back: 0.02, reach: 0.88, width: 0.026, wave: 0.016, phase: 4.4 },
+  { out: -0.014, back: 0.02, reach: 0.9, width: 0.026, wave: 0.015, phase: 5.5 },
+  { out: 0.042, back: 0.008, reach: 0.74, width: 0.016, wave: 0.018, phase: 2.4 },
+  { out: -0.04, back: 0.01, reach: 0.7, width: 0.016, wave: 0.017, phase: 0.9 },
 ]
 
-export function addTails({ T, add, hair, ribbon, springChain }) {
-  const stops = TAIL.map(([, y]) => TAIL[0][1] - y)
-  for (const side of [-1, 1]) {
-    const axis = TAIL.map(([x, y, z]) => [x * side, y, z])
-    const chain = springChain(`Haru_TailSpring${side > 0 ? 'L' : 'R'}`, 'head', axis)
-    const weights = (p, i) => chainMix('head', chain, stops, TAIL[0][1] - p.getY(i), 0.03)
-    for (const lock of LOCKS) {
-      const path = axis.map(([x, y, z], i) => {
-        const spread = Math.min(1, i / 1.6)
-        return [
-          x + side * lock.out * spread,
-          TIE[1] - (TIE[1] - y) * lock.reach + (i === 0 ? 0.004 : 0),
-          z - lock.back * spread,
-        ]
-      })
-      const shape = { ...lock, thick: lock.width * 0.5, turns: 1.55, facing: [side, 0, -0.6] }
-      add('Haru_HairTail', wavyLock(T, path, shape), hair, 'head', weights)
-    }
-    tie({ T, add, ribbon, side })
+export function addTail({ T, add, hair, ribbon, springChain }) {
+  const stops = TAIL.map(([, y]) => TIE[1] - y)
+  const chain = springChain('Haru_TailSpring', 'head', TAIL)
+  const weights = (p, i) => chainMix('head', chain, stops, TIE[1] - p.getY(i), 0.03)
+  for (const lock of LOCKS) {
+    const path = TAIL.map(([x, y, z], i) => {
+      const spread = Math.min(1, i / 1.8)
+      return [x + lock.out * spread, TIE[1] - (TIE[1] - y) * lock.reach + (i === 0 ? 0.006 : 0), z - lock.back * spread]
+    })
+    const shape = { ...lock, thick: lock.width * 0.5, turns: 1.7, facing: [0.15, 0, -1] }
+    add('Haru_HairTail', wavyLock(T, path, shape), hair, 'head', weights)
   }
-  ahoge({ T, add, hair, springChain })
-}
-
-function tie({ T, add, ribbon, side }) {
-  const [x, y, z] = TIE
-  for (const turn of [-1, 1]) {
-    const loop = new T.SphereGeometry(1, 24, 14).translate(1, 0, 0)
-    const p = loop.attributes.position
-    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (0.3 + 0.35 * p.getX(i)))
-    loop.computeVertexNormals()
-    loop
-      .scale(0.021, 0.024, 0.009)
-      .rotateZ(turn > 0 ? 0.5 : Math.PI - 0.5)
-      .rotateY(side * 1.9)
-      .translate(x * side + side * 0.018, y + 0.002, z - 0.008)
-    add('Haru_HairBow', loop, ribbon, 'head')
-  }
-  const knot = new T.SphereGeometry(0.0105, 20, 14).translate(x * side + side * 0.02, y, z - 0.008)
-  add('Haru_HairBow', knot, ribbon, 'head')
-}
-
-/** One stray strand on the crown: the lightest thing on her, so it is the first to answer a move. */
-function ahoge({ T, add, hair, springChain }) {
-  const path = [
-    [0.008, 1.588, 0.0],
-    [0.016, 1.618, 0.012],
-    [0.034, 1.636, 0.034],
-    [0.058, 1.628, 0.056],
-  ]
-  const chain = springChain('Haru_AhogeSpring', 'head', path)
-  const shape = { width: 0.0085, thick: 0.004, wave: 0, turns: 0, phase: 0, facing: [0, 1, 0.6] }
-  const stops = [0, 0.33, 0.66, 1]
-  add('Haru_HairAhoge', wavyLock(T, path, shape), hair, 'head', (_, vertex) =>
-    chainMix('head', chain, stops, Math.floor(vertex / 15) / 96, 0.14),
-  )
+  const band = new T.TorusGeometry(0.018, 0.0065, 16, 48).rotateX(Math.PI / 2 - 0.5)
+  add('Haru_HairTie', band.translate(TIE[0] + 0.005, TIE[1] - 0.012, TIE[2] - 0.006), ribbon, 'head')
 }

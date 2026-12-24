@@ -85,7 +85,7 @@ export function facePng(png) {
       const [u, v] = [x / width, y / height]
       const du = Math.abs(u - 0.5) - 0.2
       const dv = v - 0.648
-      const blush = Math.exp(-((du / 0.07) ** 2 + (dv / 0.04) ** 2)) * 0.24
+      const blush = Math.exp(-((du / 0.07) ** 2 + (dv / 0.04) ** 2)) * 0.12
       const o = (y * width + x) * 4
       const color = mix3([...rgba.subarray(o, o + 3)], [255, 146, 150], blush)
       rgba.set(color.map(clamp255), o)
@@ -102,7 +102,7 @@ export function irisPng(png) {
     for (let x = 0; x < width; x++) {
       const cx = x < width / 2 ? width * 0.253 : width * 0.747
       const dx = (x - cx) / (width * 0.105)
-      const dy = (y - height * 0.51) / (height * 0.245)
+      const dy = (y - height * 0.51) / (height * 0.125)
       const radius = Math.hypot(dx, dy)
       if (radius > 1.25) continue
       rgba.set(irisColor(dx, dy, radius).map(clamp255), (y * width + x) * 4)
