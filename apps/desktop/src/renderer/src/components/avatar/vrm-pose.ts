@@ -1,8 +1,9 @@
 import type { VRM, VRMHumanBoneName } from '@pixiv/three-vrm'
-import type * as THREE from 'three'
+import * as THREE from 'three'
 import { ARM_REST, type ArmPose } from './vrm-body-rig'
 import { type GazeDriver, headAnglesToward, NECK_SHARE } from './vrm-gaze'
 import type { GlanceDriver } from './vrm-glance'
+import { easePose } from './vrm-keyframes'
 
 type Humanoid = VRM['humanoid']
 
@@ -118,6 +119,28 @@ const LEG_CHANNELS = [
   ['leftLowerLeg', 'leftLowerLegX'],
   ['rightLowerLeg', 'rightLowerLegX'],
 ] as const
+
+/** How low the hips go (m) when she sits; a dance crouch stays well above it. */
+const SEAT_DROP = 0.42
+/** Thighs lean in this much (rad) so the knees touch: a standing stance keeps them apart. */
+const KNEES_TOGETHER = 0.09
+const seatEuler = new THREE.Euler()
+const seatTurn = new THREE.Quaternion()
+
+/** Sitting replaces the captured stance with closed knees; left open, the lap shows under the skirt. */
+export function closeKnees(humanoid: Humanoid, pose: Readonly<ArmPose>): void {
+  const seat = easePose((-pose.hipsY / SEAT_DROP - 0.3) / 0.6)
+  if (seat <= 0) return
+  const settle = (bone: VRMHumanBoneName, x: number, z: number) =>
+    humanoid.getNormalizedBoneNode(bone)?.quaternion.slerp(seatTurn.setFromEuler(seatEuler.set(x, 0, z)), seat)
+  settle('hips', 0, 0)
+  settle('leftUpperLeg', pose.leftUpperLegX, -KNEES_TOGETHER)
+  settle('rightUpperLeg', pose.rightUpperLegX, KNEES_TOGETHER)
+  settle('leftLowerLeg', pose.leftLowerLegX, KNEES_TOGETHER / 2)
+  settle('rightLowerLeg', pose.rightLowerLegX, -KNEES_TOGETHER / 2)
+  settle('leftFoot', 0, 0)
+  settle('rightFoot', 0, 0)
+}
 
 export function readArmPose(humanoid: Humanoid | undefined, bodyPose: ArmPose): ArmPose {
   if (!humanoid) return { ...ARM_REST }

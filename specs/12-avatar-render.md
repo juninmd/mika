@@ -140,6 +140,8 @@ escrito antes do clipe e sumia: ela falava com as mãos paradas.
 
 **MUST** — gestos leem como os de uma mulher adulta: balanço de calcanhar em vez de pulinhos.
 
+**MUST** — sentada, ela fica de joelhos juntos (`closeKnees`), seja qual for a base da captura.
+
 > **Por quê:** o que parecia robô era medível. Mãos falando a 0,05 m/s, tronco imóvel sob o gesto, pés
 > escorregando até 24 cm e a mão saltando num quadro quando um clipe acabava (o `stop()` do three
 > devolve cada osso ao valor de quando o clipe começou).

@@ -1,7 +1,9 @@
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import { ARM_REST } from '../vrm-body-rig'
 import { FootPlant } from '../vrm-foot-plant'
+import { closeKnees } from '../vrm-pose'
 
 const FRAME = 1 / 60
 const REST = { x: 0, y: 0, turn: 0 }
@@ -94,5 +96,21 @@ describe('pés no chão', () => {
     }
     expect(previous?.z ?? 0).toBeGreaterThan(0.25)
     expect(Math.abs((previous?.y ?? 0) - start)).toBeLessThan(0.02)
+  })
+
+  it('sentada ela junta os joelhos; de pé a base do clipe fica como está', () => {
+    const { bones, scene, reset, at } = legs()
+    const humanoid = { getNormalizedBoneNode: (name: string) => bones[name] ?? null } as unknown as VRM['humanoid']
+    const kneeGap = (hipsY: number) => {
+      reset()
+      bones.leftUpperLeg.rotation.z = 0.2
+      bones.rightUpperLeg.rotation.z = -0.2
+      const legX = { leftUpperLegX: -1.45, rightUpperLegX: -1.45, leftLowerLegX: 1.5, rightLowerLegX: 1.5 }
+      closeKnees(humanoid, { ...ARM_REST, ...legX, hipsY })
+      scene.updateMatrixWorld(true)
+      return at('leftLowerLeg').x - at('rightLowerLeg').x
+    }
+    expect(kneeGap(0)).toBeGreaterThan(0.3)
+    expect(kneeGap(-0.42)).toBeLessThan(0.17)
   })
 })

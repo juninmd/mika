@@ -13,7 +13,15 @@ import { type IdleGate, VrmIdleScheduler } from './vrm-idle'
 import { applyFidget, applyFingerLife, applyIdleMotion, idleMotion } from './vrm-idle-motion'
 import { type IdleState, VrmIdleStateLayer } from './vrm-idle-states'
 import { standingLeg } from './vrm-organic'
-import { addBodyPoseOffsets, animateVrmHead, applyGaze, readArmPose, writeArmPose, writeStance } from './vrm-pose'
+import {
+  addBodyPoseOffsets,
+  animateVrmHead,
+  applyGaze,
+  closeKnees,
+  readArmPose,
+  writeArmPose,
+  writeStance,
+} from './vrm-pose'
 import { attachEyeTarget } from './vrm-scene-setup'
 import { VrmSpeechGesture } from './vrm-speech-gesture'
 
@@ -142,6 +150,7 @@ export class VrmBodyDriver {
     this.driveIdleClip(idleEnabled)
     this.clips.blend(dt)
     addBodyPoseOffsets(humanoid, this.bodyPose, ARM_REST)
+    closeKnees(humanoid, this.bodyPose)
     this.addAmbient(vrm, dt, elapsed, speaking)
     this.moveHead(vrm, dt, action, speaking)
   }
