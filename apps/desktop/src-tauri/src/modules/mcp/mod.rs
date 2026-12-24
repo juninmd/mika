@@ -66,6 +66,7 @@ pub mod lifecycle;
 pub mod oauth;
 mod plugin_test;
 pub mod register;
+mod result;
 pub mod servers;
 
 use std::collections::BTreeMap;
