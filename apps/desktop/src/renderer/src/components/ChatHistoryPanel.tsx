@@ -2,6 +2,7 @@ import { ConfirmButton } from '@mika/sdk-ui/settings'
 import { Trash2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { countBySpeaker } from '../hooks/shell-message-utils'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
 import { rendererLog } from '../lib/renderer-logger'
@@ -67,8 +68,7 @@ export function ChatHistoryPanel({
     return new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi')
   }, [deferredSearch])
 
-  const userCount = useMemo(() => history.filter((m) => m.role === 'user').length, [history])
-  const mikaCount = history.length - userCount
+  const said = useMemo(() => countBySpeaker(history), [history])
 
   return (
     <>
@@ -163,10 +163,10 @@ export function ChatHistoryPanel({
           {!search && history.length > 0 && (
             <div className="flex gap-2 text-caption text-text-muted">
               <span className="rounded-full border border-border-subtle bg-surface-raise/50 px-2 py-0.5 font-medium">
-                {t('shell.history.roleUser')}: {userCount}
+                {t('shell.history.roleUser')}: {said.user}
               </span>
               <span className="rounded-full border border-border-subtle bg-surface-raise/50 px-2 py-0.5 font-medium">
-                {t('shell.history.roleMika')}: {mikaCount}
+                {t('shell.history.roleMika')}: {said.mika}
               </span>
             </div>
           )}
