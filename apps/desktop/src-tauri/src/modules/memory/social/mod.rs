@@ -45,9 +45,10 @@ use serde::Serialize;
 
 use crate::modules::memory::MemoryStore;
 
+pub(crate) use fact_rules::{has_negation, negates};
 pub use fact_store::AddFactInput;
 pub use person_graph::UpsertPersonInput;
-pub use rules::{resolve_self_subject, USER_SUBJECT};
+pub use rules::{is_relation_label, resolve_self_subject, USER_SUBJECT};
 pub use relationship_graph::PathHop;
 /// = `mika:plugin-rpc` de `mika.brain` (ver `rpc.rs`). Falta a linha em
 /// `modules::register_config_bound_tools` (fora deste diretório, reportada nesta rodada).

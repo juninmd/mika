@@ -14,7 +14,7 @@
 
 use regex::Regex;
 
-use crate::modules::memory::social::{AddRelationshipInput, SetUserProfileInput, SocialMemoryService};
+use crate::modules::memory::social::{is_relation_label, AddRelationshipInput, SetUserProfileInput, SocialMemoryService};
 use crate::modules::memory::MemoryStore;
 
 /// Um nome próprio: até 3 palavras, TODAS começando em maiúscula. O padrão antigo capturava
@@ -55,6 +55,9 @@ pub(super) fn ingest_social_message(mem: &MemoryStore, recording_allowed: bool, 
             let first_is_name = captures.get(1).map(|m| m.as_str().chars().next().is_some_and(char::is_uppercase)).unwrap_or(false);
             let (name, label) = if first_is_name { (captures.get(1), captures.get(2)) } else { (captures.get(2), captures.get(1)) };
             let (Some(name), Some(label)) = (name, label) else { continue };
+            if !is_relation_label(label.as_str()) {
+                continue;
+            }
 
             let svc = SocialMemoryService::new(mem);
             let input = AddRelationshipInput { name: name.as_str().trim().to_string(), label: label.as_str().trim().to_string(), confidence: None };
@@ -146,6 +149,17 @@ mod tests {
         let mem = store();
         ingest_social_message(&mem, true, "minha mãe e Pedro foram ao mercado", 1);
         assert!(SocialMemoryService::new(&mem).get_graph().unwrap().people.is_empty(), "antes: criava \"Pedro foram ao mercado\"");
+    }
+
+    /// Todas têm a forma "X é meu Y" e todas viravam uma pessoa na lista de relações do usuário.
+    #[test]
+    fn a_sentence_about_a_thing_never_becomes_a_person() {
+        for text in ["Hoje é meu aniversário", "oi, meu nome é Junin", "Esse é meu irmão", "meu time é Flamengo", "minha cidade é Recife"] {
+            let mem = store();
+            ingest_social_message(&mem, true, text, 1);
+            let people = SocialMemoryService::new(&mem).get_graph().unwrap().people;
+            assert!(people.is_empty(), "\"{text}\" criou {:?}", people.iter().map(|p| &p.primary_name).collect::<Vec<_>>());
+        }
     }
 
     #[test]
