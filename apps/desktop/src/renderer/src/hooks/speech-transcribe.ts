@@ -13,8 +13,11 @@ export type TranscribeResponse = {
   error?: string
 }
 
+/** `flush`: the user finished on purpose (released push-to-talk, ended the dictation) — send what was said. */
+export type SpeechStopOptions = { flush?: boolean }
+
 export type MediaRecorderSession = {
-  stop: () => void
+  stop: (options?: SpeechStopOptions) => void
 
   setPaused: (paused: boolean) => void
 }

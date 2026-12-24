@@ -30,6 +30,7 @@ import {
   PCM_MIME_TYPE,
   requestTranscript,
   SILENCE_HANGOVER_MS,
+  type SpeechStopOptions,
   scaleVadGates,
   type TranscribeResponse,
   transcribeUtterance,
@@ -191,6 +192,7 @@ export async function startMediaRecorderTranscription({
     if (livePartials) publishLiveTranscript(null)
   }
 
+  let stopped = false
   const preRoll = createPreRollBuffer()
   let preRollTapCancelled = false
   let stopPreRollTap: (() => void) | null = null
@@ -210,7 +212,7 @@ export async function startMediaRecorderTranscription({
       }
       stopPreRollTap = stop
     })
-    .catch((error: unknown) => logVadSetupFailure(error, context.closed))
+    .catch((error: unknown) => logVadSetupFailure(error, stopped))
 
   let recorder: MediaRecorder | null = null
   let utteranceStart = 0
@@ -432,7 +434,7 @@ export async function startMediaRecorderTranscription({
   }
 
   const vadTimer = setInterval(() => {
-    if (context.closed || paused) return
+    if (stopped || paused) return
     const level = meter.level()
     const now = performance.now()
 
@@ -455,13 +457,17 @@ export async function startMediaRecorderTranscription({
     armGate: gates.stop,
   })
 
-  const stop = () => {
-    if (context.closed) return
-    context.closed = true
+  const stop = ({ flush = false }: SpeechStopOptions = {}) => {
+    if (stopped) return
+    stopped = true
+    // Letting go of the push-to-talk key ENDS the sentence, it does not cancel it: the utterance being
+    // recorded still goes to the STT. Any other stop (settings restart, unmount) drops it.
+    const delivering = flush && recorder !== null && verdict.confirmed
+    context.closed = !delivering
     clearInterval(vadTimer)
     finishUtterance()
     resetMicLevel()
-    endLiveTranscript()
+    if (!delivering) endLiveTranscript()
     preRollTapCancelled = true
     stopPreRollTap?.()
 
@@ -469,7 +475,7 @@ export async function startMediaRecorderTranscription({
   }
 
   const setPaused = (next: boolean) => {
-    if (context.closed || paused === next) return
+    if (stopped || paused === next) return
     paused = next
     if (next) {
       finishUtterance()

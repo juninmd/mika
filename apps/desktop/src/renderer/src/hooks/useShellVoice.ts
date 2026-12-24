@@ -33,6 +33,7 @@ type Params = {
   adaptiveEndpointing: boolean
   offlineMode: boolean
   micEnabled: boolean
+  inputMode: 'ptt' | 'continuous'
   setMicEnabled: (v: boolean | ((prev: boolean) => boolean)) => void
   appStatus: AppStatus
   ttsIsPlaying: boolean
@@ -57,6 +58,7 @@ export function useShellVoice({
   adaptiveEndpointing,
   offlineMode,
   micEnabled,
+  inputMode,
   setMicEnabled,
   appStatus,
   ttsIsPlaying,
@@ -203,6 +205,11 @@ export function useShellVoice({
     },
   })
 
+  // Read by the effect cleanup, which runs after the render that turned the mic off: releasing push-to-talk
+  // sends the sentence, while a restart caused by a settings change drops it.
+  const releasedToTalkRef = useRef(false)
+  releasedToTalkRef.current = inputMode === 'ptt' && !micEnabled
+
   // Capture reads device/language/VAD settings once, when it opens: they are trigger-only deps here, so a
   // change made in Settings (mic device, thresholds, silence) restarts the capture instead of waiting for the next mic toggle.
   // biome-ignore lint/correctness/useExhaustiveDependencies: trigger-only deps, see above.
@@ -224,7 +231,7 @@ export function useShellVoice({
 
     startSpeechRec()
     return () => {
-      stopSpeechRec()
+      stopSpeechRec({ flush: releasedToTalkRef.current })
     }
   }, [
     asrProvider,
