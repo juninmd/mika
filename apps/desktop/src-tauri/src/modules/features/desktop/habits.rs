@@ -110,14 +110,14 @@ pub(crate) fn top_programs(store: &ConfigStore, days: i64) -> Vec<(String, u64)>
 
 /// Top de jogos (30 dias) das sessões do `gamer` — leitura, nada gravado aqui.
 pub(crate) fn top_games(store: &ConfigStore) -> Vec<(String, u64)> {
-    use crate::modules::gamer::session_stats::{day_key, playtime_by_game};
+    use crate::modules::gamer::session_stats::playtime_by_game;
     if !flag(store, "mood.habitsEnabled") {
         return Vec::new();
     }
     let Some(memory) = crate::modules::gamer::session_memory() else { return Vec::new() };
     let history = memory.history(1_000).unwrap_or_default();
     let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
-    let mut games = playtime_by_game(&history, day_key(now_ms, &chrono::Local), 29, &chrono::Local);
+    let mut games = playtime_by_game(&history, now_ms, 29, &chrono::Local);
     games.retain(|(_, ms)| *ms > 0);
     games.truncate(TOP_N);
     games.into_iter().map(|(name, ms)| (name, ms / 1000)).collect()
