@@ -1370,6 +1370,7 @@ export const ruRU: TranslationDict = {
   'settings.user.panel.interestsDescription':
     'Культурные предпочтения и хобби делают рекомендации и разговоры естественнее.',
   'settings.user.panel.hobbiesLabel': 'Хобби',
+  'settings.user.panel.hobbiesPlaceholder': 'игры, аниме, код...',
   'settings.user.panel.peopleTitle': 'Важные люди',
   'settings.user.panel.peopleDescription':
     'Контекст отношений, чтобы помнить даты, границы, предпочтения и то, как говорить о близких тебе людях.',
@@ -3353,8 +3354,11 @@ export const ruRU: TranslationDict = {
   'settings.provider.model.ready': 'Модель готова',
   'settings.scheduler.panel.loadingReminders': 'Загружаю напоминания…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'Кофе и перерыв',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'Короткий перерыв на кофе или чай.',
   'settings.scheduler.panel.preset.drinkWater.label': 'Выпить воды',
+  'settings.scheduler.panel.preset.drinkWater.subject': 'Пора выпить стакан воды!',
   'settings.scheduler.panel.preset.stretch.label': 'Размяться',
+  'settings.scheduler.panel.preset.stretch.subject': 'Перерыв: разомнись и дай глазам отдохнуть.',
   'settings.scheduler.panel.remindersEmptyHint': 'Создай новое напоминание рядом или выбери быструю подсказку ниже:',
   'settings.skin.modelStation.originalLook': 'Оригинал',
   'settings.stt.provider.browser': 'Браузер (Web Speech)',

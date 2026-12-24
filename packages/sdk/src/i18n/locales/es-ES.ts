@@ -1371,6 +1371,7 @@ export const esES: TranslationDict = {
   'settings.user.panel.interestsDescription':
     'Las preferencias culturales y los pasatiempos hacen que las recomendaciones y conversaciones sean más naturales.',
   'settings.user.panel.hobbiesLabel': 'Pasatiempos',
+  'settings.user.panel.hobbiesPlaceholder': 'juegos, anime, código...',
   'settings.user.panel.peopleTitle': 'Personas importantes',
   'settings.user.panel.peopleDescription':
     'Contexto relacional para recordar fechas, límites, preferencias y cómo hablar sobre personas cercanas.',
@@ -3347,8 +3348,11 @@ export const esES: TranslationDict = {
   'settings.provider.model.ready': 'Modelo listo',
   'settings.scheduler.panel.loadingReminders': 'Cargando recordatorios…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'Café y Descanso',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'Pausa rápida para un café o un té.',
   'settings.scheduler.panel.preset.drinkWater.label': 'Beber agua',
+  'settings.scheduler.panel.preset.drinkWater.subject': '¡Hora de beber un vaso de agua e hidratarte!',
   'settings.scheduler.panel.preset.stretch.label': 'Estiramiento',
+  'settings.scheduler.panel.preset.stretch.subject': 'Pausa para estirar el cuerpo y descansar la vista.',
   'settings.scheduler.panel.remindersEmptyHint':
     'Crea un nuevo recordatorio al lado o elige una sugerencia rápida abajo:',
   'settings.skin.modelStation.originalLook': 'Original',

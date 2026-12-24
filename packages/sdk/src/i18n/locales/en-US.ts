@@ -1341,6 +1341,7 @@ export const enUS: TranslationDict = {
   'settings.user.panel.interestsDescription':
     'Cultural preferences and hobbies make recommendations and conversations more natural.',
   'settings.user.panel.hobbiesLabel': 'Hobbies',
+  'settings.user.panel.hobbiesPlaceholder': 'games, anime, code...',
   'settings.user.panel.peopleTitle': 'Important People',
   'settings.user.panel.peopleDescription':
     'Relational context to remember dates, boundaries, preferences and how to talk about people close to you.',
@@ -3292,8 +3293,11 @@ export const enUS: TranslationDict = {
   'settings.provider.model.ready': 'Model ready',
   'settings.scheduler.panel.loadingReminders': 'Loading reminders…',
   'settings.scheduler.panel.preset.coffeeBreak.label': 'Coffee & Break',
+  'settings.scheduler.panel.preset.coffeeBreak.subject': 'Quick break for a coffee or tea.',
   'settings.scheduler.panel.preset.drinkWater.label': 'Drink water',
+  'settings.scheduler.panel.preset.drinkWater.subject': 'Time for a glass of water. Stay hydrated!',
   'settings.scheduler.panel.preset.stretch.label': 'Stretch',
+  'settings.scheduler.panel.preset.stretch.subject': 'Take a break to stretch and rest your eyes.',
   'settings.scheduler.panel.remindersEmptyHint': 'Create a new reminder alongside, or pick a quick suggestion below:',
   'settings.skin.modelStation.originalLook': 'Original',
   'settings.stt.provider.browser': 'Browser (Web Speech)',

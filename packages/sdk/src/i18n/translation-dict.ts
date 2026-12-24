@@ -1252,6 +1252,7 @@ export type TranslationDict = {
   'settings.user.panel.interestsTitle': string
   'settings.user.panel.interestsDescription': string
   'settings.user.panel.hobbiesLabel': string
+  'settings.user.panel.hobbiesPlaceholder': string
   'settings.user.panel.peopleTitle': string
   'settings.user.panel.peopleDescription': string
   'settings.user.panel.partnerNameLabel': string
@@ -3038,8 +3039,11 @@ export type TranslationDict = {
   'settings.provider.model.ready': string
   'settings.scheduler.panel.loadingReminders': string
   'settings.scheduler.panel.preset.coffeeBreak.label': string
+  'settings.scheduler.panel.preset.coffeeBreak.subject': string
   'settings.scheduler.panel.preset.drinkWater.label': string
+  'settings.scheduler.panel.preset.drinkWater.subject': string
   'settings.scheduler.panel.preset.stretch.label': string
+  'settings.scheduler.panel.preset.stretch.subject': string
   'settings.scheduler.panel.remindersEmptyHint': string
   'settings.skin.modelStation.originalLook': string
   'settings.stt.provider.browser': string
