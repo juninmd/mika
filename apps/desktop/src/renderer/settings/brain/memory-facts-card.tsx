@@ -1,3 +1,4 @@
+import { matchesSearch } from '@mika/sdk-ui'
 import { AuroraField, EmptyState, GlassCard, LazyList, SectionLabel } from '@mika/sdk-ui/settings'
 import { Check, Lightbulb, Loader2, Pencil, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
@@ -121,7 +122,7 @@ export function FactsCard({
   busy: boolean
 }) {
   const { t } = useI18n()
-  const filtered = facts.filter((f) => f.fact.toLowerCase().includes(filter.toLowerCase()))
+  const filtered = facts.filter((f) => matchesSearch(filter, f.fact))
   const list = filtered.length === 0 ? null : filtered
   return (
     <GlassCard>
