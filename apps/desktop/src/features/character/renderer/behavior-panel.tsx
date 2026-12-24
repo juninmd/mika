@@ -6,6 +6,7 @@ import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { BehaviorInsights } from './behavior-insights'
 import { BehaviorStyleCards } from './behavior-style-cards'
 import { BehaviorTuningCards } from './behavior-tuning-cards'
+import { TopicTimingCard } from './topic-timing-card'
 
 export function BehaviorPanel({ config, onSave }: FeatureComponentProps) {
   const { t } = useI18n()
@@ -49,6 +50,8 @@ export function BehaviorPanel({ config, onSave }: FeatureComponentProps) {
           quietHoursStart={quietHoursStart}
           quietHoursEnd={quietHoursEnd}
         />
+
+        <TopicTimingCard config={config} onSave={onSave} />
 
         <BehaviorInsights
           t={t}

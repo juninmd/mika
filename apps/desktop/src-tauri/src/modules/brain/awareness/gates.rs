@@ -16,6 +16,8 @@ pub struct CadenceState<'a> {
     pub last_for_key: &'a HashMap<String, u64>,
     pub hourly_speak_timestamps: &'a [u64],
     pub base_interval_ms: u64,
+    /// What the user said about the timing of this topic ([`super::topic_timing`]); 1.0 is neutral.
+    pub cooldown_scale: f64,
 }
 
 /// `character.quietHoursStart`/`character.quietHoursEnd` (0-23, default 23/7). Intervalo "vira a
@@ -92,7 +94,8 @@ pub fn passes_cadence(state: &CadenceState<'_>, candidate: &ProactiveCandidate, 
     }
 
     let last_for_signal = state.last_for_key.get(cooldown_key(&candidate.key)).copied().unwrap_or(0);
-    if now_ms.saturating_sub(last_for_signal) < cooldown_for(candidate.priority, proactiveness) {
+    let cooldown = cooldown_for(candidate.priority, proactiveness) as f64 * state.cooldown_scale;
+    if (now_ms.saturating_sub(last_for_signal) as f64) < cooldown {
         return false;
     }
 
@@ -143,7 +146,7 @@ mod tests {
     #[test]
     fn quiet_hours_blocks_low_priority_but_not_priority_nine() {
         let empty = HashMap::new();
-        let state = CadenceState { last_spoke_at: 0, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000 };
+        let state = CadenceState { last_spoke_at: 0, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000, cooldown_scale: 1.0 };
         assert!(!passes_cadence(&state, &candidate("k", 5), 10_000_000, true, 50.0));
         assert!(passes_cadence(&state, &candidate("k", 9), 10_000_000, true, 50.0));
     }
@@ -151,7 +154,7 @@ mod tests {
     #[test]
     fn min_gap_since_last_speech_blocks_every_priority() {
         let empty = HashMap::new();
-        let state = CadenceState { last_spoke_at: 1_000_000, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000 };
+        let state = CadenceState { last_spoke_at: 1_000_000, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000, cooldown_scale: 1.0 };
         assert!(!passes_cadence(&state, &candidate("k", 9), 1_000_000 + 30_000, false, 50.0));
         assert!(passes_cadence(&state, &candidate("k", 9), 1_000_000 + 61_000, false, 50.0));
     }
@@ -161,7 +164,7 @@ mod tests {
         let empty = HashMap::new();
         let now = 10_000_000_u64;
         let timestamps: Vec<u64> = (0..12).map(|i| now - i * 1_000).collect();
-        let state = CadenceState { last_spoke_at: 0, last_for_key: &empty, hourly_speak_timestamps: &timestamps, base_interval_ms: 0 };
+        let state = CadenceState { last_spoke_at: 0, last_for_key: &empty, hourly_speak_timestamps: &timestamps, base_interval_ms: 0, cooldown_scale: 1.0 };
         assert!(!passes_cadence(&state, &candidate("k", 9), now, false, 50.0));
     }
 
@@ -169,7 +172,7 @@ mod tests {
     fn per_key_cooldown_blocks_the_same_signal_repeating_too_soon() {
         let mut last_for_key = HashMap::new();
         last_for_key.insert("idle".to_string(), 1_000_000_u64);
-        let state = CadenceState { last_spoke_at: 0, last_for_key: &last_for_key, hourly_speak_timestamps: &[], base_interval_ms: 0 };
+        let state = CadenceState { last_spoke_at: 0, last_for_key: &last_for_key, hourly_speak_timestamps: &[], base_interval_ms: 0, cooldown_scale: 1.0 };
         // prioridade 3 (baixa) -> cooldown de 300s
         assert!(!passes_cadence(&state, &candidate("idle", 3), 1_000_000 + 60_000, false, 50.0));
         assert!(passes_cadence(&state, &candidate("idle", 3), 1_000_000 + 301_000, false, 50.0));
@@ -178,7 +181,7 @@ mod tests {
     #[test]
     fn below_strong_priority_also_waits_out_the_base_interval() {
         let empty = HashMap::new();
-        let state = CadenceState { last_spoke_at: 1_000_000, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000 };
+        let state = CadenceState { last_spoke_at: 1_000_000, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000, cooldown_scale: 1.0 };
         // prioridade 7 < PROACTIVE_STRONG_PRIORITY (8): mesmo passando o min-gap (60s) e o cooldown
         // por chave, o intervalo-base (120s) ainda bloqueia.
         assert!(!passes_cadence(&state, &candidate("game", 7), 1_000_000 + 65_000, false, 50.0));
@@ -188,7 +191,7 @@ mod tests {
     #[test]
     fn strong_priority_bypasses_the_base_interval_gate() {
         let empty = HashMap::new();
-        let state = CadenceState { last_spoke_at: 1_000_000, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000 };
+        let state = CadenceState { last_spoke_at: 1_000_000, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000, cooldown_scale: 1.0 };
         assert!(passes_cadence(&state, &candidate("urgent", 9), 1_000_000 + 65_000, false, 50.0));
     }
 }

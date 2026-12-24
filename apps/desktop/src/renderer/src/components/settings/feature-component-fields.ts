@@ -29,6 +29,7 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'character.emojiUsage',
     'character.jokeFrequency',
     'character.proactiveness',
+    'character.topicTiming',
     'character.empathyLevel',
     'character.swearTolerance',
     'character.responseLength',

@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn quiet_hours_silence_it() {
         let empty = HashMap::new();
-        let state = super::super::gates::CadenceState { last_spoke_at: 0, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000 };
+        let state = super::super::gates::CadenceState { last_spoke_at: 0, last_for_key: &empty, hourly_speak_timestamps: &[], base_interval_ms: 120_000, cooldown_scale: 1.0 };
         let candidate = ProactiveCandidate { key: "body:thirsty".into(), priority: BODY_PRIORITY, label: String::new(), prompt: String::new() };
         assert!(!super::super::gates::passes_cadence(&state, &candidate, NOW, true, 50.0));
         assert!(super::super::gates::passes_cadence(&state, &candidate, NOW, false, 50.0));

@@ -118,7 +118,7 @@ export type ChatRuntimeApi = {
   onChatThinkingStart: (callback: (payload: { userContent: string; origin?: ToolCallOrigin }) => void) => () => void
   onChatThinkingStop: (callback: (payload: Record<string, never>) => void) => () => void
   onAssistantMessage: (
-    callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata }) => void,
+    callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata; topic?: string }) => void,
   ) => () => void
   onAvatarExpression: (callback: (payload: { expression: VTuberExpression; intensity?: number }) => void) => () => void
   onToolCall: (

@@ -99,6 +99,7 @@ mod tests {
             last_for_key: &empty,
             hourly_speak_timestamps: &[],
             base_interval_ms: 120_000,
+            cooldown_scale: 1.0,
         };
         let candidate = ProactiveCandidate { key: "bedtime".into(), priority: BEDTIME_PRIORITY, label: String::new(), prompt: String::new() };
         assert!(super::super::gates::passes_cadence(&state, &candidate, NOW, true, 50.0));

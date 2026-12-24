@@ -17,6 +17,7 @@ use super::gates::{cooldown_key, is_quiet_hours, passes_cadence, stretched_inter
 use super::interruption::interruption_prompt_from_payload;
 use super::moves::{takes_a_move, with_move, Move, MoveDeck};
 use super::tick::pick_best;
+use super::topic_timing::topic_of;
 use super::types::{ProactiveCandidate, ProactiveProvider};
 use crate::modules::gamer::gaming_state::is_game_candidate_key;
 
@@ -34,6 +35,12 @@ pub const HELD_BACK: &str = "\u{0}held-back";
 #[async_trait]
 pub trait ProactiveSender: Send + Sync {
     async fn send(&self, prompt: &str) -> String;
+
+    /// [`Self::send`] for a line she starts on her own: `topic` ([`super::topic_timing::topic_of`])
+    /// goes along so the bubble can ask "was this a good time?" about it.
+    async fn send_about(&self, prompt: &str, _topic: &'static str) -> String {
+        self.send(prompt).await
+    }
 
     /// Mesmo contrato de [`Self::send`], mas escopado à janela cujo barge-in disparou esta resposta
     /// — para que ela registre seu handle de abort sob essa janela (`chat::turns::register_turn`) e
@@ -83,6 +90,8 @@ pub struct ProactiveEngine {
     /// Só afeta `should_speak` (tick/`request`); `on_interruption` responde à própria fala que
     /// interrompeu, então nunca passa por aqui.
     user_recently_spoke: Box<dyn Fn() -> bool + Send + Sync>,
+    /// Per-topic wait the user taught her ([`super::topic_timing::cooldown_scale`]), by candidate key.
+    cooldown_scale: Box<dyn Fn(&str) -> f64 + Send + Sync>,
     speak_timeout: std::time::Duration,
 }
 
@@ -125,7 +134,13 @@ impl ProactiveEngine {
             game_tense,
             is_gaming,
             user_recently_spoke,
+            cooldown_scale: Box::new(|_| 1.0),
         }
+    }
+
+    pub fn with_topic_timing(mut self, cooldown_scale: Box<dyn Fn(&str) -> f64 + Send + Sync>) -> Self {
+        self.cooldown_scale = cooldown_scale;
+        self
     }
 
     /// MUST da spec ("entrar e sair do estado reinicia os timers dependentes"): limpa o cooldown
@@ -212,6 +227,7 @@ impl ProactiveEngine {
             last_for_key: &state.last_for_key,
             hourly_speak_timestamps: &state.hourly_speak_timestamps,
             base_interval_ms: stretched_interval(self.base_interval_ms, state.unanswered),
+            cooldown_scale: (self.cooldown_scale)(&candidate.key),
         };
         passes_cadence(&cadence, candidate, now_ms, quiet, proactiveness)
     }
@@ -257,7 +273,7 @@ impl ProactiveEngine {
 
         // Sem teto, um provedor travado deixaria `speaking` preso em `true` e a Mika calada para
         // sempre — o timeout do TS existia por isso. Estourar conta como falha: devolve o slot.
-        let text = tokio::time::timeout(self.speak_timeout, self.sender.send(&prompt)).await.unwrap_or_default();
+        let text = tokio::time::timeout(self.speak_timeout, self.sender.send_about(&prompt, topic_of(&candidate.key))).await.unwrap_or_default();
 
         if text == HELD_BACK {
             let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -565,6 +581,27 @@ mod tests {
         assert_eq!(sender.call_count(), 0, "she just spoke");
         e.request(candidate("game:zelda", 9), t0 + 61_000).await;
         assert_eq!(sender.call_count(), 1);
+    }
+
+    /// "Agora não" on a screen comment doubles the wait for screen comments and leaves the rest alone.
+    #[tokio::test]
+    async fn a_topic_the_user_asked_to_slow_down_waits_longer_than_the_others() {
+        let sender = Arc::new(RecordingSender::new("falei"));
+        let slow_screen = Box::new(|key: &str| if topic_of(key) == "screen" { 2.0 } else { 1.0 });
+        let e = engine(sender.clone(), vec![], false).with_topic_timing(slow_screen);
+        let t0 = 10_000_000;
+        e.request(candidate("screen-observation", 6), t0).await;
+        e.on_thinking_start();
+        e.on_thinking_stop();
+        // Past the normal 3 min cooldown of this priority, inside the doubled one.
+        e.request(candidate("screen-observation", 6), t0 + 200_000).await;
+        assert_eq!(sender.call_count(), 1, "the user asked for fewer of these");
+        e.request(candidate("idle", 6), t0 + 200_000).await;
+        assert_eq!(sender.call_count(), 2, "another topic keeps its pace");
+        e.on_thinking_start();
+        e.on_thinking_stop();
+        e.request(candidate("screen-observation", 6), t0 + 365_000).await;
+        assert_eq!(sender.call_count(), 3, "the longer wait ends");
     }
 
     /// Provedor travado não pode calar a Mika para sempre: estourou o teto, o slot volta e a
