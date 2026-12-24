@@ -200,7 +200,7 @@ export const VRM_LOOKS: readonly VrmLook[] = [
   },
 ]
 
-const DARK_CLOTH = /^(Shoes|Haru_(Blouse|Ribbon|BootLeather))/
+const DARK_CLOTH = /^Haru_(Blouse|Ribbon|ShoeLeather)/
 const CREAM = /^Haru_Cream$/
 
 export const HARU_OUTFITS: readonly VrmLook[] = [
@@ -210,7 +210,7 @@ export const HARU_OUTFITS: readonly VrmLook[] = [
     file: 'mika-mel.vrm',
     tints: [tint(DARK_CLOTH, '#2b2735', '#121019'), tint(CREAM, '#fbfaff', '#c4c3d6')],
     show: /^Outfit_Maid_/,
-    hide: /^Haru_(Corset|Skirt|Petticoat|Placket|Button|RibbonWaist|Stockings)/,
+    hide: /^Haru_(Cardigan|Skirt|Petticoat|Sash|Sock)/,
   },
 ]
 

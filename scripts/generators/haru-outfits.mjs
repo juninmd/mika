@@ -31,7 +31,7 @@ export function addOutfits({ T, add, material, clothMap, skirtWeights, hair }) {
 }
 
 function maid({ T, add, m, skirtWeights, head }) {
-  const skirt = { length: 0.32, flare: 0.06, pleats: 0, depth: 0.014 }
+  const skirt = { length: 0.32, flare: 0.06, depth: 0.014 }
   add('Outfit_Maid_Skirt', flaredSkirt(T, skirt), m.black, 'hips', skirtWeights)
   add('Outfit_Maid_Petticoat', petticoat(T, skirt, 0.024), m.white, 'hips', skirtWeights)
   add('Outfit_Maid_Apron', apron(T, skirt), m.white, 'hips', skirtWeights)

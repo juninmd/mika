@@ -152,29 +152,6 @@ export function skirtPoint(angle, drop) {
   return [Math.cos(angle) * width, y, z * (z > 0 ? front : back)]
 }
 
-/** Shaped waist cincher over the blouse: rises to a point under the bust and dips at the front hem. */
-export function corset(T, offset = 0.0065) {
-  const geometry = new T.CylinderGeometry(1, 1, 1, 128, 40, true)
-  const p = geometry.attributes.position
-  for (let i = 0; i < p.count; i++) {
-    const angle = Math.atan2(p.getZ(i), p.getX(i))
-    p.setXYZ(i, ...corsetPoint(angle, p.getY(i) + 0.5, offset))
-  }
-  geometry.computeVertexNormals()
-  return geometry
-}
-
-export function corsetPoint(angle, t, offset) {
-  const front = Math.max(0, Math.sin(angle)) ** 10
-  const y = 0.962 - front * 0.024 + t * (0.128 + front * 0.044)
-  const z = Math.sin(angle)
-  // Over the blouse above the waist and over the skirt's waistband below it, whichever is wider.
-  const [width, depth, back] = torsoSection(y).map((size, i) =>
-    y < SKIRT_WAIST ? Math.max(size, sectionAt(SKIRT_SECTIONS, y)[i]) : size,
-  )
-  return [Math.cos(angle) * (width + offset), y, z * ((z > 0 ? depth : back) + offset)]
-}
-
 export function standCollar(T) {
   const geometry = new T.CylinderGeometry(1, 1, 1, 96, 8, true)
   const p = geometry.attributes.position
@@ -220,7 +197,7 @@ const SLEEVE_PROFILE = [
   [1, 0.0235],
 ]
 
-export function gatheredSleeve(T, shoulder, elbow, wrist) {
+export function gatheredSleeve(T, shoulder, elbow, wrist, profile = SLEEVE_PROFILE, slouch = () => 0) {
   const [rings, around] = [96, 64]
   const upper = elbow.clone().sub(shoulder)
   const start = shoulder.clone().addScaledVector(upper.clone().normalize(), -0.04)
@@ -237,14 +214,14 @@ export function gatheredSleeve(T, shoulder, elbow, wrist) {
     const t = Math.floor(i / (around + 1)) / rings
     const angle = ((i % (around + 1)) / around) * Math.PI * 2
     const center = curve.getPointAt(t)
-    const [radius] = sectionAt(SLEEVE_PROFILE, t)
+    const [radius] = sectionAt(profile, t)
     // Gathers fade away from the two seams that pinch the cloth: the armhole and the cuff.
     const pinch = Math.exp(-(((t - 0.09) / 0.07) ** 2)) + Math.exp(-(((t - 0.9) / 0.07) ** 2))
     const gather = Math.sin(angle * 11 + Math.sin(angle * 3) * 1.2) * 0.0019 * pinch
     const point = new T.Vector3().fromBufferAttribute(positions, i)
     point
       .sub(center)
-      .multiplyScalar(radius + gather)
+      .multiplyScalar(radius + gather + slouch(t, angle))
       .add(center)
     // Loose cloth hangs: the bishop forearm sags under the arm instead of ballooning evenly.
     point.y -= Math.exp(-(((t - 0.78) / 0.1) ** 2)) * 0.007

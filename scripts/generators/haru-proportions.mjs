@@ -6,7 +6,7 @@ function warpMeshes(T, gltf, io, shape) {
       touched.add(primitive.attributes.POSITION)
       const material = gltf.materials[primitive.material]?.name ?? ''
       const face = mesh.name === 'Face'
-      const head = face || /^Hair/.test(material) || /^(Haru_(SideCurl|Hair)|Outfit_\w+_Head)/.test(mesh.name)
+      const head = face || /^Hair/.test(material) || /^(Haru_Hair|Outfit_\w+_Head)/.test(mesh.name)
       warpPrimitive(T, io, primitive, (point) => shape(point, head, face))
     }
   }
@@ -52,16 +52,29 @@ export function refineAnimeProportions(T, gltf, binary) {
   warpLookAtOffset(T, gltf, worlds, nextWorlds, humanoid, shape)
 }
 
-/** ~6.8 heads tall: the previous 0.9 head over a 1.6 m body read as a mannequin, not an anime heroine. */
-const HEAD_SCALE = 1.02
+/** ~6 heads tall: a small head over long straight legs read as a mannequin, not an anime heroine. */
+const HEAD_SCALE = 1.1
 /** Metres each shoulder moves in; arms, sleeves and their bones slide along with it. */
-const SHOULDER_DROP = 0.012
-/** Heel height of the boots: everything above the ankle rises, the ball of the foot stays planted. */
-export const HEEL = 0.034
+const SHOULDER_DROP = 0.02
+/** Metres the arms hang below the collarbone: square shoulders were half of the robot look. */
+const SHOULDER_SLOPE = 0.012
+/** Heel height of the shoes: everything above the ankle rises, the ball of the foot stays planted. */
+export const HEEL = 0.014
 
 function heelLift(T, { y, z }) {
   const ball = T.MathUtils.smoothstep(z, -0.015, 0.07) * (1 - T.MathUtils.smoothstep(y, 0.05, 0.12))
   return HEEL * (1 - ball)
+}
+
+/** The base stands on a plumb line; hips back, belly forward and chest easing back give it an S. */
+const spineCurve = (y) =>
+  0.011 * Math.exp(-(((y - 1.06) / 0.075) ** 2)) -
+  0.011 * Math.exp(-(((y - 0.87) / 0.09) ** 2)) +
+  0.008 * Math.exp(-(((y - 0.5) / 0.1) ** 2))
+
+/** Thighs converge to the knee instead of dropping as two parallel posts. */
+function kneesIn(T, { x, y }) {
+  return 0.013 * (1 - T.MathUtils.smoothstep(y, 0.5, 0.88)) * T.MathUtils.smoothstep(Math.abs(x), 0, 0.05)
 }
 
 function reshape(T, point, wrists, head, face) {
@@ -73,6 +86,12 @@ function reshape(T, point, wrists, head, face) {
   p.y = 1.36 + (p.y - 1.36) * headScale
   p.z *= headScale
   if (!head) p.x -= Math.sign(p.x) * SHOULDER_DROP * T.MathUtils.smoothstep(Math.abs(point.x), 0.07, 0.15)
+  if (!head) {
+    const shoulder = T.MathUtils.smoothstep(point.y, 1.1, 1.25)
+    p.y -= SHOULDER_SLOPE * T.MathUtils.smoothstep(Math.abs(point.x), 0.05, 0.13) * shoulder
+    p.z += spineCurve(point.y)
+    p.x -= Math.sign(point.x) * kneesIn(T, point)
+  }
   for (const wrist of wrists) {
     const side = Math.sign(wrist.x)
     const weight = T.MathUtils.smoothstep(point.x * side, Math.abs(wrist.x) - 0.025, Math.abs(wrist.x) + 0.025)
@@ -85,12 +104,9 @@ function reshape(T, point, wrists, head, face) {
   return p
 }
 
-/**
- * Alonga só a canela, sem tocar sapatos: pernas a ~55% da altura, como heroína anime adulta.
- * A versão anterior encurtava as pernas e mantinha os braços, que passavam a parecer compridos.
- */
+/** Encurta a perna, sem tocar os sapatos: a canela longa e reta era o que mais lembrava um manequim. */
 function balancedHeight(T, y) {
-  return kneeAtMidLeg(y + 0.03 * T.MathUtils.smoothstep(y, 0.12, 0.515))
+  return kneeAtMidLeg(y - 0.035 * T.MathUtils.smoothstep(y, 0.12, 0.515))
 }
 
 const [ANKLE, KNEE, CROTCH, ANIME_KNEE] = [0.101, 0.545, 0.898, 0.5]

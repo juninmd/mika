@@ -1,15 +1,16 @@
-# Mika Mel (ex-Haru) — VRM 4
+# Mika Mel (ex-Haru) — VRM 5
 
-Variante 3D de cabelo mel com cachos em espiral e olhos âmbar. Até 24/12/2026 chamava-se Haru
+Variante 3D de cabelo mel em duas caudas onduladas e olhos âmbar. Até 24/12/2026 chamava-se Haru
 (`haru.vrm`) e vestia um uniforme de blazer e saia lápis. As peças e os módulos do gerador mantêm o
 prefixo interno `Haru_`/`haru-`.
 
-Roupa (`haru-dress.mjs`, `haru-boots.mjs`): blusa marfim de mangas franzidas com gola redonda, laço de
-fita com pontas soltas, corselet de couro com cadarço dourado, saia xadrez vinho de pregas com anágua,
-meia-calça e botas de cadarço com salto. O traje **Maid** usa o mesmo corpo e a mesma blusa, tingida.
+Roupa: cardigã de tricô grande demais, usado aberto (`haru-cardigan.mjs`), blusa marfim com gola redonda
+e laço de pontas longas (`haru-dress.mjs`), saia florida franzida em dois andares (`haru-skirt.mjs`),
+meias de tricô caídas e sapatos de tira (`haru-shoes.mjs`). O traje **Maid** usa o mesmo corpo e a mesma
+blusa, tingida, com mangas e meias próprias.
 
-Corpo (`haru-proportions.mjs`, `haru-anatomy.mjs`, `haru-garments.mjs`): cabeça 13% maior, ombros e
-cintura mais estreitos, panturrilha sem o volume que lia como calombo, e o pé apoiado no salto. O
+Corpo (`haru-proportions.mjs`, `haru-anatomy.mjs`, `haru-garments.mjs`): cerca de 6 cabeças de altura,
+ombros estreitos e caídos, coluna em S, coxas que convergem para o joelho e canela mais curta. O
 esqueleto acompanha cada mudança.
 
 Direção de arte (revisão de 15/09/2026, substitui a "HD" de 14/09, que usava PBR e ACES e deixava a
@@ -19,14 +20,16 @@ figura com aspecto de boneco de plástico):
   coordenadas de mundo. `mel-asset.test.ts` falha se alguma peça voltar a ser PBR sem traço.
 - Rosto, íris e cabelo partem das pinturas VRoid originais, recoloridas pela luminância
   (`recolorPng`): pupila, reflexos e gradientes sobrevivem. O rosto fica quase sempre iluminado.
-- O chanel dobra as mechas longas da base até o queixo, preservando as pontas afiladas.
+- O penteado dobra as mechas longas da base até o rosto e a nuca, preservando as pontas afiladas.
 - Estúdio de luz próprio, sem tone mapping; as outras skins mantêm a iluminação padrão.
-- Densidade: ~317 mil triângulos (base: 36 mil). Corpo e sapatos em dois níveis de tesselação curva;
+- Densidade: ~317 mil triângulos (base: 36 mil). Corpo em dois níveis de tesselação curva;
   rosto e boca em um nível, com as 57 expressões interpoladas e regravadas como morphs esparsos.
 - O gerador compacta o binário no fim (`haru-compact.mjs`): só vai ao arquivo o que o glTF referencia.
 
-Física: 8 cadeias na saia, 2 nos cachos e 2 no laço, com colisores de cabeça, tronco e coxas.
-É movimento secundário por ossos, não simulação de tecido.
+Física (`haru-springs.mjs`): 8 cadeias na saia, 2 nas caudas, 2 nas mechas laterais, 3 na franja, 2 no
+laço e 1 no fio solto do topo, com colisores de cabeça, tronco, ombros e coxas. Cada cadeia fica mais
+solta em direção à ponta. A saia pende só do quadril e é empurrada pelas coxas; presa aos ossos da
+perna, ela girava junto como uma casca. É movimento secundário por ossos, não simulação de tecido.
 
 Regenerar: `node scripts/generators/generate-mika-mel-vrm.mjs`, na raiz do repositório.
 O gerador preserva a base `mika.vrm` e os créditos/licença embutidos e escreve `mika-mel.vrm`.
@@ -39,7 +42,7 @@ O catálogo do VRM oferece 12 coreografias: `wave`, `shrug`, `cheer`, `shy`, `th
 dos gestos; a preparação, a pausa da pose e o retorno têm curvas próprias. Interromper um gesto
 inicia uma transição de 240 ms a partir da pose atual. Negação e piscadela continuam disponíveis.
 São coreografias do adaptador Mika, não clips VRMA exportados no arquivo. O movimento secundário
-do cabelo e do lenço faz parte do VRM e pode ser interpretado por outros leitores compatíveis.
+do cabelo, da saia e do laço faz parte do VRM e pode ser interpretado por outros leitores compatíveis.
 
 Vida em runtime (16/09/2026). Vale para qualquer VRM VRoid, não só para a Haru:
 

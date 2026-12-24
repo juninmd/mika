@@ -1,23 +1,18 @@
 /** Geometry for the Haru outfits: flared skirts, lace, bows, surface lines and the hair outline. */
 import { skirtPoint, torsoSection } from './haru-garments.mjs'
 
-/** Open skirt: `length` in metres, `flare` widens the hem, with knife pleats or soft folds. */
-function skirtSurface(T, { length, flare, pleats, depth }, angle, t, lift = 0) {
+/** Open skirt: `length` in metres, `flare` widens the hem, `depth` its soft folds. */
+function skirtSurface(T, { length, flare, depth }, angle, t, lift = 0) {
   const [x, y, z] = skirtPoint(angle, t * length)
   const open = T.MathUtils.smoothstep(t, 0.08, 1)
-  // Knife pleats: a sawtooth whose steep face turns away from the light and draws the crease in the
-  // cel shade. Symmetric box pleats lit both faces alike and read as a plain cylinder. The phase keeps
-  // vertices off the wrap point, where float noise would flip a vertex to the other side of the step.
-  const turn = ((((angle / (2 * Math.PI)) * pleats + 1 / 16) % 1) + 1) % 1
-  const fold = pleats ? turn - 0.5 : Math.sin(angle * 9 + t * 2) * 0.5
+  const fold = Math.sin(angle * 9 + t * 2) * 0.5
   const radius = Math.hypot(x, z)
   const scale = 1 + open * flare + (fold * depth * open + lift) / radius
   return [x * scale, y, z * scale]
 }
 
 export function flaredSkirt(T, skirt) {
-  const segments = skirt.pleats ? skirt.pleats * 8 : 144
-  const geometry = new T.CylinderGeometry(1, 1, 1, segments, 48, true)
+  const geometry = new T.CylinderGeometry(1, 1, 1, 144, 48, true)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
     const angle = Math.atan2(p.getZ(i), p.getX(i))

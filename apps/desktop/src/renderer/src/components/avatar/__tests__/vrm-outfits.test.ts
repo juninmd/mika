@@ -30,22 +30,22 @@ describe('trajes da Mika Mel', () => {
     expect(look).toBe(ORIGINAL_LOOK)
     expect(meshVisibleInLook('Outfit_Maid_HeadFrill', look)).toBe(false)
     expect(meshVisibleInLook('Haru_Skirt', look)).toBe(true)
-    expect(meshVisibleInLook('Haru_Corset', look)).toBe(true)
+    expect(meshVisibleInLook('Haru_CardiganSleeve', look)).toBe(true)
   })
 
-  it('cada traje mostra só as próprias peças e troca saia e corselet pelos dele', () => {
+  it('cada traje mostra só as próprias peças e troca saia, cardigã e meias pelos dele', () => {
     for (const id of outfitIds) {
       const look = byId(id)
       if (!look) throw new Error(id)
       const own = `Outfit_${id[0]?.toUpperCase()}${id.slice(1)}_Skirt`
       expect(meshVisibleInLook(own, look), own).toBe(true)
       expect(meshVisibleInLook('Outfit_Other_Skirt', look), `${id}: peça de outro traje`).toBe(false)
-      expect(meshVisibleInLook('Haru_Skirt', look), `${id}: saia xadrez`).toBe(false)
+      expect(meshVisibleInLook('Haru_Skirt', look), `${id}: saia florida`).toBe(false)
       expect(meshVisibleInLook('Haru_Petticoat', look), `${id}: anágua`).toBe(false)
-      expect(meshVisibleInLook('Haru_CorsetLace', look), `${id}: corselet`).toBe(false)
-      // Sleeves and torso carry the arm and chest the body mesh no longer has: never hidden.
+      expect(meshVisibleInLook('Haru_CardiganSleeve', look), `${id}: cardigã`).toBe(false)
+      expect(meshVisibleInLook('Haru_Sock', look), `${id}: meia de tricô`).toBe(false)
+      // The blouse carries the chest the body mesh no longer has: never hidden.
       expect(meshVisibleInLook('Haru_Blouse', look), `${id}: tronco`).toBe(true)
-      expect(meshVisibleInLook('Haru_leftSleeve', look), `${id}: manga`).toBe(true)
       expect(tintFor('Haru_Blouse', look), `${id}: cor do tronco`).not.toBeNull()
     }
   })

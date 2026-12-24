@@ -11,12 +11,13 @@ export const PALETTE = {
   ink: '#4a1e1c',
   blouse: ['#fff6e6', '#d3b3ab'],
   cream: ['#fffaf0', '#cdb4b4'],
-  ribbon: ['#a82f45', '#611428'],
-  corset: ['#6b3a2c', '#371a16'],
-  gold: ['#f0cf8a', '#a8763f'],
-  stockings: ['#4f2f2b', '#281412'],
+  ribbon: ['#b8434f', '#742034'],
+  knit: ['#fff0d8', '#d9ab92'],
+  sock: ['#fff6e8', '#d6b3a6'],
+  rib: ['#fbe3c2', '#cf9c82'],
+  skirt: ['#ffffff', '#b98a9c'],
   hair: ['#f0c48e', '#b26f4c'],
-  boots: ['#8a4c30', '#4a2219'],
+  shoes: ['#8a4c30', '#4a2219'],
   sole: ['#3a1d1c', '#160909'],
 }
 
@@ -140,17 +141,39 @@ export function hairStrokes(color, u, v) {
   return mix(mix(color, [150, 76, 58], dark * 0.25), [255, 240, 214], Math.min(1, light * 0.35 + ring * 0.6))
 }
 
-/** Wine tartan around the whole skirt: one sett per pleat pair, a gold line and a cream hem stripe. */
-export function tartanColor(u, v) {
-  const PLEAT_PAIRS = 12
-  const across = (((u * PLEAT_PAIRS) % 1) + 1) % 1
-  const down = (((v * 3.2) % 1) + 1) % 1
-  const band = (at, center, half) => (Math.abs(at - center) < half ? 1 : 0)
-  let color = [156, 42, 60]
-  color = mix(color, [92, 22, 42], 0.5 * band(across, 0.3, 0.17) + 0.5 * band(down, 0.3, 0.17))
-  color = mix(color, [240, 200, 130], 0.8 * Math.max(band(across, 0.72, 0.022), band(down, 0.72, 0.016)))
-  color = mix(color, [255, 238, 214], 0.45 * Math.max(band(across, 0.82, 0.012), band(down, 0.82, 0.009)))
-  return [...mix(color, [255, 236, 200], band(v, 0.045, 0.012)), 255]
+/** Berry cotton with scattered little cream flowers and a lace stripe near the hem. */
+export function blossomColor(u, v) {
+  const [columns, rows] = [22, 7]
+  const row = Math.floor(v * rows)
+  const x = (((u * columns + (row % 2) * 0.5) % 1) + 1) % 1
+  const y = v * rows - row
+  const turn = Math.sin(row * 12.9 + Math.floor(u * columns + (row % 2) * 0.5) * 78.2) * 3
+  const [dx, dy] = [(x - 0.5) * 1.05, y - 0.5]
+  const radius = Math.hypot(dx, dy)
+  const petal = 0.1 + 0.045 * Math.cos(Math.atan2(dy, dx) * 5 + turn)
+  let color = mix([222, 122, 112], [200, 88, 96], smooth(1 - v, 0.2, 1))
+  color = mix(color, [255, 232, 208], 0.92 * (1 - smooth(radius, petal - 0.02, petal + 0.02)))
+  color = mix(color, [240, 176, 84], 1 - smooth(radius, 0.03, 0.05))
+  return [...color, 255]
+}
+
+/** Chunky knit: soft vertical columns, with a twisted cable drawn every other one. */
+export function knitColor(u, v) {
+  const column = u * 8
+  const x = column - Math.floor(column) - 0.5
+  const cable = Math.floor(column) % 2 === 0
+  const swing = Math.sin(v * Math.PI * 12) * 0.17
+  const strand = Math.min(Math.abs(x - swing), Math.abs(x + swing))
+  const twist = cable ? Math.exp(-((strand / 0.035) ** 2)) * 0.13 : 0
+  const seam = Math.exp(-(((Math.abs(x) - 0.42) / 0.035) ** 2)) * 0.12
+  const stitch = cable ? 0 : Math.max(0, Math.sin((v * 34 + Math.abs(x) * 3) * Math.PI * 2)) * 0.05
+  const value = 255 * (1 - twist - seam - stitch)
+  return [value, value * 0.985, value * 0.965, 255]
+}
+
+export function ribColor(u) {
+  const value = 255 * (1 - 0.17 * smooth(Math.cos(u * Math.PI * 2 * 40), 0.2, 0.9))
+  return [value, value * 0.98, value * 0.96, 255]
 }
 
 /** Tecido com trama muito sutil; o volume vem do cel, não de ruído. */
