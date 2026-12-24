@@ -4,8 +4,8 @@ import { highlightText } from '../lib/highlight-text'
 import { CodeBlock, InlineCode } from './CodeBlock'
 
 /**
- * Renders `content` with fenced ```code blocks and inline `code` spans as real code (monospace,
- * copyable) instead of raw backticks — shared by the chat history bubble and the speech-bubble
+ * Renders `content` with **bold**, fenced ```code blocks and inline `code` spans for real (code is
+ * monospace and copyable) instead of raw asterisks and backticks — shared by the chat history bubble and the speech-bubble
  * overlay (`compact`). Search highlighting only applies to plain-text segments.
  */
 export function FencedText({
@@ -27,15 +27,13 @@ export function FencedText({
     return (
       // biome-ignore lint/suspicious/noArrayIndexKey: same rationale as above.
       <span key={blockIndex}>
-        {block.nodes.map((node, nodeIndex) =>
-          node.type === 'code' ? (
-            // biome-ignore lint/suspicious/noArrayIndexKey: same rationale as above.
-            <InlineCode key={nodeIndex} value={node.value} />
-          ) : (
-            // biome-ignore lint/suspicious/noArrayIndexKey: same rationale as above.
-            <span key={nodeIndex}>{highlightText(node.value, highlight ?? '', highlightRegex ?? null)}</span>
-          ),
-        )}
+        {block.nodes.map((node, nodeIndex) => {
+          // biome-ignore lint/suspicious/noArrayIndexKey: same rationale as above.
+          if (node.type === 'code') return <InlineCode key={nodeIndex} value={node.value} />
+          const Tag = node.type === 'strong' ? 'strong' : 'span'
+          // biome-ignore lint/suspicious/noArrayIndexKey: same rationale as above.
+          return <Tag key={nodeIndex}>{highlightText(node.value, highlight ?? '', highlightRegex ?? null)}</Tag>
+        })}
       </span>
     )
   })
