@@ -1,3 +1,4 @@
+import { currentModelPath } from '../../../../shared/avatar-model'
 import { isVrmBodyAction } from './vrm-body-rig'
 
 export function isVrmModelPath(path: string | null | undefined): boolean {
@@ -180,15 +181,15 @@ const TOPS = /^Tops/i
 const BOTTOMS = /^Bottoms/i
 const SHOES = /^Shoes/i
 
-// Haru e Mika Suave resolvem para arquivo próprio (see vrmModelPath); a entrada da Haru mantém o
-// `#look=haru` salvo válido, e a Suave é a candidata remodelada para comparar com a Aurora.
+// Mika Mel e Mika Suave resolvem para arquivo próprio (see vrmModelPath); a Suave é a
+// candidata remodelada para comparar com a Aurora.
 export const VRM_LOOKS: readonly VrmLook[] = [
   { id: 'original', name: 'Mika Aurora', tints: [] },
   { id: 'suave', name: 'Mika Suave', tints: [], file: 'mika-suave.vrm' },
   {
-    id: 'haru',
-    name: 'Haru',
-    file: 'haru.vrm',
+    id: 'mel',
+    name: 'Mika Mel',
+    file: 'mika-mel.vrm',
     tints: [
       tint(HAIR, '#4a3a63', '#211a30'),
       tint(IRIS, '#8ccaff', '#3d86d6'),
@@ -199,17 +200,17 @@ export const VRM_LOOKS: readonly VrmLook[] = [
   },
 ]
 
-const HARU_BLAZER = /^Haru_Blazer$/
-const HARU_PIPING = /^Haru_Piping$/
+const DARK_CLOTH = /^Haru_(Blouse|Ribbon|ShoeLeather)/
+const CREAM = /^Haru_Cream$/
 
 export const HARU_OUTFITS: readonly VrmLook[] = [
   {
     id: 'maid',
     name: 'Maid',
-    file: 'haru.vrm',
-    tints: [tint(HARU_BLAZER, '#2b2735', '#121019'), tint(HARU_PIPING, '#fbfaff', '#c4c3d6')],
+    file: 'mika-mel.vrm',
+    tints: [tint(DARK_CLOTH, '#2b2735', '#121019'), tint(CREAM, '#fbfaff', '#c4c3d6')],
     show: /^Outfit_Maid_/,
-    hide: /^Haru_(Lapel|Pocket|Button|CenterSeam|Shirt|Scarf|Skirt|Seam|Tights)/,
+    hide: /^Haru_(Cardigan|Skirt|Petticoat|Sash|Sock)/,
   },
 ]
 
@@ -240,11 +241,11 @@ export function meshVisibleInLook(meshName: string, look: VrmLook): boolean {
 }
 
 export function parseVrmModelPath(path: string): { url: string; look: VrmLook } {
-  const [url = '', fragment = ''] = path.trim().split('#')
+  const [url = '', fragment = ''] = currentModelPath(path.trim()).split('#')
   const id = new URLSearchParams(fragment).get('look') ?? undefined
   // Already-saved configs for the old skin also get the redesigned model.
   if (id === 'haru' && url.endsWith('vrm/mika/mika.vrm')) {
-    return { url: url.replace(/mika\.vrm$/, 'haru.vrm'), look: ORIGINAL_LOOK }
+    return { url: url.replace(/mika\.vrm$/, 'mika-mel.vrm'), look: ORIGINAL_LOOK }
   }
   return { url, look: lookById(id) }
 }

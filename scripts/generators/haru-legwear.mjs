@@ -49,34 +49,30 @@ export function belowHeight(geometry, top) {
   return Uint32Array.from(kept)
 }
 
-/** Average leg radius around one leg's axis at height `y`, measured on the body itself. */
-export function legRadius(body, side, y) {
-  const { positions } = body
-  let sum = 0
-  let count = 0
-  let cx = 0
-  let cz = 0
-  const near = []
-  for (let v = 0; v < positions.length / 3; v++) {
-    const [x, py, z] = [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]]
+/** Slice of one leg at height `y`: its axis and the points of the body around it. */
+export function legSlice({ positions }, side, y) {
+  const ring = []
+  for (let v = 0; v < positions.length; v += 3) {
+    const [x, py, z] = [positions[v], positions[v + 1], positions[v + 2]]
     if (Math.abs(py - y) > 0.006 || Math.sign(x) !== side || Math.abs(x) > 0.2) continue
-    near.push([x, z])
-    cx += x
-    cz += z
+    ring.push([x, z])
   }
-  cx /= near.length
-  cz /= near.length
-  for (const [x, z] of near) {
-    sum += Math.hypot(x - cx, z - cz)
-    count++
-  }
-  return { center: [cx, y, cz], radius: sum / count }
+  const mean = (axis) => ring.reduce((sum, point) => sum + point[axis], 0) / ring.length
+  return { center: [mean(0), y, mean(1)], ring }
 }
 
-/** Ring of `points` around a leg at the shell's top edge: the sock cuff that hides the cut. */
-export function cuffRing({ center: [cx, y, cz], radius }, lift = 0.004) {
+/** How far the leg reaches from its axis toward `angle`: the calf bulges back, so an average clips. */
+export function legReach({ center: [cx, , cz], ring }, angle) {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)]
+  return ring.reduce((far, [x, z]) => Math.max(far, (x - cx) * c + (z - cz) * s), 0)
+}
+
+/** Ring of points around a leg at the shell's top edge: the sock cuff that hides the cut. */
+export function cuffRing(slice, lift = 0.003) {
+  const [cx, y, cz] = slice.center
   return Array.from({ length: 33 }, (_, i) => {
-    const a = (i / 32) * Math.PI * 2
-    return [cx + Math.sin(a) * (radius + lift), y, cz + Math.cos(a) * (radius + lift)]
+    const angle = (i / 32) * Math.PI * 2
+    const r = legReach(slice, angle) + lift
+    return [cx + Math.cos(angle) * r, y, cz + Math.sin(angle) * r]
   })
 }

@@ -70,7 +70,7 @@ describe('avatar VRM — parte pura', () => {
     for (const model of VRM_MODELS) {
       expect(isVrmModelPath(model.path), model.id).toBe(true)
       const { url, look } = parseVrmModelPath(model.path)
-      // A skin haru virou um modelo próprio (47408f55): arquivo redesenhado, sem tinta por cima.
+      // A Mika Mel (ex-Haru) virou um modelo próprio (47408f55): arquivo redesenhado, sem tinta por cima.
       // Um traje é peça oculta dentro do arquivo da skin dona dele.
       const outfit = VRM_OUTFITS.find((l) => `vrm-${l.id}` === model.id)
       const ownFile = VRM_LOOKS.find((l) => `vrm-${l.id}` === model.id)?.file
@@ -84,7 +84,10 @@ describe('avatar VRM — parte pura', () => {
 
   it('o fragmento #look escolhe a skin e o original não tinta nada', () => {
     expect(parseVrmModelPath('vrm/mika/mika.vrm').look).toBe(ORIGINAL_LOOK)
-    expect(parseVrmModelPath('vrm/mika/mika.vrm#look=haru')).toEqual({ url: 'vrm/mika/haru.vrm', look: ORIGINAL_LOOK })
+    expect(parseVrmModelPath('vrm/mika/mika.vrm#look=haru')).toEqual({
+      url: 'vrm/mika/mika-mel.vrm',
+      look: ORIGINAL_LOOK,
+    })
     expect(parseVrmModelPath('vrm/mika/mika.vrm#look=nao-existe').look).toBe(ORIGINAL_LOOK)
     expect(vrmModelPath('vrm/mika/mika.vrm', 'original')).toBe('vrm/mika/mika.vrm')
     expect(ORIGINAL_LOOK.tints).toHaveLength(0)

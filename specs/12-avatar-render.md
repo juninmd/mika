@@ -269,7 +269,7 @@ quadro ao terminar.
 `window.__mikaLive2D.probe()` (força parâmetros crus por cima de tudo) e `readParams()` (lê o valor
 corrente). Nenhum Live2D vem no app desde que as amostras saíram: a sonda vale para um modelo importado.
 
-**MUST** — homologação de skin alternativa roda com `MIKA_E2E_SKIN=<id>` (`vrm-haru`, `vrm-maid`; o
+**MUST** — homologação de skin alternativa roda com `MIKA_E2E_SKIN=<id>` (`vrm-mel`, `vrm-maid`; o
 fixture semeia `character.modelPath`). Sem isso a suíte só vê a skin padrão.
 
 **MUST** — toda varredura de sonda inclui um **controle positivo** (um canal que comprovadamente move

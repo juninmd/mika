@@ -1,28 +1,22 @@
 /** Geometry for the Haru outfits: flared skirts, lace, bows, surface lines and the hair outline. */
 import { skirtPoint, torsoSection } from './haru-garments.mjs'
 
-/** Waist-to-hem skirt on Haru's pencil-skirt sections, opened into a flare with pleats or soft folds. */
-function skirtSurface(T, { length, flare, pleats, depth }, angle, t, lift = 0) {
-  const [x, y, z] = skirtPoint(angle, t)
-  // The top hides under the torso down to its hem (y 0.855): flaring earlier would poke through it.
-  const open = T.MathUtils.smoothstep(t, 0.3, length)
-  // Knife pleats: a sawtooth whose steep face turns away from the light and draws the crease in the
-  // cel shade. Symmetric box pleats lit both faces alike and read as a plain cylinder. The phase keeps
-  // vertices off the wrap point, where float noise would flip a vertex to the other side of the step.
-  const turn = ((((angle / (2 * Math.PI)) * pleats + 1 / 16) % 1) + 1) % 1
-  const fold = pleats ? turn - 0.5 : Math.sin(angle * 9 + t * 3) * 0.5
+/** Open skirt: `length` in metres, `flare` widens the hem, `depth` its soft folds. */
+function skirtSurface(T, { length, flare, depth }, angle, t, lift = 0) {
+  const [x, y, z] = skirtPoint(angle, t * length)
+  const open = T.MathUtils.smoothstep(t, 0.08, 1)
+  const fold = Math.sin(angle * 9 + t * 2) * 0.5
   const radius = Math.hypot(x, z)
   const scale = 1 + open * flare + (fold * depth * open + lift) / radius
   return [x * scale, y, z * scale]
 }
 
 export function flaredSkirt(T, skirt) {
-  const segments = skirt.pleats ? skirt.pleats * 8 : 144
-  const geometry = new T.CylinderGeometry(1, 1, 1, segments, 48, true)
+  const geometry = new T.CylinderGeometry(1, 1, 1, 144, 48, true)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
     const angle = Math.atan2(p.getZ(i), p.getX(i))
-    p.setXYZ(i, ...skirtSurface(T, skirt, angle, (0.5 - p.getY(i)) * skirt.length))
+    p.setXYZ(i, ...skirtSurface(T, skirt, angle, 0.5 - p.getY(i)))
   }
   geometry.computeVertexNormals()
   return geometry
@@ -36,7 +30,7 @@ export function petticoat(T, skirt, drop) {
     const angle = Math.atan2(p.getZ(i), p.getX(i))
     const v = 0.5 - p.getY(i)
     const scallop = Math.abs(Math.sin(angle * 18)) * 0.35 + 0.65
-    const [x, y, z] = skirtSurface(T, skirt, angle, skirt.length, -skirt.depth + v * (skirt.depth + 0.004))
+    const [x, y, z] = skirtSurface(T, skirt, angle, 1, -skirt.depth + v * (skirt.depth + 0.004))
     p.setXYZ(i, x, y + 0.012 - v * (0.012 + drop * scallop), z)
   }
   geometry.computeVertexNormals()
@@ -50,8 +44,8 @@ export function apron(T, skirt) {
     const u = p.getX(i) + 0.5
     const v = 0.5 - p.getY(i)
     const angle = Math.PI / 2 + (u - 0.5) * 1.5
-    const end = skirt.length - 0.1 - Math.abs(Math.sin(u * Math.PI * 7)) * 0.018
-    p.setXYZ(i, ...skirtSurface(T, skirt, angle, T.MathUtils.lerp(0.31, end, v), skirt.depth * 0.6 + 0.004))
+    const end = 0.86 - Math.abs(Math.sin(u * Math.PI * 7)) * 0.035
+    p.setXYZ(i, ...skirtSurface(T, skirt, angle, end * v, skirt.depth * 0.6 + 0.004))
   }
   geometry.computeVertexNormals()
   return geometry
@@ -102,9 +96,9 @@ export function line(T, add, name, points, surface, radius, mat, offset = 0.012)
   )
 }
 
-export function line3(T, add, name, points, radius, mat, bone) {
+export function line3(T, add, name, points, radius, mat, bone, segments = 96, influence) {
   const curve = new T.CatmullRomCurve3(points.map((point) => new T.Vector3(...point)))
-  add(name, new T.TubeGeometry(curve, 96, radius, 8, false), mat, bone)
+  add(name, new T.TubeGeometry(curve, segments, radius, 8, false), mat, bone, influence)
 }
 
 export function crownFrill(T, head, arc, height) {

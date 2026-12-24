@@ -1,28 +1,28 @@
 /** Seções de alfaiataria: largura, profundidade frontal e dorsal variam independentemente. */
 const TORSO_SECTIONS = [
-  [0.855, 0.153, 0.103, 0.128],
-  [0.89, 0.142, 0.1, 0.111],
-  [0.945, 0.116, 0.078, 0.09],
-  [1, 0.096, 0.071, 0.067],
-  [1.055, 0.092, 0.072, 0.058],
-  [1.115, 0.102, 0.095, 0.058],
-  [1.18, 0.123, 0.138, 0.067],
-  [1.23, 0.127, 0.126, 0.069],
-  [1.275, 0.12, 0.085, 0.063],
-  [1.305, 0.091, 0.063, 0.057],
+  [0.89, 0.108, 0.076, 0.082],
+  [0.945, 0.098, 0.072, 0.078],
+  [1, 0.089, 0.069, 0.066],
+  [1.055, 0.083, 0.069, 0.057],
+  [1.115, 0.095, 0.09, 0.057],
+  [1.18, 0.115, 0.127, 0.065],
+  [1.23, 0.119, 0.116, 0.067],
+  [1.275, 0.112, 0.082, 0.062],
+  [1.305, 0.087, 0.062, 0.056],
   [1.345, 0.052, 0.045, 0.045],
 ]
 const SKIRT_SECTIONS = [
-  [0.53, 0.145, 0.096, 0.111],
-  [0.61, 0.139, 0.092, 0.108],
-  [0.685, 0.137, 0.093, 0.108],
-  [0.75, 0.139, 0.096, 0.116],
-  [0.815, 0.145, 0.1, 0.125],
-  [0.855, 0.148, 0.098, 0.122],
-  [0.89, 0.134, 0.09, 0.102],
-  [0.945, 0.105, 0.066, 0.078],
-  [1.005, 0.081, 0.056, 0.055],
+  [0.6, 0.222, 0.188, 0.202],
+  [0.7, 0.203, 0.168, 0.186],
+  [0.78, 0.185, 0.148, 0.168],
+  [0.855, 0.161, 0.122, 0.146],
+  [0.9, 0.137, 0.101, 0.122],
+  [0.945, 0.11, 0.08, 0.09],
+  [0.985, 0.091, 0.07, 0.066],
 ]
+/** Vertical span of the blouse cylinder; the hem hides under the waist of whatever skirt is worn. */
+export const BLOUSE = { hem: 0.94, height: 0.405 }
+export const SKIRT_WAIST = SKIRT_SECTIONS.at(-1)[0]
 
 export function torsoSection(y) {
   return sectionAt(TORSO_SECTIONS, y)
@@ -126,7 +126,11 @@ export function curvedPanel(T, points, offset = 0.009, surface = garmentFront) {
 }
 
 export function tailoredTorso(T) {
-  const geometry = new T.CylinderGeometry(1, 1, 0.49, 128, 96, true).translate(0, 1.1, 0)
+  const geometry = new T.CylinderGeometry(1, 1, BLOUSE.height, 128, 96, true).translate(
+    0,
+    BLOUSE.hem + BLOUSE.height / 2,
+    0,
+  )
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i),
@@ -140,36 +144,21 @@ export function tailoredTorso(T) {
   return geometry
 }
 
-export function skirtPoint(angle, t) {
-  const y = 1.005 - t * 0.475
+/** Point of the open skirt silhouette at `angle`, `drop` metres below the waist. */
+export function skirtPoint(angle, drop) {
+  const y = SKIRT_WAIST - drop
   const [width, front, back] = sectionAt(SKIRT_SECTIONS, y)
   const z = Math.sin(angle)
-  const drape = Math.sin(angle * 6 + t * 7) * 0.0016 * Math.sin(t * Math.PI)
-  return [Math.cos(angle) * (width + drape), y, z * ((z > 0 ? front : back) + drape)]
+  return [Math.cos(angle) * width, y, z * (z > 0 ? front : back)]
 }
 
-export function fittedSkirt(T) {
-  const geometry = new T.CylinderGeometry(1, 1, 1, 128, 64, true)
+export function standCollar(T) {
+  const geometry = new T.CylinderGeometry(1, 1, 1, 96, 8, true)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
-    p.setXYZ(i, ...skirtPoint(Math.atan2(p.getZ(i), p.getX(i)), 0.5 - p.getY(i)))
-  }
-  geometry.computeVertexNormals()
-  return geometry
-}
-
-export function scarfWrap(T) {
-  const geometry = new T.CylinderGeometry(1, 1, 1, 96, 24, true)
-  const p = geometry.attributes.position
-  const uv = geometry.attributes.uv
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      z = p.getZ(i),
-      t = p.getY(i)
-    const angle = Math.atan2(z, x)
-    const fold = Math.cos(angle * 3 + t * 2) * 0.0018
-    p.setXYZ(i, x * (0.057 + fold), 1.337 + t * 0.028 - Math.max(z, 0) * 0.008, z * (0.052 + fold))
-    uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * 0.4)
+    const t = p.getY(i) + 0.5
+    const z = p.getZ(i)
+    p.setXYZ(i, p.getX(i) * (0.056 - t * 0.004), 1.322 + t * 0.026 - Math.max(z, 0) * 0.008, z * (0.053 - t * 0.004))
   }
   geometry.computeVertexNormals()
   return geometry
@@ -194,12 +183,24 @@ export function scarfTail(T, points, width) {
   return geometry
 }
 
-/** Manga contínua encolhendo suavemente do ombro até o punho. */
-export function tailoredSleeve(T, shoulder, elbow, wrist) {
+// Sleeve radius along the arm: puffed cap, slim upper arm, bishop forearm gathered into the cuff.
+const SLEEVE_PROFILE = [
+  [0, 0.012],
+  [0.07, 0.044],
+  [0.17, 0.054],
+  [0.3, 0.043],
+  [0.45, 0.035],
+  [0.62, 0.037],
+  [0.8, 0.047],
+  [0.89, 0.042],
+  [0.945, 0.028],
+  [1, 0.0235],
+]
+
+export function gatheredSleeve(T, shoulder, elbow, wrist, profile = SLEEVE_PROFILE, slouch = () => 0) {
+  const [rings, around] = [96, 64]
   const upper = elbow.clone().sub(shoulder)
-  const lower = wrist.clone().sub(elbow)
-  const split = upper.length() / (upper.length() + lower.length())
-  const start = shoulder.clone().addScaledVector(upper.clone().normalize(), -0.045)
+  const start = shoulder.clone().addScaledVector(upper.clone().normalize(), -0.04)
   const curve = new T.CatmullRomCurve3([
     start,
     shoulder.clone().lerp(elbow, 0.5),
@@ -207,19 +208,23 @@ export function tailoredSleeve(T, shoulder, elbow, wrist) {
     elbow.clone().lerp(wrist, 0.5),
     wrist,
   ])
-  const geometry = new T.TubeGeometry(curve, 64, 1, 32, false)
+  const geometry = new T.TubeGeometry(curve, rings, 1, around, false)
   const positions = geometry.attributes.position
   for (let i = 0; i < positions.count; i++) {
-    const t = Math.floor(i / 33) / 64
-    const angle = ((i % 33) / 32) * Math.PI * 2
+    const t = Math.floor(i / (around + 1)) / rings
+    const angle = ((i % (around + 1)) / around) * Math.PI * 2
     const center = curve.getPointAt(t)
-    const radius = T.MathUtils.lerp(0.04, 0.027, t) * (0.2 + 0.8 * T.MathUtils.smoothstep(t, 0, 0.07))
-    const elbowFold = Math.exp(-(((t - split) * 14) ** 2)) * Math.sin(t * 85 + Math.cos(angle) * 1.4) * 0.0013
+    const [radius] = sectionAt(profile, t)
+    // Gathers fade away from the two seams that pinch the cloth: the armhole and the cuff.
+    const pinch = Math.exp(-(((t - 0.09) / 0.07) ** 2)) + Math.exp(-(((t - 0.9) / 0.07) ** 2))
+    const gather = Math.sin(angle * 11 + Math.sin(angle * 3) * 1.2) * 0.0019 * pinch
     const point = new T.Vector3().fromBufferAttribute(positions, i)
     point
       .sub(center)
-      .multiplyScalar(radius + elbowFold)
+      .multiplyScalar(radius + gather + slouch(t, angle))
       .add(center)
+    // Loose cloth hangs: the bishop forearm sags under the arm instead of ballooning evenly.
+    point.y -= Math.exp(-(((t - 0.78) / 0.1) ** 2)) * 0.007
     positions.setXYZ(i, ...point.toArray())
   }
   geometry.computeVertexNormals()

@@ -31,6 +31,10 @@ use super::model_inventory::{live2d_inventory, sprite_inventory, vrm_inventory, 
 fn resolve_relative_path(model_name: &str, model_path: &str) -> String {
     // `vrm/mika/mika.vrm#look=haru` — a skin viaja na mesma chave; o disco não conhece o fragmento.
     let model_path = model_path.split('#').next().unwrap_or_default();
+    if model_path == "vrm/mika/haru.vrm" {
+        // Renamed model: mirrors `currentModelPath` (`shared/avatar-model.ts`) for already-saved configs.
+        return "vrm/mika/mika-mel.vrm".to_string();
+    }
     if !model_path.is_empty() {
         return model_path.to_string();
     }
@@ -168,6 +172,7 @@ mod tests {
     #[test]
     fn resolve_relative_path_prefers_an_explicit_model_path_and_strips_the_skin_fragment() {
         assert_eq!(resolve_relative_path("default", "vrm/mika/mika.vrm#look=haru"), "vrm/mika/mika.vrm");
+        assert_eq!(resolve_relative_path("default", "vrm/mika/haru.vrm#look=maid"), "vrm/mika/mika-mel.vrm");
     }
 
     #[test]
