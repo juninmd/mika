@@ -65,11 +65,9 @@ pub fn delete(store: &MemoryStore, id: &str) -> Result<bool, String> {
     Ok(store.h_del(KEY, id)? > 0)
 }
 
-/// O assunto mais antigo já com pausa suficiente; sai da fila ao ser entregue (consumido).
-pub fn take_due(store: &MemoryStore, now_ms: i64) -> Option<OpenLoop> {
-    let due = list(store, now_ms).ok()?.into_iter().find(|item| now_ms - item.created_at >= MIN_AGE_MS)?;
-    store.h_del(KEY, &due.id).ok()?;
-    Some(due)
+/// O assunto mais antigo já com pausa suficiente. Continua na fila: quem fala dele chama [`delete`].
+pub fn peek_due(store: &MemoryStore, now_ms: i64) -> Option<OpenLoop> {
+    list(store, now_ms).ok()?.into_iter().find(|item| now_ms - item.created_at >= MIN_AGE_MS)
 }
 
 #[cfg(test)]
@@ -86,24 +84,15 @@ mod tests {
     fn a_fresh_item_is_not_due_until_the_pause_has_passed() {
         let s = store();
         add(&s, "Escolher presente para a Bia", T0).unwrap();
-        assert!(take_due(&s, T0 + MIN_AGE_MS - 1).is_none());
-        assert_eq!(take_due(&s, T0 + MIN_AGE_MS).unwrap().text, "Escolher presente para a Bia");
-    }
-
-    #[test]
-    fn a_delivered_item_leaves_the_queue() {
-        let s = store();
-        add(&s, "Decidir sobre o save", T0).unwrap();
-        take_due(&s, T0 + MIN_AGE_MS).unwrap();
-        assert!(take_due(&s, T0 + MIN_AGE_MS + 1).is_none());
-        assert!(list(&s, T0 + MIN_AGE_MS).unwrap().is_empty());
+        assert!(peek_due(&s, T0 + MIN_AGE_MS - 1).is_none());
+        assert_eq!(peek_due(&s, T0 + MIN_AGE_MS).unwrap().text, "Escolher presente para a Bia");
     }
 
     #[test]
     fn an_expired_item_is_never_used_and_is_swept() {
         let s = store();
         add(&s, "Resposta do banco", T0).unwrap();
-        assert!(take_due(&s, T0 + TTL_MS).is_none());
+        assert!(peek_due(&s, T0 + TTL_MS).is_none());
         assert!(s.h_get_all(KEY).unwrap().is_empty());
     }
 
