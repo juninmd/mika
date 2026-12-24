@@ -36,7 +36,7 @@ type Params = {
   setMicEnabled: (v: boolean | ((prev: boolean) => boolean)) => void
   appStatus: AppStatus
   ttsIsPlaying: boolean
-  stopTTS: () => void
+  stopSpeaking: () => Promise<void>
   isSendingRef: { current: boolean }
   holdSpeech: (text: string) => void
   sendMessage: (text: string, source?: MessageSource) => Promise<void>
@@ -60,7 +60,7 @@ export function useShellVoice({
   setMicEnabled,
   appStatus,
   ttsIsPlaying,
-  stopTTS,
+  stopSpeaking,
   isSendingRef,
   holdSpeech,
   sendMessage,
@@ -148,10 +148,8 @@ export function useShellVoice({
       return
     }
 
-    if (appStatus === 'speaking' || ttsIsPlaying) {
-      stopTTS()
-    }
-    void sendMessage(spoken, 'voice')
+    const silenced = appStatus === 'speaking' || ttsIsPlaying ? stopSpeaking() : Promise.resolve()
+    void silenced.then(() => sendMessage(spoken, 'voice'))
   }
 
   const {
@@ -190,7 +188,7 @@ export function useShellVoice({
           }
           window.dispatchEvent(new CustomEvent('stt-transcript', { detail: spoken }))
           if (appStatus === 'speaking' || ttsIsPlaying) {
-            stopTTS()
+            void stopSpeaking()
           }
           rendererLog.info('[STT] comando de silêncio — não vira turno de chat', { muted: silence.muted })
         })
