@@ -1,5 +1,5 @@
 import { DEFAULT_MODEL_PATH } from '../../../../shared/avatar-model'
-import { HARU_OUTFITS, VRM_LOOKS, vrmModelPath } from '../avatar/vrm-look'
+import { VRM_LOOKS, VRM_OUTFITS, vrmModelPath } from '../avatar/vrm-look'
 
 // Default is the bundled VRM; Live2D only loads from a user-provided path (no sample ships).
 export { DEFAULT_MODEL_PATH }
@@ -22,7 +22,7 @@ export type Live2DModelOption = {
 
 const VRM_BASE = 'vrm/mika/mika.vrm'
 
-export const VRM_MODELS: readonly Live2DModelOption[] = [...VRM_LOOKS, ...HARU_OUTFITS].map((look) => ({
+export const VRM_MODELS: readonly Live2DModelOption[] = [...VRM_LOOKS, ...VRM_OUTFITS].map((look) => ({
   id: `vrm-${look.id}`,
   label: `${look.name} (VRM)`,
   path: vrmModelPath(VRM_BASE, look.id),

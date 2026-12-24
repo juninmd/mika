@@ -18,5 +18,18 @@ Como foi feita (`scripts/generators/generate-mika-suave-vrm.mjs`, determinístic
   íris com dois brilhos, blush compacto, tricô nas estampas.
 - Materiais MToon com banda dura e `extras.mikaCel`, que dispensa o passe suave do runtime.
 
+## Traje: Haikara
+
+**Suave Haikara (VRM)**, na mesma aba, troca a jaqueta arcade por quimono marfim florido, hakama
+vinho, obi dourado e laço grande no cabelo (estudante da era Taishō). As malhas `Outfit_Haikara_*`
+moram escondidas neste mesmo `.vrm` e o look `haikara` (`vrm-look.ts`) as revela.
+
+- Montagem e pesos em `suave-outfits.mjs`, formas em `suave-outfit-shapes.mjs`, estampas em
+  `suave-outfit-textures.mjs`. Nenhuma arte externa.
+- O caimento sai da roupa atual: os painéis repousam no mapa de altura da jaqueta e da camisa, e
+  cada vértice herda os pesos do ponto vestido mais próximo.
+- Na barra, a frente da saia segue coxa e joelho e as costas seguem as molas `TopsUpperLeg`, então
+  a saia cobre as pernas quando ela senta.
+
 Regenerar: `node scripts/generators/generate-mika-suave-vrm.mjs`, na raiz do repositório. Depois,
-`pnpm vrm:previews <browser> suave` atualiza o thumbnail e uma nova execução do gerador o embute.
+`pnpm vrm:previews <browser> suave,haikara` atualiza os thumbnails e uma nova execução do gerador embute o da Suave.
