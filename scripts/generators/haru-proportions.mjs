@@ -52,14 +52,17 @@ export function refineAnimeProportions(T, gltf, binary) {
   warpLookAtOffset(T, gltf, worlds, nextWorlds, humanoid, shape)
 }
 
-/** ~6 heads tall: a small head over long straight legs read as a mannequin, not an anime heroine. */
-const HEAD_SCALE = 1.1
+/**
+ * She is an adult, always (owner's rule, 2026-12-24): at least as many heads tall and as broad in the
+ * shoulders as Mika Aurora. A 1.1 head over a short leg read as a child; `adult-proportions.test.ts` guards it.
+ */
+const HEAD_SCALE = 0.93
 /** Metres each shoulder moves in; arms, sleeves and their bones slide along with it. */
-const SHOULDER_DROP = 0.02
+const SHOULDER_DROP = 0.002
 /** Metres the arms hang below the collarbone: square shoulders were half of the robot look. */
-const SHOULDER_SLOPE = 0.012
+const SHOULDER_SLOPE = 0.008
 /** Heel height of the shoes: everything above the ankle rises, the ball of the foot stays planted. */
-export const HEEL = 0.014
+export const HEEL = 0.042
 
 function heelLift(T, { y, z }) {
   const ball = T.MathUtils.smoothstep(z, -0.015, 0.07) * (1 - T.MathUtils.smoothstep(y, 0.05, 0.12))
@@ -74,7 +77,7 @@ const spineCurve = (y) =>
 
 /** Thighs converge to the knee instead of dropping as two parallel posts. */
 function kneesIn(T, { x, y }) {
-  return 0.013 * (1 - T.MathUtils.smoothstep(y, 0.5, 0.88)) * T.MathUtils.smoothstep(Math.abs(x), 0, 0.05)
+  return 0.008 * (1 - T.MathUtils.smoothstep(y, 0.5, 0.88)) * T.MathUtils.smoothstep(Math.abs(x), 0, 0.05)
 }
 
 function reshape(T, point, wrists, head, face) {
@@ -104,9 +107,9 @@ function reshape(T, point, wrists, head, face) {
   return p
 }
 
-/** Encurta a perna, sem tocar os sapatos: a canela longa e reta era o que mais lembrava um manequim. */
+/** Alonga a canela, sem tocar os sapatos: perna de mulher adulta, a ~54% da altura. */
 function balancedHeight(T, y) {
-  return kneeAtMidLeg(y - 0.035 * T.MathUtils.smoothstep(y, 0.12, 0.515))
+  return kneeAtMidLeg(y + 0.02 * T.MathUtils.smoothstep(y, 0.12, 0.515))
 }
 
 const [ANKLE, KNEE, CROTCH, ANIME_KNEE] = [0.101, 0.545, 0.898, 0.5]
@@ -130,6 +133,8 @@ function refineFace(T, p) {
   p.x += Math.sign(p.x) * (Math.abs(p.x) - 0.043) * orbit * 0.1
   p.z += Math.exp(-((p.x / 0.011) ** 2) - ((p.y - Math.SQRT2) / 0.014) ** 2) * front * 0.004
   p.z += Math.exp(-((p.x / 0.014) ** 2) - ((p.y - 1.3845) / 0.002) ** 2) * front * 0.0006
+  // Longer lower face: a short chin under wide eyes is what makes an anime face read as a child's.
+  p.y -= 0.007 * (1 - T.MathUtils.smoothstep(p.y, 1.375, 1.425)) * front
   // Reequilibra o espaço entre olhos, testa e queixo, sem deslocar o crânio nem as orelhas.
   p.y += Math.exp(-(((p.y - 1.434) / 0.058) ** 2)) * front * 0.012
 }

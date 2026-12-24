@@ -2,7 +2,7 @@
  * Trajes alternativos da Mika Suave: malhas `Outfit_<Traje>_*` escondidas dentro do mika-suave.vrm
  * e reveladas por um look (ver SUAVE_OUTFITS em vrm-look.ts).
  *
- * Haikara: quimono marfim florido, hakama vinho e laço grande, o uniforme de estudante da era Taishō.
+ * Haikara: quimono marfim florido, hakama vinho e laço discreto na nuca, em corte de mulher adulta: a barra cobre a canela.
  */
 import { smooth } from './haru-warp.mjs'
 import {
@@ -226,19 +226,19 @@ function addWaistBow({ T, add, m, torso }) {
 }
 
 function addHeadBow({ T, add, m, head }) {
-  const at = [0, 1.612, -0.1]
-  const size = { width: 0.115, height: 0.04, depth: 0.026 }
+  const at = [0, 1.5, -0.168]
+  const size = { width: 0.07, height: 0.026, depth: 0.018 }
   for (const side of [-1, 1]) {
     const name = side > 0 ? 'Left' : 'Right'
     add(`HeadLoop${name}`, ribbonLoop(T, side, size).translate(...at), m.wine, head)
     const path = [
       [at[0], at[1], at[2] - 0.012],
-      [side * 0.035, 1.56, -0.178],
-      [side * 0.055, 1.47, -0.208],
+      [side * 0.02, 1.45, -0.185],
+      [side * 0.032, 1.36, -0.185],
     ]
-    add(`HeadTail${name}`, ribbonTail(T, path, 0.05), m.wine, head)
+    add(`HeadTail${name}`, ribbonTail(T, path, 0.028), m.wine, head)
   }
-  add('HeadKnot', knot(T, 0.019).translate(...at), m.wine, head)
+  add('HeadKnot', knot(T, 0.013).translate(...at), m.wine, head)
 }
 
 function knot(T, radius) {

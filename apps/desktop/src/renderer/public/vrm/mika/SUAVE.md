@@ -1,19 +1,21 @@
 # Mika Suave — skin candidata
 
 Remodelagem da Mika Aurora em estilo anime: cabelo azul curto, de pontas viradas para fora e com
-uma mecha solta entre os olhos (corte no estilo da Rukia, de Bleach), olhos maiores e sombreado cel.
+uma mecha solta entre os olhos (corte no estilo da Rukia, de Bleach), olhos um pouco maiores e sombreado cel.
+É adulta, no padrão de idade da Aurora (regra do dono, ver `MEL.md`).
 Selecione **Mika Suave (VRM)** na aba de skins; o padrão continua sendo a Mika Aurora (`mika.vrm`).
 
 Como foi feita (`scripts/generators/generate-mika-suave-vrm.mjs`, determinístico):
 
 - Deriva do `mika.vrm` aprovado — não da base imutável da Haru — porque a identidade a preservar é
-  a Aurora (jaqueta arcade, acessórios, meias). Meta e licença VRMC_vrm são preservados; ver
+  a Aurora (jaqueta arcade, acessórios). Meta e licença VRMC_vrm são preservados; ver
   `LICENSE-ASSETS.md`.
 - Cabelo (`suave-hair.mjs`): cada mecha VRoid é encurtada pelo próprio eixo até o ombro, a franja
   lateral dá lugar a mechas repartidas procedurais, e os ossos das molas encolhem pela mesma função,
   com matrizes de bind refeitas. Molas mais rígidas e finas seguram o corte sobre os ombros.
 - Rosto: íris, cílios e abertura da pele crescem juntos; o cílio fica à frente da pele, então o
   piscar não some. Morphs acompanham o warp (`delta' = warp(p+delta) − warp(p)`).
+- Meia-calça (`suave-tights.mjs`) no lugar da meia escolar branca, na perna do próprio corpo.
 - Texturas (`suave-textures.mjs`): cabelo azul quase chapado, anel de brilho de borda dura (matcap),
   íris com dois brilhos, blush compacto, tricô nas estampas.
 - Materiais MToon com banda dura e `extras.mikaCel`, que dispensa o passe suave do runtime.
@@ -21,7 +23,7 @@ Como foi feita (`scripts/generators/generate-mika-suave-vrm.mjs`, determinístic
 ## Traje: Haikara
 
 **Suave Haikara (VRM)**, na mesma aba, troca a jaqueta arcade por quimono marfim florido, hakama
-vinho, obi dourado e laço grande no cabelo (estudante da era Taishō). As malhas `Outfit_Haikara_*`
+vinho, obi dourado e laço discreto na nuca, com a hakama no comprimento adulto. As malhas `Outfit_Haikara_*`
 moram escondidas neste mesmo `.vrm` e o look `haikara` (`vrm-look.ts`) as revela.
 
 - Montagem e pesos em `suave-outfits.mjs`, formas em `suave-outfit-shapes.mjs`, estampas em

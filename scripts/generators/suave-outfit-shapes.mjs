@@ -195,6 +195,7 @@ const WAIST = [
   [1.155, 0.134, 0.163, 0.097],
 ]
 const HAKAMA = [
+  [0.36, 0.25, 0.218, 0.218],
   [0.56, 0.236, 0.206, 0.2],
   [0.7, 0.214, 0.184, 0.17],
   [0.8, 0.196, 0.165, 0.144],
@@ -203,7 +204,7 @@ const HAKAMA = [
   [1.09, 0.116, 0.126, 0.08],
 ]
 const HAKAMA_TOP = 1.09
-const HAKAMA_HEM = 0.56
+const HAKAMA_HEM = 0.36
 
 const ring = (angle, [side, front, back], grow = 0) => {
   const [c, s] = [Math.cos(angle), Math.sin(angle)]
@@ -232,7 +233,7 @@ export function hakama(T) {
     const [x, z] = ring(-u * TAU, sectionAt(HAKAMA, y), (fold - 0.5) * depth)
     return [x, y, z]
   }
-  return surface(T, point, pleats * 8, 26, { flip: true, uv: (u, v) => [u * 6, v] })
+  return surface(T, point, pleats * 8, 38, { flip: true, uv: (u, v) => [u * 6, v] })
 }
 
 /** Laço de fita: cada alça é uma fita larga dobrada, beliscada no nó. */

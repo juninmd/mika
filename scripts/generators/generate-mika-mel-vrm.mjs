@@ -10,10 +10,9 @@ import { animeFacePng, animeMouthPng } from './haru-face.mjs'
 import { foldColor } from './haru-folds.mjs'
 import { torsoSection } from './haru-garments.mjs'
 import { haruStylePoint } from './haru-hair.mjs'
-import { belowHeight, cuffRing, legShell, legSlice } from './haru-legwear.mjs'
+import { legShell } from './haru-legwear.mjs'
 import {
   angelRingColor,
-  blossomColor,
   clothColor,
   HAIR_STOPS,
   hairStrokes,
@@ -26,15 +25,14 @@ import {
   texturePng,
   toonMaterial,
 } from './haru-materials.mjs'
-import { line3 } from './haru-outfit-shapes.mjs'
 import { addOutfits } from './haru-outfits.mjs'
 import { recodePng } from './haru-png.mjs'
 import { refineAnimeProportions } from './haru-proportions.mjs'
-import { addShoes, addSocks, tuckFoot } from './haru-shoes.mjs'
+import { addShoes, tuckFoot } from './haru-shoes.mjs'
 import { addSkirt, rigSkirt } from './haru-skirt.mjs'
 import { tuneSprings } from './haru-springs.mjs'
 import { subdividePrimitive } from './haru-subdivision.mjs'
-import { addTails, hairMix, rigHair } from './haru-tails.mjs'
+import { addTail, hairMix, rigHair } from './haru-tails.mjs'
 import { warpInPlace } from './haru-warp.mjs'
 
 const require = createRequire(new URL('../../apps/desktop/package.json', import.meta.url))
@@ -143,7 +141,6 @@ const morphs = {
 const material = (name, palette, options) => gltf.materials.push(toonMaterial(name, palette, options)) - 1
 
 const clothMap = texture('Haru_WovenCloth', texturePng(512, 512, clothColor))
-const blossomMap = texture('Haru_Blossom', texturePng(2048, 512, blossomColor))
 const knitMap = texture('Haru_Knit', texturePng(1024, 1024, knitColor))
 const ribMap = texture('Haru_Rib', texturePng(1024, 16, ribColor))
 const foldMap = texture('Haru_BlouseFolds', texturePng(1024, 512, foldColor))
@@ -154,8 +151,8 @@ const m = {
   sleeve: material('Haru_BlouseSleeve', PALETTE.blouse, { texture: clothMap, outline: 0.0009 }),
   knit: material('Haru_Knit', PALETTE.knit, { texture: knitMap, outline: 0.0011 }),
   rib: material('Haru_Rib', PALETTE.rib, { texture: ribMap, outline: 0.0009 }),
-  sock: material('Haru_SockKnit', PALETTE.sock, { texture: ribMap, outline: 0.0008 }),
-  skirt: material('Haru_SkirtCloth', PALETTE.skirt, { texture: blossomMap, outline: 0.0009 }),
+  stockings: material('Haru_Stockings', PALETTE.stockings, { outline: 0.0007, rim: 0.35 }),
+  skirt: material('Haru_SkirtCloth', PALETTE.skirt, { texture: clothMap, outline: 0.0009 }),
   ribbon: material('Haru_Ribbon', PALETTE.ribbon, { outline: 0.0008, rim: 0.3 }),
   button: material('Haru_Button', PALETTE.shoes, { outline: 0.0004 }),
   shoe: material('Haru_ShoeLeather', PALETTE.shoes, { outline: 0.0008, rim: 0.35 }),
@@ -253,26 +250,20 @@ const hairPrimitive = gltf.meshes[2].primitives[0]
   physics.springs = physics.springs.filter((spring) => spring.name !== 'Hair')
 }
 const hair = gltf.materials.push({ ...structuredClone(gltf.materials[hairPrimitive.material]), name: 'Haru_Tails' }) - 1
-// Retira camiseta e tênis; corpo, mãos, morphs e rig originais permanecem no arquivo.
-gltf.meshes[0].primitives = gltf.meshes[0].primitives.filter((p) => p.material !== 2 && p.material !== 3)
+// Retira camiseta, shorts e tênis; corpo, mãos, morphs e rig originais permanecem no arquivo.
+gltf.meshes[0].primitives = gltf.meshes[0].primitives.filter((p) => p.material === 0)
 // Modela também a cintura da base, mantendo folga sob o tecido; shorts originais viram forro interno.
-// The foot is sealed inside sock and shoe; its skin would poke through both.
-const SOCK_TOP = 0.13
 const wristBind = new T.Matrix4()
   .fromArray(data(skin.inverseBindMatrices), skin.joints.indexOf(bones.leftHand.node) * 16)
   .invert()
 const coveredArmEnd = Math.abs(new T.Vector3().setFromMatrixPosition(wristBind).x) - 0.018
 for (const primitive of gltf.meshes[0].primitives) {
-  if (primitive.material !== 0 && primitive.material !== 1) continue
   const vertices = data(primitive.attributes.POSITION)
   for (let i = 0; i < vertices.length; i += 3) {
     const x = vertices[i],
       y = vertices[i + 1],
       z = vertices[i + 2]
-    if (primitive.material === 1) {
-      vertices[i] *= 0.55
-      vertices[i + 2] *= 0.45
-    } else if (y > 0.89 && y < 1.255 && Math.abs(x) < 0.17) {
+    if (y > 0.89 && y < 1.255 && Math.abs(x) < 0.17) {
       const [width, front, back] = torsoSection(y)
       const radius = Math.hypot(x / (width * 0.84), z / ((z > 0 ? front : back) * 0.8))
       if (radius > 1) {
@@ -379,7 +370,7 @@ addCardigan({ T, add, m, torsoMix: chestWeights, skirtWeights, bonePosition })
       weights[i * 4 + slot] = weight
     }
   }
-  addTails({ T, add, hair, ribbon: m.ribbon, springChain, chains })
+  addTail({ T, add, hair, ribbon: m.ribbon, springChain })
   hairSkin.inverseBindMatrices = attribute(new Float32Array(hairBind), 16)
 }
 const footX = (x) => bonePosition(x > 0 ? 'leftFoot' : 'rightFoot').x
@@ -404,18 +395,20 @@ tuneSprings(physics.springs, {
     collider('Haru_ShoulderCollider', 'chest', [-0.08, 1.255, 0], [0.08, 1.255, 0], 0.07),
   ],
   head: [collider('Haru_HeadCollider', 'head', [0, 1.42, 0], [0, 1.5, 0], 0.075)],
-  thighs: [-1, 1].map((side) =>
-    collider(
-      'Haru_ThighCollider',
-      side > 0 ? 'leftUpperLeg' : 'rightUpperLeg',
-      [side * 0.077, 0.85, 0],
-      [side * 0.077, 0.53, 0],
-      0.085,
-    ),
-  ),
+  legs: [-1, 1].flatMap((side) => {
+    const x = side * 0.077
+    const name = side > 0 ? 'left' : 'right'
+    return [
+      collider('Haru_ThighCollider', `${name}UpperLeg`, [x, 0.85, 0], [x, 0.53, 0], 0.08),
+      // Wider at the knee: seated, it holds the cloth off the shin; standing, the hem is far outside it.
+      collider('Haru_KneeCollider', `${name}UpperLeg`, [x, 0.6, 0.01], [x, 0.51, 0.015], 0.1),
+    ]
+  }),
 })
-// Legwear per look over bare legs: slouched socks for the everyday look, thigh-highs for the outfits.
+// Tights shared by every look, from under the midi skirt down; the leg inside them is then cut away.
+// Nothing exists above the knee, so a raised thigh has no surface to push through the cloth.
 {
+  const LEG_TOP = 0.55
   const primitive = gltf.meshes[0].primitives.find((p) => p.material === 0)
   const legs = {
     positions: data(primitive.attributes.POSITION),
@@ -424,25 +417,15 @@ tuneSprings(physics.springs, {
     weights: data(primitive.attributes.WEIGHTS_0),
     indices: data(primitive.indices),
   }
-  const shell = legShell(T, legs, 0.86)
-  const full = shell.geometry
-  const shellWeights = (_, i) => shell.mix[i].map(([joint, w]) => [skin.joints[joint], w])
-  const below = (top) => full.clone().setIndex(Array.from(belowHeight(full, top)))
-  const legwear = (name, top, palette, cuff) => {
-    add(name, below(top), material(name, palette, { outline: 0.0007, rim: 0.35 }), 'hips', shellWeights)
-    const cuffMat = material(`${name}Cuff`, cuff, { outline: 0.0006 })
-    for (const side of [1, -1]) {
-      const leg = `${side > 0 ? 'left' : 'right'}${top > 0.5 ? 'Upper' : 'Lower'}Leg`
-      line3(T, add, name, cuffRing(legSlice(legs, side, top - 0.004)), 0.0045, cuffMat, leg)
-    }
-  }
-  addSocks({ T, add, m, legs, foot: { geometry: below(SOCK_TOP + 0.01), weights: shellWeights } })
-  legwear('Outfit_Maid_Stockings', 0.6, ['#f7f5fb', '#bab5cd'], ['#2b2735', '#121019'])
+  const shell = legShell(T, legs, LEG_TOP)
+  add('Haru_Stockings', shell.geometry, m.stockings, 'hips', (_, i) =>
+    shell.mix[i].map(([joint, w]) => [skin.joints[joint], w]),
+  )
   const height = (v) => legs.positions[v * 3 + 1]
   const bare = []
   for (let i = 0; i < legs.indices.length; i += 3) {
     const triangle = legs.indices.subarray(i, i + 3)
-    if (!triangle.every((v) => height(v) < SOCK_TOP)) bare.push(...triangle)
+    if (!triangle.every((v) => height(v) < 0.9)) bare.push(...triangle)
   }
   primitive.indices = attribute(Uint32Array.from(bare), 1)
 }
@@ -450,7 +433,7 @@ replaceImage('Body_00', recodePng(imageBytes(imageIndex('Body_00'))))
 refineAnimeProportions(T, gltf, binary)
 
 gltf.extensions.VRMC_vrm.meta.name = 'Mika Mel'
-gltf.extensions.VRMC_vrm.meta.version = '5.0.0'
+gltf.extensions.VRMC_vrm.meta.version = '6.0.0'
 gltf.extensions.VRMC_vrm.meta.authors.push('Mika project — procedural outfit and hairstyle')
 const thumbnail = readFileSync(new URL('preview-mel.png', folder))
 gltf.images[gltf.extensions.VRMC_vrm.meta.thumbnailImage] = {
