@@ -7,4 +7,5 @@
 mod eval;
 mod tool;
 
+pub(crate) use eval::format_number;
 pub(crate) use tool::register_tools;
