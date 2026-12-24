@@ -81,6 +81,8 @@ pub mod person_catalog;
 /// `pub` pela mesma razão de [`mood`]: `modules::register_config_bound_tools` precisa chamar
 /// `privacy::register(store, app)` — ver o cabeçalho de `privacy/mod.rs`.
 pub mod privacy;
+/// Tool `unit_converter` nativa: conversão determinística de unidades (sem par no TS).
+mod unit_converter;
 pub mod scheduler;
 mod settings_declaration;
 pub mod user;
@@ -89,6 +91,7 @@ use crate::native::NativeModule;
 
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
     calculator::register_tools();
+    unit_converter::register_tools();
     mood::register_tools();
     desktop::register_tools();
     code_runner::register_tools();
