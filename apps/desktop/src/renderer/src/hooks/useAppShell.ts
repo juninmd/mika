@@ -130,6 +130,7 @@ export function useAppShell() {
     adaptiveEndpointing,
     offlineMode,
     micEnabled,
+    inputMode,
   }
   const voiceParamsB = { eAPI, setMicEnabled, appStatus, ttsIsPlaying, stopTTS, isSendingRef, holdSpeech }
   const voiceParams = { ...voiceParamsA, ...voiceParamsB, sendMessage, addNotification }
