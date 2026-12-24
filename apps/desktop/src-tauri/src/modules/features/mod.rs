@@ -57,6 +57,8 @@
 //! token de DI tolerando ausência, nunca `use` direto.
 
 pub mod character;
+/// Tool `calculator` nativa: aritmética determinística e não destrutiva (sem par no TS).
+mod calculator;
 /// `pub` (não `mod` privado): `modules::register_config_bound_tools` (`modules/mod.rs`, fora do
 /// meu escopo) precisa chamar `computer_use::register(store)` — ver o cabeçalho de
 /// `computer_use/mod.rs`. Sem primeira passada (ao contrário de `mood`/`desktop`): a tool `computer`
@@ -86,6 +88,7 @@ pub mod user;
 use crate::native::NativeModule;
 
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
+    calculator::register_tools();
     mood::register_tools();
     desktop::register_tools();
     code_runner::register_tools();
