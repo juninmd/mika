@@ -10,6 +10,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { DockContainer } from './components/DockContainer'
 import { EdgeDock } from './components/dock/EdgeDock'
 import { EffectOverlay } from './components/effects/EffectOverlay'
+import { EmoteWheel } from './components/emotes/EmoteWheel'
 import { LegalGate } from './components/LegalGate'
 import { MikaContextMenu } from './components/MikaContextMenu'
 import { NeuralWheel } from './components/NeuralWheel'
@@ -20,6 +21,7 @@ import { UpdatePrompt } from './components/UpdatePrompt'
 import { useAcpEventBridge } from './hooks/useAcpEventBridge'
 import { useAppShell } from './hooks/useAppShell'
 import { useClickThrough } from './hooks/useClickThrough'
+import { useEmoteWheel } from './hooks/useEmoteWheel'
 import { useHudLayout } from './hooks/useHudLayout'
 import { useLegalGate } from './hooks/useLegalGate'
 import { useMikaContextMenu } from './hooks/useMikaContextMenu'
@@ -103,6 +105,10 @@ export const App = memo(function App() {
 
   // Mini: só a cabeça num quadrado pequeno — HUD, dock e painéis não cabem e saem de cena.
   const mini = useMiniMode() === true
+  const emotes = useEmoteWheel({
+    enabled: !mini && !wheelOpen && approvalPending === null && !legalGate.needed && !legalGate.failed,
+  })
+  const closeEmotes = emotes.close
   // Dock de borda: o mesmo modo mini, mas uma coluna na lateral com o ícone e o chat compacto.
   const miniStyle = useMiniModeStyle()
   const dockSide = mini && isDockStyle(miniStyle) ? miniStyle : null
@@ -115,11 +121,12 @@ export const App = memo(function App() {
   const closeForMini = useCallback(() => {
     useUIStore.getState().closeOverlays()
     closeWheel()
-  }, [closeWheel])
+    closeEmotes()
+  }, [closeWheel, closeEmotes])
   useMiniModeGuard(
     mini,
     approvalPending !== null || showTelemetryOptIn || crisisOpen || legalGate.needed || legalGate.failed,
-    miniOverlayOpen({ style: miniStyle, showInput, showHistory, wheelOpen }),
+    miniOverlayOpen({ style: miniStyle, showInput, showHistory, wheelOpen: wheelOpen || emotes.isOpen }),
     closeForMini,
   )
 
@@ -176,7 +183,7 @@ export const App = memo(function App() {
             onAsk={sendMessage}
           />
         ) : (
-          <AppAvatarLayer shell={shell} headOnly={mini} />
+          <AppAvatarLayer shell={shell} headOnly={mini} action={emotes.request} />
         )}
 
         {!mini && (
@@ -268,6 +275,13 @@ export const App = memo(function App() {
               onClearChat={handleClearHistory}
               ttsIsPlaying={ttsIsPlaying}
               onStopTTS={stopTTS}
+              onOpenEmotes={emotes.open}
+            />
+            <EmoteWheel
+              isOpen={emotes.isOpen}
+              releaseToPlay={emotes.heldKey}
+              onClose={emotes.close}
+              onPlay={emotes.play}
             />
           </>
         )}

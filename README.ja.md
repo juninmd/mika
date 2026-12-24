@@ -384,6 +384,9 @@ LLM キー：アプリは **`.env` を読みません** —— 設定 › LLM �
 
 [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs) に登録されており、ウィンドウにフォーカスがなくても動作します。
 
+Mika のウィンドウにフォーカスがあるとき、<kbd>B</kbd> で**エモートホイール**が開きます。狙ってクリックするか、<kbd>1</kbd>〜<kbd>8</kbd> を押すか、
+<kbd>B</kbd> を押したまま選んで離します。<kbd>Q</kbd> と <kbd>E</kbd> でページを切り替えます。
+
 ## ✅ 品質
 
 ```bash

@@ -51,6 +51,16 @@ uma capacidade divergir de novo entre os dois, ela é declarada, não silenciada
 `PIXI.Application` de um e o `WebGLRenderer` do outro são genuinamente diferentes; forçá-los ao
 mesmo molde seria camada que só repassa chamada.
 
+## Roda de animações
+
+**MUST** — a roda (tecla `B`, ou "Animações" na roda neural) manda um pedido de ação ao canvas pela prop
+`action`, não por `setExpression`: a expressão descarta o pedido com uma ação em curso e ignora o mesmo
+nome repetido, e o usuário escolheu aquela animação agora. Cada pedido é um objeto novo.
+
+**MUST** — toda animação de `apps/desktop/src/renderer/src/lib/emote-catalog.ts` toca nos três backends: pose no rig VRM, motion
+próxima no Live2D e transform no sprite. As danças do VRM moram em
+`apps/desktop/src/renderer/src/components/avatar/vrm-dance-moves.ts` e são coreografias próprias, sem arquivo de terceiros.
+
 ## Render suave do VRM
 
 **MUST** — o acabamento do VRM mira um 3D macio de gradiente contínuo (a key art 3D da Mika), não

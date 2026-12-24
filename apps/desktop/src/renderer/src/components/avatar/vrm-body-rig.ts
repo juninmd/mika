@@ -3,9 +3,10 @@ import { VRM_BODY_ACTIONS, type VrmBodyAction } from '@mika/sdk/contracts'
 
 export { VRM_BODY_ACTIONS, type VrmBodyAction }
 
-import { NEW_PERFORMANCES } from './vrm-body-moves'
+import { NEW_PERFORMANCES, type Performance } from './vrm-body-moves'
 import { POSES } from './vrm-body-poses'
-import { easePose, hop, swell } from './vrm-keyframes'
+import { DANCE_MOVES } from './vrm-dance-moves'
+import { easePose, swell } from './vrm-keyframes'
 
 export { easePose }
 
@@ -133,6 +134,10 @@ export const BODY_ACTION_SECONDS: Readonly<Record<VrmBodyAction, number>> = {
   gasp: 3.6,
   rage: 3,
   tada: 3,
+  dab: 3.2,
+  robot: 5.6,
+  disco: 5,
+  'air-guitar': 4.8,
 }
 
 export function isVrmBodyAction(name: string): name is VrmBodyAction {
@@ -165,57 +170,6 @@ for (const action of VRM_BODY_ACTIONS) {
 /** Envelope com tempo para ler a pose; antebraços e punhos chegam depois dos ombros. */
 function envelope(progress: number, delay = 0): number {
   return easePose((progress - 0.09 - delay) / 0.22) * (1 - easePose((progress - 0.7 - delay) / (0.3 - delay)))
-}
-
-type DancePerformance = (pose: ArmPose, progress: number, amount: number) => void
-
-function addSixSeven(pose: ArmPose, progress: number, amount: number): void {
-  const beat = Math.sin(progress * Math.PI * 8) * amount
-  const bounce = hop(progress * Math.PI * 8) * amount
-  pose.leftUpperArm += beat * 0.72
-  pose.rightUpperArm += beat * 0.72
-  pose.leftLowerArm -= beat * 0.24
-  pose.rightLowerArm -= beat * 0.24
-  pose.spineZ -= beat * 0.09
-  pose.headZ += beat * 0.055
-  pose.leftUpperLegX -= bounce * 0.08
-  pose.rightUpperLegX -= bounce * 0.08
-  pose.leftLowerLegX += bounce * 0.12
-  pose.rightLowerLegX += bounce * 0.12
-  pose.hipsY -= bounce * 0.035
-}
-
-function addFloss(pose: ArmPose, progress: number, amount: number): void {
-  const swing = Math.sin(progress * Math.PI * 10) * amount
-  const bounce = hop(progress * Math.PI * 10) * amount
-  pose.leftUpperArm += swing * 0.76
-  pose.rightUpperArm += swing * 0.76
-  pose.leftUpperArmX += swing * 0.3
-  pose.rightUpperArmX += swing * 0.3
-  pose.leftHandZ -= swing * 0.18
-  pose.rightHandZ -= swing * 0.18
-  pose.spineZ -= swing * 0.13
-  pose.headZ += swing * 0.055
-  pose.hipsY -= bounce * 0.025
-}
-
-function addOrangeJustice(pose: ArmPose, progress: number, amount: number): void {
-  const cross = Math.sin(progress * Math.PI * 8) * amount
-  // Meia onda suavizada (x^1.5): mesma fase e pausa do max(0, sin), sem a quina no zero.
-  const lift = Math.max(0, Math.sin(progress * Math.PI * 4 - 0.65)) ** 1.5 * amount
-  const bounce = (0.5 + Math.sin(progress * Math.PI * 8) * 0.5) * amount
-  pose.leftUpperArm += cross * 0.52 + lift * 0.58
-  pose.rightUpperArm += cross * 0.52 - lift * 0.58
-  pose.leftLowerArm -= cross * 0.38
-  pose.rightLowerArm -= cross * 0.38
-  pose.leftHandZ -= cross * 0.16
-  pose.rightHandZ -= cross * 0.16
-  pose.spineZ -= cross * 0.11
-  pose.leftUpperLegX -= bounce * 0.18
-  pose.rightUpperLegX -= bounce * 0.18
-  pose.leftLowerLegX += bounce * 0.26
-  pose.rightLowerLegX += bounce * 0.26
-  pose.hipsY -= bounce * 0.065
 }
 
 // Startle tremor: two close, non-multiple frequencies beat against each other instead of a clean
@@ -264,14 +218,12 @@ function addSenbonzakuraCommand(pose: ArmPose, progress: number, amount: number)
   pose.headY -= command * 0.12
 }
 
-const DANCE_PERFORMANCES: Partial<Record<VrmBodyAction, DancePerformance>> = {
+const PERFORMANCES: Partial<Record<VrmBodyAction, Performance>> = {
   ...NEW_PERFORMANCES,
+  ...DANCE_MOVES,
   drink: addDrinkSips,
   'throw-tomato': addTomatoThrow,
   senbonzakura: addSenbonzakuraCommand,
-  'six-seven': addSixSeven,
-  floss: addFloss,
-  'orange-justice': addOrangeJustice,
   surprised: addSurprisedTremor,
 }
 
@@ -280,7 +232,7 @@ function addPerformance(pose: ArmPose, action: VrmBodyAction, progress: number):
   const phase = Math.max(0, progress - 0.3) * Math.PI * 8
   // O balanço rítmico entra devagar: o seno nasce com a velocidade máxima, e o punho arrancava.
   const sway = amount * swell(progress)
-  DANCE_PERFORMANCES[action]?.(pose, progress, amount)
+  PERFORMANCES[action]?.(pose, progress, amount)
   if (action === 'wave') pose.rightHandZ += Math.sin(phase) * 0.3 * sway
   if (action === 'laugh') {
     pose.chestX += Math.sin(phase * 1.4) * 0.025 * sway

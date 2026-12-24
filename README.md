@@ -442,6 +442,9 @@ only on `v*` tags or manual dispatch; [`audit.yml`](.github/workflows/audit.yml)
 Registered in [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs); they work
 without window focus.
 
+With Mika's window focused, <kbd>B</kbd> opens the **emote wheel**: aim and click, press <kbd>1</kbd> to <kbd>8</kbd>, or hold
+<kbd>B</kbd> and let go over a slice. <kbd>Q</kbd> and <kbd>E</kbd> switch pages.
+
 ## ✅ Quality
 
 ```bash
