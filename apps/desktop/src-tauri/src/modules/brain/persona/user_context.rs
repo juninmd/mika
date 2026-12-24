@@ -168,6 +168,17 @@ mod tests {
         assert!(ctx.contains("- Pessoa parceira: marido: Joao; gosta de cafe"), "ctx: {ctx}");
     }
 
+    /// The list only had the feminine forms, so "namorado" and "noivo" could not even be saved.
+    #[test]
+    fn a_boyfriend_or_a_fiance_can_be_saved_and_reaches_the_prompt() {
+        let (store, _dir) = store();
+        store.set("user.partnerName", serde_json::json!("Joao")).unwrap();
+        for relationship in ["namorado", "noivo"] {
+            store.set("user.partnerRelationship", serde_json::json!(relationship)).unwrap();
+            assert!(build_user_profile_context(&store).contains(&format!("- Pessoa parceira: {relationship}: Joao")));
+        }
+    }
+
     #[test]
     fn build_user_profile_context_omits_the_partner_line_without_a_partner_name() {
         let (store, _dir) = store();

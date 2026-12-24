@@ -73,8 +73,7 @@ pub fn namespaces() -> Vec<Namespace> {
             text("favoriteFood", "").with_ui(FieldUi::new("settings.user.field.favoriteFood.label")),
             // --- user-relations-config.schema.ts: UserImportantPeopleGroupSchema ---
             text("partnerName", "").with_ui(FieldUi::new("settings.user.field.partnerName.label")),
-            // O enum tem 8 variantes ('marida' incluído), mas as `options` de UI do original só
-            // listam 7 — assimetria já existente no schema TypeScript, copiada como está.
+            // `marida` is only read from old profiles, so the UI does not offer it.
             // Chave na MESMA linha do `choice(` — o gate de paridade lê campo por regex e não
             // enxerga uma chave que abra em linha própria.
             choice("partnerRelationship",
@@ -83,7 +82,9 @@ pub fn namespaces() -> Vec<Namespace> {
                     "",
                     "esposa",
                     "namorada",
+                    "namorado",
                     "noiva",
+                    "noivo",
                     "companheira",
                     "marida",
                     "marido",
@@ -105,8 +106,16 @@ pub fn namespaces() -> Vec<Namespace> {
                         value: "namorada",
                     },
                     UiOption {
+                        label: "settings.user.field.partnerRelationship.option.boyfriend",
+                        value: "namorado",
+                    },
+                    UiOption {
                         label: "settings.user.field.partnerRelationship.option.fiancee",
                         value: "noiva",
+                    },
+                    UiOption {
+                        label: "settings.user.field.partnerRelationship.option.fiance",
+                        value: "noivo",
                     },
                     UiOption {
                         label: "settings.user.field.partnerRelationship.option.companion",
