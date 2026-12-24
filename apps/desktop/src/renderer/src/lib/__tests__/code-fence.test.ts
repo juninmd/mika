@@ -65,4 +65,25 @@ describe('parseFencedContent', () => {
   it('returns an empty array for empty input', () => {
     expect(parseFencedContent('')).toEqual([])
   })
+
+  it('reads **bold** as bold, next to text and code', () => {
+    expect(parseFencedContent('Use a **katana**: `/build`')).toEqual([
+      {
+        type: 'text',
+        nodes: [
+          { type: 'text', value: 'Use a ' },
+          { type: 'strong', value: 'katana' },
+          { type: 'text', value: ': ' },
+          { type: 'code', value: '/build' },
+        ],
+      },
+    ])
+  })
+
+  it('leaves asterisks that are not bold alone: math, code and a marker still being streamed', () => {
+    for (const text of ['2 ** 3 ** 2', 'a **', 'Use a **kata']) {
+      expect(parseFencedContent(text)).toEqual([{ type: 'text', nodes: [{ type: 'text', value: text }] }])
+    }
+    expect(parseFencedContent('`a**b**c`')).toEqual([{ type: 'text', nodes: [{ type: 'code', value: 'a**b**c' }] }])
+  })
 })
