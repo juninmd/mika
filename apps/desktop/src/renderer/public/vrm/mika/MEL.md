@@ -1,42 +1,48 @@
-# Haru — Celestial Greeter VRM 3
+# Mika Mel (ex-Haru) — VRM 5
 
-Variante 3D fiel à Haru Live2D (amostra oficial, fora do repositório), cuja textura serviu de referência de paleta e
-desenho, sem copiar pixels: chanel lavanda-acinzentado com cacho em espiral preso por elástico
-listrado, olhos azuis, blazer grafite com debrum claro no barrado, lapelas e punhos, V claro, lenço
-listrado em diagonal, saia lápis, meia-calça escura translúcida no joelho e sapatilhas com laço.
+Variante 3D de cabelo mel em duas caudas onduladas e olhos âmbar. Até 24/12/2026 chamava-se Haru
+(`haru.vrm`) e vestia um uniforme de blazer e saia lápis. As peças e os módulos do gerador mantêm o
+prefixo interno `Haru_`/`haru-`.
+
+Roupa: cardigã de tricô grande demais, usado aberto (`haru-cardigan.mjs`), blusa marfim com gola redonda
+e laço de pontas longas (`haru-dress.mjs`), saia florida franzida em dois andares (`haru-skirt.mjs`),
+meias de tricô caídas e sapatos de tira (`haru-shoes.mjs`). O traje **Maid** usa o mesmo corpo e a mesma
+blusa, tingida, com mangas e meias próprias.
+
+Corpo (`haru-proportions.mjs`, `haru-anatomy.mjs`, `haru-garments.mjs`): cerca de 6 cabeças de altura,
+ombros estreitos e caídos, coluna em S, coxas que convergem para o joelho e canela mais curta. O
+esqueleto acompanha cada mudança.
 
 Direção de arte (revisão de 15/09/2026, substitui a "HD" de 14/09, que usava PBR e ACES e deixava a
 figura com aspecto de boneco de plástico):
 
 - Todo material visível é MToon cel (sombra dura, `shadingToony` 0,93) com contorno bordô em
-  coordenadas de mundo. `haru-asset.test.ts` falha se alguma peça voltar a ser PBR sem traço.
+  coordenadas de mundo. `mel-asset.test.ts` falha se alguma peça voltar a ser PBR sem traço.
 - Rosto, íris e cabelo partem das pinturas VRoid originais, recoloridas pela luminância
   (`recolorPng`): pupila, reflexos e gradientes sobrevivem. O rosto fica quase sempre iluminado.
-- O chanel dobra as mechas longas da base até o queixo, preservando as pontas afiladas.
-- Proporção de heroína anime adulta: ~7,4 cabeças, pernas a 55% da altura (a revisão anterior as
-  encurtava para 49% sem encurtar os braços). Pernas esculpidas em `haru-anatomy.mjs`: patela, recuo
-  atrás do joelho, panturrilha com pico interno mais alto, tornozelo e tendão finos.
-- A meia-calça é assada nos UVs das pernas da base, com dilatação para não abrir costura.
+- O penteado dobra as mechas longas da base até o rosto e a nuca, preservando as pontas afiladas.
 - Estúdio de luz próprio, sem tone mapping; as outras skins mantêm a iluminação padrão.
-- Densidade: ~317 mil triângulos (base: 36 mil). Corpo e sapatos em dois níveis de tesselação curva;
+- Densidade: ~317 mil triângulos (base: 36 mil). Corpo em dois níveis de tesselação curva;
   rosto e boca em um nível, com as 57 expressões interpoladas e regravadas como morphs esparsos.
 - O gerador compacta o binário no fim (`haru-compact.mjs`): só vai ao arquivo o que o glTF referencia.
 
-Física: 8 cadeias na saia, 1 no cacho e 2 no lenço, com colisores de cabeça, tronco e coxas.
-É movimento secundário por ossos, não simulação de tecido.
+Física (`haru-springs.mjs`): 8 cadeias na saia, 2 nas caudas, 2 nas mechas laterais, 3 na franja, 2 no
+laço e 1 no fio solto do topo, com colisores de cabeça, tronco, ombros e coxas. Cada cadeia fica mais
+solta em direção à ponta. A saia pende só do quadril e é empurrada pelas coxas; presa aos ossos da
+perna, ela girava junto como uma casca. É movimento secundário por ossos, não simulação de tecido.
 
-Regenerar: `node scripts/generators/generate-haru-vrm.mjs`, na raiz do repositório.
-O gerador preserva a base `mika.vrm` e os créditos/licença embutidos e escreve `haru.vrm`.
+Regenerar: `node scripts/generators/generate-mika-mel-vrm.mjs`, na raiz do repositório.
+O gerador preserva a base `mika.vrm` e os créditos/licença embutidos e escreve `mika-mel.vrm`.
 
-Selecione **Haru (VRM)** na aba de skins. Configurações antigas com `mika.vrm#look=haru` também
-carregam esta variante. As demais skins continuam usando a base.
+Selecione **Mika Mel (VRM)** na aba de skins. Configurações antigas com `haru.vrm` ou
+`mika.vrm#look=haru` também carregam esta variante. As demais skins continuam usando a base.
 
 O catálogo do VRM oferece 12 coreografias: `wave`, `shrug`, `cheer`, `shy`, `thinking`, `laugh`,
 `bow`, `stretch`, `presenting`, `peace`, `heart` e `victory`. Cabeça, tronco, punhos e dedos participam
 dos gestos; a preparação, a pausa da pose e o retorno têm curvas próprias. Interromper um gesto
 inicia uma transição de 240 ms a partir da pose atual. Negação e piscadela continuam disponíveis.
 São coreografias do adaptador Mika, não clips VRMA exportados no arquivo. O movimento secundário
-do cabelo e do lenço faz parte do VRM e pode ser interpretado por outros leitores compatíveis.
+do cabelo, da saia e do laço faz parte do VRM e pode ser interpretado por outros leitores compatíveis.
 
 Vida em runtime (16/09/2026). Vale para qualquer VRM VRoid, não só para a Haru:
 
@@ -55,14 +61,14 @@ Vida em runtime (16/09/2026). Vale para qualquer VRM VRoid, não só para a Haru
 Técnicas estudadas no [AnimeVRM](https://github.com/uemegu/AnimeVRM), que não tem licença:
 nenhum código ou asset foi copiado.
 
-Conferência isolada, sem iniciar o app: `pnpm -s exec tsx scripts/generators/render-haru-preview.mts`.
+Conferência isolada, sem iniciar o app: `pnpm -s exec tsx scripts/generators/render-mel-preview.mts`.
 Para apenas produzir imagens, sem as verificações do estúdio, acrescente `--art-only`;
-essa modalidade escreve em `.homologation/haru-art/`, fora das pastas que a suíte E2E limpa.
+essa modalidade escreve em `.homologation/mel-art/`, fora das pastas que a suíte E2E limpa.
 Acrescente `--video` para registrar os gestos em WebM, ou `--thumbnail` para atualizar a miniatura;
 após atualizar a miniatura, rode novamente o gerador para embuti-la no VRM. As capturas e o relatório
-ficam em `apps/desktop/e2e/screenshots/haru-studio/`. Requer o Chromium do Playwright instalado.
-Os testes `haru-asset.test.ts` e `vrm-body-rig.test.ts` verificam o arquivo distribuído e as curvas.
-O E2E do app permanece em `apps/desktop/e2e/specs/haru-vrm.spec.ts`; a renderização isolada não o substitui.
+ficam em `apps/desktop/e2e/screenshots/mel-studio/`. Requer o Chromium do Playwright instalado.
+Os testes `mel-asset.test.ts` e `vrm-body-rig.test.ts` verificam o arquivo distribuído e as curvas.
+O E2E do app permanece em `apps/desktop/e2e/specs/mel-vrm.spec.ts`; a renderização isolada não o substitui.
 
 Referências consultadas em 13/09/2026, aplicadas como princípios e sem copiar assets:
 

@@ -17,9 +17,8 @@ import { addBodyPoseOffsets, animateVrmHead, applyGaze, readArmPose, writeArmPos
 import { attachEyeTarget } from './vrm-scene-setup'
 import { VrmSpeechGesture } from './vrm-speech-gesture'
 
-/** Hips this low (m) are on a seat: the legs belong to the pose, not to the floor. */
-const SEATED_BELOW = -0.2
 const POSE_KEYS = Object.keys(ARM_REST) as (keyof ArmPose)[]
+
 export class VrmBodyDriver {
   readonly lookTarget = new THREE.Object3D()
   readonly eyeTarget = new THREE.Object3D()
@@ -164,7 +163,7 @@ export class VrmBodyDriver {
     root.position.x = this.sceneBaseX + ambient.bodyShift * sway + fidget.bodyShift
     root.position.y = this.sceneBaseY + jump + this.bodyPose.hipsY + ambient.bodyBob * sway
     const rest = { x: this.sceneBaseX, y: this.sceneBaseY, turn: this.sceneBaseTurn }
-    this.feet.apply(root, rest, jump, this.bodyPose.hipsY < SEATED_BELOW, dt)
+    this.feet.apply(root, rest, jump, dt)
   }
 
   private moveHead(vrm: VRM, dt: number, action: VrmActionClock, speaking: boolean): void {

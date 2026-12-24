@@ -76,6 +76,10 @@ pub const EXPRESSIONS: &[&str] = &[
     "gasp",
     "rage",
     "tada",
+    "dab",
+    "robot",
+    "disco",
+    "air-guitar",
 ];
 
 /// `VRM_BODY_ACTIONS` (`packages/sdk/src/contracts/types/avatar-types.ts`) — as "motions" de corpo
@@ -127,6 +131,10 @@ pub const VRM_BODY_ACTIONS: &[&str] = &[
     "gasp",
     "rage",
     "tada",
+    "dab",
+    "robot",
+    "disco",
+    "air-guitar",
 ];
 
 /// `SPRITE_ACTIONS` (`sprite-engine.ts`) — ações por transform das skins sprite embutidas.

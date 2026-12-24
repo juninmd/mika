@@ -37,7 +37,7 @@ interface Asset {
   }
 }
 
-const bytes = readFileSync(resolve('apps/desktop/src/renderer/public/vrm/mika/haru.vrm'))
+const bytes = readFileSync(resolve('apps/desktop/src/renderer/public/vrm/mika/mika-mel.vrm'))
 const jsonEnd = 20 + bytes.readUInt32LE(12)
 const asset: Asset = JSON.parse(bytes.subarray(20, jsonEnd).toString())
 const binary = bytes.subarray(jsonEnd + 8)
@@ -114,7 +114,37 @@ function expectSpringJointChainValid(
   }
 }
 
-describe('artefato Haru VRM distribuído', () => {
+/** Influences of every vertex of the named mesh, as [bone name, weight] pairs. */
+function influences(meshName: string): [string, number][][] {
+  const nodes = asset.nodes.filter((entry) => entry.name === meshName && entry.mesh !== undefined)
+  return nodes.flatMap((node) => {
+    const names = asset.skins[node.skin ?? 0].joints.map((joint) => asset.nodes[joint].name)
+    return asset.meshes[node.mesh ?? 0].primitives.flatMap(({ attributes }) => {
+      const joints = values(attributes.JOINTS_0)
+      const weights = values(attributes.WEIGHTS_0)
+      return Array.from({ length: weights.length / 4 }, (_, v) =>
+        [0, 1, 2, 3]
+          .map((slot): [string, number] => [names[joints[v * 4 + slot]], weights[v * 4 + slot]])
+          .filter(([, weight]) => weight > 0),
+      )
+    })
+  })
+}
+
+/** Share of a mesh's vertices mostly driven by the named chains, and the share no chain touches. */
+function springShare(meshName: string, chain: RegExp): { moving: number; still: number; bones: Set<string> } {
+  const vertices = influences(meshName)
+  const sprung = vertices.map((vertex) =>
+    vertex.filter(([bone]) => chain.test(bone)).reduce((sum, [, weight]) => sum + weight, 0),
+  )
+  return {
+    moving: sprung.filter((weight) => weight > 0.5).length / vertices.length,
+    still: sprung.filter((weight) => weight === 0).length / vertices.length,
+    bones: new Set(vertices.flat().map(([bone]) => bone)),
+  }
+}
+
+describe('artefato Mika Mel VRM distribuído', () => {
   // Quality over size (owner's call, 2026-09-25); the ceiling only catches orphaned bytes piling up.
   it('é um GLB completo com texturas embutidas e sem bytes órfãos acumulados', () => {
     expect(bytes.readUInt32LE(0)).toBe(0x46546c67)
@@ -128,14 +158,15 @@ describe('artefato Haru VRM distribuído', () => {
         'Haru_Hair_00',
         'Haru_Body_00',
         'Haru_WovenCloth',
-        'Haru_DiagonalSilk',
+        'Haru_Blossom',
+        'Haru_Knit',
       ]),
     )
   })
 
   it('mantém autoria, permissão de redistribuição e morphs faciais do modelo base', () => {
     const vrm = asset.extensions.VRMC_vrm
-    expect(vrm.meta.version).toBe('3.0.0')
+    expect(vrm.meta.version).toBe('5.0.0')
     expect(vrm.meta.authors).toContain('pixiv Inc.')
     expect(vrm.meta.modification).toBe('allowModificationRedistribution')
     for (const expression of ['happy', 'sad', 'blink', 'blinkLeft', 'aa', 'ih', 'ou', 'ee', 'oh']) {
@@ -159,6 +190,11 @@ describe('artefato Haru VRM distribuído', () => {
         look.id,
       ).toContain(`Outfit_${look.name}_Skirt`)
       expect(pieces.length, look.id).toBeGreaterThanOrEqual(4)
+      // The arms are cut away under the everyday cardigan, which the outfit hides.
+      expect(
+        pieces.map((node) => node.name),
+        look.id,
+      ).toContain(`Outfit_${look.name}_Sleeve`)
     }
   })
 
@@ -166,7 +202,8 @@ describe('artefato Haru VRM distribuído', () => {
     for (const mesh of asset.meshes) expectMeshIndicesWithinVertexCount(mesh)
     const body = asset.meshes.find((mesh) => mesh.name === 'Body')?.primitives[0]
     expect(body).toBeDefined()
-    if (body) expect(asset.accessors[body.indices].count / 3).toBeGreaterThan(90_000)
+    // The feet are cut away inside the shoes; one tessellation level less would drop this below 25k.
+    if (body) expect(asset.accessors[body.indices].count / 3).toBeGreaterThan(80_000)
   })
 
   it('toda peça visível é MToon com contorno: PBR sem traço foi o que deixou a Haru com cara de boneco N64', () => {
@@ -180,16 +217,32 @@ describe('artefato Haru VRM distribuído', () => {
     }
   })
 
-  it('cachos, lenço e saia têm cadeias físicas com colisores válidos', () => {
+  it('cabelo, laço e saia têm cadeias físicas com colisores válidos', () => {
     const springs = asset.extensions.VRMC_springBone.springs.filter((spring) => spring.name.startsWith('Haru_'))
-    expect(springs).toHaveLength(12)
-    // Uma cadeia por maria-chiquinha: sem ela, um dos lados fica duro enquanto o outro balança.
-    expect(springs.filter((spring) => spring.name.startsWith('Haru_CurlSpring'))).toHaveLength(2)
-    expect(springs.filter((spring) => spring.name.startsWith('Haru_Skirt'))).toHaveLength(8)
+    const count = (prefix: string) => springs.filter((spring) => spring.name.startsWith(prefix)).length
+    // One chain per side: without it, one side stays rigid while the other swings.
+    expect([count('Haru_Tail'), count('Haru_Lock'), count('Haru_Ribbon')]).toEqual([2, 2, 2])
+    expect([count('Haru_Skirt'), count('Haru_Fringe'), count('Haru_Ahoge')]).toEqual([8, 3, 1])
     const seen = new Set<number>()
     for (const spring of springs) {
       expectSpringColliderGroupsValid(spring)
       expectSpringJointChainValid(spring, seen)
     }
+  })
+
+  // Owner's complaint (2026-12-24): she looked like a robot. The hair was welded to the skull and the
+  // skirt to the thighs, so whole pieces turned as rigid shells however good the springs were.
+  it('franja e mechas laterais dobram com as molas, não só com a cabeça', () => {
+    const share = springShare('Hair', /^Haru_(Fringe|Lock)Spring/)
+    // Most strands are the pinned back; zero here is what the helmet looked like.
+    expect(share.moving).toBeGreaterThan(0.1)
+    // The scalp must stay put, or the hair slides over the head.
+    expect(share.still).toBeGreaterThan(0.3)
+  })
+
+  it('a saia cai das próprias cadeias e nenhum osso da coxa a arrasta', () => {
+    const { moving, bones } = springShare('Haru_Skirt', /^Haru_SkirtSpring/)
+    expect(moving).toBeGreaterThan(0.6)
+    expect([...bones].filter((name) => /leg/i.test(name))).toEqual([])
   })
 })

@@ -58,7 +58,7 @@ describe('tecido procedural', () => {
     expect(fabricKindFor('Renewal_Inner')).toBe('twill')
     expect(fabricKindFor('Renewal_1_SockStripe')).toBeUndefined()
     expect(fabricKindFor('Body_00_SKIN')).toBeUndefined()
-    expect(fabricKindFor('Haru_Blazer')).toBeUndefined()
+    expect(fabricKindFor('Haru_Blouse')).toBeUndefined()
   })
 
   it('só toca em peça sem textura, nunca no contorno nem no que já tem mapa', () => {

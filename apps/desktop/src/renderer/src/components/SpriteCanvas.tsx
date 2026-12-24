@@ -24,7 +24,8 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
 }: AvatarCanvasProps) {
   const imgRef = useRef<HTMLImageElement>(null)
   const engineRef = useRef<SpriteEngine | null>(null)
-  const prevActionRef = useRef<string | null>(null)
+  // Starts at the current request: a skin switch remounts the canvas and must not replay the last emote.
+  const prevActionRef = useRef(action)
   // Keyed by path so a skin swap resets both flags without re-creating the engine.
   const [loadedPath, setLoadedPath] = useState<string | null>(null)
   const [failedPath, setFailedPath] = useState<string | null>(null)
@@ -83,7 +84,7 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   useEffect(() => {
     if (action !== null && action !== prevActionRef.current) {
       prevActionRef.current = action
-      engineRef.current?.playAction(action)
+      engineRef.current?.playAction(action.name)
     }
   }, [action])
 

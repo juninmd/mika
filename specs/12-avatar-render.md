@@ -51,6 +51,16 @@ uma capacidade divergir de novo entre os dois, ela é declarada, não silenciada
 `PIXI.Application` de um e o `WebGLRenderer` do outro são genuinamente diferentes; forçá-los ao
 mesmo molde seria camada que só repassa chamada.
 
+## Roda de animações
+
+**MUST** — a roda (tecla `B`, ou "Animações" na roda neural) manda um pedido de ação ao canvas pela prop
+`action`, não por `setExpression`: a expressão descarta o pedido com uma ação em curso e ignora o mesmo
+nome repetido, e o usuário escolheu aquela animação agora. Cada pedido é um objeto novo.
+
+**MUST** — toda animação de `apps/desktop/src/renderer/src/lib/emote-catalog.ts` toca nos três backends: pose no rig VRM, motion
+próxima no Live2D e transform no sprite. As danças do VRM moram em
+`apps/desktop/src/renderer/src/components/avatar/vrm-dance-moves.ts` e são coreografias próprias, sem arquivo de terceiros.
+
 ## Render suave do VRM
 
 **MUST** — o acabamento do VRM mira um 3D macio de gradiente contínuo (a key art 3D da Mika), não
@@ -105,6 +115,34 @@ gestos era código morto.
 
 > **Por quê:** congelar por falta de foco era "ela fala e a boca não mexe" nos dois sentidos —
 > áudio sem animação, e depois animação nenhuma enquanto você trabalhava em outro app.
+
+## O corpo do VRM se move como gente
+
+Vale para todas as skins VRM. As camadas, na ordem em que `vrm-body-driver.ts` as escreve:
+
+| Camada | Arquivo | Papel |
+| --- | --- | --- |
+| Clipe capturado | `vrm-clip-layer.ts`, `vrm-clip-build.ts` | corpo inteiro no repouso e nas ações com captura |
+| Gesto procedural | `vrm-body-rig.ts`, `vrm-poses-*.ts`, `vrm-gesture-life.ts` | braços da pose; tronco e cabeça somados ao clipe |
+| Fala | `vrm-speech-gesture.ts` | uma forma de mão por frase, batida na sílaba forte |
+| Vida ambiente | `vrm-idle-motion.ts`, `vrm-organic.ts` | respiração, troca de peso, dedos |
+| Pés | `vrm-foot-plant.ts` | pé apoiado não escorrega; base nova pede um passo |
+| Olhar | `vrm-gaze.ts`, `vrm-glance.ts` | olha a pessoa, e desvia para ler, pensar ou achar a palavra |
+
+**MUST** — gesto, pose de repouso e fala só pegam os **braços** do clipe. Tronco, cabeça e pernas
+seguem na captura, e a pose entra por cima como diferença do repouso.
+
+**MUST** — as juntas não chegam juntas: cabeça e tronco saem antes, a mão chega por último
+(`jointLag`), e a pose segurada continua viva (`addHoldSway`).
+
+**MUST** — nenhuma camada escreve um osso que a camada seguinte sobrescreve. O gesto da fala era
+escrito antes do clipe e sumia: ela falava com as mãos paradas.
+
+**MUST** — gestos leem como os de uma mulher adulta: balanço de calcanhar em vez de pulinhos.
+
+> **Por quê:** o que parecia robô era medível. Mãos falando a 0,05 m/s, tronco imóvel sob o gesto, pés
+> escorregando até 24 cm e a mão saltando num quadro quando um clipe acabava (o `stop()` do three
+> devolve cada osso ao valor de quando o clipe começou).
 
 ## A Mika tem corpo, não só cabeça
 
@@ -269,7 +307,7 @@ quadro ao terminar.
 `window.__mikaLive2D.probe()` (força parâmetros crus por cima de tudo) e `readParams()` (lê o valor
 corrente). Nenhum Live2D vem no app desde que as amostras saíram: a sonda vale para um modelo importado.
 
-**MUST** — homologação de skin alternativa roda com `MIKA_E2E_SKIN=<id>` (`vrm-haru`, `vrm-maid`; o
+**MUST** — homologação de skin alternativa roda com `MIKA_E2E_SKIN=<id>` (`vrm-mel`, `vrm-maid`; o
 fixture semeia `character.modelPath`). Sem isso a suíte só vê a skin padrão.
 
 **MUST** — toda varredura de sonda inclui um **controle positivo** (um canal que comprovadamente move

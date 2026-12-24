@@ -46,7 +46,8 @@ export const VrmCanvas = React.memo(function VrmCanvas({
 }: AvatarCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const avatarRef = useRef<VrmAvatar | null>(null)
-  const prevActionRef = useRef<string | null>(null)
+  // Starts at the current request: a skin switch remounts the canvas and must not replay the last emote.
+  const prevActionRef = useRef(action)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const { t } = useI18n()
@@ -278,7 +279,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   useEffect(() => {
     if (action !== null && action !== prevActionRef.current) {
       prevActionRef.current = action
-      avatarRef.current?.playAction(action)
+      avatarRef.current?.playAction(action.name)
     }
   }, [action])
 

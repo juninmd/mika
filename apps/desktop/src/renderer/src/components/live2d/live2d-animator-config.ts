@@ -78,6 +78,10 @@ export const EXPRESSION_ACTION_MAP: Record<string, string[]> = {
   gasp: ['shy', 'surprised'],
   rage: ['angry'],
   tada: ['cheer', 'happy'],
+  dab: ['cheer', 'nod'],
+  robot: ['shrug', 'wave'],
+  disco: ['cheer', 'wave'],
+  'air-guitar': ['cheer', 'happy'],
 }
 
 export function randomBetween(min: number, max: number): number {

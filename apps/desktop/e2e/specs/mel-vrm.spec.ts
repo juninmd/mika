@@ -4,7 +4,7 @@ import { ARM_REST, type ArmPose } from '../../src/renderer/src/components/avatar
 import { VRM_ACTION_CLIPS } from '../../src/renderer/src/components/avatar/vrm-clips'
 import { expect, test } from '../fixtures/tauri-app'
 
-test.use({ skin: 'vrm-haru' })
+test.use({ skin: 'vrm-mel' })
 
 // Gestos que trazem a mão para perto do corpo: o movimento mora mais no avanço do ombro
 // (`rightUpperArmX`) e no cotovelo do que na abdução.
@@ -19,7 +19,7 @@ const NEAR_REST = new Map([['relaxed', 0.08]])
 const poseDelta = (pose: ArmPose, reference: ArmPose) =>
   Math.max(...Object.entries(reference).map(([key, value]) => Math.abs(pose[key as keyof ArmPose] - value)))
 
-test('Haru VRM entra sozinho em uma pose ociosa visível', async ({ app }) => {
+test('Mika Mel entra sozinho em uma pose ociosa visível', async ({ app }) => {
   const page = await app.firstWindow()
   await expect.poll(() => page.evaluate(() => window.__mikaVrm?.readLife().geometries ?? 0), { timeout: 30_000 }).toBeGreaterThan(0)
   const rest = await page.evaluate(() => window.__mikaVrm!.readArmRotations())
@@ -35,10 +35,10 @@ test('Haru VRM entra sozinho em uma pose ociosa visível', async ({ app }) => {
     .toBeGreaterThan(0.08)
 
   await page.waitForTimeout(350)
-  await page.screenshot({ path: join(__dirname, '../screenshots/haru-vrm-autonomous-idle.png') })
+  await page.screenshot({ path: join(__dirname, '../screenshots/mel-vrm-autonomous-idle.png') })
 })
 
-test('Haru VRM carrega a roupa e executa os gestos com retorno ao repouso', async ({ app }) => {
+test('Mika Mel carrega a roupa e executa os gestos com retorno ao repouso', async ({ app }) => {
   test.setTimeout(360_000)
   const page = await app.firstWindow()
   await expect.poll(() => page.evaluate(() => Boolean(window.__mikaVrm)), { timeout: 30_000 }).toBe(true)
@@ -50,7 +50,7 @@ test('Haru VRM carrega a roupa e executa os gestos com retorno ao repouso', asyn
   await expect
     .poll(async () => poseDelta(await page.evaluate(() => window.__mikaVrm!.readArmRotations()), ARM_REST))
     .toBeLessThan(0.05)
-  await page.screenshot({ path: join(__dirname, '../screenshots/haru-vrm-idle.png') })
+  await page.screenshot({ path: join(__dirname, '../screenshots/mel-vrm-idle.png') })
   const rest = await page.evaluate(() => window.__mikaVrm!.readArmRotations())
   // Todas as coreografias do catálogo, não só as antigas: `presenting` e `heart`, por exemplo,
   // saem pela abdução esquerda, então o delta tem de olhar os dois braços.
@@ -79,7 +79,7 @@ test('Haru VRM carrega a roupa e executa os gestos com retorno ao repouso', asyn
     } else {
       await page.waitForTimeout(350)
     }
-    await page.screenshot({ path: join(__dirname, `../screenshots/haru-vrm-${action}.png`) })
+    await page.screenshot({ path: join(__dirname, `../screenshots/mel-vrm-${action}.png`) })
     // `rest` e um retrato unico, mas o rig tem vida ociosa continua (respiracao, sway): igualdade
     // exata de float contra ele e inalcancavel por construcao. O que o teste quer provar e que a
     // coreografia TERMINOU — tolerancia bem abaixo do 0.15 que marca "se moveu" ainda pega gesto preso.
@@ -97,7 +97,7 @@ test('Haru VRM carrega a roupa e executa os gestos com retorno ao repouso', asyn
   for (const action of ['wink', 'shakehead']) {
     await page.evaluate(name => window.__mikaVrm!.playAction(name), action)
     await page.waitForTimeout(700)
-    await page.screenshot({ path: join(__dirname, `../screenshots/haru-vrm-${action}.png`) })
+    await page.screenshot({ path: join(__dirname, `../screenshots/mel-vrm-${action}.png`) })
     await page.waitForTimeout(1000)
   }
 })

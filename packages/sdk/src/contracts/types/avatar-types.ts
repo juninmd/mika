@@ -59,6 +59,10 @@ export const VRM_BODY_ACTIONS = [
   'gasp',
   'rage',
   'tada',
+  'dab',
+  'robot',
+  'disco',
+  'air-guitar',
 ] as const
 
 export type VrmBodyAction = (typeof VRM_BODY_ACTIONS)[number]
@@ -128,6 +132,10 @@ export const VTUBER_EXPRESSIONS = [
   'gasp',
   'rage',
   'tada',
+  'dab',
+  'robot',
+  'disco',
+  'air-guitar',
 ] as const
 
 export type VTuberExpression = (typeof VTUBER_EXPRESSIONS)[number]

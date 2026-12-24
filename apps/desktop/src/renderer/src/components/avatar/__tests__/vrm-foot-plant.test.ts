@@ -47,7 +47,7 @@ describe('pés no chão', () => {
       const t = i * FRAME
       scene.position.set(Math.sin(t * 2) * 0.02, -0.04 + Math.sin(t * 3) * 0.02, 0)
       scene.rotation.y = Math.sin(t) * 0.08
-      feet.apply(scene, REST, 0, false, FRAME)
+      feet.apply(scene, REST, 0, FRAME)
       start ??= at('leftFoot')
       expect(at('leftFoot').distanceTo(start)).toBeLessThan(2e-3)
     }
@@ -56,14 +56,14 @@ describe('pés no chão', () => {
   it('quando a pose muda a base ela dá um passo: um pé de cada vez, erguido do chão', () => {
     const { bones, scene, feet, reset, at } = legs()
     reset()
-    feet.apply(scene, REST, 0, false, FRAME)
+    feet.apply(scene, REST, 0, FRAME)
     const before = { left: at('leftFoot'), right: at('rightFoot') }
     let raised = 0
     for (let i = 0; i < 90; i++) {
       reset()
       bones.leftUpperLeg.rotation.z = 0.12
       bones.rightUpperLeg.rotation.z = -0.12
-      feet.apply(scene, REST, 0, false, FRAME)
+      feet.apply(scene, REST, 0, FRAME)
       const up = [at('leftFoot').y - before.left.y > 0.009, at('rightFoot').y - before.right.y > 0.009]
       expect(up[0] && up[1]).toBe(false)
       if (up[0] || up[1]) raised++
@@ -71,5 +71,28 @@ describe('pés no chão', () => {
     expect(raised).toBeGreaterThan(10)
     expect(at('leftFoot').x - before.left.x).toBeGreaterThan(0.06)
     expect(before.right.x - at('rightFoot').x).toBeGreaterThan(0.06)
+  })
+
+  // Sentar soltava os pés num quadro só: eles saltavam 23 cm.
+  it('sentar leva os pés para a frente aos poucos e os deixa no chão', () => {
+    const { bones, scene, feet, reset, at } = legs()
+    let previous: THREE.Vector3 | undefined
+    let start = 0
+    for (let i = 0; i < 180; i++) {
+      reset()
+      const seated = Math.min(1, i / 60)
+      scene.position.y = -0.4 * seated
+      for (const side of ['left', 'right']) {
+        bones[`${side}UpperLeg`].rotation.x = -0.15 - 1.3 * seated
+        bones[`${side}LowerLeg`].rotation.x = 0.3 + 1.1 * seated
+      }
+      feet.apply(scene, REST, 0, FRAME)
+      const now = at('leftFoot')
+      if (previous) expect(now.distanceTo(previous)).toBeLessThan(0.06)
+      else start = now.y
+      previous = now
+    }
+    expect(previous?.z ?? 0).toBeGreaterThan(0.25)
+    expect(Math.abs((previous?.y ?? 0) - start)).toBeLessThan(0.02)
   })
 })

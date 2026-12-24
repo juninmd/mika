@@ -25,6 +25,7 @@ export const NeuralWheel = memo(function NeuralWheel({
   onClearChat,
   ttsIsPlaying = false,
   onStopTTS,
+  onOpenEmotes,
 }: {
   isOpen: boolean
   onClose: () => void
@@ -38,6 +39,7 @@ export const NeuralWheel = memo(function NeuralWheel({
   onClearChat?: () => Promise<boolean>
   ttsIsPlaying?: boolean
   onStopTTS?: () => void
+  onOpenEmotes: () => void
 }) {
   const { t } = useI18n()
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
@@ -61,6 +63,7 @@ export const NeuralWheel = memo(function NeuralWheel({
     onClearChat,
     ttsIsPlaying,
     onStopTTS,
+    onOpenEmotes,
   })
 
   useEffect(() => {

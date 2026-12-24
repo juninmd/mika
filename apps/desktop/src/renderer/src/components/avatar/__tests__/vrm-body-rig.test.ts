@@ -160,13 +160,17 @@ describe('relógio da ação de corpo', () => {
     expect(pose.rightGrip).toBeGreaterThan(0.8)
   })
 
-  it('six-seven alterna a altura dos braços com contrapeso de tronco', () => {
-    const leftBeat = armPoseFor('six-seven', 0.43)
-    const rightBeat = armPoseFor('six-seven', 0.57)
+  it('six-seven: cotovelos na cintura, palmas para cima e uma mão sobe enquanto a outra desce', () => {
+    // Elbow flexion is the height of the hand; `lowerArmX` near -π/2 is the palm facing up.
+    const beats = Array.from({ length: 41 }, (_, i) => armPoseFor('six-seven', 0.35 + (0.3 * i) / 40))
+    const lead = beats.map((pose) => -pose.leftLowerArm - pose.rightLowerArm)
 
-    expect(Math.abs(leftBeat.leftUpperArm - rightBeat.leftUpperArm)).toBeGreaterThan(0.8)
-    expect(Math.abs(leftBeat.rightUpperArm - rightBeat.rightUpperArm)).toBeGreaterThan(0.8)
-    expect(Math.sign(leftBeat.spineZ)).not.toBe(Math.sign(rightBeat.spineZ))
+    expect(Math.max(...lead)).toBeGreaterThan(0.6)
+    expect(Math.min(...lead)).toBeLessThan(-0.6)
+    for (const pose of beats) {
+      expect(Math.max(pose.leftLowerArmX, pose.rightLowerArmX)).toBeLessThan(-1.3)
+      expect(Math.max(pose.leftUpperArm, -pose.rightUpperArm)).toBeLessThan(-1)
+    }
   })
 
   it('floss balança os dois braços lateralmente contra o tronco', () => {
@@ -345,5 +349,27 @@ describe('gestos novos', () => {
     expect(Math.min(left.y, right.y)).toBeGreaterThan(1.2)
     expect(left.x - right.x).toBeGreaterThan(0.7)
     expect(Math.max(pose.leftGrip, pose.rightGrip)).toBeLessThan(0.15)
+  })
+
+  it('dab: rosto na dobra do braço esquerdo e o direito esticado para cima', () => {
+    const pose = at('dab', 0.5)
+    expect(pose.leftLowerArm).toBeLessThan(-1.5)
+    expect(pose.headX).toBeGreaterThan(0.2)
+    expect(pose.rightUpperArm).toBeLessThan(-0.4)
+    expect(Math.abs(pose.rightLowerArm)).toBeLessThan(0.2)
+  })
+
+  it('robô: antebraços em dobradiça, um para cima e o outro para baixo, trocando de lado', () => {
+    const [first, second] = [at('robot', 0.3), at('robot', 0.5)]
+    // Same sign on both forearms = one up, the other down (the arms are mirrored).
+    expect(Math.min(first.leftLowerArm, first.rightLowerArm)).toBeGreaterThan(1.2)
+    expect(Math.max(second.leftLowerArm, second.rightLowerArm)).toBeLessThan(-1.2)
+  })
+
+  it('disco: o braço direito vai do céu ao quadril com a outra mão na cintura', () => {
+    const arm = hold().map((p) => at('disco', p).rightUpperArm)
+    expect(Math.min(...arm)).toBeLessThan(-0.9)
+    expect(Math.max(...arm)).toBeGreaterThan(1.1)
+    expect(spread(hold().map((p) => at('disco', p).leftUpperArm))).toBeLessThan(0.05)
   })
 })

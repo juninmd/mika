@@ -1,9 +1,11 @@
 /**
  * Drawn cloth folds for the tailored torso, as a grayscale multiply over the look's tint: anime
  * tops read as fabric through tension lines from the bust to the waist and bunching at the sides.
- * The torso is a cylinder UV: u runs around from the front centre, v from the hem (0.855) up.
+ * The torso is a cylinder UV: u runs around from the front centre, v from the hem up.
  */
-const [HEM, HEIGHT, RADIUS] = [0.855, 0.49, 0.13]
+import { BLOUSE } from './haru-garments.mjs'
+
+const RADIUS = 0.13
 const TURN = 2 * Math.PI * RADIUS
 
 // Polylines in (around, height): `around` in turns from the front centre, height in metres.
@@ -24,7 +26,14 @@ const BACK = [0.975, 1.005, 1.035].map((y) => [
   [0.5, y - 0.006],
   [0.56, y],
 ])
-const FOLDS = [...TENSION, ...SIDE_BUNCH].flatMap((line) => [line, line.map(([a, y]) => [-a, y])]).concat(BACK)
+// Pintucks beside the placket: the front of a plain ivory blouse has nothing else to read.
+const PINTUCKS = [0.032, 0.048].map((around) => [
+  [around, 1.262],
+  [around, 1.13],
+])
+const FOLDS = [...TENSION, ...SIDE_BUNCH, ...PINTUCKS]
+  .flatMap((line) => [line, line.map(([a, y]) => [-a, y])])
+  .concat(BACK)
 
 function distanceToSegment(px, py, [ax, ay], [bx, by]) {
   const dx = bx - ax
@@ -49,13 +58,13 @@ function foldDistance(around, y, lift = 0) {
 }
 
 export function foldColor(u, v) {
-  const y = HEM + v * HEIGHT
+  const y = BLOUSE.hem + v * BLOUSE.height
   const around = u > 0.5 ? u - 1 : u
   const front = Math.abs(around) < 0.14 ? 1 : 0
   const underBust = Math.exp(-(((y - 1.172) / 0.012) ** 2)) * front * 0.1
   const crease = Math.exp(-((foldDistance(around, y) / 0.0036) ** 2)) * 0.22
   const sheen = Math.exp(-((foldDistance(around, y, 0.007) / 0.004) ** 2)) * 0.06
   const weave = Math.sin(u * Math.PI * 1024) * Math.sin(v * Math.PI * 512) * 3
-  const value = 240 * (1 - crease - underBust) + 255 * sheen + weave
+  const value = 251 * (1 - crease - underBust) + 255 * sheen + weave
   return [value, value, value * 1.01 + 2, 255]
 }

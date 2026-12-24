@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-function isEditableTarget(target: EventTarget | null): boolean {
+export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
   return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'

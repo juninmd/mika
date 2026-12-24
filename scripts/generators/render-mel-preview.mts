@@ -25,12 +25,13 @@ type StudioWindow = Window & {
 }
 const video = process.argv.includes('--video')
 const artOnly = process.argv.includes('--art-only')
-const modelPath = process.argv.find((arg) => arg.startsWith('--model='))?.slice(8) ?? 'vrm/mika/haru.vrm'
+const modelPath = process.argv.find((arg) => arg.startsWith('--model='))?.slice(8) ?? 'vrm/mika/mika-mel.vrm'
+const lookId = process.argv.find((arg) => arg.startsWith('--look='))?.slice(7) ?? 'original'
 const destinationArg = process.argv.find((arg) => arg.startsWith('--destination='))?.slice(14)
 const browserChannel = process.argv.find((arg) => arg.startsWith('--browser='))?.slice(10)
 
 const destination = resolve(
-  destinationArg ?? (artOnly ? '.homologation/haru-art' : 'apps/desktop/e2e/screenshots/haru-studio'),
+  destinationArg ?? (artOnly ? '.homologation/mel-art' : 'apps/desktop/e2e/screenshots/mel-studio'),
 )
 await mkdir(destination, { recursive: true })
 const bundle = await build({
@@ -38,10 +39,11 @@ const bundle = await build({
     contents: `
       import { VrmAvatar } from './apps/desktop/src/renderer/src/components/avatar/vrm-adapter';
       import { BODY_ACTION_SECONDS } from './apps/desktop/src/renderer/src/components/avatar/vrm-body-rig';
+      import { lookById } from './apps/desktop/src/renderer/src/components/avatar/vrm-look';
       const canvas = document.querySelector('canvas');
       const avatar = new VrmAvatar(canvas, 720, 900);
       avatar.setIdleEnabled(false);
-      await avatar.load('/avatar.vrm');
+      await avatar.load('/avatar.vrm', lookById('${lookId}'));
       const volume = { current: 0 };
       const vowels = { current: { a: 0, i: 0, u: 0, e: 0, o: 0 } };
       avatar.setLipSyncSources(volume, vowels);
@@ -154,7 +156,7 @@ try {
     }, action)
     await page.screenshot({ path: resolve(destination, `${action}.png`) })
     if (action === 'idle' && process.argv.includes('--thumbnail')) {
-      await page.screenshot({ path: resolve('apps/desktop/src/renderer/public/vrm/mika/preview-haru.png') })
+      await page.screenshot({ path: resolve('apps/desktop/src/renderer/public/vrm/mika/preview-mel.png') })
     }
   }
   if (video) {
@@ -224,7 +226,7 @@ try {
   }
   const recording = page.video()
   await page.close()
-  if (recording) await recording.saveAs(resolve(destination, 'haru-motion-reel.webm'))
+  if (recording) await recording.saveAs(resolve(destination, 'mel-motion-reel.webm'))
 } finally {
   await browser.close()
   await new Promise<void>((done) => server.close(() => done()))

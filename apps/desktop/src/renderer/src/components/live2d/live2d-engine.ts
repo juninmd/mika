@@ -34,8 +34,9 @@ export class Live2DEngine implements AvatarEngine {
     this.animator.setSpeaking(speaking)
   }
 
+  // An emote is a body-rig name with no motion of its own here: it falls back to the nearest reaction motion.
   playAction(name: string): void {
-    this.animator.playAction(name)
+    if (!this.animator.playAction(name)) this.animator.triggerReactionMotion(name)
   }
 
   setCursorTarget(x: number, y: number): void {

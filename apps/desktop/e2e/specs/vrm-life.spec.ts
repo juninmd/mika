@@ -49,7 +49,7 @@ async function waitForGpuResourcesToSettle(page: Page): Promise<void> {
 }
 
 test.describe('vida do VRM no app real', () => {
-  test.use({ skin: 'vrm-haru' })
+  test.use({ skin: 'vrm-mel' })
 
   // Cursor arrived at the avatar in 0..1 but both avatars expect -1..1, so half the screen was never looked at.
   test('a cabeça segue o cursor para os dois lados', async ({ app }) => {

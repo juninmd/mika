@@ -45,6 +45,7 @@ const CONTACT = new Set<VrmBodyAction>([
   'shy',
   'thinking',
   'senbonzakura',
+  'air-guitar',
 ])
 
 /** How far past the pose the swing carries before it settles, as a share of the travel. */
@@ -85,6 +86,8 @@ const HOLD_SWAY: readonly Sway[] = [
 
 /** Nobody holds a pose like a statue, and no two takes of a gesture match: `t` comes from another take. */
 export function addHoldSway(pose: ArmPose, action: VrmBodyAction, t: number, amount: number): void {
+  // The robot dance is the one place where dead still between moves is the joke.
+  if (action === 'robot') return
   const armShare = CONTACT.has(action) ? 0.35 : 1
   for (const { key, amplitude, arm, seed } of HOLD_SWAY) {
     pose[key] += drift(t, 0.75, seed) * amplitude * amount * (arm ? armShare : 1)

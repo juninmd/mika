@@ -39,7 +39,22 @@ export const SPRITE_ACTIONS = [
   'curious',
   'groove',
   'fist-pump',
+  'facepalm',
+  'throw-tomato',
+  'senbonzakura',
+  'six-seven',
+  'floss',
+  'orange-justice',
+  'dab',
+  'robot',
+  'disco',
+  'air-guitar',
 ] as const
+
+/** Danças: o sprite balança de um lado para o outro no compasso, por mais tempo que um gesto. */
+const SPRITE_DANCES = new Set(['six-seven', 'floss', 'orange-justice', 'groove', 'dab', 'robot', 'disco', 'air-guitar'])
+const GESTURE_MS = 1400
+const DANCE_MS = 4800
 
 export interface SpriteFrame {
   /** Deslocamento horizontal em px CSS. */
@@ -80,6 +95,10 @@ const MOOD: Record<string, Mood> = {
   'six-seven': 'bright',
   floss: 'bright',
   'orange-justice': 'bright',
+  dab: 'bright',
+  robot: 'bright',
+  disco: 'bright',
+  'air-guitar': 'bright',
   senbonzakura: 'bright',
   drink: 'bright',
   'throw-tomato': 'bright',
@@ -244,9 +263,17 @@ export class SpriteEngine implements AvatarEngine {
   private applyAction(f: SpriteFrame, nowMs: number): void {
     if (!this.action) return
     const age = nowMs - this.action.startedAt
-    const p = pulse(age, 1400)
-    if (p === 0 && age > 1400) {
+    const dancing = SPRITE_DANCES.has(this.action.name)
+    const life = dancing ? DANCE_MS : GESTURE_MS
+    const p = pulse(age, life)
+    if (p === 0 && age > life) {
       this.action = null
+      return
+    }
+    if (dancing) {
+      f.rotate += Math.sin(age / 150) * 6 * p
+      f.x += Math.sin(age / 150) * 14 * p
+      f.y -= Math.abs(Math.sin(age / 150)) * 8 * p
       return
     }
     const name = this.action.name

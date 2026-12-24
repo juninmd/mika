@@ -3,7 +3,7 @@
 > **Superado em 15/09/2026.** A revisão "HD" descrita abaixo (roupa PBR, ACES, albedo facial e íris
 > procedurais, calota de cabelo própria) foi revertida por deixar a Haru com aspecto de boneco de
 > plástico. O estado atual — MToon cel com contorno, pinturas VRoid recoloridas, ~317 mil triângulos
-> — está em [HARU.md](../apps/desktop/src/renderer/public/vrm/mika/HARU.md). As referências e os
+> — está em [MEL.md](../apps/desktop/src/renderer/public/vrm/mika/MEL.md). As referências e os
 > limites abaixo continuam válidos; as medidas e a seção "Implementado" não.
 
 Consulta: 14/09/2026. Para quem está escolhendo o acabamento da Haru: o que mudou em relação ao
@@ -28,7 +28,7 @@ objetiva. As observações estéticas são interpretação, não propriedades t�
 Laffy e Akula informam uso de lilToon/Poiyomi; as outras páginas citam Poiyomi ou Dynamic Bones.
 Esses pacotes não foram incorporados. A Haru mantém o pipeline glTF/Three.js e SpringBone VRM.
 Os arquivos de terceiros não foram redistribuídos; as imagens ficaram apenas na pasta local ignorada
-`.homologation/haru-art/references/`. A existência de um download público não comprova licença para
+`.homologation/mel-art/references/`. A existência de um download público não comprova licença para
 redistribuir os assets, especialmente nas conversões de personagens de jogos.
 
 ## Medidas do asset Haru
@@ -74,11 +74,11 @@ triângulo a triângulo. A saia continua ajustada; sua parte superior permanece 
 
 O asset foi regenerado e renderizado isoladamente no Chromium, sem iniciar Electron. Foram
 inspecionadas vistas de frente, perfil, três quartos e rosto, além de poses de aceno, comemoração
-e reflexão. As capturas atuais ficam em `.homologation/haru-art/`; as vistas anteriores estão em
+e reflexão. As capturas atuais ficam em `.homologation/mel-art/`; as vistas anteriores estão em
 `before-hd/`. A captura informa os nomes das imagens efetivamente produzidas, evitando confundir
 arquivos antigos com poses da revisão atual.
 
-Uma sequência curta de aceno foi gravada em `.homologation/haru-art/haru-motion-reel.webm`.
+Uma sequência curta de aceno foi gravada em `.homologation/mel-art/mel-motion-reel.webm`.
 A gravação usa o mesmo modelo e adaptador, com atualização de física entre quadros. Ela ilustra
 movimento, mas não comprova estabilidade de todas as colisões nem desempenho no computador do usuário.
 

@@ -103,18 +103,18 @@ export class FootPlant {
 
   /**
    * Call with the whole frame's pose written. `rest` is the root without this frame's sway, `lift` how
-   * far a jump carries the feet. While `free` the pose owns the legs (sitting) and nothing is planted.
+   * far a jump carries the feet.
    */
-  apply(root: THREE.Object3D, rest: { x: number; y: number; turn: number }, lift: number, free: boolean, dt: number) {
-    if (free || this.legs.length < 2) {
-      this.planted = false
-      return
-    }
+  apply(root: THREE.Object3D, rest: { x: number; y: number; turn: number }, lift: number, dt: number): void {
+    if (this.legs.length < 2) return
+    const drop = root.position.y - rest.y - lift
     root.updateWorldMatrix(true, true)
     toRoot.copy(root.matrixWorld).invert()
     root.getWorldQuaternion(rootQ).invert()
     for (const leg of this.legs) {
       leg.want.setFromMatrixPosition(leg.foot.matrixWorld).applyMatrix4(toRoot)
+      // Knees folded under dropped hips keep the foot on the floor: only what is left over is airborne.
+      leg.want.y = Math.max(leg.want.y + drop, Math.min(leg.want.y, leg.restY))
       leg.foot.getWorldQuaternion(leg.wantTurn).premultiply(rootQ)
     }
     this.walk(dt)
