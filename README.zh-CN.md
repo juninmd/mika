@@ -47,7 +47,7 @@
 | ✋  | **可以打断她**                        | Silero VAD 在她说话时持续监听：5 ms 淡出、中止生成、300 ms 预缓冲                                            |
 | 👀  | **看你的屏幕**                        | 捕获与 OCR 带指示灯，**每个**周期都会亮起，而不只是产生评论的周期                                            |
 | 🛠️  | **调用工具**                          | Rust 中的真实循环（`rig-core`）、每轮成本上限、**逐动作**的人工批准                                           |
-| 🔌  | **MCP**                               | Stdio 服务器加入同一个工具注册表；离线模式下不会启动                                                        |
+| 🔌  | **MCP**                               | Stdio 与 HTTP 服务器都加入同一个工具注册表；离线模式下不会启动                                                        |
 | 🎭  | **Live2D 与 VRM**                     | 同一 `AvatarEngine` 契约下的两种引擎，唇形同步来自真实的 TTS 音频                                           |
 | 🎮  | **游戏伙伴**                          | 对聚焦的游戏作出反应，并带冷却地主动开启话题                                                               |
 
@@ -326,8 +326,8 @@ scripts/checks/                       不变式门禁（由 `pnpm gates` 运行�
 
 **核心**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
 `vision`、`voice`，以及 `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
-`system`、`themes`、`tools`、`update` 等支撑上下文。**功能**（`modules/features/`）：`character`、
-`code_runner`、`computer_use`、`desktop`、`mood`、`person_catalog`、`privacy`、`scheduler`、`user`。
+`system`、`themes`、`tools`、`update` 等支撑上下文。**功能**（`modules/features/`）：`calculator`、`character`、
+`code_runner`、`computer_use`、`desktop`、`dice`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。
 `gamer` 位于 `modules/gamer/`，各功能的界面位于 `apps/desktop/src/features/`。
 
 > [!IMPORTANT]

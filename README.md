@@ -56,7 +56,7 @@ or voice leaves your PC unless you choose a remote provider.
 | ✋  | **You can interrupt her**           | Silero VAD listens while she speaks: 5 ms fade, generation aborted, 300 ms pre-roll                     |
 | 👀  | **Watches your screen**             | Capture and OCR with an indicator that lights on **every** cycle, not only on cycles that produce a comment |
 | 🛠️  | **Uses tools**                      | Real loop in Rust (`rig-core`), cost ceiling per turn, human approval **per action**                    |
-| 🔌  | **MCP**                             | Stdio servers join the same tool registry; they do not start in offline mode                            |
+| 🔌  | **MCP**                             | Stdio and HTTP servers join the same tool registry; they do not start in offline mode                   |
 | 📚  | **Skills**                          | `SKILL.md` folders and MCP server prompts, loaded on demand: the prompt lists only name and description |
 | 🎭  | **Live2D and VRM**                  | Two engines under the same `AvatarEngine` contract, lip-sync from the real TTS audio                    |
 | 🎮  | **Gamer companion**                 | Reacts to the focused game and starts a topic on her own, with a cooldown                               |
@@ -360,8 +360,9 @@ scripts/checks/                       invariant gates (run by `pnpm gates`)
 
 **Core** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
 `vision`, `voice`, plus supporting contexts such as `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
-`settings`, `skills`, `system`, `themes`, `tools` and `update`. **Features** (`modules/features/`): `character`,
-`code_runner`, `computer_use`, `desktop`, `mood`, `person_catalog`, `privacy`, `scheduler`, `user`. `gamer`
+`settings`, `skills`, `system`, `themes`, `tools` and `update`. **Features** (`modules/features/`): `calculator`,
+`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
+`unit_converter`, `user`. `gamer`
 lives in `modules/gamer/`; renderer features live in `apps/desktop/src/features/`.
 
 > [!IMPORTANT]

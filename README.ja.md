@@ -47,7 +47,7 @@
 | ✋  | **途中で割り込める**                  | Silero VAD が彼女の発話中も聞き続けます：5 ms フェード、生成中止、300 ms プリロール                          |
 | 👀  | **あなたの画面を見る**                | キャプチャと OCR を行い、コメントが生じるサイクルだけでなく**すべての**サイクルでインジケーターが点灯します |
 | 🛠️  | **ツールを使う**                      | Rust での本物のループ（`rig-core`）、ターンごとのコスト上限、アクションごとの人間による承認                |
-| 🔌  | **MCP**                               | Stdio サーバーも同じツールレジストリに参加します；オフライン モードでは起動しません                         |
+| 🔌  | **MCP**                               | Stdio と HTTP のサーバーも同じツールレジストリに参加します；オフライン モードでは起動しません                         |
 | 🎭  | **Live2D と VRM**                     | 同じ `AvatarEngine` コントラクトの下にある 2 つのエンジン、実際の TTS 音声からのリップシンク               |
 | 🎮  | **ゲーマーコンパニオン**              | フォーカス中のゲームに反応し、クールダウン付きで自ら話題を振ります                                          |
 
@@ -326,7 +326,7 @@ scripts/checks/                       不変条件ゲート（`pnpm gates` が�
 
 **コア**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
 `vision`、`voice`。さらに `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
-`system`、`themes`、`tools`、`update` などの支援コンテキストがあります。**フィーチャー**（`modules/features/`）：`character`、`code_runner`、`computer_use`、`desktop`、`mood`、`person_catalog`、`privacy`、`scheduler`、`user`。`gamer` は `modules/gamer/` にあり、レンダラーの各フィーチャーは `apps/desktop/src/features/` にあります。
+`system`、`themes`、`tools`、`update` などの支援コンテキストがあります。**フィーチャー**（`modules/features/`）：`calculator`、`character`、`code_runner`、`computer_use`、`desktop`、`dice`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。`gamer` は `modules/gamer/` にあり、レンダラーの各フィーチャーは `apps/desktop/src/features/` にあります。
 
 > [!IMPORTANT]
 > **名簿が統治です。** 自動発見による読み込みはありません。Rust バックエンドでは、誰かが

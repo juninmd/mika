@@ -54,7 +54,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 | ✋  | **Dá para interromper**              | VAD Silero escuta enquanto ela fala: fade de 5 ms, geração abortada, pre-roll de 300 ms       |
 | 👀  | **Olha a tela**                      | Captura e OCR com indicador que acende em **todo** ciclo, não só nos que geram comentário     |
 | 🛠️  | **Usa ferramentas**                  | Loop real em Rust (`rig-core`), teto de custo por turno, aprovação humana **por ação**        |
-| 🔌  | **MCP**                              | Servidores stdio entram no mesmo registro de ferramentas; não sobem no modo offline           |
+| 🔌  | **MCP**                              | Servidores stdio e HTTP entram no mesmo registro de ferramentas; não sobem no modo offline    |
 | 📚  | **Skills**                           | Pastas `SKILL.md` e prompts de servidores MCP, carregadas sob demanda: o prompt lista só nome e descrição |
 | 🎭  | **Live2D e VRM**                     | Dois motores sob o mesmo contrato `AvatarEngine`, lip-sync pelo áudio real do TTS             |
 | 🎮  | **Gamer companion**                  | Reage ao jogo em foco e puxa assunto sozinha, com cooldown                                    |
@@ -335,9 +335,9 @@ scripts/checks/                       gates de invariante (rodados por `pnpm gat
 
 **Núcleo** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
 `vision`, `voice`, além de contextos de apoio como `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
-`settings`, `skills`, `system`, `themes`, `tools` e `update`. **Features** (`modules/features/`): `character`,
-`code_runner`, `computer_use`, `desktop`, `mood`, `person_catalog`, `privacy`, `scheduler`, `user`. `gamer`
-fica em `modules/gamer/`; as UIs de feature ficam em `apps/desktop/src/features/`.
+`settings`, `skills`, `system`, `themes`, `tools` e `update`. **Features** (`modules/features/`): `calculator`,
+`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
+`unit_converter`, `user`. `gamer` fica em `modules/gamer/`; as UIs de feature ficam em `apps/desktop/src/features/`.
 
 > [!IMPORTANT]
 > **O roster é a governança.** Nada carrega por descoberta automática. No backend (Rust), uma
