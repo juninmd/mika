@@ -14,9 +14,37 @@ const beatPhase = (progress: number) => Math.max(0, progress - 0.3) * Math.PI * 
 
 function addClap(pose: ArmPose, progress: number, amount: number): void {
   const open = hop(progress * Math.PI * 12) * amount
-  pose.leftLowerArmY -= open * 0.36
-  pose.rightLowerArmY += open * 0.36
+  // Elbows stay in: the forearms swing out and the wrists turn to keep the palms facing.
+  pose.leftUpperArmX += open * 0.13
+  pose.rightUpperArmX += open * 0.12
+  pose.leftUpperArmY += open * 0.1
+  pose.rightUpperArmY -= open * 0.1
+  pose.leftUpperArm += open * 0.1
+  pose.rightUpperArm -= open * 0.1
+  pose.leftLowerArmX -= open * 0.18
+  pose.rightLowerArmX -= open * 0.19
+  pose.leftHandX -= open * 0.25
+  pose.rightHandX -= open * 0.22
+  pose.leftHandZ -= open * 0.31
+  pose.rightHandZ += open * 0.31
   pose.headX += (1 - open) * 0.03 * amount
+}
+
+// "Come here": the fingers fold toward her and the wrist follows, twice.
+const BECKON: Keyframes = [
+  [0.28, 0],
+  [0.39, 1],
+  [0.49, 0.1],
+  [0.6, 1],
+  [0.71, 0],
+]
+
+function addBeckon(pose: ArmPose, progress: number): void {
+  const pull = sampleKeys(BECKON, progress)
+  pose.rightGrip += pull * 0.55
+  pose.rightHandZ += pull * 0.28
+  pose.rightLowerArmY += pull * 0.14
+  pose.headX += pull * 0.04
 }
 
 const THUMB_PUSH: Keyframes = [
@@ -28,26 +56,31 @@ const THUMB_PUSH: Keyframes = [
 function addThumbsUp(pose: ArmPose, progress: number): void {
   const push = sampleKeys(THUMB_PUSH, progress)
   pose.rightUpperArmX -= push
-  pose.rightLowerArm -= push * 0.4
+  pose.rightLowerArmY -= push * 0.6
 }
 
 function addHeadshake(pose: ArmPose, progress: number, amount: number): void {
   const swing = Math.sin(beatPhase(progress) * 1.2) * amount * swell(progress)
   pose.headY += swing * 0.22
-  pose.rightHandZ += swing * 0.28
-  pose.rightLowerArmY -= swing * 0.12
+  // The hand answers the head a beat later, waving the idea away.
+  const wag = Math.sin(beatPhase(progress) * 1.2 - 0.7) * amount * swell(progress)
+  pose.rightHandZ -= wag * 0.12
+  pose.rightHandY += wag * 0.2
+  pose.rightUpperArmY -= wag * 0.1
+  pose.spineY -= swing * 0.05
 }
 
 function addBounce(pose: ArmPose, progress: number, amount: number): void {
-  const lift = hop(progress * Math.PI * 10) * amount
+  const lift = hop(progress * Math.PI * 6) * amount
   pose.leftUpperLegX -= lift * 0.2
   pose.rightUpperLegX -= lift * 0.2
   pose.leftLowerLegX += lift * 0.34
   pose.rightLowerLegX += lift * 0.34
-  pose.hipsY -= lift * 0.05
-  pose.leftUpperArm += lift * 0.1
-  pose.rightUpperArm -= lift * 0.1
+  pose.hipsY -= lift * 0.034
+  pose.leftShoulder += lift * 0.05
+  pose.rightShoulder += lift * 0.05
   pose.headX += lift * 0.05
+  pose.headZ += Math.sin(progress * Math.PI * 6) * 0.06 * amount
 }
 
 function addSlump(pose: ArmPose, progress: number, amount: number): void {
@@ -87,20 +120,27 @@ function addDoze(pose: ArmPose, progress: number, amount: number): void {
 // Two sharp pulls down — "yes! yes!" — back to the cocked fist in between.
 const FIST_PUMP: Keyframes = [
   [0.3, 0],
-  [0.38, 0],
-  [0.45, 0.7],
-  [0.53, 0.7],
-  [0.6, 0.1],
-  [0.67, 0.7],
-  [0.75, 0.7],
-  [0.84, 0],
+  [0.36, -0.12],
+  [0.44, 1],
+  [0.53, 1],
+  [0.6, 0.12],
+  [0.68, 1],
+  [0.76, 1],
+  [0.88, 0],
 ]
 
 function addFistPump(pose: ArmPose, progress: number): void {
   const pump = sampleKeys(FIST_PUMP, progress)
-  pose.rightUpperArm += pump * 1.15
-  pose.rightUpperArmX -= pump * 0.5
-  pose.chestX += pump * 0.12
+  // The elbow drives back past the ribs; the fist stays in front of the shoulder.
+  pose.rightUpperArmX += pump * 0.52
+  pose.rightUpperArmY -= pump * 0.42
+  pose.rightUpperArm += pump * 0.21
+  pose.rightLowerArmX += pump * 0.35
+  pose.rightLowerArmY -= pump * 0.14
+  pose.rightHandX -= pump * 0.24
+  pose.rightHandZ += pump * 0.36
+  pose.chestX += pump * 0.1
+  pose.spineY -= pump * 0.1
   pose.headX += pump * 0.08
 }
 
@@ -122,8 +162,8 @@ function addGasp(pose: ArmPose, progress: number, amount: number): void {
 
 function addRage(pose: ArmPose, progress: number, amount: number): void {
   const shake = Math.sin(beatPhase(progress) * 2.6) * amount * swell(progress)
-  pose.rightLowerArm += shake * 0.08
-  pose.leftLowerArm += shake * 0.08
+  pose.rightLowerArmY += shake * 0.07
+  pose.leftLowerArmY -= Math.sin(beatPhase(progress) * 2.9 + 1) * amount * swell(progress) * 0.07
   pose.headX += Math.sin(beatPhase(progress) * 3.3 + 0.5) * 0.02 * amount * swell(progress)
   pose.chestX += shake * shake * 0.02
 }
@@ -144,6 +184,7 @@ function addTada(pose: ArmPose, progress: number): void {
 
 export const NEW_PERFORMANCES: Partial<Record<VrmBodyAction, Performance>> = {
   clap: addClap,
+  beckon: addBeckon,
   'thumbs-up': addThumbsUp,
   headshake: addHeadshake,
   bounce: addBounce,

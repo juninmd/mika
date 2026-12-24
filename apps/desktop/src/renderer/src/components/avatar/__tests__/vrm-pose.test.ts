@@ -1,7 +1,8 @@
 import type { VRM } from '@pixiv/three-vrm'
 import { describe, expect, it } from 'vitest'
 import { ARM_REST, armPoseFor } from '../vrm-body-rig'
-import { animateVrmHead, SpeechEnvelope, writeArmPose } from '../vrm-pose'
+import { writeArmPose } from '../vrm-pose'
+import { SpeechEnvelope } from '../vrm-speech-gesture'
 
 function fakeVrm() {
   type Node = { rotation: { values: number[]; set: (...values: number[]) => void } }
@@ -35,17 +36,8 @@ describe('writeArmPose', () => {
   })
 })
 
-describe('suavidade da cabeça e da fala', () => {
+describe('suavidade da fala', () => {
   const FRAME = 1 / 60
-
-  // O giro do peso era zerado no quadro em que o aceno começava: a cabeça estalava de lado.
-  it('começar um aceno não faz a cabeça estalar de lado', () => {
-    const head = { rotation: { x: 0, y: 0, z: 0 } } as Parameters<typeof animateVrmHead>[0]
-    animateVrmHead(head, 0, 0, 1, 0, 0, 'none')
-    const before = head.rotation.y
-    animateVrmHead(head, 1, 0, 1, 0, 0, 'none')
-    expect(Math.abs(head.rotation.y - before)).toBeLessThan(0.005)
-  })
 
   // O volume cru do analisador oscila a cada quadro; multiplicado direto, o gesto da fala tremia.
   it('volume ruidoso não faz a intensidade do gesto tremer', () => {

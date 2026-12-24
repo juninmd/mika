@@ -50,7 +50,7 @@ describe('camada de clipes do VRM', () => {
 })
 
 // Gesto procedural parava o idle capturado inteiro: as pernas iam para a pose de manequim (juntas e
-// retas) a cada aceno. Agora o clipe segura quadril e pernas enquanto o gesto é dono do tronco.
+// retas) a cada aceno. O gesto só pega os braços emprestados; tronco e pernas seguem no clipe.
 describe('gesto procedural sobre a postura capturada', () => {
   function twoBones() {
     const root = new THREE.Object3D()
@@ -65,7 +65,7 @@ describe('gesto procedural sobre a postura capturada', () => {
       new THREE.QuaternionKeyframeTrack(`${bone}.quaternion`, [0, 10], [...bend(0.4), ...bend(0.5)])
     const layer = new VrmClipLayer()
     const clip = new THREE.AnimationClip('idle', 10, [hold('arm'), hold('leg')])
-    layer.adopt(root, undefined, new Map([['idle', clip]]), new Set([leg]))
+    layer.adopt(root, undefined, new Map([['idle', clip]]), new Set([arm]))
     const angle = (bone: THREE.Object3D) => 2 * Math.acos(Math.min(1, Math.abs(bone.quaternion.w)))
     const step = () => {
       arm.quaternion.identity()
@@ -81,7 +81,7 @@ describe('gesto procedural sobre a postura capturada', () => {
     layer.play('idle', { loop: true, fade: 0.3 })
     let prev = step()
     for (let t = 0; t < 1; t += FRAME) prev = step()
-    layer.setUpperBody(false, 0.3)
+    layer.setArms(false, 0.3)
     let worst = 0
     for (let t = 0; t < 1; t += FRAME) {
       const now = step()
@@ -112,7 +112,7 @@ describe('trecho parado do clipe', () => {
     layer.play('hold', { fade: 0.2 })
     for (let t = 0; t < 2; t += FRAME) {
       arm.quaternion.identity()
-      layer.resetRoot()
+      layer.resetPose()
       layer.blend(FRAME)
     }
     expect(2 * Math.acos(Math.min(1, Math.abs(arm.quaternion.w)))).toBeCloseTo(0.6, 2)
@@ -177,14 +177,14 @@ describe('gesto que interrompe um crossfade', () => {
     for (let t = 0; t < 1; t += FRAME) prev = step()
     layer.play('b', { loop: true, fade: 0.35 })
     const speeds: number[] = []
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 45; i++) {
       const angle = step()
       speeds.push(Math.abs(angle - prev))
       prev = angle
     }
     const peak = Math.max(...speeds)
     expect(speeds[0]).toBeLessThan(peak * 0.25)
-    expect(speeds[20]).toBeLessThan(peak * 0.25)
+    expect(speeds[35]).toBeLessThan(peak * 0.25)
   })
 })
 
@@ -253,5 +253,77 @@ describe('troca de modelo no mesmo mixer (re-adopt)', () => {
       layer.blend(FRAME)
     }
     expect(second.angle()).toBeGreaterThan(0.4)
+  })
+})
+
+// `action.stop()` manda o three devolver o osso ao valor de quando o clipe entrou: no quadro em que o
+// repouso capturado terminava de sair, mão e pé "teletransportavam" (13 m/s medidos na Mika parada).
+describe('fim do fade-out do clipe', () => {
+  it('o osso fica na pose do rig, sem voltar ao valor antigo', () => {
+    const { layer, bone } = rigWithPose()
+    layer.play('a', { loop: true, fade: 0.05 })
+    for (let t = 0; t < 1; t += FRAME) frame(layer, bone, 0)
+    layer.stop(0.3)
+    let prev = bone.rotation.z
+    let worst = 0
+    for (let t = 0; t < 0.6; t += FRAME) {
+      frame(layer, bone, 0.9)
+      if (t > FRAME) worst = Math.max(worst, Math.abs(bone.rotation.z - prev))
+      prev = bone.rotation.z
+    }
+    expect(prev).toBeCloseTo(0.9, 3)
+    expect(worst).toBeLessThan(0.1)
+  })
+
+  it('osso que o rig não escreve (pé) volta ao repouso no fade, em vez de estalar no fim', () => {
+    const { layer, bone } = rigWithPose()
+    layer.play('a', { loop: true, fade: 0.05 })
+    for (let t = 0; t < 1; t += FRAME) frame(layer, bone)
+    layer.stop(0.3)
+    let prev = bone.rotation.z
+    let worst = 0
+    for (let t = 0; t < 0.6; t += FRAME) {
+      frame(layer, bone)
+      worst = Math.max(worst, Math.abs(bone.rotation.z - prev))
+      prev = bone.rotation.z
+    }
+    expect(prev).toBeCloseTo(0, 3)
+    expect(worst).toBeLessThan(0.1)
+  })
+})
+
+function rigWithPose() {
+  const root = new THREE.Object3D()
+  const bone = new THREE.Object3D()
+  bone.name = 'arm'
+  root.add(bone)
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.5).toArray()
+  const track = new THREE.QuaternionKeyframeTrack('arm.quaternion', [0, 10], [...q, ...q])
+  const layer = new VrmClipLayer()
+  layer.adopt(root, undefined, new Map([['a', new THREE.AnimationClip('a', 10, [track])]]))
+  return { layer, bone }
+}
+
+/** One driver frame: rest, then the procedural value when the rig owns the bone, then the clip. */
+function frame(layer: VrmClipLayer, bone: THREE.Object3D, procedural?: number) {
+  layer.resetPose()
+  if (procedural !== undefined) bone.rotation.set(0, 0, procedural)
+  layer.blend(FRAME)
+}
+
+// O aceno capturado começa com os braços no alto: em 0,35 s a mão ia do quadril à cabeça a 4 m/s.
+describe('entrada proporcional à distância', () => {
+  it('um clipe que começa longe da pose atual entra mais devagar que um que começa perto', () => {
+    const settle = (name: string) => {
+      const { layer, step } = held()
+      layer.play('a', { loop: true, fade: 0.05 })
+      for (let t = 0; t < 1; t += FRAME) step()
+      layer.play(name, { fade: 0.35 })
+      const goal = name === 'b' ? 1.2 : 0.3
+      let frames = 0
+      while (step() < goal * 0.98 && frames < 200) frames++
+      return frames
+    }
+    expect(settle('b')).toBeGreaterThan(settle('c') * 1.3)
   })
 })

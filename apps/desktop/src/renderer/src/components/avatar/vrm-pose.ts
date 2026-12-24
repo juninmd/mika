@@ -1,8 +1,9 @@
 import type { VRM, VRMHumanBoneName } from '@pixiv/three-vrm'
-import type * as THREE from 'three'
-import { type SpringState, springTo } from './damped-spring'
+import * as THREE from 'three'
 import { ARM_REST, type ArmPose } from './vrm-body-rig'
 import { type GazeDriver, headAnglesToward, NECK_SHARE } from './vrm-gaze'
+import type { GlanceDriver } from './vrm-glance'
+import { easePose } from './vrm-keyframes'
 
 type Humanoid = VRM['humanoid']
 
@@ -76,37 +77,69 @@ function applyFingerPose(vrm: VRM, finger: string, curl: number, spread: number)
   }
 }
 
-function applyLegAndHipOffsets(humanoid: Humanoid, bodyPose: ArmPose): void {
-  if (bodyPose.leftUpperLegX !== undefined) {
-    const node = humanoid.getNormalizedBoneNode('leftUpperLeg')
-    if (node) node.rotation.x = bodyPose.leftUpperLegX
-  }
-  if (bodyPose.rightUpperLegX !== undefined) {
-    const node = humanoid.getNormalizedBoneNode('rightUpperLeg')
-    if (node) node.rotation.x = bodyPose.rightUpperLegX
-  }
-  if (bodyPose.leftLowerLegX !== undefined) {
-    const node = humanoid.getNormalizedBoneNode('leftLowerLeg')
-    if (node) node.rotation.x = bodyPose.leftLowerLegX
-  }
-  if (bodyPose.rightLowerLegX !== undefined) {
-    const node = humanoid.getNormalizedBoneNode('rightLowerLeg')
-    if (node) node.rotation.x = bodyPose.rightLowerLegX
-  }
-}
-
-export function addBodyPoseOffsets(humanoid: Humanoid, bodyPose: ArmPose): void {
+/**
+ * Adds what the gesture asks of torso, shoulders and head beyond `from`. Called with the resting pose
+ * under the captured clip and with the difference on top of it: the clip keeps breathing under a gesture.
+ */
+export function addBodyPoseOffsets(humanoid: Humanoid, to: Readonly<ArmPose>, from?: Readonly<ArmPose>): void {
+  const by = (key: keyof ArmPose) => to[key] - (from?.[key] ?? 0)
   const chest = humanoid.getNormalizedBoneNode('chest')
   const spine = humanoid.getNormalizedBoneNode('spine')
   const head = humanoid.getNormalizedBoneNode('head')
-  if (chest) chest.rotation.x += bodyPose.chestX
-  if (spine) spine.rotation.z += bodyPose.spineZ
-  if (head) {
-    head.rotation.x += bodyPose.headX
-    head.rotation.y += bodyPose.headY
-    head.rotation.z += bodyPose.headZ
+  // A back bends along its length: one joint taking the whole bow is a hinge.
+  if (chest) {
+    chest.rotation.x += by('chestX') * 0.6
+    chest.rotation.y += by('spineY') * 0.55
   }
-  applyLegAndHipOffsets(humanoid, bodyPose)
+  if (spine) {
+    spine.rotation.x += by('chestX') * 0.4
+    spine.rotation.y += by('spineY') * 0.45
+    spine.rotation.z += by('spineZ')
+  }
+  if (head) {
+    head.rotation.x += by('headX')
+    // The face stays with the viewer while the chest turns under it.
+    head.rotation.y += by('headY') - by('spineY') * 0.6
+    head.rotation.z += by('headZ')
+  }
+  const leftShoulder = humanoid.getNormalizedBoneNode('leftShoulder')
+  const rightShoulder = humanoid.getNormalizedBoneNode('rightShoulder')
+  if (leftShoulder) leftShoulder.rotation.z += by('leftShoulder')
+  if (rightShoulder) rightShoulder.rotation.z -= by('rightShoulder')
+  // Added, not set: a crouch bends the captured stance instead of snapping her to attention.
+  for (const [bone, key] of LEG_CHANNELS) {
+    const node = humanoid.getNormalizedBoneNode(bone)
+    if (node) node.rotation.x += by(key)
+  }
+}
+
+const LEG_CHANNELS = [
+  ['leftUpperLeg', 'leftUpperLegX'],
+  ['rightUpperLeg', 'rightUpperLegX'],
+  ['leftLowerLeg', 'leftLowerLegX'],
+  ['rightLowerLeg', 'rightLowerLegX'],
+] as const
+
+/** How low the hips go (m) when she sits; a dance crouch stays well above it. */
+const SEAT_DROP = 0.42
+/** Thighs lean in this much (rad) so the knees touch: a standing stance keeps them apart. */
+const KNEES_TOGETHER = 0.09
+const seatEuler = new THREE.Euler()
+const seatTurn = new THREE.Quaternion()
+
+/** Sitting replaces the captured stance with closed knees; left open, the lap shows under the skirt. */
+export function closeKnees(humanoid: Humanoid, pose: Readonly<ArmPose>): void {
+  const seat = easePose((-pose.hipsY / SEAT_DROP - 0.3) / 0.6)
+  if (seat <= 0) return
+  const settle = (bone: VRMHumanBoneName, x: number, z: number) =>
+    humanoid.getNormalizedBoneNode(bone)?.quaternion.slerp(seatTurn.setFromEuler(seatEuler.set(x, 0, z)), seat)
+  settle('hips', 0, 0)
+  settle('leftUpperLeg', pose.leftUpperLegX, -KNEES_TOGETHER)
+  settle('rightUpperLeg', pose.rightUpperLegX, KNEES_TOGETHER)
+  settle('leftLowerLeg', pose.leftLowerLegX, KNEES_TOGETHER / 2)
+  settle('rightLowerLeg', pose.rightLowerLegX, -KNEES_TOGETHER / 2)
+  settle('leftFoot', 0, 0)
+  settle('rightFoot', 0, 0)
 }
 
 export function readArmPose(humanoid: Humanoid | undefined, bodyPose: ArmPose): ArmPose {
@@ -132,18 +165,10 @@ export function readArmPose(humanoid: Humanoid | undefined, bodyPose: ArmPose): 
   }
 }
 
-export function applyIdleSway(humanoid: Humanoid, breath: number, weight: number): void {
-  const chest = humanoid.getNormalizedBoneNode('chest')
-  if (chest) {
-    chest.rotation.x = breath * 0.02
-    chest.rotation.y = weight * 0.008
-    chest.rotation.z = weight * 0.012
-  }
-  const spine = humanoid.getNormalizedBoneNode('spine')
-  if (spine) {
-    spine.rotation.x = breath * 0.008
-    spine.rotation.y = -weight * 0.005
-    spine.rotation.z = weight * 0.018
+/** The resting stance under everything, written whole: later layers add to it and must find it clean. */
+export function writeStance(humanoid: Humanoid, weight: number): void {
+  for (const bone of ['neck', 'head', 'chest', 'spine', 'leftShoulder', 'rightShoulder'] as const) {
+    humanoid.getNormalizedBoneNode(bone)?.rotation.set(0, 0, 0)
   }
   // Contrapposto: weight on one leg tilts the pelvis, the legs undo it so the feet stay planted.
   const hips = humanoid.getNormalizedBoneNode('hips')
@@ -153,34 +178,25 @@ export function applyIdleSway(humanoid: Humanoid, breath: number, weight: number
     hips.rotation.y = 0
   }
 
-  const leftShoulder = humanoid.getNormalizedBoneNode('leftShoulder')
-  const rightShoulder = humanoid.getNormalizedBoneNode('rightShoulder')
-  if (leftShoulder) {
-    leftShoulder.rotation.z = -breath * 0.012 + weight * 0.008
-    leftShoulder.rotation.y = -breath * 0.006
-  }
-  if (rightShoulder) {
-    rightShoulder.rotation.z = breath * 0.012 + weight * 0.008
-    rightShoulder.rotation.y = breath * 0.006
-  }
-
   const leftUpperLeg = humanoid.getNormalizedBoneNode('leftUpperLeg')
   const rightUpperLeg = humanoid.getNormalizedBoneNode('rightUpperLeg')
   // Anime stance: legs drawn together, thighs and toes turned slightly in (uchimata), the free
   // right knee leaning toward the standing leg. Parallel, apart feet read as standing at attention.
   if (leftUpperLeg) {
+    leftUpperLeg.rotation.x = 0
     leftUpperLeg.rotation.z = weight * 0.01 - CONTRAPPOSTO_HIP - LEG_ADDUCT
     leftUpperLeg.rotation.y = -TOE_IN
   }
   if (rightUpperLeg) {
+    rightUpperLeg.rotation.x = 0
     rightUpperLeg.rotation.z = weight * 0.01 - CONTRAPPOSTO_HIP + LEG_ADDUCT * 1.6
     rightUpperLeg.rotation.y = TOE_IN * 1.4
   }
   // Knees meet while the feet stay a little apart: the soft "A" of an anime girl standing.
   const leftLowerLeg = humanoid.getNormalizedBoneNode('leftLowerLeg')
   const rightLowerLeg = humanoid.getNormalizedBoneNode('rightLowerLeg')
-  if (leftLowerLeg) leftLowerLeg.rotation.z = KNEE_IN
-  if (rightLowerLeg) rightLowerLeg.rotation.z = -KNEE_IN * 1.3
+  leftLowerLeg?.rotation.set(0, 0, KNEE_IN)
+  rightLowerLeg?.rotation.set(0, 0, -KNEE_IN * 1.3)
 }
 
 const CONTRAPPOSTO_HIP = 0.05
@@ -188,37 +204,10 @@ const LEG_ADDUCT = 0.05
 const KNEE_IN = 0.06
 const TOE_IN = 0.1
 
-export function applyIdleArmSway(humanoid: Humanoid | undefined, breath: number, sway: number): void {
-  if (!humanoid) return
-  const leftUpper = humanoid.getNormalizedBoneNode('leftUpperArm')
-  const rightUpper = humanoid.getNormalizedBoneNode('rightUpperArm')
-  if (leftUpper) {
-    leftUpper.rotation.z -= breath * 0.015 - sway * 0.012
-    leftUpper.rotation.x -= sway * 0.015
-  }
-  if (rightUpper) {
-    rightUpper.rotation.z += breath * 0.015 + sway * 0.012
-    rightUpper.rotation.x -= sway * 0.015
-  }
-  const leftLower = humanoid.getNormalizedBoneNode('leftLowerArm')
-  const rightLower = humanoid.getNormalizedBoneNode('rightLowerArm')
-  if (leftLower) leftLower.rotation.y -= breath * 0.02
-  if (rightLower) rightLower.rotation.y += breath * 0.02
-  const leftHand = humanoid.getNormalizedBoneNode('leftHand')
-  const rightHand = humanoid.getNormalizedBoneNode('rightHand')
-  if (leftHand) {
-    leftHand.rotation.z += sway * 0.015
-    leftHand.rotation.x += breath * 0.012
-  }
-  if (rightHand) {
-    rightHand.rotation.z += sway * 0.015
-    rightHand.rotation.x += breath * 0.012
-  }
-}
-
 export function applyGaze(
   vrm: VRM,
   gaze: GazeDriver,
+  glance: GlanceDriver,
   lookTarget: THREE.Object3D,
   eyeTarget: THREE.Object3D,
   headOrigin: THREE.Vector3,
@@ -229,85 +218,32 @@ export function applyGaze(
   const neck = vrm.humanoid.getNormalizedBoneNode('neck')
   if (head) head.getWorldPosition(headOrigin)
   gaze.advance(dt, busy ? { yaw: 0, pitch: 0 } : headAnglesToward(lookTarget.position, headOrigin))
+  glance.advance(dt)
   const { yaw, pitch } = gaze.head
-  if (neck) neck.rotation.set(pitch * NECK_SHARE, yaw * NECK_SHARE, 0)
+  if (neck) {
+    neck.rotation.x += pitch * NECK_SHARE
+    neck.rotation.y += yaw * NECK_SHARE
+  }
   if (head) {
     head.rotation.x += pitch * (1 - NECK_SHARE)
     head.rotation.y += yaw * (1 - NECK_SHARE)
   }
   eyeTarget.position.set(
-    lookTarget.position.x + gaze.saccade.x,
-    lookTarget.position.y + gaze.saccade.y,
+    lookTarget.position.x + gaze.saccade.x + glance.x,
+    lookTarget.position.y + gaze.saccade.y + glance.y,
     lookTarget.position.z,
   )
 }
 
+/** Nod and headshake, written whole on a scratch node the caller adds to the head. */
 export function animateVrmHead(
   head: THREE.Object3D,
   nodImpulse: number,
-  breath: number,
-  weightLag: number,
   actionRemaining: number,
   actionDuration: number,
   actionName: string,
 ): void {
-  const nodRot = Math.sin(nodImpulse * Math.PI * 2) * 0.25 * nodImpulse
-  head.rotation.x = nodRot + breath * 0.006
-  head.rotation.y = weightLag * 0.03
   const envelope = actionRemaining > 0 ? Math.sin((actionRemaining / actionDuration) * Math.PI) ** 2 : 0
-  head.rotation.z = weightLag * 0.012
-  if (actionName === 'shakehead') head.rotation.y += Math.sin(actionRemaining * 14) * 0.22 * envelope
-}
-
-function applySpeechTorso(humanoid: Humanoid, intensity: number, elapsed: number): void {
-  const head = humanoid.getNormalizedBoneNode('head')
-  if (head) {
-    head.rotation.x += (Math.sin(elapsed * 3.2) * 0.02 + Math.sin(elapsed * 4.8) * 0.015) * intensity
-    head.rotation.z += Math.sin(elapsed * 2.1) * 0.012 * intensity
-  }
-  const chest = humanoid.getNormalizedBoneNode('chest')
-  if (chest) chest.rotation.x += Math.sin(elapsed * 3.2) * 0.012 * intensity
-  const leftShoulder = humanoid.getNormalizedBoneNode('leftShoulder')
-  const rightShoulder = humanoid.getNormalizedBoneNode('rightShoulder')
-  if (leftShoulder) leftShoulder.rotation.z -= intensity * 0.008 * Math.sin(elapsed * 3.2)
-  if (rightShoulder) rightShoulder.rotation.z += intensity * 0.008 * Math.sin(elapsed * 3.2)
-}
-
-function applySpeechRightArm(humanoid: Humanoid, factor: number, elapsed: number): void {
-  const upper = humanoid.getNormalizedBoneNode('rightUpperArm')
-  const lower = humanoid.getNormalizedBoneNode('rightLowerArm')
-  const hand = humanoid.getNormalizedBoneNode('rightHand')
-  if (upper) upper.rotation.x -= Math.sin(elapsed * 1.8) * 0.035 * factor
-  if (lower) lower.rotation.y += Math.sin(elapsed * 2.4) * 0.045 * factor
-  if (hand) hand.rotation.z += Math.sin(elapsed * 2.4) * 0.03 * factor
-}
-
-function applySpeechLeftArm(humanoid: Humanoid, factor: number, elapsed: number): void {
-  const upper = humanoid.getNormalizedBoneNode('leftUpperArm')
-  const lower = humanoid.getNormalizedBoneNode('leftLowerArm')
-  const hand = humanoid.getNormalizedBoneNode('leftHand')
-  if (upper) upper.rotation.x -= Math.sin(elapsed * 1.8 + 1) * 0.03 * factor
-  if (lower) lower.rotation.y -= Math.sin(elapsed * 2.4 + 1) * 0.04 * factor
-  if (hand) hand.rotation.z -= Math.sin(elapsed * 2.4 + 1) * 0.025 * factor
-}
-
-/** Rigidez do envelope da fala: ~0,8 s até 95%, lento o bastante para o volume cru não tremer o gesto. */
-const SPEECH_OMEGA = 6
-
-/** Intensidade do gesto da fala, por mola: entra e sai sem tranco e ignora o chiado quadro a quadro do volume. */
-export class SpeechEnvelope {
-  private readonly state: SpringState = { value: 0, velocity: 0 }
-
-  advance(speaking: boolean, volume: number, dt: number): number {
-    const target = speaking ? Math.min(1, Math.max(0.15, volume * 1.5)) : 0
-    return Math.max(0, springTo(this.state, target, SPEECH_OMEGA, dt))
-  }
-}
-
-export function applySpeechGesture(humanoid: Humanoid | undefined, intensity: number, elapsed: number): void {
-  if (!humanoid || intensity < 1e-3) return
-  applySpeechTorso(humanoid, intensity, elapsed)
-  const bias = Math.sin(elapsed * 0.7)
-  if (bias >= -0.3) applySpeechRightArm(humanoid, Math.max(0, bias + 0.3) * intensity, elapsed)
-  if (bias <= 0.3) applySpeechLeftArm(humanoid, Math.max(0, 0.3 - bias) * intensity, elapsed)
+  head.rotation.x = Math.sin(nodImpulse * Math.PI * 2) * 0.25 * nodImpulse
+  head.rotation.y = actionName === 'shakehead' ? Math.sin(actionRemaining * 14) * 0.22 * envelope : 0
 }

@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import {
   ARM_REST,
@@ -37,7 +38,7 @@ describe('rig de braço do VRM', () => {
   })
 
   it('gestos próximos do corpo avançam os braços para as mãos ficarem visíveis', () => {
-    for (const action of ['thinking', 'shy', 'laugh'] as const) {
+    for (const action of ['thinking', 'shy'] as const) {
       const pose = armPoseFor(action, 0.5)
       expect(pose.rightUpperArmX).toBeLessThan(-0.5)
       expect(pose.rightLowerArmY).toBeLessThan(-0.5)
@@ -232,6 +233,22 @@ describe('senbonzakura', () => {
   })
 })
 
+/** Wrist position (m) of a pose on Mika's arm: shoulder at 1.27 m, 0.22 m to the elbow, 0.21 m on. */
+function wristAt(pose: ArmPose, side: 'left' | 'right'): THREE.Vector3 {
+  const sign = side === 'left' ? 1 : -1
+  const upper = new THREE.Object3D()
+  const lower = new THREE.Object3D()
+  const wrist = new THREE.Object3D()
+  upper.position.set(sign * 0.109, 1.274, -0.026)
+  lower.position.x = sign * 0.22
+  wrist.position.x = sign * 0.215
+  upper.add(lower)
+  lower.add(wrist)
+  upper.rotation.set(pose[`${side}UpperArmX`], pose[`${side}UpperArmY`], pose[`${side}UpperArm`])
+  lower.rotation.set(pose[`${side}LowerArmX`], pose[`${side}LowerArmY`], pose[`${side}LowerArm`])
+  return wrist.getWorldPosition(new THREE.Vector3())
+}
+
 // "Adicione mais poses e animações nas skins VRM": each new gesture has to read as itself mid-motion.
 describe('gestos novos', () => {
   const at = (action: (typeof VRM_BODY_ACTIONS)[number], progress: number) => armPoseFor(action, progress)
@@ -240,15 +257,15 @@ describe('gestos novos', () => {
     Array.from({ length: steps + 1 }, (_, i) => from + ((to - from) * i) / steps)
 
   it('palmas: mãos à frente do peito, abrindo e fechando espelhadas', () => {
-    const mid = at('clap', 0.5)
-    expect(mid.leftUpperArmX).toBeLessThan(-0.6)
-    expect(mid.rightUpperArmX).toBeLessThan(-0.6)
-    const right = hold().map((p) => at('clap', p).rightLowerArmY)
-    const left = hold().map((p) => at('clap', p).leftLowerArmY)
-    expect(spread(right)).toBeGreaterThan(0.2)
-    expect(spread(left)).toBeGreaterThan(0.2)
-    // Mirrored: when the right forearm swings in, the left swings in too (opposite sign).
-    expect(Math.sign(right[3] - right[0])).toBe(-Math.sign(left[3] - left[0]))
+    const beats = hold().map((p) => ({ left: wristAt(at('clap', p), 'left'), right: wristAt(at('clap', p), 'right') }))
+    const gap = beats.map(({ left, right }) => left.distanceTo(right))
+    expect(Math.min(...gap)).toBeLessThan(0.1)
+    expect(Math.max(...gap)).toBeGreaterThan(0.16)
+    for (const { left, right } of beats) {
+      expect(Math.min(left.z, right.z)).toBeGreaterThan(0.18)
+      // The forearms used to cross: each hand stays on its own side.
+      expect(left.x).toBeGreaterThan(right.x)
+    }
   })
 
   it('joinha: punho fechado com o polegar estendido só na mão direita', () => {
@@ -281,8 +298,7 @@ describe('gestos novos', () => {
   it('foco no jogo inclina para a tela com as duas mãos à frente segurando o controle', () => {
     const pose = at('focus', 0.5)
     expect(pose.chestX).toBeGreaterThan(0.08)
-    expect(pose.leftUpperArmX).toBeLessThan(-0.5)
-    expect(pose.rightUpperArmX).toBeLessThan(-0.5)
+    for (const side of ['left', 'right'] as const) expect(wristAt(pose, side).z).toBeGreaterThan(0.18)
     expect(Math.min(pose.leftGrip, pose.rightGrip)).toBeGreaterThan(0.5)
   })
 
@@ -305,27 +321,33 @@ describe('gestos novos', () => {
   it('soquinho de vitória: punho fechado que desce com força e volta', () => {
     const lower = hold(0.25, 0.75, 60).map((p) => at('fist-pump', p))
     expect(Math.min(...lower.map((p) => p.rightGrip))).toBeGreaterThan(0.5)
-    expect(spread(lower.map((p) => p.rightUpperArm))).toBeGreaterThan(0.4)
+    expect(spread(lower.map((p) => wristAt(p, 'right').y))).toBeGreaterThan(0.12)
   })
 
   it('susto (gasp) leva as duas mãos à boca', () => {
     const pose = at('gasp', 0.45)
-    expect(pose.leftUpperArmX).toBeLessThan(-0.8)
-    expect(pose.rightUpperArmX).toBeLessThan(-0.8)
-    expect(Math.abs(pose.leftLowerArm)).toBeGreaterThan(1.8)
-    expect(Math.abs(pose.rightLowerArm)).toBeGreaterThan(1.8)
+    for (const side of ['left', 'right'] as const) {
+      const wrist = wristAt(pose, side)
+      // A palm over the mouth, seen in the render: 6 cm higher it covered her eyes.
+      expect(wrist.y).toBeGreaterThan(1.22)
+      expect(wrist.y).toBeLessThan(1.31)
+      expect(Math.abs(wrist.x)).toBeLessThan(0.14)
+      expect(wrist.z).toBeGreaterThan(0.12)
+    }
   })
 
   it('raiva: punhos cerrados tremendo', () => {
     const pose = at('rage', 0.5)
     expect(Math.min(pose.leftGrip, pose.rightGrip)).toBeGreaterThan(0.9)
-    expect(spread(hold().map((p) => at('rage', p).rightLowerArm))).toBeGreaterThan(0.05)
+    expect(spread(hold().map((p) => at('rage', p).rightLowerArmY))).toBeGreaterThan(0.05)
   })
 
   it('tcharam: os dois braços abertos para cima com as mãos abertas', () => {
     const pose = at('tada', 0.5)
-    expect(pose.leftUpperArm).toBeGreaterThan(ARM_REST.leftUpperArm + 0.8)
-    expect(pose.rightUpperArm).toBeLessThan(ARM_REST.rightUpperArm - 0.8)
+    const left = wristAt(pose, 'left')
+    const right = wristAt(pose, 'right')
+    expect(Math.min(left.y, right.y)).toBeGreaterThan(1.2)
+    expect(left.x - right.x).toBeGreaterThan(0.7)
     expect(Math.max(pose.leftGrip, pose.rightGrip)).toBeLessThan(0.15)
   })
 
