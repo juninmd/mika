@@ -64,22 +64,6 @@ function addFocus(pose: ArmPose, progress: number, envelope: number): void {
   pose.chestX += Math.max(0, Math.sin(phase * 0.7)) ** 4 * 0.05 * amount
 }
 
-function addGroove(pose: ArmPose, progress: number, amount: number): void {
-  const beat = Math.sin(progress * Math.PI * 8) * amount
-  const bob = hop(progress * Math.PI * 8) * amount
-  pose.spineZ += beat * 0.09
-  pose.headZ -= beat * 0.07
-  pose.leftUpperArm += beat * 0.12
-  pose.rightUpperArm += beat * 0.12
-  pose.leftLowerArm -= bob * 0.2
-  pose.rightLowerArm += bob * 0.2
-  pose.leftUpperLegX -= bob * 0.08
-  pose.rightUpperLegX -= bob * 0.08
-  pose.leftLowerLegX += bob * 0.14
-  pose.rightLowerLegX += bob * 0.14
-  pose.hipsY -= bob * 0.022
-}
-
 // Sinks slowly, snaps awake, sinks again, then wakes for good.
 const DOZE_HEAD: Keyframes = [
   [0.12, 0],
@@ -165,7 +149,6 @@ export const NEW_PERFORMANCES: Partial<Record<VrmBodyAction, Performance>> = {
   bounce: addBounce,
   slump: addSlump,
   focus: addFocus,
-  groove: addGroove,
   doze: addDoze,
   'fist-pump': addFistPump,
   gasp: addGasp,

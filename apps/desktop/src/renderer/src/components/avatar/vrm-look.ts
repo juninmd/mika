@@ -89,6 +89,10 @@ export const ACTION_EXPRESSION: Record<string, string> = {
   gasp: 'surprised',
   rage: 'angry',
   tada: 'happy',
+  dab: 'happy',
+  robot: 'neutral',
+  disco: 'happy',
+  'air-guitar': 'happy',
 }
 
 // Peak weight of an action's face preset; `happy` above ~0.6 closes the eyes into the anime ^^ smile.

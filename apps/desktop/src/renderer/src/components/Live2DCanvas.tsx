@@ -27,7 +27,8 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   const modelRef = useRef<Live2DModelInstance | null>(null)
   const engineRef = useRef<Live2DEngine | null>(null)
   const prevExpressionRef = useRef<string>('neutral')
-  const prevActionRef = useRef<string | null>(null)
+  // Starts at the current request: a skin switch remounts the canvas and must not replay the last emote.
+  const prevActionRef = useRef(action)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [isModelLoading, setIsModelLoading] = useState(true)
   const { t } = useI18n()
@@ -105,7 +106,7 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
     }
     if (action !== null && action !== prevActionRef.current) {
       prevActionRef.current = action
-      engine.playAction(action)
+      engine.playAction(action.name)
     }
   }, [expression, intensity, action])
 

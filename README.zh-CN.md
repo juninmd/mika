@@ -386,6 +386,9 @@ LLM 密钥：应用**不读取 `.env`**——请在“设置 › LLM”中保存
 
 在 [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs) 中注册；无需窗口焦点即可使用。
 
+Mika 窗口获得焦点时，按 <kbd>B</kbd> 打开**表情动作轮盘**：瞄准后点击，按 <kbd>1</kbd> 至 <kbd>8</kbd>，
+或按住 <kbd>B</kbd> 在扇区上松开。<kbd>Q</kbd> 和 <kbd>E</kbd> 翻页。
+
 ## ✅ 质量
 
 ```bash

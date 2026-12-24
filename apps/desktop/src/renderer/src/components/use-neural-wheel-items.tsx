@@ -1,4 +1,16 @@
-import { Activity, Eraser, Gamepad2, MessageSquareText, Mic, MicOff, Pin, PinOff, ScanEye, VolumeX } from 'lucide-react'
+import {
+  Activity,
+  Eraser,
+  Gamepad2,
+  MessageSquareText,
+  Mic,
+  MicOff,
+  PersonStanding,
+  Pin,
+  PinOff,
+  ScanEye,
+  VolumeX,
+} from 'lucide-react'
 import { useMemo } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import {
@@ -71,6 +83,7 @@ export interface NeuralWheelItemsInput {
   onClearChat?: () => Promise<boolean>
   ttsIsPlaying: boolean
   onStopTTS?: () => void
+  onOpenEmotes: () => void
 }
 
 export function useNeuralWheelItems({
@@ -84,6 +97,7 @@ export function useNeuralWheelItems({
   onClearChat,
   ttsIsPlaying,
   onStopTTS,
+  onOpenEmotes,
 }: NeuralWheelItemsInput): WheelItem[] {
   const { t } = useI18n()
   return useMemo<WheelItem[]>(() => {
@@ -95,6 +109,18 @@ export function useNeuralWheelItems({
         icon: <Gamepad2 size={22} />,
         kind: 'submenu',
         color: 'purple',
+      },
+      {
+        id: 'emotes',
+        label: t('shell.neuralWheel.item.emotes'),
+        subLabel: t('shell.neuralWheel.item.emotesSub'),
+        icon: <PersonStanding size={22} />,
+        kind: 'action',
+        color: 'amber',
+        onExecute: () => {
+          onClose()
+          onOpenEmotes()
+        },
       },
       {
         id: 'watch',
@@ -146,6 +172,7 @@ export function useNeuralWheelItems({
     onOpenChat,
     onClearChat,
     onStopTTS,
+    onOpenEmotes,
     onCommand,
     onClose,
   ])

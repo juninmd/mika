@@ -403,6 +403,9 @@ release. Pull requests passam por [`ci.yml`](.github/workflows/ci.yml) (lint, ga
 Registrados em [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs);
 funcionam sem foco na janela.
 
+Com a janela da Mika em foco, <kbd>B</kbd> abre a **roda de animações**: mire e clique, use <kbd>1</kbd> a <kbd>8</kbd>,
+ou segure <kbd>B</kbd> e solte sobre a fatia. <kbd>Q</kbd> e <kbd>E</kbd> trocam a página.
+
 ## ✅ Qualidade
 
 ```bash

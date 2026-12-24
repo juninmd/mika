@@ -2,6 +2,7 @@ import { AnimatePresence } from 'framer-motion'
 import { lazy, Suspense } from 'react'
 import { AvatarAura } from './components/app/AvatarAura'
 import { AvatarStageBoundary } from './components/app/AvatarStageBoundary'
+import type { AvatarActionRequest } from './components/avatar/avatar-canvas.types'
 import { isSpriteModelPath } from './components/avatar/sprite-engine'
 import { isVrmModelPath } from './components/avatar/vrm-look'
 import { CrisisResourcesCard } from './components/CrisisResourcesCard'
@@ -17,9 +18,9 @@ const Live2DCanvas = lazy(() => import('./components/Live2DCanvas').then((m) => 
 const VrmCanvas = lazy(() => import('./components/VrmCanvas').then((m) => ({ default: m.VrmCanvas })))
 const SpriteCanvas = lazy(() => import('./components/SpriteCanvas').then((m) => ({ default: m.SpriteCanvas })))
 
-type AvatarLayerProps = { shell: ReturnType<typeof useAppShell>; headOnly: boolean }
+type AvatarLayerProps = { shell: ReturnType<typeof useAppShell>; headOnly: boolean; action: AvatarActionRequest | null }
 
-export function AppAvatarLayer({ shell, headOnly }: AvatarLayerProps) {
+export function AppAvatarLayer({ shell, headOnly, action }: AvatarLayerProps) {
   const {
     appStatus,
     expression,
@@ -58,6 +59,7 @@ export function AppAvatarLayer({ shell, headOnly }: AvatarLayerProps) {
               mouseRef={mouseTracking ? mousePosRef : undefined}
               onAvatarInteract={handleAvatarInteract}
               headOnly={headOnly}
+              action={action}
             />
           </Suspense>
         </AvatarStageBoundary>

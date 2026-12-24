@@ -2589,6 +2589,28 @@ export type TranslationDict = {
   'shell.wheel.games.topPlayed': string
   'shell.wheel.games.launchFailed': string
   'shell.wheel.games.connectionLines': string
+  'shell.emotes.title': string
+  'shell.emotes.page.dances': string
+  'shell.emotes.page.gestures': string
+  'shell.emotes.prevPage': string
+  'shell.emotes.nextPage': string
+  'shell.emotes.hint': string
+  'shell.emotes.sixSeven': string
+  'shell.emotes.floss': string
+  'shell.emotes.dab': string
+  'shell.emotes.robot': string
+  'shell.emotes.disco': string
+  'shell.emotes.airGuitar': string
+  'shell.emotes.groove': string
+  'shell.emotes.orange': string
+  'shell.emotes.wave': string
+  'shell.emotes.heart': string
+  'shell.emotes.laugh': string
+  'shell.emotes.thumbsUp': string
+  'shell.emotes.tada': string
+  'shell.emotes.facepalm': string
+  'shell.emotes.tomato': string
+  'shell.emotes.senbonzakura': string
   'shell.plugin.unknownError': string
   'shell.plugin.crashed': string
   'shell.plugin.showDetails': string
@@ -3148,6 +3170,8 @@ export type TranslationDict = {
   'shell.neuralWheel.item.clearChat': string
   'shell.neuralWheel.item.muteMika': string
   'shell.neuralWheel.item.myGames': string
+  'shell.neuralWheel.item.emotes': string
+  'shell.neuralWheel.item.emotesSub': string
   'shell.neuralWheel.item.openChat': string
   'shell.neuralWheel.item.pcStatus': string
   'shell.neuralWheel.item.watchScreen': string

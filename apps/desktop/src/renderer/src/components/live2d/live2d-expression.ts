@@ -11,6 +11,10 @@ const ENERGETIC_EXPRESSIONS = new Set([
   'floss',
   'orange-justice',
   'groove',
+  'dab',
+  'robot',
+  'disco',
+  'air-guitar',
   'bounce',
   'clap',
 ])
