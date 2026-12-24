@@ -1,4 +1,4 @@
-import { AuroraField, EmptyState, GlassCard, LazyList, SectionLabel } from '@mika/sdk-ui/settings'
+import { AuroraField, EmptyState, formatLocalDate, GlassCard, LazyList, SectionLabel } from '@mika/sdk-ui/settings'
 import { Check, Lightbulb, Loader2, Pencil, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmButton } from '../../src/components/settings/RichSettingBlocks'
@@ -8,6 +8,8 @@ import type { LearnedFact } from './memory-types'
 
 type FactRowProps = {
   fact: LearnedFact
+  /** Older facts this one replaced; deleting it brings them back. */
+  replaced?: LearnedFact[]
   onDelete: (id: string) => void
   onUpdate: (id: string, text: string) => Promise<boolean>
   writeBlocked: boolean
@@ -70,13 +72,30 @@ function FactEditor({
 const ICON_BUTTON =
   'inline-flex min-h-8 shrink-0 items-center rounded-lg border border-border-subtle bg-surface-raise px-2.5 py-1.5 text-caption text-text-muted transition-colors hover:border-accent-rim hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50'
 
-export function FactRow({ fact, onDelete, onUpdate, writeBlocked }: FactRowProps) {
+function ReplacedNote({ replaced }: { replaced: LearnedFact[] }) {
+  const { t, locale } = useI18n()
+  return (
+    <div className="mt-1 text-caption leading-relaxed text-text-muted" data-testid="fact-replaced">
+      {replaced.map((old) => (
+        <p key={old.id}>
+          {t('settings.memory.panel.factChanged', { fact: old.fact, date: formatLocalDate(old.updatedAt, locale) })}
+        </p>
+      ))}
+      <p>{t('settings.memory.panel.factDeleteRestores')}</p>
+    </div>
+  )
+}
+
+export function FactRow({ fact, replaced, onDelete, onUpdate, writeBlocked }: FactRowProps) {
   const { t } = useI18n()
   const [editing, setEditing] = useState(false)
   if (editing && !writeBlocked) return <FactEditor fact={fact} onUpdate={onUpdate} onDone={() => setEditing(false)} />
   return (
     <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-surface-raise px-3 py-2">
-      <p className="min-w-0 flex-1 text-caption leading-relaxed text-text-main">{fact.fact}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-caption leading-relaxed text-text-main">{fact.fact}</p>
+        {replaced && <ReplacedNote replaced={replaced} />}
+      </div>
       <span className="shrink-0 tabular-nums text-caption text-text-subtle">{Math.round(fact.confidence * 100)}%</span>
       <button
         type="button"
@@ -99,6 +118,7 @@ export function FactRow({ fact, onDelete, onUpdate, writeBlocked }: FactRowProps
 
 export function FactsCard({
   facts,
+  replaced,
   filter,
   onFilterChange,
   newFact,
@@ -110,6 +130,7 @@ export function FactsCard({
   busy,
 }: {
   facts: LearnedFact[]
+  replaced: Map<string, LearnedFact[]>
   filter: string
   onFilterChange: (q: string) => void
   newFact: string
@@ -175,7 +196,15 @@ export function FactsCard({
             itemKey={(f) => f.id}
             estimatedItemHeight={38}
             className="space-y-1.5"
-            renderItem={(f) => <FactRow fact={f} onDelete={onDelete} onUpdate={onUpdate} writeBlocked={writeBlocked} />}
+            renderItem={(f) => (
+              <FactRow
+                fact={f}
+                replaced={replaced.get(f.id)}
+                onDelete={onDelete}
+                onUpdate={onUpdate}
+                writeBlocked={writeBlocked}
+              />
+            )}
           />
         )}
       </div>

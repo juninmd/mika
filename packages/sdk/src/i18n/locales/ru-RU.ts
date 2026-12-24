@@ -2106,6 +2106,8 @@ export const ruRU: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': 'Фильтр по уже показанным фактам',
   'settings.memory.panel.factsEmptyFiltered': 'Нет факта в списке, содержащего',
   'settings.memory.panel.factsEmptyDefault': 'Фактов пока не узнано.',
+  'settings.memory.panel.factChanged': 'Раньше: «{{fact}}» · изменилось {{date}}',
+  'settings.memory.panel.factDeleteRestores': 'Если удалить этот, вернётся предыдущий.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Удалить факт:',
   'settings.memory.panel.editFactAriaPrefix': 'Изменить факт:',
   'settings.memory.panel.editFactLabel': 'Изменить факт',

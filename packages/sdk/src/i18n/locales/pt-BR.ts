@@ -2084,6 +2084,8 @@ export const ptBR: TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': 'Filtrar os fatos já exibidos',
   'settings.memory.panel.factsEmptyFiltered': 'Nenhum fato listado contém',
   'settings.memory.panel.factsEmptyDefault': 'Nenhum fato aprendido ainda.',
+  'settings.memory.panel.factChanged': 'Antes: “{{fact}}” · mudou em {{date}}',
+  'settings.memory.panel.factDeleteRestores': 'Apagar este traz o anterior de volta.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Apagar fato:',
   'settings.memory.panel.editFactAriaPrefix': 'Editar fato:',
   'settings.memory.panel.editFactLabel': 'Editar fato',
