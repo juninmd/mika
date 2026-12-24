@@ -64,12 +64,17 @@ export function downloadBlob(blob: Blob, extension: string) {
   downloadBlobAs(blob, `mika-chat-${Date.now()}.${extension}`)
 }
 
+const SPEAKER = {
+  user: 'shell.history.roleUser',
+  assistant: 'shell.history.roleMika',
+  system: 'shell.history.roleSystem',
+} as const
+
+/** Notes as a Markdown file. The blank line before `---` matters: glued to the text, it turns the message into a heading. */
 export function historyToMarkdown(history: Message[], t: ReturnType<typeof useI18n>['t'], locale: string): string {
-  const lines = history.map((m) => {
-    const role = m.role === 'user' ? `**${t('shell.history.roleUser')}**` : '**Mika**'
+  const notes = history.map((m) => {
     const date = new Date(m.timestamp).toLocaleString(locale)
-    return `### ${role} _( ${date} )_\n${m.content}\n`
+    return `### **${t(SPEAKER[m.role])}** _(${date})_\n\n${m.content}\n`
   })
-  const md = `# ${t('shell.history.title')} - Mika\n\n${lines.join('---\n\n')}`
-  return md
+  return `# ${t('shell.history.title')} - Mika\n\n${notes.join('\n---\n\n')}`
 }
