@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { VRM_MODELS } from '../../live2d/model-path'
-import { HARU_OUTFITS, meshVisibleInLook, ORIGINAL_LOOK, parseVrmModelPath, tintFor, vrmModelPath } from '../vrm-look'
+import {
+  HARU_OUTFITS,
+  meshVisibleInLook,
+  ORIGINAL_LOOK,
+  parseVrmModelPath,
+  SUAVE_OUTFITS,
+  tintFor,
+  vrmModelPath,
+} from '../vrm-look'
 
 // The outfits ship as hidden meshes inside mika-mel.vrm: a skin that forgot to hide the skirt would
 // render two garments through each other, and the plain Mel skin must never show any of them.
@@ -48,5 +56,14 @@ describe('trajes da Mika Mel', () => {
       expect(model?.path, id).toBe(`vrm/mika/mika-mel.vrm#look=${id}`)
       expect(model?.preview, id).toBe(`vrm/mika/preview-${id}.png`)
     }
+  })
+})
+
+describe('trajes da Mika Suave', () => {
+  it('o haikara abre o mika-suave.vrm pelo fragmento e aparece no painel', () => {
+    const path = vrmModelPath('vrm/mika/mika.vrm', 'haikara')
+    expect(path).toBe('vrm/mika/mika-suave.vrm#look=haikara')
+    expect(parseVrmModelPath(path)).toEqual({ url: 'vrm/mika/mika-suave.vrm', look: SUAVE_OUTFITS[0] })
+    expect(VRM_MODELS.find((m) => m.id === 'vrm-haikara')?.path).toBe(path)
   })
 })

@@ -16,6 +16,7 @@ import { recodePng } from './haru-png.mjs'
 import { subdividePrimitive } from './haru-subdivision.mjs'
 import { gauss, smooth, warpNormal } from './haru-warp.mjs'
 import { bobAxis, polar, restyleHair } from './suave-hair.mjs'
+import { addHaikara } from './suave-outfits.mjs'
 import { bodyNormalPng, facePng, hairPng, irisPng, knitPng, shineMatcapPng } from './suave-textures.mjs'
 
 const require = createRequire(new URL('../../apps/desktop/package.json', import.meta.url))
@@ -344,6 +345,15 @@ for (const image of [...gltf.images]) {
     replaceImage(image.name, recodePng(imageBytes(imageIndex(image.name))))
 }
 
+// --- Trajes alternativos: escondidos no arquivo, revelados pelo look (vrm-look.ts) ---
+
+const repeat = gltf.samplers.push({ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }) - 1
+function addTexture(name, png) {
+  gltf.images.push({ name: `Suave_${name}`, mimeType: 'image/png', bufferView: blob(png) })
+  return gltf.textures.push({ source: gltf.images.length - 1, sampler: repeat }) - 1
+}
+addHaikara({ T, gltf, data, attribute, joint: jointIndex, addTexture })
+
 // --- Materiais de anime (cel): `mikaCel` avisa o passe de runtime para não derreter a banda ---
 
 const CEL = {
@@ -360,7 +370,7 @@ function roleOf(name) {
   if (/^Face_\d+_SKIN/i.test(name)) return 'face'
   if (/_SKIN$/i.test(name)) return 'skin'
   if (/_HAIR$/i.test(name)) return 'hair'
-  if (/(_CLOTH$|^(Renewal_|Aurora_|Tops|Bottoms|Shoes))/i.test(name)) return 'cloth'
+  if (/(_CLOTH$|^(Renewal_|Aurora_|Outfit_|Tops|Bottoms|Shoes))/i.test(name)) return 'cloth'
   return 'other'
 }
 gltf.images.push({ name: 'Suave_Shine', mimeType: 'image/png', bufferView: blob(shineMatcapPng()) })

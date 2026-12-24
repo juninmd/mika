@@ -33,6 +33,7 @@ import {
   loadVrmGltf,
   readVrmLife,
   stepVrm,
+  visibleBounds,
   writeBlink,
   writeVisemes,
 } from './vrm-scene-setup'
@@ -216,8 +217,7 @@ export class VrmAvatar implements AvatarEngine {
    * position, for showcase framing; null before load. */
   modelFrame(): { bounds: THREE.Box3; head: THREE.Vector3 } | null {
     if (!this.vrm) return null
-    this.vrm.scene.updateMatrixWorld(true)
-    const bounds = new THREE.Box3().setFromObject(this.vrm.scene)
+    const bounds = visibleBounds(this.vrm.scene)
     const headNode = this.vrm.humanoid?.getRawBoneNode('head')
     const head = headNode ? headNode.getWorldPosition(new THREE.Vector3()) : bounds.getCenter(new THREE.Vector3())
     return { bounds, head }
