@@ -1,0 +1,75 @@
+import type { VRM } from '@pixiv/three-vrm'
+import * as THREE from 'three'
+import { describe, expect, it } from 'vitest'
+import { FootPlant } from '../vrm-foot-plant'
+
+const FRAME = 1 / 60
+const REST = { x: 0, y: 0, turn: 0 }
+
+function legs() {
+  const scene = new THREE.Object3D()
+  const bones: Record<string, THREE.Object3D> = {}
+  const bone = (name: string, parent: THREE.Object3D, x: number, y: number) => {
+    const node = new THREE.Object3D()
+    node.position.set(x, y, 0)
+    parent.add(node)
+    bones[name] = node
+    return node
+  }
+  const hips = bone('hips', scene, 0, 0.9)
+  for (const [side, x] of [
+    ['left', 0.08],
+    ['right', -0.08],
+  ] as const) {
+    bone(`${side}Foot`, bone(`${side}LowerLeg`, bone(`${side}UpperLeg`, hips, x, -0.05), 0, -0.4), 0, -0.4)
+  }
+  const vrm = { scene, humanoid: { getNormalizedBoneNode: (name: string) => bones[name] ?? null } } as unknown as VRM
+  const feet = new FootPlant()
+  feet.attach(vrm)
+  const reset = () => {
+    for (const node of Object.values(bones)) node.quaternion.identity()
+    // A soft knee, as in any standing pose: a straight leg has no room to give.
+    for (const side of ['left', 'right']) {
+      bones[`${side}UpperLeg`].rotation.x = -0.15
+      bones[`${side}LowerLeg`].rotation.x = 0.3
+    }
+  }
+  const at = (name: string) => bones[name].getWorldPosition(new THREE.Vector3())
+  return { scene, bones, feet, reset, at }
+}
+
+describe('pés no chão', () => {
+  it('o quadril balança, gira e desce e o pé apoiado não escorrega', () => {
+    const { scene, feet, reset, at } = legs()
+    let start: THREE.Vector3 | undefined
+    for (let i = 0; i < 240; i++) {
+      reset()
+      const t = i * FRAME
+      scene.position.set(Math.sin(t * 2) * 0.02, -0.04 + Math.sin(t * 3) * 0.02, 0)
+      scene.rotation.y = Math.sin(t) * 0.08
+      feet.apply(scene, REST, 0, false, FRAME)
+      start ??= at('leftFoot')
+      expect(at('leftFoot').distanceTo(start)).toBeLessThan(2e-3)
+    }
+  })
+
+  it('quando a pose muda a base ela dá um passo: um pé de cada vez, erguido do chão', () => {
+    const { bones, scene, feet, reset, at } = legs()
+    reset()
+    feet.apply(scene, REST, 0, false, FRAME)
+    const before = { left: at('leftFoot'), right: at('rightFoot') }
+    let raised = 0
+    for (let i = 0; i < 90; i++) {
+      reset()
+      bones.leftUpperLeg.rotation.z = 0.12
+      bones.rightUpperLeg.rotation.z = -0.12
+      feet.apply(scene, REST, 0, false, FRAME)
+      const up = [at('leftFoot').y - before.left.y > 0.009, at('rightFoot').y - before.right.y > 0.009]
+      expect(up[0] && up[1]).toBe(false)
+      if (up[0] || up[1]) raised++
+    }
+    expect(raised).toBeGreaterThan(10)
+    expect(at('leftFoot').x - before.left.x).toBeGreaterThan(0.06)
+    expect(before.right.x - at('rightFoot').x).toBeGreaterThan(0.06)
+  })
+})

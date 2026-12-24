@@ -5,6 +5,7 @@ export { VRM_BODY_ACTIONS, type VrmBodyAction }
 
 import { NEW_PERFORMANCES } from './vrm-body-moves'
 import { POSES } from './vrm-body-poses'
+import { addHoldSway, coupleBody, jointLag, overshoot } from './vrm-gesture-life'
 import { easePose, hop, swell } from './vrm-keyframes'
 
 export { easePose }
@@ -38,6 +39,11 @@ export interface ArmPose {
   heart: number
   chestX: number
   spineZ: number
+  /** Giro do tronco: positivo leva o ombro direito para a frente. */
+  spineY: number
+  /** Ombros: positivo sobe. */
+  leftShoulder: number
+  rightShoulder: number
   headX: number
   headY: number
   headZ: number
@@ -75,6 +81,9 @@ export const ARM_REST: ArmPose = {
   heart: 0,
   chestX: -0.015,
   spineZ: -0.13,
+  spineY: 0,
+  leftShoulder: 0,
+  rightShoulder: 0,
   headX: 0.005,
   headY: 0,
   headZ: 0.07,
@@ -150,6 +159,8 @@ interface PoseChannel {
   key: keyof ArmPose
   offset: number
   delay: number
+  /** Finger channels are 0..1 amounts: they close, they don't swing past. */
+  swings: boolean
 }
 
 // Resolved once: the per-frame loop only walks these, no `Object.entries` or regex per frame.
@@ -158,11 +169,12 @@ for (const action of VRM_BODY_ACTIONS) {
   POSE_CHANNELS[action] = (Object.entries(POSES[action]) as [keyof ArmPose, number][]).map(([key, target]) => ({
     key,
     offset: target - ARM_REST[key],
-    delay: /Lower|Hand|Grip|Peace|Thumb/.test(key) ? 0.04 : 0,
+    delay: jointLag(key),
+    swings: !/Grip|Peace|Thumb|heart|hipsY|Leg/.test(key),
   }))
 }
 
-/** Envelope com tempo para ler a pose; antebraços e punhos chegam depois dos ombros. */
+/** Envelope com tempo para ler a pose; `delay` é o atraso da junta (`jointLag`). */
 function envelope(progress: number, delay = 0): number {
   return easePose((progress - 0.09 - delay) / 0.22) * (1 - easePose((progress - 0.7 - delay) / (0.3 - delay)))
 }
@@ -283,6 +295,8 @@ function addPerformance(pose: ArmPose, action: VrmBodyAction, progress: number):
   DANCE_PERFORMANCES[action]?.(pose, progress, amount)
   if (action === 'wave') pose.rightHandZ += Math.sin(phase) * 0.3 * sway
   if (action === 'laugh') {
+    pose.leftShoulder += Math.sin(phase * 1.4) * 0.03 * sway
+    pose.rightShoulder += Math.sin(phase * 1.4) * 0.03 * sway
     pose.chestX += Math.sin(phase * 1.4) * 0.025 * sway
     pose.headX += Math.sin(phase * 1.4 - 0.45) * 0.04 * sway
   }
@@ -294,7 +308,6 @@ function addPerformance(pose: ArmPose, action: VrmBodyAction, progress: number):
   if (action === 'stretch') pose.spineZ += Math.sin(progress * Math.PI * 2) * 0.07 * amount
   if (action === 'thinking') pose.headY += Math.sin(progress * Math.PI * 2) * 0.06 * amount
   if (action === 'sigh') pose.chestX += Math.sin(progress * Math.PI) * 0.03 * amount
-  if (action === 'beckon') pose.rightHandX += Math.sin(phase * 0.8) * 0.2 * sway
   if (action === 'pout') pose.headY += Math.sin(progress * Math.PI * 1.5) * 0.04 * amount
   if (action === 'smug') pose.spineZ += Math.sin(progress * Math.PI * 2) * 0.03 * amount
   if (action === 'curious') pose.headZ += Math.sin(progress * Math.PI * 1.5) * 0.04 * amount
@@ -320,7 +333,9 @@ function addPointAim(pose: ArmPose, action: VrmBodyAction, progress: number, cur
 export function armPoseInto(out: ArmPose, action: VrmBodyAction, progress: number, cursorX = 0, cursorY = 0): ArmPose {
   Object.assign(out, ARM_REST)
   if (!Number.isFinite(progress) || progress <= 0 || progress >= 1) return out
-  for (const channel of POSE_CHANNELS[action]) out[channel.key] += channel.offset * envelope(progress, channel.delay)
+  for (const { key, offset, delay, swings } of POSE_CHANNELS[action]) {
+    out[key] += offset * envelope(progress, delay) * (swings ? 1 + overshoot(action, progress, delay) : 1)
+  }
   // Pequena inspiração antes do gesto, sem deslocar os pés ou usar escala no esqueleto.
   out.chestX -= Math.sin(Math.min(1, progress / 0.24) * Math.PI) ** 2 * 0.018
   addPerformance(out, action, progress)
@@ -336,6 +351,8 @@ export function armPoseFor(action: VrmBodyAction, progress: number, cursorX = 0,
 export class VrmArmDriver {
   private action: VrmBodyAction | null = null
   private elapsed = 0
+  /** Sorteia o miudinho de cada execução: dois acenos seguidos não são o mesmo filme. */
+  private take = 0
   private readonly current: ArmPose = { ...ARM_REST }
   private readonly target: ArmPose = { ...ARM_REST }
   private readonly transitionFrom: ArmPose = { ...ARM_REST }
@@ -345,6 +362,7 @@ export class VrmArmDriver {
     Object.assign(this.transitionFrom, this.current)
     this.action = name
     this.elapsed = 0
+    this.take += 1
     return true
   }
 
@@ -367,7 +385,9 @@ export class VrmArmDriver {
       return Object.assign(this.current, ARM_REST)
     }
     armPoseInto(this.target, action, progress, cursorX, cursorY)
-    blendInto(this.current, this.transitionFrom, this.target, easePose(this.elapsed / 0.24))
+    addHoldSway(this.target, action, this.elapsed + this.take * 23.7, envelope(progress))
+    coupleBody(this.target)
+    blendInto(this.current, this.transitionFrom, this.target, easePose(this.elapsed / 0.4))
     return this.current
   }
 }

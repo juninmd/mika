@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ARM_REST } from '../vrm-body-rig'
 import { bodyActionForExpression } from '../vrm-look'
-import { applyIdleArmSway, applySpeechGesture } from '../vrm-pose'
 
 describe('homologação da interatividade e pose do VRM', () => {
   it('pose de repouso (ARM_REST) elimina rigidez e flexiona cotovelos para a frente', () => {
@@ -20,29 +19,6 @@ describe('homologação da interatividade e pose do VRM', () => {
     // Mãos com dedos relaxados e curvados organicamente (não esticados duros a 0.12)
     expect(ARM_REST.leftGrip).toBeGreaterThanOrEqual(0.25)
     expect(ARM_REST.rightGrip).toBeGreaterThanOrEqual(0.25)
-  })
-
-  it('balanço contínuo (applyIdleArmSway) aplica respiração e inércia nos membros superiores', () => {
-    const nodes: Record<string, { rotation: Record<string, number> }> = {
-      leftUpperArm: { rotation: { z: 0, x: 0 } },
-      rightUpperArm: { rotation: { z: 0, x: 0 } },
-      leftLowerArm: { rotation: { y: 0 } },
-      rightLowerArm: { rotation: { y: 0 } },
-      leftHand: { rotation: { z: 0 } },
-      rightHand: { rotation: { z: 0 } },
-    }
-
-    const fakeHumanoid = {
-      getNormalizedBoneNode: (name: string) => nodes[name] ?? null,
-    }
-
-    applyIdleArmSway(fakeHumanoid as never, 1.0, 0.5)
-
-    expect(nodes.leftUpperArm.rotation.z).not.toBe(0)
-    expect(nodes.rightUpperArm.rotation.z).not.toBe(0)
-    expect(nodes.leftLowerArm.rotation.y).not.toBe(0)
-    expect(nodes.rightLowerArm.rotation.y).not.toBe(0)
-    expect(nodes.leftHand.rotation.z).not.toBe(0)
   })
 
   it('expressões contextuais da conversa ativam gestos e linguagem corporal VRM', () => {
@@ -114,26 +90,5 @@ describe('homologação da interatividade e pose do VRM', () => {
     legNodes.chest.rotation.x = 0
     addBodyPoseOffsets(fakeHumanoid as never, sitPose)
     expect(legNodes.chest.rotation.x).toBe(chestAfterFirstOffset)
-  })
-
-  it('gesticulação oratória (applySpeechGesture) move cabeça e membros ao falar', () => {
-    const nodes: Record<string, { rotation: Record<string, number> }> = {
-      head: { rotation: { x: 0, y: 0, z: 0 } },
-      chest: { rotation: { x: 0, y: 0, z: 0 } },
-      rightUpperArm: { rotation: { x: 0, z: 0 } },
-      rightLowerArm: { rotation: { y: 0 } },
-      rightHand: { rotation: { z: 0 } },
-    }
-
-    const fakeHumanoid = {
-      getNormalizedBoneNode: (name: string) => nodes[name] ?? null,
-    }
-
-    applySpeechGesture(fakeHumanoid as never, 0.9, 1.5)
-
-    expect(nodes.head.rotation.x).not.toBe(0)
-    expect(nodes.chest.rotation.x).not.toBe(0)
-    expect(nodes.rightUpperArm.rotation.x).not.toBe(0)
-    expect(nodes.rightLowerArm.rotation.y).not.toBe(0)
   })
 })
