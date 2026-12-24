@@ -41,7 +41,7 @@ export function skinFacts(model: Live2DModelOption): SkinFacts {
   }
   return {
     kind: 'vrm',
-    source: model.path.includes('haru.vrm') ? 'haru' : 'pixiv',
+    source: model.path.includes('mika-mel.vrm') ? 'haru' : 'pixiv',
     expressions: Object.keys(EXPRESSION_PRESET).length,
     actions: VRM_BODY_ACTIONS.length,
     facePresets: VRM_PRESETS,

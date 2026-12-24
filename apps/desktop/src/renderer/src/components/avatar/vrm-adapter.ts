@@ -183,7 +183,7 @@ export class VrmAvatar implements AvatarEngine {
     this.vrm = vrm
     this.releaseHaruLighting?.()
     this.releaseHaruLighting = undefined
-    if (gltf.scene.getObjectsByProperty('name', 'Haru_Blazer').length > 0) {
+    if (gltf.scene.getObjectsByProperty('name', 'Haru_Blouse').length > 0) {
       this.releaseHaruLighting = mountHaruLighting(this.scene, this.renderer)
     }
     tuneAnimeMaterials(vrm.scene)

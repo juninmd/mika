@@ -37,7 +37,7 @@ interface Asset {
   }
 }
 
-const bytes = readFileSync(resolve('apps/desktop/src/renderer/public/vrm/mika/haru.vrm'))
+const bytes = readFileSync(resolve('apps/desktop/src/renderer/public/vrm/mika/mika-mel.vrm'))
 const jsonEnd = 20 + bytes.readUInt32LE(12)
 const asset: Asset = JSON.parse(bytes.subarray(20, jsonEnd).toString())
 const binary = bytes.subarray(jsonEnd + 8)
@@ -114,7 +114,7 @@ function expectSpringJointChainValid(
   }
 }
 
-describe('artefato Haru VRM distribuído', () => {
+describe('artefato Mika Mel VRM distribuído', () => {
   // Quality over size (owner's call, 2026-09-25); the ceiling only catches orphaned bytes piling up.
   it('é um GLB completo com texturas embutidas e sem bytes órfãos acumulados', () => {
     expect(bytes.readUInt32LE(0)).toBe(0x46546c67)
@@ -123,19 +123,13 @@ describe('artefato Haru VRM distribuído', () => {
     expect(bytes.length).toBeLessThan(64 * 1024 * 1024)
     for (const view of asset.bufferViews) expect(view.byteOffset + view.byteLength).toBeLessThanOrEqual(binary.length)
     expect(asset.images.map((image) => image.name)).toEqual(
-      expect.arrayContaining([
-        'Haru_EyeIris_00',
-        'Haru_Hair_00',
-        'Haru_Body_00',
-        'Haru_WovenCloth',
-        'Haru_DiagonalSilk',
-      ]),
+      expect.arrayContaining(['Haru_EyeIris_00', 'Haru_Hair_00', 'Haru_Body_00', 'Haru_WovenCloth', 'Haru_Tartan']),
     )
   })
 
   it('mantém autoria, permissão de redistribuição e morphs faciais do modelo base', () => {
     const vrm = asset.extensions.VRMC_vrm
-    expect(vrm.meta.version).toBe('3.0.0')
+    expect(vrm.meta.version).toBe('4.0.0')
     expect(vrm.meta.authors).toContain('pixiv Inc.')
     expect(vrm.meta.modification).toBe('allowModificationRedistribution')
     for (const expression of ['happy', 'sad', 'blink', 'blinkLeft', 'aa', 'ih', 'ou', 'ee', 'oh']) {
@@ -166,7 +160,8 @@ describe('artefato Haru VRM distribuído', () => {
     for (const mesh of asset.meshes) expectMeshIndicesWithinVertexCount(mesh)
     const body = asset.meshes.find((mesh) => mesh.name === 'Body')?.primitives[0]
     expect(body).toBeDefined()
-    if (body) expect(asset.accessors[body.indices].count / 3).toBeGreaterThan(90_000)
+    // The feet are cut away inside the boots; one tessellation level less would drop this below 25k.
+    if (body) expect(asset.accessors[body.indices].count / 3).toBeGreaterThan(80_000)
   })
 
   it('toda peça visível é MToon com contorno: PBR sem traço foi o que deixou a Haru com cara de boneco N64', () => {
@@ -180,7 +175,7 @@ describe('artefato Haru VRM distribuído', () => {
     }
   })
 
-  it('cachos, lenço e saia têm cadeias físicas com colisores válidos', () => {
+  it('cachos, laço e saia têm cadeias físicas com colisores válidos', () => {
     const springs = asset.extensions.VRMC_springBone.springs.filter((spring) => spring.name.startsWith('Haru_'))
     expect(springs).toHaveLength(12)
     // Uma cadeia por maria-chiquinha: sem ela, um dos lados fica duro enquanto o outro balança.

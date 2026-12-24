@@ -33,7 +33,7 @@ inclui `renderer/vrm/` como recurso no disco, além do frontend, para a inspeç�
 Na raiz do repositório:
 
 ```powershell
-pnpm -s exec tsx scripts/generators/render-haru-preview.mts --model=vrm/mika/mika.vrm --destination=apps/desktop/e2e/screenshots/aurora-official --browser=msedge '--poses=peace,22,wave,bow,presenting,cheer' --expressions
+pnpm -s exec tsx scripts/generators/render-mel-preview.mts --model=vrm/mika/mika.vrm --destination=apps/desktop/e2e/screenshots/aurora-official --browser=msedge '--poses=peace,22,wave,bow,presenting,cheer' --expressions
 pnpm -s exec tsx scripts/generators/render-vrm-previews.mts msedge 'original,hiyori,mao,mark,rice'
 ```
 

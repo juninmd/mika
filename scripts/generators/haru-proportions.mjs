@@ -7,8 +7,7 @@ function warpMeshes(T, gltf, io, shape) {
       const material = gltf.materials[primitive.material]?.name ?? ''
       const face = mesh.name === 'Face'
       const head = face || /^Hair/.test(material) || /^(Haru_(SideCurl|Hair)|Outfit_\w+_Head)/.test(mesh.name)
-      const skin = /^(Body|Haru_Tights|Outfit_\w+_(Socks|Stockings))$/.test(mesh.name)
-      warpPrimitive(T, io, primitive, (point) => shape(point, head, face, skin))
+      warpPrimitive(T, io, primitive, (point) => shape(point, head, face))
     }
   }
 }
@@ -22,7 +21,7 @@ function warpSpringBoneColliders(T, gltf, worlds, nextWorlds, headNodes, shape) 
       const point = new T.Vector3(...volume[key]).applyMatrix4(worlds[collider.node])
       volume[key] = shape(point, headNodes.has(collider.node)).applyMatrix4(inverse).toArray()
     }
-    if (headNodes.has(collider.node)) volume.radius *= 0.93
+    if (headNodes.has(collider.node)) volume.radius *= HEAD_SCALE
   }
 }
 
@@ -43,7 +42,7 @@ export function refineAnimeProportions(T, gltf, binary) {
   const wrists = ['leftHand', 'rightHand'].map((name) =>
     new T.Vector3().setFromMatrixPosition(worlds[humanoid[name].node]),
   )
-  const shape = (point, head = false, face = false, skin = false) => reshape(T, point, wrists, head, face, skin)
+  const shape = (point, head = false, face = false) => reshape(T, point, wrists, head, face)
   warpMeshes(T, gltf, io, shape)
   const nextWorlds = worlds.map((world, node) =>
     world.clone().setPosition(shape(new T.Vector3().setFromMatrixPosition(world), headNodes.has(node))),
@@ -53,14 +52,27 @@ export function refineAnimeProportions(T, gltf, binary) {
   warpLookAtOffset(T, gltf, worlds, nextWorlds, humanoid, shape)
 }
 
-function reshape(T, point, wrists, head, face, skin) {
+/** ~6.8 heads tall: the previous 0.9 head over a 1.6 m body read as a mannequin, not an anime heroine. */
+const HEAD_SCALE = 1.02
+/** Metres each shoulder moves in; arms, sleeves and their bones slide along with it. */
+const SHOULDER_DROP = 0.012
+/** Heel height of the boots: everything above the ankle rises, the ball of the foot stays planted. */
+export const HEEL = 0.034
+
+function heelLift(T, { y, z }) {
+  const ball = T.MathUtils.smoothstep(z, -0.015, 0.07) * (1 - T.MathUtils.smoothstep(y, 0.05, 0.12))
+  return HEEL * (1 - ball)
+}
+
+function reshape(T, point, wrists, head, face) {
   const p = point.clone()
   if (face) refineFace(T, p)
-  if (skin) shapeCalf(p)
   const headWeight = head ? 1 : T.MathUtils.smoothstep(point.y, 1.33, 1.37)
-  p.x *= 1 - 0.1 * headWeight
-  p.y = 1.36 + (p.y - 1.36) * (1 - 0.1 * headWeight)
-  p.z *= 1 - 0.09 * headWeight
+  const headScale = 1 + (HEAD_SCALE - 1) * headWeight
+  p.x *= headScale
+  p.y = 1.36 + (p.y - 1.36) * headScale
+  p.z *= headScale
+  if (!head) p.x -= Math.sign(p.x) * SHOULDER_DROP * T.MathUtils.smoothstep(Math.abs(point.x), 0.07, 0.15)
   for (const wrist of wrists) {
     const side = Math.sign(wrist.x)
     const weight = T.MathUtils.smoothstep(point.x * side, Math.abs(wrist.x) - 0.025, Math.abs(wrist.x) + 0.025)
@@ -69,7 +81,7 @@ function reshape(T, point, wrists, head, face, skin) {
         .multiplyScalar(1 - weight * 0.16)
         .add(wrist)
   }
-  p.y = balancedHeight(T, p.y)
+  p.y = balancedHeight(T, p.y) + heelLift(T, point)
   return p
 }
 
@@ -88,21 +100,6 @@ function kneeAtMidLeg(y) {
   if (y <= ANKLE || y >= CROTCH) return y
   if (y <= KNEE) return ANKLE + ((y - ANKLE) * (ANIME_KNEE - ANKLE)) / (KNEE - ANKLE)
   return ANIME_KNEE + ((y - KNEE) * (CROTCH - ANIME_KNEE)) / (CROTCH - KNEE)
-}
-
-const bump = (y, center, width) => Math.exp(-(((y - center) / width) ** 2))
-
-/**
- * Below the skirt the base leg is a straight tube. Anime legs swell at the calf and taper to a slim
- * ankle; the thigh stays as is so it never pushes through the pencil skirt.
- */
-function shapeCalf(p) {
-  if (Math.abs(p.x) > 0.16 || p.y > 0.56 || p.y < 0.13) return
-  const axisX = Math.sign(p.x) * 0.077
-  const axisZ = -0.007 - ((0.5 - p.y) / 0.4) * 0.025
-  const scale = 1 + 0.06 * bump(p.y, 0.38, 0.075) - 0.1 * bump(p.y, 0.19, 0.035) - 0.02 * bump(p.y, 0.5, 0.03)
-  p.x = axisX + (p.x - axisX) * scale
-  p.z = axisZ + (p.z - axisZ) * scale
 }
 
 function refineFace(T, p) {

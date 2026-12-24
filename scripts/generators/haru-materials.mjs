@@ -9,12 +9,15 @@ export { texturePng }
  */
 export const PALETTE = {
   ink: '#4a1e1c',
-  blazer: ['#7a2236', '#46101f'],
-  piping: ['#f3dfb0', '#b98d55'],
-  shirt: ['#ffffff', '#b4b3c9'],
+  blouse: ['#fff6e6', '#d3b3ab'],
+  cream: ['#fffaf0', '#cdb4b4'],
+  ribbon: ['#a82f45', '#611428'],
+  corset: ['#6b3a2c', '#371a16'],
+  gold: ['#f0cf8a', '#a8763f'],
+  stockings: ['#4f2f2b', '#281412'],
   hair: ['#f0c48e', '#b26f4c'],
-  shoes: ['#3a1d1c', '#160909'],
-  bow: ['#d9b26a', '#8a5d2c'],
+  boots: ['#8a4c30', '#4a2219'],
+  sole: ['#3a1d1c', '#160909'],
 }
 
 const hex = (value) => [1, 3, 5].map((i) => Number.parseInt(value.slice(i, i + 2), 16) / 255)
@@ -137,22 +140,17 @@ export function hairStrokes(color, u, v) {
   return mix(mix(color, [150, 76, 58], dark * 0.25), [255, 240, 214], Math.min(1, light * 0.35 + ring * 0.6))
 }
 
-/** Listras onduladas em diagonal: marfim, dourado e vinho, combinando com o blazer. */
-export function scarfColor(u, v) {
-  const s = ((((u * 1.1 + v * 1.6 + Math.sin(v * 6 + u * 3) * 0.06) * 1.4) % 1) + 1) % 1
-  const band =
-    s < 0.42
-      ? '#fbf1dc'
-      : s < 0.52
-        ? '#d9a84e'
-        : s < 0.66
-          ? '#f6e2b8'
-          : s < 0.78
-            ? '#8a2f3f'
-            : s < 0.86
-              ? '#d9a84e'
-              : '#fbf1dc'
-  return [...hex(band).map((c) => c * 255), 255]
+/** Wine tartan around the whole skirt: one sett per pleat pair, a gold line and a cream hem stripe. */
+export function tartanColor(u, v) {
+  const PLEAT_PAIRS = 12
+  const across = (((u * PLEAT_PAIRS) % 1) + 1) % 1
+  const down = (((v * 3.2) % 1) + 1) % 1
+  const band = (at, center, half) => (Math.abs(at - center) < half ? 1 : 0)
+  let color = [156, 42, 60]
+  color = mix(color, [92, 22, 42], 0.5 * band(across, 0.3, 0.17) + 0.5 * band(down, 0.3, 0.17))
+  color = mix(color, [240, 200, 130], 0.8 * Math.max(band(across, 0.72, 0.022), band(down, 0.72, 0.016)))
+  color = mix(color, [255, 238, 214], 0.45 * Math.max(band(across, 0.82, 0.012), band(down, 0.82, 0.009)))
+  return [...mix(color, [255, 236, 200], band(v, 0.045, 0.012)), 255]
 }
 
 /** Tecido com trama muito sutil; o volume vem do cel, não de ruído. */

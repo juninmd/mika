@@ -26,11 +26,11 @@ export function sculptLeg([x, y, z]) {
   const ankle = gauss(y, LEG.ankle, 0.055) * foot
   const calf = outer ? gauss(y, 0.36, 0.06) : gauss(y, 0.39, 0.05)
   const innerThigh = outer ? 0 : gauss(y, 0.66, 0.08)
-  const width = 1 + fade * (-0.07 * knee + (outer ? 0.05 : 0.07) * calf - 0.15 * ankle - 0.06 * innerThigh)
+  const width = 1 + fade * (-0.09 * knee - (outer ? 0.02 : 0.01) * calf - 0.17 * ankle - 0.05 * innerThigh)
   const depth =
     lz < 0
-      ? 1 + fade * (0.16 * calf - 0.08 * knee - 0.22 * ankle)
-      : 1 + fade * (-0.03 * calf + 0.02 * knee - 0.12 * ankle)
-  const patella = lz > 0 ? 0.005 * knee * gauss(lx, 0, 0.022) * fade : 0
+      ? 1 + fade * (0.03 * calf - 0.09 * knee - 0.24 * ankle)
+      : 1 + fade * (-0.05 * calf - 0.01 * knee - 0.14 * ankle)
+  const patella = lz > 0 ? 0.003 * knee * gauss(lx, 0, 0.022) * fade : 0
   return [side * LEG.x + lx * width, y, centerZ(y) + lz * depth + patella]
 }

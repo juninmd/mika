@@ -69,7 +69,7 @@ type MikaFixtures = {
   cdpPort: number
 }
 
-// Skin pinned via `test.use({ skin: 'vrm-haru' })`, not process.env — workers:1 shares a process, so an env var would leak across specs.
+// Skin pinned via `test.use({ skin: 'vrm-mel' })`, not process.env — workers:1 shares a process, so an env var would leak across specs.
 type MikaOptions = {
   skin: string | undefined
   /** Versão que o `latest.json` local anuncia; sem ela o app não tem endpoint de update. */

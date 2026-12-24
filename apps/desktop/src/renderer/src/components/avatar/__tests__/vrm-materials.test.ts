@@ -26,7 +26,7 @@ describe('acabamento anime dos materiais VRoid', () => {
     expect(materialRole('EyeHighlight_00_EYE')).toBe('eye')
     expect(materialRole('Face_00_SKIN')).toBe('face')
     expect(materialRole('Body_00_SKIN')).toBe('skin')
-    expect(materialRole('Haru_Blazer')).toBe('cloth')
+    expect(materialRole('Haru_Blouse')).toBe('cloth')
     expect(materialRole('Hair_00_HAIR')).toBe('hair')
     expect(materialRole('Renewal_Jacket')).toBe('cloth')
     expect(materialRole('Aurora_PearlBomber')).toBe('cloth')
@@ -36,7 +36,7 @@ describe('acabamento anime dos materiais VRoid', () => {
   it('olho nunca recebe sombra e o rosto só na borda', () => {
     const iris = mtoon('EyeIris_00_EYE')
     const face = mtoon('Face_00_SKIN', { parametricRimColorFactor: new THREE.Color(0.2, 0.2, 0.2) })
-    const cloth = mtoon('Haru_Blazer')
+    const cloth = mtoon('Haru_Blouse')
     tuneAnimeMaterials(meshWith(iris, face, cloth))
     expect(iris.shadingShiftFactor).toBe(1)
     expect(iris.shadeColorFactor.getHex()).toBe(0xffffff)

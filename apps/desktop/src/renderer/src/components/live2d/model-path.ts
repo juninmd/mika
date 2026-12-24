@@ -1,4 +1,4 @@
-import { DEFAULT_MODEL_PATH } from '../../../../shared/avatar-model'
+import { currentModelPath, DEFAULT_MODEL_PATH } from '../../../../shared/avatar-model'
 import { HARU_OUTFITS, VRM_LOOKS, vrmModelPath } from '../avatar/vrm-look'
 
 // Default is the bundled VRM; Live2D only loads from a user-provided path (no sample ships).
@@ -65,7 +65,7 @@ export function resolveLive2DModelPath(input: Live2DModelPathInput): string {
   const modelPath = String(input.modelPath ?? '').trim()
 
   if (modelPath) {
-    return modelPath
+    return currentModelPath(modelPath)
   }
 
   if (modelName && modelName !== 'default') {

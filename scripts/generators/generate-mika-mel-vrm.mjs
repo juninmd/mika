@@ -1,23 +1,14 @@
-/** Recria a variante Haru sem alterar o VRM base. node scripts/generators/generate-haru-vrm.mjs */
+/** Recria a Mika Mel (ex-Haru) sem alterar o VRM base. node scripts/generators/generate-mika-mel-vrm.mjs */
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { isLeg, sculptLeg } from './haru-anatomy.mjs'
+import { addBoots, slimShoe } from './haru-boots.mjs'
 import { compactGltf } from './haru-compact.mjs'
+import { addDress, rigSkirt, torsoWeights } from './haru-dress.mjs'
 import { animeFacePng, animeMouthPng } from './haru-face.mjs'
 import { foldColor } from './haru-folds.mjs'
-import {
-  curvedPanel,
-  fittedSkirt,
-  garmentBack,
-  garmentFront,
-  scarfTail,
-  scarfWrap,
-  skirtPoint,
-  tailoredSleeve,
-  tailoredTorso,
-  torsoSection,
-} from './haru-garments.mjs'
+import { torsoSection } from './haru-garments.mjs'
 import { drillCurl, haruStylePoint } from './haru-hair.mjs'
 import { belowHeight, cuffRing, legRadius, legShell } from './haru-legwear.mjs'
 import {
@@ -29,10 +20,11 @@ import {
   inkOutline,
   PALETTE,
   recolorPng,
-  scarfColor,
+  tartanColor,
   texturePng,
   toonMaterial,
 } from './haru-materials.mjs'
+import { line3 } from './haru-outfit-shapes.mjs'
 import { addOutfits } from './haru-outfits.mjs'
 import { recodePng } from './haru-png.mjs'
 import { refineAnimeProportions } from './haru-proportions.mjs'
@@ -145,15 +137,21 @@ const morphs = {
 const material = (name, palette, options) => gltf.materials.push(toonMaterial(name, palette, options)) - 1
 
 const clothMap = texture('Haru_WovenCloth', texturePng(512, 512, clothColor))
-const scarfMap = texture('Haru_DiagonalSilk', texturePng(1024, 1024, scarfColor))
+const tartanMap = texture('Haru_Tartan', texturePng(2048, 512, tartanColor))
 const foldMap = texture('Haru_BlazerFolds', texturePng(1024, 512, foldColor))
-const ink = material('Haru_Blazer', PALETTE.blazer, { texture: foldMap, outline: 0.0011 })
-const skirtMaterial = material('Haru_FittedSkirt', PALETTE.blazer, { texture: clothMap, outline: 0.0011 })
-const pearl = material('Haru_Piping', PALETTE.piping, { outline: 0.0004 })
-const shirtMaterial = material('Haru_Shirt', PALETTE.shirt, { outline: 0.0006 })
-const scarf = material('Haru_ScarfSatin', ['#ffffff', '#d8bfa0'], { texture: scarfMap, outline: 0.0007, rim: 0.3 })
-const stitch = material('Haru_Stitch', PALETTE.blazer, { outline: 0.0005 })
-const bowMaterial = material('Haru_ShoeBow', PALETTE.bow, { outline: 0.0004 })
+const foldedCloth = { texture: foldMap, outline: 0.0009 }
+const m = {
+  blouse: material('Haru_Blouse', PALETTE.blouse, foldedCloth),
+  cream: material('Haru_Cream', PALETTE.cream, { outline: 0.0006 }),
+  sleeve: material('Haru_BlouseSleeve', PALETTE.blouse, { texture: clothMap, outline: 0.0009 }),
+  tartan: material('Haru_Tartan', ['#ffffff', '#a9788c'], { texture: tartanMap, outline: 0.0009 }),
+  corset: material('Haru_Corset', PALETTE.corset, { texture: clothMap, outline: 0.0009, rim: 0.3 }),
+  seam: material('Haru_CorsetSeam', ['#4a2620', '#2a1310'], { outline: 0.0003 }),
+  ribbon: material('Haru_Ribbon', PALETTE.ribbon, { outline: 0.0008, rim: 0.3 }),
+  gold: material('Haru_Gold', PALETTE.gold, { outline: 0.0004 }),
+  boots: material('Haru_BootLeather', PALETTE.boots, { outline: 0.0008, rim: 0.35 }),
+  sole: material('Haru_BootSole', PALETTE.sole, { outline: 0.0006 }),
+}
 
 // Olhos: a íris VRoid (pupila, reflexos pintados) ganha o âmbar da Haru pela luminância.
 replaceImage('EyeIris_00', recolorPng(imageBytes(imageIndex('EyeIris_00')), IRIS_STOPS))
@@ -181,7 +179,7 @@ for (const mat of gltf.materials) {
     mat.emissiveFactor = [0, 0, 0]
     delete mat.emissiveTexture
   } else if (mat.name.startsWith('Shoes')) {
-    Object.assign(mat, toonMaterial(mat.name, PALETTE.shoes, { outline: 0.0007, rim: 0.4 }))
+    Object.assign(mat, toonMaterial(mat.name, PALETTE.boots, { outline: 0.0008, rim: 0.35 }))
   }
 }
 const eyeliner = gltf.materials.find((mat) => mat.name.startsWith('FaceEyeline'))
@@ -189,7 +187,8 @@ eyeliner.pbrMetallicRoughness.baseColorFactor = [0.3, 0.12, 0.08, 1]
 const brow = gltf.materials.find((mat) => mat.name.startsWith('FaceBrow'))
 brow.pbrMetallicRoughness.baseColorFactor = [0.42, 0.2, 0.12, 1]
 
-function add(name, geometry, mat, bone, influence = bone === 'chest' ? torsoWeights : undefined) {
+const chestWeights = torsoWeights(T)
+function add(name, geometry, mat, bone, influence = bone === 'chest' ? chestWeights : undefined) {
   const g = geometry
   const count = g.attributes.position.count
   if (!g.attributes.uv) {
@@ -238,49 +237,6 @@ function add(name, geometry, mat, bone, influence = bone === 'chest' ? torsoWeig
   gltf.scenes[gltf.scene ?? 0].nodes.push(node)
 }
 
-function tube(name, points, radius, mat, bone, influence, tapered = false) {
-  let curve = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)))
-  if (bone === 'chest' || bone === 'spine') {
-    const surface = curve.getPoints(64).map(({ x, y }) => new T.Vector3(...garmentFront(x, y, 0.012)))
-    curve = new T.CatmullRomCurve3(surface)
-  }
-  const geometry = new T.TubeGeometry(curve, 64, radius, 10, false)
-  if (tapered) {
-    const p = geometry.attributes.position
-    for (let i = 0; i < p.count; i++) {
-      const t = Math.floor(i / 11) / 64
-      const center = curve.getPointAt(t)
-      const point = new T.Vector3().fromBufferAttribute(p, i)
-      point
-        .sub(center)
-        .multiplyScalar(0.98 * (1 - t ** 3) + 0.02)
-        .multiplyScalar(name === 'Haru_SideCurlFace' ? T.MathUtils.smoothstep(t, 0, 0.16) : 1)
-        .add(center)
-      p.setXYZ(i, ...point.toArray())
-    }
-    geometry.computeVertexNormals()
-  }
-  add(name, geometry, mat, bone, influence)
-}
-
-function panel(name, points, mat, bone = 'chest') {
-  if (bone === 'chest') {
-    add(name, curvedPanel(T, points), mat, bone)
-    return
-  }
-  const geometry = new T.BufferGeometry()
-  const surface = bone === 'chest' ? points.map(([x, y]) => garmentFront(x, y, 0.006)) : points
-  geometry.setAttribute('position', new T.Float32BufferAttribute(surface.flat(), 3))
-  geometry.setIndex(
-    T.ShapeUtils.triangulateShape(
-      points.map((p) => new T.Vector2(p[0], p[1])),
-      [],
-    ).flat(),
-  )
-  geometry.computeVertexNormals()
-  add(name, geometry, mat, bone)
-}
-
 // Chanel a partir das mechas VRoid: pontas afiladas e textura originais, dobradas até o queixo.
 const hairPrimitive = gltf.meshes[2].primitives[0]
 {
@@ -299,6 +255,8 @@ const hair = gltf.materials.push({ ...structuredClone(gltf.materials[hairPrimiti
 // Retira só a camiseta; corpo, mãos, morphs e rig originais permanecem no arquivo.
 gltf.meshes[0].primitives = gltf.meshes[0].primitives.filter((p) => p.material !== 3)
 // Modela também a cintura da base, mantendo folga sob o tecido; shorts originais viram forro interno.
+// The foot is sealed inside the boot; its skin would poke through the slimmed vamp.
+const BOOT_TOP = 0.13
 const wristBind = new T.Matrix4()
   .fromArray(data(skin.inverseBindMatrices), skin.joints.indexOf(bones.leftHand.node) * 16)
   .invert()
@@ -337,7 +295,7 @@ for (const primitive of gltf.meshes[0].primitives) {
         const offset = vertex * 3
         const y = vertices[offset + 1],
           x = Math.abs(vertices[offset])
-        return (y > 0.685 && y < 1.335 && x < 0.2) || (y > 1.18 && y < 1.335 && x < coveredArmEnd)
+        return y < BOOT_TOP || (y > 0.8 && y < 1.335 && x < 0.2) || (y > 1.18 && y < 1.335 && x < coveredArmEnd)
       })
       if (!covered) visible.push(...triangle)
     }
@@ -363,24 +321,6 @@ for (const primitive of gltf.meshes[1].primitives) {
   }
 }
 subdividePrimitive(T, hairPrimitive, data, attribute, 1)
-const blazer = tailoredTorso(T)
-function torsoWeights(p, i) {
-  const y = p.getY(i)
-  const upper = T.MathUtils.smoothstep(y, 1.02, 1.22)
-  const lower = 1 - T.MathUtils.smoothstep(y, 0.91, 1.06)
-  const shoulder =
-    T.MathUtils.smoothstep(Math.abs(p.getX(i)), 0.08, 0.135) *
-    T.MathUtils.smoothstep(y, 1.2, 1.26) *
-    (1 - T.MathUtils.smoothstep(y, 1.29, 1.33)) *
-    0.95
-  return [
-    ['chest', upper * (1 - shoulder)],
-    ['hips', lower * (1 - shoulder)],
-    ['spine', (1 - upper - lower) * (1 - shoulder)],
-    [p.getX(i) > 0 ? 'leftUpperArm' : 'rightUpperArm', shoulder],
-  ]
-}
-add('Haru_Blazer', blazer, ink, 'chest', torsoWeights)
 const matrices = data(skin.inverseBindMatrices)
 function bonePosition(name) {
   const index = skin.joints.indexOf(bones[name].node)
@@ -428,141 +368,14 @@ const curlChain = (side) =>
     ],
     1.8,
   )
-// Oito painéis presos ao quadril; apenas a parte inferior da saia recebe inércia.
-const skirtSprings = Array.from({ length: 8 }, (_, i) =>
-  springChain(
-    `Haru_SkirtSpring${i}`,
-    'hips',
-    [0.47, 0.75, 1].map((t) => skirtPoint((i * Math.PI) / 4, t)),
-    4.8,
-  ),
-)
-// A pencil skirt follows the thighs: hung only on springs, captured motion spread the legs through it.
-// At most four influences, the slots a vertex has; a fifth used to spill into the next vertex.
-function skirtWeights(p, i) {
-  const length = (1.005 - p.getY(i)) / 0.475
-  const loose = T.MathUtils.smoothstep(length, 0.3, 0.52)
-  if (loose === 0) return [['hips', 1]]
-  const sector = Math.round(((Math.atan2(p.getZ(i), p.getX(i)) / (2 * Math.PI) + 1) % 1) * 8) % 8
-  const spring = skirtSprings[sector][T.MathUtils.smoothstep(length, 0.52, 0.84) > 0.5 ? 1 : 0]
-  const left = T.MathUtils.smoothstep(p.getX(i), -0.035, 0.035)
-  const leg = loose * 0.8
-  return [
-    ['hips', 1 - loose],
-    ['leftUpperLeg', leg * left],
-    ['rightUpperLeg', leg * (1 - left)],
-    [spring, loose - leg],
-  ].filter(([, weight]) => weight > 0)
-}
-add('Haru_Skirt', fittedSkirt(T), skirtMaterial, 'hips', skirtWeights)
+const skirtWeights = rigSkirt(T, springChain)
+addDress({ T, add, m, springChain, skirtWeights, bonePosition })
 const curlWeights = (curls) => (p, i) => {
   const tip = 1 - T.MathUtils.smoothstep(p.getY(i), 1.22, 1.4)
   return [
     [curls[0], 1 - tip],
     [curls[1], tip],
   ]
-}
-for (const side of ['left', 'right']) {
-  const shoulder = bonePosition(`${side}UpperArm`)
-  const elbow = bonePosition(`${side}LowerArm`)
-  const wrist = bonePosition(`${side}Hand`)
-  const sleeve = tailoredSleeve(T, shoulder, elbow, wrist)
-  add(`Haru_${side}TailoredSleeve`, sleeve.geometry, ink, `${side}UpperArm`, (p, i) => {
-    const lower = sleeve.lowerWeight(p, i)
-    return [
-      [`${side}UpperArm`, 1 - lower],
-      [`${side}LowerArm`, lower],
-    ]
-  })
-  const cuff = new T.CylinderGeometry(0.029, 0.031, 0.019, 32, 2, true)
-  cuff.applyQuaternion(
-    new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), wrist.clone().sub(elbow).normalize()),
-  )
-  cuff.translate(...wrist.toArray())
-  add('Haru_Cuff', cuff, pearl, `${side}LowerArm`)
-}
-const shirt = new T.PlaneGeometry(1, 1, 32, 64)
-const shirtVertices = shirt.attributes.position
-for (let i = 0; i < shirtVertices.count; i++) {
-  const t = 0.5 - shirtVertices.getY(i)
-  const shoulder = T.MathUtils.smoothstep(t, 0, 0.15)
-  const halfWidth = T.MathUtils.lerp(0.025, 0.072 * (1 - t), shoulder)
-  const x = shirtVertices.getX(i) * 2 * halfWidth
-  const y = 1.325 - t * 0.285
-  shirtVertices.setXYZ(i, ...garmentFront(x, y, 0.004 + Math.sin(t * Math.PI) * 0.0015 * Math.cos(x * 100)))
-}
-shirt.computeVertexNormals()
-add('Haru_Shirt', shirt, shirtMaterial, 'chest')
-for (const side of [-1, 1]) {
-  const lapel = [
-    [side * 0.063, 1.3, 0.115],
-    [side * 0.115, 1.235, 0.113],
-    [side * 0.075, 1.21, 0.131],
-    [0, 1.035, 0.15],
-  ]
-  panel('Haru_Lapel', lapel, ink)
-  tube('Haru_LapelPiping', lapel, 0.0015, pearl, 'chest')
-}
-tube(
-  'Haru_CenterSeam',
-  [
-    [0, 1.035, 0.15],
-    [0, 0.95, 0.139],
-    [0, 0.9, 0.14],
-    [0.004, 0.862, 0.148],
-  ],
-  0.0014,
-  pearl,
-  'chest',
-)
-panel(
-  'Haru_Pocket',
-  [
-    [-0.12, 1.17, 0.092],
-    [-0.06, 1.17, 0.125],
-    [-0.06, 1.179, 0.125],
-    [-0.12, 1.179, 0.092],
-  ],
-  pearl,
-)
-for (const y of [0.99, 0.935]) {
-  add(
-    'Haru_Button',
-    new T.SphereGeometry(0.0062, 24, 12).scale(1, 1, 0.38).translate(...garmentFront(-0.014, y, 0.008)),
-    stitch,
-    'chest',
-  )
-}
-// Seda contínua: listras diagonais nos UVs, nó e duas pontas com dobra e inércia próprias.
-add('Haru_ScarfStripe', scarfWrap(T), scarf, 'neck')
-add(
-  'Haru_ScarfKnot',
-  new T.SphereGeometry(1, 32, 24).scale(0.018, 0.015, 0.015).rotateZ(-0.4).translate(0.043, 1.329, 0.057),
-  scarf,
-  'neck',
-)
-for (const points of [
-  [
-    [0.043, 1.33, 0.069],
-    [0.048, 1.307, 0.105],
-    [0.066, 1.265, 0.145],
-    [0.087, 1.23, 0.139],
-  ],
-  [
-    [0.049, 1.332, 0.063],
-    [0.075, 1.313, 0.096],
-    [0.105, 1.285, 0.12],
-    [0.133, 1.264, 0.092],
-  ],
-]) {
-  const tailBones = springChain('Haru_ScarfSpring', 'neck', [points[0], points[2], points[3]], 3.5)
-  add('Haru_ScarfTail', scarfTail(T, points, 0.023), scarf, 'neck', (_, vertex) => {
-    const weight = T.MathUtils.smoothstep(Math.floor(vertex / 17) / 64, 0.15, 0.8)
-    return [
-      [tailBones[0], 1 - weight],
-      [tailBones[1], weight],
-    ]
-  })
 }
 // Maria-chiquinha baixa de cachos em espiral atrás das orelhas: silhueta que nenhuma outra skin tem.
 for (const side of [-1, 1]) {
@@ -586,108 +399,14 @@ for (const side of [-1, 1]) {
       .rotateX(Math.PI / 2 - 0.35)
       .rotateZ(-0.5 * side)
       .translate(0.094 * side, 1.41, -0.11),
-    scarf,
+    m.ribbon,
     'head',
   )
 }
-// Debrum claro no barrado do blazer e laço das sapatilhas.
+const footX = (x) => bonePosition(x > 0 ? 'leftFoot' : 'rightFoot').x
 {
-  const loop = Array.from({ length: 160 }, (_, i) => {
-    const angle = (i / 160) * Math.PI * 2
-    const [width, front, back] = torsoSection(0.858)
-    const z = Math.sin(angle)
-    return new T.Vector3(Math.cos(angle) * (width + 0.0015), 0.858, z * ((z > 0 ? front : back) + 0.0015))
-  })
-  add(
-    'Haru_BlazerHem',
-    new T.TubeGeometry(new T.CatmullRomCurve3(loop, true), 320, 0.0022, 10, true),
-    pearl,
-    'chest',
-    torsoWeights,
-  )
-}
-// Sapatilhas: o tênis da base vira bico baixo e arredondado, com laço sobre o peito do pé.
-const shoe = gltf.meshes[0].primitives.find((p) => gltf.materials[p.material].name.startsWith('Shoes'))
-const shoeTop = { left: 0, right: 0 }
-{
-  const positions = data(shoe.attributes.POSITION)
-  for (let i = 0; i < positions.length; i += 3) {
-    const side = positions[i] > 0 ? 'left' : 'right'
-    const center = bonePosition(`${side}Foot`).x
-    const toe = T.MathUtils.smoothstep(positions[i + 2], 0.07, 0.135)
-    positions[i] = center + (positions[i] - center) * (0.94 - toe * 0.14)
-    // Garganta aberta: biqueira na altura original, peito do pé e calcanhar baixos.
-    const cap = T.MathUtils.lerp(0.032, 0.2, T.MathUtils.smoothstep(positions[i + 2], 0.035, 0.085))
-    positions[i + 1] = Math.min(0.012 + (positions[i + 1] - 0.012) * (1 - toe * 0.2), cap)
-    if (Math.abs(positions[i + 2] - 0.07) < 0.01 && Math.abs(positions[i] - center) < 0.012) {
-      shoeTop[side] = Math.max(shoeTop[side], positions[i + 1])
-    }
-  }
-}
-for (const side of ['left', 'right']) {
-  const x = bonePosition(`${side}Foot`).x
-  const y = shoeTop[side] + 0.004
-  for (const lobe of [-1, 1]) {
-    const loop = new T.SphereGeometry(1, 24, 12).scale(0.011, 0.0045, 0.0065).rotateZ(lobe * 0.35)
-    add('Haru_ShoeBow', loop.translate(x + lobe * 0.0105, y, 0.07), bowMaterial, `${side}Foot`)
-  }
-  add('Haru_ShoeBow', new T.SphereGeometry(0.0042, 16, 10).translate(x, y + 0.001, 0.071), bowMaterial, `${side}Foot`)
-}
-// Costuras princesa e central: linhas de alfaiataria desenhadas pelo contorno bordô.
-const seam = (points, surface) => {
-  const curve = new T.CatmullRomCurve3(points.map(([x, y]) => new T.Vector3(...surface(x, y, 0.0035))))
-  add('Haru_Seam', new T.TubeGeometry(curve, 96, 0.0009, 6, false), stitch, 'chest', torsoWeights)
-}
-seam(
-  [
-    [0, 1.31],
-    [0, 1.1],
-    [0, 0.87],
-  ],
-  garmentBack,
-)
-for (const side of [-1, 1]) {
-  seam(
-    [
-      [side * 0.1, 1.29],
-      [side * 0.062, 1.17],
-      [side * 0.052, 1.05],
-      [side * 0.07, 0.87],
-    ],
-    garmentBack,
-  )
-  seam(
-    [
-      [side * 0.098, 1.12],
-      [side * 0.078, 1.05],
-      [side * 0.088, 0.87],
-    ],
-    garmentFront,
-  )
-}
-const hem = Array.from({ length: 97 }, (_, i) => {
-  const angle = (i / 96) * Math.PI * 2
-  return skirtPoint(angle, 1)
-})
-tube('Haru_SkirtHem', hem, 0.0017, pearl, 'hips', skirtWeights)
-for (const side of [-1, 1]) {
-  const collar = [
-    [side * 0.025, 1.325, 0.058],
-    [side * 0.078, 1.287, 0.12],
-    [side * 0.055, 1.25, 0.12],
-  ]
-  add('Haru_FoldedCollar', curvedPanel(T, collar, 0.008), pearl, 'chest')
-  tube(
-    'Haru_PocketStitch',
-    [
-      [side * 0.035, 0.982, 0.122],
-      [side * 0.08, 0.995, 0.106],
-      [side * 0.097, 1.002, 0.084],
-    ],
-    0.0012,
-    stitch,
-    'spine',
-  )
+  const shoe = gltf.meshes[0].primitives.find((p) => gltf.materials[p.material].name.startsWith('Shoes'))
+  slimShoe(T, data(shoe.attributes.POSITION), footX)
 }
 addOutfits({ T, add, material, clothMap, skirtWeights, hair: data(hairPrimitive.attributes.POSITION) })
 skin.inverseBindMatrices = attribute(new Float32Array(bindMatrices), 16)
@@ -722,7 +441,7 @@ for (const spring of physics.springs.filter((s) => s.name?.startsWith('Haru_')))
     joint.gravityPower = spring.name.startsWith('Haru_Skirt') ? 0.08 : 0.035
   }
 }
-// Legwear per look over bare legs: tights for the Haru look, socks and thigh-highs for the outfits.
+// Legwear per look over bare legs: tights for the everyday look, thigh-highs for the outfits.
 {
   const primitive = gltf.meshes[0].primitives.find((p) => p.material === 0)
   const legs = {
@@ -735,9 +454,9 @@ for (const spring of physics.springs.filter((s) => s.name?.startsWith('Haru_')))
   // One vertex buffer for every legwear; each look's mesh only picks the triangles below its top.
   const shell = legShell(T, legs, 0.86)
   add(
-    'Haru_Tights',
+    'Haru_Stockings',
     shell.geometry,
-    material('Haru_Tights', ['#4a2a26', '#24120f'], { outline: 0.0007, rim: 0.35 }),
+    material('Haru_Stockings', PALETTE.stockings, { outline: 0.0007, rim: 0.35 }),
     'hips',
     (_, i) => shell.mix[i].map(([joint, w]) => [skin.joints[joint], w]),
   )
@@ -761,18 +480,19 @@ for (const spring of physics.springs.filter((s) => s.name?.startsWith('Haru_')))
     const cuffMat = material(`${name}Cuff`, cuff, { outline: 0.0006 })
     for (const side of [1, -1]) {
       const leg = `${side > 0 ? 'left' : 'right'}${top > 0.5 ? 'Upper' : 'Lower'}Leg`
-      tube(name, cuffRing(legRadius(legs, side, top - 0.004)), 0.0045, cuffMat, leg)
+      line3(T, add, name, cuffRing(legRadius(legs, side, top - 0.004)), 0.0045, cuffMat, leg)
     }
   }
+  addBoots({ T, add, m, legs, footX })
   legwear('Outfit_Maid_Stockings', 0.6, ['#f7f5fb', '#bab5cd'], ['#2b2735', '#121019'])
 }
 replaceImage('Body_00', recodePng(imageBytes(imageIndex('Body_00'))))
 refineAnimeProportions(T, gltf, binary)
 
-gltf.extensions.VRMC_vrm.meta.name = 'Mika Haru — Celestial Greeter'
-gltf.extensions.VRMC_vrm.meta.version = '3.0.0'
+gltf.extensions.VRMC_vrm.meta.name = 'Mika Mel'
+gltf.extensions.VRMC_vrm.meta.version = '4.0.0'
 gltf.extensions.VRMC_vrm.meta.authors.push('Mika project — procedural outfit and hairstyle')
-const thumbnail = readFileSync(new URL('preview-haru.png', folder))
+const thumbnail = readFileSync(new URL('preview-mel.png', folder))
 gltf.images[gltf.extensions.VRMC_vrm.meta.thumbnailImage] = {
   mimeType: 'image/png',
   bufferView: gltf.bufferViews.push({ buffer: 0, byteOffset: binary.length, byteLength: thumbnail.length }) - 1,
@@ -790,4 +510,4 @@ header.writeUInt32LE(0x4e4f534a, 16)
 const binHeader = Buffer.alloc(8)
 binHeader.writeUInt32LE(binary.length, 0)
 binHeader.writeUInt32LE(0x004e4942, 4)
-writeFileSync(new URL('haru.vrm', folder), Buffer.concat([header, padded, binHeader, binary]))
+writeFileSync(new URL('mika-mel.vrm', folder), Buffer.concat([header, padded, binHeader, binary]))
