@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use super::game_moment_commentary::{strike_pose, LiveCommentGenerator};
 use super::minigame_lines::{generate_minigame_lines, LineRequest, MAX_LINE_CHARS};
 use super::rpc::PLUGIN_ID;
+use super::session_memory::SessionMemory;
 use crate::config::store::ConfigStore;
 use crate::events::{bus, EventKey};
 use crate::modules::plugins::rpc::{registry, RpcHandler};
@@ -21,6 +22,7 @@ const SHOUT_POSE: &str = "determined";
 /// `lines: null` quando o modelo falha: o jogo segue e a tela diz que as falas estão indisponíveis.
 struct MiniGameLinesHandler {
     config: Arc<ConfigStore>,
+    memory: Arc<SessionMemory>,
 }
 
 #[async_trait]
@@ -33,6 +35,7 @@ impl RpcHandler for MiniGameLinesHandler {
             variant: text("variant"),
             user_score: score("user"),
             mika_score: score("mika"),
+            rivalry: super::minigame_history::for_prompt(self.memory.db(), text("game")),
         };
         let generator = LiveCommentGenerator::new(Arc::clone(&self.config));
         Ok(json!({ "lines": generate_minigame_lines(&self.config, &generator, &request).await }))
@@ -78,8 +81,8 @@ impl RpcHandler for MiniGameSay {
     }
 }
 
-pub(super) fn register(config: Arc<ConfigStore>) {
-    registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config }));
+pub(super) fn register(config: Arc<ConfigStore>, memory: Arc<SessionMemory>) {
+    registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config, memory }));
     registry().register(PLUGIN_ID, "mini-game:say", Arc::new(MiniGameSay::default()));
 }
 

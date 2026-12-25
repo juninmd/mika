@@ -9,6 +9,7 @@ import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
 import { readIframeMessage } from './mini-game-iframe'
 import type { MiniGameId } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
+import { MiniGameRivalry, useMiniGameRivalry } from './mini-game-rivalry'
 import { readRootThemeVar, withGameTheme } from './mini-game-theme'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
@@ -87,6 +88,7 @@ export function MiniGamesWidget() {
   const [loadedGame, setLoadedGame] = useState<LoadedGame>(EMPTY_GAME)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { rpc, rivalry } = useMiniGameRivalry(api.rpc, activeGame)
   const requestIdRef = useRef(0)
   const loadingRef = useRef(false)
 
@@ -175,6 +177,8 @@ export function MiniGamesWidget() {
           ))}
         </div>
 
+        {!loading && <MiniGameRivalry rivalry={rivalry} />}
+
         {loading && (
           <p className="animate-pulse text-xs text-text-muted" role="status">
             {t('settings.gamerCompanion.widget.miniGames.loading')}
@@ -188,13 +192,13 @@ export function MiniGamesWidget() {
         )}
 
         {activeGame === 'truco' && loadedGame.trucoState && !loading && (
-          <TrucoBoard initialState={loadedGame.trucoState} rpc={api.rpc} />
+          <TrucoBoard initialState={loadedGame.trucoState} rpc={rpc} />
         )}
 
-        {activeGame === 'checkers' && !loading && <CheckersBoard rpc={api.rpc} />}
+        {activeGame === 'checkers' && !loading && <CheckersBoard rpc={rpc} />}
 
         {loadedGame.html && activeGame && !loading && (
-          <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} rpc={api.rpc} />
+          <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} rpc={rpc} />
         )}
 
         {!activeGame && !loading && !error && (

@@ -3380,6 +3380,10 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Выбери игру выше, чтобы сыграть с Mika. Она будет комментировать ходы, пока ты играешь.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Шашки',
+  'settings.gamerCompanion.widget.miniGames.rivalry': 'Общий счёт: вы {{user}} x {{mika}} Mika',
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': 'ничьих: {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': 'вы выиграли последние {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': 'Mika выиграла последние {{count}}',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'Камень-ножницы-бумага',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': 'Крестики-нолики',

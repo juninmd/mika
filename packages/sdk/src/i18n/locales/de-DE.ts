@@ -3401,6 +3401,10 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Wähle oben ein Spiel, um mit Mika zu spielen. Sie kommentiert die Züge, während du spielst.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Dame',
+  'settings.gamerCompanion.widget.miniGames.rivalry': 'Gesamtstand: du {{user}} x {{mika}} Mika',
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': 'Unentschieden: {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': 'du hast die letzten {{count}} gewonnen',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': 'Mika hat die letzten {{count}} gewonnen',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'Schere, Stein, Papier',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': 'Tic-Tac-Toe',

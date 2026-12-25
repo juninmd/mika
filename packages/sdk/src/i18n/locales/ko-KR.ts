@@ -3254,6 +3254,10 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.widget.miniGames.emptyState':
     '위에서 게임을 골라 Mika와 같이 해 보세요. 하는 동안 Mika가 수에 대해 코멘트해 줄 거예요.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': '체커',
+  'settings.gamerCompanion.widget.miniGames.rivalry': '통산 전적: 나 {{user}} x {{mika}} Mika',
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': '무승부: {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': '내가 {{count}}연승 중',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': 'Mika가 {{count}}연승 중',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': '가위바위보',
   'settings.gamerCompanion.widget.miniGames.game.pong': '퐁',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': '틱택토',

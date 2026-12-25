@@ -3273,6 +3273,10 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.widget.miniGames.emptyState':
     '上のゲームを選んでMikaと遊びましょう。プレイ中にコメントしてくれます。',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'チェッカー',
+  'settings.gamerCompanion.widget.miniGames.rivalry': '通算成績：あなた {{user}} x {{mika}} Mika',
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': '引き分け：{{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': 'あなたが{{count}}連勝中',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': 'Mikaが{{count}}連勝中',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'じゃんけん',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': '三目並べ',

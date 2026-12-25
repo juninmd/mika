@@ -3336,6 +3336,10 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Escolha um jogo acima para jogar com a Mika. Ela comenta as jogadas enquanto vocês jogam.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Damas',
+  'settings.gamerCompanion.widget.miniGames.rivalry': 'Placar geral: você {{user}} x {{mika}} Mika',
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': 'empates: {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': 'você venceu as últimas {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': 'a Mika venceu as últimas {{count}}',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'Pedra-Papel-Tesoura',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': 'Jogo da Velha',
