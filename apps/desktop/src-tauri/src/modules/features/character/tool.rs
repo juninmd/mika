@@ -47,7 +47,7 @@ fn tool_definition() -> ToolDefinition {
             "type": "object",
             "properties": {
                 "action": { "type": "string", "enum": ["expression", "inspect_model", "speak", "affinity_delta"] },
-                "expression": { "type": "string", "enum": EXPRESSIONS, "description": "Faces, poses (sitting, reading), gestures (wave, bow, clap, facepalm…), dances (floss, orange-justice, six-seven, groove, dab, robot, disco, air-guitar) and stunts (senbonzakura = sword petal storm, throw-tomato)." },
+                "expression": { "type": "string", "enum": EXPRESSIONS, "description": "Faces, poses (sitting, reading), gestures (wave, bow, clap, facepalm…), dances (floss, orange-justice, six-seven, groove, dab, robot, disco, air-guitar) stunts that hit the user's screen (throw-tomato, snowball, pie, water-balloon, paint-splash, glass-punch, energy-blast, fireball, card-throw, blow-kiss), party (confetti-cannon, open-gift, balloons, toast, offer-rose…), magic (lightning-call, crystal-ball, juggle, level-up, sing…) and senbonzakura = sword petal storm." },
                 "durationMs": { "type": "number", "minimum": 500, "maximum": 30000, "description": "action=expression: ms before returning to neutral." },
                 "text": { "type": "string", "minLength": 1, "maxLength": 500 },
                 "delta": { "type": "number", "minimum": -20, "maximum": 20 },

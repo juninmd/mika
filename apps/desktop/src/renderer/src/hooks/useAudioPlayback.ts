@@ -8,6 +8,7 @@ import { decodeBase64Audio, normalizeBase64 } from './audio-playback-codec'
 import { applyOutputDevice, getConfiguredOutputDeviceId } from './audio-playback-device'
 import { runPlayback } from './audio-playback-engine'
 import type { PlaybackRefs, QueuedAudio } from './audio-playback-types'
+import type { SpeechDelivery } from './shout-effect'
 import { useBargeInVad } from './useBargeInVad'
 
 const LIP_SYNC_LEAD_SEC = 0.05
@@ -101,6 +102,7 @@ export function useAudioPlayback(
       mimeType = 'audio/mpeg',
       words?: WordBoundary[],
       preDecoded?: Promise<AudioBuffer | null>,
+      delivery?: SpeechDelivery,
     ): Promise<void> => {
       const { ctx } = getCtx()
       const lipSync = getLipSync()
@@ -135,6 +137,7 @@ export function useAudioPlayback(
           ttsVolumeRef,
           resetPlaybackState,
           playbackRefs,
+          delivery,
         )
       } catch (err) {
         if (playbackTokenRef.current !== token) return
@@ -155,7 +158,7 @@ export function useAudioPlayback(
         const item = audioQueueRef.current.shift()
         if (item) {
           try {
-            await play(item.audio, item.mimeType, item.words, item.decoded)
+            await play(item.audio, item.mimeType, item.words, item.decoded, item.delivery)
           } catch (playbackErr) {
             rendererLog.warn('[AudioPlayback] Queued item playback failed, continuing queue:', playbackErr)
             resetPlaybackState()
@@ -168,8 +171,8 @@ export function useAudioPlayback(
   }, [play, resetPlaybackState])
 
   const enqueue = useCallback(
-    (audio: string, mimeType = 'audio/mpeg', words?: WordBoundary[]) => {
-      const item: QueuedAudio = { audio, mimeType, words }
+    (audio: string, mimeType = 'audio/mpeg', words?: WordBoundary[], delivery?: SpeechDelivery) => {
+      const item: QueuedAudio = { audio, mimeType, words, delivery }
       if (admitToTtsQueue(audioQueueRef.current, item) === 'dropped') {
         rendererLog.warn('[AudioPlayback] TTS queue full, dropping newest chunk', {
           pending: audioQueueRef.current.length,
