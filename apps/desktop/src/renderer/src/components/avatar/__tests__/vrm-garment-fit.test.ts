@@ -139,6 +139,20 @@ function joined(pieces: Piece[]): [THREE.Vector3[], number[]] {
   return [pieces.flatMap(restPoints), pieces.flatMap((piece, k) => piece.indices.map((i) => i + first[k]))]
 }
 
+/** Directions, in half degrees around the spine, where a level look outwards meets no cloth. */
+function slitsAround(pieces: Piece[], heights: number[], [from, to]: [number, number]): string[] {
+  const cloth = pieces.flatMap((piece) => trianglesOf(restPoints(piece), piece.indices))
+  const hit = new THREE.Vector3()
+  return heights.flatMap((y) => {
+    const level = cloth.filter(({ a, b, c }) => Math.min(a.y, b.y, c.y) <= y && Math.max(a.y, b.y, c.y) >= y)
+    return Array.from({ length: (to - from) * 2 }, (_, i) => from + i / 2).flatMap((degrees) => {
+      const angle = THREE.MathUtils.degToRad(degrees)
+      const look = new THREE.Ray(new THREE.Vector3(0, y, 0), new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)))
+      return level.some(({ a, b, c }) => look.intersectTriangle(a, b, c, false, hit)) ? [] : [`${y} m, ${degrees}°`]
+    })
+  })
+}
+
 function gapBetween(pieces: Piece[], surface: Piece[]): number {
   const triangles = surface.flatMap((piece) => trianglesOf(restPoints(piece), piece.indices))
   const nearest = new THREE.Vector3()
@@ -172,6 +186,15 @@ describe('clothes follow the body', () => {
       const hem = Math.max(...sock.flatMap((piece) => piece.indices.map((i) => piece.positions[i * 3 + 1])))
       expect(edges.filter((edge) => edge.every(({ y }) => y > 0.1 && y < hem - 0.002))).toEqual([])
     }
+  })
+
+  // Cut and never sewn, the shirt and the jacket had slits that the ink contour filled with black lines.
+  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the shirt and the back of the jacket have no slits', (file) => {
+    const model = openModel(file)
+    const shirt = model.pieces(/^Renewal_FittedShirt$/)
+    expect(slitsAround(shirt, [1.06, 1.11], [0, 360])).toEqual([])
+    expect(slitsAround(shirt, [1.18, 1.2], [60, 120])).toEqual([])
+    expect(slitsAround(model.pieces(/^Renewal_CroppedJacket$/), [1.18, 1.21, 1.25], [230, 310])).toEqual([])
   })
 
   // Standing on one leg, the hem dropped a centimetre from one pleat to the next at the front.
