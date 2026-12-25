@@ -9,7 +9,7 @@ import { addDress, torsoWeights } from './haru-dress.mjs'
 import { animeFacePng, animeMouthPng } from './haru-face.mjs'
 import { foldColor } from './haru-folds.mjs'
 import { torsoSection } from './haru-garments.mjs'
-import { haruStylePoint } from './haru-hair.mjs'
+import { broadenStrand, haruStylePoint } from './haru-hair.mjs'
 import { legShell } from './haru-legwear.mjs'
 import {
   angelRingColor,
@@ -249,7 +249,9 @@ function add(name, geometry, mat, bone, influence = bone === 'chest' ? chestWeig
 // Chanel a partir das mechas VRoid: pontas afiladas e textura originais, dobradas até o queixo.
 const hairPrimitive = gltf.meshes[2].primitives[0]
 {
-  warpInPlace(haruStylePoint, data(hairPrimitive.attributes.POSITION), data(hairPrimitive.attributes.NORMAL))
+  const styled = [data(hairPrimitive.attributes.POSITION), data(hairPrimitive.attributes.NORMAL)]
+  warpInPlace(haruStylePoint, ...styled)
+  warpInPlace(broadenStrand, ...styled)
   // As molas do cabelo longo ficariam penduradas sem vértice nenhum.
   const physics = gltf.extensions.VRMC_springBone
   physics.springs = physics.springs.filter((spring) => spring.name !== 'Hair')
