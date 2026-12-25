@@ -22,8 +22,8 @@ use super::minigame_tictactoe::tictactoe_html;
 use super::truco_round::start_truco_round;
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
-/// Os 4 `MiniGameId` válidos — mesma lista de `tools/play-minigame.ts::MiniGameId`.
-pub(super) const KNOWN_GAME_IDS: [&str; 4] = ["jokenpo", "tictactoe", "pong", "truco"];
+/// Os `MiniGameId` válidos — mesma lista de `mini-games.widget.tsx`.
+pub(super) const KNOWN_GAME_IDS: [&str; 5] = ["jokenpo", "tictactoe", "pong", "truco", "checkers"];
 
 /// Porte de `miniGameQueue` — fila de minijogo pedido pela TOOL (LLM), lida pela RPC
 /// `mini-game:requested`. Um só por processo, como `crate::modules::tools::registry()`.
@@ -55,6 +55,8 @@ pub(super) fn build_payload_data(game: &str) -> Option<Value> {
                 "message": "Truco game JSON initialized with dealt cards.",
             })
         }
+        // O tabuleiro inicial é sempre o mesmo e as regras moram no renderer (`checkers-engine.ts`).
+        "checkers" => json!({ "game": "checkers", "kind": "json", "message": "Checkers board ready." }),
         _ => return None,
     })
 }
@@ -62,11 +64,11 @@ pub(super) fn build_payload_data(game: &str) -> Option<Value> {
 pub fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "play_minigame".into(),
-        description: Some("Open a playable mini game against Mika (jokenpo = rock-paper-scissors, pong, tic-tac-toe, truco). Use when the user wants to play something with you right now.".into()),
+        description: Some("Open a playable mini game against Mika (jokenpo = rock-paper-scissors, pong, tic-tac-toe, truco, checkers = damas). Use when the user wants to play something with you right now.".into()),
         input_schema: json!({
             "type": "object",
             "properties": {
-                "game": { "type": "string", "enum": ["jokenpo", "pong", "tictactoe", "truco"] },
+                "game": { "type": "string", "enum": ["jokenpo", "pong", "tictactoe", "truco", "checkers"] },
             },
             "required": ["game"],
         }),
