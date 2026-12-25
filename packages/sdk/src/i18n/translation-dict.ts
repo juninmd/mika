@@ -2010,6 +2010,10 @@ export type TranslationDict = {
   'settings.openrouter.panel.filterFree': string
   'settings.openrouter.panel.filterTools': string
   'settings.openrouter.panel.filterVision': string
+  'settings.openrouter.panel.filterReasoning': string
+  'settings.openrouter.panel.reasoning': string
+  'settings.openrouter.panel.alwaysReasons': string
+  'settings.openrouter.panel.alwaysReasonsHint': string
   'settings.openrouter.panel.filterDecision': string
   'settings.openrouter.panel.inheritedModel': string
   'settings.openrouter.panel.useInheritedModel': string

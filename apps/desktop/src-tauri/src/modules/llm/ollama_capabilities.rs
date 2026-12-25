@@ -74,6 +74,7 @@ async fn fetch(url: &str, api_key: &str, model_name: &str) -> Value {
         "capabilities": capabilities,
         "supportsTools": has("tools"),
         "supportsVision": has("vision"),
+        "supportsReasoning": has("thinking"),
         "contextWindow": super::model_profile::ollama_context_window(&body),
     })
 }

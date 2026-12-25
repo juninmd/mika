@@ -2142,6 +2142,10 @@ export const jaJP: TranslationDict = {
   'settings.openrouter.panel.filterFree': '無料',
   'settings.openrouter.panel.filterTools': 'ツール',
   'settings.openrouter.panel.filterVision': 'ビジョン',
+  'settings.openrouter.panel.filterReasoning': '推論',
+  'settings.openrouter.panel.reasoning': '推論',
+  'settings.openrouter.panel.alwaysReasons': '常に推論',
+  'settings.openrouter.panel.alwaysReasonsHint': '毎回の回答前に推論し、オフにできません。時間とコストが増えます。',
   'settings.openrouter.panel.filterDecision': '判定モデルのみ',
   'settings.openrouter.panel.inheritedModel':
     'LLM タブの設定を使用中です。ここだけ別のモデルにするには上で選んでください。',

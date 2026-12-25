@@ -2226,6 +2226,11 @@ export const deDE: TranslationDict = {
   'settings.openrouter.panel.filterFree': 'Kostenlos',
   'settings.openrouter.panel.filterTools': 'Tools',
   'settings.openrouter.panel.filterVision': 'Vision',
+  'settings.openrouter.panel.filterReasoning': 'Reasoning',
+  'settings.openrouter.panel.reasoning': 'Reasoning',
+  'settings.openrouter.panel.alwaysReasons': 'denkt immer nach',
+  'settings.openrouter.panel.alwaysReasonsHint':
+    'Denkt vor jeder Antwort nach und lässt sich nicht abschalten: langsamer und teurer.',
   'settings.openrouter.panel.filterDecision': 'Nur Entscheidung',
   'settings.openrouter.panel.inheritedModel':
     'Kommt aus dem LLM-Tab. Wähle oben ein Modell, um nur hier ein anderes zu nutzen.',

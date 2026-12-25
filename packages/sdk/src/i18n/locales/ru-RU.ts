@@ -2208,6 +2208,10 @@ export const ruRU: TranslationDict = {
   'settings.openrouter.panel.filterFree': 'Бесплатные',
   'settings.openrouter.panel.filterTools': 'Инструменты',
   'settings.openrouter.panel.filterVision': 'Зрение',
+  'settings.openrouter.panel.filterReasoning': 'Рассуждение',
+  'settings.openrouter.panel.reasoning': 'рассуждение',
+  'settings.openrouter.panel.alwaysReasons': 'всегда рассуждает',
+  'settings.openrouter.panel.alwaysReasonsHint': 'Рассуждает перед каждым ответом, отключить нельзя: дольше и дороже.',
   'settings.openrouter.panel.filterDecision': 'Только решающие',
   'settings.openrouter.panel.inheritedModel':
     'Берётся с вкладки LLM. Выберите модель выше, чтобы использовать другую только здесь.',

@@ -2207,6 +2207,11 @@ export const itIT: TranslationDict = {
   'settings.openrouter.panel.filterFree': 'Gratuiti',
   'settings.openrouter.panel.filterTools': 'Strumenti',
   'settings.openrouter.panel.filterVision': 'Visione',
+  'settings.openrouter.panel.filterReasoning': 'Ragionamento',
+  'settings.openrouter.panel.reasoning': 'ragionamento',
+  'settings.openrouter.panel.alwaysReasons': 'ragiona sempre',
+  'settings.openrouter.panel.alwaysReasonsHint':
+    'Ragiona prima di ogni risposta e non si può disattivare: più lento e più costoso.',
   'settings.openrouter.panel.filterDecision': 'Solo decisione',
   'settings.openrouter.panel.inheritedModel':
     'Viene dalla scheda LLM. Scegli un modello sopra per usarne un altro solo qui.',

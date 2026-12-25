@@ -2186,6 +2186,11 @@ export const ptBR: TranslationDict = {
   'settings.openrouter.panel.filterFree': 'Gratuitos',
   'settings.openrouter.panel.filterTools': 'Ferramentas',
   'settings.openrouter.panel.filterVision': 'Visão',
+  'settings.openrouter.panel.filterReasoning': 'Raciocínio',
+  'settings.openrouter.panel.reasoning': 'raciocínio',
+  'settings.openrouter.panel.alwaysReasons': 'sempre raciocina',
+  'settings.openrouter.panel.alwaysReasonsHint':
+    'Raciocina antes de toda resposta e não dá para desligar: demora mais e gasta mais.',
   'settings.openrouter.panel.filterDecision': 'Só decisão',
   'settings.openrouter.panel.inheritedModel': 'Vem da aba LLM. Escolha um modelo acima para usar outro só aqui.',
   'settings.openrouter.panel.useInheritedModel': 'Voltar ao modelo da aba LLM',
