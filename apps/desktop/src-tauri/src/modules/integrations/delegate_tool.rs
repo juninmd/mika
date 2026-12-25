@@ -45,7 +45,7 @@ Optional timeoutSeconds (30-1800) raises the deadline for builds/tests/PRs. \
 Optional agent/model/mode/preset select the harness/model. \
 The user approves every call and every permission request the harness asks for.";
 
-const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, recently used repositories, and the delegated tasks still running or just finished (with their reports). \
+const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, recently used repositories, and the delegated tasks still running (with their latest step, plan and whether they wait for the user's permission) or just finished (with their reports). \
 Call this to answer how a delegated task is going or what it did, and before delegate_code when the user doesn't specify the exact agent id or absolute repository path.";
 const STARTED: &str = "The agent is now working in the background. Tell the user it started, never that it is done, and keep the conversation going. You will be asked to announce the result when it finishes.";
 
@@ -171,6 +171,7 @@ fn task_view(task: &BackgroundTask) -> Value {
         "mode": task.meta.mode,
         "cwd": task.meta.cwd,
         "status": task.meta.status,
+        "progress": task.is_running().then(|| labeled_report(&task.meta.agent_id, &task.progress.describe())),
         "elapsedSeconds": task.meta.elapsed_seconds(),
         "report": report.map(|report| labeled_report(&task.meta.agent_id, report)),
         "error": error.map(|error| labeled_report(&task.meta.agent_id, error)),

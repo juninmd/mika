@@ -198,6 +198,13 @@ function codeAgentReplyFor(all: string): string | null {
   return report ? `Voltei com notícia do código! ${report.includes('Corrigi o teste') ? 'O teste foi corrigido.' : 'Não deu certo.'}` : null
 }
 
+/** "How is it going?": the reply repeats the step that `list_code_agents` reported. */
+function progressReplyFor(body: Record<string, unknown>): string | null {
+  const last = Array.isArray(body.messages) ? body.messages.at(-1) : undefined
+  const step = (last as { role?: string } | undefined)?.role === 'tool' && /latest step: ([^"\\;\n]+)/.exec(JSON.stringify(last))?.[1]
+  return step ? `Ainda tá trabalhando! Agora ele está em: ${step}.` : null
+}
+
 function collectPrompt(body: Record<string, unknown>): { all: string; turn: string } {
   const messages = Array.isArray(body.messages) ? body.messages : []
   const system = typeof body.system === 'string' ? body.system : ''
@@ -261,6 +268,11 @@ function toolCallFor(
   // "Stop the agent" (`delegate-code-stop.spec.ts`).
   if (asked.includes('HOMOLOGA_PARAR_AGENTE') && available.has('stop_code_agent')) {
     return (chat.at(-1) as { role?: string } | undefined)?.role === 'tool' ? null : { name: 'stop_code_agent', args: {} }
+  }
+
+  // "How is it going?" (`delegate-code-progress.spec.ts`).
+  if (asked.includes('HOMOLOGA_ANDAMENTO') && available.has('list_code_agents')) {
+    return (chat.at(-1) as { role?: string } | undefined)?.role === 'tool' ? null : { name: 'list_code_agents', args: {} }
   }
 
   // Coordinator hands two tasks to subagents (`llm-roles.spec.ts`); `_FUNDO` asks for background mode.
@@ -567,7 +579,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? progressReplyFor(body) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(
