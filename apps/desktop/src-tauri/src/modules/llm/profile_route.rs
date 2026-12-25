@@ -7,7 +7,7 @@
 use serde_json::{json, Value};
 
 use super::model_profile::ModelProfile;
-use crate::modules::brain::provider_params::thinking_budget_cap;
+use crate::modules::brain::provider_params::{takes_thinking_budget, thinking_budget_cap};
 
 const PROVIDERS: &[&str] = &["google", "openrouter", "ollama", "openaiCompatible", "unsloth"];
 const MAX_MODEL_ID_LEN: usize = 256;
@@ -32,7 +32,7 @@ pub fn to_response(model: &str, profile: &ModelProfile) -> Value {
         "maxOutputTokens": profile.max_output_tokens,
         "reasoning": profile.reasoning,
         "topP": profile.top_p,
-        "thinkingBudget": profile.reasoning_control.as_ref().map(|control| control.budget),
+        "thinkingBudget": takes_thinking_budget(model, profile),
         "thinkingBudgetMax": (cap != u64::MAX).then_some(cap),
     })
 }
@@ -66,5 +66,14 @@ mod tests {
         let unknown = to_response("qwen3:8b", &ModelProfile::default());
         assert!(unknown["imageInput"].is_null(), "silêncio do provedor não pode virar aviso de modelo sem visão");
         assert!(unknown["contextWindow"].is_null() && unknown["reasoning"].is_null() && unknown["thinkingBudgetMax"].is_null());
+    }
+
+    /// Defeito: o slider aparecia no Gemini 3+, mas o turno nunca manda orçamento a ele (só `thinkingLevel`).
+    /// No 2.5 o orçamento vai no corpo, então a tela não pode escondê-lo.
+    #[test]
+    fn the_budget_control_is_denied_exactly_where_the_turn_ignores_it() {
+        let gemini = ModelProfile { max_output_tokens: Some(65_536), reasoning: Some(true), top_p: Some(true), ..Default::default() };
+        assert_eq!(to_response("gemini-3.8-flash", &gemini)["thinkingBudget"], json!(false));
+        assert_ne!(to_response("gemini-2.5-flash", &gemini)["thinkingBudget"], json!(false));
     }
 }
