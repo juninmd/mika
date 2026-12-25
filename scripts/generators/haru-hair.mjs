@@ -26,5 +26,7 @@ export function haruStylePoint([x, y, z]) {
   const cz = STYLE.center + (z - STYLE.center) * hug
   // Mechas laterais encostam no rosto em vez de abrir como leque.
   const lock = front * (1 - fringe) * smooth(depth, 0, 0.8)
-  return [cx * (1 - lock * 0.06), ny, cz + lock * 0.004]
+  // Past the collar they come forward and lie on the cardigan; straight down, their tips sank into the knit.
+  const drape = 0.05 * smooth(depth, 0.6, 1)
+  return [cx * (1 - lock * 0.06), ny, cz + lock * (0.004 + drape)]
 }
