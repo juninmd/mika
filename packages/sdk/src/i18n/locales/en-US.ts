@@ -4272,6 +4272,8 @@ export const enUS: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} steps',
   'settings.acp.timeline.steps.one': '{{count}} step',
   'settings.acp.timeline.working': 'Working for {{time}}',
+  'settings.acp.composer.commands': 'Agent commands',
+  'settings.acp.composer.commandsHint': '/ shows commands',
   'settings.acp.composer.hint': 'Enter sends · Shift+Enter new line',
   'settings.acp.composer.inactiveHint': 'Resume the session to send prompts.',
   'settings.acp.composer.label': 'Prompt',

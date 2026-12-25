@@ -4287,6 +4287,8 @@ export const ptBR: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} passos',
   'settings.acp.timeline.steps.one': '{{count}} passo',
   'settings.acp.timeline.working': 'Trabalhando há {{time}}',
+  'settings.acp.composer.commands': 'Comandos do agente',
+  'settings.acp.composer.commandsHint': '/ mostra os comandos',
   'settings.acp.composer.hint': 'Enter envia · Shift+Enter nova linha',
   'settings.acp.composer.inactiveHint': 'Retome a sessão para enviar prompts.',
   'settings.acp.composer.label': 'Prompt',

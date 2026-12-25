@@ -4208,6 +4208,8 @@ export const jaJP: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '最新へ移動',
   'settings.acp.timeline.steps': '{{count}} ステップ',
   'settings.acp.timeline.working': '作業中 {{time}}',
+  'settings.acp.composer.commands': 'エージェントのコマンド',
+  'settings.acp.composer.commandsHint': '/ でコマンドを表示',
   'settings.acp.composer.hint': 'Enterで送信・Shift+Enterで改行',
   'settings.acp.composer.inactiveHint': 'プロンプトを送るにはセッションを再開してください。',
   'settings.acp.composer.label': 'プロンプト',

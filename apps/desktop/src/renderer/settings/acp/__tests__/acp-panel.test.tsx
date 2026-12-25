@@ -340,6 +340,43 @@ describe('Coding Agents (ACP) screen', () => {
     expect(within(panel).getByText('+ new')).toBeTruthy()
   })
 
+  it('completes a command the agent announced, then sends it with its arguments', async () => {
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const box = screen.getByLabelText('Prompt')
+    fireEvent.change(box, { target: { value: '/' } })
+    expect(screen.queryByRole('listbox')).toBeNull()
+
+    const availableCommands = [
+      { name: 'compact', description: 'Summarize the conversation' },
+      { name: 'review', description: 'Review a pull request', input: { hint: '[pr]' } },
+    ]
+    act(() =>
+      useAcpStore.getState().applySessionUpdate({
+        kind: 'available_commands_update',
+        update: { sessionUpdate: 'available_commands_update', availableCommands },
+        sessionId: 's1',
+        timestamp: 1,
+      }),
+    )
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect((box as HTMLTextAreaElement).value).toBe('/review ')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+
+    fireEvent.change(box, { target: { value: '/review 12' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/review 12' }))
+
+    // Nothing left to complete: Enter goes straight to the agent.
+    fireEvent.change(box, { target: { value: '/compact' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
+  })
+
   // The backend auto-answers a pending permission as cancelled when its session is cancelled; the
   // dialog stayed open and its buttons answered a request that no longer existed.
   it('drops the pending permission of a session that is cancelled', async () => {

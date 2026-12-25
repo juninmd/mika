@@ -4374,6 +4374,8 @@ export const frFR: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} étapes',
   'settings.acp.timeline.steps.one': '{{count}} étape',
   'settings.acp.timeline.working': 'Au travail depuis {{time}}',
+  'settings.acp.composer.commands': 'Commandes de l’agent',
+  'settings.acp.composer.commandsHint': '/ affiche les commandes',
   'settings.acp.composer.hint': 'Entrée envoie · Maj+Entrée nouvelle ligne',
   'settings.acp.composer.inactiveHint': 'Reprenez la session pour envoyer des instructions.',
   'settings.acp.composer.label': 'Instruction',

@@ -4321,6 +4321,8 @@ export const itIT: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} passaggi',
   'settings.acp.timeline.steps.one': '{{count}} passaggio',
   'settings.acp.timeline.working': 'Al lavoro da {{time}}',
+  'settings.acp.composer.commands': 'Comandi dell’agente',
+  'settings.acp.composer.commandsHint': '/ mostra i comandi',
   'settings.acp.composer.hint': 'Invio invia · Maiusc+Invio nuova riga',
   'settings.acp.composer.inactiveHint': 'Riprendi la sessione per inviare richieste.',
   'settings.acp.composer.label': 'Richiesta',

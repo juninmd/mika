@@ -4366,6 +4366,8 @@ export const deDE: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} Schritte',
   'settings.acp.timeline.steps.one': '{{count}} Schritt',
   'settings.acp.timeline.working': 'Arbeitet seit {{time}}',
+  'settings.acp.composer.commands': 'Befehle des Agenten',
+  'settings.acp.composer.commandsHint': '/ zeigt die Befehle',
   'settings.acp.composer.hint': 'Enter sendet · Umschalt+Enter neue Zeile',
   'settings.acp.composer.inactiveHint': 'Setzen Sie die Sitzung fort, um Eingaben zu senden.',
   'settings.acp.composer.label': 'Eingabe',

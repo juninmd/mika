@@ -4330,6 +4330,8 @@ export const esES: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} pasos',
   'settings.acp.timeline.steps.one': '{{count}} paso',
   'settings.acp.timeline.working': 'Trabajando desde hace {{time}}',
+  'settings.acp.composer.commands': 'Comandos del agente',
+  'settings.acp.composer.commandsHint': '/ muestra los comandos',
   'settings.acp.composer.hint': 'Intro envía · Shift+Intro nueva línea',
   'settings.acp.composer.inactiveHint': 'Reanuda la sesión para enviar indicaciones.',
   'settings.acp.composer.label': 'Indicación',

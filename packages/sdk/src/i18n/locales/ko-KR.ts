@@ -4187,6 +4187,8 @@ export const koKR: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '맨 아래로 이동',
   'settings.acp.timeline.steps': '{{count}}단계',
   'settings.acp.timeline.working': '{{time}}째 작업 중',
+  'settings.acp.composer.commands': '에이전트 명령',
+  'settings.acp.composer.commandsHint': '/ 로 명령 표시',
   'settings.acp.composer.hint': 'Enter 전송 · Shift+Enter 줄바꿈',
   'settings.acp.composer.inactiveHint': '세션을 재개하면 프롬프트를 보낼 수 있습니다.',
   'settings.acp.composer.label': '프롬프트',

@@ -1,5 +1,6 @@
 import type { AcpPermissionRequestPayload, AcpSessionMetadata, AcpSessionUpdatePayload } from '@mika/sdk/contracts'
 import { create } from 'zustand'
+import { type AcpAgentCommand, commandsAfterEvent } from '../lib/acp-agent-commands'
 import {
   type AcpTimelineEntry,
   applyAcpTimelineUpdate,
@@ -14,6 +15,8 @@ type AcpStoreState = {
   sessions: AcpSessionMetadata[]
   activeSessionId: string | null
   timelines: Record<string, AcpTimelineEntry[]>
+  /** `/` commands each session's agent announced. */
+  commands: Record<string, AcpAgentCommand[]>
   pendingPermissions: AcpPermissionRequestPayload[]
   setSessions: (sessions: AcpSessionMetadata[]) => void
   upsertSession: (meta: AcpSessionMetadata, select?: boolean) => void
@@ -28,10 +31,11 @@ type AcpStoreState = {
   reset: () => void
 }
 
-const EMPTY: Pick<AcpStoreState, 'sessions' | 'activeSessionId' | 'timelines' | 'pendingPermissions'> = {
+const EMPTY: Pick<AcpStoreState, 'sessions' | 'activeSessionId' | 'timelines' | 'commands' | 'pendingPermissions'> = {
   sessions: [],
   activeSessionId: null,
   timelines: {},
+  commands: {},
   pendingPermissions: [],
 }
 
@@ -67,6 +71,7 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
     })),
   applySessionUpdate: (payload) =>
     set((state) => {
+      const commands = commandsAfterEvent(state.commands, payload)
       const sessions = state.sessions.map((session) => {
         if (session.id !== payload.sessionId) return session
         return mergeSessionMetadata(session, payload) ?? session
@@ -88,9 +93,9 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           status: payload.kind === 'status' ? (payload.status ?? 'ready') : (previous?.status ?? 'ready'),
           updatedAt: payload.timestamp,
         }
-        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines }
+        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines, commands }
       }
-      return { sessions, timelines }
+      return { sessions, timelines, commands }
     }),
   enqueuePermission: (request) =>
     set((state) => ({

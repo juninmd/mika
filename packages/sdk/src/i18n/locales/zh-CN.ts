@@ -4028,6 +4028,8 @@ export const zhCN: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '跳到最新',
   'settings.acp.timeline.steps': '{{count}} 个步骤',
   'settings.acp.timeline.working': '已工作 {{time}}',
+  'settings.acp.composer.commands': '代理命令',
+  'settings.acp.composer.commandsHint': '/ 显示命令',
   'settings.acp.composer.hint': 'Enter 发送 · Shift+Enter 换行',
   'settings.acp.composer.inactiveHint': '恢复会话后再发送提示。',
   'settings.acp.composer.label': '提示',

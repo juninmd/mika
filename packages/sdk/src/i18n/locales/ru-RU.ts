@@ -4344,6 +4344,8 @@ export const ruRU: TranslationDict = {
   'settings.acp.timeline.steps.few': '{{count}} шага',
   'settings.acp.timeline.steps.many': '{{count}} шагов',
   'settings.acp.timeline.working': 'В работе {{time}}',
+  'settings.acp.composer.commands': 'Команды агента',
+  'settings.acp.composer.commandsHint': '/ показывает команды',
   'settings.acp.composer.hint': 'Enter — отправить · Shift+Enter — новая строка',
   'settings.acp.composer.inactiveHint': 'Возобновите сеанс, чтобы отправить запрос.',
   'settings.acp.composer.label': 'Запрос',
