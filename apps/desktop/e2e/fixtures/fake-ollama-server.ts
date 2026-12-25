@@ -245,10 +245,10 @@ function toolCallFor(
 
   // A coding task for the ACP agent (`puppet-ideas.spec.ts`, `delegate-code-parallel.spec.ts`); the
   // folder rides in the message. Before `HOMOLOGA_DELEGAR`, which this marker contains. Only the last
-  // user message counts: the marker stays in the history and a chat turn after it must not delegate again.
+  // user message counts, from its start (the app appends context with earlier turns): the marker stays in the history and a chat turn after it must not delegate again.
   const chat = Array.isArray(body.messages) ? body.messages : []
   const asked = textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
-  const code = /HOMOLOGA_DELEGAR_CODIGO (\S+)/.exec(asked)
+  const code = /^\s*HOMOLOGA_DELEGAR_CODIGO (\S+)/.exec(asked)
   if (code && available.has('delegate_code')) {
     if ((chat.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
     return { name: 'delegate_code', args: { task: 'rode os testes', cwd: code[1] } }
