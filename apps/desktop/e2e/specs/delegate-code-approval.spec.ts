@@ -1,5 +1,6 @@
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { agentStatuses, sendChat, setUpCodeAgent } from '../fixtures/code-agent'
+import { expectFullyShown } from '../fixtures/settled'
 import { expect, test } from '../fixtures/tauri-app'
 
 // The card asked to run "delegate_code" and hid the task and the folder behind "technical details".
@@ -14,6 +15,8 @@ test('the approval shows the task and the folder the agent will get', async ({ a
   await expect(card.getByText('rode os testes', { exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(card.getByText(cwd, { exact: true })).toBeVisible()
   await expect(card).not.toContainText('delegate_code')
+  for (const name of ['Negar', 'Permitir']) await expectFullyShown(card.getByRole('button', { name, exact: true }))
+  await expectFullyShown(card.getByRole('timer'))
   await card.screenshot({ path: artifactPath('delegate-code-approval.png') })
 
   await card.getByRole('button', { name: 'Negar', exact: true }).click()
