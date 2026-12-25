@@ -105,6 +105,8 @@ impl BackgroundTasks {
         if let Some(task) = self.lock().iter_mut().find(|task| task.meta.id == id) {
             let resumable = opened.initialize.load_session || opened.initialize.resume_session;
             task.meta.acp_session_id = opened.acp_session_id.to_string();
+            task.meta.model = opened.model.clone();
+            task.meta.mode = opened.mode.clone();
             apply_caps_to_metadata(&mut task.meta, opened.capabilities, opened.initialize.agent_capabilities.clone(), resumable);
         }
     }
