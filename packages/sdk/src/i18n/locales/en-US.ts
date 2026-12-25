@@ -1535,6 +1535,8 @@ export const enUS: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'no signal',
   'settings.vision.monitor.historyTitle': 'History',
+  'settings.vision.monitor.showAll': 'Show all',
+  'settings.vision.monitor.showLess': 'Show less',
   'settings.vision.monitor.empty': 'No screen signal received yet.',
   'settings.vision.monitor.refresh': 'Refresh now',
   'settings.vision.monitor.refreshing': 'Looking at the screen…',

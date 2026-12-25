@@ -1509,6 +1509,8 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': 'ミーム',
   'settings.vision.monitor.signal.meme.none': '信号なし',
   'settings.vision.monitor.historyTitle': '履歴',
+  'settings.vision.monitor.showAll': 'すべて表示',
+  'settings.vision.monitor.showLess': '折りたたむ',
   'settings.vision.monitor.empty': 'まだ画面の信号を受信していません。',
   'settings.vision.monitor.refresh': '今すぐ更新',
   'settings.vision.monitor.refreshing': '画面を見ています…',

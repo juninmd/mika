@@ -1575,6 +1575,8 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'kein Signal',
   'settings.vision.monitor.historyTitle': 'Verlauf',
+  'settings.vision.monitor.showAll': 'Alles anzeigen',
+  'settings.vision.monitor.showLess': 'Weniger anzeigen',
   'settings.vision.monitor.empty': 'Noch kein Bildschirmsignal empfangen.',
   'settings.vision.monitor.refresh': 'Jetzt aktualisieren',
   'settings.vision.monitor.refreshing': 'Bildschirm wird angesehen…',

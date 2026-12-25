@@ -1588,6 +1588,8 @@ export const frFR: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'aucun signal',
   'settings.vision.monitor.historyTitle': 'Historique',
+  'settings.vision.monitor.showAll': 'Tout afficher',
+  'settings.vision.monitor.showLess': 'Afficher moins',
   'settings.vision.monitor.empty': "Aucun signal d'écran reçu pour l'instant.",
   'settings.vision.monitor.refresh': 'Actualiser maintenant',
   'settings.vision.monitor.refreshing': 'Je regarde l’écran…',
