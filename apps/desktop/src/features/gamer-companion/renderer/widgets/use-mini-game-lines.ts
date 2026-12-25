@@ -71,6 +71,8 @@ export function useMiniGameLines(rpc: GameRpc, game: MiniGameId, variant: string
   /** Returns whether Mika had something to say about the beat. */
   const react = useCallback(
     ({ beat, score, aloud = true, shout }: Reaction): boolean => {
+      // Her body reacts to every beat, also to the ones she has no line for or no turn to say it.
+      rpc.call('mini-game:react', { beat }).catch((err) => rendererLog.warn('[MiniGame] body did not react:', err))
       const drawn = deckRef.current?.draw(beat)
       if (drawn?.isLast) void fetchLines(score)
       const text = drawn?.line ?? shout?.fallback
