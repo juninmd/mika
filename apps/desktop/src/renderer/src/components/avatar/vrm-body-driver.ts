@@ -115,7 +115,7 @@ export class VrmBodyDriver {
     return this.gaze.speed
   }
 
-  /** A gesture owns the arms: a procedural action, a captured clip that is not the idle loop, or the coding desk. */
+  /** Something owns the arms: a procedural action, a captured clip other than the idle loop, or the coding desk. */
   get gesturing(): boolean {
     return this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP || this.desk.busy
   }
