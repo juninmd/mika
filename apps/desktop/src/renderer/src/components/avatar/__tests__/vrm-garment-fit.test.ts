@@ -133,6 +133,12 @@ function openEdges(points: THREE.Vector3[], indices: number[]): Edge[] {
   return [...edges.values()].filter(({ count }) => count === 1).map(({ edge }) => edge)
 }
 
+/** The primitives of a garment as a single mesh: a stripe of another colour is not a tear. */
+function joined(pieces: Piece[]): [THREE.Vector3[], number[]] {
+  const first = pieces.map((_, k) => pieces.slice(0, k).reduce((sum, piece) => sum + piece.positions.length / 3, 0))
+  return [pieces.flatMap(restPoints), pieces.flatMap((piece, k) => piece.indices.map((i) => i + first[k]))]
+}
+
 function gapBetween(pieces: Piece[], surface: Piece[]): number {
   const triangles = surface.flatMap((piece) => trianglesOf(restPoints(piece), piece.indices))
   const nearest = new THREE.Vector3()
@@ -157,13 +163,15 @@ describe('clothes follow the body', () => {
     }
   })
 
-  // Two overlapping tubes and an open slit drew a dark line around the ankle, seen from close by.
-  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the sock is one piece of cloth from the shoe to the calf', (file) => {
-    const socks = openModel(file).pieces(/^Renewal_-?1_KnitSock$/)
-    const torn = socks
-      .flatMap((sock) => openEdges(restPoints(sock), sock.indices))
-      .filter((edge) => edge.every(({ y }) => y > 0.1 && y < 0.195))
-    expect(torn).toEqual([])
+  // Overlapping tubes and open slits drew dark lines around the ankle and down the shin, and the hem was torn.
+  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the sock is one piece of cloth from the shoe to the hem', (file) => {
+    const model = openModel(file)
+    for (const side of ['1', '-1']) {
+      const sock = model.pieces(new RegExp(`^Renewal_${side}_KnitSock$`))
+      const edges = openEdges(...joined(sock))
+      const hem = Math.max(...sock.flatMap((piece) => piece.indices.map((i) => piece.positions[i * 3 + 1])))
+      expect(edges.filter((edge) => edge.every(({ y }) => y > 0.1 && y < hem - 0.002))).toEqual([])
+    }
   })
 
   // Standing on one leg, the hem dropped a centimetre from one pleat to the next at the front.
