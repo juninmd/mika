@@ -42,13 +42,13 @@
 
 |     | 機能                                  | ハイライト                                                                                                  |
 | --- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 🎙️  | **両方向の音声**                      | Rust でのローカル Whisper（ONNX Runtime）；話すには Supertonic または Kokoro、他の TTS プロバイダーも利用可能 |
+| 🎙️  | **両方向の音声**                      | Rust でのローカル音声認識（Nemotron、Parakeet、Whisper）；オフラインの発話は Supertonic、Piper、Phonon、クラウド音声も 4 種類 |
 | ⚡  | **考え終わる前に話し始める**          | LLM のストリーム差分が文として閉じられ次第読み上げられます；最初の文は 12 文字後にも開始できます              |
 | ✋  | **途中で割り込める**                  | Silero VAD が彼女の発話中も聞き続けます：5 ms フェード、生成中止、300 ms プリロール                          |
 | 👀  | **あなたの画面を見る**                | キャプチャと OCR を行い、コメントが生じるサイクルだけでなく**すべての**サイクルでインジケーターが点灯します |
 | 🛠️  | **ツールを使う**                      | Rust での本物のループ（`rig-core`）、ターンごとのコスト上限、アクションごとの人間による承認                |
-| 🔌  | **MCP**                               | Stdio サーバーも同じツールレジストリに参加します；オフライン モードでは起動しません                         |
-| 🎭  | **Live2D と VRM**                     | 同じ `AvatarEngine` コントラクトの下にある 2 つのエンジン、実際の TTS 音声からのリップシンク               |
+| 🔌  | **MCP**                               | Stdio と HTTP のサーバーも同じツールレジストリに参加します；オフライン モードでは起動しません                         |
+| 🎭  | **VRM、Live2D、スプライト**            | 同じ `AvatarEngine` コントラクトの下にある 3 つのエンジン、実際の TTS 音声からのリップシンク               |
 | 🎮  | **ゲーマーコンパニオン**              | フォーカス中のゲームに反応し、クールダウン付きで自ら話題を振ります                                          |
 
 <details>
@@ -56,7 +56,7 @@
 
 <br/>
 
-ユーザーの発話は、アプリ内の Rust（`ort`、ONNX Runtime）で動作する Whisper によって文字起こしされ、Groq/OpenAI フォールバックも利用できます。返答は Supertonic または Kokoro によるローカル発話、あるいは設定された他の TTS プロバイダーで読み上げられます。
+ユーザーの発話は、アプリ内の Rust（`ort`、ONNX Runtime）で動作する Nemotron（既定）、Parakeet、Whisper によって文字起こしされ、Groq/OpenAI も選べます。返答は Supertonic（既定）、Piper、Phonon によるローカル発話、あるいは設定された他の TTS プロバイダーで読み上げられます。
 
 **彼女を文の途中で遮れます。** 専用の VAD（Silero、ONNX）が彼女の発話中も聞き続け、持続的な音声を検出すると、音声は 5 ms フェードで停止し、LLM 生成は中止され、割り込み中にあなたが言った内容は 300 ms プリロールから文字起こしされます。
 
@@ -81,18 +81,18 @@
 | **Google**            | チャットと `gemini-embedding-001`                                                                                  |
 | **OpenAI 互換**       | あらゆるエンドポイント                                                                                             |
 
-`nomic-embed-text` によるローカル埋め込み。
+埋め込みは既定でアプリ内（Granite、ONNX Runtime）で動作し、Ollama の `nomic-embed-text` も選べます。
 
 ランタイムで読み込まれる `mcp.json` は `<userData>/Mika/plugins/mika.mcp/mcp.json` です——リポジトリ ルートの `mcp.json`（開発ツール用設定）**ではありません**。**オフライン モード**がオンの場合、MCP サーバーは起動しません：独自のネットワークを持つ外部プロセスであり、キーが適用されるファンネルの外にあるためです。
 
 </details>
 
 <details>
-<summary><b>🎭 アバター：Live2D と VRM</b></summary>
+<summary><b>🎭 アバター：VRM、Live2D、スプライト</b></summary>
 
 <br/>
 
-モデルファイルの拡張子によって選ばれる 2 つのレンダリングバックエンド。どちらも同じ `AvatarEngine` コントラクトを実装し、機能差は黙殺されず宣言されます——今日、アームリグを持つのは Live2D のみです。[`specs/12-avatar-render.md`](specs/12-avatar-render.md) を参照してください。
+モデルファイルの拡張子によって選ばれる 3 つのレンダリングバックエンド。いずれも同じ `AvatarEngine` コントラクトを実装し、機能差は黙殺されず宣言されます——ピクセルとアニメのスプライトにはボディリグがありません。[`specs/12-avatar-render.md`](specs/12-avatar-render.md) を参照してください。
 
 リップシンクはテキストの音素ではなく、**実際の TTS 音声**（RMS + フォルマント）から得られます。
 
@@ -326,7 +326,7 @@ scripts/checks/                       不変条件ゲート（`pnpm gates` が�
 
 **コア**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
 `vision`、`voice`。さらに `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
-`system`、`themes`、`tools`、`update` などの支援コンテキストがあります。**フィーチャー**（`modules/features/`）：`character`、`code_runner`、`computer_use`、`desktop`、`mood`、`person_catalog`、`privacy`、`scheduler`、`user`。`gamer` は `modules/gamer/` にあり、レンダラーの各フィーチャーは `apps/desktop/src/features/` にあります。
+`system`、`themes`、`tools`、`update` などの支援コンテキストがあります。**フィーチャー**（`modules/features/`）：`calculator`、`character`、`code_runner`、`computer_use`、`desktop`、`dice`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。`gamer` は `modules/gamer/` にあり、レンダラーの各フィーチャーは `apps/desktop/src/features/` にあります。
 
 > [!IMPORTANT]
 > **名簿が統治です。** 自動発見による読み込みはありません。Rust バックエンドでは、誰かが
@@ -386,6 +386,9 @@ LLM キー：アプリは **`.env` を読みません** —— 設定 › LLM �
 
 Mika のウィンドウにフォーカスがあるとき、<kbd>B</kbd> で**エモートホイール**が開きます。狙ってクリックするか、<kbd>1</kbd>〜<kbd>8</kbd> を押すか、
 <kbd>B</kbd> を押したまま選んで離します。<kbd>Q</kbd> と <kbd>E</kbd> でページを切り替えます。
+
+ツールの実行中、3D の Mika はそれに合った物を手に持ちます。ウェブ検索なら虫眼鏡、思い出ならアルバム、画面ならカメラ、
+リマインダーなら目覚まし時計です。音楽が聞こえるとペンライトを振ります。
 
 ## ✅ 品質
 
