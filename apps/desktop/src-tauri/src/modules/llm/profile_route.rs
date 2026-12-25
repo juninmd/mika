@@ -27,6 +27,7 @@ pub fn parse_request(payload: &Value) -> Result<(String, String), String> {
 pub fn to_response(model: &str, profile: &ModelProfile) -> Value {
     let cap = thinking_budget_cap(model, profile);
     json!({
+        "imageInput": profile.image_input,
         "contextWindow": profile.context_window,
         "maxOutputTokens": profile.max_output_tokens,
         "reasoning": profile.reasoning,
@@ -63,6 +64,7 @@ mod tests {
         assert_eq!(body["thinkingBudgetMax"], json!(24_576));
 
         let unknown = to_response("qwen3:8b", &ModelProfile::default());
+        assert!(unknown["imageInput"].is_null(), "silêncio do provedor não pode virar aviso de modelo sem visão");
         assert!(unknown["contextWindow"].is_null() && unknown["reasoning"].is_null() && unknown["thinkingBudgetMax"].is_null());
     }
 }

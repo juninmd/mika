@@ -3471,6 +3471,8 @@ export const deDE: TranslationDict = {
     'Vision ist an, aber „Bildschirmaufnahme“ ist unter Datenschutz aus — kein Bild verlässt deinen PC und der Monitor bekommt kein Signal.',
   'settings.vision.readiness.clipboardBlocked':
     '„Bilder aus der Zwischenablage lesen“ ist an, aber das Protokollieren der Zwischenablage ist unter Datenschutz aus — es wird nichts aus der Zwischenablage gelesen.',
+  'settings.vision.readiness.modelTextOnly':
+    '{{model}} liest laut Anbieter keine Bilder. Mika kann den Bildschirm damit nicht sehen: Wähle ein Modell mit Vision.',
   'settings.vision.readiness.allowScreen': 'Bildschirmaufnahme erlauben',
   'settings.vision.readiness.allowClipboard': 'Lesen der Zwischenablage erlauben',
   'settings.vision.monitor.blocked': 'Kein Signal: Aufnahme ist blockiert',

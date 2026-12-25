@@ -3431,6 +3431,8 @@ export const itIT: TranslationDict = {
     'La Visione è attiva, ma "Acquisizione schermo" è disattivata in Privacy: nessuna immagine lascia il PC e il monitor resta senza segnale.',
   'settings.vision.readiness.clipboardBlocked':
     '"Leggi immagini dagli appunti" è attivo, ma il registro degli appunti è disattivato in Privacy: non viene letto nulla.',
+  'settings.vision.readiness.modelTextOnly':
+    '{{model}} non legge immagini, secondo il suo provider. Mika non potrà vedere lo schermo: scegli un modello con visione.',
   'settings.vision.readiness.allowScreen': 'Consenti acquisizione schermo',
   'settings.vision.readiness.allowClipboard': 'Consenti lettura appunti',
   'settings.vision.monitor.blocked': 'Nessun segnale: acquisizione bloccata',

@@ -3442,6 +3442,8 @@ export const esES: TranslationDict = {
     'La Visión está activada, pero "Captura de pantalla" está desactivada en Privacidad: ninguna imagen sale del PC y el monitor no recibe señal.',
   'settings.vision.readiness.clipboardBlocked':
     '"Leer imágenes del portapapeles" está activado, pero el registro del portapapeles está desactivado en Privacidad: no se lee nada.',
+  'settings.vision.readiness.modelTextOnly':
+    '{{model}} no lee imágenes, según su proveedor. Mika no podrá ver la pantalla con él: elige un modelo con visión.',
   'settings.vision.readiness.allowScreen': 'Permitir captura de pantalla',
   'settings.vision.readiness.allowClipboard': 'Permitir lectura del portapapeles',
   'settings.vision.monitor.blocked': 'Sin señal: la captura está bloqueada',

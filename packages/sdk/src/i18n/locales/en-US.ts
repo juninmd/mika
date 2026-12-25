@@ -3387,6 +3387,8 @@ export const enUS: TranslationDict = {
     'Vision is on, but "Screen capture" is off in Privacy — no image leaves your PC and the monitor gets no signal.',
   'settings.vision.readiness.clipboardBlocked':
     '"Read clipboard images" is on, but clipboard logging is off in Privacy — nothing is read from the clipboard.',
+  'settings.vision.readiness.modelTextOnly':
+    '{{model}} does not read images, according to its provider. Mika cannot see the screen with it: pick a model with vision.',
   'settings.vision.readiness.allowScreen': 'Allow screen capture',
   'settings.vision.readiness.allowClipboard': 'Allow clipboard reading',
   'settings.vision.monitor.blocked': 'No signal: capture is blocked',

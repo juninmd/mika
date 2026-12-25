@@ -3476,6 +3476,8 @@ export const frFR: TranslationDict = {
     "La Vision est activée, mais « Capture d'écran » est désactivée dans Confidentialité : aucune image ne quitte le PC et le moniteur reste sans signal.",
   'settings.vision.readiness.clipboardBlocked':
     '« Lire les images du presse-papiers » est activé, mais la journalisation du presse-papiers est désactivée dans Confidentialité : rien n’est lu.',
+  'settings.vision.readiness.modelTextOnly':
+    '{{model}} ne lit pas les images, selon son fournisseur. Mika ne pourra pas voir l’écran avec lui : choisissez un modèle avec vision.',
   'settings.vision.readiness.allowScreen': "Autoriser la capture d'écran",
   'settings.vision.readiness.allowClipboard': 'Autoriser la lecture du presse-papiers',
   'settings.vision.monitor.blocked': 'Aucun signal : la capture est bloquée',
