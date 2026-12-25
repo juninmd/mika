@@ -77,13 +77,6 @@ mod broker;
 #[async_trait]
 pub trait ToolHandler: Send + Sync {
     async fn call(&self, args: Value) -> Result<Value, String>;
-
-    /// Prazo opcional desta chamada (ex.: `delegate_code` respeita o `timeoutSeconds` do agente
-    /// ACP). `None` = o teto padrão do laço de tools. Ferramentas de longa duração podem declarar
-    /// um teto maior sem afrouxar o de todas as outras.
-    fn timeout_hint(&self, _args: &Value) -> Option<std::time::Duration> {
-        None
-    }
 }
 
 /// Espelha o subconjunto de `ToolDef` (`define-tool.ts`) que o registro precisa. `input_schema` é
@@ -279,13 +272,6 @@ impl ToolRegistry {
     /// `vision::register`) monta um [`ApprovalHandler`] e chama isto uma vez no boot.
     pub fn set_approval_handler(&self, handler: Arc<dyn ApprovalHandler>) {
         self.approval_gate.set_handler(handler);
-    }
-
-    /// Prazo específico de uma tool, quando o handler declara um (`Timeout` da tool ACP etc.).
-    /// O laço de tools usa isso no lugar do teto padrão só para a chamada daquela tool.
-    pub fn timeout_hint(&self, name: &str, args: &Value) -> Option<std::time::Duration> {
-        let tools = self.tools.read().unwrap_or_else(|e| e.into_inner());
-        tools.get(&Self::normalize_name(name)).and_then(|entry| entry.handler.timeout_hint(args))
     }
 
     pub fn get_all(&self) -> Vec<ToolCatalogItem> {
