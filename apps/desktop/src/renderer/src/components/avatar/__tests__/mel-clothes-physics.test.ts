@@ -170,9 +170,15 @@ describe('física da roupa da Mika Mel', () => {
     expect(crossed).toBe(0)
   })
 
-  it('o rabo de cavalo cai por cima do cardigã, não por dentro dele', { timeout: 30_000 }, async () => {
+  // The side locks hung straight down through the knit: every gesture, and even standing still, hid their tips.
+  it.each([
+    ['o rabo de cavalo', /TailSpring/, 'Clapping'],
+    ['as mechas laterais', /LockSpring/, 'Clapping'],
+    ['as mechas laterais', /LockSpring/, 'Blush'],
+    ['as mechas laterais', /LockSpring/, 'Surprised'],
+  ])('%s: cai por cima do cardigã, não por dentro dele (%s em %s)', { timeout: 30_000 }, async (_, hair, clip) => {
     const { vrm, wearing } = await mel()
-    const { vrmAnimations } = await load('animations/Clapping.vrma')
+    const { vrmAnimations } = await load(`animations/${clip}.vrma`)
     if (!vrmAnimations?.[0]) throw new Error('clipe ausente')
     const mixer = new THREE.AnimationMixer(vrm.scene)
     mixer.clipAction(createVRMAnimationClip(vrmAnimations[0], vrm)).play()
@@ -180,7 +186,7 @@ describe('física da roupa da Mika Mel', () => {
     for (let frame = 1; frame <= 180; frame++) {
       mixer.update(FRAME)
       stepVrm(vrm, FRAME)
-      if (frame % 15 === 0) inside += crossings(vrm, /TailSpring/, wearing(/^Haru_(Cardigan|Blouse)$/))
+      if (frame % 15 === 0) inside += crossings(vrm, hair, wearing(/^Haru_(Cardigan|Blouse)$/))
     }
     expect(inside).toBe(0)
   })

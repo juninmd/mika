@@ -4,6 +4,7 @@ import type { LipSyncSource, WordBoundary } from '../lib/lip-sync-source'
 import { rendererLog } from '../lib/renderer-logger'
 import { applyOutputDevice } from './audio-playback-device'
 import type { PlaybackRefs } from './audio-playback-types'
+import { SHOUT_RATE, type SpeechDelivery } from './shout-effect'
 
 export async function playViaAudioElement(
   mimeType: string,
@@ -13,11 +14,16 @@ export async function playViaAudioElement(
   outputSinkId: string,
   words: WordBoundary[] | undefined,
   refs: PlaybackRefs,
+  delivery: SpeechDelivery = 'normal',
 ): Promise<void> {
   if (refs.playbackTokenRef.current !== refs.token) return
   const audioEl = new Audio()
   audioEl.src = `data:${mimeType};base64,${normalizedBase64}`
   audioEl.volume = volume
+  if (delivery === 'shout') {
+    audioEl.preservesPitch = false
+    audioEl.playbackRate = SHOUT_RATE
+  }
 
   let elementRouted = false
   try {

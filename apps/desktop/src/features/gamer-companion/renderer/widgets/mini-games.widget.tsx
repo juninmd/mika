@@ -4,24 +4,14 @@ import { CircleDot, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { unwrapRpcData } from '../../../../renderer/src/lib/plugin-rpc'
-import { useUIStore } from '../../../../renderer/src/store/useUIStore'
+import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
+import { readIframeMessage } from './mini-game-iframe'
+import type { MiniGameId } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
 import { readRootThemeVar, withGameTheme } from './mini-game-theme'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
-
-type MiniGameId = 'jokenpo' | 'tictactoe' | 'pong' | 'truco'
-
-const IFRAME_RESULT_GAMES = new Set<MiniGameId>(['jokenpo', 'tictactoe', 'pong'])
-
-function isIframeResultMessage(
-  data: unknown,
-): data is { game: 'jokenpo' | 'tictactoe' | 'pong'; result: 'win' | 'lose' | 'draw' } {
-  if (!data || typeof data !== 'object') return false
-  const { game, result } = data as { game?: unknown; result?: unknown }
-  const fromIframe = typeof game === 'string' && IFRAME_RESULT_GAMES.has(game as MiniGameId)
-  return fromIframe && (result === 'win' || result === 'lose' || result === 'draw')
-}
+import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
 
 type MiniGamePayload =
   | { kind?: 'html'; html: string; message: string }
@@ -40,13 +30,51 @@ function readGamePayload(payload: MiniGamePayload | undefined): LoadedGame | nul
   return null
 }
 
-// Pong e Truco são nomes próprios de jogo, sem tradução; os outros dois descrevem a mecânica.
+// Pong e Truco são nomes próprios de jogo, sem tradução; os outros descrevem a mecânica.
 const GAMES: ReadonlyArray<{ id: MiniGameId; labelKey: keyof TranslationDict; icon: LucideIcon }> = [
   { id: 'jokenpo', labelKey: 'settings.gamerCompanion.widget.miniGames.game.jokenpo', icon: Hand },
   { id: 'tictactoe', labelKey: 'settings.gamerCompanion.widget.miniGames.game.tictactoe', icon: Grid3x3 },
   { id: 'pong', labelKey: 'settings.gamerCompanion.widget.miniGames.game.pong', icon: CircleDot },
   { id: 'truco', labelKey: 'settings.gamerCompanion.widget.miniGames.game.truco', icon: Spade },
 ]
+
+/** Jokenpo, tic-tac-toe and pong run in a sandboxed iframe and post what happens in the match. */
+function IframeGame({ game, html, rpc }: { game: MiniGameId; html: string; rpc: GameRpc }) {
+  const { t } = useI18n()
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const themedHtml = useMemo(() => withGameTheme(html, readRootThemeVar), [html])
+  const { status, line, react } = useMiniGameLines(rpc, game, '', t('settings.gamerCompanion.truco.tauntsUnavailable'))
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return
+      const message = readIframeMessage(event.data)
+      if (message?.game !== game) return
+      const { result, beat, score } = message
+      const spoken = beat ? react({ beat, score }) : false
+      if (!result) return
+      void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
+        notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
+      )
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [game, rpc, t, react])
+
+  return (
+    <>
+      <MikaLinesStatus status={status} />
+      <MikaBubble line={line} />
+      <iframe
+        ref={iframeRef}
+        title={t('settings.gamerCompanion.widget.miniGame.iframeTitle', { game })}
+        sandbox="allow-scripts"
+        srcDoc={themedHtml}
+        className="min-h-0 w-full flex-1 rounded-xl border border-border-subtle bg-bg-deep"
+      />
+    </>
+  )
+}
 
 export function MiniGamesWidget() {
   const { t } = useI18n()
@@ -57,11 +85,6 @@ export function MiniGamesWidget() {
   const [error, setError] = useState<string | null>(null)
   const requestIdRef = useRef(0)
   const loadingRef = useRef(false)
-  const iframeRef = useRef<HTMLIFrameElement>(null)
-  const themedHtml = useMemo(
-    () => (loadedGame.html ? withGameTheme(loadedGame.html, readRootThemeVar) : null),
-    [loadedGame.html],
-  )
 
   const loadGame = useCallback(
     async (game: MiniGameId) => {
@@ -123,22 +146,6 @@ export function MiniGamesWidget() {
     }
   }, [api, loadGame])
 
-  useEffect(() => {
-    if (!activeGame || !IFRAME_RESULT_GAMES.has(activeGame)) return
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== iframeRef.current?.contentWindow) return
-      if (!isIframeResultMessage(event.data)) return
-      const { game, result } = event.data
-      void submitMiniGameResult(api.rpc, { game, result }, (err) =>
-        useUIStore
-          .getState()
-          .addNotification('error', toDisplayError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed'))),
-      )
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [activeGame, api, t])
-
   return (
     <div className="flex min-h-screen w-full flex-col p-4 sm:p-6">
       <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 rounded-2xl border border-border-subtle bg-bg-surface p-4">
@@ -180,17 +187,11 @@ export function MiniGamesWidget() {
           <TrucoBoard initialState={loadedGame.trucoState} rpc={api.rpc} />
         )}
 
-        {themedHtml && activeGame && activeGame !== 'truco' && !loading && (
-          <iframe
-            ref={iframeRef}
-            title={t('settings.gamerCompanion.widget.miniGame.iframeTitle', { game: activeGame })}
-            sandbox="allow-scripts"
-            srcDoc={themedHtml}
-            className="min-h-0 w-full flex-1 rounded-xl border border-border-subtle bg-bg-deep"
-          />
+        {loadedGame.html && activeGame && !loading && (
+          <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} rpc={api.rpc} />
         )}
 
-        {!loadedGame.html && !loadedGame.trucoState && !loading && !error && (
+        {!activeGame && !loading && !error && (
           <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border-subtle p-6">
             <p className="max-w-xs text-center text-xs leading-relaxed text-text-muted">
               {t('settings.gamerCompanion.widget.miniGames.emptyState')}

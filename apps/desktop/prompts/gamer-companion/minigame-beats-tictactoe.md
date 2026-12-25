@@ -1,0 +1,3 @@
+- "mikaBlocks": you just blocked the line the user was about to close
+- "mikaThreatens": you have two in a row and will win if the user does not block
+- "tie": the board filled up with no winner
