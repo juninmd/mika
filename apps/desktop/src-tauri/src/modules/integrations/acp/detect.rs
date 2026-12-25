@@ -9,7 +9,7 @@ use serde::Serialize;
 use super::locate::{find_command, search_path};
 use crate::modules::integrations::settings::{AcpAgent, Settings};
 
-pub const MAX_AGENTS: usize = 8;
+pub const MAX_AGENTS: usize = 12;
 
 struct Adapter {
     bin: &'static str,
@@ -51,6 +51,8 @@ const CATALOG: &[Known] = &[
     },
     native("gemini", "Gemini CLI", &["gemini"], &["--acp"]),
     native("opencode", "OpenCode", &["opencode"], &["acp"]),
+    native("agy", "Antigravity", &["agy"], &["acp"]),
+    native("grok", "Grok Build", &["grok"], &["agent", "stdio"]),
     native("copilot", "GitHub Copilot", &["copilot"], &["--acp"]),
     native("cursor", "Cursor", &["cursor-agent"], &["acp"]),
     native("qwen", "Qwen Code", &["qwen"], &["--acp"]),

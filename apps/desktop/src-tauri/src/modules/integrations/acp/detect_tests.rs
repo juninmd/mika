@@ -58,6 +58,21 @@ fn an_opencode_command_with_the_legacy_flag_is_repaired_keeping_the_user_paramet
 }
 
 #[test]
+fn antigravity_and_grok_build_are_detected_with_their_acp_commands() {
+    let mut settings = Settings::default();
+    assert!(configure(&mut settings, &installed(&["agy", "grok"])));
+    let lines: Vec<String> = settings.acp_agents.iter().map(command_line).collect();
+    assert_eq!(lines, ["agy acp", "grok agent stdio"]);
+    // Also repair a legacy single-flag grok entry without losing user defaults.
+    let mut legacy = agent("grok", "grok", &["--acp"]);
+    legacy.timeout_seconds = Some(420);
+    let mut legacy_settings = Settings { acp_agents: vec![legacy.clone()], ..Default::default() };
+    assert!(configure(&mut legacy_settings, &installed(&["grok"])));
+    assert_eq!(command_line(&legacy_settings.acp_agents[0]), "grok agent stdio");
+    assert_eq!(legacy_settings.acp_agents[0].timeout_seconds, Some(420));
+}
+
+#[test]
 fn a_customized_command_is_never_touched_nor_duplicated() {
     let custom = vec![
         agent("meu-claude", "npx", &["-y", "@agentclientprotocol/claude-agent-acp@0.100.0"]),

@@ -10,7 +10,7 @@ pub mod detect;
 mod emit;
 mod locate;
 mod manager;
-mod metadata;
+pub(crate) mod metadata;
 mod negotiate;
 mod permissions;
 mod probe;
