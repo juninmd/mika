@@ -2342,6 +2342,11 @@ export const enUS: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitor input level in real time',
   'settings.audioDevices.stop': 'Stop',
   'settings.audioDevices.test': 'Test',
+  'settings.audioDevices.playback.description':
+    'Speak for up to 5 seconds and hear how Mika hears you. The audio is not saved or sent.',
+  'settings.audioDevices.playback.record': 'Record and listen',
+  'settings.audioDevices.playback.recording': 'Recording… click to listen',
+  'settings.audioDevices.playback.playing': 'Stop',
   'settings.audioDevices.levelLabel': 'Level:',
   'settings.relationship.acquaintanceLabel': 'Acquaintance',
   'settings.relationship.acquaintanceDesc': 'Professional and distant. Task-focused, no personality.',
@@ -3345,6 +3350,9 @@ export const enUS: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Context window',
   'settings.openrouter.model.priceIn': 'Input',
   'settings.openrouter.model.priceOut': 'Output',
+  'settings.gamerCompanion.widget.steam.askGame': 'Tell me about "{{game}}": is it worth playing now?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Look at my Steam library: {{names}}. Which one should I play now, and why?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} games',
   'settings.gamerCompanion.widget.steam.refresh': 'Refresh library',
   'settings.gamerCompanion.widget.steam.recent': 'Recent',
@@ -3917,17 +3925,18 @@ export const enUS: TranslationDict = {
   'chat.crisis.region.ru': 'Russia: emergency 112 (free).',
   'chat.crisis.elsewhere': 'Somewhere else? findahelpline.com lists free lines by country.',
   'chat.crisis.dismiss': 'Dismiss',
+  'chat.error.modelTooSlow': 'The model took too long to start answering. Try a smaller model in Settings > LLM.',
   'chat.error.network': 'Could not reach the language model. Check your internet connection and try again.',
   'chat.error.invalidKey': 'The language model rejected the API key. Check it in Settings > LLM.',
   'chat.error.ollamaMissing':
     'Ollama is not running or not reachable. Start Ollama (or pick another provider in Settings > LLM) and try again.',
   'chat.error.generic': 'The language model failed to answer.',
   'chat.error.noCredits':
-    'Your balance with the model provider ran out. Add credits or pick another model in Settings > LLM.',
+    'Your balance with the model provider ran out. Add credits or pick another model in Settings > {{screen}}.',
   'chat.error.modelMissing':
-    'The provider could not find this model. Pick another one in Settings > LLM (with Ollama, download the model first).',
+    'The provider could not find this model. Pick another one in Settings > {{screen}} (with Ollama, download the model first).',
   'chat.error.rateLimited':
-    'The provider is limiting requests for now. Wait a moment or pick another model in Settings > LLM.',
+    'The provider is limiting requests for now. Wait a moment or pick another model in Settings > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'This OpenRouter model has no endpoint that meets your privacy policy (zero data retention). Pick another model in Settings > LLM.',
   'legal.consent.age': 'I am 18 years old or older',
@@ -3943,6 +3952,9 @@ export const enUS: TranslationDict = {
     '{{provider}} rejected the API key, so I answered with {{fallback}}. Fix the key in Settings > LLM.',
   'chat.failover.unavailable':
     'I could not use {{provider}}, so I answered with {{fallback}}. Check it in Settings > LLM.',
+  'speech.codeInChat': 'I left the code here in the chat.',
+  'speech.link': 'the link',
+  'speech.voiceTest': 'Hi! This is my voice, made for you to hear.',
   'chat.stopped': 'Reply stopped.',
   'shell.chat.toolStillRunning':
     '{{tool}}: stopping the reply does not cancel this action. If it was approved, or is approved now, it finishes in the background.',

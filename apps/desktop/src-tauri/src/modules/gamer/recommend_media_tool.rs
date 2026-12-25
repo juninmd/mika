@@ -31,13 +31,13 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 /// Cópia literal do `.md` que `loadPrompt('recommend-media', ...)` carrega no TS.
 const TEMPLATE: &str = include_str!("../../../../prompts/gamer-companion/recommend-media.md");
 
-/// Espelha `MEDIA_TYPE_LABELS` (`recommend-media.ts`).
+/// What the English prompt calls each type; the answer's language is `{{language}}`.
 fn media_label(media_type: &str) -> &str {
     match media_type {
-        "game" => "jogo",
+        "game" => "game",
         "anime" => "anime",
-        "movie" => "filme",
-        "series" => "série",
+        "movie" => "movie",
+        "series" => "TV series",
         other => other, // TS cai no próprio `args.type` quando o rótulo não existe no map — mesmo aqui
     }
 }
@@ -88,7 +88,7 @@ fn preferences_block(mood: Option<&str>, genre: Option<&str>, recently_consumed:
     block
 }
 
-/// Espelha `buildRecommendMediaPrompt` — os 7 placeholders de `recommend-media.md`.
+/// Espelha `buildRecommendMediaPrompt` — os placeholders de `recommend-media.md`.
 fn render_prompt(store: &ConfigStore, args: &RecommendMediaArgs) -> String {
     let user_name = user_display_name(store);
     TEMPLATE
@@ -99,6 +99,7 @@ fn render_prompt(store: &ConfigStore, args: &RecommendMediaArgs) -> String {
         .replace("{{userContextBlock}}", &user_context_block(store, &user_name))
         .replace("{{label}}", media_label(&args.media_type))
         .replace("{{userName}}", &user_name)
+        .replace("{{language}}", &crate::config::locale::app_language(store))
         .replace(
             "{{preferencesBlock}}",
             &preferences_block(args.mood.as_deref(), args.genre.as_deref(), args.recently_consumed.as_deref()),
@@ -284,11 +285,11 @@ mod tests {
     }
 
     #[test]
-    fn media_label_mirrors_the_ts_lookup_table() {
-        assert_eq!(media_label("game"), "jogo");
+    fn media_labels_are_in_the_language_of_the_prompt() {
+        assert_eq!(media_label("game"), "game");
         assert_eq!(media_label("anime"), "anime");
-        assert_eq!(media_label("movie"), "filme");
-        assert_eq!(media_label("series"), "série");
+        assert_eq!(media_label("movie"), "movie");
+        assert_eq!(media_label("series"), "TV series");
     }
 
     #[test]

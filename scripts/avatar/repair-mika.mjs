@@ -9,6 +9,8 @@
  */
 import { smooth, warpInPlace } from '../generators/haru-warp.mjs'
 import { centroid, outermostHit, outlineAround, seatOnSurface, skinToStrand } from '../generators/vrm-fit.mjs'
+import { closeSlits } from './garment-slits.mjs'
+import { knitSock } from './knit-sock.mjs'
 import { closeContour, point, sewEdges } from './mesh-seams.mjs'
 import { editVrm } from './vrm-edit.mjs'
 
@@ -128,13 +130,11 @@ const outward = (x, z) => [x / Math.hypot(x, z), 0, z / Math.hypot(x, z)]
 
 function removeFaces(piece, covered, test = 'every') {
   const kept = []
-  const taken = []
   for (let i = 0; i < piece.indices.length; i += 3) {
     const face = [...piece.indices.slice(i, i + 3)]
-    ;(face[test]((v) => covered(point(piece.positions, v), v)) ? taken : kept).push(...face)
+    if (!face[test]((v) => covered(point(piece.positions, v), v))) kept.push(...face)
   }
   piece.indices = kept
-  return taken
 }
 
 /** Below the collar the sock never leaves the shoe opening, or it saws through the leather. */
@@ -149,37 +149,14 @@ function insideShoe(shoe, axis, side) {
   }
 }
 
-/** The foot inside the shoe becomes part of the sock. */
-function wearFoot(sock, body, faces, side) {
-  const used = [...new Set(faces)]
-  const offset = sock.positions.length / 3
-  const slot = new Map(used.map((v, i) => [v, offset + i]))
-  const grown = (key, size, values) => [...sock[key], ...values.flat()].slice(0, (offset + used.length) * size)
-  const pick = (key, size) => used.map((v) => [...body[key].subarray(v * size, v * size + size)])
-  const positions = Float32Array.from(pick('positions', 3).flat())
-  const normals = Float32Array.from(pick('normals', 3).flat())
-  warpInPlace(slimAnkle(side, 0.009), positions, normals, ([, y]) => y > 0.05)
-  sock.uvs = grown(
-    'uvs',
-    2,
-    used.map(() => [...sock.uvs.subarray(0, 2)]),
-  )
-  sock.joints = grown('joints', 4, pick('joints', 4))
-  sock.weights = grown('weights', 4, pick('weights', 4))
-  sock.indices = [...sock.indices, ...faces.map((v) => slot.get(v))]
-  sock.positions = [...sock.positions, ...positions]
-  sock.normals = [...sock.normals, ...normals]
-}
-
 function repairFeet() {
   const [body, shoe] = open('Body')
   for (const side of [1, -1]) {
-    const [sock] = open(`Renewal_${side}_KnitSock`)
+    const [sock, stripe] = open(`Renewal_${side}_KnitSock`)
     // Above the shoe the sock alone covers the ankle: a second layer there drew a torn line across it.
     removeFaces(body, ([x, y]) => y > 0.09 && y < 0.2 && x * side > 0, 'some')
-    const faces = removeFaces(body, ([x, y]) => y < 0.2 && x * side > 0)
-    // The sole of the foot is never seen, only pokes through the leather.
-    const seen = faces.filter((_, k) => [0, 1, 2].some((j) => body.positions[faces[k - (k % 3) + j] * 3 + 1] > 0.05))
+    // The foot is never seen, only pokes through the leather.
+    removeFaces(body, ([x, y]) => y < 0.2 && x * side > 0)
     const axis = { x: side * ANKLE.x, z: ANKLE.z }
     // The knit has an inner wall; pressed against the outer one it flickers through it.
     removeFaces(
@@ -194,8 +171,8 @@ function repairFeet() {
     joinAnkle(sock, axis)
     warpInPlace(slimAnkle(side, 0.006), sock.positions, sock.normals, ([, y]) => y < 0.19)
     warpInPlace(insideShoe(shoe, axis, side), sock.positions, sock.normals, ([, y]) => y > 0.06 && y < 0.135)
-    wearFoot(sock, body, seen, side)
-    sock.save('positions', 'normals', 'uvs', 'joints', 'weights', 'indices')
+    knitSock([sock, stripe], side, setWeights)
+    for (const piece of [sock, stripe]) piece.save('positions', 'normals', 'uvs', 'joints', 'weights', 'indices')
   }
   // Knee skin a hair wider than the sock broke through its elastic.
   const slimKnee = (p) => {
@@ -263,6 +240,12 @@ function repairAccessories() {
   }
 }
 
+// The pieces were cut and never sewn: the widest slit, at the armhole, is a centimetre.
+for (const name of ['Renewal_CroppedJacket', 'Renewal_FittedShirt']) {
+  const pieces = open(name)
+  closeSlits(pieces, 0.0125, setWeights)
+  for (const piece of pieces) piece.save('positions', 'normals', 'joints', 'weights', 'indices')
+}
 repairSkirt()
 repairFeet()
 repairSneakerLights()

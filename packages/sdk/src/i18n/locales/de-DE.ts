@@ -2399,6 +2399,11 @@ export const deDE: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Eingangspegel in Echtzeit überwachen',
   'settings.audioDevices.stop': 'Stopp',
   'settings.audioDevices.test': 'Testen',
+  'settings.audioDevices.playback.description':
+    'Sprich bis zu 5 Sekunden und höre, wie Mika dich hört. Das Audio wird weder gespeichert noch gesendet.',
+  'settings.audioDevices.playback.record': 'Aufnehmen und anhören',
+  'settings.audioDevices.playback.recording': 'Aufnahme läuft… zum Anhören klicken',
+  'settings.audioDevices.playback.playing': 'Stoppen',
   'settings.audioDevices.levelLabel': 'Pegel:',
   'settings.relationship.acquaintanceLabel': 'Bekanntschaft',
   'settings.relationship.acquaintanceDesc': 'Professionell und distanziert. Aufgabenorientiert, ohne Persönlichkeit.',
@@ -3425,6 +3430,9 @@ export const deDE: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Kontextfenster',
   'settings.openrouter.model.priceIn': 'Eingabe',
   'settings.openrouter.model.priceOut': 'Ausgabe',
+  'settings.gamerCompanion.widget.steam.askGame': 'Erzähl mir von "{{game}}": Lohnt es sich, das jetzt zu spielen?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Schau dir meine Steam-Bibliothek an: {{names}}. Was soll ich jetzt spielen und warum?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} Spiele',
   'settings.gamerCompanion.widget.steam.refresh': 'Bibliothek aktualisieren',
   'settings.gamerCompanion.widget.steam.recent': 'Zuletzt gespielt',
@@ -4009,17 +4017,19 @@ export const deDE: TranslationDict = {
   'chat.crisis.region.ru': 'Russland: Notruf 112 (kostenlos).',
   'chat.crisis.elsewhere': 'Woanders? findahelpline.com listet kostenlose Hotlines nach Land auf.',
   'chat.crisis.dismiss': 'Schließen',
+  'chat.error.modelTooSlow':
+    'Das Modell hat zu lange gebraucht, um mit der Antwort zu beginnen. Versuche ein kleineres Modell unter Einstellungen > LLM.',
   'chat.error.network': 'Das Sprachmodell ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.',
   'chat.error.invalidKey': 'Das Sprachmodell hat den API-Schlüssel abgelehnt. Prüfe ihn unter Einstellungen > LLM.',
   'chat.error.ollamaMissing':
     'Ollama läuft nicht oder ist nicht erreichbar. Starte Ollama (oder wähle unter Einstellungen > LLM einen anderen Anbieter) und versuche es erneut.',
   'chat.error.generic': 'Das Sprachmodell konnte nicht antworten.',
   'chat.error.noCredits':
-    'Dein Guthaben beim Modellanbieter ist aufgebraucht. Lade Guthaben auf oder wähle ein anderes Modell unter Einstellungen > LLM.',
+    'Dein Guthaben beim Modellanbieter ist aufgebraucht. Lade Guthaben auf oder wähle ein anderes Modell unter Einstellungen > {{screen}}.',
   'chat.error.modelMissing':
-    'Der Anbieter hat dieses Modell nicht gefunden. Wähle ein anderes unter Einstellungen > LLM (bei Ollama das Modell zuerst herunterladen).',
+    'Der Anbieter hat dieses Modell nicht gefunden. Wähle ein anderes unter Einstellungen > {{screen}} (bei Ollama das Modell zuerst herunterladen).',
   'chat.error.rateLimited':
-    'Der Anbieter begrenzt gerade die Anfragen. Warte kurz oder wähle ein anderes Modell unter Einstellungen > LLM.',
+    'Der Anbieter begrenzt gerade die Anfragen. Warte kurz oder wähle ein anderes Modell unter Einstellungen > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'Dieses OpenRouter-Modell hat keinen Endpunkt, der deiner Datenschutzrichtlinie entspricht (keine Datenspeicherung). Wähle ein anderes Modell unter Einstellungen > LLM.',
   'legal.consent.age': 'Ich bin 18 Jahre oder älter',
@@ -4035,6 +4045,9 @@ export const deDE: TranslationDict = {
     '{{provider}} hat den API-Schlüssel abgelehnt, deshalb habe ich mit {{fallback}} geantwortet. Korrigiere ihn unter Einstellungen > LLM.',
   'chat.failover.unavailable':
     'Ich konnte {{provider}} nicht verwenden, deshalb habe ich mit {{fallback}} geantwortet. Prüfe es unter Einstellungen > LLM.',
+  'speech.codeInChat': 'Den Code habe ich dir hier im Chat gelassen.',
+  'speech.link': 'der Link',
+  'speech.voiceTest': 'Hallo! Das ist meine Stimme, extra für dich erzeugt.',
   'chat.stopped': 'Antwort gestoppt.',
   'shell.chat.toolStillRunning':
     '{{tool}}: Das Stoppen der Antwort bricht diese Aktion nicht ab. Ist sie genehmigt oder wird es jetzt, läuft sie im Hintergrund zu Ende.',

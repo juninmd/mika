@@ -72,7 +72,7 @@ async fn run(store: &ConfigStore, app: Option<&tauri::AppHandle>, color: &ProbeC
     let outcome = llm_client::analyze_with_usage(store, "settings:test:vision", PROMPT, &[image])
         .await
         .map_err(|error| {
-            let advice = crate::modules::chat::turn_error::with_advice(&error.to_string(), &provider, &crate::config::locale::app_locale(store));
+            let advice = crate::modules::chat::turn_error::with_advice(&error.to_string(), &provider, "settings.vision.tab.label", &crate::config::locale::app_locale(store));
             format!("{model} ({provider}) não analisou a imagem de teste: {advice}")
         })?;
     llm_client::record_usage(store, app, &outcome);

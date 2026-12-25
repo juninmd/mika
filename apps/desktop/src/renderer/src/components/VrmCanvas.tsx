@@ -1,5 +1,6 @@
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import React, { useEffect, useRef, useState } from 'react'
+import { useAvatarHeldCards } from '../hooks/useAvatarHeldCards'
 import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useConfigFlag } from '../hooks/useConfigFlag'
 import { useI18n } from '../hooks/useI18n'
@@ -77,6 +78,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   mouseRefRef.current = mouseRef
   const headOnlyRef = useRef(headOnly)
   headOnlyRef.current = headOnly
+  const heldCards = useAvatarHeldCards()
   const musicSwayRef = useRef(true)
   musicSwayRef.current = useMusicSway()
   const onBatteryRef = useRef(false)
@@ -292,6 +294,9 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   useEffect(() => {
     if (!loading) avatarRef.current?.setWind(wind)
   }, [wind, loading])
+  useEffect(() => {
+    if (!loading) avatarRef.current?.setHeldCards(heldCards)
+  }, [heldCards, loading])
   const activity = useChatStore(({ activeTool }) => activityObjectFor(activeTool?.name))
   useEffect(() => {
     if (!loading) avatarRef.current?.setActivity(activity)

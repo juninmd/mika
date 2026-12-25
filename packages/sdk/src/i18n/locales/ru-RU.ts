@@ -2378,6 +2378,11 @@ export const ruRU: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Следи за уровнем входного сигнала в реальном времени',
   'settings.audioDevices.stop': 'Стоп',
   'settings.audioDevices.test': 'Проверить',
+  'settings.audioDevices.playback.description':
+    'Говори до 5 секунд и послушай, как тебя слышит Мика. Звук не сохраняется и не отправляется.',
+  'settings.audioDevices.playback.record': 'Записать и послушать',
+  'settings.audioDevices.playback.recording': 'Запись… нажми, чтобы послушать',
+  'settings.audioDevices.playback.playing': 'Остановить',
   'settings.audioDevices.levelLabel': 'Уровень:',
   'settings.relationship.acquaintanceLabel': 'Знакомый',
   'settings.relationship.acquaintanceDesc': 'Деловая и отстранённая. Фокус на задачах, без личности.',
@@ -3408,6 +3413,9 @@ export const ruRU: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Окно контекста',
   'settings.openrouter.model.priceIn': 'Вход',
   'settings.openrouter.model.priceOut': 'Выход',
+  'settings.gamerCompanion.widget.steam.askGame': 'Расскажи про "{{game}}": стоит ли играть сейчас?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Посмотри мою библиотеку Steam: {{names}}. Во что посоветуешь поиграть сейчас и почему?',
   'settings.gamerCompanion.widget.steam.gamesCount': 'Игр: {{count}}',
   'settings.gamerCompanion.widget.steam.refresh': 'Обновить библиотеку',
   'settings.gamerCompanion.widget.steam.recent': 'Недавние',
@@ -3984,17 +3992,19 @@ export const ruRU: TranslationDict = {
   'chat.crisis.region.ru': 'Россия: экстренная помощь 112 (бесплатно).',
   'chat.crisis.elsewhere': 'В другом месте? На findahelpline.com есть бесплатные линии по странам.',
   'chat.crisis.dismiss': 'Закрыть',
+  'chat.error.modelTooSlow':
+    'Модель слишком долго не начинала отвечать. Попробуй модель поменьше в разделе Настройки > LLM.',
   'chat.error.network': 'Не удалось связаться с языковой моделью. Проверь подключение к интернету и попробуй снова.',
   'chat.error.invalidKey': 'Языковая модель отклонила API-ключ. Проверь его в Настройки > LLM.',
   'chat.error.ollamaMissing':
     'Ollama не запущена или недоступна. Запусти Ollama (или выбери другого провайдера в Настройки > LLM) и попробуй снова.',
   'chat.error.generic': 'Языковая модель не смогла ответить.',
   'chat.error.noCredits':
-    'Баланс у провайдера модели закончился. Пополни его или выбери другую модель в Настройки > LLM.',
+    'Баланс у провайдера модели закончился. Пополни его или выбери другую модель в Настройки > {{screen}}.',
   'chat.error.modelMissing':
-    'Провайдер не нашёл эту модель. Выбери другую в Настройки > LLM (для Ollama сначала скачай модель).',
+    'Провайдер не нашёл эту модель. Выбери другую в Настройки > {{screen}} (для Ollama сначала скачай модель).',
   'chat.error.rateLimited':
-    'Провайдер сейчас ограничивает запросы. Подожди немного или выбери другую модель в Настройки > LLM.',
+    'Провайдер сейчас ограничивает запросы. Подожди немного или выбери другую модель в Настройки > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'У этой модели OpenRouter нет эндпоинта, соответствующего твоей политике конфиденциальности (нулевое хранение данных). Выбери другую модель в Настройки > LLM.',
   'legal.consent.age': 'Мне 18 лет или больше',
@@ -4010,6 +4020,9 @@ export const ruRU: TranslationDict = {
     '{{provider}} отклонил API-ключ, поэтому я ответила через {{fallback}}. Исправь ключ в Настройки > LLM.',
   'chat.failover.unavailable':
     'Не удалось использовать {{provider}}, поэтому я ответила через {{fallback}}. Проверь в Настройки > LLM.',
+  'speech.codeInChat': 'Я оставила код здесь, в чате.',
+  'speech.link': 'ссылка',
+  'speech.voiceTest': 'Привет! Это мой голос, послушай, как он звучит.',
   'chat.stopped': 'Ответ остановлен.',
   'shell.chat.toolStillRunning':
     '{{tool}}: остановка ответа не отменяет это действие. Если оно уже одобрено или будет одобрено сейчас, оно завершится в фоне.',

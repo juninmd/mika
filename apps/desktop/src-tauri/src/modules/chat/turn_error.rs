@@ -6,8 +6,9 @@
 //! A classificação lê o texto CRU só para decidir a chave; nada dele é mostrado sem redação.
 
 use crate::modules::brain::turn::TurnError;
+use crate::modules::llm::is_self_hosted;
 use crate::modules::llm::provider_health::{extract_http_status, is_data_policy_mismatch};
-use crate::modules::settings::t;
+use crate::modules::settings::{t, tf};
 use crate::modules::system::log_redact::redact;
 
 /// Teto do detalhe técnico anexado ao erro genérico — o suficiente para diagnosticar, não para
@@ -30,7 +31,7 @@ pub(super) fn user_message(err: &TurnError, provider: &str, locale: &str) -> Str
 
 fn provider_message(reason: &str, provider: &str, locale: &str) -> String {
     match classify(reason, provider) {
-        Some(key) => t(key, locale),
+        Some(key) => advice(key, "settings.llm.tab.label", locale),
         None => {
             let detail: String = redact(reason).chars().take(DETAIL_MAX_CHARS).collect();
             format!("{} ({detail})", t("chat.error.generic", locale))
@@ -38,11 +39,16 @@ fn provider_message(reason: &str, provider: &str, locale: &str) -> String {
     }
 }
 
+/// `screen` is the label key of the tab where this model is chosen.
+fn advice(key: &str, screen: &str, locale: &str) -> String {
+    tf(key, locale, &[("screen", &t(screen, locale))])
+}
+
 /// The Settings test buttons say what to do and keep the raw detail: whoever clicks "Testar" is
 /// diagnosing. The caller redacts, since the detail can carry the request URL.
-pub(crate) fn with_advice(reason: &str, provider: &str, locale: &str) -> String {
+pub(crate) fn with_advice(reason: &str, provider: &str, screen: &str, locale: &str) -> String {
     match classify(reason, provider) {
-        Some(key) => format!("{} ({reason})", t(key, locale)),
+        Some(key) => format!("{} ({reason})", advice(key, screen, locale)),
         None => reason.to_string(),
     }
 }
@@ -50,7 +56,9 @@ pub(crate) fn with_advice(reason: &str, provider: &str, locale: &str) -> String 
 /// The provider refused the credential (as opposed to being down).
 pub(super) fn is_invalid_key(reason: &str) -> bool {
     let lower = reason.to_lowercase();
-    matches!(http_status(reason), Some(401 | 403)) || KEY_MARKERS.iter().any(|marker| lower.contains(marker))
+    // A firewall refusing the socket also says "permission denied", but as an error of the system.
+    let from_provider = !lower.contains("os error");
+    matches!(http_status(reason), Some(401 | 403)) || from_provider && KEY_MARKERS.iter().any(|marker| lower.contains(marker))
 }
 
 /// Chat and vision errors carry the status in rig's format; the embedding fetchers write `failed (404)`.
@@ -75,6 +83,10 @@ fn classify(reason: &str, provider: &str) -> Option<&'static str> {
         return Some("chat.error.invalidKey");
     }
     let lower = reason.to_lowercase();
+    // It accepted the request and went silent: the server is up, the model is slow. "Start Ollama" misled.
+    if is_self_hosted(provider) && lower.contains("timed out") && !lower.contains("connect") {
+        return Some("chat.error.modelTooSlow");
+    }
     if NETWORK_MARKERS.iter().any(|marker| lower.contains(marker)) {
         return Some(if provider == "ollama" { "chat.error.ollamaMissing" } else { "chat.error.network" });
     }
@@ -114,6 +126,43 @@ mod tests {
         let reason = "HttpError: error sending request for url (http://localhost:11434/api/chat): Connection refused";
         assert_eq!(user_message(&provider(reason), "ollama", "en-US"), t("chat.error.ollamaMissing", "en-US"));
         assert_eq!(user_message(&provider(reason), "openrouter", "en-US"), t("chat.error.network", "en-US"));
+    }
+
+    #[test]
+    fn a_connection_refused_by_the_system_is_not_a_wrong_key() {
+        let reason = "HttpError: error sending request: tcp connect error: Permission denied (os error 13)";
+        assert_eq!(user_message(&provider(reason), "openrouter", "en-US"), t("chat.error.network", "en-US"));
+    }
+
+    /// What the user reads when a real server takes the request and stays silent past the read timeout.
+    async fn failure_of(base_url: &str) -> String {
+        use crate::modules::brain::turn::provider_error_text;
+        use rig_core::completion::CompletionRequest;
+        let client = crate::modules::llm::client_with_read_timeout(std::time::Duration::from_millis(200));
+        let model = rig_core::providers::ollama::OllamaConfig::new()
+            .with_base_url(base_url)
+            .connect(rig_reqwest::ReqwestClient::from(client))
+            .native_completion("m")
+            .erase();
+        match model.stream(CompletionRequest::new("oi")) {
+            Ok(stream) => provider_error_text(&stream.finish().await.err().expect("the server never answers")),
+            Err(error) => provider_error_text(&error),
+        }
+    }
+
+    // A long prompt on a CPU takes minutes before the first byte: the user was told to start an Ollama
+    // that was running.
+    #[tokio::test]
+    async fn a_server_that_accepts_and_goes_silent_is_a_slow_model_and_a_closed_port_is_a_missing_ollama() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let silent = failure_of(&format!("http://{}", listener.local_addr().unwrap())).await;
+        assert_eq!(user_message(&provider(&silent), "ollama", "pt-BR"), t("chat.error.modelTooSlow", "pt-BR"), "{silent}");
+        assert_eq!(user_message(&provider(&silent), "google", "pt-BR"), t("chat.error.network", "pt-BR"), "{silent}");
+
+        let closed = listener.local_addr().unwrap();
+        drop(listener);
+        let refused = failure_of(&format!("http://{closed}")).await;
+        assert_eq!(user_message(&provider(&refused), "ollama", "pt-BR"), t("chat.error.ollamaMissing", "pt-BR"), "{refused}");
     }
 
     #[test]
@@ -157,8 +206,14 @@ mod tests {
         ];
         for (reason, key) in cases {
             for locale in ["en-US", "pt-BR", "es-ES", "fr-FR", "it-IT", "ja-JP", "zh-CN", "ko-KR", "ru-RU", "de-DE"] {
-                assert_eq!(user_message(&provider(reason), "openrouter", locale), t(key, locale), "{reason}");
+                let chat = user_message(&provider(reason), "openrouter", locale);
+                assert_eq!(chat, t(key, locale).replace("{{screen}}", &t("settings.llm.tab.label", locale)), "{reason}");
                 assert_ne!(t(key, locale), key, "{locale}: missing translation");
+                for tab in ["settings.llm.tab.label", "settings.vision.tab.label", "settings.embeddings.tab.label"] {
+                    let message = with_advice(reason, "openrouter", tab, locale);
+                    let names_tab = message.contains(&format!("> {}", t(tab, locale)));
+                    assert!(names_tab && !message.contains("{{"), "{locale}: {message}");
+                }
             }
         }
     }
@@ -166,9 +221,10 @@ mod tests {
     #[test]
     fn a_test_button_gets_the_advice_and_keeps_the_detail() {
         let reason = "Ollama embeddings failed (404)";
-        let message = with_advice(reason, "ollama", "pt-BR");
-        assert!(message.starts_with(&t("chat.error.modelMissing", "pt-BR")) && message.contains(reason), "{message}");
-        assert_eq!(with_advice("falha estranha", "ollama", "pt-BR"), "falha estranha");
+        let message = with_advice(reason, "ollama", "settings.embeddings.tab.label", "pt-BR");
+        // Regression: Embeddings and Visão sent the user to the LLM tab, which does not pick their model.
+        assert!(message.contains("Configurações > Embeddings") && message.contains(reason), "{message}");
+        assert_eq!(with_advice("falha estranha", "ollama", "settings.vision.tab.label", "pt-BR"), "falha estranha");
     }
 
     /// Stopping is the user's own choice: it reads as such, in their language, not as an internal error.

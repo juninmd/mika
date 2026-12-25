@@ -2175,6 +2175,10 @@ export type TranslationDict = {
   'settings.audioDevices.micTestDescription': string
   'settings.audioDevices.stop': string
   'settings.audioDevices.test': string
+  'settings.audioDevices.playback.description': string
+  'settings.audioDevices.playback.record': string
+  'settings.audioDevices.playback.recording': string
+  'settings.audioDevices.playback.playing': string
   'settings.audioDevices.levelLabel': string
   'settings.relationship.acquaintanceLabel': string
   'settings.relationship.acquaintanceDesc': string
@@ -3093,6 +3097,8 @@ export type TranslationDict = {
   'settings.openrouter.model.contextWindow': string
   'settings.openrouter.model.priceIn': string
   'settings.openrouter.model.priceOut': string
+  'settings.gamerCompanion.widget.steam.askGame': string
+  'settings.gamerCompanion.widget.steam.askLibrary': string
   'settings.gamerCompanion.widget.steam.gamesCount': string
   'settings.gamerCompanion.widget.steam.refresh': string
   'settings.gamerCompanion.widget.steam.recent': string
@@ -3633,6 +3639,7 @@ export type TranslationDict = {
   'chat.crisis.region.ru': string
   'chat.crisis.elsewhere': string
   'chat.crisis.dismiss': string
+  'chat.error.modelTooSlow': string
   'chat.error.network': string
   'chat.error.invalidKey': string
   'chat.error.ollamaMissing': string
@@ -3651,6 +3658,9 @@ export type TranslationDict = {
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string
+  'speech.codeInChat': string
+  'speech.link': string
+  'speech.voiceTest': string
   'chat.stopped': string
   'shell.chat.toolStillRunning': string
   'settings.about.aiLive': string

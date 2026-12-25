@@ -3,7 +3,8 @@ import { Dices, Gamepad2, type LucideIcon, Monitor } from 'lucide-react'
 import type { SlashCommandDef } from '../../hooks/shell-commands'
 import { slashCommandOptionId } from '../../hooks/useSlashCommandSuggestions'
 
-export const MAX_MSG_LENGTH = 2000
+/** The app's own limit for a message, same as `MAX_MESSAGE_CHARS` in the local API (`api_server.rs`). */
+export const MAX_MSG_LENGTH = 8000
 
 export const QUICK_ACTIONS: ReadonlyArray<{
   label: keyof TranslationDict

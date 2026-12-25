@@ -2355,6 +2355,11 @@ export const ptBR: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitorar nível de entrada em tempo real',
   'settings.audioDevices.stop': 'Parar',
   'settings.audioDevices.test': 'Testar',
+  'settings.audioDevices.playback.description':
+    'Fale por até 5 segundos e ouça como a Mika escuta você. O áudio não é salvo nem enviado.',
+  'settings.audioDevices.playback.record': 'Gravar e ouvir',
+  'settings.audioDevices.playback.recording': 'Gravando… clique para ouvir',
+  'settings.audioDevices.playback.playing': 'Parar',
   'settings.audioDevices.levelLabel': 'Nível:',
   'settings.relationship.acquaintanceLabel': 'Conhecida',
   'settings.relationship.acquaintanceDesc': 'Profissional e distante. Foco em tarefas, sem personalidade.',
@@ -3362,6 +3367,9 @@ export const ptBR: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Janela de contexto',
   'settings.openrouter.model.priceIn': 'Entrada',
   'settings.openrouter.model.priceOut': 'Saída',
+  'settings.gamerCompanion.widget.steam.askGame': 'Fala sobre "{{game}}": vale a pena jogar agora?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Olha minha biblioteca Steam: {{names}}. Qual você me recomenda jogar agora e por quê?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} jogos',
   'settings.gamerCompanion.widget.steam.refresh': 'Atualizar biblioteca',
   'settings.gamerCompanion.widget.steam.recent': 'Recentes',
@@ -3933,6 +3941,8 @@ export const ptBR: TranslationDict = {
   'chat.crisis.region.ru': 'Rússia: emergência 112 (gratuito).',
   'chat.crisis.elsewhere': 'Em outro lugar? findahelpline.com lista linhas gratuitas por país.',
   'chat.crisis.dismiss': 'Dispensar',
+  'chat.error.modelTooSlow':
+    'O modelo demorou demais para começar a responder. Tente um modelo menor em Configurações > LLM.',
   'chat.error.network':
     'Não consegui falar com o modelo de linguagem. Verifique sua conexão com a internet e tente de novo.',
   'chat.error.invalidKey': 'O modelo de linguagem recusou a chave de API. Confira em Configurações > LLM.',
@@ -3940,11 +3950,11 @@ export const ptBR: TranslationDict = {
     'O Ollama não está rodando ou não está acessível. Inicie o Ollama (ou escolha outro provedor em Configurações > LLM) e tente de novo.',
   'chat.error.generic': 'O modelo de linguagem falhou ao responder.',
   'chat.error.noCredits':
-    'Seu saldo no provedor do modelo acabou. Adicione créditos ou escolha outro modelo em Configurações > LLM.',
+    'Seu saldo no provedor do modelo acabou. Adicione créditos ou escolha outro modelo em Configurações > {{screen}}.',
   'chat.error.modelMissing':
-    'O provedor não encontrou este modelo. Escolha outro em Configurações > LLM (no Ollama, baixe o modelo antes).',
+    'O provedor não encontrou este modelo. Escolha outro em Configurações > {{screen}} (no Ollama, baixe o modelo antes).',
   'chat.error.rateLimited':
-    'O provedor limitou os pedidos por enquanto. Espere um pouco ou escolha outro modelo em Configurações > LLM.',
+    'O provedor limitou os pedidos por enquanto. Espere um pouco ou escolha outro modelo em Configurações > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'Este modelo do OpenRouter não tem endpoint que cumpra a sua política de privacidade (retenção zero de dados). Escolha outro modelo em Configurações > LLM.',
   'legal.consent.age': 'Tenho 18 anos ou mais',
@@ -3960,6 +3970,9 @@ export const ptBR: TranslationDict = {
     'A chave de API do {{provider}} foi recusada, então respondi com o {{fallback}}. Corrija a chave em Configurações > LLM.',
   'chat.failover.unavailable':
     'Não consegui usar o {{provider}}, então respondi com o {{fallback}}. Confira em Configurações > LLM.',
+  'speech.codeInChat': 'Deixei o código aqui no chat.',
+  'speech.link': 'o link',
+  'speech.voiceTest': 'Oi! Esta é a minha voz, gerada para você ouvir.',
   'chat.stopped': 'Resposta interrompida.',
   'shell.chat.toolStillRunning':
     '{{tool}}: parar a resposta não cancela esta ação. Se ela já foi aprovada, ou for aprovada agora, termina em segundo plano.',

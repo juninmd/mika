@@ -81,10 +81,26 @@ impl RpcHandler for MiniGameSay {
     }
 }
 
+/// Cartas na mão dela no truco, para o avatar segurar o mesmo número na janela principal.
+struct MiniGameHand;
+
+const MAX_HELD_CARDS: u64 = 3;
+
+#[async_trait]
+impl RpcHandler for MiniGameHand {
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        let count = args.get("count").and_then(Value::as_u64).filter(|count| *count <= MAX_HELD_CARDS);
+        let count = count.ok_or("mini-game:hand needs a count from 0 to 3")?;
+        bus().publish(EventKey::HeldCards, json!({ "count": count }));
+        Ok(Value::Null)
+    }
+}
+
 pub(super) fn register(config: Arc<ConfigStore>, memory: Arc<SessionMemory>) {
     registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config, memory }));
     super::minigame_voice::register();
     registry().register(PLUGIN_ID, "mini-game:say", Arc::new(MiniGameSay::default()));
+    registry().register(PLUGIN_ID, "mini-game:hand", Arc::new(MiniGameHand));
 }
 
 #[cfg(test)]
@@ -120,6 +136,14 @@ mod tests {
                 _ => panic!("SpeechRequest não publicado"),
             }
         }
+    }
+
+    #[tokio::test]
+    async fn a_hand_larger_than_truco_deals_is_refused() {
+        assert!(MiniGameHand.call(json!({ "count": 3 })).await.is_ok());
+        assert!(MiniGameHand.call(json!({ "count": 4 })).await.is_err());
+        assert!(MiniGameHand.call(json!({ "count": -1 })).await.is_err());
+        assert!(MiniGameHand.call(json!({})).await.is_err());
     }
 
     #[tokio::test]
