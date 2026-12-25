@@ -17,6 +17,7 @@ use super::cancel::CancelFlag;
 use super::client::AcpClient;
 use super::emit::{now_ms, session_update_payload, status_update_payload, EventSink};
 use super::history::{HistoryLog, SessionHistory, USER_PROMPT};
+use super::images::{self, PromptImage};
 use super::metadata::{load_sessions, merge_sessions, save_sessions, AcpSessionMetadata};
 use super::negotiate::{apply_selection, set_config_option_value};
 use super::permissions::{InteractivePermissionHandler, PermissionContext};
@@ -59,6 +60,7 @@ pub struct SessionPromptRequest {
     pub model: Option<String>,
     pub mode: Option<String>,
     pub timeout_seconds: Option<u64>,
+    pub images: Vec<PromptImage>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -176,8 +178,8 @@ impl SessionEvents {
         }
     }
 
-    fn user_prompt(&self, meta: &AcpSessionMetadata, text: &str) {
-        let event = serde_json::json!({ "kind": USER_PROMPT, "text": text });
+    fn user_prompt(&self, meta: &AcpSessionMetadata, text: &str, attached: &[PromptImage]) {
+        let event = serde_json::json!({ "kind": USER_PROMPT, "text": text, "images": images::previews(attached) });
         self.session_update(session_update_payload(&meta.id, &meta.acp_session_id, &meta.agent_id, &meta.agent_name, event));
     }
 }
@@ -503,6 +505,7 @@ impl AcpState {
             return Err(format!("prompt precisa ter 1 a {MAX_PROMPT_TEXT_CHARS} caracteres"));
         }
         let entry = self.get_entry(&req.session_id)?;
+        images::validate(&req.images, &entry.shared.metadata.lock().unwrap_or_else(|e| e.into_inner()).capabilities)?;
         let _prompt_guard = entry.prompt_lock.lock().await;
         entry.shared.cancel.reset();
         if let Ok(mut report) = entry.shared.report.lock() {
@@ -539,10 +542,10 @@ impl AcpState {
             guard.status = "running".into();
             guard.clone()
         };
-        self.events.user_prompt(&current, text);
+        self.events.user_prompt(&current, text, &req.images);
         status_event(&self.events, &current, "running", serde_json::json!({ "model": current.model, "mode": current.mode }));
         let started = Instant::now();
-        let outcome = send_prompt(&client, &current.acp_session_id, text, &entry.shared.cancel, prompt_timeout).await;
+        let outcome = send_prompt(&client, &current.acp_session_id, images::prompt_blocks(text, &req.images), &entry.shared.cancel, prompt_timeout).await;
         entry.active_prompt.store(false, Ordering::SeqCst);
         match outcome {
             Ok(outcome) => {
