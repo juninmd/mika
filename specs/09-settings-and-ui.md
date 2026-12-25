@@ -221,6 +221,15 @@ janela; a geometria devolvida ao sair continua a de antes do mini.
 - **Resumo do dia** (`gamer::daily_summary`): com o modo passageiro ligado, só estatísticas do jogo;
   os resumos narrados das sessões (lembrança) ficam de fora, e os momentos da visão não são gravados.
 
+## Balões da conversa
+
+**MUST**: `app.chatBubbles` (padrão ligado) mostra ou esconde os balões ao lado da Mika: a resposta, os
+passos do turno, o que ela ouviu e os pensamentos proativos, na janela inteira e no dock de borda. O
+botão do dock, o menu de contexto e `WindowModeCard` gravam a mesma chave.
+
+**MUST**: com os balões escondidos, a voz, o histórico e os cartões de resultado seguem iguais, e um
+turno que falhou ainda mostra o balão, porque o botão de tentar de novo mora nele (`bubbleVisibility`).
+
 ## Onboarding
 
 **MUST**: o primeiro uso pede o mínimo: um provedor, uma credencial, um modelo. Persona e

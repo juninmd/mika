@@ -36,6 +36,7 @@ export enum ConfigKey {
   AppMiniModeStyle = 'app.miniModeStyle',
   AppDockAutoHide = 'app.dockAutoHide',
   AppDockDiscreet = 'app.dockDiscreet',
+  AppChatBubbles = 'app.chatBubbles',
 
   SystemLogLevel = 'system.logLevel',
 

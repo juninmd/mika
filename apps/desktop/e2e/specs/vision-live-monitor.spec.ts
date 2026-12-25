@@ -7,6 +7,8 @@ import { callE2eHook, expect, test } from '../fixtures/tauri-app'
 // `vision:screen-observation` only to `main`, so with the overlay open the monitor stayed on
 // "Nenhum sinal de tela recebido ainda." forever. The observation goes through the real watcher
 // pipeline (`vision-ingest`) and must show up in the settings window.
+// Collapsing the section used to hide the whole monitor; now the latest reading stays. The refresh
+// button really captures the screen and sends the image to the model.
 type Runtime = { saveSetting(path: string, value: unknown): Promise<unknown> }
 
 const ANALYSIS = 'Monitor E2E: o usuário está editando código no VS Code.'
@@ -18,7 +20,7 @@ const save = (page: Page, path: string, value: unknown) =>
     [path, value] as const,
   )
 
-test('the settings live monitor shows what the watcher observed while the overlay is open', async ({ app }) => {
+test('the settings live monitor shows what the watcher observed, stays visible collapsed, and refreshes on demand', async ({ app, llm }) => {
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
   await save(page, 'privacy.screenCapture', true)
@@ -42,8 +44,29 @@ test('the settings live monitor shows what the watcher observed while the overla
   await expect(monitor.getByText('Nenhum sinal de tela recebido ainda.')).toHaveCount(0)
   await monitor.scrollIntoViewIfNeeded()
   await settings.screenshot({ path: artifactPath('vision-live-monitor.png') })
+
+  await monitor.getByRole('button', { name: 'Recolher Monitor ao Vivo' }).click()
+  await expect(monitor.getByText('App ativa')).toHaveCount(0)
+  await expect(monitor.getByText(ANALYSIS)).toBeVisible()
+  await settings.screenshot({ path: artifactPath('vision-live-monitor-collapsed.png') })
+
+  // Another window in front, so the refresh is a new reading and not a refinement of the last one.
+  await callE2eHook(page, 'set-active-window', { title: 'Hollow Knight', owner: 'hollow_knight' })
+  const visionRequests = () => llm.requests.filter((r) => JSON.stringify(r.body).includes('"images"'))
+  const before = visionRequests().length
+  await monitor.getByRole('button', { name: 'Atualizar agora' }).click()
+  await expect(monitor.getByText('2 observações')).toBeVisible({ timeout: 20_000 })
+  await expect(monitor.getByText('Hollow Knight').first()).toBeVisible()
+  expect(visionRequests().length, 'the refresh sends a real capture to the vision model').toBeGreaterThan(before)
+
+  await monitor.getByRole('button', { name: 'Expandir Monitor ao Vivo' }).click()
+  await expect(monitor.getByText(ANALYSIS)).toBeVisible()
+  await monitor.scrollIntoViewIfNeeded()
+  await settings.waitForTimeout(500)
+  await settings.screenshot({ path: artifactPath('vision-live-monitor-refreshed.png') })
   writeArtifact('vision-live-monitor', {
     analysis: ANALYSIS,
+    refreshSentImage: visionRequests().length > before,
     monitorText: (await monitor.innerText()).split('\n').filter(Boolean),
   })
 })
