@@ -607,10 +607,16 @@ async fn run_tick(
 }
 
 fn record_vision_failure(store: &ConfigStore, vision_provider: &str, vision_model: &str, err: &llm_client::VisionLlmError) {
-    // Só `Provider` é falha REAL de provedor — mesma distinção de `chat::send::handle_chat_send`
+    // `Provider` é falha REAL de provedor — mesma distinção de `chat::send::handle_chat_send`
     // para `TurnError::Provider`. `Privacy` é o chokepoint recusando por config (não é o
     // provedor que está fora do ar) e `EmptyOutput` é o provedor tendo respondido vazio.
-    if let llm_client::VisionLlmError::Provider(reason) = err {
+    // `NoImageInput` também conta: sem o banner, o modelo sem visão falharia calado a cada quadro.
+    let reason = match err {
+        llm_client::VisionLlmError::Provider(reason) => Some(reason.clone()),
+        llm_client::VisionLlmError::NoImageInput(_) => Some(err.to_string()),
+        _ => None,
+    };
+    if let Some(reason) = reason.as_deref() {
         let status_code = provider_health::extract_http_status(reason);
         // WP9 item 6: superfície "vision" — distingue esta falha de uma falha de chat no
         // banner quando o mesmo par provider:model serve as duas superfícies.

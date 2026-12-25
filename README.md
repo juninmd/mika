@@ -51,7 +51,7 @@ or voice leaves your PC unless you choose a remote provider.
 
 |     | Capability                          | Highlight                                                                                              |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 🎙️  | **Voice both ways**                 | Local Whisper in Rust (ONNX Runtime); Supertonic or Kokoro to speak, with other TTS providers available |
+| 🎙️  | **Voice both ways**                 | Local Whisper in Rust (ONNX Runtime); Supertonic, Piper or Phonon to speak, with other TTS providers available |
 | ⚡  | **Speaks before she finishes thinking** | LLM stream deltas become spoken sentences as soon as they close; the first can start after 12 characters |
 | ✋  | **You can interrupt her**           | Silero VAD listens while she speaks: 5 ms fade, generation aborted, 300 ms pre-roll                     |
 | 👀  | **Watches your screen**             | Capture and OCR with an indicator that lights on **every** cycle, not only on cycles that produce a comment |
@@ -67,7 +67,7 @@ or voice leaves your PC unless you choose a remote provider.
 <br/>
 
 The user's speech is transcribed by Whisper running in Rust (`ort`, ONNX Runtime) inside the app, with a
-Groq/OpenAI fallback. The reply is spoken locally by Supertonic or Kokoro, or by another configured TTS provider.
+Groq/OpenAI fallback. The reply is spoken locally by Supertonic, Piper or Phonon, or by another configured TTS provider.
 
 **You can cut her off mid-sentence.** A dedicated VAD (Silero, ONNX) listens while she speaks; when it detects
 sustained voice, audio stops with a 5 ms fade, LLM generation is aborted, and what you said during the
@@ -409,7 +409,7 @@ system dependencies listed above.
 
 ### 📦 Releases
 
-Every release is published on a `v*` tag or by manual `workflow_dispatch`, with two channel deliveries that
+Every push to `main` publishes a release automatically (the version is derived from the commits), with two channel deliveries that
 never mix — see [`.github/workflows/release.yml`](.github/workflows/release.yml) and
 [`steam/README.md`](steam/README.md):
 

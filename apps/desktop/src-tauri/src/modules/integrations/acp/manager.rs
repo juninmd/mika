@@ -15,6 +15,7 @@ use tokio::sync::Mutex as AsyncMutex;
 use super::cancel::CancelFlag;
 use super::client::AcpClient;
 use super::emit::{now_ms, session_update_payload, status_update_payload, EventSink};
+use super::history::{HistoryLog, SessionHistory, USER_PROMPT};
 use super::metadata::{load_sessions, merge_sessions, save_sessions, AcpSessionMetadata};
 use super::negotiate::{apply_selection, set_config_option_value};
 use super::permissions::{InteractivePermissionHandler, PermissionContext};
@@ -115,7 +116,7 @@ fn timeout_override(override_seconds: Option<u64>, fallback: Duration) -> Durati
     override_seconds.map(|s| Duration::from_secs(s.clamp(1, 86_400))).unwrap_or(fallback)
 }
 
-fn update_handler(shared: Arc<SessionShared>, events: EventSink) -> Arc<dyn Fn(&Value) + Send + Sync> {
+fn update_handler(shared: Arc<SessionShared>, events: SessionEvents) -> Arc<dyn Fn(&Value) + Send + Sync> {
     Arc::new(move |params: &Value| {
         let Some(translated) = translate_session_update(params) else { return };
         let kind = translated["kind"].as_str().unwrap_or("").to_string();
@@ -158,7 +159,27 @@ fn update_handler(shared: Arc<SessionShared>, events: EventSink) -> Arc<dyn Fn(&
     })
 }
 
-fn status_event(events: &EventSink, meta: &AcpSessionMetadata, status: &str, extra: Value) {
+/// Barramento + histórico: tudo o que a tela mostra de uma sessão passa por aqui.
+#[derive(Clone)]
+struct SessionEvents {
+    sink: EventSink,
+    history: HistoryLog,
+}
+
+impl SessionEvents {
+    fn session_update(&self, payload: Value) {
+        if let Some(payload) = self.history.record(payload) {
+            self.sink.session_update(payload);
+        }
+    }
+
+    fn user_prompt(&self, meta: &AcpSessionMetadata, text: &str) {
+        let event = serde_json::json!({ "kind": USER_PROMPT, "text": text });
+        self.session_update(session_update_payload(&meta.id, &meta.acp_session_id, &meta.agent_id, &meta.agent_name, event));
+    }
+}
+
+fn status_event(events: &SessionEvents, meta: &AcpSessionMetadata, status: &str, extra: Value) {
     events.session_update(status_update_payload(&meta.id, &meta.acp_session_id, &meta.agent_id, &meta.agent_name, status, extra));
 }
 
@@ -184,7 +205,7 @@ fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &super::protocol:
 pub struct AcpState {
     sessions: Mutex<HashMap<String, Arc<SessionEntry>>>,
     permissions: Arc<InteractivePermissionHandler>,
-    events: EventSink,
+    events: SessionEvents,
     persist_lock: AsyncMutex<()>,
 }
 
@@ -197,6 +218,7 @@ impl Default for AcpState {
 impl AcpState {
     pub fn with_events(events: EventSink) -> Self {
         let permissions = Arc::new(InteractivePermissionHandler::new(events.clone()));
+        let events = SessionEvents { sink: events, history: HistoryLog::default() };
         Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()) }
     }
 
@@ -209,7 +231,11 @@ impl AcpState {
     }
 
     pub fn events(&self) -> EventSink {
-        self.events.clone()
+        self.events.sink.clone()
+    }
+
+    pub fn session_history(&self, session_id: &str) -> SessionHistory {
+        self.events.history.snapshot(session_id)
     }
 
     fn get_entry(&self, session_id: &str) -> Result<Arc<SessionEntry>, String> {
@@ -350,7 +376,8 @@ impl AcpState {
         let initial = AcpSessionMetadata { status: "resuming".into(), updated_at: now_ms(), ..stored.clone() };
         let shared = Arc::new(SessionShared { metadata: Mutex::new(initial.clone()), cancel: CancelFlag::new(), report: Mutex::new(String::new()) });
         let context = permission_context(&initial, shared.cancel.clone());
-        let session = open_resumed_session(
+        self.events.history.begin_replay(&stored.id);
+        let opened = open_resumed_session(
             &agent,
             preset.as_ref(),
             &cwd,
@@ -360,8 +387,9 @@ impl AcpState {
             update_handler(Arc::clone(&shared), self.events.clone()),
             timeout,
         )
-        .await?;
-        let AcpSession { client, acp_session_id, initialize, capabilities: loaded_caps, cwd: cwd_string } = session;
+        .await;
+        self.events.history.end_replay(&stored.id, opened.is_ok());
+        let AcpSession { client, acp_session_id, initialize, capabilities: loaded_caps, cwd: cwd_string } = opened?;
         let mut caps = loaded_caps;
         if caps.models.available_models.is_empty() && caps.models.current_model_id.is_none() {
             caps.models = stored.models.clone();
@@ -428,7 +456,13 @@ impl AcpState {
                 guard.updated_at = now_ms();
             }
         }
-        let current = entry.shared.metadata.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        let current = {
+            let mut guard = entry.shared.metadata.lock().unwrap_or_else(|e| e.into_inner());
+            // Uma janela aberta no meio do pedido precisa ver a sessão ocupada.
+            guard.status = "running".into();
+            guard.clone()
+        };
+        self.events.user_prompt(&current, text);
         status_event(&self.events, &current, "running", serde_json::json!({ "model": current.model, "mode": current.mode }));
         let started = Instant::now();
         let outcome = send_prompt(&client, &current.acp_session_id, text, &entry.shared.cancel, timeout).await;
