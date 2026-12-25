@@ -1,9 +1,10 @@
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ARM_REST } from '../vrm-body-rig'
 import { FootPlant } from '../vrm-foot-plant'
 import { closeKnees } from '../vrm-pose'
+import { onStage, rehearsed } from './vrm-on-stage'
 
 const FRAME = 1 / 60
 const REST = { x: 0, y: 0, z: 0, turn: 0 }
@@ -112,5 +113,36 @@ describe('pés no chão', () => {
     }
     expect(kneeGap(0)).toBeGreaterThan(0.3)
     expect(kneeGap(-0.42)).toBeLessThan(0.17)
+  })
+})
+
+// Owner's complaint (2026-12-25): the animations must be flawless. Every change of stance dragged the toes along
+// the floor, because the foot travelled as soon as it began to rise.
+describe('passos dos gestos', () => {
+  let restore = () => {}
+  beforeAll(() => {
+    restore = rehearsed()
+  })
+  afterAll(() => restore())
+
+  it.each([
+    ['peace', 180],
+    ['presenting', 290],
+    ['surprised', 180],
+  ])('em %s os dedos do pé não arrastam no chão', { timeout: 30_000 }, async (action, frames) => {
+    const stage = await onStage('original')
+    const path: THREE.Vector3[][] = []
+    stage.play(action, frames, () => path.push([stage.at('leftToes'), stage.at('rightToes')]))
+    let dragged = 0
+    for (const side of [0, 1]) {
+      const floor = Math.min(...path.map((toes) => toes[side].y))
+      for (let i = 1; i < path.length; i++) {
+        const [from, to] = [path[i - 1][side], path[i][side]]
+        const moved = Math.hypot(to.x - from.x, to.z - from.z)
+        // Under 1 mm a frame it is the foot rolling, not travelling.
+        if (Math.max(from.y, to.y) < floor + 0.006 && moved > 0.001) dragged += moved
+      }
+    }
+    expect(dragged).toBeLessThan(0.002)
   })
 })

@@ -13,6 +13,7 @@ const TAIL = [
   [0.086, 0.94, -0.128],
 ]
 const LOCK_STOPS = [1.45, 1.39, 1.335, 1.268]
+const LOCK_Z = [0.035, 0.037, 0.047, 0.086]
 const FRINGE_STOPS = [1.53, 1.488, 1.446]
 const FRINGE_X = [-0.045, 0, 0.045]
 
@@ -31,7 +32,7 @@ export function rigHair(springChain) {
       springChain(
         `Haru_LockSpring${side > 0 ? 'L' : 'R'}`,
         'head',
-        LOCK_STOPS.map((y) => [side * 0.088, y, 0.035]),
+        LOCK_STOPS.map((y, i) => [side * 0.088, y, LOCK_Z[i]]),
         true,
       ),
     ),

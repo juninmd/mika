@@ -275,6 +275,21 @@ async fn a_minigame_moment_speaks_even_with_backseat_off() {
     assert!(sent, "minigame deveria render comentário sem o Modo Backseat ligado");
 }
 
+/// Mãos de truco duram uns 20 s: com o cooldown de 45-60 s do jogo de verdade ela ficava calada em
+/// quase todas. Um lance que a tela já comentou não pode render uma segunda fala.
+#[tokio::test]
+async fn consecutive_minigame_rounds_are_commented_unless_the_table_already_spoke() {
+    let (state, store) = (state(), store());
+    let generator = FakeGenerator(Ok("comentário".into()));
+    let round = |spoken: bool| serde_json::json!({
+        "game": "Truco", "type": "defeat", "description": "Mika venceu.", "source": "minigame", "spoken": spoken,
+    });
+    let (tension, gaming) = (GameTensionState::new(), GamingState::new());
+    assert!(maybe_comment_on_game_moment(&state, &store, &tension, &gaming, &generator, &round(false), 1_000_000).await);
+    assert!(maybe_comment_on_game_moment(&state, &store, &tension, &gaming, &generator, &round(false), 1_020_000).await);
+    assert!(!maybe_comment_on_game_moment(&state, &store, &tension, &gaming, &generator, &round(true), 1_060_000).await);
+}
+
 struct RecordingGenerator {
     reply: String,
     prompts: Mutex<Vec<String>>,
