@@ -18,6 +18,7 @@ pub(crate) mod negotiate;
 pub(crate) mod permissions;
 pub(super) mod probe;
 pub(crate) mod process;
+mod progress;
 pub(crate) mod protocol;
 mod selection;
 pub(crate) mod session;

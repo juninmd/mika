@@ -9,9 +9,10 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::cancel::CancelFlag;
 use super::emit::now_ms;
-use super::manager::AcpState;
+use super::manager::{apply_caps_to_metadata, AcpState};
 use super::metadata::AcpSessionMetadata;
-use super::task::{run_task, TaskOutcome, TaskPlan};
+use super::progress::{track_updates, TaskProgress, TrackedPermission};
+use super::task::{run_task, OpenedSession, TaskOutcome, TaskPlan};
 
 const MAX_FINISHED: usize = 3;
 const RUNNING: &str = "running";
@@ -20,6 +21,7 @@ const RUNNING: &str = "running";
 pub struct BackgroundTask {
     pub meta: AcpSessionMetadata,
     pub task: String,
+    pub progress: TaskProgress,
     /// Relatório do agente ou, se falhou, o erro.
     pub result: Option<Result<String, String>>,
     cancel: CancelFlag,
@@ -45,18 +47,16 @@ struct Ticket {
 }
 
 impl Ticket {
-    fn finish(&self, outcome: &Result<TaskOutcome, String>) {
+    /// A sessão como ficou, para quem vai guardá-la e contar o resultado.
+    fn finish(&self, outcome: &Result<TaskOutcome, String>) -> Option<AcpSessionMetadata> {
         let status = match outcome {
             _ if self.cancel.is_cancelled() => "cancelled",
             Ok(outcome) if outcome.stop_reason == "cancelled" => "cancelled",
             Ok(_) => "completed",
             Err(_) => "error",
         };
-        if let Ok(outcome) = outcome {
-            self.tasks.record_used(&self.id, outcome);
-        }
         let result = outcome.as_ref().map(|outcome| outcome.report.clone()).map_err(Clone::clone);
-        self.tasks.settle(&self.id, status, result);
+        self.tasks.settle(&self.id, status, result)
     }
 }
 
@@ -88,33 +88,50 @@ impl BackgroundTasks {
             mode: plan.mode.clone(),
             preset: plan.preset.as_ref().map(|preset| preset.id.clone()),
             status: RUNNING.into(),
+            background: true,
             created_at: now_ms(),
             updated_at: now_ms(),
             ..Default::default()
         };
-        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), result: None, cancel: cancel.clone() });
+        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, cancel: cancel.clone() });
         Ok(Ticket { tasks: self.clone(), id, cancel })
     }
 
-    /// O modelo e o modo que o agente usou de fato, que podem não ser os pedidos.
-    fn record_used(&self, id: &str, outcome: &TaskOutcome) {
+    pub(super) fn update_progress(&self, id: &str, change: impl FnOnce(&mut TaskProgress)) {
         if let Some(task) = self.lock().iter_mut().find(|task| task.meta.id == id) {
-            task.meta.acp_session_id = outcome.session_id.clone();
-            task.meta.model = outcome.used.model.clone();
-            task.meta.mode = outcome.used.mode.clone();
+            change(&mut task.progress);
         }
     }
 
-    fn settle(&self, id: &str, status: &str, result: Result<String, String>) {
+    fn record_opened(&self, id: &str, opened: &OpenedSession<'_>) {
+        if let Some(task) = self.lock().iter_mut().find(|task| task.meta.id == id) {
+            let resumable = opened.initialize.load_session || opened.initialize.resume_session;
+            task.meta.acp_session_id = opened.acp_session_id.to_string();
+            task.meta.model = opened.model.clone();
+            task.meta.mode = opened.mode.clone();
+            apply_caps_to_metadata(&mut task.meta, opened.capabilities, opened.initialize.agent_capabilities.clone(), resumable);
+        }
+    }
+
+    fn meta(&self, id: &str) -> Option<AcpSessionMetadata> {
+        self.lock().iter().find(|task| task.meta.id == id).map(|task| task.meta.clone())
+    }
+
+    fn settle(&self, id: &str, status: &str, result: Result<String, String>) -> Option<AcpSessionMetadata> {
         let mut tasks = self.lock();
-        let Some(task) = tasks.iter_mut().find(|task| task.meta.id == id && task.is_running()) else { return };
+        let at = tasks.iter().position(|task| task.meta.id == id && task.is_running())?;
+        // O registro fica em ordem de término: quem sai é o que acabou há mais tempo.
+        let mut task = tasks.remove(at)?;
         task.meta.status = status.into();
         task.meta.updated_at = now_ms();
         task.result = Some(result);
+        let meta = task.meta.clone();
+        tasks.push_back(task);
         while tasks.iter().filter(|task| !task.is_running()).count() > MAX_FINISHED {
-            let Some(oldest) = tasks.iter().position(|task| !task.is_running()) else { return };
+            let oldest = tasks.iter().position(|task| !task.is_running())?;
             tasks.remove(oldest);
         }
+        Some(meta)
     }
 
     pub fn list(&self) -> Vec<BackgroundTask> {
@@ -123,6 +140,22 @@ impl BackgroundTasks {
 
     pub fn running(&self) -> Vec<AcpSessionMetadata> {
         self.lock().iter().filter(|task| task.is_running()).map(|task| task.meta.clone()).collect()
+    }
+
+    /// A tarefa que o usuário quis dizer: a do id ou, sem id, a única em voo.
+    pub fn pick_running(&self, id: Option<&str>) -> Result<AcpSessionMetadata, String> {
+        let mut running = self.running();
+        if let Some(id) = id {
+            running.retain(|meta| meta.id == id);
+        }
+        match running.len() {
+            0 => Err("no delegated task is running".into()),
+            1 => Ok(running.remove(0)),
+            _ => {
+                let options: Vec<String> = running.iter().map(|meta| format!("{} ({} in {})", meta.id, meta.agent_name, meta.cwd)).collect();
+                Err(format!("more than one task is running, send taskId: {}", options.join("; ")))
+            }
+        }
     }
 
     /// Pede para uma tarefa em voo parar; `None` quando o id não é de uma delas.
@@ -138,21 +171,26 @@ impl BackgroundTasks {
     }
 }
 
-/// Solta a tarefa e devolve o id dela na hora. `on_done` recebe o desfecho, menos quando o usuário
-/// parou a tarefa: ele já sabe.
+/// Solta a tarefa e devolve o id dela na hora. `on_done` recebe o desfecho e a sessão como ficou;
+/// `status` "cancelled" é o usuário que parou.
 pub fn spawn_task<F, Fut>(state: &AcpState, plan: TaskPlan, on_done: F) -> Result<String, String>
 where
-    F: FnOnce(TaskPlan, Result<TaskOutcome, String>) -> Fut + Send + 'static,
+    F: FnOnce(TaskPlan, Result<TaskOutcome, String>, AcpSessionMetadata) -> Fut + Send + 'static,
     Fut: Future<Output = ()> + Send,
 {
     let ticket = state.background().start(&plan)?;
     let id = ticket.id.clone();
-    let (events, permission) = (state.events(), state.permission_handler());
+    let tasks = state.background().clone();
+    let events = track_updates(state.events(), tasks.clone(), id.clone());
+    let permission = Arc::new(TrackedPermission { inner: state.permission_handler(), tasks });
+    if let Some(meta) = state.background().meta(&id) {
+        state.record_prompt(&meta, &plan.task);
+    }
     tokio::spawn(async move {
-        let outcome = run_task(&plan, &ticket.id, &ticket.cancel, events, permission).await;
-        ticket.finish(&outcome);
-        if !ticket.cancel.is_cancelled() {
-            on_done(plan, outcome).await;
+        let on_open = |opened: OpenedSession<'_>| ticket.tasks.record_opened(&ticket.id, &opened);
+        let outcome = run_task(&plan, &ticket.id, &ticket.cancel, events, permission, &on_open).await;
+        if let Some(meta) = ticket.finish(&outcome) {
+            on_done(plan, outcome, meta).await;
         }
     });
     Ok(id)
