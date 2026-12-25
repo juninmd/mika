@@ -3356,6 +3356,8 @@ export const jaJP: TranslationDict = {
     'ビジョンはオンですが、プライバシーの「画面キャプチャ」がオフです。画像はPCから出ず、モニターに信号が届きません。',
   'settings.vision.readiness.clipboardBlocked':
     '「クリップボード画像を読む」はオンですが、プライバシーのクリップボード記録がオフのため何も読み取られません。',
+  'settings.vision.readiness.modelTextOnly':
+    'プロバイダーの情報によると、{{model}} は画像を読み取れません。Mika は画面を見られないため、ビジョン対応モデルを選んでください。',
   'settings.vision.readiness.allowScreen': '画面キャプチャを許可',
   'settings.vision.readiness.allowClipboard': 'クリップボードの読み取りを許可',
   'settings.vision.monitor.blocked': '信号なし：キャプチャがブロックされています',

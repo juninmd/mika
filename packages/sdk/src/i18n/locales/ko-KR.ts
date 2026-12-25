@@ -3337,6 +3337,8 @@ export const koKR: TranslationDict = {
     '비전은 켜져 있지만 개인정보에서 "화면 캡처"가 꺼져 있어요. 이미지가 PC 밖으로 나가지 않고 모니터에는 신호가 들어오지 않아요.',
   'settings.vision.readiness.clipboardBlocked':
     '"클립보드 이미지 읽기"는 켜져 있지만 개인정보에서 클립보드 기록이 꺼져 있어요. 클립보드에서 아무것도 읽지 않아요.',
+  'settings.vision.readiness.modelTextOnly':
+    '제공자 정보에 따르면 {{model}} 모델은 이미지를 읽지 못해요. Mika가 화면을 볼 수 없으니 비전 지원 모델을 선택하세요.',
   'settings.vision.readiness.allowScreen': '화면 캡처 허용',
   'settings.vision.readiness.allowClipboard': '클립보드 읽기 허용',
   'settings.vision.monitor.blocked': '신호 없음: 캡처가 차단됨',

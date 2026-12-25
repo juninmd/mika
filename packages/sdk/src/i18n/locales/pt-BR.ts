@@ -3419,6 +3419,8 @@ export const ptBR: TranslationDict = {
     'A Visão está ligada, mas "Captura de tela" está desligada em Privacidade, nenhuma imagem sai do PC e o monitor fica sem sinal.',
   'settings.vision.readiness.clipboardBlocked':
     '"Ler imagens do clipboard" está ligado, mas o registro do clipboard está desligado em Privacidade, nada do clipboard é lido.',
+  'settings.vision.readiness.modelTextOnly':
+    '{{model}} não lê imagens, segundo o próprio provedor. A Mika não vai enxergar a tela com ele: escolha um modelo com visão.',
   'settings.vision.readiness.allowScreen': 'Permitir captura de tela',
   'settings.vision.readiness.allowClipboard': 'Permitir leitura do clipboard',
   'settings.vision.monitor.blocked': 'Sem sinal: a captura está bloqueada',

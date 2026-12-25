@@ -3139,6 +3139,7 @@ export type TranslationDict = {
   'settings.vision.readiness.noWindowProbe': string
   'settings.vision.readiness.screenBlocked': string
   'settings.vision.readiness.clipboardBlocked': string
+  'settings.vision.readiness.modelTextOnly': string
   'settings.vision.readiness.allowScreen': string
   'settings.vision.readiness.allowClipboard': string
   'settings.vision.monitor.blocked': string

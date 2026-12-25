@@ -3464,6 +3464,8 @@ export const ruRU: TranslationDict = {
     'Зрение включено, но «Захват экрана» выключен в «Приватности» — ни одно изображение не покидает твой ПК, а монитор не получает сигнала.',
   'settings.vision.readiness.clipboardBlocked':
     '«Читать изображения из буфера обмена» включено, но запись буфера обмена выключена в «Приватности» — из буфера ничего не читается.',
+  'settings.vision.readiness.modelTextOnly':
+    '{{model}} не читает изображения, как сообщает провайдер. С ней Mika не увидит экран: выберите модель со зрением.',
   'settings.vision.readiness.allowScreen': 'Разрешить захват экрана',
   'settings.vision.readiness.allowClipboard': 'Разрешить чтение буфера обмена',
   'settings.vision.monitor.blocked': 'Нет сигнала: захват заблокирован',

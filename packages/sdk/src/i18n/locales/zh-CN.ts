@@ -3208,6 +3208,8 @@ export const zhCN: TranslationDict = {
     '视觉已开启，但隐私中的“屏幕截图”已关闭——没有图像离开电脑，监视器收不到信号。',
   'settings.vision.readiness.clipboardBlocked':
     '“读取剪贴板图片”已开启，但隐私中的剪贴板记录已关闭——不会读取任何内容。',
+  'settings.vision.readiness.modelTextOnly':
+    '提供商声明 {{model}} 不支持读取图片。使用它时 Mika 看不到屏幕，请选择支持视觉的模型。',
   'settings.vision.readiness.allowScreen': '允许屏幕截图',
   'settings.vision.readiness.allowClipboard': '允许读取剪贴板',
   'settings.vision.monitor.blocked': '无信号：截图被阻止',

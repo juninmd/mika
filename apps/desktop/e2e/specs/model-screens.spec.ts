@@ -12,6 +12,7 @@ type Bridge = Window & { electronAPI: ElectronShellApi }
 // The reported case: OpenRouter declares image input for it and Mika ignored it.
 const VISION_MODEL = 'deepseek/deepseek-v4.1-flash'
 const VISION_MODEL_NAME = 'DeepSeek: DeepSeek V4.1 Flash'
+const TEXT_ONLY_MODEL = 'meta-llama/llama-3.3-70b-instruct'
 const DECISION_MODEL = 'liquid/lfm2-vl-3b'
 
 const save = (page: Page, path: string, value: unknown) =>
@@ -71,7 +72,25 @@ test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TT
   await settings.getByText('Modelo ativo').last().scrollIntoViewIfNeeded()
   await settings.screenshot({ path: artifactPath('vision-openrouter-catalog.png') })
 
+  // Vision that follows a text-only chat model captures the screen and never sees it: say so.
+  const textOnlyNotice = settings.getByRole('alert').filter({ hasText: `${TEXT_ONLY_MODEL} não lê imagens` })
+  await expect(textOnlyNotice).toHaveCount(0)
+  await save(page, 'llm.openrouterModel', TEXT_ONLY_MODEL)
+  await save(page, 'vision.provider', 'default')
+  await save(page, 'vision.model', '')
+  await expect(textOnlyNotice).toBeVisible({ timeout: 20_000 })
+  await textOnlyNotice.scrollIntoViewIfNeeded()
+  await settings.screenshot({ path: artifactPath('vision-text-only-model.png') })
+  await save(page, 'llm.openrouterModel', VISION_MODEL)
+  await expect(textOnlyNotice).toHaveCount(0)
+
   await openTab(settings, 'Decisão')
+  await save(page, 'vision.decisionOpenrouterModel', TEXT_ONLY_MODEL)
+  await expect(textOnlyNotice).toBeVisible({ timeout: 20_000 })
+  await settings.screenshot({ path: artifactPath('decision-text-only-model.png') })
+  await save(page, 'vision.decisionOpenrouterModel', DECISION_MODEL)
+  await expect(textOnlyNotice).toHaveCount(0)
+
   await expect(settings.getByText(`Modelo ativo: ${DECISION_MODEL}`)).toBeVisible()
   await expect(settings.getByText('LiquidAI: LFM2 VL 3B').first()).toBeVisible({ timeout: 20_000 })
   // Offered by what each model declares, not by its name; the chip lets the user see the rest.
@@ -102,6 +121,7 @@ test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TT
   writeArtifact('model-screens', {
     visionModel: VISION_MODEL,
     decisionModel: DECISION_MODEL,
+    warnedTextOnlyModel: TEXT_ONLY_MODEL,
     ttsActiveVoice: 'F3',
   })
 })
