@@ -17,7 +17,8 @@ export function ModelRow({
   selected,
   onPick,
 }: {
-  model: LLMModelCatalogItem
+  /** Provider and origin stay out: the fixed rows are not catalog entries. */
+  model: Omit<LLMModelCatalogItem, 'provider' | 'source'>
   selected: boolean
   onPick: () => void
 }) {
@@ -44,6 +45,30 @@ export function ModelRow({
         {context ? <span className="text-caption text-text-muted">{context}</span> : null}
       </span>
     </button>
+  )
+}
+
+/** Rows that do not come from the catalog: the "empty" choice and, with no catalog to show, the saved one. */
+export function FixedRows({
+  emptyLabel,
+  value,
+  catalogMissing,
+  onPick,
+}: {
+  emptyLabel: string | undefined
+  value: string
+  catalogMissing: boolean
+  onPick: (modelId: string) => void
+}) {
+  return (
+    <>
+      {emptyLabel ? (
+        <ModelRow model={{ id: '', name: emptyLabel }} selected={!value} onPick={() => onPick('')} />
+      ) : null}
+      {value && catalogMissing ? (
+        <ModelRow model={{ id: value, name: value }} selected onPick={() => onPick(value)} />
+      ) : null}
+    </>
   )
 }
 

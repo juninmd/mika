@@ -5,7 +5,7 @@ import { AlertTriangle, RefreshCw, X } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { useUIStore } from '../../store/useUIStore'
-import { CatalogNotices, EmbeddingChangeConfirm, ModelRow } from './ModelPickerParts'
+import { CatalogNotices, EmbeddingChangeConfirm, FixedRows, ModelRow } from './ModelPickerParts'
 import type { ModelCapability, ModelCatalogKind } from './model-catalog'
 import {
   capabilityLabelKey,
@@ -32,6 +32,8 @@ interface Props {
 
   kind?: ModelCatalogKind
   placeholder?: string
+  /** Adds a first row that clears the choice, for fields where empty has a meaning of its own. */
+  emptyLabel?: string
 
   fallbackModels?: readonly LLMModelCatalogItem[]
 
@@ -48,6 +50,7 @@ export function ModelPickerField({
   capability,
   kind = 'chat',
   placeholder,
+  emptyLabel,
   fallbackModels,
   fallbackNote,
 }: Props) {
@@ -176,6 +179,12 @@ export function ModelPickerField({
       ) : null}
 
       <div className="max-h-64 overflow-y-auto rounded-lg border border-border-subtle bg-surface-raise/20">
+        <FixedRows
+          emptyLabel={emptyLabel}
+          value={value}
+          catalogMissing={!loading && models.length === 0}
+          onPick={handlePick}
+        />
         {visible.length === 0 ? (
           <p role="status" className="px-3 py-4 text-center text-caption text-text-muted">
             {loading ? t('settings.modelPicker.loadingCatalog') : t('settings.modelPicker.noModelsFound')}
