@@ -240,6 +240,10 @@ fn task_plan(agent: &AcpAgent, cwd: &Path, task: &str) -> TaskPlan {
     TaskPlan { task: task.into(), cwd: cwd.into(), agent: agent.clone(), preset: None, model: None, mode: None, timeout: Duration::from_secs(10), continues: None }
 }
 
+fn nobody_waits() -> crate::modules::integrations::acp::progress::OnWaiting {
+    Arc::new(|_| {})
+}
+
 async fn run_task_with_events(
     agent: &AcpAgent,
     preset: Option<&AcpPreset>,
@@ -462,14 +466,14 @@ async fn a_delegated_task_runs_in_the_background_and_can_be_stopped() {
     let state = AcpState::with_events(EventSink::from_bus(bus));
     let (announce, mut announced) = tokio::sync::mpsc::unbounded_channel();
 
-    let id = spawn_task(&state, plan.clone(), move |_, _, session| async move { announce.send(session.status).unwrap() }).unwrap();
+    let id = spawn_task(&state, plan.clone(), nobody_waits(), move |_, _, session| async move { announce.send(session.status).unwrap() }).unwrap();
     while tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal").key != EventKey::AcpPermissionRequest {}
 
     let waiting = state.background().list()[0].progress.describe();
     assert!(waiting.contains("waiting for the user's permission") && waiting.contains("Rodar comando"), "{waiting}");
     let listed = state.list_sessions(&dir.path).unwrap();
     assert_eq!(listed.iter().map(|meta| (meta.id.as_str(), meta.status.as_str())).collect::<Vec<_>>(), [(id.as_str(), "running")]);
-    let refused = spawn_task(&state, plan, |_, _, _| async {}).unwrap_err();
+    let refused = spawn_task(&state, plan, nobody_waits(), |_, _, _| async {}).unwrap_err();
     assert!(refused.contains("Mock Agent"), "{refused}");
 
     state.cancel_session(&id).await.unwrap();
@@ -488,7 +492,7 @@ async fn stopping_without_an_id_only_picks_an_unambiguous_task() {
     let mut ids = Vec::new();
     for dir in &dirs {
         let cwd = std::fs::canonicalize(&dir.path).unwrap();
-        ids.push(spawn_task(&state, task_plan(&mock_agent(dir, "plain"), &cwd, "rode"), |_, _, _| async {}).unwrap());
+        ids.push(spawn_task(&state, task_plan(&mock_agent(dir, "plain"), &cwd, "rode"), nobody_waits(), |_, _, _| async {}).unwrap());
         if ids.len() == 1 {
             assert_eq!(state.background().pick_running(None).unwrap().id, ids[0]);
         }
@@ -506,7 +510,7 @@ async fn a_finished_background_task_hands_over_the_report_and_keeps_it() {
     let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
     let (announce, announced) = tokio::sync::oneshot::channel();
     let plan = task_plan(&mock_agent(&dir, "streaming"), &cwd, "explique");
-    spawn_task(&state, plan, move |plan, outcome, _| async move { announce.send((plan.task, outcome.unwrap().report)).unwrap() }).unwrap();
+    spawn_task(&state, plan, nobody_waits(), move |plan, outcome, _| async move { announce.send((plan.task, outcome.unwrap().report)).unwrap() }).unwrap();
 
     let (task, report) = tokio::time::timeout(Duration::from_secs(10), announced).await.expect("avisou").unwrap();
     assert_eq!(task, "explique");
@@ -539,7 +543,7 @@ async fn a_delegated_task_keeps_its_conversation_and_can_be_resumed() {
 async fn run_and_keep(state: &Arc<AcpState>, dir: &Path, plan: TaskPlan) -> (String, String) {
     let (kept, done) = tokio::sync::oneshot::channel();
     let (saver, store) = (Arc::clone(state), dir.to_path_buf());
-    let id = spawn_task(state, plan, move |_, outcome, session| async move {
+    let id = spawn_task(state, plan, nobody_waits(), move |_, outcome, session| async move {
         saver.keep_task(&store, session).await.unwrap();
         kept.send(outcome.unwrap().report).unwrap();
     })

@@ -18,7 +18,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 
 use super::acp::metadata::AcpSessionMetadata;
-use super::acp::{self, AcpState, BackgroundTask, TaskOutcome, TaskPlan};
+use super::acp::{self, AcpState, PermissionWait, BackgroundTask, TaskOutcome, TaskPlan};
 use super::settings::{self, Settings};
 use crate::config::store::ConfigStore;
 use crate::modules::brain::tools::prompts;
@@ -154,7 +154,8 @@ impl ToolHandler for DelegateHandler {
         };
         let agent = planned.agent.name.clone();
         let app = self.app.clone();
-        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, move |plan, outcome, session| async move {
+        let on_waiting = waiting_notice(&self.app, &store, &planned);
+        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, on_waiting, move |plan, outcome, session| async move {
             let stopped_by_user = session.status == "cancelled";
             if let Err(error) = app.state::<AcpState>().keep_task(&dir, session).await {
                 log::warn!("delegate_code: finished session not saved: {error}");
@@ -183,9 +184,24 @@ async fn announce(app: &AppHandle, store: &ConfigStore, plan: &TaskPlan, outcome
     let locale = crate::config::locale::app_locale(store);
     let vars = [("agent", plan.agent.name.as_str()), ("task", plan.task.as_str()), ("status", status), ("report", detail.as_str()), ("locale", locale.as_str())];
     let prompt = prompts::render(prompts::CODE_AGENT_DONE, &vars);
-    if !proactive::send_reminder_until_heard(app, store, &prompt).await {
+    if !proactive::send_reminder_until_heard(app, store, &prompt, &|| false).await {
         log::warn!("delegate_code: result was ready but could not be announced");
     }
+}
+
+/// Avisa que o agente parou num pedido de permissão; a resposta continua só na tela.
+fn waiting_notice(app: &AppHandle, store: &Arc<ConfigStore>, plan: &TaskPlan) -> Arc<dyn Fn(PermissionWait) + Send + Sync> {
+    let (app, store, agent, task) = (app.clone(), store.clone(), plan.agent.clone(), plan.task.clone());
+    Arc::new(move |wait| {
+        let (app, store) = (app.clone(), store.clone());
+        let request = labeled_report(&agent.id, &wait.title);
+        let locale = crate::config::locale::app_locale(&store);
+        let vars = [("agent", agent.name.as_str()), ("task", task.as_str()), ("request", request.as_str()), ("locale", locale.as_str())];
+        let prompt = prompts::render(prompts::CODE_AGENT_WAITING, &vars);
+        tokio::spawn(async move {
+            proactive::send_reminder_until_heard(&app, &store, &prompt, &|| wait.is_over()).await;
+        });
+    })
 }
 
 fn task_view(task: &BackgroundTask) -> Value {
