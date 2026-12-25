@@ -30,6 +30,7 @@ import { answerCallAt, playMikaTurnAt } from './truco-levels'
 import { TrucoOverlays } from './truco-overlays'
 import { TrucoStrength } from './truco-strength'
 import { TrucoVoiceHint, trucoVoiceMoves, useVoiceMoves, type VoiceMove } from './truco-voice'
+import { useHeldCards } from './use-held-cards'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
 import { useSlowPlayer } from './use-slow-player'
 
@@ -564,6 +565,7 @@ export const TrucoBoard = memo(function TrucoBoard({
   }, [initialState])
 
   const { status: linesStatus, line } = useTrucoTalk(rpc, state, t)
+  useHeldCards(rpc, state.matchWinner ? 0 : state.mikaHand.length)
 
   useEffect(() => {
     const shouldAnswer = state.phase === 'responding' && state.pendingCall?.by === 'user'

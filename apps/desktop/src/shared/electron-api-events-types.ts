@@ -18,6 +18,7 @@ export type EventsRuntimeApi = {
   onListeningCommand: (callback: (payload: { listening: boolean }) => void) => () => void
 
   onSensesPaused: (callback: (payload: { paused: boolean }) => void) => () => void
+  onHeldCards: (callback: (payload: { count: number }) => void) => () => void
   onForceStopTts: (callback: (payload: { reason?: string }) => void) => () => void
   onInterruption: (
     callback: (payload: {

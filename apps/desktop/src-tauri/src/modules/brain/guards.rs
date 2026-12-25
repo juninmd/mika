@@ -21,15 +21,15 @@ use crate::modules::memory::text::strip_diacritics;
 // Normalização e similaridade de texto — port de `repetition/similarity.ts`.
 // ============================================================================================
 
-/// = `normalizeText` em `similarity.ts`: acento fora, minúsculo, só `[a-z0-9\s]`, espaço colapsado.
+/// Acento fora, minúsculo, só letras e números de qualquer escrita, espaço colapsado. O original TS
+/// ficava em `[a-z0-9]`: russo, japonês, coreano e chinês viravam texto vazio, sem guarda nenhuma.
 fn normalize_text(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     // Emotion/pose tags are stage directions, not words: `<|SMUG|>` counted as a topic.
     let spoken = crate::modules::voice::strip_emotion_tags(text);
     for ch in strip_diacritics(&spoken).chars() {
-        let lower = ch.to_ascii_lowercase();
-        if lower.is_ascii_alphanumeric() {
-            out.push(lower);
+        if ch.is_alphanumeric() {
+            out.extend(ch.to_lowercase());
         } else {
             out.push(' ');
         }
@@ -37,9 +37,83 @@ fn normalize_text(text: &str) -> String {
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// = `STOPWORDS` em `similarity.ts`. `'é'` é inalcançável (o normalizador já removeu o acento
-/// antes de `tokens()` rodar) e mantido só por paridade textual com a lista original.
-const STOPWORDS: &[&str] = &[
+/// Words every line of a language carries whatever the subject. Without them "the" or "que" counted as
+/// a saturated topic and Mika went silent in every language but Portuguese. Written without accents:
+/// `normalize_text` runs first. Chinese has no entry: it puts no space between words.
+const STOPWORDS_BY_LANGUAGE: &[&[&str]] = &[
+    STOPWORDS_PT, STOPWORDS_EN, STOPWORDS_ES, STOPWORDS_FR, STOPWORDS_IT, STOPWORDS_DE, STOPWORDS_RU, STOPWORDS_KO, STOPWORDS_JA,
+];
+
+const STOPWORDS_EN: &[&str] = &[
+    "about", "after", "again", "ain", "all", "also", "always", "and", "any", "are", "aren", "back", "because", "been",
+    "before", "being", "but", "can", "come", "could", "couldn", "did", "didn", "does", "doesn", "doing", "don", "even",
+    "ever", "every", "for", "from", "get", "gets", "getting", "going", "gonna", "good", "got", "gotta", "had", "has",
+    "have", "haven", "hey", "her", "here", "him", "his", "how", "into", "isn", "its", "just", "keep", "know", "let",
+    "lets", "like", "little", "ll", "look", "looks", "make", "many", "maybe", "more", "much", "need", "never", "not",
+    "now", "off", "okay", "one", "only", "our", "out", "over", "really", "right", "said", "say", "see", "she", "should",
+    "some", "something", "still", "such", "sure", "take", "than", "that", "the", "their", "them", "then", "there",
+    "these", "they", "thing", "things", "think", "this", "those", "time", "today", "too", "try", "very", "wait", "want",
+    "was", "wasn", "way", "well", "were", "what", "when", "where", "which", "while", "who", "why", "will", "with", "won",
+    "would", "wouldn", "yeah", "yes", "yet", "you", "your", "yours", "yourself",
+];
+
+const STOPWORDS_ES: &[&str] = &[
+    "ahora", "algo", "alla", "alli", "antes", "aqui", "asi", "aun", "aunque", "bien", "bueno", "cada", "casi", "como",
+    "con", "creo", "cuando", "cual", "del", "desde", "despues", "donde", "ella", "ellos", "ese", "eso", "esos", "esta",
+    "estas", "estan", "este", "esto", "estos", "estoy", "fue", "hace", "hacer", "hasta", "hay", "hoy", "las", "les",
+    "los", "mas", "menos", "mis", "mismo", "muy", "nada", "nos", "nunca", "otra", "otro", "oye", "para", "pero",
+    "poco", "por", "porque", "pues", "puede", "puedes", "que", "quien", "quieres", "ser", "siempre", "sin", "sobre",
+    "solo", "son", "sus", "tal", "tambien", "tan", "tanto", "tiene", "tienes", "toda", "todo", "todos", "tus", "una",
+    "uno", "unos", "vamos", "vas", "vaya", "ver", "vez", "voy", "yo",
+];
+
+const STOPWORDS_FR: &[&str] = &[
+    "ai", "alors", "apres", "aussi", "autre", "avant", "avec", "bien", "bon", "ca", "car", "ce", "cela", "ces", "cet",
+    "cette", "chez", "comme", "dans", "des", "donc", "du", "elle", "elles", "encore", "entre", "est", "etait", "ete",
+    "etre", "eux", "faire", "fait", "faut", "hein", "ici", "ils", "je", "juste", "les", "leur", "lui", "mais", "meme",
+    "mes", "moi", "moins", "mon", "nos", "notre", "nous", "on", "ont", "ou", "oui", "par", "parce", "pas", "peu",
+    "peut", "peux", "plus", "pour", "pourquoi", "quand", "que", "quel", "quelle", "qui", "quoi", "rien", "sans", "ses",
+    "si", "son", "sont", "sous", "suis", "sur", "tes", "toi", "ton", "toujours", "tous", "tout", "toute", "tres", "tu",
+    "une", "vas", "vers", "veux", "voir", "vos", "votre", "vous", "vraiment",
+];
+
+const STOPWORDS_IT: &[&str] = &[
+    "adesso", "alla", "alle", "allora", "anche", "ancora", "avere", "bella", "bello", "bene", "che", "chi", "ci",
+    "come", "con", "cosa", "cosi", "dai", "dal", "dalla", "degli", "dei", "del", "della", "delle", "dopo", "dove",
+    "ecco", "era", "essere", "fare", "fatto", "forse", "gli", "gia", "hai", "hanno", "ho", "il", "lei", "loro", "lui",
+    "ma", "mai", "mentre", "mia", "mio", "molto", "nel", "nella", "niente", "noi", "non", "nostro", "nulla", "ogni",
+    "ora", "per", "perche", "pero", "piu", "poco", "poi", "prima", "proprio", "puoi", "qua", "quale", "quando",
+    "quella", "quello", "questa", "queste", "questi", "questo", "qui", "sei", "sempre", "senza", "sono", "sta", "stai",
+    "sto", "sua", "sul", "sulla", "suo", "tanto", "ti", "tra", "troppo", "tua", "tuo", "tutti", "tutto", "una", "uno",
+    "vai", "vuoi",
+];
+
+const STOPWORDS_DE: &[&str] = &[
+    "aber", "alle", "alles", "als", "also", "am", "an", "auch", "auf", "aus", "bei", "bin", "bis", "bist", "da",
+    "dann", "das", "dass", "dein", "deine", "dem", "den", "denn", "der", "des", "dich", "die", "dir", "doch", "du",
+    "durch", "ein", "eine", "einem", "einen", "einer", "eins", "er", "es", "etwas", "euch", "fur", "ganz", "gar",
+    "gerade", "gibt", "gut", "hab", "habe", "haben", "hast", "hat", "heute", "hier", "ich", "ihm", "ihn", "ihr", "ihre",
+    "immer", "ist", "ja", "jetzt", "kann", "kannst", "kein", "keine", "komm", "mach", "machen", "machst", "mal", "man",
+    "mehr", "mein", "meine", "mich", "mir", "mit", "muss", "nach", "nein", "nicht", "nichts", "noch", "nur", "oder",
+    "ohne", "schon", "sehr", "sein", "seine", "sich", "sie", "sind", "so", "sollte", "und", "uns", "viel", "vom", "von",
+    "vor", "war", "warum", "was", "wenn", "wer", "werden", "wie", "wieder", "will", "willst", "wir", "wird", "wirklich",
+    "wo", "zu", "zum", "zur",
+];
+
+const STOPWORDS_RU: &[&str] = &[
+    "без", "бы", "был", "была", "было", "быть", "вас", "ведь", "вот", "все", "всегда", "вы", "где", "да", "даже", "для",
+    "до", "его", "ее", "если", "есть", "еще", "же", "за", "здесь", "или", "им", "их", "как", "когда", "кто", "ли",
+    "меня", "мне", "может", "можно", "мои", "мы", "на", "над", "надо", "нас", "не", "нет", "ни", "но", "ну", "об", "он",
+    "она", "они", "от", "очень", "по", "под", "почему", "при", "просто", "сам", "себе", "себя", "сеичас", "сегодня",
+    "снова", "со", "так", "там", "тебе", "тебя", "то", "тобои", "тоже", "только", "ты", "уж", "уже", "хорошо", "чем",
+    "что", "чтобы", "это", "этот", "эта", "эти", "этом",
+];
+
+const STOPWORDS_KO: &[&str] = &["그래도", "그래서", "그러면", "그런데", "그럼", "그렇게", "그리고", "이렇게", "저렇게", "하지만", "아무튼"];
+
+const STOPWORDS_JA: &[&str] = &["それで", "それに", "ちなみに", "ところで", "でもね", "だから", "そういえば", "やっぱり", "なんか", "ねえねえ"];
+
+const STOPWORDS_PT: &[&str] = &[
     "a", "ai", "ao", "aos", "as", "com", "da", "das", "de", "do", "dos", "e", "ea", "em", "eu",
     "isso", "ja", "la", "mais", "mano", "me", "meu", "na", "nao", "nas", "no", "nos", "o", "os",
     "ou", "para", "pra", "pro", "por", "que", "se", "ser", "seu", "so", "sua", "tipo", "ta", "te",
@@ -47,10 +121,24 @@ const STOPWORDS: &[&str] = &[
     "sem", "sob", "sobre",
 ];
 
-fn tokens(normalized: &str) -> Vec<&str> {
+/// The list of the language `lines` are written in: the one with most words in them. One list and not
+/// all together, because "time" and "sono" are subjects in Portuguese and filler elsewhere.
+fn stopwords_of<'a>(lines: impl Iterator<Item = &'a str> + Clone) -> &'static [&'static str] {
+    let hits = |list: &[&str]| lines.clone().flat_map(|line| line.split(' ')).filter(|word| list.contains(word)).count();
+    let mut best = (STOPWORDS_PT, 0);
+    for list in STOPWORDS_BY_LANGUAGE {
+        let count = hits(list);
+        if count > best.1 {
+            best = (list, count);
+        }
+    }
+    best.0
+}
+
+fn tokens<'a>(normalized: &'a str, stopwords: &[&str]) -> Vec<&'a str> {
     normalized
         .split(' ')
-        .filter(|word| word.len() > 1 && !STOPWORDS.contains(word))
+        .filter(|word| word.chars().count() > 1 && !stopwords.contains(word))
         .collect()
 }
 
@@ -100,18 +188,20 @@ pub fn similarity(a: &str, b: &str) -> f64 {
         return 1.0;
     }
 
-    let word_score = jaccard(&word_bigrams(&tokens(&norm_a)), &word_bigrams(&tokens(&norm_b)));
+    let stopwords = stopwords_of([norm_a.as_str(), norm_b.as_str()].into_iter());
+    let word_score = jaccard(&word_bigrams(&tokens(&norm_a, stopwords)), &word_bigrams(&tokens(&norm_b, stopwords)));
     let char_score = jaccard(&char_trigrams(&norm_a), &char_trigrams(&norm_b));
     word_score.max(char_score)
 }
 
-fn content_words(text: &str) -> Vec<String> {
-    let normalized = normalize_text(text);
-    tokens(&normalized)
-        .into_iter()
-        .filter(|word| word.len() >= 3)
-        .map(str::to_string)
-        .collect()
+/// Words that can be a subject, for each of `lines` (all of the same conversation).
+fn content_words(lines: &[&str]) -> Vec<Vec<String>> {
+    let normalized: Vec<String> = lines.iter().map(|line| normalize_text(line)).collect();
+    let stopwords = stopwords_of(normalized.iter().map(String::as_str));
+    let subjects = |line: &String| -> Vec<String> {
+        tokens(line, stopwords).into_iter().filter(|word| word.chars().count() >= 3).map(str::to_string).collect()
+    };
+    normalized.iter().map(subjects).collect()
 }
 
 /// Preserva a ordem de primeira aparição, como o `Set` do JS (iteração por ordem de inserção) —
@@ -142,14 +232,15 @@ fn saturated_topic_with(
     if previous.len() < min_occurrences {
         return None;
     }
-    let draft_words = ordered_unique(content_words(draft));
+    let lines: Vec<&str> = std::iter::once(draft).chain(previous.iter().map(String::as_str)).collect();
+    let mut words = content_words(&lines);
+    let draft_words = ordered_unique(words.remove(0));
     if draft_words.is_empty() {
         return None;
     }
 
     let needed = ((previous.len() as f64 * ratio).ceil() as usize).max(min_occurrences);
-    let previous_word_sets: Vec<HashSet<String>> =
-        previous.iter().map(|text| content_words(text).into_iter().collect()).collect();
+    let previous_word_sets: Vec<HashSet<String>> = words.into_iter().map(|line| line.into_iter().collect()).collect();
 
     for word in draft_words {
         let mut hits = 0usize;
@@ -198,9 +289,10 @@ const COVERED_TOPICS_MAX: usize = 5;
 /// lines first (ties keep first appearance). Lines alone let the model reword the same subject.
 pub fn covered_topics(recent: &[String]) -> Vec<String> {
     let mut counts: Vec<(String, usize)> = Vec::new();
-    for line in recent {
-        for word in ordered_unique(content_words(line)) {
-            if word.len() < 4 || FILLER.contains(&word.as_str()) {
+    let lines: Vec<&str> = recent.iter().map(String::as_str).collect();
+    for line in content_words(&lines) {
+        for word in ordered_unique(line) {
+            if word.chars().count() < 4 || FILLER.contains(&word.as_str()) {
                 continue;
             }
             match counts.iter_mut().find(|(seen, _)| *seen == word) {
@@ -453,11 +545,91 @@ mod tests {
     }
 
     #[test]
-    fn normalize_text_reduces_non_latin_unicode_to_spaces_like_the_ts_regex() {
-        // Emoji/CJK/cirílico não decompõem em base ASCII nem no TS (\p{Diacritic} não pega) nem
-        // aqui — os dois convergem em "vira espaço, depois some no collapse".
+    fn normalize_text_keeps_every_script_and_drops_emoji() {
         assert_eq!(normalize_text("🎮🎮🎮"), "");
-        assert_eq!(normalize_text("こんにちは"), "");
+        assert_eq!(normalize_text("Привет, друг!"), "привет друг");
+        assert_eq!(normalize_text("今日は、いい天気!"), "今日は いい天気");
+    }
+
+    // Outside Portuguese the words every sentence has ("the", "que", "das") were read as a topic:
+    // after a few unrelated lines every proactive line was held back and Mika went silent.
+    #[test]
+    fn unrelated_lines_are_not_a_saturated_topic_in_any_language() {
+        let conversations: &[(&str, &[&str], &str)] = &[
+            ("en", &[
+                "The coffee is getting cold while you stare at the screen.",
+                "I found the funniest video about the moon landing.",
+                "Did you know that the octopus has three hearts?",
+                "You should stretch, the chair is winning.",
+                "The rain outside sounds like the start of a movie.",
+            ], "What if we cooked something with the leftovers tonight?"),
+            ("es", &[
+                "Que buena musica pusiste, me dan ganas de bailar.",
+                "Los pulpos tienen tres corazones, que locura.",
+                "Creo que las plantas necesitan agua.",
+                "Los domingos son para dormir, que conste.",
+                "Mira que luna tan enorme sobre los edificios.",
+            ], "Cuentame que cenaste, que los vecinos huelen a pizza."),
+            ("fr", &[
+                "Les nuages ressemblent a des moutons aujourd'hui.",
+                "Tu as vu les prix des cartes graphiques ?",
+                "Les chats dorment seize heures par jour.",
+                "Pense a boire de l'eau, les reins te remercieront.",
+                "J'adore les vieux films en noir et blanc.",
+            ], "Et si on rangeait les cables derriere le bureau ?"),
+            ("de", &[
+                "Das Wetter ist heute wirklich verrückt.",
+                "Hast du das neue Album schon gehört?",
+                "Oktopusse haben drei Herzen, das ist doch verrückter Kram.",
+                "Vergiss das Trinken nicht.",
+                "Das Licht im Zimmer ist viel zu dunkel.",
+            ], "Wie wäre es, wenn wir das Regal aufräumen?"),
+            ("it", &[
+                "Che luna enorme sopra i tetti.",
+                "Non sapevo che i polpi avessero tre cuori.",
+                "Mi sa che le piante hanno sete.",
+                "Che profumo di pizza dalle scale.",
+                "Dici che piove anche domani?",
+            ], "Pensavo che potremmo riordinare la scrivania."),
+            ("ru", &[
+                "Знаешь, что у осьминога три сердца?",
+                "Мне кажется, что цветы хотят пить.",
+                "Говорят, что завтра будет дождь.",
+                "Что за огромная луна над крышами!",
+                "Помнишь, что обещал потянуться?",
+            ], "Думаю, что пора навести порядок на столе."),
+        ];
+        for (language, said, fresh) in conversations {
+            let mut guard = RepetitionGuard::new(REPETITION_DEFAULT_THRESHOLD, REPETITION_DEFAULT_WINDOW);
+            said.iter().for_each(|line| guard.remember(line));
+            let verdict = guard.review(fresh);
+            assert!(!verdict.repetitive, "{language}: held back by {:?}", verdict.topic);
+        }
+    }
+
+    // "time" is a team in Portuguese and "sono" is sleep: English and Italian filler must not hide them.
+    #[test]
+    fn a_word_that_is_filler_in_another_language_is_still_a_topic() {
+        for (word, lines, fresh) in [
+            ("time", ["Seu time perdeu de novo no ranking.", "Esse time precisa de um suporte melhor.", "O time adversário jogou bem."], "Monta outro time para a próxima?"),
+            ("sono", ["Você está com sono de novo?", "Dormir pouco dá sono o dia inteiro.", "Esse sono todo é falta de café."], "Vai dormir que o sono passa."),
+        ] {
+            assert_eq!(saturated_topic(fresh, &lines.map(String::from)).as_deref(), Some(word));
+        }
+    }
+
+    #[test]
+    fn a_repeated_line_or_topic_is_still_caught_in_every_script() {
+        for line in ["そのボス、また同じ攻撃をしてくるね", "이 보스는 또 같은 공격을 하네", "这个首领又用了同样的招式", "Этот босс опять бьёт одинаково"] {
+            let mut guard = RepetitionGuard::default();
+            guard.remember(line);
+            assert!(guard.review(line).repetitive, "{line}");
+        }
+        let mut guard = RepetitionGuard::default();
+        for line in ["The ping on that server is awful", "I think the ping went up again", "Your ping spiked at the worst moment"] {
+            guard.remember(line);
+        }
+        assert_eq!(guard.review("That ping, seriously?").topic.as_deref(), Some("ping"));
     }
 
     #[test]

@@ -6,10 +6,12 @@ export const PROVIDERS = [
   { id: 'ollama', label: 'Ollama', desc: 'Modelos locais' },
   { id: 'openaiCompatible', label: 'OpenAI Compatible', desc: 'LiteLLM, NVIDIA, proxies' },
   { id: 'unsloth', label: 'Unsloth', desc: 'GGUF locais via API OpenAI' },
+  { id: 'acp', label: 'ACP', desc: 'OpenCode, Gemini CLI e outros, com a assinatura deles' },
 ] as const
 
 /** Ollama e Unsloth rodam na máquina do usuário e levam o sufixo; os demais são serviços remotos. */
 export function providerDisplayLabel(id: string, label: string, t: Translate): string {
+  if (id === 'acp') return t('settings.vision.field.provider.option.acp')
   return id === 'ollama' || id === 'unsloth' ? `${label} (${t('settings.llm.provider.localSuffix')})` : label
 }
 export type LlmConnectionProps = {
@@ -19,6 +21,7 @@ export type LlmConnectionProps = {
   ollamaModel: string
   openaiCompatibleModel: string
   unslothModel: string
+  acpModel: string
   temperature: number
   topP: number
   maxTokens: number

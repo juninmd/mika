@@ -8,7 +8,8 @@ import {
 
 export type Step = 'language' | 'avatar' | 'llm' | 'tts' | 'stt' | 'embedding' | 'privacy' | 'identity' | 'done'
 
-export const LLM_PROVIDERS = LLM_PROVIDER_CATALOG.map((provider) => ({
+// O agente ACP fica de fora: este passo ainda não sabe escolher qual agente responde.
+export const LLM_PROVIDERS = LLM_PROVIDER_CATALOG.filter((provider) => provider.id !== 'acp').map((provider) => ({
   id: provider.id,
   name: provider.label,
   description: provider.description,

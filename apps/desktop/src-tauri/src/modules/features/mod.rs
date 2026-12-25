@@ -56,6 +56,9 @@
 //! Invariante do repositório que vale aqui: núcleo nunca importa de feature. O caminho de volta é
 //! token de DI tolerando ausência, nunca `use` direto.
 
+/// Um agente de código (OpenCode e outros) como provedor da conversa, pelo ACP. Primeira passada: o
+/// registro não precisa de `AppHandle`, e o `llm.provider` salvo tem de ser reconhecido desde o boot.
+mod acp_provider;
 pub mod character;
 /// Tool `calculator` nativa: aritmética determinística e não destrutiva (sem par no TS).
 mod calculator;
@@ -92,6 +95,7 @@ pub mod user;
 use crate::native::NativeModule;
 
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
+    acp_provider::register();
     calculator::register_tools();
     dice::register_tools();
     unit_converter::register_tools();

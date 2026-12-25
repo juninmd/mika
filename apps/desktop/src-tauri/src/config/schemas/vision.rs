@@ -18,12 +18,12 @@ fn vision() -> Namespace {
         fields: vec![
             boolean("enabled", false).with_ui(FieldUi::new("settings.vision.field.enabled")),
             // Variantes = `VISION_PROVIDER_IDS = ['default', ...LLM_PROVIDER_IDS]`, e
-            // `LLM_PROVIDER_IDS = ['google', 'openrouter', 'ollama', 'openaiCompatible', 'unsloth']`
+            // `LLM_PROVIDER_IDS = ['google', 'openrouter', 'ollama', 'openaiCompatible', 'unsloth', 'acp']`
             // (`packages/sdk/src/llm/llm-catalog-data.ts`) — ordem de validação, não a de exibição
             // no dropdown (essa segue a ordem do `options` abaixo, que é outra).
             // Chave na MESMA linha do `choice(` — o gate de paridade lê campo por regex e não
             // enxerga um argumento que abra em linha própria.
-            choice("provider", "default", &["default", "google", "openrouter", "ollama", "openaiCompatible", "unsloth"])
+            choice("provider", "default", &["default", "google", "openrouter", "ollama", "openaiCompatible", "unsloth", "acp"])
                 .with_ui(
                     FieldUi::new("settings.vision.field.provider.label").options(&[
                         UiOption {
@@ -49,6 +49,10 @@ fn vision() -> Namespace {
                         UiOption {
                             label: "settings.vision.field.provider.option.unsloth",
                             value: "unsloth",
+                        },
+                        UiOption {
+                            label: "settings.vision.field.provider.option.acp",
+                            value: "acp",
                         },
                     ]),
                 ),
@@ -100,7 +104,7 @@ fn vision() -> Namespace {
             // Chave na MESMA linha do `text(` — o gate de paridade lê campo por regex
             // (`text\("chave"`) e não enxerga uma chave que abra em linha própria.
             text("captureBlocklist",
-                "bitwarden, 1password, keepass, lastpass, dashlane, proton pass, keeper password, keepersecurity, nordpass, authy, authenticator, 2fa, banco, online banking, mobile banking, internet banking, bank of america, wells fargo, itau, nubank, bradesco, santander, banco inter, caixa, gmail, outlook, thunderbird, proton mail, yahoo mail, whatsapp, telegram, proc:signal, messenger.com, facebook messenger, discord, skype, proc:slack, slack.com, incognito, inprivate, private browsing, navegação privada, janela anônima, aba anônima, metamask, ledger live, ledger wallet, trezor, exodus wallet, proc:exodus, trust wallet, coinbase, binance, mychart, doctolib, teladoc, portal do paciente, prontuario",
+                "bitwarden, 1password, keepass, lastpass, dashlane, proton pass, keeper password, keepersecurity, nordpass, authy, authenticator, 2fa, banco, online banking, mobile banking, internet banking, bank of america, wells fargo, itau, nubank, bradesco, santander, banco inter, caixa, gmail, outlook, thunderbird, proton mail, yahoo mail, whatsapp, telegram, proc:signal, messenger.com, facebook messenger, discord, skype, proc:slack, slack.com, incognito, inprivate, private browsing, navegação privada, janela anônima, aba anônima, modo anônimo, guia anônima, navegação privativa, incógnito, navegación privada, navigation privée, privater modus, inkognito, (anonym), navigazione anonima, инкогнито, приватный просмотр, シークレット モード, 新しいシークレット タブ, プライベートブラウジング, 시크릿 모드, 시크릿 탭, 사생활 보호 모드, 无痕模式, 打开新的无痕式标签页, 隐私浏览, metamask, ledger live, ledger wallet, trezor, exodus wallet, proc:exodus, trust wallet, coinbase, binance, mychart, doctolib, teladoc, portal do paciente, prontuario",
             )
             .with_ui(
                 FieldUi::new("settings.vision.field.captureBlocklist.label")

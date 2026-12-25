@@ -24,6 +24,7 @@ export const MIKA_EVENT_CHANNELS = {
   personCatalogDeleted: DESKTOP_BRIDGED_EVENT_CHANNELS.PersonCatalogDeleted,
   activity: DESKTOP_BRIDGED_EVENT_CHANNELS.Activity,
   sensesPaused: DESKTOP_BRIDGED_EVENT_CHANNELS.SensesPaused,
+  heldCards: DESKTOP_BRIDGED_EVENT_CHANNELS.HeldCards,
   acpSessionUpdate: DESKTOP_EVENT_CHANNELS.AcpSessionUpdate,
   acpPermissionRequest: DESKTOP_EVENT_CHANNELS.AcpPermissionRequest,
 } as const
@@ -64,6 +65,8 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
   'mika:activity': MIKA_EVENT_CHANNELS.activity,
 
   'privacy:senses-paused': MIKA_EVENT_CHANNELS.sensesPaused,
+
+  'avatar:held-cards': MIKA_EVENT_CHANNELS.heldCards,
 
   'acp:session-update': MIKA_EVENT_CHANNELS.acpSessionUpdate,
   'acp:permission-request': MIKA_EVENT_CHANNELS.acpPermissionRequest,
