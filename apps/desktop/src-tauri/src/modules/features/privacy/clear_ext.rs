@@ -119,6 +119,8 @@ impl ExtraStores {
             Err(error) => failed.push(("game sessions", error)),
         }
 
+        crate::modules::vision::clear_monitor_history();
+
         // Cada varredura de arquivo cai em `cleared` só com `Ok` (diretório ausente já é `Ok(0)`);
         // uma falha real vai para `failed`, nunca para "apagado" (ver `wipe_files.rs`).
         record(

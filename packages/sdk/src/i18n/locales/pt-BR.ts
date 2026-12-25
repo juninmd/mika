@@ -1551,6 +1551,8 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutro',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'sem sinal',
+  'settings.vision.monitor.clear': 'Limpar monitor',
+  'settings.vision.monitor.clearError': 'Não consegui limpar o monitor. Tente novamente.',
   'settings.vision.monitor.historyTitle': 'Histórico',
   'settings.vision.monitor.showAll': 'Ver tudo',
   'settings.vision.monitor.showLess': 'Ver menos',

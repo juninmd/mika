@@ -4,19 +4,19 @@ import type { Translate } from '../../src/hooks/useI18n'
 export type Observation = {
   id: string
   analysis: string
-  foregroundApp?: { title?: string; processName?: string }
+  foregroundApp?: { title?: string | null; processName?: string | null }
   isLikelyGame?: boolean
   isFunny?: boolean
   memeContext?: string
   at: number
-  people?: Array<{ name: string; type: string; confidence?: string }>
+  people?: Array<{ name: string; type?: string | null; confidence?: string | null }>
   /** The model that read the screen; absent only on observations no model produced. */
   reading?: { provider: string; model: string; durationMs: number }
 }
 
 export type ObservationPayload = Omit<Observation, 'at' | 'id'> & { at?: number }
 
-export const MAX_HISTORY = 6
+export const MAX_HISTORY = 20
 
 export function relativeTime(ms: number, t: Translate): string {
   const diff = Math.max(0, Math.round((Date.now() - ms) / 1000))
@@ -47,12 +47,12 @@ export function observationFromPayload(payload: ObservationPayload): Observation
 /** Two readings of the same window within this span are one observation being refined, not two. */
 const SAME_WINDOW_MS = 6000
 
-export function mergeObservation(history: Observation[], next: Observation, now: number): Observation[] {
+export function mergeObservation(history: Observation[], next: Observation): Observation[] {
   const [latest, ...older] = history
   const sameWindow =
     latest &&
     latest.foregroundApp?.title === next.foregroundApp?.title &&
     latest.foregroundApp?.processName === next.foregroundApp?.processName &&
-    now - latest.at < SAME_WINDOW_MS
+    next.at - latest.at < SAME_WINDOW_MS
   return sameWindow ? [{ ...latest, ...next, at: latest.at }, ...older] : [next, ...history].slice(0, MAX_HISTORY)
 }

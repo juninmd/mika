@@ -1568,6 +1568,8 @@ export const itIT: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutro',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'nessun segnale',
+  'settings.vision.monitor.clear': 'Svuota monitor',
+  'settings.vision.monitor.clearError': 'Impossibile svuotare il monitor. Riprova.',
   'settings.vision.monitor.historyTitle': 'Cronologia',
   'settings.vision.monitor.showAll': 'Mostra tutto',
   'settings.vision.monitor.showLess': 'Mostra meno',

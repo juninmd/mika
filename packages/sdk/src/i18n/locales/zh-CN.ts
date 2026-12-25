@@ -1456,6 +1456,8 @@ export const zhCN: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': '中性',
   'settings.vision.monitor.signal.meme.label': '梗图',
   'settings.vision.monitor.signal.meme.none': '无信号',
+  'settings.vision.monitor.clear': '清空监视器',
+  'settings.vision.monitor.clearError': '无法清空监视器，请重试。',
   'settings.vision.monitor.historyTitle': '历史记录',
   'settings.vision.monitor.showAll': '显示全部',
   'settings.vision.monitor.showLess': '收起',

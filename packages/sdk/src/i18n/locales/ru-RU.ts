@@ -1574,6 +1574,8 @@ export const ruRU: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'нейтральное',
   'settings.vision.monitor.signal.meme.label': 'Мем',
   'settings.vision.monitor.signal.meme.none': 'нет сигнала',
+  'settings.vision.monitor.clear': 'Очистить монитор',
+  'settings.vision.monitor.clearError': 'Не удалось очистить монитор. Попробуйте ещё раз.',
   'settings.vision.monitor.historyTitle': 'История',
   'settings.vision.monitor.showAll': 'Показать всё',
   'settings.vision.monitor.showLess': 'Свернуть',

@@ -1583,6 +1583,8 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutral',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'kein Signal',
+  'settings.vision.monitor.clear': 'Monitor leeren',
+  'settings.vision.monitor.clearError': 'Der Monitor konnte nicht geleert werden. Versuche es erneut.',
   'settings.vision.monitor.historyTitle': 'Verlauf',
   'settings.vision.monitor.showAll': 'Alles anzeigen',
   'settings.vision.monitor.showLess': 'Weniger anzeigen',

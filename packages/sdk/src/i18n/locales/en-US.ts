@@ -1543,6 +1543,8 @@ export const enUS: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutral',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'no signal',
+  'settings.vision.monitor.clear': 'Clear monitor',
+  'settings.vision.monitor.clearError': 'Could not clear the monitor. Try again.',
   'settings.vision.monitor.historyTitle': 'History',
   'settings.vision.monitor.showAll': 'Show all',
   'settings.vision.monitor.showLess': 'Show less',

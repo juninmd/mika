@@ -1575,6 +1575,8 @@ export const esES: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutral',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'sin señal',
+  'settings.vision.monitor.clear': 'Limpiar monitor',
+  'settings.vision.monitor.clearError': 'No se pudo limpiar el monitor. Inténtalo de nuevo.',
   'settings.vision.monitor.historyTitle': 'Historial',
   'settings.vision.monitor.showAll': 'Ver todo',
   'settings.vision.monitor.showLess': 'Ver menos',
