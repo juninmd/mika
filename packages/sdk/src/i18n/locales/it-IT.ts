@@ -4421,7 +4421,8 @@ export const itIT: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Test…',
   'settings.integrations.agents.probe.yes': 'Sì',
   'settings.integrations.agents.timeout': 'Timeout (secondi)',
-  'settings.integrations.agents.timeoutHint': "Tempo massimo per un'attività o richiesta; predefinito 180 secondi.",
+  'settings.integrations.agents.timeoutHint':
+    'Tempo massimo di un’attività o richiesta. Vuoto: 180 secondi per le attività delegate da Mika e 24 ore per le richieste fatte nella scheda degli agenti.',
   'settings.integrations.agents.detect.again': 'Rileva di nuovo',
   'settings.integrations.agents.detect.found': 'Trovati su questo PC: {{names}}',
   'settings.integrations.agents.detect.none':

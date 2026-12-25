@@ -4371,7 +4371,8 @@ export const enUS: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Testing…',
   'settings.integrations.agents.probe.yes': 'Yes',
   'settings.integrations.agents.timeout': 'Timeout (seconds)',
-  'settings.integrations.agents.timeoutHint': 'Maximum time for a task or prompt; default is 180 seconds.',
+  'settings.integrations.agents.timeoutHint':
+    'Maximum time for a task or request. Empty: 180 seconds for tasks Mika delegates and 24 hours for requests made in Code agents.',
   'settings.integrations.agents.detect.again': 'Detect again',
   'settings.integrations.agents.detect.found': 'Found on this PC: {{names}}',
   'settings.integrations.agents.detect.none':
