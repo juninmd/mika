@@ -5,6 +5,7 @@ import type { VrmActionClock } from './vrm-action-clock'
 import { ARM_REST, type ArmPose, BODY_ACTION_SECONDS, isVrmBodyAction, VrmArmDriver } from './vrm-body-rig'
 import { VrmClipLayer } from './vrm-clip-layer'
 import { ARMLESS_FADE_SEC, CLIPS_WITHOUT_ARMS, IDLE_CLIP, VRM_ACTION_CLIPS, VRM_CLIP_URLS } from './vrm-clips'
+import { VrmDeskWork } from './vrm-desk-work'
 import { VrmFidgetLayer } from './vrm-fidget'
 import { FootPlant } from './vrm-foot-plant'
 import { GazeDriver, HEAD_BACK_LIMIT } from './vrm-gaze'
@@ -65,6 +66,7 @@ export class VrmBodyDriver {
   private sceneBaseTurn = 0
   private readonly ambient: SpringState = { value: 1, velocity: 0 }
   private readonly speech = new VrmSpeechGesture()
+  readonly desk = new VrmDeskWork()
 
   constructor(scene: THREE.Scene) {
     scene.add(this.lookTarget, this.eyeTarget)
@@ -80,6 +82,7 @@ export class VrmBodyDriver {
     if (vrm.humanoid) {
       this.feet.attach(vrm)
       this.hands.attach(vrm)
+      this.desk.attach(vrm)
     }
     // VRM loads in T-pose; apply the same ARM_REST actions return to, or the first action "corrects" the pose.
     this.applyArmPose(vrm, ARM_REST)
@@ -87,6 +90,7 @@ export class VrmBodyDriver {
 
   /** Tells the hands which clothes she has on. */
   wear(vrm: VRM, lap: LapHeight = BARE_LAP): void {
+    this.desk.wear(lap)
     if (vrm.humanoid) this.hands.wear(vrm, lap)
   }
 
@@ -158,11 +162,12 @@ export class VrmBodyDriver {
     this.nodImpulse = Math.max(0, this.nodImpulse - dt * 1.5)
     this.jumpImpulse = Math.max(0, this.jumpImpulse - dt * 2)
     const actionPose = this.arms.advance(dt, this.cursorX, this.cursorY) ?? ARM_REST
-    const gesturing = this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP
+    this.desk.advance(dt, elapsed)
+    const gesturing = this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP || this.desk.busy
     this.quietGate.busy = gesturing || speaking
     this.quietGate.enabled = idleEnabled
     const talk = this.speech.advance(dt, speaking, volume, gesturing)
-    this.applyArmPose(vrm, this.layered(actionPose, talk, dt, elapsed))
+    this.applyArmPose(vrm, this.layered(this.desk.pose(actionPose), talk, dt, elapsed))
     // A held idle state is the idle pose for now: no random full-pose action on top of it.
     this.poseGate.busy = this.quietGate.busy || this.states.current !== null
     this.poseGate.enabled = idleEnabled
@@ -176,7 +181,7 @@ export class VrmBodyDriver {
     leanIntoSeat(humanoid, this.bodyPose)
     this.addAmbient(vrm, dt, elapsed, speaking)
     this.moveHead(vrm, dt, action, speaking)
-    this.hands.apply(vrm.scene, this.seated, dt)
+    this.hands.apply(vrm.scene, this.seated, dt, this.desk)
   }
 
   /** Everything alive underneath the pose: breath, weight, fidgets, and the feet that hold the floor. */
@@ -208,7 +213,7 @@ export class VrmBodyDriver {
       head.rotation.x += extra.x
       head.rotation.y += extra.y
     }
-    const onScreen = action.remaining > 0 ? action.name : this.states.current
+    const onScreen = action.remaining > 0 ? action.name : (this.desk.reading ?? this.states.current)
     this.glance.aim(onScreen, speaking, dt)
     // Nod and headshake actions own the bone while playing; gaze yields.
     const busy = this.nodImpulse > 0 || action.isPlaying('shakehead')
@@ -236,7 +241,7 @@ export class VrmBodyDriver {
    */
   private driveIdleClip(idleEnabled: boolean): void {
     const playing = this.clips.playing
-    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active
+    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active || this.desk.busy
     const captured = playing !== undefined && playing !== IDLE_CLIP && !CLIPS_WITHOUT_ARMS.has(playing)
     this.clips.setArms(!borrowed || captured, 0.5)
     if (!idleEnabled) {
