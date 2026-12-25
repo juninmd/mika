@@ -98,9 +98,9 @@ function ClosedNotice({ screen }: { screen: AcpScreen }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-bg-surface px-4 py-3">
       <p className="min-w-0 flex-1 text-caption text-text-muted">
-        {t(screen.isDelegatedActive ? 'settings.acp.composer.delegatedHint' : 'settings.acp.composer.inactiveHint')}
+        {t(screen.neverOpenedActive ? 'settings.acp.composer.delegatedHint' : 'settings.acp.composer.inactiveHint')}
       </p>
-      {active && !screen.isDelegatedActive && (
+      {active && !screen.neverOpenedActive && (
         <button
           type="button"
           className={BTN.primary}

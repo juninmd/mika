@@ -129,8 +129,14 @@ impl ToolHandler for DelegateHandler {
         };
         let agent = planned.agent.name.clone();
         let app = self.app.clone();
-        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, move |plan, outcome| async move {
-            announce(&app, &store, &plan, outcome).await;
+        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, move |plan, outcome, session| async move {
+            let stopped_by_user = session.status == "cancelled";
+            if let Err(error) = app.state::<AcpState>().keep_task(&dir, session).await {
+                log::warn!("delegate_code: finished session not saved: {error}");
+            }
+            if !stopped_by_user {
+                announce(&app, &store, &plan, outcome).await;
+            }
         });
         Ok(match started {
             Ok(task_id) => json!({ "success": true, "data": { "status": "running", "taskId": task_id, "agent": agent, "message": STARTED } }),

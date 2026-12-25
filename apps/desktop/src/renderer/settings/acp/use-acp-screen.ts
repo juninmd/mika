@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAcpEventBridge } from '../../src/hooks/useAcpEventBridge'
 import {
   canPrompt,
-  isDelegatedSession,
   isLiveStatus,
+  neverOpened,
   normalizeAcpStatus,
   sessionTitle,
 } from '../../src/lib/acp-session-helpers'
@@ -24,8 +24,7 @@ export type AcpProbeState =
 
 const MAX_FOLDERS = 6
 const CANCELABLE = new Set(['running', 'awaiting_permission', 'cancelling'])
-const isLive = (session: AcpSessionMetadata) =>
-  !isDelegatedSession(session) && isLiveStatus(normalizeAcpStatus(session.status))
+const isLive = (session: AcpSessionMetadata) => isLiveStatus(normalizeAcpStatus(session.status))
 const runtime = () => getElectronApi().runtime
 
 export function useAcpScreen() {
@@ -243,8 +242,7 @@ export function useAcpScreen() {
 
   const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
   const presets = selectedAgent?.presets ?? []
-  const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
-  const canPromptActive = Boolean(activeSession) && !isDelegatedActive && canPrompt(activeSession?.status)
+  const canPromptActive = Boolean(activeSession) && canPrompt(activeSession?.status)
 
   return {
     view,
@@ -278,12 +276,11 @@ export function useAcpScreen() {
     selectSession,
     isLive,
     titleOf: (session: AcpSessionMetadata) => sessionTitle(session, timelines[session.id]),
-    isDelegatedActive,
+    neverOpenedActive: Boolean(activeSession && neverOpened(activeSession)),
     canPromptActive,
-    canCancelActive: Boolean(activeSession) && !isDelegatedActive && CANCELABLE.has(activeSession?.status ?? ''),
-    /** No request can reach this session: it was closed, lost its process, or belongs to `delegate_code`. */
-    isClosedActive:
-      Boolean(activeSession) && !canPromptActive && !(isWorkingStatus(activeSession?.status) && !isDelegatedActive),
+    canCancelActive: Boolean(activeSession) && CANCELABLE.has(activeSession?.status ?? ''),
+    /** No request can reach this session: it was closed or lost its process. */
+    isClosedActive: Boolean(activeSession) && !canPromptActive && !isWorkingStatus(activeSession?.status),
   }
 }
 

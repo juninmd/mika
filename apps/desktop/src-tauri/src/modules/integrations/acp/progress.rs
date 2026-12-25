@@ -53,7 +53,10 @@ impl TaskProgress {
 
 /// Repassa os eventos da tarefa como estão, anotando o andamento no caminho.
 pub fn track_updates(events: EventSink, tasks: BackgroundTasks, id: String) -> EventSink {
-    events.observing(move |payload| tasks.update_progress(&id, |progress| progress.observe(payload)))
+    events.with_step(move |payload| {
+        tasks.update_progress(&id, |progress| progress.observe(&payload));
+        Some(payload)
+    })
 }
 
 /// Marca a tarefa como parada enquanto o pedido de permissão espera o usuário.

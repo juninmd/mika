@@ -12,7 +12,7 @@ use super::cancel::CancelFlag;
 use super::emit::{session_update_payload, status_update_payload, EventSink};
 use super::negotiate::apply_selection;
 use super::permissions::{PermissionContext, PermissionHandler};
-use super::protocol::translate_session_update;
+use super::protocol::{translate_session_update, InitializeInfo, SessionCapabilities};
 use super::selection::UsedSelection;
 use super::session::{open_session, AcpSession};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
@@ -31,12 +31,18 @@ pub struct TaskPlan {
     pub timeout: Duration,
 }
 
+/// O que a sessão aberta anunciou: o necessário para mostrá-la e retomá-la depois.
+pub struct OpenedSession<'a> {
+    pub acp_session_id: &'a str,
+    pub capabilities: &'a SessionCapabilities,
+    pub initialize: &'a InitializeInfo,
+}
+
 #[derive(Debug, Clone)]
 pub struct TaskOutcome {
     pub report: String,
     pub stop_reason: String,
     pub used: UsedSelection,
-    pub session_id: String,
 }
 
 struct TaskStream {
@@ -108,6 +114,7 @@ pub async fn run_task(
     cancel: &CancelFlag,
     events: EventSink,
     permission: Arc<dyn PermissionHandler>,
+    on_open: &(dyn Fn(OpenedSession<'_>) + Send + Sync),
 ) -> Result<TaskOutcome, String> {
     let started = Instant::now();
     let TaskPlan { task, cwd, agent, timeout, .. } = plan;
@@ -170,6 +177,7 @@ pub async fn run_task(
             return Err(error);
         }
     };
+    on_open(OpenedSession { acp_session_id: &session.acp_session_id, capabilities: &caps, initialize: &session.initialize });
     let used = UsedSelection {
         agent_id: agent.id.clone(),
         agent_name: agent.name.clone(),
@@ -206,7 +214,6 @@ pub async fn run_task(
         report,
         stop_reason: prompt.stop_reason,
         used,
-        session_id: session.acp_session_id.clone(),
     })
 }
 

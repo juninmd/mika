@@ -28,15 +28,15 @@ impl EventSink {
         }
     }
 
-    /// O mesmo destino, com `observe` vendo cada `session/update` antes de ele sair.
-    pub fn observing(self, observe: impl Fn(&Value) + Send + Sync + 'static) -> Self {
+    /// O mesmo destino, com cada `session/update` passando antes por `step`, que pode retê-lo.
+    pub fn with_step(self, step: impl Fn(Value) -> Option<Value> + Send + Sync + 'static) -> Self {
         let publish = self.publish;
         Self {
             publish: Arc::new(move |key, payload| {
-                if key == EventKey::AcpSessionUpdate {
-                    observe(&payload);
+                let payload = if key == EventKey::AcpSessionUpdate { step(payload) } else { Some(payload) };
+                if let Some(payload) = payload {
+                    publish(key, payload);
                 }
-                publish(key, payload);
             }),
             has_subscribers: self.has_subscribers,
         }

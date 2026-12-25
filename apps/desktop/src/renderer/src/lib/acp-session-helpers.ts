@@ -187,6 +187,7 @@ export function mergeSessionMetadata(
   return {
     ...current,
     status: nextStatus,
+    acpSessionId: payload.acpSessionId || current.acpSessionId,
     model: payload.model ?? current.model,
     mode: payload.mode ?? current.mode,
     preset: payload.preset ?? current.preset,
@@ -208,9 +209,14 @@ export function enqueuePermissionRequest(
   return [...pending, request]
 }
 
-/** One-off `delegate_code` task: the backend streams it but keeps no session to prompt, resume or close. */
+/** Task Mika handed over with `delegate_code`; once it ends it can be resumed like any saved session. */
 export function isDelegatedSession(session: AcpSessionMetadata): boolean {
   return session.id.startsWith('delegate-')
+}
+
+/** The agent never opened this delegated task, so there is no conversation to go back to. */
+export function neverOpened(session: AcpSessionMetadata): boolean {
+  return isDelegatedSession(session) && !session.acpSessionId
 }
 
 /** Conversation name: the first request, then the saved report preview, then the agent. */
