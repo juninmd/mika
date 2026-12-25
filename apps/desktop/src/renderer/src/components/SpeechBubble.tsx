@@ -219,6 +219,8 @@ export const SpeechBubble = memo(function SpeechBubble({
     <div aria-live="polite" aria-atomic="true" className="pointer-events-none absolute" style={wrapper}>
       <motion.div
         initial={false}
+        // Faded but still mounted (she is listening): its buttons must not take Tab or a click.
+        inert={!visible}
         animate={visible ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 6, scale: 0.98 }}
         transition={SPRING.soft}
         style={{ transformOrigin: { right: 'left top', left: 'right top', below: 'center top' }[anchor.side] }}
