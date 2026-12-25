@@ -58,6 +58,9 @@ export class VrmBodyDriver {
   private sceneBaseTurn = 0
   private readonly ambient: SpringState = { value: 1, velocity: 0 }
   private readonly speech = new VrmSpeechGesture()
+  private coding = false
+  private codingWeight = 0
+  private readonly codingPose: ArmPose = { ...ARM_REST }
 
   constructor(scene: THREE.Scene) {
     scene.add(this.lookTarget, this.eyeTarget)
@@ -102,6 +105,11 @@ export class VrmBodyDriver {
     this.states.setShowcase(showcase)
   }
 
+  /** Seated typing pose while an ACP coding session runs at the desk (`vrm-coding-desk.ts`). */
+  setCoding(coding: boolean): void {
+    this.coding = coding
+  }
+
   nod(): void {
     this.nodImpulse = 1
   }
@@ -136,11 +144,15 @@ export class VrmBodyDriver {
     this.nodImpulse = Math.max(0, this.nodImpulse - dt * 1.5)
     this.jumpImpulse = Math.max(0, this.jumpImpulse - dt * 2)
     const actionPose = this.arms.advance(dt, this.cursorX, this.cursorY) ?? ARM_REST
-    const gesturing = this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP
+    const targetCoding = this.coding ? 1 : 0
+    this.codingWeight += (targetCoding - this.codingWeight) * (1 - Math.exp(-dt * 6))
+    if (Math.abs(targetCoding - this.codingWeight) < 0.002) this.codingWeight = targetCoding
+    const gesturing = this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP || this.codingWeight > 0.05
     this.quietGate.busy = gesturing || speaking
     this.quietGate.enabled = idleEnabled
     const talk = this.speech.advance(dt, speaking, volume, gesturing)
-    this.applyArmPose(vrm, this.layered(actionPose, talk, dt, elapsed))
+    const basePose = this.blendCodingPose(actionPose, elapsed)
+    this.applyArmPose(vrm, this.layered(basePose, talk, dt, elapsed))
     // A held idle state is the idle pose for now: no random full-pose action on top of it.
     this.poseGate.busy = this.quietGate.busy || this.states.current !== null
     this.poseGate.enabled = idleEnabled
@@ -216,8 +228,51 @@ export class VrmBodyDriver {
       return
     }
     if (!playing) this.clips.play(IDLE_CLIP, { loop: true, fade: 0.8 })
-    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active
+    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active || this.codingWeight > 0.05
     this.clips.setArms(!borrowed || (playing !== undefined && playing !== IDLE_CLIP), 0.5)
+  }
+
+  private blendCodingPose(pose: Readonly<ArmPose>, elapsed: number): Readonly<ArmPose> {
+    const w = this.codingWeight
+    if (w <= 0.001) return pose
+    const tapL = Math.sin(elapsed * 9.5) * 0.06
+    const tapR = Math.sin(elapsed * 9.5 + 1.8) * 0.06
+    const target: Partial<ArmPose> = {
+      leftUpperArmX: -0.78,
+      leftUpperArmY: -0.22,
+      leftUpperArm: -1.16,
+      leftLowerArmX: 0.25,
+      leftLowerArmY: -0.78 + tapL,
+      leftLowerArm: 0.14,
+      leftHandX: 0.22 + tapL * 0.5,
+      leftHandY: 0.05,
+      leftHandZ: 0.12,
+      rightUpperArmX: -0.78,
+      rightUpperArmY: 0.22,
+      rightUpperArm: 1.16,
+      rightLowerArmX: 0.25,
+      rightLowerArmY: 0.78 - tapR,
+      rightLowerArm: -0.14,
+      rightHandX: 0.22 + tapR * 0.5,
+      rightHandY: -0.05,
+      rightHandZ: -0.12,
+      leftGrip: 0.35,
+      rightGrip: 0.35,
+      leftUpperLegX: -1.45,
+      rightUpperLegX: -1.45,
+      leftLowerLegX: 1.5,
+      rightLowerLegX: 1.5,
+      hipsY: -0.42,
+      chestX: 0.08,
+      headX: 0.16,
+    }
+    const out = this.codingPose
+    for (const key of POSE_KEYS) {
+      const from = pose[key]
+      const to = target[key] ?? from
+      out[key] = from + (to - from) * w
+    }
+    return out
   }
 
   private applyArmPose(vrm: VRM, pose: Readonly<ArmPose>): void {

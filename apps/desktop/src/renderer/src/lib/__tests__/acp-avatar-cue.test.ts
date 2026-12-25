@@ -1,6 +1,6 @@
 import type { AcpSessionUpdatePayload } from '@mika/sdk/contracts'
 import { describe, expect, it } from 'vitest'
-import { acpAvatarCue } from '../acp-avatar-cue'
+import { acpAvatarCue, isAcpCodingActive } from '../acp-avatar-cue'
 
 const event = (kind: string, extra: Partial<AcpSessionUpdatePayload> = {}) =>
   ({ sessionId: 's1', kind, ...extra }) as AcpSessionUpdatePayload
@@ -29,5 +29,15 @@ describe('acpAvatarCue', () => {
     ['available_commands_update', {}],
   ] as const)('%s %j leaves her face alone', (kind, extra) => {
     expect(acpAvatarCue(event(kind, extra))).toBeNull()
+  })
+})
+
+describe('isAcpCodingActive', () => {
+  it('turns on while any session is starting, running, or awaiting permission', () => {
+    expect(isAcpCodingActive([])).toBe(false)
+    expect(isAcpCodingActive([{ status: 'completed' }, { status: 'closed' }])).toBe(false)
+    expect(isAcpCodingActive([{ status: 'starting' }])).toBe(true)
+    expect(isAcpCodingActive([{ status: 'running' }])).toBe(true)
+    expect(isAcpCodingActive([{ status: 'awaiting_permission' }])).toBe(true)
   })
 })

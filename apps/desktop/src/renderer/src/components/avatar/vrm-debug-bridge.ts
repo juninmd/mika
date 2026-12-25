@@ -19,6 +19,9 @@ export interface VrmDebugBridge {
 
   /** Feeds synthetic volume/vowels into the real lip-sync pipeline — TTS audio is off in E2E. */
   driveLipSync(volume: number, vowels: VowelWeightsLike): void
+
+  /** Toggles visual coding mode (chair + desk + laptop + typing pose). */
+  setCoding(active: boolean): void
 }
 
 export interface VrmLifeSnapshot {
@@ -39,6 +42,8 @@ export interface VrmLifeSnapshot {
   expression: string
   /** This frame's music beat pulse, 0 without music (`music-beat.ts`). */
   beat: number
+  /** True while she is seated at her coding desk (`setCoding`). */
+  coding: boolean
 }
 
 declare global {

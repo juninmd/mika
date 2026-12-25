@@ -14,6 +14,7 @@ import { BlinkDriver } from './vrm-blink'
 import { blushTarget, VrmBlush } from './vrm-blush'
 import { VrmBodyDriver } from './vrm-body-driver'
 import type { ArmPose } from './vrm-body-rig'
+import { VrmCodingDesk } from './vrm-coding-desk'
 import type { VrmLifeSnapshot } from './vrm-debug-bridge'
 import { applyFabricDetail } from './vrm-fabric'
 import { frameDelta } from './vrm-frame-policy'
@@ -71,6 +72,7 @@ export class VrmAvatar implements AvatarEngine {
   private readonly action = new VrmActionClock()
   private readonly body: VrmBodyDriver
   private readonly props: VrmActionProps
+  private readonly codingDesk: VrmCodingDesk
   private readonly katana: VrmKatana
   private readonly blink = new BlinkDriver()
   private readonly blush = new VrmBlush()
@@ -88,6 +90,7 @@ export class VrmAvatar implements AvatarEngine {
   private height = 1
   private disposed = false
   private headOnly = false
+  private coding = false
   private beat: BeatSample = NO_BEAT
   /** Head bone to crown (hair, hat) in the rest pose, measured once per loaded model. */
   private headHeight = MIN_HEAD_HEIGHT
@@ -116,6 +119,7 @@ export class VrmAvatar implements AvatarEngine {
     addDefaultLights(this.scene)
     this.body = new VrmBodyDriver(this.scene)
     this.props = new VrmActionProps(this.scene, this.camera)
+    this.codingDesk = new VrmCodingDesk(this.scene)
     // The blade's petals open the same full-screen /sakura storm the chat command does.
     this.katana = new VrmKatana(this.scene, () =>
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
@@ -137,6 +141,7 @@ export class VrmAvatar implements AvatarEngine {
   setHeadOnly(headOnly: boolean): void {
     if (this.headOnly === headOnly) return
     this.headOnly = headOnly
+    this.body.setCoding(this.coding && !this.headOnly)
     this.fit()
   }
 
@@ -325,6 +330,12 @@ export class VrmAvatar implements AvatarEngine {
     this.idleEnabled = enabled
   }
 
+  /** Visual coding mode: sits on a chair with a glowing laptop desk in front of her. */
+  setCoding(active: boolean): void {
+    this.coding = active
+    this.body.setCoding(active && !this.headOnly)
+  }
+
   update(dt: number): void {
     const vrm = this.vrm
     if (!vrm) return
@@ -343,6 +354,7 @@ export class VrmAvatar implements AvatarEngine {
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
     this.props.update(dt, this.action.name, this.action.progress)
+    this.codingDesk.update(dt, this.elapsed, this.coding && !this.headOnly)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)
   }
@@ -378,6 +390,7 @@ export class VrmAvatar implements AvatarEngine {
       ...readVrmLife(this.vrm, this.renderer, this.postFxEnabled),
       expression: this.expressionName,
       beat: this.beat.pulse,
+      coding: this.coding && !this.headOnly,
     }
   }
 
@@ -396,6 +409,7 @@ export class VrmAvatar implements AvatarEngine {
     this.releaseHaruLighting = undefined
     this.blush.dispose()
     this.props.dispose()
+    this.codingDesk.dispose()
     this.katana.dispose()
     if (this.vrm) {
       disposeVrmScene(this.scene, this.vrm)
