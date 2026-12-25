@@ -13,11 +13,13 @@ import {
   mergeSessionMetadata,
   upsertSessionMetadata,
 } from '../lib/acp-session-helpers'
+import { type AcpUsage, usageAfterEvent } from '../lib/acp-usage'
 
 type AcpStoreState = {
   sessions: AcpSessionMetadata[]
   activeSessionId: string | null
   timelines: Record<string, AcpTimelineEntry[]>
+  usage: Record<string, AcpUsage>
   historyBuffers: Record<string, AcpSessionUpdatePayload[]>
   pendingPermissions: AcpPermissionRequestPayload[]
   setSessions: (sessions: AcpSessionMetadata[]) => void
@@ -27,6 +29,7 @@ type AcpStoreState = {
   beginHistory: (sessionId: string) => void
   /** Rebuilds the conversation from the backend log; null when it could not be read. */
   endHistory: (sessionId: string, history: AcpSessionHistory | null) => void
+  markRunning: (sessionId: string) => void
   applySessionUpdate: (payload: AcpSessionUpdatePayload) => void
   enqueuePermission: (request: AcpPermissionRequestPayload) => void
   removePermission: (requestId: string) => void
@@ -38,11 +41,12 @@ type AcpStoreState = {
 
 const EMPTY: Pick<
   AcpStoreState,
-  'sessions' | 'activeSessionId' | 'timelines' | 'historyBuffers' | 'pendingPermissions'
+  'sessions' | 'activeSessionId' | 'timelines' | 'usage' | 'historyBuffers' | 'pendingPermissions'
 > = {
   sessions: [],
   activeSessionId: null,
   timelines: {},
+  usage: {},
   historyBuffers: {},
   pendingPermissions: [],
 }
@@ -80,14 +84,22 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
         ...missed.filter((event) => (event.seq ?? Number.POSITIVE_INFINITY) > history.lastSeq),
       ]
       const timelines = { ...state.timelines, [sessionId]: events.reduce(applyAcpTimelineUpdate, []) }
-      return { historyBuffers, timelines }
+      const usage = events.reduce(usageAfterEvent, state.usage)
+      return { historyBuffers, timelines, usage }
     }),
+  markRunning: (sessionId) =>
+    set((state) => ({
+      sessions: state.sessions.map((session) =>
+        session.id === sessionId ? { ...session, status: 'running' } : session,
+      ),
+    })),
   applySessionUpdate: (payload) =>
     set((state) => {
       const sessions = state.sessions.map((session) => {
         if (session.id !== payload.sessionId) return session
         return mergeSessionMetadata(session, payload) ?? session
       })
+      const usage = usageAfterEvent(state.usage, payload)
       const historyBuffers = bufferEvent(state.historyBuffers, payload)
       const timeline = state.timelines[payload.sessionId] ?? []
       const timelines = {
@@ -106,9 +118,9 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           status: payload.kind === 'status' ? (payload.status ?? 'ready') : (previous?.status ?? 'ready'),
           updatedAt: payload.timestamp,
         }
-        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines, historyBuffers }
+        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines, usage, historyBuffers }
       }
-      return { sessions, timelines, historyBuffers }
+      return { sessions, timelines, usage, historyBuffers }
     }),
   enqueuePermission: (request) =>
     set((state) => ({

@@ -264,6 +264,12 @@ async fn run_task_with_events(
     (result, events)
 }
 
+/// Modelo e modo que a tela recebe como em uso.
+fn applied(events: &[EventEnvelope]) -> (serde_json::Value, serde_json::Value) {
+    let running = events.iter().find(|event| event.payload["status"] == "running").expect("tarefa começou");
+    (running.payload["model"].clone(), running.payload["mode"].clone())
+}
+
 fn thought_trace(events: &[EventEnvelope]) -> String {
     events
         .iter()
@@ -342,9 +348,8 @@ async fn dynamic_model_and_mode_use_config_options_first() {
     let agent = mock_agent(&dir, "configopts");
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
     let (result, events) = run_task_with_events(&agent, None, &cwd, Some("opus"), Some("plan"), "troque").await;
-    let outcome = result.unwrap();
-    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
-    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
+    result.unwrap();
+    assert_eq!(applied(&events), (json!("opus"), json!("plan")));
     let trace = thought_trace(&events);
     assert!(trace.contains("session/set_config_option:model=opus"), "{trace}");
     assert!(trace.contains("session/set_config_option:mode=plan"), "{trace}");
@@ -357,9 +362,8 @@ async fn dynamic_model_and_mode_fall_back_to_set_model_and_set_mode() {
     let agent = mock_agent(&dir, "models");
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
     let (result, events) = run_task_with_events(&agent, None, &cwd, Some("opus"), Some("plan"), "troque").await;
-    let outcome = result.unwrap();
-    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
-    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
+    result.unwrap();
+    assert_eq!(applied(&events), (json!("opus"), json!("plan")));
     let trace = thought_trace(&events);
     assert!(trace.contains("session/set_model:opus"), "{trace}");
     assert!(trace.contains("session/set_mode:plan"), "{trace}");
@@ -383,10 +387,9 @@ async fn preset_fallback_applies_cli_args_and_env_when_dynamic_switching_is_abse
     };
     agent.presets.push(preset.clone());
     let (result, events) = run_task_with_events(&agent, Some(&preset), &cwd, Some("opus"), Some("plan"), "x").await;
-    let outcome = result.unwrap();
-    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
-    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
-    assert_eq!(outcome.used.preset.as_deref(), Some("opus"));
+    result.unwrap();
+    assert_eq!(applied(&events), (json!("opus"), json!("plan")));
+    assert!(events.iter().any(|event| event.payload["status"] == "running" && event.payload["preset"] == "opus"));
     let trace = thought_trace(&events);
     assert!(trace.contains("--preset-flag"), "args do preset não chegaram: {trace}");
     assert!(trace.contains("preset-ok"), "env do preset não chegou: {trace}");

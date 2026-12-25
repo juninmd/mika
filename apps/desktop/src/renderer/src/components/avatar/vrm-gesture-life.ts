@@ -46,6 +46,13 @@ const CONTACT = new Set<VrmBodyAction>([
   'thinking',
   'senbonzakura',
   'air-guitar',
+  'snowball',
+  'paint-splash',
+  'confetti-cannon',
+  'blow-kiss',
+  'soap-bubbles',
+  'open-gift',
+  'sing',
 ])
 
 /** How far past the pose the swing carries before it settles, as a share of the travel. */
