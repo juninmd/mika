@@ -1,4 +1,5 @@
 import type { AcpPermissionRequestPayload, AcpSessionMetadata, AcpSessionUpdatePayload } from '@mika/sdk/contracts'
+import { mergeToolContent } from './acp-tool-content'
 
 export type AcpPlanEntry = { content: string; status: string; priority?: string }
 
@@ -70,7 +71,7 @@ function applyToolEntry(
     kind: asText(updateField(update, 'kind')) ?? previous?.kind,
     status: asText(updateField(update, 'status')) ?? previous?.status ?? 'pending',
     rawInput: updateField(update, 'rawInput') ?? previous?.rawInput,
-    content: updateField(update, 'content') ?? updateField(update, 'rawOutput') ?? previous?.content,
+    content: mergeToolContent(previous?.content, updateField(update, 'content') ?? updateField(update, 'rawOutput')),
     locations: updateField(update, 'locations') ?? previous?.locations,
     timestamp: previous?.timestamp ?? timestamp,
   }
@@ -202,8 +203,17 @@ export function enqueuePermissionRequest(
   return [...pending, request]
 }
 
-export function sessionTitle(session: AcpSessionMetadata): string {
-  return session.agentName || session.agentId || session.cwd || session.id
+/** One-off `delegate_code` task: the backend streams it but keeps no session to prompt, resume or close. */
+export function isDelegatedSession(session: AcpSessionMetadata): boolean {
+  return session.id.startsWith('delegate-')
+}
+
+/** Conversation name: the first request, then the saved report preview, then the agent. */
+export function sessionTitle(session: AcpSessionMetadata, timeline: AcpTimelineEntry[] = []): string {
+  const request = timeline.find((entry) => entry.type === 'user')
+  const text = request?.type === 'user' ? request.text : session.historySummary?.lastReportPreview
+  const line = text?.split('\n').find((item) => item.trim())
+  return line?.trim() || session.agentName || session.agentId || session.id
 }
 
 export function isLiveStatus(status: string | undefined): boolean {

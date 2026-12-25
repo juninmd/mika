@@ -59,6 +59,12 @@ export function normalizeDiffEntries(diff: unknown): DiffEntry[] {
 export function formatArguments(args: unknown): string {
   if (args === null || args === undefined) return ''
   if (typeof args === 'string') return args
+  if (typeof args === 'object') {
+    // Only when the command is all there is: whoever approves has to see every other argument.
+    const [first, ...others] = Object.entries(args)
+    if (!first) return ''
+    if (others.length === 0 && first[0] === 'command' && typeof first[1] === 'string') return `$ ${first[1]}`
+  }
   try {
     return JSON.stringify(args, null, 2)
   } catch {

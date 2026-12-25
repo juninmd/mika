@@ -4,6 +4,7 @@ import {
   type AcpTimelineEntry,
   applyAcpTimelineUpdate,
   enqueuePermissionRequest,
+  isDelegatedSession,
   mergeSessionMetadata,
   nextAcpId,
   upsertSessionMetadata,
@@ -36,14 +37,16 @@ const EMPTY: Pick<AcpStoreState, 'sessions' | 'activeSessionId' | 'timelines' | 
 
 export const useAcpStore = create<AcpStoreState>((set) => ({
   ...EMPTY,
-  setSessions: (sessions) =>
-    set((state) => ({
-      sessions,
-      activeSessionId:
-        state.activeSessionId && sessions.some((session) => session.id === state.activeSessionId)
-          ? state.activeSessionId
-          : null,
-    })),
+  setSessions: (listed) =>
+    set((state) => {
+      // The backend list never has delegated tasks; replacing blindly dropped the one still running.
+      const delegated = state.sessions.filter(
+        (session) => isDelegatedSession(session) && !listed.some((item) => item.id === session.id),
+      )
+      const sessions = [...delegated, ...listed]
+      const kept = sessions.some((session) => session.id === state.activeSessionId)
+      return { sessions, activeSessionId: kept ? state.activeSessionId : null }
+    }),
   upsertSession: (meta, select = false) =>
     set((state) => ({
       sessions: upsertSessionMetadata(state.sessions, meta),
