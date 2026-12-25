@@ -60,6 +60,7 @@ test('the settings live monitor shows what the watcher observed, stays visible c
   await monitor.getByRole('button', { name: 'Atualizar agora' }).click()
   await expect(monitor.getByText('2 observações')).toBeVisible({ timeout: 20_000 })
   await expect(monitor.getByText('Hollow Knight').first()).toBeVisible()
+  await expect(monitor.getByText(/^Lida por .+ em .+ s$/)).toBeVisible()
   expect(visionRequests().length, 'the refresh sends a real capture to the vision model').toBeGreaterThan(before)
 
   await monitor.getByRole('button', { name: 'Expandir Monitor ao Vivo' }).click()

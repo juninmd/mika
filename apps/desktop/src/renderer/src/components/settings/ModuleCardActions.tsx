@@ -1,5 +1,5 @@
 import { GlassToggle } from '@mika/sdk-ui/settings'
-import { CheckCircle2, Loader2, PlayCircle, XCircle } from 'lucide-react'
+import { CheckCircle2, CircleSlash, Loader2, PlayCircle, XCircle } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
 import type { useFeatureValidation } from './useFeatureValidation'
 
@@ -29,6 +29,14 @@ export function ModuleToggleButton({
   )
 }
 
+const STATUS_ICON = {
+  idle: PlayCircle,
+  running: Loader2,
+  success: CheckCircle2,
+  off: CircleSlash,
+  error: XCircle,
+} as const
+
 export function ModuleValidationButton({
   label,
   validation,
@@ -38,8 +46,7 @@ export function ModuleValidationButton({
 }) {
   const { t } = useI18n()
   const { running, state, validate } = validation
-  const Icon =
-    state.status === 'success' ? CheckCircle2 : state.status === 'error' ? XCircle : running ? Loader2 : PlayCircle
+  const Icon = STATUS_ICON[state.status]
   const statusClass =
     state.status === 'success'
       ? 'border-accent-rim/40 bg-accent-soft text-accent'

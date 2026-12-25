@@ -204,8 +204,8 @@ pub fn register(app: &tauri::AppHandle) -> Result<(), String> {
     // resolvido o MESMO `ConfigStore` com sucesso — ver o cabeçalho daquela função.
     let config = crate::state::config_store(app)?;
     super::routines::register(Arc::clone(&store), Arc::clone(&config), app);
-    crate::modules::tools::registry().register(tool_definition(), Arc::new(ReminderToolHandler { store: Arc::clone(&store), config }));
-    super::plugin_test::register(store);
+    crate::modules::tools::registry().register(tool_definition(), Arc::new(ReminderToolHandler { store: Arc::clone(&store), config: Arc::clone(&config) }));
+    super::plugin_test::register(store, config);
     Ok(())
 }
 

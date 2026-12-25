@@ -3,7 +3,11 @@ import { setLocale, whenLocaleReady } from '@mika/sdk/i18n'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Payload = { analysis: string; foregroundApp?: { title?: string; processName?: string } }
+type Payload = {
+  analysis: string
+  reading?: { provider: string; model: string; durationMs: number }
+  foregroundApp?: { title?: string; processName?: string }
+}
 
 const listeners = new Set<(payload: Payload) => void>()
 const executeTool = vi.fn()
@@ -70,6 +74,15 @@ describe('live monitor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ver tudo' }))
     expect(screen.getByText(/linha 42/)).toBeTruthy()
     expect(screen.getByText('GitHub')).toBeTruthy()
+  })
+
+  it('tells which model read the screen and how long it took', () => {
+    mount()
+    act(() => {
+      for (const notify of listeners)
+        notify({ analysis: 'Lendo', reading: { provider: 'openrouter', model: 'deepseek/v4.1', durationMs: 2340 } })
+    })
+    expect(screen.getByText('Lida por deepseek/v4.1 em 2,3 s')).toBeTruthy()
   })
 
   it('refresh asks for a real capture and says why when there is none', async () => {

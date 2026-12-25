@@ -1444,6 +1444,7 @@ export const zhCN: TranslationDict = {
   'settings.vision.monitor.status.waiting': '等待观察',
   'settings.vision.monitor.count.singular': '次观察',
   'settings.vision.monitor.count.plural': '次观察',
+  'settings.vision.monitor.readBy': '由 {{model}} 读取，用时 {{seconds}} 秒',
   'settings.vision.monitor.badge.game': '游戏',
   'settings.vision.monitor.signal.app.label': '活动应用',
   'settings.vision.monitor.signal.app.unknown': '未知',
@@ -3381,6 +3382,7 @@ export const zhCN: TranslationDict = {
   'settings.diagnostics.runAll': '全部运行',
   'settings.diagnostics.runningAll': '测试中 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} 通过 · {{failed}} 失败',
+  'settings.diagnostics.offCount': '{{off}} 已关闭',
   'settings.gamerCompanion.customGames.title': '自定义游戏',
   'settings.gamerCompanion.customGames.description':
     '教会检测不认识的游戏：进程名将成为 Mika 使用的标题。优先于 Steam 和内置列表。',
@@ -3453,6 +3455,7 @@ export const zhCN: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '真实测试 {{label}}',
   'settings.tabHero.test.passed': '运行正常',
   'settings.tabHero.test.failed': '未通过',
+  'settings.tabHero.test.off': '已关闭',
   'settings.tabHero.test.latency': '延迟',
   'settings.tabHero.test.model': '模型',
   'settings.tabHero.test.dismiss': '关闭结果',
@@ -3680,6 +3683,9 @@ export const zhCN: TranslationDict = {
   'chat.error.invalidKey': '语言模型拒绝了 API 密钥。请在“设置 > LLM”中检查。',
   'chat.error.ollamaMissing': 'Ollama 未运行或无法访问。请启动 Ollama（或在“设置 > LLM”中选择其他提供商）后重试。',
   'chat.error.generic': '语言模型未能给出回答。',
+  'chat.error.noCredits': '你在模型提供商处的余额已用完。请充值，或在“设置 > LLM”中选择其他模型。',
+  'chat.error.modelMissing': '提供商找不到此模型。请在“设置 > LLM”中选择其他模型（使用 Ollama 时请先下载模型）。',
+  'chat.error.rateLimited': '提供商目前正在限制请求。请稍等，或在“设置 > LLM”中选择其他模型。',
   'chat.error.noZdrEndpoint':
     '此 OpenRouter 模型没有符合你隐私政策（零数据留存）的端点。请在“设置 > LLM”中选择其他模型。',
   'legal.consent.age': '我已年满 18 周岁',
@@ -4100,6 +4106,8 @@ export const zhCN: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '未添加的图片：{{count}}。每次请求最多 5 张，支持 PNG、JPEG、WebP 或 GIF，每张不超过 5 MB。',
   'settings.acp.composer.removeImage': '移除图片 {{number}}',
+  'settings.acp.composer.commands': '代理命令',
+  'settings.acp.composer.commandsHint': '/ 显示命令',
   'settings.acp.composer.hint': 'Enter 发送 · Shift+Enter 换行',
   'settings.acp.composer.inactiveHint': '恢复会话后再发送提示。',
   'settings.acp.composer.label': '提示',
