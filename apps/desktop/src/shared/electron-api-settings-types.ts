@@ -62,6 +62,8 @@ export type SettingsRuntimeApi = {
     config?: Record<string, unknown>
   }) => Promise<{
     ok: boolean
+    /** With `ok: false`: turned off or never set up, not broken. */
+    off?: boolean
     status?: number
     message?: string
     audio?: string

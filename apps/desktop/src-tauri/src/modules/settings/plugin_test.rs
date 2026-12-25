@@ -84,6 +84,11 @@ pub fn registry() -> &'static TestRegistry {
     REGISTRY.get_or_init(TestRegistry::default)
 }
 
+/// Nothing broke: the user turned this off or never set it up. The UI shows it apart from a failure.
+pub(crate) fn switched_off(message: &str) -> Value {
+    json!({ "ok": false, "off": true, "message": message })
+}
+
 pub(super) fn named_ok(message: String) -> Value {
     json!({ "ok": true, "message": message })
 }

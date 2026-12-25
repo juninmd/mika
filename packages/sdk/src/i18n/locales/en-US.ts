@@ -3541,6 +3541,7 @@ export const enUS: TranslationDict = {
   'settings.diagnostics.runAll': 'Run all',
   'settings.diagnostics.runningAll': 'Testing {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} failed',
+  'settings.diagnostics.offCount': '{{off}} turned off',
   'settings.gamerCompanion.customGames.title': 'Custom games',
   'settings.gamerCompanion.customGames.description':
     'Teach games detection does not know: the process name becomes the title Mika uses. Checked before Steam and the built-in list.',
@@ -3614,6 +3615,7 @@ export const enUS: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Run a real test of {{label}}',
   'settings.tabHero.test.passed': 'Working',
   'settings.tabHero.test.failed': 'Did not pass',
+  'settings.tabHero.test.off': 'Turned off',
   'settings.tabHero.test.latency': 'Latency',
   'settings.tabHero.test.model': 'Model',
   'settings.tabHero.test.dismiss': 'Dismiss result',

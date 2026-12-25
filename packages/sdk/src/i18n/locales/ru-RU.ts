@@ -3605,6 +3605,7 @@ export const ruRU: TranslationDict = {
   'settings.diagnostics.runAll': 'Запустить все',
   'settings.diagnostics.runningAll': 'Проверяю {{done}}/{{total}}…',
   'settings.diagnostics.summary': 'Успешно: {{passed}}/{{total}} · сбоев: {{failed}}',
+  'settings.diagnostics.offCount': 'выключено: {{off}}',
   'settings.gamerCompanion.customGames.title': 'Свои игры',
   'settings.gamerCompanion.customGames.description':
     'Научи Mika играм, которых не знает автоопределение: имя процесса становится названием, которое использует Mika. Проверяется раньше Steam и встроенного списка.',
@@ -3678,6 +3679,7 @@ export const ruRU: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Запустить настоящую проверку: {{label}}',
   'settings.tabHero.test.passed': 'Работает',
   'settings.tabHero.test.failed': 'Не прошло',
+  'settings.tabHero.test.off': 'Выключено',
   'settings.tabHero.test.latency': 'Задержка',
   'settings.tabHero.test.model': 'Модель',
   'settings.tabHero.test.dismiss': 'Скрыть результат',

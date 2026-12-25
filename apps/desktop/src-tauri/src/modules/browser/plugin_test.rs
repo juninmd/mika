@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{search, web_enabled, BrowserError, SearchError, AUTO_ENGINE};
 use crate::config::store::ConfigStore;
-use crate::modules::settings::plugin_test::{registry, TestConnection};
+use crate::modules::settings::plugin_test::{registry, switched_off, TestConnection};
 
 const PROBE_QUERY: &str = "wikipedia";
 
@@ -24,9 +24,6 @@ fn reason(error: SearchError) -> String {
 }
 
 async fn run(store: &ConfigStore) -> Result<String, String> {
-    if !web_enabled(store) {
-        return Err("Navegação desligada: ligue nesta aba para a Mika pesquisar.".into());
-    }
     let engine = store.get("browser.searchEngine").and_then(|v| v.as_str().map(str::to_string)).unwrap_or_else(|| AUTO_ENGINE.to_string());
     let results = search(store, PROBE_QUERY, &engine).await.map_err(reason)?;
     if results.is_empty() {
@@ -42,6 +39,9 @@ struct BrowserTestConnection {
 #[async_trait]
 impl TestConnection for BrowserTestConnection {
     async fn call(&self, _prompt: Option<&str>) -> Value {
+        if !web_enabled(&self.store) {
+            return switched_off("Navegação desligada: ligue nesta aba para a Mika pesquisar.");
+        }
         let result = run(&self.store).await;
         json!({ "ok": result.is_ok(), "message": result.unwrap_or_else(|error| error) })
     }
@@ -61,10 +61,11 @@ mod tests {
     async fn names_the_setting_that_blocks_the_search() {
         let dir = std::env::temp_dir().join(format!("mika-browser-plugin-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let store = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+        let store = Arc::new(ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap());
 
         store.set("browser.enabled", json!(false)).unwrap();
-        assert!(run(&store).await.unwrap_err().contains("Navegação desligada"));
+        let off = BrowserTestConnection { store: Arc::clone(&store) }.call(None).await;
+        assert_eq!((&off["ok"], &off["off"]), (&json!(false), &json!(true)), "{off}");
 
         store.set("browser.enabled", json!(true)).unwrap();
         store.set("privacy.offlineMode", json!(true)).unwrap();
