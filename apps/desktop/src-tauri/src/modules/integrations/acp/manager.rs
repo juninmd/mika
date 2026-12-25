@@ -253,7 +253,7 @@ impl AcpState {
             return Ok(());
         }
         // O processo do agente já saiu: a tela oferece retomar, não um pedido que ninguém leria.
-        let meta = AcpSessionMetadata { status: DISCONNECTED.into(), ..meta };
+        let meta = AcpSessionMetadata { status: DISCONNECTED.into(), background: false, ..meta };
         self.persist(dir, vec![meta.clone()]).await?;
         status_event(&self.events, &meta, DISCONNECTED, serde_json::json!({}));
         Ok(())

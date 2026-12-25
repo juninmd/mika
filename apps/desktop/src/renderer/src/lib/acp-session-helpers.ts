@@ -178,6 +178,13 @@ export function statusAfterEvent(previous: string, payload: AcpSessionUpdatePayl
   return next
 }
 
+/** `delegate_code` runs open with `starting` and leave with `disconnected`; a resumed session does neither. */
+function isBackgroundAfter(current: AcpSessionMetadata, payload: AcpSessionUpdatePayload): boolean {
+  if (payload.kind !== 'status') return Boolean(current.background)
+  if (payload.status === 'starting') return isDelegatedSession(current)
+  return payload.status !== 'disconnected' && Boolean(current.background)
+}
+
 export function mergeSessionMetadata(
   current: AcpSessionMetadata | undefined,
   payload: AcpSessionUpdatePayload,
@@ -187,6 +194,7 @@ export function mergeSessionMetadata(
   return {
     ...current,
     status: nextStatus,
+    background: isBackgroundAfter(current, payload),
     acpSessionId: payload.acpSessionId || current.acpSessionId,
     model: payload.model ?? current.model,
     mode: payload.mode ?? current.mode,

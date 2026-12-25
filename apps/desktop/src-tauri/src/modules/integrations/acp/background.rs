@@ -47,7 +47,8 @@ struct Ticket {
 }
 
 impl Ticket {
-    fn finish(&self, outcome: &Result<TaskOutcome, String>) {
+    /// A sessão como ficou, para quem vai guardá-la e contar o resultado.
+    fn finish(&self, outcome: &Result<TaskOutcome, String>) -> Option<AcpSessionMetadata> {
         let status = match outcome {
             _ if self.cancel.is_cancelled() => "cancelled",
             Ok(outcome) if outcome.stop_reason == "cancelled" => "cancelled",
@@ -55,7 +56,7 @@ impl Ticket {
             Err(_) => "error",
         };
         let result = outcome.as_ref().map(|outcome| outcome.report.clone()).map_err(Clone::clone);
-        self.tasks.settle(&self.id, status, result);
+        self.tasks.settle(&self.id, status, result)
     }
 }
 
@@ -87,6 +88,7 @@ impl BackgroundTasks {
             mode: plan.mode.clone(),
             preset: plan.preset.as_ref().map(|preset| preset.id.clone()),
             status: RUNNING.into(),
+            background: true,
             created_at: now_ms(),
             updated_at: now_ms(),
             ..Default::default()
@@ -115,16 +117,21 @@ impl BackgroundTasks {
         self.lock().iter().find(|task| task.meta.id == id).map(|task| task.meta.clone())
     }
 
-    fn settle(&self, id: &str, status: &str, result: Result<String, String>) {
+    fn settle(&self, id: &str, status: &str, result: Result<String, String>) -> Option<AcpSessionMetadata> {
         let mut tasks = self.lock();
-        let Some(task) = tasks.iter_mut().find(|task| task.meta.id == id && task.is_running()) else { return };
+        let at = tasks.iter().position(|task| task.meta.id == id && task.is_running())?;
+        // O registro fica em ordem de término: quem sai é o que acabou há mais tempo.
+        let mut task = tasks.remove(at)?;
         task.meta.status = status.into();
         task.meta.updated_at = now_ms();
         task.result = Some(result);
+        let meta = task.meta.clone();
+        tasks.push_back(task);
         while tasks.iter().filter(|task| !task.is_running()).count() > MAX_FINISHED {
-            let Some(oldest) = tasks.iter().position(|task| !task.is_running()) else { return };
+            let oldest = tasks.iter().position(|task| !task.is_running())?;
             tasks.remove(oldest);
         }
+        Some(meta)
     }
 
     pub fn list(&self) -> Vec<BackgroundTask> {
@@ -182,8 +189,7 @@ where
     tokio::spawn(async move {
         let on_open = |opened: OpenedSession<'_>| ticket.tasks.record_opened(&ticket.id, &opened);
         let outcome = run_task(&plan, &ticket.id, &ticket.cancel, events, permission, &on_open).await;
-        ticket.finish(&outcome);
-        if let Some(meta) = ticket.tasks.meta(&ticket.id) {
+        if let Some(meta) = ticket.finish(&outcome) {
             on_done(plan, outcome, meta).await;
         }
     });
