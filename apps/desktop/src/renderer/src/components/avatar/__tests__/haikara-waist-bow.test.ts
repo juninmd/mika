@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { pierces, skinnedPositions, surfaceOf } from './vrm-in-node'
 import { onStage, rehearsed } from './vrm-on-stage'
 
-/** Part of the bow on her belt was inside it, so one loop had no top and looked cut. */
+/** Part of the bow on her belt was inside it, so one loop had no top and looked cut. Leaning forward folded the belt over it. */
 type Stage = Awaited<ReturnType<typeof onStage>>
 
 /** Share of a loop of the bow that the belt hides from someone in front of her. */
@@ -25,13 +25,13 @@ describe('laço do obi da Haikara', () => {
   })
   afterAll(() => restore())
 
-  it.each(['idle:none', 'wave', 'stretch'])(
+  it.each(['idle:none', 'wave', 'stretch', 'sigh', 'bow', 'sitting'])(
     'em %s as duas alças ficam por cima da faixa',
     { timeout: 40_000 },
     async (action) => {
       const stage = await onStage('haikara')
       const worst = { Left: 0, Right: 0 }
-      stage.play(action, 120, (frame) => {
+      stage.play(action, 200, (frame) => {
         if (frame % 15 > 0) return
         for (const side of ['Left', 'Right'] as const)
           worst[side] = Math.max(worst[side], hidden(stage, new RegExp(`^Outfit_Haikara_WaistLoop${side}$`)))
