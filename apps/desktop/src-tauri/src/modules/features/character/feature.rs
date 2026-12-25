@@ -122,6 +122,7 @@ const GROUPS: &[GroupSpec] = &[
             "emojiUsage",
             "jokeFrequency",
             "proactiveness",
+            "topicTiming",
             "empathyLevel",
             "swearTolerance",
             "responseLength",
@@ -222,7 +223,7 @@ mod tests {
         assert!(groups[1].get("columns").is_none());
 
         assert_eq!(groups[2]["title"], json!("settings.character.group.behavior"));
-        assert_eq!(groups[2]["fields"].as_array().unwrap().len(), 19);
+        assert_eq!(groups[2]["fields"].as_array().unwrap().len(), 20);
     }
 
     /// NEGATIVO — a classe de defeito que este mapa existe para não repetir: um campo do schema
