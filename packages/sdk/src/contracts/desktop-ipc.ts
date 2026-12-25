@@ -47,6 +47,7 @@ export type {
   AcpProbeAgentRequest,
   AcpProbeResult,
   AcpProjectOverride,
+  AcpPromptImage,
   AcpResumeSessionRequest,
   AcpSessionHistory,
   AcpSessionMetadata,
@@ -65,7 +66,12 @@ export type {
   VisionReading,
   VisionWatchStatus,
 } from './desktop-ipc-integrations-schemas'
-export { DESKTOP_ACP_ROUTES } from './desktop-ipc-integrations-schemas'
+export {
+  ACP_IMAGE_TYPES,
+  ACP_MAX_IMAGE_BYTES,
+  ACP_MAX_IMAGES,
+  DESKTOP_ACP_ROUTES,
+} from './desktop-ipc-integrations-schemas'
 export {
   type McpOAuthRequest,
   type McpOpenConfigDirResponse,
