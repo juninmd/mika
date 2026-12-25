@@ -1,4 +1,5 @@
 import { cn } from '../utils/cn'
+import { matchesSearch } from '../utils/fold-search'
 import { getByPath } from '../utils/get-by-path'
 
 const PANEL_GAP = 6
@@ -126,17 +127,7 @@ export function yieldsKeyToTextField(key: string, targetTagName: string | undefi
   return targetTagName === 'INPUT' && (key === 'Home' || key === 'End')
 }
 
-/** Minúsculas, sem acentos e sem espaço sobrando, para "jose" achar "José" numa busca em pt-BR. */
-function foldForSearch(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-}
-
 /** Mesma regra de filtro do painel: rótulo contém o texto de busca, ignorando caixa, acentos e espaço sobrando. */
 export function filterOptions(options: GlassSelectOption[], search: string): GlassSelectOption[] {
-  const query = foldForSearch(search)
-  return options.filter((o) => foldForSearch(o.label).includes(query))
+  return options.filter((o) => matchesSearch(search, o.label))
 }

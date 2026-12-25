@@ -9,6 +9,7 @@
 //! | `person-catalog` | `CatalogStore::list` — o SINGLETON de processo (`person_catalog::catalog_store`), nunca uma abertura própria (mesmo risco de desatualização que o cabeçalho de `store_singleton.rs` documenta) |
 //! | `social-memory` | `SocialMemoryService::get_graph` |
 //! | `game-sessions` | `SessionDb::history` — conexão própria (SQLite WAL), mesmo raciocínio de `clear_ext.rs` |
+//! | `moments-album` | `gamer::album::list` — os cartões e legendas que o usuário montou, na mesma conexão de `game-sessions` |
 //! | `goals` | `brain::reflection::goals::get_active_goals` |
 //!
 //! Diferente de `clear_ext.rs` (que só precisa saber SE apagou), aqui o dado em si vai para o
@@ -77,6 +78,7 @@ impl ExtraExports {
         write_outcome(zip, outcomes, "person-catalog", person_catalog_json(self.catalog));
         write_outcome(zip, outcomes, "social-memory", social_memory_json(self.memory));
         write_outcome(zip, outcomes, "game-sessions", game_sessions_json(&self.game_sessions));
+        write_outcome(zip, outcomes, "moments-album", moments_album_json(&self.game_sessions));
         write_outcome(zip, outcomes, "goals", goals_json(self.memory));
         write_outcome(zip, outcomes, "chat-messages", chat_messages_json(&self.chat_db_path));
         write_outcome(zip, outcomes, "response-reports", reports_json(&self.reports_dir));
@@ -120,6 +122,10 @@ fn social_memory_json(memory: &MemoryStore) -> Result<serde_json::Value, String>
 fn game_sessions_json(game_sessions: &SessionDb) -> Result<serde_json::Value, String> {
     let history = game_sessions.history(i64::MAX)?;
     serde_json::to_value(history).map_err(|e| e.to_string())
+}
+
+fn moments_album_json(game_sessions: &SessionDb) -> Result<serde_json::Value, String> {
+    serde_json::to_value(crate::modules::gamer::album::list(game_sessions)?).map_err(|e| e.to_string())
 }
 
 /// A conversa guardada em `chat.db` (a sessão atual): é dado do usuário, e a portabilidade sem ela
@@ -217,7 +223,7 @@ mod tests {
 
         extra.export(&mut zip, &mut outcomes);
 
-        assert_eq!(outcomes.len(), 7);
+        assert_eq!(outcomes.len(), 8);
         assert!(outcomes.iter().all(|o| o.error.is_none()), "instalação nova não pode falhar: {:?}", outcomes.iter().map(|o| &o.error).collect::<Vec<_>>());
         assert!(outcomes.iter().all(|o| o.exported), "instalação nova ainda exporta (listas vazias), não vira not-covered");
     }

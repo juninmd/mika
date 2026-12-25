@@ -230,5 +230,6 @@ export function defineMikaUI(config: MikaUIConfig) {
 }
 export { setBounded } from './utils/bounded-cache'
 export { isNetworkError, toDisplayError } from './utils/error-message'
+export { foldForSearch, matchesSearch, searchPattern } from './utils/fold-search'
 export { getByPath } from './utils/get-by-path'
 export { formatLocalDate, formatLocalNumber, formatLocalTime } from './utils/locale-format'

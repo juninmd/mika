@@ -11,7 +11,7 @@ use chrono::{DateTime, TimeZone};
 use serde_json::{json, Value};
 
 use super::session_memory::SessionMemory;
-use super::session_stats::{format_duration_ms, streak};
+use super::session_stats::{day_start_ms, format_duration_ms, ms_since, streak, with_current};
 use super::session_types::{fallback_summary, GameEvent, GameSession};
 use crate::config::store::ConfigStore;
 use crate::events::EventKey;
@@ -78,31 +78,6 @@ pub fn spawn_moment_recorder(memory: std::sync::Arc<SessionMemory>, store: std::
     });
 }
 
-/// Histórico do banco com a sessão em andamento (eventos ainda só na memória) fechada em `now_ms`.
-fn with_current(history: &[GameSession], current: Option<&GameSession>, now_ms: u64) -> Vec<GameSession> {
-    // Sessão sem fim que não é a viva é órfã de um crash: não conta como sessão de 0 min.
-    let closed = history.iter().filter(|s| s.end_time_ms.is_some() && current.is_none_or(|c| c.id != s.id));
-    let mut sessions: Vec<GameSession> = closed.cloned().collect();
-    if let Some(live) = current {
-        let mut live = live.clone();
-        live.end_time_ms.get_or_insert(now_ms);
-        sessions.push(live);
-    }
-    sessions
-}
-
-/// Meia-noite local de hoje em epoch ms (`earliest` cobre o dia de troca de horário de verão).
-fn day_start_ms<Tz: TimeZone>(now_ms: u64, tz: &Tz) -> u64 {
-    let Some(now) = DateTime::from_timestamp_millis(now_ms as i64) else { return now_ms };
-    let midnight = now.with_timezone(tz).date_naive().and_hms_opt(0, 0, 0).and_then(|n| tz.from_local_datetime(&n).earliest());
-    midnight.map_or(now_ms, |m| m.timestamp_millis().max(0) as u64)
-}
-
-/// Parte da sessão que caiu hoje: a que virou a meia-noite conta só a partir dela.
-fn ms_today(session: &GameSession, start_ms: u64, now_ms: u64) -> u64 {
-    session.end_time_ms.unwrap_or(now_ms).min(now_ms).saturating_sub(session.start_time_ms.max(start_ms))
-}
-
 fn achievements(today: &[&GameSession]) -> Vec<Value> {
     let events = today.iter().flat_map(|s| s.events.iter().map(move |e| (s, e)));
     events
@@ -129,11 +104,11 @@ pub fn today_summary<Tz: TimeZone>(
     passenger: bool,
 ) -> Value {
     let sessions = with_current(history, current, now_ms);
-    let start_ms = day_start_ms(now_ms, tz);
+    let start_ms = day_start_ms(now_ms, 0, tz);
     let today: Vec<&GameSession> = sessions.iter().filter(|s| s.start_time_ms >= start_ms || s.end_time_ms.unwrap_or(now_ms) > start_ms).collect();
     let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
     for session in &today {
-        *totals.entry(&session.game_name).or_insert(0) += ms_today(session, start_ms, now_ms);
+        *totals.entry(&session.game_name).or_insert(0) += ms_since(session, start_ms, now_ms);
     }
     let mut by_game: Vec<(&str, u64)> = totals.into_iter().collect();
     by_game.sort_by(|a, b| b.1.cmp(&a.1));

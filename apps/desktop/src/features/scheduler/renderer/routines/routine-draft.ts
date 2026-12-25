@@ -57,10 +57,25 @@ export function draftError(draft: RoutineDraft): keyof TranslationDict | null {
   return null
 }
 
-/** Tool arguments for the trigger part only. */
-export function triggerArgs(draft: RoutineDraft): Record<string, unknown> {
+/**
+ * The edited one-off keeps its own day: `atTime` alone means "the next HH:mm", so moving a routine set for
+ * Friday from 18:00 to 19:00 ran it today. Null when that moment already passed.
+ */
+function sameDayRunAt(time: string, nextRunAt: number, now: number): number | null {
+  const [hours, minutes] = time.split(':').map(Number)
+  const target = new Date(nextRunAt)
+  target.setHours(hours ?? 0, minutes ?? 0, 0, 0)
+  return target.getTime() > now ? target.getTime() : null
+}
+
+/** Tool arguments for the trigger part only; `original` is the routine being edited. */
+export function triggerArgs(draft: RoutineDraft, original?: Routine | null, now = Date.now()): Record<string, unknown> {
   const amount = Math.floor(Number(draft.amount))
   if (draft.mode === 'daily') return { kind: 'daily', atTime: draft.time }
+  if (draft.mode === 'onceAt' && original?.kind === 'once' && original.nextRunAt) {
+    const runAt = sameDayRunAt(draft.time, original.nextRunAt, now)
+    if (runAt) return { kind: 'once', runAt }
+  }
   if (draft.mode === 'onceAt') return { kind: 'once', atTime: draft.time }
   return { kind: draft.mode === 'interval' ? 'interval' : 'once', amount, unit: draft.unit }
 }

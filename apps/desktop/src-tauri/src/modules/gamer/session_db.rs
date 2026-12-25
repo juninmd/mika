@@ -166,15 +166,23 @@ impl SessionDb {
         Ok(collect_sessions(&mut stmt, params![id])?.into_iter().next())
     }
 
-    /// Espelha `GameSessionMemory.clearAll` (TS): apaga AS DUAS tabelas do mesmo arquivo —
-    /// `game_sessions` e `game_locations` — e soma as linhas removidas. `game_locations` não tem
-    /// CRUD portado nesta rodada (ver o cabeçalho do arquivo), mas a tabela É deste módulo (criada
-    /// por `from_connection` acima), então apagar as linhas dela não é escopo alheio.
+    /// "Apagar meus dados": esvazia TODAS as tabelas deste arquivo e soma as linhas removidas. A lista
+    /// vem do próprio SQLite: escrita à mão, ela esqueceu o álbum de momentos quando ele chegou, e o
+    /// app dizia que apagou o que continuava lá.
     pub fn clear_all(&self) -> Result<usize, String> {
         let conn = self.lock()?;
-        let sessions = conn.execute("DELETE FROM game_sessions", []).map_err(|e| format!("clear_all sessions: {e}"))?;
-        let locations = conn.execute("DELETE FROM game_locations", []).map_err(|e| format!("clear_all locations: {e}"))?;
-        Ok(sessions + locations)
+        let mut stmt = conn
+            .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'")
+            .map_err(|e| format!("clear_all: {e}"))?;
+        let tables: Vec<String> = stmt
+            .query_map([], |row| row.get(0))
+            .and_then(Iterator::collect)
+            .map_err(|e| format!("clear_all: {e}"))?;
+        let mut removed = 0;
+        for table in tables {
+            removed += conn.execute(&format!("DELETE FROM \"{table}\""), []).map_err(|e| format!("clear_all {table}: {e}"))?;
+        }
+        Ok(removed)
     }
 }
 
@@ -351,6 +359,15 @@ mod tests {
         let remaining: i64 =
             db.conn.lock().unwrap().query_row("SELECT COUNT(*) FROM game_locations", [], |row| row.get(0)).unwrap();
         assert_eq!(remaining, 0);
+    }
+
+    /// O álbum guarda jogo, hora e legenda escrita pelo usuário: "apagar meus dados" passava por ele.
+    #[test]
+    fn clear_all_also_empties_the_moments_album() {
+        let db = SessionDb::open_in_memory().unwrap();
+        crate::modules::gamer::album::add(&db, "Hades", &GameEvent::new(500, "victory", "venceu o chefe", None)).unwrap();
+        assert_eq!(db.clear_all().unwrap(), 1);
+        assert!(crate::modules::gamer::album::list(&db).unwrap().is_empty());
     }
 
     #[test]

@@ -2,6 +2,7 @@ import { t } from '@mika/sdk/i18n'
 import { useCallback, useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useEmojiReactions } from '../components/EmojiReaction'
+import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useChatStore } from '../store/useChatStore'
 import { useTrackingStore } from '../store/useTrackingStore'
@@ -118,6 +119,13 @@ export function useAppShell() {
     scheduleExpressionReset,
   })
 
+  // Emptying the local audio queue is not enough: the backend still has sentences to synthesize, and she
+  // would start talking again. Awaited before a new turn, so the stop never lands on the new answer.
+  const stopSpeaking = useCallback(async () => {
+    stopTTS()
+    await eAPI.runtime.stopSpeaking().catch(() => rendererLog.warn('[useAppShell] stop speaking failed'))
+  }, [eAPI.runtime, stopTTS])
+
   const voiceParamsA = {
     voiceLang,
     asrProvider,
@@ -130,12 +138,13 @@ export function useAppShell() {
     adaptiveEndpointing,
     offlineMode,
     micEnabled,
+    inputMode,
   }
-  const voiceParamsB = { eAPI, setMicEnabled, appStatus, ttsIsPlaying, stopTTS, isSendingRef, holdSpeech }
+  const voiceParamsB = { eAPI, setMicEnabled, appStatus, ttsIsPlaying, stopSpeaking, isSendingRef, holdSpeech }
   const voiceParams = { ...voiceParamsA, ...voiceParamsB, sendMessage, addNotification }
   const { vadIsSpeaking, setSpeechPaused } = useShellVoice(voiceParams)
 
-  const uiActionsParamsA = { eAPI, input, setInput, showInput, closeOverlays, stopTTS, sendMessage }
+  const uiActionsParamsA = { eAPI, input, setInput, showInput, closeOverlays, stopSpeaking, sendMessage }
   const uiActionsParamsB = { setPinned, setMicEnabled, setExpression, spawnReaction }
   const uiActionsParams = { ...uiActionsParamsA, ...uiActionsParamsB, scheduleExpressionReset, mousePosRef }
   const { closeOverlaysWrapper, handleSend, handleTogglePin, handleAvatarInteract, handleMouseTrack } =
@@ -143,9 +152,9 @@ export function useAppShell() {
 
   // Dock stop: silences her and cuts the turn in flight, so a stuck "thinking" is never a dead end.
   const stopTurn = useCallback(() => {
-    stopTTS()
+    void stopSpeaking()
     cancelTurn()
-  }, [stopTTS, cancelTurn])
+  }, [stopSpeaking, cancelTurn])
 
   useShellStatusSync({
     appStatus,
@@ -211,7 +220,7 @@ export function useAppShell() {
   // Grouped so the final return stays a single spread instead of one 40-line property list.
   const composerApi = { input, setInput, sendMessage, handleSend }
   const voiceApi = { micEnabled, sttEnabled, inputMode, inputDeviceId, vadIsSpeaking, speechHeld, voiceLang }
-  const voiceHandlers = { handleToggleMic, handleSetMic, ttsIsPlaying, stopTTS, stopTurn }
+  const voiceHandlers = { handleToggleMic, handleSetMic, ttsIsPlaying, stopSpeaking, stopTurn }
   const chatApi = { appStatus, expression, expressionIntensity, messages, activeTool, sessionUsage }
   const overlayApi = { mouseTracking, pinned, showInput, setShowInput, showHistory, setShowHistory, toggleOverlay }
   const avatarApi = { mikaReady, live2dModelPath, backgroundMode, backgroundSolidColor, capabilities, live2dReady }

@@ -1,4 +1,5 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
+import { matchesSearch } from '@mika/sdk-ui'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useI18n } from '../../hooks/useI18n'
@@ -31,17 +32,10 @@ export const SettingsCommandPalette = memo(function SettingsCommandPalette({
   )
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return items.slice(0, 20)
+    if (!query.trim()) return items.slice(0, 20)
     return items
-      .filter(
-        (item) =>
-          item.label.toLowerCase().includes(q) ||
-          item.description?.toLowerCase().includes(q) ||
-          item.group.toLowerCase().includes(q) ||
-          item.id.toLowerCase().includes(q),
-      )
-      .sort((a, b) => rank(a, q) - rank(b, q))
+      .filter((item) => matchesSearch(query, item.label, item.description, item.group, item.id))
+      .sort((a, b) => rank(a, query) - rank(b, query))
       .slice(0, 20)
   }, [items, query])
 
