@@ -1,19 +1,6 @@
-//! "conversation history" e "goals" — os 2 stores que deixam de estar em [`super::clear::SKIPPED_STORES`]
-//! nesta rodada. Extraído de `clear.rs` só pelo limite de 300 linhas do arquivo (estava em 300,
-//! ver o cabeçalho de lá), não por camada nova — mesmo motivo de `clear_ext.rs`.
-//!
-//! ## Por que estes dois, e por que agora
-//!
-//! A rodada de 2026-09-22 (`clear_ext.rs`) media "conversation history" e "goals and mood" como
-//! sem store Rust alcançável. Isso ficou velho: `crate::modules::chat::clear_all_history`
-//! (`chat/mod.rs`) e `crate::modules::brain::reflection::goals::clear_goals` (`goals.rs`) passaram
-//! a existir depois — ver o cabeçalho de cada um para o porquê de não terem chamador de produção
-//! antes desta rodada. "mood" continua `SKIPPED`: `character.affinityScore`
-//! (`modules/features/mood/persistence.rs`) é um mecanismo ADITIVO separado do que o TS original
-//! (`BrainService.clearGoalsAndMood`) de fato apagava (`this.emotional`, persistido numa tabela
-//! `kv` própria do `PluginStore` de `brain` — ver `brain-emotional.ts`/`brain.service.ts` no
-//! histórico do TS); nenhum Rust hoje tem essa tabela.
+//! Goals and affinity: split from `clear.rs` only because of its line limit.
 
+use crate::config::store::ConfigStore;
 use crate::modules::memory::MemoryStore;
 
 /// Espelha a metade "goals" de `clearGoalsAndMood`: `del` sobre a chave `brain:goals` inteira via
@@ -22,6 +9,15 @@ pub(super) fn clear_goals(memory: &MemoryStore, cleared: &mut Vec<&'static str>,
     match crate::modules::brain::reflection::goals::clear_goals(memory) {
         Ok(()) => cleared.push("goals"),
         Err(error) => failed.push(("goals", error)),
+    }
+}
+
+/// The score is a setting: erasing it means going back to the schema default.
+pub(super) fn clear_affinity(config: &ConfigStore, cleared: &mut Vec<&'static str>, failed: &mut Vec<(&'static str, String)>) {
+    let fresh = config.schema().defaults()["character"]["affinityScore"].clone();
+    match config.set("character.affinityScore", fresh) {
+        Ok(_) => cleared.push("affinity"),
+        Err(error) => failed.push(("affinity", error)),
     }
 }
 
