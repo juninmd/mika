@@ -4,9 +4,10 @@ import { CircleDot, Crown, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { unwrapRpcData } from '../../../../renderer/src/lib/plugin-rpc'
+import { rendererLog } from '../../../../renderer/src/lib/renderer-logger'
 import { CheckersBoard } from './CheckersBoard'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
-import { readIframeMessage } from './mini-game-iframe'
+import { type IframeMessage, readIframeMessage } from './mini-game-iframe'
 import type { MiniGameId } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
 import { readRootThemeVar, withGameTheme } from './mini-game-theme'
@@ -42,6 +43,11 @@ const GAMES: ReadonlyArray<{ id: MiniGameId; labelKey: keyof TranslationDict; ic
   { id: 'checkers', labelKey: 'settings.gamerCompanion.widget.miniGames.game.checkers', icon: Crown },
 ]
 
+/** Her avatar throws the same sign as the game; without it the match goes on. */
+function showSign(rpc: GameRpc, sign: NonNullable<IframeMessage['sign']>) {
+  rpc.call('mini-game:sign', { sign }).catch((err) => rendererLog.warn('[MiniGame] sign not shown:', err))
+}
+
 /** Jokenpo, tic-tac-toe and pong run in a sandboxed iframe and post what happens in the match. */
 function IframeGame({ game, html, rpc }: { game: MiniGameId; html: string; rpc: GameRpc }) {
   const { t } = useI18n()
@@ -54,7 +60,8 @@ function IframeGame({ game, html, rpc }: { game: MiniGameId; html: string; rpc: 
       if (event.source !== iframeRef.current?.contentWindow) return
       const message = readIframeMessage(event.data)
       if (message?.game !== game) return
-      const { result, beat, score } = message
+      const { result, beat, sign, score } = message
+      if (sign) showSign(rpc, sign)
       const spoken = beat ? react({ beat, score }) : false
       if (!result) return
       void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
