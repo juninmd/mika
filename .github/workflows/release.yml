@@ -355,10 +355,12 @@ jobs:
 
       # `upload-artifact` com vários `path:` usa o menor ancestral comum e preserva subpastas
       # (`nsis/`, `appimage/`...): o `publish` esperaria arquivos soltos. Junta tudo numa pasta plana.
+      # Glob restrito a `Mika_*`: o bundle AppImage deixa `linuxdeploy*.AppImage` na pasta e
+      # o glob genérico publicava essas ferramentas de build na release.
       - name: Reunir artefatos
         run: |
           mkdir out
-          find target/release/bundle -type f \( -name '*-setup.exe*' -o -name '*.AppImage*' -o -name '*.dmg' -o -name '*.app.tar.gz*' \) -exec cp {} out/ \;
+          find target/release/bundle -type f \( -name '*-setup.exe*' -o -name 'Mika_*.AppImage*' -o -name '*.dmg' -o -name '*.app.tar.gz*' \) -exec cp {} out/ \;
           ls -l out
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -405,7 +407,7 @@ jobs:
               '.platforms[$k] = {signature: $s, url: $u}' latest.json > latest.tmp && mv latest.tmp latest.json
           }
           add_platform windows-x86_64 '*-setup.exe'
-          add_platform linux-x86_64 '*.AppImage'
+          add_platform linux-x86_64 'Mika_*.AppImage'
           # add_platform darwin-aarch64 '*.app.tar.gz'
           cat latest.json
 
@@ -416,7 +418,7 @@ jobs:
           gh release delete "v$VERSION" --repo "$GITHUB_REPOSITORY" --yes || true
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Mika $VERSION" --notes-file notes.md --generate-notes --draft \
-            *-setup.exe *-setup.exe.sig *.AppImage *.AppImage.sig latest.json
+            *-setup.exe *-setup.exe.sig Mika_*.AppImage Mika_*.AppImage.sig latest.json
           # Com macOS: *.dmg *.app.tar.gz *.app.tar.gz.sig
           gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
 

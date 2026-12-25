@@ -1,5 +1,5 @@
 import { Eye, Gamepad2, Hash, Monitor, Radio, ShieldAlert, Smile } from 'lucide-react'
-import type { ComponentType } from 'react'
+import { type ComponentType, useState } from 'react'
 import { compactText } from '../../src/components/settings/settings-utils'
 import type { Translate } from '../../src/hooks/useI18n'
 import { type Observation, relativeTime } from './vision-monitor-model'
@@ -55,16 +55,40 @@ export function ObservationHistory({ observations, t }: { observations: Observat
     <div className="space-y-1.5">
       <p className="text-micro font-bold text-text-subtle">{t('settings.vision.monitor.historyTitle')}</p>
       {observations.map((obs) => (
-        <div
-          key={obs.id}
-          className="flex items-start gap-2 rounded-lg px-2.5 py-2"
-          style={{ background: 'var(--surface-raise)' }}
-        >
-          <Eye size={10} className="mt-0.5 shrink-0 text-text-subtle" />
-          <p className="flex-1 text-caption leading-relaxed text-text-subtle">{compactText(obs.analysis, 120)}</p>
-          <span className="shrink-0 tabular-nums text-caption text-text-subtle">{relativeTime(obs.at, t)}</span>
-        </div>
+        <HistoryItem key={obs.id} observation={obs} t={t} />
       ))}
+    </div>
+  )
+}
+
+const HISTORY_PREVIEW_CHARS = 120
+
+function HistoryItem({ observation, t }: { observation: Observation; t: Translate }) {
+  const [open, setOpen] = useState(false)
+  const app = observation.foregroundApp?.title ?? observation.foregroundApp?.processName
+  const preview = compactText(observation.analysis, HISTORY_PREVIEW_CHARS)
+  const isCut = preview !== compactText(observation.analysis, Number.POSITIVE_INFINITY)
+
+  return (
+    <div className="flex items-start gap-2 rounded-lg bg-surface-raise px-2.5 py-2">
+      <Eye size={10} aria-hidden="true" className="mt-1 shrink-0 text-text-subtle" />
+      <div className="min-w-0 flex-1">
+        {app && <p className="truncate text-micro font-semibold text-text-muted">{app}</p>}
+        <p className="whitespace-pre-line text-caption leading-relaxed text-text-subtle">
+          {open ? observation.analysis.trim() : preview}
+        </p>
+        {isCut && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((wasOpen) => !wasOpen)}
+            className="mt-0.5 rounded text-micro font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            {t(open ? 'settings.vision.monitor.showLess' : 'settings.vision.monitor.showAll')}
+          </button>
+        )}
+      </div>
+      <span className="shrink-0 tabular-nums text-caption text-text-subtle">{relativeTime(observation.at, t)}</span>
     </div>
   )
 }

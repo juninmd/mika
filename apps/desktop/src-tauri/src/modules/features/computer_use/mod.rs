@@ -40,6 +40,7 @@ mod foreground_guard;
 mod input_backend;
 mod key_combo;
 mod pc_control;
+mod plugin_test;
 mod pointer;
 mod settings;
 mod tool;
@@ -47,3 +48,5 @@ mod ui_automation;
 mod window_focus;
 
 pub(crate) use settings::register;
+#[cfg(test)]
+pub(crate) use settings::register_tool_and_tab;

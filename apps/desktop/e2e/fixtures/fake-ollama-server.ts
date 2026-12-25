@@ -80,6 +80,10 @@ function bioLine(prompt: string): string | undefined {
 const TAILS = ['nem tinha reparado', 'ia falar outra coisa', 'lembrei do grupo', 'anotei pra cobrar', 'fiquei curiosa']
 
 function replyFor(turn: string, names: string[], funny: boolean, nonce: number, variant: number): string {
+  // A reply taller than any bubble (`bubble-long-reply.spec.ts`): numbered lines tell which part is on screen.
+  if (turn.includes('HOMOLOGA_RESPOSTA_LONGA')) {
+    return Array.from({ length: 24 }, (_, i) => `Linha ${i + 1} da resposta longa, com texto que ocupa espaço.`).join(' ')
+  }
   const parts: string[] = []
 
   const LAUGHS = ['kkkkk que coisa boa', 'hahaha morri', 'kkkk não acredito nessa', 'kkkkkk ri alto', 'hahaha pesado']
@@ -391,20 +395,29 @@ export const OPENROUTER_KEY_STATUS = {
   is_free_tier: false,
 }
 
-/** `GET /api/v1/models` do OpenRouter: catálogo curto, com modelos de visão, um só de texto e uma variante `:batch`. */
+const CHAT_ENDPOINTS = ['/api/v1/chat/completions', '/api/v1/messages']
+const OPTIONAL_THINKING = { mandatory: false, default_enabled: true, supported_efforts: ['max', 'high', 'low', 'none'] }
+const FORCED_THINKING = { mandatory: true, default_enabled: true, supported_efforts: ['high', 'medium', 'low'] }
+
+/**
+ * `GET /api/v1/models` do OpenRouter: catálogo curto com o que cada modelo DECLARA (modalidades, raciocínio,
+ * endpoints), copiado do catálogo real de 25/12/2026. A variante `:batch` só existe na Batch API.
+ */
 export const OPENROUTER_MODELS = [
-  ['google/gemini-3.8-flash', 'Google: Gemini 3.8 Flash', ['text', 'image'], '0.0000003', '0.0000025', 1_048_576],
-  ['google/gemini-3.8-flash:batch', 'Google: Gemini 3.8 Flash (batch)', ['text', 'image'], '0.00000015', '0.00000125', 1_048_576],
-  ['liquid/lfm2-vl-3b', 'LiquidAI: LFM2 VL 3B', ['text', 'image'], '0.00000002', '0.00000008', 32_768],
-  ['qwen/qwen3-vl-8b-instruct', 'Qwen: Qwen3 VL 8B Instruct', ['text', 'image'], '0.00000018', '0.0000007', 131_072],
-  ['meta-llama/llama-3.3-70b-instruct', 'Meta: Llama 3.3 70B Instruct', ['text'], '0.0000001', '0.00000032', 131_072],
-].map(([id, name, input, prompt, completion, context]) => ({
-  id,
-  name,
+  { id: 'deepseek/deepseek-v4.1-flash', name: 'DeepSeek: DeepSeek V4.1 Flash', input: ['text', 'image'], prompt: '0.00000013', completion: '0.00000059', context: 1_048_576, reasoning: OPTIONAL_THINKING },
+  { id: 'deepseek/deepseek-v4.1-flash:batch', name: 'DeepSeek: DeepSeek V4.1 Flash (batch)', input: ['text', 'image'], prompt: '0.00000007', completion: '0.0000003', context: 1_048_576, reasoning: OPTIONAL_THINKING, endpoints: ['/api/v1/batches'] },
+  { id: 'google/gemini-3.8-flash', name: 'Google: Gemini 3.8 Flash', input: ['text', 'image'], prompt: '0.0000003', completion: '0.0000025', context: 1_048_576, reasoning: FORCED_THINKING },
+  { id: 'liquid/lfm2-vl-3b', name: 'LiquidAI: LFM2 VL 3B', input: ['text', 'image'], prompt: '0.00000002', completion: '0.00000008', context: 32_768 },
+  { id: 'qwen/qwen3-vl-8b-instruct', name: 'Qwen: Qwen3 VL 8B Instruct', input: ['text', 'image'], prompt: '0.00000018', completion: '0.0000007', context: 131_072 },
+  { id: 'meta-llama/llama-3.3-70b-instruct', name: 'Meta: Llama 3.3 70B Instruct', input: ['text'], prompt: '0.0000001', completion: '0.00000032', context: 131_072 },
+].map(({ input, prompt, completion, context, reasoning, endpoints, ...model }) => ({
+  ...model,
   context_length: context,
   architecture: { input_modalities: input, output_modalities: ['text'] },
   pricing: { prompt, completion },
-  supported_parameters: ['tools', 'max_tokens'],
+  supported_parameters: ['tools', 'max_tokens', 'response_format', ...(reasoning ? ['reasoning'] : [])],
+  ...(reasoning ? { reasoning } : {}),
+  endpoints: endpoints ?? CHAT_ENDPOINTS,
 }))
 
 export const CLOUD_REPLY = 'Oi! Aqui é a Mika, respondendo pelo provedor de nuvem de mentirinha do teste.'
@@ -452,7 +465,8 @@ export async function startFakeOllama(): Promise<FakeOllama> {
 
       if (path === '/api/tags') {
         res.writeHead(200, { 'Content-Type': 'application/json' })
-        res.end(JSON.stringify({ models: [{ name: model, model, size: 1, details: {} }] }))
+        const names = [...new Set([model, 'fake-background', 'fake-subagent'])]
+        res.end(JSON.stringify({ models: names.map((name) => ({ name, model: name, size: 1, details: {} })) }))
         return
       }
 

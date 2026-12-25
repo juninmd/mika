@@ -1,19 +1,23 @@
-import { EmptyState, GlassCard } from '@mika/sdk-ui/settings'
+import { EmptyState } from '@mika/sdk-ui/settings'
 import { Bot } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
 import { AcpPermissionGate } from '../../src/components/acp/AcpPermissionDialog'
 import { useI18n } from '../../src/hooks/useI18n'
+import { fileChanges } from '../../src/lib/acp-diff'
 import { navigateSettingsTab } from '../../src/lib/settings-navigation'
+import { AcpChangesPanel } from './acp-changes-panel'
 import { AcpComposer } from './acp-composer'
-import { AcpSessionHeader } from './acp-session-header'
+import { AcpNewSession } from './acp-new-session'
 import { AcpSessionList } from './acp-session-list'
 import { AcpTimeline } from './acp-timeline'
-import { useAcpScreen } from './use-acp-screen'
+import { AcpTopbar } from './acp-topbar'
+import { type AcpScreen, useAcpScreen } from './use-acp-screen'
 
 function ErrorBanner({ message }: { message: string | null | undefined }) {
   if (!message) return null
   return (
-    <p role="alert" className="rounded-xl border border-danger-rim bg-danger-soft px-4 py-2.5 text-caption text-danger">
+    <p role="alert" className="shrink-0 border-b border-danger-rim bg-danger-soft px-4 py-2 text-caption text-danger">
       {message}
     </p>
   )
@@ -22,7 +26,7 @@ function ErrorBanner({ message }: { message: string | null | undefined }) {
 function NoAgentsState() {
   const { t } = useI18n()
   return (
-    <GlassCard hover={false}>
+    <div className="flex flex-1 items-center justify-center p-6">
       <EmptyState
         size="block"
         icon={Bot}
@@ -34,28 +38,48 @@ function NoAgentsState() {
           </button>
         }
       />
-    </GlassCard>
+    </div>
   )
 }
 
-function SessionWorkspace({ screen }: { screen: ReturnType<typeof useAcpScreen> }) {
-  const { t } = useI18n()
+function Conversation({ screen }: { screen: AcpScreen }) {
+  const [changesOpen, setChangesOpen] = useState(false)
+  const changes = useMemo(() => fileChanges(screen.timeline), [screen.timeline])
   const active = screen.activeSession
+  const showChanges = changesOpen && changes.length > 0
   return (
-    <div className="min-w-0 space-y-3">
-      <AcpSessionHeader screen={screen} />
-      <AcpPermissionGate sessionId={active?.id} variant="embedded" />
-      {active ? (
-        <GlassCard hover={false} className="flex min-h-[360px] flex-col overflow-hidden p-0">
-          <AcpTimeline entries={screen.timeline} status={active.status} />
-          <div className="border-t border-border-subtle p-3">
-            <AcpComposer screen={screen} />
-          </div>
-        </GlassCard>
+    <div className="relative flex min-h-0 min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AcpTopbar
+          screen={screen}
+          changes={changes}
+          changesOpen={showChanges}
+          onToggleChanges={() => setChangesOpen(!showChanges)}
+        />
+        <AcpTimeline
+          entries={screen.timeline}
+          status={active?.status}
+          cwd={active?.cwd}
+          onOpenChanges={() => setChangesOpen(true)}
+        />
+        <div className="mx-auto w-full max-w-3xl shrink-0 space-y-3 px-6 pb-3 pt-1">
+          <AcpPermissionGate sessionId={active?.id} variant="embedded" />
+          <AcpComposer screen={screen} />
+        </div>
+      </div>
+      {showChanges && <AcpChangesPanel changes={changes} cwd={active?.cwd} onClose={() => setChangesOpen(false)} />}
+    </div>
+  )
+}
+
+function Workspace({ screen }: { screen: AcpScreen }) {
+  return (
+    <div className="flex min-h-0 flex-1">
+      <AcpSessionList screen={screen} />
+      {screen.activeSession ? (
+        <Conversation key={screen.activeSession.id} screen={screen} />
       ) : (
-        <GlassCard hover={false} className="flex min-h-[220px] items-center justify-center p-6">
-          <p className="text-center text-caption text-text-muted">{t('settings.acp.timeline.emptyCreate')}</p>
-        </GlassCard>
+        <AcpNewSession screen={screen} />
       )}
     </div>
   )
@@ -65,24 +89,16 @@ export function AcpPanel() {
   const { t } = useI18n()
   const screen = useAcpScreen()
   return (
-    <div className="space-y-4" data-testid="acp-panel">
+    <div className="flex h-full min-h-0 flex-col" data-testid="acp-panel">
+      <h2 className="sr-only">{t('settings.acp.tab.label')}</h2>
       <ErrorBanner message={screen.integrationsError} />
       <ErrorBanner message={screen.error} />
       {!screen.view && !screen.integrationsError && (
-        <p role="status" className="text-caption text-text-muted">
+        <p role="status" className="p-6 text-caption text-text-muted">
           {t('status.loading')}
         </p>
       )}
-      {screen.view && screen.view.acpAgents.length === 0 ? (
-        <NoAgentsState />
-      ) : (
-        screen.view && (
-          <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-            <AcpSessionList screen={screen} />
-            <SessionWorkspace screen={screen} />
-          </div>
-        )
-      )}
+      {screen.view && (screen.view.acpAgents.length === 0 ? <NoAgentsState /> : <Workspace screen={screen} />)}
     </div>
   )
 }

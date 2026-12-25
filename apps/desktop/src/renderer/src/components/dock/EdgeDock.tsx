@@ -1,6 +1,7 @@
 import type { ChatMessage } from '@mika/sdk'
 import { Maximize2, Mic, MicOff, MoreHorizontal, Send, X } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
+import { useChatBubbles } from '../../hooks/useChatBubbles'
 import { useConfigFlag } from '../../hooks/useConfigFlag'
 import { useI18n } from '../../hooks/useI18n'
 import { setMiniMode, setMiniModeStyle, useDockDiscreet } from '../../hooks/useMiniMode'
@@ -272,7 +273,14 @@ export const EdgeDock = memo(function EdgeDock(props: EdgeDockProps) {
   const autoHide = useConfigFlag('app.dockAutoHide', true)
   const discreet = useDockDiscreet()
   const [hovered, setHovered] = useState(false)
-  const feed = useDockFeed({ chatOpen: props.chatOpen, messages: props.messages, busy: state !== 'idle', hovered })
+  const { bubblesOn } = useChatBubbles()
+  const feed = useDockFeed({
+    chatOpen: props.chatOpen,
+    bubblesOn,
+    messages: props.messages,
+    busy: state !== 'idle',
+    hovered,
+  })
   const active = hovered || props.chatOpen || state !== 'idle' || feed.bubble !== null || feed.cards.length > 0
   const idle = useIdle(active, IDLE_MS)
   const visibility = dockVisibility({ autoHide, discreet, chatOpen: props.chatOpen, active, idle })

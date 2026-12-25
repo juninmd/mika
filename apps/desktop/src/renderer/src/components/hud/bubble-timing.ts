@@ -10,15 +10,16 @@ const BUSY: ReadonlySet<AppStatus> = new Set(['thinking', 'acting', 'confirming'
  * When the speech bubble should fade, counted from now — or `null` to keep it.
  *
  * Reading time is proportional to length (`bubbleDwellMs`) and counts from when the text was first
- * shown; while she is still thinking or speaking, or while the pointer rests on the bubble, it
- * never fades.
+ * shown; while she is still thinking or speaking, or while the pointer rests on the bubble or
+ * the user pinned it, it never fades.
  */
 export function bubbleHideDelayMs(input: {
   status: AppStatus
   text: string
   shownForMs: number
   hovered: boolean
+  pinned: boolean
 }): number | null {
-  if (input.hovered || BUSY.has(input.status)) return null
+  if (input.hovered || input.pinned || BUSY.has(input.status)) return null
   return Math.max(BUBBLE_MIN_TAIL_MS, bubbleDwellMs(input.text) - Math.max(0, input.shownForMs))
 }
