@@ -410,9 +410,11 @@ mod tool_coverage_gate {
     /// `ToolDefinition.name` é sempre `name: "snake_case".into()` — distinto de
     /// `Namespace { name: "…", … }` (schema de config, sem `.into()`) e de `tool_name: "…".into()`
     /// (`ApprovalRequest`, ex.: o probe `e2e_hooks_probe`), por isso o lookbehind negativo.
+    /// As tools de `brain/tools` passam pelo atalho `definition("nome", …)`.
     fn tool_names_in(source: &str) -> Vec<String> {
-        let re = Regex::new(r#"(?:^|[^A-Za-z0-9_])name:\s*"([a-z][a-z0-9_]*)"\s*\.into\(\)"#).expect("regex válida");
-        re.captures_iter(source).map(|cap| cap[1].to_string()).collect()
+        let re = Regex::new(r#"(?:(?:^|[^A-Za-z0-9_])name:\s*"([a-z][a-z0-9_]*)"\s*\.into\(\)|\bdefinition\(\s*"([a-z][a-z0-9_]*)")"#)
+            .expect("regex válida");
+        re.captures_iter(source).filter_map(|cap| cap.get(1).or(cap.get(2))).map(|name| name.as_str().to_string()).collect()
     }
 
     fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -536,5 +538,18 @@ mod tool_coverage_gate {
             "tool(s) registrada(s) em produção sem NENHUM teste (Rust ou e2e) escrevendo o próprio \
              nome — só o modelo as exercita: {uncovered:?}"
         );
+    }
+
+    /// While a tool runs, the HUD says what she is doing. A tool without a label showed its raw name
+    /// ("web", "unit_converter") — half of the catalog had been added after the list was written.
+    #[test]
+    fn every_tool_has_a_line_the_user_can_read_while_it_runs() {
+        let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let labels = fs::read_to_string(crate_root.join("../src/renderer/src/lib/tool-labels.ts")).expect("tool-labels.ts");
+        let unlabeled: Vec<String> = declared_tools(&crate_root.join("src").join("modules"))
+            .into_keys()
+            .filter(|name| !labels.contains(&format!("  {name}: 'shell.toolLabel.{name}',")))
+            .collect();
+        assert!(unlabeled.is_empty(), "add a label to `lib/tool-labels.ts` and to the locales: {unlabeled:?}");
     }
 }

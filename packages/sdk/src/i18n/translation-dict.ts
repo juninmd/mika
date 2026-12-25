@@ -3412,6 +3412,22 @@ export type TranslationDict = {
   'shell.toolLabel.voice': string
   'shell.toolLabel.desktop': string
   'shell.toolLabel.reminder': string
+  'shell.toolLabel.web': string
+  'shell.toolLabel.code': string
+  'shell.toolLabel.computer': string
+  'shell.toolLabel.pc_control': string
+  'shell.toolLabel.routine': string
+  'shell.toolLabel.skill': string
+  'shell.toolLabel.speak': string
+  'shell.toolLabel.delegate': string
+  'shell.toolLabel.needs': string
+  'shell.toolLabel.habits': string
+  'shell.toolLabel.app_update': string
+  'shell.toolLabel.export_data': string
+  'shell.toolLabel.list_memories': string
+  'shell.toolLabel.calculator': string
+  'shell.toolLabel.dice': string
+  'shell.toolLabel.unit_converter': string
   'shell.theme.saveFailed': string
   'shell.theme.title': string
   'shell.approval.sendFailed': string
