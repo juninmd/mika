@@ -13,7 +13,7 @@ use super::guarded_fetch::{self, GuardedFetchError};
 /// decide o parse (JSON, aqui; texto em `page.rs`).
 pub async fn fetch_bytes(store: &ConfigStore, url: &str) -> Result<Vec<u8>, GuardedFetchError> {
     let client = guarded_fetch::guarded_http_client();
-    let fetcher = guarded_fetch::ReqwestFetcher { client };
+    let fetcher = guarded_fetch::ReqwestFetcher { client: &client };
     let response = guarded_fetch::guarded_get(store, &fetcher, url).await?;
     Ok(response.body)
 }

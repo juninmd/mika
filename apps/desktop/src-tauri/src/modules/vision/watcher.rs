@@ -53,6 +53,7 @@ use serde_json::{json, Value};
 use super::decision;
 use super::image_hash::{compute_frames_hash, has_screen_changed};
 use super::llm_client;
+use super::observation_events::{with_reading, Reading};
 use super::screen_capture::capture_screen_frames;
 use super::text_density::has_enough_text_density;
 use crate::config::store::ConfigStore;
@@ -520,8 +521,10 @@ async fn run_tick(
     }
     *last_analyzed_ms = now_ms();
 
+    let started = std::time::Instant::now();
     match llm_client::analyze_with_usage(store, "vision:watcher:tick", DEFAULT_TICK_PROMPT, &llm_images).await {
         Ok(outcome) => {
+            let elapsed = started.elapsed();
             *last_hash = hash_after_tick(last_hash, &settled_hash, TickOutcome::Analyzed).to_string();
             provider_health::record_success(vision_provider, &vision_model);
             // "surface" vision (specs/10-observability.md): antes desta rodada nenhuma chamada de
@@ -597,7 +600,9 @@ async fn run_tick(
                 return;
             }
 
-            bus.publish(EventKey::ScreenObservation, observation_payload(&comment, llm_images.len(), &signal, foreground.as_ref()));
+            let reading = Reading { provider: vision_provider, model: vision_model, elapsed };
+            let payload = observation_payload(&comment, llm_images.len(), &signal, foreground.as_ref());
+            bus.publish(EventKey::ScreenObservation, with_reading(payload, &reading));
         }
         Err(err) => {
             *last_hash = hash_after_tick(last_hash, &settled_hash, TickOutcome::Failed).to_string();

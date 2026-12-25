@@ -299,6 +299,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // Visão contínua: a tela periódica (com dedup por hash/densidade) e o clipboard, ambos atrás
     // dos toggles e do consentimento de privacidade — ver os cabeçalhos de `vision::watcher` e
     // `vision::clipboard_watch`.
+    let _ = vision::spawn_monitor_history();
     let _ = vision::spawn_screen_watcher(
         Arc::clone(&store),
         crate::events::bus(),

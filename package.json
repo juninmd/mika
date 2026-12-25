@@ -21,6 +21,7 @@
     "test:fuzzy": "vitest run packages/sdk/__tests__/fuzzy/ packages/sdk-ui/__tests__/fuzzy/",
     "test:fuzzy:sdk-ui": "vitest run packages/sdk-ui/__tests__/fuzzy/",
     "test:e2e": "pnpm --filter @mika/desktop test:e2e",
+    "readme:shots": "pnpm --filter @mika/desktop exec playwright test -c e2e/readme/playwright.config.ts",
     "smoke": "pnpm --filter @mika/desktop build && pnpm --filter @mika/desktop exec playwright test -c e2e/playwright.config.ts --grep @smoke",
     "test:e2e:headed": "pnpm --filter @mika/desktop test:e2e:headed",
     "test:e2e:external": "pnpm --filter @mika/desktop test:e2e:external",

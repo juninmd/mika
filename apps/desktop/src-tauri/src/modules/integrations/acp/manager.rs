@@ -28,6 +28,7 @@ use super::session::{open_resumed_session, open_session, send_cancel, send_promp
 use crate::modules::integrations::settings::Settings;
 
 const MAX_PROMPT_TEXT_CHARS: usize = 20_000;
+const DISCONNECTED: &str = "disconnected";
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -137,8 +138,9 @@ fn update_handler(shared: Arc<SessionShared>, events: SessionEvents) -> Arc<dyn 
             let start = chars.len().saturating_sub(200);
             chars[start..].iter().collect::<String>()
         });
-        let snapshot = {
+        let (snapshot, switched) = {
             let Ok(mut meta) = shared.metadata.lock() else { return };
+            let switched = meta.follow_agent(&translated["update"]);
             meta.updated_at = now_ms();
             let summary = &mut meta.history_summary;
             summary.event_count += 1;
@@ -155,9 +157,13 @@ fn update_handler(shared: Arc<SessionShared>, events: SessionEvents) -> Arc<dyn 
             if preview.is_some() {
                 summary.last_report_preview = preview;
             }
-            meta.clone()
+            (meta.clone(), switched)
         };
-        let payload = session_update_payload(&snapshot.id, &snapshot.acp_session_id, &snapshot.agent_id, &snapshot.agent_name, translated);
+        let mut payload = session_update_payload(&snapshot.id, &snapshot.acp_session_id, &snapshot.agent_id, &snapshot.agent_name, translated);
+        if switched {
+            payload["model"] = serde_json::json!(snapshot.model);
+            payload["mode"] = serde_json::json!(snapshot.mode);
+        }
         events.session_update(payload);
     })
 }
@@ -195,7 +201,7 @@ fn permission_context(meta: &AcpSessionMetadata, cancel: CancelFlag) -> Permissi
     }
 }
 
-fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &super::protocol::SessionCapabilities, initialize_caps: Value, resumable: bool) {
+pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &super::protocol::SessionCapabilities, initialize_caps: Value, resumable: bool) {
     meta.capabilities = initialize_caps;
     meta.models = caps.models.clone();
     meta.modes = caps.modes.clone();
@@ -238,8 +244,26 @@ impl AcpState {
         &self.background
     }
 
+    /// Quem publica por aqui também entra no histórico da sessão.
     pub fn events(&self) -> EventSink {
-        self.events.sink.clone()
+        let history = self.events.history.clone();
+        self.events.sink.clone().with_step(move |payload| history.record(payload))
+    }
+
+    pub(super) fn record_prompt(&self, meta: &AcpSessionMetadata, text: &str) {
+        self.events.user_prompt(meta, text, &[]);
+    }
+
+    /// Guarda uma tarefa delegada que terminou, para ela seguir na lista e poder ser retomada.
+    pub async fn keep_task(&self, dir: &Path, meta: AcpSessionMetadata) -> Result<(), String> {
+        if meta.acp_session_id.is_empty() {
+            return Ok(());
+        }
+        // O processo do agente já saiu: a tela oferece retomar, não um pedido que ninguém leria.
+        let meta = AcpSessionMetadata { status: DISCONNECTED.into(), background: false, ..meta };
+        self.persist(dir, vec![meta.clone()]).await?;
+        status_event(&self.events, &meta, DISCONNECTED, serde_json::json!({}));
+        Ok(())
     }
 
     pub fn session_history(&self, session_id: &str) -> SessionHistory {
@@ -283,7 +307,7 @@ impl AcpState {
             .into_iter()
             .map(|mut meta| {
                 if !live_ids.contains(&meta.id) && !matches!(meta.status.as_str(), "closed" | "error" | "cancelled") {
-                    meta.status = "disconnected".into();
+                    meta.status = DISCONNECTED.into();
                 }
                 meta
             })
