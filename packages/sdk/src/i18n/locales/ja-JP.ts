@@ -4254,6 +4254,7 @@ export const jaJP: TranslationDict = {
     'ACPコーディングエージェントのセッションを実行し、進捗を確認して、要求された操作を承認します。',
   'settings.acp.tab.label': 'コーディングエージェント',
   'settings.acp.timeline.empty': 'プロンプトを送ると、ここにエージェントの進捗が表示されます。',
+  'settings.acp.timeline.copyAnswer': '回答をコピー',
   'settings.acp.timeline.plan': '計画',
   'settings.acp.timeline.thought': '思考',
   'settings.acp.timeline.toolInput': '入力',

@@ -4073,6 +4073,7 @@ export const zhCN: TranslationDict = {
   'settings.acp.tab.description': '运行 ACP 编码代理会话，跟踪进度并批准每个请求的操作。',
   'settings.acp.tab.label': '编码代理',
   'settings.acp.timeline.empty': '发送提示后，这里会显示代理的进度。',
+  'settings.acp.timeline.copyAnswer': '复制回答',
   'settings.acp.timeline.plan': '计划',
   'settings.acp.timeline.thought': '思考过程',
   'settings.acp.timeline.toolInput': '输入',

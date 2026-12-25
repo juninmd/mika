@@ -4232,6 +4232,7 @@ export const koKR: TranslationDict = {
   'settings.acp.tab.description': 'ACP 코딩 에이전트 세션을 실행하고 진행 상황을 확인하며 요청된 작업을 승인합니다.',
   'settings.acp.tab.label': '코딩 에이전트',
   'settings.acp.timeline.empty': '프롬프트를 보내면 여기에 에이전트 진행 상황이 표시됩니다.',
+  'settings.acp.timeline.copyAnswer': '답변 복사',
   'settings.acp.timeline.plan': '계획',
   'settings.acp.timeline.thought': '사고 과정',
   'settings.acp.timeline.toolInput': '입력',

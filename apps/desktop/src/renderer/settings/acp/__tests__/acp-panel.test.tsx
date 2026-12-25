@@ -340,6 +340,24 @@ describe('Coding Agents (ACP) screen', () => {
     expect(within(panel).getByText('+ new')).toBeTruthy()
   })
 
+  it('copies the raw answer and a code block, not their rendered text', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }))
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const answer = 'Use **this**:\n\n```ts\nconst a = 1\n```'
+    const send = useAcpStore.getState().applySessionUpdate
+    act(() => send({ kind: 'agent_message_chunk', text: answer, sessionId: 's1', timestamp: 1 }))
+    expect(screen.queryByRole('button', { name: 'Copy answer' })).toBeNull()
+    act(() => send({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy answer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    await waitFor(() => expect(writeText.mock.calls).toEqual([[answer], ['const a = 1']]))
+    vi.unstubAllGlobals()
+  })
+
   // The backend auto-answers a pending permission as cancelled when its session is cancelled; the
   // dialog stayed open and its buttons answered a request that no longer existed.
   it('drops the pending permission of a session that is cancelled', async () => {
