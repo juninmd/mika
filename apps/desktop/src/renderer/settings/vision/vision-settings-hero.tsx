@@ -1,5 +1,7 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { GlassCard } from '@mika/sdk-ui/settings'
+import type { Translate } from '../../src/hooks/useI18n'
+import { TextOnlyModelNotice } from './text-only-model-notice'
 import { VisionNoWindowProbeNotice, type VisionPrivacy, VisionReadinessBanner } from './vision-readiness'
 import { getAnalysisModes, getProviderChoices } from './vision-settings-components'
 
@@ -26,8 +28,10 @@ function VisionFact({ label, value }: { label: string; value: string }) {
 }
 
 type VisionSettingsHeroProps = {
-  t: (key: keyof TranslationDict) => string
+  t: Translate
   provider: string
+  /** Provider the vision call goes to: `default` already resolved to the chat provider. */
+  effectiveProvider: string
   activeModel: string
   analysisMode: string
   captureIntervalMs: number
@@ -40,6 +44,7 @@ type VisionSettingsHeroProps = {
 export function VisionSettingsHero({
   t,
   provider,
+  effectiveProvider,
   activeModel,
   analysisMode,
   captureIntervalMs,
@@ -70,6 +75,7 @@ export function VisionSettingsHero({
         />
       </div>
       <VisionReadinessBanner t={t} privacy={privacy} onSave={onSavePrivacy} />
+      <TextOnlyModelNotice t={t} provider={effectiveProvider} model={activeModel} />
       <VisionNoWindowProbeNotice t={t} />
     </GlassCard>
   )
