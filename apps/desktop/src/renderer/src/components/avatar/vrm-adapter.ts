@@ -145,7 +145,6 @@ export class VrmAvatar implements AvatarEngine {
   setHeadOnly(headOnly: boolean): void {
     if (this.headOnly === headOnly) return
     this.headOnly = headOnly
-    this.body.setCoding(this.coding && !this.headOnly)
     this.fit()
   }
 
@@ -253,7 +252,7 @@ export class VrmAvatar implements AvatarEngine {
 
   reactToPoke(): void {
     const roll = Math.random()
-    if (roll < 0.35) this.body.nod()
+    if (this.coding || roll < 0.35) this.body.nod()
     else if (roll < 0.7) this.body.jump()
     else this.playAction('shy')
   }
@@ -271,7 +270,8 @@ export class VrmAvatar implements AvatarEngine {
     this.expressionIntensity = clamp01(intensity, 1)
     if (intensity < 0.5) return
     const action = bodyActionForExpression(name)
-    if (!action) return
+    // At the desk only her face reacts: the agent's progress cues would pull her off the chair every few seconds.
+    if (!action || this.coding) return
     if (this.action.remaining <= 0) {
       this.playAction(action)
     } else {
@@ -337,10 +337,14 @@ export class VrmAvatar implements AvatarEngine {
     this.idleEnabled = enabled
   }
 
-  /** Visual coding mode: sits on a chair with a glowing laptop desk in front of her. */
+  /** At the desk typing while a coding agent works for her (ACP). */
   setCoding(active: boolean): void {
     this.coding = active
-    this.body.setCoding(active && !this.headOnly)
+  }
+
+  /** A move the owner picks gets her up from the desk; she goes back to it once it ends. */
+  private get atDesk(): boolean {
+    return this.coding && !this.headOnly && (this.action.remaining <= 0 || this.action.isPlaying('sitting'))
   }
 
   update(dt: number): void {
@@ -352,17 +356,18 @@ export class VrmAvatar implements AvatarEngine {
     if (this.vowelsRef) this.vowels = this.vowelsRef.current
     this.elapsed += dt
     this.updateExpressions(vrm, dt)
+    this.body.desk.wanted = this.atDesk
     this.body.update(vrm, dt, this.elapsed, this.action, this.speaking, this.mouthOpen, this.idleEnabled)
     applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
-    this.chair.update(dt, this.action, this.body.seated)
+    this.chair.update(dt, this.action, this.body.seated, this.atDesk)
     windInto(this.windNow, this.elapsed, this.windStrength)
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
     this.props.update(dt, this.action.name, this.action.progress)
-    this.codingDesk.update(dt, this.elapsed, this.coding && !this.headOnly)
+    this.codingDesk.update(this.elapsed, this.body.desk)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)
   }

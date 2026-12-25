@@ -36,6 +36,14 @@ const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 6,
     reason: 'material da cadeira gamer 3D',
   },
+  'apps/desktop/src/renderer/src/components/avatar/vrm-code-screen.ts': {
+    count: 10,
+    reason: 'tela do notebook desenhada em canvas',
+  },
+  'apps/desktop/src/renderer/src/components/avatar/vrm-coding-desk-model.ts': {
+    count: 2,
+    reason: 'material da mesa de programação 3D',
+  },
   'apps/desktop/src/renderer/src/components/avatar/vrm-postfx.ts': {
     count: 2,
     reason: 'pós-processamento do canvas 3D',
