@@ -1591,6 +1591,23 @@ export const itIT: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     'Impossibile catturare lo schermo. Controlla se è aperta un’app dell’elenco da non catturare mai e se il sistema consente la cattura.',
   'settings.vision.monitor.refreshError': 'L’analisi dello schermo non è riuscita. Riprova.',
+  'settings.vision.monitor.watch.assistOff': 'Il copilota visivo è spento: guardo solo quando lo chiedi.',
+  'settings.vision.monitor.watch.notDrawn':
+    'Ho saltato questo controllo, secondo la probabilità di commento proattivo.',
+  'settings.vision.monitor.watch.providerBlocked':
+    'Ho smesso di guardare perché il provider di visione è bloccato dopo vari errori.',
+  'settings.vision.monitor.watch.captureRefused':
+    'Schermo non catturato: la cattura è in pausa o è aperta un’app da non catturare mai.',
+  'settings.vision.monitor.watch.unchanged': 'Lo schermo non è cambiato dall’ultima lettura.',
+  'settings.vision.monitor.watch.lowTextDensity': 'Poco testo sullo schermo, quindi ho saltato l’analisi.',
+  'settings.vision.monitor.watch.nothingNotable': 'Niente di nuovo che meritasse un’analisi.',
+  'settings.vision.monitor.watch.observed': 'L’ultimo sguardo è diventato un’osservazione.',
+  'settings.vision.monitor.watch.commentsOff': 'Ho analizzato lo schermo, ma i commenti spontanei sono disattivati.',
+  'settings.vision.monitor.watch.tenseGame': 'Momento teso nel gioco: non ho commentato.',
+  'settings.vision.monitor.watch.analysisFailed':
+    'L’ultima analisi non è riuscita. Usa «Aggiorna ora» per vedere il motivo.',
+  'settings.vision.monitor.watch.noWindowProbe':
+    'Questo sistema non indica la finestra attiva, quindi guardo solo quando lo chiedi.',
   'settings.llm.field.googleModel.label': 'Modello Google',
   'settings.llm.field.openrouterModel.label': 'Modello OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modello',

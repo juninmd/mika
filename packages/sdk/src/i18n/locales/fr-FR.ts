@@ -1619,6 +1619,22 @@ export const frFR: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     'Impossible de capturer l’écran. Vérifie si une application de la liste à ne jamais capturer est ouverte et si le système autorise la capture.',
   'settings.vision.monitor.refreshError': 'L’analyse de l’écran a échoué. Réessaie.',
+  'settings.vision.monitor.watch.assistOff': 'Le copilote de vision est désactivé : je ne regarde que sur demande.',
+  'settings.vision.monitor.watch.notDrawn': 'J’ai passé ce tour, selon la probabilité de commentaire proactif.',
+  'settings.vision.monitor.watch.providerBlocked':
+    'J’ai arrêté de regarder : le fournisseur de vision est bloqué après plusieurs échecs.',
+  'settings.vision.monitor.watch.captureRefused':
+    'Écran non capturé : la capture est en pause ou une application à ne jamais capturer est ouverte.',
+  'settings.vision.monitor.watch.unchanged': 'L’écran n’a pas changé depuis la dernière lecture.',
+  'settings.vision.monitor.watch.lowTextDensity': 'Peu de texte à l’écran, j’ai donc passé l’analyse.',
+  'settings.vision.monitor.watch.nothingNotable': 'Rien de nouveau qui mérite une analyse.',
+  'settings.vision.monitor.watch.observed': 'Le dernier coup d’œil est devenu une observation.',
+  'settings.vision.monitor.watch.commentsOff': 'J’ai analysé l’écran, mais les commentaires spontanés sont désactivés.',
+  'settings.vision.monitor.watch.tenseGame': 'Moment tendu dans le jeu : je n’ai pas commenté.',
+  'settings.vision.monitor.watch.analysisFailed':
+    'La dernière analyse a échoué. Utilise « Actualiser maintenant » pour voir pourquoi.',
+  'settings.vision.monitor.watch.noWindowProbe':
+    'Ce système n’indique pas la fenêtre active : je ne regarde que sur demande.',
   'settings.llm.field.googleModel.label': 'Modèle Google',
   'settings.llm.field.openrouterModel.label': 'Modèle OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modèle',

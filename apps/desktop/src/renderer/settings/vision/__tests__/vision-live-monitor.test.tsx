@@ -12,6 +12,7 @@ type Payload = {
 const listeners = new Set<(payload: Payload) => void>()
 const executeTool = vi.fn()
 /** What the app process holds; it outlives the settings window. */
+let watchStatus: { outcome: string; at: number } | null = null
 let kept: (Payload & { at: number })[] = []
 
 vi.mock('../../../src/lib/shell-api', () => ({
@@ -19,6 +20,7 @@ vi.mock('../../../src/lib/shell-api', () => ({
     runtime: {
       executeTool,
       getVisionHistory: async () => [...kept],
+      getVisionWatchStatus: async () => watchStatus,
       clearVisionHistory: async () => {
         kept = []
       },
@@ -50,6 +52,7 @@ describe('live monitor', () => {
   beforeEach(() => {
     executeTool.mockReset()
     kept = []
+    watchStatus = null
     useVisionMonitorStore.setState({ observations: [], lastAt: 0 })
   })
   afterEach(() => cleanup())
@@ -93,6 +96,13 @@ describe('live monitor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Limpar monitor' }))
     await vi.waitFor(() => expect(screen.queryByText('Extrato do banco')).toBeNull())
     expect(kept).toEqual([])
+  })
+
+  it('explains why the last periodic look brought nothing new', async () => {
+    watchStatus = { outcome: 'providerBlocked', at: Date.now() - 12_000 }
+    mount()
+    expect(await screen.findByText(/o provedor de visão travou/)).toBeTruthy()
+    expect(screen.getByText('(12s atrás)')).toBeTruthy()
   })
 
   it('shows the whole latest analysis and opens a long history item in full', () => {

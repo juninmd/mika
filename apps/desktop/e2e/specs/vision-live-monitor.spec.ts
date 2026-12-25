@@ -28,6 +28,8 @@ test('the settings live monitor shows what the watcher observed, stays visible c
   await page.waitForLoadState('domcontentloaded')
   await save(page, 'privacy.screenCapture', true)
   await save(page, 'vision.enabled', true)
+  // Only the readings this spec asks for: the periodic look would add its own.
+  await save(page, 'vision.visionAssistActive', false)
   await callE2eHook(page, 'set-active-window', { title: 'mika — Visual Studio Code', owner: 'code' })
 
   const settingsPromise = page.context().waitForEvent('page')
@@ -90,4 +92,31 @@ test('the settings live monitor shows what the watcher observed, stays visible c
   await settings.getByLabel('Buscar configurações').fill('Vision')
   await settings.keyboard.press('Enter')
   await expect(monitor.getByText('Nenhum sinal de tela recebido ainda.')).toBeVisible({ timeout: 10_000 })
+})
+
+// The watcher skipped in silence at every gate, so an idle monitor looked broken.
+test('the settings live monitor says why the periodic look brought nothing new', async ({ app }) => {
+  test.setTimeout(150_000)
+  const page = await app.firstWindow()
+  await page.waitForLoadState('domcontentloaded')
+  await save(page, 'privacy.screenCapture', true)
+  await save(page, 'vision.enabled', true)
+  await save(page, 'vision.visionAssistActive', false)
+  await callE2eHook(page, 'set-active-window', { title: 'mika — Visual Studio Code', owner: 'code' })
+
+  const settingsPromise = page.context().waitForEvent('page')
+  await clickDockButton(page, 'Configurações')
+  const settings = await settingsPromise
+  await settings.waitForLoadState('domcontentloaded')
+  await settings.getByLabel('Abrir paleta de comandos').click()
+  await settings.getByLabel('Buscar configurações').fill('Vision')
+  await settings.keyboard.press('Enter')
+
+  const monitor = settings.locator('section').filter({ hasText: 'Monitor ao Vivo' }).last()
+  // The shortest capture interval is 60 s: the first periodic look lands after that.
+  const reason = monitor.getByText('O Co-Piloto de Visão está desligado')
+  await expect(reason).toBeVisible({ timeout: 100_000 })
+  await reason.scrollIntoViewIfNeeded()
+  await settings.screenshot({ path: artifactPath('vision-live-monitor-status.png') })
+  writeArtifact('vision-live-monitor-status', { reason: await reason.innerText() })
 })

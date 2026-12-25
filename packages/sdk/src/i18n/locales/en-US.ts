@@ -1566,6 +1566,21 @@ export const enUS: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     'Could not capture the screen. Check whether an app from the “Never capture” list is open and whether the system allows screen capture.',
   'settings.vision.monitor.refreshError': 'Screen analysis failed. Try again.',
+  'settings.vision.monitor.watch.assistOff': 'Vision Co-Pilot is off: I only look when you ask.',
+  'settings.vision.monitor.watch.notDrawn': 'Skipped this check, following the Proactive Commentary chance.',
+  'settings.vision.monitor.watch.providerBlocked':
+    'I stopped looking because the vision provider is down after repeated failures.',
+  'settings.vision.monitor.watch.captureRefused':
+    'I did not capture the screen: capture is paused or a “Never capture” app is open.',
+  'settings.vision.monitor.watch.unchanged': 'The screen has not changed since the last reading.',
+  'settings.vision.monitor.watch.lowTextDensity': 'Little text on screen, so I skipped the analysis.',
+  'settings.vision.monitor.watch.nothingNotable': 'Nothing new worth an analysis.',
+  'settings.vision.monitor.watch.observed': 'The last look became an observation.',
+  'settings.vision.monitor.watch.commentsOff': 'I analyzed the screen, but spontaneous comments are off.',
+  'settings.vision.monitor.watch.tenseGame': 'Tense moment in the game: I did not comment.',
+  'settings.vision.monitor.watch.analysisFailed': 'The last analysis failed. Use “Refresh now” to see why.',
+  'settings.vision.monitor.watch.noWindowProbe':
+    'This system does not report the focused window, so I only look when you ask.',
   'settings.llm.field.googleModel.label': 'Google Model',
   'settings.llm.field.openrouterModel.label': 'OpenRouter Model',
   'settings.llm.field.ollamaModel.label': 'Model',

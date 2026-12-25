@@ -1540,6 +1540,21 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     '画面をキャプチャできませんでした。キャプチャ禁止リストのアプリが開いていないか、システムが画面キャプチャを許可しているか確認してください。',
   'settings.vision.monitor.refreshError': '画面の分析に失敗しました。もう一度お試しください。',
+  'settings.vision.monitor.watch.assistOff': 'ビジョンコパイロットはオフです。頼まれたときだけ見ます。',
+  'settings.vision.monitor.watch.notDrawn': '自発コメントの確率により、今回の確認は見送りました。',
+  'settings.vision.monitor.watch.providerBlocked':
+    '失敗が続いてビジョンのプロバイダーが停止したため、見るのをやめました。',
+  'settings.vision.monitor.watch.captureRefused':
+    '画面をキャプチャしていません。一時停止中か、キャプチャ禁止のアプリが開いています。',
+  'settings.vision.monitor.watch.unchanged': '前回の読み取りから画面は変わっていません。',
+  'settings.vision.monitor.watch.lowTextDensity': '画面の文字が少ないため、分析を省きました。',
+  'settings.vision.monitor.watch.nothingNotable': '分析するほどの新しいことはありませんでした。',
+  'settings.vision.monitor.watch.observed': '前回の確認は観察として記録されました。',
+  'settings.vision.monitor.watch.commentsOff': '画面を分析しましたが、自発コメントはオフです。',
+  'settings.vision.monitor.watch.tenseGame': 'ゲームが緊迫した場面なので、コメントしませんでした。',
+  'settings.vision.monitor.watch.analysisFailed': '前回の分析に失敗しました。「今すぐ更新」で理由を確認できます。',
+  'settings.vision.monitor.watch.noWindowProbe':
+    'このシステムではアクティブなウィンドウが分からないため、頼まれたときだけ見ます。',
   'settings.llm.field.googleModel.label': 'Googleモデル',
   'settings.llm.field.openrouterModel.label': 'OpenRouterモデル',
   'settings.llm.field.ollamaModel.label': 'モデル',

@@ -1597,6 +1597,21 @@ export const ruRU: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     'Не удалось захватить экран. Проверьте, не открыто ли приложение из списка запрещённых для захвата и разрешает ли система захват экрана.',
   'settings.vision.monitor.refreshError': 'Не удалось проанализировать экран. Попробуйте ещё раз.',
+  'settings.vision.monitor.watch.assistOff': 'Визуальный помощник выключен: смотрю только по просьбе.',
+  'settings.vision.monitor.watch.notDrawn': 'Пропускаю эту проверку согласно вероятности проактивных комментариев.',
+  'settings.vision.monitor.watch.providerBlocked':
+    'Я перестала смотреть: провайдер зрения заблокирован после нескольких сбоев.',
+  'settings.vision.monitor.watch.captureRefused':
+    'Экран не захвачен: захват на паузе или открыто приложение из списка запрещённых.',
+  'settings.vision.monitor.watch.unchanged': 'Экран не изменился с последнего чтения.',
+  'settings.vision.monitor.watch.lowTextDensity': 'На экране мало текста, анализ пропущен.',
+  'settings.vision.monitor.watch.nothingNotable': 'Ничего нового, что стоило бы анализа.',
+  'settings.vision.monitor.watch.observed': 'Последний взгляд стал наблюдением.',
+  'settings.vision.monitor.watch.commentsOff': 'Экран проанализирован, но спонтанные комментарии выключены.',
+  'settings.vision.monitor.watch.tenseGame': 'Напряжённый момент в игре: комментария не было.',
+  'settings.vision.monitor.watch.analysisFailed':
+    'Последний анализ не удался. Нажмите «Обновить сейчас», чтобы узнать причину.',
+  'settings.vision.monitor.watch.noWindowProbe': 'Система не сообщает активное окно, поэтому смотрю только по просьбе.',
   'settings.llm.field.googleModel.label': 'Модель Google',
   'settings.llm.field.openrouterModel.label': 'Модель OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Модель',

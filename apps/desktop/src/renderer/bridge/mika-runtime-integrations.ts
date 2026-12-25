@@ -5,6 +5,7 @@ import type {
   SkillSuggestion,
   UserThemesListResponse,
   VisionReading,
+  VisionWatchStatus,
 } from '@mika/sdk/contracts'
 import { DESKTOP_EVENT_CHANNELS, DESKTOP_INVOKE_CHANNELS } from '@mika/sdk/contracts'
 import type { IntegrationsRuntimeApi } from '../../shared/electron-api-integrations-types'
@@ -45,6 +46,12 @@ export function createIntegrationsRuntimeApi(): IntegrationsRuntimeApi {
         observations: VisionReading[]
       }
       return reply.observations
+    },
+    getVisionWatchStatus: async () => {
+      const reply = (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.VisionMonitor, { action: 'status' })) as {
+        status?: VisionWatchStatus | null
+      }
+      return reply.status ?? null
     },
     clearVisionHistory: async () =>
       void (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.VisionMonitor, { action: 'clear' })),

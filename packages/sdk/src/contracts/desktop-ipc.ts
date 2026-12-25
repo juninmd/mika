@@ -70,6 +70,7 @@ export type {
   UserTheme,
   UserThemesListResponse,
   VisionReading,
+  VisionWatchStatus,
 } from './desktop-ipc-integrations-schemas'
 export {
   ACP_IMAGE_TYPES,

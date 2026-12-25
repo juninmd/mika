@@ -22,6 +22,7 @@ import type {
   SkillSuggestion,
   UserThemesListResponse,
   VisionReading,
+  VisionWatchStatus,
 } from '@mika/sdk/contracts'
 
 /** Integrações que vieram depois do núcleo: temas por arquivo, e as que se somarem aqui. */
@@ -47,6 +48,8 @@ export type IntegrationsRuntimeApi = {
   }) => Promise<string>
   /** Leituras de tela desta sessão, da mais antiga para a mais nova; só em memória. */
   getVisionHistory: () => Promise<VisionReading[]>
+  /** `null` antes da primeira olhada periódica. */
+  getVisionWatchStatus: () => Promise<VisionWatchStatus | null>
   clearVisionHistory: () => Promise<void>
   cancelScreenAsk: () => Promise<void>
   /** Aba Atalhos: lista, grava, liga e desliga as teclas globais. A resposta traz sempre a lista inteira. */
