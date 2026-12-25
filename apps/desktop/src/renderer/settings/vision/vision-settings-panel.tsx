@@ -201,16 +201,10 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
       </BentoGrid>
 
       {enabled && (
-        <GlassSection
-          title={t('settings.vision.panel.liveMonitorTitle')}
-          icon={Eye}
-          badge="Live"
-          collapsible
-          defaultCollapsed={false}
-          description={t('settings.vision.panel.liveMonitorDescription')}
-        >
-          <VisionLiveMonitor blockedReason={blockReason ? t(blockReason) : undefined} />
-        </GlassSection>
+        <VisionLiveMonitor
+          canCapture={privacy.screenCapture}
+          blockedReason={blockReason ? t(blockReason) : undefined}
+        />
       )}
     </GlassSection>
   )

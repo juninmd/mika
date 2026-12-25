@@ -5,6 +5,9 @@
  */
 export type PluralBase =
   | 'settings.gamerCompanion.discoveries.places'
+  | 'settings.acp.changes.files'
+  | 'settings.acp.changes.skipped'
+  | 'settings.acp.timeline.steps'
   | 'settings.mcp.summary.tools'
   | 'settings.mcp.card.toolCount'
   | 'settings.mcp.card.secretCount'
@@ -244,11 +247,14 @@ export type TranslationDict = {
   'shell.bubble.timing.good': string
   'shell.bubble.timing.saved': string
   'shell.dock.history': string
+  'shell.dock.hideBubbles': string
+  'shell.dock.showBubbles': string
   'shell.dock.stopSpeech': string
   'shell.dock.stopThinking': string
   'shell.dock.short.stop': string
   'shell.dock.short.mic': string
   'shell.dock.short.chat': string
+  'shell.dock.short.bubbles': string
   'shell.dock.short.history': string
   'shell.dock.short.wheel': string
   'shell.dock.short.settings': string
@@ -307,6 +313,7 @@ export type TranslationDict = {
   'shell.menu.pin': string
   'shell.menu.miniMode': string
   'shell.menu.edgeDock': string
+  'shell.menu.bubbles': string
   'shell.menu.pinOn': string
   'shell.menu.pinOff': string
   'shell.menu.settings': string
@@ -1416,6 +1423,11 @@ export type TranslationDict = {
   'settings.vision.monitor.signal.meme.none': string
   'settings.vision.monitor.historyTitle': string
   'settings.vision.monitor.empty': string
+  'settings.vision.monitor.refresh': string
+  'settings.vision.monitor.refreshing': string
+  'settings.vision.monitor.refreshPrompt': string
+  'settings.vision.monitor.refreshUnavailable': string
+  'settings.vision.monitor.refreshError': string
   'settings.llm.field.googleModel.label': string
   'settings.llm.field.openrouterModel.label': string
   'settings.llm.field.ollamaModel.label': string
@@ -2542,6 +2554,8 @@ export type TranslationDict = {
   'shell.edgeDock.card.level.hint': string
   'shell.edgeDock.card.level.tip': string
   'shell.edgeDock.card.level.solution': string
+  'settings.window.bubbles.label': string
+  'settings.window.bubbles.hint': string
   'settings.window.dockAutoHide.label': string
   'settings.window.dockAutoHide.hint': string
   'settings.window.dockDiscreet.label': string
@@ -3878,18 +3892,32 @@ export type TranslationDict = {
   'acp.permission.sending': string
   'acp.permission.session': string
   'acp.permission.title': string
+  'settings.acp.changes.close': string
+  'settings.acp.changes.files': string
+  'settings.acp.changes.skipped': string
+  'settings.acp.changes.title': string
+  'settings.acp.composer.delegatedHint': string
+  'settings.acp.composer.needFolder': string
+  'settings.acp.create.headline': string
+  'settings.acp.create.probe': string
+  'settings.acp.family.edit': string
+  'settings.acp.family.execute': string
+  'settings.acp.family.other': string
+  'settings.acp.family.read': string
+  'settings.acp.family.search': string
+  'settings.acp.sessions.delegated': string
+  'settings.acp.timeline.jumpToEnd': string
+  'settings.acp.timeline.steps': string
+  'settings.acp.timeline.working': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string
-  'settings.acp.composer.noSession': string
   'settings.acp.composer.permissionHint': string
   'settings.acp.composer.placeholder': string
   'settings.acp.composer.runningHint': string
   'settings.acp.composer.send': string
-  'settings.acp.create.button': string
   'settings.acp.create.creating': string
   'settings.acp.create.hint': string
-  'settings.acp.create.title': string
   'settings.acp.empty.noAgents.hint': string
   'settings.acp.empty.noAgents.title': string
   'settings.acp.empty.openIntegrations': string
@@ -3926,9 +3954,7 @@ export type TranslationDict = {
   'settings.acp.tab.description': string
   'settings.acp.tab.label': string
   'settings.acp.timeline.empty': string
-  'settings.acp.timeline.emptyCreate': string
   'settings.acp.timeline.plan': string
-  'settings.acp.timeline.streaming': string
   'settings.acp.timeline.thought': string
   'settings.acp.timeline.toolInput': string
   'settings.acp.timeline.toolOutput': string

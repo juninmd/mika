@@ -2,6 +2,7 @@ import type { TranslationDict } from '@mika/sdk/i18n'
 import { AnimatePresence, motion } from 'framer-motion'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useChatBubbles } from '../hooks/useChatBubbles'
 import { useI18n } from '../hooks/useI18n'
 import { layerStyle } from '../lib/layer-styles'
 import { getElectronApi } from '../lib/shell-api'
@@ -94,6 +95,7 @@ const ThoughtCard = memo(function ThoughtCard({
  */
 export const ProactiveThoughtBubble = memo(function ProactiveThoughtBubble({ anchor }: { anchor: HudRect }) {
   const { t } = useI18n()
+  const { bubblesOn } = useChatBubbles()
   const [thoughts, setThoughts] = useState<Thought[]>([])
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const isHoveredRef = useRef(false)
@@ -161,9 +163,7 @@ export const ProactiveThoughtBubble = memo(function ProactiveThoughtBubble({ anc
       }}
     >
       <AnimatePresence initial={false} mode="popLayout">
-        {thoughts.map((t) => (
-          <ThoughtCard key={t.id} thought={t} onDismiss={dismiss} />
-        ))}
+        {bubblesOn && thoughts.map((t) => <ThoughtCard key={t.id} thought={t} onDismiss={dismiss} />)}
       </AnimatePresence>
     </section>
   )

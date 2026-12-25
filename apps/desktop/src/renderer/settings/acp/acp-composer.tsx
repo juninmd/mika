@@ -1,68 +1,157 @@
-import { AuroraField } from '@mika/sdk-ui/settings'
-import { Send } from 'lucide-react'
-import { useState } from 'react'
+import { GlassSelect } from '@mika/sdk-ui/settings'
+import { ArrowUp, Loader2, RotateCcw, Square } from 'lucide-react'
+import { type KeyboardEvent, useId } from 'react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
 import { useI18n } from '../../src/hooks/useI18n'
+import { configState, presetState } from './acp-config-options'
+import { ROUND_SEND, ROUND_STOP } from './acp-styles'
+import { isWorkingStatus } from './acp-view'
 import type { AcpScreen } from './use-acp-screen'
+
+// WebKit reports `isComposing: false` on the Enter that confirms an IME candidate; 229 still marks it.
+const IME_KEY_CODE = 229
+
+function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key !== 'Enter' || event.shiftKey) return
+  if (event.nativeEvent.isComposing || event.keyCode === IME_KEY_CODE) return
+  event.preventDefault()
+  event.currentTarget.form?.requestSubmit()
+}
+
+function ConfigSelects({ screen }: { screen: AcpScreen }) {
+  const { t } = useI18n()
+  const active = screen.activeSession
+  const agents = (screen.view?.acpAgents ?? []).map((item) => ({ value: item.id, label: item.name }))
+  const model = configState(screen, 'model', t)
+  const mode = configState(screen, 'mode', t)
+  const preset = presetState(screen, t)
+  return (
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+      {!active && (
+        <GlassSelect
+          compact
+          label={t('settings.acp.header.harness')}
+          options={agents}
+          value={screen.agentId}
+          onChange={screen.chooseAgent}
+          disabled={screen.busy || agents.length <= 1}
+        />
+      )}
+      <GlassSelect compact label={t('settings.acp.header.model')} {...model} onChange={screen.changeModel} />
+      <GlassSelect compact label={t('settings.acp.header.mode')} {...mode} onChange={screen.changeMode} />
+      {screen.presets.length > 0 && (
+        <GlassSelect compact label={t('settings.acp.header.preset')} {...preset} onChange={screen.changePreset} />
+      )}
+    </div>
+  )
+}
+
+function SendOrStop({ screen, canSend }: { screen: AcpScreen; canSend: boolean }) {
+  const { t } = useI18n()
+  const status = screen.activeSession?.status
+  if (screen.canCancelActive) {
+    return (
+      <button
+        type="button"
+        data-testid="acp-cancel-session"
+        className={ROUND_STOP}
+        disabled={screen.busy || status === 'cancelling'}
+        title={t('settings.acp.header.cancel')}
+        aria-label={t('settings.acp.header.cancel')}
+        onClick={() => void screen.cancelSession()}
+      >
+        <Square size={13} fill="currentColor" aria-hidden="true" />
+      </button>
+    )
+  }
+  return (
+    <button
+      type="submit"
+      className={ROUND_SEND}
+      disabled={!canSend}
+      title={t('settings.acp.composer.send')}
+      aria-label={t('settings.acp.composer.send')}
+    >
+      {screen.busy ? (
+        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+      ) : (
+        <ArrowUp size={17} aria-hidden="true" />
+      )}
+    </button>
+  )
+}
+
+function useHint(screen: AcpScreen): string {
+  const { t } = useI18n()
+  const status = screen.activeSession?.status
+  if (!screen.activeSession && screen.busy) return t('settings.acp.create.creating')
+  if (!screen.activeSession && !screen.cwd.trim()) return t('settings.acp.composer.needFolder')
+  if (status === 'awaiting_permission') return t('settings.acp.composer.permissionHint')
+  if (isWorkingStatus(status)) return t('settings.acp.composer.runningHint')
+  return t('settings.acp.composer.hint')
+}
+
+/** Shown in place of the prompt box when nothing typed there could reach the agent. */
+function ClosedNotice({ screen }: { screen: AcpScreen }) {
+  const { t } = useI18n()
+  const active = screen.activeSession
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-bg-surface px-4 py-3">
+      <p className="min-w-0 flex-1 text-caption text-text-muted">
+        {t(screen.isDelegatedActive ? 'settings.acp.composer.delegatedHint' : 'settings.acp.composer.inactiveHint')}
+      </p>
+      {active && !screen.isDelegatedActive && (
+        <button
+          type="button"
+          className={BTN.primary}
+          disabled={screen.busy}
+          onClick={() => void screen.resumeSession(active)}
+        >
+          <RotateCcw size={13} aria-hidden="true" />
+          {t('settings.acp.sessions.resume')}
+        </button>
+      )}
+    </div>
+  )
+}
 
 export function AcpComposer({ screen }: { screen: AcpScreen }) {
   const { t } = useI18n()
-  const [text, setText] = useState('')
-  const active = screen.activeSession
-  const disabled = !active || !screen.canPromptActive || screen.busy
-  const status = active?.status
-
-  const submit = async () => {
-    const trimmed = text.trim()
-    if (!trimmed || disabled) return
-    if (await screen.sendPrompt(trimmed)) setText('')
-  }
-
-  const hint = !active
-    ? t('settings.acp.composer.noSession')
-    : status === 'running' || status === 'cancelling'
-      ? t('settings.acp.composer.runningHint')
-      : status === 'awaiting_permission'
-        ? t('settings.acp.composer.permissionHint')
-        : !screen.canPromptActive
-          ? t('settings.acp.composer.inactiveHint')
-          : t('settings.acp.composer.hint')
-
+  const fieldId = useId()
+  const hint = useHint(screen)
+  const { draft, setDraft } = screen
+  if (screen.isClosedActive) return <ClosedNotice screen={screen} />
+  const ready = screen.activeSession ? screen.canPromptActive : Boolean(screen.cwd.trim())
+  const canSend = ready && !screen.busy && Boolean(draft.trim())
   return (
     <form
-      className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault()
-        void submit()
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-        if (event.shiftKey && !(event.metaKey || event.ctrlKey)) return
-        event.preventDefault()
-        void submit()
+        if (canSend) void screen.submitDraft()
       }}
     >
-      <AuroraField
-        label={t('settings.acp.composer.label')}
-        type="textarea"
-        rows={2}
-        value={text}
-        onChange={setText}
-        disabled={disabled}
-        placeholder={t('settings.acp.composer.placeholder')}
-      />
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 flex-1 text-caption text-text-subtle">{hint}</p>
-        <button
-          type="submit"
-          className={BTN.primary}
-          disabled={disabled || !text.trim()}
-          aria-label={t('settings.acp.composer.send')}
-        >
-          <Send size={13} aria-hidden="true" />
-          {t('settings.acp.composer.send')}
-        </button>
+      <div className="rounded-2xl border border-border-strong bg-bg-surface shadow-soft transition focus-within:border-accent-rim">
+        <label htmlFor={fieldId} className="sr-only">
+          {t('settings.acp.composer.label')}
+        </label>
+        <textarea
+          id={fieldId}
+          rows={2}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={submitOnEnter}
+          aria-describedby={`${fieldId}-hint`}
+          placeholder={t('settings.acp.composer.placeholder')}
+          className="block max-h-60 min-h-[4.25rem] w-full resize-none bg-transparent px-4 pb-1 pt-3 text-sm leading-relaxed text-text-main outline-none [field-sizing:content] placeholder:text-text-subtle"
+        />
+        <div className="flex items-end gap-2 px-2 pb-2">
+          <ConfigSelects screen={screen} />
+          <SendOrStop screen={screen} canSend={canSend} />
+        </div>
       </div>
+      <p id={`${fieldId}-hint`} className="mt-1.5 px-2 text-center text-caption text-text-subtle">
+        {hint}
+      </p>
     </form>
   )
 }

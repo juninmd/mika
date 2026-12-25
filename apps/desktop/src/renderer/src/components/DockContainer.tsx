@@ -1,6 +1,7 @@
 import { SPRING } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { memo, useEffect, useState } from 'react'
+import { useChatBubbles } from '../hooks/useChatBubbles'
 import { useDockActions } from '../hooks/useDockActions'
 import { useI18n } from '../hooks/useI18n'
 import { useTimeoutRef } from '../hooks/useTransientFlag'
@@ -51,6 +52,7 @@ export const DockContainer = memo(function DockContainer({
   providerDown,
 }: DockContainerProps) {
   const { openSettings } = useDockActions()
+  const { bubblesOn, toggleBubbles } = useChatBubbles()
   const { t } = useI18n()
 
   const [isHovered, setIsHovered] = useState(false)
@@ -152,6 +154,8 @@ export const DockContainer = memo(function DockContainer({
             onStop={onStop}
             ttsIsPlaying={ttsIsPlaying}
             showHistory={showHistory}
+            bubblesOn={bubblesOn}
+            onToggleBubbles={toggleBubbles}
             showLegend={isHovered || hasFocus}
             sttEnabled={sttEnabled}
             inputMode={inputMode}

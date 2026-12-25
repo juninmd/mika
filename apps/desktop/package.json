@@ -41,6 +41,7 @@
     "dompurify": "^3.5.1",
     "framer-motion": "^15.0.2",
     "lucide-react": "^1.92.0",
+    "marked": "^16.4.2",
     "mermaid": "^12.4.1",
     "pixi.js": "8.24.0",
     "react": "catalog:",
