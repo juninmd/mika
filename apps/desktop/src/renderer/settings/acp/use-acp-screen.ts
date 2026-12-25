@@ -1,4 +1,4 @@
-import type { AcpPreset, AcpProbeResult, AcpSessionMetadata, AcpSetSessionConfigRequest } from '@mika/sdk/contracts'
+import type { AcpPreset, AcpSessionMetadata, AcpSetSessionConfigRequest } from '@mika/sdk/contracts'
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import { useCallback, useEffect, useState } from 'react'
 import { useAcpEventBridge } from '../../src/hooks/useAcpEventBridge'
@@ -17,13 +17,8 @@ import { isWorkingStatus } from './acp-view'
 import { useAcpHistory } from './use-acp-history'
 import { useAcpPrompt } from './use-acp-prompt'
 import { useAcpQueue } from './use-acp-queue'
+import { useAgentProbe } from './use-agent-probe'
 import { useFolderPicker } from './use-folder-picker'
-
-export type AcpProbeState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'ok'; result: AcpProbeResult }
-  | { status: 'error'; error: string }
 
 const MAX_FOLDERS = 6
 const CANCELABLE = new Set(['running', 'awaiting_permission', 'cancelling'])
@@ -49,11 +44,11 @@ export function useAcpScreen() {
   const [model, setModel] = useState('')
   const [mode, setMode] = useState('')
   const [preset, setPreset] = useState('')
-  const [probe, setProbe] = useState<AcpProbeState>({ status: 'idle' })
 
   const known = [...(view?.acpProjects ?? []).map((item) => item.cwd), ...sessions.map((item) => item.cwd ?? '')]
   const folders = [...new Set(known.filter(Boolean))].slice(0, MAX_FOLDERS)
   const cwd = typedCwd ?? folders[0] ?? ''
+  const { probe, probeAgent, resetProbe } = useAgentProbe(agentId, cwd, preset)
   const folderPicker = useFolderPicker(cwd, setCwd, setError)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
   const loadHistory = useAcpHistory(activeSession)
@@ -100,13 +95,13 @@ export function useAcpScreen() {
   const chooseAgent = useCallback(
     (nextId: string) => {
       setAgentId(nextId)
-      setProbe({ status: 'idle' })
+      resetProbe()
       const agent = view?.acpAgents.find((item) => item.id === nextId)
       setModel(agent?.defaultModel ?? '')
       setMode(agent?.defaultMode ?? '')
       setPreset(agent?.defaultPreset ?? '')
     },
-    [view],
+    [view, resetProbe],
   )
 
   const resumeSession = useCallback(
@@ -233,21 +228,6 @@ export function useAcpScreen() {
     setDraft('')
     await promptSession(created.id, text)
   }
-
-  const probeAgent = useCallback(async () => {
-    if (!agentId) return
-    setProbe({ status: 'loading' })
-    try {
-      const result = await runtime().probeAcpAgent({
-        agentId,
-        cwd: cwd.trim() || undefined,
-        preset: preset.trim() || undefined,
-      })
-      setProbe(result.ok ? { status: 'ok', result } : { status: 'error', error: result.error ?? '' })
-    } catch (reason) {
-      setProbe({ status: 'error', error: toErrorMessage(reason) })
-    }
-  }, [agentId, cwd, preset])
 
   const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
   const presets = selectedAgent?.presets ?? []
