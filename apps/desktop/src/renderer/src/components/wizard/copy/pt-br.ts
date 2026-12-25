@@ -55,7 +55,8 @@ export const ptBR: WizardCopy = {
     saving: 'Salvando...',
     continue: 'Continuar',
     skip: 'Explorar sem configurar IA',
-    skipHint: 'Abra o desktop agora. O chat ficará indisponível até você configurar um provedor de IA.',
+    skipHint:
+      'Pula o cérebro por agora — ainda faltam voz, escuta e privacidade. O chat ficará indisponível até você configurar um provedor de IA.',
     saveError: 'Falha ao salvar as configurações iniciais. O core está online?',
     credentialRequiredError: 'Informe uma chave de API ou use "Explorar sem configurar IA".',
     providers: {
@@ -106,7 +107,7 @@ export const ptBR: WizardCopy = {
     step: 'Etapa 5 de 8',
     title: 'Escolha quem escuta a Mika',
     description:
-      'O motor que transcreve sua fala. O microfone em si liga na etapa de privacidade — aqui você escolhe a engine, e pode trocar depois em Configurações > Transcrição.',
+      'O motor que transcreve sua fala. O microfone em si liga na etapa de privacidade — aqui você escolhe a engine, e pode trocar depois em Configurações > Escuta (STT).',
     back: 'Voltar',
     saving: 'Salvando...',
     complete: 'Continuar',
@@ -126,7 +127,7 @@ export const ptBR: WizardCopy = {
   avatar: {
     step: 'Etapa 2 de 8',
     title: 'Escolha o visual da Mika',
-    description: 'Escolha uma skin Live2D ou VRM. Dá pra trocar depois em Configurações > Personagem.',
+    description: 'Escolha uma skin Live2D ou VRM. Dá pra trocar depois em Configurações > Skin.',
     continue: 'Continuar',
   },
   identity: {

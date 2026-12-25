@@ -10,6 +10,7 @@ import { useUIStore } from '../store/useUIStore'
 import { needsNeuralVadFeed } from './shell-config-sync'
 import { useAcpAvatarReactions } from './useAcpAvatarReactions'
 import { useAudioPlayback } from './useAudioPlayback'
+import { useChatBubbles } from './useChatBubbles'
 import { useDesktopShellBootstrap } from './useDesktopShellBootstrap'
 import { useGlobalShortcuts } from './useGlobalShortcuts'
 import { useMikaEvents } from './useMikaEvents'
@@ -175,10 +176,12 @@ export function useAppShell() {
     handleSetMic(true)
   }, [setShowInput, handleSetMic])
 
+  const { toggleBubbles } = useChatBubbles()
   useGlobalShortcuts({
     onToggleInput: () => toggleOverlay('input'),
     onToggleMic: handleToggleMic,
     onToggleHistory: () => toggleOverlay('history'),
+    onToggleBubbles: toggleBubbles,
     onToggleFullscreen: () => void eAPI.shell.window?.toggleFullscreen?.(),
     onHide: closeOverlaysWrapper,
     // Same path as holding the dock mic button (`CommandDock` pttMode → onSetMic).

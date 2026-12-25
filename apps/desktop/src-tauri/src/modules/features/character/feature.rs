@@ -215,7 +215,7 @@ mod tests {
         assert_eq!(groups[0]["title"], json!("settings.character.group.identity"));
         assert_eq!(groups[0]["component"], json!("CharacterIdentityPanel"));
         assert_eq!(groups[0]["columns"], json!(2));
-        assert_eq!(groups[0]["fields"].as_array().unwrap().len(), 22);
+        assert_eq!(groups[0]["fields"].as_array().unwrap().len(), 23);
         // `theme` some do primeiro grupo, mesmo campo do segundo grupo TEM que estar lá.
         assert_eq!(groups[0]["fields"][0]["configPath"], json!("character.enabled"));
 
