@@ -1,8 +1,8 @@
 import type { MiniGameId, MiniGameScore } from './mini-game-lines'
 
 const BEATS = {
-  jokenpo: ['mikaWins', 'userWins', 'tie', 'userStreak'],
-  tictactoe: ['mikaBlocks', 'mikaThreatens', 'tie'],
+  jokenpo: ['mikaWins', 'userWins', 'tie', 'userStreak', 'userSlow'],
+  tictactoe: ['mikaBlocks', 'mikaThreatens', 'tie', 'userSlow'],
   pong: ['mikaScores', 'userScores', 'longRally', 'matchPoint'],
 } as const satisfies Partial<Record<MiniGameId, readonly string[]>>
 

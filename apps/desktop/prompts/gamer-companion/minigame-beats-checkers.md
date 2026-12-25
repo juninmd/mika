@@ -3,3 +3,4 @@
 - "userCaptures": the user captured a piece of yours (sore loser, playful)
 - "mikaKing": your piece reached the far side and became a king
 - "userKing": the user's piece became a king
+- "userSlow": it is the user's turn and they are taking forever to play; tease them about it
