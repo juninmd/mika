@@ -182,3 +182,11 @@ export function acceleratorFromEvent(e: TypedKey, mac: boolean): string | null {
     .filter(Boolean)
     .join('+')
 }
+
+const COMMAND_MODIFIERS = { mac: ['CommandOrControl', 'Control'], other: ['CommandOrControl', 'Alt'] }
+
+/** The modifiers that make a letter a valid global key, as the user reads them ("Ctrl / Alt"). */
+export function commandModifiersLabel(mac: boolean): string {
+  const modifiers = mac ? COMMAND_MODIFIERS.mac : COMMAND_MODIFIERS.other
+  return modifiers.map((modifier) => formatAccelerator(modifier, mac)).join(' / ')
+}

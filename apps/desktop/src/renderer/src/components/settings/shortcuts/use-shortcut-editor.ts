@@ -3,7 +3,7 @@ import type { TranslationDict } from '@mika/sdk/i18n'
 import { toDisplayError } from '@mika/sdk-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type Translate, useI18n } from '../../../hooks/useI18n'
-import { shortcutById } from '../../../lib/app-shortcuts'
+import { commandModifiersLabel, shortcutById } from '../../../lib/app-shortcuts'
 import { isMacPlatform } from '../../../lib/keyboard-shortcuts'
 import { displayKey, requestShortcuts } from '../../../lib/shortcut-state'
 import { useShortcutRecorder } from './shortcut-recorder'
@@ -20,7 +20,7 @@ function refusalText(t: Translate, refusal: ShortcutRefusal, accelerator: string
   return t(REFUSAL_TEXT[refusal.reason], {
     key: displayKey(accelerator),
     other: refusal.by ? t(shortcutById(refusal.by).label) : '',
-    modifiers: isMacPlatform() ? '⌘ / Ctrl' : 'Ctrl / Alt',
+    modifiers: commandModifiersLabel(isMacPlatform()),
   })
 }
 
