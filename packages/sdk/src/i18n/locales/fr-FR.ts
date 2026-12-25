@@ -196,6 +196,7 @@ export const frFR: TranslationDict = {
   'shell.history.resultsCount.one': '{{count}} résultat',
   'shell.history.interactionsCount': '{{count}} interactions',
   'shell.history.interactionsCount.one': '{{count}} interaction',
+  'shell.dock.unseenReply': 'nouvelle réponse',
   'shell.dock.label': 'Panneau de contrôle de Mika',
   'shell.dock.mic': 'Microphone (F9)',
   'shell.dock.micPtt': 'Microphone — maintenir pour parler (Push-to-Talk)',
@@ -220,9 +221,12 @@ export const frFR: TranslationDict = {
   'shell.game.aria': 'Session de jeu : {{game}}, {{time}}',
   'shell.game.events': '{{count}} événements',
   'shell.game.events.one': '{{count}} événement',
+  'shell.bubble.pin': 'Épingler la bulle',
+  'shell.bubble.unpin': 'Détacher la bulle',
   'shell.bubble.you': 'Toi',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Ouvrir l’historique',
+  'shell.bubble.readAll': 'Tout lire dans l’historique',
   'shell.bubble.timing.ask': 'Était-ce le bon moment ?',
   'shell.bubble.timing.later': 'Pas maintenant',
   'shell.bubble.timing.good': 'Bon moment',
@@ -1140,7 +1144,7 @@ export const frFR: TranslationDict = {
     'Résume automatiquement l’historique de conversation ancien pour économiser du contexte et des jetons dans les longues discussions.',
   'settings.llm.field.enableThinking.label': 'Raisonnement étendu',
   'settings.llm.field.enableThinking.description':
-    'Active le mode de raisonnement (thinking) sur les modèles OpenRouter compatibles (r1/o1/o3). Désactivé par défaut : économise des jetons et de la latence, mais réduit la qualité sur les problèmes complexes.',
+    'Active le mode de raisonnement (thinking) sur les modèles OpenRouter compatibles. Désactivé par défaut : économise des jetons et de la latence, mais réduit la qualité sur les problèmes complexes.',
   'settings.llm.field.thinkingMaxTokens.label': 'Budget de raisonnement (jetons)',
   'settings.llm.field.thinkingMaxTokens.description':
     'Plafond de jetons du mode de raisonnement (thinking) d’OpenRouter. Utilisé uniquement lorsque le raisonnement étendu est activé.',
@@ -1588,6 +1592,8 @@ export const frFR: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'aucun signal',
   'settings.vision.monitor.historyTitle': 'Historique',
+  'settings.vision.monitor.showAll': 'Tout afficher',
+  'settings.vision.monitor.showLess': 'Afficher moins',
   'settings.vision.monitor.empty': "Aucun signal d'écran reçu pour l'instant.",
   'settings.vision.monitor.refresh': 'Actualiser maintenant',
   'settings.vision.monitor.refreshing': 'Je regarde l’écran…',
@@ -1829,7 +1835,6 @@ export const frFR: TranslationDict = {
   'settings.voiceTts.panel.systemModeLabel': 'Système',
   'settings.voiceTts.panel.systemModeSuffix':
     "ne génère pas d'audio : aucune voix native n'est connectée à l'application.",
-  'settings.voiceTts.panel.testSuccess': 'Test terminé avec succès !',
   'settings.voiceStt.tab.label': 'Écoute (STT)',
   'settings.voiceStt.tab.description':
     "Configurez la reconnaissance vocale (Parole vers texte) et le seuil d'activité du micro.",
@@ -2238,6 +2243,9 @@ export const frFR: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Outils',
   'settings.openrouter.panel.filterVision': 'Vision',
   'settings.openrouter.panel.filterDecision': 'Décision seulement',
+  'settings.openrouter.panel.inheritedModel':
+    'Vient de l’onglet LLM. Choisissez un modèle ci-dessus pour en utiliser un autre seulement ici.',
+  'settings.openrouter.panel.useInheritedModel': 'Revenir au modèle de l’onglet LLM',
   'settings.openrouter.panel.activeModel': 'Modèle actif',
   'settings.openrouter.panel.noneSelected': 'Aucun sélectionné',
   'settings.openrouter.panel.noResultsFor': 'Rien pour',
@@ -2295,6 +2303,7 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.checkers.mikaKing': 'dame de Mika',
   'settings.gamerCompanion.checkers.mustCapture': 'À vous : la prise est obligatoire',
   'settings.gamerCompanion.checkers.draw': 'Égalité ! Personne n’a gagné la partie.',
+  'settings.gamerCompanion.truco.strengthTitle': 'Force des cartes',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Vous',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': 'Mise :',
@@ -2376,6 +2385,9 @@ export const frFR: TranslationDict = {
   'settings.audioDevices.inputLabel': 'Entrée (microphone)',
   'settings.audioDevices.outputLabel': 'Sortie (haut-parleur)',
   'settings.audioDevices.testOutputAriaLabel': 'Tester le son de sortie',
+  'settings.audioPreview.failed':
+    'Impossible de lire l’audio sur cette sortie. Vérifiez l’appareil choisi dans Périphériques audio.',
+  'settings.audioPreview.noSample': 'Cette voix n’a pas d’extrait à écouter.',
   'settings.audioDevices.playingTest': 'Lecture…',
   'settings.audioDevices.testSound': 'Tester le son',
   'settings.audioDevices.micTestTitle': 'Test du microphone',
@@ -3581,6 +3593,8 @@ export const frFR: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Raccourci local ; F9 fait de même depuis toute app.',
   'settings.shortcuts.palette.label': 'Palette de commandes',
   'settings.shortcuts.palette.description': 'Recherche actions, écrans et outils.',
+  'settings.shortcuts.chatBubbles.label': 'Bulles de conversation',
+  'settings.shortcuts.chatBubbles.description': 'Affiche ou masque les bulles à côté de Mika.',
   'settings.shortcuts.history.label': 'Historique des conversations',
   'settings.shortcuts.history.description': 'Ouvre et ferme le panneau d’historique.',
   'settings.shortcuts.fullscreen.label': 'Plein écran',
@@ -4042,7 +4056,7 @@ export const frFR: TranslationDict = {
   'settings.llm.roles.description':
     'La conversation utilise le modèle ci-dessus. Les tâches de fond et les sous-agents peuvent utiliser un modèle plus petit et moins cher.',
   'settings.llm.roles.sameAsChat': 'Le même que la conversation',
-  'settings.llm.roles.modelPlaceholder': 'Vide utilise le modèle du fournisseur',
+  'settings.llm.roles.providerModel': 'Modèle du fournisseur (par défaut)',
   'settings.llm.roles.backgroundDescription': 'Résumés, réflexion et mémoire',
   'settings.llm.roles.subagentDescription': 'Tâches que Mika délègue',
   'settings.llm.roles.fallbackDescription':

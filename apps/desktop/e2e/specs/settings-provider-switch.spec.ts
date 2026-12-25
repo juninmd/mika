@@ -47,7 +47,7 @@ test('switching a provider clears the model that belonged to the old one', async
   await roles.getByRole('radio', { name: 'Google AI' }).first().click()
   await expect.poll(async () => (await config()).llm.backgroundProvider).toBe('google')
   await expect.poll(async () => (await config()).llm.backgroundModel).toBe('')
-  await expect(roles.getByRole('textbox').first()).toHaveValue('')
+  await expect(roles.getByRole('button', { name: 'Modelo do provedor (padrão)' }).first()).toHaveAttribute('aria-pressed', 'true')
   await settings.screenshot({ path: artifactPath('provider-switch-roles.png') })
 
   await goTo(settings, 'Visão')
@@ -66,6 +66,18 @@ test('switching a provider clears the model that belonged to the old one', async
   await expect.poll(async () => (await config()).vision.provider).toBe('openrouter')
   await expect.poll(async () => (await config()).vision.model).toBe('')
   await settings.screenshot({ path: artifactPath('provider-switch-vision.png') })
+
+  // With no model of its own, Vision uses the LLM tab's: the catalog names it instead of "none selected".
+  const chatModel = 'liquid/lfm2-vl-3b'
+  await api.evaluate((r, model) => r.saveSetting('llm.openrouterModel', model), chatModel)
+  const inherited = settings.getByText('Vem da aba LLM.')
+  await inherited.scrollIntoViewIfNeeded()
+  await expect(inherited).toBeVisible()
+  await expect(inherited.locator('..')).toContainText(chatModel)
+  await settings.screenshot({ path: artifactPath('vision-inherited-model.png') })
+  await api.evaluate((r) => r.saveSetting('vision.model', 'qwen/qwen3-vl-8b-instruct'))
+  await settings.getByRole('button', { name: 'Voltar ao modelo da aba LLM' }).click()
+  await expect.poll(async () => (await config()).vision.model).toBe('')
 
   const final = await config()
   writeArtifact('provider-switch', {

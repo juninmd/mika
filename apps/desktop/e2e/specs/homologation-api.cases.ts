@@ -74,6 +74,7 @@ export const API_UNSAFE: string[] = [
   // ACP goes through direct Tauri commands, not `mika_invoke`; the E2E host only routes `mika_invoke`.
   'runtime.probeAcpAgent',
   'runtime.listAcpSessions',
+  'runtime.getAcpSessionHistory',
   'runtime.createAcpSession',
   'runtime.resumeAcpSession',
   'runtime.promptAcpSession',

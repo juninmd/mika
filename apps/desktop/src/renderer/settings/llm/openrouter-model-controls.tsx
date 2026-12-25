@@ -60,7 +60,16 @@ export function CapabilityFilters({
   )
 }
 
-export function ActiveModelBadge({ activeModel }: { activeModel: string }) {
+export function ActiveModelBadge({
+  activeModel,
+  inheritedModel,
+  onInherit,
+}: {
+  activeModel: string
+  /** Model used while nothing is picked here; absent on the screens where empty means none. */
+  inheritedModel?: string
+  onInherit: () => void
+}) {
   const { t } = useI18n()
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-warn-rim bg-warn/[0.06] p-4">
@@ -70,9 +79,21 @@ export function ActiveModelBadge({ activeModel }: { activeModel: string }) {
       <div className="min-w-0 flex-1">
         <div className="vt-label text-warn">{t('settings.openrouter.panel.activeModel')}</div>
         <div className="truncate tabular-nums text-sm font-medium text-text-main">
-          {activeModel || t('settings.openrouter.panel.noneSelected')}
+          {activeModel || inheritedModel || t('settings.openrouter.panel.noneSelected')}
         </div>
+        {!activeModel && inheritedModel && (
+          <p className="mt-0.5 text-caption text-text-muted">{t('settings.openrouter.panel.inheritedModel')}</p>
+        )}
       </div>
+      {activeModel && inheritedModel && (
+        <button
+          type="button"
+          onClick={onInherit}
+          className="shrink-0 rounded-xl border border-border-subtle bg-surface-raise px-3 py-1.5 text-xs font-bold text-text-muted transition hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          {t('settings.openrouter.panel.useInheritedModel')}
+        </button>
+      )}
     </div>
   )
 }

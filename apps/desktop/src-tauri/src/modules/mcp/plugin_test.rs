@@ -27,10 +27,10 @@ impl TestConnection for McpTestConnection {
 
         let servers = super::connections().lock().unwrap_or_else(|e| e.into_inner());
         if servers.is_empty() {
-            return json!({ "ok": false, "message": "No MCP server connected" });
+            return json!({ "ok": false, "message": "Nenhum servidor MCP conectado. Adicione ou ligue um servidor nesta aba." });
         }
         let tools: usize = servers.iter().map(|s| s.tools.len()).sum();
-        json!({ "ok": true, "message": format!("{} server(s), {} tool(s)", servers.len(), tools) })
+        json!({ "ok": true, "message": format!("{} servidor(es) conectado(s), {} ferramenta(s).", servers.len(), tools) })
     }
 }
 
@@ -91,7 +91,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(result["ok"], json!(false));
-        assert_eq!(result["message"], json!("No MCP server connected"));
+        assert_eq!(result["message"], json!("Nenhum servidor MCP conectado. Adicione ou ligue um servidor nesta aba."));
     }
 
     /// NEGATIVO — modo offline vence mesmo antes de olhar `connections()`.
