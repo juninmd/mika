@@ -2181,6 +2181,8 @@ export const ptBR: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Ferramentas',
   'settings.openrouter.panel.filterVision': 'Visão',
   'settings.openrouter.panel.filterDecision': 'Só decisão',
+  'settings.openrouter.panel.inheritedModel': 'Vem da aba LLM. Escolha um modelo acima para usar outro só aqui.',
+  'settings.openrouter.panel.useInheritedModel': 'Voltar ao modelo da aba LLM',
   'settings.openrouter.panel.activeModel': 'Modelo ativo',
   'settings.openrouter.panel.noneSelected': 'Nenhum selecionado',
   'settings.openrouter.panel.noResultsFor': 'Nada para',
@@ -3948,7 +3950,7 @@ export const ptBR: TranslationDict = {
   'settings.llm.roles.description':
     'A conversa usa o modelo acima. Tarefas de fundo e subagentes podem usar um modelo menor e mais barato.',
   'settings.llm.roles.sameAsChat': 'O mesmo da conversa',
-  'settings.llm.roles.modelPlaceholder': 'Vazio usa o modelo do provedor',
+  'settings.llm.roles.providerModel': 'Modelo do provedor (padrão)',
   'settings.llm.roles.backgroundDescription': 'Resumo, reflexão e memória',
   'settings.llm.roles.subagentDescription': 'Tarefas que a Mika delega',
   'settings.llm.roles.fallbackDescription': 'Se o provedor da conversa cair, a Mika tenta este antes do Ollama local.',

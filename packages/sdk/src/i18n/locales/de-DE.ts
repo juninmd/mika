@@ -2221,6 +2221,9 @@ export const deDE: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Tools',
   'settings.openrouter.panel.filterVision': 'Vision',
   'settings.openrouter.panel.filterDecision': 'Nur Entscheidung',
+  'settings.openrouter.panel.inheritedModel':
+    'Kommt aus dem LLM-Tab. Wähle oben ein Modell, um nur hier ein anderes zu nutzen.',
+  'settings.openrouter.panel.useInheritedModel': 'Zurück zum Modell des LLM-Tabs',
   'settings.openrouter.panel.activeModel': 'Aktives Modell',
   'settings.openrouter.panel.noneSelected': 'Nichts ausgewählt',
   'settings.openrouter.panel.noResultsFor': 'Nichts für',
@@ -4022,7 +4025,7 @@ export const deDE: TranslationDict = {
   'settings.llm.roles.description':
     'Das Gespräch nutzt das Modell oben. Hintergrundaufgaben und Subagenten können ein kleineres, günstigeres Modell nutzen.',
   'settings.llm.roles.sameAsChat': 'Wie im Gespräch',
-  'settings.llm.roles.modelPlaceholder': 'Leer nutzt das Modell des Anbieters',
+  'settings.llm.roles.providerModel': 'Modell des Anbieters (Standard)',
   'settings.llm.roles.backgroundDescription': 'Zusammenfassung, Reflexion und Gedächtnis',
   'settings.llm.roles.subagentDescription': 'Aufgaben, die Mika delegiert',
   'settings.llm.roles.fallbackDescription':

@@ -2165,6 +2165,9 @@ export const enUS: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Tools',
   'settings.openrouter.panel.filterVision': 'Vision',
   'settings.openrouter.panel.filterDecision': 'Decision models',
+  'settings.openrouter.panel.inheritedModel':
+    'Comes from the LLM tab. Pick a model above to use another one only here.',
+  'settings.openrouter.panel.useInheritedModel': 'Back to the LLM tab model',
   'settings.openrouter.panel.activeModel': 'Active model',
   'settings.openrouter.panel.noneSelected': 'None selected',
   'settings.openrouter.panel.noResultsFor': 'Nothing for',
@@ -3931,7 +3934,7 @@ export const enUS: TranslationDict = {
   'settings.llm.roles.description':
     'The conversation uses the model above. Background tasks and subagents can use a smaller, cheaper model.',
   'settings.llm.roles.sameAsChat': 'Same as the conversation',
-  'settings.llm.roles.modelPlaceholder': "Empty uses the provider's model",
+  'settings.llm.roles.providerModel': "Provider's model (default)",
   'settings.llm.roles.backgroundDescription': 'Summaries, reflection and memory',
   'settings.llm.roles.subagentDescription': 'Tasks Mika delegates',
   'settings.llm.roles.fallbackDescription':

@@ -448,7 +448,8 @@ export async function startFakeOllama(): Promise<FakeOllama> {
 
       if (path === '/api/tags') {
         res.writeHead(200, { 'Content-Type': 'application/json' })
-        res.end(JSON.stringify({ models: [{ name: model, model, size: 1, details: {} }] }))
+        const names = [...new Set([model, 'fake-background', 'fake-subagent'])]
+        res.end(JSON.stringify({ models: names.map((name) => ({ name, model: name, size: 1, details: {} })) }))
         return
       }
 

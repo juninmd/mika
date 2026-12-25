@@ -2203,6 +2203,9 @@ export const ruRU: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Инструменты',
   'settings.openrouter.panel.filterVision': 'Зрение',
   'settings.openrouter.panel.filterDecision': 'Только решающие',
+  'settings.openrouter.panel.inheritedModel':
+    'Берётся с вкладки LLM. Выберите модель выше, чтобы использовать другую только здесь.',
+  'settings.openrouter.panel.useInheritedModel': 'Вернуть модель с вкладки LLM',
   'settings.openrouter.panel.activeModel': 'Активная модель',
   'settings.openrouter.panel.noneSelected': 'Ничего не выбрано',
   'settings.openrouter.panel.noResultsFor': 'Ничего не найдено по запросу',
@@ -3998,7 +4001,7 @@ export const ruRU: TranslationDict = {
   'settings.llm.roles.description':
     'Разговор использует модель выше. Фоновые задачи и субагенты могут использовать модель поменьше и подешевле.',
   'settings.llm.roles.sameAsChat': 'Как в разговоре',
-  'settings.llm.roles.modelPlaceholder': 'Пусто: модель провайдера',
+  'settings.llm.roles.providerModel': 'Модель провайдера (по умолчанию)',
   'settings.llm.roles.backgroundDescription': 'Сводки, рефлексия и память',
   'settings.llm.roles.subagentDescription': 'Задачи, которые Mika делегирует',
   'settings.llm.roles.fallbackDescription':

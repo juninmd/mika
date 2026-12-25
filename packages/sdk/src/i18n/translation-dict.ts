@@ -2005,6 +2005,8 @@ export type TranslationDict = {
   'settings.openrouter.panel.filterTools': string
   'settings.openrouter.panel.filterVision': string
   'settings.openrouter.panel.filterDecision': string
+  'settings.openrouter.panel.inheritedModel': string
+  'settings.openrouter.panel.useInheritedModel': string
   'settings.openrouter.panel.activeModel': string
   'settings.openrouter.panel.noneSelected': string
   'settings.openrouter.panel.noResultsFor': string
@@ -3606,7 +3608,7 @@ export type TranslationDict = {
   'settings.llm.roles.header': string
   'settings.llm.roles.description': string
   'settings.llm.roles.sameAsChat': string
-  'settings.llm.roles.modelPlaceholder': string
+  'settings.llm.roles.providerModel': string
   'settings.llm.roles.backgroundDescription': string
   'settings.llm.roles.subagentDescription': string
   'settings.llm.roles.fallbackDescription': string
