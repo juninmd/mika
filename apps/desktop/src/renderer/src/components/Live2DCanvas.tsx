@@ -2,6 +2,7 @@ import '../lib/pixi-unsafe-eval'
 import type { Application } from 'pixi.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarWind } from '../hooks/useAvatarWind'
+import { useEmoteBursts } from '../hooks/useEmoteBursts'
 import { useI18n } from '../hooks/useI18n'
 import { useMusicSway } from '../hooks/useMusicSway'
 import { useRenderSharpness } from '../hooks/useRenderSharpness'
@@ -113,6 +114,7 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   // Re-applied once the model is up: each model path mounts a fresh engine.
   const wind = useAvatarWind()
   useRenderSharpness()
+  useEmoteBursts(action)
   useEffect(() => {
     if (!isModelLoading) engineRef.current?.setWind(wind)
   }, [wind, isModelLoading])

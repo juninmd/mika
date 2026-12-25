@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarWind } from '../hooks/useAvatarWind'
+import { useEmoteBursts } from '../hooks/useEmoteBursts'
 import { useI18n } from '../hooks/useI18n'
 import { prefersReducedMotion } from '../lib/effect-quality'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
@@ -33,6 +34,7 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   const loadError = failedPath === modelPath
   const { t } = useI18n()
   const wind = useAvatarWind()
+  useEmoteBursts(action)
 
   const stateRef = useRef({ expression, intensity, isSpeaking, volumeRef, mouseRef, wind })
   stateRef.current = { expression, intensity, isSpeaking, volumeRef, mouseRef, wind }
