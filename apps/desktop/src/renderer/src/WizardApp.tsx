@@ -150,6 +150,8 @@ export function WizardApp({ onComplete }: { onComplete: () => void }) {
                 onBack={backTo('avatar')}
                 onNext={handleFinishLlm}
                 onSkip={handleSkipLlm}
+                config={config}
+                onSaveConfig={(path, value) => saveConfig(path, value).catch(() => setError(copy.llm.saveError))}
               />
             )}
 
