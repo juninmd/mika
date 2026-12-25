@@ -4349,6 +4349,12 @@ export const ptBR: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} passos',
   'settings.acp.timeline.steps.one': '{{count}} passo',
   'settings.acp.timeline.working': 'Trabalhando há {{time}}',
+  'settings.acp.composer.attachImage': 'Anexar imagens',
+  'settings.acp.composer.attachedImages': 'Imagens anexadas',
+  'settings.acp.composer.imageAlt': 'Imagem {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Imagens não anexadas: {{count}}. Envie até 5 por pedido, em PNG, JPEG, WebP ou GIF, com até 5 MB cada.',
+  'settings.acp.composer.removeImage': 'Remover imagem {{number}}',
   'settings.acp.composer.hint': 'Enter envia · Shift+Enter nova linha',
   'settings.acp.composer.inactiveHint': 'Retome a sessão para enviar prompts.',
   'settings.acp.composer.label': 'Prompt',

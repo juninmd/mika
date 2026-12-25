@@ -4430,6 +4430,12 @@ export const deDE: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} Schritte',
   'settings.acp.timeline.steps.one': '{{count}} Schritt',
   'settings.acp.timeline.working': 'Arbeitet seit {{time}}',
+  'settings.acp.composer.attachImage': 'Bilder anhängen',
+  'settings.acp.composer.attachedImages': 'Angehängte Bilder',
+  'settings.acp.composer.imageAlt': 'Bild {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Nicht angehängte Bilder: {{count}}. Pro Anfrage bis zu 5 Bilder als PNG, JPEG, WebP oder GIF mit je bis zu 5 MB.',
+  'settings.acp.composer.removeImage': 'Bild {{number}} entfernen',
   'settings.acp.composer.hint': 'Enter sendet · Umschalt+Enter neue Zeile',
   'settings.acp.composer.inactiveHint': 'Setzen Sie die Sitzung fort, um Eingaben zu senden.',
   'settings.acp.composer.label': 'Eingabe',

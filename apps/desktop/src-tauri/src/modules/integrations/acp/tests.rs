@@ -167,7 +167,8 @@ function handle(msg) {
         respond(id, { stopReason: 'end_turn' });
         return;
       }
-      update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'feito' } });
+      const text = scenario === 'echo' ? JSON.stringify(msg.params.prompt) : 'feito';
+      update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text } });
       respond(id, { stopReason: 'end_turn' });
       return;
     }
@@ -581,6 +582,25 @@ async fn the_conversation_survives_a_closed_window_and_a_restarted_app() {
     let first = tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("evento").expect("canal");
     assert_eq!(first.payload["status"], json!("ready"), "o replay não deve chegar à tela como novidade");
     restart.close_session(&dir.path, &meta.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn an_attached_image_reaches_the_agent_and_only_its_thumbnail_is_kept() {
+    let dir = TestDir::new("image");
+    let cwd_dir = TestDir::new("image-cwd");
+    let settings = settings_with(mock_agent(&cwd_dir, "echo"));
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    let request: SessionPromptRequest = serde_json::from_value(json!({
+        "sessionId": meta.id, "text": "o que há aqui?",
+        "images": [{ "mimeType": "image/png", "data": "AAAA", "preview": "data:image/webp;base64,BBBB" }],
+    }))
+    .unwrap();
+    let answer = state.prompt_session(&dir.path, &settings, request).await.unwrap();
+    let received: serde_json::Value = serde_json::from_str(&answer.text).unwrap();
+    assert_eq!(received, json!([{ "type": "text", "text": "o que há aqui?" }, { "type": "image", "mimeType": "image/png", "data": "AAAA" }]));
+    assert_eq!(state.session_history(&meta.id).events[0]["images"], json!(["data:image/webp;base64,BBBB"]));
+    state.close_session(&dir.path, &meta.id).await.unwrap();
 }
 
 #[tokio::test]

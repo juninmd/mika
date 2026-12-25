@@ -4088,6 +4088,12 @@ export const zhCN: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '跳到最新',
   'settings.acp.timeline.steps': '{{count}} 个步骤',
   'settings.acp.timeline.working': '已工作 {{time}}',
+  'settings.acp.composer.attachImage': '添加图片',
+  'settings.acp.composer.attachedImages': '已添加的图片',
+  'settings.acp.composer.imageAlt': '图片 {{number}}',
+  'settings.acp.composer.imagesRefused':
+    '未添加的图片：{{count}}。每次请求最多 5 张，支持 PNG、JPEG、WebP 或 GIF，每张不超过 5 MB。',
+  'settings.acp.composer.removeImage': '移除图片 {{number}}',
   'settings.acp.composer.hint': 'Enter 发送 · Shift+Enter 换行',
   'settings.acp.composer.inactiveHint': '恢复会话后再发送提示。',
   'settings.acp.composer.label': '提示',
