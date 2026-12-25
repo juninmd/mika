@@ -3382,6 +3382,7 @@ export const zhCN: TranslationDict = {
   'settings.diagnostics.runAll': '全部运行',
   'settings.diagnostics.runningAll': '测试中 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} 通过 · {{failed}} 失败',
+  'settings.diagnostics.offCount': '{{off}} 已关闭',
   'settings.gamerCompanion.customGames.title': '自定义游戏',
   'settings.gamerCompanion.customGames.description':
     '教会检测不认识的游戏：进程名将成为 Mika 使用的标题。优先于 Steam 和内置列表。',
@@ -3454,6 +3455,7 @@ export const zhCN: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '真实测试 {{label}}',
   'settings.tabHero.test.passed': '运行正常',
   'settings.tabHero.test.failed': '未通过',
+  'settings.tabHero.test.off': '已关闭',
   'settings.tabHero.test.latency': '延迟',
   'settings.tabHero.test.model': '模型',
   'settings.tabHero.test.dismiss': '关闭结果',

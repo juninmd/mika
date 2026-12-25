@@ -3648,6 +3648,7 @@ export const esES: TranslationDict = {
   'settings.diagnostics.runAll': 'Ejecutar todos',
   'settings.diagnostics.runningAll': 'Probando {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} fallos',
+  'settings.diagnostics.offCount': '{{off}} desactivados',
   'settings.gamerCompanion.customGames.title': 'Juegos personalizados',
   'settings.gamerCompanion.customGames.description':
     'Enseña juegos que la detección no conoce: el nombre del proceso se convierte en el título que usa Mika. Tiene prioridad sobre Steam y la lista integrada.',
@@ -3721,6 +3722,7 @@ export const esES: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Probar {{label}} de verdad',
   'settings.tabHero.test.passed': 'Funciona',
   'settings.tabHero.test.failed': 'No pasó',
+  'settings.tabHero.test.off': 'Desactivado',
   'settings.tabHero.test.latency': 'Latencia',
   'settings.tabHero.test.model': 'Modelo',
   'settings.tabHero.test.dismiss': 'Cerrar resultado',

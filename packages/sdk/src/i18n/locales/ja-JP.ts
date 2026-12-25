@@ -3541,6 +3541,7 @@ export const jaJP: TranslationDict = {
   'settings.diagnostics.runAll': 'すべて実行',
   'settings.diagnostics.runningAll': 'テスト中 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} OK · 失敗 {{failed}}',
+  'settings.diagnostics.offCount': 'オフ {{off}}',
   'settings.gamerCompanion.customGames.title': 'カスタムゲーム',
   'settings.gamerCompanion.customGames.description':
     '検出が知らないゲームを登録：プロセス名が Mika の使うタイトルになります。Steam や内蔵リストより優先されます。',
@@ -3613,6 +3614,7 @@ export const jaJP: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '{{label}} を実際にテスト',
   'settings.tabHero.test.passed': '正常に動作',
   'settings.tabHero.test.failed': '不合格',
+  'settings.tabHero.test.off': 'オフ',
   'settings.tabHero.test.latency': 'レイテンシ',
   'settings.tabHero.test.model': 'モデル',
   'settings.tabHero.test.dismiss': '結果を閉じる',

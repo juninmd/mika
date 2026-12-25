@@ -3522,6 +3522,7 @@ export const koKR: TranslationDict = {
   'settings.diagnostics.runAll': '모두 실행',
   'settings.diagnostics.runningAll': '테스트 중 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} 통과 · {{failed}} 실패',
+  'settings.diagnostics.offCount': '꺼짐 {{off}}',
   'settings.gamerCompanion.customGames.title': '사용자 지정 게임',
   'settings.gamerCompanion.customGames.description':
     '게임 감지가 모르는 게임을 알려 주세요. 프로세스 이름이 Mika가 쓰는 제목이 돼요. Steam과 내장 목록보다 먼저 확인해요.',
@@ -3595,6 +3596,7 @@ export const koKR: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '{{label}} 실제 테스트 실행',
   'settings.tabHero.test.passed': '작동 중',
   'settings.tabHero.test.failed': '통과하지 못했어요',
+  'settings.tabHero.test.off': '꺼짐',
   'settings.tabHero.test.latency': '지연 시간',
   'settings.tabHero.test.model': '모델',
   'settings.tabHero.test.dismiss': '결과 닫기',

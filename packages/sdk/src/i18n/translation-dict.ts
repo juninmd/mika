@@ -3314,6 +3314,7 @@ export type TranslationDict = {
   'settings.diagnostics.runAll': string
   'settings.diagnostics.runningAll': string
   'settings.diagnostics.summary': string
+  'settings.diagnostics.offCount': string
   'settings.gamerCompanion.customGames.title': string
   'settings.gamerCompanion.customGames.description': string
   'settings.gamerCompanion.customGames.processLabel': string
@@ -3385,6 +3386,7 @@ export type TranslationDict = {
   'settings.tabHero.test.ariaLabel': string
   'settings.tabHero.test.passed': string
   'settings.tabHero.test.failed': string
+  'settings.tabHero.test.off': string
   'settings.tabHero.test.latency': string
   'settings.tabHero.test.model': string
   'settings.tabHero.test.dismiss': string
