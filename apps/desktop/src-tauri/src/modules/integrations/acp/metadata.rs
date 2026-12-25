@@ -43,6 +43,8 @@ pub struct AcpSessionMetadata {
     pub config_options: Vec<ConfigOption>,
     pub history_summary: AcpHistorySummary,
     pub resumable: bool,
+    /// Tarefa do `delegate_code` em curso: o agente sai quando ela termina.
+    pub background: bool,
 }
 
 impl AcpSessionMetadata {

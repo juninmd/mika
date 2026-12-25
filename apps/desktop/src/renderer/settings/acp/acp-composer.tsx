@@ -85,7 +85,8 @@ function useHint(screen: AcpScreen): string {
   if (!screen.activeSession && screen.busy) return t('settings.acp.create.creating')
   if (!screen.activeSession && !screen.cwd.trim()) return t('settings.acp.composer.needFolder')
   if (status === 'awaiting_permission') return t('settings.acp.composer.permissionHint')
-  if (isWorkingStatus(status)) return t('settings.acp.composer.runningHint')
+  if (screen.canQueue) return t('settings.acp.composer.runningHint')
+  if (isWorkingStatus(status)) return t('settings.acp.composer.delegatedHint')
   return t('settings.acp.composer.hint')
 }
 
@@ -96,9 +97,9 @@ function ClosedNotice({ screen }: { screen: AcpScreen }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-bg-surface px-4 py-3">
       <p className="min-w-0 flex-1 text-caption text-text-muted">
-        {t(screen.isDelegatedActive ? 'settings.acp.composer.delegatedHint' : 'settings.acp.composer.inactiveHint')}
+        {t(screen.neverOpenedActive ? 'settings.acp.composer.delegatedHint' : 'settings.acp.composer.inactiveHint')}
       </p>
-      {active && !screen.isDelegatedActive && (
+      {active && !screen.neverOpenedActive && (
         <button
           type="button"
           className={BTN.primary}

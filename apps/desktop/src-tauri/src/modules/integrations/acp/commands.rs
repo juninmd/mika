@@ -46,7 +46,7 @@ fn ensure_owner(webview: &Webview, command: &str) -> Result<(), String> {
     }
 }
 
-fn load_settings(app: &AppHandle) -> Result<(std::path::PathBuf, Settings), String> {
+pub(crate) fn load_settings(app: &AppHandle) -> Result<(std::path::PathBuf, Settings), String> {
     let dir = crate::state::app_data_dir(app).map_err(|e| e.to_string())?;
     let store = crate::state::config_store(app)?;
     let current = settings::load(&dir, &store);
