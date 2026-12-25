@@ -34,7 +34,7 @@ test('a delegated task shows its conversation and can be picked up again', async
   await settings.screenshot({ path: artifactPath('delegate-code-screen.png') })
 
   await settings.getByRole('button', { name: 'Retomar', exact: true }).click()
-  await settings.getByRole('textbox', { name: 'Prompt' }).fill('Agora rode de novo.')
+  await settings.getByRole('combobox', { name: 'Prompt' }).fill('Agora rode de novo.')
   await settings.keyboard.press('Enter')
   await expect(settings.getByTestId('acp-message-entry')).toHaveCount(2, { timeout: 30_000 })
   await expect(settings.getByTestId('acp-user-entry')).toHaveCount(2)
