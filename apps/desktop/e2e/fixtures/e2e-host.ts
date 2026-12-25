@@ -51,6 +51,9 @@ function shimSource(label: string, token: string, platform: string): string {
       if (cmd === 'mika_invoke' || cmd === 'mika_send') {
         return unwrap(await post('invoke', JSON.stringify({ label, channel: args.channel, payload: args.payload })))
       }
+      if (cmd.startsWith('acp_session_')) {
+        return unwrap(await post('acp-session', JSON.stringify({ cmd, request: args?.request })))
+      }
       if (cmd === 'acp_probe_agent') return unwrap(await post('acp-probe', JSON.stringify(args.request)))
       if (cmd === 'mika_send_pcm') {
         return unwrap(await post('pcm', args, { 'content-type': 'application/octet-stream', 'x-mika-label': label, ...(options?.headers ?? {}) }))

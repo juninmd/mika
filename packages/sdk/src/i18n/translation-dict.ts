@@ -3516,6 +3516,9 @@ export type TranslationDict = {
   'shell.toolLabel.skill': string
   'shell.toolLabel.speak': string
   'shell.toolLabel.delegate': string
+  'shell.toolLabel.delegate_code': string
+  'shell.toolLabel.list_code_agents': string
+  'shell.toolLabel.stop_code_agent': string
   'shell.toolLabel.needs': string
   'shell.toolLabel.habits': string
   'shell.toolLabel.app_update': string

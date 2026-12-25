@@ -1,6 +1,5 @@
 import type { AcpSessionMetadata } from '@mika/sdk/contracts'
 import { useCallback, useEffect, useRef } from 'react'
-import { isDelegatedSession } from '../../src/lib/acp-session-helpers'
 import { rendererLog } from '../../src/lib/renderer-logger'
 import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
@@ -22,7 +21,7 @@ export function useAcpHistory(session: AcpSessionMetadata | null) {
     }
   }, [])
 
-  const pending = session && !isDelegatedSession(session) ? session.id : null
+  const pending = session?.id ?? null
   useEffect(() => {
     if (pending && !loaded.current.has(pending)) void loadHistory(pending)
   }, [pending, loadHistory])

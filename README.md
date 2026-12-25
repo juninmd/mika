@@ -460,6 +460,9 @@ without window focus.
 With Mika's window focused, <kbd>B</kbd> opens the **emote wheel**: aim and click, press <kbd>1</kbd> to <kbd>8</kbd>, or hold
 <kbd>B</kbd> and let go over a slice. <kbd>Q</kbd> and <kbd>E</kbd> switch pages.
 
+While a tool runs, the 3D Mika holds an object that goes with it: a magnifying glass to search the web, a photo album for
+memories, a camera for the screen, an alarm clock for reminders. When she hears music, she takes out a lightstick.
+
 ## ✅ Quality
 
 ```bash
