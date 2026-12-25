@@ -19,12 +19,15 @@
 //! Casamento de host é EXATO, nunca por prefixo ou sufixo: `evil.tauri.localhost` e
 //! `localhost.evil.com` são origens de terceiros e continuam negadas.
 
+#[cfg(any(target_os = "linux", test))]
+use tauri::webview::{PermissionKind, PermissionResponse};
+
 /// Espelha `APP_SCHEMES` em `src/main/security/media-permissions.ts` (sem o `:` final).
-#[cfg(any(target_os = "windows", test))]
+#[cfg(any(target_os = "windows", target_os = "linux", test))]
 const APP_SCHEMES: [&str; 4] = ["app", "mika-desktop", "file", "tauri"];
 
 /// Espelha `APP_HOSTS` do mesmo arquivo. Só vale para `http`/`https`.
-#[cfg(any(target_os = "windows", test))]
+#[cfg(any(target_os = "windows", target_os = "linux", test))]
 const APP_HOSTS: [&str; 2] = ["localhost", "tauri.localhost"];
 
 /// A origem é a da própria aplicação?
@@ -32,7 +35,7 @@ const APP_HOSTS: [&str; 2] = ["localhost", "tauri.localhost"];
 /// Origem ausente/vazia é da própria app: o WebView2 não manda URI para requisição que nasce do
 /// próprio documento carregado por esquema customizado. Mesma decisão do `isAppOrigin` do TS,
 /// que devolve `true` para `undefined`.
-#[cfg(any(target_os = "windows", test))]
+#[cfg(any(target_os = "windows", target_os = "linux", test))]
 pub fn is_app_origin(origin: &str) -> bool {
     if origin.is_empty() {
         return true;
@@ -170,18 +173,52 @@ mod platform {
     }
 }
 
-/// macOS (`WKUIDelegate.decidePolicyForMediaCapturePermission`) e Linux (sinal
-/// `permission-request` do WebKitGTK) precisam da mesma instalação, com as dependências de
-/// plataforma correspondentes. Não foram escritos aqui porque não há como compilar nem executar
-/// nenhum dos dois nesta máquina, e guarda de segurança não verificada é pior que ausência
+/// Linux answer to a webview permission request: microphone and camera for the app's own page, everything
+/// else denied. Same rule as the Windows guard above.
+#[cfg(any(target_os = "linux", test))]
+fn response_for(kind: PermissionKind, origin: &str) -> PermissionResponse {
+    let is_media = matches!(kind, PermissionKind::Microphone | PermissionKind::Camera);
+    if is_media && is_app_origin(origin) { PermissionResponse::Allow } else { PermissionResponse::Deny }
+}
+
+/// WebKitGTK has no prompt of its own: a `permission-request` nobody answers is DENIED. Without this
+/// handler the microphone never opens on Linux. It is an app-wide handler, so windows created later are
+/// covered too.
+#[cfg(target_os = "linux")]
+pub fn guard(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder.on_permission_request(|webview, kind| {
+        // An unreadable URL is not "no origin" (which would ALLOW): deny when we cannot tell who asks.
+        let Ok(url) = webview.url() else { return PermissionResponse::Deny };
+        let response = response_for(kind, url.as_str());
+        if response == PermissionResponse::Deny {
+            log::warn!("permissão {kind:?} negada em \"{}\"", webview.label());
+        }
+        response
+    })
+}
+
+/// Windows installs its guard per window (`install`); macOS has none yet.
+#[cfg(not(target_os = "linux"))]
+pub fn guard(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder
+}
+
+#[cfg(target_os = "linux")]
+mod platform {
+    /// Nothing per window: `guard` answers for every webview of the app.
+    pub fn install(_window: &tauri::WebviewWindow) {}
+}
+
+/// macOS (`WKUIDelegate.decidePolicyForMediaCapturePermission`) precisa da mesma guarda. Não foi escrita
+/// porque não há como executá-la aqui, e guarda de segurança não verificada é pior que ausência
 /// declarada: o log abaixo diz, em toda abertura de janela, que o prompt nativo é quem decide.
-#[cfg(not(target_os = "windows"))]
+#[cfg(not(any(target_os = "windows", target_os = "linux")))]
 mod platform {
     use tauri::WebviewWindow;
 
     pub fn install(window: &WebviewWindow) {
         log::warn!(
-            "permissões de mídia em \"{}\" decididas pelo prompt nativo: guarda por origem só implementada no Windows (ver permissions.rs)",
+            "permissões de mídia em \"{}\" decididas pelo prompt nativo: guarda por origem ausente neste SO (ver permissions.rs)",
             window.label()
         );
     }
@@ -220,6 +257,17 @@ mod tests {
             "nao-e-url",
         ] {
             assert!(!is_app_origin(origin), "deveria negar {origin}");
+        }
+    }
+
+    #[test]
+    fn linux_opens_the_microphone_for_the_app_page_only() {
+        assert_eq!(response_for(PermissionKind::Microphone, "tauri://localhost/index.html"), PermissionResponse::Allow);
+        assert_eq!(response_for(PermissionKind::Camera, "http://localhost:5273/"), PermissionResponse::Allow);
+        assert_eq!(response_for(PermissionKind::Microphone, "https://evil.com/"), PermissionResponse::Deny);
+        // Nothing in the product asks for these: same denial Windows gives.
+        for kind in [PermissionKind::Geolocation, PermissionKind::Notifications, PermissionKind::DisplayCapture] {
+            assert_eq!(response_for(kind, "tauri://localhost/"), PermissionResponse::Deny);
         }
     }
 

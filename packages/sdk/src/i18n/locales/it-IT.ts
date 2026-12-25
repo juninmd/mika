@@ -4385,6 +4385,12 @@ export const itIT: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} passaggi',
   'settings.acp.timeline.steps.one': '{{count}} passaggio',
   'settings.acp.timeline.working': 'Al lavoro da {{time}}',
+  'settings.acp.composer.attachImage': 'Allega immagini',
+  'settings.acp.composer.attachedImages': 'Immagini allegate',
+  'settings.acp.composer.imageAlt': 'Immagine {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Immagini non allegate: {{count}}. Inviane fino a 5 per richiesta, in PNG, JPEG, WebP o GIF, fino a 5 MB ciascuna.',
+  'settings.acp.composer.removeImage': 'Rimuovi immagine {{number}}',
   'settings.acp.composer.hint': 'Invio invia · Maiusc+Invio nuova riga',
   'settings.acp.composer.inactiveHint': 'Riprendi la sessione per inviare richieste.',
   'settings.acp.composer.label': 'Richiesta',
@@ -4493,7 +4499,8 @@ export const itIT: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Test…',
   'settings.integrations.agents.probe.yes': 'Sì',
   'settings.integrations.agents.timeout': 'Timeout (secondi)',
-  'settings.integrations.agents.timeoutHint': "Tempo massimo per un'attività o richiesta; predefinito 180 secondi.",
+  'settings.integrations.agents.timeoutHint':
+    'Tempo massimo di un’attività o richiesta. Vuoto: 180 secondi per le attività delegate da Mika e 24 ore per le richieste fatte nella scheda degli agenti.',
   'settings.integrations.agents.detect.again': 'Rileva di nuovo',
   'settings.integrations.agents.detect.found': 'Trovati su questo PC: {{names}}',
   'settings.integrations.agents.detect.none':

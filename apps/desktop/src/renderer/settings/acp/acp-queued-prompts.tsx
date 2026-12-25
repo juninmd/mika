@@ -1,4 +1,4 @@
-import { Clock, Pencil, X } from 'lucide-react'
+import { Clock, ImageIcon, Pencil, X } from 'lucide-react'
 import { useI18n } from '../../src/hooks/useI18n'
 import { withPositionalKeys } from '../../src/lib/positional-keys'
 import { ICON_BUTTON } from './acp-styles'
@@ -9,13 +9,23 @@ export function AcpQueuedPrompts({ screen }: { screen: AcpScreen }) {
   if (screen.queued.length === 0) return null
   return (
     <ul aria-label={t('settings.acp.composer.queue')} className="mb-2 max-h-40 space-y-1 overflow-y-auto">
-      {withPositionalKeys(screen.queued, (text) => text).map(({ key, item: text }, index) => (
+      {withPositionalKeys(screen.queued, (request) => request.text).map(({ key, item: { text, images } }, index) => (
         <li
           key={key}
           className="flex items-center gap-2 rounded-xl border border-border-subtle bg-bg-surface py-1 pl-3 pr-1 text-caption"
         >
           <Clock size={13} className="shrink-0 text-text-subtle" aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate text-text-muted">{text}</span>
+          {images.length > 0 && (
+            <span
+              role="img"
+              aria-label={`${t('settings.acp.composer.attachedImages')}: ${images.length}`}
+              className="flex shrink-0 items-center gap-1 text-text-subtle"
+            >
+              <ImageIcon size={13} aria-hidden="true" />
+              {images.length}
+            </span>
+          )}
           <button
             type="button"
             className={ICON_BUTTON}
