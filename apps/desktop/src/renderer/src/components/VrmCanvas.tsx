@@ -80,7 +80,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   const onBatteryRef = useRef(false)
   const syncQualityRef = useRef<(() => void) | null>(null)
   const deskOn = useConfigFlag('character.codingDesk', true)
-  const deskState = useAcpStore((state) => (deskOn ? acpDeskState(state.sessions) : 'off'))
+  const deskState = useAcpStore((state) => (deskOn ? acpDeskState(state.sessions, state.timelines) : 'off'))
   const deskStateRef = useRef(deskState)
   deskStateRef.current = deskState
   useEffect(() => {
