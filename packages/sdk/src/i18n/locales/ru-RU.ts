@@ -1645,6 +1645,7 @@ export const ruRU: TranslationDict = {
     'Безвозвратно удаляет историю разговоров, эпизодическую память, профиль, каталог контактов и социальную память, снимки экрана, локальную телеметрию, напоминания, состояние настроения/целей и игровые сессии. Это нельзя отменить.',
   'settings.privacy.panel.clearConfirmLabel': 'Подтвердить стирание',
   'settings.privacy.panel.clearCancelLabel': 'Отмена',
+  'settings.privacy.panel.clearWaiting': 'Подтверди запрос в окне Мики.',
   'settings.privacy.panel.clearSuccess': 'Локальные данные стёрты.',
   'settings.privacy.panel.clearError': 'Не удалось стереть локальные данные.',
   'settings.privacy.panel.memoryTitle': 'Что помнит Mika',

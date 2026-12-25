@@ -1613,6 +1613,7 @@ export const enUS: TranslationDict = {
     'Permanently deletes your conversation history, episodic memory, profile, contact catalog and social memory, screen captures, local telemetry, reminders, mood/goals state and game sessions. This cannot be undone.',
   'settings.privacy.panel.clearConfirmLabel': 'Confirm erase',
   'settings.privacy.panel.clearCancelLabel': 'Cancel',
+  'settings.privacy.panel.clearWaiting': 'Confirm the request in Mika’s window.',
   'settings.privacy.panel.clearSuccess': 'Local data erased.',
   'settings.privacy.panel.clearError': 'Failed to erase local data.',
   'settings.privacy.panel.memoryTitle': 'What Mika remembers',

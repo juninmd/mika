@@ -1646,6 +1646,7 @@ export const esES: TranslationDict = {
     'Elimina permanentemente el historial de conversaciones, la memoria episódica, tu perfil, el catálogo de contactos y la memoria social, las capturas de pantalla, la telemetría local, los recordatorios, el estado de objetivos/ánimo y las sesiones de juego. Esto no se puede deshacer.',
   'settings.privacy.panel.clearConfirmLabel': 'Confirmar borrado',
   'settings.privacy.panel.clearCancelLabel': 'Cancelar',
+  'settings.privacy.panel.clearWaiting': 'Confirma la solicitud en la ventana de Mika.',
   'settings.privacy.panel.clearSuccess': 'Datos locales borrados.',
   'settings.privacy.panel.clearError': 'Error al borrar los datos locales.',
   'settings.privacy.panel.memoryTitle': 'Lo que Mika recuerda',

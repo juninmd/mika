@@ -1655,6 +1655,7 @@ export const deDE: TranslationDict = {
     'Löscht dauerhaft deinen Gesprächsverlauf, das episodische Gedächtnis, das Profil, den Kontaktkatalog und das soziale Gedächtnis, Bildschirmaufnahmen, lokale Telemetrie, Erinnerungen, den Stimmungs-/Zielzustand und Spielsitzungen. Das kann nicht rückgängig gemacht werden.',
   'settings.privacy.panel.clearConfirmLabel': 'Löschen bestätigen',
   'settings.privacy.panel.clearCancelLabel': 'Abbrechen',
+  'settings.privacy.panel.clearWaiting': 'Bestätige die Anfrage in Mikas Fenster.',
   'settings.privacy.panel.clearSuccess': 'Lokale Daten gelöscht.',
   'settings.privacy.panel.clearError': 'Lokale Daten konnten nicht gelöscht werden.',
   'settings.privacy.panel.memoryTitle': 'Woran sich Mika erinnert',

@@ -1524,6 +1524,7 @@ export const zhCN: TranslationDict = {
     '永久删除对话历史、情景记忆、你的个人资料、联系人目录和社交记忆、屏幕截图、本地遥测数据、提醒、心情/目标状态以及游戏会话。此操作无法撤销。',
   'settings.privacy.panel.clearConfirmLabel': '确认清除',
   'settings.privacy.panel.clearCancelLabel': '取消',
+  'settings.privacy.panel.clearWaiting': '请在 Mika 的窗口中确认该请求。',
   'settings.privacy.panel.clearSuccess': '本地数据已清除。',
   'settings.privacy.panel.clearError': '清除本地数据失败。',
   'settings.privacy.panel.memoryTitle': '米卡记得的事',

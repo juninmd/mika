@@ -1639,6 +1639,7 @@ export const itIT: TranslationDict = {
     'Elimina definitivamente la cronologia delle conversazioni, la memoria episodica, il tuo profilo, il catalogo dei contatti e la memoria sociale, le acquisizioni schermo, la telemetria locale, i promemoria, lo stato di umore/obiettivi e le sessioni di gioco. Azione irreversibile.',
   'settings.privacy.panel.clearConfirmLabel': 'Conferma cancellazione',
   'settings.privacy.panel.clearCancelLabel': 'Annulla',
+  'settings.privacy.panel.clearWaiting': 'Conferma la richiesta nella finestra di Mika.',
   'settings.privacy.panel.clearSuccess': 'Dati locali cancellati.',
   'settings.privacy.panel.clearError': 'Impossibile cancellare i dati locali.',
   'settings.privacy.panel.memoryTitle': 'Cosa ricorda Mika',

@@ -78,6 +78,11 @@ export function PrivacyDataActionsCard() {
           <div className="min-w-[12rem] flex-1">
             <p className="text-[13px] font-semibold text-text-main">{t('settings.privacy.panel.clearButton')}</p>
             <p className="mt-1 text-xs text-text-muted">{t('settings.privacy.panel.clearDescription')}</p>
+            {clearing && (
+              <p role="status" className="mt-2 text-xs font-semibold text-accent">
+                {t('settings.privacy.panel.clearWaiting')}
+              </p>
+            )}
           </div>
           <ConfirmButton
             icon={Trash2}

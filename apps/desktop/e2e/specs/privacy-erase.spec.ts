@@ -3,7 +3,7 @@ import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { openSettings, openTab, save } from '../fixtures/settings-tab'
 import { expect, test } from '../fixtures/tauri-app'
 
-// The screen promises that mood and local telemetry go too: the affinity used to survive the erase.
+// The policy refused this button (Settings could not run `clear_history`), so it erased nothing.
 test('apagar todos os dados também zera a afinidade', async ({ app }) => {
   const { page, settings } = await openSettings(app, (main) => save(main, 'character.affinityScore', 80))
   const affinity = () =>
@@ -20,6 +20,11 @@ test('apagar todos os dados também zera a afinidade', async ({ app }) => {
 
   await settings.getByRole('button', { name: 'Apagar todos os dados locais' }).click()
   await settings.getByRole('button', { name: /^Confirmar apagamento/ }).click()
+  await expect(settings.getByText('Confirme o pedido na janela da Mika.')).toBeVisible()
+  await settings.screenshot({ path: artifactPath('privacy-erase-waiting.png') })
+  await page.screenshot({ path: artifactPath('privacy-erase-approval.png') })
+  expect(await affinity(), 'nada some antes da aprovação').toBe(80)
+  await page.getByRole('button', { name: 'Permitir', exact: true }).click()
   await expect.poll(affinity, { timeout: 30_000 }).toBe(0)
   writeArtifact('privacy-erase', { affinityAfter: await affinity() })
 })

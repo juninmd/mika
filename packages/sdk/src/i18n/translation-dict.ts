@@ -1491,6 +1491,7 @@ export type TranslationDict = {
   'settings.privacy.panel.clearDescription': string
   'settings.privacy.panel.clearConfirmLabel': string
   'settings.privacy.panel.clearCancelLabel': string
+  'settings.privacy.panel.clearWaiting': string
   'settings.privacy.panel.clearSuccess': string
   'settings.privacy.panel.clearError': string
   'settings.privacy.panel.memoryTitle': string

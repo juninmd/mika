@@ -1587,6 +1587,7 @@ export const jaJP: TranslationDict = {
     '会話履歴、エピソード記憶、プロフィール、連絡先カタログとソーシャルメモリ、スクリーンキャプチャ、ローカルテレメトリ、リマインダー、気分/目標の状態、ゲームセッションを完全に削除します。元に戻せません。',
   'settings.privacy.panel.clearConfirmLabel': '消去を確認',
   'settings.privacy.panel.clearCancelLabel': 'キャンセル',
+  'settings.privacy.panel.clearWaiting': 'ミカのウィンドウでリクエストを承認してください。',
   'settings.privacy.panel.clearSuccess': 'ローカルデータを消去しました。',
   'settings.privacy.panel.clearError': 'ローカルデータの消去に失敗しました。',
   'settings.privacy.panel.memoryTitle': 'Mikaが覚えていること',
