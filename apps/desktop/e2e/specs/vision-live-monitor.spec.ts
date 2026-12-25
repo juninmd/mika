@@ -11,7 +11,10 @@ import { callE2eHook, expect, test } from '../fixtures/tauri-app'
 // button really captures the screen and sends the image to the model.
 type Runtime = { saveSetting(path: string, value: unknown): Promise<unknown> }
 
-const ANALYSIS = 'Monitor E2E: o usuário está editando código no VS Code.'
+// Longer than the 220 characters the monitor used to cut at: the end must reach the user too.
+const ANALYSIS =
+  'Monitor E2E: o usuário está editando código no VS Code, com o arquivo vision-live-monitor.tsx aberto à esquerda e o terminal embaixo. ' +
+  'A suíte de testes acabou de rodar e quatro testes passaram. No canto direito há um erro de tipo destacado na linha 42.'
 const SIGNAL = { isLikelyGame: false, game: '', gameMoment: null, tense: false, isFunny: false, people: [], platformContext: '', memeContext: '', newFacts: [] }
 
 const save = (page: Page, path: string, value: unknown) =>
@@ -60,7 +63,9 @@ test('the settings live monitor shows what the watcher observed, stays visible c
   expect(visionRequests().length, 'the refresh sends a real capture to the vision model').toBeGreaterThan(before)
 
   await monitor.getByRole('button', { name: 'Expandir Monitor ao Vivo' }).click()
+  await monitor.getByRole('button', { name: 'Ver tudo' }).click()
   await expect(monitor.getByText(ANALYSIS)).toBeVisible()
+  await expect(monitor.getByText('mika — Visual Studio Code')).toBeVisible()
   await monitor.scrollIntoViewIfNeeded()
   await settings.waitForTimeout(500)
   await settings.screenshot({ path: artifactPath('vision-live-monitor-refreshed.png') })

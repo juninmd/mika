@@ -1,6 +1,6 @@
 //! Decision provider `openrouter`: a small cloud vision model answers the same four questions as
 //! the Ollama provider (JSON in the reply text), mapped back to the `/v1/systemone` shape.
-//! The frame leaves the machine, so `build_remote_model` applies the offline-mode gate and the
+//! The frame leaves the machine, so `build_remote_vision_model` applies the offline-mode gate and the
 //! API key is the one from the LLM tab.
 
 use rig_core::completion::{CompletionRequest, Message};
@@ -44,8 +44,9 @@ pub(super) async fn ask(store: &ConfigStore, images: &[String]) -> Result<Value,
     let model_name = chosen_model(store).ok_or("nenhum modelo de decisão escolhido")?;
     let mut config = llm_provider::resolve_remote_config(store, "openrouter");
     config.model = model_name.clone();
-    let model = llm_provider::build_remote_model(store, "openrouter", &config)?;
+    let model = llm_provider::build_remote_vision_model(store, "openrouter", &config)?;
     let profile = model_profile::resolve(store, "openrouter", &model_name).await;
+    super::super::llm_client::ensure_reads_images(&model_name, &profile).map_err(|err| err.to_string())?;
     let request = CompletionRequest::new(user_message(images))
         .max_tokens(MAX_OUTPUT_TOKENS)
         .additional_params(super::super::llm_client::remote_vision_params("openrouter", &model_name, None, &profile));

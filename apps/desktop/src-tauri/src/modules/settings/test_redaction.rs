@@ -22,7 +22,7 @@ use crate::config::store::ConfigStore;
 const OLLAMA_API_KEY_PATH: &str = "apiKeys.ollamaApiKey";
 
 /// Limpa a mensagem de erro antes de ela virar texto de tela.
-pub(super) fn mask_secret(message: String, store: &ConfigStore) -> String {
+pub(crate) fn mask_secret(message: String, store: &ConfigStore) -> String {
     let key = store.get(OLLAMA_API_KEY_PATH).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
     let message = if key.is_empty() { message } else { message.replace(&key, "[REDACTED]") };
     strip_url_queries(&message)

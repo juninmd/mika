@@ -3,36 +3,12 @@ import { AudioLines, Mic, MicOff, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { useAudioDevices } from '../../hooks/useAudioDevices'
 import { type Translate, useI18n } from '../../hooks/useI18n'
+import { rendererLog } from '../../lib/renderer-logger'
+import { playTestTone } from '../../lib/test-tone'
 import { DeviceSelect, MicLevelBars } from './AudioDeviceControls'
 import { GlassCard, GlassSection, PageHero, SectionHeader, StatusPill } from './ds'
 
 type Props = { onSave: (path: string, value: unknown) => Promise<void> }
-
-function playTestTone(sinkId?: string): void {
-  try {
-    const ctx = new AudioContext()
-    if (sinkId && sinkId !== 'default' && 'setSinkId' in ctx) {
-      void (ctx as unknown as { setSinkId: (id: string) => Promise<void> }).setSinkId(sinkId).catch(() => {})
-    }
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    const now = ctx.currentTime
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(520, now)
-    osc.frequency.exponentialRampToValueAtTime(880, now + 0.22)
-    gain.gain.setValueAtTime(0.001, now)
-    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.04)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3)
-    osc.connect(gain).connect(ctx.destination)
-    osc.start(now)
-    osc.stop(now + 0.35)
-    setTimeout(() => {
-      void ctx.close().catch(() => {})
-    }, 450)
-  } catch {
-    // AudioContext unavailable in test or restricted environment
-  }
-}
 
 type MicState = ReturnType<typeof useAudioDevices>['permissionState']
 
@@ -48,11 +24,19 @@ export function AudioDevicesPanel({ onSave }: Props) {
   const { t } = useI18n()
   const audio = useAudioDevices(onSave)
   const [isPlayingTest, setIsPlayingTest] = useState(false)
+  const [testFailed, setTestFailed] = useState(false)
 
-  const handleTestTone = () => {
+  const handleTestTone = async () => {
     setIsPlayingTest(true)
-    playTestTone(audio.selectedOutputId)
-    setTimeout(() => setIsPlayingTest(false), 450)
+    setTestFailed(false)
+    try {
+      await playTestTone(audio.selectedOutputId)
+    } catch (error) {
+      rendererLog.warn('[AudioDevices] test tone failed:', error)
+      setTestFailed(true)
+    } finally {
+      setIsPlayingTest(false)
+    }
   }
 
   const permission = PERMISSION_PILL[audio.permissionState]
@@ -132,7 +116,7 @@ export function AudioDevicesPanel({ onSave }: Props) {
               <div className="mt-3 flex justify-end">
                 <button
                   type="button"
-                  onClick={handleTestTone}
+                  onClick={() => void handleTestTone()}
                   disabled={isPlayingTest}
                   aria-label={t('settings.audioDevices.testOutputAriaLabel')}
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-caption font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
@@ -147,6 +131,11 @@ export function AudioDevicesPanel({ onSave }: Props) {
                   </span>
                 </button>
               </div>
+              {testFailed && (
+                <p role="alert" className="mt-2 text-caption text-danger">
+                  {t('settings.audioPreview.failed')}
+                </p>
+              )}
             </GlassCard>
           </div>
 
