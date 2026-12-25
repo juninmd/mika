@@ -98,7 +98,7 @@ async fn announce(store: Arc<ConfigStore>, results: Vec<Value>) {
     let locale = crate::config::locale::app_locale(&store);
     let listed = serde_json::to_string_pretty(&results).unwrap_or_default();
     let prompt = prompts::render(prompts::DELEGATE_DONE, &[("results", &listed), ("locale", &locale)]);
-    if !crate::modules::chat::proactive::send_reminder_until_heard(app, &store, &prompt).await {
+    if !crate::modules::chat::proactive::send_reminder_until_heard(app, &store, &prompt, &|| false).await {
         log::warn!("delegate: background result was ready but could not be announced");
     }
 }

@@ -12,11 +12,11 @@ type ShellWindow = {
 const FAKE_AGENT = join(__dirname, 'fake-acp-agent.mjs')
 
 /** Registers the fake ACP agent and starts recording its statuses; returns the project folder. */
-export async function setUpCodeAgent(page: Page, stepMs: number): Promise<string> {
+export async function setUpCodeAgent(page: Page, stepMs: number, ...flags: string[]): Promise<string> {
   const cwd = join(test.info().outputDir, 'projeto')
   mkdirSync(cwd, { recursive: true })
   await page.evaluate(
-    async ({ script, step }) => {
+    async ({ script, args }) => {
       const shell = window as unknown as ShellWindow
       shell.acpStatuses = []
       shell.electronAPI.runtime.onAcpSessionUpdate((update) => {
@@ -25,10 +25,10 @@ export async function setUpCodeAgent(page: Page, stepMs: number): Promise<string
       await shell.electronAPI.runtime.saveSetting('voice.sttEnabled', false)
       await shell.electronAPI.runtime.integrations({
         action: 'save-agents',
-        agents: [{ id: 'fake', name: 'Fake ACP', command: 'node', args: [script, String(step)] }],
+        agents: [{ id: 'fake', name: 'Fake ACP', command: 'node', args: [script, ...args] }],
       })
     },
-    { script: FAKE_AGENT, step: stepMs },
+    { script: FAKE_AGENT, args: [String(stepMs), ...flags] },
   )
   return cwd
 }

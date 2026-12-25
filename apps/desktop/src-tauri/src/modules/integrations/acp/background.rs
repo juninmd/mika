@@ -11,7 +11,7 @@ use super::cancel::CancelFlag;
 use super::emit::now_ms;
 use super::manager::{apply_caps_to_metadata, AcpState, OPEN_ELSEWHERE};
 use super::metadata::AcpSessionMetadata;
-use super::progress::{track_updates, TaskProgress, TrackedPermission};
+use super::progress::{track_updates, OnWaiting, TaskProgress, TrackedPermission};
 use super::task::{run_task, OpenedSession, TaskOutcome, TaskPlan};
 
 const MAX_FINISHED: usize = 3;
@@ -189,8 +189,9 @@ impl BackgroundTasks {
 }
 
 /// Solta a tarefa e devolve o id dela na hora. `on_done` recebe o desfecho e a sessão como ficou;
-/// `status` "cancelled" é o usuário que parou.
-pub fn spawn_task<F, Fut>(state: &AcpState, plan: TaskPlan, on_done: F) -> Result<String, String>
+/// `status` "cancelled" é o usuário que parou. `on_waiting` é chamado quando um pedido de permissão
+/// fica sem resposta.
+pub fn spawn_task<F, Fut>(state: &AcpState, plan: TaskPlan, on_waiting: OnWaiting, on_done: F) -> Result<String, String>
 where
     F: FnOnce(TaskPlan, Result<TaskOutcome, String>, AcpSessionMetadata) -> Fut + Send + 'static,
     Fut: Future<Output = ()> + Send,
@@ -204,7 +205,7 @@ where
     let id = ticket.id.clone();
     let tasks = state.background().clone();
     let events = track_updates(state.events(), tasks.clone(), id.clone());
-    let permission = Arc::new(TrackedPermission { inner: state.permission_handler(), tasks });
+    let permission = Arc::new(TrackedPermission { inner: state.permission_handler(), tasks, on_waiting });
     if let Some(meta) = state.background().meta(&id) {
         state.record_prompt(&meta, &plan.task);
     }

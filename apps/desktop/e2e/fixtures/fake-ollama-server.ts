@@ -198,6 +198,12 @@ function codeAgentReplyFor(all: string): string | null {
   return report ? `Voltei com notícia do código! ${report.includes('Corrigi o teste') ? 'O teste foi corrigido.' : 'Não deu certo.'}` : null
 }
 
+/** The coding agent has been waiting for the user (`code-agent-waiting.md`): the reply repeats what it wants. */
+function agentWaitingReplyFor(all: string): string | null {
+  const request = all.match(/<permission_request>([\s\S]*?)<\/permission_request>/)?.[1]
+  return request ? `Ei, o agente parou! ${request.includes('pnpm test') ? 'Ele quer rodar os testes' : 'Ele quer fazer algo'}, responde lá na tela.` : null
+}
+
 /** "How is it going?": the reply repeats the step that `list_code_agents` reported. */
 function progressReplyFor(body: Record<string, unknown>): string | null {
   const last = Array.isArray(body.messages) ? body.messages.at(-1) : undefined
@@ -583,7 +589,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? progressReplyFor(body) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(
