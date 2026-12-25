@@ -4088,6 +4088,12 @@ export const zhCN: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '跳到最新',
   'settings.acp.timeline.steps': '{{count}} 个步骤',
   'settings.acp.timeline.working': '已工作 {{time}}',
+  'settings.acp.composer.attachImage': '添加图片',
+  'settings.acp.composer.attachedImages': '已添加的图片',
+  'settings.acp.composer.imageAlt': '图片 {{number}}',
+  'settings.acp.composer.imagesRefused':
+    '未添加的图片：{{count}}。每次请求最多 5 张，支持 PNG、JPEG、WebP 或 GIF，每张不超过 5 MB。',
+  'settings.acp.composer.removeImage': '移除图片 {{number}}',
   'settings.acp.composer.hint': 'Enter 发送 · Shift+Enter 换行',
   'settings.acp.composer.inactiveHint': '恢复会话后再发送提示。',
   'settings.acp.composer.label': '提示',
@@ -4197,7 +4203,8 @@ export const zhCN: TranslationDict = {
   'settings.integrations.agents.probe.testing': '测试中…',
   'settings.integrations.agents.probe.yes': '是',
   'settings.integrations.agents.timeout': '超时（秒）',
-  'settings.integrations.agents.timeoutHint': '任务或提示的最长时间；默认 180 秒。',
+  'settings.integrations.agents.timeoutHint':
+    '任务或请求的最长时间。留空时，Mika 委派的任务为 180 秒，在代理标签页发出的请求为 24 小时。',
   'settings.integrations.agents.detect.again': '重新检测',
   'settings.integrations.agents.detect.found': '在这台电脑上找到：{{names}}',
   'settings.integrations.agents.detect.none':

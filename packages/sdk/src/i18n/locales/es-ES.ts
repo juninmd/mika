@@ -4393,6 +4393,12 @@ export const esES: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} pasos',
   'settings.acp.timeline.steps.one': '{{count}} paso',
   'settings.acp.timeline.working': 'Trabajando desde hace {{time}}',
+  'settings.acp.composer.attachImage': 'Adjuntar imágenes',
+  'settings.acp.composer.attachedImages': 'Imágenes adjuntas',
+  'settings.acp.composer.imageAlt': 'Imagen {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Imágenes no adjuntadas: {{count}}. Envía hasta 5 por solicitud, en PNG, JPEG, WebP o GIF, de hasta 5 MB cada una.',
+  'settings.acp.composer.removeImage': 'Quitar imagen {{number}}',
   'settings.acp.composer.hint': 'Intro envía · Shift+Intro nueva línea',
   'settings.acp.composer.inactiveHint': 'Reanuda la sesión para enviar indicaciones.',
   'settings.acp.composer.label': 'Indicación',
@@ -4506,7 +4512,8 @@ export const esES: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Probando…',
   'settings.integrations.agents.probe.yes': 'Sí',
   'settings.integrations.agents.timeout': 'Tiempo límite (segundos)',
-  'settings.integrations.agents.timeoutHint': 'Tiempo máximo para una tarea o indicación; por defecto 180 segundos.',
+  'settings.integrations.agents.timeoutHint':
+    'Tiempo máximo de una tarea o petición. Vacío: 180 segundos en las tareas que Mika delega y 24 horas en las peticiones hechas en la pestaña de agentes.',
   'settings.integrations.agents.detect.again': 'Detectar de nuevo',
   'settings.integrations.agents.detect.found': 'Encontrados en este PC: {{names}}',
   'settings.integrations.agents.detect.none':

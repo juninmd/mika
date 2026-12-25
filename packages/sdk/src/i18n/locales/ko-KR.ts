@@ -4248,6 +4248,12 @@ export const koKR: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '맨 아래로 이동',
   'settings.acp.timeline.steps': '{{count}}단계',
   'settings.acp.timeline.working': '{{time}}째 작업 중',
+  'settings.acp.composer.attachImage': '이미지 첨부',
+  'settings.acp.composer.attachedImages': '첨부한 이미지',
+  'settings.acp.composer.imageAlt': '이미지 {{number}}',
+  'settings.acp.composer.imagesRefused':
+    '첨부하지 못한 이미지: {{count}}. 요청당 최대 5장, PNG, JPEG, WebP 또는 GIF, 장당 5MB까지 보낼 수 있습니다.',
+  'settings.acp.composer.removeImage': '이미지 {{number}} 제거',
   'settings.acp.composer.hint': 'Enter 전송 · Shift+Enter 줄바꿈',
   'settings.acp.composer.inactiveHint': '세션을 재개하면 프롬프트를 보낼 수 있습니다.',
   'settings.acp.composer.label': '프롬프트',
@@ -4360,7 +4366,8 @@ export const koKR: TranslationDict = {
   'settings.integrations.agents.probe.testing': '테스트 중…',
   'settings.integrations.agents.probe.yes': '예',
   'settings.integrations.agents.timeout': '시간제한(초)',
-  'settings.integrations.agents.timeoutHint': '작업 또는 프롬프트의 최대 시간. 기본값은 180초입니다.',
+  'settings.integrations.agents.timeoutHint':
+    '작업 또는 요청의 최대 시간. 비워 두면 Mika가 위임한 작업은 180초, 에이전트 탭의 요청은 24시간입니다.',
   'settings.integrations.agents.detect.again': '다시 감지',
   'settings.integrations.agents.detect.found': '이 PC에서 찾음: {{names}}',
   'settings.integrations.agents.detect.none':

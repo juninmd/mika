@@ -4430,6 +4430,12 @@ export const deDE: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} Schritte',
   'settings.acp.timeline.steps.one': '{{count}} Schritt',
   'settings.acp.timeline.working': 'Arbeitet seit {{time}}',
+  'settings.acp.composer.attachImage': 'Bilder anhängen',
+  'settings.acp.composer.attachedImages': 'Angehängte Bilder',
+  'settings.acp.composer.imageAlt': 'Bild {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Nicht angehängte Bilder: {{count}}. Pro Anfrage bis zu 5 Bilder als PNG, JPEG, WebP oder GIF mit je bis zu 5 MB.',
+  'settings.acp.composer.removeImage': 'Bild {{number}} entfernen',
   'settings.acp.composer.hint': 'Enter sendet · Umschalt+Enter neue Zeile',
   'settings.acp.composer.inactiveHint': 'Setzen Sie die Sitzung fort, um Eingaben zu senden.',
   'settings.acp.composer.label': 'Eingabe',
@@ -4546,7 +4552,8 @@ export const deDE: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Teste…',
   'settings.integrations.agents.probe.yes': 'Ja',
   'settings.integrations.agents.timeout': 'Zeitlimit (Sekunden)',
-  'settings.integrations.agents.timeoutHint': 'Maximale Zeit für Aufgabe oder Eingabe; Standard sind 180 Sekunden.',
+  'settings.integrations.agents.timeoutHint':
+    'Maximale Zeit für Aufgabe oder Anfrage. Leer: 180 Sekunden für von Mika delegierte Aufgaben und 24 Stunden für Anfragen im Agenten-Tab.',
   'settings.integrations.agents.detect.again': 'Erneut suchen',
   'settings.integrations.agents.detect.found': 'Auf diesem PC gefunden: {{names}}',
   'settings.integrations.agents.detect.none':

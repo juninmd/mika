@@ -4335,6 +4335,12 @@ export const enUS: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} steps',
   'settings.acp.timeline.steps.one': '{{count}} step',
   'settings.acp.timeline.working': 'Working for {{time}}',
+  'settings.acp.composer.attachImage': 'Attach images',
+  'settings.acp.composer.attachedImages': 'Attached images',
+  'settings.acp.composer.imageAlt': 'Image {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Images not attached: {{count}}. Send up to 5 per request, as PNG, JPEG, WebP or GIF, up to 5 MB each.',
+  'settings.acp.composer.removeImage': 'Remove image {{number}}',
   'settings.acp.composer.hint': 'Enter sends · Shift+Enter new line',
   'settings.acp.composer.inactiveHint': 'Resume the session to send prompts.',
   'settings.acp.composer.label': 'Prompt',
@@ -4448,7 +4454,8 @@ export const enUS: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Testing…',
   'settings.integrations.agents.probe.yes': 'Yes',
   'settings.integrations.agents.timeout': 'Timeout (seconds)',
-  'settings.integrations.agents.timeoutHint': 'Maximum time for a task or prompt; default is 180 seconds.',
+  'settings.integrations.agents.timeoutHint':
+    'Maximum time for a task or request. Empty: 180 seconds for tasks Mika delegates and 24 hours for requests made in Code agents.',
   'settings.integrations.agents.detect.again': 'Detect again',
   'settings.integrations.agents.detect.found': 'Found on this PC: {{names}}',
   'settings.integrations.agents.detect.none':

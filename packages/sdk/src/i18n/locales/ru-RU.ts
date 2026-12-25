@@ -4407,6 +4407,12 @@ export const ruRU: TranslationDict = {
   'settings.acp.timeline.steps.few': '{{count}} шага',
   'settings.acp.timeline.steps.many': '{{count}} шагов',
   'settings.acp.timeline.working': 'В работе {{time}}',
+  'settings.acp.composer.attachImage': 'Прикрепить изображения',
+  'settings.acp.composer.attachedImages': 'Прикреплённые изображения',
+  'settings.acp.composer.imageAlt': 'Изображение {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Не прикреплено изображений: {{count}}. До 5 на запрос, в PNG, JPEG, WebP или GIF, до 5 МБ каждое.',
+  'settings.acp.composer.removeImage': 'Удалить изображение {{number}}',
   'settings.acp.composer.hint': 'Enter — отправить · Shift+Enter — новая строка',
   'settings.acp.composer.inactiveHint': 'Возобновите сеанс, чтобы отправить запрос.',
   'settings.acp.composer.label': 'Запрос',
@@ -4520,7 +4526,8 @@ export const ruRU: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Проверка…',
   'settings.integrations.agents.probe.yes': 'Да',
   'settings.integrations.agents.timeout': 'Тайм-аут (секунды)',
-  'settings.integrations.agents.timeoutHint': 'Максимальное время задачи или запроса; по умолчанию 180 секунд.',
+  'settings.integrations.agents.timeoutHint':
+    'Максимальное время задачи или запроса. Пусто: 180 секунд для задач, которые делегирует Mika, и 24 часа для запросов на вкладке агентов.',
   'settings.integrations.agents.detect.again': 'Найти снова',
   'settings.integrations.agents.detect.found': 'Найдены на этом ПК: {{names}}',
   'settings.integrations.agents.detect.none':
