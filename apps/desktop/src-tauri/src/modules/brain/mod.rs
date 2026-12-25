@@ -81,7 +81,7 @@ mod plugin_test;
 mod response_json;
 mod settings;
 pub mod thought;
-mod tools;
+pub(crate) mod tools;
 pub mod turn;
 
 use std::path::PathBuf;

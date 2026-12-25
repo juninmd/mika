@@ -4,6 +4,8 @@ import { type KeyboardEvent, useId } from 'react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
 import { useI18n } from '../../src/hooks/useI18n'
 import { configState, presetState } from './acp-config-options'
+import { AttachedImages, AttachImageButton, pasteImages } from './acp-prompt-images'
+import { AcpQueuedPrompts } from './acp-queued-prompts'
 import { ROUND_SEND, ROUND_STOP } from './acp-styles'
 import { isWorkingStatus } from './acp-view'
 import type { AcpScreen } from './use-acp-screen'
@@ -46,32 +48,28 @@ function ConfigSelects({ screen }: { screen: AcpScreen }) {
   )
 }
 
-function SendOrStop({ screen, canSend }: { screen: AcpScreen; canSend: boolean }) {
+function StopButton({ screen }: { screen: AcpScreen }) {
   const { t } = useI18n()
-  const status = screen.activeSession?.status
-  if (screen.canCancelActive) {
-    return (
-      <button
-        type="button"
-        data-testid="acp-cancel-session"
-        className={ROUND_STOP}
-        disabled={screen.busy || status === 'cancelling'}
-        title={t('settings.acp.header.cancel')}
-        aria-label={t('settings.acp.header.cancel')}
-        onClick={() => void screen.cancelSession()}
-      >
-        <Square size={13} fill="currentColor" aria-hidden="true" />
-      </button>
-    )
-  }
   return (
     <button
-      type="submit"
-      className={ROUND_SEND}
-      disabled={!canSend}
-      title={t('settings.acp.composer.send')}
-      aria-label={t('settings.acp.composer.send')}
+      type="button"
+      data-testid="acp-cancel-session"
+      className={ROUND_STOP}
+      disabled={screen.busy || screen.activeSession?.status === 'cancelling'}
+      title={t('settings.acp.header.cancel')}
+      aria-label={t('settings.acp.header.cancel')}
+      onClick={() => void screen.cancelSession()}
     >
+      <Square size={13} fill="currentColor" aria-hidden="true" />
+    </button>
+  )
+}
+
+function SendButton({ screen, canSend }: { screen: AcpScreen; canSend: boolean }) {
+  const { t } = useI18n()
+  const label = t(screen.canQueue ? 'settings.acp.composer.queueAdd' : 'settings.acp.composer.send')
+  return (
+    <button type="submit" className={ROUND_SEND} disabled={!canSend} title={label} aria-label={label}>
       {screen.busy ? (
         <Loader2 size={16} className="animate-spin" aria-hidden="true" />
       ) : (
@@ -121,7 +119,7 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
   const hint = useHint(screen)
   const { draft, setDraft } = screen
   if (screen.isClosedActive) return <ClosedNotice screen={screen} />
-  const ready = screen.activeSession ? screen.canPromptActive : Boolean(screen.cwd.trim())
+  const ready = screen.activeSession ? screen.canPromptActive || screen.canQueue : Boolean(screen.cwd.trim())
   const canSend = ready && !screen.busy && Boolean(draft.trim())
   return (
     <form
@@ -130,23 +128,28 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
         if (canSend) void screen.submitDraft()
       }}
     >
+      <AcpQueuedPrompts screen={screen} />
       <div className="rounded-2xl border border-border-strong bg-bg-surface shadow-soft transition focus-within:border-accent-rim">
         <label htmlFor={fieldId} className="sr-only">
           {t('settings.acp.composer.label')}
         </label>
+        <AttachedImages screen={screen} />
         <textarea
           id={fieldId}
           rows={2}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={submitOnEnter}
+          onPaste={(event) => screen.canAttachImages && pasteImages(event, screen.addImages)}
           aria-describedby={`${fieldId}-hint`}
           placeholder={t('settings.acp.composer.placeholder')}
           className="block max-h-60 min-h-[4.25rem] w-full resize-none bg-transparent px-4 pb-1 pt-3 text-sm leading-relaxed text-text-main outline-none [field-sizing:content] placeholder:text-text-subtle"
         />
         <div className="flex items-end gap-2 px-2 pb-2">
+          {screen.canAttachImages && <AttachImageButton screen={screen} />}
           <ConfigSelects screen={screen} />
-          <SendOrStop screen={screen} canSend={canSend} />
+          {screen.canCancelActive && <StopButton screen={screen} />}
+          {(!screen.canCancelActive || canSend) && <SendButton screen={screen} canSend={canSend} />}
         </div>
       </div>
       <p id={`${fieldId}-hint`} className="mt-1.5 px-2 text-center text-caption text-text-subtle">

@@ -32,7 +32,6 @@ impl CancelFlag {
         self.inner.notify.notify_waiters();
     }
 
-    #[cfg(test)]
     pub fn is_cancelled(&self) -> bool {
         self.inner.cancelled.load(Ordering::SeqCst)
     }

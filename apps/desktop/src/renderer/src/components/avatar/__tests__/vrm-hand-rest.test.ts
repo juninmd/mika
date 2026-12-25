@@ -60,13 +60,15 @@ describe('mãos e roupa', () => {
     ['maid', 'yawn', 290],
     ['original', 'disco', 340],
     ['haikara', 'smug', 240],
+    // The arm drops back at the end of the gesture: the push has to be there when the hand arrives.
+    ['haikara', 'wave', 180],
   ])('%s: em %s nenhum dedo entra na saia nem a mão dá tranco', { timeout: 40_000 }, async (skin, action, frames) => {
     const stage = await onStage(skin)
     let deepest = 0
     let jolt = 0
     let [last, speed] = [new THREE.Vector3(), new THREE.Vector3()]
     stage.play(action, frames, (frame) => {
-      if (frame % 12 === 0) deepest = Math.max(deepest, deepestFinger(stage, SKIRT[skin]))
+      if (frame % 6 === 0) deepest = Math.max(deepest, deepestFinger(stage, SKIRT[skin]))
       const hand = stage.at('leftHand')
       const now = hand.clone().sub(last).multiplyScalar(60)
       if (frame > 1) jolt = Math.max(jolt, now.distanceTo(speed) * 60)

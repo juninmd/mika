@@ -244,4 +244,15 @@ describe('artefato Mika Mel VRM distribuído', () => {
     expect(moving).toBeGreaterThan(0.6)
     expect([...bones].filter((name) => /leg/i.test(name))).toEqual([])
   })
+
+  // Seen at the size she has in the app, a strand thinner than its two ink lines is a dark scratch on the skin.
+  it('a mecha solta da franja é mais larga que o próprio contorno', () => {
+    const at = values(asset.meshes.find(({ name }) => name === 'Hair')?.primitives[0].attributes.POSITION ?? -1)
+    const across: number[] = []
+    for (let i = 0; i < at.length; i += 3) {
+      const [x, y, z] = at.slice(i, i + 3)
+      if (y > 1.535 && y < 1.55 && z > 0.068 && x > -0.05 && x < -0.012) across.push(x)
+    }
+    expect(Math.max(...across) - Math.min(...across)).toBeGreaterThan(0.012)
+  })
 })

@@ -2,7 +2,8 @@
 // with pauses so the avatar shows each step. Same JSON-RPC 2.0 framing as the Rust tests' mock.
 import { createInterface } from 'node:readline'
 
-const STEP_MS = 1500
+// Optional first argument: a longer step, for work that outlives several chat turns.
+const STEP_MS = Number(process.argv[2] ?? 1500)
 const select = (id, choices) => ({
   id,
   category: id,

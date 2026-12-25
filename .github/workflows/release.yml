@@ -45,11 +45,14 @@ env:
   CI: true
   APT_DEB_CACHE: /home/runner/.cache/apt-debs
   # Actions fixadas por SHA nos `uses:` abaixo: tag móvel redefine em silêncio o que roda com
-  # permissão de escrita. Dependências nativas do Tauri no Linux (webkit, tray, áudio, captura, X11):
+  # permissão de escrita. Dependências nativas do Tauri no Linux (webkit, tray, áudio, captura, X11).
+  # Os `gstreamer1.0-*` não são de compilação: o AppImage leva plugins daqui (`bundleMediaFramework`,
+  # lista em .github/scripts/gstreamer-plugins.sh), e sem eles a Mika fica muda e sem microfone no Linux.
   LINUX_DEPS: >-
     libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev
     libxss-dev libxdo-dev libxkbcommon-dev libxcb1-dev libxrandr-dev libdbus-1-dev
     libpipewire-0.3-dev libgbm-dev libegl-dev libwayland-dev libclang-dev
+    gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-alsa
 
 jobs:
   # Só decide versão e canais (segundos): os builds dependem dele, não da validação pesada, que roda em
@@ -342,6 +345,10 @@ jobs:
             config=$(jq -c --arg t "$WINDOWS_THUMBPRINT" \
               '.bundle.windows += {certificateThumbprint: $t, digestAlgorithm: "sha256", timestampUrl: "http://timestamp.digicert.com"}' <<<"$config")
           fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            export GSTREAMER_PLUGINS_DIR="$RUNNER_TEMP/gstreamer-plugins"
+            ./.github/scripts/gstreamer-plugins.sh stage "$GSTREAMER_PLUGINS_DIR"
+          fi
           printf '%s' "$config" > "$RUNNER_TEMP/tauri.ci.json"
           (cd apps/desktop && npm pkg set "version=$VERSION")
           pnpm --filter @mika/desktop exec tauri build --bundles "$BUNDLES" --config "$RUNNER_TEMP/tauri.ci.json" -- --locked
@@ -352,6 +359,10 @@ jobs:
           if ! command -v 7z >/dev/null; then echo "::warning::7z ausente: DirectML.dll não conferido."; exit 0; fi
           listing=$(7z l target/release/bundle/nsis/*-setup.exe)
           grep -qi 'DirectML.dll' <<<"$listing" || { echo "::error::DirectML.dll não entrou no instalador NSIS."; exit 1; }
+
+      - name: Conferir os plugins de áudio no AppImage (Linux)
+        if: runner.os == 'Linux'
+        run: ./.github/scripts/gstreamer-plugins.sh check target/release/bundle/appimage/Mika_*.AppImage
 
       # `upload-artifact` com vários `path:` usa o menor ancestral comum e preserva subpastas
       # (`nsis/`, `appimage/`...): o `publish` esperaria arquivos soltos. Junta tudo numa pasta plana.
