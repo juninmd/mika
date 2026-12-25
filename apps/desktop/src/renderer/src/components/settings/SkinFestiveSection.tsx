@@ -32,7 +32,7 @@ export function SkinFestiveSection({ config, save }: Props) {
       icon={PartyPopper}
       description={t('settings.skin.festive.description')}
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 md:items-start">
         <GlassSelect
           label={t('settings.character.field.festiveLook.label')}
           description={t('settings.character.field.festiveLook.description')}

@@ -52,7 +52,8 @@ function headPoints(model: THREE.Object3D, head: THREE.Object3D, frame: THREE.Ob
 /** Turns the measured head into the place and size of a headpiece made for `MODEL_HEAD`. */
 export function fitHead(points: readonly THREE.Vector3[]): HeadFit {
   const crown = points.reduce((top, point) => Math.max(top, point.y), 0)
-  const rim = points.filter(({ y }) => Math.abs(y - crown + RIM_DROP) < SLICE / 2)
+  const rimHeight = crown - RIM_DROP
+  const rim = points.filter(({ y }) => SLICE / 2 > Math.abs(y - rimHeight))
   if (rim.length < 8) return { position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1) }
   const box = new THREE.Box3().setFromPoints(rim as THREE.Vector3[])
   const x = Math.max(-box.min.x, box.max.x) / MODEL_HEAD.halfWidth
