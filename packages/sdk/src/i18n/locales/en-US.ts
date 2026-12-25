@@ -2314,6 +2314,11 @@ export const enUS: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitor input level in real time',
   'settings.audioDevices.stop': 'Stop',
   'settings.audioDevices.test': 'Test',
+  'settings.audioDevices.playback.description':
+    'Speak for up to 5 seconds and hear how Mika hears you. The audio is not saved or sent.',
+  'settings.audioDevices.playback.record': 'Record and listen',
+  'settings.audioDevices.playback.recording': 'Recording… click to listen',
+  'settings.audioDevices.playback.playing': 'Stop',
   'settings.audioDevices.levelLabel': 'Level:',
   'settings.relationship.acquaintanceLabel': 'Acquaintance',
   'settings.relationship.acquaintanceDesc': 'Professional and distant. Task-focused, no personality.',

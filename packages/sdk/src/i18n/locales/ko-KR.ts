@@ -2270,6 +2270,11 @@ export const koKR: TranslationDict = {
   'settings.audioDevices.micTestDescription': '입력 레벨을 실시간으로 모니터링해요',
   'settings.audioDevices.stop': '정지',
   'settings.audioDevices.test': '테스트',
+  'settings.audioDevices.playback.description':
+    '최대 5초 동안 말하고 미카에게 어떻게 들리는지 확인해 보세요. 오디오는 저장되거나 전송되지 않아요.',
+  'settings.audioDevices.playback.record': '녹음하고 듣기',
+  'settings.audioDevices.playback.recording': '녹음 중… 클릭하면 재생',
+  'settings.audioDevices.playback.playing': '중지',
   'settings.audioDevices.levelLabel': '레벨:',
   'settings.relationship.acquaintanceLabel': '지인',
   'settings.relationship.acquaintanceDesc': '전문적이고 거리감 있어요. 업무 중심이고 개성은 없어요.',

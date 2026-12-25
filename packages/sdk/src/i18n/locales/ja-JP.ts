@@ -2285,6 +2285,11 @@ export const jaJP: TranslationDict = {
   'settings.audioDevices.micTestDescription': '入力レベルをリアルタイムで監視',
   'settings.audioDevices.stop': '停止',
   'settings.audioDevices.test': 'テスト',
+  'settings.audioDevices.playback.description':
+    '最大5秒話して、ミカにどう聞こえているか確かめられます。音声は保存も送信もされません。',
+  'settings.audioDevices.playback.record': '録音して聞く',
+  'settings.audioDevices.playback.recording': '録音中… クリックで再生',
+  'settings.audioDevices.playback.playing': '停止',
   'settings.audioDevices.levelLabel': 'レベル：',
   'settings.relationship.acquaintanceLabel': '知人',
   'settings.relationship.acquaintanceDesc': 'プロフェッショナルで距離を置いた態度。タスク重視で個性なし。',

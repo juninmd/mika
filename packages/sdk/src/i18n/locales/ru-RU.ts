@@ -2351,6 +2351,11 @@ export const ruRU: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Следи за уровнем входного сигнала в реальном времени',
   'settings.audioDevices.stop': 'Стоп',
   'settings.audioDevices.test': 'Проверить',
+  'settings.audioDevices.playback.description':
+    'Говори до 5 секунд и послушай, как тебя слышит Мика. Звук не сохраняется и не отправляется.',
+  'settings.audioDevices.playback.record': 'Записать и послушать',
+  'settings.audioDevices.playback.recording': 'Запись… нажми, чтобы послушать',
+  'settings.audioDevices.playback.playing': 'Остановить',
   'settings.audioDevices.levelLabel': 'Уровень:',
   'settings.relationship.acquaintanceLabel': 'Знакомый',
   'settings.relationship.acquaintanceDesc': 'Деловая и отстранённая. Фокус на задачах, без личности.',
