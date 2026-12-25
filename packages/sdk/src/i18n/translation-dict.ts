@@ -688,6 +688,22 @@ export type TranslationDict = {
   'settings.character.field.musicSway.description': string
   'settings.character.field.codingDesk.label': string
   'settings.character.field.codingDesk.description': string
+  'settings.skin.festive.title': string
+  'settings.skin.festive.description': string
+  'settings.character.field.festiveLook.label': string
+  'settings.character.field.festiveLook.description': string
+  'settings.character.field.festiveLook.option.auto': string
+  'settings.character.field.festiveLook.option.off': string
+  'settings.character.field.festiveLook.option.christmas': string
+  'settings.character.field.festiveLook.option.newYear': string
+  'settings.character.field.festiveLook.option.carnival': string
+  'settings.character.field.festiveLook.option.easter': string
+  'settings.character.field.festiveLook.option.geekPride': string
+  'settings.character.field.festiveLook.option.valentines': string
+  'settings.character.field.festiveLook.option.festaJunina': string
+  'settings.character.field.festiveLook.option.halloween': string
+  'settings.character.field.festiveEffects.label': string
+  'settings.character.field.festiveEffects.description': string
   'settings.character.field.windStrength.label': string
   'settings.character.field.windStrength.description': string
   'settings.character.field.formalityLevel.description': string
@@ -2705,6 +2721,8 @@ export type TranslationDict = {
   'shell.emotes.page.snacks': string
   'shell.emotes.page.play': string
   'shell.emotes.page.stage': string
+  'shell.emotes.page.holidays': string
+  'shell.emotes.page.revelry': string
   'shell.emotes.prevPage': string
   'shell.emotes.nextPage': string
   'shell.emotes.hint': string
@@ -2778,6 +2796,22 @@ export type TranslationDict = {
   'shell.emotes.butterfly': string
   'shell.emotes.plushHug': string
   'shell.emotes.growFlower': string
+  'shell.emotes.santaGift': string
+  'shell.emotes.christmasTree': string
+  'shell.emotes.fireworks': string
+  'shell.emotes.countdown': string
+  'shell.emotes.easterEgg': string
+  'shell.emotes.eggHunt': string
+  'shell.emotes.loveLetter': string
+  'shell.emotes.chocolateBox': string
+  'shell.emotes.carnival': string
+  'shell.emotes.tambourine': string
+  'shell.emotes.fishingGame': string
+  'shell.emotes.bonfire': string
+  'shell.emotes.pumpkin': string
+  'shell.emotes.ghost': string
+  'shell.emotes.d20': string
+  'shell.emotes.potion': string
   'shell.plugin.unknownError': string
   'shell.plugin.crashed': string
   'shell.plugin.showDetails': string

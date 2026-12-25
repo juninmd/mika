@@ -143,6 +143,58 @@ pub fn namespaces() -> Vec<Namespace> {
                 FieldUi::new("settings.character.field.codingDesk.label")
                     .described("settings.character.field.codingDesk.description"),
             ),
+            // Festive dates: what she wears on her head and what falls on the screen. Read by the renderer
+            // (`useFestive.ts` → `festive-calendar.ts`), controls on the Skin tab.
+            choice("festiveLook", "auto", &["auto", "off", "christmas", "new-year", "carnival", "easter", "geek-pride", "valentines", "festa-junina", "halloween"]).with_ui(
+                FieldUi::new("settings.character.field.festiveLook.label")
+                    .described("settings.character.field.festiveLook.description")
+                    .options(&[
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.auto",
+                            value: "auto",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.off",
+                            value: "off",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.christmas",
+                            value: "christmas",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.newYear",
+                            value: "new-year",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.carnival",
+                            value: "carnival",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.easter",
+                            value: "easter",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.geekPride",
+                            value: "geek-pride",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.valentines",
+                            value: "valentines",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.festaJunina",
+                            value: "festa-junina",
+                        },
+                        UiOption {
+                            label: "settings.character.field.festiveLook.option.halloween",
+                            value: "halloween",
+                        },
+                    ]),
+            ),
+            boolean("festiveEffects", true).with_ui(
+                FieldUi::new("settings.character.field.festiveEffects.label")
+                    .described("settings.character.field.festiveEffects.description"),
+            ),
             // Nitidez do render do avatar (densidade de pixels dos canvases VRM/Live2D). Lida pelo
             // renderer (`useRenderSharpness.ts` → `render-pixel-ratio.ts`), controle na aba Skin.
             choice("renderSharpness", "auto", &["auto", "performance", "sharp"]).with_ui(
@@ -524,6 +576,26 @@ mod tests {
         assert!(renderer.contains(&expected_modes), "modos do schema divergem do renderer: {modes}");
         let expected_default = format!("export const DEFAULT_RENDER_SHARPNESS: RenderSharpness = '{default}'");
         assert!(renderer.contains(&expected_default), "default '{default}' diverge de DEFAULT_RENDER_SHARPNESS");
+    }
+
+    /// One list, two languages: a date the schema refuses is a click that never persists.
+    #[test]
+    fn festive_looks_and_defaults_match_the_renderer() {
+        let renderer = include_str!("../../../../src/renderer/src/lib/festive-calendar.ts");
+        let start = renderer.find("FESTIVE_DATES = [").expect("FESTIVE_DATES") + "FESTIVE_DATES = [".len();
+        let end = start + renderer[start..].find(']').expect("fim de FESTIVE_DATES");
+        let dates = renderer[start..end].split(',').map(|item| item.trim().trim_matches('\'')).filter(|d| !d.is_empty());
+        let expected = ["auto", "off"].into_iter().chain(dates).collect::<Vec<_>>();
+        let look = field("festiveLook");
+        let FieldKind::Enum { variants } = look.kind else { panic!("festiveLook deveria ser enum") };
+        assert_eq!(variants.to_vec(), expected, "datas do schema divergem do renderer");
+        assert!(renderer.contains("FESTIVE_LOOKS = ['auto', 'off', ...FESTIVE_DATES]"));
+        assert_eq!(look.default, serde_json::json!("auto"));
+        assert!(renderer.contains("DEFAULT_FESTIVE_LOOK: FestiveLook = 'auto'"));
+
+        let hook = include_str!("../../../../src/renderer/src/hooks/useFestive.ts");
+        assert_eq!(field("festiveEffects").default, serde_json::json!(true));
+        assert!(hook.contains("useConfigFlag('character.festiveEffects', true)"), "default diverge do schema");
     }
 
     /// Renderer and schema once disagreed on the default avatar (a third-party sample not shipped).

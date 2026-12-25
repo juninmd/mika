@@ -1,4 +1,5 @@
 import type { SoundId } from './emote-sounds'
+import { FESTIVE_SOUNDS } from './sound-recipes-festive'
 import { PROP_SOUNDS } from './sound-recipes-props'
 
 type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth'
@@ -73,6 +74,7 @@ const thump = (from: number, seconds: number, gain: number): SoundLayer => ({
 /** Everything is synthesized: nothing to license, download or decode. */
 export const SOUND_RECIPES: Record<SoundId, readonly SoundLayer[]> = {
   ...PROP_SOUNDS,
+  ...FESTIVE_SOUNDS,
   tomato: [...wetSplat(1), drips(4, 0.45)],
   cream: [...wetSplat(1.5), drips(2, 0.7)],
   paint: [

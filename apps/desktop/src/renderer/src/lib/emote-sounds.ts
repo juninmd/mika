@@ -23,6 +23,12 @@ export type EmoteSoundId =
   | 'saber'
   | 'snap'
   | 'pour'
+  | 'sleigh'
+  | 'beep'
+  | 'pandeiro'
+  | 'campfire'
+  | 'spooky'
+  | 'gulp'
 export type SoundId = EmoteSoundId | ScreenHitId
 
 interface SoundCue {
@@ -99,6 +105,54 @@ export const EMOTE_SOUNDS: Partial<Record<VrmBodyAction, readonly SoundCue[]>> =
   'grow-flower': [
     { at: 0.3, id: 'pour' },
     { at: 0.52, id: 'shimmer' },
+  ],
+  'santa-gift': [
+    { at: 0.12, id: 'sleigh' },
+    { at: 0.54, id: 'whoosh' },
+  ],
+  'christmas-tree': [{ at: 0.42, id: 'shimmer' }],
+  fireworks: [
+    { at: 0.14, id: 'fizz' },
+    { at: 0.34, id: 'whoosh' },
+  ],
+  countdown: [
+    { at: 0.21, id: 'beep' },
+    { at: 0.32, id: 'beep' },
+    { at: 0.435, id: 'beep' },
+  ],
+  'easter-egg': [{ at: 0.33, id: 'rattle' }],
+  'egg-hunt': [
+    { at: 0.44, id: 'level-up' },
+    { at: 0.7, id: 'click' },
+  ],
+  'love-letter': [{ at: 0.5, id: 'shimmer' }],
+  'chocolate-box': [
+    { at: 0.17, id: 'pop' },
+    { at: 0.54, id: 'crunch' },
+  ],
+  carnival: [
+    { at: 0.1, id: 'pandeiro' },
+    { at: 0.36, id: 'pandeiro' },
+  ],
+  tambourine: [
+    { at: 0.17, id: 'pandeiro' },
+    { at: 0.46, id: 'pandeiro' },
+  ],
+  'fishing-game': [
+    { at: 0.5, id: 'bubbles' },
+    { at: 0.62, id: 'level-up' },
+  ],
+  bonfire: [
+    { at: 0.05, id: 'campfire' },
+    { at: 0.45, id: 'campfire' },
+  ],
+  pumpkin: [{ at: 0.24, id: 'spooky' }],
+  ghost: [{ at: 0.12, id: 'spooky' }],
+  d20: [{ at: 0.12, id: 'rattle' }],
+  potion: [
+    { at: 0.27, id: 'pop' },
+    { at: 0.46, id: 'gulp' },
+    { at: 0.68, id: 'level-up' },
   ],
 }
 

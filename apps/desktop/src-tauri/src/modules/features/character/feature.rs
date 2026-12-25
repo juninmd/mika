@@ -90,6 +90,9 @@ const GROUPS: &[GroupSpec] = &[
             "soundVolume",
             // Beat sway, rendered by `SkinMusicSection` on the Skin tab.
             "musicSway",
+            // Festive dates, rendered by `SkinFestiveSection` on the Skin tab.
+            "festiveLook",
+            "festiveEffects",
             // Coding desk (ACP), rendered by `SkinDeskSection` on the Skin tab.
             "codingDesk",
             // Avatar render sharpness, rendered by `SkinRenderSection` on the Skin tab.

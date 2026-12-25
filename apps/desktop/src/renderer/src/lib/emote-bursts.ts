@@ -41,6 +41,21 @@ export const EMOTE_BURSTS: Partial<Record<VrmBodyAction, readonly BurstCue[]>> =
   'gg-sign': [{ at: 0.48, id: 'confetti' }],
   photo: [{ at: 0.355, id: 'flash' }],
   'light-sword': [{ at: 0.53, id: 'slash' }],
+  'santa-gift': [{ at: 0.65, id: 'gifts' }],
+  'christmas-tree': [{ at: 0.46, id: 'snowfall' }],
+  fireworks: [{ at: 0.4, id: 'fireworks' }],
+  countdown: [
+    { at: 0.52, id: 'fireworks' },
+    { at: 0.57, id: 'confetti' },
+  ],
+  'easter-egg': [{ at: 0.55, id: 'eggs', atHand: true }],
+  'love-letter': [{ at: 0.62, id: 'hearts' }],
+  carnival: [{ at: 0.63, id: 'streamers' }],
+  bonfire: [{ at: 0.34, id: 'embers' }],
+  pumpkin: [{ at: 0.55, id: 'bats' }],
+  ghost: [{ at: 0.66, id: 'boo' }],
+  d20: [{ at: 0.62, id: 'die-roll' }],
+  potion: [{ at: 0.68, id: 'sparkle' }],
 }
 
 /** Scenery for the avatars that are a flat picture, in place of the 3D props. Starts with the emote's own sound. */

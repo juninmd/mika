@@ -117,6 +117,34 @@ export const EMOTE_PAGES = [
       { id: 'grow-flower', labelKey: 'shell.emotes.growFlower' },
     ],
   },
+  {
+    id: 'holidays',
+    titleKey: 'shell.emotes.page.holidays',
+    emotes: [
+      { id: 'santa-gift', labelKey: 'shell.emotes.santaGift' },
+      { id: 'christmas-tree', labelKey: 'shell.emotes.christmasTree' },
+      { id: 'fireworks', labelKey: 'shell.emotes.fireworks' },
+      { id: 'countdown', labelKey: 'shell.emotes.countdown' },
+      { id: 'easter-egg', labelKey: 'shell.emotes.easterEgg' },
+      { id: 'egg-hunt', labelKey: 'shell.emotes.eggHunt' },
+      { id: 'love-letter', labelKey: 'shell.emotes.loveLetter' },
+      { id: 'chocolate-box', labelKey: 'shell.emotes.chocolateBox' },
+    ],
+  },
+  {
+    id: 'revelry',
+    titleKey: 'shell.emotes.page.revelry',
+    emotes: [
+      { id: 'carnival', labelKey: 'shell.emotes.carnival' },
+      { id: 'tambourine', labelKey: 'shell.emotes.tambourine' },
+      { id: 'fishing-game', labelKey: 'shell.emotes.fishingGame' },
+      { id: 'bonfire', labelKey: 'shell.emotes.bonfire' },
+      { id: 'pumpkin', labelKey: 'shell.emotes.pumpkin' },
+      { id: 'ghost', labelKey: 'shell.emotes.ghost' },
+      { id: 'd20', labelKey: 'shell.emotes.d20' },
+      { id: 'potion', labelKey: 'shell.emotes.potion' },
+    ],
+  },
 ] as const satisfies readonly {
   id: string
   titleKey: I18nKey

@@ -61,6 +61,26 @@ const note: Draw = (g, s, color) => {
   g.stroke()
 }
 
+/** Six arms with a pair of barbs each; the small ones are just a dot. */
+const flake: Draw = (g, s, color) => {
+  g.fillStyle = g.strokeStyle = color
+  if (s < 9) return disc(g, 0, 0, s * 0.3)
+  g.lineCap = 'round'
+  g.lineWidth = Math.max(1, s * 0.055)
+  g.beginPath()
+  for (let i = 0; i < 6; i++) {
+    const [cos, sin] = [Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3)]
+    const at = (along: number, aside: number) => [cos * along - sin * aside, sin * along + cos * aside] as const
+    g.moveTo(0, 0)
+    g.lineTo(...at(s * 0.5, 0))
+    for (const side of [-1, 1]) {
+      g.moveTo(...at(s * 0.27, 0))
+      g.lineTo(...at(s * 0.41, side * s * 0.13))
+    }
+  }
+  g.stroke()
+}
+
 const chevron: Draw = (g, s, color) => {
   g.strokeStyle = color
   g.lineJoin = g.lineCap = 'round'
@@ -124,6 +144,17 @@ const LOOKS = {
     sway: 0,
     spread: 3.4,
     life: [1, 1],
+  },
+  snowfall: {
+    draw: flake,
+    colors: [FX.white, FX.snow, FX.waterLight],
+    count: 90,
+    size: [0.012, 0.055],
+    speed: [0.12, 0.26],
+    from: [-0.25, 0.35],
+    sway: 0.03,
+    spread: 3.2,
+    life: [3.6, 5.4],
   },
   notes: {
     draw: note,

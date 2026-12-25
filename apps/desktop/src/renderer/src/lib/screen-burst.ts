@@ -23,10 +23,28 @@ export const SCREEN_BURSTS = [
   'seeds',
   'flash',
   'slash',
+  'gifts',
+  'snowfall',
+  'fireworks',
+  'streamers',
+  'eggs',
+  'bats',
+  'boo',
+  'die-roll',
 ] as const
 
 /** Scene objects for avatars that are a flat picture: on the 3D ones the prop itself is on stage. */
-export const FLAT_SCENES = ['bubbles', 'balloons', 'rain', 'notes', 'level-up', 'juggle', 'toast', 'fizz'] as const
+export const FLAT_SCENES = [
+  'bubbles',
+  'balloons',
+  'rain',
+  'notes',
+  'level-up',
+  'juggle',
+  'toast',
+  'fizz',
+  'embers',
+] as const
 
 /** Emotes whose object is painted once in 2D for those same avatars. */
 export const STICKER_EMOTES = [
@@ -54,6 +72,22 @@ export const STICKER_EMOTES = [
   'butterfly',
   'plush-hug',
   'grow-flower',
+  'santa-gift',
+  'christmas-tree',
+  'fireworks',
+  'countdown',
+  'easter-egg',
+  'egg-hunt',
+  'love-letter',
+  'chocolate-box',
+  'carnival',
+  'tambourine',
+  'fishing-game',
+  'bonfire',
+  'pumpkin',
+  'ghost',
+  'd20',
+  'potion',
 ] as const
 export type StickerEmote = (typeof STICKER_EMOTES)[number]
 type StickerId = `sticker:${StickerEmote}`
@@ -69,6 +103,8 @@ export interface ScreenBurst {
   /** Where it lands, as a share of the window (0..1 from the top left). */
   x: number
   y: number
+  /** Decoration nobody asked for just now: it makes no sound. */
+  silent?: boolean
 }
 
 type Listener = (burst: ScreenBurst) => void
