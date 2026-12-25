@@ -691,6 +691,10 @@ export const esES: TranslationDict = {
   'settings.character.field.energyLevel.label': 'Nivel de Energía',
   'settings.character.field.energyLevel.description':
     'Qué tan animada y activa se comporta Mika en las conversaciones.',
+  'settings.character.field.soundEnabled.label': 'Reproducir sonidos',
+  'settings.character.field.soundEnabled.description': 'Bajan solos mientras ella habla.',
+  'settings.character.field.soundVolume.label': 'Volumen de los sonidos',
+  'settings.character.field.soundVolume.description': 'Solo para los efectos, no para su voz.',
   'settings.character.field.windEnabled.label': 'Viento en el avatar',
   'settings.character.field.windEnabled.description':
     'Una brisa mece el pelo, la falda y los lazos de Mika (y arrastra los pétalos de Senbonzakura). Se apaga solo con movimiento reducido.',
@@ -3213,6 +3217,11 @@ export const esES: TranslationDict = {
   'settings.skin.render.description': 'Nitidez del avatar en 3D y Live2D: cambia definición por margen de GPU.',
   'settings.skin.render.density': 'Densidad en uso',
   'settings.skin.render.densityHint': 'Este monitor: {{dpr}}×',
+  'settings.skin.sound.title': 'Sonidos de las animaciones',
+  'settings.skin.sound.description': 'Salpicaduras, cristal, truenos y otros efectos cuando juega contigo.',
+  'settings.skin.sound.quiet': 'Bajo',
+  'settings.skin.sound.loud': 'Alto',
+  'settings.skin.sound.sample': 'Escuchar ejemplo',
   'settings.skin.wind.title': 'Viento',
   'settings.skin.wind.description': 'Brisa en el pelo, la falda y los pétalos — en 3D y en Live2D.',
   'settings.skin.wind.calm': 'Calma',

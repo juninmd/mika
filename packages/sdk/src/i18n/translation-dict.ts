@@ -665,6 +665,10 @@ export type TranslationDict = {
   'settings.character.field.moodBaseline.hint.chaotic': string
   'settings.character.field.energyLevel.label': string
   'settings.character.field.energyLevel.description': string
+  'settings.character.field.soundEnabled.label': string
+  'settings.character.field.soundEnabled.description': string
+  'settings.character.field.soundVolume.label': string
+  'settings.character.field.soundVolume.description': string
   'settings.character.field.windEnabled.label': string
   'settings.character.field.windEnabled.description': string
   'settings.character.field.musicSway.label': string
@@ -2922,6 +2926,11 @@ export type TranslationDict = {
   'settings.skin.render.description': string
   'settings.skin.render.density': string
   'settings.skin.render.densityHint': string
+  'settings.skin.sound.title': string
+  'settings.skin.sound.description': string
+  'settings.skin.sound.quiet': string
+  'settings.skin.sound.loud': string
+  'settings.skin.sound.sample': string
   'settings.skin.wind.title': string
   'settings.skin.wind.description': string
   'settings.skin.wind.calm': string

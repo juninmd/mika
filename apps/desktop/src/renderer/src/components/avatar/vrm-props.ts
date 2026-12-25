@@ -2,6 +2,7 @@ import type { VrmBodyAction } from '@mika/sdk/contracts'
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import { EMOTE_BURSTS } from '../../lib/emote-bursts'
+import { EMOTE_SOUNDS, publishEmoteSound } from '../../lib/emote-sounds'
 import { publishScreenBurst, randomLanding, type ScreenBurst } from '../../lib/screen-burst'
 import { ACTION_FX } from './props/action-fx'
 import { HeldProp } from './props/held-prop'
@@ -33,6 +34,8 @@ interface Playing {
   emitters: Emitter[]
   /** Screen bursts already fired. */
   fired: number
+  /** Sound cues already played. */
+  heard: number
   progress: number
 }
 
@@ -105,6 +108,7 @@ export class VrmActionProps {
       landing,
       emitters: (fx.emitters ?? []).map((spec) => ({ spec, field: this.openField(spec), opened: false })),
       fired: 0,
+      heard: 0,
       progress: 0,
     }
   }
@@ -126,6 +130,7 @@ export class VrmActionProps {
     now.thrown?.update(rig, this.camera, clock)
     for (const emitter of now.emitters) this.emit(now, emitter, rig, dt, progress)
     this.fireBursts(now, rig, progress)
+    this.sound(now, progress)
   }
 
   private emit(now: Playing, emitter: Emitter, rig: PropRig, dt: number, progress: number): void {
@@ -157,6 +162,11 @@ export class VrmActionProps {
       publishScreenBurst({ id, ...this.onWindow(atHand ? this.handOnStage(rig) : now.landing) })
       now.fired++
     }
+  }
+
+  private sound(now: Playing, progress: number): void {
+    const cues = EMOTE_SOUNDS[now.action] ?? []
+    while (now.heard < cues.length && progress >= cues[now.heard].at) publishEmoteSound(cues[now.heard++].id)
   }
 
   private handOnStage(rig: PropRig): Landing {

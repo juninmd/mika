@@ -21,7 +21,14 @@ export const SCREEN_BURSTS = [
   'coins',
 ] as const
 
-export type ScreenBurstId = (typeof SCREEN_BURSTS)[number]
+/** Scene objects for avatars that are a flat picture: on the 3D ones the prop itself is on stage. */
+export const FLAT_SCENES = ['bubbles', 'balloons', 'rain', 'notes', 'level-up', 'juggle', 'toast', 'fizz'] as const
+
+export type ScreenHitId = (typeof SCREEN_BURSTS)[number]
+export type ScreenBurstId = ScreenHitId | (typeof FLAT_SCENES)[number]
+
+const HITS: ReadonlySet<string> = new Set(SCREEN_BURSTS)
+export const isScreenHit = (id: ScreenBurstId): id is ScreenHitId => HITS.has(id)
 
 export interface ScreenBurst {
   id: ScreenBurstId
