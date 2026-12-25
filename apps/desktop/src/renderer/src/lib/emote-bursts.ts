@@ -1,6 +1,6 @@
 import type { VrmBodyAction } from '@mika/sdk/contracts'
 import { EMOTE_SOUNDS, publishEmoteSound } from './emote-sounds'
-import { publishScreenBurst, randomLanding, type ScreenBurstId } from './screen-burst'
+import { publishScreenBurst, randomLanding, type ScreenBurstId, STICKER_EMOTES } from './screen-burst'
 
 export interface BurstCue {
   /** Progress of the emote (0..1) at which the burst hits the screen. */
@@ -32,6 +32,15 @@ export const EMOTE_BURSTS: Partial<Record<VrmBodyAction, readonly BurstCue[]>> =
   'lightning-call': [{ at: 0.4, id: 'lightning', atHand: true }],
   'coin-flip': [{ at: 0.66, id: 'coins', atHand: true }],
   tada: [{ at: 0.32, id: 'confetti' }],
+  popcorn: [{ at: 0.56, id: 'popcorn' }],
+  'birthday-cake': [{ at: 0.62, id: 'confetti' }],
+  watermelon: [{ at: 0.65, id: 'seeds' }],
+  basketball: [{ at: 0.68, id: 'glass' }],
+  'paper-plane': [{ at: 0.8, id: 'sparkle' }],
+  cupid: [{ at: 0.62, id: 'hearts' }],
+  'gg-sign': [{ at: 0.48, id: 'confetti' }],
+  photo: [{ at: 0.355, id: 'flash' }],
+  'light-sword': [{ at: 0.53, id: 'slash' }],
 }
 
 /** Scenery for the avatars that are a flat picture, in place of the 3D props. Starts with the emote's own sound. */
@@ -47,6 +56,7 @@ export const FLAT_EMOTE_SCENES: Partial<Record<VrmBodyAction, readonly BurstCue[
   'level-up': [{ at: 0.3, id: 'level-up' }],
   sing: [{ at: 0, id: 'notes' }],
   umbrella: [{ at: 0.05, id: 'rain' }],
+  ...Object.fromEntries(STICKER_EMOTES.map((emote) => [emote, [{ at: 0.05, id: `sticker:${emote}` }]])),
 }
 
 /** Hits, scenery and sounds for avatars without a body rig (Live2D, sprite) have no projectile to wait for: their gesture is a short bounce. */

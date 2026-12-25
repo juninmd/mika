@@ -1,6 +1,6 @@
 import { FX, PARTY_COLORS } from '../../../lib/fx-palette'
 import { rand } from '../scene-kit'
-import { type Burst, type BurstOrigin, clamp01, pick } from './burst-kit'
+import { type Burst, type BurstOrigin, clamp01, disc, pick } from './burst-kit'
 
 type Draw = (g: CanvasRenderingContext2D, size: number, color: string, flip: number) => void
 
@@ -78,6 +78,27 @@ const card: Draw = (g, s, color, flip) => {
   g.restore()
 }
 
+const kernel: Draw = (g, s, color) => {
+  g.fillStyle = color
+  for (let i = 0; i < 4; i++) {
+    const angle = i * 1.7
+    disc(g, Math.cos(angle) * s * 0.24, Math.sin(angle) * s * 0.22, s * (0.23 + (i % 2) * 0.05))
+  }
+  g.fillStyle = FX.gold
+  disc(g, 0, s * 0.03, s * 0.11)
+}
+
+const seed: Draw = (g, s) => {
+  g.fillStyle = FX.ink
+  g.beginPath()
+  g.ellipse(0, 0, s * 0.26, s * 0.46, 0, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = FX.steelDeep
+  g.beginPath()
+  g.ellipse(-s * 0.08, -s * 0.14, s * 0.05, s * 0.14, 0.2, 0, Math.PI * 2)
+  g.fill()
+}
+
 interface ShowerLook {
   draw: Draw
   colors: readonly string[]
@@ -153,6 +174,30 @@ const LOOKS = {
     life: [1.6, 2.4],
     spin: 1.2,
     tumble: 11,
+  },
+  popcorn: {
+    draw: kernel,
+    colors: [FX.cream, FX.white, FX.flameCore],
+    count: 60,
+    size: [0.05, 0.11],
+    speed: [0.5, 1.7],
+    gravity: 1.9,
+    drag: 0.7,
+    life: [1.6, 2.6],
+    spin: 5,
+    tumble: 0,
+  },
+  seeds: {
+    draw: seed,
+    colors: [FX.ink],
+    count: 16,
+    size: [0.045, 0.075],
+    speed: [0.25, 1],
+    gravity: 1.5,
+    drag: 1.4,
+    life: [1.4, 2.4],
+    spin: 5,
+    tumble: 0,
   },
   cards: {
     draw: card,

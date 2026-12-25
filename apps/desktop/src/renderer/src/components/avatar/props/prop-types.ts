@@ -27,6 +27,8 @@ export interface PropSpec {
   offset?: Vec
   /** Extra turn (radians) on top of the hold. */
   tilt?: Vec
+  /** Metres from the grip to the end she drinks from: near her face it finds her lips. */
+  straw?: number
   /** Progress at which it pops in and is gone again. */
   from: number
   to: number
@@ -40,6 +42,10 @@ export interface ThrowSpec extends Omit<PropSpec, 'to'> {
   arrives: number
   arc?: number
   spin?: Vec
+  /** Keeps the attitude it left her hand with (an arrow, a plane): `spin` turns it from there. */
+  steady?: boolean
+  /** Radius (m) of a loop flown on the way. */
+  loop?: number
 }
 
 export interface EmitterSpec extends ParticleSpec {

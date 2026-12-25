@@ -33,6 +33,16 @@ function halo(g: CanvasRenderingContext2D, s: number, core: number): void {
   g.fillRect(0, 0, s, s)
 }
 
+/** Popcorn: `[x, y, radius]` of each puff. */
+const PUFFS = [
+  [0.34, 0.36, 0.22],
+  [0.66, 0.34, 0.2],
+  [0.7, 0.64, 0.22],
+  [0.36, 0.68, 0.21],
+  [0.52, 0.5, 0.2],
+] as const
+const PIXEL_HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'] as const
+
 /** White shapes: each particle brings its own colour. */
 const SPRITES = {
   heart,
@@ -104,6 +114,23 @@ const SPRITES = {
     g.ellipse(s * 0.34, s * 0.3, s * 0.1, s * 0.055, -0.8, 0, Math.PI * 2)
     g.ellipse(s * 0.68, s * 0.7, s * 0.045, s * 0.03, -0.8, 0, Math.PI * 2)
     g.fill()
+  },
+  kernel: (g, s) => {
+    for (const [x, y, r] of PUFFS) {
+      g.beginPath()
+      g.arc(x * s, y * s, r * s, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.fillStyle = FX.gold
+    g.beginPath()
+    g.arc(s * 0.52, s * 0.56, s * 0.1, 0, Math.PI * 2)
+    g.fill()
+  },
+  pixel: (g, s) => {
+    PIXEL_HEART.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++)
+        if (row[x] === '#') g.fillRect((x * s) / 7, ((y + 0.5) * s) / 7, s / 7 + 1, s / 7 + 1)
+    })
   },
   chevron: (g, s) => {
     g.beginPath()

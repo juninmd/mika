@@ -46,6 +46,10 @@ export function group(...children: THREE.Object3D[]): THREE.Group {
   return root
 }
 
+export const box = (x: number, y: number, z: number): THREE.BoxGeometry => new THREE.BoxGeometry(x, y, z)
+export const cylinder = (top: number, bottom: number, height: number, sides = 24): THREE.CylinderGeometry =>
+  new THREE.CylinderGeometry(top, bottom, height, sides)
+
 /** Turned on a lathe: `[radius, height]` from the bottom up. */
 export const turned = (profile: readonly (readonly [number, number])[], segments = 24): THREE.LatheGeometry =>
   new THREE.LatheGeometry(
@@ -108,5 +112,15 @@ export function starShape(outer: number, inner: number): THREE.Shape {
     else shape.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius)
   }
   shape.closePath()
+  return shape
+}
+
+/** Tip down, `size` from the middle to the tip. */
+export function heartShape(size: number): THREE.Shape {
+  const s = size
+  const shape = new THREE.Shape()
+  shape.moveTo(0, -s)
+  shape.bezierCurveTo(-s * 1.5, 0, -s * 0.9, s * 1.1, 0, s * 0.35)
+  shape.bezierCurveTo(s * 0.9, s * 1.1, s * 1.5, 0, 0, -s)
   return shape
 }

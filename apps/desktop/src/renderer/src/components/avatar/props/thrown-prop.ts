@@ -15,6 +15,7 @@ export class ThrownProp {
   private readonly from = new THREE.Vector3()
   /** Radius the camera sees at scale 1. */
   private readonly reach: number
+  private readonly attitude = new THREE.Quaternion()
   private flying = false
 
   constructor(
@@ -44,13 +45,14 @@ export class ThrownProp {
       this.flying = true
       if (!root.visible) this.prop.place(rig, 1, clock)
       this.from.copy(root.position)
+      if (this.spec.steady) this.attitude.copy(root.quaternion)
     }
     this.fly(camera, clock, (progress - this.spec.release) / (this.hitAt - this.spec.release))
   }
 
   private fly(camera: THREE.PerspectiveCamera, clock: PropClock, t: number): void {
     const { root } = this.prop
-    const { arrives, arc = 0.08, spin = [9, 5, 0], animate } = this.spec
+    const { arrives, arc = 0.08, spin = [9, 5, 0], loop = 0, animate } = this.spec
     // Ends just past the near plane: any closer and the camera would cut it out of the picture.
     const depth = camera.near * 1.06
     const halfHeight = depth * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
@@ -58,8 +60,11 @@ export class ThrownProp {
     camera.localToWorld(target)
     root.visible = true
     root.position.lerpVectors(this.from, target, t)
-    root.position.y += Math.sin(t * Math.PI) * arc
+    const turn = easePose(t) * Math.PI * 2
+    root.position.y += Math.sin(t * Math.PI) * arc + (1 - Math.cos(turn)) * loop
+    root.position.x += Math.sin(turn) * loop
     root.rotation.set(t * spin[0], t * spin[1], t * spin[2])
+    root.quaternion.premultiply(this.attitude)
     root.scale.setScalar(1 + ((arrives * halfHeight) / this.reach - 1) * easePose(t) * t)
     animate?.(root, clock)
   }

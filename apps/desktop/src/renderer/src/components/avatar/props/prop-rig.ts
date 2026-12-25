@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { Anchor, Hold, Vec } from './prop-types'
 
 /** Lips in normalized head space. */
-const LIPS = new THREE.Vector3(0, 0.05, 0.1)
+const LIPS = new THREE.Vector3(0, -0.008, 0.088)
 /** Middle of a closed fist, in normalized hand space (x mirrors between hands). */
 const FIST = new THREE.Vector3(0.062, -0.026, 0.006)
 /** Just above the open palm. */

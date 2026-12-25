@@ -8,6 +8,9 @@ export const IDLE_MOTION_MAX_INTERVAL_SEC = 8
 // a response to something that didn't happen if fired at random.
 const IDLE_ACTIONS: readonly VrmBodyAction[] = [
   'stretch',
+  'hot-cocoa',
+  'plush-hug',
+  'butterfly',
   'sigh',
   'curious',
   'relaxed',

@@ -17,7 +17,20 @@ describe('randomIdleAction', () => {
   it('só escolhe poses sutis: uma ação reativa (wave, cheer, heart...) disparada sem gatilho pareceria uma resposta a nada', () => {
     for (let rand = 0; rand < 1; rand += 0.05) {
       const action = randomIdleAction(rand)
-      expect(['stretch', 'sigh', 'curious', 'relaxed', 'thinking', 'shrug', 'smug', 'yawn', 'drink']).toContain(action)
+      expect([
+        'stretch',
+        'sigh',
+        'curious',
+        'hot-cocoa',
+        'plush-hug',
+        'butterfly',
+        'relaxed',
+        'thinking',
+        'shrug',
+        'smug',
+        'yawn',
+        'drink',
+      ]).toContain(action)
     }
   })
 

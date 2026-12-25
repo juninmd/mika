@@ -1,22 +1,10 @@
 /** Paper, food and stage things. Origin of each model: where the hand holds it; its front faces +Z. */
 import * as THREE from 'three'
 import { FX } from '../../../lib/fx-palette'
-import { glow, group, paint, part, starShape, toon, turned } from '../props/prop-kit'
+import { box, cylinder, glow, group, heartShape, paint, part, starShape, toon, turned } from '../props/prop-kit'
 import type { PropClock } from '../props/prop-types'
 
 const FLAT = [Math.PI / 2, 0, 0] as const
-const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z)
-const cylinder = (top: number, bottom: number, height: number, sides = 24) =>
-  new THREE.CylinderGeometry(top, bottom, height, sides)
-
-function heartShape(size: number): THREE.Shape {
-  const s = size
-  const shape = new THREE.Shape()
-  shape.moveTo(0, -s)
-  shape.bezierCurveTo(-s * 1.5, 0, -s * 0.9, s * 1.1, 0, s * 0.35)
-  shape.bezierCurveTo(s * 0.9, s * 1.1, s * 1.5, 0, 0, -s)
-  return shape
-}
 
 /** A small picture of a sunset over the sea: a memory, not anyone's face. */
 const snapshot = () =>

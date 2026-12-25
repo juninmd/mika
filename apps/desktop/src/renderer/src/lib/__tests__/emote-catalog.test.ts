@@ -17,7 +17,7 @@ describe('catálogo da roda de animações', () => {
 
   // The bounce alone looks the same for all of them: without scenery, "Balões" shows no balloon.
   it('toda animação com objeto mostra algo na tela mesmo no avatar que é só uma imagem', () => {
-    const withProps = EMOTE_PAGES.filter(({ id }) => id === 'throws' || id === 'party' || id === 'magic')
+    const withProps = EMOTE_PAGES.filter(({ id }) => id !== 'dances' && id !== 'gestures')
     const bare = withProps
       .flatMap((page) => page.emotes.map(({ id }) => id))
       .filter((id) => !(EMOTE_BURSTS[id] ?? FLAT_EMOTE_SCENES[id]))
