@@ -709,6 +709,9 @@ export const esES: TranslationDict = {
   'settings.character.field.musicSway.label': 'Bailar con la música',
   'settings.character.field.musicSway.description':
     'Con la escucha activa, cuando oye música por el micrófono, mueve la cabeza y el cuerpo al ritmo. Se apaga solo con movimiento reducido.',
+  'settings.character.field.codingDesk.label': 'Programar en la mesa',
+  'settings.character.field.codingDesk.description':
+    'Se sienta y escribe en el portátil mientras el agente trabaja, y te mira cuando pide permiso. Desactivado, sigue de pie.',
   'settings.character.field.windStrength.label': 'Fuerza del viento',
   'settings.character.field.windStrength.description': 'De una brisa suave a un día de vendaval.',
   'settings.character.field.formalityLevel.description': 'Qué tan formal o informal es Mika al comunicarse.',
@@ -1266,6 +1269,8 @@ export const esES: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (Local)',
   'settings.vision.field.provider.option.openaiCompatible': 'Compatible con OpenAI',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'Agente ACP',
+  'settings.vision.provider.acp.desc': 'El mismo agente del chat, si su modelo puede ver.',
   'settings.vision.provider.default.desc': 'Usa el mismo proveedor del chat y cambia junto con él.',
   'settings.vision.provider.openrouter.desc': 'Catálogo de modelos con visión de varios laboratorios.',
   'settings.vision.provider.google.desc': 'Gemini lee la pantalla directamente en la API de Google.',
@@ -1611,6 +1616,21 @@ export const esES: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Modelo',
   'settings.llm.field.unslothModel.label': 'Modelo',
   'settings.llm.field.unslothModel.helperText': 'El modelo cargado en Unsloth (lo lista GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Agente',
+  'settings.llm.field.acpAgentId.helperText':
+    'Quién responde por Mika. El inicio de sesión y la suscripción son los del propio agente.',
+  'settings.llm.field.acpModel.label': 'Modelo',
+  'settings.llm.field.acpModel.helperText': 'La lista viene del agente, con lo que sabe hacer cada modelo.',
+  'settings.acpProvider.chooseAgent': 'Elige un agente',
+  'settings.acpProvider.empty':
+    'No se encontró ningún agente ACP en este PC. Instala OpenCode u otro agente y busca de nuevo.',
+  'settings.acpProvider.rescan': 'Buscar agentes',
+  'settings.acpProvider.searching': 'Buscando agentes…',
+  'settings.acpProvider.loginHint':
+    'Inicia sesión desde la terminal del propio agente antes de usarlo (en OpenCode: opencode auth login).',
+  'settings.acpProvider.historyHint': 'El agente guarda en su historial local lo que hables con Mika.',
+  'settings.acpProvider.defaultModelHint': 'Vacío usa el modelo predeterminado del agente.',
+  'settings.provider.badge.agentAccount': 'Suscripción del agente',
   'settings.llm.panel.systemPromptOverridePlaceholder':
     'Instrucciones opcionales añadidas al prompt predeterminado de Mika',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, banco, bbva',
@@ -2297,6 +2317,15 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Presencia sarcástica durante el juego',
   'settings.gamerCompanion.panel.loopOnline': 'en línea',
   'settings.gamerCompanion.panel.loopPaused': 'pausada',
+  'settings.gamerCompanion.checkers.boardLabel': 'Tablero de damas',
+  'settings.gamerCompanion.checkers.squareLabel': 'Fila {{row}}, columna {{column}}',
+  'settings.gamerCompanion.checkers.emptySquare': 'vacía',
+  'settings.gamerCompanion.checkers.yourPiece': 'tu pieza',
+  'settings.gamerCompanion.checkers.yourKing': 'tu dama',
+  'settings.gamerCompanion.checkers.mikaPiece': 'pieza de Mika',
+  'settings.gamerCompanion.checkers.mikaKing': 'dama de Mika',
+  'settings.gamerCompanion.checkers.mustCapture': 'Tu turno: la captura es obligatoria',
+  'settings.gamerCompanion.checkers.draw': '¡Empate! Nadie ganó la partida.',
   'settings.gamerCompanion.truco.voiceHint': 'O dilo en voz alta: {{moves}}.',
   'settings.gamerCompanion.truco.voiceAccept': 'quiero',
   'settings.gamerCompanion.truco.voiceFold': 'no quiero',
@@ -2391,6 +2420,11 @@ export const esES: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitorear el nivel de entrada en tiempo real',
   'settings.audioDevices.stop': 'Detener',
   'settings.audioDevices.test': 'Probar',
+  'settings.audioDevices.playback.description':
+    'Habla hasta 5 segundos y escucha cómo te oye Mika. El audio no se guarda ni se envía.',
+  'settings.audioDevices.playback.record': 'Grabar y escuchar',
+  'settings.audioDevices.playback.recording': 'Grabando… haz clic para escuchar',
+  'settings.audioDevices.playback.playing': 'Detener',
   'settings.audioDevices.levelLabel': 'Nivel:',
   'settings.relationship.acquaintanceLabel': 'Conocida',
   'settings.relationship.acquaintanceDesc': 'Profesional y distante. Enfocada en tareas, sin personalidad.',
@@ -3283,6 +3317,8 @@ export const esES: TranslationDict = {
   'settings.skin.wind.storm': 'Vendaval',
   'settings.skin.music.title': 'Música',
   'settings.skin.music.description': 'Sigue el ritmo de la música que oye por el micrófono.',
+  'settings.skin.desk.title': 'Mesa de programación',
+  'settings.skin.desk.description': 'Lo que hace mientras trabaja un agente de código.',
   'settings.skin.modelStation.description':
     'Haz clic en un modelo para cambiar el avatar de Mika — 3D (VRM) o 2D (Live2D).',
   'settings.skin.modelStation.swapError': 'Error al cambiar el modelo',
@@ -3401,6 +3437,9 @@ export const esES: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Ventana de contexto',
   'settings.openrouter.model.priceIn': 'Entrada',
   'settings.openrouter.model.priceOut': 'Salida',
+  'settings.gamerCompanion.widget.steam.askGame': 'Háblame de "{{game}}": ¿vale la pena jugarlo ahora?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Mira mi biblioteca de Steam: {{names}}. ¿Cuál me recomiendas jugar ahora y por qué?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} juegos',
   'settings.gamerCompanion.widget.steam.refresh': 'Actualizar biblioteca',
   'settings.gamerCompanion.widget.steam.recent': 'Recientes',
@@ -3447,6 +3486,7 @@ export const esES: TranslationDict = {
     'Ningún juego detectado — cuando abras un juego, seguiré la sesión aquí.',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Elige un juego arriba para jugar con Mika. Ella comenta las jugadas mientras juegan.',
+  'settings.gamerCompanion.widget.miniGames.game.checkers': 'Damas',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'Piedra-Papel-Tijera',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': 'Tres en raya',
@@ -3855,6 +3895,9 @@ export const esES: TranslationDict = {
   'shell.toolLabel.skill': 'Leyendo una habilidad...',
   'shell.toolLabel.speak': 'Hablando en voz alta...',
   'shell.toolLabel.delegate': 'Repartiendo la tarea...',
+  'shell.toolLabel.delegate_code': 'Pasando la tarea al agente de código...',
+  'shell.toolLabel.list_code_agents': 'Consultando los agentes de código...',
+  'shell.toolLabel.stop_code_agent': 'Deteniendo el agente de código...',
   'shell.toolLabel.needs': 'Cuidándose un poco...',
   'shell.toolLabel.habits': 'Mirando tus hábitos...',
   'shell.toolLabel.app_update': 'Buscando actualizaciones...',
@@ -3968,18 +4011,22 @@ export const esES: TranslationDict = {
   'chat.crisis.region.ru': 'Rusia: emergencias 112 (gratuito).',
   'chat.crisis.elsewhere': '¿En otro lugar? findahelpline.com lista líneas gratuitas por país.',
   'chat.crisis.dismiss': 'Descartar',
+  'chat.error.modelTooSlow':
+    'El modelo tardó demasiado en empezar a responder. Prueba un modelo más pequeño en Ajustes > LLM.',
   'chat.error.network':
     'No pude conectar con el modelo de lenguaje. Revisa tu conexión a internet e inténtalo de nuevo.',
   'chat.error.invalidKey': 'El modelo de lenguaje rechazó la clave de API. Revísala en Ajustes > LLM.',
+  'chat.error.agentLogin':
+    'El agente no pudo usar su cuenta. Inicia sesión de nuevo desde la terminal del agente e inténtalo otra vez.',
   'chat.error.ollamaMissing':
     'Ollama no está en ejecución o no es accesible. Inicia Ollama (o elige otro proveedor en Ajustes > LLM) e inténtalo de nuevo.',
   'chat.error.generic': 'El modelo de lenguaje no pudo responder.',
   'chat.error.noCredits':
-    'Se acabó tu saldo en el proveedor del modelo. Añade créditos o elige otro modelo en Ajustes > LLM.',
+    'Se acabó tu saldo en el proveedor del modelo. Añade créditos o elige otro modelo en Ajustes > {{screen}}.',
   'chat.error.modelMissing':
-    'El proveedor no encontró este modelo. Elige otro en Ajustes > LLM (con Ollama, descarga antes el modelo).',
+    'El proveedor no encontró este modelo. Elige otro en Ajustes > {{screen}} (con Ollama, descarga antes el modelo).',
   'chat.error.rateLimited':
-    'El proveedor está limitando las solicitudes por ahora. Espera un momento o elige otro modelo en Ajustes > LLM.',
+    'El proveedor está limitando las solicitudes por ahora. Espera un momento o elige otro modelo en Ajustes > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'Este modelo de OpenRouter no tiene ningún endpoint que cumpla tu política de privacidad (retención cero de datos). Elige otro modelo en Ajustes > LLM.',
   'legal.consent.age': 'Tengo 18 años o más',
@@ -3995,6 +4042,9 @@ export const esES: TranslationDict = {
     '{{provider}} rechazó la clave de API, así que respondí con {{fallback}}. Corrige la clave en Ajustes > LLM.',
   'chat.failover.unavailable':
     'No pude usar {{provider}}, así que respondí con {{fallback}}. Revísalo en Ajustes > LLM.',
+  'speech.codeInChat': 'Te dejé el código aquí en el chat.',
+  'speech.link': 'el enlace',
+  'speech.voiceTest': '¡Hola! Esta es mi voz, creada para que la escuches.',
   'chat.stopped': 'Respuesta detenida.',
   'shell.chat.toolStillRunning':
     '{{tool}}: detener la respuesta no cancela esta acción. Si ya fue aprobada, o se aprueba ahora, termina en segundo plano.',
@@ -4412,6 +4462,7 @@ export const esES: TranslationDict = {
   'settings.acp.changes.title': 'Cambios',
   'settings.acp.composer.delegatedHint': 'Mika delegó esta tarea. Síguela aquí y habla con ella para continuar.',
   'settings.acp.composer.needFolder': 'Elige la carpeta del proyecto para empezar.',
+  'settings.acp.create.pickFolder': 'Elegir carpeta',
   'settings.acp.create.headline': '¿En qué vamos a trabajar?',
   'settings.acp.create.probe': 'Probar el agente y listar modelos',
   'settings.acp.family.edit': 'Ediciones',

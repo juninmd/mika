@@ -14,6 +14,8 @@ interface ToolApprovalDialogProps {
   suggestAlways?: boolean
   /** A permanent denial can be stored for this call. */
   canDenyAlways?: boolean
+  /** Epoch ms when the request stops being answerable. */
+  expiresAt: number
   onApprove: (scope: 'once' | 'session' | 'always') => void
   onDeny: (always?: boolean) => void
   /** Card position from the HUD layout: the bubble slot (under her chin / beside her head), never her face. */
@@ -31,18 +33,23 @@ function cardPlacement(anchor?: { centerX: number; top: number }): React.CSSProp
   return { position: 'absolute', left, top: anchor.top, maxHeight: `calc(100vh - ${anchor.top + EDGE}px)` }
 }
 
+function secondsUntil(epochMs: number): number {
+  return Math.max(0, Math.ceil((epochMs - Date.now()) / 1000))
+}
+
 export function ToolApprovalDialog({
   toolCallId,
   toolName,
   args,
   suggestAlways,
   canDenyAlways,
+  expiresAt,
   onApprove,
   onDeny,
   anchor,
 }: ToolApprovalDialogProps) {
   const { t } = useI18n()
-  const [countdown, setCountdown] = useState(TOOL_APPROVAL_COUNTDOWN_SECONDS)
+  const [countdown, setCountdown] = useState(() => secondsUntil(expiresAt))
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const denyButtonRef = useRef<HTMLButtonElement>(null)
@@ -53,13 +60,13 @@ export function ToolApprovalDialog({
 
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      setCountdown((prev) => Math.max(0, prev - 1))
+      setCountdown(secondsUntil(expiresAt))
     }, 1000)
 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
     }
-  }, [])
+  }, [expiresAt])
 
   useEffect(() => {
     if (countdown > 0 || deniedRef.current) return

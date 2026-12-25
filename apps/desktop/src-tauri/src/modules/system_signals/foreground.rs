@@ -55,6 +55,13 @@ fn non_game_hint() -> &'static regex::Regex {
     })
 }
 
+/// Browsers whose name is also an ordinary word or part of a game's title ("Phantom of the Opera",
+/// "Brave Frontier"): they count only as the process, never in the title.
+fn browser_process() -> &'static regex::Regex {
+    static RE: OnceLock<regex::Regex> = OnceLock::new();
+    RE.get_or_init(|| regex::Regex::new(r"(?i)\b(brave|opera|vivaldi|chromium|safari|librewolf|waterfox|floorp|thorium|zen)\b").unwrap())
+}
+
 /// Porte de `isLikelyGameApp` (`foreground-context.ts`).
 pub(super) fn is_likely_game_app(title: &str, process_name: &str) -> bool {
     let source = format!("{title} {process_name}");
@@ -62,7 +69,7 @@ pub(super) fn is_likely_game_app(title: &str, process_name: &str) -> bool {
     if source.is_empty() {
         return false;
     }
-    if non_game_hint().is_match(source) {
+    if non_game_hint().is_match(source) || browser_process().is_match(process_name) {
         return false;
     }
     game_hint().is_match(source)
@@ -134,6 +141,10 @@ mod tests {
     fn is_likely_game_app_matches_the_game_hint_when_no_non_game_hint_is_present() {
         assert!(is_likely_game_app("Elden Ring", "eldenring.exe"));
         assert!(!is_likely_game_app("index.ts - Visual Studio Code", "code.exe"), "IDE não é jogo");
+        for browser in ["brave", "opera", "vivaldi", "chromium", "librewolf"] {
+            assert!(!is_likely_game_app("Elden Ring boss guide", browser), "{browser}");
+        }
+        assert!(is_likely_game_app("Brave Frontier - Steam", "bravefrontier_rpg"), "o nome no título não é o navegador");
         assert!(!is_likely_game_app("", ""), "fonte vazia nunca é jogo");
     }
 

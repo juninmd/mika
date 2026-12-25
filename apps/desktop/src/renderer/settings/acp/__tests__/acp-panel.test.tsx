@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 const runtime = {
   integrations: vi.fn(),
   probeAcpAgent: vi.fn(),
+  pickAcpFolder: vi.fn(),
   listAcpSessions: vi.fn(),
   getAcpSessionHistory: vi.fn(),
   createAcpSession: vi.fn(),
@@ -339,6 +340,23 @@ describe('Coding Agents (ACP) screen', () => {
     expect(runtime.promptAcpSession).not.toHaveBeenCalled()
   })
 
+  it('fills the working folder from the OS dialog and keeps it when the dialog is cancelled', async () => {
+    runtime.pickAcpFolder.mockResolvedValueOnce('/tmp/picked').mockResolvedValueOnce(null)
+    render(<AcpPanel />)
+    const field = (await screen.findByLabelText('Working folder (cwd)')) as HTMLInputElement
+    const choose = screen.getByRole('button', { name: 'Choose folder' })
+
+    fireEvent.click(choose)
+    await waitFor(() => expect(field.value).toBe('/tmp/picked'))
+    expect(runtime.pickAcpFolder).toHaveBeenLastCalledWith({ startIn: '/tmp/project' })
+
+    await waitFor(() => expect(choose).toHaveProperty('disabled', false))
+    fireEvent.click(choose)
+    await waitFor(() => expect(runtime.pickAcpFolder).toHaveBeenLastCalledWith({ startIn: '/tmp/picked' }))
+    await waitFor(() => expect(choose).toHaveProperty('disabled', false))
+    expect(field.value).toBe('/tmp/picked')
+  })
+
   // Confirming a Japanese/Chinese candidate with Enter sent the half-typed text; WebKit only marks it with 229.
   it.each([
     ['isComposing', { isComposing: true }],
@@ -351,6 +369,38 @@ describe('Coding Agents (ACP) screen', () => {
     fireEvent.keyDown(prompt, { key: 'Enter', ...init })
     await act(async () => {})
     expect(runtime.createAcpSession).not.toHaveBeenCalled()
+  })
+
+  it('stops and then resumes a task delegated by Mika', async () => {
+    const task = { ...session, id: 'delegate-1', status: 'running', background: true }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [task] })
+    runtime.cancelAcpSession.mockResolvedValue(undefined)
+    runtime.resumeAcpSession.mockResolvedValue({ ...task, status: 'ready', background: false })
+    render(<AcpPanel />)
+    fireEvent.click(
+      within(await screen.findByTestId('acp-session-delegate-1')).getAllByRole('button')[0] as HTMLElement,
+    )
+    await waitFor(() => expect(runtime.getAcpSessionHistory).toHaveBeenCalledWith('delegate-1'))
+    expect(await screen.findByText(/Mika delegated this task/)).toBeTruthy()
+    fireEvent.click(await screen.findByTestId('acp-cancel-session'))
+    await waitFor(() => expect(runtime.cancelAcpSession).toHaveBeenCalledWith('delegate-1'))
+
+    act(() => {
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'status', status: 'disconnected', sessionId: 'delegate-1', timestamp: 2 })
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Resume' }))
+    await waitFor(() => expect(runtime.resumeAcpSession).toHaveBeenCalledWith({ sessionId: 'delegate-1' }))
+    expect(await screen.findByLabelText('Prompt')).toBeTruthy()
+
+    // Resumed, it is an ordinary session: a request made while the agent works waits in the queue.
+    act(() => {
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'status', status: 'running', sessionId: 'delegate-1', timestamp: 3 })
+    })
+    expect(await screen.findByText(/A new request joins the queue/)).toBeTruthy()
   })
 
   it('completes a command the agent announced, then sends it with its arguments', async () => {
@@ -392,14 +442,15 @@ describe('Coding Agents (ACP) screen', () => {
     await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
   })
 
-  it('offers no prompt, resume or close for a task delegated by Mika', async () => {
+  it('offers no resume for a delegated task the agent never opened', async () => {
     render(<AcpPanel />)
     await screen.findByLabelText('Working folder (cwd)')
     act(() => {
       useAcpStore.getState().applySessionUpdate({
         kind: 'status',
-        status: 'completed',
+        status: 'error',
         sessionId: 'delegate-1',
+        acpSessionId: '',
         agentId: 'claude',
         agentName: 'Claude Code',
         timestamp: 1,

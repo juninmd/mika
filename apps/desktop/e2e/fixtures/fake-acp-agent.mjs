@@ -34,7 +34,7 @@ async function prompt(id, sessionId) {
 createInterface({ input: process.stdin }).on('line', (line) => {
   const message = JSON.parse(line)
   if (message.method === 'initialize') {
-    send({ id: message.id, result: { protocolVersion: 1, agentCapabilities: {}, agentInfo: { name: 'Fake ACP', version: '1.0.0' } } })
+    send({ id: message.id, result: { protocolVersion: 1, agentCapabilities: { loadSession: true }, agentInfo: { name: 'Fake ACP', version: '1.0.0' } } })
   } else if (message.method === 'session/new') {
     send({ id: message.id, result: { sessionId: 'fake-session', configOptions: CONFIG_OPTIONS } })
   } else if (message.method === 'session/prompt') {

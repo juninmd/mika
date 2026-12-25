@@ -711,6 +711,9 @@ export const ruRU: TranslationDict = {
   'settings.character.field.musicSway.label': 'Танцевать под музыку',
   'settings.character.field.musicSway.description':
     'Когда прослушивание включено и она слышит музыку через микрофон, она покачивает головой и телом в такт. Сам отключается при включённом режиме уменьшения анимации.',
+  'settings.character.field.codingDesk.label': 'Программировать за столом',
+  'settings.character.field.codingDesk.description':
+    'Она сидит и печатает на ноутбуке, пока агент работает, и смотрит на вас, когда он просит разрешение. Если выключено, она остаётся стоять.',
   'settings.character.field.windStrength.label': 'Сила ветра',
   'settings.character.field.windStrength.description': 'От лёгкого бриза до штормового дня.',
   'settings.character.field.formalityLevel.description': 'Насколько формально или неформально Mika общается.',
@@ -1263,6 +1266,8 @@ export const ruRU: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (локально)',
   'settings.vision.field.provider.option.openaiCompatible': 'Совместимый с OpenAI',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'Агент ACP',
+  'settings.vision.provider.acp.desc': 'Тот же агент, что и в чате, если его модель видит изображения.',
   'settings.vision.provider.default.desc': 'Использует провайдера чата и следует за ним при смене.',
   'settings.vision.provider.openrouter.desc': 'Каталог моделей зрения от множества лабораторий.',
   'settings.vision.provider.google.desc': 'Gemini читает экран через API Google.',
@@ -1608,6 +1613,20 @@ export const ruRU: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Модель',
   'settings.llm.field.unslothModel.label': 'Модель',
   'settings.llm.field.unslothModel.helperText': 'Модель, загруженная в Unsloth (список даёт GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Агент',
+  'settings.llm.field.acpAgentId.helperText': 'Кто отвечает за Мику. Вход и подписка — самого агента.',
+  'settings.llm.field.acpModel.label': 'Модель',
+  'settings.llm.field.acpModel.helperText': 'Список приходит от агента вместе с возможностями каждой модели.',
+  'settings.acpProvider.chooseAgent': 'Выберите агента',
+  'settings.acpProvider.empty':
+    'На этом ПК не найден агент ACP. Установите OpenCode или другого агента и повторите поиск.',
+  'settings.acpProvider.rescan': 'Найти агентов',
+  'settings.acpProvider.searching': 'Поиск агентов…',
+  'settings.acpProvider.loginHint':
+    'Сначала войдите в аккаунт в терминале самого агента (в OpenCode: opencode auth login).',
+  'settings.acpProvider.historyHint': 'Агент хранит ваши разговоры с Микой в своей локальной истории.',
+  'settings.acpProvider.defaultModelHint': 'Пусто — модель агента по умолчанию.',
+  'settings.provider.badge.agentAccount': 'Подписка агента',
   'settings.llm.panel.systemPromptOverridePlaceholder':
     'Необязательные инструкции, добавляемые к стандартному промпту Mika',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, банк, сбер',
@@ -2287,6 +2306,15 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Саркастичное присутствие во время игры',
   'settings.gamerCompanion.panel.loopOnline': 'в сети',
   'settings.gamerCompanion.panel.loopPaused': 'на паузе',
+  'settings.gamerCompanion.checkers.boardLabel': 'Доска для шашек',
+  'settings.gamerCompanion.checkers.squareLabel': 'Ряд {{row}}, столбец {{column}}',
+  'settings.gamerCompanion.checkers.emptySquare': 'пусто',
+  'settings.gamerCompanion.checkers.yourPiece': 'ваша шашка',
+  'settings.gamerCompanion.checkers.yourKing': 'ваша дамка',
+  'settings.gamerCompanion.checkers.mikaPiece': 'шашка Mika',
+  'settings.gamerCompanion.checkers.mikaKing': 'дамка Mika',
+  'settings.gamerCompanion.checkers.mustCapture': 'Ваш ход: нужно бить',
+  'settings.gamerCompanion.checkers.draw': 'Ничья! Никто не победил.',
   'settings.gamerCompanion.truco.voiceHint': 'Или скажите вслух: {{moves}}.',
   'settings.gamerCompanion.truco.voiceAccept': 'принимаю',
   'settings.gamerCompanion.truco.voiceFold': 'пас',
@@ -2381,6 +2409,11 @@ export const ruRU: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Следи за уровнем входного сигнала в реальном времени',
   'settings.audioDevices.stop': 'Стоп',
   'settings.audioDevices.test': 'Проверить',
+  'settings.audioDevices.playback.description':
+    'Говори до 5 секунд и послушай, как тебя слышит Мика. Звук не сохраняется и не отправляется.',
+  'settings.audioDevices.playback.record': 'Записать и послушать',
+  'settings.audioDevices.playback.recording': 'Запись… нажми, чтобы послушать',
+  'settings.audioDevices.playback.playing': 'Остановить',
   'settings.audioDevices.levelLabel': 'Уровень:',
   'settings.relationship.acquaintanceLabel': 'Знакомый',
   'settings.relationship.acquaintanceDesc': 'Деловая и отстранённая. Фокус на задачах, без личности.',
@@ -3288,6 +3321,8 @@ export const ruRU: TranslationDict = {
   'settings.skin.wind.storm': 'Шторм',
   'settings.skin.music.title': 'Музыка',
   'settings.skin.music.description': 'Она следует ритму музыки, которую слышит через микрофон.',
+  'settings.skin.desk.title': 'Стол для программирования',
+  'settings.skin.desk.description': 'Что она делает, пока работает агент для кода.',
   'settings.skin.modelStation.description': 'Нажми на модель, чтобы сменить аватар Mika — 3D (VRM) или 2D (Live2D).',
   'settings.skin.modelStation.swapError': 'Не удалось сменить модель',
   'settings.skin.modelStation.thirdPartyBadge': 'сторонняя',
@@ -3409,6 +3444,9 @@ export const ruRU: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Окно контекста',
   'settings.openrouter.model.priceIn': 'Вход',
   'settings.openrouter.model.priceOut': 'Выход',
+  'settings.gamerCompanion.widget.steam.askGame': 'Расскажи про "{{game}}": стоит ли играть сейчас?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Посмотри мою библиотеку Steam: {{names}}. Во что посоветуешь поиграть сейчас и почему?',
   'settings.gamerCompanion.widget.steam.gamesCount': 'Игр: {{count}}',
   'settings.gamerCompanion.widget.steam.refresh': 'Обновить библиотеку',
   'settings.gamerCompanion.widget.steam.recent': 'Недавние',
@@ -3451,6 +3489,7 @@ export const ruRU: TranslationDict = {
     'Игра не обнаружена — как только ты запустишь игру, я начну следить за сессией здесь!',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Выбери игру выше, чтобы сыграть с Mika. Она будет комментировать ходы, пока ты играешь.',
+  'settings.gamerCompanion.widget.miniGames.game.checkers': 'Шашки',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'Камень-ножницы-бумага',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': 'Крестики-нолики',
@@ -3922,6 +3961,9 @@ export const ruRU: TranslationDict = {
   'shell.toolLabel.skill': 'Читаю навык...',
   'shell.toolLabel.speak': 'Говорю вслух...',
   'shell.toolLabel.delegate': 'Делю задачу на части...',
+  'shell.toolLabel.delegate_code': 'Передаю задачу агенту-программисту...',
+  'shell.toolLabel.list_code_agents': 'Проверяю агентов-программистов...',
+  'shell.toolLabel.stop_code_agent': 'Останавливаю агента-программиста...',
   'shell.toolLabel.needs': 'Забочусь о себе...',
   'shell.toolLabel.habits': 'Смотрю твои привычки...',
   'shell.toolLabel.app_update': 'Проверяю обновления...',
@@ -3977,17 +4019,21 @@ export const ruRU: TranslationDict = {
   'chat.crisis.region.ru': 'Россия: экстренная помощь 112 (бесплатно).',
   'chat.crisis.elsewhere': 'В другом месте? На findahelpline.com есть бесплатные линии по странам.',
   'chat.crisis.dismiss': 'Закрыть',
+  'chat.error.modelTooSlow':
+    'Модель слишком долго не начинала отвечать. Попробуй модель поменьше в разделе Настройки > LLM.',
   'chat.error.network': 'Не удалось связаться с языковой моделью. Проверь подключение к интернету и попробуй снова.',
   'chat.error.invalidKey': 'Языковая модель отклонила API-ключ. Проверь его в Настройки > LLM.',
+  'chat.error.agentLogin':
+    'Агент не смог использовать свой аккаунт. Войди заново в терминале агента и попробуй ещё раз.',
   'chat.error.ollamaMissing':
     'Ollama не запущена или недоступна. Запусти Ollama (или выбери другого провайдера в Настройки > LLM) и попробуй снова.',
   'chat.error.generic': 'Языковая модель не смогла ответить.',
   'chat.error.noCredits':
-    'Баланс у провайдера модели закончился. Пополни его или выбери другую модель в Настройки > LLM.',
+    'Баланс у провайдера модели закончился. Пополни его или выбери другую модель в Настройки > {{screen}}.',
   'chat.error.modelMissing':
-    'Провайдер не нашёл эту модель. Выбери другую в Настройки > LLM (для Ollama сначала скачай модель).',
+    'Провайдер не нашёл эту модель. Выбери другую в Настройки > {{screen}} (для Ollama сначала скачай модель).',
   'chat.error.rateLimited':
-    'Провайдер сейчас ограничивает запросы. Подожди немного или выбери другую модель в Настройки > LLM.',
+    'Провайдер сейчас ограничивает запросы. Подожди немного или выбери другую модель в Настройки > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'У этой модели OpenRouter нет эндпоинта, соответствующего твоей политике конфиденциальности (нулевое хранение данных). Выбери другую модель в Настройки > LLM.',
   'legal.consent.age': 'Мне 18 лет или больше',
@@ -4003,6 +4049,9 @@ export const ruRU: TranslationDict = {
     '{{provider}} отклонил API-ключ, поэтому я ответила через {{fallback}}. Исправь ключ в Настройки > LLM.',
   'chat.failover.unavailable':
     'Не удалось использовать {{provider}}, поэтому я ответила через {{fallback}}. Проверь в Настройки > LLM.',
+  'speech.codeInChat': 'Я оставила код здесь, в чате.',
+  'speech.link': 'ссылка',
+  'speech.voiceTest': 'Привет! Это мой голос, послушай, как он звучит.',
   'chat.stopped': 'Ответ остановлен.',
   'shell.chat.toolStillRunning':
     '{{tool}}: остановка ответа не отменяет это действие. Если оно уже одобрено или будет одобрено сейчас, оно завершится в фоне.',
@@ -4422,6 +4471,7 @@ export const ruRU: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Эту задачу поручила Mika. Следите за ней здесь, а чтобы продолжить, скажите ей.',
   'settings.acp.composer.needFolder': 'Выберите папку проекта, чтобы начать.',
+  'settings.acp.create.pickFolder': 'Выбрать папку',
   'settings.acp.create.headline': 'Над чем поработаем?',
   'settings.acp.create.probe': 'Проверить агента и показать модели',
   'settings.acp.family.edit': 'Правки',

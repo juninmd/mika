@@ -27,6 +27,7 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 
 pub const NAME: &str = "delegate_code";
 pub const LIST_NAME: &str = "list_code_agents";
+pub const STOP_NAME: &str = "stop_code_agent";
 const MAX_TASK_CHARS: usize = 4000;
 const MAX_RECENT_REPOS: usize = 10;
 const MIN_TIMEOUT_SECS: u64 = 30;
@@ -44,9 +45,12 @@ Optional timeoutSeconds (30-1800) raises the deadline for builds/tests/PRs. \
 Optional agent/model/mode/preset select the harness/model. \
 The user approves every call and every permission request the harness asks for.";
 
-const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, recently used repositories, and the delegated tasks still running or just finished (with their reports). \
+const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, recently used repositories, and the delegated tasks still running (with their latest step, plan and whether they wait for the user's permission) or just finished (with their reports). \
 Call this to answer how a delegated task is going or what it did, and before delegate_code when the user doesn't specify the exact agent id or absolute repository path.";
 const STARTED: &str = "The agent is now working in the background. Tell the user it started, never that it is done, and keep the conversation going. You will be asked to announce the result when it finishes.";
+
+const STOP_DESCRIPTION: &str = "Stop a coding task started with delegate_code, when the user asks to cancel or stop the agent. \
+Omit taskId when only one is running. Files the agent already changed stay changed.";
 
 fn schema() -> Value {
     json!({
@@ -125,8 +129,14 @@ impl ToolHandler for DelegateHandler {
         };
         let agent = planned.agent.name.clone();
         let app = self.app.clone();
-        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, move |plan, outcome| async move {
-            announce(&app, &store, &plan, outcome).await;
+        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, move |plan, outcome, session| async move {
+            let stopped_by_user = session.status == "cancelled";
+            if let Err(error) = app.state::<AcpState>().keep_task(&dir, session).await {
+                log::warn!("delegate_code: finished session not saved: {error}");
+            }
+            if !stopped_by_user {
+                announce(&app, &store, &plan, outcome).await;
+            }
         });
         Ok(match started {
             Ok(task_id) => json!({ "success": true, "data": { "status": "running", "taskId": task_id, "agent": agent, "message": STARTED } }),
@@ -167,6 +177,7 @@ fn task_view(task: &BackgroundTask) -> Value {
         "mode": task.meta.mode,
         "cwd": task.meta.cwd,
         "status": task.meta.status,
+        "progress": task.is_running().then(|| labeled_report(&task.meta.agent_id, &task.progress.describe())),
         "elapsedSeconds": task.meta.elapsed_seconds(),
         "report": report.map(|report| labeled_report(&task.meta.agent_id, report)),
         "error": error.map(|error| labeled_report(&task.meta.agent_id, error)),
@@ -248,6 +259,25 @@ impl ToolHandler for ListCodeAgentsHandler {
     }
 }
 
+struct StopCodeAgentHandler {
+    app: AppHandle,
+}
+
+#[async_trait]
+impl ToolHandler for StopCodeAgentHandler {
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        Ok(match stop(&self.app.state::<AcpState>(), arg_string(&args, "taskId").as_deref()).await {
+            Ok(meta) => json!({ "success": true, "data": { "taskId": meta.id, "agent": meta.agent_name, "cwd": meta.cwd, "status": "stopping" } }),
+            Err(error) => json!({ "success": false, "error": error }),
+        })
+    }
+}
+
+async fn stop(state: &AcpState, task_id: Option<&str>) -> Result<acp::metadata::AcpSessionMetadata, String> {
+    let meta = state.background().pick_running(task_id)?;
+    state.cancel_session(&meta.id).await
+}
+
 pub fn register(app: AppHandle) {
     let definition = ToolDefinition {
         name: NAME.into(),
@@ -264,7 +294,18 @@ pub fn register(app: AppHandle) {
         plugin_id: super::INTEGRATIONS_PLUGIN_ID.into(),
         requires_window: false,
     };
-    crate::modules::tools::registry().register(list_definition, Arc::new(ListCodeAgentsHandler { app }));
+    crate::modules::tools::registry().register(list_definition, Arc::new(ListCodeAgentsHandler { app: app.clone() }));
+    let stop_definition = ToolDefinition {
+        name: STOP_NAME.into(),
+        description: Some(STOP_DESCRIPTION.into()),
+        input_schema: json!({
+            "type": "object",
+            "properties": { "taskId": { "type": "string", "description": "Task id from list_code_agents; omit when only one is running." } }
+        }),
+        plugin_id: super::INTEGRATIONS_PLUGIN_ID.into(),
+        requires_window: false,
+    };
+    crate::modules::tools::registry().register(stop_definition, Arc::new(StopCodeAgentHandler { app }));
 }
 
 #[cfg(test)]

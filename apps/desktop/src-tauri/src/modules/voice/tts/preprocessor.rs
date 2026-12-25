@@ -45,14 +45,16 @@ fn laugh_patterns() -> &'static [Regex] {
 
 /// O que a Mika diz no lugar de ler código em voz alta — uma vez por chamada (ver
 /// [`strip_code_fences`]; um segundo bloco na MESMA chamada só some, não repete a deixa).
-const CODE_BLOCK_CUE: &str = "Deixei o código aqui no chat.";
+const CODE_BLOCK_CUE_KEY: &str = "speech.codeInChat";
+/// O que ela diz no lugar de um endereço cru.
+const BARE_URL_CUE_KEY: &str = "speech.link";
 
 /// Bloco cercado (` ```...``` `) inteiro vira a deixa falada; qualquer bloco seguinte na MESMA
 /// chamada só some — nunca duas deixas na mesma frase. `sanitize_text` roda por CHUNK (uma frase já
 /// cortada, não a resposta inteira — ver `speaker/chunk.rs`), então "uma vez por resposta" é exato
 /// no caso comum (um bloco por resposta); duas rodadas de deixa numa resposta com dois blocos
 /// separados é o preço aceito de não inventar estado entre chamadas para uma função pura.
-fn strip_code_fences(text: &str) -> String {
+fn strip_code_fences(text: &str, locale: &str) -> String {
     static FENCE: OnceLock<Regex> = OnceLock::new();
     let fence = FENCE.get_or_init(|| Regex::new(r"(?s)```.*?```").expect("padrão de bloco de código inválido"));
     let mut said_cue = false;
@@ -62,7 +64,7 @@ fn strip_code_fences(text: &str) -> String {
                 String::new()
             } else {
                 said_cue = true;
-                CODE_BLOCK_CUE.to_string()
+                crate::modules::settings::t(CODE_BLOCK_CUE_KEY, locale)
             }
         })
         .to_string()
@@ -79,14 +81,18 @@ fn replace_markdown_links(text: &str) -> String {
 
 /// URL crua (sem ser parte de um link markdown, já resolvido acima) -> "o link", em vez de soletrar
 /// o endereço inteiro em voz alta.
-fn replace_bare_urls(text: &str) -> String {
+fn replace_bare_urls(text: &str, locale: &str) -> String {
     static URL: OnceLock<Regex> = OnceLock::new();
     // Não consome pontuação de fim de frase colada na URL (`.`, `,`, `!`, `?`, `;`, `:`, fechamentos)
     // — sem isso o ponto final "some" junto com o link e as duas sentenças viram uma só depois do split.
     let url = URL.get_or_init(|| {
         Regex::new(r#"(?i)\bhttps?://\S*[^\s.,!?;:)\]"'”’]"#).expect("padrão de URL inválido")
     });
-    url.replace_all(text, "o link").to_string()
+    if !url.is_match(text) {
+        return text.to_string();
+    }
+    let cue = crate::modules::settings::t(BARE_URL_CUE_KEY, locale);
+    url.replace_all(text, regex::NoExpand(&cue)).to_string()
 }
 
 /// `rust::regex` não tem lookbehind — os padrões acima trocam `(?<![a-z])` por `(^|[^a-z])`
@@ -118,6 +124,8 @@ pub struct TextPreprocessorOptions {
     pub ignore_asterisks: bool,
     pub ignore_angle_brackets: bool,
     pub remove_emoji: bool,
+    /// Idioma da interface: o das deixas que ela fala no lugar de código e de endereço.
+    pub locale: &'static str,
 }
 
 impl Default for TextPreprocessorOptions {
@@ -128,6 +136,7 @@ impl Default for TextPreprocessorOptions {
             ignore_asterisks: true,
             ignore_angle_brackets: true,
             remove_emoji: true,
+            locale: crate::config::locale::DEFAULT_LOCALE,
         }
     }
 }
@@ -139,10 +148,10 @@ pub fn sanitize_text(text: &str, limit: usize, opts: TextPreprocessorOptions) ->
     // Código, link markdown e URL crua resolvidos ANTES de qualquer outra passada: as três trocam
     // uma faixa inteira por texto curto, e rodar depois das passadas de risada/colchete abaixo
     // deixaria a faixa já mutilada por elas (ver o cabeçalho de cada função).
-    let next = strip_code_fences(text);
+    let next = strip_code_fences(text, opts.locale);
     let next = super::tool_call_text::strip_tool_call_text(&next);
     let next = replace_markdown_links(&next);
-    let next = replace_bare_urls(&next);
+    let next = replace_bare_urls(&next, opts.locale);
     let mut next = normalize_laughter(&next);
 
     next = re_replace(&next, static_regex!(r"(?i)<\|[A-Z_0-9-]+(?::[\d.]+)?\|>"), "");
@@ -207,6 +216,17 @@ mod tests {
     fn has_speakable_text_rejects_pure_punctuation() {
         assert!(!has_speakable_text("... !!"));
         assert!(has_speakable_text("oi"));
+    }
+
+    // A German user who asked for code heard "Deixei o código aqui no chat." in a German voice.
+    #[test]
+    fn the_code_and_link_cues_are_spoken_in_the_interface_language() {
+        let speak = |text: &str, locale| sanitize_text(text, 200, TextPreprocessorOptions { locale, ..Default::default() });
+        assert_eq!(speak("```js\nx();\n```", "en-US"), "I left the code here in the chat.");
+        assert_eq!(speak("see https://example.com/a now", "en-US"), "see the link now");
+        for locale in ["en-US", "es-ES", "fr-FR", "it-IT", "ja-JP", "zh-CN", "ko-KR", "ru-RU", "de-DE"] {
+            assert_ne!(speak("```js\nx();\n```", locale), speak("```js\nx();\n```", "pt-BR"), "{locale}");
+        }
     }
 
     #[test]

@@ -690,6 +690,9 @@ export const jaJP: TranslationDict = {
   'settings.character.field.musicSway.label': '音楽に合わせて踊る',
   'settings.character.field.musicSway.description':
     '聞き取りがオンのとき、マイクから音楽が聞こえると、ビートに合わせて頭と体を揺らします。視差効果を減らす設定では自動でオフになります。',
+  'settings.character.field.codingDesk.label': '机でプログラミング',
+  'settings.character.field.codingDesk.description':
+    'エージェントの作業中は座ってノートパソコンを打ち、許可を求められるとあなたを見ます。オフにすると立ったままです。',
   'settings.character.field.windStrength.label': '風の強さ',
   'settings.character.field.windStrength.description': 'そよ風から嵐の日まで。',
   'settings.character.field.formalityLevel.description': 'Mikaがどれくらいフォーマルかカジュアルかを表します。',
@@ -1226,6 +1229,8 @@ export const jaJP: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama（ローカル）',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI互換',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'ACPエージェント',
+  'settings.vision.provider.acp.desc': 'モデルが画像を見られる場合、会話と同じエージェントを使います。',
   'settings.vision.provider.default.desc': 'チャットと同じプロバイダーを使い、切り替えにも追従します。',
   'settings.vision.provider.openrouter.desc': '多数のラボの視覚モデルをそろえたカタログ。',
   'settings.vision.provider.google.desc': 'Gemini が Google API で画面を直接読み取ります。',
@@ -1551,6 +1556,21 @@ export const jaJP: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'モデル',
   'settings.llm.field.unslothModel.label': 'モデル',
   'settings.llm.field.unslothModel.helperText': 'Unslothにロードされているモデル(GET /v1/models で一覧表示)。',
+  'settings.llm.field.acpAgentId.label': 'エージェント',
+  'settings.llm.field.acpAgentId.helperText':
+    'Mikaの返答を担当します。ログインとサブスクリプションはエージェント自身のものです。',
+  'settings.llm.field.acpModel.label': 'モデル',
+  'settings.llm.field.acpModel.helperText': '一覧はエージェントから取得し、各モデルの機能も表示します。',
+  'settings.acpProvider.chooseAgent': 'エージェントを選択',
+  'settings.acpProvider.empty':
+    'このPCにACPエージェントが見つかりません。OpenCodeなどをインストールして、もう一度検索してください。',
+  'settings.acpProvider.rescan': 'エージェントを検索',
+  'settings.acpProvider.searching': 'エージェントを検索中…',
+  'settings.acpProvider.loginHint':
+    '使う前に、エージェント自身のターミナルでログインしてください(OpenCodeの場合: opencode auth login)。',
+  'settings.acpProvider.historyHint': 'Mikaとの会話は、エージェント自身のローカル履歴に保存されます。',
+  'settings.acpProvider.defaultModelHint': '空欄の場合はエージェントの既定モデルを使います。',
+  'settings.provider.badge.agentAccount': 'エージェントの契約',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Mikaのデフォルトのプロンプトに追加する任意の指示',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, 銀行, みずほ',
   'settings.privacy.tab.label': 'プライバシー',
@@ -2221,6 +2241,15 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'プレイ中の皮肉な存在感',
   'settings.gamerCompanion.panel.loopOnline': 'オンライン',
   'settings.gamerCompanion.panel.loopPaused': '一時停止中',
+  'settings.gamerCompanion.checkers.boardLabel': 'チェッカー盤',
+  'settings.gamerCompanion.checkers.squareLabel': '{{row}}行{{column}}列',
+  'settings.gamerCompanion.checkers.emptySquare': '空き',
+  'settings.gamerCompanion.checkers.yourPiece': 'あなたの駒',
+  'settings.gamerCompanion.checkers.yourKing': 'あなたのキング',
+  'settings.gamerCompanion.checkers.mikaPiece': 'Mikaの駒',
+  'settings.gamerCompanion.checkers.mikaKing': 'Mikaのキング',
+  'settings.gamerCompanion.checkers.mustCapture': 'あなたの番です。取れる駒は必ず取ります',
+  'settings.gamerCompanion.checkers.draw': '引き分け！勝者はいません。',
   'settings.gamerCompanion.truco.voiceHint': '声に出してもOK：{{moves}}',
   'settings.gamerCompanion.truco.voiceAccept': '受ける',
   'settings.gamerCompanion.truco.voiceFold': '降りる',
@@ -2315,6 +2344,11 @@ export const jaJP: TranslationDict = {
   'settings.audioDevices.micTestDescription': '入力レベルをリアルタイムで監視',
   'settings.audioDevices.stop': '停止',
   'settings.audioDevices.test': 'テスト',
+  'settings.audioDevices.playback.description':
+    '最大5秒話して、ミカにどう聞こえているか確かめられます。音声は保存も送信もされません。',
+  'settings.audioDevices.playback.record': '録音して聞く',
+  'settings.audioDevices.playback.recording': '録音中… クリックで再生',
+  'settings.audioDevices.playback.playing': '停止',
   'settings.audioDevices.levelLabel': 'レベル：',
   'settings.relationship.acquaintanceLabel': '知人',
   'settings.relationship.acquaintanceDesc': 'プロフェッショナルで距離を置いた態度。タスク重視で個性なし。',
@@ -3183,6 +3217,8 @@ export const jaJP: TranslationDict = {
   'settings.skin.wind.storm': '強風',
   'settings.skin.music.title': '音楽',
   'settings.skin.music.description': 'マイクから聞こえる音楽のリズムに乗ります。',
+  'settings.skin.desk.title': 'プログラミング机',
+  'settings.skin.desk.description': 'コードエージェントの作業中に彼女がすること。',
   'settings.skin.modelStation.description':
     'モデルをクリックして Mika のアバターを切り替え — 3D (VRM) または 2D (Live2D)。',
   'settings.skin.modelStation.swapError': 'モデルの切り替えに失敗しました',
@@ -3300,6 +3336,9 @@ export const jaJP: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'コンテキスト長',
   'settings.openrouter.model.priceIn': '入力',
   'settings.openrouter.model.priceOut': '出力',
+  'settings.gamerCompanion.widget.steam.askGame': '「{{game}}」について教えて。今プレイする価値ある？',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    '私のSteamライブラリを見て：{{names}}。今プレイするならどれがおすすめ？理由も教えて。',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} 本',
   'settings.gamerCompanion.widget.steam.refresh': 'ライブラリを更新',
   'settings.gamerCompanion.widget.steam.recent': '最近',
@@ -3343,6 +3382,7 @@ export const jaJP: TranslationDict = {
     'ゲームが検出されていません — ゲームを開くと、ここでセッションを追跡します！',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     '上のゲームを選んでMikaと遊びましょう。プレイ中にコメントしてくれます。',
+  'settings.gamerCompanion.widget.miniGames.game.checkers': 'チェッカー',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'じゃんけん',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': '三目並べ',
@@ -3745,6 +3785,9 @@ export const jaJP: TranslationDict = {
   'shell.toolLabel.skill': 'スキルを読み込み中...',
   'shell.toolLabel.speak': '声に出して話し中...',
   'shell.toolLabel.delegate': 'タスクを分担中...',
+  'shell.toolLabel.delegate_code': 'コーディングエージェントに任せています...',
+  'shell.toolLabel.list_code_agents': 'コーディングエージェントを確認しています...',
+  'shell.toolLabel.stop_code_agent': 'コーディングエージェントを止めています...',
   'shell.toolLabel.needs': 'ひと休み中...',
   'shell.toolLabel.habits': 'いつもの習慣を確認中...',
   'shell.toolLabel.app_update': 'アップデートを確認中...',
@@ -3857,17 +3900,21 @@ export const jaJP: TranslationDict = {
   'chat.crisis.region.ru': 'ロシア：緊急通報 112（無料）。',
   'chat.crisis.elsewhere': '他の国なら、findahelpline.com で国別の無料窓口を探せます。',
   'chat.crisis.dismiss': '閉じる',
+  'chat.error.modelTooSlow':
+    'モデルが応答を始めるまでに時間がかかりすぎました。設定 > LLM で、より小さいモデルを試してください。',
   'chat.error.network': '言語モデルに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
   'chat.error.invalidKey': '言語モデルが API キーを拒否しました。設定 > LLM で確認してください。',
+  'chat.error.agentLogin':
+    'エージェントが自身のアカウントを使えませんでした。エージェントのターミナルで再度ログインしてから、もう一度試してください。',
   'chat.error.ollamaMissing':
     'Ollama が起動していないか、接続できません。Ollama を起動する（または 設定 > LLM で別のプロバイダーを選ぶ）してから、もう一度お試しください。',
   'chat.error.generic': '言語モデルが応答できませんでした。',
   'chat.error.noCredits':
-    'モデルのプロバイダーの残高がなくなりました。クレジットを追加するか、設定 > LLM で別のモデルを選んでください。',
+    'モデルのプロバイダーの残高がなくなりました。クレジットを追加するか、設定 > {{screen}} で別のモデルを選んでください。',
   'chat.error.modelMissing':
-    'プロバイダーでこのモデルが見つかりませんでした。設定 > LLM で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
+    'プロバイダーでこのモデルが見つかりませんでした。設定 > {{screen}} で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
   'chat.error.rateLimited':
-    'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > LLM で別のモデルを選んでください。',
+    'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > {{screen}} で別のモデルを選んでください。',
   'chat.error.noZdrEndpoint':
     'この OpenRouter モデルには、プライバシーポリシー（データ保持ゼロ）を満たすエンドポイントがありません。設定 > LLM で別のモデルを選んでください。',
   'legal.consent.age': '18歳以上です',
@@ -3883,6 +3930,9 @@ export const jaJP: TranslationDict = {
     '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',
   'chat.failover.unavailable':
     '{{provider}}を使えなかったため、{{fallback}}で答えました。「設定 > LLM」で確認してください。',
+  'speech.codeInChat': 'コードはこのチャットに置いておいたよ。',
+  'speech.link': 'リンク',
+  'speech.voiceTest': 'こんにちは！これが私の声だよ。聞いてみてね。',
   'chat.stopped': '返答を停止しました。',
   'shell.chat.toolStillRunning':
     '{{tool}}：返答を止めても、この操作は取り消されません。承認済みか、これから承認した場合は、バックグラウンドで完了します。',
@@ -4288,6 +4338,7 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika が任せたタスクです。ここで進み具合を見て、続きは Mika に話しかけてください。',
   'settings.acp.composer.needFolder': 'プロジェクトのフォルダーを選んで始めてください。',
+  'settings.acp.create.pickFolder': 'フォルダーを選択',
   'settings.acp.create.headline': '何に取り組みますか？',
   'settings.acp.create.probe': 'エージェントをテストしてモデルを表示',
   'settings.acp.family.edit': '編集',

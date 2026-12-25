@@ -1,4 +1,4 @@
-export type MiniGameId = 'jokenpo' | 'tictactoe' | 'pong' | 'truco'
+export type MiniGameId = 'jokenpo' | 'tictactoe' | 'pong' | 'truco' | 'checkers'
 export type MiniGameScore = { user: number; mika: number }
 
 /** What Mika can say in this match, by beat (`mikaScores` → lines). */

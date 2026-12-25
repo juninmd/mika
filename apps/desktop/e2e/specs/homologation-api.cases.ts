@@ -64,6 +64,7 @@ export const API_UNSAFE: string[] = [
   // Native file picker: blocks until a person picks a file, so the call never settles headless.
   'shell.system.importAvatarModel',
   'shell.system.importCharacterCard',
+  'runtime.pickAcpFolder',
   // Open the OS file manager, like revealPath.
   'runtime.openSkillsDir',
   'runtime.openUserThemesDir',

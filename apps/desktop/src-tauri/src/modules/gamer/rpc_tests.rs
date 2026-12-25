@@ -168,6 +168,7 @@ async fn mini_game_result_publishes_game_moment_for_every_mini_game() {
         ("tictactoe", "lose", "Jogo da Velha", "defeat"),
         ("truco", "lose", "Truco", "defeat"),
         ("pong", "win", "Pong", "victory"),
+        ("checkers", "win", "Damas", "victory"),
     ];
     let mut sub = crate::events::bus().subscribe();
     for (game, result, label, moment_type) in cases {

@@ -51,14 +51,14 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 
 |     | Capacidade                           | Destaque                                                                                      |
 | --- | ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| 🎙️  | **Voz nos dois sentidos**            | Whisper local em Rust (ONNX Runtime); Supertonic, Piper ou Phonon para falar, sete provedores de TTS |
+| 🎙️  | **Voz nos dois sentidos**            | Reconhecimento de fala local em Rust (Nemotron, Parakeet ou Whisper); Supertonic, Piper ou Phonon para falar offline, e mais quatro vozes em nuvem |
 | ⚡  | **Fala antes de terminar de pensar** | Os deltas do stream do LLM viram frases assim que fecham; a primeira sai com 12 caracteres    |
 | ✋  | **Dá para interromper**              | VAD Silero escuta enquanto ela fala: fade de 5 ms, geração abortada, pre-roll de 300 ms       |
 | 👀  | **Olha a tela**                      | Captura e OCR com indicador que acende em **todo** ciclo, não só nos que geram comentário     |
 | 🛠️  | **Usa ferramentas**                  | Loop real em Rust (`rig-core`), teto de custo por turno, aprovação humana **por ação**        |
-| 🔌  | **MCP**                              | Servidores stdio entram no mesmo registro de ferramentas; não sobem no modo offline           |
+| 🔌  | **MCP**                              | Servidores stdio e HTTP entram no mesmo registro de ferramentas; não sobem no modo offline    |
 | 📚  | **Skills**                           | Pastas `SKILL.md` e prompts de servidores MCP, carregadas sob demanda: o prompt lista só nome e descrição |
-| 🎭  | **Live2D e VRM**                     | Dois motores sob o mesmo contrato `AvatarEngine`, lip-sync pelo áudio real do TTS             |
+| 🎭  | **VRM, Live2D e sprites**            | Três motores sob o mesmo contrato `AvatarEngine`, lip-sync pelo áudio real do TTS             |
 | 🎮  | **Gamer companion**                  | Reage ao jogo em foco e puxa assunto sozinha, com cooldown                                    |
 
 <details>
@@ -66,7 +66,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 
 <br/>
 
-A fala do usuário é transcrita por Whisper rodando em Rust (`ort`, ONNX Runtime) dentro do próprio app, com fallback para Groq/OpenAI. A resposta é falada localmente por Supertonic, Piper ou Phonon, ou por outro provedor de TTS configurado.
+A fala do usuário é transcrita dentro do próprio app, em Rust (`ort`, ONNX Runtime), por Nemotron (o padrão), Parakeet ou Whisper, ou por Groq/OpenAI se você escolher. A resposta é falada localmente por Supertonic (o padrão), Piper ou Phonon, ou por ElevenLabs, Azure, Google ou OpenAI com a sua chave.
 
 **Dá para cortar ela no meio.** Um VAD dedicado (Silero, ONNX) escuta enquanto ela fala; ao detectar
 voz sustentada, o áudio para com fade de 5 ms, a geração do LLM é abortada, e o que você disse
@@ -97,7 +97,7 @@ A aprovação tem escopo **por ação**: um "sim" a um `user_profile:get` não a
 | **Google**            | chat e `gemini-embedding-001`                                                                       |
 | **OpenAI-compatible** | qualquer endpoint                                                                                   |
 
-Embeddings locais com `nomic-embed-text`.
+Os embeddings rodam dentro do app por padrão (Granite, ONNX Runtime); o Ollama, com `nomic-embed-text`, é opcional.
 
 O `mcp.json` lido em runtime é o de `<userData>/Mika/plugins/mika.mcp/mcp.json` — **não** o
 `mcp.json` da raiz do repositório, que é configuração de ferramenta de desenvolvimento. Com o
@@ -109,37 +109,38 @@ funil onde a chave é aplicada.
 </details>
 
 <details>
-<summary><b>🎭 Avatar: Live2D e VRM</b></summary>
+<summary><b>🎭 Avatar: VRM, Live2D e sprites</b></summary>
 
 <br/>
 
-Dois backends de renderização, escolhidos pela extensão do modelo. Os dois implementam o mesmo
-contrato `AvatarEngine`, e diferença de capacidade é declarada, não silenciada — hoje só o Live2D
-tem rig de braços. Ver [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
+Três backends de renderização, escolhidos pela extensão do modelo. Todos implementam o mesmo
+contrato `AvatarEngine`, e diferença de capacidade é declarada, não silenciada: os sprites pixel e anime
+não têm rig de corpo. Ver [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
 
 O lip-sync vem do **áudio real** do TTS (RMS + formantes), não de fonemas do texto.
 
-O avatar padrão é o VRM próprio da Mika, o único que vai dentro do instalador. As texturas embutidas
+O instalador leva os modelos VRM próprios da Mika (Aurora, o padrão, Mel e Suave) e os sprites pixel e anime. As texturas embutidas
 no `.vrm` são carregadas por `<img>`, e não por `fetch`: na origem `file://` o Chromium recusa
 `fetch('blob:…')` e o modelo carregaria sem textura.
 
 > [!NOTE]
-> O instalador embarca só o VRM próprio da Mika. Os modelos Live2D são amostras de terceiros sob a
+> O instalador embarca só os modelos próprios da Mika. Os modelos Live2D são amostras de terceiros sob a
 > Live2D Free Material License e **não** são distribuídos — ver [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md).
 
 </details>
 
 ## 📸 Telas
 
-Capturas do app real (binário Tauri com a feature `e2e`, LLM dublê e perfil isolado), geradas pela
-suíte Playwright em Linux. Os textos das falas vêm do LLM dublê dos testes, não de um modelo de verdade.
+Capturas do app real (binário Tauri com a feature `e2e`, LLM dublê e perfil isolado), geradas por
+`pnpm readme:shots` em Linux. Os textos das falas vêm do LLM dublê dos testes, não de um modelo de verdade.
+A de Agentes de código vem do pull request que redesenhou essa tela.
 
 ### 🧍 Avatar, chat e comandos
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme-pt-BR/shell/ouvindo.png" alt="Microfone aberto com o selo Ouvindo você" height="300" /><br/><sub>Ouvindo você (STT)</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme-pt-BR/shell/pensando.png" alt="Sinais de atividade: pensando e consultando memória" height="300" /><br/><sub>Sinais de atividade e humor</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme-pt-BR/shell/ouvindo.png" alt="Microfone aberto, com o estado ao lado do avatar" height="300" /><br/><sub>Ouvindo você (STT)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme-pt-BR/shell/pensando.png" alt="Sinais de atividade: pensando e rodando uma ferramenta" height="300" /><br/><sub>Sinais de atividade e humor</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/readme-pt-BR/shell/efeito-matrix.png" alt="Efeito Matrix ativo com o chip do efeito" height="300" /><br/><sub>Efeitos de tela (/matrix)</sub></td>
   </tr>
   <tr>
@@ -158,6 +159,10 @@ suíte Playwright em Linux. Os textos das falas vêm do LLM dublê dos testes, n
 
 | Funcionalidade | Tela |
 | --- | --- |
+| **Roda de emotes** — aperte <kbd>B</kbd> e escolha uma dança ou um gesto para o avatar | <img src="docs/screenshots/readme-pt-BR/shell/roda-de-emotes.png" alt="Roda de emotes aberta sobre o avatar" height="300" /> |
+| **Agentes de código** — rode Claude Code, Codex e outros agentes pela Mika, com permissão por ação | <img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Ferramentas › Agentes de código: sessão concluída com plano e arquivos alterados" width="480" /> |
+| **Rotinas** — tarefas que ela faz sozinha, no horário que você marcar | <img src="docs/screenshots/readme-pt-BR/settings/04-ferramentas-rotinas.png" alt="Configurações: Ferramentas › Rotinas" width="480" /> |
+| **Mapa das suas descobertas** — os lugares que ela viu você achar em cada jogo, sem spoiler | <img src="docs/screenshots/readme-pt-BR/features/mapa-de-descobertas.png" alt="Mapa de lugares descobertos em um jogo" width="480" /> |
 | **Controle do PC por voz e mouse** — permissão explícita, cursor visível, aprovação por ação e parada de emergência | <img src="docs/screenshots/readme-pt-BR/features/controle-do-pc.png" alt="Configurações do controle do computador com as proteções" width="480" /> |
 | **Painel de memória** — ver, buscar, editar e apagar o que ela lembra | <img src="docs/screenshots/readme-pt-BR/features/painel-memoria.png" alt="Painel de memória com fatos aprendidos editáveis" width="480" /> |
 | **Painel de memória no modo passageiro** — só leitura e apagar | <img src="docs/screenshots/readme-pt-BR/features/painel-memoria-passageiro.png" alt="Painel de memória travado no modo passageiro" width="480" /> |
@@ -270,6 +275,13 @@ suíte Playwright em Linux. Os textos das falas vêm do LLM dublê dos testes, n
     <td align="center" width="50%"><img src="docs/screenshots/readme-pt-BR/settings/04-ferramentas-permissoes.png" alt="Configurações: Ferramentas › Permissões" width="100%" /><br/><sub>Permissões</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/readme-pt-BR/settings/04-ferramentas-mcp.png" alt="Configurações: Ferramentas › MCP" width="100%" /><br/><sub>MCP</sub></td>
   </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme-pt-BR/settings/04-ferramentas-rotinas.png" alt="Configurações: Ferramentas › Rotinas" width="100%" /><br/><sub>Rotinas</sub></td>
+    <td align="center" width="50%"><img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Ferramentas › Agentes de código: sessão concluída com plano e arquivos alterados" width="100%" /><br/><sub>Agentes de código</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme-pt-BR/settings/04-ferramentas-integracoes.png" alt="Configurações: Ferramentas › Integrações" width="100%" /><br/><sub>Integrações</sub></td>
+  </tr>
 </table>
 
 **Conta**
@@ -357,9 +369,9 @@ scripts/checks/                       gates de invariante (rodados por `pnpm gat
 
 **Núcleo** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
 `vision`, `voice`, além de contextos de apoio como `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
-`settings`, `skills`, `system`, `themes`, `tools` e `update`. **Features** (`modules/features/`): `character`,
-`code_runner`, `computer_use`, `desktop`, `mood`, `person_catalog`, `privacy`, `scheduler`, `user`. `gamer`
-fica em `modules/gamer/`; as UIs de feature ficam em `apps/desktop/src/features/`.
+`settings`, `skills`, `system`, `themes`, `tools` e `update`. **Features** (`modules/features/`): `calculator`,
+`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
+`unit_converter`, `user`. `gamer` fica em `modules/gamer/`; as UIs de feature ficam em `apps/desktop/src/features/`.
 
 > [!IMPORTANT]
 > **O roster é a governança.** Nada carrega por descoberta automática. No backend (Rust), uma
@@ -427,6 +439,9 @@ funcionam sem foco na janela.
 
 Com a janela da Mika em foco, <kbd>B</kbd> abre a **roda de animações**: mire e clique, use <kbd>1</kbd> a <kbd>8</kbd>,
 ou segure <kbd>B</kbd> e solte sobre a fatia. <kbd>Q</kbd> e <kbd>E</kbd> trocam a página.
+
+Enquanto uma ferramenta roda, a Mika 3D segura um objeto que combina com ela: lupa para pesquisar na web, álbum de fotos
+para lembrar, câmera para a tela, despertador para lembretes. Quando ouve música, ela pega um bastão de luz.
 
 ## ✅ Qualidade
 

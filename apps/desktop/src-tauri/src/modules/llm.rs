@@ -19,6 +19,7 @@
 //! settings da tela, não os 5 canais IPC deste arquivo) no `feature_registry::shared()`. Ver o
 //! cabeçalho de `feature.rs` para por que sob `mika.llm` e não `mika.brain`.
 
+pub(crate) mod external_provider;
 mod feature;
 mod feature_fields;
 pub(crate) mod model_profile;
@@ -98,6 +99,13 @@ const OPENROUTER_QUOTA_URL: &str = endpoints::OPENROUTER_KEY_URL;
 const ELEVENLABS_VOICES_URL: &str = endpoints::ELEVENLABS_VOICES_URL;
 
 static HTTP: OnceLock<reqwest::Client> = OnceLock::new();
+static SELF_HOSTED_HTTP: OnceLock<reqwest::Client> = OnceLock::new();
+
+/// Longest silence accepted from a cloud provider.
+const CLOUD_READ_TIMEOUT: Duration = Duration::from_secs(120);
+/// Longest silence accepted from a server the user runs. It says nothing until the whole prompt is
+/// read, and ~9.4k tokens at 50 tok/s on a CPU take over three minutes. The Stop button still works.
+const SELF_HOSTED_READ_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// O cliente HTTP do processo para LLM e embeddings (catálogo, turno de chat via `rig`, embedding,
 /// aquecimento do Ollama): um pool só, então a conexão (e o handshake TLS de um provedor remoto)
@@ -105,16 +113,37 @@ static HTTP: OnceLock<reqwest::Client> = OnceLock::new();
 /// pagava TCP + TLS de novo a cada mensagem. Cada chamador continua passando pelo próprio
 /// `assert_network_allowed` antes de despachar.
 pub(crate) fn http_client() -> &'static reqwest::Client {
-    HTTP.get_or_init(|| {
-        // Sem timeout, um provedor que aceita a conexão e cala prende o turno para sempre.
-        // `read_timeout` é o intervalo ENTRE chunks (não o total): o streaming do chat segue
-        // vivo enquanto chegar token; cada chamada de catálogo ainda põe o próprio `.timeout()`.
-        reqwest::Client::builder()
-            .connect_timeout(Duration::from_secs(10))
-            .read_timeout(Duration::from_secs(120))
-            .build()
-            .expect("cliente http de llm")
-    })
+    HTTP.get_or_init(|| client_with_read_timeout(CLOUD_READ_TIMEOUT))
+}
+
+/// [`http_client`] for a server the user runs: same rules, more patience.
+fn self_hosted_http_client() -> &'static reqwest::Client {
+    SELF_HOSTED_HTTP.get_or_init(|| client_with_read_timeout(SELF_HOSTED_READ_TIMEOUT))
+}
+
+/// Providers whose address the user configures, usually a model on their own machine.
+pub(crate) fn is_self_hosted(provider: &str) -> bool {
+    provider == "ollama" || openai_shaped(provider).is_some()
+}
+
+/// The client a chat turn uses on `provider`.
+pub(crate) fn chat_http_client(provider: &str) -> &'static reqwest::Client {
+    if is_self_hosted(provider) {
+        self_hosted_http_client()
+    } else {
+        http_client()
+    }
+}
+
+/// Sem timeout, um provedor que aceita a conexão e cala prende o turno para sempre. `read_timeout` é
+/// o silêncio máximo até o primeiro byte e ENTRE chunks (não o total): o streaming do chat segue vivo
+/// enquanto chegar token; cada chamada de catálogo ainda põe o próprio `.timeout()`.
+pub(crate) fn client_with_read_timeout(read_timeout: Duration) -> reqwest::Client {
+    reqwest::Client::builder()
+        .connect_timeout(Duration::from_secs(10))
+        .read_timeout(read_timeout)
+        .build()
+        .expect("cliente http de llm")
 }
 
 /// Guard do catálogo de modelos Ollama — não do chat, que já usa só `assert_network_allowed`
@@ -180,13 +209,15 @@ pub(crate) fn openai_shaped(provider: &str) -> Option<&'static OpenAiShaped> {
     OPENAI_SHAPED.iter().find(|shaped| shaped.id == provider)
 }
 
-/// Espelha `isLLMProviderId`/`DEFAULT_LLM_PROVIDER_ID` de `llm-catalog-data.ts`. Só 5 provedores
-/// existem hoje; qualquer string desconhecida (ou ausente) cai no default real do app: `ollama`.
+/// Todo provedor que não é o Ollama local: os do catálogo e o que uma feature registrou.
+pub(crate) fn is_remote_provider(id: &str) -> bool {
+    matches!(id, "google" | "openrouter") || openai_shaped(id).is_some() || external_provider::get(id).is_some()
+}
+
+/// Espelha `isLLMProviderId`/`DEFAULT_LLM_PROVIDER_ID` de `llm-catalog-data.ts`: string desconhecida
+/// (ou ausente) cai no default real do app, `ollama`.
 fn normalize_provider(raw: &str) -> String {
-    match raw {
-        "google" | "openrouter" | "ollama" | "openaiCompatible" | "unsloth" => raw.to_string(),
-        _ => "ollama".to_string(),
-    }
+    if is_remote_provider(raw) { raw.to_string() } else { "ollama".to_string() }
 }
 
 /// Chave explícita > credencial salva > variável de ambiente — mesma ordem de `loadLLMModels`.
@@ -478,7 +509,12 @@ async fn list_llm_models(store: &ConfigStore, payload: &Value) -> Value {
     let explicit_key = payload.get("apiKey").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
     let explicit_base_url = payload.get("baseUrl").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
 
+    let external = external_provider::get(&provider);
     let result = match provider.as_str() {
+        _ if external.is_some() => match external {
+            Some(external) if kind == "chat" => external.list_models(store).await,
+            _ => Ok(Vec::new()),
+        },
         "google" => fetch_google_models(store, explicit_key, kind).await,
         id if openai_shaped(id).is_some() => {
             fetch_openai_compatible_models(store, openai_shaped(id).expect("checado no guard"), explicit_key, explicit_base_url).await
@@ -919,6 +955,17 @@ mod tests {
         store.set("privacy.offlineMode", json!(true)).unwrap();
         let err = assert_ollama_catalog_endpoint_allowed(&store, "http://8.8.8.8:11434", "https://ollama.com").unwrap_err();
         assert!(err.contains("offline"), "esperava erro de modo offline, veio: {err}");
+    }
+
+    // Unsloth and LM Studio read the prompt on the user's machine, as slowly as Ollama does.
+    #[test]
+    fn a_server_the_user_runs_gets_the_patient_client_and_the_cloud_keeps_the_short_one() {
+        for local in ["ollama", "unsloth", "openaiCompatible"] {
+            assert!(std::ptr::eq(chat_http_client(local), self_hosted_http_client()), "{local}");
+        }
+        for cloud in ["google", "openrouter"] {
+            assert!(std::ptr::eq(chat_http_client(cloud), http_client()), "{cloud}");
+        }
     }
 
     /// `unsloth` e `openaiCompatible` dividem o resolver, mas NUNCA a credencial nem o endereço: a

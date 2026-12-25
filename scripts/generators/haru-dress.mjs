@@ -144,7 +144,8 @@ function sash({ T, add, m }) {
 
 function ribbon({ T, add, m, springChain }) {
   const [, y, z] = garmentFront(0, 1.3, 0.019)
-  bow(T, add, 'Haru_RibbonBow', m.ribbon, 'neck', [0, y, z], 0.042)
+  // Tied to the collar like its tails: on the neck it came off them, or sank into the collar, as she moved.
+  bow(T, add, 'Haru_RibbonBow', m.ribbon, 'chest', [0, y, z], 0.042)
   for (const side of [-1, 1]) {
     const length = side > 0 ? 0.21 : 0.185
     const stops = [0, 0.27, 0.52, 0.76, 1]

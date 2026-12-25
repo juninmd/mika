@@ -42,6 +42,7 @@ fn beats_of(game: &str) -> Option<&'static [&'static str]> {
         ],
         "jokenpo" => &["mikaWins", "userWins", "tie", "userStreak"],
         "tictactoe" => &["mikaBlocks", "mikaThreatens", "tie"],
+        "checkers" => &["mikaCaptures", "mikaChain", "userCaptures", "mikaKing", "userKing"],
         "pong" => &["mikaScores", "userScores", "longRally", "matchPoint"],
         _ => return None,
     })
@@ -98,6 +99,7 @@ fn game_label(request: &LineRequest) -> &'static str {
         ("truco", _) => "Brazilian truco (paulista)",
         ("jokenpo", _) => "rock, paper, scissors (jokenpô)",
         ("tictactoe", _) => "tic-tac-toe",
+        ("checkers", _) => "Brazilian checkers (damas)",
         _ => "Pong",
     }
 }
