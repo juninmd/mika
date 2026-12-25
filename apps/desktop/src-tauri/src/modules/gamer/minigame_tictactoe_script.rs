@@ -154,6 +154,7 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       if (chosenMove === -1) chosenMove = openMove();
 
       place(chosenMove, mika);
+      window.parent.postMessage({ game: 'tictactoe', moved: true }, '*');
       if (checkWin(mika)) return finish('lose', winningLine(mika));
       if (board.every(cell => cell !== '')) return finish('draw', null);
 

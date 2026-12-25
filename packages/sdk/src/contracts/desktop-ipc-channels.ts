@@ -162,4 +162,5 @@ export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
   Activity: 'hud:activity',
   SensesPaused: 'hud:senses-paused',
   HeldCards: 'hud:held-cards',
+  TableTool: 'hud:table-tool',
 } as const
