@@ -7,7 +7,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use super::protocol::{ConfigOption, SessionModeState, SessionModelState};
+use super::protocol::{parse_config_options, ConfigOption, SessionCapabilities, SessionModeState, SessionModelState};
 
 pub const SESSIONS_FILE: &str = "acp-sessions.json";
 
@@ -54,6 +54,37 @@ impl AcpSessionMetadata {
     pub fn elapsed_seconds(&self) -> u64 {
         let end = if self.status == "running" { super::emit::now_ms() } else { self.updated_at };
         end.saturating_sub(self.created_at) / 1000
+    }
+
+    /// O agente também troca de modo e de modelo sozinho, como ao sair do planejamento. Devolve se
+    /// algo mudou.
+    pub fn follow_agent(&mut self, update: &Value) -> bool {
+        match update["sessionUpdate"].as_str() {
+            Some("current_mode_update") => self.set_current(None, update["currentModeId"].as_str().map(str::to_string)),
+            Some("config_option_update") => {
+                let config_options = parse_config_options(&update["configOptions"]);
+                if config_options.is_empty() {
+                    return false;
+                }
+                self.config_options = config_options.clone();
+                let options = SessionCapabilities { config_options, ..Default::default() };
+                self.set_current(options.current_model(), options.current_mode())
+            }
+            _ => false,
+        }
+    }
+
+    fn set_current(&mut self, model: Option<String>, mode: Option<String>) -> bool {
+        let changed = model.is_some() || mode.is_some();
+        if model.is_some() {
+            self.models.current_model_id = model.clone();
+            self.model = model;
+        }
+        if mode.is_some() {
+            self.modes.current_mode_id = mode.clone();
+            self.mode = mode;
+        }
+        changed
     }
 }
 
