@@ -246,7 +246,7 @@ impl AcpState {
     }
 
     pub(super) fn record_prompt(&self, meta: &AcpSessionMetadata, text: &str) {
-        self.events.user_prompt(meta, text);
+        self.events.user_prompt(meta, text, &[]);
     }
 
     /// Guarda uma tarefa delegada que terminou, para ela seguir na lista e poder ser retomada.
