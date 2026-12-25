@@ -87,6 +87,17 @@ export function createDeck(manilhaRank: ManilhaRule): TrucoCard[] {
   return deck
 }
 
+export type StrengthStep = { power: number; rank: Rank; suit?: Suit }
+
+/** Every card that beats another, strongest first. Only a manilha needs its suit to be ranked. */
+export function strengthSteps(rule: ManilhaRule): StrengthStep[] {
+  const byPower = new Map<number, StrengthStep>()
+  for (const { power, rank, suit, isManilha } of createDeck(rule)) {
+    byPower.set(power, isManilha ? { power, rank, suit } : { power, rank })
+  }
+  return [...byPower.values()].sort((a, b) => b.power - a.power)
+}
+
 export function shuffle<T>(array: T[]): T[] {
   const copy = [...array]
   for (let i = copy.length - 1; i > 0; i--) {

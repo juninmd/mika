@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { ARM_REST, type ArmPose } from './vrm-body-rig'
 import { type GazeDriver, headAnglesToward, NECK_SHARE } from './vrm-gaze'
 import type { GlanceDriver } from './vrm-glance'
-import { easePose } from './vrm-keyframes'
+import { bell, easePose } from './vrm-keyframes'
 
 type Humanoid = VRM['humanoid']
 
@@ -121,15 +121,45 @@ const LEG_CHANNELS = [
 ] as const
 
 /** How low the hips go (m) when she sits; a dance crouch stays well above it. */
-const SEAT_DROP = 0.42
+export const SEAT_DROP = 0.42
+/** How far back (m) the hips travel onto the seat: the feet stay put and the shins end upright. */
+export const SEAT_BACK = 0.3
+/** Trunk lean (rad) halfway down or up: the weight goes over the feet before it leaves or meets the seat. */
+const SEAT_LEAN = 0.42
 /** Thighs lean in this much (rad) so the knees touch: a standing stance keeps them apart. */
 const KNEES_TOGETHER = 0.09
 const seatEuler = new THREE.Euler()
 const seatTurn = new THREE.Quaternion()
 
+/** 0 standing … 1 on the seat, read from the pose itself. */
+export function seatedShare(pose: Readonly<ArmPose>): number {
+  return Math.min(1, Math.max(0, -pose.hipsY / SEAT_DROP))
+}
+
+/** How far behind her standing place the hips are for this pose; a dance crouch stays over the feet. */
+export function sitBack(pose: Readonly<ArmPose>): number {
+  const past = Math.max(0, (seatedShare(pose) - 0.25) / 0.75)
+  return (SEAT_BACK * past * past * 1.15) / (past + 0.15)
+}
+
+/** Nobody drops straight down onto a chair: the trunk bows on the way and comes back up on arrival. */
+export function leanIntoSeat(humanoid: Humanoid, pose: Readonly<ArmPose>): void {
+  const past = Math.max(0, (seatedShare(pose) - 0.25) / 0.75)
+  const lean = SEAT_LEAN * bell(past)
+  if (lean <= 0) return
+  const bow = (bone: VRMHumanBoneName, share: number) => {
+    const node = humanoid.getNormalizedBoneNode(bone)
+    if (node) node.rotation.x += lean * share
+  }
+  bow('spine', 0.6)
+  bow('chest', 0.4)
+  bow('neck', -0.3)
+  bow('head', -0.3)
+}
+
 /** Sitting replaces the captured stance with closed knees; left open, the lap shows under the skirt. */
 export function closeKnees(humanoid: Humanoid, pose: Readonly<ArmPose>): void {
-  const seat = easePose((-pose.hipsY / SEAT_DROP - 0.3) / 0.6)
+  const seat = easePose((seatedShare(pose) - 0.3) / 0.6)
   if (seat <= 0) return
   const settle = (bone: VRMHumanBoneName, x: number, z: number) =>
     humanoid.getNormalizedBoneNode(bone)?.quaternion.slerp(seatTurn.setFromEuler(seatEuler.set(x, 0, z)), seat)

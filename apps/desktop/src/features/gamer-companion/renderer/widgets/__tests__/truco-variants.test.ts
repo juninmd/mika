@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createDeck } from '../truco-deck'
+import { createDeck, strengthSteps } from '../truco-deck'
 import { startTrucoRound } from '../truco-engine'
 import { EMPTY_TAUNTS } from '../truco-types'
 
@@ -27,5 +27,21 @@ describe('truco variants', () => {
     expect(state.vira).toBeUndefined()
     expect(state.stake).toBe(2)
     expect(new Set([...state.userHand, ...state.mikaHand].map((c) => c.id)).size).toBe(6)
+  })
+})
+
+describe('strengthSteps', () => {
+  const read = (steps: ReturnType<typeof strengthSteps>) => steps.map((s) => `${s.rank}${s.suit ? `-${s.suit}` : ''}`)
+
+  it('paulista puts the four manilhas of the vira on top and drops that rank from the ordinary cards', () => {
+    expect(read(strengthSteps('A')).slice(0, 6)).toEqual(['A-paus', 'A-copas', 'A-espadas', 'A-ouros', '3', '2'])
+    expect(read(strengthSteps('A'))).not.toContain('A')
+  })
+
+  it('mineiro keeps the 7, A and 4 that are not manilhas in their ordinary place', () => {
+    const order = read(strengthSteps('mineiro'))
+    expect(order.slice(0, 5)).toEqual(['4-paus', '7-copas', 'A-espadas', '7-ouros', '3'])
+    expect(order).toEqual(expect.arrayContaining(['A', '7', '4']))
+    expect(order.at(-1)).toBe('4')
   })
 })

@@ -1,6 +1,18 @@
 import { ConfigKey } from '@mika/sdk/contracts'
 import { toDisplayError } from '@mika/sdk-ui'
-import { Compass, History, Maximize, MessageSquare, Mic, Minimize2, Pin, Settings } from 'lucide-react'
+import {
+  Compass,
+  History,
+  Maximize,
+  MessageSquare,
+  MessageSquareText,
+  Mic,
+  Minimize2,
+  Pin,
+  Settings,
+} from 'lucide-react'
+import { formatAccelerator, shortcutById } from '../lib/app-shortcuts'
+import { isMacPlatform } from '../lib/keyboard-shortcuts'
 import { type PaletteDeps, type PaletteItem, toolFailureMessage } from './command-palette-items'
 
 export interface StaticPaletteDeps extends PaletteDeps {
@@ -8,6 +20,8 @@ export interface StaticPaletteDeps extends PaletteDeps {
   pinned: boolean
   setPinned: (pinned: boolean) => void
   micEnabled: boolean
+  bubblesOn: boolean
+  toggleBubbles: () => void
 }
 
 export function buildStaticItems({
@@ -19,6 +33,8 @@ export function buildStaticItems({
   pinned,
   setPinned,
   micEnabled,
+  bubblesOn,
+  toggleBubbles,
 }: StaticPaletteDeps): PaletteItem[] {
   return [
     {
@@ -113,6 +129,17 @@ export function buildStaticItems({
       onSelect: () => {
         close()
         void eAPI?.shell?.window?.setMiniMode?.(true)
+      },
+    },
+    {
+      id: 'toggle-bubbles',
+      label: bubblesOn ? t('shell.dock.hideBubbles') : t('shell.dock.showBubbles'),
+      description: formatAccelerator(shortcutById('chatBubbles').accelerator, isMacPlatform()),
+      icon: MessageSquareText,
+      group: t('shell.palette.group.system'),
+      onSelect: () => {
+        close()
+        toggleBubbles()
       },
     },
     {

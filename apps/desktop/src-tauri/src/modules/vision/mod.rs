@@ -155,6 +155,7 @@ mod media_classify;
 mod media_reaction;
 mod observation_events;
 mod people_tool;
+mod plugin_test;
 mod read_tool;
 mod responses;
 mod screen_ask;
@@ -198,6 +199,7 @@ pub fn modules() -> Vec<Box<dyn NativeModule>> {
 /// continuam construindo sem app nenhum, e nunca gravam uso de token — sem precisar montar um app
 /// Tauri real só para testar despacho de tool.
 pub fn register(store: Arc<ConfigStore>, app: Option<tauri::AppHandle>) {
+    plugin_test::register(Arc::clone(&store), app.clone());
     crate::modules::tools::registry().register(
         ToolDefinition {
             name: "vision_capture".into(),

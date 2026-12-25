@@ -211,8 +211,8 @@ pub fn register(store: Arc<ConfigStore>) {
     super::boot::spawn_decay_timer(Arc::clone(&store));
     super::turn_mood::spawn_turn_mood_listener(Arc::clone(&store));
     super::needs::register(Arc::clone(&store));
-    super::rpc::register(store);
-    super::plugin_test::register();
+    super::rpc::register(Arc::clone(&store));
+    super::plugin_test::register(store);
 }
 
 #[cfg(test)]

@@ -10,6 +10,7 @@ type Runtime = {
   sendChatMessage(text: string): Promise<{ content: string }>
   saveSetting(path: string, value: unknown): Promise<unknown>
   getChatHistory(): Promise<{ messages: { role: string; content: string }[] }>
+  getSettingsConfig(): Promise<{ config: { llm: { subagentModel?: string } } }>
   getTokenUsage(): Promise<{ byRole?: { surface: string; provider: string; model: string; interactions: number }[] }>
 }
 
@@ -79,8 +80,16 @@ test('delegated tasks run on the subagent model and the usage panel splits cost 
   const roles = settings.getByTestId('llm-roles-card')
   await roles.scrollIntoViewIfNeeded()
   await expect(settings.getByText('Modelos por papel')).toBeVisible()
-  await expect(roles.getByRole('textbox').nth(1)).toHaveValue('fake-subagent')
+  // Picked from the server's own catalog, never typed: the saved choice is the highlighted row.
+  const choice = (name: string) => roles.getByRole('button', { name }).last()
+  await expect(choice('fake-subagent')).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 })
   await settings.screenshot({ path: artifactPath('llm-roles-card.png') })
+  const savedSubagentModel = async () =>
+    (await api.evaluate((r) => r.getSettingsConfig())).config.llm.subagentModel
+  await choice('Modelo do provedor (padrão)').click()
+  await expect.poll(savedSubagentModel).toBe('')
+  await choice('fake-background').click()
+  await expect.poll(savedSubagentModel).toBe('fake-background')
 
   const usage = settings.getByTestId('token-usage-roles')
   await usage.scrollIntoViewIfNeeded()

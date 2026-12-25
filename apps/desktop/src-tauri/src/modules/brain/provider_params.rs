@@ -6,22 +6,23 @@
 //! ([`ModelProfile`], perguntado ao provedor) confirma suporte. Perfil desconhecido = não envia.
 //!
 //! - OpenRouter: `provider: {zdr, data_collection:"deny"}` sempre (política de dados, ver
-//!   [`openrouter`]), `top_p` e `reasoning` (`{max_tokens}` ligado) — formato unificado de
-//!   `openrouter.ai/docs/use-cases/reasoning-tokens`. Desligado só manda `{enabled:false}` onde o
-//!   upstream deixa desligar (Gemini 2.5 Flash): modelo de raciocínio obrigatório (2.5 Pro, o3,
-//!   gpt-5) responde 400 "Reasoning is mandatory" — nesses, desligado = default do modelo.
+//!   [`openrouter`]), `top_p` e `reasoning`, conforme o que o modelo declara no catálogo
+//!   ([`ReasoningControl`]): desligado manda `{enabled:false}`, ou o menor `effort` listado quando o
+//!   raciocínio é obrigatório (`enabled:false` seria 400); ligado manda `{max_tokens}` só a quem
+//!   aceita orçamento. Nenhuma regra por nome de modelo.
 //! - Google: `generationConfig.topP` e `generationConfig.thinkingConfig`. Gemini 2.5 usa
 //!   `thinkingBudget`: desligar (budget 0) só existe na família `gemini-2.5-flash`, 2.5 Pro exige
 //!   budget mínimo (desligado = default do modelo), e o orçamento é cortado no teto da família
 //!   (Flash 24576, demais 32768): o slider vai a 100000. Gemini 3+ usa `thinkingLevel`: desligado
-//!   pede o menor nível aceito (`minimal` ou `low`), ligado fica no default do modelo.
+//!   pede o menor nível aceito (`minimal` ou `low`), ligado fica no default do modelo. É por nome
+//!   porque a API do Google só declara `thinking: bool`, sem níveis nem orçamento.
 //! - openaiCompatible (llama.cpp/vLLM): `top_p` e `chat_template_kwargs.enable_thinking=false`; o
 //!   template não tem orçamento de raciocínio, então `thinkingMaxTokens` não se aplica.
 
 use serde_json::{json, Map, Value};
 
 use crate::config::store::ConfigStore;
-use crate::modules::llm::model_profile::ModelProfile;
+use crate::modules::llm::model_profile::{ModelProfile, ReasoningControl};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SamplingSettings {
@@ -41,29 +42,27 @@ impl SamplingSettings {
 }
 
 fn google_can_disable_thinking(model: &str) -> bool {
-    model.trim_start_matches("google/").starts_with("gemini-2.5-flash")
+    model.starts_with("gemini-2.5-flash")
 }
 
 /// Gemini 3 em diante (e Gemini 4): raciocínio por `thinkingLevel`; `thinkingBudget` é o parâmetro
 /// legado do 2.5 e os dois juntos são 400.
-fn gemini_uses_thinking_levels(model: &str) -> bool {
-    let gemini = model.trim_start_matches("google/");
+fn gemini_uses_thinking_levels(gemini: &str) -> bool {
     gemini.starts_with("gemini-") && !gemini.starts_with("gemini-2.") && !gemini.starts_with("gemini-1.")
 }
 
 /// O menor nível que o modelo aceita. `minimal` é erro no 3.8 Flash, nos Pro e no Gemini 4
 /// (tabela em ai.google.dev/gemini-api/docs/thinking); modelo fora da tabela recebe `low`, que todos
 /// os de chat aceitam.
-fn gemini_lowest_thinking_level(model: &str) -> &'static str {
-    let gemini = model.trim_start_matches("google/");
+fn gemini_lowest_thinking_level(gemini: &str) -> &'static str {
     let accepts_minimal = gemini.contains("flash-lite") || ["gemini-3-flash", "gemini-3.5-flash", "gemini-3.6-flash"].iter().any(|family| gemini.starts_with(family));
     if accepts_minimal { "minimal" } else { "low" }
 }
 
-/// Maior orçamento de raciocínio que o modelo aceita: teto da família Gemini e saída máxima do perfil.
+/// Maior orçamento de raciocínio que o modelo aceita: teto da família (id da API do Google) e saída
+/// máxima do perfil. No OpenRouter o id é `google/...`, então só o perfil vale.
 pub fn thinking_budget_cap(model: &str, profile: &ModelProfile) -> u64 {
-    let gemini = model.trim_start_matches("google/");
-    let family_cap = if gemini.starts_with("gemini-2.5-flash") { 24_576 } else if gemini.starts_with("gemini-") { 32_768 } else { u64::MAX };
+    let family_cap = if model.starts_with("gemini-2.5-flash") { 24_576 } else if model.starts_with("gemini-") { 32_768 } else { u64::MAX };
     family_cap.min(profile.max_output_tokens.unwrap_or(u64::MAX))
 }
 
@@ -81,19 +80,22 @@ fn openrouter(model: &str, settings: &SamplingSettings, profile: &ModelProfile, 
     if let Some(top_p) = settings.top_p.filter(|_| profile.top_p != Some(false)) {
         params.insert("top_p".into(), json!(top_p));
     }
-    if profile.reasoning != Some(true) {
-        return;
+    let control = profile.reasoning_control.as_ref().filter(|_| profile.reasoning == Some(true));
+    if let Some(reasoning) = control.and_then(|control| openrouter_reasoning(control, thinking_budget(model, settings, profile), settings)) {
+        params.insert("reasoning".into(), reasoning);
     }
-    if gemini_uses_thinking_levels(model) {
-        // `effort` vira `thinkingLevel`; o OpenRouter arredonda para o nível mais próximo que o modelo aceita.
-        if !settings.enable_thinking {
-            params.insert("reasoning".into(), json!({ "effort": "minimal" }));
-        }
-    } else if settings.enable_thinking {
-        params.insert("reasoning".into(), json!({ "max_tokens": thinking_budget(model, settings, profile) }));
-    } else if google_can_disable_thinking(model) {
-        params.insert("reasoning".into(), json!({ "enabled": false }));
+}
+
+/// Sem desligar de fato, um modelo que pensa por padrão (DeepSeek 4.1 Flash em `high`) gastava os 512
+/// tokens da visão raciocinando e devolvia análise vazia.
+fn openrouter_reasoning(control: &ReasoningControl, budget: u64, settings: &SamplingSettings) -> Option<Value> {
+    if settings.enable_thinking {
+        return Some(if control.budget { json!({ "max_tokens": budget }) } else { json!({ "enabled": true }) });
     }
+    if !control.mandatory {
+        return Some(json!({ "enabled": false }));
+    }
+    control.efforts.last().map(|lowest| json!({ "effort": lowest }))
 }
 
 fn google(model: &str, settings: &SamplingSettings, profile: &ModelProfile, params: &mut Map<String, Value>) {
@@ -172,24 +174,35 @@ mod tests {
         assert!(!params.contains_key("id_slot"));
     }
 
-    #[test]
-    fn openrouter_turns_thinking_off_on_a_reasoning_model_and_budgets_it_when_on() {
-        let off = remote_params("openrouter", "google/gemini-2.5-flash", &settings(false), &reasoning_model());
-        assert_eq!(Value::Object(off), json!({ "provider": zdr(), "top_p": 0.9, "reasoning": { "enabled": false } }));
-        let on = remote_params("openrouter", "google/gemini-2.5-flash", &settings(true), &reasoning_model());
-        assert_eq!(on["reasoning"], json!({ "max_tokens": 2048 }));
-        // Gemini 3+ não aceita `enabled:false` nem orçamento: o esforço mínimo vira o menor `thinkingLevel`.
-        let gemini3 = remote_params("openrouter", "google/gemini-3.8-flash", &settings(false), &reasoning_model());
-        assert_eq!(gemini3["reasoning"], json!({ "effort": "minimal" }));
+    /// O que o catálogo do OpenRouter declara em `reasoning`, com os níveis do maior para o menor.
+    fn declared(mandatory: bool, efforts: &[&str], budget: bool) -> ModelProfile {
+        let efforts = efforts.iter().map(|e| e.to_string()).collect();
+        ModelProfile { reasoning_control: Some(ReasoningControl { mandatory, efforts, budget }), ..reasoning_model() }
     }
 
-    /// Raciocínio obrigatório (o3, gpt-5, 2.5 Pro) recusa `{enabled:false}` com 400 — desligado não manda nada.
+    /// Defeito real: o DeepSeek 4.1 Flash pensa em `high` por padrão e nada o desligava, porque a
+    /// regra só conhecia nomes da família Gemini. O nome aqui é inventado de propósito.
     #[test]
-    fn openrouter_leaves_mandatory_reasoning_models_on_their_default_when_thinking_is_off() {
-        for model in ["openai/o3", "openai/gpt-5", "google/gemini-2.5-pro"] {
-            let off = remote_params("openrouter", model, &settings(false), &reasoning_model());
-            assert_eq!(Value::Object(off), json!({ "provider": zdr(), "top_p": 0.9 }), "{model}");
-        }
+    fn openrouter_turns_thinking_off_on_any_model_that_declares_it_optional() {
+        let off = remote_params("openrouter", "acme/new-model", &settings(false), &declared(false, &["max", "high", "none"], false));
+        assert_eq!(Value::Object(off), json!({ "provider": zdr(), "top_p": 0.9, "reasoning": { "enabled": false } }));
+    }
+
+    /// Raciocínio obrigatório recusa `{enabled:false}` com 400: desce ao menor nível que o modelo lista.
+    #[test]
+    fn openrouter_asks_a_mandatory_reasoning_model_for_its_lowest_listed_effort() {
+        let off = remote_params("openrouter", "acme/new-model", &settings(false), &declared(true, &["high", "medium", "low"], false));
+        assert_eq!(off["reasoning"], json!({ "effort": "low" }));
+        let unlisted = remote_params("openrouter", "acme/new-model", &settings(false), &declared(true, &[], false));
+        assert!(!unlisted.contains_key("reasoning"), "sem nível declarado fica o default do modelo");
+    }
+
+    #[test]
+    fn openrouter_sends_a_token_budget_only_to_a_model_that_accepts_one() {
+        let budgeted = remote_params("openrouter", "acme/new-model", &settings(true), &declared(false, &[], true));
+        assert_eq!(budgeted["reasoning"], json!({ "max_tokens": 2048 }));
+        let by_effort = remote_params("openrouter", "acme/new-model", &settings(true), &declared(false, &["high", "low"], false));
+        assert_eq!(by_effort["reasoning"], json!({ "enabled": true }));
     }
 
     /// Slider vai a 100000; Gemini recusa orçamento acima do teto da família e o perfil limita a saída.
@@ -200,7 +213,7 @@ mod tests {
         assert_eq!(flash["generationConfig"]["thinkingConfig"]["thinkingBudget"], json!(24_576));
         let pro = remote_params("google", "gemini-2.5-pro", &big, &reasoning_model());
         assert_eq!(pro["generationConfig"]["thinkingConfig"]["thinkingBudget"], json!(32_768));
-        let small_output = ModelProfile { max_output_tokens: Some(8_000), ..reasoning_model() };
+        let small_output = ModelProfile { max_output_tokens: Some(8_000), ..declared(false, &[], true) };
         let routed = remote_params("openrouter", "anthropic/claude-sonnet-4", &big, &small_output);
         assert_eq!(routed["reasoning"], json!({ "max_tokens": 8_000 }));
     }
