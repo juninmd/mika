@@ -4,7 +4,7 @@ import type { VRMHumanBoneName } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import { buildChecker, buildPen, buildPlayedCard, buildRacket, circlePoint } from './table-tool-models'
 import { type HandPose, rightHandTurn } from './vrm-arm-reach'
-import { easePose } from './vrm-keyframes'
+import { bell, easePose } from './vrm-keyframes'
 
 /** Radius (arm lengths) of the "O" she writes, and the part of the move spent writing it. */
 export const INK = { radius: 0.15, center: new THREE.Vector3(0.14, -0.1, 0.95), from: 0.2, to: 0.66 } as const
@@ -15,6 +15,8 @@ export interface TableToolSpec {
   build: () => THREE.Object3D
   /** Held between moves. Without it the tool only shows up for the move. */
   rest?: HandPose
+  /** What the hand does while it waits for the player, in arm lengths. */
+  waiting?: (seconds: number, out: THREE.Vector3) => THREE.Vector3
   seconds: number
   /** Where the hand holds it, in palms, and how it is turned there. `level` keeps it flat whatever the wrist does. */
   grip: THREE.Vector3
@@ -58,9 +60,17 @@ const PEN_WRITE = v(0.4, 0.3, 0.85)
 const PEN_PALM = v(0.75, -0.6, -0.1)
 const writing = (turn: number) => pose(circlePoint(v(0, 0, 0), turn, INK.radius).add(INK.center), PEN_WRITE, PEN_PALM)
 
+const TAP_EVERY_SEC = 4.5
+/** Two impatient taps in the air, then a pause. */
+const penTaps = (seconds: number, out: THREE.Vector3) => {
+  const beat = (seconds % TAP_EVERY_SEC) - (TAP_EVERY_SEC - 0.8)
+  return out.set(0, -0.045 * (bell(beat / 0.36) + bell((beat - 0.4) / 0.36)), 0)
+}
+
 const pen: TableToolSpec = {
   build: buildPen,
   rest: PEN_REST,
+  waiting: penTaps,
   seconds: 1.9,
   grip: v(-1.42, -0.42, 0.42),
   turn: new THREE.Quaternion().setFromUnitVectors(v(0, 1, 0), v(0.5, 0.62, 0.6).normalize()),
@@ -76,9 +86,14 @@ const pen: TableToolSpec = {
 }
 
 const RACKET_REST = pose(v(0.02, -0.42, 0.6), v(0.75, 0.3, 0.55), v(0.55, 0, -0.8))
+/** Side to side with a small bounce, like someone waiting for the ball. */
+const racketReady = (seconds: number, out: THREE.Vector3) =>
+  out.set(0.05 * Math.sin(seconds * 2.2), 0.022 * Math.cos(seconds * 4.4), 0)
+
 const racket: TableToolSpec = {
   build: buildRacket,
   rest: RACKET_REST,
+  waiting: racketReady,
   seconds: 0.62,
   grip: v(-0.8, -0.34, 0.08),
   turn: bend(Math.PI / 2, 0, 0),

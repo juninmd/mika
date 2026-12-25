@@ -45,6 +45,9 @@ export class VrmTableHand {
   private kept: AvatarTableTool | null = null
   /** Seconds into the move; `undefined` between moves. */
   private moving?: number
+  private waited = 0
+  /** How much of the waiting shows: fades around a move, or the hand would jump into it. */
+  private readonly patience: SpringState = { value: 0, velocity: 0 }
   private readonly raise: SpringState = { value: 0, velocity: 0 }
   private readonly pose: HandPose = { at: new THREE.Vector3(), turn: new THREE.Quaternion() }
   private readonly tiles: THREE.Mesh[] = []
@@ -116,6 +119,7 @@ export class VrmTableHand {
     }
     if (weight < 0.001) return
     handAt(tool.spec, this.progress, this.pose)
+    this.wait(tool.spec, dt)
     arm.blend(this.pose, tool.lead, tool.spec.fingers, weight)
     this.look(weight)
   }
@@ -126,6 +130,13 @@ export class VrmTableHand {
     const up = !handsFull && (playing || resting)
     const omega = playing ? MOVE_OMEGA : up ? RAISE_OMEGA : YIELD_OMEGA
     return springTo(this.raise, up ? 1 : 0, omega, dt)
+  }
+
+  private wait({ waiting }: TableToolSpec, dt: number): void {
+    if (!waiting) return
+    this.waited += dt
+    const share = springTo(this.patience, this.moving === undefined ? 1 : 0, RAISE_OMEGA, dt)
+    this.pose.at.addScaledVector(waiting(this.waited, spot), share)
   }
 
   private advance(tool: Tool, dt: number): void {

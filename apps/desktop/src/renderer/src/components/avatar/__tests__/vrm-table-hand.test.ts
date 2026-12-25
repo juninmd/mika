@@ -105,6 +105,27 @@ describe('objetos dos minijogos na mão da Mika', () => {
     expect(find('table-racket')?.visible).toBe(false)
   })
 
+  it('espera a vez do jogador sem congelar e sem dar tranco quando a jogada começa ou acaba', () => {
+    const { hand, play } = table()
+    hand.keep('racket')
+    play(2.3)
+    let last = bone('rightHand')
+    let steps: number[] = []
+    const each = () => {
+      const now = bone('rightHand')
+      steps.push(now.distanceTo(last))
+      last = now
+    }
+    play(1, { each })
+    expect(steps.reduce((sum, step) => sum + step, 0)).toBeGreaterThan(0.01)
+    steps = []
+    hand.move('racket')
+    play(1.2, { each })
+    // The change of speed between two frames: a jump cut shows up here, the swing itself stays near 10 mm.
+    const jolts = steps.slice(1).map((step, i) => Math.abs(step - steps[i]))
+    expect(Math.max(steps[0], ...jolts)).toBeLessThan(0.014)
+  })
+
   it('não deixa malha nenhuma na cena', () => {
     const { scene, hand, play } = table()
     hand.keep('pen')
