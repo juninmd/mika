@@ -79,7 +79,6 @@ export function AgentParameters({ draft, models, modes, busy, patch }: Props) {
           value={draft.timeoutSeconds}
           disabled={busy}
           onChange={(timeoutSeconds) => patch({ timeoutSeconds })}
-          placeholder="180"
           description={t('settings.integrations.agents.timeoutHint')}
         />
         <AuroraField

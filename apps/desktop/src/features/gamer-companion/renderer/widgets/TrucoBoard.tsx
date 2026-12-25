@@ -29,6 +29,7 @@ import {
 import { answerCallAt, playMikaTurnAt } from './truco-levels'
 import { TrucoOverlays } from './truco-overlays'
 import { TrucoStrength } from './truco-strength'
+import { TrucoVoiceHint, trucoVoiceMoves, useVoiceMoves, type VoiceMove } from './truco-voice'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
 import { useSlowPlayer } from './use-slow-player'
 
@@ -595,6 +596,18 @@ export const TrucoBoard = memo(function TrucoBoard({
     (action: MaoDeOnzeAction) => setState((prev) => resolveUserMaoDeOnze(prev, action)),
     [],
   )
+  const handleVoiceMove = useCallback(
+    (move: VoiceMove) => {
+      const answers = move === 'accept' || move === 'fold'
+      if (!answers && state.pendingCall) return handleRespond('raise')
+      if (!answers) return handleCall()
+      if (state.phase === 'maoDeOnze') return handleMaoDeOnze(move === 'accept' ? 'play' : 'run')
+      handleRespond(move)
+    },
+    [state, handleCall, handleRespond, handleMaoDeOnze],
+  )
+  const voiceMoves = trucoVoiceMoves(state)
+  useVoiceMoves(rpc, voiceMoves, handleVoiceMove)
   const handleNextHand = useCallback(() => {
     setConcealNext(false)
     setState((prev) => startNextHand(prev))
@@ -658,6 +671,7 @@ export const TrucoBoard = memo(function TrucoBoard({
         onMaoDeOnze={handleMaoDeOnze}
         onPlayCard={handlePlayCard}
       />
+      <TrucoVoiceHint moves={voiceMoves} />
       <TrucoOverlays
         state={state}
         line={line}

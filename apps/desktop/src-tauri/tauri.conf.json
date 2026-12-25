@@ -44,6 +44,11 @@
         "installerHooks": "installer-hooks.nsh"
       }
     },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    },
     "macOS": {
       "minimumSystemVersion": "13.4",
       "entitlements": "Entitlements.plist"

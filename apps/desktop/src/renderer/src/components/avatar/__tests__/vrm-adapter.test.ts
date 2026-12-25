@@ -86,6 +86,20 @@ describe('VrmAvatar', () => {
     )
   })
 
+  // The agent's progress cues (thinking, tools...) arrive every few seconds through setExpression: each one
+  // used to start a standing pose, which would pull her off the desk she is coding at.
+  it('coding at the desk, an expression moves only her face; a move the owner picks still plays', () => {
+    const play = vi.spyOn(VrmBodyDriver.prototype, 'play').mockImplementation(() => {})
+    const avatar = makeAvatar()
+    avatar.setCoding('working')
+    avatar.setExpression('thinking', 0.8)
+    expect(play).not.toHaveBeenCalled()
+    avatar.playAction('wave')
+    expect(play).toHaveBeenCalledExactlyOnceWith('wave')
+    avatar.setCoding('off')
+    play.mockRestore()
+  })
+
   // Regression: a model that finished downloading after the avatar was disposed (stage unmount, skin switch)
   // was attached to a dead scene and its geometry/textures were never freed.
   it('frees a model that resolves after dispose() instead of attaching it', async () => {
