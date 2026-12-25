@@ -17,6 +17,7 @@ import {
 } from './mini-game-level'
 import type { MiniGameId } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
+import { MiniGameRivalry, useMiniGameRivalry } from './mini-game-rivalry'
 import { readRootThemeVar, withGameTheme } from './mini-game-theme'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
@@ -141,6 +142,7 @@ export function MiniGamesWidget() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [level, setLevel] = useState(readMiniGameLevel)
+  const { rpc, rivalry } = useMiniGameRivalry(api.rpc, activeGame)
   const requestIdRef = useRef(0)
   const loadingRef = useRef(false)
 
@@ -238,6 +240,7 @@ export function MiniGamesWidget() {
             }}
           />
         )}
+        {!loading && <MiniGameRivalry rivalry={rivalry} />}
 
         {loading && (
           <p className="animate-pulse text-xs text-text-muted" role="status">
@@ -252,13 +255,13 @@ export function MiniGamesWidget() {
         )}
 
         {activeGame === 'truco' && loadedGame.trucoState && !loading && (
-          <TrucoBoard initialState={loadedGame.trucoState} level={level} rpc={api.rpc} />
+          <TrucoBoard initialState={loadedGame.trucoState} level={level} rpc={rpc} />
         )}
 
-        {activeGame === 'checkers' && !loading && <CheckersBoard level={level} rpc={api.rpc} />}
+        {activeGame === 'checkers' && !loading && <CheckersBoard level={level} rpc={rpc} />}
 
         {loadedGame.html && activeGame && !loading && (
-          <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} level={level} rpc={api.rpc} />
+          <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} level={level} rpc={rpc} />
         )}
 
         {!activeGame && !loading && !error && (

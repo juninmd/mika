@@ -57,6 +57,13 @@ export function mikaPlayedCard(prev: TrucoGameState, next: TrucoGameState): bool
   return prev.handNumber === next.handNumber && next.mikaHand.length < prev.mikaHand.length
 }
 
+/** The table is stopped until the user plays a card or answers. */
+export function waitsForUser(state: TrucoGameState): boolean {
+  if (state.phase === 'playing') return state.turn === 'user'
+  if (state.phase === 'responding') return state.pendingCall?.by === 'mika'
+  return state.phase === 'maoDeOnze' && state.maoDeOnzePlayer === 'user'
+}
+
 /** How a finished hand is told to the backend, whose comment is about this very hand. */
 export function trucoResult(state: TrucoGameState) {
   if (!state.handWinner || state.handWinner === 'draw') return undefined

@@ -3154,6 +3154,10 @@ export type TranslationDict = {
   'settings.gamerCompanion.widget.miniGames.level.hard': string
   'settings.gamerCompanion.widget.miniGames.emptyState': string
   'settings.gamerCompanion.widget.miniGames.game.checkers': string
+  'settings.gamerCompanion.widget.miniGames.rivalry': string
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': string
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': string
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': string
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': string
   'settings.gamerCompanion.widget.miniGames.game.pong': string
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': string
