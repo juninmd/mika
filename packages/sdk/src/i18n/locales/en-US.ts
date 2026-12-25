@@ -2407,6 +2407,9 @@ export const enUS: TranslationDict = {
     'The server took too long. The first run of npx/uvx downloads the package — test again or raise the timeout under Advanced.',
   'settings.mcp.hint.env': 'An environment variable has no value. Edit the server and fill in the key again.',
   'settings.mcp.hint.offline': 'Offline mode is on in Privacy — no MCP server starts while it is active.',
+  'settings.mcp.hint.restarting': 'The server crashed. Mika will start it again on her own.',
+  'settings.mcp.hint.keepsStopping':
+    'The server keeps crashing. Check the arguments and keys, then turn it off and on here.',
   'settings.mcp.hint.generic':
     'The process exited before answering. Check the arguments and keys, then use “Test connection” in the editor to see the full error.',
   'settings.mcp.form.name': 'Name',

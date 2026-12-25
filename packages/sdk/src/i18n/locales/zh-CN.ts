@@ -2272,6 +2272,8 @@ export const zhCN: TranslationDict = {
   'settings.mcp.hint.timeout': '服务器响应超时。首次运行 npx/uvx 会下载软件包——请重试，或在“高级”中增加等待时间。',
   'settings.mcp.hint.env': '某个环境变量没有值。请编辑服务器并重新填写密钥。',
   'settings.mcp.hint.offline': '“隐私”中已开启离线模式——启用期间不会启动任何 MCP 服务器。',
+  'settings.mcp.hint.restarting': '服务器已崩溃，Mika 会自动重新启动它。',
+  'settings.mcp.hint.keepsStopping': '服务器反复崩溃。请检查参数和密钥，然后在这里关闭再打开它。',
   'settings.mcp.hint.generic': '进程在响应前退出。请检查参数和密钥，并在编辑器中使用“测试连接”查看完整错误。',
   'settings.mcp.form.name': '名称',
   'settings.mcp.form.nameHint': '用于在 mcp.json 和工具前缀中识别服务器。可用字母、数字、“-”、“_”和“.”。',

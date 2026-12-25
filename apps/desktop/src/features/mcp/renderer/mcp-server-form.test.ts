@@ -181,6 +181,8 @@ describe('errorHint', () => {
     ['no answer in 20s', 'npx', 'timeout'],
     ['env TOKEN sem valor salvo para manter', 'npx', 'env'],
     ['Modo offline ligado: nenhum servidor MCP sobe', 'npx', 'offline'],
+    ['the server stopped; starting it again in 10s', 'npx', 'restarting'],
+    ['the server stopped 4 times in 10 minutes; not starting it again', 'npx', 'keepsStopping'],
     ['spawn failed: permission denied', 'npx', 'generic'],
   ])('%s → %s', (message, command, hint) => {
     expect(errorHint(message, command)).toBe(hint)
