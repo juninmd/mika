@@ -277,6 +277,37 @@ describe('Coding Agents (ACP) screen', () => {
     await waitFor(() => expect(runtime.cancelAcpSession).toHaveBeenCalledWith('s1'))
   })
 
+  it('sends pasted images with the request and says which ones it left out', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 960, height: 480, close: vi.fn() }))
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,cHJldmlldw==')
+    const blind = { ...session, id: 's2' }
+    const seeing = { ...session, capabilities: { promptCapabilities: { image: true } } }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [seeing, blind] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s2')).getAllByRole('button')[0] as HTMLElement)
+    expect(screen.queryByRole('button', { name: 'Attach images' })).toBeNull()
+
+    fireEvent.click(within(screen.getByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const files = [
+      new File(['png'], 'a.png', { type: 'image/png' }),
+      new File(['x'], 'a.svg', { type: 'image/svg+xml' }),
+    ]
+    fireEvent.paste(screen.getByLabelText('Prompt'), { clipboardData: { files } })
+    expect(await screen.findByRole('img', { name: 'Image 1' })).toBeTruthy()
+    expect(screen.getByText(/Images not attached: 1/)).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'What is wrong here?' } })
+    fireEvent.keyDown(screen.getByLabelText('Prompt'), { key: 'Enter' })
+    const images = [{ mimeType: 'image/png', data: btoa('png'), preview: 'data:image/jpeg;base64,cHJldmlldw==' }]
+    await waitFor(() =>
+      expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: 'What is wrong here?', images }),
+    )
+    expect(screen.queryByRole('img')).toBeNull()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
   it('gives the request back when the session cannot be created', async () => {
     runtime.createAcpSession.mockRejectedValue(new Error('agent not found'))
     render(<AcpPanel />)

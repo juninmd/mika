@@ -4344,6 +4344,12 @@ export const esES: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} pasos',
   'settings.acp.timeline.steps.one': '{{count}} paso',
   'settings.acp.timeline.working': 'Trabajando desde hace {{time}}',
+  'settings.acp.composer.attachImage': 'Adjuntar imágenes',
+  'settings.acp.composer.attachedImages': 'Imágenes adjuntas',
+  'settings.acp.composer.imageAlt': 'Imagen {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Imágenes no adjuntadas: {{count}}. Envía hasta 5 por solicitud, en PNG, JPEG, WebP o GIF, de hasta 5 MB cada una.',
+  'settings.acp.composer.removeImage': 'Quitar imagen {{number}}',
   'settings.acp.composer.hint': 'Intro envía · Shift+Intro nueva línea',
   'settings.acp.composer.inactiveHint': 'Reanuda la sesión para enviar indicaciones.',
   'settings.acp.composer.label': 'Indicación',

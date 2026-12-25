@@ -9,6 +9,7 @@ pub mod commands;
 pub mod detect;
 mod emit;
 mod history;
+mod images;
 mod locate;
 mod manager;
 pub(crate) mod metadata;

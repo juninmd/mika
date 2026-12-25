@@ -7,6 +7,7 @@ import {
   isDelegatedSession,
   isLiveStatus,
   normalizeAcpStatus,
+  readsImages,
   sessionTitle,
 } from '../../src/lib/acp-session-helpers'
 import { rendererLog } from '../../src/lib/renderer-logger'
@@ -15,6 +16,7 @@ import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
 import { useAcpHistory } from './use-acp-history'
+import { usePromptImages } from './use-prompt-images'
 
 export type AcpProbeState =
   | { status: 'idle' }
@@ -41,6 +43,7 @@ export function useAcpScreen() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState('')
+  const { images, setImages, ...imageActions } = usePromptImages(setError)
   const [typedCwd, setCwd] = useState<string | null>(null)
   const [agentId, setAgentId] = useState('')
   const [model, setModel] = useState('')
@@ -192,12 +195,15 @@ export function useAcpScreen() {
   )
 
   const promptSession = async (sessionId: string, text: string) => {
+    setDraft('')
+    setImages([])
     try {
-      await runtime().promptAcpSession({ sessionId, text })
+      await runtime().promptAcpSession({ sessionId, text, ...(images.length > 0 && { images }) })
     } catch (reason) {
       rendererLog.warn('[ACP] prompt failed', reason)
       setError(toErrorMessage(reason))
       setDraft((current) => current || text)
+      setImages((current) => (current.length > 0 ? current : images))
     }
   }
 
@@ -206,10 +212,7 @@ export function useAcpScreen() {
     const text = draft.trim()
     if (!text) return
     setError(null)
-    if (activeSession) {
-      setDraft('')
-      return promptSession(activeSession.id, text)
-    }
+    if (activeSession) return promptSession(activeSession.id, text)
     let created: AcpSessionMetadata | undefined
     await perform(async () => {
       created = await runtime().createAcpSession({
@@ -222,7 +225,6 @@ export function useAcpScreen() {
       upsertSession(created, true)
     })
     if (!created) return
-    setDraft('')
     await promptSession(created.id, text)
   }
 
@@ -257,6 +259,10 @@ export function useAcpScreen() {
     busy,
     draft,
     setDraft,
+    images,
+    ...imageActions,
+    /** Unknown before the session exists: only a started agent says whether it reads images. */
+    canAttachImages: !activeSession || readsImages(activeSession),
     folders,
     cwd,
     setCwd,

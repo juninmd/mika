@@ -4335,6 +4335,12 @@ export const itIT: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} passaggi',
   'settings.acp.timeline.steps.one': '{{count}} passaggio',
   'settings.acp.timeline.working': 'Al lavoro da {{time}}',
+  'settings.acp.composer.attachImage': 'Allega immagini',
+  'settings.acp.composer.attachedImages': 'Immagini allegate',
+  'settings.acp.composer.imageAlt': 'Immagine {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Immagini non allegate: {{count}}. Inviane fino a 5 per richiesta, in PNG, JPEG, WebP o GIF, fino a 5 MB ciascuna.',
+  'settings.acp.composer.removeImage': 'Rimuovi immagine {{number}}',
   'settings.acp.composer.hint': 'Invio invia · Maiusc+Invio nuova riga',
   'settings.acp.composer.inactiveHint': 'Riprendi la sessione per inviare richieste.',
   'settings.acp.composer.label': 'Richiesta',
