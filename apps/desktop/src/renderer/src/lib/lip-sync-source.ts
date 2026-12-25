@@ -45,7 +45,7 @@ export class LipSyncSource {
     this.vowelsRef = vowelsRef ?? null
   }
 
-  attachBufferSource(source: AudioBufferSourceNode): GainNode {
+  attachBufferSource(source: AudioNode): GainNode {
     const gain = this.ctx.createGain()
     source.connect(gain)
     gain.connect(this.analyser)

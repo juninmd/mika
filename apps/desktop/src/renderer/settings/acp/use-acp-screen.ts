@@ -1,4 +1,4 @@
-import type { AcpPreset, AcpProbeResult, AcpSessionMetadata, AcpSetSessionConfigRequest } from '@mika/sdk/contracts'
+import type { AcpPreset, AcpSessionMetadata, AcpSetSessionConfigRequest } from '@mika/sdk/contracts'
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import { useCallback, useEffect, useState } from 'react'
 import { useAcpEventBridge } from '../../src/hooks/useAcpEventBridge'
@@ -16,13 +16,10 @@ import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
 import { useAcpHistory } from './use-acp-history'
+import { useAcpPrompt } from './use-acp-prompt'
+import { useAcpQueue } from './use-acp-queue'
+import { useAgentProbe } from './use-agent-probe'
 import { usePromptImages } from './use-prompt-images'
-
-export type AcpProbeState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'ok'; result: AcpProbeResult }
-  | { status: 'error'; error: string }
 
 const MAX_FOLDERS = 6
 const CANCELABLE = new Set(['running', 'awaiting_permission', 'cancelling'])
@@ -43,17 +40,17 @@ export function useAcpScreen() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState('')
-  const { images, setImages, ...imageActions } = usePromptImages(setError)
+  const { images, setImages, putImagesBack, ...imageActions } = usePromptImages(setError)
   const [typedCwd, setCwd] = useState<string | null>(null)
   const [agentId, setAgentId] = useState('')
   const [model, setModel] = useState('')
   const [mode, setMode] = useState('')
   const [preset, setPreset] = useState('')
-  const [probe, setProbe] = useState<AcpProbeState>({ status: 'idle' })
 
   const known = [...(view?.acpProjects ?? []).map((item) => item.cwd), ...sessions.map((item) => item.cwd ?? '')]
   const folders = [...new Set(known.filter(Boolean))].slice(0, MAX_FOLDERS)
   const cwd = typedCwd ?? folders[0] ?? ''
+  const { probe, probeAgent, resetProbe } = useAgentProbe(agentId, cwd, preset)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
   const loadHistory = useAcpHistory(activeSession)
 
@@ -99,13 +96,13 @@ export function useAcpScreen() {
   const chooseAgent = useCallback(
     (nextId: string) => {
       setAgentId(nextId)
-      setProbe({ status: 'idle' })
+      resetProbe()
       const agent = view?.acpAgents.find((item) => item.id === nextId)
       setModel(agent?.defaultModel ?? '')
       setMode(agent?.defaultMode ?? '')
       setPreset(agent?.defaultPreset ?? '')
     },
-    [view],
+    [view, resetProbe],
   )
 
   const resumeSession = useCallback(
@@ -194,25 +191,38 @@ export function useAcpScreen() {
     [view, activeSession, agentId, perform, upsertSession],
   )
 
-  const promptSession = async (sessionId: string, text: string) => {
+  const promptSession = useAcpPrompt((reason, request) => {
+    setError(toErrorMessage(reason))
+    setDraft((current) => current || request.text)
+    setImages((current) => (current.length > 0 ? current : request.images))
+  })
+  const { queued, enqueue, takeQueued } = useAcpQueue(sessions, activeSession?.id, promptSession)
+  const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
+  const canQueue = isWorkingStatus(activeSession?.status) && !isDelegatedActive
+
+  const editQueued = (index: number) => {
+    const request = takeQueued(index)
+    if (!request) return
+    setDraft((current) => [request.text, current.trim()].filter(Boolean).join('\n\n'))
+    putImagesBack(request.images)
+  }
+
+  const clearDraft = () => {
     setDraft('')
     setImages([])
-    try {
-      await runtime().promptAcpSession({ sessionId, text, ...(images.length > 0 && { images }) })
-    } catch (reason) {
-      rendererLog.warn('[ACP] prompt failed', reason)
-      setError(toErrorMessage(reason))
-      setDraft((current) => current || text)
-      setImages((current) => (current.length > 0 ? current : images))
-    }
   }
 
   /** Sends the draft, creating the session first on the start screen. The text comes back if it could not be sent. */
   const submitDraft = async () => {
     const text = draft.trim()
     if (!text) return
+    const request = { text, images }
     setError(null)
-    if (activeSession) return promptSession(activeSession.id, text)
+    if (activeSession) {
+      clearDraft()
+      if (canQueue) return enqueue(activeSession.id, request)
+      return promptSession(activeSession.id, request)
+    }
     let created: AcpSessionMetadata | undefined
     await perform(async () => {
       created = await runtime().createAcpSession({
@@ -225,27 +235,12 @@ export function useAcpScreen() {
       upsertSession(created, true)
     })
     if (!created) return
-    await promptSession(created.id, text)
+    clearDraft()
+    await promptSession(created.id, request)
   }
-
-  const probeAgent = useCallback(async () => {
-    if (!agentId) return
-    setProbe({ status: 'loading' })
-    try {
-      const result = await runtime().probeAcpAgent({
-        agentId,
-        cwd: cwd.trim() || undefined,
-        preset: preset.trim() || undefined,
-      })
-      setProbe(result.ok ? { status: 'ok', result } : { status: 'error', error: result.error ?? '' })
-    } catch (reason) {
-      setProbe({ status: 'error', error: toErrorMessage(reason) })
-    }
-  }, [agentId, cwd, preset])
 
   const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
   const presets = selectedAgent?.presets ?? []
-  const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
   const canPromptActive = Boolean(activeSession) && !isDelegatedActive && canPrompt(activeSession?.status)
 
   return {
@@ -281,6 +276,10 @@ export function useAcpScreen() {
     closeSession,
     cancelSession,
     submitDraft,
+    queued,
+    takeQueued,
+    editQueued,
+    canQueue,
     selectSession,
     isLive,
     titleOf: (session: AcpSessionMetadata) => sessionTitle(session, timelines[session.id]),
@@ -288,8 +287,7 @@ export function useAcpScreen() {
     canPromptActive,
     canCancelActive: Boolean(activeSession) && !isDelegatedActive && CANCELABLE.has(activeSession?.status ?? ''),
     /** No request can reach this session: it was closed, lost its process, or belongs to `delegate_code`. */
-    isClosedActive:
-      Boolean(activeSession) && !canPromptActive && !(isWorkingStatus(activeSession?.status) && !isDelegatedActive),
+    isClosedActive: Boolean(activeSession) && !canPromptActive && !canQueue,
   }
 }
 

@@ -16,8 +16,16 @@ export function usePromptImages(onError: (message: string) => void) {
     if (refused > 0) onError(t('settings.acp.composer.imagesRefused', { count: refused }))
   }
 
+  /** A queued request being edited joins the draft, which may have images of its own. */
+  const putImagesBack = (returned: AcpPromptImage[]) => {
+    const refused = images.length + returned.length - ACP_MAX_IMAGES
+    setImages((current) => [...returned, ...current].slice(0, ACP_MAX_IMAGES))
+    if (refused > 0) onError(t('settings.acp.composer.imagesRefused', { count: refused }))
+  }
+
   return {
     images,
+    putImagesBack,
     addImages,
     removeImage: (index: number) => setImages((current) => current.filter((_, position) => position !== index)),
     setImages,

@@ -146,6 +146,7 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
           <VisionSettingsHero
             t={t}
             provider={provider}
+            effectiveProvider={provider === 'default' ? chatProvider : provider}
             activeModel={activeModel}
             analysisMode={analysisMode}
             captureIntervalMs={captureIntervalMs}
