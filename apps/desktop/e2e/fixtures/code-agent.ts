@@ -1,7 +1,8 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Locator, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 import { openComposer } from './composer'
+import { clickDockButton } from './dock'
 
 type ShellWindow = {
   electronAPI: import('../../src/shared/electron-api-types').ElectronShellApi
@@ -11,11 +12,11 @@ type ShellWindow = {
 const FAKE_AGENT = join(__dirname, 'fake-acp-agent.mjs')
 
 /** Registers the fake ACP agent and starts recording its statuses; returns the project folder. */
-export async function setUpCodeAgent(page: Page, stepMs: number): Promise<string> {
+export async function setUpCodeAgent(page: Page, stepMs: number, ...flags: string[]): Promise<string> {
   const cwd = join(test.info().outputDir, 'projeto')
   mkdirSync(cwd, { recursive: true })
   await page.evaluate(
-    async ({ script, step }) => {
+    async ({ script, args }) => {
       const shell = window as unknown as ShellWindow
       shell.acpStatuses = []
       shell.electronAPI.runtime.onAcpSessionUpdate((update) => {
@@ -24,10 +25,10 @@ export async function setUpCodeAgent(page: Page, stepMs: number): Promise<string
       await shell.electronAPI.runtime.saveSetting('voice.sttEnabled', false)
       await shell.electronAPI.runtime.integrations({
         action: 'save-agents',
-        agents: [{ id: 'fake', name: 'Fake ACP', command: 'node', args: [script, String(step)] }],
+        agents: [{ id: 'fake', name: 'Fake ACP', command: 'node', args: [script, ...args] }],
       })
     },
-    { script: FAKE_AGENT, step: stepMs },
+    { script: FAKE_AGENT, args: [String(stepMs), ...flags] },
   )
   return cwd
 }
@@ -51,4 +52,16 @@ export async function openHistory(page: Page): Promise<Locator> {
   await page.locator('#root > div').first().dispatchEvent('contextmenu', { clientX: 200, clientY: 200 })
   await page.getByRole('menu').getByRole('menuitem', { name: /^Histórico/i }).click()
   return page.locator('[role="dialog"][aria-labelledby="chat-history-title"]')
+}
+
+export async function openCodeAgents(page: Page): Promise<Page> {
+  const opened = page.context().waitForEvent('page')
+  await clickDockButton(page, 'Configurações')
+  const settings = await opened
+  await settings.waitForLoadState('domcontentloaded')
+  await settings.getByLabel('Abrir paleta de comandos').click()
+  await settings.getByLabel('Buscar configurações').fill('Agentes de código')
+  await settings.keyboard.press('Enter')
+  await expect(settings.getByTestId('acp-panel')).toBeVisible({ timeout: 30_000 })
+  return settings
 }

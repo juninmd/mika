@@ -1,4 +1,5 @@
 import type {
+  GlobalShortcutsReply,
   IntegrationsView,
   ScreenAskCapture,
   SkillSuggestion,
@@ -50,6 +51,8 @@ export function createIntegrationsRuntimeApi(): IntegrationsRuntimeApi {
     cancelScreenAsk: async () =>
       void (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ScreenAsk, { action: 'cancel' })),
     onScreenAskOpen: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.ScreenAskOpen, callback),
+    globalShortcuts: (request) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.GlobalShortcuts, request) as Promise<GlobalShortcutsReply>,
     integrations: (request) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.Integrations, request) as Promise<IntegrationsView>,
     revealApiToken: async () => {

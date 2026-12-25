@@ -45,6 +45,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpOAuth: 'mika:mcp-oauth',
   ScreenAsk: 'mika:screen-ask',
   VisionMonitor: 'mika:vision-monitor',
+  GlobalShortcuts: 'mika:global-shortcuts',
   Integrations: 'mika:integrations',
   SkillsList: 'mika:skills-list',
   SkillsOpenDir: 'mika:skills-open-dir',
@@ -60,6 +61,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
 export const DESKTOP_ACP_COMMANDS = {
   ProbeAgent: 'acp_probe_agent',
   PickFolder: 'acp_pick_folder',
+  PickFiles: 'acp_pick_files',
   PermissionResponse: 'acp_permission_response',
   SessionCreate: 'acp_session_create',
   SessionList: 'acp_session_list',
@@ -98,6 +100,8 @@ export const DESKTOP_EVENT_CHANNELS = {
   ChatExternalMessage: 'mika:event:chat:external-message',
   AcpSessionUpdate: 'mika:event:acp:session-update',
   AcpPermissionRequest: 'mika:event:acp:permission-request',
+  /** Files dragged over the settings window, and the ones dropped (`acp/files.rs`). */
+  AcpFilesDragged: 'mika:event:acp:files-dragged',
 } as const
 
 export const DESKTOP_SHELL_CHANNELS = {

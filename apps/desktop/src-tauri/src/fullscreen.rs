@@ -4,7 +4,7 @@
 //! F11 nunca discordam do que está na tela.
 //!
 //! Tauri guarda o tamanho e a posição de antes da tela cheia e os devolve ao sair; não há nada a
-//! salvar aqui. F11 NÃO é atalho global (`shortcuts.rs`): um F11 global engoliria a tela cheia do
+//! salvar aqui. F11 NÃO é atalho global (`modules/shortcuts`): um F11 global engoliria a tela cheia do
 //! jogo ou do navegador do usuário. Ele vale só com a janela do avatar em foco (`app-shortcuts.ts`).
 
 use std::sync::atomic::{AtomicBool, Ordering};

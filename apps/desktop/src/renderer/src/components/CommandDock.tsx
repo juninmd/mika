@@ -1,8 +1,8 @@
 import { Fragment, memo, useCallback, useRef, useState } from 'react'
 import { canStopTurn } from '../hooks/shell-status-transitions'
 import { type Translate, useI18n } from '../hooks/useI18n'
-import { formatAccelerator, shortcutById } from '../lib/app-shortcuts'
-import { isMacPlatform } from '../lib/keyboard-shortcuts'
+import { GLOBAL_SHORTCUTS } from '../lib/app-shortcuts'
+import { useShortcutKey, withKey } from '../lib/shortcut-state'
 import type { AppStatus } from './app/app-shell.types'
 import { DockButton } from './dock/DockButton'
 import { DockDragHandle } from './dock/DockDragHandle'
@@ -64,14 +64,14 @@ function bubblesTitle(p: T, t: Translate): string {
 
 function useDockItems(p: T): Partial<Record<DockKey, ItemState>> {
   const { t } = useI18n()
-  const mac = isMacPlatform()
-  const keyOf = (id: string) => formatAccelerator(shortcutById(id).accelerator, mac)
+  const keyOf = useShortcutKey()
+  const wheelKey = GLOBAL_SHORTCUTS.some(({ id }) => keyOf(id) === WHEEL_KEY) ? undefined : WHEEL_KEY
   const pttMode = p.inputMode === 'ptt' && Boolean(p.onSetMic)
   const micTitle = !(p.sttEnabled ?? true)
-    ? t('shell.dock.micOff')
+    ? withKey(t('shell.dock.micOff'), keyOf('toggleMic'))
     : pttMode
       ? t('shell.dock.micPtt')
-      : t('shell.dock.mic')
+      : withKey(t('shell.dock.mic'), keyOf('toggleMic'))
   const settingsNote = p.providerDown
     ? t('shell.dock.providerDown')
     : p.updateAvailable
@@ -87,7 +87,12 @@ function useDockItems(p: T): Partial<Record<DockKey, ItemState>> {
       pulse: p.vadActive,
       hold: pttMode,
     },
-    chat: { title: `${t('shell.dock.chat')}`, kbd: keyOf('toggleInput'), onClick: p.onOpenInput, active: p.showInput },
+    chat: {
+      title: withKey(t('shell.dock.chat'), keyOf('toggleInput')),
+      kbd: keyOf('toggleInput'),
+      onClick: p.onOpenInput,
+      active: p.showInput,
+    },
     bubbles: {
       title: bubblesTitle(p, t),
       onClick: p.onToggleBubbles,
@@ -96,12 +101,12 @@ function useDockItems(p: T): Partial<Record<DockKey, ItemState>> {
       badge: p.unseenReply ? 'info' : undefined,
     },
     history: {
-      title: `${t('shell.dock.history')} (${keyOf('history')})`,
+      title: withKey(t('shell.dock.history'), keyOf('history')),
       kbd: keyOf('history'),
       onClick: p.onOpenHistory,
       active: p.showHistory,
     },
-    wheel: { title: t('shell.dock.wheel'), kbd: WHEEL_KEY, onClick: () => p.onOpenWheel?.() },
+    wheel: { title: withKey(t('shell.dock.wheel'), wheelKey), kbd: wheelKey, onClick: () => p.onOpenWheel?.() },
     settings: {
       title: settingsNote ? `${t('shell.dock.settings')} — ${settingsNote}` : t('shell.dock.settings'),
       onClick: p.onOpenSettings,

@@ -571,7 +571,7 @@ test.describe('Auditoria de controles', () => {
     await clickDockButton(page, 'Chat (Ctrl+Space)')
     await expect(composer).toHaveCount(0)
 
-    await clickDockButton(page, 'Roda Neural (Ctrl+Shift+Space)')
+    await clickDockButton(page, 'Roda Neural')
     await waitForUiIdle(page)
 
     await page.keyboard.press('Control+k')

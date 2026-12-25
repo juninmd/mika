@@ -1,4 +1,4 @@
-//! Canal `mika:screen-ask` e o atalho Ctrl/Cmd+Shift+A de [`super::screen_ask`].
+//! Canal `mika:screen-ask` e o atalho `screenAsk` (`shortcuts/catalog.rs`) de [`super::screen_ask`].
 //!
 //! `capture` pelo botão esconde a janela da Mika por um instante, para ela não sair na foto. Pelo
 //! atalho a captura vem ANTES de trazer a janela para a frente: o que está na tela é o outro app.
@@ -8,7 +8,6 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 use super::screen_ask;
 use crate::native::NativeModule;
@@ -18,7 +17,6 @@ use crate::shell_actions::is_owner_surface;
 pub const CH_SCREEN_ASK: &str = "mika:screen-ask";
 /// Espelhado em `DESKTOP_EVENT_CHANNELS.ScreenAskOpen`.
 pub const OPEN_EVENT: &str = "mika:event:screen-ask:open";
-const ACCELERATOR: &str = "CommandOrControl+Shift+A";
 const HIDE_SETTLE: Duration = Duration::from_millis(350);
 
 pub struct ScreenAskModule;
@@ -80,21 +78,7 @@ async fn ask(app: &AppHandle, store: &crate::config::store::ConfigStore, payload
 }
 
 /// Atalho global: captura o que está na tela agora, traz a Mika e abre o seletor de recorte.
-pub fn register_shortcut(app: &AppHandle) {
-    let handle = app.clone();
-    let result = app.global_shortcut().on_shortcut(ACCELERATOR, move |_app, _shortcut, event| {
-        if event.state() != ShortcutState::Pressed {
-            return;
-        }
-        let app = handle.clone();
-        tauri::async_runtime::spawn(async move { open_from_shortcut(&app) });
-    });
-    if let Err(error) = result {
-        log::warn!("atalho {ACCELERATOR} (perguntar sobre a tela) recusado pelo sistema: {error}");
-    }
-}
-
-fn open_from_shortcut(app: &AppHandle) {
+pub fn open_from_shortcut(app: &AppHandle) {
     let Ok(store) = crate::state::config_store(app) else { return };
     let shot = screen_ask::capture(&store).unwrap_or_else(|error| json!({ "error": error }));
     let Some(window) = app.get_webview_window(crate::windows::MAIN) else { return };

@@ -4,7 +4,7 @@ import { mergeToolContent } from './acp-tool-content'
 export type AcpPlanEntry = { content: string; status: string; priority?: string }
 
 export type AcpTimelineEntry =
-  | { id: string; type: 'user'; text: string; images?: string[]; timestamp: number }
+  | { id: string; type: 'user'; text: string; images?: string[]; files?: string[]; timestamp: number }
   | { id: string; type: 'message'; text: string; streaming: boolean; timestamp: number }
   | { id: string; type: 'thought'; text: string; timestamp: number }
   | {
@@ -140,7 +140,14 @@ export function applyAcpTimelineUpdate(
     case 'user_prompt':
       return [
         ...markStreamingDone(entries),
-        { id: nextAcpId('user'), type: 'user', text: payload.text ?? '', images: payload.images, timestamp },
+        {
+          id: nextAcpId('user'),
+          type: 'user',
+          text: payload.text ?? '',
+          images: payload.images,
+          files: payload.files,
+          timestamp,
+        },
       ]
     case 'tool_call':
     case 'tool_call_update':

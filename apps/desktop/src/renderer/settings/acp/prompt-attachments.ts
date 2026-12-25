@@ -1,4 +1,13 @@
-import { ACP_IMAGE_TYPES, ACP_MAX_IMAGE_BYTES, type AcpPromptImage } from '@mika/sdk/contracts'
+import {
+  ACP_IMAGE_TYPES,
+  ACP_MAX_IMAGE_BYTES,
+  type AcpPickedFile,
+  type AcpPromptImage,
+  type AcpSessionMetadata,
+  type AcpSessionPromptRequest,
+} from '@mika/sdk/contracts'
+import { readsImages } from '../../src/lib/acp-session-helpers'
+import type { AcpAttachedImage, AcpRequest } from '../../src/store/useAcpQueueStore'
 
 const PREVIEW_SIDE = 480
 
@@ -33,5 +42,28 @@ export async function readPromptImage(file: File): Promise<AcpPromptImage | null
     return { mimeType, data: url.slice(url.indexOf(',') + 1), preview }
   } catch {
     return null
+  }
+}
+
+/** Null for anything that goes to the agent as a file. */
+export async function imageFromPicked({ path, name, image }: AcpPickedFile): Promise<AcpAttachedImage | null> {
+  if (!image) return null
+  const bytes = Uint8Array.from(atob(image.data), (char) => char.charCodeAt(0))
+  const read = await readPromptImage(new File([bytes], name, { type: image.mimeType }))
+  return read && { ...read, path }
+}
+
+/** An agent that does not read images still opens the ones it can find on disk. */
+export function promptPayload(
+  session: AcpSessionMetadata | undefined,
+  { text, images, files }: AcpRequest,
+): Omit<AcpSessionPromptRequest, 'sessionId'> {
+  const asFiles = session && !readsImages(session) ? images.flatMap((image) => image.path ?? []) : []
+  const asImages = images.filter((image) => !image.path || !asFiles.includes(image.path))
+  const paths = [...files.map((file) => file.path), ...asFiles]
+  return {
+    text,
+    ...(asImages.length > 0 && { images: asImages.map(({ path: _path, ...image }) => image) }),
+    ...(paths.length > 0 && { files: paths }),
   }
 }

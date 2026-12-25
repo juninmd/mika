@@ -1,7 +1,9 @@
 import type {
   AcpCreateSessionRequest,
+  AcpFilesDragged,
   AcpPermissionRequestPayload,
   AcpPermissionResponseRequest,
+  AcpPickedFile,
   AcpProbeAgentRequest,
   AcpProbeResult,
   AcpResumeSessionRequest,
@@ -11,6 +13,8 @@ import type {
   AcpSessionPromptResponse,
   AcpSessionUpdatePayload,
   AcpSetSessionConfigRequest,
+  GlobalShortcutsReply,
+  GlobalShortcutsRequest,
   IntegrationsRequest,
   IntegrationsView,
   NormalizedRect,
@@ -45,6 +49,8 @@ export type IntegrationsRuntimeApi = {
   getVisionHistory: () => Promise<VisionReading[]>
   clearVisionHistory: () => Promise<void>
   cancelScreenAsk: () => Promise<void>
+  /** Aba Atalhos: lista, grava, liga e desliga as teclas globais. A resposta traz sempre a lista inteira. */
+  globalShortcuts: (request: GlobalShortcutsRequest) => Promise<GlobalShortcutsReply>
   /** Atalho global: a captura já veio feita (ou `error`). */
   onScreenAskOpen: (callback: (payload: ScreenAskCapture | { error: string }) => void) => () => void
   /** Aba Integrações: API local, webhooks, pontes e agentes de código. */
@@ -60,6 +66,8 @@ export type AcpRuntimeApi = {
   probeAcpAgent: (request: AcpProbeAgentRequest) => Promise<AcpProbeResult>
   /** Seletor de pastas do sistema; `null` quando o usuário cancela. */
   pickAcpFolder: (request: { startIn?: string }) => Promise<string | null>
+  /** Seletor de arquivos do sistema; vazio quando o usuário cancela. */
+  pickAcpFiles: (request: { startIn?: string }) => Promise<AcpPickedFile[]>
   /** Sessões persistentes (vivas + salvas em disco). */
   listAcpSessions: () => Promise<{ sessions: AcpSessionMetadata[] }>
   /** Conversa guardada em memória pelo backend (vazia depois de reiniciar o app). */
@@ -75,6 +83,8 @@ export type AcpRuntimeApi = {
   deleteAcpSession: (sessionId: string) => Promise<{ ok: true }>
   /** Resposta a `session/request_permission`: opção exata do harness ou cancelamento. */
   resolveAcpPermission: (request: AcpPermissionResponseRequest) => Promise<{ resolved: boolean }>
+  /** Arquivos arrastados sobre a janela de Configurações. */
+  onAcpFilesDragged: (callback: (payload: AcpFilesDragged) => void) => () => void
   onAcpSessionUpdate: (callback: (payload: AcpSessionUpdatePayload) => void) => () => void
   onAcpPermissionRequest: (callback: (payload: AcpPermissionRequestPayload) => void) => () => void
 }

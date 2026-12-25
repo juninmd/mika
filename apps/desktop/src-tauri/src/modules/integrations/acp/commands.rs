@@ -7,8 +7,9 @@ use std::time::Duration;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, Webview};
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
+use super::files::{self, PickedFile};
 use super::manager::{
     AcpState, CreateSessionRequest, PermissionResponseRequest, ResumeSessionRequest, SessionPromptRequest,
     SetSessionConfigRequest,
@@ -40,7 +41,7 @@ pub struct SessionIdRequest {
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-pub struct PickFolderRequest {
+pub struct PickRequest {
     pub start_in: Option<String>,
 }
 
@@ -125,21 +126,38 @@ fn dialog_start(raw: Option<&str>) -> Option<std::path::PathBuf> {
     (path.is_absolute() && path.is_dir()).then_some(path)
 }
 
+fn file_dialog(webview: &Webview, app: &AppHandle, request: &PickRequest) -> FileDialogBuilder<tauri::Wry> {
+    let dialog = app.dialog().file().set_parent(&webview.window());
+    match dialog_start(request.start_in.as_deref()) {
+        Some(start) => dialog.set_directory(start),
+        None => dialog,
+    }
+}
+
 /// Abre o seletor de pastas do sistema. `null` quando o usuário cancela.
 #[tauri::command]
-pub async fn acp_pick_folder(webview: Webview, app: AppHandle, request: PickFolderRequest) -> Result<Option<String>, String> {
+pub async fn acp_pick_folder(webview: Webview, app: AppHandle, request: PickRequest) -> Result<Option<String>, String> {
     ensure_owner(&webview, "acp_pick_folder")?;
-    let mut dialog = app.dialog().file().set_parent(&webview.window());
-    if let Some(start) = dialog_start(request.start_in.as_deref()) {
-        dialog = dialog.set_directory(start);
-    }
     let (sender, receiver) = tokio::sync::oneshot::channel();
-    dialog.pick_folder(move |picked| {
+    file_dialog(&webview, &app, &request).pick_folder(move |picked| {
         let _ = sender.send(picked);
     });
     let Some(picked) = receiver.await.map_err(|e| e.to_string())? else { return Ok(None) };
     let path = picked.into_path().map_err(|e| e.to_string())?;
     Ok(Some(path.to_string_lossy().into_owned()))
+}
+
+/// Abre o seletor de arquivos do sistema. Lista vazia quando o usuário cancela.
+#[tauri::command]
+pub async fn acp_pick_files(webview: Webview, app: AppHandle, request: PickRequest) -> Result<Vec<PickedFile>, String> {
+    ensure_owner(&webview, "acp_pick_files")?;
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    file_dialog(&webview, &app, &request).pick_files(move |picked| {
+        let _ = sender.send(picked);
+    });
+    let picked = receiver.await.map_err(|e| e.to_string())?.unwrap_or_default();
+    let paths = picked.into_iter().map(|file| file.into_path()).collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    tokio::task::spawn_blocking(move || files::describe(&paths)).await.map_err(|e| e.to_string())
 }
 
 /// Corpo de `acp_probe_agent`, também servido pelo host E2E (sem `Webview`).

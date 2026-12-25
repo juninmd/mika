@@ -39,10 +39,6 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
   'apps/desktop/src/renderer/settings/llm/embedding-provider-catalog.ts': { count: 5, reason: 'nomes de provedor' },
   'apps/desktop/src/renderer/settings/llm/llm-providers.ts': { count: 5, reason: 'nomes de provedor' },
   'apps/desktop/src/renderer/settings/llm/openrouter-model-panel.tsx': { count: 1, reason: 'marca' },
-  'apps/desktop/src/renderer/src/components/command-palette-static-items.ts': {
-    count: 3,
-    reason: 'atalhos de teclado',
-  },
   'apps/desktop/src/renderer/src/components/settings/provider-credential-specs.ts': {
     count: 2,
     reason: 'prefixo de formato da chave',
@@ -58,7 +54,6 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
   },
   'apps/desktop/src/renderer/src/lib/app-shortcuts.ts': { count: 1, reason: 'nome da tecla (Ctrl)' },
   'apps/desktop/src/renderer/src/lib/keyboard-shortcuts.ts': { count: 1, reason: 'nome da tecla (Ctrl)' },
-  'apps/desktop/src/renderer/src/hooks/useMikaMenuItems.tsx': { count: 1, reason: 'atalho de teclado' },
 }
 
 // Uma palavra de 4+ letras com maiúscula já é cópia; pontuação (`Carregando…`) não a esconde.

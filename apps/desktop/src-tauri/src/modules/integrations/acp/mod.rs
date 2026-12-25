@@ -9,6 +9,7 @@ pub(crate) mod client;
 pub mod commands;
 pub mod detect;
 mod emit;
+pub(crate) mod files;
 mod history;
 mod images;
 mod locate;
@@ -30,6 +31,7 @@ mod tests;
 pub use background::{spawn_task, BackgroundTask};
 pub use manager::AcpState;
 pub use process::validate_cwd;
+pub use progress::PermissionWait;
 pub use selection::{resolve_selection_inner, CallSelection, ContextSelection};
 pub use task::{TaskOutcome, TaskPlan};
 

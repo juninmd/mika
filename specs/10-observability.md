@@ -94,7 +94,7 @@ nomeia como decisão/sintoma — convertidos para frase-com-efeito explícito ne
 - `voice/speak_tool.rs::run_speak` — mudo de fala: "fiquei calada porque o mudo de fala ainda está
   valendo" (não havia log NENHUM aqui antes; "a Mika devia falar e ficou calada" não tinha explicação
   no log em lugar nenhum).
-- `shortcuts.rs::register_mute_shortcut` — atalho Ctrl+Shift+S recusado pelo SO: "o atalho ... não vai
+- `modules/shortcuts/registry.rs::sync` — atalho global recusado pelo SO: "... não vai
   funcionar porque o sistema recusou o registro (...)".
 
 Fallback de TTS (ElevenLabs -> Supertonic) existe (`voice/tts/dispatch.rs`, publica

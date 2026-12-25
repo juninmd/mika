@@ -11,7 +11,7 @@
 //!
 //! Convertidos aqui: failover de provedor pra Ollama (`brain/turn.rs`), provedor desativado
 //! (`chat/send.rs`, `vision/watcher.rs`), boot degradado (`feature_health.rs`), mudo de fala
-//! (`voice/speak_tool.rs`, `shortcuts.rs`) — os momentos que specs/10-observability.md nomeia.
+//! (`voice/speak_tool.rs`, `shortcuts/registry.rs`) — os momentos que specs/10-observability.md nomeia.
 //! Fallback de TTS (ElevenLabs -> Supertonic) não existe no Rust hoje (ver o cabeçalho de
 //! `voice/tts/dispatch.rs`: "reportado, não implementado"), então não há call site pra converter.
 

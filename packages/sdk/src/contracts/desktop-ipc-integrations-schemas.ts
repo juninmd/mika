@@ -48,6 +48,32 @@ export const visionReadingSchema = z.object({
 export const visionMonitorResponseSchema = z.object({ observations: z.array(visionReadingSchema) })
 export const screenAskCaptureSchema = z.object({ preview: z.string(), width: z.number(), height: z.number() })
 
+const shortcutIdSchema = z.string().regex(/^[a-zA-Z]{1,40}$/)
+/** Aba Atalhos: `record` solta as teclas globais enquanto a nova é gravada; `set` e `cancel` as devolvem. */
+export const globalShortcutsRequestSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('list') }),
+  z.object({ action: z.literal('record') }),
+  z.object({ action: z.literal('cancel') }),
+  z.object({ action: z.literal('reset') }),
+  z.object({ action: z.literal('set'), id: shortcutIdSchema, accelerator: z.string().min(1).max(80) }),
+  z.object({ action: z.literal('enable'), id: shortcutIdSchema, enabled: z.boolean() }),
+])
+/** `active: false` com `enabled: true` = o sistema recusou a tecla, em geral porque outro programa a usa. */
+const globalShortcutStateSchema = z.object({
+  id: z.string(),
+  accelerator: z.string(),
+  enabled: z.boolean(),
+  active: z.boolean(),
+})
+const shortcutRefusalSchema = z.object({
+  reason: z.enum(['invalid', 'needsModifier', 'reserved', 'taken', 'busy']),
+  by: z.string().optional(),
+})
+export const globalShortcutsReplySchema = z.object({
+  shortcuts: z.array(globalShortcutStateSchema),
+  refusal: shortcutRefusalSchema.nullable(),
+})
+
 const bridgeViewSchema = z.object({ enabled: z.boolean(), tokenSet: z.boolean(), allowed: z.array(z.string()) })
 
 const optionalText = (max: number) => z.string().max(max).nullable().optional()
@@ -224,10 +250,29 @@ export const acpPromptImageSchema = z.object({
   preview: z.string().max(128 * 1024),
 })
 
+export const ACP_MAX_FILES = 10
+
+/** A file the user picked or dropped; an image small enough to be sent also brings its content. */
+export const acpPickedFileSchema = z.object({
+  path: z.string().min(1),
+  name: z.string(),
+  image: acpPromptImageSchema.pick({ mimeType: true, data: true }).optional(),
+})
+
+export const acpFilesDraggedSchema = z.object({
+  phase: z.enum(['over', 'leave', 'drop']),
+  files: z.array(acpPickedFileSchema),
+})
+
 export const acpSessionPromptRequestSchema = z.object({
   sessionId: z.string().min(1).max(256),
   text: z.string().trim().min(1).max(20000),
   images: z.array(acpPromptImageSchema).max(ACP_MAX_IMAGES).optional(),
+  /** Full paths. Images the agent cannot read as images are here too. */
+  files: z
+    .array(z.string().min(1))
+    .max(ACP_MAX_FILES + ACP_MAX_IMAGES)
+    .optional(),
   model: optionalText(256),
   mode: optionalText(256),
   timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
@@ -313,6 +358,8 @@ export const acpSessionUpdatePayloadSchema = z
     configOptions: z.array(acpConfigOptionSchema).optional(),
     /** Thumbnails of the images sent with a `user_prompt`. */
     images: z.array(z.string()).optional(),
+    /** Names of the files sent with a `user_prompt`. */
+    files: z.array(z.string()).optional(),
     /** Order of this event in the backend's log; `delegate_code` streams have none. */
     seq: z.number().optional(),
   })
@@ -469,6 +516,8 @@ export type AcpProbeAgentRequest = z.infer<typeof acpProbeAgentRequestSchema>
 export type AcpProbeResult = z.infer<typeof acpProbeResultSchema>
 export type AcpCreateSessionRequest = z.infer<typeof acpCreateSessionRequestSchema>
 export type AcpResumeSessionRequest = z.infer<typeof acpResumeSessionRequestSchema>
+export type AcpPickedFile = z.infer<typeof acpPickedFileSchema>
+export type AcpFilesDragged = z.infer<typeof acpFilesDraggedSchema>
 export type AcpPromptImage = z.infer<typeof acpPromptImageSchema>
 export type AcpSessionPromptRequest = z.infer<typeof acpSessionPromptRequestSchema>
 export type AcpSessionPromptResponse = z.infer<typeof acpSessionPromptResponseSchema>
@@ -482,6 +531,10 @@ export type AcpSessionUpdatePayload = z.infer<typeof acpSessionUpdatePayloadSche
 export type NormalizedRect = z.infer<typeof normalizedRectSchema>
 export type VisionReading = z.infer<typeof visionReadingSchema>
 export type ScreenAskCapture = z.infer<typeof screenAskCaptureSchema>
+export type GlobalShortcutsRequest = z.infer<typeof globalShortcutsRequestSchema>
+export type GlobalShortcutState = z.infer<typeof globalShortcutStateSchema>
+export type ShortcutRefusal = z.infer<typeof shortcutRefusalSchema>
+export type GlobalShortcutsReply = z.infer<typeof globalShortcutsReplySchema>
 export type UserTheme = z.infer<typeof userThemeSchema>
 export type UserThemesListResponse = z.infer<typeof userThemesListResponseSchema>
 
@@ -507,6 +560,12 @@ export const DESKTOP_INTEGRATIONS_ROUTES = {
     namespace: 'runtime',
     requestSchema: visionMonitorRequestSchema,
     responseSchema: visionMonitorResponseSchema,
+  },
+  globalShortcuts: {
+    channel: DESKTOP_INVOKE_CHANNELS.GlobalShortcuts,
+    namespace: 'runtime',
+    requestSchema: globalShortcutsRequestSchema,
+    responseSchema: globalShortcutsReplySchema,
   },
   screenAsk: {
     channel: DESKTOP_INVOKE_CHANNELS.ScreenAsk,

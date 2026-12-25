@@ -236,6 +236,7 @@ pub fn create_settings(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .center()
         .build()?;
 
+    crate::modules::integrations::acp::files::watch_drops(&window);
     track(app, &window);
     Ok(window)
 }

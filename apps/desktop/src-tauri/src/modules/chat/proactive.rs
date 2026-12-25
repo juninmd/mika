@@ -78,19 +78,26 @@ impl turn::TurnObserver for ProactiveTurnObserver<'_> {
 
 /// A fired reminder: never held back as a repeat — "beber água" twice a day is the point.
 pub async fn send_reminder(app: &AppHandle, store: &ConfigStore, prompt: &str) -> String {
+    send_reminder_unless(app, store, prompt, &|| false).await
+}
+
+async fn send_reminder_unless(app: &AppHandle, store: &ConfigStore, prompt: &str, stale: &(dyn Fn() -> bool + Sync)) -> String {
     let (_handle, signal) = turn::TurnAbortHandle::new();
-    run_proactive_turn(app, store, prompt, signal, &|| false, None, false, None).await.into_text()
+    run_proactive_turn(app, store, prompt, signal, stale, None, false, None).await.into_text()
 }
 
 /// The result of long work the user asked for: a line is dropped when the user speaks over it, and a
 /// lively conversation can drop several in a row, so this one is tried again for about five minutes.
-/// `false`: never spoken.
-pub async fn send_reminder_until_heard(app: &AppHandle, store: &ConfigStore, prompt: &str) -> bool {
+/// It gives up as soon as `stale()` says the line lost its point. `false`: never spoken.
+pub async fn send_reminder_until_heard(app: &AppHandle, store: &ConfigStore, prompt: &str, stale: &(dyn Fn() -> bool + Sync)) -> bool {
     for attempt in 0..RESULT_ATTEMPTS {
         if attempt > 0 {
             tokio::time::sleep(RESULT_RETRY).await;
         }
-        if !send_reminder(app, store, prompt).await.is_empty() {
+        if stale() {
+            return false;
+        }
+        if !send_reminder_unless(app, store, prompt, stale).await.is_empty() {
             return true;
         }
     }

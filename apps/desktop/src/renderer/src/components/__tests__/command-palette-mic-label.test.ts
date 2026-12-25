@@ -12,6 +12,7 @@ const deps = (micEnabled: boolean) =>
     setPinned: () => {},
     micEnabled,
     bubblesOn: micEnabled,
+    keyOf: () => undefined,
   }) as unknown as StaticPaletteDeps
 
 // The mic item always said "Ligar microfone", so with the mic on, Enter turned it OFF.

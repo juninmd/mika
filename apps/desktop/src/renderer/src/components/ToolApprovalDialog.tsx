@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { TOOL_APPROVAL_COUNTDOWN_SECONDS } from '../../../shared/tool-approval-constants'
 import { useI18n } from '../hooks/useI18n'
+import { DelegateSummary } from './DelegateSummary'
 import { AlertTriangleIcon, ApprovalCountdownRing, ToolApprovalArgs } from './ToolApprovalParts'
 import { trapTab } from './tool-approval-focus'
 
@@ -168,9 +169,13 @@ export function ToolApprovalDialog({
             {t('shell.approval.irreversible')}
           </div>
 
-          <p className="text-sm text-text-main/80 mb-4 leading-relaxed">
-            {t('shell.approval.wants')} <span className="tabular-nums font-semibold text-accent">{toolName}</span>.
-          </p>
+          {toolName === 'delegate_code' ? (
+            <DelegateSummary args={args} />
+          ) : (
+            <p className="text-sm text-text-main/80 mb-4 leading-relaxed">
+              {t('shell.approval.wants')} <span className="tabular-nums font-semibold text-accent">{toolName}</span>.
+            </p>
+          )}
 
           {argEntries.length > 0 && <ToolApprovalArgs argEntries={argEntries} />}
 
@@ -190,29 +195,32 @@ export function ToolApprovalDialog({
             </div>
           )}
 
-          <div className="mt-6 flex items-center justify-center gap-2 text-caption text-text-muted">
-            <ApprovalCountdownRing remaining={countdown} total={TOOL_APPROVAL_COUNTDOWN_SECONDS} />
-            <p role="timer" aria-live="polite" className="tabular-nums">
-              {t('shell.approval.autoDenyIn')} {countdown}s.
-            </p>
-          </div>
+          {/* Stays in view when a long task makes the card scroll: the clock denies on its own. */}
+          <div className="sticky -bottom-6 z-10 mt-4 bg-bg-deep py-2">
+            <div className="flex items-center justify-center gap-2 text-caption text-text-muted">
+              <ApprovalCountdownRing remaining={countdown} total={TOOL_APPROVAL_COUNTDOWN_SECONDS} />
+              <p role="timer" aria-live="polite" className="tabular-nums">
+                {t('shell.approval.autoDenyIn')} {countdown}s.
+              </p>
+            </div>
 
-          <div className="flex gap-3 mt-2">
-            <button
-              ref={denyButtonRef}
-              type="button"
-              onClick={() => onDeny()}
-              className="flex-1 px-3 py-2 rounded-lg bg-danger text-white text-sm font-bold transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus shadow-sm shadow-danger/25"
-            >
-              {t('shell.approval.deny')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onApprove('once')}
-              className="flex-1 px-3 py-2 rounded-lg border border-accent-rim text-accent text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent-soft active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-            >
-              {t('shell.approval.once')}
-            </button>
+            <div className="mt-2 flex gap-3">
+              <button
+                ref={denyButtonRef}
+                type="button"
+                onClick={() => onDeny()}
+                className="flex-1 px-3 py-2 rounded-lg bg-danger text-white text-sm font-bold transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus shadow-sm shadow-danger/25"
+              >
+                {t('shell.approval.deny')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onApprove('once')}
+                className="flex-1 px-3 py-2 rounded-lg border border-accent-rim text-accent text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent-soft active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                {t('shell.approval.once')}
+              </button>
+            </div>
           </div>
 
           <button

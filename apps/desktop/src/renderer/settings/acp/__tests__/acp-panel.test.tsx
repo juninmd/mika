@@ -7,6 +7,7 @@ const runtime = {
   integrations: vi.fn(),
   probeAcpAgent: vi.fn(),
   pickAcpFolder: vi.fn(),
+  pickAcpFiles: vi.fn(),
   listAcpSessions: vi.fn(),
   getAcpSessionHistory: vi.fn(),
   renameAcpSession: vi.fn(),
@@ -18,6 +19,7 @@ const runtime = {
   cancelAcpSession: vi.fn(),
   closeAcpSession: vi.fn(),
   resolveAcpPermission: vi.fn(),
+  onAcpFilesDragged: vi.fn<(callback: (payload: unknown) => void) => () => void>(),
   onAcpSessionUpdate: vi.fn<(callback: (payload: unknown) => void) => () => void>(),
   onAcpPermissionRequest: vi.fn<(callback: (payload: unknown) => void) => () => void>(),
 }
@@ -120,6 +122,7 @@ describe('Coding Agents (ACP) screen', () => {
     runtime.integrations.mockResolvedValue(view)
     runtime.listAcpSessions.mockResolvedValue({ sessions: [] })
     runtime.getAcpSessionHistory.mockResolvedValue({ events: [], lastSeq: 0 })
+    runtime.onAcpFilesDragged.mockReturnValue(vi.fn())
     runtime.onAcpSessionUpdate.mockReturnValue(vi.fn())
     runtime.onAcpPermissionRequest.mockReturnValue(vi.fn())
     runtime.resolveAcpPermission.mockResolvedValue({ resolved: true })
@@ -319,14 +322,10 @@ describe('Coding Agents (ACP) screen', () => {
     vi.stubGlobal('createImageBitmap', async () => ({ width: 960, height: 480, close: vi.fn() }))
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,cHJldmlldw==')
-    const blind = { ...session, id: 's2' }
     const seeing = { ...session, capabilities: { promptCapabilities: { image: true } } }
-    runtime.listAcpSessions.mockResolvedValue({ sessions: [seeing, blind] })
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [seeing] })
     render(<AcpPanel />)
-    fireEvent.click(within(await screen.findByTestId('acp-session-s2')).getAllByRole('button')[0] as HTMLElement)
-    expect(screen.queryByRole('button', { name: 'Attach images' })).toBeNull()
-
-    fireEvent.click(within(screen.getByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
     const files = [
       new File(['png'], 'a.png', { type: 'image/png' }),
       new File(['x'], 'a.svg', { type: 'image/svg+xml' }),
@@ -348,7 +347,7 @@ describe('Coding Agents (ACP) screen', () => {
     await screen.findByRole('img', { name: 'Image 1' })
     fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'And here?' } })
     fireEvent.keyDown(screen.getByLabelText('Prompt'), { key: 'Enter' })
-    expect(screen.getByRole('img', { name: 'Attached images: 1' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Attachments: 1' })).toBeTruthy()
     expect(screen.queryByRole('img', { name: 'Image 1' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Edit queued request' }))
     expect(screen.getByRole('img', { name: 'Image 1' })).toBeTruthy()
@@ -357,6 +356,46 @@ describe('Coding Agents (ACP) screen', () => {
       useAcpStore.getState().applySessionUpdate({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }),
     )
     expect(runtime.promptAcpSession.mock.calls[1]).toEqual([{ sessionId: 's1', text: 'And here?', images }])
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('attaches picked and dropped files, and an image goes as a file to an agent that cannot see', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 10, height: 10, close: vi.fn() }))
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,cHJldmlldw==')
+    const notes = { path: '/tmp/notes.pdf', name: 'notes.pdf' }
+    const photo = { path: '/tmp/a.png', name: 'a.png', image: { mimeType: 'image/png', data: btoa('png') } }
+    const drag = (payload: unknown) => act(() => runtime.onAcpFilesDragged.mock.lastCall?.[0](payload))
+    // The start screen does not know yet whether the agent reads images, so the thumbnail shows up.
+    runtime.pickAcpFiles.mockResolvedValue([notes, photo])
+    runtime.createAcpSession.mockResolvedValue({ ...session, id: 's9' })
+    render(<AcpPanel />)
+    await screen.findByLabelText('Working folder (cwd)')
+    fireEvent.click(screen.getByRole('button', { name: 'Attach files' }))
+    expect(await screen.findByRole('img', { name: 'Image 1' })).toBeTruthy()
+    expect(runtime.pickAcpFiles).toHaveBeenCalledWith({ startIn: '/tmp/project' })
+
+    drag({ phase: 'over', files: [] })
+    expect(screen.getByText('Drop to attach to the request')).toBeTruthy()
+    drag({ phase: 'drop', files: [notes, { path: '/tmp/log.txt', name: 'log.txt' }] })
+    expect(screen.queryByText('Drop to attach to the request')).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove log.txt' }))
+    expect(screen.getAllByText('notes.pdf')).toHaveLength(1)
+
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'Summarize' } })
+    fireEvent.keyDown(screen.getByLabelText('Prompt'), { key: 'Enter' })
+    await waitFor(() =>
+      expect(runtime.promptAcpSession).toHaveBeenCalledWith({
+        sessionId: 's9',
+        text: 'Summarize',
+        files: ['/tmp/notes.pdf', '/tmp/a.png'],
+      }),
+    )
+    // Pasted content has no path to fall back to, so this agent cannot get it.
+    const pasted = [new File(['png'], 'b.png', { type: 'image/png' })]
+    fireEvent.paste(screen.getByLabelText('Prompt'), { clipboardData: { files: pasted } })
+    expect(await screen.findByText(/cannot receive what was pasted/)).toBeTruthy()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })

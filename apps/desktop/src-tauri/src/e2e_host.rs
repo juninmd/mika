@@ -242,6 +242,10 @@ async fn run_acp_session(host: &Host, body: &Value) -> Result<Value, String> {
             let request = serde_json::from_value(request.clone()).map_err(|e| e.to_string())?;
             serde_json::to_value(state.prompt_session(&dir, &settings, request).await?)
         }
+        "acp_permission_response" => {
+            let resolved = state.resolve_permission(request["requestId"].as_str().unwrap_or_default(), request["optionId"].as_str())?;
+            Ok(json!({ "resolved": resolved }))
+        }
         other => return Err(format!("{other} não está no host E2E")),
     };
     reply.map_err(|e| e.to_string())

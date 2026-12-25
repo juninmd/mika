@@ -337,6 +337,11 @@ export type TranslationDict = {
   'shell.approval.autoDenyIn': string
   'shell.approval.alwaysHint': string
   'shell.approval.details': string
+  'shell.approval.delegate': string
+  'shell.approval.delegateFolder': string
+  'shell.approval.delegateAgent': string
+  'shell.approval.delegateContinues': string
+  'shell.approval.delegatePr': string
   'shell.approval.keys': string
   'settings.mood.tab.label': string
   'settings.mood.tab.description': string
@@ -3287,6 +3292,19 @@ export type TranslationDict = {
   'settings.shortcuts.global': string
   'settings.shortcuts.window': string
   'settings.shortcuts.holdBadge': string
+  'settings.shortcuts.change': string
+  'settings.shortcuts.recording': string
+  'settings.shortcuts.reset': string
+  'settings.shortcuts.notActive': string
+  'settings.shortcuts.saveFailed': string
+  'settings.shortcuts.windowFixed': string
+  'settings.shortcuts.refused.invalid': string
+  'settings.shortcuts.refused.needsModifier': string
+  'settings.shortcuts.refused.reserved': string
+  'settings.shortcuts.refused.taken': string
+  'settings.shortcuts.refused.busy': string
+  'settings.shortcuts.screenAsk.label': string
+  'settings.shortcuts.screenAsk.description': string
   'settings.shortcuts.toggleMic.label': string
   'settings.shortcuts.toggleMic.description': string
   'settings.shortcuts.pushToTalk.label': string
@@ -4030,8 +4048,12 @@ export type TranslationDict = {
   'settings.acp.timeline.jumpToEnd': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
-  'settings.acp.composer.attachImage': string
-  'settings.acp.composer.attachedImages': string
+  'settings.acp.composer.attachFiles': string
+  'settings.acp.composer.attachments': string
+  'settings.acp.composer.dropFiles': string
+  'settings.acp.composer.filesRefused': string
+  'settings.acp.composer.pasteRefused': string
+  'settings.acp.composer.removeFile': string
   'settings.acp.composer.imageAlt': string
   'settings.acp.composer.imagesRefused': string
   'settings.acp.composer.removeImage': string

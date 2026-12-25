@@ -22,7 +22,6 @@ mod fullscreen;
 mod mini_mode;
 mod dock_discreet;
 mod wizard_watch;
-mod shortcuts;
 mod state;
 #[cfg(feature = "steam")]
 mod steam;
@@ -136,6 +135,7 @@ pub fn run() {
             bridge::mika_smart_turn_pcm,
             modules::integrations::acp::commands::acp_probe_agent,
             modules::integrations::acp::commands::acp_pick_folder,
+            modules::integrations::acp::commands::acp_pick_files,
             modules::integrations::acp::commands::acp_permission_response,
             modules::integrations::acp::commands::acp_session_create,
             modules::integrations::acp::commands::acp_session_list,
@@ -199,9 +199,8 @@ pub fn run() {
             windows::create_main(&handle)?;
             tray::setup(&handle)?;
             tray_status::spawn(handle.clone());
-            // F9, Ctrl+Space e Ctrl+Shift+M. O Electron os registra no boot; o shell Tauri não
-            // registrava ninguém, e as três teclas eram mortas sem um único erro.
-            shortcuts::register_app_shortcuts(&handle);
+            // Teclas globais da aba Atalhos, com a escolha salva do usuário.
+            modules::shortcuts::register_app_shortcuts(&handle);
 
             // A janela nasce escondida, e quem decide o que mostrar é esta linha: onboarding
             // pendente abre o wizard, senão revela o avatar. Era o sidecar quem decidia

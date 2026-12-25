@@ -26,7 +26,7 @@ Cada contrato tem **um** dono de teste, na fronteira mais forte que o alcança:
 |---|---|---|
 | E2E (Playwright) | `apps/desktop/e2e/specs/` | UI e o app montando de verdade (binário release). Só roda quando o usuário pede. |
 | Vitest | `**/__tests__/*.test.ts`, `scripts/**/*.test.mts` | lógica pura do renderer, bridge, `packages/sdk*` |
-| cargo test | `#[cfg(test)]` em `apps/desktop/src-tauri/src/**` | backend Rust; inclui contratos cross-language (`bridge.rs`, `permissions.rs`, `shortcuts.rs` leem o TS) |
+| cargo test | `#[cfg(test)]` em `apps/desktop/src-tauri/src/**` | backend Rust; inclui contratos cross-language (`bridge.rs`, `permissions.rs`, `modules/shortcuts` leem o TS) |
 | Gates | `scripts/checks/*.mts` via `pnpm gates` | invariantes estruturais do repositório (topologia, eventos, i18n, rede, privacidade) |
 
 Outra camada só ganha teste do mesmo contrato se tiver um risco próprio que o dono não alcança

@@ -40,6 +40,9 @@ function tabHeroHandledPaths(): Set<string> {
   return paths
 }
 
+const SHORTCUTS_TAB =
+  'gravado pela aba Atalhos (ShortcutsPanel.tsx) pelo canal mika:global-shortcuts, que valida a tecla antes'
+
 /** Campo de schema legítimo sem UI de Settings (dicionário/cache interno, ou controlado por um
  * diálogo próprio fora do sistema de abas de Settings). Motivo por campo, nunca só a chave. */
 const EXEMPT: ReadonlyMap<string, string> = new Map([
@@ -91,6 +94,16 @@ const EXEMPT: ReadonlyMap<string, string> = new Map([
     'legal.ageConfirmed',
     'confirmação "18 anos ou mais" gravada pelo mesmo aceite (LegalConsent.tsx), nunca editada por painel de Settings',
   ],
+  ['shortcuts.toggleMic', SHORTCUTS_TAB],
+  ['shortcuts.pushToTalk', SHORTCUTS_TAB],
+  ['shortcuts.toggleInput', SHORTCUTS_TAB],
+  ['shortcuts.dockTalk', SHORTCUTS_TAB],
+  ['shortcuts.toggleVisibility', SHORTCUTS_TAB],
+  ['shortcuts.muteSpeech', SHORTCUTS_TAB],
+  ['shortcuts.visionScreenshot', SHORTCUTS_TAB],
+  ['shortcuts.screenAsk', SHORTCUTS_TAB],
+  ['shortcuts.pauseSenses', SHORTCUTS_TAB],
+  ['shortcuts.disabled', SHORTCUTS_TAB],
   ['telemetry.enabled', 'controlado pelo diálogo TelemetryOptIn.tsx, fora do sistema de abas de Settings'],
   ['telemetry.optInShown', 'bookkeeping interno de TelemetryOptIn.tsx (diálogo já mostrado?)'],
   ['telemetry.sessionId', 'id interno gerado, nunca exposto para edição'],

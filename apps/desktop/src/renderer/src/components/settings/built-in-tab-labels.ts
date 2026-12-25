@@ -13,6 +13,7 @@ const BUILT_IN_TAB_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   overview: 'settings.tab.overview',
   permissions: 'settings.tab.permissions',
   prompts: 'settings.tab.prompts',
+  shortcuts: 'settings.shortcuts.title',
   skin: 'settings.tab.skin',
   'tools-mcp': 'settings.tab.toolsMcp',
   updates: 'settings.tab.updates',

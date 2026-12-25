@@ -13,6 +13,7 @@ import {
 import { useMemo } from 'react'
 import type { ContextMenuItem } from '../components/MikaContextMenu'
 import { isDockStyle, type MiniModeStyle } from '../lib/mini-mode'
+import { useShortcutKey } from '../lib/shortcut-state'
 import { useChatBubbles } from './useChatBubbles'
 import { useDockActions } from './useDockActions'
 import { useI18n } from './useI18n'
@@ -39,6 +40,7 @@ interface MikaMenuActions {
 export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
   const { t } = useI18n()
   const { openSettings } = useDockActions()
+  const keyOf = useShortcutKey()
   const { bubblesOn, toggleBubbles } = useChatBubbles()
   const {
     mini,
@@ -58,7 +60,7 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
       {
         id: 'chat',
         label: t('shell.menu.chat'),
-        hint: 'Ctrl+Space',
+        hint: keyOf('toggleInput'),
         icon: <MessageCircle size={14} />,
         onSelect: onOpenChat,
       },
@@ -85,7 +87,7 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
       {
         id: 'mic',
         label: t('shell.menu.mic'),
-        hint: 'F9',
+        hint: keyOf('toggleMic'),
         checked: micEnabled,
         icon: <Mic size={14} />,
         onSelect: onToggleMic,
@@ -141,6 +143,7 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
       onClearHistory,
       onSendMessage,
       openSettings,
+      keyOf,
       t,
     ],
   )

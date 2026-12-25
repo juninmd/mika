@@ -22,7 +22,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
 }
 
-// Accelerators come from `app-shortcuts.ts` — the same list the "Atalhos" card shows. Ctrl+K is
+// Accelerators come from `app-shortcuts.ts` — the same list the "Atalhos" tab shows. Ctrl+K is
 // the command palette's (`CommandPalette.tsx`); binding it here too opened palette AND input.
 function windowBindings(opts: GlobalShortcutsOptions, hasShell: boolean): Array<[string, (() => void) | undefined]> {
   return [

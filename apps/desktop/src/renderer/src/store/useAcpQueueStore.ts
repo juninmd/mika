@@ -1,7 +1,10 @@
 import type { AcpPromptImage } from '@mika/sdk/contracts'
 import { create } from 'zustand'
 
-export type AcpRequest = { text: string; images: AcpPromptImage[] }
+export type AcpAttachedFile = { path: string; name: string }
+/** `path` is missing in a pasted image. */
+export type AcpAttachedImage = AcpPromptImage & { path?: string }
+export type AcpRequest = { text: string; images: AcpAttachedImage[]; files: AcpAttachedFile[] }
 
 type AcpQueueState = {
   /** Requests written while each session's agent was busy, oldest first. */

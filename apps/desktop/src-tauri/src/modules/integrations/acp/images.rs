@@ -6,8 +6,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 const MIME_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-const MAX_IMAGES: usize = 5;
-const MAX_IMAGE_BYTES: usize = 5 * 1024 * 1024;
+pub const MAX_IMAGES: usize = 5;
+pub const MAX_IMAGE_BYTES: usize = 5 * 1024 * 1024;
 const MAX_PREVIEW_CHARS: usize = 128 * 1024;
 
 #[derive(Debug, Clone, Default, Deserialize)]

@@ -16,12 +16,12 @@ import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
 import { sessionEdits } from './session-edits'
+import { useAcpDraft } from './use-acp-draft'
 import { useAcpHistory } from './use-acp-history'
 import { useAcpPrompt } from './use-acp-prompt'
 import { useAcpQueue } from './use-acp-queue'
 import { useAgentProbe } from './use-agent-probe'
 import { useFolderPicker } from './use-folder-picker'
-import { usePromptImages } from './use-prompt-images'
 
 const MAX_FOLDERS = 6
 const CANCELABLE = new Set(['running', 'awaiting_permission', 'cancelling'])
@@ -40,8 +40,6 @@ export function useAcpScreen() {
 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [draft, setDraft] = useState('')
-  const { images, setImages, putImagesBack, ...imageActions } = usePromptImages(setError)
   const [typedCwd, setCwd] = useState<string | null>(null)
   const [agentId, setAgentId] = useState('')
   const [model, setModel] = useState('')
@@ -55,6 +53,11 @@ export function useAcpScreen() {
   const folderPicker = useFolderPicker(cwd, setCwd, setError)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
   const loadHistory = useAcpHistory(activeSession)
+  // Unknown before the session exists: only a started agent says whether it reads images.
+  const { clearDraft, restoreRequest, joinRequest, pickFiles, ...composer } = useAcpDraft(
+    !activeSession || readsImages(activeSession),
+    setError,
+  )
 
   useEffect(() => {
     if (!view || agentId) return
@@ -195,8 +198,7 @@ export function useAcpScreen() {
 
   const promptSession = useAcpPrompt((reason, request) => {
     setError(toErrorMessage(reason))
-    setDraft((current) => current || request.text)
-    setImages((current) => (current.length > 0 ? current : request.images))
+    restoreRequest(request)
   })
   const { queued, enqueue, takeQueued } = useAcpQueue(sessions, activeSession?.id, promptSession)
   const isWorkingActive = isWorkingStatus(activeSession?.status)
@@ -205,21 +207,14 @@ export function useAcpScreen() {
 
   const editQueued = (index: number) => {
     const request = takeQueued(index)
-    if (!request) return
-    setDraft((current) => [request.text, current.trim()].filter(Boolean).join('\n\n'))
-    putImagesBack(request.images)
-  }
-
-  const clearDraft = () => {
-    setDraft('')
-    setImages([])
+    if (request) joinRequest(request)
   }
 
   /** Sends the draft, creating the session first on the start screen. The text comes back if it could not be sent. */
   const submitDraft = async () => {
-    const text = draft.trim()
+    const text = composer.draft.trim()
     if (!text) return
-    const request = { text, images }
+    const request = { text, images: composer.images, files: composer.files }
     setError(null)
     if (activeSession) {
       clearDraft()
@@ -255,12 +250,8 @@ export function useAcpScreen() {
     timeline: activeSession ? (timelines[activeSession.id] ?? []) : [],
     error,
     busy,
-    draft,
-    setDraft,
-    images,
-    ...imageActions,
-    /** Unknown before the session exists: only a started agent says whether it reads images. */
-    canAttachImages: !activeSession || readsImages(activeSession),
+    ...composer,
+    pickFiles: () => pickFiles((activeSession?.cwd ?? cwd).trim()),
     folders,
     cwd,
     setCwd,
