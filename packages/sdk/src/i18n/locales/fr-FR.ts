@@ -4379,7 +4379,12 @@ export const frFR: TranslationDict = {
   'settings.acp.composer.label': 'Instruction',
   'settings.acp.composer.permissionHint': "Répondez à la demande d'autorisation pour continuer.",
   'settings.acp.composer.placeholder': "Demandez quelque chose à l'agent de code…",
-  'settings.acp.composer.runningHint': "L'agent travaille. Vous pouvez annuler à tout moment.",
+  'settings.acp.composer.queue': 'Demandes en attente',
+  'settings.acp.composer.queueAdd': 'Ajouter à la file',
+  'settings.acp.composer.queueEdit': 'Modifier la demande en attente',
+  'settings.acp.composer.queueRemove': 'Retirer de la file',
+  'settings.acp.composer.runningHint':
+    'L’agent travaille. Une nouvelle demande rejoint la file et part dès qu’il a terminé.',
   'settings.acp.composer.send': 'Envoyer',
   'settings.acp.create.creating': 'Création…',
   'settings.acp.create.hint':

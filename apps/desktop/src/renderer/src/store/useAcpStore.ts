@@ -19,6 +19,7 @@ type AcpStoreState = {
   upsertSession: (meta: AcpSessionMetadata, select?: boolean) => void
   selectSession: (sessionId: string | null) => void
   addUserPrompt: (sessionId: string, text: string) => void
+  markRunning: (sessionId: string) => void
   applySessionUpdate: (payload: AcpSessionUpdatePayload) => void
   enqueuePermission: (request: AcpPermissionRequestPayload) => void
   removePermission: (requestId: string) => void
@@ -64,6 +65,12 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           { id: nextAcpId('user'), type: 'user', text, timestamp: Date.now() },
         ],
       },
+    })),
+  markRunning: (sessionId) =>
+    set((state) => ({
+      sessions: state.sessions.map((session) =>
+        session.id === sessionId ? { ...session, status: 'running' } : session,
+      ),
     })),
   applySessionUpdate: (payload) =>
     set((state) => {

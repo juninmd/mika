@@ -14,6 +14,8 @@ import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
+import { useAcpPrompt } from './use-acp-prompt'
+import { useAcpQueue } from './use-acp-queue'
 
 export type AcpProbeState =
   | { status: 'idle' }
@@ -36,7 +38,6 @@ export function useAcpScreen() {
   const setSessions = useAcpStore((state) => state.setSessions)
   const upsertSession = useAcpStore((state) => state.upsertSession)
   const selectSession = useAcpStore((state) => state.selectSession)
-  const addUserPrompt = useAcpStore((state) => state.addUserPrompt)
 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -188,15 +189,17 @@ export function useAcpScreen() {
     [view, activeSession, agentId, perform, upsertSession],
   )
 
-  const promptSession = async (sessionId: string, text: string) => {
-    addUserPrompt(sessionId, text)
-    try {
-      await runtime().promptAcpSession({ sessionId, text })
-    } catch (reason) {
-      rendererLog.warn('[ACP] prompt failed', reason)
-      setError(toErrorMessage(reason))
-      setDraft((current) => current || text)
-    }
+  const promptSession = useAcpPrompt((reason, text) => {
+    setError(toErrorMessage(reason))
+    setDraft((current) => current || text)
+  })
+  const { queued, enqueue, takeQueued } = useAcpQueue(sessions, activeSession?.id, promptSession)
+  const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
+  const canQueue = isWorkingStatus(activeSession?.status) && !isDelegatedActive
+
+  const editQueued = (index: number) => {
+    const text = takeQueued(index)
+    if (text) setDraft((current) => [text, current.trim()].filter(Boolean).join('\n\n'))
   }
 
   /** Sends the draft, creating the session first on the start screen. The text comes back if it could not be sent. */
@@ -206,6 +209,7 @@ export function useAcpScreen() {
     setError(null)
     if (activeSession) {
       setDraft('')
+      if (canQueue) return enqueue(activeSession.id, text)
       return promptSession(activeSession.id, text)
     }
     let created: AcpSessionMetadata | undefined
@@ -241,7 +245,6 @@ export function useAcpScreen() {
 
   const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
   const presets = selectedAgent?.presets ?? []
-  const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
   const canPromptActive = Boolean(activeSession) && !isDelegatedActive && canPrompt(activeSession?.status)
 
   return {
@@ -273,6 +276,10 @@ export function useAcpScreen() {
     closeSession,
     cancelSession,
     submitDraft,
+    queued,
+    takeQueued,
+    editQueued,
+    canQueue,
     selectSession,
     isLive,
     titleOf: (session: AcpSessionMetadata) => sessionTitle(session, timelines[session.id]),
@@ -280,8 +287,7 @@ export function useAcpScreen() {
     canPromptActive,
     canCancelActive: Boolean(activeSession) && !isDelegatedActive && CANCELABLE.has(activeSession?.status ?? ''),
     /** No request can reach this session: it was closed, lost its process, or belongs to `delegate_code`. */
-    isClosedActive:
-      Boolean(activeSession) && !canPromptActive && !(isWorkingStatus(activeSession?.status) && !isDelegatedActive),
+    isClosedActive: Boolean(activeSession) && !canPromptActive && !canQueue,
   }
 }
 
