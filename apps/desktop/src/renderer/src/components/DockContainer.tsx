@@ -1,9 +1,12 @@
 import { SPRING } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
-import { memo, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
+import { useChatBubbles } from '../hooks/useChatBubbles'
 import { useDockActions } from '../hooks/useDockActions'
 import { useI18n } from '../hooks/useI18n'
 import { useTimeoutRef } from '../hooks/useTransientFlag'
+import { useUnseenReply } from '../hooks/useUnseenReply'
+import { useChatStore } from '../store/useChatStore'
 import type { AppStatus } from './app/app-shell.types'
 import { CommandDock } from './CommandDock'
 import { type BackgroundMode, hudPolicy } from './hud/hud-policy'
@@ -51,6 +54,13 @@ export const DockContainer = memo(function DockContainer({
   providerDown,
 }: DockContainerProps) {
   const { openSettings } = useDockActions()
+  const { bubblesOn, toggleBubbles } = useChatBubbles()
+  const unseenReply = useUnseenReply(bubblesOn || showHistory)
+  const handleToggleBubbles = useCallback(() => {
+    // Showing the bubbles because of the mark: the reply it announced opens with them.
+    if (unseenReply) useChatStore.getState().setBubbleVisible(true)
+    toggleBubbles()
+  }, [unseenReply, toggleBubbles])
   const { t } = useI18n()
 
   const [isHovered, setIsHovered] = useState(false)
@@ -152,6 +162,9 @@ export const DockContainer = memo(function DockContainer({
             onStop={onStop}
             ttsIsPlaying={ttsIsPlaying}
             showHistory={showHistory}
+            bubblesOn={bubblesOn}
+            onToggleBubbles={handleToggleBubbles}
+            unseenReply={unseenReply}
             showLegend={isHovered || hasFocus}
             sttEnabled={sttEnabled}
             inputMode={inputMode}

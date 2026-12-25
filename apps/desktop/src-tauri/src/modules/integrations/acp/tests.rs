@@ -97,6 +97,10 @@ function handle(msg) {
       calls.push(msg.method);
       if (scenario === 'unsupportedresume') { fail(id, -32601, 'method not found'); return; }
       state.sessionId = 'loaded-session-1';
+      if (scenario === 'replay') {
+        update(sid, { sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'pedido antigo' } });
+        update(sid, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'resposta antiga' } });
+      }
       respond(id, {
         sessionId: state.sessionId,
         models: { availableModels: [{ id: 'resumed-model', name: 'Resumed' }], currentModelId: 'resumed-model' },
@@ -548,6 +552,34 @@ async fn persistent_session_lifecycle_list_config_resume_and_close() {
     assert_eq!(listed_again[0].id, meta.id);
     let resumed_again = restart.resume_session(&dir.path, &settings, super::manager::ResumeSessionRequest { session_id: meta.id.clone(), model: None, mode: None, timeout_seconds: None }).await.unwrap();
     assert_eq!(resumed_again.status, "ready");
+    restart.close_session(&dir.path, &meta.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn the_conversation_survives_a_closed_window_and_a_restarted_app() {
+    let dir = TestDir::new("history");
+    let cwd_dir = TestDir::new("history-cwd");
+    let settings = settings_with(mock_agent(&cwd_dir, "replay"));
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    state.prompt_session(&dir.path, &settings, SessionPromptRequest { session_id: meta.id.clone(), text: "oi".into(), ..Default::default() }).await.unwrap();
+    let told = |state: &AcpState| -> Vec<String> {
+        let events = state.session_history(&meta.id).events;
+        events.iter().filter(|e| e["kind"] != json!("agent_thought_chunk")).filter_map(|e| e["text"].as_str().map(str::to_string)).collect()
+    };
+    assert_eq!(told(&state), ["oi", "feito"]);
+    state.close_session(&dir.path, &meta.id).await.unwrap();
+    assert_eq!(told(&state), ["oi", "feito"]);
+
+    // App reiniciado: nada foi para o disco, e quem devolve a conversa é o agente, uma vez só.
+    let bus = Arc::new(EventBus::new());
+    let mut sub = bus.subscribe();
+    let restart = AcpState::with_events(EventSink::from_bus(bus));
+    assert!(told(&restart).is_empty());
+    restart.resume_session(&dir.path, &settings, super::manager::ResumeSessionRequest { session_id: meta.id.clone(), ..Default::default() }).await.unwrap();
+    assert_eq!(told(&restart), ["pedido antigo", "resposta antiga"]);
+    let first = tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("evento").expect("canal");
+    assert_eq!(first.payload["status"], json!("ready"), "o replay não deve chegar à tela como novidade");
     restart.close_session(&dir.path, &meta.id).await.unwrap();
 }
 

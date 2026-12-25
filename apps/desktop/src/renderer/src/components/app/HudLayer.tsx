@@ -1,9 +1,11 @@
 import { memo, type RefObject, useCallback, useEffect, useMemo, useState } from 'react'
+import { useChatBubbles } from '../../hooks/useChatBubbles'
 import { useGameSession } from '../../hooks/useGameSession'
 import { useMicHearing } from '../../hooks/useMicHearing'
 import { useTransientFlag } from '../../hooks/useTransientFlag'
 import { useChatStore } from '../../store/useChatStore'
 import { ActiveEffectChip } from '../effects/ActiveEffectChip'
+import { bubbleVisibility } from '../hud/bubble-visibility'
 import { GameSessionHud } from '../hud/GameSessionHud'
 import type { HudLayout } from '../hud/hud-layout'
 import { type BackgroundMode, hudPolicy } from '../hud/hud-policy'
@@ -68,6 +70,7 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
   const { layout, backgroundMode, appStatus, activeTool, micEnabled, vadIsSpeaking, speechHeld, ttsIsPlaying } = props
   const policy = hudPolicy(backgroundMode)
   const bubbleVisible = useChatStore((s) => s.bubbleVisible)
+  const { bubblesOn } = useChatBubbles()
   const turnSteps = useChatStore((s) => s.turnSteps)
   const transcript = useLastTranscript()
   // Not `vadIsSpeaking`: that one means "a capture session is open", true the whole time the mic is.
@@ -111,9 +114,13 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
   )
 
   const bubble = layout.bubble
-  // The step trace is telemetry: it only exists where the window owns its pixels (semi/solid).
-  const traceVisible =
-    policy.density !== 'minimal' && ((appStatus === 'thinking' && !bubbleVisible) || activeTool !== null)
+  const { speech: speechVisible, trace: traceVisible } = bubbleVisibility({
+    bubblesOn,
+    bubbleVisible,
+    status: appStatus,
+    toolRunning: activeTool !== null,
+    density: policy.density,
+  })
   const traceStyle = {
     left: bubble.side === 'below' ? bubble.x - bubble.maxWidth / 2 : bubble.x,
     top: bubble.y,
@@ -138,11 +145,13 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
         gameName={session?.gameName}
         renderDetails={renderDetails}
         pinned={<ActiveEffectChip />}
-        bubbleShown={bubbleVisible || traceVisible}
+        bubbleShown={(bubblesOn && bubbleVisible) || traceVisible}
       />
 
       <SpeechBubble
         status={appStatus}
+        visible={speechVisible}
+        enabled={bubblesOn}
         activeTool={activeTool}
         onRetry={appStatus === 'error' ? props.retryLastMessage : undefined}
         anchor={bubble}
@@ -151,7 +160,12 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
 
       {policy.density !== 'minimal' && (
         <div className="pointer-events-none absolute flex justify-center" style={traceStyle}>
-          <ThinkingHUD visible={traceVisible} activeTool={activeTool?.name} steps={turnSteps} transcript={transcript} />
+          <ThinkingHUD
+            visible={traceVisible}
+            activeTool={activeTool?.name}
+            steps={turnSteps}
+            transcript={bubblesOn ? transcript : undefined}
+          />
         </div>
       )}
     </div>

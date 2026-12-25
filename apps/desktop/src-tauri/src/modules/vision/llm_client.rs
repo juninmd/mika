@@ -86,6 +86,8 @@ pub(super) enum VisionLlmError {
     /// Resposta sem texto nenhum — nunca reportado como sucesso vazio, mesmo princípio de
     /// `analyzeImages` (TS) e de `brain::turn::TurnError::EmptyOutput`.
     EmptyOutput,
+    /// O provedor declara que o modelo escolhido não lê imagem: nada é enviado.
+    NoImageInput(String),
     /// No capture survived decoding for the size cap; never sent raw as a fallback.
     InvalidImage,
 }
@@ -95,10 +97,19 @@ impl std::fmt::Display for VisionLlmError {
         match self {
             Self::Privacy(msg) => write!(f, "{msg}"),
             Self::Provider(msg) => write!(f, "erro do provedor de visão: {msg}"),
+            Self::NoImageInput(model) => write!(f, "o modelo {model} não lê imagens, segundo o próprio provedor; escolha um modelo com visão na aba Visão"),
             Self::EmptyOutput => write!(f, "o modelo de visão devolveu uma análise vazia"),
             Self::InvalidImage => write!(f, "a captura não pôde ser preparada para o modelo de visão"),
         }
     }
+}
+
+/// Recusa só o que o provedor NEGA; sem declaração (`None`) a imagem segue e o servidor decide.
+pub(super) fn ensure_reads_images(model: &str, profile: &ModelProfile) -> Result<(), VisionLlmError> {
+    if profile.image_input == Some(false) {
+        return Err(VisionLlmError::NoImageInput(model.to_string()));
+    }
+    Ok(())
 }
 
 fn get_str(store: &ConfigStore, path: &str) -> Option<String> {
@@ -220,6 +231,7 @@ async fn analyze_ollama(store: &ConfigStore, caller: &str, prompt_text: &str, im
 
     let model = llm_provider::build_ollama_model(&base_url, &api_key, &model_name);
     let profile = model_profile::resolve(store, "ollama", &model_name).await;
+    ensure_reads_images(&model_name, &profile)?;
     let num_ctx = ollama_num_ctx(store.get("llm.contextWindow").and_then(|v| v.as_u64()), profile.context_window);
     let message = build_user_message(prompt_text, images_base64);
 
@@ -240,8 +252,8 @@ async fn analyze_remote(store: &ConfigStore, provider: &str, prompt_text: &str, 
     let mut remote_config = llm_provider::resolve_remote_config(store, provider);
     remote_config.model = resolve_openai_compatible_model(store, remote_config.model);
     let profile = model_profile::resolve(store, provider, &remote_config.model).await;
-    let model = llm_provider::build_remote_vision_model(store, provider, &remote_config, profile.image_input)
-        .map_err(VisionLlmError::Provider)?;
+    ensure_reads_images(&remote_config.model, &profile)?;
+    let model = llm_provider::build_remote_vision_model(store, provider, &remote_config).map_err(VisionLlmError::Provider)?;
     let message = build_user_message(prompt_text, images_base64);
 
     let top_p = store.get("llm.topP").and_then(|v| v.as_f64());
@@ -345,3 +357,7 @@ pub(super) async fn analyze_with_usage(
 #[cfg(test)]
 #[path = "llm_client_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "image_wire_tests.rs"]
+mod image_wire_tests;

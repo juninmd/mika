@@ -174,7 +174,8 @@ impl ConfigStore {
         // restrições do schema e recusaria qualquer chave válida por tamanho.
         let sensitive = is_sensitive(path);
         let stored = match (sensitive, value.as_str()) {
-            (true, Some(plain)) if !Encryption::is_encrypted(plain) => {
+            // Vazio não é segredo, é a ausência dele: fica legível para `get_all` saber que não há chave.
+            (true, Some(plain)) if !plain.is_empty() && !Encryption::is_encrypted(plain) => {
                 Value::String(self.encryption.encrypt(plain)?)
             }
             _ => value,
@@ -454,7 +455,17 @@ fn write_path(root: &mut Value, path: &str, value: Value) {
 /// O que `get_all` devolve no lugar de um segredo — o renderer reenvia isto, nunca a chave real.
 pub(crate) const MASKED_SECRET: &str = "[REDACTED]";
 
-/// Substitui por `[REDACTED]` todo valor cujo caminho seja sensível.
+/// Ninguém preencheu esta credencial (ou limpou o campo numa versão que gravava o vazio cifrado).
+fn is_unset(value: &Value) -> bool {
+    match value {
+        Value::Null => true,
+        Value::String(text) => text.is_empty() || Encryption::is_encrypted_empty(text),
+        _ => false,
+    }
+}
+
+/// Substitui por `[REDACTED]` todo valor cujo caminho seja sensível. O que está vazio continua vazio:
+/// é assim que o renderer sabe distinguir "há uma chave salva" de "falta preencher".
 ///
 /// Percorre a árvore INTEIRA em vez de consultar uma lista de caminhos conhecidos. Sob `apiKeys.` as
 /// chaves são descobertas em runtime (um provedor novo aparece sem ninguém declarar nada), e a regra
@@ -473,7 +484,8 @@ fn mask_sensitive(node: &mut Value, path: &str) {
         };
 
         if is_sensitive(&full) && !child.is_object() {
-            *child = Value::String(MASKED_SECRET.into());
+            let mask = if is_unset(child) { "" } else { MASKED_SECRET };
+            *child = Value::String(mask.into());
         } else {
             mask_sensitive(child, &full);
         }
@@ -584,6 +596,31 @@ mod tests {
         assert!(!everything.contains("sk-um-segredo-real"), "vazou em get_all");
         assert!(!everything.contains("enc:aes256:"), "vazou o texto cifrado em get_all");
         assert!(everything.contains("[REDACTED]"), "não mascarou: {everything}");
+    }
+
+    /// Chave vazia sai vazia: mascará-la fazia a tela de Credenciais contar quinze chaves numa
+    /// instalação que não tem nenhuma. Limpar um campo também tem de voltar a "não configurada".
+    #[test]
+    fn a_secret_nobody_filled_in_is_not_masked() {
+        let dir = tempdir::Dir::new();
+        let store = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
+        assert_eq!(store.get_all()["voice"]["groqApiKey"], json!(""));
+
+        store.set("voice.groqApiKey", json!("gsk-segredo")).unwrap();
+        assert_eq!(store.get_all()["voice"]["groqApiKey"], json!(MASKED_SECRET));
+
+        store.set("voice.groqApiKey", json!("")).unwrap();
+        assert_eq!(store.get_all()["voice"]["groqApiKey"], json!(""));
+    }
+
+    /// Até aqui "Limpar" gravava o vazio CIFRADO, e esses `config.json` continuam por aí.
+    #[test]
+    fn an_empty_secret_sealed_by_an_older_version_reads_as_empty() {
+        let (store, _dir) = store();
+        let sealed = store.seal_secret("").unwrap();
+        write_path(&mut store.cache.lock().unwrap(), "apiKeys.openai", json!(sealed));
+
+        assert_eq!(store.get_all()["apiKeys"]["openai"], json!(""));
     }
 
     /// A regra de sensibilidade é por SUFIXO, não uma lista de caminhos. Foi errar isto que deixou

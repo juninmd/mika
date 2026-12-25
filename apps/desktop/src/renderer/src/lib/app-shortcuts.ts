@@ -87,6 +87,12 @@ export const WINDOW_SHORTCUTS: readonly AppShortcut[] = [
     description: 'settings.shortcuts.history.description',
   },
   {
+    id: 'chatBubbles',
+    accelerator: 'CommandOrControl+Shift+B',
+    label: 'settings.shortcuts.chatBubbles.label',
+    description: 'settings.shortcuts.chatBubbles.description',
+  },
+  {
     id: 'fullscreen',
     accelerator: 'F11',
     label: 'settings.shortcuts.fullscreen.label',

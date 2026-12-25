@@ -34,3 +34,16 @@ export function observationFromPayload(payload: ObservationPayload): Observation
     id: crypto.randomUUID(),
   }
 }
+
+/** Two readings of the same window within this span are one observation being refined, not two. */
+const SAME_WINDOW_MS = 6000
+
+export function mergeObservation(history: Observation[], next: Observation, now: number): Observation[] {
+  const [latest, ...older] = history
+  const sameWindow =
+    latest &&
+    latest.foregroundApp?.title === next.foregroundApp?.title &&
+    latest.foregroundApp?.processName === next.foregroundApp?.processName &&
+    now - latest.at < SAME_WINDOW_MS
+  return sameWindow ? [{ ...latest, ...next, at: latest.at }, ...older] : [next, ...history].slice(0, MAX_HISTORY)
+}

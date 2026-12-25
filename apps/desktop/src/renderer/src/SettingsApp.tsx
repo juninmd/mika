@@ -8,6 +8,7 @@ import { SettingsCommandPalette } from './components/settings/SettingsCommandPal
 import { flushPendingSettingsCommits } from './components/settings/SettingsFieldCard'
 import { PanelContent } from './components/settings/SettingsPanelContent'
 import { SUB_TAB_PANEL_ID, subTabId } from './components/settings/sub-tab-navigation'
+import { isWorkspaceTab } from './components/settings/workspace-tabs'
 import { useAcpEventBridge } from './hooks/useAcpEventBridge'
 import { useI18n } from './hooks/useI18n'
 import { useSettingsController } from './hooks/useSettingsController'
@@ -111,6 +112,8 @@ export function SettingsApp() {
   const accentHue = toAccentTriple(currentTheme.colors.accent)?.h ?? 275
   const activeSection = ctrl.activeTabId ? sectionForTab(ctrl.activeTabId) : null
 
+  const workspace = isWorkspaceTab(ctrl.activeTabId)
+
   if (ctrl.loading) return <SettingsSkeleton />
 
   return (
@@ -145,7 +148,9 @@ export function SettingsApp() {
           onSelectTab={ctrl.setActiveTab}
         />
 
-        <div className="flex-1 overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--border-subtle)_transparent]">
+        <div
+          className={`min-h-0 flex-1 [scrollbar-width:thin] [scrollbar-color:var(--border-subtle)_transparent] ${workspace ? 'overflow-hidden' : 'overflow-y-auto'}`}
+        >
           {/* No exit + `mode="wait"`: the old tab used to fade out for 180 ms before the new one could
               start. The key remounts the page; hero and sections stagger in via REVEAL variants. */}
           <motion.div
@@ -156,7 +161,7 @@ export function SettingsApp() {
             variants={REVEAL.page}
             initial="hidden"
             animate="show"
-            className="mx-auto w-full max-w-[1180px] space-y-4 px-5 py-5 pb-12"
+            className={workspace ? 'flex h-full flex-col' : 'mx-auto w-full max-w-[1180px] space-y-4 px-5 py-5 pb-12'}
           >
             <PanelContent ctrl={ctrl} accentHue={accentHue} />
           </motion.div>

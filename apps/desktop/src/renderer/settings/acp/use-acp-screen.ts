@@ -2,11 +2,19 @@ import type { AcpPreset, AcpProbeResult, AcpSessionMetadata, AcpSetSessionConfig
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import { useCallback, useEffect, useState } from 'react'
 import { useAcpEventBridge } from '../../src/hooks/useAcpEventBridge'
-import { canPrompt, isLiveStatus, normalizeAcpStatus } from '../../src/lib/acp-session-helpers'
+import {
+  canPrompt,
+  isDelegatedSession,
+  isLiveStatus,
+  normalizeAcpStatus,
+  sessionTitle,
+} from '../../src/lib/acp-session-helpers'
 import { rendererLog } from '../../src/lib/renderer-logger'
 import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
+import { isWorkingStatus } from './acp-view'
+import { useAcpHistory } from './use-acp-history'
 
 export type AcpProbeState =
   | { status: 'idle' }
@@ -14,6 +22,10 @@ export type AcpProbeState =
   | { status: 'ok'; result: AcpProbeResult }
   | { status: 'error'; error: string }
 
+const MAX_FOLDERS = 6
+const CANCELABLE = new Set(['running', 'awaiting_permission', 'cancelling'])
+const isLive = (session: AcpSessionMetadata) =>
+  !isDelegatedSession(session) && isLiveStatus(normalizeAcpStatus(session.status))
 const runtime = () => getElectronApi().runtime
 
 export function useAcpScreen() {
@@ -25,18 +37,22 @@ export function useAcpScreen() {
   const setSessions = useAcpStore((state) => state.setSessions)
   const upsertSession = useAcpStore((state) => state.upsertSession)
   const selectSession = useAcpStore((state) => state.selectSession)
-  const addUserPrompt = useAcpStore((state) => state.addUserPrompt)
 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [cwd, setCwd] = useState('')
+  const [draft, setDraft] = useState('')
+  const [typedCwd, setCwd] = useState<string | null>(null)
   const [agentId, setAgentId] = useState('')
   const [model, setModel] = useState('')
   const [mode, setMode] = useState('')
   const [preset, setPreset] = useState('')
   const [probe, setProbe] = useState<AcpProbeState>({ status: 'idle' })
 
+  const known = [...(view?.acpProjects ?? []).map((item) => item.cwd), ...sessions.map((item) => item.cwd ?? '')]
+  const folders = [...new Set(known.filter(Boolean))].slice(0, MAX_FOLDERS)
+  const cwd = typedCwd ?? folders[0] ?? ''
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
+  const loadHistory = useAcpHistory(activeSession)
 
   useEffect(() => {
     if (!view || agentId) return
@@ -89,29 +105,15 @@ export function useAcpScreen() {
     [view],
   )
 
-  const createSession = useCallback(
-    () =>
-      perform(async () => {
-        if (!cwd.trim()) return
-        const meta = await runtime().createAcpSession({
-          cwd: cwd.trim(),
-          agentId: agentId || undefined,
-          model: model.trim() || undefined,
-          mode: mode.trim() || undefined,
-          preset: preset.trim() || undefined,
-        })
-        upsertSession(meta, true)
-      }),
-    [perform, cwd, agentId, model, mode, preset, upsertSession],
-  )
-
   const resumeSession = useCallback(
     (session: AcpSessionMetadata) =>
       perform(async () => {
         const meta = await runtime().resumeAcpSession({ sessionId: session.id })
         upsertSession(meta, true)
+        // The agent may have sent the conversation again, now complete.
+        await loadHistory(session.id)
       }),
-    [perform, upsertSession],
+    [perform, upsertSession, loadHistory],
   )
 
   const closeSession = useCallback(
@@ -189,22 +191,40 @@ export function useAcpScreen() {
     [view, activeSession, agentId, perform, upsertSession],
   )
 
-  const sendPrompt = useCallback(
-    async (text: string): Promise<boolean> => {
-      if (!activeSession || !text.trim()) return false
-      addUserPrompt(activeSession.id, text)
-      setError(null)
-      try {
-        await runtime().promptAcpSession({ sessionId: activeSession.id, text })
-        return true
-      } catch (reason) {
-        rendererLog.warn('[ACP] prompt failed', reason)
-        setError(toErrorMessage(reason))
-        return false
-      }
-    },
-    [activeSession, addUserPrompt],
-  )
+  const promptSession = async (sessionId: string, text: string) => {
+    try {
+      await runtime().promptAcpSession({ sessionId, text })
+    } catch (reason) {
+      rendererLog.warn('[ACP] prompt failed', reason)
+      setError(toErrorMessage(reason))
+      setDraft((current) => current || text)
+    }
+  }
+
+  /** Sends the draft, creating the session first on the start screen. The text comes back if it could not be sent. */
+  const submitDraft = async () => {
+    const text = draft.trim()
+    if (!text) return
+    setError(null)
+    if (activeSession) {
+      setDraft('')
+      return promptSession(activeSession.id, text)
+    }
+    let created: AcpSessionMetadata | undefined
+    await perform(async () => {
+      created = await runtime().createAcpSession({
+        cwd: cwd.trim(),
+        agentId: agentId || undefined,
+        model: model.trim() || undefined,
+        mode: mode.trim() || undefined,
+        preset: preset.trim() || undefined,
+      })
+      upsertSession(created, true)
+    })
+    if (!created) return
+    setDraft('')
+    await promptSession(created.id, text)
+  }
 
   const probeAgent = useCallback(async () => {
     if (!agentId) return
@@ -223,6 +243,8 @@ export function useAcpScreen() {
 
   const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
   const presets = selectedAgent?.presets ?? []
+  const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
+  const canPromptActive = Boolean(activeSession) && !isDelegatedActive && canPrompt(activeSession?.status)
 
   return {
     view,
@@ -233,6 +255,9 @@ export function useAcpScreen() {
     timeline: activeSession ? (timelines[activeSession.id] ?? []) : [],
     error,
     busy,
+    draft,
+    setDraft,
+    folders,
     cwd,
     setCwd,
     agentId,
@@ -246,14 +271,19 @@ export function useAcpScreen() {
     presets,
     probe,
     probeAgent,
-    createSession,
     resumeSession,
     closeSession,
     cancelSession,
-    sendPrompt,
+    submitDraft,
     selectSession,
-    isLive: (session: AcpSessionMetadata) => isLiveStatus(normalizeAcpStatus(session.status)),
-    canPromptActive: activeSession ? canPrompt(activeSession.status) : false,
+    isLive,
+    titleOf: (session: AcpSessionMetadata) => sessionTitle(session, timelines[session.id]),
+    isDelegatedActive,
+    canPromptActive,
+    canCancelActive: Boolean(activeSession) && !isDelegatedActive && CANCELABLE.has(activeSession?.status ?? ''),
+    /** No request can reach this session: it was closed, lost its process, or belongs to `delegate_code`. */
+    isClosedActive:
+      Boolean(activeSession) && !canPromptActive && !(isWorkingStatus(activeSession?.status) && !isDelegatedActive),
   }
 }
 

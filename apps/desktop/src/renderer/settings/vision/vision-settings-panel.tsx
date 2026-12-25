@@ -162,6 +162,7 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
             t={t}
             provider={provider}
             model={model}
+            inheritedModel={activeVisionModel(rawCfg, provider, chatProvider, '')}
             openrouterKey={openrouterKey}
             analysisMode={analysisMode}
             captureIntervalMs={captureIntervalMs}
@@ -201,16 +202,10 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
       </BentoGrid>
 
       {enabled && (
-        <GlassSection
-          title={t('settings.vision.panel.liveMonitorTitle')}
-          icon={Eye}
-          badge="Live"
-          collapsible
-          defaultCollapsed={false}
-          description={t('settings.vision.panel.liveMonitorDescription')}
-        >
-          <VisionLiveMonitor blockedReason={blockReason ? t(blockReason) : undefined} />
-        </GlassSection>
+        <VisionLiveMonitor
+          canCapture={privacy.screenCapture}
+          blockedReason={blockReason ? t(blockReason) : undefined}
+        />
       )}
     </GlassSection>
   )

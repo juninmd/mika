@@ -1,101 +1,84 @@
-import { useEffect, useRef, useState } from 'react'
+import { GlassSection } from '@mika/sdk-ui/settings'
+import { Eye, RefreshCw } from 'lucide-react'
 import { useI18n } from '../../src/hooks/useI18n'
-import { getElectronApi } from '../../src/lib/shell-api'
-import { MAX_HISTORY, type Observation, observationFromPayload } from './vision-monitor-model'
+import { useObservationFeed, useRelativeTimeTick, useVisionRefresh } from './use-vision-monitor'
 import { LatestObservation, VisionStatusBar } from './vision-monitor-observation'
 import { EmptyObservation, ObservationHistory, VisionSignalGrid } from './vision-monitor-signals'
+import { useVisionMonitorStore } from './vision-monitor-store'
 
-export function VisionLiveMonitor({ blockedReason }: { blockedReason?: string }) {
+export function VisionLiveMonitor({ canCapture, blockedReason }: { canCapture: boolean; blockedReason?: string }) {
   const { t } = useI18n()
-  const [observations, setObservations] = useState<Observation[]>([])
-  const [totalCount, setTotalCount] = useState(0)
-  const [active, setActive] = useState(false)
-  const fadeRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const observationsRef = useRef<Observation[]>([])
-  const lastAtRef = useRef(0)
-  const bucketRef = useRef(0)
-  const [, forceRender] = useState(0)
-
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null
-    const tick = () => {
-      const lastAt = lastAtRef.current
-      if (!lastAt) return
-      const diff = Math.floor((Date.now() - lastAt) / 1000)
-      const bucket = diff < 60 ? Math.floor(diff / 5) : Math.floor(diff / 60) + 12
-      if (bucket !== bucketRef.current) {
-        bucketRef.current = bucket
-        forceRender((n) => n + 1)
-      }
-    }
-    const start = () => {
-      if (interval !== null) return
-      interval = setInterval(tick, 1000)
-    }
-    const stop = () => {
-      if (interval !== null) clearInterval(interval)
-      interval = null
-    }
-    const onVisibilityChange = () => {
-      if (document.hidden) stop()
-      else start()
-    }
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    if (!document.hidden) start()
-    return () => {
-      stop()
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-    }
-  }, [])
-
-  useEffect(() => {
-    const eAPI = getElectronApi()
-    if (!eAPI?.runtime?.onScreenObservation) return
-
-    const unsub = eAPI.runtime.onScreenObservation((payload) => {
-      if (fadeRef.current) clearTimeout(fadeRef.current)
-      setActive(true)
-
-      const now = Date.now()
-      const prev = observationsRef.current
-      const existingIndex = prev.findIndex((obs) => {
-        const isSameApp =
-          obs.foregroundApp?.title === payload.foregroundApp?.title &&
-          obs.foregroundApp?.processName === payload.foregroundApp?.processName
-        const isRecent = now - obs.at < 6000
-        return isSameApp && isRecent
-      })
-
-      const obs = observationFromPayload(payload)
-      const next =
-        existingIndex !== -1
-          ? prev.map((o, i) => (i === existingIndex ? { ...o, ...obs, at: o.at } : o))
-          : [obs, ...prev].slice(0, MAX_HISTORY)
-
-      if (existingIndex === -1) setTotalCount((n) => n + 1)
-      observationsRef.current = next
-      setObservations(next)
-      lastAtRef.current = now
-      bucketRef.current = 0
-
-      fadeRef.current = setTimeout(() => setActive(false), 3000)
-    })
-
-    return () => {
-      unsub()
-      if (fadeRef.current) clearTimeout(fadeRef.current)
-    }
-  }, [])
-
+  const { observations, totalCount, lastAt } = useVisionMonitorStore()
+  const active = useObservationFeed()
+  useRelativeTimeTick(lastAt)
+  const { refreshing, error, refresh } = useVisionRefresh(t)
   const latest = observations[0]
 
   return (
-    <div className="space-y-3">
-      <VisionStatusBar active={active} hasObservations={observations.length > 0} totalCount={totalCount} t={t} />
-      {latest && <LatestObservation observation={latest} active={active} t={t} />}
-      {latest && <VisionSignalGrid observation={latest} t={t} />}
-      <ObservationHistory observations={observations.slice(1)} t={t} />
-      {observations.length === 0 && <EmptyObservation t={t} blockedReason={blockedReason} />}
-    </div>
+    <GlassSection
+      title={t('settings.vision.panel.liveMonitorTitle')}
+      icon={Eye}
+      badge="Live"
+      description={t('settings.vision.panel.liveMonitorDescription')}
+      collapsible={Boolean(latest)}
+      actions={
+        <RefreshButton
+          label={t(refreshing ? 'settings.vision.monitor.refreshing' : 'settings.vision.monitor.refresh')}
+          refreshing={refreshing}
+          disabled={!canCapture}
+          onClick={() => void refresh()}
+        />
+      }
+      pinned={
+        <div className="space-y-3">
+          <VisionStatusBar active={active} hasObservations={Boolean(latest)} totalCount={totalCount} t={t} />
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-caption text-danger"
+            >
+              {error}
+            </p>
+          )}
+          {latest ? (
+            <LatestObservation observation={latest} active={active} t={t} />
+          ) : (
+            <EmptyObservation t={t} blockedReason={blockedReason} />
+          )}
+        </div>
+      }
+    >
+      {latest && (
+        <div className="space-y-3">
+          <VisionSignalGrid observation={latest} t={t} />
+          <ObservationHistory observations={observations.slice(1)} t={t} />
+        </div>
+      )}
+    </GlassSection>
+  )
+}
+
+function RefreshButton({
+  label,
+  refreshing,
+  disabled,
+  onClick,
+}: {
+  label: string
+  refreshing: boolean
+  disabled: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled || refreshing}
+      aria-busy={refreshing}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-accent-rim bg-accent-soft px-3 py-1.5 text-caption font-medium text-accent transition-colors hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+    >
+      <RefreshCw size={13} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
+      {label}
+    </button>
   )
 }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createUiLogger } from '../logger'
 import { useAccent } from './AccentContext'
 import {
+  COMPACT_PANEL_WIDTH,
   computePosition,
   ESTIMATED_PANEL_HEIGHT,
   filterOptions,
@@ -16,7 +17,7 @@ import {
 const log = createUiLogger('ui:glass-select')
 
 export function useGlassSelect(props: GlassSelectProps) {
-  const { configPath, options, onSave, searchable, accentHue: accentHueProp, onChange } = props
+  const { configPath, options, onSave, searchable, accentHue: accentHueProp, onChange, compact } = props
   const accentHue = useAccent(accentHueProp)
   const selectId = useId()
   const listboxId = `${selectId}-listbox`
@@ -65,9 +66,13 @@ export function useGlassSelect(props: GlassSelectProps) {
     const trigger = triggerRef.current
     if (!trigger) return
     setPosition(
-      computePosition(trigger.getBoundingClientRect(), panelRef.current?.offsetHeight || ESTIMATED_PANEL_HEIGHT),
+      computePosition(
+        trigger.getBoundingClientRect(),
+        panelRef.current?.offsetHeight || ESTIMATED_PANEL_HEIGHT,
+        compact ? COMPACT_PANEL_WIDTH : 0,
+      ),
     )
-  }, [])
+  }, [compact])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: filteredOptions.length is a trigger-only dep — it re-measures panel position when the option count (and thus panel height) changes, even though the body doesn't read filteredOptions.
   useLayoutEffect(() => {

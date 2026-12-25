@@ -65,6 +65,7 @@ mod guarded_fetch;
 mod json_fetch;
 mod net_guard;
 mod page;
+pub mod plugin_test;
 mod search;
 
 pub use guarded_fetch::GuardedFetchError as BrowserError;
