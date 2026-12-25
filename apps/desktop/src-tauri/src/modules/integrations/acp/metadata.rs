@@ -45,6 +45,14 @@ pub struct AcpSessionMetadata {
     pub resumable: bool,
 }
 
+impl AcpSessionMetadata {
+    /// Quanto a sessão durou até a última atualização; rodando, até agora.
+    pub fn elapsed_seconds(&self) -> u64 {
+        let end = if self.status == "running" { super::emit::now_ms() } else { self.updated_at };
+        end.saturating_sub(self.created_at) / 1000
+    }
+}
+
 pub fn load_sessions(dir: &Path) -> Vec<AcpSessionMetadata> {
     let Some(text) = std::fs::read_to_string(dir.join(SESSIONS_FILE)).ok() else { return Vec::new() };
     let doc: Value = serde_json::from_str(&text).unwrap_or(Value::Null);

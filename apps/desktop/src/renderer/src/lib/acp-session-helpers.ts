@@ -4,7 +4,7 @@ import { mergeToolContent } from './acp-tool-content'
 export type AcpPlanEntry = { content: string; status: string; priority?: string }
 
 export type AcpTimelineEntry =
-  | { id: string; type: 'user'; text: string; timestamp: number }
+  | { id: string; type: 'user'; text: string; images?: string[]; timestamp: number }
   | { id: string; type: 'message'; text: string; streaming: boolean; timestamp: number }
   | { id: string; type: 'thought'; text: string; timestamp: number }
   | {
@@ -140,7 +140,7 @@ export function applyAcpTimelineUpdate(
     case 'user_prompt':
       return [
         ...markStreamingDone(entries),
-        { id: nextAcpId('user'), type: 'user', text: payload.text ?? '', timestamp },
+        { id: nextAcpId('user'), type: 'user', text: payload.text ?? '', images: payload.images, timestamp },
       ]
     case 'tool_call':
     case 'tool_call_update':
@@ -223,6 +223,11 @@ export function sessionTitle(session: AcpSessionMetadata, timeline: AcpTimelineE
   const text = request?.type === 'user' ? request.text : session.historySummary?.lastReportPreview
   const line = text?.split('\n').find((item) => item.trim())
   return line?.trim() || session.agentName || session.agentId || session.id
+}
+
+export function readsImages(session: AcpSessionMetadata): boolean {
+  const prompt = session.capabilities?.promptCapabilities as { image?: unknown } | null | undefined
+  return prompt?.image === true
 }
 
 export function isLiveStatus(status: string | undefined): boolean {

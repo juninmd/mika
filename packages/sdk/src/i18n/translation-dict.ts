@@ -3972,11 +3972,20 @@ export type TranslationDict = {
   'settings.acp.timeline.jumpToEnd': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
+  'settings.acp.composer.attachImage': string
+  'settings.acp.composer.attachedImages': string
+  'settings.acp.composer.imageAlt': string
+  'settings.acp.composer.imagesRefused': string
+  'settings.acp.composer.removeImage': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string
   'settings.acp.composer.permissionHint': string
   'settings.acp.composer.placeholder': string
+  'settings.acp.composer.queue': string
+  'settings.acp.composer.queueAdd': string
+  'settings.acp.composer.queueEdit': string
+  'settings.acp.composer.queueRemove': string
   'settings.acp.composer.runningHint': string
   'settings.acp.composer.send': string
   'settings.acp.create.creating': string
@@ -3987,6 +3996,8 @@ export type TranslationDict = {
   'settings.acp.header.cancel': string
   'settings.acp.header.cwd': string
   'settings.acp.header.cwdPlaceholder': string
+  'settings.acp.header.context': string
+  'settings.acp.header.cost': string
   'settings.acp.header.harness': string
   'settings.acp.header.mode': string
   'settings.acp.header.modeDefault': string
