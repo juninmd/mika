@@ -37,6 +37,36 @@ describe('decideWake', () => {
     expect(decideWake({ ...base, text: 'comprei mikado e amikable' })).toEqual({ action: 'drop' })
   })
 
+  // Each transcript word was compared with the WHOLE configured name, so none of these ever matched and
+  // she never answered.
+  it.each([
+    ['Mika-chan', 'Ei Mika-chan, que horas são?'],
+    ['Mika-chan', 'mikachan que horas são?'],
+    ['Mika Suave', 'Oi, Mika Suave! Que horas são?'],
+    ['Ei Mika', 'Ei Mika, que horas são?'],
+    ['Ei Mika', 'Mika, que horas são?'],
+  ])('answers to the name "%s" when hearing "%s"', (word, text) => {
+    const decision = decideWake({ ...base, word, text })
+    expect(decision).toMatchObject({ action: 'send' })
+    expect((decision as { text: string }).text.toLowerCase()).toBe('que horas são?')
+  })
+
+  it('a longer name is not woken by half of it', () => {
+    expect(decideWake({ ...base, word: 'Mika Suave', text: 'Mika, que horas são?' })).toEqual({ action: 'drop' })
+  })
+
+  it('finds the name in languages written without spaces', () => {
+    expect(decideWake({ ...base, word: 'ミカ', text: 'ミカ今何時ですか' })).toEqual({
+      action: 'send',
+      text: '今何時ですか',
+    })
+    expect(decideWake({ ...base, word: 'ミカ', text: '今何時ですかミカ' })).toEqual({
+      action: 'send',
+      text: '今何時ですかミカ',
+    })
+    expect(decideWake({ ...base, word: 'ミカ', text: 'ミカ' })).toEqual({ action: 'wake' })
+  })
+
   it('an empty wake word never matches anything', () => {
     expect(decideWake({ ...base, word: '  ', text: 'ei mika' })).toEqual({ action: 'drop' })
   })

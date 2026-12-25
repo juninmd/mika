@@ -1267,6 +1267,7 @@ export type TranslationDict = {
   'settings.user.panel.interestsTitle': string
   'settings.user.panel.interestsDescription': string
   'settings.user.panel.hobbiesLabel': string
+  'settings.user.panel.hobbiesPlaceholder': string
   'settings.user.panel.peopleTitle': string
   'settings.user.panel.peopleDescription': string
   'settings.user.panel.partnerNameLabel': string
@@ -1926,6 +1927,8 @@ export type TranslationDict = {
   'settings.memory.panel.factsFilterAriaLabel': string
   'settings.memory.panel.factsEmptyFiltered': string
   'settings.memory.panel.factsEmptyDefault': string
+  'settings.memory.panel.factChanged': string
+  'settings.memory.panel.factDeleteRestores': string
   'settings.memory.panel.deleteFactAriaPrefix': string
   'settings.memory.panel.editFactAriaPrefix': string
   'settings.memory.panel.editFactLabel': string
@@ -3053,8 +3056,11 @@ export type TranslationDict = {
   'settings.provider.model.ready': string
   'settings.scheduler.panel.loadingReminders': string
   'settings.scheduler.panel.preset.coffeeBreak.label': string
+  'settings.scheduler.panel.preset.coffeeBreak.subject': string
   'settings.scheduler.panel.preset.drinkWater.label': string
+  'settings.scheduler.panel.preset.drinkWater.subject': string
   'settings.scheduler.panel.preset.stretch.label': string
+  'settings.scheduler.panel.preset.stretch.subject': string
   'settings.scheduler.panel.remindersEmptyHint': string
   'settings.skin.modelStation.originalLook': string
   'settings.stt.provider.browser': string
@@ -3412,6 +3418,15 @@ export type TranslationDict = {
   'shell.voice.offlineBlocksBrowserStt': string
   'shell.voice.browserSttUnavailable': string
   'shell.voice.unsupported': string
+  'shell.quickCommand.title': string
+  'shell.quickCommand.volumeUp': string
+  'shell.quickCommand.volumeDown': string
+  'shell.quickCommand.volumeMute': string
+  'shell.quickCommand.playPause': string
+  'shell.quickCommand.nextTrack': string
+  'shell.quickCommand.previousTrack': string
+  'shell.quickCommand.reminder': string
+  'shell.quickCommand.timer': string
   'settings.gamerCompanion.widget.miniGame.loadFailed': string
   'settings.gamerCompanion.widget.miniGame.timeout': string
   'settings.gamerCompanion.widget.miniGame.iframeTitle': string

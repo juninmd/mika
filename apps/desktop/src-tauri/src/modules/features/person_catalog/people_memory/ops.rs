@@ -1,6 +1,8 @@
 //! Applying extraction ops to the index — the only writer of person facts, placeholder names and
 //! relation-driven merges. Pure over `&mut PersonCatalogIndex`; the store saves afterwards.
 
+use crate::modules::memory::social::{has_negation, negates};
+
 use super::super::mutate::{add_mention_to_person, merge_two_persons, rebuild_alias_map};
 use super::super::normalize::{catalog_key, is_likely_person_name};
 use super::super::types::{MentionSource, NewMention, PersonCatalogIndex, PersonFact, PersonRecord, PersonType};
@@ -209,13 +211,16 @@ fn add_alias(index: &mut PersonCatalogIndex, id: &str, alias: &str) {
 }
 
 /// Same fact twice (or one refining the other: "gosta de sorvete" → "gosta de sorvete de
-/// chocolate") updates in place instead of stacking duplicates.
+/// chocolate") updates in place instead of stacking duplicates. Never across a negation: "não gosta
+/// de sorvete" contains "gosta de sorvete" and says the opposite.
 fn same_fact(a: &str, b: &str) -> bool {
-    a == b || (a.len().min(b.len()) >= 8 && (a.contains(b) || b.contains(a)))
+    a == b || (a.len().min(b.len()) >= 8 && (a.contains(b) || b.contains(a)) && has_negation(a) == has_negation(b))
 }
 
 pub(super) fn add_fact(person: &mut PersonRecord, text: &str, confidence: f64, ctx: &ApplyCtx) {
     let folded = fold(text);
+    // People change their minds: the newest statement replaces the one it denies.
+    person.facts.retain(|f| !negates(&f.text, text));
     match person.facts.iter_mut().find(|f| same_fact(&fold(&f.text), &folded)) {
         Some(existing) => {
             if text.chars().count() > existing.text.chars().count() {
@@ -252,10 +257,14 @@ fn cap_facts(facts: &mut Vec<PersonFact>) {
     });
 }
 
-/// Union for a merge — `a` wins on a duplicate.
+/// Union for a merge — `a` wins on a duplicate, the newest wins when one denies the other.
 pub(crate) fn merge_facts(a: &[PersonFact], b: &[PersonFact]) -> Vec<PersonFact> {
     let mut merged = a.to_vec();
     for fact in b {
+        if merged.iter().any(|f| negates(&f.text, &fact.text) && f.updated_at >= fact.updated_at) {
+            continue;
+        }
+        merged.retain(|f| !negates(&f.text, &fact.text));
         let folded = fold(&fact.text);
         if !merged.iter().any(|f| same_fact(&fold(&f.text), &folded)) {
             merged.push(fact.clone());

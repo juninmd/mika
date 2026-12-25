@@ -173,6 +173,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
         "mika:voice-silence-command",
         RouteAudit::Validated("silence_command::parse_text: exige 'text' string; comando não reconhecido vira {matched:false}, nunca Err"),
     ),
+    ("mika:voice-stop-speaking", RouteAudit::Allowlisted("owner-gated; sem payload, só cala a fala em curso")),
 ];
 
 fn lookup(channel: &str) -> Option<RouteAudit> {

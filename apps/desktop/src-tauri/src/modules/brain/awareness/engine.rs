@@ -275,6 +275,10 @@ impl ProactiveEngine {
         // sempre — o timeout do TS existia por isso. Estourar conta como falha: devolve o slot.
         let text = tokio::time::timeout(self.speak_timeout, self.sender.send_about(&prompt, topic_of(&candidate.key))).await.unwrap_or_default();
 
+        if !text.trim().is_empty() {
+            self.providers.iter().for_each(|provider| provider.on_delivered(&candidate.key, now_ms));
+        }
+
         if text == HELD_BACK {
             let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
             if let Some(pos) = state.hourly_speak_timestamps.iter().rposition(|&at| at == now_ms) {

@@ -1,5 +1,6 @@
 export type SpeechSession = {
-  stop: () => void
+  /** `flush` sends the utterance being recorded instead of dropping it. */
+  stop: (options?: { flush?: boolean }) => void
   setPaused: (paused: boolean) => void
 }
 
@@ -8,7 +9,7 @@ export type SpeechSessionController<Opts> = {
   // the cooldown's end. Return value tells the caller whether to mark "listening".
   start: (opts: Opts) => boolean
   // Stops both the live session and one still opening — the pending one is discarded on resolve.
-  stop: () => void
+  stop: (options?: { flush?: boolean }) => void
   setPaused: (paused: boolean) => void
   isActive: () => boolean
 }
@@ -63,14 +64,14 @@ export function createSpeechSessionController<Opts>(
     return true
   }
 
-  const stop = () => {
+  const stop = (options?: { flush?: boolean }) => {
     clearTimeout(deferred)
     deferred = undefined
     active = false
     generation++
     pauseWanted = false
     stoppedAt = now()
-    current?.stop()
+    current?.stop(options)
     current = null
   }
 

@@ -97,6 +97,8 @@ export type ChatRuntimeApi = {
    * caller must NOT forward that utterance to `sendChatMessage`.
    */
   checkSilenceCommand: (payload: { text: string }) => Promise<{ matched: boolean; muted?: boolean }>
+  /** Drops the sentences still being synthesized: emptying the renderer's audio queue alone lets her resume. */
+  stopSpeaking: () => Promise<{ success: boolean }>
 
   sendVadAudio: (payload: { samples: Float32Array | number[]; amplitude: number; playing?: boolean }) => void
   getTools: () => Promise<{ tools: ToolCatalogItem[] }>

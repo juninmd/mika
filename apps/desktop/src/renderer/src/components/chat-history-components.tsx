@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useCallback, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { MessageBubble } from './ChatHistoryMessageBubble'
+import { dayHeading } from './chat-history-day'
 import { LiveTranscriptBubble } from './chat-history-live-transcript'
 import type { ChatHistoryMessage } from './chat-history-utils'
 import { MessageIcon } from './Icons'
@@ -37,6 +38,17 @@ export function ActionBtn({
     >
       {children}
     </button>
+  )
+}
+
+function DayHeading({ message, previous }: { message: Message; previous?: Message }) {
+  const { locale } = useI18n()
+  const heading = dayHeading(message, previous, locale)
+  if (!heading) return null
+  return (
+    <h3 className="flex items-center gap-3 pb-3 pt-1 text-micro font-semibold text-text-muted before:h-px before:flex-1 before:bg-border-subtle after:h-px after:flex-1 after:bg-border-subtle">
+      <span className="inline-block first-letter:uppercase">{heading}</span>
+    </h3>
   )
 }
 
@@ -104,13 +116,15 @@ export function HistoryScrollContent({
           itemKey={(msg) => msg.id || `${msg.timestamp}-${msg.role}`}
           estimatedItemHeight={72}
           renderItem={(msg, index) => (
-            <MessageBubble
-              key={msg.id || `${msg.timestamp}-${msg.role}`}
-              message={msg}
-              highlight={search}
-              highlightRegex={highlightRegex}
-              onRegenerate={index === filtered.length - 1 ? onRegenerateLast : undefined}
-            />
+            <>
+              <DayHeading message={msg} previous={filtered[index - 1]} />
+              <MessageBubble
+                message={msg}
+                highlight={search}
+                highlightRegex={highlightRegex}
+                onRegenerate={index === filtered.length - 1 ? onRegenerateLast : undefined}
+              />
+            </>
           )}
         />
       )}

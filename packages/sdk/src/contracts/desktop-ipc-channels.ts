@@ -9,6 +9,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   VoiceTranscribe: 'mika:voice-transcribe',
   VoiceSmartTurn: 'voice:smart-turn',
   VoiceSilenceCommand: 'mika:voice-silence-command',
+  VoiceStopSpeaking: 'mika:voice-stop-speaking',
   LlmModels: 'mika:llm-models',
   SettingsDeclarations: 'mika:settings-declarations',
   SettingsGetAll: 'mika:settings-get-all',

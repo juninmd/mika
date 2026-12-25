@@ -88,7 +88,7 @@ export const App = memo(function App() {
     handleSetMic,
     handleTogglePin,
     handleClearHistory,
-    stopTTS,
+    stopSpeaking,
     stopTurn,
     expression,
     volumeRef,
@@ -274,7 +274,7 @@ export const App = memo(function App() {
               onOpenChat={handleOpenInput}
               onClearChat={handleClearHistory}
               ttsIsPlaying={ttsIsPlaying}
-              onStopTTS={stopTTS}
+              onStopTTS={stopSpeaking}
               onOpenEmotes={emotes.open}
             />
             <EmoteWheel

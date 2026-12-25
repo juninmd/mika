@@ -35,6 +35,7 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
         matched: boolean
         muted?: boolean
       }>,
+    stopSpeaking: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.VoiceStopSpeaking) as Promise<{ success: boolean }>,
 
     sendVadAudio: (payload: { samples: Float32Array | number[]; amplitude: number; playing?: boolean }) => {
       ipcRenderer.send(DESKTOP_SEND_CHANNELS.VoiceVadAudio, payload)

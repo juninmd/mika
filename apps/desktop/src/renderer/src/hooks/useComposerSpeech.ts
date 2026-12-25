@@ -50,7 +50,7 @@ export function useComposerSpeech({ speechLang, onChange, textareaRef }: UseComp
   })
 
   const toggleMic = () => {
-    if (listening) stop()
+    if (listening) stop({ flush: true })
     else start()
   }
 

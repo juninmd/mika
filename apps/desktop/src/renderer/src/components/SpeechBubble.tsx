@@ -54,7 +54,7 @@ function RevealText({ text, streaming }: { text: string; streaming: boolean }) {
   useEffect(() => {
     shownRef.current = text.length
   }, [text])
-  if (text.includes('`')) return <FencedText content={text} compact />
+  if (/`|\*\*/.test(text)) return <FencedText content={text} compact />
   const split = streaming && prev > 0 && prev < text.length ? prev : text.length
   return (
     <>

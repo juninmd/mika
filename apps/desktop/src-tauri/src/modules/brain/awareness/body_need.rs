@@ -53,13 +53,18 @@ impl ProactiveProvider for BodyNeedProvider {
 
     fn due(&self, now_ms: u64) -> Option<ProactiveCandidate> {
         let needs = current_needs(&self.store)?;
-        let mut last = self.last_by_need.lock().unwrap_or_else(|e| e.into_inner());
-        let need = body_need_due(&needs, &last, now_ms)?;
-        last.insert(need, now_ms);
+        let need = body_need_due(&needs, &self.last_by_need.lock().unwrap_or_else(|e| e.into_inner()), now_ms)?;
         let prompt = prompts::body_need(&self.nickname, need)
             .inspect_err(|error| log::error!("provider proativo 'body-need': prompt não carregou: {error}"))
             .ok()?;
         Some(ProactiveCandidate { key: format!("body:{need}"), priority: BODY_PRIORITY, label: "body need".into(), prompt })
+    }
+
+    fn on_delivered(&self, key: &str, now_ms: u64) {
+        let mut last = self.last_by_need.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((_, at)) = last.iter_mut().find(|(need, _)| key.strip_prefix("body:") == Some(**need)) {
+            *at = now_ms;
+        }
     }
 }
 
