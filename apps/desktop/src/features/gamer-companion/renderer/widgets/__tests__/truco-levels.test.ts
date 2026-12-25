@@ -68,7 +68,8 @@ function seedRandom(seed: number): void {
 describe('truco levels', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it('gives points away on easy and takes them on hard against the same player', () => {
+  // 1750 simulated hands: about 2 s alone, past the default 5 s on a loaded runner.
+  it('gives points away on easy and takes them on hard against the same player', { timeout: 40_000 }, () => {
     seedRandom(7)
     expect(edge('easy', 1500)).toBeLessThan(-0.1)
     expect(edge('hard', 250)).toBeGreaterThan(0.2)
