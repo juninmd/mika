@@ -52,5 +52,6 @@ export const PROFILE_COMPONENT_HANDLED_FIELDS = {
   ],
   SkinWindSection: ['character.windEnabled', 'character.windStrength'],
   SkinMusicSection: ['character.musicSway'],
+  SkinDeskSection: ['character.codingDesk'],
   SkinRenderSection: ['character.renderSharpness'],
 } as const

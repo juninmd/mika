@@ -87,6 +87,8 @@ const GROUPS: &[GroupSpec] = &[
             "windStrength",
             // Beat sway, rendered by `SkinMusicSection` on the Skin tab.
             "musicSway",
+            // Coding desk (ACP), rendered by `SkinDeskSection` on the Skin tab.
+            "codingDesk",
             // Avatar render sharpness, rendered by `SkinRenderSection` on the Skin tab.
             "renderSharpness",
             "relationshipStatus",

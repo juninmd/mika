@@ -693,6 +693,9 @@ export const enUS: TranslationDict = {
   'settings.character.field.musicSway.label': 'Dance to music',
   'settings.character.field.musicSway.description':
     'While listening, when she hears music through the mic, she bobs her head and body to the beat. Turns itself off under reduced motion.',
+  'settings.character.field.codingDesk.label': 'Code at the desk',
+  'settings.character.field.codingDesk.description':
+    'She sits and types on a laptop while the agent works, and looks up at you when it asks for permission. Off, she stays on her feet.',
   'settings.character.field.windStrength.label': 'Wind strength',
   'settings.character.field.windStrength.description': 'From a light breeze to a stormy day.',
   'settings.character.field.formalityLevel.description': 'How formal or informal Mika is when communicating.',
@@ -3148,6 +3151,8 @@ export const enUS: TranslationDict = {
   'settings.skin.wind.storm': 'Stormy',
   'settings.skin.music.title': 'Music',
   'settings.skin.music.description': 'She follows the rhythm of the music she hears through the mic.',
+  'settings.skin.desk.title': 'Coding desk',
+  'settings.skin.desk.description': 'What she does while a code agent works.',
   'settings.skin.modelStation.description': "Click a model to switch Mika's avatar — 3D (VRM), 2D (Live2D), or sprite.",
   'settings.skin.modelStation.swapError': 'Failed to swap the model',
   'settings.skin.modelStation.thirdPartyBadge': '3rd-party',
