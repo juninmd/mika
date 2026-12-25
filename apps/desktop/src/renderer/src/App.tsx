@@ -10,6 +10,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { DockContainer } from './components/DockContainer'
 import { EdgeDock } from './components/dock/EdgeDock'
 import { EffectOverlay } from './components/effects/EffectOverlay'
+import { ScreenBurstOverlay } from './components/effects/ScreenBurstOverlay'
 import { EmoteWheel } from './components/emotes/EmoteWheel'
 import { LegalGate } from './components/LegalGate'
 import { MikaContextMenu } from './components/MikaContextMenu'
@@ -160,6 +161,7 @@ export const App = memo(function App() {
         <StageBackdrop backgroundMode={backgroundMode} backgroundSolidColor={backgroundSolidColor} />
 
         <EffectOverlay />
+        <ScreenBurstOverlay />
 
         <ScreenAskOverlay />
         <AcpPermissionGate variant="modal" />
