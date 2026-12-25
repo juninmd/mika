@@ -1,4 +1,6 @@
-import { AuroraField, GlassCard, GlassSelect, SectionHeader } from '@mika/sdk-ui/settings'
+import { GlassCard, GlassSelect, SectionHeader } from '@mika/sdk-ui/settings'
+import { ModelPickerField } from '../../src/components/settings/ModelPickerField'
+import type { ModelCapability } from '../../src/components/settings/model-catalog'
 import { configStr } from '../../src/components/settings/settings-utils'
 import type { Translate } from '../../src/hooks/useI18n'
 import { PROVIDERS, providerDisplayLabel } from './llm-providers'
@@ -15,6 +17,8 @@ type Role = {
   providerLabel: string
   modelLabel: string
   description: string
+  /** What the role cannot work without; the picker hides the models that lack it. */
+  capability?: ModelCapability
 }
 
 /** Which model serves background work and subagents, and who takes over when the chat provider is down. */
@@ -43,6 +47,7 @@ export function LlmRolesCard({ t, config, onSave }: LlmRolesCardProps) {
       providerLabel: t('settings.llm.field.subagentProvider.label'),
       modelLabel: t('settings.llm.field.subagentModel.label'),
       description: t('settings.llm.roles.subagentDescription'),
+      capability: 'tools',
     },
   ]
 
@@ -60,12 +65,14 @@ export function LlmRolesCard({ t, config, onSave }: LlmRolesCardProps) {
               value={configStr(config, role.providerPath)}
               onChange={(value) => void switchRoleProvider(role, value)}
             />
-            <AuroraField
+            <ModelPickerField
               label={role.modelLabel}
+              provider={configStr(config, role.providerPath) || configStr(config, 'llm.provider', 'google')}
+              value={configStr(config, role.modelPath)}
               configPath={role.modelPath}
-              config={{ [role.modelPath]: configStr(config, role.modelPath) }}
               onSave={onSave}
-              placeholder={t('settings.llm.roles.modelPlaceholder')}
+              capability={role.capability}
+              emptyLabel={t('settings.llm.roles.providerModel')}
             />
           </div>
         ))}

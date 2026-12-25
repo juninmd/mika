@@ -162,6 +162,7 @@ export function VisionSettingsPanel(props: VisionSettingsPanelProps) {
             t={t}
             provider={provider}
             model={model}
+            inheritedModel={activeVisionModel(rawCfg, provider, chatProvider, '')}
             openrouterKey={openrouterKey}
             analysisMode={analysisMode}
             captureIntervalMs={captureIntervalMs}

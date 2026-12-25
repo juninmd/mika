@@ -185,7 +185,6 @@ pub fn count_short(store: &MemoryStore) -> Result<usize, String> {
 }
 
 /// = `count`: soma das chaves distintas de cada tier.
-#[cfg(test)]
 pub fn count(store: &MemoryStore) -> Result<usize, String> {
     let short = store.keys(&key(MemoryTier::Short, "*"))?.len();
     let long = store.keys(&key(MemoryTier::Long, "*"))?.len();

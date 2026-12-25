@@ -6,6 +6,7 @@ use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use super::settings::BridgeSettings;
+use crate::config::store::ConfigStore;
 
 const API: &str = "https://api.telegram.org";
 const POLL_SECONDS: u64 = 25;
@@ -57,6 +58,13 @@ async fn answer(app: &AppHandle, settings: &BridgeSettings, message: &Incoming) 
         format!("Este chat não está liberado na Mika. ID do chat: {}", message.chat_id)
     };
     call(&settings.token, "sendMessage", json!({ "chat_id": message.chat_id, "text": clip(&reply) })).await.map(|_| ())
+}
+
+/// Nome do bot dono do token (`getMe`): prova o token sem mandar mensagem nem consumir updates.
+pub(super) async fn identify(store: &ConfigStore, token: &str) -> Result<String, String> {
+    crate::modules::privacy::assert_network_allowed(store, API, "telegram")?;
+    let doc = call(token, "getMe", json!({})).await?;
+    Ok(format!("Telegram conectado como @{}.", doc["result"]["username"].as_str().unwrap_or("bot")))
 }
 
 /// Laço de long-polling até a tarefa ser abortada (ponte desligada ou token trocado).

@@ -28,6 +28,7 @@ import {
   type TrucoVariant,
 } from './truco-engine'
 import { TrucoOverlays } from './truco-overlays'
+import { TrucoStrength } from './truco-strength'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
@@ -564,9 +565,10 @@ export const TrucoBoard = memo(function TrucoBoard({
     const shouldPlay = state.phase === 'playing' && state.turn === 'mika' && !state.pendingCall
     if (!shouldAnswer && !shouldPlay) return
     const timer = setTimeout(() => {
+      const nerve = Math.random()
       setState((prev) => {
-        if (prev.phase === 'responding' && prev.pendingCall?.by === 'user') return mikaRespondToCall(prev)
-        if (prev.phase === 'playing' && prev.turn === 'mika' && !prev.pendingCall) return playMikaTurn(prev)
+        if (prev.phase === 'responding' && prev.pendingCall?.by === 'user') return mikaRespondToCall(prev, nerve)
+        if (prev.phase === 'playing' && prev.turn === 'mika' && !prev.pendingCall) return playMikaTurn(prev, nerve)
         return prev
       })
     }, 850)
@@ -627,6 +629,11 @@ export const TrucoBoard = memo(function TrucoBoard({
         <ViraPanel state={state} t={t} reduce={reduce} />
         <TableCenter state={state} t={t} revealHidden={revealHidden} />
       </div>
+      <TrucoStrength
+        variant={state.variant}
+        manilhaRank={state.manilhaRank}
+        hand={state.ironHand ? [] : state.userHand}
+      />
 
       {state.ironHand && (state.phase === 'playing' || state.phase === 'responding') && (
         <p className="z-10 self-center text-center text-caption font-bold text-warn">

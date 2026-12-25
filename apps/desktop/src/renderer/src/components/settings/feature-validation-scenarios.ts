@@ -1,5 +1,6 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
 import type { TranslateParams, TranslationDict } from '@mika/sdk/i18n'
+import { getSpeechRecognitionClass } from '../../hooks/speech-recognition-browser'
 
 type FeatureValidationScenario = {
   descriptionKey: keyof TranslationDict
@@ -16,6 +17,7 @@ type FeatureValidationPayload = {
   pluginId?: string
   groupPrefix?: string
   prompt?: string
+  config?: Record<string, unknown>
 }
 
 const DEFAULT_SCENARIO: FeatureValidationScenario = {
@@ -70,6 +72,8 @@ export function buildFeatureValidationPayload(feature: FeatureSettingsDeclaratio
     pluginId: feature.pluginId ?? feature.tabId,
     ...(scenario.groupPrefix ? { groupPrefix: scenario.groupPrefix } : {}),
     ...(scenario.prompt ? { prompt: scenario.prompt } : {}),
+    // The backend cannot see whether this webview ships the Web Speech API.
+    ...(feature.tabId === 'stt' ? { config: { browserRecognition: Boolean(getSpeechRecognitionClass()) } } : {}),
   }
 }
 
