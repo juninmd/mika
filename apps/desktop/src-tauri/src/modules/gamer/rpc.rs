@@ -200,6 +200,7 @@ fn mini_game_display_name(game: &str) -> Option<&'static str> {
         "tictactoe" => Some("Jogo da Velha"),
         "pong" => Some("Pong"),
         "truco" => Some("Truco"),
+        "checkers" => Some("Damas"),
         _ => None,
     }
 }
