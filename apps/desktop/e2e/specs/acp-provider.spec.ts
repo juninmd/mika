@@ -69,13 +69,20 @@ test('um agente ACP escolhido na tela responde a conversa e usa as tools da Mika
   await details.scrollIntoViewIfNeeded()
   await settings.screenshot({ path: artifactPath('acp-provider-settings.png') })
 
-  const reply = await page.evaluate(() =>
-    (window as unknown as Bridge).electronAPI.runtime.sendChatMessage('como está a máquina?'),
-  )
+  const reply = await page.evaluate(async () => {
+    const { runtime } = (window as unknown as Bridge).electronAPI
+    // With the lazy catalog on, the agent would only be offered the entry tools.
+    await runtime.saveSetting('llm.lazyTools', false)
+    const ran: string[] = []
+    const stop = runtime.onToolResult((result) => ran.push(result.name))
+    const { content } = await runtime.sendChatMessage('como está a máquina?')
+    stop()
+    return { content, ran }
+  })
   expect(reply.content).toContain('Respondi pelo agente com vendor/vision. Tool usada: true.')
-  expect(reply.toolCount, 'the tool ran in the turn loop, not inside the agent').toBe(1)
+  expect(reply.ran, "the tool ran in Mika's own turn loop, not inside the agent").toEqual(['get_system_info'])
   await page.screenshot({ path: artifactPath('acp-provider-chat.png') })
 
   const { provider, acpAgentId, acpModel } = await llmConfig(settings)
-  writeArtifact('acp-provider', { provider, acpAgentId, acpModel, content: reply.content, toolCount: reply.toolCount })
+  writeArtifact('acp-provider', { provider, acpAgentId, acpModel, ...reply })
 })

@@ -72,6 +72,8 @@ implementa e registra.
   raciocínio e contexto por modelo; nos outros, o que o handshake e a sessão ACP anunciam.
 - **Modo offline barra o provedor**: o agente vai à internet sem passar pela política de rede da Mika.
 - **O agente guarda a conversa** no histórico local dele. A tela avisa.
+- **O agente decide como mostra as tools da Mika ao modelo.** O OpenCode mostra todas; o Qwen Code 0.31 as
+  esconde atrás da busca de tools dele e ignora imagem em modelo que não reconhece pelo nome.
 - `llm.maxTokens` não tem equivalente no ACP; temperatura e `top_p` só chegam ao OpenCode.
 
 ## O provedor de fábrica é o Ollama
