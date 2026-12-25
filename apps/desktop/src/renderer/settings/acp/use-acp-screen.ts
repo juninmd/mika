@@ -14,6 +14,7 @@ import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
+import { sessionEdits } from './session-edits'
 import { useAcpHistory } from './use-acp-history'
 
 export type AcpProbeState =
@@ -273,6 +274,7 @@ export function useAcpScreen() {
     probeAgent,
     resumeSession,
     closeSession,
+    ...sessionEdits(perform),
     cancelSession,
     submitDraft,
     selectSession,

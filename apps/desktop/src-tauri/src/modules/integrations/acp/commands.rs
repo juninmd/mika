@@ -37,6 +37,13 @@ pub struct SessionIdRequest {
     pub session_id: String,
 }
 
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct RenameSessionRequest {
+    pub session_id: String,
+    pub title: String,
+}
+
 fn ensure_owner(webview: &Webview, command: &str) -> Result<(), String> {
     let ctx = crate::bridge::context_from_label(webview.window().label());
     if crate::shell_actions::is_owner_surface(ctx.window_type) {
@@ -189,6 +196,23 @@ pub async fn acp_session_set_config(webview: Webview, app: AppHandle, request: S
     let state = app.state::<AcpState>();
     let meta = state.set_session_config(&dir, &settings, request).await?;
     serde_json::to_value(meta).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn acp_session_rename(webview: Webview, app: AppHandle, request: RenameSessionRequest) -> Result<Value, String> {
+    ensure_owner(&webview, "acp_session_rename")?;
+    let (dir, _) = load_settings(&app)?;
+    let state = app.state::<AcpState>();
+    let meta = state.rename_session(&dir, request.session_id.trim(), &request.title).await?;
+    serde_json::to_value(meta).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn acp_session_delete(webview: Webview, app: AppHandle, request: SessionIdRequest) -> Result<Value, String> {
+    ensure_owner(&webview, "acp_session_delete")?;
+    let (dir, _) = load_settings(&app)?;
+    app.state::<AcpState>().delete_session(&dir, request.session_id.trim()).await?;
+    Ok(json!({ "ok": true }))
 }
 
 #[tauri::command]

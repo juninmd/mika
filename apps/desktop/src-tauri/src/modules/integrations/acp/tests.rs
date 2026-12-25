@@ -502,14 +502,22 @@ async fn persistent_session_lifecycle_list_config_resume_and_close() {
     assert!(prompt_after_resume.text.contains("feito"));
     state.close_session(&dir.path, &meta.id).await.unwrap();
 
+    assert_eq!(state.list_sessions(&dir.path).unwrap()[0].title.as_deref(), Some("oi"), "o nome vem do primeiro pedido");
+    state.rename_session(&dir.path, &meta.id, "Frete grátis").await.unwrap();
+
     // Novo estado (simula reinício do app): lista e retoma do disco.
     let restart = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
     let listed_again = restart.list_sessions(&dir.path).unwrap();
     assert_eq!(listed_again.len(), 1);
     assert_eq!(listed_again[0].id, meta.id);
+    assert_eq!(listed_again[0].title.as_deref(), Some("Frete grátis"));
     let resumed_again = restart.resume_session(&dir.path, &settings, super::manager::ResumeSessionRequest { session_id: meta.id.clone(), model: None, mode: None, timeout_seconds: None }).await.unwrap();
     assert_eq!(resumed_again.status, "ready");
-    restart.close_session(&dir.path, &meta.id).await.unwrap();
+    restart.delete_session(&dir.path, &meta.id).await.unwrap();
+    assert!(restart.list_sessions(&dir.path).unwrap().is_empty());
+    assert!(restart.session_history(&meta.id).events.is_empty());
+    assert!(restart.cancel_session(&meta.id).await.is_err(), "apagar encerra a sessão viva");
+    assert!(restart.delete_session(&dir.path, &meta.id).await.is_err());
 }
 
 #[tokio::test]

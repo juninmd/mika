@@ -3947,6 +3947,12 @@ export type TranslationDict = {
   'settings.acp.header.savedProjects': string
   'settings.acp.sessions.close': string
   'settings.acp.sessions.empty': string
+  'settings.acp.sessions.delete': string
+  'settings.acp.sessions.name': string
+  'settings.acp.sessions.nameAuto': string
+  'settings.acp.sessions.noMatch': string
+  'settings.acp.sessions.rename': string
+  'settings.acp.sessions.search': string
   'settings.acp.sessions.new': string
   'settings.acp.sessions.noCwd': string
   'settings.acp.sessions.resume': string

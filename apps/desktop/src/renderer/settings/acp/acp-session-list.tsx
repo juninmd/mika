@@ -1,5 +1,8 @@
 import type { AcpSessionMetadata } from '@mika/sdk/contracts'
-import { Folder, RotateCcw, Sparkles, SquarePen, X } from 'lucide-react'
+import { matchesSearch } from '@mika/sdk-ui'
+import { ConfirmButton } from '@mika/sdk-ui/settings'
+import { Folder, RotateCcw, Search, Sparkles, SquarePen, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
 import { useI18n } from '../../src/hooks/useI18n'
 import { isDelegatedSession } from '../../src/lib/acp-session-helpers'
 import { ICON_BUTTON } from './acp-styles'
@@ -7,23 +10,35 @@ import { groupByProject } from './acp-transcript'
 import { basename, shortAge, statusDotClass, statusLabelKey } from './acp-view'
 import type { AcpScreen } from './use-acp-screen'
 
-function RowAction({ screen, session }: { screen: AcpScreen; session: AcpSessionMetadata }) {
+function RowActions({ screen, session }: { screen: AcpScreen; session: AcpSessionMetadata }) {
   const { t } = useI18n()
   if (isDelegatedSession(session)) return null
   const live = screen.isLive(session)
   const Icon = live ? X : RotateCcw
   const label = t(live ? 'settings.acp.sessions.close' : 'settings.acp.sessions.resume')
+  const title = screen.titleOf(session)
   return (
-    <button
-      type="button"
-      className={`${ICON_BUTTON} absolute right-1 top-1/2 -translate-y-1/2 bg-popover opacity-0 focus-visible:opacity-100 group-hover:opacity-100`}
-      disabled={screen.busy}
-      title={label}
-      aria-label={`${label} ${screen.titleOf(session)}`}
-      onClick={() => void (live ? screen.closeSession(session) : screen.resumeSession(session))}
-    >
-      <Icon size={14} aria-hidden="true" />
-    </button>
+    <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center rounded-lg bg-popover opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+      <button
+        type="button"
+        className={ICON_BUTTON}
+        disabled={screen.busy}
+        title={label}
+        aria-label={`${label} ${title}`}
+        onClick={() => void (live ? screen.closeSession(session) : screen.resumeSession(session))}
+      >
+        <Icon size={14} aria-hidden="true" />
+      </button>
+      {!live && (
+        <ConfirmButton
+          icon={Trash2}
+          ariaLabel={t('settings.acp.sessions.delete', { name: title })}
+          confirmLabel={t('button.delete')}
+          disabled={screen.busy}
+          onConfirm={() => void screen.deleteSession(session)}
+        />
+      )}
+    </div>
   )
 }
 
@@ -54,7 +69,7 @@ function SessionRow({ screen, session }: { screen: AcpScreen; session: AcpSessio
           {shortAge(Number(session.updatedAt), locale)}
         </span>
       </button>
-      <RowAction screen={screen} session={session} />
+      <RowActions screen={screen} session={session} />
     </li>
   )
 }
@@ -82,8 +97,29 @@ function ProjectGroup({ screen, cwd, sessions }: { screen: AcpScreen; cwd: strin
   )
 }
 
+function SearchField({ query, onChange }: { query: string; onChange: (query: string) => void }) {
+  const { t } = useI18n()
+  return (
+    <label className="mx-2 mb-2 flex items-center gap-2 rounded-lg border border-border-subtle px-2.5 text-text-subtle focus-within:border-accent-rim">
+      <Search size={13} className="shrink-0" aria-hidden="true" />
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={t('settings.acp.sessions.search')}
+        placeholder={t('settings.acp.sessions.search')}
+        className="h-8 w-full min-w-0 bg-transparent text-caption text-text-main outline-none placeholder:text-text-subtle"
+      />
+    </label>
+  )
+}
+
 export function AcpSessionList({ screen }: { screen: AcpScreen }) {
   const { t } = useI18n()
+  const [query, setQuery] = useState('')
+  const found = screen.sessions.filter((session) =>
+    matchesSearch(query, screen.titleOf(session), session.agentName, session.cwd),
+  )
   return (
     <nav
       data-testid="acp-session-list"
@@ -103,11 +139,14 @@ export function AcpSessionList({ screen }: { screen: AcpScreen }) {
           {t('settings.acp.sessions.new')}
         </button>
       </div>
+      {screen.sessions.length > 1 && <SearchField query={query} onChange={setQuery} />}
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-2 pb-3 pt-1 [scrollbar-width:thin]">
-        {screen.sessions.length === 0 && (
-          <p className="px-2.5 text-caption text-text-subtle">{t('settings.acp.sessions.empty')}</p>
+        {found.length === 0 && (
+          <p className="px-2.5 text-caption text-text-subtle">
+            {t(screen.sessions.length === 0 ? 'settings.acp.sessions.empty' : 'settings.acp.sessions.noMatch')}
+          </p>
         )}
-        {groupByProject(screen.sessions).map((group) => (
+        {groupByProject(found).map((group) => (
           <ProjectGroup key={group.cwd} screen={screen} {...group} />
         ))}
       </div>

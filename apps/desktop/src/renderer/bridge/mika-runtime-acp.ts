@@ -35,6 +35,10 @@ export function createAcpRuntimeApi(): AcpRuntimeApi {
       invokeTauriCommand<AcpSessionMetadata>(DESKTOP_ACP_COMMANDS.SessionCancel, { request: { sessionId } }),
     closeAcpSession: (sessionId: string) =>
       invokeTauriCommand<AcpSessionMetadata>(DESKTOP_ACP_COMMANDS.SessionClose, { request: { sessionId } }),
+    renameAcpSession: (sessionId: string, title: string) =>
+      invokeTauriCommand<AcpSessionMetadata>(DESKTOP_ACP_COMMANDS.SessionRename, { request: { sessionId, title } }),
+    deleteAcpSession: (sessionId: string) =>
+      invokeTauriCommand<{ ok: true }>(DESKTOP_ACP_COMMANDS.SessionDelete, { request: { sessionId } }),
     resolveAcpPermission: (request: AcpPermissionResponseRequest) =>
       invokeTauriCommand<{ resolved: boolean }>(DESKTOP_ACP_COMMANDS.PermissionResponse, { request }),
     onAcpSessionUpdate: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpSessionUpdate, callback),

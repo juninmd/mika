@@ -2,6 +2,7 @@ import { FileDiff, Folder, X } from 'lucide-react'
 import { DiffStat } from '../../src/components/acp/AcpDiffView'
 import { useI18n } from '../../src/hooks/useI18n'
 import { changeTotals, type FileChange } from '../../src/lib/acp-diff'
+import { AcpSessionTitle } from './acp-session-title'
 import { ICON_BUTTON } from './acp-styles'
 import { basename, statusLabelKey } from './acp-view'
 import type { AcpScreen } from './use-acp-screen'
@@ -17,7 +18,7 @@ export function AcpTopbar({ screen, changes, changesOpen, onToggleChanges }: Top
       data-testid="acp-session-header"
       className="flex h-12 shrink-0 items-center gap-3 border-b border-border-subtle px-4"
     >
-      <h3 className="min-w-0 truncate font-sans text-sm font-semibold text-text-main">{screen.titleOf(active)}</h3>
+      <AcpSessionTitle key={active.id} screen={screen} session={active} />
       {active.cwd && (
         <span
           title={active.cwd}
