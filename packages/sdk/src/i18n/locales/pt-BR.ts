@@ -2355,6 +2355,11 @@ export const ptBR: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitorar nível de entrada em tempo real',
   'settings.audioDevices.stop': 'Parar',
   'settings.audioDevices.test': 'Testar',
+  'settings.audioDevices.playback.description':
+    'Fale por até 5 segundos e ouça como a Mika escuta você. O áudio não é salvo nem enviado.',
+  'settings.audioDevices.playback.record': 'Gravar e ouvir',
+  'settings.audioDevices.playback.recording': 'Gravando… clique para ouvir',
+  'settings.audioDevices.playback.playing': 'Parar',
   'settings.audioDevices.levelLabel': 'Nível:',
   'settings.relationship.acquaintanceLabel': 'Conhecida',
   'settings.relationship.acquaintanceDesc': 'Profissional e distante. Foco em tarefas, sem personalidade.',

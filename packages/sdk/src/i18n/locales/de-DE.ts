@@ -2399,6 +2399,11 @@ export const deDE: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Eingangspegel in Echtzeit überwachen',
   'settings.audioDevices.stop': 'Stopp',
   'settings.audioDevices.test': 'Testen',
+  'settings.audioDevices.playback.description':
+    'Sprich bis zu 5 Sekunden und höre, wie Mika dich hört. Das Audio wird weder gespeichert noch gesendet.',
+  'settings.audioDevices.playback.record': 'Aufnehmen und anhören',
+  'settings.audioDevices.playback.recording': 'Aufnahme läuft… zum Anhören klicken',
+  'settings.audioDevices.playback.playing': 'Stoppen',
   'settings.audioDevices.levelLabel': 'Pegel:',
   'settings.relationship.acquaintanceLabel': 'Bekanntschaft',
   'settings.relationship.acquaintanceDesc': 'Professionell und distanziert. Aufgabenorientiert, ohne Persönlichkeit.',

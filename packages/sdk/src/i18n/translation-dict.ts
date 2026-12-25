@@ -2175,6 +2175,10 @@ export type TranslationDict = {
   'settings.audioDevices.micTestDescription': string
   'settings.audioDevices.stop': string
   'settings.audioDevices.test': string
+  'settings.audioDevices.playback.description': string
+  'settings.audioDevices.playback.record': string
+  'settings.audioDevices.playback.recording': string
+  'settings.audioDevices.playback.playing': string
   'settings.audioDevices.levelLabel': string
   'settings.relationship.acquaintanceLabel': string
   'settings.relationship.acquaintanceDesc': string
