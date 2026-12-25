@@ -115,6 +115,7 @@ impl RpcHandler for MiniGameTool {
 
 pub(super) fn register(config: Arc<ConfigStore>) {
     registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config }));
+    super::minigame_voice::register();
     registry().register(PLUGIN_ID, "mini-game:say", Arc::new(MiniGameSay::default()));
     registry().register(PLUGIN_ID, "mini-game:hand", Arc::new(MiniGameHand));
     registry().register(PLUGIN_ID, "mini-game:tool", Arc::new(MiniGameTool));

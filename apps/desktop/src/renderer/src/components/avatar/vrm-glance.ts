@@ -15,11 +15,15 @@ interface Glance {
 const AT_PERSON: Glance = { x: 0, y: 0 }
 const DOWN: Glance = { x: 0, y: -0.6 }
 
-const GLANCES: Partial<Record<VrmBodyAction | IdleState, Glance>> = {
+/** Subject of the glance while she works at the coding desk. */
+export const AT_LAPTOP = 'laptop'
+
+const GLANCES: Partial<Record<VrmBodyAction | IdleState | typeof AT_LAPTOP, Glance>> = {
   reading: DOWN,
   slump: DOWN,
   sigh: DOWN,
   doze: DOWN,
+  [AT_LAPTOP]: { x: 0, y: -0.55 },
   bow: DOWN,
   drowsy: DOWN,
   'check-phone': DOWN,

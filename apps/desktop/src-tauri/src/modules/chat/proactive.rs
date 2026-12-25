@@ -39,6 +39,9 @@ use crate::config::store::ConfigStore;
 use crate::events::{bus, EventBus, EventKey};
 use crate::modules::brain::turn;
 
+const RESULT_ATTEMPTS: u32 = 15;
+const RESULT_RETRY: std::time::Duration = std::time::Duration::from_secs(20);
+
 /// Holds the turn's bus events until the finished text is approved: AutoSpeak streams
 /// `StreamChunk`, so publishing live spoke drafts that the repetition guard or the staleness
 /// checks in `run_proactive_turn` later discarded (smoke 2026-09-26).
@@ -77,6 +80,21 @@ impl turn::TurnObserver for ProactiveTurnObserver<'_> {
 pub async fn send_reminder(app: &AppHandle, store: &ConfigStore, prompt: &str) -> String {
     let (_handle, signal) = turn::TurnAbortHandle::new();
     run_proactive_turn(app, store, prompt, signal, &|| false, None, false, None).await.into_text()
+}
+
+/// The result of long work the user asked for: a line is dropped when the user speaks over it, and a
+/// lively conversation can drop several in a row, so this one is tried again for about five minutes.
+/// `false`: never spoken.
+pub async fn send_reminder_until_heard(app: &AppHandle, store: &ConfigStore, prompt: &str) -> bool {
+    for attempt in 0..RESULT_ATTEMPTS {
+        if attempt > 0 {
+            tokio::time::sleep(RESULT_RETRY).await;
+        }
+        if !send_reminder(app, store, prompt).await.is_empty() {
+            return true;
+        }
+    }
+    false
 }
 
 /// How a routine turn ended: `Passed` is the model saying there was nothing to report.
