@@ -158,12 +158,8 @@ impl ProactiveProvider for GameAbsenceProvider {
         if now_ms.saturating_sub(stopped_at) < GAME_ABSENCE_THRESHOLD_MS {
             return None;
         }
-        {
-            let mut last_nudged = self.last_nudged_at.lock().ok()?;
-            if now_ms.saturating_sub(*last_nudged) < GAME_ABSENCE_RENUDGE_MS {
-                return None;
-            }
-            *last_nudged = now_ms;
+        if now_ms.saturating_sub(*self.last_nudged_at.lock().ok()?) < GAME_ABSENCE_RENUDGE_MS {
+            return None;
         }
         let days = now_ms.saturating_sub(stopped_at) / (24 * 60 * 60 * 1000);
         let prompt = match prompts::game_absence_nudge(&self.nickname, &session.game_name, days) {
@@ -174,6 +170,12 @@ impl ProactiveProvider for GameAbsenceProvider {
             }
         };
         Some(ProactiveCandidate { key: "game-absence".into(), priority: 4, label: format!("game absence: {days}d"), prompt })
+    }
+
+    fn on_delivered(&self, key: &str, now_ms: u64) {
+        if key == "game-absence" {
+            *self.last_nudged_at.lock().unwrap_or_else(|e| e.into_inner()) = now_ms;
+        }
     }
 }
 
@@ -274,6 +276,9 @@ mod tests {
 
         let first = provider.due(GAME_ABSENCE_THRESHOLD_MS + 1).unwrap();
         assert_eq!(first.key, "game-absence");
+        // Oferecido e barrado (madrugada, usuário falando) não gasta a janela de 24 h.
+        assert!(provider.due(GAME_ABSENCE_THRESHOLD_MS + 1).is_some());
+        provider.on_delivered("game-absence", GAME_ABSENCE_THRESHOLD_MS + 1);
 
         // Ainda dentro da janela de renudge — não repete.
         assert!(provider.due(GAME_ABSENCE_THRESHOLD_MS + 2).is_none());

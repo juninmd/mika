@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { toHistoryMessages } from '../chat-history-panel-utils'
+import { historyToMarkdown, toHistoryMessages } from '../chat-history-panel-utils'
 import { mergeHistoryMessages } from '../chat-history-utils'
 
 it('shows a stored assistant reply once and keeps tags that the user typed', () => {
@@ -65,4 +65,28 @@ it('shows the action that went on after the user stopped the reply, marked as no
   expect(history[0]).toMatchObject({ role: 'user', content: 'Apaga tudo' })
   expect(history[1].tools).toEqual([{ id: 't', ...erase }])
   expect(history[2].tools).toBeUndefined()
+})
+
+it('exports each note under who said it, with the text as text and not as a heading', () => {
+  const labels: Record<string, string> = {
+    'shell.history.title': 'Memória da',
+    'shell.history.roleUser': 'Você',
+    'shell.history.roleMika': 'Mika',
+    'shell.history.roleSystem': 'Sistema',
+  }
+  const t = ((key: string) => labels[key] ?? key) as unknown as Parameters<typeof historyToMarkdown>[1]
+  const markdown = historyToMarkdown(
+    [
+      { id: '1', role: 'user', content: 'Oi', timestamp: 0 },
+      { id: '2', role: 'system', content: 'A resposta falhou', timestamp: 0 },
+      { id: '3', role: 'assistant', content: 'Voltei', timestamp: 0 },
+    ],
+    t,
+    'pt-BR',
+  )
+
+  const authors = [...markdown.matchAll(/^### \*\*(.+)\*\*/gm)].map((heading) => heading[1])
+  expect(authors).toEqual(['Você', 'Sistema', 'Mika'])
+  // `text` followed by `---` on the next line is a level 2 heading in Markdown.
+  expect(markdown).not.toMatch(/\S\n---/)
 })

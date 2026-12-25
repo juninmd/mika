@@ -11,6 +11,7 @@ import {
   type SpeechRecognitionInstance,
   wireBrowserRecognition,
 } from './speech-recognition-browser'
+import type { SpeechStopOptions } from './speech-transcribe'
 import { type SpeechTranscriptHandler, startMediaRecorderTranscription } from './useSpeechRecognition.media'
 
 interface UseSpeechRecognitionOptions {
@@ -118,8 +119,8 @@ export function useSpeechRecognition({
     ? Boolean(SpeechRecognitionClass) && !browserRecognitionBlocked
     : canUseMediaRecorderFallback
 
-  const stopFallback = useCallback(() => {
-    fallbackRef.current?.stop()
+  const stopFallback = useCallback((options?: SpeechStopOptions) => {
+    fallbackRef.current?.stop(options)
   }, [])
 
   const setPaused = useCallback((paused: boolean) => {
@@ -207,18 +208,21 @@ export function useSpeechRecognition({
     }
   }, [])
 
-  const stop = useCallback(() => {
-    activeRef.current = false
-    stopFallback()
-    try {
-      recognitionRef.current?.stop()
-    } catch {
-      // Stopping an already-ended recognition throws harmlessly.
-    }
-    recognitionRef.current = null
-    setListening(false)
-    setProcessing(false)
-  }, [stopFallback])
+  const stop = useCallback(
+    (options?: SpeechStopOptions) => {
+      activeRef.current = false
+      stopFallback(options)
+      try {
+        recognitionRef.current?.stop()
+      } catch {
+        // Stopping an already-ended recognition throws harmlessly.
+      }
+      recognitionRef.current = null
+      setListening(false)
+      setProcessing(false)
+    },
+    [stopFallback],
+  )
 
   useEffect(() => {
     return () => {

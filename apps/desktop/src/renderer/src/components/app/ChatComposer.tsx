@@ -56,7 +56,9 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
   const canSend = Boolean(value.trim()) && !isSending
 
   const handleCancel = useCallback(() => {
-    void getElectronApi().runtime.cancelChatMessage()
+    const { runtime } = getElectronApi()
+    void runtime.stopSpeaking()
+    void runtime.cancelChatMessage()
   }, [])
   const nearLimit = value.length >= MAX_MSG_LENGTH * 0.9
   const atLimit = value.length >= MAX_MSG_LENGTH

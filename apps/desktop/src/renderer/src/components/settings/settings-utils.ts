@@ -1,5 +1,5 @@
 import { ConfigKey, type FeatureSettingsDeclaration } from '@mika/sdk/contracts'
-import { getByPath } from '@mika/sdk-ui'
+import { getByPath, matchesSearch } from '@mika/sdk-ui'
 import type { Translate } from '../../hooks/useI18n'
 
 export function truncate(text: string, max = 48): string {
@@ -36,20 +36,19 @@ export function filterDeclarations(
   declarations: FeatureSettingsDeclaration[],
   search: string,
 ): FeatureSettingsDeclaration[] {
-  const term = search.trim().toLowerCase()
-  if (!term) return declarations
+  if (!search.trim()) return declarations
 
   return declarations.filter((tab) => {
-    if (tab.tabLabel.toLowerCase().includes(term)) return true
-    if (tab.tabDescription?.toLowerCase().includes(term)) return true
+    if (matchesSearch(search, tab.tabLabel, tab.tabDescription)) return true
 
     return tab.groups.some((group) =>
       group.fields.some((field) =>
-        [field.label, field.description, field.configPath, field.example, ...(field.examples ?? [])]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-          .includes(term),
+        matchesSearch(
+          search,
+          [field.label, field.description, field.configPath, field.example, ...(field.examples ?? [])]
+            .filter(Boolean)
+            .join(' '),
+        ),
       ),
     )
   })
