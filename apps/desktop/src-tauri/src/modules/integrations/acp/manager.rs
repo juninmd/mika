@@ -20,7 +20,7 @@ use super::history::{HistoryLog, SessionHistory, USER_PROMPT};
 use super::metadata::{load_sessions, merge_sessions, save_sessions, AcpSessionMetadata};
 use super::negotiate::{apply_selection, set_config_option_value};
 use super::permissions::{InteractivePermissionHandler, PermissionContext};
-use super::process::{effective_timeout, validate_cwd, validate_cwd_path};
+use super::process::{effective_timeout, interactive_timeout, validate_cwd, validate_cwd_path};
 use super::protocol::translate_session_update;
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
 use super::session::{open_resumed_session, open_session, send_cancel, send_prompt, AcpSession};
@@ -463,10 +463,11 @@ impl AcpState {
         let client = entry.client.lock().await.clone().ok_or_else(|| format!("sessão '{}' não está viva; retome-a antes", meta.id))?;
         let agent = settings.acp_agents.iter().find(|agent| agent.id == meta.agent_id);
         let preset = agent.and_then(|agent| agent.presets.iter().find(|p| Some(&p.id) == meta.preset.as_ref()).cloned());
-        let timeout = timeout_override(req.timeout_seconds, agent.map(effective_timeout).unwrap_or(Duration::from_secs(180)));
+        let selection_timeout = timeout_override(req.timeout_seconds, agent.map(effective_timeout).unwrap_or(Duration::from_secs(180)));
+        let prompt_timeout = timeout_override(req.timeout_seconds, interactive_timeout(agent));
         if req.model.is_some() || req.mode.is_some() {
             let mut caps = super::protocol::SessionCapabilities { models: meta.models.clone(), modes: meta.modes.clone(), config_options: meta.config_options.clone() };
-            let applied = match apply_selection(&client, &meta.acp_session_id, &mut caps, req.model.as_deref(), req.mode.as_deref(), preset.as_ref(), timeout).await {
+            let applied = match apply_selection(&client, &meta.acp_session_id, &mut caps, req.model.as_deref(), req.mode.as_deref(), preset.as_ref(), selection_timeout).await {
                 Ok(applied) => applied,
                 Err(error) => {
                     entry.active_prompt.store(false, Ordering::SeqCst);
@@ -491,7 +492,7 @@ impl AcpState {
         self.events.user_prompt(&current, text);
         status_event(&self.events, &current, "running", serde_json::json!({ "model": current.model, "mode": current.mode }));
         let started = Instant::now();
-        let outcome = send_prompt(&client, &current.acp_session_id, text, &entry.shared.cancel, timeout).await;
+        let outcome = send_prompt(&client, &current.acp_session_id, text, &entry.shared.cancel, prompt_timeout).await;
         entry.active_prompt.store(false, Ordering::SeqCst);
         match outcome {
             Ok(outcome) => {

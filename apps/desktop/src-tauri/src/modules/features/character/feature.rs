@@ -85,6 +85,9 @@ const GROUPS: &[GroupSpec] = &[
             // Avatar wind (hair/skirt spring bones), rendered by `SkinWindSection` on the Skin tab.
             "windEnabled",
             "windStrength",
+            // Emote sounds, rendered by `SkinSoundSection` on the Skin tab.
+            "soundEnabled",
+            "soundVolume",
             // Beat sway, rendered by `SkinMusicSection` on the Skin tab.
             "musicSway",
             // Avatar render sharpness, rendered by `SkinRenderSection` on the Skin tab.
@@ -213,7 +216,7 @@ mod tests {
         assert_eq!(groups[0]["title"], json!("settings.character.group.identity"));
         assert_eq!(groups[0]["component"], json!("CharacterIdentityPanel"));
         assert_eq!(groups[0]["columns"], json!(2));
-        assert_eq!(groups[0]["fields"].as_array().unwrap().len(), 22);
+        assert_eq!(groups[0]["fields"].as_array().unwrap().len(), 24);
         // `theme` some do primeiro grupo, mesmo campo do segundo grupo TEM que estar lá.
         assert_eq!(groups[0]["fields"][0]["configPath"], json!("character.enabled"));
 

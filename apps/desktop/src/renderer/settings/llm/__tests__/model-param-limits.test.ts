@@ -7,6 +7,7 @@ const UNKNOWN: LlmModelProfile = {
   maxOutputTokens: null,
   reasoning: null,
   topP: null,
+  imageInput: null,
   thinkingBudget: null,
   thinkingBudgetMax: null,
 }
@@ -33,6 +34,7 @@ describe('modelParamLimits', () => {
       maxOutputTokens: 65536,
       reasoning: true,
       topP: true,
+      imageInput: null,
       thinkingBudget: null,
       thinkingBudgetMax: 24576,
     }
