@@ -1,3 +1,4 @@
+import type { AvatarTableTool } from '@mika/sdk/contracts'
 import { clamp01 } from '@mika/sdk/utils/clamp'
 import { type VRM, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
@@ -46,6 +47,7 @@ import {
 } from './vrm-scene-setup'
 import { applyHairShine } from './vrm-shine'
 import { frameShowcase } from './vrm-showcase-framing'
+import { VrmTableHand } from './vrm-table-hand'
 import { VrmTrucoHand } from './vrm-truco-hand'
 import { DEFAULT_WIND_STRENGTH, SpringWind, type Vec3, windInto } from './vrm-wind'
 
@@ -83,6 +85,7 @@ export class VrmAvatar implements AvatarEngine {
   private readonly codingDesk: VrmCodingDesk
   private readonly katana: VrmKatana
   private readonly trucoHand: VrmTrucoHand
+  private readonly tableHand: VrmTableHand
   private readonly activity: VrmActivityHand
   private readonly cheer = new MusicCheer()
   private doing: ActivityObject | null = null
@@ -139,6 +142,7 @@ export class VrmAvatar implements AvatarEngine {
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
     )
     this.trucoHand = new VrmTrucoHand(this.scene)
+    this.tableHand = new VrmTableHand(this.scene)
     this.activity = new VrmActivityHand(this.scene)
     this.chair = new VrmGamingChair(this.scene)
     this.postFx = new AnimePostFx(this.renderer, this.scene, this.camera)
@@ -220,6 +224,7 @@ export class VrmAvatar implements AvatarEngine {
     this.props.attach(vrm)
     this.katana.attach(vrm)
     this.trucoHand.attach(vrm)
+    this.tableHand.attach(vrm)
     this.activity.attach(vrm)
     this.chair.attach(vrm, lapOf(look, url) !== undefined)
     await this.body.loadClips(vrm).catch((error: unknown) => {
@@ -338,6 +343,16 @@ export class VrmAvatar implements AvatarEngine {
     this.trucoHand.setCount(count)
   }
 
+  /** Mini-game open: the pen or the racket stays in her hand until told `null`. */
+  keepTool(tool: AvatarTableTool | null): void {
+    this.tableHand.keep(tool)
+  }
+
+  /** One play: she writes her mark, hits the ball, moves a piece or puts a card down. */
+  moveTool(tool: AvatarTableTool): void {
+    this.tableHand.move(tool)
+  }
+
   /** What she is working on now (`activityObjectFor`): she holds the object that goes with it. */
   setActivity(object: ActivityObject | null): void {
     this.doing = object
@@ -388,15 +403,18 @@ export class VrmAvatar implements AvatarEngine {
     this.updateExpressions(vrm, dt)
     const cheering = this.cheer.advance(dt, this.beat)
     this.activity.want(this.doing ?? (cheering ? 'lightstick' : null))
-    this.body.setHandsBusy(this.trucoHand.holding || this.activity.holding)
+    const playing = this.trucoHand.holding || this.tableHand.holding
+    this.body.setHandsBusy(playing || this.activity.holding)
     this.body.desk.wanted = this.atDesk
     this.body.update(vrm, dt, this.elapsed, this.action, this.speaking, this.mouthOpen, this.idleEnabled)
     applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
     // What she plays with wins the arms: the object of her work waits until the table closes.
-    this.activity.hold(dt, this.body.gesturing || this.props.busy || this.trucoHand.holding)
+    this.activity.hold(dt, this.body.gesturing || this.props.busy || playing)
     this.trucoHand.hold(dt, this.body.gesturing || this.props.busy)
+    // Between a laptop and its desk there is no room to play: the tool waits until she gets up.
+    this.tableHand.hold(dt, this.body.gesturing, this.props.busy || this.body.desk.busy)
     this.chair.update(dt, this.action, this.body.seated, this.atDesk)
     windInto(this.windNow, this.elapsed, this.windStrength)
     this.wind?.apply(this.windNow)
@@ -408,6 +426,7 @@ export class VrmAvatar implements AvatarEngine {
     this.codingDesk.update(this.elapsed, this.body.desk)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
     this.trucoHand.update()
+    this.tableHand.update(dt)
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)
   }
 
@@ -464,6 +483,7 @@ export class VrmAvatar implements AvatarEngine {
     this.codingDesk.dispose()
     this.katana.dispose()
     this.trucoHand.dispose()
+    this.tableHand.dispose()
     this.activity.dispose()
     this.chair.dispose()
     if (this.vrm) {

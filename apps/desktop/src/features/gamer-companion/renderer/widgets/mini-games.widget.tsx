@@ -1,3 +1,4 @@
+import type { AvatarTableTool } from '@mika/sdk/contracts'
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { toDisplayError, usePluginContext } from '@mika/sdk-ui'
 import { CircleDot, Crown, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
@@ -22,6 +23,7 @@ import { readRootThemeVar, withGameTheme } from './mini-game-theme'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
+import { useTableTool } from './use-table-tool'
 
 type MiniGamePayload =
   | { kind?: 'html'; html: string; message: string }
@@ -51,6 +53,9 @@ const GAMES: ReadonlyArray<{ id: MiniGameId; labelKey: keyof TranslationDict; ic
   { id: 'checkers', labelKey: 'settings.gamerCompanion.widget.miniGames.game.checkers', icon: Crown },
 ]
 
+/** What stays in her hand while the game is open. */
+const GAME_TOOLS: Partial<Record<MiniGameId, AvatarTableTool>> = { tictactoe: 'pen', pong: 'racket' }
+
 /** Her avatar throws the same sign as the game; without it the match goes on. */
 function showSign(rpc: GameRpc, sign: NonNullable<IframeMessage['sign']>) {
   rpc.call('mini-game:sign', { sign }).catch((err) => rendererLog.warn('[MiniGame] sign not shown:', err))
@@ -64,23 +69,32 @@ function IframeGame({ game, html, level, rpc }: IframeGameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const themedHtml = useMemo(() => withGameTheme(html, readRootThemeVar), [html])
   const { status, line, react } = useMiniGameLines(rpc, game, '', t('settings.gamerCompanion.truco.tauntsUnavailable'))
+  const tool = GAME_TOOLS[game] ?? null
+  const playTool = useTableTool(rpc, tool)
+
+  const tell = useCallback(
+    ({ result, beat, score }: IframeMessage) => {
+      const spoken = beat ? react({ beat, score }) : false
+      if (!result) return
+      void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
+        notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
+      )
+    },
+    [game, rpc, t, react],
+  )
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return
       const message = readIframeMessage(event.data)
       if (message?.game !== game) return
-      const { result, beat, sign, score } = message
-      if (sign) showSign(rpc, sign)
-      const spoken = beat ? react({ beat, score }) : false
-      if (!result) return
-      void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
-        notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
-      )
+      if (message.moved && tool) playTool(tool)
+      if (message.sign) showSign(rpc, message.sign)
+      tell(message)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [game, rpc, t, react])
+  }, [game, rpc, tool, playTool, tell])
 
   // The sandboxed page has an opaque origin, so `*` is the only target that reaches it.
   const sendLevel = useCallback(() => iframeRef.current?.contentWindow?.postMessage({ level }, '*'), [level])

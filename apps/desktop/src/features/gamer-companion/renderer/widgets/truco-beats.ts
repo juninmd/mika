@@ -52,6 +52,11 @@ export function trucoBeat(prev: TrucoGameState, next: TrucoGameState): TrucoBeat
   return trickBeat(prev, next)
 }
 
+/** A card left her hand for the table; a new deal changes the count too, and is not a play. */
+export function mikaPlayedCard(prev: TrucoGameState, next: TrucoGameState): boolean {
+  return prev.handNumber === next.handNumber && next.mikaHand.length < prev.mikaHand.length
+}
+
 /** The table is stopped until the user plays a card or answers. */
 export function waitsForUser(state: TrucoGameState): boolean {
   if (state.phase === 'playing') return state.turn === 'user'

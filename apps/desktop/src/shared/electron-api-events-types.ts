@@ -1,4 +1,4 @@
-import type { ActivityPayload, DesktopMemoryUsage, PowerProfileState } from '@mika/sdk/contracts'
+import type { ActivityPayload, AvatarTableToolEvent, DesktopMemoryUsage, PowerProfileState } from '@mika/sdk/contracts'
 
 /** `EventKey::BrainProactiveThought` as the backend publishes it (`hud_bridge.rs`). */
 export type BrainProactiveThoughtPayload = {
@@ -19,6 +19,7 @@ export type EventsRuntimeApi = {
 
   onSensesPaused: (callback: (payload: { paused: boolean }) => void) => () => void
   onHeldCards: (callback: (payload: { count: number }) => void) => () => void
+  onTableTool: (callback: (payload: AvatarTableToolEvent) => void) => () => void
   onForceStopTts: (callback: (payload: { reason?: string }) => void) => () => void
   onInterruption: (
     callback: (payload: {

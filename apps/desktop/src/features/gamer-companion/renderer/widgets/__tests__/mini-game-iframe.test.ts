@@ -12,6 +12,11 @@ describe('readIframeMessage', () => {
     expect(readIframeMessage({ game: 'jokenpo', result: 'draw', beat: 'tie', score })?.result).toBe('draw')
   })
 
+  it('tells a move of hers apart from anything else that is truthy', () => {
+    expect(readIframeMessage({ game: 'pong', moved: true })?.moved).toBe(true)
+    expect(readIframeMessage({ game: 'pong', moved: 'yes' })).toBeNull()
+  })
+
   it('passes the sign of a round before it has a result, and only at rock-paper-scissors', () => {
     expect(readIframeMessage({ game: 'jokenpo', sign: 'scissors' })?.sign).toBe('scissors')
     expect(readIframeMessage({ game: 'jokenpo', sign: 'lizard' })).toBeNull()
