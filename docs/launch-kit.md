@@ -12,7 +12,7 @@ Mika is a local-first desktop VTuber companion for games, code and nerd culture.
 
 ## Longer description (500 characters)
 
-Mika runs entirely on your PC as a Tauri app (Rust + WebView). She hears you with Whisper, speaks with Supertonic or Kokoro, and sees your screen via capture and OCR. LLM deltas become speech as sentences close; Silero VAD lets you interrupt her. Tools run in Rust with a cost ceiling and per-action approval; MCP stdio servers join the registry. Live2D and VRM avatars lip-sync from TTS audio. A gamer companion reacts to the focused game; a memory panel lets you edit memories. Proprietary license.
+Mika runs entirely on your PC as a Tauri app (Rust + WebView). She hears you with Whisper, speaks with Supertonic, Piper or Phonon, and sees your screen via capture and OCR. LLM deltas become speech as sentences close; Silero VAD lets you interrupt her. Tools run in Rust with a cost ceiling and per-action approval; MCP stdio servers join the registry. Live2D and VRM avatars lip-sync from TTS audio. A gamer companion reacts to the focused game; a memory panel lets you edit memories. Proprietary license.
 
 ## License
 

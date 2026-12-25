@@ -38,11 +38,13 @@
 
 use crate::config::schemas::provider_endpoints as endpoints;
 use crate::config::schemas::llm_defaults;
+use rig_core::catalog::{ModelFacts, ModelSpec};
 use rig_core::operation::Completion;
 use rig_core::providers::gemini::GeminiConfig;
 use rig_core::providers::ollama::OllamaConfig;
 use rig_core::providers::openai::wire::OPENROUTER;
 use rig_core::providers::openai::OpenAIConfig;
+use rig_core::providers::registry::ProviderId;
 use rig_core::DynModel;
 
 use crate::config::store::ConfigStore;
@@ -147,44 +149,62 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
     }
 }
 
-/// `ModelFacts` que declara suporte a imagem para o provedor/modelo informado. O `rig-core` mantém
-/// regras fixas por prefixo de vendedor (ex.: `image_rule("deepseek")` sempre `false`), então
-/// modelos multimodais novos como `deepseek/deepseek-v4.1-flash-1214` tinham o screenshot trocado
-/// por `(image omitted: model does not support images)` mesmo quando o `/api/v1/models` do
-/// OpenRouter informa `input_modalities: ["text", "image"]`.
-fn image_capable_facts(provider: &str, model: &str) -> Option<rig_core::catalog::ModelFacts> {
-    let provider_id = rig_core::providers::registry::ProviderId::catalog(provider)
-        .or_else(|| rig_core::providers::registry::ProviderId::declare(provider).ok())?;
-    let mut spec = rig_core::catalog::ModelSpec::new(provider_id, model);
+/// `ModelFacts` que declara leitura de imagem para o modelo. Sem isto o `rig-core` decide por regras
+/// fixas de nome (`image_rule("deepseek")` é sempre `false`; `gpt-4`, `o3-mini` e outros idem) e troca a
+/// captura por `(image omitted: model does not support images)`: o modelo descreve uma tela que
+/// nunca viu. Quem sabe se o modelo lê imagem é o provedor (`ModelProfile::image_input`), consultado
+/// ANTES por quem chama.
+fn image_reading_facts(provider: &str, model: &str) -> Option<ModelFacts> {
+    let provider_id = ProviderId::catalog(provider).or_else(|| ProviderId::declare(provider).ok())?;
+    let mut spec = ModelSpec::new(provider_id, model);
     spec.input.image = true;
-    Some(rig_core::catalog::ModelFacts::new(spec))
+    Some(ModelFacts::new(spec))
 }
 
-/// Igual a [`build_remote_model`], mas respeita a modalidade de imagem informada pelo catálogo do
-/// provedor (`image_input = Some(true)`) no wire OpenAI/OpenRouter antes de o `rig-core` decidir se
-/// descarta a imagem.
-pub fn build_remote_vision_model(
-    store: &ConfigStore,
-    provider: &str,
-    config: &RemoteLlmConfig,
-    image_input: Option<bool>,
-) -> Result<ChatModel, String> {
-    if provider == "openrouter" && image_input == Some(true) {
+/// Igual a [`build_remote_model`], para pedido COM imagem: nenhum provedor de wire OpenAI descarta a
+/// captura pelo nome do modelo. O wire do Google não tem essa regra.
+pub fn build_remote_vision_model(store: &ConfigStore, provider: &str, config: &RemoteLlmConfig) -> Result<ChatModel, String> {
+    if provider == "google" {
+        return build_remote_model(store, provider, config);
+    }
+    let wire = openai_wire_config(store, provider, config)?;
+    Ok(vision_model(wire, provider, &config.model))
+}
+
+pub(crate) fn vision_model(config: OpenAIConfig, provider: &str, model: &str) -> ChatModel {
+    let wire = config.chat(model);
+    let wire = match image_reading_facts(provider, model) {
+        Some(facts) => wire.with_facts(facts),
+        None => wire,
+    };
+    rig_core::Model::new(wire, transport()).erase()
+}
+
+/// Credencial, chokepoint e endereço dos provedores que falam Chat Completions.
+fn openai_wire_config(store: &ConfigStore, provider: &str, config: &RemoteLlmConfig) -> Result<OpenAIConfig, String> {
+    if provider == "openrouter" {
         if config.api_key.is_empty() {
             return Err("openrouter: chave de API não configurada".to_string());
         }
         privacy::assert_network_allowed(store, OPENROUTER_CHAT_ENDPOINT, "brain:turn:openrouter")?;
-        let mut provider_cfg = OpenAIConfig::with_key(&OPENROUTER, config.api_key.as_str());
-        if let Some(base) = e2e_cloud_base() {
-            provider_cfg = provider_cfg.with_base_url(format!("{base}/api/v1"));
-        }
-        let mut wire = provider_cfg.chat(config.model.as_str());
-        if let Some(facts) = image_capable_facts(provider, &config.model) {
-            wire = wire.with_facts(facts);
-        }
-        return Ok(rig_core::Model::new(wire, transport()).erase());
+        let wire = OpenAIConfig::with_key(&OPENROUTER, config.api_key.as_str());
+        return Ok(match e2e_cloud_base() {
+            Some(base) => wire.with_base_url(format!("{base}/api/v1")),
+            None => wire,
+        });
     }
-    build_remote_model(store, provider, config)
+    // Qualquer id que não seja Google/OpenRouter chega aqui como `openaiCompatible` (o resolver nunca
+    // devolve outro): o `unwrap_or` só cobre um id que não existe.
+    let shaped = crate::modules::llm::openai_shaped(provider).unwrap_or(&crate::modules::llm::OPENAI_SHAPED[0]);
+    let base_url = config.base_url.as_deref().unwrap_or_default();
+    if base_url.is_empty() {
+        return Err(format!("{}: baseUrl não configurado", shaped.id));
+    }
+    if config.model.is_empty() {
+        return Err(format!("{}: modelo não configurado — escolha o modelo carregado no servidor", shaped.id));
+    }
+    privacy::assert_user_endpoint_allowed(store, base_url, shaped.id)?;
+    Ok(OpenAIConfig::new(config.api_key.as_str()).with_base_url(base_url))
 }
 
 /// Resolve credencial, passa pelo chokepoint certo (offline vs. SSRF — ver cabeçalho) e constrói o
@@ -203,31 +223,7 @@ pub fn build_remote_model(store: &ConfigStore, provider: &str, config: &RemoteLl
             }
             Ok(provider.connect(transport()).completion(config.model.as_str()).erase())
         }
-        "openrouter" => {
-            if config.api_key.is_empty() {
-                return Err("openrouter: chave de API não configurada".to_string());
-            }
-            privacy::assert_network_allowed(store, OPENROUTER_CHAT_ENDPOINT, "brain:turn:openrouter")?;
-            let mut provider = OpenAIConfig::with_key(&OPENROUTER, config.api_key.as_str());
-            if let Some(base) = e2e_cloud_base() {
-                provider = provider.with_base_url(format!("{base}/api/v1"));
-            }
-            Ok(provider.connect(transport()).chat(config.model.as_str()).erase())
-        }
-        id => {
-            // Qualquer id que não seja Google/OpenRouter chega aqui como `openaiCompatible` (o
-            // resolver nunca devolve outro): o `unwrap_or` só cobre um id que não existe.
-            let shaped = crate::modules::llm::openai_shaped(id).unwrap_or(&crate::modules::llm::OPENAI_SHAPED[0]);
-            let base_url = config.base_url.as_deref().unwrap_or_default();
-            if base_url.is_empty() {
-                return Err(format!("{}: baseUrl não configurado", shaped.id));
-            }
-            if config.model.is_empty() {
-                return Err(format!("{}: modelo não configurado — escolha o modelo carregado no servidor", shaped.id));
-            }
-            privacy::assert_user_endpoint_allowed(store, base_url, shaped.id)?;
-            Ok(OpenAIConfig::new(config.api_key.as_str()).with_base_url(base_url).connect(transport()).chat(config.model.as_str()).erase())
-        }
+        id => Ok(openai_wire_config(store, id, config)?.connect(transport()).chat(config.model.as_str()).erase()),
     }
 }
 
