@@ -3344,6 +3344,10 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': '세션에 연결하는 중...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     '감지된 게임이 없어요. 게임을 켜면 여기서 세션을 기록할게요!',
+  'settings.gamerCompanion.widget.miniGames.level': '난이도',
+  'settings.gamerCompanion.widget.miniGames.level.easy': '쉬움',
+  'settings.gamerCompanion.widget.miniGames.level.normal': '보통',
+  'settings.gamerCompanion.widget.miniGames.level.hard': '어려움',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     '위에서 게임을 골라 Mika와 같이 해 보세요. 하는 동안 Mika가 수에 대해 코멘트해 줄 거예요.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': '체커',

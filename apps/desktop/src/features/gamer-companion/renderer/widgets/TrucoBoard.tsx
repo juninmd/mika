@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { type Translate, useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
+import type { MiniGameLevel } from './mini-game-level'
 import { submitMiniGameResult } from './mini-game-result'
 import { CALL_BEATS, handJustEnded, trucoBeat, trucoResult } from './truco-beats'
 import { BazaDots, BeanScore, CardBack, CardView } from './truco-card'
@@ -15,8 +16,6 @@ import {
   foldPoints,
   hasGuaranteedHand,
   type MaoDeOnzeAction,
-  mikaRespondToCall,
-  playMikaTurn,
   playUserCard,
   resolveUserMaoDeOnze,
   respondToCall,
@@ -27,6 +26,7 @@ import {
   type TrucoGameState,
   type TrucoVariant,
 } from './truco-engine'
+import { answerCallAt, playMikaTurnAt } from './truco-levels'
 import { TrucoOverlays } from './truco-overlays'
 import { TrucoStrength } from './truco-strength'
 import { TrucoVoiceHint, trucoVoiceMoves, useVoiceMoves, type VoiceMove } from './truco-voice'
@@ -545,9 +545,11 @@ function useTrucoTalk(rpc: GameRpc, state: TrucoGameState, t: Translate) {
 
 export const TrucoBoard = memo(function TrucoBoard({
   initialState,
+  level,
   rpc,
 }: {
   initialState: TrucoGameState
+  level: MiniGameLevel
   rpc: GameRpc
 }) {
   const { t } = useI18n()
@@ -568,15 +570,12 @@ export const TrucoBoard = memo(function TrucoBoard({
     const shouldPlay = state.phase === 'playing' && state.turn === 'mika' && !state.pendingCall
     if (!shouldAnswer && !shouldPlay) return
     const timer = setTimeout(() => {
-      const nerve = Math.random()
-      setState((prev) => {
-        if (prev.phase === 'responding' && prev.pendingCall?.by === 'user') return mikaRespondToCall(prev, nerve)
-        if (prev.phase === 'playing' && prev.turn === 'mika' && !prev.pendingCall) return playMikaTurn(prev, nerve)
-        return prev
-      })
+      const act = shouldAnswer ? answerCallAt : playMikaTurnAt
+      const next = act(state, level, Math.random())
+      setState((prev) => (prev === state ? next : prev))
     }, 850)
     return () => clearTimeout(timer)
-  }, [state])
+  }, [state, level])
 
   const handlePlayCard = useCallback(
     (cardId: string) => {

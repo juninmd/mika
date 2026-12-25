@@ -3410,6 +3410,10 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'Connecting to session...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     "No game detected — once you open a game, I'll track the session here!",
+  'settings.gamerCompanion.widget.miniGames.level': 'Difficulty',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'Easy',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'Normal',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'Hard',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     "Pick a game above to play with Mika. She'll comment on the moves while you play.",
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Checkers',

@@ -3365,6 +3365,10 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'セッションに接続中...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     'ゲームが検出されていません — ゲームを開くと、ここでセッションを追跡します！',
+  'settings.gamerCompanion.widget.miniGames.level': '難易度',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'かんたん',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'ふつう',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'むずかしい',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     '上のゲームを選んでMikaと遊びましょう。プレイ中にコメントしてくれます。',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'チェッカー',

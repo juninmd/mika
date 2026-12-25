@@ -3493,6 +3493,10 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'Verbinde mit Sitzung...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     'Kein Spiel erkannt — sobald du ein Spiel öffnest, verfolge ich die Sitzung hier!',
+  'settings.gamerCompanion.widget.miniGames.level': 'Schwierigkeit',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'Leicht',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'Normal',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'Schwer',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Wähle oben ein Spiel, um mit Mika zu spielen. Sie kommentiert die Züge, während du spielst.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Dame',
