@@ -39,6 +39,7 @@ import {
 } from './vrm-scene-setup'
 import { applyHairShine } from './vrm-shine'
 import { frameShowcase } from './vrm-showcase-framing'
+import { VrmTrucoHand } from './vrm-truco-hand'
 import { DEFAULT_WIND_STRENGTH, SpringWind, type Vec3, windInto } from './vrm-wind'
 
 export type { VowelWeightsLike } from './vrm-mouth'
@@ -72,6 +73,7 @@ export class VrmAvatar implements AvatarEngine {
   private readonly body: VrmBodyDriver
   private readonly props: VrmActionProps
   private readonly katana: VrmKatana
+  private readonly trucoHand: VrmTrucoHand
   private readonly blink = new BlinkDriver()
   private readonly blush = new VrmBlush()
   private readonly mouth = new VisemeSmoother()
@@ -120,6 +122,7 @@ export class VrmAvatar implements AvatarEngine {
     this.katana = new VrmKatana(this.scene, () =>
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
     )
+    this.trucoHand = new VrmTrucoHand(this.scene)
     this.postFx = new AnimePostFx(this.renderer, this.scene, this.camera)
   }
 
@@ -196,6 +199,7 @@ export class VrmAvatar implements AvatarEngine {
     this.body.attach(vrm)
     this.props.attach(vrm)
     this.katana.attach(vrm)
+    this.trucoHand.attach(vrm)
     await this.body.loadClips(vrm).catch((error: unknown) => {
       rendererLog.warn('[VrmAvatar] clipes .vrma indisponíveis, só o rig procedural', { error: String(error) })
     })
@@ -303,6 +307,12 @@ export class VrmAvatar implements AvatarEngine {
     this.windStrength = strength
   }
 
+  /** Truco table open: she holds this many cards until told 0. */
+  setHeldCards(count: number): void {
+    this.trucoHand.setCount(count)
+    this.body.setHandsBusy(this.trucoHand.holding)
+  }
+
   /** This frame's music beat (`sampleMusicBeat`); `NO_BEAT` keeps her still. */
   setBeat(beat: BeatSample): void {
     this.beat = beat
@@ -338,12 +348,14 @@ export class VrmAvatar implements AvatarEngine {
     applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
+    this.trucoHand.hold(dt, this.body.gesturing)
     windInto(this.windNow, this.elapsed, this.windStrength)
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
     this.props.update(dt, this.action.name, this.action.progress)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
+    this.trucoHand.update()
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)
   }
 
@@ -397,6 +409,7 @@ export class VrmAvatar implements AvatarEngine {
     this.blush.dispose()
     this.props.dispose()
     this.katana.dispose()
+    this.trucoHand.dispose()
     if (this.vrm) {
       disposeVrmScene(this.scene, this.vrm)
       this.vrm = null
