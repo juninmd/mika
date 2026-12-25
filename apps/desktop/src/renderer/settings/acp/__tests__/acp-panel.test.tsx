@@ -341,6 +341,8 @@ describe('Coding Agents (ACP) screen', () => {
         },
       })
     })
+    // The history read on opening rebuilds the entries, the clicked one included.
+    await waitFor(() => expect(useAcpStore.getState().historyBuffers).toEqual({}))
     fireEvent.click(await screen.findByTestId('acp-changed-files'))
     const panel = await screen.findByTestId('acp-changes-panel')
     expect(within(panel).getByText('src/a.ts')).toBeTruthy()
