@@ -107,6 +107,7 @@ fn handle(history: &History, payload: &Value) -> Result<Value, String> {
             history.clear();
             Ok(json!({ "observations": [] }))
         }
+        Some("status") => Ok(json!({ "observations": [], "status": super::watch_status::last() })),
         other => Err(format!("ação desconhecida em {CH_VISION_MONITOR}: {other:?}")),
     }
 }

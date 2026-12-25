@@ -7,6 +7,7 @@ import { useObservationFeed, useRelativeTimeTick, useVisionRefresh } from './use
 import { LatestObservation, VisionStatusBar } from './vision-monitor-observation'
 import { EmptyObservation, ObservationHistory, VisionSignalGrid } from './vision-monitor-signals'
 import { useVisionMonitorStore } from './vision-monitor-store'
+import { VisionWatchLine } from './vision-watch-line'
 
 export function VisionLiveMonitor({ canCapture, blockedReason }: { canCapture: boolean; blockedReason?: string }) {
   const { t } = useI18n()
@@ -38,6 +39,7 @@ export function VisionLiveMonitor({ canCapture, blockedReason }: { canCapture: b
       pinned={
         <div className="space-y-3">
           <VisionStatusBar active={active} hasObservations={Boolean(latest)} totalCount={observations.length} t={t} />
+          {canCapture && <VisionWatchLine t={t} />}
           {error && (
             <p
               role="alert"

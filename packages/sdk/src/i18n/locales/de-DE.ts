@@ -1592,6 +1592,23 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     'Der Bildschirm konnte nicht erfasst werden. Prüfe, ob eine App aus der Liste der nie erfassten Apps geöffnet ist und ob das System die Aufnahme erlaubt.',
   'settings.vision.monitor.refreshError': 'Die Bildschirmanalyse ist fehlgeschlagen. Versuche es erneut.',
+  'settings.vision.monitor.watch.assistOff': 'Der Vision-Copilot ist aus: Ich schaue nur auf Anfrage.',
+  'settings.vision.monitor.watch.notDrawn':
+    'Diese Prüfung habe ich gemäß der Wahrscheinlichkeit für proaktive Kommentare ausgelassen.',
+  'settings.vision.monitor.watch.providerBlocked':
+    'Ich schaue nicht mehr hin, weil der Vision-Anbieter nach mehreren Fehlern gesperrt ist.',
+  'settings.vision.monitor.watch.captureRefused':
+    'Bildschirm nicht erfasst: Die Aufnahme ist pausiert oder eine nie zu erfassende App ist offen.',
+  'settings.vision.monitor.watch.unchanged': 'Der Bildschirm hat sich seit dem letzten Lesen nicht verändert.',
+  'settings.vision.monitor.watch.lowTextDensity': 'Wenig Text auf dem Bildschirm, daher keine Analyse.',
+  'settings.vision.monitor.watch.nothingNotable': 'Nichts Neues, das eine Analyse wert wäre.',
+  'settings.vision.monitor.watch.observed': 'Der letzte Blick wurde zu einer Beobachtung.',
+  'settings.vision.monitor.watch.commentsOff': 'Ich habe den Bildschirm analysiert, aber spontane Kommentare sind aus.',
+  'settings.vision.monitor.watch.tenseGame': 'Spannender Moment im Spiel: Ich habe nichts gesagt.',
+  'settings.vision.monitor.watch.analysisFailed':
+    'Die letzte Analyse ist fehlgeschlagen. „Jetzt aktualisieren“ zeigt den Grund.',
+  'settings.vision.monitor.watch.noWindowProbe':
+    'Dieses System meldet das aktive Fenster nicht, daher schaue ich nur auf Anfrage.',
   'settings.llm.field.googleModel.label': 'Google-Modell',
   'settings.llm.field.openrouterModel.label': 'OpenRouter-Modell',
   'settings.llm.field.ollamaModel.label': 'Modell',

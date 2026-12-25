@@ -56,6 +56,7 @@ use super::llm_client;
 use super::observation_events::{with_reading, Reading};
 use super::screen_capture::capture_screen_frames;
 use super::text_density::has_enough_text_density;
+use super::watch_status::{self, WatchOutcome};
 use crate::config::store::ConfigStore;
 use crate::events::{EventBus, EventKey};
 use crate::modules::brain::awareness::tension::GameTensionState;
@@ -430,12 +431,14 @@ fn periodic_capture_ready(probe_supported: bool, has_snapshot: bool) -> bool {
 async fn capture_changed_screen(store: &Arc<ConfigStore>, last_hash: &str) -> Option<(Vec<DynamicImage>, String)> {
     let Some((mut frames, mut hash)) = capture_frames_blocking(store).await else {
         log::debug!("vision watcher: captura recusada (plugin desligado, consentimento, blocklist ou falha de captura)");
+        watch_status::note(WatchOutcome::CaptureRefused);
         return None;
     };
 
     let previous = if last_hash.is_empty() { None } else { Some(last_hash) };
     if !has_screen_changed(&hash, previous) {
         log::debug!("vision watcher: tela sem mudança perceptível, tick pulado");
+        watch_status::note(WatchOutcome::Unchanged);
         return None;
     }
 
@@ -479,6 +482,9 @@ async fn run_tick(
     // The decision model sees every frame; the roll and the cadence only gate the non-urgent LLM call.
     let gated = decision::enabled(store) && cfg.enabled && cfg.assist_active;
     if !rolled && !gated {
+        if cfg.enabled {
+            watch_status::note(if cfg.assist_active { WatchOutcome::NotDrawn } else { WatchOutcome::AssistOff });
+        }
         return;
     }
 
@@ -486,6 +492,7 @@ async fn run_tick(
     // "Consumidores param de trabalhar" em 03-resilience.md) — nem a tela é capturada.
     let (vision_provider, vision_model) = llm_client::resolve_health_key(store);
     if suspend_for_provider_health(vision_provider, &vision_model, suspended) {
+        watch_status::note(WatchOutcome::ProviderBlocked);
         return;
     }
 
@@ -493,6 +500,7 @@ async fn run_tick(
 
     if cfg.code_awareness && !has_enough_text_density(&frames, cfg.text_density_threshold) {
         log::debug!("vision watcher: densidade de texto/UI abaixo do limiar, análise evitada");
+        watch_status::note(WatchOutcome::LowTextDensity);
         *last_hash = hash_after_tick(last_hash, &settled_hash, TickOutcome::GateSkipped).to_string();
         return;
     }
@@ -512,6 +520,7 @@ async fn run_tick(
         match decision::gate(verdict, cadence_due && rolled) {
             decision::Gate::Analyze => {}
             decision::Gate::Boring => {
+                watch_status::note(WatchOutcome::NothingNotable);
                 *last_hash = hash_after_tick(last_hash, &settled_hash, TickOutcome::GateSkipped).to_string();
                 return;
             }
@@ -588,6 +597,7 @@ async fn run_tick(
             publish_copilot_alert(bus, &signal);
 
             if !cfg.auto_comment {
+                watch_status::note(WatchOutcome::CommentsOff);
                 return;
             }
             // Porte de `if (tense) log.debug(...)` + `!tense` no gate de `publishObservationResult`:
@@ -596,15 +606,18 @@ async fn run_tick(
             // consultam (injetada por `spawn_screen_watcher`), então os 3 concordam sobre a janela.
             let tense_now = tension.is_some_and(|t| t.is_tense(now_ms())) || signal.tense;
             if tense_now {
+                watch_status::note(WatchOutcome::TenseGame);
                 log::debug!("vision watcher: comentário suprimido, momento de tensão no jogo");
                 return;
             }
 
+            watch_status::note(WatchOutcome::Observed);
             let reading = Reading { provider: vision_provider, model: vision_model, elapsed };
             let payload = observation_payload(&comment, llm_images.len(), &signal, foreground.as_ref());
             bus.publish(EventKey::ScreenObservation, with_reading(payload, &reading));
         }
         Err(err) => {
+            watch_status::note(WatchOutcome::AnalysisFailed);
             *last_hash = hash_after_tick(last_hash, &settled_hash, TickOutcome::Failed).to_string();
             record_vision_failure(&store, vision_provider, &vision_model, &err);
         }
@@ -985,6 +998,7 @@ pub fn spawn_screen_watcher(
             // PERIÓDICA, que ninguém pediu na hora, não roda. A pedido do usuário (`vision_capture`)
             // continua valendo, e aí a defesa por janela visível ainda se aplica.
             if !crate::modules::system_signals::active_window::is_supported() {
+                watch_status::note(WatchOutcome::NoWindowProbe);
                 if announce_missing_window_probe_once() {
                     log::warn!("vision watcher: sem detecção de janela em foco neste ambiente (Wayland) — captura periódica desligada; a captura sob demanda continua disponível");
                 }

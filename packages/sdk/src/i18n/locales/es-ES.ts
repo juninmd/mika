@@ -1584,6 +1584,23 @@ export const esES: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     'No se pudo capturar la pantalla. Comprueba si hay abierta una app de la lista de apps que nunca se capturan y si el sistema permite la captura.',
   'settings.vision.monitor.refreshError': 'El análisis de la pantalla falló. Inténtalo de nuevo.',
+  'settings.vision.monitor.watch.assistOff': 'El Copiloto de Visión está apagado: solo miro cuando lo pides.',
+  'settings.vision.monitor.watch.notDrawn': 'Me salté esta revisión, según la probabilidad de comentario proactivo.',
+  'settings.vision.monitor.watch.providerBlocked':
+    'Dejé de mirar porque el proveedor de visión falló varias veces seguidas.',
+  'settings.vision.monitor.watch.captureRefused':
+    'No capturé la pantalla: la captura está en pausa o hay abierta una app que nunca se captura.',
+  'settings.vision.monitor.watch.unchanged': 'La pantalla no ha cambiado desde la última lectura.',
+  'settings.vision.monitor.watch.lowTextDensity': 'Poco texto en la pantalla, así que omití el análisis.',
+  'settings.vision.monitor.watch.nothingNotable': 'Nada nuevo que mereciera un análisis.',
+  'settings.vision.monitor.watch.observed': 'La última mirada se convirtió en una observación.',
+  'settings.vision.monitor.watch.commentsOff':
+    'Analicé la pantalla, pero los comentarios espontáneos están desactivados.',
+  'settings.vision.monitor.watch.tenseGame': 'Momento tenso en el juego: no comenté.',
+  'settings.vision.monitor.watch.analysisFailed':
+    'El último análisis falló. Usa «Actualizar ahora» para ver el motivo.',
+  'settings.vision.monitor.watch.noWindowProbe':
+    'Este sistema no informa la ventana activa, así que solo miro cuando lo pides.',
   'settings.llm.field.googleModel.label': 'Modelo de Google',
   'settings.llm.field.openrouterModel.label': 'Modelo de OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modelo',

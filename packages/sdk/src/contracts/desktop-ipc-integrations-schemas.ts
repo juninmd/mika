@@ -32,7 +32,7 @@ export const screenAskRequestSchema = z.discriminatedUnion('action', [
   }),
 ])
 /** Monitor ao Vivo: leituras de tela desta sessão, só em memória. */
-export const visionMonitorRequestSchema = z.object({ action: z.enum(['history', 'clear']) })
+export const visionMonitorRequestSchema = z.object({ action: z.enum(['history', 'clear', 'status']) })
 export const visionReadingSchema = z.object({
   analysis: z.string(),
   foregroundApp: z.object({ title: z.string().nullish(), processName: z.string().nullish() }).optional(),
@@ -45,7 +45,28 @@ export const visionReadingSchema = z.object({
   reading: z.object({ provider: z.string(), model: z.string(), durationMs: z.number() }).optional(),
   at: z.number(),
 })
-export const visionMonitorResponseSchema = z.object({ observations: z.array(visionReadingSchema) })
+/** Por que a última olhada periódica virou (ou não) uma observação. */
+export const visionWatchStatusSchema = z.object({
+  outcome: z.enum([
+    'assistOff',
+    'notDrawn',
+    'providerBlocked',
+    'captureRefused',
+    'unchanged',
+    'lowTextDensity',
+    'nothingNotable',
+    'observed',
+    'commentsOff',
+    'tenseGame',
+    'analysisFailed',
+    'noWindowProbe',
+  ]),
+  at: z.number(),
+})
+export const visionMonitorResponseSchema = z.object({
+  observations: z.array(visionReadingSchema),
+  status: visionWatchStatusSchema.nullish(),
+})
 export const screenAskCaptureSchema = z.object({ preview: z.string(), width: z.number(), height: z.number() })
 
 const bridgeViewSchema = z.object({ enabled: z.boolean(), tokenSet: z.boolean(), allowed: z.array(z.string()) })
@@ -444,6 +465,7 @@ export type AcpPermissionRequestPayload = z.infer<typeof acpPermissionRequestPay
 export type AcpSessionHistory = z.infer<typeof acpSessionHistorySchema>
 export type AcpSessionUpdatePayload = z.infer<typeof acpSessionUpdatePayloadSchema>
 export type NormalizedRect = z.infer<typeof normalizedRectSchema>
+export type VisionWatchStatus = z.infer<typeof visionWatchStatusSchema>
 export type VisionReading = z.infer<typeof visionReadingSchema>
 export type ScreenAskCapture = z.infer<typeof screenAskCaptureSchema>
 export type UserTheme = z.infer<typeof userThemeSchema>

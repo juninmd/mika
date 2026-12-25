@@ -164,6 +164,7 @@ mod screen_ask_channel;
 mod screen_capture;
 mod screenshot_thought;
 mod text_density;
+mod watch_status;
 mod watcher;
 
 use std::sync::Arc;

@@ -1437,6 +1437,18 @@ export type TranslationDict = {
   'settings.vision.monitor.refreshPrompt': string
   'settings.vision.monitor.refreshUnavailable': string
   'settings.vision.monitor.refreshError': string
+  'settings.vision.monitor.watch.assistOff': string
+  'settings.vision.monitor.watch.notDrawn': string
+  'settings.vision.monitor.watch.providerBlocked': string
+  'settings.vision.monitor.watch.captureRefused': string
+  'settings.vision.monitor.watch.unchanged': string
+  'settings.vision.monitor.watch.lowTextDensity': string
+  'settings.vision.monitor.watch.nothingNotable': string
+  'settings.vision.monitor.watch.observed': string
+  'settings.vision.monitor.watch.commentsOff': string
+  'settings.vision.monitor.watch.tenseGame': string
+  'settings.vision.monitor.watch.analysisFailed': string
+  'settings.vision.monitor.watch.noWindowProbe': string
   'settings.llm.field.googleModel.label': string
   'settings.llm.field.openrouterModel.label': string
   'settings.llm.field.ollamaModel.label': string

@@ -1560,6 +1560,21 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.refreshUnavailable':
     'Não consegui capturar a tela. Veja se um app da lista “Nunca capturar” está aberto e se o sistema permite a captura.',
   'settings.vision.monitor.refreshError': 'A análise da tela falhou. Tente novamente.',
+  'settings.vision.monitor.watch.assistOff': 'O Co-Piloto de Visão está desligado: só olho quando você pede.',
+  'settings.vision.monitor.watch.notDrawn': 'Passei a vez desta checagem, conforme a chance de Comentário Proativo.',
+  'settings.vision.monitor.watch.providerBlocked':
+    'Parei de olhar porque o provedor de visão travou depois de falhas seguidas.',
+  'settings.vision.monitor.watch.captureRefused':
+    'Não capturei a tela: a captura está pausada ou há um app de “Nunca capturar” aberto.',
+  'settings.vision.monitor.watch.unchanged': 'A tela não mudou desde a última leitura.',
+  'settings.vision.monitor.watch.lowTextDensity': 'Pouco texto na tela, então pulei a análise.',
+  'settings.vision.monitor.watch.nothingNotable': 'Nada de novo que valesse uma análise.',
+  'settings.vision.monitor.watch.observed': 'Última olhada virou uma observação.',
+  'settings.vision.monitor.watch.commentsOff': 'Analisei a tela, mas “Comentar espontaneamente” está desligado.',
+  'settings.vision.monitor.watch.tenseGame': 'Momento tenso no jogo: não comentei.',
+  'settings.vision.monitor.watch.analysisFailed': 'A última análise falhou. Use “Atualizar agora” para ver o motivo.',
+  'settings.vision.monitor.watch.noWindowProbe':
+    'Este sistema não informa a janela em foco, então só olho quando você pede.',
   'settings.llm.field.googleModel.label': 'Modelo Google',
   'settings.llm.field.openrouterModel.label': 'Modelo OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modelo',

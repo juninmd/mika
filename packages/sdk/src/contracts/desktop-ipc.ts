@@ -63,6 +63,7 @@ export type {
   UserTheme,
   UserThemesListResponse,
   VisionReading,
+  VisionWatchStatus,
 } from './desktop-ipc-integrations-schemas'
 export { DESKTOP_ACP_ROUTES } from './desktop-ipc-integrations-schemas'
 export {
