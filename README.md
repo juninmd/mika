@@ -51,14 +51,14 @@ or voice leaves your PC unless you choose a remote provider.
 
 |     | Capability                          | Highlight                                                                                              |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 🎙️  | **Voice both ways**                 | Local Whisper in Rust (ONNX Runtime); Supertonic, Piper or Phonon to speak, with other TTS providers available |
+| 🎙️  | **Voice both ways**                 | Local speech recognition in Rust (Nemotron, Parakeet or Whisper); Supertonic, Piper or Phonon to speak offline, plus four cloud voices |
 | ⚡  | **Speaks before she finishes thinking** | LLM stream deltas become spoken sentences as soon as they close; the first can start after 12 characters |
 | ✋  | **You can interrupt her**           | Silero VAD listens while she speaks: 5 ms fade, generation aborted, 300 ms pre-roll                     |
 | 👀  | **Watches your screen**             | Capture and OCR with an indicator that lights on **every** cycle, not only on cycles that produce a comment |
 | 🛠️  | **Uses tools**                      | Real loop in Rust (`rig-core`), cost ceiling per turn, human approval **per action**                    |
-| 🔌  | **MCP**                             | Stdio servers join the same tool registry; they do not start in offline mode                            |
+| 🔌  | **MCP**                             | Stdio and HTTP servers join the same tool registry; they do not start in offline mode                   |
 | 📚  | **Skills**                          | `SKILL.md` folders and MCP server prompts, loaded on demand: the prompt lists only name and description |
-| 🎭  | **Live2D and VRM**                  | Two engines under the same `AvatarEngine` contract, lip-sync from the real TTS audio                    |
+| 🎭  | **VRM, Live2D and sprites**         | Three engines under the same `AvatarEngine` contract, lip-sync from the real TTS audio                  |
 | 🎮  | **Gamer companion**                 | Reacts to the focused game and starts a topic on her own, with a cooldown                               |
 
 <details>
@@ -66,8 +66,9 @@ or voice leaves your PC unless you choose a remote provider.
 
 <br/>
 
-The user's speech is transcribed by Whisper running in Rust (`ort`, ONNX Runtime) inside the app, with a
-Groq/OpenAI fallback. The reply is spoken locally by Supertonic, Piper or Phonon, or by another configured TTS provider.
+The user's speech is transcribed inside the app, in Rust (`ort`, ONNX Runtime), by Nemotron (the default), Parakeet
+or Whisper, or by Groq/OpenAI if you choose them. The reply is spoken locally by Supertonic (the default), Piper or
+Phonon, or by ElevenLabs, Azure, Google or OpenAI with your key.
 
 **You can cut her off mid-sentence.** A dedicated VAD (Silero, ONNX) listens while she speaks; when it detects
 sustained voice, audio stops with a 5 ms fade, LLM generation is aborted, and what you said during the
@@ -99,7 +100,7 @@ Approval is scoped **per action**: a "yes" to a `user_profile:get` does not auth
 | **Google**            | chat and `gemini-embedding-001`                                                                        |
 | **OpenAI-compatible** | any endpoint                                                                                           |
 
-Local embeddings with `nomic-embed-text`.
+Embeddings run inside the app by default (Granite, ONNX Runtime); Ollama, with `nomic-embed-text`, is optional.
 
 The `mcp.json` read at runtime is `<userData>/Mika/plugins/mika.mcp/mcp.json` — **not** the
 `mcp.json` at the repository root, which is a development-tool config. With **offline mode** on, MCP servers
@@ -110,22 +111,22 @@ do not start: they are external processes with their own network, outside the fu
 </details>
 
 <details>
-<summary><b>🎭 Avatar: Live2D and VRM</b></summary>
+<summary><b>🎭 Avatar: VRM, Live2D and sprites</b></summary>
 
 <br/>
 
-Two rendering backends, chosen by the model file extension. Both implement the same `AvatarEngine`
-contract, and capability differences are declared, not silenced — today only Live2D has an arm rig. See
+Three rendering backends, chosen by the model file extension. All implement the same `AvatarEngine`
+contract, and capability differences are declared, not silenced: the pixel and anime sprites have no body rig. See
 [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
 
 Lip-sync comes from the **real TTS audio** (RMS + formants), not from text phonemes.
 
-The default avatar is Mika's own VRM, the only one shipped inside the installer. Textures embedded in the
+The installer ships Mika's own VRM models (Aurora, the default, Mel and Suave) and her pixel and anime sprites. Textures embedded in the
 `.vrm` are loaded through `<img>`, not `fetch`: on the `file://` origin Chromium refuses `fetch('blob:…')`
 and the model would load without textures.
 
 > [!NOTE]
-> The installer ships only Mika's own VRM. Live2D models are third-party samples under the Live2D Free
+> The installer ships only Mika's own models. Live2D models are third-party samples under the Live2D Free
 > Material License and are **not** distributed — see [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md).
 
 </details>
@@ -133,7 +134,8 @@ and the model would load without textures.
 ## 📸 Screens
 
 Captures from the real app (Tauri binary with the `e2e` feature, a stub LLM and an isolated profile), generated
-by the Playwright suite on Linux. The spoken lines come from the test stub LLM, not from a real model.
+with `pnpm readme:shots` on Linux. The spoken lines come from the test LLM, not from a real model.
+The Coding agents one comes from the pull request that redesigned that screen.
 
 ### 🧍 Avatar, chat and commands
 
@@ -141,10 +143,10 @@ by the Playwright suite on Linux. The spoken lines come from the test stub LLM, 
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/readme/shell/avatar.png" alt="Mika's VRM avatar on the desktop" height="300" /><br/><sub>VRM avatar on the desktop</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/readme/shell/chat.png" alt="Chat open over the avatar with quick actions" height="300" /><br/><sub>Chat with quick actions</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/ouvindo.png" alt="Microphone open with the Listening to you badge" height="300" /><br/><sub>Listening to you (STT)</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/ouvindo.png" alt="Microphone open, with its status next to the avatar" height="300" /><br/><sub>Listening to you (STT)</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/pensando.png" alt="Activity signals: thinking and querying memory" height="300" /><br/><sub>Activity signals and mood</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/readme/shell/pensando.png" alt="Activity signals: thinking and running a tool" height="300" /><br/><sub>Activity signals and mood</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/readme/shell/efeito-matrix.png" alt="Matrix effect active with the effect chip" height="300" /><br/><sub>Screen effects (/matrix)</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/readme/shell/chat-comandos.png" alt="Composer with a /help command suggestion" height="300" /><br/><sub>Slash commands</sub></td>
   </tr>
@@ -164,6 +166,10 @@ by the Playwright suite on Linux. The spoken lines come from the test stub LLM, 
 
 | Feature | Screen |
 | --- | --- |
+| **Emote wheel** — press <kbd>B</kbd> and pick a dance or a gesture for the avatar | <img src="docs/screenshots/readme/shell/roda-de-emotes.png" alt="Emote wheel open over the avatar" height="300" /> |
+| **Coding agents** — run Claude Code, Codex and other agents from Mika, with permission per action | <img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Tools › Coding agents: a finished session with its plan and changed files (Portuguese UI)" width="480" /> |
+| **Routines** — tasks she runs on her own, on a schedule you set | <img src="docs/screenshots/readme/settings/04-ferramentas-rotinas.png" alt="Settings: Tools › Routines" width="480" /> |
+| **Map of your discoveries** — the places she saw you find in each game, without spoilers | <img src="docs/screenshots/readme/features/mapa-de-descobertas.png" alt="Map of places discovered in a game" width="480" /> |
 | **PC control by voice and mouse** — explicit permission, visible cursor, approval per action and an emergency stop | <img src="docs/screenshots/readme/features/controle-do-pc.png" alt="Computer control settings with the safeguards" width="480" /> |
 | **Memory panel** — view, search, edit and delete what she remembers | <img src="docs/screenshots/readme/features/painel-memoria.png" alt="Memory panel with editable learned facts" width="480" /> |
 | **Memory panel in passenger mode** — read-only plus delete | <img src="docs/screenshots/readme/features/painel-memoria-passageiro.png" alt="Memory panel locked in passenger mode" width="480" /> |
@@ -276,6 +282,13 @@ by the Playwright suite on Linux. The spoken lines come from the test stub LLM, 
     <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-permissoes.png" alt="Settings: Tools › Permissions" width="100%" /><br/><sub>Permissions</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-mcp.png" alt="Settings: Tools › MCP" width="100%" /><br/><sub>MCP</sub></td>
   </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-rotinas.png" alt="Settings: Tools › Routines" width="100%" /><br/><sub>Routines</sub></td>
+    <td align="center" width="50%"><img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Tools › Coding agents: a finished session with its plan and changed files (Portuguese UI)" width="100%" /><br/><sub>Coding agents</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/readme/settings/04-ferramentas-integracoes.png" alt="Settings: Tools › Integrations" width="100%" /><br/><sub>Integrations</sub></td>
+  </tr>
 </table>
 
 **Account**
@@ -360,8 +373,9 @@ scripts/checks/                       invariant gates (run by `pnpm gates`)
 
 **Core** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
 `vision`, `voice`, plus supporting contexts such as `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
-`settings`, `skills`, `system`, `themes`, `tools` and `update`. **Features** (`modules/features/`): `character`,
-`code_runner`, `computer_use`, `desktop`, `mood`, `person_catalog`, `privacy`, `scheduler`, `user`. `gamer`
+`settings`, `skills`, `system`, `themes`, `tools` and `update`. **Features** (`modules/features/`): `calculator`,
+`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
+`unit_converter`, `user`. `gamer`
 lives in `modules/gamer/`; renderer features live in `apps/desktop/src/features/`.
 
 > [!IMPORTANT]
@@ -403,6 +417,7 @@ through it) or export `GOOGLE_API_KEY` / `OPENROUTER_API_KEY` / `OLLAMA_BASE_URL
 | `pnpm test:unit`   | Unit and contract tests (Vitest)                                             |
 | `pnpm test`        | E2E (Playwright)                                                             |
 | `pnpm build`       | Production build of prompts and renderer                                     |
+| `pnpm readme:shots` | Retakes every screenshot in the READMEs (after `build:e2e`)                 |
 
 Native installer: `pnpm --filter @mika/desktop tauri:build`. It requires the Rust toolchain and the Tauri
 system dependencies listed above.
