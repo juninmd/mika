@@ -1,4 +1,11 @@
-import { BentoGrid, GlassCard, GlassSection, ProviderChoiceGrid, SectionHeader } from '@mika/sdk-ui/settings'
+import {
+  BentoGrid,
+  GlassCard,
+  GlassSection,
+  ProviderChoiceGrid,
+  SectionHeader,
+  TestResultNote,
+} from '@mika/sdk-ui/settings'
 import { Loader2, Mic } from 'lucide-react'
 import { ProviderBillingCard } from '../../src/components/settings/ProviderBillingCard'
 import { useI18n } from '../../src/hooks/useI18n'
@@ -10,7 +17,7 @@ import { TtsLanguageNotice } from './TtsLanguageNotice'
 import { TtsPreprocessorCard } from './TtsPreprocessorCard'
 import { ProviderSpecificFields } from './TtsProviderSpecificFields'
 import { TtsActiveVoiceCard } from './tts-active-voice-card'
-import { audioMimeFromBase64, providerOptions } from './tts-provider-constants'
+import { providerOptions } from './tts-provider-constants'
 import {
   buildTtsCfg,
   resolveTestActionLabel,
@@ -50,8 +57,7 @@ export function TTSProviderPanel(props: TTSProviderPanelProps) {
           ttsProvider,
         },
       }),
-    runningMessage: t('settings.voiceTts.panel.playing'),
-    audioMimeFromBase64,
+    runningMessage: t('settings.voiceTts.panel.testing'),
   })
 
   const numSave = onSave as (p: string, v: number) => Promise<void>
@@ -64,11 +70,17 @@ export function TTSProviderPanel(props: TTSProviderPanelProps) {
       icon={Mic}
       description={t('settings.voiceTts.panel.description')}
       testAction={{
-        label: resolveTestActionLabel(t, testStatus, isTestAudioPlaying, testResult),
+        label: resolveTestActionLabel(t, testStatus, isTestAudioPlaying),
         onTest: handleTestClick,
       }}
     >
       <BentoGrid cols="auto">
+        {testResult && testStatus !== 'testing' && (
+          <GlassCard span="full">
+            <TestResultNote status={testStatus} message={testResult} />
+          </GlassCard>
+        )}
+
         <TtsLanguageNotice
           t={t}
           locale={locale}
@@ -115,18 +127,6 @@ export function TTSProviderPanel(props: TTSProviderPanelProps) {
         <TtsBehaviorCards t={t} fields={fields} boolSave={boolSave} numSave={numSave} />
 
         <TtsPreprocessorCard t={t} fields={fields} boolSave={boolSave} />
-
-        {testResult && testResult !== t('settings.voiceTts.panel.playing') && (
-          <GlassCard span="full">
-            <div className="flex items-center gap-2">
-              {testStatus === 'ok' ? (
-                <span className="text-xs font-bold text-ok">{t('settings.voiceTts.panel.testSuccess')}</span>
-              ) : (
-                <span className="text-xs font-bold text-danger">{testResult}</span>
-              )}
-            </div>
-          </GlassCard>
-        )}
       </BentoGrid>
     </GlassSection>
   )

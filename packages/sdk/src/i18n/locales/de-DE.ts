@@ -1805,7 +1805,6 @@ export const deDE: TranslationDict = {
   'settings.voiceTts.panel.systemModePrefix': 'Der Modus',
   'settings.voiceTts.panel.systemModeLabel': 'System',
   'settings.voiceTts.panel.systemModeSuffix': 'erzeugt kein Audio: Es ist keine native Stimme mit der App verbunden.',
-  'settings.voiceTts.panel.testSuccess': 'Test erfolgreich abgeschlossen!',
   'settings.voiceStt.tab.label': 'Zuhören (STT)',
   'settings.voiceStt.tab.description':
     'Konfiguriere die Spracherkennung (Speech-to-Text) und die Schwelle der Mikrofonaktivität.',
@@ -2342,6 +2341,9 @@ export const deDE: TranslationDict = {
   'settings.audioDevices.inputLabel': 'Eingang (Mikrofon)',
   'settings.audioDevices.outputLabel': 'Ausgang (Lautsprecher)',
   'settings.audioDevices.testOutputAriaLabel': 'Ausgabeton testen',
+  'settings.audioPreview.failed':
+    'Der Ton konnte auf dieser Ausgabe nicht abgespielt werden. Prüfe das unter Audiogeräte gewählte Gerät.',
+  'settings.audioPreview.noSample': 'Für diese Stimme gibt es keine Hörprobe.',
   'settings.audioDevices.playingTest': 'Spielt ab…',
   'settings.audioDevices.testSound': 'Testton',
   'settings.audioDevices.micTestTitle': 'Mikrofontest',
