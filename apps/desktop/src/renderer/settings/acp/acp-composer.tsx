@@ -6,9 +6,11 @@ import { useI18n } from '../../src/hooks/useI18n'
 import { configState, presetState } from './acp-config-options'
 import { AttachedImages, AttachImageButton, pasteImages } from './acp-prompt-images'
 import { AcpQueuedPrompts } from './acp-queued-prompts'
+import { AcpSlashMenu } from './acp-slash-menu'
 import { ROUND_SEND, ROUND_STOP } from './acp-styles'
 import { isWorkingStatus } from './acp-view'
 import type { AcpScreen } from './use-acp-screen'
+import { useAcpSlashMenu } from './use-acp-slash-menu'
 
 // WebKit reports `isComposing: false` on the Enter that confirms an IME candidate; 229 still marks it.
 const IME_KEY_CODE = 229
@@ -118,6 +120,8 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
   const fieldId = useId()
   const hint = useHint(screen)
   const { draft, setDraft } = screen
+  const menu = useAcpSlashMenu(screen.activeSession?.id, draft, setDraft)
+  const listId = `${fieldId}-commands`
   if (screen.isClosedActive) return <ClosedNotice screen={screen} />
   const ready = screen.activeSession ? screen.canPromptActive || screen.canQueue : Boolean(screen.cwd.trim())
   const canSend = ready && !screen.busy && Boolean(draft.trim())
@@ -129,7 +133,8 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
       }}
     >
       <AcpQueuedPrompts screen={screen} />
-      <div className="rounded-2xl border border-border-strong bg-bg-surface shadow-soft transition focus-within:border-accent-rim">
+      <div className="relative rounded-2xl border border-border-strong bg-bg-surface shadow-soft transition focus-within:border-accent-rim">
+        <AcpSlashMenu menu={menu} listId={listId} />
         <label htmlFor={fieldId} className="sr-only">
           {t('settings.acp.composer.label')}
         </label>
@@ -139,8 +144,15 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
           rows={2}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={submitOnEnter}
           onPaste={(event) => screen.canAttachImages && pasteImages(event, screen.addImages)}
+          onKeyDown={(event) => {
+            if (!menu.handleKey(event)) submitOnEnter(event)
+          }}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={menu.isOpen}
+          aria-controls={listId}
+          aria-activedescendant={menu.isOpen ? `${listId}-${menu.index}` : undefined}
           aria-describedby={`${fieldId}-hint`}
           placeholder={t('settings.acp.composer.placeholder')}
           className="block max-h-60 min-h-[4.25rem] w-full resize-none bg-transparent px-4 pb-1 pt-3 text-sm leading-relaxed text-text-main outline-none [field-sizing:content] placeholder:text-text-subtle"
@@ -154,6 +166,7 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
       </div>
       <p id={`${fieldId}-hint`} className="mt-1.5 px-2 text-center text-caption text-text-subtle">
         {hint}
+        {menu.available && ` · ${t('settings.acp.composer.commandsHint')}`}
       </p>
     </form>
   )

@@ -12,7 +12,7 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 
 use crate::config::store::ConfigStore;
-use crate::modules::settings::plugin_test::{registry, TestConnection};
+use crate::modules::settings::plugin_test::{registry, switched_off, TestConnection};
 
 struct McpTestConnection {
     config: Arc<ConfigStore>,
@@ -27,7 +27,7 @@ impl TestConnection for McpTestConnection {
 
         let servers = super::connections().lock().unwrap_or_else(|e| e.into_inner());
         if servers.is_empty() {
-            return json!({ "ok": false, "message": "Nenhum servidor MCP conectado. Adicione ou ligue um servidor nesta aba." });
+            return switched_off("Nenhum servidor MCP conectado. Adicione ou ligue um servidor nesta aba.");
         }
         let tools: usize = servers.iter().map(|s| s.tools.len()).sum();
         json!({ "ok": true, "message": format!("{} servidor(es) conectado(s), {} ferramenta(s).", servers.len(), tools) })
@@ -91,6 +91,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(result["ok"], json!(false));
+        assert_eq!(result["off"], json!(true));
         assert_eq!(result["message"], json!("Nenhum servidor MCP conectado. Adicione ou ligue um servidor nesta aba."));
     }
 

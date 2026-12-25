@@ -353,6 +353,45 @@ describe('Coding Agents (ACP) screen', () => {
     expect(runtime.createAcpSession).not.toHaveBeenCalled()
   })
 
+  it('completes a command the agent announced, then sends it with its arguments', async () => {
+    const announce = (...availableCommands: object[]) => ({
+      kind: 'available_commands_update',
+      update: { sessionUpdate: 'available_commands_update', availableCommands },
+      sessionId: 's1',
+      timestamp: 1,
+    })
+    const compact = { name: 'compact', description: 'Summarize the conversation' }
+    const review = { name: 'review', description: 'Review a pull request', input: { hint: '[pr]' } }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    // Announced once per session, so a reopened window only has it in the history.
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [announce(compact)], lastSeq: 1 })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const box = screen.getByLabelText('Prompt')
+    fireEvent.change(box, { target: { value: '/' } })
+    expect(await screen.findAllByRole('option')).toHaveLength(1)
+
+    act(() => useAcpStore.getState().applySessionUpdate(announce(compact, review)))
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect((box as HTMLTextAreaElement).value).toBe('/review ')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+
+    fireEvent.change(box, { target: { value: '/review 12' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/review 12' }))
+
+    act(() =>
+      useAcpStore.getState().applySessionUpdate({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }),
+    )
+    // Nothing left to complete: Enter goes straight to the agent.
+    fireEvent.change(box, { target: { value: '/compact' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
+  })
+
   it('offers no prompt, resume or close for a task delegated by Mika', async () => {
     render(<AcpPanel />)
     await screen.findByLabelText('Working folder (cwd)')
