@@ -67,7 +67,7 @@ mod listen_actions;
 mod listening_state;
 mod music_gate;
 mod pcm_wav;
-mod silence_command;
+pub(crate) mod silence_command;
 pub(crate) mod smart_turn;
 mod speak_guard;
 mod speak_tool;

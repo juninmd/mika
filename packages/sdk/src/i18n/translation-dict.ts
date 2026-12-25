@@ -2069,6 +2069,9 @@ export type TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': string
   'settings.gamerCompanion.panel.loopOnline': string
   'settings.gamerCompanion.panel.loopPaused': string
+  'settings.gamerCompanion.truco.voiceHint': string
+  'settings.gamerCompanion.truco.voiceAccept': string
+  'settings.gamerCompanion.truco.voiceFold': string
   'settings.gamerCompanion.truco.strengthTitle': string
   'settings.gamerCompanion.truco.scoreYouLabel': string
   'settings.gamerCompanion.truco.scoreMikaLabel': string
