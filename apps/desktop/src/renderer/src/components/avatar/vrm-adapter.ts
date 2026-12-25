@@ -17,6 +17,7 @@ import type { ArmPose } from './vrm-body-rig'
 import type { VrmLifeSnapshot } from './vrm-debug-bridge'
 import { applyFabricDetail } from './vrm-fabric'
 import { frameDelta } from './vrm-frame-policy'
+import { CameraHeadroom } from './vrm-headroom'
 import { IDLE_STATES, type IdleState } from './vrm-idle-states'
 import { VrmKatana } from './vrm-katana'
 import { bodyActionForExpression, expressionPreset, ORIGINAL_LOOK, type VrmLook } from './vrm-look'
@@ -72,6 +73,7 @@ export class VrmAvatar implements AvatarEngine {
   private readonly body: VrmBodyDriver
   private readonly props: VrmActionProps
   private readonly katana: VrmKatana
+  private readonly headroom = new CameraHeadroom()
   private readonly blink = new BlinkDriver()
   private readonly blush = new VrmBlush()
   private readonly mouth = new VisemeSmoother()
@@ -115,7 +117,7 @@ export class VrmAvatar implements AvatarEngine {
     this.resize(width, height)
     addDefaultLights(this.scene)
     this.body = new VrmBodyDriver(this.scene)
-    this.props = new VrmActionProps(this.scene, this.camera)
+    this.props = new VrmActionProps(this.scene, this.camera, canvas)
     // The blade's petals open the same full-screen /sakura storm the chat command does.
     this.katana = new VrmKatana(this.scene, () =>
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
@@ -141,6 +143,7 @@ export class VrmAvatar implements AvatarEngine {
   }
 
   private fit(): void {
+    this.headroom.reset()
     const frame = this.headOnly ? this.modelFrame() : null
     if (frame) {
       // Crown = live head bone + the head height measured at rest: the bounds alone would frame
@@ -296,6 +299,7 @@ export class VrmAvatar implements AvatarEngine {
   /** Reduced motion: moves still play, but effects (the senbonzakura petal storm) shrink to a hint. */
   setReducedMotion(reduced: boolean): void {
     this.katana.setReducedMotion(reduced)
+    this.props.setReducedMotion(reduced)
   }
 
   /** 0..1 (`windStrengthFromConfig`): wind in the hair, skirt and ribbons, and on the petals. */
@@ -342,6 +346,7 @@ export class VrmAvatar implements AvatarEngine {
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
+    else this.headroom.apply(this.camera, this.props.headroom, dt)
     this.props.update(dt, this.action.name, this.action.progress)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)

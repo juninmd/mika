@@ -2614,6 +2614,9 @@ export type TranslationDict = {
   'shell.emotes.title': string
   'shell.emotes.page.dances': string
   'shell.emotes.page.gestures': string
+  'shell.emotes.page.throws': string
+  'shell.emotes.page.party': string
+  'shell.emotes.page.magic': string
   'shell.emotes.prevPage': string
   'shell.emotes.nextPage': string
   'shell.emotes.hint': string
@@ -2633,6 +2636,30 @@ export type TranslationDict = {
   'shell.emotes.facepalm': string
   'shell.emotes.tomato': string
   'shell.emotes.senbonzakura': string
+  'shell.emotes.snowball': string
+  'shell.emotes.pie': string
+  'shell.emotes.waterBalloon': string
+  'shell.emotes.paint': string
+  'shell.emotes.punch': string
+  'shell.emotes.energy': string
+  'shell.emotes.fireball': string
+  'shell.emotes.cards': string
+  'shell.emotes.confetti': string
+  'shell.emotes.kiss': string
+  'shell.emotes.bubbles': string
+  'shell.emotes.sparkler': string
+  'shell.emotes.gift': string
+  'shell.emotes.balloons': string
+  'shell.emotes.toast': string
+  'shell.emotes.rose': string
+  'shell.emotes.wand': string
+  'shell.emotes.lightning': string
+  'shell.emotes.crystal': string
+  'shell.emotes.juggle': string
+  'shell.emotes.coin': string
+  'shell.emotes.levelUp': string
+  'shell.emotes.sing': string
+  'shell.emotes.umbrella': string
   'shell.plugin.unknownError': string
   'shell.plugin.crashed': string
   'shell.plugin.showDetails': string

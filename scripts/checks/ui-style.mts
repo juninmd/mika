@@ -28,9 +28,9 @@ const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
     reason: 'material do modelo 3D (three.js)',
   },
   'apps/desktop/src/renderer/src/components/avatar/vrm-blush.ts': { count: 3, reason: 'tinta de pele do modelo 3D' },
-  'apps/desktop/src/renderer/src/components/avatar/vrm-props.ts': {
-    count: 15,
-    reason: 'material dos props 3D (garrafa, tomate)',
+  'apps/desktop/src/renderer/src/lib/fx-palette.ts': {
+    count: 38,
+    reason: 'cores físicas dos objetos e respingos das animações (tomate, neve, fogo); não seguem o tema',
   },
   'apps/desktop/src/renderer/src/components/avatar/vrm-postfx.ts': {
     count: 2,

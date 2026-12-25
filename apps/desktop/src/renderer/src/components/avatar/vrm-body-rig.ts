@@ -3,6 +3,8 @@ import { VRM_BODY_ACTIONS, type VrmBodyAction } from '@mika/sdk/contracts'
 
 export { VRM_BODY_ACTIONS, type VrmBodyAction }
 
+import { type EmoteMove, trackPerformance } from './emotes/emote-track'
+import { EMOTES } from './emotes/emotes'
 import { NEW_PERFORMANCES, type Performance } from './vrm-body-moves'
 import { POSES } from './vrm-body-poses'
 import { DANCE_MOVES } from './vrm-dance-moves'
@@ -96,6 +98,10 @@ export const ARM_REST: ArmPose = {
   hipsY: 0,
 }
 
+type EmoteName = keyof typeof EMOTES
+const fromEmotes = <T>(read: (emote: EmoteMove) => T) =>
+  Object.fromEntries(Object.entries(EMOTES).map(([name, emote]) => [name, read(emote)])) as Record<EmoteName, T>
+
 export const BODY_ACTION_SECONDS: Readonly<Record<VrmBodyAction, number>> = {
   wave: 3.2,
   shrug: 2.6,
@@ -147,6 +153,7 @@ export const BODY_ACTION_SECONDS: Readonly<Record<VrmBodyAction, number>> = {
   robot: 5.6,
   disco: 5,
   'air-guitar': 4.8,
+  ...fromEmotes((emote) => emote.seconds),
 }
 
 export function isVrmBodyAction(name: string): name is VrmBodyAction {
@@ -233,6 +240,7 @@ function addSenbonzakuraCommand(pose: ArmPose, progress: number, amount: number)
 const PERFORMANCES: Partial<Record<VrmBodyAction, Performance>> = {
   ...NEW_PERFORMANCES,
   ...DANCE_MOVES,
+  ...fromEmotes((emote) => trackPerformance(emote, ARM_REST)),
   drink: addDrinkSips,
   'throw-tomato': addTomatoThrow,
   senbonzakura: addSenbonzakuraCommand,
