@@ -116,8 +116,8 @@ fn endpoint_and_key(transient: &Value, store: &ConfigStore, url_path: &str, key_
     (cfg_str(transient, store, url_path), cfg_str(&Value::Null, store, key_path).unwrap_or_default())
 }
 
-fn advised(store: &ConfigStore, error: &str, provider: &str) -> String {
-    crate::modules::chat::turn_error::with_advice(error, provider, &crate::config::locale::app_locale(store))
+fn advised(store: &ConfigStore, error: &str, provider: &str, screen: &str) -> String {
+    crate::modules::chat::turn_error::with_advice(error, provider, screen, &crate::config::locale::app_locale(store))
 }
 
 // === llm ==========================================================================================
@@ -151,7 +151,7 @@ async fn test_llm_connection(store: &ConfigStore, prompt: Option<&str>, transien
             }
             named_ok(normalized)
         }
-        Err(err) => named_fail(mask_secret(format!("Falha ao validar LLM: {}", advised(store, &err.to_string(), &provider)), store)),
+        Err(err) => named_fail(mask_secret(format!("Falha ao validar LLM: {}", advised(store, &err.to_string(), &provider, "settings.llm.tab.label")), store)),
     }
 }
 
@@ -213,7 +213,7 @@ async fn test_embedding_connection(store: &ConfigStore, prompt: Option<&str>, tr
 
     match crate::modules::memory::episodic::test_embedding(&provider, &base_url, &api_key, &model, content).await {
         Ok(vector) => named_ok(format!("Embedding gerado com {} dimensões.", vector.len())),
-        Err(err) => named_fail(mask_secret(format!("Falha ao validar embeddings: {}", advised(store, &err, &provider)), store)),
+        Err(err) => named_fail(mask_secret(format!("Falha ao validar embeddings: {}", advised(store, &err, &provider, "settings.embeddings.tab.label")), store)),
     }
 }
 

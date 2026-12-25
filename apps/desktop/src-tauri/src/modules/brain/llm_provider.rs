@@ -61,9 +61,10 @@ pub type ChatModel = DynModel<Completion>;
 const GOOGLE_CHAT_ENDPOINT: &str = endpoints::GOOGLE_AI_ORIGIN;
 const OPENROUTER_CHAT_ENDPOINT: &str = endpoints::OPENROUTER_ORIGIN;
 
-/// O `reqwest::Client` do app como transporte do `rig-core`. Clonar é barato (o pool é compartilhado).
-fn transport() -> rig_reqwest::ReqwestClient {
-    rig_reqwest::ReqwestClient::from(crate::modules::llm::http_client().clone())
+/// O `reqwest::Client` do app para `provider`, como transporte do `rig-core`. Clonar é barato (o pool
+/// é compartilhado).
+fn transport(provider: &str) -> rig_reqwest::ReqwestClient {
+    rig_reqwest::ReqwestClient::from(crate::modules::llm::chat_http_client(provider).clone())
 }
 
 /// **Teste-only, dupla trava — nunca uma chave de `ConfigStore`.** Google e OpenRouter têm URL FIXA
@@ -96,7 +97,7 @@ fn e2e_cloud_base_with(mika_e2e: Option<&str>, base: Option<&str>) -> Option<Str
 /// `keep_alive` e `options.num_ctx`, que `turn::build_ollama_additional_params` envia. Sem chave
 /// configurada o cabeçalho `Authorization` simplesmente não vai.
 pub fn build_ollama_model(base_url: &str, api_key: &str, model: &str) -> ChatModel {
-    OllamaConfig::new().with_base_url(base_url).with_api_key(api_key).connect(transport()).native_completion(model).erase()
+    OllamaConfig::new().with_base_url(base_url).with_api_key(api_key).connect(transport("ollama")).native_completion(model).erase()
 }
 
 /// Espelha `isLLMProviderId`/`DEFAULT_LLM_PROVIDER_ID` (`llm-catalog-data.ts`) — mesmo fallback de
@@ -177,7 +178,7 @@ pub(crate) fn vision_model(config: OpenAIConfig, provider: &str, model: &str) ->
         Some(facts) => wire.with_facts(facts),
         None => wire,
     };
-    rig_core::Model::new(wire, transport()).erase()
+    rig_core::Model::new(wire, transport(provider)).erase()
 }
 
 /// Credencial, chokepoint e endereço dos provedores que falam Chat Completions.
@@ -221,9 +222,9 @@ pub fn build_remote_model(store: &ConfigStore, provider: &str, config: &RemoteLl
             if let Some(base) = e2e_cloud_base() {
                 provider = provider.with_base_url(base);
             }
-            Ok(provider.connect(transport()).completion(config.model.as_str()).erase())
+            Ok(provider.connect(transport("google")).completion(config.model.as_str()).erase())
         }
-        id => Ok(openai_wire_config(store, id, config)?.connect(transport()).chat(config.model.as_str()).erase()),
+        id => Ok(openai_wire_config(store, id, config)?.connect(transport(id)).chat(config.model.as_str()).erase()),
     }
 }
 

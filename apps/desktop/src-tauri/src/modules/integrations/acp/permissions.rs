@@ -3,7 +3,7 @@
 //! opções EXATAS recebidas; o usuário responde pelo comando `acp_permission_response`, e o
 //! resultado volta ao harness no formato ACP (`selected`/`cancelled`).
 //!
-//! Timeout longo (10 min, não os 30 s do gate de tools), cancelamento acordado pelo `CancelFlag`
+//! Timeout longo (10 min, não o prazo curto do gate de tools), cancelamento acordado pelo `CancelFlag`
 //! da sessão e fail-closed quando não há ninguém escutando o barramento.
 
 use std::collections::{HashMap, HashSet};
@@ -18,7 +18,7 @@ use super::cancel::CancelFlag;
 use super::emit::{now_ms, EventSink};
 
 /// Tempo máximo que um pedido de permissão espera a resposta da UI. Maior que o gate de tools
-/// (30 s) porque no meio de uma tarefa o usuário pode estar longe da tela.
+/// porque no meio de uma tarefa o usuário pode estar longe da tela.
 pub const PERMISSION_TIMEOUT: Duration = Duration::from_secs(600);
 
 #[derive(Debug, Clone)]

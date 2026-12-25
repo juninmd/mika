@@ -133,6 +133,26 @@ function openEdges(points: THREE.Vector3[], indices: number[]): Edge[] {
   return [...edges.values()].filter(({ count }) => count === 1).map(({ edge }) => edge)
 }
 
+/** The primitives of a garment as a single mesh: a stripe of another colour is not a tear. */
+function joined(pieces: Piece[]): [THREE.Vector3[], number[]] {
+  const first = pieces.map((_, k) => pieces.slice(0, k).reduce((sum, piece) => sum + piece.positions.length / 3, 0))
+  return [pieces.flatMap(restPoints), pieces.flatMap((piece, k) => piece.indices.map((i) => i + first[k]))]
+}
+
+/** Directions, in half degrees around the spine, where a level look outwards meets no cloth. */
+function slitsAround(pieces: Piece[], heights: number[], [from, to]: [number, number]): string[] {
+  const cloth = pieces.flatMap((piece) => trianglesOf(restPoints(piece), piece.indices))
+  const hit = new THREE.Vector3()
+  return heights.flatMap((y) => {
+    const level = cloth.filter(({ a, b, c }) => Math.min(a.y, b.y, c.y) <= y && Math.max(a.y, b.y, c.y) >= y)
+    return Array.from({ length: (to - from) * 2 }, (_, i) => from + i / 2).flatMap((degrees) => {
+      const angle = THREE.MathUtils.degToRad(degrees)
+      const look = new THREE.Ray(new THREE.Vector3(0, y, 0), new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)))
+      return level.some(({ a, b, c }) => look.intersectTriangle(a, b, c, false, hit)) ? [] : [`${y} m, ${degrees}°`]
+    })
+  })
+}
+
 function gapBetween(pieces: Piece[], surface: Piece[]): number {
   const triangles = surface.flatMap((piece) => trianglesOf(restPoints(piece), piece.indices))
   const nearest = new THREE.Vector3()
@@ -157,13 +177,24 @@ describe('clothes follow the body', () => {
     }
   })
 
-  // Two overlapping tubes and an open slit drew a dark line around the ankle, seen from close by.
-  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the sock is one piece of cloth from the shoe to the calf', (file) => {
-    const socks = openModel(file).pieces(/^Renewal_-?1_KnitSock$/)
-    const torn = socks
-      .flatMap((sock) => openEdges(restPoints(sock), sock.indices))
-      .filter((edge) => edge.every(({ y }) => y > 0.1 && y < 0.195))
-    expect(torn).toEqual([])
+  // Overlapping tubes and open slits drew dark lines around the ankle and down the shin, and the hem was torn.
+  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the sock is one piece of cloth from the shoe to the hem', (file) => {
+    const model = openModel(file)
+    for (const side of ['1', '-1']) {
+      const sock = model.pieces(new RegExp(`^Renewal_${side}_KnitSock$`))
+      const edges = openEdges(...joined(sock))
+      const hem = Math.max(...sock.flatMap((piece) => piece.indices.map((i) => piece.positions[i * 3 + 1])))
+      expect(edges.filter((edge) => edge.every(({ y }) => y > 0.1 && y < hem - 0.002))).toEqual([])
+    }
+  })
+
+  // Cut and never sewn, the shirt and the jacket had slits that the ink contour filled with black lines.
+  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the shirt and the back of the jacket have no slits', (file) => {
+    const model = openModel(file)
+    const shirt = model.pieces(/^Renewal_FittedShirt$/)
+    expect(slitsAround(shirt, [1.06, 1.11], [0, 360])).toEqual([])
+    expect(slitsAround(shirt, [1.18, 1.2], [60, 120])).toEqual([])
+    expect(slitsAround(model.pieces(/^Renewal_CroppedJacket$/), [1.18, 1.21, 1.25], [230, 310])).toEqual([])
   })
 
   // Standing on one leg, the hem dropped a centimetre from one pleat to the next at the front.

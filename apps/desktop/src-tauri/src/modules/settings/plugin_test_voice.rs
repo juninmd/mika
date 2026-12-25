@@ -13,7 +13,7 @@ use crate::modules::voice::tts::dispatch as tts_dispatch;
 use crate::modules::voice::tts::state::TtsState;
 
 const DEFAULT_WHISPER_MODEL: &str = "onnx-community/whisper-base";
-const TTS_TEST_PHRASE: &str = "Oi! Esta é a minha voz, gerada para você ouvir.";
+const TTS_TEST_PHRASE_KEY: &str = "speech.voiceTest";
 const STT_SAMPLE_RATE: u32 = 16_000;
 
 /// One second of a quiet 220 Hz tone. Its only job is to make the engine load the weights and run:
@@ -103,7 +103,8 @@ pub(super) async fn test_tts_connection(store: &ConfigStore, cache_dir: &Path, c
 
     let guard = abort_registry::global().register_active();
     let cancel = guard.handle();
-    let result = tts_dispatch::generate_with_provider(&state, TTS_TEST_PHRASE, cache_dir, store, &cancel).await;
+    let phrase = super::t(TTS_TEST_PHRASE_KEY, &crate::config::locale::app_locale(store));
+    let result = tts_dispatch::generate_with_provider(&state, &phrase, cache_dir, store, &cancel).await;
     drop(guard);
 
     match result {

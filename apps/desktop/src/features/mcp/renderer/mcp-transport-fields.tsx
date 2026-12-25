@@ -31,7 +31,7 @@ export function TransportFields(props: FieldsProps) {
   )
 }
 
-function RemoteFields({ form, errors, update, t }: FieldsProps) {
+function RemoteFields({ form, errors, update, template, t }: FieldsProps) {
   return (
     <>
       <AuroraField
@@ -43,7 +43,14 @@ function RemoteFields({ form, errors, update, t }: FieldsProps) {
         warning={errorText(t, errors.url)}
         invalid={Boolean(errors.url)}
       />
-      <EnvEditor kind="headers" rows={form.headers} onChange={(headers) => update({ headers })} errors={errors} t={t} />
+      <EnvEditor
+        kind="headers"
+        rows={form.headers}
+        onChange={(headers) => update({ headers })}
+        errors={errors}
+        keyUrl={template?.need === 'apiKey' ? template.docsUrl : undefined}
+        t={t}
+      />
     </>
   )
 }

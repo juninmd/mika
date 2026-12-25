@@ -52,6 +52,7 @@
 use crate::config::schemas::llm_defaults;
 use futures::StreamExt;
 use rig_core::completion::{CompletionRequest, Message, ToolDefinition, Usage};
+use rig_core::error::ProviderError;
 use rig_core::message::{AssistantContent, ToolChoice, ToolName};
 use rig_core::streaming::{Item, StreamEvent};
 use serde_json::{json, Value};
@@ -458,6 +459,18 @@ pub struct TurnResult {
     pub failover_paid: bool,
 }
 
+/// A provider failure with its causes. `reqwest` prints only "error sending request for url", the
+/// same text for a closed port and for a server that took the request and never answered, and rig does
+/// not expose the transport error as a `source`.
+pub(crate) fn provider_error_text(error: &ProviderError) -> String {
+    let text = error.to_string();
+    let ProviderError::Http(transport) = error else { return text };
+    let transport: &dyn std::error::Error = transport.as_ref();
+    std::iter::successors(transport.source(), |cause| cause.source()).map(ToString::to_string).fold(text, |text, cause| {
+        if text.contains(&cause) { text } else { format!("{text}: {cause}") }
+    })
+}
+
 #[derive(Debug)]
 pub enum TurnError {
     /// `TurnAbortHandle::abort` foi chamado durante a geração ou entre execuções de tool.
@@ -668,7 +681,7 @@ async fn run_turn_once(
                 // para `run_turn_llm` tentar de novo inteiro contra outro provedor. `any_tool_ran`,
                 // não `steps.is_empty()` (revisão: o nudge de `action_claim` empilha um `TurnStep`
                 // de contabilidade sem NENHUMA tool ter rodado — ver o comentário na declaração).
-                return Err(if !any_tool_ran { TurnError::ProviderBeforeSideEffects(err.to_string()) } else { TurnError::Provider(err.to_string()) });
+                return Err(if !any_tool_ran { TurnError::ProviderBeforeSideEffects(provider_error_text(&err)) } else { TurnError::Provider(provider_error_text(&err)) });
             }
         };
 
@@ -731,7 +744,7 @@ async fn run_turn_once(
                 Err(err) => {
                     observer.emit(TurnEvent::ThinkingStop);
                     let no_side_effects_yet = !any_tool_ran && step_text.is_empty() && step_tool_calls.is_empty();
-                    return Err(if no_side_effects_yet { TurnError::ProviderBeforeSideEffects(err.to_string()) } else { TurnError::Provider(err.to_string()) });
+                    return Err(if no_side_effects_yet { TurnError::ProviderBeforeSideEffects(provider_error_text(&err)) } else { TurnError::Provider(provider_error_text(&err)) });
                 }
             }
         }
