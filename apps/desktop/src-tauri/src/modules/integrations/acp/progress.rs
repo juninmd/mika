@@ -16,7 +16,8 @@ const MAX_STEP_CHARS: usize = 160;
 pub struct TaskProgress {
     step: Option<String>,
     plan: Option<(usize, usize)>,
-    awaiting_permission: Option<String>,
+    /// O agente pode pedir mais de uma permissão ao mesmo tempo.
+    awaiting_permission: Vec<String>,
 }
 
 fn clip(text: &str) -> String {
@@ -38,9 +39,15 @@ impl TaskProgress {
         }
     }
 
+    fn answered(&mut self, title: &str) {
+        if let Some(at) = self.awaiting_permission.iter().position(|waiting| waiting == title) {
+            self.awaiting_permission.remove(at);
+        }
+    }
+
     /// Texto do agente: quem mostra ao modelo rotula como conteúdo não confiável.
     pub fn describe(&self) -> String {
-        let permission = self.awaiting_permission.as_ref().map(|title| format!("stopped, waiting for the user's permission on screen for: {title}"));
+        let permission = (!self.awaiting_permission.is_empty()).then(|| format!("stopped, waiting for the user's permission on screen for: {}", self.awaiting_permission.join(", ")));
         let plan = self.plan.filter(|(_, total)| *total > 0).map(|(done, total)| format!("plan: {done} of {total} steps done"));
         let step = self.step.as_ref().map(|step| format!("latest step: {step}"));
         let parts: Vec<String> = [permission, plan, step].into_iter().flatten().collect();
@@ -66,9 +73,23 @@ pub struct TrackedPermission {
 impl PermissionHandler for TrackedPermission {
     async fn request_permission(&self, context: &PermissionContext, params: &Value) -> Value {
         let title = permission_title(params);
-        self.tasks.update_progress(&context.session_id, |progress| progress.awaiting_permission = Some(title));
+        self.tasks.update_progress(&context.session_id, |progress| progress.awaiting_permission.push(title.clone()));
         let reply = self.inner.request_permission(context, params).await;
-        self.tasks.update_progress(&context.session_id, |progress| progress.awaiting_permission = None);
+        self.tasks.update_progress(&context.session_id, |progress| progress.answered(&title));
         reply
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn answering_one_of_two_requests_still_leaves_the_task_waiting() {
+        let mut progress = TaskProgress { awaiting_permission: vec!["git push".into(), "rm build".into()], ..Default::default() };
+        progress.answered("git push");
+        assert!(progress.describe().contains("permission on screen for: rm build"));
+        progress.answered("rm build");
+        assert!(!progress.describe().contains("permission"));
     }
 }
