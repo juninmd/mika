@@ -693,6 +693,9 @@ export const koKR: TranslationDict = {
   'settings.character.field.musicSway.label': '음악에 맞춰 춤추기',
   'settings.character.field.musicSway.description':
     '듣기가 켜져 있을 때 마이크로 음악이 들리면 박자에 맞춰 머리와 몸을 흔들어요. 동작 줄이기 설정에서는 저절로 꺼져요.',
+  'settings.character.field.codingDesk.label': '책상에서 코딩하기',
+  'settings.character.field.codingDesk.description':
+    '에이전트가 일하는 동안 앉아서 노트북으로 타이핑하고, 권한을 요청하면 당신을 바라봅니다. 끄면 서 있습니다.',
   'settings.character.field.windStrength.label': '바람 세기',
   'settings.character.field.windStrength.description': '가벼운 미풍부터 폭풍우 치는 날까지.',
   'settings.character.field.formalityLevel.description': 'Mika가 소통할 때 얼마나 격식을 차리는지 정해요.',
@@ -3153,6 +3156,8 @@ export const koKR: TranslationDict = {
   'settings.skin.wind.storm': '폭풍',
   'settings.skin.music.title': '음악',
   'settings.skin.music.description': '마이크로 들리는 음악의 리듬을 따라가요.',
+  'settings.skin.desk.title': '코딩 책상',
+  'settings.skin.desk.description': '코드 에이전트가 일하는 동안 그녀가 하는 일입니다.',
   'settings.skin.modelStation.description': '모델을 클릭하면 Mika의 아바타가 바뀌어요. 3D(VRM) 또는 2D(Live2D)예요.',
   'settings.skin.modelStation.swapError': '모델을 바꾸지 못했어요',
   'settings.skin.modelStation.thirdPartyBadge': '서드파티',
@@ -4254,6 +4259,7 @@ export const koKR: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika가 맡긴 작업입니다. 여기서 진행 상황을 보고, 이어서 하려면 Mika에게 말하세요.',
   'settings.acp.composer.needFolder': '시작하려면 프로젝트 폴더를 선택하세요.',
+  'settings.acp.create.pickFolder': '폴더 선택',
   'settings.acp.create.headline': '무엇을 작업할까요?',
   'settings.acp.create.probe': '에이전트를 테스트하고 모델 보기',
   'settings.acp.family.edit': '편집',

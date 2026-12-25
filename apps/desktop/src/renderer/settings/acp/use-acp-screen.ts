@@ -19,6 +19,7 @@ import { useAcpHistory } from './use-acp-history'
 import { useAcpPrompt } from './use-acp-prompt'
 import { useAcpQueue } from './use-acp-queue'
 import { useAgentProbe } from './use-agent-probe'
+import { useFolderPicker } from './use-folder-picker'
 import { usePromptImages } from './use-prompt-images'
 
 const MAX_FOLDERS = 6
@@ -50,6 +51,7 @@ export function useAcpScreen() {
   const folders = [...new Set(known.filter(Boolean))].slice(0, MAX_FOLDERS)
   const cwd = typedCwd ?? folders[0] ?? ''
   const { probe, probeAgent, resetProbe } = useAgentProbe(agentId, cwd, preset)
+  const folderPicker = useFolderPicker(cwd, setCwd, setError)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
   const loadHistory = useAcpHistory(activeSession)
 
@@ -261,6 +263,7 @@ export function useAcpScreen() {
     folders,
     cwd,
     setCwd,
+    folderPicker,
     agentId,
     chooseAgent,
     model,
