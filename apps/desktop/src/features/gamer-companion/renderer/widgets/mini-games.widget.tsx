@@ -1,3 +1,4 @@
+import type { AvatarTableTool } from '@mika/sdk/contracts'
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { toDisplayError, usePluginContext } from '@mika/sdk-ui'
 import { CircleDot, Crown, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
@@ -6,13 +7,14 @@ import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { unwrapRpcData } from '../../../../renderer/src/lib/plugin-rpc'
 import { CheckersBoard } from './CheckersBoard'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
-import { readIframeMessage } from './mini-game-iframe'
+import { type IframeMessage, readIframeMessage } from './mini-game-iframe'
 import type { MiniGameId } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
 import { readRootThemeVar, withGameTheme } from './mini-game-theme'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
+import { useTableTool } from './use-table-tool'
 
 type MiniGamePayload =
   | { kind?: 'html'; html: string; message: string }
@@ -42,28 +44,40 @@ const GAMES: ReadonlyArray<{ id: MiniGameId; labelKey: keyof TranslationDict; ic
   { id: 'checkers', labelKey: 'settings.gamerCompanion.widget.miniGames.game.checkers', icon: Crown },
 ]
 
+/** What stays in her hand while the game is open. */
+const GAME_TOOLS: Partial<Record<MiniGameId, AvatarTableTool>> = { tictactoe: 'pen', pong: 'racket' }
+
 /** Jokenpo, tic-tac-toe and pong run in a sandboxed iframe and post what happens in the match. */
 function IframeGame({ game, html, rpc }: { game: MiniGameId; html: string; rpc: GameRpc }) {
   const { t } = useI18n()
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const themedHtml = useMemo(() => withGameTheme(html, readRootThemeVar), [html])
   const { status, line, react } = useMiniGameLines(rpc, game, '', t('settings.gamerCompanion.truco.tauntsUnavailable'))
+  const tool = GAME_TOOLS[game] ?? null
+  const playTool = useTableTool(rpc, tool)
+
+  const tell = useCallback(
+    ({ result, beat, score }: IframeMessage) => {
+      const spoken = beat ? react({ beat, score }) : false
+      if (!result) return
+      void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
+        notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
+      )
+    },
+    [game, rpc, t, react],
+  )
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return
       const message = readIframeMessage(event.data)
       if (message?.game !== game) return
-      const { result, beat, score } = message
-      const spoken = beat ? react({ beat, score }) : false
-      if (!result) return
-      void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
-        notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
-      )
+      if (message.moved && tool) playTool(tool)
+      tell(message)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [game, rpc, t, react])
+  }, [game, tool, playTool, tell])
 
   return (
     <>

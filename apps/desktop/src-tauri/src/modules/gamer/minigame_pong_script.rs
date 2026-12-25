@@ -124,6 +124,7 @@ pub const PONG_SCRIPT: &str = r##"
       ball.x = direction === 1 ? paddle.x + paddle.w + ball.r : paddle.x - ball.r;
       ball.color = paddle.color;
       rally++;
+      if (paddle === mika) window.parent.postMessage({ game: 'pong', moved: true }, '*');
       if (rally === LONG_RALLY) tell('longRally');
       spark(ball.x, ball.y, paddle.color, 14);
     }

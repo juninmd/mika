@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { trucoBeat, trucoResult } from '../truco-beats'
+import { mikaPlayedCard, trucoBeat, trucoResult } from '../truco-beats'
 import { computeCardPower, type Rank, type Suit, type TrucoCard } from '../truco-deck'
 import {
   callTruco,
@@ -27,6 +27,17 @@ function table(overrides: Partial<TrucoGameState> = {}): TrucoGameState {
 }
 
 const STRONG = [card('Q', 'paus'), card('Q', 'copas'), card('3', 'ouros')]
+
+describe('mikaPlayedCard', () => {
+  it('is her card on the table, not the user playing nor a new deal', () => {
+    const hers = table({ turn: 'mika' })
+    expect(mikaPlayedCard(hers, playMikaTurn(hers, 1))).toBe(true)
+    const mine = table()
+    expect(mikaPlayedCard(mine, playUserCard(mine, card('3', 'paus').id))).toBe(false)
+    const dealt = table({ handNumber: mine.handNumber + 1, mikaHand: [card('A', 'espadas')] })
+    expect(mikaPlayedCard(mine, dealt)).toBe(false)
+  })
+})
 
 describe('trucoBeat', () => {
   it('Mika calling truco, and raising the user to seis, are the shouts of that call', () => {

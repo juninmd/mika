@@ -93,10 +93,31 @@ impl RpcHandler for MiniGameHand {
     }
 }
 
+/// O objeto com que ela joga, na mão direita do avatar. Espelha `AVATAR_TABLE_TOOLS` do SDK.
+struct MiniGameTool;
+
+const TABLE_TOOLS: [&str; 5] = ["pen", "racket", "checker", "king", "card"];
+
+#[async_trait]
+impl RpcHandler for MiniGameTool {
+    /// `tool: null` guarda o objeto; `move` é um lance com ele.
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        let is_move = args.get("move").and_then(Value::as_bool).unwrap_or(false);
+        let tool = args.get("tool").cloned().unwrap_or(Value::Null);
+        let known = tool.as_str().is_some_and(|name| TABLE_TOOLS.contains(&name));
+        if !known && (is_move || !tool.is_null()) {
+            return Err("mini-game:tool needs a known tool".to_string());
+        }
+        bus().publish(EventKey::TableTool, json!({ "tool": tool, "move": is_move }));
+        Ok(Value::Null)
+    }
+}
+
 pub(super) fn register(config: Arc<ConfigStore>) {
     registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config }));
     registry().register(PLUGIN_ID, "mini-game:say", Arc::new(MiniGameSay::default()));
     registry().register(PLUGIN_ID, "mini-game:hand", Arc::new(MiniGameHand));
+    registry().register(PLUGIN_ID, "mini-game:tool", Arc::new(MiniGameTool));
 }
 
 #[cfg(test)]
@@ -140,6 +161,26 @@ mod tests {
         assert!(MiniGameHand.call(json!({ "count": 4 })).await.is_err());
         assert!(MiniGameHand.call(json!({ "count": -1 })).await.is_err());
         assert!(MiniGameHand.call(json!({})).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn only_a_tool_the_avatar_can_hold_gets_through() {
+        for tool in TABLE_TOOLS {
+            assert!(MiniGameTool.call(json!({ "tool": tool, "move": true })).await.is_ok());
+        }
+        assert!(MiniGameTool.call(json!({ "tool": null })).await.is_ok(), "guardar o objeto");
+        assert!(MiniGameTool.call(json!({ "tool": null, "move": true })).await.is_err());
+        assert!(MiniGameTool.call(json!({ "tool": "sword" })).await.is_err());
+        assert!(MiniGameTool.call(json!({ "tool": 3 })).await.is_err());
+    }
+
+    /// Um nome que só existe de um lado some sem erro: o avatar não monta o objeto.
+    #[test]
+    fn the_tools_are_the_ones_the_sdk_declares() {
+        let sdk = include_str!("../../../../../../packages/sdk/src/contracts/types/avatar-types.ts");
+        let list = sdk.split_once("AVATAR_TABLE_TOOLS = [").and_then(|(_, rest)| rest.split_once(']')).unwrap().0;
+        let declared: Vec<&str> = list.split(',').map(|name| name.trim().trim_matches('\'')).collect();
+        assert_eq!(declared, TABLE_TOOLS);
     }
 
     #[tokio::test]

@@ -1,6 +1,7 @@
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarHeldCards } from '../hooks/useAvatarHeldCards'
+import { useAvatarTableTool } from '../hooks/useAvatarTableTool'
 import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useI18n } from '../hooks/useI18n'
 import { useMusicSway } from '../hooks/useMusicSway'
@@ -280,6 +281,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   useEffect(() => {
     if (!loading) avatarRef.current?.setHeldCards(heldCards)
   }, [heldCards, loading])
+  useAvatarTableTool(avatarRef)
 
   useEffect(() => {
     if (action !== null && action !== prevActionRef.current) {
