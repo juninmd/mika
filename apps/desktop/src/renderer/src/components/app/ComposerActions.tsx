@@ -1,6 +1,7 @@
 import { SPRING, staggerDelay } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { useI18n } from '../../hooks/useI18n'
+import { useShortcutKey } from '../../lib/shortcut-state'
 import { CloseIcon, KeyboardIcon, SendIcon, StopIcon } from '../Icons'
 import { Tooltip, useTooltipTrigger } from '../ui/Tooltip'
 import { QUICK_ACTIONS } from './chat-composer-helpers'
@@ -107,13 +108,16 @@ export function QuickActionsBar({
 export function ShortcutsHint() {
   const { t } = useI18n()
   const { visible, triggerProps } = useTooltipTrigger()
+  const openKey = useShortcutKey()('toggleInput')
   const detail = [
     t('shell.composer.shortcuts.send'),
     t('shell.composer.shortcuts.newline'),
     t('shell.composer.shortcuts.recall'),
     t('shell.composer.shortcuts.closeOrStop'),
-    t('shell.composer.shortcuts.openGlobal'),
-  ].join(' · ')
+    openKey && t('shell.composer.shortcuts.openGlobal', { key: openKey }),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <div className="relative flex items-center" {...triggerProps}>

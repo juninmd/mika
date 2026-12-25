@@ -47,6 +47,7 @@ mod tool;
 mod ui_automation;
 mod window_focus;
 
+pub(crate) use emergency_stop::ACCELERATOR as EMERGENCY_STOP_ACCELERATOR;
 pub(crate) use settings::register;
 #[cfg(test)]
 pub(crate) use settings::register_tool_and_tab;

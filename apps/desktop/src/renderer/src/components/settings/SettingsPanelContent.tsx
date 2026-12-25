@@ -26,6 +26,7 @@ const SettingsModulesDeck = lazy(() =>
 const SettingsOverviewDeck = lazy(() =>
   import('./SettingsOverviewDeck').then((m) => ({ default: m.SettingsOverviewDeck })),
 )
+const ShortcutsPanel = lazy(() => import('./shortcuts/ShortcutsPanel').then((m) => ({ default: m.ShortcutsPanel })))
 const SkinPanel = lazy(() => import('./skin/SkinPanel').then((m) => ({ default: m.SkinPanel })))
 const ToolPermissionsPanel = lazy(() =>
   import('./ToolPermissionsPanel').then((m) => ({ default: m.ToolPermissionsPanel })),
@@ -59,6 +60,10 @@ function renderBuiltInTab(ctrl: Ctrl): ReactElement | null {
 
   if (ctrl.activeTabId === 'about') {
     return <AboutPanel />
+  }
+
+  if (ctrl.activeTabId === 'shortcuts') {
+    return <ShortcutsPanel />
   }
 
   if (ctrl.activeTabId === 'skin') {

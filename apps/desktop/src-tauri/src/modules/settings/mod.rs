@@ -172,6 +172,17 @@ fn broadcast_config_changed<R: tauri::Runtime>(app: &tauri::AppHandle<R>, change
 
 pub struct SettingsModule;
 
+/// A setting changed by the backend itself: validated and announced to every window like one that came
+/// from the settings screen.
+pub(crate) fn set_and_broadcast(app: &AppHandle, store: &crate::config::store::ConfigStore, path: &str, value: Value) -> Result<(), String> {
+    let mut result = handle_set(store, &serde_json::json!({ "path": path, "value": value }));
+    if let Some(error) = result["error"].as_str() {
+        return Err(error.to_string());
+    }
+    broadcast_config_changed(app, result["change"].take());
+    Ok(())
+}
+
 #[async_trait]
 impl NativeModule for SettingsModule {
     fn name(&self) -> &'static str {

@@ -11,6 +11,8 @@ import type {
   AcpSessionPromptResponse,
   AcpSessionUpdatePayload,
   AcpSetSessionConfigRequest,
+  GlobalShortcutsReply,
+  GlobalShortcutsRequest,
   IntegrationsRequest,
   IntegrationsView,
   NormalizedRect,
@@ -45,6 +47,8 @@ export type IntegrationsRuntimeApi = {
   getVisionHistory: () => Promise<VisionReading[]>
   clearVisionHistory: () => Promise<void>
   cancelScreenAsk: () => Promise<void>
+  /** Aba Atalhos: lista, grava, liga e desliga as teclas globais. A resposta traz sempre a lista inteira. */
+  globalShortcuts: (request: GlobalShortcutsRequest) => Promise<GlobalShortcutsReply>
   /** Atalho global: a captura já veio feita (ou `error`). */
   onScreenAskOpen: (callback: (payload: ScreenAskCapture | { error: string }) => void) => () => void
   /** Aba Integrações: API local, webhooks, pontes e agentes de código. */

@@ -434,8 +434,8 @@ release. Pull requests passam por [`ci.yml`](.github/workflows/ci.yml) (lint, ga
 | <kbd>Ctrl</kbd>+<kbd>Space</kbd> / <kbd>Cmd</kbd>+<kbd>Space</kbd>                           | Liga/desliga a captura de teclado |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | Mostra/oculta a janela principal  |
 
-Registrados em [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs);
-funcionam sem foco na janela.
+Funcionam sem foco na janela. Troque a tecla ou desligue em **Configurações > Sistema > Atalhos**, que
+lista todos os atalhos.
 
 Com a janela da Mika em foco, <kbd>B</kbd> abre a **roda de animações**: mire e clique, use <kbd>1</kbd> a <kbd>8</kbd>,
 ou segure <kbd>B</kbd> e solte sobre a fatia. <kbd>Q</kbd> e <kbd>E</kbd> trocam a página.

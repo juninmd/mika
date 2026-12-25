@@ -1,18 +1,17 @@
 import { StatusPill } from '@mika/sdk-ui/settings'
 import { useState } from 'react'
 import { gateLevelForThreshold } from '../../../settings/voice/mic-calibration'
-import { Keys } from '../../../settings/voice/shortcuts-card'
 import { useMicLevelMeter } from '../../hooks/useMicLevelMeter'
-import { shortcutById } from '../../lib/app-shortcuts'
-import { isMacPlatform } from '../../lib/keyboard-shortcuts'
+import { useShortcutKey } from '../../lib/shortcut-state'
 import { KeyboardIcon, MicrophoneIcon } from '../Icons'
+import { Keys } from '../settings/shortcuts/Keys'
 import { AssetPreparationProgress } from './AssetPreparationProgress'
 import { PrimaryButton, SecondaryButton } from './WizardPrimitives'
 import type { WizardCopy } from './wizard-copy'
 import type { SttSelection } from './wizard-stt'
 import type { TtsSelection } from './wizard-tts'
 
-// Keys come from the same catalog `shortcuts.rs` is tested against; this copy only says what they do.
+// Keys come from the same state the dock hints read; this copy only says what they do.
 const DONE_SHORTCUTS = [
   ['toggleInput', 'shortcutsChat'],
   ['toggleMic', 'shortcutsMic'],
@@ -87,7 +86,7 @@ export function DoneStep({
   onComplete: () => void
 }) {
   const [isReady, setIsReady] = useState(false)
-  const mac = isMacPlatform()
+  const keyOf = useShortcutKey()
 
   return (
     <div className="flex flex-col">
@@ -125,12 +124,16 @@ export function DoneStep({
           {copy.shortcutsTitle}
         </div>
         <ul className="mt-2.5 grid gap-x-4 gap-y-2 sm:grid-cols-2">
-          {DONE_SHORTCUTS.map(([id, text]) => (
-            <li key={id} className="flex items-center gap-2 text-caption text-text-main">
-              <Keys accelerator={shortcutById(id).accelerator} mac={mac} />
-              <span className="min-w-0">{copy[text]}</span>
-            </li>
-          ))}
+          {DONE_SHORTCUTS.map(([id, text]) => {
+            const key = keyOf(id)
+            if (!key) return null
+            return (
+              <li key={id} className="flex items-center gap-2 text-caption text-text-main">
+                <Keys combination={key} />
+                <span className="min-w-0">{copy[text]}</span>
+              </li>
+            )
+          })}
         </ul>
       </div>
 

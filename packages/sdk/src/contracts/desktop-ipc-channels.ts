@@ -45,6 +45,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpOAuth: 'mika:mcp-oauth',
   ScreenAsk: 'mika:screen-ask',
   VisionMonitor: 'mika:vision-monitor',
+  GlobalShortcuts: 'mika:global-shortcuts',
   Integrations: 'mika:integrations',
   SkillsList: 'mika:skills-list',
   SkillsOpenDir: 'mika:skills-open-dir',

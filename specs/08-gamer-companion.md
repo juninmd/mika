@@ -80,7 +80,7 @@ comentário de backseat gaming) — os três concordam sobre a janela.
 **MUST**: existe um jeito de silenciar na hora, por atalho ou por voz, sem abrir Settings e sem
 esperar um turno de LLM.
 
-- **Por atalho** — Ctrl+Shift+S (`apps/desktop/src-tauri/src/shortcuts.rs::register_mute_shortcut`),
+- **Por atalho** — `muteSpeech`, Ctrl+Shift+S de fábrica (`apps/desktop/src-tauri/src/modules/shortcuts/mod.rs::toggle_mute`),
   que alterna `EventKey::MuteSpeech` consumido por `voice::tts::speech_mute`.
 - **Por voz — portado em 2026-09-24** (`modules/voice/silence_command.rs::handle`, canal
   `mika:voice-silence-command`). `apps/desktop/src/renderer/src/hooks/useShellVoice.ts::onTranscript`
@@ -91,7 +91,7 @@ esperar um turno de LLM.
   (`"cala a boca"`, `"silêncio"`, `"shut up"`, `"cállate"`, `"tais-toi"`, entre outros — pt-BR/en/es/fr,
   casamento conservador: frase inteira ou comando abrindo a fala, NUNCA substring no meio, ver os
   testes de `silence_command.rs`) publica `EventKey::MuteSpeech` direto no barramento, com a MESMA
-  janela do atalho (`crate::shortcuts::MUTE_WINDOW_MS`, 15 min) — e a fala NUNCA chega a
+  janela do atalho (`crate::modules::shortcuts::MUTE_WINDOW_MS`, 15 min) — e a fala NUNCA chega a
   `sendMessage`/o LLM. Se a Mika já estava falando, o renderer também para a reprodução local
   (`stopTTS()`, mesmo caminho que uma fala nova qualquer já usava). **SHOULD** desmutar por voz,
   simétrico (`"pode falar"`/`"you can talk"`/etc.) — feito.

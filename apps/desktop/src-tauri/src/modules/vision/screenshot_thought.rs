@@ -1,8 +1,7 @@
 //! O único pedaço puro de `handleScreenshotShortcut` (`vision-proactive.ts`): o payload de
 //! `Events.BRAIN_PROACTIVE_THOUGHT` que o atalho de captura publica depois que
-//! `vision_capture(action=screenshot)` devolve a análise. Vive em `modules::vision`, e não em
-//! `shortcuts.rs` (que só despacha), para não empurrar esse arquivo (já perto do teto de 300
-//! linhas de `AGENTS.md`) para cima — o chamador real é `crate::shortcuts::dispatch_screenshot_shortcut`.
+//! `vision_capture(action=screenshot)` devolve a análise. Vive em `modules::vision`, dono da
+//! análise; quem chama é `crate::modules::shortcuts::dispatch_screenshot_shortcut`.
 
 use serde_json::{json, Value};
 
