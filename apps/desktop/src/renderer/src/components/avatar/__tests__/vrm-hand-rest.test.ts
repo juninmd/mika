@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { type Surface, surfaceOf } from './vrm-in-node'
+import { cornersAlong, type Surface, surfaceOf } from './vrm-in-node'
 import { onStage, rehearsed, type Skin } from './vrm-on-stage'
 
 /**
@@ -17,13 +17,18 @@ const SKIRT: Record<Skin, RegExp> = {
 }
 const FINGERS = ['Hand', 'MiddleProximal', 'LittleProximal', 'IndexDistal', 'MiddleDistal', 'ThumbDistal'] as const
 
+/** No skirt is wider than this. */
+const REACH = 1
+
 /** How far the outside of the cloth is from the axis of the body, on the way to a point beside it. */
 function clothToward(cloth: Surface[], axis: THREE.Vector3, point: THREE.Vector3): number {
   const [a, b, c, hit] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
   const ray = new THREE.Ray(axis, point.clone().sub(axis).normalize())
   let outside = 0
-  for (const { p, slabs } of cloth) {
-    const corners = slabs.get(Math.floor(axis.y / 0.01)) ?? []
+  const beyond = ray.at(REACH, new THREE.Vector3())
+  for (const surface of cloth) {
+    const { p } = surface
+    const corners = cornersAlong(surface, axis, beyond)
     for (let t = 0; t < corners.length; t += 3) {
       const [i, j, k] = [corners[t], corners[t + 1], corners[t + 2]]
       if (ray.intersectTriangle(a.fromArray(p, i), b.fromArray(p, j), c.fromArray(p, k), false, hit))
