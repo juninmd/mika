@@ -436,28 +436,43 @@ export function respondToCall(state: TrucoGameState, responder: Player, response
   return raiseCall(state, pending, responder)
 }
 
-function chooseMikaCallResponse(state: TrucoGameState, level: TrucoCallLevel): CallResponse {
+/** How often she calls truco on a hand that does not deserve it, and pays to see a call she would run from. */
+const BLUFF_CHANCE = 0.15
+const PAY_TO_SEE_CHANCE = 0.3
+/** How far under the line a hand can be and still be worth paying to see. */
+const PAY_TO_SEE_MARGIN = 1.5
+
+/** `nerve` is a roll from 0 to 1. The default 1 never bluffs, so a caller has to bring the luck. */
+function chooseMikaCallResponse(state: TrucoGameState, level: TrucoCallLevel, nerve: number): CallResponse {
   const strength = mikaStrength(state)
   if (level < 4 && strength >= MIKA_RAISE_THRESHOLD[level]) return 'raise'
   if (strength >= MIKA_ACCEPT_THRESHOLD[level]) return 'accept'
+  const isClose = strength > 0 && strength >= MIKA_ACCEPT_THRESHOLD[level] - PAY_TO_SEE_MARGIN
+  if (level === 1 && isClose && nerve < PAY_TO_SEE_CHANCE) return 'accept'
   return 'fold'
 }
 
-export function mikaRespondToCall(state: TrucoGameState): TrucoGameState {
+export function mikaRespondToCall(state: TrucoGameState, nerve = 1): TrucoGameState {
   const pending = state.pendingCall
   if (!pending || state.phase !== 'responding' || pending.by !== 'user') return state
-  return respondToCall(state, 'mika', chooseMikaCallResponse(state, pending.level))
+  return respondToCall(state, 'mika', chooseMikaCallResponse(state, pending.level, nerve))
 }
 
-function shouldMikaCall(state: TrucoGameState): boolean {
+/** Only the first truco, and only while the hand is still open: later raises are never a bluff. */
+function dareToBluff(state: TrucoGameState, nerve: number): boolean {
+  const isBehind = state.bazas.some(({ winner }) => winner === 'user')
+  return state.trucoLevel === 0 && !isBehind && nerve < BLUFF_CHANCE
+}
+
+function shouldMikaCall(state: TrucoGameState, nerve: number): boolean {
   if (!canCallTruco(state, 'mika')) return false
   const nextLevel = (state.trucoLevel + 1) as TrucoCallLevel
-  return mikaStrength(state) >= MIKA_CALL_THRESHOLD[nextLevel]
+  return mikaStrength(state) >= MIKA_CALL_THRESHOLD[nextLevel] || dareToBluff(state, nerve)
 }
 
-export function playMikaTurn(state: TrucoGameState): TrucoGameState {
+export function playMikaTurn(state: TrucoGameState, nerve = 1): TrucoGameState {
   if (!isActivePlay(state) || state.turn !== 'mika') return state
-  if (shouldMikaCall(state)) return callTruco(state, 'mika')
+  if (shouldMikaCall(state, nerve)) return callTruco(state, 'mika')
   const choice = chooseMikaPlay(state)
   return playCard(state, 'mika', choice.card, choice.hidden)
 }
