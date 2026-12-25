@@ -116,6 +116,36 @@ gestos era código morto.
 > **Por quê:** congelar por falta de foco era "ela fala e a boca não mexe" nos dois sentidos —
 > áudio sem animação, e depois animação nenhuma enquanto você trabalhava em outro app.
 
+## O corpo do VRM se move como gente
+
+Vale para todas as skins VRM. As camadas, na ordem em que `vrm-body-driver.ts` as escreve:
+
+| Camada | Arquivo | Papel |
+| --- | --- | --- |
+| Clipe capturado | `vrm-clip-layer.ts`, `vrm-clip-build.ts` | corpo inteiro no repouso e nas ações com captura |
+| Gesto procedural | `vrm-body-rig.ts`, `vrm-poses-*.ts`, `vrm-gesture-life.ts` | braços da pose; tronco e cabeça somados ao clipe |
+| Fala | `vrm-speech-gesture.ts` | uma forma de mão por frase, batida na sílaba forte |
+| Vida ambiente | `vrm-idle-motion.ts`, `vrm-organic.ts` | respiração, troca de peso, dedos |
+| Pés | `vrm-foot-plant.ts` | pé apoiado não escorrega; base nova pede um passo |
+| Olhar | `vrm-gaze.ts`, `vrm-glance.ts` | olha a pessoa, e desvia para ler, pensar ou achar a palavra |
+
+**MUST** — gesto, pose de repouso e fala só pegam os **braços** do clipe. Tronco, cabeça e pernas
+seguem na captura, e a pose entra por cima como diferença do repouso.
+
+**MUST** — as juntas não chegam juntas: cabeça e tronco saem antes, a mão chega por último
+(`jointLag`), e a pose segurada continua viva (`addHoldSway`).
+
+**MUST** — nenhuma camada escreve um osso que a camada seguinte sobrescreve. O gesto da fala era
+escrito antes do clipe e sumia: ela falava com as mãos paradas.
+
+**MUST** — gestos leem como os de uma mulher adulta: balanço de calcanhar em vez de pulinhos.
+
+**MUST** — sentada, ela fica de joelhos juntos (`closeKnees`), seja qual for a base da captura.
+
+> **Por quê:** o que parecia robô era medível. Mãos falando a 0,05 m/s, tronco imóvel sob o gesto, pés
+> escorregando até 24 cm e a mão saltando num quadro quando um clipe acabava (o `stop()` do three
+> devolve cada osso ao valor de quando o clipe começou).
+
 ## A Mika tem corpo, não só cabeça
 
 **MUST** — o animador procedural escreve também **tronco, ombro, braço, mão e perna**, nos canais que

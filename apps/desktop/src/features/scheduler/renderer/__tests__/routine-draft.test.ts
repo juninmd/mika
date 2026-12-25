@@ -55,6 +55,26 @@ describe('routine draft', () => {
     })
   })
 
+  // `atTime` alone means "the next HH:mm": moving Friday 18:00 to 19:00 made the routine run today.
+  it('keeps the day of a one-off routine when only its time changes', () => {
+    const now = new Date(2026, 11, 21, 12, 0).getTime()
+    const friday = new Date(2026, 11, 25, 18, 0).getTime()
+    const original = routine({ kind: 'once', intervalMinutes: null, nextRunAt: friday })
+    const edited = { ...draftFromRoutine(original), time: '19:00' }
+    expect(triggerArgs(edited, original, now)).toEqual({
+      kind: 'once',
+      runAt: new Date(2026, 11, 25, 19, 0).getTime(),
+    })
+  })
+
+  it('falls back to the next HH:mm when that moment already passed', () => {
+    const now = new Date(2026, 11, 21, 12, 0).getTime()
+    const today = new Date(2026, 11, 21, 13, 0).getTime()
+    const original = routine({ kind: 'once', intervalMinutes: null, nextRunAt: today })
+    const edited = { ...draftFromRoutine(original), time: '08:00' }
+    expect(triggerArgs(edited, original, now)).toEqual({ kind: 'once', atTime: '08:00' })
+  })
+
   it('shows an interval in the largest unit that divides it evenly', () => {
     expect(splitInterval(120)).toEqual({ amount: '2', unit: 'hours' })
     expect(splitInterval(2880)).toEqual({ amount: '2', unit: 'days' })

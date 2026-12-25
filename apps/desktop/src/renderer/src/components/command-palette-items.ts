@@ -1,5 +1,5 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
-import { toDisplayError } from '@mika/sdk-ui'
+import { foldForSearch, toDisplayError } from '@mika/sdk-ui'
 import { type LucideIcon, Sparkles, Wrench } from 'lucide-react'
 import type { ElectronShellApi, ToolCatalogItem } from '../../../shared/electron-api-types'
 import { MATCH_EFFECT_IDS, matchEffectLabel } from '../lib/match-effect'
@@ -22,8 +22,8 @@ export function sharedGroupDescription(items: PaletteItem[]): string | undefined
 
 function fuzzyScore(query: string, target: string): number {
   if (!query) return 1
-  const q = query.toLowerCase()
-  const t = target.toLowerCase()
+  const q = foldForSearch(query)
+  const t = foldForSearch(target)
   if (t.startsWith(q)) return 3
   if (t.includes(q)) return 2
   let qi = 0

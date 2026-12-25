@@ -2,50 +2,30 @@ import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import { type SpringState, springTo } from './damped-spring'
 import type { VrmActionClock } from './vrm-action-clock'
-import {
-  ARM_REST,
-  type ArmPose,
-  armPoseFor,
-  BODY_ACTION_SECONDS,
-  isVrmBodyAction,
-  VRM_BODY_ACTIONS,
-  VrmArmDriver,
-  type VrmBodyAction,
-} from './vrm-body-rig'
+import { ARM_REST, type ArmPose, BODY_ACTION_SECONDS, isVrmBodyAction, VrmArmDriver } from './vrm-body-rig'
 import { VrmClipLayer } from './vrm-clip-layer'
 import { IDLE_CLIP, VRM_ACTION_CLIPS, VRM_CLIP_URLS } from './vrm-clips'
-import { type FidgetOffsets, VrmFidgetLayer } from './vrm-fidget'
+import { VrmFidgetLayer } from './vrm-fidget'
+import { FootPlant } from './vrm-foot-plant'
 import { GazeDriver, HEAD_BACK_LIMIT } from './vrm-gaze'
+import { GlanceDriver } from './vrm-glance'
 import { type IdleGate, VrmIdleScheduler } from './vrm-idle'
-import { applyIdleMotion, idleMotion } from './vrm-idle-motion'
+import { applyFidget, applyFingerLife, applyIdleMotion, idleMotion } from './vrm-idle-motion'
 import { type IdleState, VrmIdleStateLayer } from './vrm-idle-states'
+import { standingLeg } from './vrm-organic'
 import {
   addBodyPoseOffsets,
   animateVrmHead,
   applyGaze,
-  applyIdleArmSway,
-  applyIdleSway,
-  applySpeechGesture,
+  closeKnees,
   readArmPose,
-  SpeechEnvelope,
   writeArmPose,
+  writeStance,
 } from './vrm-pose'
 import { attachEyeTarget } from './vrm-scene-setup'
+import { VrmSpeechGesture } from './vrm-speech-gesture'
 
 const POSE_KEYS = Object.keys(ARM_REST) as (keyof ArmPose)[]
-/** Twentieths of the gesture: rhythmic leg moves (bounce, floss) cross rest at coarser samples. */
-const SAMPLES = Array.from({ length: 19 }, (_, i) => (i + 1) / 20)
-const LEG_KEYS = POSE_KEYS.filter((key) => /Leg|hips/.test(key))
-
-/** Gestures that pose the legs themselves (sitting, dances); the rest stand on the captured idle stance. */
-const LEG_ACTIONS = new Set<VrmBodyAction>(
-  VRM_BODY_ACTIONS.filter((action) =>
-    SAMPLES.some((progress) => {
-      const pose = armPoseFor(action, progress)
-      return LEG_KEYS.some((key) => Math.abs(pose[key] - ARM_REST[key]) > 1e-3)
-    }),
-  ),
-)
 
 export class VrmBodyDriver {
   readonly lookTarget = new THREE.Object3D()
@@ -57,7 +37,11 @@ export class VrmBodyDriver {
   private readonly clips = new VrmClipLayer()
   private readonly fidgets = new VrmFidgetLayer()
   private readonly states = new VrmIdleStateLayer()
-  /** Rest (or the action) plus the idle state's offsets; written in place every frame. */
+  private readonly feet = new FootPlant()
+  private readonly glance = new GlanceDriver()
+  /** Nod and headshake, kept apart so they land on top of the captured head. */
+  private readonly headMotion = new THREE.Object3D()
+  /** Rest (or the action) plus the idle state's and the speech's offsets; written in place every frame. */
   private readonly statePose: ArmPose = { ...ARM_REST }
   /** Reused gates: no object literal per frame. */
   private readonly quietGate: IdleGate = { busy: false, enabled: true }
@@ -73,8 +57,7 @@ export class VrmBodyDriver {
   private sceneBaseX = 0
   private sceneBaseTurn = 0
   private readonly ambient: SpringState = { value: 1, velocity: 0 }
-  private readonly speech = new SpeechEnvelope()
-  private readonly armSway: SpringState = { value: 1, velocity: 0 }
+  private readonly speech = new VrmSpeechGesture()
 
   constructor(scene: THREE.Scene) {
     scene.add(this.lookTarget, this.eyeTarget)
@@ -86,6 +69,7 @@ export class VrmBodyDriver {
     this.sceneBaseY = vrm.scene.position.y
     this.sceneBaseX = vrm.scene.position.x
     this.sceneBaseTurn = vrm.scene.rotation.y
+    if (vrm.humanoid) this.feet.attach(vrm)
     // VRM loads in T-pose; apply the same ARM_REST actions return to, or the first action "corrects" the pose.
     this.applyArmPose(vrm, ARM_REST)
   }
@@ -147,111 +131,97 @@ export class VrmBodyDriver {
   ): void {
     const humanoid = vrm.humanoid
     if (!humanoid) return
-    this.clips.resetRoot()
-    // Respiração orgânica multi-harmônica com suspiro sutil periódico a cada ~24s
-    const deepBreath = Math.sin(elapsed * 0.26) ** 6 * 0.35
-    const breath = Math.sin(elapsed * 1.05) + Math.sin(elapsed * 2.1) * 0.12 + deepBreath
-    // Deslocamento de peso natural bi-harmônico (transferência orgânica de centro de gravidade)
-    const weight = Math.sin(elapsed * 0.28) * 0.75 + Math.sin(elapsed * 0.11) * 0.25
-    const weightLag = Math.sin(elapsed * 0.28 - 0.8) * 0.75 + Math.sin(elapsed * 0.11 - 0.8) * 0.25
-    applyIdleSway(humanoid, breath, weight)
-    const head = humanoid.getNormalizedBoneNode('head')
-    if (head) {
-      this.nodImpulse = Math.max(0, this.nodImpulse - dt * 1.5)
-      animateVrmHead(head, this.nodImpulse, breath, weightLag, action.remaining, action.duration, action.name)
-    }
+    this.clips.resetPose()
+    writeStance(humanoid, standingLeg(elapsed, 6.5, 1))
+    this.nodImpulse = Math.max(0, this.nodImpulse - dt * 1.5)
     this.jumpImpulse = Math.max(0, this.jumpImpulse - dt * 2)
     const actionPose = this.arms.advance(dt, this.cursorX, this.cursorY) ?? ARM_REST
     const gesturing = this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP
     this.quietGate.busy = gesturing || speaking
     this.quietGate.enabled = idleEnabled
-    this.applyArmPose(vrm, this.withIdleState(actionPose, dt, elapsed))
-    vrm.scene.position.y = this.sceneBaseY + Math.sin(this.jumpImpulse * Math.PI) * 0.08 + this.bodyPose.hipsY
-    // Fades out under a gesture instead of switching off: dropping it in one frame snapped the arms.
-    const armSway = Math.max(0, springTo(this.armSway, this.arms.playing ? 0 : 1, 10, dt))
-    if (armSway > 1e-3) applyIdleArmSway(vrm.humanoid, breath * armSway, weightLag * armSway)
+    const talk = this.speech.advance(dt, speaking, volume, gesturing)
+    this.applyArmPose(vrm, this.layered(actionPose, talk, dt, elapsed))
     // A held idle state is the idle pose for now: no random full-pose action on top of it.
     this.poseGate.busy = this.quietGate.busy || this.states.current !== null
     this.poseGate.enabled = idleEnabled
     const idleAction = this.idle.tick(dt, this.poseGate)
     if (idleAction) this.play(idleAction)
-    applySpeechGesture(vrm.humanoid, this.speech.advance(speaking, volume, dt), elapsed)
-    addBodyPoseOffsets(vrm.humanoid, this.bodyPose)
+    addBodyPoseOffsets(humanoid, ARM_REST)
     this.driveIdleClip(idleEnabled)
     this.clips.blend(dt)
-    // Never frozen: ambient sway stays on under poses and speech, only softened so gestures still read.
-    // A critically damped spring, not a lerp: the crossfade into a gesture starts without a kink.
-    const sway = springTo(this.ambient, this.arms.playing ? 0.35 : speaking ? 0.6 : 1, 4, dt)
+    addBodyPoseOffsets(humanoid, this.bodyPose, ARM_REST)
+    closeKnees(humanoid, this.bodyPose)
+    this.addAmbient(vrm, dt, elapsed, speaking)
+    this.moveHead(vrm, dt, action, speaking)
+  }
+
+  /** Everything alive underneath the pose: breath, weight, fidgets, and the feet that hold the floor. */
+  private addAmbient(vrm: VRM, dt: number, elapsed: number, speaking: boolean): void {
+    // Never frozen: softened under poses and speech so gestures still read. A critically damped
+    // spring, not a lerp: the crossfade into a gesture starts without a kink.
+    const sway = springTo(this.ambient, this.arms.playing ? 0.55 : speaking ? 0.7 : 1, 4, dt)
     const ambient = idleMotion(elapsed)
-    applyIdleMotion(humanoid, ambient, sway)
+    applyIdleMotion(vrm.humanoid, ambient, sway)
+    applyFingerLife(vrm.humanoid, elapsed, sway)
     // Micro-idles ride on top of the clip and the ambient sway, and yield to gestures and speech.
     const fidget = this.fidgets.advance(dt, this.quietGate, this.cursorX, this.cursorY)
-    applyFidget(humanoid, fidget)
-    // The lower body can't sway without the skirt clipping, so the whole model turns and shifts instead.
-    vrm.scene.rotation.y = this.sceneBaseTurn + ambient.bodyTurn * sway
-    vrm.scene.position.x = this.sceneBaseX + ambient.bodyShift * sway + fidget.bodyShift
-    vrm.scene.position.y += ambient.bodyBob * sway
+    applyFidget(vrm.humanoid, fidget)
+    const jump = Math.sin(this.jumpImpulse * Math.PI) * 0.08
+    const root = vrm.scene
+    root.rotation.y = this.sceneBaseTurn + ambient.bodyTurn * sway
+    root.position.x = this.sceneBaseX + ambient.bodyShift * sway + fidget.bodyShift
+    root.position.y = this.sceneBaseY + jump + this.bodyPose.hipsY + ambient.bodyBob * sway
+    const rest = { x: this.sceneBaseX, y: this.sceneBaseY, turn: this.sceneBaseTurn }
+    this.feet.apply(root, rest, jump, dt)
+  }
+
+  private moveHead(vrm: VRM, dt: number, action: VrmActionClock, speaking: boolean): void {
+    const head = vrm.humanoid.getNormalizedBoneNode('head')
+    const { rotation: extra } = this.headMotion
+    animateVrmHead(this.headMotion, this.nodImpulse, action.remaining, action.duration, action.name)
+    if (head) {
+      head.rotation.x += extra.x
+      head.rotation.y += extra.y
+    }
+    const onScreen = action.remaining > 0 ? action.name : this.states.current
+    this.glance.aim(onScreen, speaking, dt)
     // Nod and headshake actions own the bone while playing; gaze yields.
     const busy = this.nodImpulse > 0 || action.isPlaying('shakehead')
-    applyGaze(vrm, this.gaze, this.lookTarget, this.eyeTarget, this.headOrigin, busy, dt)
+    applyGaze(vrm, this.gaze, this.glance, this.lookTarget, this.eyeTarget, this.headOrigin, busy, dt)
     if (head) head.rotation.x = Math.max(head.rotation.x, -HEAD_BACK_LIMIT)
   }
 
-  /** Adds the idle state (blended by its own spring) over the rest or action pose. */
-  private withIdleState(pose: Readonly<ArmPose>, dt: number, elapsed: number): Readonly<ArmPose> {
+  /** Adds the idle state and the talking hands (each blended by its own springs) over the rest or action pose. */
+  private layered(pose: Readonly<ArmPose>, talk: Readonly<ArmPose>, dt: number, elapsed: number): Readonly<ArmPose> {
     if (elapsed - this.hourAt > 60) {
       this.hour = new Date().getHours()
       this.hourAt = elapsed
     }
     const offsets = this.states.advance(dt, this.quietGate, this.hour)
-    if (!this.states.current) return pose
+    if (!this.states.current && !this.speech.active) return pose
     const out = this.statePose
-    for (const key of POSE_KEYS) out[key] = pose[key] + offsets[key]
+    for (const key of POSE_KEYS) out[key] = pose[key] + offsets[key] + talk[key]
     return out
   }
 
   /**
-   * The captured idle loop is the resting body. A procedural gesture takes the upper body but stands
-   * on the loop's hips and legs (alone it locked them straight and together, a mannequin); gestures
-   * that pose the legs and held idle states take the whole skeleton. It is autonomous motion like the
-   * idle poses, so a backgrounded or reduced-motion window (`idleEnabled` off) holds the rest pose.
+   * The captured idle loop is the resting body: gestures, idle states and talking hands only borrow the
+   * arms from it. It is autonomous motion like the idle poses, so a backgrounded or reduced-motion
+   * window (`idleEnabled` off) holds the rest pose.
    */
   private driveIdleClip(idleEnabled: boolean): void {
     const playing = this.clips.playing
-    const gesture = this.arms.name
-    if ((gesture && LEG_ACTIONS.has(gesture)) || this.states.current || !idleEnabled) {
+    if (!idleEnabled) {
       if (playing === IDLE_CLIP) this.clips.stop(0.3)
       return
     }
     if (!playing) this.clips.play(IDLE_CLIP, { loop: true, fade: 0.8 })
-    this.clips.setUpperBody(gesture === null, 0.3)
+    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active
+    this.clips.setArms(!borrowed || (playing !== undefined && playing !== IDLE_CLIP), 0.5)
   }
 
   private applyArmPose(vrm: VRM, pose: Readonly<ArmPose>): void {
     this.bodyPose = pose
     writeArmPose(vrm, pose)
-  }
-}
-
-function applyFidget(humanoid: VRM['humanoid'], o: FidgetOffsets): void {
-  const head = humanoid.getNormalizedBoneNode('head')
-  if (head) {
-    head.rotation.x += o.headX
-    head.rotation.y += o.headY
-    head.rotation.z += o.headZ
-  }
-  const spine = humanoid.getNormalizedBoneNode('spine')
-  if (spine) spine.rotation.z += o.spineZ
-  const chest = humanoid.getNormalizedBoneNode('chest')
-  if (chest) chest.rotation.x += o.chestX
-  const leftHand = humanoid.getNormalizedBoneNode('leftHand')
-  if (leftHand) {
-    leftHand.rotation.x += o.leftHandX
-    leftHand.rotation.z += o.leftHandZ
-  }
-  const rightHand = humanoid.getNormalizedBoneNode('rightHand')
-  if (rightHand) {
-    rightHand.rotation.x += o.rightHandX
-    rightHand.rotation.z += o.rightHandZ
   }
 }

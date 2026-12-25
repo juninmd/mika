@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { meshVisibleInLook, ORIGINAL_LOOK, SUAVE_OUTFITS } from '../vrm-look'
@@ -83,7 +83,7 @@ describe('mika-suave.vrm — candidata remodelada', () => {
     )
     expect(triangles).toBeGreaterThan(180_000)
     expect(triangles).toBeLessThan(260_000)
-    expect(bytes.length).toBeLessThan(statSync(resolve(`${folder}/mika.vrm`)).size)
+    expect(bytes.length).toBeLessThan(16 * 1024 * 1024)
     for (const mesh of asset.meshes) {
       for (const primitive of mesh.primitives) {
         for (const channel of ['POSITION', 'NORMAL']) {

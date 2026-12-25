@@ -12,6 +12,7 @@ export type LearnedFact = {
   fact: string
   confidence: number
   active?: boolean
+  supersededBy?: string
   updatedAt: number
 }
 

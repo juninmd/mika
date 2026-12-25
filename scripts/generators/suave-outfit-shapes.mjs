@@ -142,7 +142,9 @@ export function frontPanel(T, front, side, lift) {
   const outer = collarCurve(T, COLLAR_OUTER, side, front, 0)
   const point = (u, v) => {
     const edge = outer.getPoint(lerp(0.4, 1, v))
-    const x = lerp(edge.x, side * lerp(0.125, 0.14, v), u)
+    // A barra lateral recolhe para dentro do obi; mais larga que ele, a ponta aparecia atrás do braço.
+    const flank = lerp(0.125, 0.14, v) - 0.034 * smooth(v, 0.62, 0.85)
+    const x = lerp(edge.x, side * flank, u)
     const y = lerp(edge.y, lerp(1.29, 1.092, v), u)
     return [x, y, front(x, y) + lerp(layered(y, lift), -0.004, smooth(u, 0.72, 1))]
   }

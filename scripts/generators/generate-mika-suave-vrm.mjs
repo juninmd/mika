@@ -19,6 +19,7 @@ import { bobAxis, polar, restyleHair } from './suave-hair.mjs'
 import { addHaikara } from './suave-outfits.mjs'
 import { bodyNormalPng, facePng, hairPng, irisPng, knitPng, shineMatcapPng } from './suave-textures.mjs'
 import { addTights } from './suave-tights.mjs'
+import { seatOnSurface, skinToStrand } from './vrm-fit.mjs'
 
 const require = createRequire(new URL('../../apps/desktop/package.json', import.meta.url))
 const T = require('three')
@@ -169,7 +170,9 @@ function garmentPoint([x, y, z], kind) {
     const angle = Math.atan2(z, x)
     const open = 1 - smooth(y, 0.78, 1.02)
     const fold = 1 + 0.035 * Math.sin(angle * 14) * open + 0.03 * open
-    return [x * fold, y, z * fold]
+    // The waistband grows with the shirt tucked into it.
+    const waist = 1 + 0.03 * smooth(y, 0.96, 1.03)
+    return [x * fold * waist, y, z * fold * waist]
   }
   if (kind === 'jacket') {
     // Mangas com volume de tricô (infla a seção ao redor do eixo do braço em T) e torso menos casca.
@@ -252,10 +255,13 @@ function warpPrimitive(primitive, warp) {
   warpMorphs(primitive, warp, positions, normals, moved, shaded)
   positions.set(moved)
   normals.set(shaded)
-  const accessor = gltf.accessors[primitive.attributes.POSITION]
+  fitBounds(gltf.accessors[primitive.attributes.POSITION], moved)
+}
+
+function fitBounds(accessor, positions) {
   accessor.min = [Infinity, Infinity, Infinity]
   accessor.max = [-Infinity, -Infinity, -Infinity]
-  moved.forEach((v, i) => {
+  positions.forEach((v, i) => {
     accessor.min[i % 3] = Math.min(accessor.min[i % 3], v)
     accessor.max[i % 3] = Math.max(accessor.max[i % 3], v)
   })
@@ -330,6 +336,27 @@ for (const mesh of gltf.meshes) {
     } else if (mesh.name === 'Hair' || /HairBack/.test(material)) {
       subdividePrimitive(T, primitive, data, attribute, 1)
     }
+  }
+}
+
+// Presilha e fone foram assentados no cabelo da Aurora; o corte curto tem outra superfície, que os engolia.
+const FIT = { positions: 'POSITION', normals: 'NORMAL', joints: 'JOINTS_0', weights: 'WEIGHTS_0' }
+const openPiece = (name) => {
+  const { attributes, indices } = gltf.meshes[gltf.nodes.find((node) => node.name === name).mesh].primitives[0]
+  const channels = Object.entries(FIT).map(([key, channel]) => [key, data(attributes[channel])])
+  return { ...Object.fromEntries(channels), indices: data(indices), attributes }
+}
+const strands = [openPiece('Hair')]
+const seats = [
+  { names: ['Aurora_BarrettePearl', 'Aurora_BarretteSignal'], origin: [0, 1.47, -0.03], lift: -0.002 },
+  { names: ['Aurora_Earpiece', 'Aurora_OrbitalEarpiece'], origin: [0, 1.444, -0.009], lift: -0.018, keepAngle: true },
+]
+for (const { names, origin, ...options } of seats) {
+  const pieces = names.map(openPiece)
+  seatOnSurface(pieces, strands, { origin, ...options })
+  for (const piece of pieces) {
+    skinToStrand(piece, strands, origin)
+    fitBounds(gltf.accessors[piece.attributes.POSITION], piece.positions)
   }
 }
 

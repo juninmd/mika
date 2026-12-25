@@ -12,6 +12,7 @@ import { useScreenAskStore } from '../store/useScreenAskStore'
 import { stripActionTags } from './mika-events-helpers'
 import { type ClearGuard, handleSlashCommand } from './shell-commands'
 import { appendAssistantMessage, isFailedTurn, toShortErrorMessage } from './shell-message-utils'
+import { quickCommandIn, useQuickCommand } from './useQuickCommand'
 
 type ElectronApi = ReturnType<typeof getElectronApi>
 type NotifyFn = (type: 'info' | 'success' | 'warning' | 'error', message: string, title?: string) => void
@@ -149,9 +150,12 @@ export function useShellMessaging({
     [eAPI.runtime, endTurn, handleSendResponse, handleSendError],
   )
 
+  const runQuickCommand = useQuickCommand(eAPI, addNotification)
   const sendMessage = useCallback(
     async (text: string, source: MessageSource = 'text') => {
       const normalizedText = text.trim()
+      const quick = quickCommandIn(normalizedText)
+      if (quick && (await runQuickCommand(quick))) return
       if (!normalizedText || pendingMessageRef.current === normalizedText) return
       if (isSendingRef.current) {
         // The composer already cleared its input: returning here lost what was typed, without a word.
@@ -182,7 +186,17 @@ export function useShellMessaging({
       setBubble('...', true)
       await runTurn(normalizedText, source, seq)
     },
-    [runTurn, endTurn, handleCommand, setMessages, setAppStatus, setBubble, setExpression, addNotification],
+    [
+      runQuickCommand,
+      runTurn,
+      endTurn,
+      handleCommand,
+      setMessages,
+      setAppStatus,
+      setBubble,
+      setExpression,
+      addNotification,
+    ],
   )
 
   // Stop pressed: the UI leaves "thinking" now, without waiting for a backend that may be stuck; the
@@ -222,10 +236,17 @@ export function useShellMessaging({
     void sendMessage(held.text, 'voice')
   }
 
-  const holdSpeech = useCallback((text: string) => {
-    heldSpeechRef.current = { text, at: Date.now() }
-    setSpeechHeld(true)
-  }, [])
+  const holdSpeech = useCallback(
+    async (text: string) => {
+      // An order does not wait for her to finish: "abaixa o som" is often said about the answer itself.
+      const quick = quickCommandIn(text)
+      if (quick && (await runQuickCommand(quick))) return
+      heldSpeechRef.current = { text, at: Date.now() }
+      setSpeechHeld(true)
+      if (!isSendingRef.current) flushHeldSpeechRef.current?.()
+    },
+    [runQuickCommand],
+  )
 
   return { sendMessage, cancelTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech }
 }

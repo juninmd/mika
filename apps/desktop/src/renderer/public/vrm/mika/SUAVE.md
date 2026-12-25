@@ -16,6 +16,7 @@ Como foi feita (`scripts/generators/generate-mika-suave-vrm.mjs`, determinístic
 - Rosto: íris, cílios e abertura da pele crescem juntos; o cílio fica à frente da pele, então o
   piscar não some. Morphs acompanham o warp (`delta' = warp(p+delta) − warp(p)`).
 - Meia-calça (`suave-tights.mjs`) no lugar da meia escolar branca, na perna do próprio corpo.
+- Presilha e fone (`vrm-fit.mjs`) assentam no cabelo novo e seguem a mecha em que estão.
 - Texturas (`suave-textures.mjs`): cabelo azul quase chapado, anel de brilho de borda dura (matcap),
   íris com dois brilhos, blush compacto, tricô nas estampas.
 - Materiais MToon com banda dura e `extras.mikaCel`, que dispensa o passe suave do runtime.
@@ -31,7 +32,8 @@ moram escondidas neste mesmo `.vrm` e o look `haikara` (`vrm-look.ts`) as revela
 - O caimento sai da roupa atual: os painéis repousam no mapa de altura da jaqueta e da camisa, e
   cada vértice herda os pesos do ponto vestido mais próximo.
 - Na barra, a frente da saia segue coxa e joelho e as costas seguem as molas `TopsUpperLeg`, então
-  a saia cobre as pernas quando ela senta.
+  a saia cobre as pernas quando ela senta. Um pouco de peso no quadril baixa o pano no colo, senão ele
+  arma uma tenda que engole as mãos.
 
 Regenerar: `node scripts/generators/generate-mika-suave-vrm.mjs`, na raiz do repositório. Depois,
 `pnpm vrm:previews <browser> suave,haikara` atualiza os thumbnails e uma nova execução do gerador embute o da Suave.

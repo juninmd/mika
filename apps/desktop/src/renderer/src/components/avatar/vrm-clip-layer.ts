@@ -1,11 +1,6 @@
 import type { VRM } from '@pixiv/three-vrm'
-import {
-  createVRMAnimationHumanoidTracks,
-  type VRMAnimation,
-  VRMAnimationLoaderPlugin,
-} from '@pixiv/three-vrm-animation'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { loadHumanoidClips, openingPose } from './vrm-clip-build'
 
 /**
  * Motion-captured `.vrma` clips blended over the procedural pose. A procedural rig alone reads as a
@@ -38,30 +33,21 @@ export class VrmClipLayer {
   private holdLeft = Number.POSITIVE_INFINITY
   /** Lazily cloned twin per clip: replaying a clip mid-play crossfades from its twin instead of rewinding in place. */
   private readonly twins = new Map<string, THREE.AnimationClip>()
-  /** Hips and legs: the clip can keep them while a procedural gesture owns the rest of the body. */
-  private lower = new Set<THREE.Object3D>()
-  private upper = 1
-  private upperTarget = 1
-  private upperRate = 3
+  private readonly openings = new Map<string, Map<string, THREE.Quaternion>>()
+  /** Shoulders to fingers: a procedural gesture can take them while the clip keeps the rest of the body. */
+  private limbs = new Set<THREE.Object3D>()
+  private arms = 1
+  private armsTarget = 1
+  private armsRate = 3
 
   async attach(vrm: VRM, urls: Record<string, string>): Promise<void> {
-    const clips = new Map<string, THREE.AnimationClip>()
-    const loader = new GLTFLoader()
-    loader.register((parser) => new VRMAnimationLoaderPlugin(parser))
-    const entries = await Promise.allSettled(
-      Object.entries(urls).map(async ([name, url]) => {
-        const gltf = await loader.loadAsync(url)
-        const animation = (gltf.userData.vrmAnimations as VRMAnimation[] | undefined)?.[0]
-        if (animation) clips.set(name, humanoidClip(name, animation, vrm))
-      }),
-    )
-    const lower = new Set<THREE.Object3D>()
-    for (const name of LOWER_BODY) {
-      const node = vrm.humanoid.getNormalizedBoneNode(name)
-      if (node) lower.add(node)
+    const { clips, failure } = await loadHumanoidClips(vrm, urls)
+    const limbs = new Set<THREE.Object3D>()
+    for (const side of ['left', 'right'] as const) {
+      vrm.humanoid.getNormalizedBoneNode(`${side}Shoulder`)?.traverse((node) => limbs.add(node))
     }
-    this.adopt(vrm.scene, vrm.humanoid.getNormalizedBoneNode('hips') ?? undefined, clips, lower)
-    for (const entry of entries) if (entry.status === 'rejected') throw entry.reason
+    this.adopt(vrm.scene, vrm.humanoid.getNormalizedBoneNode('hips') ?? undefined, clips, limbs)
+    if (failure) throw failure
   }
 
   /** Wires already-built clips to the skeleton under `root`. */
@@ -69,7 +55,7 @@ export class VrmClipLayer {
     root: THREE.Object3D,
     hips: THREE.Object3D | undefined,
     clips: Map<string, THREE.AnimationClip>,
-    lower = new Set<THREE.Object3D>(),
+    limbs = new Set<THREE.Object3D>(),
   ): void {
     // Modelo novo no mesmo `VrmAvatar` (segundo `load()`): o mixer, a ação corrente e os scratch
     // bones pertencem ao esqueleto descartado — sem este reset, `playing` reportaria o clipe dele e
@@ -86,10 +72,14 @@ export class VrmClipLayer {
     this.held.clear()
     this.written.clear()
     this.clips.clear()
-    this.lower = lower
+    this.openings.clear()
+    this.limbs = limbs
     this.hips = hips
     if (hips) this.hipsRest.copy(hips.position)
-    for (const [name, clip] of clips) this.clips.set(name, clip)
+    for (const [name, clip] of clips) {
+      this.clips.set(name, clip)
+      this.openings.set(name, openingPose(clip))
+    }
     const tracked = new Set<THREE.Object3D>()
     for (const clip of this.clips.values()) {
       for (const track of clip.tracks) {
@@ -123,10 +113,24 @@ export class VrmClipLayer {
     return Math.max(0, Math.min(clipLeft, this.holdLeft))
   }
 
+  /** Seconds to reach a clip's first frame from the pose on screen: a far one needs a longer swing. */
+  private approach(name: string, fade: number): number {
+    if (fade <= 0) return 0
+    const opening = this.openings.get(name)
+    let gap = 0
+    for (const bone of this.bones) {
+      const start = opening?.get(bone.name)
+      if (start) gap = Math.max(gap, bone.quaternion.angleTo(start))
+    }
+    return Math.min(MAX_APPROACH_SEC, fade + gap * APPROACH_SEC_PER_RAD)
+  }
+
   /** `hold` caps a one-shot at the action's own length: a 12 s capture must not outlive a 3 s gesture. */
-  play(name: string, { loop = false, fade = 0.4, speed = 1, hold = Number.POSITIVE_INFINITY } = {}): boolean {
+  play(name: string, options: { loop?: boolean; fade?: number; speed?: number; hold?: number } = {}): boolean {
     const clip = this.clips.get(name)
     if (!clip || !this.mixer) return false
+    const { loop = false, speed = 1, hold = Number.POSITIVE_INFINITY } = options
+    const fade = this.approach(name, options.fade ?? 0.4)
     const live = this.current && this.weight > 0 && this.currentName === name
     if (live && loop) {
       // The loop is still on screen: keep its phase and just fade the layer back up.
@@ -185,10 +189,10 @@ export class VrmClipLayer {
     return twin
   }
 
-  /** Off: the clip keeps only hips and legs, so a gesture stands on the captured stance. */
-  setUpperBody(on: boolean, fade = 0.3): void {
-    this.upperTarget = on ? 1 : 0
-    this.upperRate = 1 / Math.max(0.05, fade)
+  /** Off: the clip gives up the arms only, so a gesture rides on the captured stance and torso. */
+  setArms(on: boolean, fade = 0.3): void {
+    this.armsTarget = on ? 1 : 0
+    this.armsRate = 1 / Math.max(0.05, fade)
   }
 
   stop(fade = 0.5): void {
@@ -205,18 +209,18 @@ export class VrmClipLayer {
     this.weight +=
       Math.sign(this.target - this.weight) * Math.min(Math.abs(this.target - this.weight), dt * this.fadeRate)
     if (this.weight <= 0) {
-      if (this.target === 0) this.current.stop()
+      if (this.target === 0) this.release()
       return
     }
     const hipsBase = this.hipsBase.copy(this.hipsRest)
     this.sample(mixer, dt)
-    this.upper +=
-      Math.sign(this.upperTarget - this.upper) * Math.min(Math.abs(this.upperTarget - this.upper), dt * this.upperRate)
+    this.arms +=
+      Math.sign(this.armsTarget - this.arms) * Math.min(Math.abs(this.armsTarget - this.arms), dt * this.armsRate)
     const w = smooth(this.weight)
-    const wUpper = w * smooth(this.upper)
+    const wArms = w * smooth(this.arms)
     for (const bone of this.bones) {
       const base = this.held.get(bone)
-      if (base) bone.quaternion.copy(base.slerp(bone.quaternion, this.lower.has(bone) ? w : wUpper))
+      if (base) bone.quaternion.copy(base.slerp(bone.quaternion, this.limbs.has(bone) ? wArms : w))
     }
     if (this.hips) this.hips.position.lerpVectors(hipsBase, this.hips.position, w)
   }
@@ -246,28 +250,36 @@ export class VrmClipLayer {
     this.primed = true
   }
 
-  /** Resets the hips the clip may have translated, so the procedural frame starts from rest. */
-  resetRoot(): void {
+  /** `stop()` makes three put every bone back where it was when the clip began: keep this frame's pose. */
+  private release(): void {
+    for (const bone of this.bones) this.held.get(bone)?.copy(bone.quaternion)
+    this.mixer?.stopAllAction()
+    this.fades.clear()
+    this.current = undefined
+    for (const bone of this.bones) {
+      const pose = this.held.get(bone)
+      if (pose) bone.quaternion.copy(pose)
+    }
+    this.primed = false
+    this.resetHips()
+  }
+
+  private resetHips(): void {
     this.hips?.position.copy(this.hipsRest)
+  }
+
+  /**
+   * Every bone a clip drives starts the frame at rest. The rig does not write all of them (feet, toes,
+   * upper chest): those kept the clip's last value and never blended back.
+   */
+  resetPose(): void {
+    for (const bone of this.bones) bone.quaternion.identity()
+    this.resetHips()
   }
 }
 
+/** A clip that opens with the arms overhead gets the time an arm takes to go up there. */
+const APPROACH_SEC_PER_RAD = 0.22
+const MAX_APPROACH_SEC = 0.9
+
 const smooth = (t: number) => t * t * (3 - 2 * t)
-
-const LOWER_BODY = [
-  'hips',
-  'leftUpperLeg',
-  'rightUpperLeg',
-  'leftLowerLeg',
-  'rightLowerLeg',
-  'leftFoot',
-  'rightFoot',
-  'leftToes',
-  'rightToes',
-] as const
-
-function humanoidClip(name: string, animation: VRMAnimation, vrm: VRM): THREE.AnimationClip {
-  const { rotation, translation } = createVRMAnimationHumanoidTracks(animation, vrm.humanoid, vrm.meta.metaVersion)
-  const tracks: THREE.KeyframeTrack[] = [...rotation.values(), ...translation.values()]
-  return new THREE.AnimationClip(name, animation.duration, tracks)
-}

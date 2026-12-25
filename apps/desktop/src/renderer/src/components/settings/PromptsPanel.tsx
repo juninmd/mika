@@ -1,3 +1,4 @@
+import { matchesSearch } from '@mika/sdk-ui'
 import { AuroraField, BentoGrid, EmptyState, GlassSection, PageHero, StatusPill } from '@mika/sdk-ui/settings'
 import {
   Brain,
@@ -52,14 +53,7 @@ function groupByNamespace(prompts: PromptSummary[]): Map<string, PromptSummary[]
 }
 
 function matchesQuery(prompt: PromptSummary, query: string): boolean {
-  if (!query) return true
-  const q = query.toLowerCase()
-  return (
-    prompt.namespace.toLowerCase().includes(q) ||
-    prompt.key.toLowerCase().includes(q) ||
-    prompt.defaultText.toLowerCase().includes(q) ||
-    (prompt.overrideText ?? '').toLowerCase().includes(q)
-  )
+  return !query || matchesSearch(query, prompt.namespace, prompt.key, prompt.defaultText, prompt.overrideText)
 }
 
 export function PromptsPanel() {
