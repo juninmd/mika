@@ -48,6 +48,7 @@ use rig_core::providers::registry::ProviderId;
 use rig_core::DynModel;
 
 use crate::config::store::ConfigStore;
+use crate::modules::llm::external_provider;
 use crate::modules::privacy;
 
 /// O modelo de chat/completion de qualquer um dos 4 provedores, com wire e transporte apagados.
@@ -105,7 +106,7 @@ pub fn build_ollama_model(base_url: &str, api_key: &str, model: &str) -> ChatMod
 /// aqui pelo mesmo precedente já citado no cabeçalho).
 pub fn resolve_provider_id(store: &ConfigStore) -> String {
     match store.get("llm.provider").and_then(|v| v.as_str().map(str::to_string)) {
-        Some(id) if id == "google" || id == "openrouter" || crate::modules::llm::openai_shaped(&id).is_some() => id,
+        Some(id) if crate::modules::llm::is_remote_provider(&id) => id,
         _ => "ollama".to_string(),
     }
 }
@@ -128,7 +129,9 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
     let get_str = |path: &str| store.get(path).and_then(|v| v.as_str().map(str::to_string)).filter(|s| !s.is_empty());
 
     let shaped = crate::modules::llm::openai_shaped(provider);
+    let external = external_provider::get(provider);
     let (model_path, model_default, key_path) = match (provider, shaped) {
+        _ if external.is_some() => (external.as_ref().map_or("", |external| external.model_path()), "", ""),
         ("google", _) => ("llm.googleModel", llm_defaults::GOOGLE_MODEL, "apiKeys.googleAI"),
         ("openrouter", _) => ("llm.openrouterModel", llm_defaults::OPENROUTER_MODEL, "apiKeys.openrouter"),
         (_, Some(shaped)) => (shaped.model_path, shaped.model_default, shaped.api_key_path),
@@ -155,7 +158,7 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
 /// captura por `(image omitted: model does not support images)`: o modelo descreve uma tela que
 /// nunca viu. Quem sabe se o modelo lê imagem é o provedor (`ModelProfile::image_input`), consultado
 /// ANTES por quem chama.
-fn image_reading_facts(provider: &str, model: &str) -> Option<ModelFacts> {
+pub(crate) fn image_reading_facts(provider: &str, model: &str) -> Option<ModelFacts> {
     let provider_id = ProviderId::catalog(provider).or_else(|| ProviderId::declare(provider).ok())?;
     let mut spec = ModelSpec::new(provider_id, model);
     spec.input.image = true;
@@ -165,7 +168,7 @@ fn image_reading_facts(provider: &str, model: &str) -> Option<ModelFacts> {
 /// Igual a [`build_remote_model`], para pedido COM imagem: nenhum provedor de wire OpenAI descarta a
 /// captura pelo nome do modelo. O wire do Google não tem essa regra.
 pub fn build_remote_vision_model(store: &ConfigStore, provider: &str, config: &RemoteLlmConfig) -> Result<ChatModel, String> {
-    if provider == "google" {
+    if provider == "google" || external_provider::get(provider).is_some() {
         return build_remote_model(store, provider, config);
     }
     let wire = openai_wire_config(store, provider, config)?;
@@ -212,6 +215,9 @@ fn openai_wire_config(store: &ConfigStore, provider: &str, config: &RemoteLlmCon
 /// modelo `rig-core` do provedor remoto pedido. Nunca chamado para `"ollama"` — esse caminho
 /// continua em [`build_ollama_model`].
 pub fn build_remote_model(store: &ConfigStore, provider: &str, config: &RemoteLlmConfig) -> Result<ChatModel, String> {
+    if let Some(external) = external_provider::get(provider) {
+        return external.build_model(store, &config.model);
+    }
     match provider {
         "google" => {
             if config.api_key.is_empty() {

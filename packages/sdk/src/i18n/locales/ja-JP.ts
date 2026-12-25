@@ -1229,6 +1229,8 @@ export const jaJP: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama（ローカル）',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI互換',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'ACPエージェント',
+  'settings.vision.provider.acp.desc': 'モデルが画像を見られる場合、会話と同じエージェントを使います。',
   'settings.vision.provider.default.desc': 'チャットと同じプロバイダーを使い、切り替えにも追従します。',
   'settings.vision.provider.openrouter.desc': '多数のラボの視覚モデルをそろえたカタログ。',
   'settings.vision.provider.google.desc': 'Gemini が Google API で画面を直接読み取ります。',
@@ -1539,6 +1541,21 @@ export const jaJP: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'モデル',
   'settings.llm.field.unslothModel.label': 'モデル',
   'settings.llm.field.unslothModel.helperText': 'Unslothにロードされているモデル(GET /v1/models で一覧表示)。',
+  'settings.llm.field.acpAgentId.label': 'エージェント',
+  'settings.llm.field.acpAgentId.helperText':
+    'Mikaの返答を担当します。ログインとサブスクリプションはエージェント自身のものです。',
+  'settings.llm.field.acpModel.label': 'モデル',
+  'settings.llm.field.acpModel.helperText': '一覧はエージェントから取得し、各モデルの機能も表示します。',
+  'settings.acpProvider.chooseAgent': 'エージェントを選択',
+  'settings.acpProvider.empty':
+    'このPCにACPエージェントが見つかりません。OpenCodeなどをインストールして、もう一度検索してください。',
+  'settings.acpProvider.rescan': 'エージェントを検索',
+  'settings.acpProvider.searching': 'エージェントを検索中…',
+  'settings.acpProvider.loginHint':
+    '使う前に、エージェント自身のターミナルでログインしてください(OpenCodeの場合: opencode auth login)。',
+  'settings.acpProvider.historyHint': 'Mikaとの会話は、エージェント自身のローカル履歴に保存されます。',
+  'settings.acpProvider.defaultModelHint': '空欄の場合はエージェントの既定モデルを使います。',
+  'settings.provider.badge.agentAccount': 'エージェントの契約',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Mikaのデフォルトのプロンプトに追加する任意の指示',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, 銀行, みずほ',
   'settings.privacy.tab.label': 'プライバシー',
@@ -3872,6 +3889,8 @@ export const jaJP: TranslationDict = {
     'モデルが応答を始めるまでに時間がかかりすぎました。設定 > LLM で、より小さいモデルを試してください。',
   'chat.error.network': '言語モデルに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
   'chat.error.invalidKey': '言語モデルが API キーを拒否しました。設定 > LLM で確認してください。',
+  'chat.error.agentLogin':
+    'エージェントが自身のアカウントを使えませんでした。エージェントのターミナルで再度ログインしてから、もう一度試してください。',
   'chat.error.ollamaMissing':
     'Ollama が起動していないか、接続できません。Ollama を起動する（または 設定 > LLM で別のプロバイダーを選ぶ）してから、もう一度お試しください。',
   'chat.error.generic': '言語モデルが応答できませんでした。',

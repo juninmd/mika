@@ -1252,6 +1252,8 @@ export const ptBR: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (Local)',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI Compatible',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'Agente ACP',
+  'settings.vision.provider.acp.desc': 'O mesmo agente da conversa, se o modelo dele enxerga.',
   'settings.vision.provider.default.desc': 'Usa o mesmo provedor do chat; troca junto com ele.',
   'settings.vision.provider.openrouter.desc': 'Catálogo de modelos com visão de vários laboratórios.',
   'settings.vision.provider.google.desc': 'Gemini lê a tela direto na API do Google.',
@@ -1573,6 +1575,21 @@ export const ptBR: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Modelo',
   'settings.llm.field.unslothModel.label': 'Modelo',
   'settings.llm.field.unslothModel.helperText': 'O modelo carregado no Unsloth (listado por GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Agente',
+  'settings.llm.field.acpAgentId.helperText':
+    'Quem responde pela Mika. O login e a assinatura são os do próprio agente.',
+  'settings.llm.field.acpModel.label': 'Modelo',
+  'settings.llm.field.acpModel.helperText': 'A lista vem do agente, com o que cada modelo sabe fazer.',
+  'settings.acpProvider.chooseAgent': 'Escolha um agente',
+  'settings.acpProvider.empty':
+    'Nenhum agente ACP encontrado neste PC. Instale o OpenCode ou outro agente e procure de novo.',
+  'settings.acpProvider.rescan': 'Procurar agentes',
+  'settings.acpProvider.searching': 'Procurando agentes…',
+  'settings.acpProvider.loginHint':
+    'Entre na sua conta pelo terminal do próprio agente antes de usar (no OpenCode: opencode auth login).',
+  'settings.acpProvider.historyHint': 'O agente guarda no histórico local dele o que você conversar com a Mika.',
+  'settings.acpProvider.defaultModelHint': 'Vazio usa o modelo padrão do agente.',
+  'settings.provider.badge.agentAccount': 'Assinatura do agente',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Instruções opcionais acrescentadas ao prompt padrão da Mika',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, banco, nubank',
   'settings.privacy.tab.label': 'Privacidade',
@@ -3942,6 +3959,8 @@ export const ptBR: TranslationDict = {
   'chat.error.network':
     'Não consegui falar com o modelo de linguagem. Verifique sua conexão com a internet e tente de novo.',
   'chat.error.invalidKey': 'O modelo de linguagem recusou a chave de API. Confira em Configurações > LLM.',
+  'chat.error.agentLogin':
+    'O agente não conseguiu usar a conta dele. Entre de novo pelo terminal do agente e tente outra vez.',
   'chat.error.ollamaMissing':
     'O Ollama não está rodando ou não está acessível. Inicie o Ollama (ou escolha outro provedor em Configurações > LLM) e tente de novo.',
   'chat.error.generic': 'O modelo de linguagem falhou ao responder.',

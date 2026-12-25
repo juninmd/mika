@@ -136,12 +136,13 @@ const MODEL_KEY_FOR_PROVIDER: Record<string, string> = {
   ollama: ConfigKey.LlmOllamaModel,
   openaiCompatible: ConfigKey.LlmOpenaiCompatibleModel,
   unsloth: ConfigKey.LlmUnslothModel,
+  acp: ConfigKey.LlmAcpModel,
 }
 
 export function getResolvedModel(config: Record<string, unknown>, provider: string): string {
   const modelKey = MODEL_KEY_FOR_PROVIDER[provider] ?? ConfigKey.LlmModel
-  // Sem modelo de fábrica, `llm.model` (o campo do Ollama) mostraria um modelo que o Unsloth não tem.
-  if (provider === 'unsloth') return configStr(config, modelKey)
+  // Sem modelo de fábrica, `llm.model` (o campo do Ollama) mostraria um modelo que o provedor não tem.
+  if (provider === 'unsloth' || provider === 'acp') return configStr(config, modelKey)
   return configStr(config, modelKey) || configStr(config, ConfigKey.LlmModel)
 }
 

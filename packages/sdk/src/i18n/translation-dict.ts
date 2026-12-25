@@ -1168,6 +1168,8 @@ export type TranslationDict = {
   'settings.vision.field.provider.option.ollama': string
   'settings.vision.field.provider.option.openaiCompatible': string
   'settings.vision.field.provider.option.unsloth': string
+  'settings.vision.field.provider.option.acp': string
+  'settings.vision.provider.acp.desc': string
   'settings.vision.provider.default.desc': string
   'settings.vision.provider.openrouter.desc': string
   'settings.vision.provider.google.desc': string
@@ -1449,6 +1451,18 @@ export type TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': string
   'settings.llm.field.unslothModel.label': string
   'settings.llm.field.unslothModel.helperText': string
+  'settings.llm.field.acpAgentId.label': string
+  'settings.llm.field.acpAgentId.helperText': string
+  'settings.llm.field.acpModel.label': string
+  'settings.llm.field.acpModel.helperText': string
+  'settings.acpProvider.chooseAgent': string
+  'settings.acpProvider.empty': string
+  'settings.acpProvider.rescan': string
+  'settings.acpProvider.searching': string
+  'settings.acpProvider.loginHint': string
+  'settings.acpProvider.historyHint': string
+  'settings.acpProvider.defaultModelHint': string
+  'settings.provider.badge.agentAccount': string
   'settings.llm.panel.systemPromptOverridePlaceholder': string
   'settings.vision.panel.blocklistPlaceholder': string
   'settings.privacy.tab.label': string
@@ -3638,6 +3652,7 @@ export type TranslationDict = {
   'chat.error.modelTooSlow': string
   'chat.error.network': string
   'chat.error.invalidKey': string
+  'chat.error.agentLogin': string
   'chat.error.ollamaMissing': string
   'chat.error.generic': string
   'chat.error.noCredits': string

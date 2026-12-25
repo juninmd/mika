@@ -1266,6 +1266,8 @@ export const ruRU: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (локально)',
   'settings.vision.field.provider.option.openaiCompatible': 'Совместимый с OpenAI',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'Агент ACP',
+  'settings.vision.provider.acp.desc': 'Тот же агент, что и в чате, если его модель видит изображения.',
   'settings.vision.provider.default.desc': 'Использует провайдера чата и следует за ним при смене.',
   'settings.vision.provider.openrouter.desc': 'Каталог моделей зрения от множества лабораторий.',
   'settings.vision.provider.google.desc': 'Gemini читает экран через API Google.',
@@ -1596,6 +1598,20 @@ export const ruRU: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Модель',
   'settings.llm.field.unslothModel.label': 'Модель',
   'settings.llm.field.unslothModel.helperText': 'Модель, загруженная в Unsloth (список даёт GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Агент',
+  'settings.llm.field.acpAgentId.helperText': 'Кто отвечает за Мику. Вход и подписка — самого агента.',
+  'settings.llm.field.acpModel.label': 'Модель',
+  'settings.llm.field.acpModel.helperText': 'Список приходит от агента вместе с возможностями каждой модели.',
+  'settings.acpProvider.chooseAgent': 'Выберите агента',
+  'settings.acpProvider.empty':
+    'На этом ПК не найден агент ACP. Установите OpenCode или другого агента и повторите поиск.',
+  'settings.acpProvider.rescan': 'Найти агентов',
+  'settings.acpProvider.searching': 'Поиск агентов…',
+  'settings.acpProvider.loginHint':
+    'Сначала войдите в аккаунт в терминале самого агента (в OpenCode: opencode auth login).',
+  'settings.acpProvider.historyHint': 'Агент хранит ваши разговоры с Микой в своей локальной истории.',
+  'settings.acpProvider.defaultModelHint': 'Пусто — модель агента по умолчанию.',
+  'settings.provider.badge.agentAccount': 'Подписка агента',
   'settings.llm.panel.systemPromptOverridePlaceholder':
     'Необязательные инструкции, добавляемые к стандартному промпту Mika',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, банк, сбер',
@@ -3992,6 +4008,8 @@ export const ruRU: TranslationDict = {
     'Модель слишком долго не начинала отвечать. Попробуй модель поменьше в разделе Настройки > LLM.',
   'chat.error.network': 'Не удалось связаться с языковой моделью. Проверь подключение к интернету и попробуй снова.',
   'chat.error.invalidKey': 'Языковая модель отклонила API-ключ. Проверь его в Настройки > LLM.',
+  'chat.error.agentLogin':
+    'Агент не смог использовать свой аккаунт. Войди заново в терминале агента и попробуй ещё раз.',
   'chat.error.ollamaMissing':
     'Ollama не запущена или недоступна. Запусти Ollama (или выбери другого провайдера в Настройки > LLM) и попробуй снова.',
   'chat.error.generic': 'Языковая модель не смогла ответить.',

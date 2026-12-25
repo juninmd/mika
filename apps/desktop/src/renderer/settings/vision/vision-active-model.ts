@@ -6,6 +6,7 @@ const CHAT_MODEL_PATH: Record<string, string> = {
   ollama: 'llm.ollamaModel',
   openaiCompatible: 'llm.openaiCompatibleModel',
   unsloth: 'llm.unslothModel',
+  acp: 'llm.acpModel',
 }
 
 /** Model the vision call really uses: `vision.model`, else the chat model of the effective provider. */
