@@ -6,6 +6,7 @@ import { AcpPermissionGate } from './components/acp/AcpPermissionDialog'
 import { MikaNavRail, SubTabBar, sectionForTab } from './components/settings/MikaNavRail'
 import { SettingsCommandPalette } from './components/settings/SettingsCommandPalette'
 import { flushPendingSettingsCommits } from './components/settings/SettingsFieldCard'
+import { SettingsNotifications } from './components/settings/SettingsNotifications'
 import { PanelContent } from './components/settings/SettingsPanelContent'
 import { SUB_TAB_PANEL_ID, subTabId } from './components/settings/sub-tab-navigation'
 import { isWorkspaceTab } from './components/settings/workspace-tabs'
@@ -167,6 +168,7 @@ export function SettingsApp() {
           </motion.div>
         </div>
       </main>
+      <SettingsNotifications covered={paletteOpen} />
       {ctrl.activeTabId !== 'acp' && <AcpPermissionGate variant="modal" />}
     </div>
   )

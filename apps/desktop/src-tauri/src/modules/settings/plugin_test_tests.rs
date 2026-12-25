@@ -250,7 +250,8 @@ async fn llm_ollama_without_a_live_server_degrades_named_not_a_panic() {
     point_llm_at_dead_port(&store);
     let result = test_llm_connection(&store, None, &json!({})).await;
     assert_eq!(result["ok"], json!(false));
-    assert!(result["message"].as_str().unwrap().contains("Falha ao validar LLM"));
+    let message = result["message"].as_str().unwrap();
+    assert!(message.contains("Falha ao validar LLM") && message.contains("Inicie o Ollama"), "diz o que fazer: {message}");
 }
 
 /// A redação em si tem suíte própria em `test_redaction.rs` (o que é cortado, o que sobrevive,

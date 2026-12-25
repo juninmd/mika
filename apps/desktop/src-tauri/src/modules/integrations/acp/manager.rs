@@ -139,8 +139,9 @@ fn update_handler(shared: Arc<SessionShared>, events: SessionEvents) -> Arc<dyn 
             let start = chars.len().saturating_sub(200);
             chars[start..].iter().collect::<String>()
         });
-        let snapshot = {
+        let (snapshot, switched) = {
             let Ok(mut meta) = shared.metadata.lock() else { return };
+            let switched = meta.follow_agent(&translated["update"]);
             meta.updated_at = now_ms();
             let summary = &mut meta.history_summary;
             summary.event_count += 1;
@@ -157,9 +158,13 @@ fn update_handler(shared: Arc<SessionShared>, events: SessionEvents) -> Arc<dyn 
             if preview.is_some() {
                 summary.last_report_preview = preview;
             }
-            meta.clone()
+            (meta.clone(), switched)
         };
-        let payload = session_update_payload(&snapshot.id, &snapshot.acp_session_id, &snapshot.agent_id, &snapshot.agent_name, translated);
+        let mut payload = session_update_payload(&snapshot.id, &snapshot.acp_session_id, &snapshot.agent_id, &snapshot.agent_name, translated);
+        if switched {
+            payload["model"] = serde_json::json!(snapshot.model);
+            payload["mode"] = serde_json::json!(snapshot.mode);
+        }
         events.session_update(payload);
     })
 }
