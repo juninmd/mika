@@ -30,6 +30,7 @@ pub fn to_response(model: &str, profile: &ModelProfile) -> Value {
         "maxOutputTokens": profile.max_output_tokens,
         "reasoning": profile.reasoning,
         "topP": profile.top_p,
+        "thinkingBudget": profile.reasoning_control.as_ref().map(|control| control.budget),
         "thinkingBudgetMax": (cap != u64::MAX).then_some(cap),
     })
 }
@@ -55,7 +56,7 @@ mod tests {
     /// slider não pode oferecer o que o turno corta em silêncio.
     #[test]
     fn response_caps_the_thinking_budget_at_the_family_limit_and_keeps_unknowns_null() {
-        let flash = ModelProfile { context_window: Some(1_048_576), max_output_tokens: Some(65_536), reasoning: Some(true), top_p: Some(true), image_input: None };
+        let flash = ModelProfile { context_window: Some(1_048_576), max_output_tokens: Some(65_536), reasoning: Some(true), top_p: Some(true), ..Default::default() };
         let body = to_response("gemini-2.5-flash", &flash);
         assert_eq!(body["contextWindow"], json!(1_048_576));
         assert_eq!(body["thinkingBudgetMax"], json!(24_576));

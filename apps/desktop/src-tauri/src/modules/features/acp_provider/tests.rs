@@ -67,7 +67,7 @@ fn text_of(choice: &[AssistantContent]) -> String {
 fn the_chosen_model_answers_and_sees_the_system_prompt_and_the_image() {
     run(async {
         let (store, _home) = home("echo");
-        let model = AcpProvider.build_model(&store, "vendor/vision", Some(true)).unwrap();
+        let model = AcpProvider.build_model(&store, "vendor/vision").unwrap();
         let message = Message::User { content: vec![UserContent::text("o que é isto?"), UserContent::image_base64("QUJD", Some(rig_core::message::ImageMediaType::PNG), None)] };
         let reply = model.call(CompletionRequest::new(message).preamble("Você é a Mika.")).await.unwrap();
         let seen: serde_json::Value = serde_json::from_str(&text_of(&reply.choice)).unwrap();
@@ -84,7 +84,7 @@ fn the_chosen_model_answers_and_sees_the_system_prompt_and_the_image() {
 fn a_tool_round_suspends_the_prompt_and_the_results_continue_it() {
     run(async {
         let (store, _home) = home("tools");
-        let model = AcpProvider.build_model(&store, "", None).unwrap();
+        let model = AcpProvider.build_model(&store, "").unwrap();
         let ask = |messages: Vec<Message>| CompletionRequest::from(messages).tools(vec![mood_tool()]);
 
         let first = model.call(ask(vec![Message::user("como estão?")])).await.unwrap();
@@ -103,7 +103,7 @@ fn a_tool_round_suspends_the_prompt_and_the_results_continue_it() {
 fn when_the_offered_tools_change_the_conversation_restarts_with_its_transcript() {
     run(async {
         let (store, _home) = home("tools");
-        let model = AcpProvider.build_model(&store, "", None).unwrap();
+        let model = AcpProvider.build_model(&store, "").unwrap();
         let first = model.call(CompletionRequest::new(Message::user("como estão?")).tools(vec![mood_tool()])).await.unwrap();
         let results = calls_of(&first.choice).iter().map(|call| answered(call, "calma")).collect();
         let messages = vec![Message::user("como estão?"), Message::from(first.choice.clone()), Message::User { content: results }];
@@ -117,12 +117,12 @@ fn when_the_offered_tools_change_the_conversation_restarts_with_its_transcript()
 fn an_agent_that_refuses_the_model_or_dies_is_an_error_with_the_reason() {
     run(async {
         let (store, _home) = home("echo");
-        let unknown = AcpProvider.build_model(&store, "vendor/none", None).unwrap();
+        let unknown = AcpProvider.build_model(&store, "vendor/none").unwrap();
         let error = unknown.call(CompletionRequest::new(Message::user("oi"))).await.unwrap_err().to_string();
         assert!(error.contains("vendor/none"), "{error}");
 
         let (store, _home) = home("dies");
-        let model = AcpProvider.build_model(&store, "", None).unwrap();
+        let model = AcpProvider.build_model(&store, "").unwrap();
         let error = model.call(CompletionRequest::new(Message::user("oi"))).await.unwrap_err().to_string();
         assert!(error.contains("sem login"), "{error}");
     });
@@ -146,11 +146,11 @@ fn offline_mode_and_a_missing_agent_stop_before_any_process_starts() {
     run(async {
         let (store, _home) = home("echo");
         store.set("privacy.offlineMode", json!(true)).unwrap();
-        assert!(AcpProvider.build_model(&store, "", None).unwrap_err().contains("offline"));
+        assert!(AcpProvider.build_model(&store, "").unwrap_err().contains("offline"));
         store.set("privacy.offlineMode", json!(false)).unwrap();
         store.set("llm.acpAgentId", json!("sumiu")).unwrap();
         assert!(!AcpProvider.is_ready(&store));
-        assert!(AcpProvider.build_model(&store, "", None).unwrap_err().contains("sumiu"));
+        assert!(AcpProvider.build_model(&store, "").unwrap_err().contains("sumiu"));
     });
 }
 

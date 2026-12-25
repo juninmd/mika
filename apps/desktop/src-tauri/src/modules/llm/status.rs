@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
 
+use super::ollama_capabilities;
 use crate::config::store::ConfigStore;
 use crate::modules::inference::embedder;
 use crate::modules::privacy;
@@ -89,10 +90,24 @@ pub fn installed_from_tags(body: &Value) -> Vec<Value> {
                 "family": family,
                 "parameterSize": details.get("parameter_size"),
                 "quantization": details.get("quantization_level"),
-                "embedding": super::looks_like_embedding(name, family),
             }))
         })
         .collect()
+}
+
+/// Marca quais instalados só geram vetor, pelo `/api/show` de cada um (em cache por digest).
+async fn mark_embedding_models(base: &str, api_key: &str, tags: &Value, installed: &mut [Value]) {
+    let digest_of = |name: &str| {
+        let entries = tags.get("models").and_then(Value::as_array)?;
+        entries.iter().find(|m| m.get("name").and_then(Value::as_str) == Some(name))?.get("digest")?.as_str()
+    };
+    let marks = installed.iter_mut().map(|model| async move {
+        let name = model["name"].as_str().unwrap_or_default().to_string();
+        let shown = ollama_capabilities::cached(base, api_key, &name, digest_of(&name).unwrap_or_default()).await;
+        let capabilities: Vec<&str> = shown.get("capabilities").and_then(Value::as_array).map(|c| c.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+        model["embedding"] = json!(ollama_capabilities::is_embedding(&capabilities));
+    });
+    futures::future::join_all(marks).await;
 }
 
 pub fn loaded_from_ps(body: &Value) -> Vec<Value> {
@@ -122,14 +137,18 @@ async fn probe_ollama(store: &ConfigStore) -> Value {
     let (tags_url, version_url, ps_url) = (format!("{base}/api/tags"), format!("{base}/api/version"), format!("{base}/api/ps"));
     let (tags, version, ps) = tokio::join!(get_json(&tags_url, key), get_json(&version_url, key), get_json(&ps_url, key));
     match tags {
-        Ok(tags) => json!({
-            "endpoint": base,
-            "reachable": true,
-            "version": version.ok().and_then(|v| v.get("version").cloned()),
-            "installed": installed_from_tags(&tags),
-            "loaded": ps.map(|ps| loaded_from_ps(&ps)).unwrap_or_default(),
-            "error": null,
-        }),
+        Ok(tags) => {
+            let mut installed = installed_from_tags(&tags);
+            mark_embedding_models(&base, key.unwrap_or_default(), &tags, &mut installed).await;
+            json!({
+                "endpoint": base,
+                "reachable": true,
+                "version": version.ok().and_then(|v| v.get("version").cloned()),
+                "installed": installed,
+                "loaded": ps.map(|ps| loaded_from_ps(&ps)).unwrap_or_default(),
+                "error": null,
+            })
+        }
         Err(error) => json!({ "endpoint": base, "reachable": false, "version": null, "installed": [], "loaded": [], "error": error }),
     }
 }
@@ -237,7 +256,7 @@ mod tests {
     }
 
     #[test]
-    fn tags_become_installed_models_with_size_and_embedding_flag() {
+    fn tags_become_installed_models_with_size() {
         let body = json!({ "models": [
             { "name": "qwen3:8b", "size": 5_200_000_000u64, "details": { "family": "qwen3", "parameter_size": "8.2B", "quantization_level": "Q4_K_M" } },
             { "name": "nomic-embed-text:latest", "size": 274_000_000u64, "details": { "family": "nomic-bert" } },
@@ -247,8 +266,6 @@ mod tests {
         assert_eq!(installed.len(), 2, "entrada sem nome é descartada");
         assert_eq!(installed[0]["sizeBytes"], 5_200_000_000u64);
         assert_eq!(installed[0]["parameterSize"], "8.2B");
-        assert_eq!(installed[0]["embedding"], false);
-        assert_eq!(installed[1]["embedding"], true);
     }
 
     #[test]

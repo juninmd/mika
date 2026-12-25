@@ -2,6 +2,7 @@ import {
   History,
   MessageCircle,
   MessageCirclePlus,
+  MessageSquareText,
   Mic,
   Minimize2,
   PanelRight,
@@ -12,12 +13,15 @@ import {
 import { useMemo } from 'react'
 import type { ContextMenuItem } from '../components/MikaContextMenu'
 import { isDockStyle, type MiniModeStyle } from '../lib/mini-mode'
+import { useChatBubbles } from './useChatBubbles'
 import { useDockActions } from './useDockActions'
 import { useI18n } from './useI18n'
 import { toggleWindowMode } from './useMiniMode'
 
 /** The mini window is 240 px tall: only what fits, and the way back out. */
 const MINI_MENU = new Set(['mini', 'dock', 'mic', 'settings'])
+/** The edge dock is taller and has bubbles of its own; the head-only mini draws none. */
+const EDGE_DOCK_MENU = new Set([...MINI_MENU, 'bubbles'])
 
 interface MikaMenuActions {
   mini: boolean
@@ -35,6 +39,7 @@ interface MikaMenuActions {
 export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
   const { t } = useI18n()
   const { openSettings } = useDockActions()
+  const { bubblesOn, toggleBubbles } = useChatBubbles()
   const {
     mini,
     miniStyle,
@@ -69,6 +74,13 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
         icon: <History size={14} />,
         onSelect: onOpenHistory,
         separatorBefore: true,
+      },
+      {
+        id: 'bubbles',
+        label: t('shell.menu.bubbles'),
+        checked: bubblesOn,
+        icon: <MessageSquareText size={14} />,
+        onSelect: toggleBubbles,
       },
       {
         id: 'mic',
@@ -120,6 +132,8 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
       miniStyle,
       micEnabled,
       pinned,
+      bubblesOn,
+      toggleBubbles,
       onOpenChat,
       onOpenHistory,
       onToggleMic,
@@ -130,5 +144,9 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
       t,
     ],
   )
-  return useMemo(() => (mini ? items.filter((item) => MINI_MENU.has(item.id)) : items), [mini, items])
+  return useMemo(() => {
+    if (!mini) return items
+    const allowed = isDockStyle(miniStyle) ? EDGE_DOCK_MENU : MINI_MENU
+    return items.filter((item) => allowed.has(item.id))
+  }, [mini, miniStyle, items])
 }

@@ -4,6 +4,7 @@ import type {
   AcpProbeAgentRequest,
   AcpProbeResult,
   AcpResumeSessionRequest,
+  AcpSessionHistory,
   AcpSessionMetadata,
   AcpSessionPromptRequest,
   AcpSessionPromptResponse,
@@ -20,6 +21,8 @@ export function createAcpRuntimeApi(): AcpRuntimeApi {
     probeAcpAgent: (request: AcpProbeAgentRequest) =>
       invokeTauriCommand<AcpProbeResult>(DESKTOP_ACP_COMMANDS.ProbeAgent, { request }),
     listAcpSessions: () => invokeTauriCommand<{ sessions: AcpSessionMetadata[] }>(DESKTOP_ACP_COMMANDS.SessionList),
+    getAcpSessionHistory: (sessionId: string) =>
+      invokeTauriCommand<AcpSessionHistory>(DESKTOP_ACP_COMMANDS.SessionHistory, { request: { sessionId } }),
     createAcpSession: (request: AcpCreateSessionRequest) =>
       invokeTauriCommand<AcpSessionMetadata>(DESKTOP_ACP_COMMANDS.SessionCreate, { request }),
     resumeAcpSession: (request: AcpResumeSessionRequest) =>

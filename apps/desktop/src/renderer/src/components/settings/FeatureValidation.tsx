@@ -1,5 +1,6 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
 import { AlertCircle, CheckCircle2, Cpu, Loader2, PlayCircle, Timer, X } from 'lucide-react'
+import { activeVisionModel } from '../../../settings/vision/vision-active-model'
 import { useI18n } from '../../hooks/useI18n'
 import { getByPath } from './settings-utils'
 import type { FeatureValidationState, useFeatureValidation } from './useFeatureValidation'
@@ -25,7 +26,10 @@ export function testedModel(tabId: string, config: Record<string, unknown>): str
     const provider = read('llm.provider') ?? 'ollama'
     return read(LLM_MODEL_PATH[provider] ?? 'llm.model') ?? read('llm.model')
   }
-  if (tabId === 'vision') return read('vision.model')
+  if (tabId === 'vision') {
+    const provider = read('vision.provider') ?? 'default'
+    return activeVisionModel(config, provider, read('llm.provider') ?? 'ollama', read('vision.model') ?? '') || null
+  }
   if (tabId === 'embeddings') return read('llm.embeddingModel')
   return null
 }

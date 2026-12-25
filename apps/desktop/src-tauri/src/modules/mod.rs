@@ -113,6 +113,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // O gate de aprovação do LLM (`ToolRegistry::execute_as`) honra `brain.approveRiskyTools`.
     tools::registry().bind_config(Arc::clone(&store));
     vision::register(Arc::clone(&store), Some(app.clone()));
+    browser::plugin_test::register(Arc::clone(&store));
 
     // `content`'s `daily_recap` precisa ler `chat.db` (mesmo arquivo que `modules::chat`
     // persiste); resolvido UMA VEZ aqui — o único ponto com `AppHandle` — e passado como `PathBuf`
@@ -491,22 +492,11 @@ mod tests {
         "voice::feature::register_feature()",
     ];
 
-    /// **O gate de `mika:settings-declarations`.** Esse canal serve o catálogo de abas montado em
-    /// RUNTIME; servi-lo com o catálogo furado apaga a tela que falta, sem erro e sem log — e o
-    /// número de abas foi medido errado três vezes nesta migração (14, 15, 13) justamente porque
-    /// `grep` não enxerga `character`/`user`/`mood`, que declaram a aba dinamicamente via
-    /// `features/settings_declaration.rs`.
-    ///
-    /// Uma medição intermediária desta rodada deu "TS 13 × Rust 12, falta 1" — e os conjuntos nem se
-    /// sobrepunham: faltavam TRÊS (`brain`, `browser`, `embeddings`) e sobravam duas só-Rust
-    /// (`mood`, `scheduler`). **Por isso a asserção é por NOME, nunca por total.**
-    ///
-    /// Só asserção POSITIVA: `feature_registry::shared()` é `OnceLock` de processo e `cargo test`
-    /// roda em paralelo, então "a aba X está ausente" seria flake, não prova. Aba a mais não é
-    /// defeito aqui (`mood`/`scheduler` são namespaces que só o Rust declara); aba a MENOS é.
-    #[test]
-    fn the_catalog_covers_every_tab_the_ts_declares() {
-        let dir = std::env::temp_dir().join(format!("mika-tab-parity-{}", std::process::id()));
+    /// Every settings tab the boot publishes, through the production registrations.
+    fn published_tabs() -> Vec<serde_json::Value> {
+        static COUNTER: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let unique = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("mika-tab-parity-{}-{unique}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("diretório temporário do ConfigStore");
         let store = std::sync::Arc::new(
             crate::config::store::ConfigStore::open(&dir, crate::config::schemas::registry())
@@ -530,17 +520,62 @@ mod tests {
         super::features::person_catalog::feature::register_feature();
         super::features::scheduler::feature::register_feature();
         super::voice::feature::register_feature();
+        super::features::computer_use::register_tool_and_tab(std::sync::Arc::clone(&store));
 
-        let published: Vec<String> = crate::feature_registry::shared()
-            .get_all_settings()
+        let _ = std::fs::remove_dir_all(&dir);
+        crate::feature_registry::shared().get_all_settings()
+    }
+
+    /// The hero "Testar" button of every tab lands on `mika:plugin-test`: a tab whose plugin has no
+    /// handler there answers "não tem teste de conexão" forever, which is a dead button.
+    #[test]
+    fn every_settings_tab_has_a_connection_test() {
+        let handlers = connection_test_sources(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/modules"));
+        let untested: Vec<String> = published_tabs()
             .iter()
-            .filter_map(|panel| panel.get("tabId").and_then(|id| id.as_str()).map(str::to_string))
+            .filter_map(|tab| tab["pluginId"].as_str().map(str::to_string))
+            .filter(|id| id.starts_with("mika.") && !handlers.contains(&format!("\"{id}\"")))
             .collect();
+        assert!(untested.is_empty(), "abas com botão Testar sem teste por trás: {untested:?}");
+    }
+
+    /// Production half of every `plugin_test.rs`, concatenated.
+    fn connection_test_sources(dir: &std::path::Path) -> String {
+        let mut sources = String::new();
+        for entry in std::fs::read_dir(dir).expect("src/modules").flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                sources.push_str(&connection_test_sources(&path));
+            } else if path.file_name().is_some_and(|name| name == "plugin_test.rs") {
+                let source = std::fs::read_to_string(&path).expect("plugin_test.rs");
+                let production = source.split("#[cfg(test)]").next().unwrap_or_default();
+                production.lines().filter(|line| !line.trim_start().starts_with("//")).for_each(|line| sources.push_str(line));
+            }
+        }
+        sources
+    }
+
+    /// **O gate de `mika:settings-declarations`.** Esse canal serve o catálogo de abas montado em
+    /// RUNTIME; servi-lo com o catálogo furado apaga a tela que falta, sem erro e sem log — e o
+    /// número de abas foi medido errado três vezes nesta migração (14, 15, 13) justamente porque
+    /// `grep` não enxerga `character`/`user`/`mood`, que declaram a aba dinamicamente via
+    /// `features/settings_declaration.rs`.
+    ///
+    /// Uma medição intermediária desta rodada deu "TS 13 × Rust 12, falta 1" — e os conjuntos nem se
+    /// sobrepunham: faltavam TRÊS (`brain`, `browser`, `embeddings`) e sobravam duas só-Rust
+    /// (`mood`, `scheduler`). **Por isso a asserção é por NOME, nunca por total.**
+    ///
+    /// Só asserção POSITIVA: `feature_registry::shared()` é `OnceLock` de processo e `cargo test`
+    /// roda em paralelo, então "a aba X está ausente" seria flake, não prova. Aba a mais não é
+    /// defeito aqui (`mood`/`scheduler` são namespaces que só o Rust declara); aba a MENOS é.
+    #[test]
+    fn the_catalog_covers_every_tab_the_ts_declares() {
+        let published: Vec<String> =
+            published_tabs().iter().filter_map(|panel| panel["tabId"].as_str().map(str::to_string)).collect();
 
         let declared = EXPECTED_TAB_IDS;
 
         let missing: Vec<&str> = declared.into_iter().filter(|tab| !published.iter().any(|p| p == tab)).collect();
-        let _ = std::fs::remove_dir_all(&dir);
         assert!(
             missing.is_empty(),
             "abas que o TS declara e o Rust não publica: {missing:?} — servir `mika:settings-declarations` \

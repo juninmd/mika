@@ -30,6 +30,49 @@ pub struct ModelProfile {
     pub reasoning: Option<bool>,
     pub top_p: Option<bool>,
     pub image_input: Option<bool>,
+    pub reasoning_control: Option<ReasoningControl>,
+}
+
+/// Como o raciocínio do modelo é controlado, no formato `reasoning` do catálogo do OpenRouter.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ReasoningControl {
+    /// Não pode ser desligado: `enabled:false` é 400.
+    pub mandatory: bool,
+    /// Níveis aceitos, do maior para o menor. Vazio = o provedor não listou.
+    pub efforts: Vec<String>,
+    /// Aceita orçamento em tokens (`reasoning.max_tokens`).
+    pub budget: bool,
+}
+
+impl ReasoningControl {
+    pub fn declared(entry: &Value) -> Option<Self> {
+        let reasoning = entry.get("reasoning").filter(|r| r.is_object())?;
+        let flag = |name: &str| reasoning.get(name).and_then(Value::as_bool).unwrap_or(false);
+        let efforts = reasoning.get("supported_efforts").and_then(Value::as_array);
+        Some(Self {
+            mandatory: flag("mandatory"),
+            efforts: efforts.map(|list| list.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default(),
+            budget: flag("supports_max_tokens"),
+        })
+    }
+
+    /// Responde na hora: o raciocínio desliga ou desce até `minimal`.
+    pub fn can_skip_thinking(&self) -> bool {
+        !self.mandatory || self.efforts.iter().any(|effort| effort == "minimal")
+    }
+}
+
+/// Lê imagem, segundo `architecture.input_modalities` (OpenRouter e `/v1/models` do llama-server).
+/// `None` = o servidor não declarou.
+pub fn declared_image_input(entry: &Value) -> Option<bool> {
+    let modalities = entry.pointer("/architecture/input_modalities")?.as_array()?;
+    Some(modalities.iter().any(|m| m.as_str() == Some("image")))
+}
+
+/// A janela vem sob uma chave cujo prefixo varia por arquitetura (`qwen3.context_length`, ...).
+pub fn ollama_context_window(body: &Value) -> Option<u64> {
+    let info = body.get("model_info")?.as_object()?;
+    info.iter().find_map(|(k, v)| k.ends_with(".context_length").then(|| v.as_u64()).flatten()).filter(|&n| n > 0)
 }
 
 const GOOGLE_MODEL_BASE: &str = endpoints::GOOGLE_AI_MODEL_BASE;
@@ -48,16 +91,13 @@ pub fn parse_openrouter(body: &Value, model: &str) -> Option<ModelProfile> {
     let entry = body.get("data")?.as_array()?.iter().find(|m| m.get("id").and_then(Value::as_str) == Some(model))?;
     let params: Vec<&str> =
         entry.get("supported_parameters").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
-    let image_input = entry
-        .pointer("/architecture/input_modalities")
-        .and_then(Value::as_array)
-        .map(|mods| mods.iter().any(|m| m.as_str() == Some("image")));
     Some(ModelProfile {
         context_window: u64_at(entry, "/context_length").or_else(|| u64_at(entry, "/top_provider/context_length")),
         max_output_tokens: u64_at(entry, "/top_provider/max_completion_tokens"),
         reasoning: Some(params.contains(&"reasoning")),
         top_p: Some(params.contains(&"top_p")),
-        image_input,
+        image_input: declared_image_input(entry),
+        reasoning_control: ReasoningControl::declared(entry),
     })
 }
 
@@ -67,27 +107,28 @@ pub fn parse_google(body: &Value) -> ModelProfile {
         max_output_tokens: u64_at(body, "/outputTokenLimit"),
         reasoning: body.get("thinking").and_then(Value::as_bool).or(Some(false)),
         top_p: Some(true),
-        image_input: None,
+        ..Default::default()
     }
 }
 
 pub fn parse_ollama_show(body: &Value) -> ModelProfile {
-    let context_window = body
-        .get("model_info")
-        .and_then(Value::as_object)
-        .and_then(|info| info.iter().find_map(|(k, v)| k.ends_with(".context_length").then(|| v.as_u64()).flatten()))
-        .filter(|&n| n > 0);
-    let thinking = body.get("capabilities").and_then(Value::as_array).map(|caps| caps.iter().any(|c| c.as_str() == Some("thinking")));
-    ModelProfile { context_window, max_output_tokens: None, reasoning: thinking, top_p: Some(true), image_input: None }
+    let capabilities = body.get("capabilities").and_then(Value::as_array);
+    let has = |name: &str| capabilities.map(|caps| caps.iter().any(|c| c.as_str() == Some(name)));
+    ModelProfile {
+        context_window: ollama_context_window(body),
+        reasoning: has("thinking"),
+        top_p: Some(true),
+        image_input: has("vision"),
+        ..Default::default()
+    }
 }
 
 pub fn parse_llama_props(body: &Value) -> ModelProfile {
     ModelProfile {
         context_window: u64_at(body, "/default_generation_settings/n_ctx"),
-        max_output_tokens: None,
-        reasoning: None,
         top_p: Some(true),
-        image_input: None,
+        image_input: body.pointer("/modalities/vision").and_then(Value::as_bool),
+        ..Default::default()
     }
 }
 
@@ -125,7 +166,10 @@ async fn fetch(store: &ConfigStore, provider: &str, model: &str) -> Result<Model
     match provider {
         "openrouter" => {
             privacy::assert_network_allowed(store, OPENROUTER_MODELS_URL, "llm:model-profile")?;
-            let body = json_of(http().get(OPENROUTER_MODELS_URL)).await?;
+            // Só no binário `e2e` (dupla trava): mesmo catálogo dublê de `fetch_openrouter_models`.
+            let url = crate::modules::brain::llm_provider::e2e_cloud_base()
+                .map_or_else(|| OPENROUTER_MODELS_URL.to_string(), |base| format!("{base}/api/v1/models"));
+            let body = json_of(http().get(url)).await?;
             parse_openrouter(&body, model).ok_or_else(|| format!("modelo {model} ausente do catálogo"))
         }
         "google" => {
@@ -254,6 +298,17 @@ mod tests {
         let gemma = parse_openrouter(&body, "google/gemma-3-27b-it").unwrap();
         assert_eq!((gemma.reasoning, gemma.top_p, gemma.image_input), (Some(false), Some(false), Some(false)));
         assert_eq!(parse_openrouter(&body, "vendor/unknown"), None);
+    }
+
+    /// Visão vem do que cada servidor declara; calado (`None`) não é "não lê imagem".
+    #[test]
+    fn image_input_is_what_each_server_declares_and_unknown_when_it_says_nothing() {
+        assert_eq!(parse_ollama_show(&json!({ "capabilities": ["completion", "vision"] })).image_input, Some(true));
+        assert_eq!(parse_ollama_show(&json!({ "capabilities": ["completion"] })).image_input, Some(false));
+        assert_eq!(parse_ollama_show(&json!({})).image_input, None);
+        assert_eq!(parse_llama_props(&json!({ "modalities": { "vision": true } })).image_input, Some(true));
+        assert_eq!(parse_llama_props(&json!({ "modalities": { "vision": false } })).image_input, Some(false));
+        assert_eq!(parse_llama_props(&json!({})).image_input, None);
     }
 
     #[test]

@@ -23,10 +23,17 @@ export function resolveFields(specs: CredentialFieldSpec[], t: (key: TKey) => st
   }))
 }
 
-function keyFormatWarning(field: CredentialField, config: Props['config'], t: (key: TKey) => string): string | null {
+/** What the backend sends in place of a saved secret: it says "there is a key", never which one. */
+const MASKED_SECRET = '[REDACTED]'
+
+export function keyFormatWarning(
+  field: CredentialField,
+  config: Props['config'],
+  t: (key: TKey) => string,
+): string | null {
   if (!field.expectedPrefix) return null
   const value = getByPath(config, field.configPath)
-  if (typeof value !== 'string' || value.length === 0) return null
+  if (typeof value !== 'string' || value.length === 0 || value === MASKED_SECRET) return null
   if (value.startsWith(field.expectedPrefix)) return null
   return t('settings.providerCredentials.keyFormatWarning')
     .replace('{{label}}', field.label)

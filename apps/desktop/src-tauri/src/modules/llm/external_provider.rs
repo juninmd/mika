@@ -23,8 +23,8 @@ pub trait ExternalProvider: Send + Sync {
     fn is_ready(&self, store: &ConfigStore) -> bool;
     /// O que distingue dois catálogos do mesmo provedor (entra na chave de cache do perfil).
     fn endpoint(&self, store: &ConfigStore) -> String;
-    /// `image_input`: o que o perfil disse do modelo; `None` = o provedor não informou.
-    fn build_model(&self, store: &ConfigStore, model: &str, image_input: Option<bool>) -> Result<ChatModel, String>;
+    /// O modelo recebe imagem como veio: quem chama já perguntou ao `profile` se ele lê.
+    fn build_model(&self, store: &ConfigStore, model: &str) -> Result<ChatModel, String>;
     /// Itens no formato de `mika:llm-models`.
     async fn list_models(&self, store: &ConfigStore) -> Result<Vec<Value>, String>;
     async fn profile(&self, store: &ConfigStore, model: &str) -> Result<ModelProfile, String>;

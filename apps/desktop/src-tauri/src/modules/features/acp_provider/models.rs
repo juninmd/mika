@@ -51,6 +51,7 @@ impl AgentModel {
             reasoning: self.reasoning,
             top_p: None,
             image_input: self.image,
+            ..ModelProfile::default()
         }
     }
 }

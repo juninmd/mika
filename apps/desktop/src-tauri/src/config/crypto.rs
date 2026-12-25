@@ -159,6 +159,12 @@ impl Encryption {
         value.starts_with(PREFIX)
     }
 
+    /// O vazio cifrado? O corpo é a última das quatro partes e tem o tamanho do texto: dá para saber
+    /// sem derivar chave nenhuma.
+    pub fn is_encrypted_empty(value: &str) -> bool {
+        Self::is_encrypted(value) && value.ends_with(':')
+    }
+
     pub fn encrypt(&self, plaintext: &str) -> Result<String, String> {
         let mut salt = [0u8; SALT_LEN];
         let mut iv = [0u8; IV_LEN];

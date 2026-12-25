@@ -27,6 +27,8 @@ type VisionSettingsEnabledCardsProps = {
   t: (key: keyof TranslationDict) => string
   provider: string
   model: string
+  /** Model used while `model` is empty. */
+  inheritedModel: string
   openrouterKey: string
   analysisMode: string
   captureIntervalMs: number
@@ -56,6 +58,7 @@ export function VisionSettingsEnabledCards({
   t,
   provider,
   model,
+  inheritedModel,
   openrouterKey,
   analysisMode,
   captureIntervalMs,
@@ -123,6 +126,7 @@ export function VisionSettingsEnabledCards({
                 configPath="vision.model"
                 onSave={onSave}
                 capability="vision"
+                emptyLabel={t('settings.llm.roles.providerModel')}
               />
             )
           }
@@ -133,6 +137,7 @@ export function VisionSettingsEnabledCards({
         <div className="col-span-full basis-full!">
           <OpenRouterModelPanel
             activeModel={model}
+            inheritedModel={inheritedModel}
             apiKey={openrouterKey}
             configPath="vision.model"
             visionOnly

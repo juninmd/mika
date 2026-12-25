@@ -26,6 +26,10 @@ type T = {
   ttsIsPlaying: boolean
   showInput: boolean
   showHistory: boolean
+  bubblesOn: boolean
+  onToggleBubbles: () => void
+  /** A reply arrived with the bubbles hidden and nobody has seen its text yet. */
+  unseenReply: boolean
   /** Pointer or keyboard is on the dock: the legend (label + shortcut) is showing. */
   showLegend: boolean
   sttEnabled?: boolean
@@ -41,7 +45,9 @@ type ItemState = {
   active?: boolean
   pulse?: boolean
   hold?: boolean
-  badge?: 'warn' | 'danger'
+  /** The button switches something that is currently off: draws the crossed-out icon. */
+  off?: boolean
+  badge?: 'info' | 'warn' | 'danger'
   disabled?: boolean
 }
 
@@ -49,6 +55,11 @@ type ItemState = {
 function stopItem(p: T, t: Translate): ItemState {
   const title = t(p.ttsIsPlaying ? 'shell.dock.stopSpeech' : 'shell.dock.stopThinking')
   return { title, onClick: p.onStop, disabled: !canStopTurn(p.ttsIsPlaying, p.status) }
+}
+
+function bubblesTitle(p: T, t: Translate): string {
+  const action = t(p.bubblesOn ? 'shell.dock.hideBubbles' : 'shell.dock.showBubbles')
+  return p.unseenReply ? `${action} (${t('shell.dock.unseenReply')})` : action
 }
 
 function useDockItems(p: T): Partial<Record<DockKey, ItemState>> {
@@ -77,6 +88,13 @@ function useDockItems(p: T): Partial<Record<DockKey, ItemState>> {
       hold: pttMode,
     },
     chat: { title: `${t('shell.dock.chat')}`, kbd: keyOf('toggleInput'), onClick: p.onOpenInput, active: p.showInput },
+    bubbles: {
+      title: bubblesTitle(p, t),
+      onClick: p.onToggleBubbles,
+      kbd: keyOf('chatBubbles'),
+      off: !p.bubblesOn,
+      badge: p.unseenReply ? 'info' : undefined,
+    },
     history: {
       title: `${t('shell.dock.history')} (${keyOf('history')})`,
       kbd: keyOf('history'),
@@ -109,6 +127,8 @@ function DockLegend({ label, kbd, visible }: { label: string; kbd?: string; visi
     </div>
   )
 }
+
+const BADGE_TONE = { info: 'bg-accent', warn: 'bg-warn', danger: 'bg-danger' } as const
 
 const MAG_MAX = 0.22
 const MAG_REACH_PX = 90
@@ -199,10 +219,10 @@ export const CommandDock = memo(function CommandDock(p: T) {
                 onHoldStart={item.hold ? () => p.onSetMic?.(true) : undefined}
                 onHoldEnd={item.hold ? () => p.onSetMic?.(false) : undefined}
               >
-                {DOCK_ICONS[key]()}
+                {DOCK_ICONS[key](item.off)}
                 {item.badge && (
                   <span
-                    className={`pointer-events-none absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ${item.badge === 'danger' ? 'bg-danger' : 'bg-warn'}`}
+                    className={`pointer-events-none absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ${BADGE_TONE[item.badge]}`}
                     aria-hidden="true"
                   />
                 )}

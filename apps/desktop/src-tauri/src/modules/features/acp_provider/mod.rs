@@ -29,7 +29,7 @@ use rig_core::providers::openai::OpenAIConfig;
 use serde_json::Value;
 
 use crate::config::store::ConfigStore;
-use crate::modules::brain::llm_provider::{image_facts, ChatModel};
+use crate::modules::brain::llm_provider::{image_reading_facts, ChatModel};
 use crate::modules::integrations::settings::{self, AcpAgent};
 use crate::modules::llm::external_provider::{self, ExternalProvider};
 use crate::modules::llm::model_profile::ModelProfile;
@@ -95,7 +95,7 @@ impl ExternalProvider for AcpProvider {
         store.get(AGENT_PATH).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default()
     }
 
-    fn build_model(&self, store: &ConfigStore, model: &str, image_input: Option<bool>) -> Result<ChatModel, String> {
+    fn build_model(&self, store: &ConfigStore, model: &str) -> Result<ChatModel, String> {
         let (agent, cwd) = prepared(store)?;
         let target = transport::Target {
             agent,
@@ -105,7 +105,7 @@ impl ExternalProvider for AcpProvider {
         };
         // O endereço nunca é chamado: quem responde é o transporte.
         let mut wire = OpenAIConfig::new("").with_base_url("http://127.0.0.1/acp").chat(model);
-        if let Some(facts) = image_facts(PROVIDER_ID, model, image_input != Some(false)) {
+        if let Some(facts) = image_reading_facts(PROVIDER_ID, model) {
             wire = wire.with_facts(facts);
         }
         Ok(rig_core::Model::new(wire, transport::AcpTransport(Arc::new(target))).with_idle_timeout(None).erase())
