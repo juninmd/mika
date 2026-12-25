@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { type SoundId, soundVolumeFromConfig, subscribeEmoteSound } from '../lib/emote-sounds'
 import { rendererLog } from '../lib/renderer-logger'
-import { subscribeScreenBurst } from '../lib/screen-burst'
+import { isScreenHit, subscribeScreenBurst } from '../lib/screen-burst'
 import { getElectronApi } from '../lib/shell-api'
 import { SoundPlayer } from '../lib/sound-player'
 
@@ -50,7 +50,9 @@ export function useEmoteSounds(isSpeaking: boolean): void {
       const level = soundVolumeFromConfig(enabled, volume) * (speakingRef.current ? DUCK_WHILE_SPEAKING : 1)
       void player.play(id, level)
     }
-    const offBurst = subscribeScreenBurst(({ id }) => play(id))
+    const offBurst = subscribeScreenBurst(({ id }) => {
+      if (isScreenHit(id)) play(id)
+    })
     const offSound = subscribeEmoteSound(play)
     return () => {
       offBurst()
