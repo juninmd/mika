@@ -216,6 +216,7 @@ export type TranslationDict = {
   'shell.history.roleMika': string
   'shell.history.resultsCount': string
   'shell.history.interactionsCount': string
+  'shell.dock.unseenReply': string
   'shell.dock.label': string
   'shell.dock.mic': string
   'shell.dock.micPtt': string
@@ -239,9 +240,12 @@ export type TranslationDict = {
   'shell.presence.unmuteAction': string
   'shell.game.aria': string
   'shell.game.events': string
+  'shell.bubble.pin': string
+  'shell.bubble.unpin': string
   'shell.bubble.you': string
   'shell.bubble.mika': string
   'shell.bubble.openHistory': string
+  'shell.bubble.readAll': string
   'shell.bubble.timing.ask': string
   'shell.bubble.timing.later': string
   'shell.bubble.timing.good': string
@@ -1422,6 +1426,8 @@ export type TranslationDict = {
   'settings.vision.monitor.signal.meme.label': string
   'settings.vision.monitor.signal.meme.none': string
   'settings.vision.monitor.historyTitle': string
+  'settings.vision.monitor.showAll': string
+  'settings.vision.monitor.showLess': string
   'settings.vision.monitor.empty': string
   'settings.vision.monitor.refresh': string
   'settings.vision.monitor.refreshing': string
@@ -1652,7 +1658,6 @@ export type TranslationDict = {
   'settings.voiceTts.panel.systemModePrefix': string
   'settings.voiceTts.panel.systemModeLabel': string
   'settings.voiceTts.panel.systemModeSuffix': string
-  'settings.voiceTts.panel.testSuccess': string
   'settings.voiceStt.tab.label': string
   'settings.voiceStt.tab.description': string
   'settings.voiceStt.group.asr': string
@@ -2006,6 +2011,8 @@ export type TranslationDict = {
   'settings.openrouter.panel.filterTools': string
   'settings.openrouter.panel.filterVision': string
   'settings.openrouter.panel.filterDecision': string
+  'settings.openrouter.panel.inheritedModel': string
+  'settings.openrouter.panel.useInheritedModel': string
   'settings.openrouter.panel.activeModel': string
   'settings.openrouter.panel.noneSelected': string
   'settings.openrouter.panel.noResultsFor': string
@@ -2057,6 +2064,7 @@ export type TranslationDict = {
   'settings.gamerCompanion.truco.voiceHint': string
   'settings.gamerCompanion.truco.voiceAccept': string
   'settings.gamerCompanion.truco.voiceFold': string
+  'settings.gamerCompanion.truco.strengthTitle': string
   'settings.gamerCompanion.truco.scoreYouLabel': string
   'settings.gamerCompanion.truco.scoreMikaLabel': string
   'settings.gamerCompanion.truco.stakeLabel': string
@@ -2136,6 +2144,8 @@ export type TranslationDict = {
   'settings.audioDevices.inputLabel': string
   'settings.audioDevices.outputLabel': string
   'settings.audioDevices.testOutputAriaLabel': string
+  'settings.audioPreview.failed': string
+  'settings.audioPreview.noSample': string
   'settings.audioDevices.playingTest': string
   'settings.audioDevices.testSound': string
   'settings.audioDevices.micTestTitle': string
@@ -3202,6 +3212,8 @@ export type TranslationDict = {
   'settings.shortcuts.windowMic.description': string
   'settings.shortcuts.palette.label': string
   'settings.shortcuts.palette.description': string
+  'settings.shortcuts.chatBubbles.label': string
+  'settings.shortcuts.chatBubbles.description': string
   'settings.shortcuts.history.label': string
   'settings.shortcuts.history.description': string
   'settings.shortcuts.fullscreen.label': string
@@ -3605,7 +3617,7 @@ export type TranslationDict = {
   'settings.llm.roles.header': string
   'settings.llm.roles.description': string
   'settings.llm.roles.sameAsChat': string
-  'settings.llm.roles.modelPlaceholder': string
+  'settings.llm.roles.providerModel': string
   'settings.llm.roles.backgroundDescription': string
   'settings.llm.roles.subagentDescription': string
   'settings.llm.roles.fallbackDescription': string

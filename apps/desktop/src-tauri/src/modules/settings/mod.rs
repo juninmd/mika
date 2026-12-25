@@ -110,9 +110,10 @@
 mod handlers;
 mod i18n;
 pub mod plugin_test;
+mod plugin_test_voice;
 /// Higiene de segredo na mensagem que o teste de conexão devolve para a tela — mora fora de
 /// `plugin_test` porque vale para todo ramo, não é detalhe de um deles.
-mod test_redaction;
+pub(crate) mod test_redaction;
 mod plugin_ui;
 
 use async_trait::async_trait;

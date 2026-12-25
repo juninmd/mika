@@ -5,6 +5,7 @@ import type {
   AcpProbeAgentRequest,
   AcpProbeResult,
   AcpResumeSessionRequest,
+  AcpSessionHistory,
   AcpSessionMetadata,
   AcpSessionPromptRequest,
   AcpSessionPromptResponse,
@@ -55,6 +56,8 @@ export type AcpRuntimeApi = {
   probeAcpAgent: (request: AcpProbeAgentRequest) => Promise<AcpProbeResult>
   /** Sessões persistentes (vivas + salvas em disco). */
   listAcpSessions: () => Promise<{ sessions: AcpSessionMetadata[] }>
+  /** Conversa guardada em memória pelo backend (vazia depois de reiniciar o app). */
+  getAcpSessionHistory: (sessionId: string) => Promise<AcpSessionHistory>
   createAcpSession: (request: AcpCreateSessionRequest) => Promise<AcpSessionMetadata>
   resumeAcpSession: (request: AcpResumeSessionRequest) => Promise<AcpSessionMetadata>
   promptAcpSession: (request: AcpSessionPromptRequest) => Promise<AcpSessionPromptResponse>

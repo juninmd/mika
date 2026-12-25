@@ -9,7 +9,9 @@ type Bridge = Window & { electronAPI: ElectronShellApi }
 
 // Vision and Decision tabs reuse the LLM tab's OpenRouter catalog and say which model is active;
 // the TTS tab highlights the voice that is speaking.
-const VISION_MODEL = 'qwen/qwen3-vl-8b-instruct'
+// The reported case: OpenRouter declares image input for it and Mika ignored it.
+const VISION_MODEL = 'deepseek/deepseek-v4.1-flash'
+const VISION_MODEL_NAME = 'DeepSeek: DeepSeek V4.1 Flash'
 const DECISION_MODEL = 'liquid/lfm2-vl-3b'
 
 const save = (page: Page, path: string, value: unknown) =>
@@ -43,7 +45,10 @@ test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TT
   await expect(settings.getByText('Modelo ativo').first()).toBeVisible()
   const visionCatalog = settings.getByRole('heading', { level: 3, name: 'OpenRouter', exact: true })
   await expect(visionCatalog).toBeVisible()
-  await expect(settings.getByText('Qwen: Qwen3 VL 8B Instruct').first()).toBeVisible({ timeout: 20_000 })
+  await expect(settings.getByText(VISION_MODEL_NAME, { exact: true }).first()).toBeVisible({ timeout: 20_000 })
+  // Text-only and Batch API models never reach the vision list.
+  await expect(settings.getByText('Meta: Llama 3.3 70B Instruct')).toHaveCount(0)
+  await expect(settings.getByText(`${VISION_MODEL_NAME} (batch)`)).toHaveCount(0)
   await expect(settings.getByText(VISION_MODEL).first()).toBeVisible()
   await settings.getByRole('main').evaluate((el) => el.scrollTo(0, 0)).catch(() => {})
   await settings.screenshot({ path: artifactPath('vision-active-model.png') })
@@ -54,11 +59,12 @@ test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TT
   await openTab(settings, 'Decisão')
   await expect(settings.getByText(`Modelo ativo: ${DECISION_MODEL}`)).toBeVisible()
   await expect(settings.getByText('LiquidAI: LFM2 VL 3B').first()).toBeVisible({ timeout: 20_000 })
-  // Only small image-input models are offered by default; the chip lets the user see the rest.
+  // Offered by what each model declares, not by its name; the chip lets the user see the rest.
+  await expect(settings.getByText(VISION_MODEL_NAME, { exact: true }).first()).toBeVisible()
   await expect(settings.getByRole('button', { name: 'Só decisão' })).toBeVisible()
   await expect(settings.getByText('Meta: Llama 3.3 70B Instruct')).toHaveCount(0)
-  // The async Batch API tier cannot answer a frame in time, so it is not a decision model.
-  await expect(settings.getByText('Google: Gemini 3.8 Flash (batch)')).toHaveCount(0)
+  // Forced to think before answering, so it cannot decide on a live frame.
+  await expect(settings.getByText('Google: Gemini 3.8 Flash', { exact: true })).toHaveCount(0)
   await settings.screenshot({ path: artifactPath('decision-openrouter-active-model.png') })
   await settings.getByText('LiquidAI: LFM2 VL 3B').first().scrollIntoViewIfNeeded()
   await settings.screenshot({ path: artifactPath('decision-catalog-filtered.png') })

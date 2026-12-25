@@ -8,6 +8,7 @@ export const UNKNOWN_PROFILE: LlmModelProfile = {
   maxOutputTokens: null,
   reasoning: null,
   topP: null,
+  thinkingBudget: null,
   thinkingBudgetMax: null,
 }
 

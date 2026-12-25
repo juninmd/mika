@@ -6,7 +6,7 @@ import { FootPlant } from '../vrm-foot-plant'
 import { closeKnees } from '../vrm-pose'
 
 const FRAME = 1 / 60
-const REST = { x: 0, y: 0, turn: 0 }
+const REST = { x: 0, y: 0, z: 0, turn: 0 }
 
 function legs() {
   const scene = new THREE.Object3D()

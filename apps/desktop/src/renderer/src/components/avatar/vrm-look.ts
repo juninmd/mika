@@ -176,7 +176,13 @@ export interface VrmLook {
   // the pieces of the base clothes the outfit replaces.
   show?: RegExp
   hide?: RegExp
+  /** Only for long skirts: the short one leaves the thighs as they are (`BARE_LAP`). */
+  lap?: LapHeight
 }
+
+/** Seated, how far (m) what covers the thigh rises above its bone: at mid-thigh and at the knee. */
+export type LapHeight = readonly [number, number]
+export const BARE_LAP: LapHeight = [0.066, 0.032]
 
 const tint = (material: RegExp, color: string, shade: string) => ({ material, color, shade })
 const HAIR = /^Hair/i
@@ -194,6 +200,7 @@ export const VRM_LOOKS: readonly VrmLook[] = [
     id: 'mel',
     name: 'Mika Mel',
     file: 'mika-mel.vrm',
+    lap: [0.123, 0.118],
     tints: [
       tint(HAIR, '#4a3a63', '#211a30'),
       tint(IRIS, '#8ccaff', '#3d86d6'),
@@ -215,6 +222,7 @@ export const HARU_OUTFITS: readonly VrmLook[] = [
     tints: [tint(DARK_CLOTH, '#2b2735', '#121019'), tint(CREAM, '#fbfaff', '#c4c3d6')],
     show: /^Outfit_Maid_/,
     hide: /^Haru_(Cardigan|Skirt|Sash|Placket)/,
+    lap: [0.133, 0.131],
   },
 ]
 
@@ -228,11 +236,17 @@ export const SUAVE_OUTFITS: readonly VrmLook[] = [
     tints: [tint(SUAVE_BOOT, '#4b2a2c', '#26131c')],
     show: /^Outfit_Haikara_/,
     hide: /^(Renewal_(CroppedJacket|FittedShirt|Gamepad|PixelHeart|PleatedSkirt)|Aurora_SneakerSignal)/,
+    lap: [0.087, 0.075],
   },
 ]
 
 /** Every outfit hidden inside a skin file, whichever skin owns it. */
 export const VRM_OUTFITS: readonly VrmLook[] = [...HARU_OUTFITS, ...SUAVE_OUTFITS]
+
+/** A skin with its own file is loaded without naming its look: the file tells which one it is. */
+export function lapOf(look: VrmLook, url: string): LapHeight | undefined {
+  return look.lap ?? VRM_LOOKS.find(({ file }) => file && url.endsWith(file))?.lap
+}
 
 export const ORIGINAL_LOOK = VRM_LOOKS[0] as VrmLook
 export function lookById(id: string | undefined): VrmLook {
