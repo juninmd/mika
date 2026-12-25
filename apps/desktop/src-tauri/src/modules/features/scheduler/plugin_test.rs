@@ -41,7 +41,7 @@ impl SchedulerTestConnection {
 impl TestConnection for SchedulerTestConnection {
     async fn call(&self, _prompt: Option<&str>) -> Value {
         if self.config.get("scheduler.enabled") == Some(json!(false)) {
-            return json!({ "ok": false, "message": "Agenda desligada: nenhum lembrete ou rotina dispara. Ligue nesta aba." });
+            return json!({ "ok": false, "off": true, "message": "Agenda desligada: nenhum lembrete ou rotina dispara. Ligue nesta aba." });
         }
         match self.read() {
             Ok(message) => json!({ "ok": true, "message": message }),
