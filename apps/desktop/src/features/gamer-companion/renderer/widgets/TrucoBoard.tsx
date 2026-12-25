@@ -547,9 +547,10 @@ export const TrucoBoard = memo(function TrucoBoard({
     const shouldPlay = state.phase === 'playing' && state.turn === 'mika' && !state.pendingCall
     if (!shouldAnswer && !shouldPlay) return
     const timer = setTimeout(() => {
+      const nerve = Math.random()
       setState((prev) => {
-        if (prev.phase === 'responding' && prev.pendingCall?.by === 'user') return mikaRespondToCall(prev)
-        if (prev.phase === 'playing' && prev.turn === 'mika' && !prev.pendingCall) return playMikaTurn(prev)
+        if (prev.phase === 'responding' && prev.pendingCall?.by === 'user') return mikaRespondToCall(prev, nerve)
+        if (prev.phase === 'playing' && prev.turn === 'mika' && !prev.pendingCall) return playMikaTurn(prev, nerve)
         return prev
       })
     }, 850)
