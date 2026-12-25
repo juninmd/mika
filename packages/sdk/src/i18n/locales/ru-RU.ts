@@ -1562,6 +1562,7 @@ export const ruRU: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Жду наблюдения',
   'settings.vision.monitor.count.singular': 'наблюдение',
   'settings.vision.monitor.count.plural': 'наблюдений',
+  'settings.vision.monitor.readBy': 'Прочитано моделью {{model}} за {{seconds}} с',
   'settings.vision.monitor.badge.game': 'игра',
   'settings.vision.monitor.signal.app.label': 'Активное приложение',
   'settings.vision.monitor.signal.app.unknown': 'неизвестно',
@@ -4416,6 +4417,8 @@ export const ruRU: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Не прикреплено изображений: {{count}}. До 5 на запрос, в PNG, JPEG, WebP или GIF, до 5 МБ каждое.',
   'settings.acp.composer.removeImage': 'Удалить изображение {{number}}',
+  'settings.acp.composer.commands': 'Команды агента',
+  'settings.acp.composer.commandsHint': '/ показывает команды',
   'settings.acp.composer.hint': 'Enter — отправить · Shift+Enter — новая строка',
   'settings.acp.composer.inactiveHint': 'Возобновите сеанс, чтобы отправить запрос.',
   'settings.acp.composer.label': 'Запрос',
