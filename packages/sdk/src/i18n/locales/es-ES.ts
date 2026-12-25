@@ -1564,6 +1564,13 @@ export const esES: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': 'sin señal',
   'settings.vision.monitor.historyTitle': 'Historial',
   'settings.vision.monitor.empty': 'Aún no se ha recibido ninguna señal de pantalla.',
+  'settings.vision.monitor.refresh': 'Actualizar ahora',
+  'settings.vision.monitor.refreshing': 'Mirando la pantalla…',
+  'settings.vision.monitor.refreshPrompt':
+    'Describe en un máximo de 3 frases, en español, lo que aparece ahora en la pantalla y lo que más llama la atención.',
+  'settings.vision.monitor.refreshUnavailable':
+    'No se pudo capturar la pantalla. Comprueba si hay abierta una app de la lista de apps que nunca se capturan y si el sistema permite la captura.',
+  'settings.vision.monitor.refreshError': 'El análisis de la pantalla falló. Inténtalo de nuevo.',
   'settings.llm.field.googleModel.label': 'Modelo de Google',
   'settings.llm.field.openrouterModel.label': 'Modelo de OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modelo',

@@ -1445,6 +1445,12 @@ export const zhCN: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': '无信号',
   'settings.vision.monitor.historyTitle': '历史记录',
   'settings.vision.monitor.empty': '尚未收到屏幕信号。',
+  'settings.vision.monitor.refresh': '立即刷新',
+  'settings.vision.monitor.refreshing': '正在查看屏幕…',
+  'settings.vision.monitor.refreshPrompt': '请用中文在三句话以内描述当前屏幕上的内容以及最引人注意的地方。',
+  'settings.vision.monitor.refreshUnavailable':
+    '无法捕获屏幕。请检查是否打开了禁止捕获列表中的应用，以及系统是否允许屏幕捕获。',
+  'settings.vision.monitor.refreshError': '屏幕分析失败，请重试。',
   'settings.llm.field.googleModel.label': 'Google 模型',
   'settings.llm.field.openrouterModel.label': 'OpenRouter 模型',
   'settings.llm.field.ollamaModel.label': '模型',

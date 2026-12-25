@@ -1572,6 +1572,13 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': 'kein Signal',
   'settings.vision.monitor.historyTitle': 'Verlauf',
   'settings.vision.monitor.empty': 'Noch kein Bildschirmsignal empfangen.',
+  'settings.vision.monitor.refresh': 'Jetzt aktualisieren',
+  'settings.vision.monitor.refreshing': 'Bildschirm wird angesehen…',
+  'settings.vision.monitor.refreshPrompt':
+    'Beschreibe in höchstens 3 Sätzen auf Deutsch, was gerade auf dem Bildschirm ist und was am meisten auffällt.',
+  'settings.vision.monitor.refreshUnavailable':
+    'Der Bildschirm konnte nicht erfasst werden. Prüfe, ob eine App aus der Liste der nie erfassten Apps geöffnet ist und ob das System die Aufnahme erlaubt.',
+  'settings.vision.monitor.refreshError': 'Die Bildschirmanalyse ist fehlgeschlagen. Versuche es erneut.',
   'settings.llm.field.googleModel.label': 'Google-Modell',
   'settings.llm.field.openrouterModel.label': 'OpenRouter-Modell',
   'settings.llm.field.ollamaModel.label': 'Modell',

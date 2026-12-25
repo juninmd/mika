@@ -1540,6 +1540,13 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': 'sem sinal',
   'settings.vision.monitor.historyTitle': 'Histórico',
   'settings.vision.monitor.empty': 'Nenhum sinal de tela recebido ainda.',
+  'settings.vision.monitor.refresh': 'Atualizar agora',
+  'settings.vision.monitor.refreshing': 'Olhando a tela…',
+  'settings.vision.monitor.refreshPrompt':
+    'Descreva em até 3 frases, em português do Brasil, o que aparece na tela agora e o que mais chama atenção.',
+  'settings.vision.monitor.refreshUnavailable':
+    'Não consegui capturar a tela. Veja se um app da lista “Nunca capturar” está aberto e se o sistema permite a captura.',
+  'settings.vision.monitor.refreshError': 'A análise da tela falhou. Tente novamente.',
   'settings.llm.field.googleModel.label': 'Modelo Google',
   'settings.llm.field.openrouterModel.label': 'Modelo OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modelo',

@@ -1419,6 +1419,11 @@ export type TranslationDict = {
   'settings.vision.monitor.signal.meme.none': string
   'settings.vision.monitor.historyTitle': string
   'settings.vision.monitor.empty': string
+  'settings.vision.monitor.refresh': string
+  'settings.vision.monitor.refreshing': string
+  'settings.vision.monitor.refreshPrompt': string
+  'settings.vision.monitor.refreshUnavailable': string
+  'settings.vision.monitor.refreshError': string
   'settings.llm.field.googleModel.label': string
   'settings.llm.field.openrouterModel.label': string
   'settings.llm.field.ollamaModel.label': string

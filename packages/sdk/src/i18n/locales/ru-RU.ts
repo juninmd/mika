@@ -1563,6 +1563,13 @@ export const ruRU: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': 'нет сигнала',
   'settings.vision.monitor.historyTitle': 'История',
   'settings.vision.monitor.empty': 'Сигналов с экрана пока не поступало.',
+  'settings.vision.monitor.refresh': 'Обновить сейчас',
+  'settings.vision.monitor.refreshing': 'Смотрю на экран…',
+  'settings.vision.monitor.refreshPrompt':
+    'Опиши не более чем в 3 предложениях, на русском языке, что сейчас на экране и что больше всего привлекает внимание.',
+  'settings.vision.monitor.refreshUnavailable':
+    'Не удалось захватить экран. Проверьте, не открыто ли приложение из списка запрещённых для захвата и разрешает ли система захват экрана.',
+  'settings.vision.monitor.refreshError': 'Не удалось проанализировать экран. Попробуйте ещё раз.',
   'settings.llm.field.googleModel.label': 'Модель Google',
   'settings.llm.field.openrouterModel.label': 'Модель OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Модель',

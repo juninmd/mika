@@ -1532,6 +1532,13 @@ export const enUS: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': 'no signal',
   'settings.vision.monitor.historyTitle': 'History',
   'settings.vision.monitor.empty': 'No screen signal received yet.',
+  'settings.vision.monitor.refresh': 'Refresh now',
+  'settings.vision.monitor.refreshing': 'Looking at the screen…',
+  'settings.vision.monitor.refreshPrompt':
+    'Describe in up to 3 sentences, in English, what is on the screen now and what stands out the most.',
+  'settings.vision.monitor.refreshUnavailable':
+    'Could not capture the screen. Check whether an app from the “Never capture” list is open and whether the system allows screen capture.',
+  'settings.vision.monitor.refreshError': 'Screen analysis failed. Try again.',
   'settings.llm.field.googleModel.label': 'Google Model',
   'settings.llm.field.openrouterModel.label': 'OpenRouter Model',
   'settings.llm.field.ollamaModel.label': 'Model',

@@ -1585,6 +1585,13 @@ export const frFR: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': 'aucun signal',
   'settings.vision.monitor.historyTitle': 'Historique',
   'settings.vision.monitor.empty': "Aucun signal d'écran reçu pour l'instant.",
+  'settings.vision.monitor.refresh': 'Actualiser maintenant',
+  'settings.vision.monitor.refreshing': 'Je regarde l’écran…',
+  'settings.vision.monitor.refreshPrompt':
+    'Décris en 3 phrases maximum, en français, ce qui est à l’écran maintenant et ce qui attire le plus l’attention.',
+  'settings.vision.monitor.refreshUnavailable':
+    'Impossible de capturer l’écran. Vérifie si une application de la liste à ne jamais capturer est ouverte et si le système autorise la capture.',
+  'settings.vision.monitor.refreshError': 'L’analyse de l’écran a échoué. Réessaie.',
   'settings.llm.field.googleModel.label': 'Modèle Google',
   'settings.llm.field.openrouterModel.label': 'Modèle OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modèle',
