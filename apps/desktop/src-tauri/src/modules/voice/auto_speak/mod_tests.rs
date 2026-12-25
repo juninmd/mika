@@ -183,7 +183,7 @@ fn enqueue_speak_never_blocks_even_without_a_worker_draining_the_channel() {
     let (tx, generation) = speak_queue();
     let started = std::time::Instant::now();
     for i in 0..50 {
-        enqueue_speak(&tx, &generation, format!("frase {i}"), now_millis());
+        enqueue_speak(&tx, &generation, format!("frase {i}"), now_millis(), Delivery::Normal);
     }
     assert!(started.elapsed() < std::time::Duration::from_millis(50), "enfileirar 50 frases não pode demorar (fila sem limite, sem I/O)");
 }
@@ -196,11 +196,11 @@ fn enqueue_speak_never_blocks_even_without_a_worker_draining_the_channel() {
 fn a_barge_in_separates_queued_jobs_into_a_stale_and_a_fresh_generation() {
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<SpeakJob>();
     let generation = AtomicU64::new(0);
-    enqueue_speak(&tx, &generation, "frase antes do barge-in".to_string(), now_millis());
+    enqueue_speak(&tx, &generation, "frase antes do barge-in".to_string(), now_millis(), Delivery::Normal);
 
     generation.fetch_add(1, Ordering::SeqCst); // mesmo efeito de `ForceStopTts`/`Interruption` em mod.rs
 
-    enqueue_speak(&tx, &generation, "frase depois do barge-in".to_string(), now_millis());
+    enqueue_speak(&tx, &generation, "frase depois do barge-in".to_string(), now_millis(), Delivery::Normal);
 
     let stale = rx.try_recv().expect("primeiro job devia estar na fila");
     let fresh = rx.try_recv().expect("segundo job devia estar na fila");

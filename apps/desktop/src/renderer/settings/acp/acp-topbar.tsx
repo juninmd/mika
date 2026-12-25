@@ -3,6 +3,7 @@ import { DiffStat } from '../../src/components/acp/AcpDiffView'
 import { useI18n } from '../../src/hooks/useI18n'
 import { changeTotals, type FileChange } from '../../src/lib/acp-diff'
 import { ICON_BUTTON } from './acp-styles'
+import { AcpUsageMeter } from './acp-usage-meter'
 import { basename, statusLabelKey } from './acp-view'
 import type { AcpScreen } from './use-acp-screen'
 
@@ -27,7 +28,9 @@ export function AcpTopbar({ screen, changes, changesOpen, onToggleChanges }: Top
           <span className="truncate">{basename(active.cwd)}</span>
         </span>
       )}
-      <span className="ml-auto shrink-0 text-caption text-text-muted">
+      <span className="ml-auto" />
+      <AcpUsageMeter sessionId={active.id} />
+      <span className="shrink-0 text-caption text-text-muted">
         {active.agentName || active.agentId} · {t(statusLabelKey(active.status))}
       </span>
       {changes.length > 0 && (

@@ -57,6 +57,7 @@
 mod auto_speak;
 pub(crate) use auto_speak::speech_text::strip_emotion_tags;
 mod barge_in_recorder;
+mod delivery;
 mod end_of_turn;
 mod expression_sync;
 pub mod feature;
