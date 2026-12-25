@@ -374,7 +374,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // `install` (e não `set_approval_handler` direto) porque `tool-approval-response` precisa
     // CHAMAR `resolve()` neste mesmo handler quando o usuário decide, e o registro guarda só o
     // trait. Instalar pela metade deixaria o diálogo aparecer e a resposta não chegar em ninguém:
-    // toda aprovação penduraria até o timeout de 30s e negaria — pior do que não perguntar.
+    // toda aprovação penduraria até o fim do prazo e negaria — pior do que não perguntar.
     tools::install_approval_handler(app.clone());
 }
 

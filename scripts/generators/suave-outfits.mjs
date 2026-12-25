@@ -207,26 +207,52 @@ export function addHaikara(kit) {
   }
   add('Hakama', hakama(T), m.hakama, hakamaWeights(joint, torso))
   add('Obi', sash(T, 1.075, 1.155, 0.006), m.gold, torso)
-  add('Belt', sash(T, 1.045, 1.125, 0.01), m.wine, torso)
-  addWaistBow({ T, add, m, torso })
+  const belt = sash(T, 1.045, 1.125, 0.01)
+  add('Belt', belt, m.wine, torso)
+  addWaistBow({ T, add, m, torso, belt })
   addHeadBow({ T, add, m, head })
 }
 
-function addWaistBow({ T, add, m, torso }) {
-  const at = [0.03, 1.085, 0.167]
+/** Ponto da frente da faixa numa altura: o laço assenta nela e dobra com os mesmos ossos. */
+function frontOf(belt) {
+  const p = belt.attributes.position
+  const points = Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]).filter(([, , z]) => z > 0)
+  return (x, y) => {
+    const row = Math.min(...points.map((point) => Math.abs(point[1] - y)))
+    const level = points.filter((point) => Math.abs(point[1] - y) < row + 1e-6).sort((a, b) => a[0] - b[0])
+    const next = Math.max(
+      1,
+      level.findIndex((point) => point[0] >= x),
+    )
+    const [a, b] = [level[next - 1], level[next]]
+    const t = (x - a[0]) / (b[0] - a[0] || 1)
+    return a.map((value, k) => value + (b[k] - value) * t)
+  }
+}
+
+function addWaistBow({ T, add, m, torso, belt }) {
+  const front = frontOf(belt)
+  const at = [0.03, 1.085, front(0.03, 1.085)[2] + 0.011]
   const size = { width: 0.05, height: 0.014, depth: 0.009 }
+  // Pesada pelo próprio lugar no ar, cada alça seguia ossos diferentes da faixa e afundava nela.
+  const onBelt = ([x, y]) => torso(front(x, y))
+  const seated = (piece) => {
+    const p = piece.translate(...at).attributes.position
+    for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + front(p.getX(i), p.getY(i))[2] - front(at[0], at[1])[2])
+    return piece
+  }
   for (const side of [-1, 1]) {
     const name = side > 0 ? 'Left' : 'Right'
-    add(`WaistLoop${name}`, ribbonLoop(T, side, size).translate(...at), m.wine, torso)
+    add(`WaistLoop${name}`, seated(ribbonLoop(T, side, size)), m.wine, onBelt)
   }
-  add('WaistKnot', knot(T, 0.0095).translate(at[0], at[1], at[2] + 0.005), m.wine, torso)
+  add('WaistKnot', knot(T, 0.0095).translate(at[0], at[1], at[2] + 0.005), m.wine, () => onBelt(at))
   for (const [i, dx] of [-0.012, 0.016].entries()) {
     const path = [
       [at[0], at[1], at[2] + 0.002],
       [at[0] + dx * 0.6, 1.0, 0.16],
       [at[0] + dx, 0.93 - i * 0.03, 0.166],
     ]
-    add(`WaistTail${i}`, ribbonTail(T, path, 0.017), m.wine, () => torso([at[0], 1.03, 0.1]))
+    add(`WaistTail${i}`, ribbonTail(T, path, 0.017), m.wine, () => onBelt(at))
   }
 }
 

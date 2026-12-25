@@ -111,6 +111,40 @@ async fn an_unresolvable_binary_reaches_a_real_process_spawn_and_fails_named() {
     assert!(result["error"].as_str().unwrap().contains("Failed to spawn"), "got: {result}");
 }
 
+/// A KDE or Linux Mint user has no `gnome-calculator` or `gedit`, and Flatpak names the app by its id.
+#[cfg(unix)]
+#[test]
+fn linux_opens_the_first_installed_equivalent() {
+    let dir = TempDir::new();
+    let dirs = [dir.0.join("empty"), dir.0.clone()];
+    assert_eq!(find_program(&linux_candidates("gnome-calculator"), &dirs), None);
+    let install = |name: &str, mode: u32| {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::write(dir.0.join(name), "").unwrap();
+        std::fs::set_permissions(dir.0.join(name), std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    install("gnome-calculator", 0o644);
+    install("kcalc", 0o755);
+    install("com.valvesoftware.Steam", 0o755);
+    assert_eq!(find_program(&linux_candidates("gnome-calculator"), &dirs), Some(dir.0.join("kcalc")));
+    assert_eq!(find_program(&linux_candidates("steam"), &dirs), Some(dir.0.join("com.valvesoftware.Steam")));
+}
+
+/// `open -a` takes a moment to say the app does not exist: answering before it does told the user the
+/// app had opened. Its pid is not the app's.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_slow_launcher_that_fails_is_a_failure_within_its_limit() {
+    let slow_failure = || {
+        let mut process = std::process::Command::new("sh");
+        process.args(["-c", "sleep 0.5; exit 1"]);
+        process
+    };
+    assert_eq!(spawn("App", slow_failure(), MACOS_OPEN_LIMIT).await["success"], json!(false));
+    let still_running = without_pid(spawn("App", slow_failure(), SPAWN_SETTLE).await);
+    assert_eq!(still_running["data"], json!({ "opened": "App", "kind": "app" }));
+}
+
 /// Launcher que repassa a uma instância já aberta (`code`, `google-chrome`, `explorer.exe`) sai com
 /// código 0 em milissegundos: o app ABRIU. Reportar "Exited immediately" fazia o modelo dizer que
 /// falhou e abrir de novo. Só saída com código de erro é falha.

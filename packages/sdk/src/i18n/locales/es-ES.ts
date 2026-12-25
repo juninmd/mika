@@ -2386,6 +2386,11 @@ export const esES: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitorear el nivel de entrada en tiempo real',
   'settings.audioDevices.stop': 'Detener',
   'settings.audioDevices.test': 'Probar',
+  'settings.audioDevices.playback.description':
+    'Habla hasta 5 segundos y escucha cómo te oye Mika. El audio no se guarda ni se envía.',
+  'settings.audioDevices.playback.record': 'Grabar y escuchar',
+  'settings.audioDevices.playback.recording': 'Grabando… haz clic para escuchar',
+  'settings.audioDevices.playback.playing': 'Detener',
   'settings.audioDevices.levelLabel': 'Nivel:',
   'settings.relationship.acquaintanceLabel': 'Conocida',
   'settings.relationship.acquaintanceDesc': 'Profesional y distante. Enfocada en tareas, sin personalidad.',
@@ -3398,6 +3403,9 @@ export const esES: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Ventana de contexto',
   'settings.openrouter.model.priceIn': 'Entrada',
   'settings.openrouter.model.priceOut': 'Salida',
+  'settings.gamerCompanion.widget.steam.askGame': 'Háblame de "{{game}}": ¿vale la pena jugarlo ahora?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Mira mi biblioteca de Steam: {{names}}. ¿Cuál me recomiendas jugar ahora y por qué?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} juegos',
   'settings.gamerCompanion.widget.steam.refresh': 'Actualizar biblioteca',
   'settings.gamerCompanion.widget.steam.recent': 'Recientes',
@@ -3969,6 +3977,8 @@ export const esES: TranslationDict = {
   'chat.crisis.region.ru': 'Rusia: emergencias 112 (gratuito).',
   'chat.crisis.elsewhere': '¿En otro lugar? findahelpline.com lista líneas gratuitas por país.',
   'chat.crisis.dismiss': 'Descartar',
+  'chat.error.modelTooSlow':
+    'El modelo tardó demasiado en empezar a responder. Prueba un modelo más pequeño en Ajustes > LLM.',
   'chat.error.network':
     'No pude conectar con el modelo de lenguaje. Revisa tu conexión a internet e inténtalo de nuevo.',
   'chat.error.invalidKey': 'El modelo de lenguaje rechazó la clave de API. Revísala en Ajustes > LLM.',
@@ -3976,11 +3986,11 @@ export const esES: TranslationDict = {
     'Ollama no está en ejecución o no es accesible. Inicia Ollama (o elige otro proveedor en Ajustes > LLM) e inténtalo de nuevo.',
   'chat.error.generic': 'El modelo de lenguaje no pudo responder.',
   'chat.error.noCredits':
-    'Se acabó tu saldo en el proveedor del modelo. Añade créditos o elige otro modelo en Ajustes > LLM.',
+    'Se acabó tu saldo en el proveedor del modelo. Añade créditos o elige otro modelo en Ajustes > {{screen}}.',
   'chat.error.modelMissing':
-    'El proveedor no encontró este modelo. Elige otro en Ajustes > LLM (con Ollama, descarga antes el modelo).',
+    'El proveedor no encontró este modelo. Elige otro en Ajustes > {{screen}} (con Ollama, descarga antes el modelo).',
   'chat.error.rateLimited':
-    'El proveedor está limitando las solicitudes por ahora. Espera un momento o elige otro modelo en Ajustes > LLM.',
+    'El proveedor está limitando las solicitudes por ahora. Espera un momento o elige otro modelo en Ajustes > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'Este modelo de OpenRouter no tiene ningún endpoint que cumpla tu política de privacidad (retención cero de datos). Elige otro modelo en Ajustes > LLM.',
   'legal.consent.age': 'Tengo 18 años o más',
@@ -3996,6 +4006,9 @@ export const esES: TranslationDict = {
     '{{provider}} rechazó la clave de API, así que respondí con {{fallback}}. Corrige la clave en Ajustes > LLM.',
   'chat.failover.unavailable':
     'No pude usar {{provider}}, así que respondí con {{fallback}}. Revísalo en Ajustes > LLM.',
+  'speech.codeInChat': 'Te dejé el código aquí en el chat.',
+  'speech.link': 'el enlace',
+  'speech.voiceTest': '¡Hola! Esta es mi voz, creada para que la escuches.',
   'chat.stopped': 'Respuesta detenida.',
   'shell.chat.toolStillRunning':
     '{{tool}}: detener la respuesta no cancela esta acción. Si ya fue aprobada, o se aprueba ahora, termina en segundo plano.',

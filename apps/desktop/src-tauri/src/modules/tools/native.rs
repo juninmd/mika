@@ -166,7 +166,7 @@ fn emit_hud(app: &AppHandle, ctx: &InvokeContext, channel: &str, payload: Value)
 /// `tool-approval-response`: a decisão do usuário chegando de volta.
 ///
 /// `toolCallId` inexistente é NO-OP silencioso, não erro — mesma tolerância do `if (!handler)
-/// return` no TS. A resposta pode chegar depois do timeout de 30s do gate, e transformar isso em
+/// return` no TS. A resposta pode chegar depois do timeout do gate, e transformar isso em
 /// rejeição só encheria o console do renderer sem mudar nada.
 ///
 /// **Só superfície do dono responde.** Uma `plugin-view` (código de terceiro) que adivinhasse/ouvisse

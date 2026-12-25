@@ -5,7 +5,7 @@
 //! Escolhe a janela certa (`pick_approval_window_label`, porte de `pickApprovalWindow`), manda
 //! `tool-approval-request` pra ela e espera a resposta — que só `tool-approval-response` resolve
 //! (`Self::resolve`). Esse canal é servido por `native.rs` desde 2026-09-22, e é o que fecha o
-//! ciclo: antes dele o pedido ficava pendente até o timeout de 30s do `ApprovalGateService` negar.
+//! ciclo: antes dele o pedido ficava pendente até o timeout do `ApprovalGateService` negar.
 //! Fail-closed correto, comportamento inútil — o diálogo aparecia e o clique não ia a lugar nenhum.
 //!
 //! **Instalação:** uma vez no boot, em `modules::register_config_bound_tools`, via [`install`] —
@@ -68,7 +68,7 @@ impl PendingApprovals {
 }
 
 /// Remove a entrada pendente ao sair de escopo — inclusive quando `decide()` é cancelado pelo
-/// timeout de 30s do `ApprovalGateService` (`tokio::time::timeout` derruba a future no meio do
+/// timeout do `ApprovalGateService` (`tokio::time::timeout` derruba a future no meio do
 /// `.await`, sem rodar mais nenhuma linha depois dele). Sem isto, um pedido expirado ficaria
 /// "pendente" para sempre no mapa, e uma resposta tardia do usuário chamaria `resolve` para um
 /// `Sender` que ninguém mais lê — vazamento silencioso, não pane, mas preso pela vida do processo.
@@ -140,7 +140,7 @@ pub fn trigger_e2e_approval_request(app: &AppHandle) -> Result<(), String> {
         can_deny_always: false,
     };
     tauri::async_runtime::spawn(async move {
-        // O 30s de timeout do `ApprovalGateService` é do CHAMADOR real; aqui não há chamador —
+        // O timeout do `ApprovalGateService` é do CHAMADOR real; aqui não há chamador —
         // então esta future só resolve quando a UI responder, ou fica pendurada até o processo
         // morrer. Aceitável: é um teste, e `PendingGuard` limpa a entrada se a task for cancelada.
         let _ = handler.decide(request).await;

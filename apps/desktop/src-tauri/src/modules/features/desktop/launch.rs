@@ -38,6 +38,7 @@
 //! rodada.
 
 use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -46,11 +47,14 @@ use serde_json::{json, Value};
 
 use crate::config::store::ConfigStore;
 
-use super::launch_target::{is_blocked_executable, resolve_launch_target, LaunchTarget};
+use super::launch_target::{is_blocked_executable, linux_candidates, resolve_launch_target, windows_shell_target, LaunchTarget, Platform};
 
 /// Espelha o `setTimeout(..., 200)` de `launchApp` (`shell-adapter.ts`): tempo suficiente para um
 /// binário inexistente sair com erro antes de reportarmos sucesso.
-const SPAWN_SETTLE_MS: u64 = 200;
+const SPAWN_SETTLE: Duration = Duration::from_millis(200);
+/// `open -a` only exits after macOS answered whether the app exists.
+const MACOS_OPEN_LIMIT: Duration = Duration::from_secs(5);
+const EXIT_POLL: Duration = Duration::from_millis(50);
 
 /// Espelha `NETWORK_EXECUTABLES` (`packages/sdk/src/http/offline-mode.ts`) — clientes de rede de
 /// linha de comando; mesma lista, mesma ordem irrelevante (é um `HashSet` dos dois lados).
@@ -108,8 +112,7 @@ pub(super) async fn run_launch(target: Option<&str>, config: &ConfigStore) -> Va
         return invalid_args("target is required for action=launch.".into());
     };
 
-    let is_windows = cfg!(target_os = "windows");
-    let Some(resolved) = resolve_launch_target(target, is_windows) else {
+    let Some(resolved) = resolve_launch_target(target, Platform::current()) else {
         return invalid_args(format!(
             "Cannot safely open \"{target}\" — give a program name (e.g. calc.exe) or a URL."
         ));
@@ -128,7 +131,7 @@ pub(super) async fn run_launch(target: Option<&str>, config: &ConfigStore) -> Va
                 // Mesma assimetria de errorCode do TS — ver o cabeçalho do arquivo.
                 return json!({ "success": false, "error": error, "errorCode": "internal" });
             }
-            spawn_app(&command).await
+            open_app(&command, Platform::current()).await
         }
         LaunchTarget::Url(url) => {
             if let Err(error) = crate::modules::privacy::assert_network_allowed(config, &url, "desktop") {
@@ -139,12 +142,83 @@ pub(super) async fn run_launch(target: Option<&str>, config: &ConfigStore) -> Va
     }
 }
 
+/// Opens an allowlisted app the way each system finds it: by name in `/Applications` on macOS, by the
+/// first installed equivalent on Linux, and on Windows through the shell when it is not on `PATH`.
+async fn open_app(command: &str, platform: Platform) -> Value {
+    match platform {
+        Platform::MacOs => {
+            let mut open = std::process::Command::new("open");
+            open.args(["-a", command]);
+            without_pid(spawn(command, open, MACOS_OPEN_LIMIT).await)
+        }
+        Platform::Linux => match find_program(&linux_candidates(command), &program_dirs()) {
+            Some(program) => spawn(command, std::process::Command::new(program), SPAWN_SETTLE).await,
+            None => json!({ "success": false, "error": format!("{command} is not installed on this computer."), "errorCode": "internal" }),
+        },
+        Platform::Windows => {
+            let spawned = spawn_app(command).await;
+            match windows_shell_target(command) {
+                Some(target) if spawned["success"] != json!(true) => with_kind(open_url(target), command),
+                _ => spawned,
+            }
+        }
+    }
+}
+
+/// The pid is of the `open` helper, not of the app.
+fn without_pid(mut opened: Value) -> Value {
+    if let Some(data) = opened["data"].as_object_mut() {
+        data.remove("pid");
+    }
+    opened
+}
+
+/// The shell opened an app, not a page: answer with its name, like the other two paths.
+fn with_kind(mut opened: Value, command: &str) -> Value {
+    if opened["success"] == json!(true) {
+        opened["data"] = json!({ "opened": command, "kind": "app" });
+    }
+    opened
+}
+
+/// `PATH` plus the folders where Flatpak and Snap put their launchers, often missing from the `PATH`
+/// of an app started from the menu.
+fn program_dirs() -> Vec<PathBuf> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let mut dirs: Vec<PathBuf> = std::env::split_paths(&path).collect();
+    dirs.extend(["/var/lib/flatpak/exports/bin", "/snap/bin"].map(PathBuf::from));
+    if let Some(home) = std::env::var_os("HOME") {
+        dirs.push(PathBuf::from(home).join(".local/share/flatpak/exports/bin"));
+    }
+    dirs
+}
+
+fn find_program(names: &[&str], dirs: &[PathBuf]) -> Option<PathBuf> {
+    names.iter().find_map(|name| dirs.iter().map(|dir| dir.join(name)).find(|path| is_program(path)))
+}
+
+#[cfg(unix)]
+fn is_program(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    path.metadata().is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(not(unix))]
+fn is_program(path: &Path) -> bool {
+    path.is_file()
+}
+
 /// `std::process::Command` com o executável como argv\[0\] e SEM argumentos. Nunca passa por
 /// shell: `resolve_launch_target` já reduziu `target` a um executável de apelido conhecido (sem espaço,
 /// pipe ou redirecionamento — `known_app` em `launch_target.rs`), e `Command::spawn` invoca o
 /// executável diretamente (`CreateProcess`/`execvp`, nunca `cmd /c`/`sh -c`).
 async fn spawn_app(command: &str) -> Value {
-    let spawned = std::process::Command::new(command)
+    spawn(command, std::process::Command::new(command), SPAWN_SETTLE).await
+}
+
+/// `settle` is how long an early exit is still told as a failure to open.
+async fn spawn(command: &str, mut process: std::process::Command, settle: Duration) -> Value {
+    let spawned = process
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -158,9 +232,7 @@ async fn spawn_app(command: &str) -> Value {
     // Espelha o `setTimeout(200)` de `launchApp`: dá tempo de um binário que sai na hora (erro,
     // arg inválido) reportar isso, antes de assumirmos sucesso. `try_wait` é não bloqueante — não
     // precisa da feature `process` do tokio (fora do que posso declarar em Cargo.toml nesta frente).
-    tokio::time::sleep(Duration::from_millis(SPAWN_SETTLE_MS)).await;
-
-    match child.try_wait() {
+    match exit_within(&mut child, settle).await {
         Ok(Some(status)) if status.success() => json!({ "success": true, "data": { "opened": command, "kind": "app" } }),
         Ok(Some(status)) => json!({
             "success": false,
@@ -169,6 +241,17 @@ async fn spawn_app(command: &str) -> Value {
         }),
         Ok(None) => json!({ "success": true, "data": { "opened": command, "kind": "app", "pid": child.id() } }),
         Err(error) => json!({ "success": false, "error": error.to_string(), "errorCode": "internal" }),
+    }
+}
+
+async fn exit_within(child: &mut std::process::Child, limit: Duration) -> std::io::Result<Option<std::process::ExitStatus>> {
+    let deadline = tokio::time::Instant::now() + limit;
+    loop {
+        let exited = child.try_wait()?;
+        if exited.is_some() || tokio::time::Instant::now() >= deadline {
+            return Ok(exited);
+        }
+        tokio::time::sleep(EXIT_POLL).await;
     }
 }
 

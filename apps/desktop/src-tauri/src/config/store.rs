@@ -284,7 +284,7 @@ impl ConfigStore {
 /// v0 é o arquivo gravado antes do campo `schemaVersion` existir; v1 é só o carimbo (a forma do
 /// arquivo não mudou). Mudança incompatível de chave/forma = um passo novo aqui, nunca editar um
 /// passo já distribuído.
-const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default];
+const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default, drop_english_only_capture_blocklist];
 
 /// v4→v5: o default do Supertonic caiu de 8 para 5 passos. O snapshot gravado não separa "nunca
 /// mexeu" de "escolheu 8", então o 8 antigo perde a chave e ganha o default novo; outro valor fica.
@@ -339,6 +339,17 @@ const LEGACY_CAPTURE_BLOCKLIST: &str = "bitwarden, 1password, keepass, lastpass,
 fn drop_untouched_capture_blocklist(root: &mut Map<String, Value>) {
     let Some(vision) = root.get_mut("vision").and_then(Value::as_object_mut) else { return };
     if vision.get("captureBlocklist").and_then(Value::as_str) == Some(LEGACY_CAPTURE_BLOCKLIST) {
+        vision.remove("captureBlocklist");
+    }
+}
+
+/// The default list between v2 and v5, which named private windows only in English and in a Portuguese
+/// no browser uses. v5→v6: same rule as above, an untouched list gets the new default.
+const ENGLISH_ONLY_CAPTURE_BLOCKLIST: &str = "bitwarden, 1password, keepass, lastpass, dashlane, proton pass, keeper password, keepersecurity, nordpass, authy, authenticator, 2fa, banco, online banking, mobile banking, internet banking, bank of america, wells fargo, itau, nubank, bradesco, santander, banco inter, caixa, gmail, outlook, thunderbird, proton mail, yahoo mail, whatsapp, telegram, proc:signal, messenger.com, facebook messenger, discord, skype, proc:slack, slack.com, incognito, inprivate, private browsing, navegação privada, janela anônima, aba anônima, metamask, ledger live, ledger wallet, trezor, exodus wallet, proc:exodus, trust wallet, coinbase, binance, mychart, doctolib, teladoc, portal do paciente, prontuario";
+
+fn drop_english_only_capture_blocklist(root: &mut Map<String, Value>) {
+    let Some(vision) = root.get_mut("vision").and_then(Value::as_object_mut) else { return };
+    if vision.get("captureBlocklist").and_then(Value::as_str) == Some(ENGLISH_ONLY_CAPTURE_BLOCKLIST) {
         vision.remove("captureBlocklist");
     }
 }
@@ -674,8 +685,9 @@ mod tests {
         let defaults = crate::config::schemas::registry().defaults();
         let new_default = defaults["vision"]["captureBlocklist"].clone();
         assert_ne!(new_default, json!(LEGACY_CAPTURE_BLOCKLIST), "o default novo tem de ser mais amplo que o antigo");
+        assert_ne!(new_default, json!(ENGLISH_ONLY_CAPTURE_BLOCKLIST));
 
-        for (saved, expected) in [(LEGACY_CAPTURE_BLOCKLIST.to_string(), new_default.clone()), ("meu banco, minha lista".to_string(), json!("meu banco, minha lista"))] {
+        for (saved, expected) in [(LEGACY_CAPTURE_BLOCKLIST.to_string(), new_default.clone()), (ENGLISH_ONLY_CAPTURE_BLOCKLIST.to_string(), new_default.clone()), ("meu banco, minha lista".to_string(), json!("meu banco, minha lista"))] {
             let dir = std::env::temp_dir().join(format!("mika-config-blocklist-migration-{}-{}", std::process::id(), saved.len()));
             std::fs::create_dir_all(&dir).unwrap();
             let body = json!({ "schemaVersion": 1, "vision": { "captureBlocklist": saved } });

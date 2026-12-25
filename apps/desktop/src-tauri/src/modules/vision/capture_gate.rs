@@ -38,7 +38,10 @@ use regex::Regex;
 /// `proc:<nome>` (casa só o NOME DO PROCESSO da janela em foco, nunca o título): "Metro Exodus" e
 /// "Dungeon Keeper" não bloqueiam, a carteira Exodus e o app Signal/Slack bloqueiam. É o DEFAULT: quem editou a lista a mantém; quem
 /// nunca editou ganha esta pela migração do config (`config/store.rs`).
-pub(super) const DEFAULT_CAPTURE_BLOCKLIST: &str = "bitwarden, 1password, keepass, lastpass, dashlane, proton pass, keeper password, keepersecurity, nordpass, authy, authenticator, 2fa, banco, online banking, mobile banking, internet banking, bank of america, wells fargo, itau, nubank, bradesco, santander, banco inter, caixa, gmail, outlook, thunderbird, proton mail, yahoo mail, whatsapp, telegram, proc:signal, messenger.com, facebook messenger, discord, skype, proc:slack, slack.com, incognito, inprivate, private browsing, navegação privada, janela anônima, aba anônima, metamask, ledger live, ledger wallet, trezor, exodus wallet, proc:exodus, trust wallet, coinbase, binance, mychart, doctolib, teladoc, portal do paciente, prontuario";
+///
+/// Private windows are named in each app language, as Chrome and Firefox title them (their own
+/// translation files): the list had only English and a Portuguese that neither browser uses.
+pub(super) const DEFAULT_CAPTURE_BLOCKLIST: &str = "bitwarden, 1password, keepass, lastpass, dashlane, proton pass, keeper password, keepersecurity, nordpass, authy, authenticator, 2fa, banco, online banking, mobile banking, internet banking, bank of america, wells fargo, itau, nubank, bradesco, santander, banco inter, caixa, gmail, outlook, thunderbird, proton mail, yahoo mail, whatsapp, telegram, proc:signal, messenger.com, facebook messenger, discord, skype, proc:slack, slack.com, incognito, inprivate, private browsing, navegação privada, janela anônima, aba anônima, modo anônimo, guia anônima, navegação privativa, incógnito, navegación privada, navigation privée, privater modus, inkognito, (anonym), navigazione anonima, инкогнито, приватный просмотр, シークレット モード, 新しいシークレット タブ, プライベートブラウジング, 시크릿 모드, 시크릿 탭, 사생활 보호 모드, 无痕模式, 打开新的无痕式标签页, 隐私浏览, metamask, ledger live, ledger wallet, trezor, exodus wallet, proc:exodus, trust wallet, coinbase, binance, mychart, doctolib, teladoc, portal do paciente, prontuario";
 
 /// `parseBlocklist`. `None` (chave ausente) cai no default; `Some("")` (valor configurado vazio)
 /// NÃO cai no default — o `??` do TS só substitui `null`/`undefined`, nunca string vazia — produz
@@ -56,8 +59,8 @@ pub(super) fn parse_blocklist(raw: Option<&str>) -> Vec<String> {
 /// pt-BR/tech ("banco de dados", "caixa de texto", "Internet", "Interface"); sem fronteira de
 /// palavra isso bloquearia captura em qualquer janela com essas palavras soltas no título.
 ///
-/// `\b` do crate `regex` é Unicode-aware por padrão; o `\b` do V8 (TS) é ASCII-only. Os padrões da
-/// blocklist são todos ASCII, então a diferença de engine não muda nenhum resultado real.
+/// `\b` do crate `regex` é Unicode-aware por padrão; o `\b` do V8 (TS) é ASCII-only. Aqui isso
+/// importa: "modo anônimo" tem acento.
 /// Prefixo de entrada que restringe o casamento ao nome do processo (dono da janela).
 const PROCESS_PREFIX: &str = "proc:";
 
@@ -269,6 +272,30 @@ mod tests {
     fn unrelated_title_does_not_match() {
         let patterns = parse_blocklist(Some(DEFAULT_CAPTURE_BLOCKLIST));
         assert_eq!(is_blocked_window_title(Some("Visual Studio Code"), &patterns), None);
+    }
+
+    /// Titles as Chrome ("New Incognito tab", "… (Incognito)") and Firefox ("… Private Browsing") build
+    /// them from their translation files. In pt-BR neither was on the list, so the screen was captured.
+    #[test]
+    fn the_default_list_blocks_a_private_window_in_every_app_language() {
+        let patterns = parse_blocklist(None);
+        for title in [
+            "New Incognito tab - Google Chrome", "Mozilla Firefox Private Browsing",
+            "Nova guia anônima - Google Chrome", "Médico - Google Chrome (Modo anônimo)", "Mozilla Firefox — navegação privativa",
+            "Nueva pestaña de Incógnito - Google Chrome", "Correo - Google Chrome (Incógnito)", "Mozilla Firefox Navegación privada",
+            "Santé - Google Chrome (Navigation privée)", "Navigation privée de Mozilla Firefox",
+            "Neuer Inkognito-Tab - Google Chrome", "Arzt - Google Chrome (Anonym)", "Mozilla Firefox Privater Modus",
+            "Nuova scheda Incognito - Google Chrome", "Posta - Google Chrome (In incognito)", "Mozilla Firefox Navigazione anonima",
+            "Новая вкладка инкогнито - Google Chrome", "Почта - Google Chrome (инкогнито)", "Приватный просмотр Mozilla Firefox",
+            "新しいシークレット タブ - Google Chrome", "病院 - Google Chrome（シークレット モード）", "Mozilla Firefox プライベートブラウジング",
+            "새 시크릿 탭 - Google Chrome", "병원 - Google Chrome (시크릿 모드)", "Mozilla Firefox 사생활 보호 모드",
+            "打开新的无痕式标签页 - Google Chrome", "医院 - Google Chrome（无痕模式）", "Mozilla Firefox 隐私浏览",
+        ] {
+            assert!(is_blocked_window_title(Some(title), &patterns).is_some(), "{title}");
+        }
+        for title in ["Partida em modo online - Jogo", "Anonymous;Code", "Private Division - Steam"] {
+            assert_eq!(is_blocked_window_title(Some(title), &patterns), None, "{title}");
+        }
     }
 
     // --- is_own_window -----------------------------------------------------------------------------
