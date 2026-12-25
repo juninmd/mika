@@ -30,6 +30,7 @@ use crate::modules::system_signals::active_window::ActiveWindowSnapshot;
 
 const BROWSERS: &[&str] = &[
     "mozilla firefox", "firefox", "google chrome", "chrome", "chromium", "microsoft edge", "edge", "brave", "opera", "vivaldi", "safari", "arc",
+    "zen browser", "librewolf", "opera gx", "waterfox", "floorp", "thorium",
 ];
 const LIVE_SITES: &[&str] = &["twitch", "kick"];
 const VIDEO_SITES: &[&str] =
@@ -168,6 +169,7 @@ mod tests {
         let window = |title: &str, owner: &str| ActiveWindowSnapshot { title: Some(title.into()), owner: Some(owner.into()) };
         assert!(is_watching(Some(&window("gaules - Twitch - Google Chrome", "chrome"))));
         assert!(is_watching(Some(&window("Elden Ring boss fight - YouTube - Brave", "brave"))));
+        assert!(is_watching(Some(&window("Elden Ring boss fight - YouTube — Zen Browser", "zen"))));
         assert!(!is_watching(Some(&window("ELDEN RING", "eldenring"))));
         assert!(!is_watching(None));
     }
