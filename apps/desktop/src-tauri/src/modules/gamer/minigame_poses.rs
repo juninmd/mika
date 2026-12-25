@@ -33,6 +33,7 @@ pub(super) fn beat_pose(beat: &str) -> Option<&'static str> {
         "mikaScores" => "fist-pump",
         "userScores" | "userCaptures" => "gasp",
         "longRally" => "focus",
+        "userSlow" => "bored",
         "matchPoint" => "determined",
         "mikaChain" => "dab",
         "mikaKing" => "tada",
