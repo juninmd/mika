@@ -218,6 +218,7 @@ export const jaJP: TranslationDict = {
   'shell.bubble.you': 'あなた',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': '履歴を開く',
+  'shell.bubble.readAll': '履歴で全文を読む',
   'shell.bubble.timing.ask': 'いいタイミングでしたか？',
   'shell.bubble.timing.later': '今はやめて',
   'shell.bubble.timing.good': 'いいタイミング',

@@ -228,6 +228,7 @@ export const ruRU: TranslationDict = {
   'shell.bubble.you': 'Ты',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Открыть историю',
+  'shell.bubble.readAll': 'Прочитать полностью в истории',
   'shell.bubble.timing.ask': 'Это было вовремя?',
   'shell.bubble.timing.later': 'Не сейчас',
   'shell.bubble.timing.good': 'Вовремя',

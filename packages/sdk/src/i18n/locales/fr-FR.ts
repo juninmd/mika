@@ -223,6 +223,7 @@ export const frFR: TranslationDict = {
   'shell.bubble.you': 'Toi',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Ouvrir l’historique',
+  'shell.bubble.readAll': 'Tout lire dans l’historique',
   'shell.bubble.timing.ask': 'Était-ce le bon moment ?',
   'shell.bubble.timing.later': 'Pas maintenant',
   'shell.bubble.timing.good': 'Bon moment',
