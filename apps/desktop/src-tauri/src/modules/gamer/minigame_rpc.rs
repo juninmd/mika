@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
-use super::game_moment_commentary::{strike_pose, LiveCommentGenerator};
+use super::game_moment_commentary::LiveCommentGenerator;
 use super::minigame_lines::{generate_minigame_lines, LineRequest, MAX_LINE_CHARS};
 use super::rpc::PLUGIN_ID;
 use crate::config::store::ConfigStore;
@@ -16,7 +16,6 @@ use crate::modules::plugins::rpc::{registry, RpcHandler};
 /// Entre duas falas comuns: os lances vêm mais rápido do que ela consegue dizer, e a fila de voz
 /// comentaria a jogada passada. O grito de um pedido nunca espera.
 const LINE_FLOOR_MS: u64 = 6_000;
-const SHOUT_POSE: &str = "determined";
 
 /// `lines: null` quando o modelo falha: o jogo segue e a tela diz que as falas estão indisponíveis.
 struct MiniGameLinesHandler {
@@ -68,9 +67,6 @@ impl RpcHandler for MiniGameSay {
         let shout = args.get("shout").and_then(Value::as_bool).unwrap_or(false);
         let spoken = take_turn(&mut self.last_ms.lock().unwrap_or_else(|e| e.into_inner()), shout, now_ms());
         if spoken {
-            if shout {
-                strike_pose(SHOUT_POSE);
-            }
             let delivery = if shout { "shout" } else { "normal" };
             bus().publish(EventKey::SpeechRequest, json!({ "text": text, "origin": "mini-game", "delivery": delivery }));
         }
@@ -115,6 +111,7 @@ impl RpcHandler for MiniGameTool {
 
 pub(super) fn register(config: Arc<ConfigStore>) {
     registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config }));
+    super::minigame_poses::register();
     super::minigame_voice::register();
     registry().register(PLUGIN_ID, "mini-game:say", Arc::new(MiniGameSay::default()));
     registry().register(PLUGIN_ID, "mini-game:hand", Arc::new(MiniGameHand));
