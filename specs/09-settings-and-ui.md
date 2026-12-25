@@ -229,6 +229,8 @@ botão do dock, o menu de contexto e `WindowModeCard` gravam a mesma chave.
 
 **MUST**: com os balões escondidos, a voz, o histórico e os cartões de resultado seguem iguais, e um
 turno que falhou ainda mostra o balão, porque o botão de tentar de novo mora nele (`bubbleVisibility`).
+Uma resposta que chega com os balões escondidos deixa um ponto no botão do dock até os balões ou o
+histórico abrirem (`useUnseenReply`); exibir os balões por esse botão abre a resposta.
 
 ## Onboarding
 

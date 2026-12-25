@@ -196,6 +196,7 @@ export const deDE: TranslationDict = {
   'shell.history.resultsCount.one': '{{count}} Ergebnis',
   'shell.history.interactionsCount': '{{count}} Interaktionen',
   'shell.history.interactionsCount.one': '{{count}} Interaktion',
+  'shell.dock.unseenReply': 'neue Antwort',
   'shell.dock.label': 'Mika-Bedienfeld',
   'shell.dock.mic': 'Mikrofon (F9)',
   'shell.dock.micPtt': 'Mikrofon — zum Sprechen halten (Push-to-Talk)',

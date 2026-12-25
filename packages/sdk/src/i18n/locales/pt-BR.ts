@@ -194,6 +194,7 @@ export const ptBR: TranslationDict = {
   'shell.history.resultsCount.one': '{{count}} resultado',
   'shell.history.interactionsCount': '{{count}} interações',
   'shell.history.interactionsCount.one': '{{count}} interação',
+  'shell.dock.unseenReply': 'resposta nova',
   'shell.dock.label': 'Painel de controle da Mika',
   'shell.dock.mic': 'Microfone (F9)',
   'shell.dock.micPtt': 'Microfone: segure para falar (Push-to-Talk)',

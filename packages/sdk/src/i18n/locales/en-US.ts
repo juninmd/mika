@@ -194,6 +194,7 @@ export const enUS: TranslationDict = {
   'shell.history.resultsCount.one': '{{count}} result',
   'shell.history.interactionsCount': '{{count}} interactions',
   'shell.history.interactionsCount.one': '{{count}} interaction',
+  'shell.dock.unseenReply': 'new reply',
   'shell.dock.label': 'Mika control panel',
   'shell.dock.mic': 'Microphone (F9)',
   'shell.dock.micPtt': 'Microphone — hold to speak (Push-to-Talk)',

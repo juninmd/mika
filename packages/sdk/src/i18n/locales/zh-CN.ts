@@ -191,6 +191,7 @@ export const zhCN: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}}条结果',
   'shell.history.interactionsCount': '{{count}}次互动',
+  'shell.dock.unseenReply': '新回复',
   'shell.dock.label': 'Mika控制面板',
   'shell.dock.mic': '麦克风 (F9)',
   'shell.dock.micPtt': '麦克风 — 按住说话 (按键通话)',

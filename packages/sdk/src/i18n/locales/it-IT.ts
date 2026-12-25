@@ -195,6 +195,7 @@ export const itIT: TranslationDict = {
   'shell.history.resultsCount.one': '{{count}} risultato',
   'shell.history.interactionsCount': '{{count}} interazioni',
   'shell.history.interactionsCount.one': '{{count}} interazione',
+  'shell.dock.unseenReply': 'nuova risposta',
   'shell.dock.label': 'Pannello di controllo di Mika',
   'shell.dock.mic': 'Microfono (F9)',
   'shell.dock.micPtt': 'Microfono — tieni premuto per parlare (Push-to-Talk)',
