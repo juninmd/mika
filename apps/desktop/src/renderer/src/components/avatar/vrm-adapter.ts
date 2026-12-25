@@ -1,11 +1,14 @@
 import { clamp01 } from '@mika/sdk/utils/clamp'
 import { type VRM, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
+import type { ActivityObject } from '../../lib/activity-object'
 import type { EffectQuality } from '../../lib/effect-quality'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
 import { rendererLog } from '../../lib/renderer-logger'
 import { useEffectsStore } from '../../store/useEffectsStore'
+import { MusicCheer } from './activity/music-cheer'
+import { VrmActivityHand } from './activity/vrm-activity-hand'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
 import { mountHaruLighting } from './haru-lighting'
 import { VrmActionClock } from './vrm-action-clock'
@@ -75,6 +78,9 @@ export class VrmAvatar implements AvatarEngine {
   private readonly body: VrmBodyDriver
   private readonly props: VrmActionProps
   private readonly katana: VrmKatana
+  private readonly activity: VrmActivityHand
+  private readonly cheer = new MusicCheer()
+  private doing: ActivityObject | null = null
   private readonly headroom = new CameraHeadroom()
   private readonly chair: VrmGamingChair
   private readonly blink = new BlinkDriver()
@@ -125,6 +131,7 @@ export class VrmAvatar implements AvatarEngine {
     this.katana = new VrmKatana(this.scene, () =>
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
     )
+    this.activity = new VrmActivityHand(this.scene)
     this.chair = new VrmGamingChair(this.scene)
     this.postFx = new AnimePostFx(this.renderer, this.scene, this.camera)
   }
@@ -204,6 +211,7 @@ export class VrmAvatar implements AvatarEngine {
     this.body.attach(vrm)
     this.props.attach(vrm)
     this.katana.attach(vrm)
+    this.activity.attach(vrm)
     this.chair.attach(vrm, lapOf(look, url) !== undefined)
     await this.body.loadClips(vrm).catch((error: unknown) => {
       rendererLog.warn('[VrmAvatar] clipes .vrma indisponíveis, só o rig procedural', { error: String(error) })
@@ -307,11 +315,17 @@ export class VrmAvatar implements AvatarEngine {
   setReducedMotion(reduced: boolean): void {
     this.katana.setReducedMotion(reduced)
     this.props.setReducedMotion(reduced)
+    this.activity.setReducedMotion(reduced)
   }
 
   /** 0..1 (`windStrengthFromConfig`): wind in the hair, skirt and ribbons, and on the petals. */
   setWind(strength: number): void {
     this.windStrength = strength
+  }
+
+  /** What she is working on now (`activityObjectFor`): she holds the object that goes with it. */
+  setActivity(object: ActivityObject | null): void {
+    this.doing = object
   }
 
   /** This frame's music beat (`sampleMusicBeat`); `NO_BEAT` keeps her still. */
@@ -345,10 +359,14 @@ export class VrmAvatar implements AvatarEngine {
     if (this.vowelsRef) this.vowels = this.vowelsRef.current
     this.elapsed += dt
     this.updateExpressions(vrm, dt)
+    const cheering = this.cheer.advance(dt, this.beat)
+    this.activity.want(this.doing ?? (cheering ? 'lightstick' : null))
+    this.body.setHandsBusy(this.activity.holding)
     this.body.update(vrm, dt, this.elapsed, this.action, this.speaking, this.mouthOpen, this.idleEnabled)
     applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
+    this.activity.hold(dt, this.body.gesturing || this.props.busy)
     this.chair.update(dt, this.action, this.body.seated)
     windInto(this.windNow, this.elapsed, this.windStrength)
     this.wind?.apply(this.windNow)
@@ -356,6 +374,7 @@ export class VrmAvatar implements AvatarEngine {
     if (this.headOnly) this.followHead(vrm, dt)
     else this.headroom.apply(this.camera, this.props.headroom, dt)
     this.props.update(dt, this.action.name, this.action.progress)
+    this.activity.update()
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)
   }
@@ -410,6 +429,7 @@ export class VrmAvatar implements AvatarEngine {
     this.blush.dispose()
     this.props.dispose()
     this.katana.dispose()
+    this.activity.dispose()
     this.chair.dispose()
     if (this.vrm) {
       disposeVrmScene(this.scene, this.vrm)

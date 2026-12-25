@@ -52,6 +52,7 @@ export class VrmBodyDriver {
   /** Reused gates: no object literal per frame. */
   private readonly quietGate: IdleGate = { busy: false, enabled: true }
   private readonly poseGate: IdleGate = { busy: false, enabled: true }
+  private handsBusy = false
   private hour = new Date().getHours()
   private hourAt = 0
   private bodyPose: Readonly<ArmPose> = ARM_REST
@@ -110,6 +111,16 @@ export class VrmBodyDriver {
     return this.gaze.speed
   }
 
+  /** A gesture owns the arms: a procedural action or a captured clip other than the idle loop. */
+  get gesturing(): boolean {
+    return this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP
+  }
+
+  /** She is holding something: idle poses that need both hands wait. */
+  setHandsBusy(busy: boolean): void {
+    this.handsBusy = busy
+  }
+
   /** 0 standing … 1 on a seat, in the frame just posed. */
   get seated(): number {
     return seatedShare(this.bodyPose)
@@ -158,14 +169,14 @@ export class VrmBodyDriver {
     this.nodImpulse = Math.max(0, this.nodImpulse - dt * 1.5)
     this.jumpImpulse = Math.max(0, this.jumpImpulse - dt * 2)
     const actionPose = this.arms.advance(dt, this.cursorX, this.cursorY) ?? ARM_REST
-    const gesturing = this.arms.playing || (this.clips.playing ?? IDLE_CLIP) !== IDLE_CLIP
+    const gesturing = this.gesturing
     this.quietGate.busy = gesturing || speaking
-    this.quietGate.enabled = idleEnabled
+    this.quietGate.enabled = idleEnabled && !this.handsBusy
     const talk = this.speech.advance(dt, speaking, volume, gesturing)
     this.applyArmPose(vrm, this.layered(actionPose, talk, dt, elapsed))
     // A held idle state is the idle pose for now: no random full-pose action on top of it.
     this.poseGate.busy = this.quietGate.busy || this.states.current !== null
-    this.poseGate.enabled = idleEnabled
+    this.poseGate.enabled = idleEnabled && !this.handsBusy
     const idleAction = this.idle.tick(dt, this.poseGate)
     if (idleAction) this.play(idleAction)
     addBodyPoseOffsets(humanoid, ARM_REST)

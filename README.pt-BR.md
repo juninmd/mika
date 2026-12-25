@@ -428,6 +428,9 @@ funcionam sem foco na janela.
 Com a janela da Mika em foco, <kbd>B</kbd> abre a **roda de animações**: mire e clique, use <kbd>1</kbd> a <kbd>8</kbd>,
 ou segure <kbd>B</kbd> e solte sobre a fatia. <kbd>Q</kbd> e <kbd>E</kbd> trocam a página.
 
+Enquanto uma ferramenta roda, a Mika 3D segura um objeto que combina com ela: lupa para pesquisar na web, álbum de fotos
+para lembrar, câmera para a tela, despertador para lembretes. Quando ouve música, ela pega um bastão de luz.
+
 ## ✅ Qualidade
 
 ```bash

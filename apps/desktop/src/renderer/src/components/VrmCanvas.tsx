@@ -4,6 +4,7 @@ import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useI18n } from '../hooks/useI18n'
 import { useMusicSway } from '../hooks/useMusicSway'
 import { useRenderSharpness } from '../hooks/useRenderSharpness'
+import { activityObjectFor } from '../lib/activity-object'
 import { publishAvatarFace } from '../lib/avatar-face-bus'
 import { prefersReducedMotion, resolveEffectQuality, subscribeWindowDragging } from '../lib/effect-quality'
 import { sampleMusicBeat } from '../lib/music-beat'
@@ -11,6 +12,7 @@ import { getPowerSnapshot, subscribePower } from '../lib/power-profile'
 import { watchRenderPixelRatio } from '../lib/render-pixel-ratio'
 import { rendererLog } from '../lib/renderer-logger'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
+import { useChatStore } from '../store/useChatStore'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
 import { attachHeadPatHover } from './avatar/head-pat-hover'
@@ -275,6 +277,10 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   useEffect(() => {
     if (!loading) avatarRef.current?.setWind(wind)
   }, [wind, loading])
+  const activity = useChatStore(({ activeTool }) => activityObjectFor(activeTool?.name))
+  useEffect(() => {
+    if (!loading) avatarRef.current?.setActivity(activity)
+  }, [activity, loading])
 
   useEffect(() => {
     if (action !== null && action !== prevActionRef.current) {
