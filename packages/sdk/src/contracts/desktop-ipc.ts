@@ -48,6 +48,7 @@ export type {
   AcpProbeResult,
   AcpProjectOverride,
   AcpResumeSessionRequest,
+  AcpSessionHistory,
   AcpSessionMetadata,
   AcpSessionModelState,
   AcpSessionModeState,
