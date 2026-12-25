@@ -3350,6 +3350,9 @@ export const enUS: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Context window',
   'settings.openrouter.model.priceIn': 'Input',
   'settings.openrouter.model.priceOut': 'Output',
+  'settings.gamerCompanion.widget.steam.askGame': 'Tell me about "{{game}}": is it worth playing now?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Look at my Steam library: {{names}}. Which one should I play now, and why?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} games',
   'settings.gamerCompanion.widget.steam.refresh': 'Refresh library',
   'settings.gamerCompanion.widget.steam.recent': 'Recent',
@@ -3945,6 +3948,9 @@ export const enUS: TranslationDict = {
     '{{provider}} rejected the API key, so I answered with {{fallback}}. Fix the key in Settings > LLM.',
   'chat.failover.unavailable':
     'I could not use {{provider}}, so I answered with {{fallback}}. Check it in Settings > LLM.',
+  'speech.codeInChat': 'I left the code here in the chat.',
+  'speech.link': 'the link',
+  'speech.voiceTest': 'Hi! This is my voice, made for you to hear.',
   'chat.stopped': 'Reply stopped.',
   'shell.chat.toolStillRunning':
     '{{tool}}: stopping the reply does not cancel this action. If it was approved, or is approved now, it finishes in the background.',

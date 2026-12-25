@@ -3304,6 +3304,9 @@ export const jaJP: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'コンテキスト長',
   'settings.openrouter.model.priceIn': '入力',
   'settings.openrouter.model.priceOut': '出力',
+  'settings.gamerCompanion.widget.steam.askGame': '「{{game}}」について教えて。今プレイする価値ある？',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    '私のSteamライブラリを見て：{{names}}。今プレイするならどれがおすすめ？理由も教えて。',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} 本',
   'settings.gamerCompanion.widget.steam.refresh': 'ライブラリを更新',
   'settings.gamerCompanion.widget.steam.recent': '最近',
@@ -3893,6 +3896,9 @@ export const jaJP: TranslationDict = {
     '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',
   'chat.failover.unavailable':
     '{{provider}}を使えなかったため、{{fallback}}で答えました。「設定 > LLM」で確認してください。',
+  'speech.codeInChat': 'コードはこのチャットに置いておいたよ。',
+  'speech.link': 'リンク',
+  'speech.voiceTest': 'こんにちは！これが私の声だよ。聞いてみてね。',
   'chat.stopped': '返答を停止しました。',
   'shell.chat.toolStillRunning':
     '{{tool}}：返答を止めても、この操作は取り消されません。承認済みか、これから承認した場合は、バックグラウンドで完了します。',

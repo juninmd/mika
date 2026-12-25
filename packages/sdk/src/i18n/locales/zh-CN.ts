@@ -3164,6 +3164,8 @@ export const zhCN: TranslationDict = {
   'settings.openrouter.model.contextWindow': '上下文窗口',
   'settings.openrouter.model.priceIn': '输入',
   'settings.openrouter.model.priceOut': '输出',
+  'settings.gamerCompanion.widget.steam.askGame': '聊聊“{{game}}”：现在值得玩吗？',
+  'settings.gamerCompanion.widget.steam.askLibrary': '看看我的 Steam 库：{{names}}。你推荐我现在玩哪个，为什么？',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} 款游戏',
   'settings.gamerCompanion.widget.steam.refresh': '刷新游戏库',
   'settings.gamerCompanion.widget.steam.recent': '最近',
@@ -3723,6 +3725,9 @@ export const zhCN: TranslationDict = {
   'chat.failover.invalidKey':
     '{{provider}} 拒绝了 API 密钥，所以我改用 {{fallback}} 回答。请在“设置 > LLM”中修正密钥。',
   'chat.failover.unavailable': '我无法使用 {{provider}}，所以改用 {{fallback}} 回答。请在“设置 > LLM”中检查。',
+  'speech.codeInChat': '代码我放在聊天里了。',
+  'speech.link': '链接',
+  'speech.voiceTest': '你好！这就是我的声音，特地生成给你听的。',
   'chat.stopped': '已停止回复。',
   'shell.chat.toolStillRunning': '{{tool}}：停止回复不会取消此操作。如果已批准或现在批准，它会在后台完成。',
   'settings.about.aiLive': 'AI 实时生成的内容',
