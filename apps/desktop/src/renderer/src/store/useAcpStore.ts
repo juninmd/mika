@@ -5,6 +5,7 @@ import type {
   AcpSessionUpdatePayload,
 } from '@mika/sdk/contracts'
 import { create } from 'zustand'
+import { type AcpAgentCommand, commandsAfterEvent } from '../lib/acp-agent-commands'
 import {
   type AcpTimelineEntry,
   applyAcpTimelineUpdate,
@@ -20,6 +21,8 @@ type AcpStoreState = {
   activeSessionId: string | null
   timelines: Record<string, AcpTimelineEntry[]>
   usage: Record<string, AcpUsage>
+  /** `/` commands each session's agent announced. */
+  commands: Record<string, AcpAgentCommand[]>
   historyBuffers: Record<string, AcpSessionUpdatePayload[]>
   pendingPermissions: AcpPermissionRequestPayload[]
   setSessions: (sessions: AcpSessionMetadata[]) => void
@@ -41,12 +44,13 @@ type AcpStoreState = {
 
 const EMPTY: Pick<
   AcpStoreState,
-  'sessions' | 'activeSessionId' | 'timelines' | 'usage' | 'historyBuffers' | 'pendingPermissions'
+  'sessions' | 'activeSessionId' | 'timelines' | 'usage' | 'commands' | 'historyBuffers' | 'pendingPermissions'
 > = {
   sessions: [],
   activeSessionId: null,
   timelines: {},
   usage: {},
+  commands: {},
   historyBuffers: {},
   pendingPermissions: [],
 }
@@ -60,7 +64,7 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
   ...EMPTY,
   setSessions: (listed) =>
     set((state) => {
-      // The backend list never has delegated tasks; replacing blindly dropped the one still running.
+      // The backend does not list a delegated task that failed to open; replacing blindly dropped it.
       const delegated = state.sessions.filter(
         (session) => isDelegatedSession(session) && !listed.some((item) => item.id === session.id),
       )
@@ -85,7 +89,8 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
       ]
       const timelines = { ...state.timelines, [sessionId]: events.reduce(applyAcpTimelineUpdate, []) }
       const usage = events.reduce(usageAfterEvent, state.usage)
-      return { historyBuffers, timelines, usage }
+      const commands = events.reduce(commandsAfterEvent, state.commands)
+      return { historyBuffers, timelines, usage, commands }
     }),
   markRunning: (sessionId) =>
     set((state) => ({
@@ -100,6 +105,7 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
         return mergeSessionMetadata(session, payload) ?? session
       })
       const usage = usageAfterEvent(state.usage, payload)
+      const commands = commandsAfterEvent(state.commands, payload)
       const historyBuffers = bufferEvent(state.historyBuffers, payload)
       const timeline = state.timelines[payload.sessionId] ?? []
       const timelines = {
@@ -115,12 +121,13 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           agentId: payload.agentId,
           agentName: payload.agentName ?? payload.agentId,
           cwd: '',
+          background: payload.sessionId.startsWith('delegate-'),
           status: payload.kind === 'status' ? (payload.status ?? 'ready') : (previous?.status ?? 'ready'),
           updatedAt: payload.timestamp,
         }
-        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines, usage, historyBuffers }
+        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines, usage, commands, historyBuffers }
       }
-      return { sessions, timelines, usage, historyBuffers }
+      return { sessions, timelines, usage, commands, historyBuffers }
     }),
   enqueuePermission: (request) =>
     set((state) => ({

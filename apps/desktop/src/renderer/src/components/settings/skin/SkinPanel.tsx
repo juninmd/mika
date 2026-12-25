@@ -2,6 +2,7 @@ import { Wand2 } from 'lucide-react'
 import { useI18n } from '../../../hooks/useI18n'
 import { AVATAR_MODELS, resolveLive2DModelPath } from '../../live2d/model-path'
 import { PageHero, StatusPill } from '../ds'
+import { SkinDeskSection } from '../SkinDeskSection'
 import { SkinMusicSection } from '../SkinMusicSection'
 import { SkinRenderSection } from '../SkinRenderSection'
 import { SkinSoundSection } from '../SkinSoundSection'
@@ -62,6 +63,8 @@ export function SkinPanel({ config, saveSetting }: SkinPanelProps) {
       <SkinSoundSection config={config} save={saveSetting} />
 
       <SkinMusicSection config={config} save={saveSetting} />
+
+      {kind === 'vrm' && <SkinDeskSection config={config} save={saveSetting} />}
 
       <SkinRenderSection config={config} save={saveSetting} />
 

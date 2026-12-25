@@ -3,6 +3,7 @@ import { Collapsible, GlassCard, StatusPill } from '@mika/sdk-ui/settings'
 import { ChevronDown, Play, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { BTN, MONO_CHIP } from '../../../features/mcp/renderer/mcp-ui'
+import { HarnessIcon } from '../../src/components/acp/HarnessIcon'
 import { useI18n } from '../../src/hooks/useI18n'
 import { AgentParameters } from './agent-parameters'
 import { AgentProbeResultView } from './agent-probe-result'
@@ -50,6 +51,7 @@ export function AgentCard({ agent, detected, busy, onSave, onRemove }: Props) {
   return (
     <GlassCard hover={false} data-testid={`agent-card-${agent.id}`}>
       <div className="flex flex-wrap items-center gap-2">
+        <HarnessIcon id={agent.id} name={agent.name} size={20} className="text-text-main" />
         <div className="min-w-0 flex-1">
           <h5 className="truncate text-sm font-bold text-text-main">{agent.name}</h5>
           <code className={`mt-1 inline-block max-w-full truncate ${MONO_CHIP}`}>

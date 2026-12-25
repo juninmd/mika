@@ -702,6 +702,9 @@ export const ptBR: TranslationDict = {
   'settings.character.field.musicSway.label': 'Dançar com a música',
   'settings.character.field.musicSway.description':
     'Com a escuta ligada, quando ela percebe música no microfone, balança a cabeça e o corpo na batida. Desliga sozinho com movimento reduzido.',
+  'settings.character.field.codingDesk.label': 'Programar na mesa',
+  'settings.character.field.codingDesk.description':
+    'Ela senta e digita no notebook enquanto o agente trabalha, e olha para você quando ele pede permissão. Desligado, ela continua em pé.',
   'settings.character.field.windStrength.label': 'Força do vento',
   'settings.character.field.windStrength.description': 'De uma brisa leve a um dia de ventania.',
   'settings.character.field.formalityLevel.description': 'Quão formal ou informal a Mika é ao se comunicar.',
@@ -1539,6 +1542,7 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Aguardando observação',
   'settings.vision.monitor.count.singular': 'observação',
   'settings.vision.monitor.count.plural': 'observações',
+  'settings.vision.monitor.readBy': 'Lida por {{model}} em {{seconds}} s',
   'settings.vision.monitor.badge.game': 'jogo',
   'settings.vision.monitor.signal.app.label': 'App ativa',
   'settings.vision.monitor.signal.app.unknown': 'desconhecida',
@@ -1550,6 +1554,8 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutro',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'sem sinal',
+  'settings.vision.monitor.clear': 'Limpar monitor',
+  'settings.vision.monitor.clearError': 'Não consegui limpar o monitor. Tente novamente.',
   'settings.vision.monitor.historyTitle': 'Histórico',
   'settings.vision.monitor.showAll': 'Ver tudo',
   'settings.vision.monitor.showLess': 'Ver menos',
@@ -1625,6 +1631,7 @@ export const ptBR: TranslationDict = {
     'Apaga permanentemente o histórico de conversas, a memória episódica, seu perfil, o catálogo de contatos e a memória social, as capturas de tela, a telemetria local, os lembretes, o estado de metas/humor e as sessões de jogo. Isso não pode ser desfeito.',
   'settings.privacy.panel.clearConfirmLabel': 'Confirmar apagamento',
   'settings.privacy.panel.clearCancelLabel': 'Cancelar',
+  'settings.privacy.panel.clearWaiting': 'Confirme o pedido na janela da Mika.',
   'settings.privacy.panel.clearSuccess': 'Dados locais apagados.',
   'settings.privacy.panel.clearError': 'Falha ao apagar os dados locais.',
   'settings.privacy.panel.memoryTitle': 'O que a Mika lembra',
@@ -3234,6 +3241,8 @@ export const ptBR: TranslationDict = {
   'settings.skin.wind.storm': 'Ventania',
   'settings.skin.music.title': 'Música',
   'settings.skin.music.description': 'Ela acompanha o ritmo da música que ouve pelo microfone.',
+  'settings.skin.desk.title': 'Mesa de programação',
+  'settings.skin.desk.description': 'O que ela faz enquanto um agente de código trabalha.',
   'settings.skin.modelStation.description':
     'Clique num modelo para pré-visualizar; Aplicar (ou clique duplo) troca o avatar da Mika: 3D (VRM), 2D (Live2D) ou sprite.',
   'settings.skin.modelStation.swapError': 'Falha ao trocar o modelo',
@@ -3617,6 +3626,7 @@ export const ptBR: TranslationDict = {
   'settings.diagnostics.runAll': 'Rodar todos',
   'settings.diagnostics.runningAll': 'Testando {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} falhas',
+  'settings.diagnostics.offCount': '{{off}} desligados',
   'settings.gamerCompanion.customGames.title': 'Jogos personalizados',
   'settings.gamerCompanion.customGames.description':
     'Ensine jogos que a detecção não conhece: o nome do processo vira o título que a Mika usa. Vale antes da Steam e da lista embutida.',
@@ -3691,6 +3701,7 @@ export const ptBR: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Testar {{label}} de verdade',
   'settings.tabHero.test.passed': 'Funcionando',
   'settings.tabHero.test.failed': 'Não passou',
+  'settings.tabHero.test.off': 'Desligado',
   'settings.tabHero.test.latency': 'Latência',
   'settings.tabHero.test.model': 'Modelo',
   'settings.tabHero.test.dismiss': 'Fechar resultado',
@@ -3803,6 +3814,9 @@ export const ptBR: TranslationDict = {
   'shell.toolLabel.skill': 'Lendo uma habilidade...',
   'shell.toolLabel.speak': 'Falando em voz alta...',
   'shell.toolLabel.delegate': 'Dividindo a tarefa...',
+  'shell.toolLabel.delegate_code': 'Passando a tarefa ao agente de código...',
+  'shell.toolLabel.list_code_agents': 'Vendo os agentes de código...',
+  'shell.toolLabel.stop_code_agent': 'Parando o agente de código...',
   'shell.toolLabel.needs': 'Cuidando de si...',
   'shell.toolLabel.habits': 'Vendo seus hábitos...',
   'shell.toolLabel.app_update': 'Conferindo atualizações...',
@@ -3921,6 +3935,12 @@ export const ptBR: TranslationDict = {
   'chat.error.ollamaMissing':
     'O Ollama não está rodando ou não está acessível. Inicie o Ollama (ou escolha outro provedor em Configurações > LLM) e tente de novo.',
   'chat.error.generic': 'O modelo de linguagem falhou ao responder.',
+  'chat.error.noCredits':
+    'Seu saldo no provedor do modelo acabou. Adicione créditos ou escolha outro modelo em Configurações > LLM.',
+  'chat.error.modelMissing':
+    'O provedor não encontrou este modelo. Escolha outro em Configurações > LLM (no Ollama, baixe o modelo antes).',
+  'chat.error.rateLimited':
+    'O provedor limitou os pedidos por enquanto. Espere um pouco ou escolha outro modelo em Configurações > LLM.',
   'chat.error.noZdrEndpoint':
     'Este modelo do OpenRouter não tem endpoint que cumpra a sua política de privacidade (retenção zero de dados). Escolha outro modelo em Configurações > LLM.',
   'legal.consent.age': 'Tenho 18 anos ou mais',
@@ -3931,7 +3951,6 @@ export const ptBR: TranslationDict = {
   'shell.history.reportSaved': 'Relatório salvo neste computador: {{file}}. Nada foi enviado a lugar nenhum.',
   'shell.history.reportError': 'Não foi possível salvar o relatório.',
   'shell.history.reportTooLong': 'Essa mensagem é longa demais para ser reportada (limite: {{max}} caracteres).',
-  'settings.privacy.panel.clearSkipped': 'Ainda não cobertos: {{stores}}.',
   'chat.effectFailed': 'Não consegui fazer isso.',
   'chat.failover.invalidKey':
     'A chave de API do {{provider}} foi recusada, então respondi com o {{fallback}}. Corrija a chave em Configurações > LLM.',
@@ -4350,6 +4369,7 @@ export const ptBR: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'A Mika delegou esta tarefa. Acompanhe por aqui e fale com ela para continuar.',
   'settings.acp.composer.needFolder': 'Escolha a pasta do projeto para começar.',
+  'settings.acp.create.pickFolder': 'Escolher pasta',
   'settings.acp.create.headline': 'No que vamos trabalhar?',
   'settings.acp.create.probe': 'Testar o agente e listar modelos',
   'settings.acp.family.edit': 'Edições',
@@ -4368,6 +4388,8 @@ export const ptBR: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Imagens não anexadas: {{count}}. Envie até 5 por pedido, em PNG, JPEG, WebP ou GIF, com até 5 MB cada.',
   'settings.acp.composer.removeImage': 'Remover imagem {{number}}',
+  'settings.acp.composer.commands': 'Comandos do agente',
+  'settings.acp.composer.commandsHint': '/ mostra os comandos',
   'settings.acp.composer.hint': 'Enter envia · Shift+Enter nova linha',
   'settings.acp.composer.inactiveHint': 'Retome a sessão para enviar prompts.',
   'settings.acp.composer.label': 'Prompt',

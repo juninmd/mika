@@ -108,12 +108,14 @@ export function ProfileCard({
   onNameChange,
   onSave,
   onForget,
+  writeBlocked,
   busy,
 }: {
   name: string
   onNameChange: (n: string) => void
   onSave: () => void
   onForget: () => void
+  writeBlocked: boolean
   busy: boolean
 }) {
   const { t } = useI18n()
@@ -127,14 +129,14 @@ export function ProfileCard({
             hideLabel
             value={name}
             onChange={onNameChange}
-            onSubmit={() => !busy && onSave()}
+            onSubmit={() => !busy && !writeBlocked && onSave()}
             placeholder={t('settings.memory.panel.profileNamePlaceholder')}
           />
         </div>
         <button
           type="button"
           onClick={() => void onSave()}
-          disabled={busy}
+          disabled={busy || writeBlocked}
           className="rounded-lg border border-accent-rim bg-accent-soft px-4 py-2 text-xs font-semibold text-accent hover:bg-accent/25 disabled:cursor-not-allowed disabled:bg-surface-raise-strong disabled:text-text-muted"
         >
           {busy ? <Loader2 size={12} className="animate-spin" /> : t('button.save')}
@@ -145,7 +147,7 @@ export function ProfileCard({
             ariaLabel={t('settings.memory.panel.forgetProfileAriaLabel')}
             confirmLabel={t('settings.memory.panel.forgetButton')}
             onConfirm={onForget}
-            disabled={busy}
+            disabled={busy || writeBlocked}
           />
         </div>
       </div>
