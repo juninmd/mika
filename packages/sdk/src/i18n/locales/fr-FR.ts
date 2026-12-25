@@ -4390,6 +4390,8 @@ export const frFR: TranslationDict = {
   'settings.acp.header.cancel': 'Annuler la tâche',
   'settings.acp.header.cwd': 'Dossier de travail (cwd)',
   'settings.acp.header.cwdPlaceholder': '/home/vous/projet',
+  'settings.acp.header.context': 'Contexte : {{used}} sur {{size}} tokens',
+  'settings.acp.header.cost': '{{cost}} jusqu’ici',
   'settings.acp.header.harness': 'Agent (harness)',
   'settings.acp.header.mode': 'Mode',
   'settings.acp.header.modeDefault': "Mode par défaut de l'agent",

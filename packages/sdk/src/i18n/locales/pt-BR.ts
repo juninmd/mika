@@ -4302,6 +4302,8 @@ export const ptBR: TranslationDict = {
   'settings.acp.header.cancel': 'Cancelar tarefa',
   'settings.acp.header.cwd': 'Pasta de trabalho (cwd)',
   'settings.acp.header.cwdPlaceholder': '/home/voce/projeto',
+  'settings.acp.header.context': 'Contexto: {{used}} de {{size}} tokens',
+  'settings.acp.header.cost': '{{cost}} até agora',
   'settings.acp.header.harness': 'Agente (harness)',
   'settings.acp.header.mode': 'Modo',
   'settings.acp.header.modeDefault': 'Modo padrão do agente',

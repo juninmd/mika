@@ -4383,6 +4383,8 @@ export const deDE: TranslationDict = {
   'settings.acp.header.cancel': 'Aufgabe abbrechen',
   'settings.acp.header.cwd': 'Arbeitsordner (cwd)',
   'settings.acp.header.cwdPlaceholder': '/home/user/projekt',
+  'settings.acp.header.context': 'Kontext: {{used}} von {{size}} Tokens',
+  'settings.acp.header.cost': 'bisher {{cost}}',
   'settings.acp.header.harness': 'Agent (Harness)',
   'settings.acp.header.mode': 'Modus',
   'settings.acp.header.modeDefault': 'Standardmodus des Agenten',

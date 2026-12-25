@@ -9,11 +9,13 @@ import {
   nextAcpId,
   upsertSessionMetadata,
 } from '../lib/acp-session-helpers'
+import { type AcpUsage, usageAfterEvent } from '../lib/acp-usage'
 
 type AcpStoreState = {
   sessions: AcpSessionMetadata[]
   activeSessionId: string | null
   timelines: Record<string, AcpTimelineEntry[]>
+  usage: Record<string, AcpUsage>
   pendingPermissions: AcpPermissionRequestPayload[]
   setSessions: (sessions: AcpSessionMetadata[]) => void
   upsertSession: (meta: AcpSessionMetadata, select?: boolean) => void
@@ -28,10 +30,11 @@ type AcpStoreState = {
   reset: () => void
 }
 
-const EMPTY: Pick<AcpStoreState, 'sessions' | 'activeSessionId' | 'timelines' | 'pendingPermissions'> = {
+const EMPTY: Pick<AcpStoreState, 'sessions' | 'activeSessionId' | 'timelines' | 'usage' | 'pendingPermissions'> = {
   sessions: [],
   activeSessionId: null,
   timelines: {},
+  usage: {},
   pendingPermissions: [],
 }
 
@@ -67,6 +70,7 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
     })),
   applySessionUpdate: (payload) =>
     set((state) => {
+      const usage = usageAfterEvent(state.usage, payload)
       const sessions = state.sessions.map((session) => {
         if (session.id !== payload.sessionId) return session
         return mergeSessionMetadata(session, payload) ?? session
@@ -88,9 +92,9 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           status: payload.kind === 'status' ? (payload.status ?? 'ready') : (previous?.status ?? 'ready'),
           updatedAt: payload.timestamp,
         }
-        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines }
+        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines, usage }
       }
-      return { sessions, timelines }
+      return { sessions, timelines, usage }
     }),
   enqueuePermission: (request) =>
     set((state) => ({
