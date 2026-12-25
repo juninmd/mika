@@ -20,16 +20,7 @@
 //! - **Fallback de `pluginId`** (`ipc/settings.ts`, rota `pluginTest`): `payload.pluginId ||
 //!   payload.tabId`, e sem nenhum dos dois a rota devolve `{ ok: false, message: "Nenhum plugin
 //!   especificado para teste." }` ANTES de chamar `executePluginTest` — reproduzido em [`dispatch`].
-//! - **`mika.voice`**: `testVoiceConnection` roteia por `testType==='stt'` (setado quando
-//!   `tabId==='stt'`) ou por `voice.ttsProvider`. Só dois caminhos são reais em Rust sem rede: STT
-//!   `electron`/`local-whisper` (mensagem fixa, sem I/O) e `browser` (mensagem fixa), mais TTS
-//!   `supertonic`/`phonon` (`voice/tts/dispatch.rs::generate_with_provider`, gera áudio de verdade) e o
-//!   pseudo-provedor `system` (TS devolve `ok:true` sem gerar áudio — reproduzido aqui do MESMO jeito,
-//!   não é mock, é o comportamento real documentado em `voice-test.ts`). **STT `groq`/`openai`
-//!   deixou de degradar em 2026-09-22**: `voice/stt_cloud.rs::validate_credentials` faz o mesmo GET
-//!   em `/v1/models` do TS, e é ela que conhece endpoint e caminho da chave — esta tela não. Os
-//!   provedores de TTS que ainda estiverem em `voice/tts/dispatch.rs::CUT_PROVIDERS` continuam
-//!   degradando nomeado.
+//! - **`mika.voice`**: voz e escuta, em `plugin_test_voice.rs`.
 //! - **`llm`**: `testLlmConnection` (TS) resolve QUALQUER provider configurado, e **o Rust também
 //!   resolve desde 2026-09-22** — `brain::turn::run_turn_llm_raw` cobre `ollama`, `google`,
 //!   `openrouter`, `openaiCompatible` e `unsloth` (os dois últimos só em loopback, pela mesma guarda de SSRF
@@ -51,20 +42,15 @@ use std::path::Path;
 use std::sync::{Arc, OnceLock, RwLock};
 
 use async_trait::async_trait;
-use base64::Engine as _;
 use serde_json::{json, Value};
 
+use super::plugin_test_voice::test_voice_connection;
 use super::test_redaction::mask_secret;
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn::{self, NullObserver, TurnAbortHandle};
-use crate::modules::voice::tts::abort_registry;
-use crate::modules::voice::tts::dispatch as tts_dispatch;
-use crate::modules::voice::tts::state::TtsState;
 use crate::protocol::InvokeContext;
 
-const DEFAULT_WHISPER_MODEL: &str = "onnx-community/whisper-base";
 const LLM_DEFAULT_PROMPT: &str = "Responda apenas com MIKA_OK para validar a conexao LLM.";
-const TTS_TEST_PHRASE: &str = "Oi! Esta é a minha voz, gerada aqui na sua máquina.";
 
 /// Contraparte de `PluginDefinition.testConnection` — cada feature tardia registra a própria
 /// implementação aqui, com as dependências (config, etc.) já capturadas no construtor, mesmo padrão
@@ -98,17 +84,17 @@ pub fn registry() -> &'static TestRegistry {
     REGISTRY.get_or_init(TestRegistry::default)
 }
 
-fn named_ok(message: String) -> Value {
+pub(super) fn named_ok(message: String) -> Value {
     json!({ "ok": true, "message": message })
 }
 
-fn named_fail(message: String) -> Value {
+pub(super) fn named_fail(message: String) -> Value {
     json!({ "ok": false, "message": message })
 }
 
 /// Espelha `path in combinedConfig ? combinedConfig[path] : store.get(path)` — transient config
 /// (edição não salva na tela) vence, config persistida é o fallback.
-fn cfg_str(transient: &Value, store: &ConfigStore, path: &str) -> Option<String> {
+pub(super) fn cfg_str(transient: &Value, store: &ConfigStore, path: &str) -> Option<String> {
     if let Some(value) = transient.get(path) {
         return value.as_str().map(str::to_string);
     }
@@ -123,97 +109,6 @@ fn endpoint_and_key(transient: &Value, store: &ConfigStore, url_path: &str, key_
         return (cfg_str(transient, store, url_path), key.to_string());
     }
     (cfg_str(transient, store, url_path), cfg_str(&Value::Null, store, key_path).unwrap_or_default())
-}
-
-// === mika.voice ==================================================================================
-
-/// Virou `async` em 2026-09-22, quando o STT em nuvem passou a transcrever de verdade
-/// (`voice/stt_cloud.rs`). Antes disso este ramo devolvia "ainda não foi portado" para groq/openai
-/// — e teria continuado devolvendo, com a transcrição já funcionando: **o botão de testar mentiria
-/// sobre a feature que o app acabara de ganhar.** Quem pega esse tipo de defeito não é o gate, é a
-/// frente que porta a peça avisando que o teste dela ficou para trás.
-async fn test_stt_provider(store: &ConfigStore, combined: &Value) -> Value {
-    let provider = cfg_str(combined, store, "asrProvider")
-        .or_else(|| cfg_str(combined, store, "voice.asrProvider"))
-        .unwrap_or_else(|| "nemotron".to_string());
-
-    match provider.as_str() {
-        "nemotron" => named_ok("Nemotron local roda dentro do app. Na primeira vez, baixe o modelo (~790 MB) no card de reconhecimento de voz.".to_string()),
-        "parakeet" => named_ok("Parakeet local roda dentro do app e detecta o idioma sozinho. Na primeira vez, baixe o modelo (~670 MB) no card de reconhecimento de voz.".to_string()),
-        "electron" | "local-whisper" => {
-            let model = cfg_str(combined, store, "whisperModel")
-                .or_else(|| cfg_str(combined, store, "voice.whisperModel"))
-                .unwrap_or_else(|| DEFAULT_WHISPER_MODEL.to_string());
-            named_ok(format!("Whisper local ({model}) roda dentro do app. O modelo é baixado na primeira transcrição."))
-        }
-        "browser" => named_ok("Reconhecimento de fala via navegador (Web Speech API) ativo.".to_string()),
-        // `validate_credentials` devolve `None` para id que não seja de nuvem, e é ela quem sabe
-        // endpoint e caminho de chave — esta tela nunca aprende a URL do provedor.
-        other => match crate::modules::voice::stt_cloud::validate_credentials(store, other).await {
-            Some(result) => result,
-            None => named_fail(format!("Provedor STT \"{other}\" não reconhecido.")),
-        },
-    }
-}
-
-async fn test_tts_connection(store: &ConfigStore, cache_dir: &Path, combined: &Value) -> Value {
-    let provider = cfg_str(combined, store, "voice.ttsProvider")
-        .or_else(|| cfg_str(combined, store, "ttsProvider"))
-        .unwrap_or_else(|| "supertonic".to_string());
-
-    // Igual ao TS: `system` é um provedor real (fala silenciada de propósito), não um corte.
-    if provider == "system" {
-        return named_ok("Modo Sistema ativado: sintetizador de voz silenciado por configuração (não gera áudio).".to_string());
-    }
-
-    let mut state = TtsState::from_config(store);
-    state.provider = provider.clone();
-    if let Some(voice) = cfg_str(combined, store, "voice.supertonicVoice").or_else(|| cfg_str(combined, store, "supertonicVoice")) {
-        state.supertonic_voice = voice;
-    }
-    if let Some(model) = cfg_str(combined, store, "voice.phononModel") {
-        state.phonon_model = model;
-    }
-    if let Some(voice) = cfg_str(combined, store, "voice.phononVoice") {
-        state.phonon_voice = voice;
-    }
-
-    let guard = abort_registry::global().register_active();
-    let cancel = guard.handle();
-    let result = tts_dispatch::generate_with_provider(&state, TTS_TEST_PHRASE, cache_dir, store, &cancel).await;
-    drop(guard);
-
-    match result {
-        // `provider != "system"` está garantido pelo `return` antecipado acima — nenhum outro
-        // provedor devolve `Ok(None)` (ver o cabeçalho de `dispatch.rs`), mas o tipo exige o ramo.
-        Ok(None) => named_fail("provedor não gerou áudio".to_string()),
-        Ok(Some(audio)) => json!({
-            "ok": true,
-            "message": format!("Voz local ({provider}) gerada com sucesso — tudo rodando na sua máquina!"),
-            "audio": base64::engine::general_purpose::STANDARD.encode(&audio.audio),
-        }),
-        Err(err) if provider == "supertonic" => named_fail(format!("A síntese local (Supertonic) falhou: {err}")),
-        // Provedores cortados/desconhecidos: `generate_with_provider` já nomeia a causa.
-        Err(err) => named_fail(err),
-    }
-}
-
-async fn test_voice_connection(store: &ConfigStore, cache_dir: &Path, tab_id: Option<&str>, transient: &Value) -> Value {
-    let mut combined = transient.clone();
-    if tab_id == Some("stt") {
-        match &mut combined {
-            Value::Object(map) => {
-                map.insert("testType".to_string(), json!("stt"));
-            }
-            _ => combined = json!({ "testType": "stt" }),
-        }
-    }
-
-    if combined.get("testType").and_then(Value::as_str) == Some("stt") {
-        test_stt_provider(store, &combined).await
-    } else {
-        test_tts_connection(store, cache_dir, &combined).await
-    }
 }
 
 // === llm ==========================================================================================
@@ -330,11 +225,16 @@ pub async fn dispatch(store: &ConfigStore, ctx: &InvokeContext, cache_dir: &Path
     if plugin_id == "mika.voice" {
         return Ok(test_voice_connection(store, cache_dir, tab_id, &transient).await);
     }
-    if plugin_id == "llm" || tab_id == Some("llm") {
+    if matches!(plugin_id, "llm" | "mika.llm") || tab_id == Some("llm") {
         return Ok(test_llm_connection(store, prompt, &transient).await);
     }
     if plugin_id == "mika.embeddings" || tab_id == Some("embeddings") {
         return Ok(test_embedding_connection(store, prompt, &transient).await);
+    }
+
+    // Branch and not a handler: its two tabs share the pluginId, and a handler never sees the tabId.
+    if plugin_id == "mika.integrations" {
+        return Ok(crate::modules::integrations::plugin_test::run(store, cache_dir.parent().unwrap_or(cache_dir), tab_id).await);
     }
 
     match registry().get(plugin_id) {

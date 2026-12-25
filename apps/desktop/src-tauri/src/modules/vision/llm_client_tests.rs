@@ -4,7 +4,7 @@ use super::*;
 use serde_json::json;
 use std::path::PathBuf;
 
-struct TempDir(PathBuf);
+pub(super) struct TempDir(PathBuf);
 
 impl TempDir {
     fn new() -> Self {
@@ -23,7 +23,7 @@ impl Drop for TempDir {
     }
 }
 
-fn store() -> (ConfigStore, TempDir) {
+pub(super) fn store() -> (ConfigStore, TempDir) {
     let dir = TempDir::new();
     let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
     (store, dir)
@@ -281,9 +281,9 @@ fn remote_vision_params_turn_thinking_off_and_use_the_background_slot() {
         remote_vision_params("openaiCompatible", "gemma", None, &unknown),
         Some(json!({ "chat_template_kwargs": { "enable_thinking": false }, "id_slot": 1 }))
     );
-    let reasoning = ModelProfile { reasoning: Some(true), ..Default::default() };
+    let reasoning = ModelProfile { reasoning: Some(true), reasoning_control: Some(Default::default()), ..Default::default() };
     assert_eq!(
-        remote_vision_params("openrouter", "google/gemini-2.5-flash", Some(0.9), &reasoning),
+        remote_vision_params("openrouter", "deepseek/deepseek-v4.1-flash", Some(0.9), &reasoning),
         Some(json!({ "provider": { "zdr": true, "data_collection": "deny" }, "top_p": 0.9, "reasoning": { "enabled": false } }))
     );
     assert_eq!(remote_vision_params("google", "gemini-2.0-flash", None, &unknown), None);

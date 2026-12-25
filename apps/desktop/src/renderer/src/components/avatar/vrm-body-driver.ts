@@ -4,21 +4,26 @@ import { type SpringState, springTo } from './damped-spring'
 import type { VrmActionClock } from './vrm-action-clock'
 import { ARM_REST, type ArmPose, BODY_ACTION_SECONDS, isVrmBodyAction, VrmArmDriver } from './vrm-body-rig'
 import { VrmClipLayer } from './vrm-clip-layer'
-import { IDLE_CLIP, VRM_ACTION_CLIPS, VRM_CLIP_URLS } from './vrm-clips'
+import { ARMLESS_FADE_SEC, CLIPS_WITHOUT_ARMS, IDLE_CLIP, VRM_ACTION_CLIPS, VRM_CLIP_URLS } from './vrm-clips'
 import { VrmFidgetLayer } from './vrm-fidget'
 import { FootPlant } from './vrm-foot-plant'
 import { GazeDriver, HEAD_BACK_LIMIT } from './vrm-gaze'
 import { GlanceDriver } from './vrm-glance'
+import { HandRest } from './vrm-hand-rest'
 import { type IdleGate, VrmIdleScheduler } from './vrm-idle'
 import { applyFidget, applyFingerLife, applyIdleMotion, idleMotion } from './vrm-idle-motion'
 import { type IdleState, VrmIdleStateLayer } from './vrm-idle-states'
+import { BARE_LAP, type LapHeight } from './vrm-look'
 import { standingLeg } from './vrm-organic'
 import {
   addBodyPoseOffsets,
   animateVrmHead,
   applyGaze,
   closeKnees,
+  leanIntoSeat,
   readArmPose,
+  seatedShare,
+  sitBack,
   writeArmPose,
   writeStance,
 } from './vrm-pose'
@@ -38,6 +43,7 @@ export class VrmBodyDriver {
   private readonly fidgets = new VrmFidgetLayer()
   private readonly states = new VrmIdleStateLayer()
   private readonly feet = new FootPlant()
+  private readonly hands = new HandRest()
   private readonly glance = new GlanceDriver()
   /** Nod and headshake, kept apart so they land on top of the captured head. */
   private readonly headMotion = new THREE.Object3D()
@@ -56,6 +62,7 @@ export class VrmBodyDriver {
   private cursorY = 0
   private sceneBaseY = 0
   private sceneBaseX = 0
+  private sceneBaseZ = 0
   private sceneBaseTurn = 0
   private readonly ambient: SpringState = { value: 1, velocity: 0 }
   private readonly speech = new VrmSpeechGesture()
@@ -69,10 +76,19 @@ export class VrmBodyDriver {
     attachEyeTarget(vrm, this.eyeTarget)
     this.sceneBaseY = vrm.scene.position.y
     this.sceneBaseX = vrm.scene.position.x
+    this.sceneBaseZ = vrm.scene.position.z
     this.sceneBaseTurn = vrm.scene.rotation.y
-    if (vrm.humanoid) this.feet.attach(vrm)
+    if (vrm.humanoid) {
+      this.feet.attach(vrm)
+      this.hands.attach(vrm)
+    }
     // VRM loads in T-pose; apply the same ARM_REST actions return to, or the first action "corrects" the pose.
     this.applyArmPose(vrm, ARM_REST)
+  }
+
+  /** Tells the hands which clothes she has on. */
+  wear(vrm: VRM, lap: LapHeight = BARE_LAP): void {
+    if (vrm.humanoid) this.hands.wear(vrm, lap)
   }
 
   /** Loads the captured clips; the procedural rig keeps her moving if they fail. */
@@ -84,7 +100,8 @@ export class VrmBodyDriver {
     const clip = VRM_ACTION_CLIPS[name as keyof typeof VRM_ACTION_CLIPS] ?? name
     // The capture ends with the action (peaceSign runs 11.7 s for a 3 s gesture), then idle crossfades in.
     const hold = isVrmBodyAction(name) ? BODY_ACTION_SECONDS[name] : undefined
-    if (this.clips.play(clip, { fade: 0.35, hold })) return
+    const armless = CLIPS_WITHOUT_ARMS.has(clip)
+    if (this.clips.play(clip, { fade: armless ? ARMLESS_FADE_SEC : 0.35, hold }) && !armless) return
     if (name === 'nod') this.nod()
     this.arms.play(name)
   }
@@ -102,6 +119,11 @@ export class VrmBodyDriver {
   /** She is holding something: idle poses that need both hands wait. */
   setHandsBusy(busy: boolean): void {
     this.handsBusy = busy
+  }
+
+  /** 0 standing … 1 on a seat, in the frame just posed. */
+  get seated(): number {
+    return seatedShare(this.bodyPose)
   }
 
   playIdleState(state: IdleState): void {
@@ -162,8 +184,10 @@ export class VrmBodyDriver {
     this.clips.blend(dt)
     addBodyPoseOffsets(humanoid, this.bodyPose, ARM_REST)
     closeKnees(humanoid, this.bodyPose)
+    leanIntoSeat(humanoid, this.bodyPose)
     this.addAmbient(vrm, dt, elapsed, speaking)
     this.moveHead(vrm, dt, action, speaking)
+    this.hands.apply(vrm.scene, this.seated, dt)
   }
 
   /** Everything alive underneath the pose: breath, weight, fidgets, and the feet that hold the floor. */
@@ -182,7 +206,8 @@ export class VrmBodyDriver {
     root.rotation.y = this.sceneBaseTurn + ambient.bodyTurn * sway
     root.position.x = this.sceneBaseX + ambient.bodyShift * sway + fidget.bodyShift
     root.position.y = this.sceneBaseY + jump + this.bodyPose.hipsY + ambient.bodyBob * sway
-    const rest = { x: this.sceneBaseX, y: this.sceneBaseY, turn: this.sceneBaseTurn }
+    root.position.z = this.sceneBaseZ - sitBack(this.bodyPose)
+    const rest = { x: this.sceneBaseX, y: this.sceneBaseY, z: this.sceneBaseZ, turn: this.sceneBaseTurn }
     this.feet.apply(root, rest, jump, dt)
   }
 
@@ -222,13 +247,14 @@ export class VrmBodyDriver {
    */
   private driveIdleClip(idleEnabled: boolean): void {
     const playing = this.clips.playing
+    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active
+    const captured = playing !== undefined && playing !== IDLE_CLIP && !CLIPS_WITHOUT_ARMS.has(playing)
+    this.clips.setArms(!borrowed || captured, 0.5)
     if (!idleEnabled) {
       if (playing === IDLE_CLIP) this.clips.stop(0.3)
       return
     }
     if (!playing) this.clips.play(IDLE_CLIP, { loop: true, fade: 0.8 })
-    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active
-    this.clips.setArms(!borrowed || (playing !== undefined && playing !== IDLE_CLIP), 0.5)
   }
 
   private applyArmPose(vrm: VRM, pose: Readonly<ArmPose>): void {

@@ -20,6 +20,11 @@ use crate::modules::settings::plugin_test::{registry, TestConnection};
 /// = `required.length` no TS (`testPrivacyReach`) — as 18 dependências do `PrivacyRuntime`.
 const TOTAL_STORES: usize = 18;
 
+/// The [`super::clear::SKIPPED_STORES`] that hold data in this build. The other three only existed in
+/// the TypeScript backend, so there is nothing of them to erase.
+const LEFT_BEHIND: [(&str, &str); 2] =
+    [("mood", "a afinidade com a Mika (salva no disco)"), ("browser session", "os cookies de busca (na memória, somem ao fechar o app)")];
+
 /// Espelha os 3 `gates` de `testPrivacyReach` — só entram na mensagem quando a cobertura já é
 /// total, mesma condição do TS (`ok:true` é o único ramo que os lê).
 fn gates_summary(config: &ConfigStore) -> String {
@@ -50,8 +55,9 @@ impl TestConnection for PrivacyTestConnection {
         json!({
             "ok": false,
             "message": format!(
-                "O apagamento não alcança: {}. Um pedido de \"apaga tudo\" deixaria esses dados no disco.",
-                super::clear::SKIPPED_STORES.join(", "),
+                "O \"apaga tudo\" ainda deixa para trás {}, além dos contadores de uso e custo. Estado atual: {}.",
+                LEFT_BEHIND.map(|(_, label)| label).join(", "),
+                gates_summary(&self.config),
             ),
         })
     }
@@ -85,9 +91,7 @@ mod tests {
         }
     }
 
-    /// NEGATIVO — reflete o estado REAL de cobertura hoje (12 de 18): nunca `ok:true` enquanto
-    /// `clear.rs::SKIPPED_STORES` não estiver vazia, senão a tela afirmaria "apaga tudo" com 6
-    /// stores intocadas.
+    /// NEGATIVE: never `ok:true` while something the user stored survives "apaga tudo".
     #[tokio::test]
     async fn dispatch_names_every_store_this_build_does_not_reach_yet() {
         let dir = TempDir::new();
@@ -99,8 +103,9 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(result["ok"], json!(false));
-        for skipped in super::super::clear::SKIPPED_STORES {
-            assert!(result["message"].as_str().unwrap().contains(skipped), "mensagem não nomeia '{skipped}'");
+        for (store, label) in LEFT_BEHIND {
+            assert!(super::super::clear::SKIPPED_STORES.contains(&store), "'{store}' já é apagado: tire de LEFT_BEHIND");
+            assert!(result["message"].as_str().unwrap().contains(label), "mensagem não nomeia '{label}'");
         }
     }
 }
