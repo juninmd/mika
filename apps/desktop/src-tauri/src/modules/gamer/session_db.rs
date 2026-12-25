@@ -76,7 +76,9 @@ impl SessionDb {
         apply_pragmas(&conn)?;
         let migration_1 = [CREATE_SESSIONS, CREATE_LOCATIONS].join(";\n");
         // v2: álbum de momentos (`album.rs`).
-        crate::modules::sqlite_migrate::migrate(&conn, &[&migration_1, super::album::CREATE_ALBUM]).map_err(|e| format!("sessões de jogo: {e}"))?;
+        // v3: placar geral dos minijogos (`minigame_history.rs`).
+        let migrations = [migration_1.as_str(), super::album::CREATE_ALBUM, super::minigame_history::CREATE_MATCHES];
+        crate::modules::sqlite_migrate::migrate(&conn, &migrations).map_err(|e| format!("sessões de jogo: {e}"))?;
         Ok(Self { conn: Mutex::new(conn) })
     }
 

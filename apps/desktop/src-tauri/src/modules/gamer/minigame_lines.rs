@@ -22,6 +22,8 @@ pub struct LineRequest<'a> {
     pub variant: &'a str,
     pub user_score: u64,
     pub mika_score: u64,
+    /// O histórico entre os dois neste jogo (`minigame_history::for_prompt`).
+    pub rivalry: String,
 }
 
 /// Lances que cada jogo comenta. O texto de cada um mora em `minigame-beats-<jogo>.md`.
@@ -112,6 +114,7 @@ fn render_prompt(store: &ConfigStore, request: &LineRequest) -> Result<String, S
         ("beats".to_string(), beats.trim().to_string()),
         ("userScore".to_string(), request.user_score.to_string()),
         ("mikaScore".to_string(), request.mika_score.to_string()),
+        ("rivalry".to_string(), request.rivalry.clone()),
         ("aggressiveness".to_string(), aggressiveness.to_string()),
         ("language".to_string(), crate::config::locale::app_language(store)),
     ]
