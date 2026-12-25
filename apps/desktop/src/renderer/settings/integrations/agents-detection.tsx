@@ -2,6 +2,7 @@ import type { AcpDetectedAgent, IntegrationsView } from '@mika/sdk/contracts'
 import { GlassToggle, StatusPill } from '@mika/sdk-ui/settings'
 import { Plus, RefreshCw } from 'lucide-react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
+import { HarnessIcon } from '../../src/components/acp/HarnessIcon'
 import { useI18n } from '../../src/hooks/useI18n'
 
 type Props = {
@@ -45,6 +46,7 @@ export function AgentsDetection({ view, busy, onDetect, onAutoDetect, onUse }: P
           key={item.id}
           className="flex flex-wrap items-center gap-2 rounded-lg border border-border-subtle bg-bg-deep/40 px-3 py-2"
         >
+          <HarnessIcon id={item.id} name={item.name} size={16} className="text-text-main" />
           <div className="min-w-0 flex-1">
             <p className="text-caption font-semibold text-text-main">{item.name}</p>
             <p className="truncate text-caption text-text-muted" title={item.path}>

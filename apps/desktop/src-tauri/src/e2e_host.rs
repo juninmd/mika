@@ -135,6 +135,7 @@ async fn route(host: Arc<Host>, req: Request<Incoming>) -> Result<Response<Body>
         (Method::GET, "/__e2e/windows") => json_reply(windows(&host.app)),
         (Method::GET, "/__e2e/stream") => stream_response(&host, query(&req, "id").unwrap_or_default()),
         (Method::POST, "/__e2e/invoke") => json_reply(invoke(&host, body_json(req).await).await),
+        (Method::POST, "/__e2e/acp-session") => json_reply(acp_session(&host, body_json(req).await).await),
         (Method::POST, "/__e2e/acp-probe") => json_reply(acp_probe(&host, body_json(req).await).await),
         (Method::POST, "/__e2e/listen") => json_reply(listen(&host, body_json(req).await)),
         (Method::POST, "/__e2e/unlisten") => json_reply(unlisten(&host, body_json(req).await)),
@@ -214,6 +215,36 @@ async fn acp_probe(host: &Host, body: Value) -> Value {
         Ok(request) => probe(&host.app, &request).await.map_or_else(|error| json!({ "err": error }), |value| json!({ "ok": value })),
         Err(error) => json!({ "err": error }),
     }
+}
+
+/// Os comandos Tauri diretos das sessões ACP que os specs usam, sobre o mesmo estado do app.
+async fn acp_session(host: &Host, body: Value) -> Value {
+    match run_acp_session(host, &body).await {
+        Ok(value) => json!({ "ok": value }),
+        Err(error) => json!({ "err": error }),
+    }
+}
+
+async fn run_acp_session(host: &Host, body: &Value) -> Result<Value, String> {
+    let (dir, settings) = crate::modules::integrations::acp::commands::load_settings(&host.app)?;
+    let state = host.app.state::<crate::modules::integrations::acp::AcpState>();
+    let request = &body["request"];
+    let id = request["sessionId"].as_str().unwrap_or_default();
+    let reply = match body["cmd"].as_str().unwrap_or_default() {
+        "acp_session_list" => serde_json::to_value(json!({ "sessions": state.list_sessions(&dir)? })),
+        "acp_session_history" => serde_json::to_value(state.session_history(id)),
+        "acp_session_cancel" => serde_json::to_value(state.cancel_session(id).await?),
+        "acp_session_resume" => {
+            let request = serde_json::from_value(request.clone()).map_err(|e| e.to_string())?;
+            serde_json::to_value(state.resume_session(&dir, &settings, request).await?)
+        }
+        "acp_session_prompt" => {
+            let request = serde_json::from_value(request.clone()).map_err(|e| e.to_string())?;
+            serde_json::to_value(state.prompt_session(&dir, &settings, request).await?)
+        }
+        other => return Err(format!("{other} não está no host E2E")),
+    };
+    reply.map_err(|e| e.to_string())
 }
 
 /// Fechar como o usuário pelo X da janela. Serve às janelas que não têm `window-close` (view de

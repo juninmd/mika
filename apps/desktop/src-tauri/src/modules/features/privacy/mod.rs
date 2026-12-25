@@ -50,9 +50,10 @@ use crate::config::store::ConfigStore;
 /// `list_memories`/`export_data` via `register` normal (leitura, sem risco) — e o teste de conexão
 /// de `mika:plugin-test` (`plugin_test::register`).
 pub fn register(store: Arc<ConfigStore>, app: &AppHandle) -> Result<(), String> {
+    // First, so that a store that does not open still leaves the tab's test able to say so.
+    plugin_test::register(Arc::clone(&store));
     clear::register(Arc::clone(&store), app)?;
     list_memories::register();
-    plugin_test::register(Arc::clone(&store));
     export::register(store, app)?;
     Ok(())
 }

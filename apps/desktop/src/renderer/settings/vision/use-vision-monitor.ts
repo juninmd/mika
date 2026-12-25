@@ -9,7 +9,7 @@ const FRESH_MINUTE_S = 60
 
 /** Feeds the store while the monitor is on screen; `active` pulses for a moment after each event. */
 export function useObservationFeed(): boolean {
-  const record = useVisionMonitorStore((s) => s.record)
+  const { record, restore } = useVisionMonitorStore.getState()
   const [active, setActive] = useState(false)
   const fadeRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -20,11 +20,12 @@ export function useObservationFeed(): boolean {
       setActive(true)
       fadeRef.current = setTimeout(() => setActive(false), ACTIVE_MS)
     })
+    void restore()
     return () => {
       unsubscribe?.()
       if (fadeRef.current) clearTimeout(fadeRef.current)
     }
-  }, [record])
+  }, [record, restore])
 
   return active
 }

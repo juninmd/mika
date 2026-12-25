@@ -83,6 +83,8 @@ test('painel de memória: ver, buscar, editar e apagar; modo passageiro só deix
   await expect(notice).toBeVisible()
   await expect(settings.getByRole('button', { name: 'Adicionar', exact: true })).toBeDisabled()
   await expect(factRow('gosta de café coado')).toBeDisabled()
+  // Blocked is not busy: the name's Save button used to show an endless spinner here.
+  await expect(settings.getByRole('button', { name: 'Salvar', exact: true })).toBeDisabled()
   const blocked = (await tool(page, { action: 'add_fact', fact: 'não pode gravar' })) as { success: boolean }
   expect(blocked.success).toBe(false)
   await settings.screenshot({ path: artifactPath('memory-panel-passenger.png') })

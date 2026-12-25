@@ -1,5 +1,6 @@
 import { FileDiff, Folder, X } from 'lucide-react'
 import { DiffStat } from '../../src/components/acp/AcpDiffView'
+import { HarnessIcon } from '../../src/components/acp/HarnessIcon'
 import { useI18n } from '../../src/hooks/useI18n'
 import { changeTotals, type FileChange } from '../../src/lib/acp-diff'
 import { ICON_BUTTON } from './acp-styles'
@@ -30,7 +31,8 @@ export function AcpTopbar({ screen, changes, changesOpen, onToggleChanges }: Top
       )}
       <span className="ml-auto" />
       <AcpUsageMeter sessionId={active.id} />
-      <span className="shrink-0 text-caption text-text-muted">
+      <span className="inline-flex shrink-0 items-center gap-1.5 text-caption text-text-muted">
+        <HarnessIcon id={active.agentId} name={active.agentName} />
         {active.agentName || active.agentId} · {t(statusLabelKey(active.status))}
       </span>
       {changes.length > 0 && (

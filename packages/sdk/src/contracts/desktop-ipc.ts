@@ -63,6 +63,7 @@ export type {
   ScreenAskCapture,
   UserTheme,
   UserThemesListResponse,
+  VisionReading,
 } from './desktop-ipc-integrations-schemas'
 export {
   ACP_IMAGE_TYPES,

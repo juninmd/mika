@@ -20,6 +20,8 @@ export function createAcpRuntimeApi(): AcpRuntimeApi {
   return {
     probeAcpAgent: (request: AcpProbeAgentRequest) =>
       invokeTauriCommand<AcpProbeResult>(DESKTOP_ACP_COMMANDS.ProbeAgent, { request }),
+    pickAcpFolder: (request: { startIn?: string }) =>
+      invokeTauriCommand<string | null>(DESKTOP_ACP_COMMANDS.PickFolder, { request }),
     listAcpSessions: () => invokeTauriCommand<{ sessions: AcpSessionMetadata[] }>(DESKTOP_ACP_COMMANDS.SessionList),
     getAcpSessionHistory: (sessionId: string) =>
       invokeTauriCommand<AcpSessionHistory>(DESKTOP_ACP_COMMANDS.SessionHistory, { request: { sessionId } }),
