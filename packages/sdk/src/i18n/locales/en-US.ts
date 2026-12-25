@@ -3926,7 +3926,7 @@ export const enUS: TranslationDict = {
   'settings.llm.roles.description':
     'The conversation uses the model above. Background tasks and subagents can use a smaller, cheaper model.',
   'settings.llm.roles.sameAsChat': 'Same as the conversation',
-  'settings.llm.roles.modelPlaceholder': "Empty uses the provider's model",
+  'settings.llm.roles.providerModel': "Provider's model (default)",
   'settings.llm.roles.backgroundDescription': 'Summaries, reflection and memory',
   'settings.llm.roles.subagentDescription': 'Tasks Mika delegates',
   'settings.llm.roles.fallbackDescription':

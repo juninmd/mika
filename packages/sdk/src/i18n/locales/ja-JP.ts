@@ -3871,7 +3871,7 @@ export const jaJP: TranslationDict = {
   'settings.llm.roles.description':
     '会話は上のモデルを使います。バックグラウンド処理とサブエージェントには、より小さく安価なモデルを使えます。',
   'settings.llm.roles.sameAsChat': '会話と同じ',
-  'settings.llm.roles.modelPlaceholder': '空欄ならプロバイダーのモデル',
+  'settings.llm.roles.providerModel': 'プロバイダーのモデル（既定）',
   'settings.llm.roles.backgroundDescription': '要約・振り返り・記憶',
   'settings.llm.roles.subagentDescription': 'Mikaが任せるタスク',
   'settings.llm.roles.fallbackDescription': '会話のプロバイダーが落ちたら、ローカルのOllamaの前にこちらを試します。',

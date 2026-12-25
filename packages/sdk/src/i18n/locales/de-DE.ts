@@ -4017,7 +4017,7 @@ export const deDE: TranslationDict = {
   'settings.llm.roles.description':
     'Das Gespräch nutzt das Modell oben. Hintergrundaufgaben und Subagenten können ein kleineres, günstigeres Modell nutzen.',
   'settings.llm.roles.sameAsChat': 'Wie im Gespräch',
-  'settings.llm.roles.modelPlaceholder': 'Leer nutzt das Modell des Anbieters',
+  'settings.llm.roles.providerModel': 'Modell des Anbieters (Standard)',
   'settings.llm.roles.backgroundDescription': 'Zusammenfassung, Reflexion und Gedächtnis',
   'settings.llm.roles.subagentDescription': 'Aufgaben, die Mika delegiert',
   'settings.llm.roles.fallbackDescription':

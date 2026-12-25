@@ -47,7 +47,7 @@ test('switching a provider clears the model that belonged to the old one', async
   await roles.getByRole('radio', { name: 'Google AI' }).first().click()
   await expect.poll(async () => (await config()).llm.backgroundProvider).toBe('google')
   await expect.poll(async () => (await config()).llm.backgroundModel).toBe('')
-  await expect(roles.getByRole('textbox').first()).toHaveValue('')
+  await expect(roles.getByRole('button', { name: 'Modelo do provedor (padrão)' }).first()).toHaveAttribute('aria-pressed', 'true')
   await settings.screenshot({ path: artifactPath('provider-switch-roles.png') })
 
   await goTo(settings, 'Visão')

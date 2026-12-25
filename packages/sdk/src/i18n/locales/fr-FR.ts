@@ -4028,7 +4028,7 @@ export const frFR: TranslationDict = {
   'settings.llm.roles.description':
     'La conversation utilise le modèle ci-dessus. Les tâches de fond et les sous-agents peuvent utiliser un modèle plus petit et moins cher.',
   'settings.llm.roles.sameAsChat': 'Le même que la conversation',
-  'settings.llm.roles.modelPlaceholder': 'Vide utilise le modèle du fournisseur',
+  'settings.llm.roles.providerModel': 'Modèle du fournisseur (par défaut)',
   'settings.llm.roles.backgroundDescription': 'Résumés, réflexion et mémoire',
   'settings.llm.roles.subagentDescription': 'Tâches que Mika délègue',
   'settings.llm.roles.fallbackDescription':

@@ -3983,7 +3983,7 @@ export const esES: TranslationDict = {
   'settings.llm.roles.description':
     'La conversación usa el modelo de arriba. Las tareas de fondo y los subagentes pueden usar un modelo más pequeño y barato.',
   'settings.llm.roles.sameAsChat': 'El mismo de la conversación',
-  'settings.llm.roles.modelPlaceholder': 'Vacío usa el modelo del proveedor',
+  'settings.llm.roles.providerModel': 'Modelo del proveedor (predeterminado)',
   'settings.llm.roles.backgroundDescription': 'Resumen, reflexión y memoria',
   'settings.llm.roles.subagentDescription': 'Tareas que Mika delega',
   'settings.llm.roles.fallbackDescription':

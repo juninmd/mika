@@ -3851,7 +3851,7 @@ export const koKR: TranslationDict = {
   'settings.llm.roles.description':
     '대화는 위 모델을 사용합니다. 백그라운드 작업과 서브에이전트는 더 작고 저렴한 모델을 쓸 수 있습니다.',
   'settings.llm.roles.sameAsChat': '대화와 동일',
-  'settings.llm.roles.modelPlaceholder': '비워 두면 공급자 모델 사용',
+  'settings.llm.roles.providerModel': '공급자 모델(기본값)',
   'settings.llm.roles.backgroundDescription': '요약, 성찰, 기억',
   'settings.llm.roles.subagentDescription': 'Mika가 위임하는 작업',
   'settings.llm.roles.fallbackDescription': '대화 공급자가 실패하면 로컬 Ollama보다 먼저 이 공급자를 시도합니다.',

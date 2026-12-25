@@ -3993,7 +3993,7 @@ export const ruRU: TranslationDict = {
   'settings.llm.roles.description':
     'Разговор использует модель выше. Фоновые задачи и субагенты могут использовать модель поменьше и подешевле.',
   'settings.llm.roles.sameAsChat': 'Как в разговоре',
-  'settings.llm.roles.modelPlaceholder': 'Пусто: модель провайдера',
+  'settings.llm.roles.providerModel': 'Модель провайдера (по умолчанию)',
   'settings.llm.roles.backgroundDescription': 'Сводки, рефлексия и память',
   'settings.llm.roles.subagentDescription': 'Задачи, которые Mika делегирует',
   'settings.llm.roles.fallbackDescription':

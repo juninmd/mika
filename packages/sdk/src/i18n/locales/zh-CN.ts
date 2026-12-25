@@ -3701,7 +3701,7 @@ export const zhCN: TranslationDict = {
   'settings.llm.roles.header': '按角色选择模型',
   'settings.llm.roles.description': '对话使用上面的模型。后台任务和子代理可以使用更小、更便宜的模型。',
   'settings.llm.roles.sameAsChat': '与对话相同',
-  'settings.llm.roles.modelPlaceholder': '留空则使用提供商的模型',
+  'settings.llm.roles.providerModel': '提供商的模型（默认）',
   'settings.llm.roles.backgroundDescription': '摘要、反思与记忆',
   'settings.llm.roles.subagentDescription': 'Mika 委派的任务',
   'settings.llm.roles.fallbackDescription': '对话提供商失败时，Mika 会先尝试它，再回退到本地 Ollama。',

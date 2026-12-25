@@ -3943,7 +3943,7 @@ export const ptBR: TranslationDict = {
   'settings.llm.roles.description':
     'A conversa usa o modelo acima. Tarefas de fundo e subagentes podem usar um modelo menor e mais barato.',
   'settings.llm.roles.sameAsChat': 'O mesmo da conversa',
-  'settings.llm.roles.modelPlaceholder': 'Vazio usa o modelo do provedor',
+  'settings.llm.roles.providerModel': 'Modelo do provedor (padrão)',
   'settings.llm.roles.backgroundDescription': 'Resumo, reflexão e memória',
   'settings.llm.roles.subagentDescription': 'Tarefas que a Mika delega',
   'settings.llm.roles.fallbackDescription': 'Se o provedor da conversa cair, a Mika tenta este antes do Ollama local.',

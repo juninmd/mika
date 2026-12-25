@@ -3974,7 +3974,7 @@ export const itIT: TranslationDict = {
   'settings.llm.roles.description':
     'La conversazione usa il modello sopra. Le attività in background e i subagenti possono usare un modello più piccolo ed economico.',
   'settings.llm.roles.sameAsChat': 'Lo stesso della conversazione',
-  'settings.llm.roles.modelPlaceholder': 'Vuoto usa il modello del provider',
+  'settings.llm.roles.providerModel': 'Modello del provider (predefinito)',
   'settings.llm.roles.backgroundDescription': 'Riassunti, riflessione e memoria',
   'settings.llm.roles.subagentDescription': 'Attività che Mika delega',
   'settings.llm.roles.fallbackDescription':
