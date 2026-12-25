@@ -4275,7 +4275,12 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.label': 'プロンプト',
   'settings.acp.composer.permissionHint': '続けるには許可リクエストに応答してください。',
   'settings.acp.composer.placeholder': 'コーディングエージェントに依頼…',
-  'settings.acp.composer.runningHint': 'エージェントが作業中です。いつでもキャンセルできます。',
+  'settings.acp.composer.queue': '待機中のリクエスト',
+  'settings.acp.composer.queueAdd': 'キューに追加',
+  'settings.acp.composer.queueEdit': '待機中のリクエストを編集',
+  'settings.acp.composer.queueRemove': 'キューから削除',
+  'settings.acp.composer.runningHint':
+    'エージェントが作業中です。新しいリクエストはキューに入り、完了後に送信されます。',
   'settings.acp.composer.send': '送信',
   'settings.acp.create.creating': '作成中…',
   'settings.acp.create.hint': '最初の依頼でセッションが始まり、あとで再開できるように保存されます。',
