@@ -85,3 +85,47 @@ test('um agente ACP escolhido na tela responde a conversa e usa as tools da Mika
   const { provider, acpAgentId, acpModel } = await llmConfig(settings)
   writeArtifact('acp-provider', { provider, acpAgentId, acpModel, ...reply })
 })
+
+test('o assistente inicial só avança com um agente ACP escolhido', async ({ app }) => {
+  test.skip(process.platform === 'win32', 'the fake CLI is a shell script')
+  test.setTimeout(180_000)
+  const page = await app.firstWindow()
+  await page.waitForLoadState('domcontentloaded')
+
+  const opened = page.context().waitForEvent('page')
+  await page.evaluate(() =>
+    (window as unknown as Bridge).electronAPI.runtime.saveSetting('setup.wizardCompleted', false),
+  )
+  const wizard = await opened
+  const next = wizard.getByRole('button', { name: 'Continuar', exact: true })
+  await expect(wizard.getByText('Etapa 1 de 8')).toBeVisible({ timeout: 20_000 })
+  await next.click()
+  await expect(wizard.getByText('Etapa 2 de 8')).toBeVisible()
+  await next.click()
+  await expect(wizard.getByText('Etapa 3 de 8')).toBeVisible()
+
+  await wizard.getByText('Agente ACP', { exact: false }).first().click()
+  await next.click()
+  await expect(wizard.getByRole('alert').first()).toBeVisible()
+  await expect(wizard.getByText('Etapa 3 de 8')).toBeVisible()
+
+  const details = wizard.getByTestId('acp-provider-details')
+  await details.getByRole('button', { name: /^Agente/ }).click()
+  await wizard.getByRole('option', { name: 'Gemini CLI' }).click()
+  await expect(wizard.getByRole('alert')).toHaveCount(0)
+  const vision = details.getByRole('button', { name: 'Vision', exact: true })
+  await vision.click({ timeout: 30_000 })
+  await expect(vision).toHaveAttribute('aria-pressed', 'true')
+  await details.scrollIntoViewIfNeeded()
+  await wizard.screenshot({ path: artifactPath('acp-provider-wizard.png') })
+  await next.click()
+  await expect(wizard.getByText('Etapa 4 de 8')).toBeVisible()
+
+  const { provider, acpAgentId, acpModel } = await llmConfig(page)
+  expect({ provider, acpAgentId, acpModel }).toEqual({
+    provider: 'acp',
+    acpAgentId: 'gemini',
+    acpModel: 'vendor/vision',
+  })
+  writeArtifact('acp-provider-wizard', { provider, acpAgentId, acpModel })
+})

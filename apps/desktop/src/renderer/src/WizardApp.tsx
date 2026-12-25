@@ -151,7 +151,10 @@ export function WizardApp({ onComplete }: { onComplete: () => void }) {
                 onNext={handleFinishLlm}
                 onSkip={handleSkipLlm}
                 config={config}
-                onSaveConfig={(path, value) => saveConfig(path, value).catch(() => setError(copy.llm.saveError))}
+                onSaveConfig={(path, value) => {
+                  setError('')
+                  return saveConfig(path, value).catch(() => setError(copy.llm.saveError))
+                }}
               />
             )}
 
