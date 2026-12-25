@@ -3426,6 +3426,8 @@ export const jaJP: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'ローカルショートカット。F9はどのアプリからでも同じ動作です。',
   'settings.shortcuts.palette.label': 'コマンドパレット',
   'settings.shortcuts.palette.description': 'アクション・画面・ツールを検索します。',
+  'settings.shortcuts.chatBubbles.label': '会話の吹き出し',
+  'settings.shortcuts.chatBubbles.description': 'Mikaの横の吹き出しを表示または非表示にします。',
   'settings.shortcuts.history.label': '会話履歴',
   'settings.shortcuts.history.description': '履歴パネルを開閉します。',
   'settings.shortcuts.fullscreen.label': '全画面',

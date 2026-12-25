@@ -84,6 +84,7 @@ function useDockItems(p: T): Partial<Record<DockKey, ItemState>> {
     bubbles: {
       title: t(p.bubblesOn ? 'shell.dock.hideBubbles' : 'shell.dock.showBubbles'),
       onClick: p.onToggleBubbles,
+      kbd: keyOf('chatBubbles'),
       off: !p.bubblesOn,
     },
     history: {

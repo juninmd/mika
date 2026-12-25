@@ -3493,6 +3493,8 @@ export const ptBR: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Atalho local; o F9 faz o mesmo de qualquer app.',
   'settings.shortcuts.palette.label': 'Paleta de comandos',
   'settings.shortcuts.palette.description': 'Busca ações, telas e ferramentas.',
+  'settings.shortcuts.chatBubbles.label': 'Balões de conversa',
+  'settings.shortcuts.chatBubbles.description': 'Exibe ou oculta os balões ao lado da Mika.',
   'settings.shortcuts.history.label': 'Histórico de conversas',
   'settings.shortcuts.history.description': 'Abre e fecha o painel de histórico.',
   'settings.shortcuts.fullscreen.label': 'Tela cheia',

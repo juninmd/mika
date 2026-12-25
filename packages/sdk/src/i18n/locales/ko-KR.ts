@@ -3408,6 +3408,8 @@ export const koKR: TranslationDict = {
   'settings.shortcuts.windowMic.description': '로컬 단축키예요. F9는 어느 앱에서든 같은 일을 해요.',
   'settings.shortcuts.palette.label': '명령 팔레트',
   'settings.shortcuts.palette.description': '동작, 화면, 도구를 검색해요.',
+  'settings.shortcuts.chatBubbles.label': '대화 말풍선',
+  'settings.shortcuts.chatBubbles.description': 'Mika 옆의 말풍선을 표시하거나 숨깁니다.',
   'settings.shortcuts.history.label': '대화 기록',
   'settings.shortcuts.history.description': '기록 패널을 열고 닫아요.',
   'settings.shortcuts.fullscreen.label': '전체 화면',

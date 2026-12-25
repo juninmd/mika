@@ -3268,6 +3268,8 @@ export const zhCN: TranslationDict = {
   'settings.shortcuts.windowMic.description': '本地快捷键；F9在任何应用中效果相同。',
   'settings.shortcuts.palette.label': '命令面板',
   'settings.shortcuts.palette.description': '搜索操作、界面和工具。',
+  'settings.shortcuts.chatBubbles.label': '对话气泡',
+  'settings.shortcuts.chatBubbles.description': '显示或隐藏 Mika 旁边的气泡。',
   'settings.shortcuts.history.label': '对话历史',
   'settings.shortcuts.history.description': '打开或关闭历史面板。',
   'settings.shortcuts.fullscreen.label': '全屏',

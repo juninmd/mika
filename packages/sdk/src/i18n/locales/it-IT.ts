@@ -3522,6 +3522,8 @@ export const itIT: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Scorciatoia locale; F9 fa lo stesso da qualsiasi app.',
   'settings.shortcuts.palette.label': 'Palette dei comandi',
   'settings.shortcuts.palette.description': 'Cerca azioni, schermate e strumenti.',
+  'settings.shortcuts.chatBubbles.label': 'Fumetti della chat',
+  'settings.shortcuts.chatBubbles.description': 'Mostra o nasconde i fumetti accanto a Mika.',
   'settings.shortcuts.history.label': 'Cronologia conversazioni',
   'settings.shortcuts.history.description': 'Apre e chiude il pannello cronologia.',
   'settings.shortcuts.fullscreen.label': 'Schermo intero',
