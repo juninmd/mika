@@ -1,9 +1,10 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { toDisplayError, usePluginContext } from '@mika/sdk-ui'
-import { CircleDot, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
+import { CircleDot, Crown, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { unwrapRpcData } from '../../../../renderer/src/lib/plugin-rpc'
+import { CheckersBoard } from './CheckersBoard'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
 import { readIframeMessage } from './mini-game-iframe'
 import type { MiniGameId } from './mini-game-lines'
@@ -16,6 +17,7 @@ import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game
 type MiniGamePayload =
   | { kind?: 'html'; html: string; message: string }
   | { kind: 'json'; game: 'truco'; state: TrucoGameState; message: string }
+  | { kind: 'json'; game: 'checkers'; message: string }
 
 type RequestedGame = { game: MiniGameId | null }
 
@@ -26,6 +28,7 @@ const EMPTY_GAME: LoadedGame = { html: null, trucoState: null }
 function readGamePayload(payload: MiniGamePayload | undefined): LoadedGame | null {
   if (!payload) return null
   if ('state' in payload && payload.kind === 'json') return { html: null, trucoState: payload.state }
+  if (payload.kind === 'json') return EMPTY_GAME
   if ('html' in payload) return { html: payload.html, trucoState: null }
   return null
 }
@@ -36,6 +39,7 @@ const GAMES: ReadonlyArray<{ id: MiniGameId; labelKey: keyof TranslationDict; ic
   { id: 'tictactoe', labelKey: 'settings.gamerCompanion.widget.miniGames.game.tictactoe', icon: Grid3x3 },
   { id: 'pong', labelKey: 'settings.gamerCompanion.widget.miniGames.game.pong', icon: CircleDot },
   { id: 'truco', labelKey: 'settings.gamerCompanion.widget.miniGames.game.truco', icon: Spade },
+  { id: 'checkers', labelKey: 'settings.gamerCompanion.widget.miniGames.game.checkers', icon: Crown },
 ]
 
 /** Jokenpo, tic-tac-toe and pong run in a sandboxed iframe and post what happens in the match. */
@@ -186,6 +190,8 @@ export function MiniGamesWidget() {
         {activeGame === 'truco' && loadedGame.trucoState && !loading && (
           <TrucoBoard initialState={loadedGame.trucoState} rpc={api.rpc} />
         )}
+
+        {activeGame === 'checkers' && !loading && <CheckersBoard rpc={api.rpc} />}
 
         {loadedGame.html && activeGame && !loading && (
           <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} rpc={api.rpc} />
