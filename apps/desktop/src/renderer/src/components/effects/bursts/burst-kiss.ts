@@ -49,6 +49,7 @@ export function createKiss({ x, y, unit }: BurstOrigin): Burst {
   const tilt = rand(-0.3, 0.3)
   let age = 0
   return {
+    wet: true,
     step(ctx, dt) {
       age += dt
       const size = lips.width * (1.5 - 0.5 * slam(age / 0.16))

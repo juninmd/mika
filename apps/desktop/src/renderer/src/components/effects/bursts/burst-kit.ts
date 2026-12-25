@@ -2,6 +2,8 @@ import { rand } from '../scene-kit'
 
 /** One hit on the glass. `step` paints this frame and says whether there is more to come. */
 export interface Burst {
+  /** Stays stuck to the glass, so the pointer can wipe it off. */
+  wet?: boolean
   step(ctx: CanvasRenderingContext2D, dt: number, width: number, height: number): boolean
 }
 

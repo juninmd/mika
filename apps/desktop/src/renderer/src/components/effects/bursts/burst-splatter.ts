@@ -165,6 +165,7 @@ export function createSplatter(id: SplatterId, origin: BurstOrigin): Burst {
   const chunks = makeChunks(look, origin)
   let age = 0
   return {
+    wet: true,
     step(ctx, dt) {
       age += dt
       ctx.save()
