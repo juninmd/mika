@@ -7,6 +7,7 @@ const runtime = {
   integrations: vi.fn(),
   probeAcpAgent: vi.fn(),
   listAcpSessions: vi.fn(),
+  getAcpSessionHistory: vi.fn(),
   createAcpSession: vi.fn(),
   resumeAcpSession: vi.fn(),
   promptAcpSession: vi.fn(),
@@ -115,6 +116,7 @@ describe('Coding Agents (ACP) screen', () => {
     useAcpStore.getState().reset()
     runtime.integrations.mockResolvedValue(view)
     runtime.listAcpSessions.mockResolvedValue({ sessions: [] })
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [], lastSeq: 0 })
     runtime.onAcpSessionUpdate.mockReturnValue(vi.fn())
     runtime.onAcpPermissionRequest.mockReturnValue(vi.fn())
     runtime.resolveAcpPermission.mockResolvedValue({ resolved: true })
@@ -150,6 +152,11 @@ describe('Coding Agents (ACP) screen', () => {
     )
     await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: 'Fix the bug' }))
     const sessionItem = await screen.findByTestId('acp-session-s1')
+    act(() =>
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'user_prompt', text: 'Fix the bug', sessionId: 's1', timestamp: 1 }),
+    )
     expect(within(sessionItem).getByText('Fix the bug')).toBeTruthy()
 
     await pickOption('Model', 'Opus')
@@ -202,6 +209,7 @@ describe('Coding Agents (ACP) screen', () => {
     fireEvent.change(composer, { target: { value: 'Fix the bug' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: 'Fix the bug' }))
+    act(() => onUpdate?.({ kind: 'user_prompt', text: 'Fix the bug', sessionId: 's1', timestamp: 1 }))
     expect(await screen.findByTestId('acp-user-entry')).toBeTruthy()
 
     act(() => {
@@ -294,6 +302,42 @@ describe('Coding Agents (ACP) screen', () => {
     expect(runtime.createAcpSession).not.toHaveBeenCalled()
   })
 
+  it('completes a command the agent announced, then sends it with its arguments', async () => {
+    const announce = (...availableCommands: object[]) => ({
+      kind: 'available_commands_update',
+      update: { sessionUpdate: 'available_commands_update', availableCommands },
+      sessionId: 's1',
+      timestamp: 1,
+    })
+    const compact = { name: 'compact', description: 'Summarize the conversation' }
+    const review = { name: 'review', description: 'Review a pull request', input: { hint: '[pr]' } }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    // Announced once per session, so a reopened window only has it in the history.
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [announce(compact)], lastSeq: 1 })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const box = screen.getByLabelText('Prompt')
+    fireEvent.change(box, { target: { value: '/' } })
+    expect(await screen.findAllByRole('option')).toHaveLength(1)
+
+    act(() => useAcpStore.getState().applySessionUpdate(announce(compact, review)))
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect((box as HTMLTextAreaElement).value).toBe('/review ')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+
+    fireEvent.change(box, { target: { value: '/review 12' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/review 12' }))
+
+    // Nothing left to complete: Enter goes straight to the agent.
+    fireEvent.change(box, { target: { value: '/compact' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
+  })
+
   it('offers no prompt, resume or close for a task delegated by Mika', async () => {
     render(<AcpPanel />)
     await screen.findByLabelText('Working folder (cwd)')
@@ -333,6 +377,8 @@ describe('Coding Agents (ACP) screen', () => {
         },
       })
     })
+    // The history read on opening rebuilds the entries, the clicked one included.
+    await waitFor(() => expect(useAcpStore.getState().historyBuffers).toEqual({}))
     fireEvent.click(await screen.findByTestId('acp-changed-files'))
     const panel = await screen.findByTestId('acp-changes-panel')
     expect(within(panel).getByText('src/a.ts')).toBeTruthy()
@@ -340,41 +386,29 @@ describe('Coding Agents (ACP) screen', () => {
     expect(within(panel).getByText('+ new')).toBeTruthy()
   })
 
-  it('completes a command the agent announced, then sends it with its arguments', async () => {
-    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+  it('rebuilds the conversation from the backend without losing or repeating what arrives meanwhile', async () => {
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [{ ...session, status: 'running' }] })
+    const update = (seq: number, kind: string, text: string) => ({ kind, text, sessionId: 's1', timestamp: seq, seq })
+    let answer: ((history: unknown) => void) | undefined
+    runtime.getAcpSessionHistory.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve
+        }),
+    )
     render(<AcpPanel />)
     fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
-    const box = screen.getByLabelText('Prompt')
-    fireEvent.change(box, { target: { value: '/' } })
-    expect(screen.queryByRole('listbox')).toBeNull()
+    const live = (payload: ReturnType<typeof update>) => act(() => useAcpStore.getState().applySessionUpdate(payload))
+    live(update(3, 'agent_message_chunk', 'lo '))
+    live(update(4, 'agent_message_chunk', 'world'))
 
-    const availableCommands = [
-      { name: 'compact', description: 'Summarize the conversation' },
-      { name: 'review', description: 'Review a pull request', input: { hint: '[pr]' } },
-    ]
-    act(() =>
-      useAcpStore.getState().applySessionUpdate({
-        kind: 'available_commands_update',
-        update: { sessionUpdate: 'available_commands_update', availableCommands },
-        sessionId: 's1',
-        timestamp: 1,
-      }),
-    )
-    expect(screen.getAllByRole('option')).toHaveLength(2)
-    fireEvent.keyDown(box, { key: 'ArrowDown' })
-    fireEvent.keyDown(box, { key: 'Enter' })
-    expect((box as HTMLTextAreaElement).value).toBe('/review ')
-    expect(screen.queryByRole('listbox')).toBeNull()
-    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
-
-    fireEvent.change(box, { target: { value: '/review 12' } })
-    fireEvent.keyDown(box, { key: 'Enter' })
-    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/review 12' }))
-
-    // Nothing left to complete: Enter goes straight to the agent.
-    fireEvent.change(box, { target: { value: '/compact' } })
-    fireEvent.keyDown(box, { key: 'Enter' })
-    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
+    // The snapshot was taken between the two live chunks.
+    const events = [update(1, 'user_prompt', 'Say hi'), update(3, 'agent_message_chunk', 'hello ')]
+    await act(async () => answer?.({ events, lastSeq: 3 }))
+    expect(screen.getByTestId('acp-user-entry').textContent).toContain('Say hi')
+    expect(screen.getByTestId('acp-message-entry').textContent).toBe('hello world')
+    live(update(5, 'agent_message_chunk', '!'))
+    expect(screen.getByTestId('acp-message-entry').textContent).toBe('hello world!')
   })
 
   // The backend auto-answers a pending permission as cancelled when its session is cancelled; the

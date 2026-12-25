@@ -1,4 +1,3 @@
-import { compactText } from '../../src/components/settings/settings-utils'
 import type { Translate } from '../../src/hooks/useI18n'
 import { type Observation, relativeTime } from './vision-monitor-model'
 
@@ -75,7 +74,7 @@ export function LatestObservation({
         </div>
         <span className="shrink-0 tabular-nums text-caption text-text-subtle">{relativeTime(observation.at, t)}</span>
       </div>
-      <p className="text-caption leading-relaxed text-text-main">{compactText(observation.analysis)}</p>
+      <p className="whitespace-pre-line text-caption leading-relaxed text-text-main">{observation.analysis.trim()}</p>
 
       {observation.people && observation.people.length > 0 && (
         <div className="mt-2.5 pt-2 border-t border-border-subtle flex flex-wrap gap-1.5">

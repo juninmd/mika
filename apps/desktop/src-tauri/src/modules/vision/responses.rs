@@ -27,7 +27,7 @@ pub(super) const SCREEN_DATA_RULE: &str =
 /// modelo devolve um resultado inventado, sempre um erro nomeado.
 pub(super) fn llm_error_result(err: &VisionLlmError) -> Value {
     let error_code = match err {
-        VisionLlmError::Privacy(_) => "not_configured",
+        VisionLlmError::Privacy(_) | VisionLlmError::NoImageInput(_) => "not_configured",
         VisionLlmError::Provider(_) | VisionLlmError::EmptyOutput | VisionLlmError::InvalidImage => "internal",
     };
     json!({ "success": false, "error": err.to_string(), "errorCode": error_code })
