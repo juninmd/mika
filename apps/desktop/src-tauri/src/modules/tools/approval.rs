@@ -3,11 +3,9 @@
 //! Só o gate em si: pedir aprovação, esperar um handler decidir, negar por padrão sem handler ou
 //! em timeout. **Não é** o porte de `apps/desktop/src/main/ipc/tool-approval.ts` — aquela camada
 //! escolhe a janela (`pickApprovalWindow`), manda o `ToolApprovalRequest` pelo IPC e usa o backstop
-//! de UI (`TOOL_APPROVAL_BACKSTOP_MS` = 65s, `shared/tool-approval-constants.ts`). Essa camada
+//! de UI (`shared/tool-approval-constants.ts`). Essa camada
 //! precisa de `AppHandle` para emitir evento numa janela — fora do que este arquivo pode fazer (ver
-//! `registry.rs`: `ToolHandler::call` não recebe `AppHandle`, de propósito). O timeout AQUI é o
-//! interno do próprio `ApprovalGateService` do lado TS (`TIMEOUT_MS = 30_000`, não o backstop de
-//! UI): quem tiver o `AppHandle` primeiro instala um [`ApprovalHandler`] real (que emite pro
+//! `registry.rs`: `ToolHandler::call` não recebe `AppHandle`, de propósito). Quem tiver o `AppHandle` primeiro instala um [`ApprovalHandler`] real (que emite pro
 //! renderer e espera a resposta) via `ToolRegistry::set_approval_handler`; até lá, sem handler
 //! configurado, todo pedido nega — mesmo fail-closed que `mcp/register.rs` já aplica hoje.
 //!
@@ -29,8 +27,9 @@ use std::sync::{Arc, RwLock};
 use std::time::Duration;
 use tokio::sync::watch;
 
-/// Mesmo `TIMEOUT_MS` de `approval-gate.ts` — o prazo interno do gate, não o backstop de UI.
-const DEFAULT_TIMEOUT_MS: u64 = 30_000;
+/// `TOOL_APPROVAL_BACKSTOP_MS` of `shared/tool-approval-constants.ts`: the dialog's countdown plus a
+/// margin. It was 30 s while the dialog counted 60, so an "Allow" after half a minute did nothing.
+const DEFAULT_TIMEOUT_MS: u64 = 65_000;
 
 #[derive(Debug, Clone)]
 pub struct ApprovalRequest {
@@ -82,7 +81,7 @@ impl ApprovalGateService {
     }
 
     /// `timeout` custom só existe para teste: o prazo de produção é o `DEFAULT_TIMEOUT_MS` fixo
-    /// acima (via [`Self::new`]); esperar 30s de verdade por um teste de timeout violaria a
+    /// acima (via [`Self::new`]); esperar o prazo de verdade por um teste de timeout violaria a
     /// execução econômica que o AGENTS.md pede.
     fn with_timeout(timeout: Duration) -> Self {
         Self { handler: RwLock::new(None), pending: std::sync::Mutex::new(HashMap::new()), timeout }
@@ -270,6 +269,18 @@ mod tests {
         gate.set_handler(Arc::new(NeverResponds));
         let decision = gate.request_approval(req("t5")).await;
         assert!(!decision.approved);
+    }
+
+    // The gate gave up at 30 s while the dialog still counted down from 60: the click released nothing.
+    #[test]
+    fn the_gate_waits_as_long_as_the_dialog_counts_down() {
+        let source = include_str!("../../../../src/shared/tool-approval-constants.ts");
+        let constant = |name: &str| {
+            let (_, rest) = source.split_once(&format!("{name} = ")).unwrap_or_else(|| panic!("{name} missing"));
+            rest.lines().next().unwrap().trim().parse::<u64>().unwrap()
+        };
+        let backstop_ms = (constant("TOOL_APPROVAL_COUNTDOWN_SECONDS") + constant("TOOL_APPROVAL_BACKSTOP_MARGIN_SECONDS")) * 1000;
+        assert_eq!(DEFAULT_TIMEOUT_MS, backstop_ms);
     }
 
     struct CountsCalls {
