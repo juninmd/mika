@@ -169,7 +169,11 @@ export function normalizeAcpStatus(status: string | undefined): string {
 }
 
 export function statusAfterEvent(previous: string, payload: AcpSessionUpdatePayload): string {
-  if (payload.kind !== 'status') return previous
+  if (payload.kind !== 'status') {
+    // Only the window with the dialog knows the answer; for the others, the agent moving on is the answer.
+    const movedOn = payload.kind === 'tool_call_update' || payload.kind === 'agent_message_chunk'
+    return previous === 'awaiting_permission' && movedOn ? 'running' : previous
+  }
   const next = normalizeAcpStatus(payload.status)
   if (next === 'ready' && (previous === 'running' || previous === 'cancelling' || previous === 'awaiting_permission')) {
     return 'ready'

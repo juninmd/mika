@@ -6,6 +6,7 @@ import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import { type SpringState, springTo } from './damped-spring'
 import { ClothesFit } from './vrm-clothes-fit'
+import type { VrmDeskWork } from './vrm-desk-work'
 import { easePose } from './vrm-keyframes'
 import type { LapHeight } from './vrm-look'
 import { aim, bendTwoBone } from './vrm-two-bone'
@@ -109,10 +110,11 @@ export class HandRest {
   }
 
   /** Last word on the arms: call with the whole pose written. `seated` is 0 standing … 1 on a seat. */
-  apply(root: THREE.Object3D, seated: number, dt: number): void {
+  apply(root: THREE.Object3D, seated: number, dt: number, desk?: VrmDeskWork): void {
     if (!this.hips || this.arms.length === 0) return
     root.updateWorldMatrix(true, true)
-    const onLap = easePose((seated - 0.75) / 0.25)
+    const typing = desk?.typing ?? 0
+    const onLap = easePose((seated - 0.75) / 0.25) * (1 - typing)
     for (const arm of this.arms) {
       clear.set(0, 0, 0)
       settle.set(0, 0, 0)
@@ -120,6 +122,7 @@ export class HandRest {
       this.outOfClothes(arm, 1 - easePose((seated - 0.2) / 0.3))
       this.ontoLap(arm, onLap)
       this.move(arm, dt)
+      if (typing > 0) desk?.reachKeys(arm)
     }
   }
 
