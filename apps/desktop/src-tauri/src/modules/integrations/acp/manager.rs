@@ -161,12 +161,18 @@ fn update_handler(shared: Arc<SessionShared>, events: SessionEvents) -> Arc<dyn 
             if preview.is_some() {
                 summary.last_report_preview = preview;
             }
+            if let ("session_info_update", Some(title)) = (kind.as_str(), translated["update"]["title"].as_str()) {
+                meta.name_by_agent(title);
+            }
             (meta.clone(), switched)
         };
         let mut payload = session_update_payload(&snapshot.id, &snapshot.acp_session_id, &snapshot.agent_id, &snapshot.agent_name, translated);
         if switched {
             payload["model"] = serde_json::json!(snapshot.model);
             payload["mode"] = serde_json::json!(snapshot.mode);
+        }
+        if kind == "session_info_update" {
+            payload["title"] = serde_json::json!(snapshot.title);
         }
         events.session_update(payload);
     })
@@ -203,6 +209,13 @@ fn permission_context(meta: &AcpSessionMetadata, cancel: CancelFlag) -> Permissi
         agent_name: meta.agent_name.clone(),
         cancel,
     }
+}
+
+fn stored_session(dir: &Path, session_id: &str) -> Result<AcpSessionMetadata, String> {
+    load_sessions(dir)
+        .into_iter()
+        .find(|meta| meta.id == session_id)
+        .ok_or_else(|| format!("sessão ACP '{session_id}' não existe ou foi fechada"))
 }
 
 pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &SessionCapabilities, initialize_caps: Value, resumable: bool) {
@@ -547,12 +560,13 @@ impl AcpState {
         }
         let current = {
             let mut guard = entry.shared.metadata.lock().unwrap_or_else(|e| e.into_inner());
+            guard.name_after_request(text);
             // Uma janela aberta no meio do pedido precisa ver a sessão ocupada.
             guard.status = "running".into();
             guard.clone()
         };
         self.events.user_prompt(&current, text, &req);
-        status_event(&self.events, &current, "running", serde_json::json!({ "model": current.model, "mode": current.mode }));
+        status_event(&self.events, &current, "running", serde_json::json!({ "model": current.model, "mode": current.mode, "title": current.title }));
         let started = Instant::now();
         let blocks = [images::prompt_blocks(text, &req.images), files::links(&req.files)].concat();
         let outcome = send_prompt(&client, &current.acp_session_id, blocks, &entry.shared.cancel, prompt_timeout).await;
@@ -678,11 +692,7 @@ impl AcpState {
                 meta
             }
             None => {
-                let stored = load_sessions(dir)
-                    .into_iter()
-                    .find(|meta| meta.id == session_id)
-                    .ok_or_else(|| format!("sessão ACP '{session_id}' não existe ou foi fechada"))?;
-                let mut meta = stored;
+                let mut meta = stored_session(dir, session_id)?;
                 meta.status = "closed".into();
                 meta.updated_at = now_ms();
                 meta
@@ -690,6 +700,35 @@ impl AcpState {
         };
         self.persist(dir, vec![meta.clone()]).await?;
         Ok(meta)
+    }
+
+    pub async fn rename_session(&self, dir: &Path, session_id: &str, title: &str) -> Result<AcpSessionMetadata, String> {
+        let live = self.get_entry(session_id).ok().map(|entry| {
+            let mut guard = entry.shared.metadata.lock().unwrap_or_else(|e| e.into_inner());
+            guard.rename(title);
+            guard.clone()
+        });
+        let meta = match live {
+            Some(meta) => meta,
+            None => {
+                let mut stored = stored_session(dir, session_id)?;
+                stored.rename(title);
+                stored
+            }
+        };
+        self.persist(dir, vec![meta.clone()]).await?;
+        Ok(meta)
+    }
+
+    /// Tira a sessão da Mika, encerrando o processo se estiver viva. O histórico do próprio agente
+    /// no disco não é tocado.
+    pub async fn delete_session(&self, dir: &Path, session_id: &str) -> Result<(), String> {
+        self.close_session(dir, session_id).await?;
+        self.events.history.forget(session_id);
+        let _guard = self.persist_lock.lock().await;
+        let mut kept = load_sessions(dir);
+        kept.retain(|meta| meta.id != session_id);
+        save_sessions(dir, &kept)
     }
 
     pub async fn shutdown_all(&self) {

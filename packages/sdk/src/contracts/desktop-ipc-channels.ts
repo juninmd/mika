@@ -71,6 +71,8 @@ export const DESKTOP_ACP_COMMANDS = {
   SessionSetConfig: 'acp_session_set_config',
   SessionCancel: 'acp_session_cancel',
   SessionClose: 'acp_session_close',
+  SessionRename: 'acp_session_rename',
+  SessionDelete: 'acp_session_delete',
 } as const
 
 export const DESKTOP_EVENT_CHANNELS = {

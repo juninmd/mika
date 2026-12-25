@@ -83,5 +83,7 @@ export const API_UNSAFE: string[] = [
   'runtime.setAcpSessionConfig',
   'runtime.cancelAcpSession',
   'runtime.closeAcpSession',
+  'runtime.renameAcpSession',
+  'runtime.deleteAcpSession',
   'runtime.resolveAcpPermission',
 ]

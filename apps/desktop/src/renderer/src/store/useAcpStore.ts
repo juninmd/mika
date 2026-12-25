@@ -27,6 +27,7 @@ type AcpStoreState = {
   pendingPermissions: AcpPermissionRequestPayload[]
   setSessions: (sessions: AcpSessionMetadata[]) => void
   upsertSession: (meta: AcpSessionMetadata, select?: boolean) => void
+  removeSession: (sessionId: string) => void
   selectSession: (sessionId: string | null) => void
   /** Live events are also kept aside until the history they may be missing from arrives. */
   beginHistory: (sessionId: string) => void
@@ -77,6 +78,15 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
       sessions: upsertSessionMetadata(state.sessions, meta),
       activeSessionId: select ? meta.id : state.activeSessionId,
     })),
+  removeSession: (sessionId) =>
+    set((state) => {
+      const { [sessionId]: _removed, ...timelines } = state.timelines
+      return {
+        timelines,
+        sessions: state.sessions.filter((session) => session.id !== sessionId),
+        activeSessionId: state.activeSessionId === sessionId ? null : state.activeSessionId,
+      }
+    }),
   selectSession: (activeSessionId) => set({ activeSessionId }),
   beginHistory: (sessionId) => set((state) => ({ historyBuffers: { ...state.historyBuffers, [sessionId]: [] } })),
   endHistory: (sessionId, history) =>

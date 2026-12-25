@@ -187,6 +187,7 @@ export const acpSessionMetadataSchema = z.object({
   agentId: z.string().optional(),
   agentName: z.string().optional(),
   cwd: z.string().optional(),
+  title: z.string().nullable().optional(),
   model: optionalText(256),
   mode: optionalText(256),
   preset: optionalText(40),
@@ -368,6 +369,7 @@ export const acpSessionUpdatePayloadSchema = z
     timestamp: timestampSchema,
     update: z.record(z.string(), z.unknown()).optional(),
     status: z.string().optional(),
+    title: z.string().nullable().optional(),
     model: optionalText(256),
     mode: optionalText(256),
     preset: optionalText(40),
@@ -393,6 +395,9 @@ export const acpSessionHistorySchema = z.object({
 export const acpSessionListResponseSchema = z.object({ sessions: z.array(acpSessionMetadataSchema) })
 
 export const acpSessionIdRequestSchema = z.object({ sessionId: z.string().min(1).max(256) })
+
+/** An empty title gives the naming back to the agent. */
+export const acpSessionRenameRequestSchema = acpSessionIdRequestSchema.extend({ title: z.string().max(200) })
 
 /** CLI de agente achado no PC (`integrations/acp/detect.rs`) e como a Mika o executa. */
 export const acpDetectedAgentSchema = z.object({
@@ -438,6 +443,16 @@ export const DESKTOP_ACP_ROUTES = {
     command: DESKTOP_ACP_COMMANDS.SessionHistory,
     requestSchema: acpSessionIdRequestSchema,
     responseSchema: acpSessionHistorySchema,
+  },
+  sessionRename: {
+    command: DESKTOP_ACP_COMMANDS.SessionRename,
+    requestSchema: acpSessionRenameRequestSchema,
+    responseSchema: acpSessionMetadataSchema,
+  },
+  sessionDelete: {
+    command: DESKTOP_ACP_COMMANDS.SessionDelete,
+    requestSchema: acpSessionIdRequestSchema,
+    responseSchema: z.object({ ok: z.literal(true) }),
   },
   sessionCreate: {
     command: DESKTOP_ACP_COMMANDS.SessionCreate,

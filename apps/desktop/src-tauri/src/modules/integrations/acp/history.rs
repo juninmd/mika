@@ -194,6 +194,10 @@ impl HistoryLog {
     pub fn snapshot(&self, session_id: &str) -> SessionHistory {
         self.lock().logs.get(session_id).map(SessionLog::snapshot).unwrap_or_default()
     }
+
+    pub fn forget(&self, session_id: &str) {
+        self.lock().logs.remove(session_id);
+    }
 }
 
 impl HistoryState {

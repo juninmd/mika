@@ -30,6 +30,10 @@ pub struct AcpSessionMetadata {
     pub agent_id: String,
     pub agent_name: String,
     pub cwd: String,
+    /// Nome da conversa: o que o usuário escolheu, senão o que o agente deu, senão o primeiro pedido.
+    pub title: Option<String>,
+    /// O usuário escolheu o nome; o agente não troca mais.
+    pub renamed: bool,
     pub model: Option<String>,
     pub mode: Option<String>,
     pub preset: Option<String>,
@@ -80,6 +84,34 @@ impl AcpSessionMetadata {
     }
 }
 
+const MAX_TITLE_CHARS: usize = 80;
+
+fn title_line(text: &str) -> Option<String> {
+    let line = text.lines().map(str::trim).find(|line| !line.is_empty())?;
+    Some(line.chars().take(MAX_TITLE_CHARS).collect())
+}
+
+impl AcpSessionMetadata {
+    /// Primeiro pedido da conversa; não substitui um nome que já existe.
+    pub fn name_after_request(&mut self, text: &str) {
+        if self.title.is_none() {
+            self.title = title_line(text);
+        }
+    }
+
+    pub fn name_by_agent(&mut self, title: &str) {
+        if !self.renamed {
+            self.title = title_line(title).or_else(|| self.title.take());
+        }
+    }
+
+    /// Um nome vazio devolve a escolha para o agente e o próximo pedido.
+    pub fn rename(&mut self, title: &str) {
+        self.title = title_line(title);
+        self.renamed = self.title.is_some();
+    }
+}
+
 pub fn load_sessions(dir: &Path) -> Vec<AcpSessionMetadata> {
     let Some(text) = std::fs::read_to_string(dir.join(SESSIONS_FILE)).ok() else { return Vec::new() };
     let doc: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
@@ -113,6 +145,27 @@ pub fn merge_sessions(persisted: Vec<AcpSessionMetadata>, live: Vec<AcpSessionMe
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_name_chosen_by_the_user_wins_until_it_is_cleared() {
+        let mut meta = AcpSessionMetadata::default();
+        meta.name_after_request("\n  Corrija o frete  \ncom testes");
+        assert_eq!(meta.title.as_deref(), Some("Corrija o frete"));
+        meta.name_after_request("outro pedido");
+        meta.name_by_agent("  ");
+        assert_eq!(meta.title.as_deref(), Some("Corrija o frete"));
+        meta.name_by_agent("Frete grátis");
+        assert_eq!(meta.title.as_deref(), Some("Frete grátis"));
+
+        meta.rename(&"é".repeat(200));
+        assert_eq!(meta.title.as_ref().unwrap().chars().count(), MAX_TITLE_CHARS);
+        meta.name_by_agent("Nome do agente");
+        assert!(meta.title.as_ref().unwrap().starts_with('é'));
+        meta.rename("");
+        assert_eq!((meta.title.clone(), meta.renamed), (None, false));
+        meta.name_by_agent("Nome do agente");
+        assert_eq!(meta.title.as_deref(), Some("Nome do agente"));
+    }
 
     #[test]
     fn sessions_round_trip_and_merge_by_id() {

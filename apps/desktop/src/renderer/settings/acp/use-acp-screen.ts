@@ -15,6 +15,7 @@ import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
+import { sessionEdits } from './session-edits'
 import { useAcpDraft } from './use-acp-draft'
 import { useAcpHistory } from './use-acp-history'
 import { useAcpPrompt } from './use-acp-prompt'
@@ -268,6 +269,7 @@ export function useAcpScreen() {
     probeAgent,
     resumeSession,
     closeSession,
+    ...sessionEdits(perform),
     cancelSession,
     submitDraft,
     queued,

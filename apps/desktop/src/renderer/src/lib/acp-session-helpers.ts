@@ -207,6 +207,7 @@ export function mergeSessionMetadata(
     status: nextStatus,
     background: isBackgroundAfter(current, payload),
     acpSessionId: payload.acpSessionId || current.acpSessionId,
+    title: payload.title ?? current.title,
     model: payload.model ?? current.model,
     mode: payload.mode ?? current.mode,
     preset: payload.preset ?? current.preset,
@@ -238,8 +239,9 @@ export function neverOpened(session: AcpSessionMetadata): boolean {
   return isDelegatedSession(session) && !session.acpSessionId
 }
 
-/** Conversation name: the first request, then the saved report preview, then the agent. */
+/** Conversation name: the saved one, then the first request, then the report preview, then the agent. */
 export function sessionTitle(session: AcpSessionMetadata, timeline: AcpTimelineEntry[] = []): string {
+  if (session.title) return session.title
   const request = timeline.find((entry) => entry.type === 'user')
   const text = request?.type === 'user' ? request.text : session.historySummary?.lastReportPreview
   const line = text?.split('\n').find((item) => item.trim())

@@ -81,6 +81,9 @@ export type AcpRuntimeApi = {
   setAcpSessionConfig: (request: AcpSetSessionConfigRequest) => Promise<AcpSessionMetadata>
   cancelAcpSession: (sessionId: string) => Promise<AcpSessionMetadata>
   closeAcpSession: (sessionId: string) => Promise<AcpSessionMetadata>
+  renameAcpSession: (sessionId: string, title: string) => Promise<AcpSessionMetadata>
+  /** Tira a sessão da Mika; o histórico do próprio agente no disco não é tocado. */
+  deleteAcpSession: (sessionId: string) => Promise<{ ok: true }>
   /** Resposta a `session/request_permission`: opção exata do harness ou cancelamento. */
   resolveAcpPermission: (request: AcpPermissionResponseRequest) => Promise<{ resolved: boolean }>
   /** Arquivos arrastados sobre a janela de Configurações. */

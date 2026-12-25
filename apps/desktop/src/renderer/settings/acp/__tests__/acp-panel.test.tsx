@@ -10,6 +10,8 @@ const runtime = {
   pickAcpFiles: vi.fn(),
   listAcpSessions: vi.fn(),
   getAcpSessionHistory: vi.fn(),
+  renameAcpSession: vi.fn(),
+  deleteAcpSession: vi.fn(),
   createAcpSession: vi.fn(),
   resumeAcpSession: vi.fn(),
   promptAcpSession: vi.fn(),
@@ -132,6 +134,36 @@ describe('Coding Agents (ACP) screen', () => {
     render(<AcpPanel />)
     expect(await screen.findByText('No coding agent configured')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Open Integrations' })).toBeTruthy()
+  })
+
+  it('finds, renames and deletes a stored session', async () => {
+    const other = { ...session, id: 's2', title: 'Migração do banco', cwd: '/tmp/api', status: 'closed' }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [{ ...session, title: 'Fix the login' }, other] })
+    runtime.renameAcpSession.mockImplementation(async (_id, title) => ({ ...other, title }))
+    render(<AcpPanel />)
+    await screen.findByTestId('acp-session-s1')
+    const search = screen.getByRole('searchbox', { name: 'Search sessions' })
+    fireEvent.change(search, { target: { value: 'migracao' } })
+    expect(screen.queryByTestId('acp-session-s1')).toBeNull()
+
+    fireEvent.click(within(screen.getByTestId('acp-session-s2')).getAllByRole('button')[0] as HTMLElement)
+    const rename = (value: string, key: string) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Rename conversation' }))
+      const field = screen.getByLabelText('Conversation name')
+      fireEvent.change(field, { target: { value } })
+      fireEvent.keyDown(field, { key })
+    }
+    rename('Dropped', 'Escape')
+    rename('Postgres', 'Enter')
+    expect(await screen.findByRole('heading', { name: 'Postgres' })).toBeTruthy()
+    expect(runtime.renameAcpSession.mock.calls).toEqual([['s2', 'Postgres']])
+
+    fireEvent.change(search, { target: { value: 'postgres' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Postgres' }))
+    expect(runtime.deleteAcpSession).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(screen.queryByTestId('acp-session-s2')).toBeNull())
+    expect(runtime.deleteAcpSession).toHaveBeenCalledWith('s2')
   })
 
   it('starts a session from the first request and changes model/mode from session capabilities', async () => {
