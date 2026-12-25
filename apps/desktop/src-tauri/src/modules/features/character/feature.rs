@@ -85,6 +85,9 @@ const GROUPS: &[GroupSpec] = &[
             // Avatar wind (hair/skirt spring bones), rendered by `SkinWindSection` on the Skin tab.
             "windEnabled",
             "windStrength",
+            // Emote sounds, rendered by `SkinSoundSection` on the Skin tab.
+            "soundEnabled",
+            "soundVolume",
             // Beat sway, rendered by `SkinMusicSection` on the Skin tab.
             "musicSway",
             // Avatar render sharpness, rendered by `SkinRenderSection` on the Skin tab.

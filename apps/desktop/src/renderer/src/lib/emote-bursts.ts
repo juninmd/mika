@@ -1,4 +1,5 @@
 import type { VrmBodyAction } from '@mika/sdk/contracts'
+import { EMOTE_SOUNDS, publishEmoteSound } from './emote-sounds'
 import { publishScreenBurst, randomLanding, type ScreenBurstId } from './screen-burst'
 
 export interface BurstCue {
@@ -33,12 +34,16 @@ export const EMOTE_BURSTS: Partial<Record<VrmBodyAction, readonly BurstCue[]>> =
   tada: [{ at: 0.32, id: 'confetti' }],
 }
 
-/** Avatars without a body rig (Live2D, sprite) have no projectile to wait for: their gesture is a short bounce. */
+/** Hits and sounds for avatars without a body rig (Live2D, sprite) have no projectile to wait for: their gesture is a short bounce. */
 const FLAT_EMOTE_SECONDS = 1.6
 
 export function scheduleEmoteBursts(name: string, seconds = FLAT_EMOTE_SECONDS): () => void {
-  const timers = (EMOTE_BURSTS[name as VrmBodyAction] ?? []).map(({ at, id }) =>
-    setTimeout(() => publishScreenBurst({ id, ...randomLanding() }), at * seconds * 1000),
-  )
+  const action = name as VrmBodyAction
+  const timers = [
+    ...(EMOTE_BURSTS[action] ?? []).map(({ at, id }) =>
+      setTimeout(() => publishScreenBurst({ id, ...randomLanding() }), at * seconds * 1000),
+    ),
+    ...(EMOTE_SOUNDS[action] ?? []).map(({ at, id }) => setTimeout(() => publishEmoteSound(id), at * seconds * 1000)),
+  ]
   return () => timers.forEach(clearTimeout)
 }

@@ -701,6 +701,10 @@ export const frFR: TranslationDict = {
   'settings.character.field.energyLevel.label': "Niveau d'Énergie",
   'settings.character.field.energyLevel.description':
     'À quel point Mika se comporte de manière animée et active dans les conversations.',
+  'settings.character.field.soundEnabled.label': 'Jouer les sons',
+  'settings.character.field.soundEnabled.description': "Ils baissent d'eux-mêmes pendant qu'elle parle.",
+  'settings.character.field.soundVolume.label': 'Volume des sons',
+  'settings.character.field.soundVolume.description': 'Uniquement pour les effets, pas pour sa voix.',
   'settings.character.field.windEnabled.label': "Vent sur l'avatar",
   'settings.character.field.windEnabled.description':
     'Une brise fait onduler les cheveux, la jupe et les rubans de Mika (et emporte les pétales de Senbonzakura). Se coupe tout seul en mouvement réduit.',
@@ -3240,6 +3244,11 @@ export const frFR: TranslationDict = {
     "Netteté de l'avatar en 3D et en Live2D — échangez de la définition contre de la marge GPU.",
   'settings.skin.render.density': 'Densité utilisée',
   'settings.skin.render.densityHint': 'Cet écran : {{dpr}}×',
+  'settings.skin.sound.title': 'Sons des animations',
+  'settings.skin.sound.description': 'Éclaboussures, verre, tonnerre et autres effets quand elle joue avec toi.',
+  'settings.skin.sound.quiet': 'Faible',
+  'settings.skin.sound.loud': 'Fort',
+  'settings.skin.sound.sample': 'Écouter un exemple',
   'settings.skin.wind.title': 'Vent',
   'settings.skin.wind.description': 'Une brise dans les cheveux, la jupe et les pétales — en 3D et en Live2D.',
   'settings.skin.wind.calm': 'Calme',
