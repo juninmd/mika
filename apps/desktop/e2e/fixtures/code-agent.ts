@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Page, test } from '@playwright/test'
+import { type Locator, type Page, test } from '@playwright/test'
 import { openComposer } from './composer'
 
 type ShellWindow = {
@@ -45,4 +45,10 @@ export async function sendChat(page: Page, text: string): Promise<void> {
   const composer = await openComposer(page)
   await composer.fill(text)
   await composer.press('Enter')
+}
+
+export async function openHistory(page: Page): Promise<Locator> {
+  await page.locator('#root > div').first().dispatchEvent('contextmenu', { clientX: 200, clientY: 200 })
+  await page.getByRole('menu').getByRole('menuitem', { name: /^Histórico/i }).click()
+  return page.locator('[role="dialog"][aria-labelledby="chat-history-title"]')
 }

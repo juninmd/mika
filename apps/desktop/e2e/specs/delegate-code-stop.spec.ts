@@ -1,5 +1,5 @@
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
-import { agentStatuses, mikaReplies, sendChat, setUpCodeAgent } from '../fixtures/code-agent'
+import { agentStatuses, mikaReplies, openHistory, sendChat, setUpCodeAgent } from '../fixtures/code-agent'
 import { expect, test } from '../fixtures/tauri-app'
 
 // "Stop the agent" said in the chat has to stop the real process, without asking for approval and
@@ -19,9 +19,7 @@ test('asking her to stop the coding agent stops it', async ({ app }) => {
   await expect.poll(async () => (await mikaReplies(page)).length, { timeout: 15_000 }).toBe(2)
   expect(await agentStatuses(page)).not.toContain('completed')
 
-  await page.locator('#root > div').first().dispatchEvent('contextmenu', { clientX: 200, clientY: 200 })
-  await page.getByRole('menu').getByRole('menuitem', { name: /^Histórico/i }).click()
-  const history = page.locator('[role="dialog"][aria-labelledby="chat-history-title"]')
+  const history = await openHistory(page)
   await expect(history.getByText('Passando a tarefa ao agente de código')).toBeVisible({ timeout: 30_000 })
   const stopped = history.getByText('Parando o agente de código')
   await stopped.scrollIntoViewIfNeeded()
