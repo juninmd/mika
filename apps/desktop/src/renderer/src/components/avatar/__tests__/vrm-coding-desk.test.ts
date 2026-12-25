@@ -89,7 +89,7 @@ describe('mesa de programação', () => {
 
   it('para de digitar e olha para o dono enquanto o agente espera uma permissão', { timeout: 40_000 }, async () => {
     const stage = await onStage('original')
-    const head = stage.vrm.humanoid.getRawBoneNode('head')
+    const head = stage.vrm.humanoid.getNormalizedBoneNode('head')
     const facing = () => new THREE.Vector3(0, 0, 1).applyQuaternion(head?.getWorldQuaternion(turn) ?? turn).y
     const watch = (state: 'working' | 'waiting') => {
       const seen = { travel: 0, lowest: 1 }
