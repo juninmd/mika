@@ -3568,7 +3568,6 @@ export type TranslationDict = {
   'shell.history.reportSaved': string
   'shell.history.reportError': string
   'shell.history.reportTooLong': string
-  'settings.privacy.panel.clearSkipped': string
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string

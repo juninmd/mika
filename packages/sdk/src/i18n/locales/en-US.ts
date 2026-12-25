@@ -3852,7 +3852,6 @@ export const enUS: TranslationDict = {
   'shell.history.reportSaved': 'Report saved on this computer: {{file}}. Nothing was sent anywhere.',
   'shell.history.reportError': 'Could not save the report.',
   'shell.history.reportTooLong': 'This message is too long to report (limit: {{max}} characters).',
-  'settings.privacy.panel.clearSkipped': 'Not covered yet: {{stores}}.',
   'chat.effectFailed': 'I could not do that.',
   'chat.failover.invalidKey':
     '{{provider}} rejected the API key, so I answered with {{fallback}}. Fix the key in Settings > LLM.',

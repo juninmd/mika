@@ -3943,7 +3943,6 @@ export const deDE: TranslationDict = {
   'shell.history.reportSaved': 'Meldung auf diesem Computer gespeichert: {{file}}. Es wurde nichts gesendet.',
   'shell.history.reportError': 'Die Meldung konnte nicht gespeichert werden.',
   'shell.history.reportTooLong': 'Diese Nachricht ist zu lang, um gemeldet zu werden (Limit: {{max}} Zeichen).',
-  'settings.privacy.panel.clearSkipped': 'Noch nicht abgedeckt: {{stores}}.',
   'chat.effectFailed': 'Das hat nicht geklappt.',
   'chat.failover.invalidKey':
     '{{provider}} hat den API-Schlüssel abgelehnt, deshalb habe ich mit {{fallback}} geantwortet. Korrigiere ihn unter Einstellungen > LLM.',

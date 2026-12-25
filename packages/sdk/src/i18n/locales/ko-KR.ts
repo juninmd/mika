@@ -3780,7 +3780,6 @@ export const koKR: TranslationDict = {
   'shell.history.reportSaved': '이 컴퓨터에 신고 내용을 저장했어요: {{file}}. 어디로도 전송되지 않았어요.',
   'shell.history.reportError': '신고 내용을 저장하지 못했어요.',
   'shell.history.reportTooLong': '이 메시지는 너무 길어서 신고할 수 없어요 (최대 {{max}}자).',
-  'settings.privacy.panel.clearSkipped': '아직 지워지지 않는 항목: {{stores}}.',
   'chat.effectFailed': '그건 하지 못했어요.',
   'chat.failover.invalidKey':
     '{{provider}}에서 API 키를 거부해서 {{fallback}}(으)로 답했어요. 설정 > LLM에서 키를 수정해 주세요.',

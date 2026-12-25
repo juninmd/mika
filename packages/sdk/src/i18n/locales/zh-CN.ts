@@ -3635,7 +3635,6 @@ export const zhCN: TranslationDict = {
   'shell.history.reportSaved': '报告已保存在本机：{{file}}。未向任何地方发送内容。',
   'shell.history.reportError': '无法保存报告。',
   'shell.history.reportTooLong': '此消息过长，无法报告（上限：{{max}} 个字符）。',
-  'settings.privacy.panel.clearSkipped': '尚未覆盖：{{stores}}。',
   'chat.effectFailed': '我没能做到这件事。',
   'chat.failover.invalidKey':
     '{{provider}} 拒绝了 API 密钥，所以我改用 {{fallback}} 回答。请在“设置 > LLM”中修正密钥。',

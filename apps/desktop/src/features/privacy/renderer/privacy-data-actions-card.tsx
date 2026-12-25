@@ -39,19 +39,12 @@ export function PrivacyDataActionsCard() {
   const handleClearData = async () => {
     setClearing(true)
     try {
-      const result = await getElectronApi().runtime.executeTool<{ skipped?: string[] }>('clear_history', {
-        confirm: true,
-      })
+      const result = await getElectronApi().runtime.executeTool('clear_history', { confirm: true })
       if (result?.success === false) {
         useUIStore.getState().addNotification('error', result.error ?? t('settings.privacy.panel.clearError'))
         return
       }
-      // The tool names what it did NOT erase: saying only "cleared" would promise more than it did.
-      const skipped = result?.data?.skipped ?? []
-      const notCovered = skipped.length
-        ? ` ${t('settings.privacy.panel.clearSkipped', { stores: skipped.join(', ') })}`
-        : ''
-      useUIStore.getState().addNotification('success', `${t('settings.privacy.panel.clearSuccess')}${notCovered}`)
+      useUIStore.getState().addNotification('success', t('settings.privacy.panel.clearSuccess'))
       useMemoryRevisionStore.getState().bump()
     } catch (err) {
       useUIStore.getState().addNotification('error', toDisplayError(err, t('settings.privacy.panel.clearError')))

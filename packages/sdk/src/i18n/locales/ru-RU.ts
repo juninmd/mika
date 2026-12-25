@@ -3919,7 +3919,6 @@ export const ruRU: TranslationDict = {
   'shell.history.reportSaved': 'Жалоба сохранена на этом компьютере: {{file}}. Никуда ничего не отправлено.',
   'shell.history.reportError': 'Не удалось сохранить жалобу.',
   'shell.history.reportTooLong': 'Это сообщение слишком длинное для жалобы (максимум {{max}} символов).',
-  'settings.privacy.panel.clearSkipped': 'Пока не затронуто: {{stores}}.',
   'chat.effectFailed': 'У меня не получилось это сделать.',
   'chat.failover.invalidKey':
     '{{provider}} отклонил API-ключ, поэтому я ответила через {{fallback}}. Исправь ключ в Настройки > LLM.',

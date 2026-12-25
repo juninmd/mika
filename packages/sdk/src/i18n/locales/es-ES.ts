@@ -3909,7 +3909,6 @@ export const esES: TranslationDict = {
   'shell.history.reportSaved': 'Informe guardado en este equipo: {{file}}. No se ha enviado nada a ningún sitio.',
   'shell.history.reportError': 'No se pudo guardar el informe.',
   'shell.history.reportTooLong': 'Este mensaje es demasiado largo para informarlo (límite: {{max}} caracteres).',
-  'settings.privacy.panel.clearSkipped': 'Aún no cubiertos: {{stores}}.',
   'chat.effectFailed': 'No pude hacer eso.',
   'chat.failover.invalidKey':
     '{{provider}} rechazó la clave de API, así que respondí con {{fallback}}. Corrige la clave en Ajustes > LLM.',

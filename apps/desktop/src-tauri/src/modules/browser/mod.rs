@@ -68,6 +68,7 @@ mod page;
 pub mod plugin_test;
 mod search;
 
+pub(crate) use guarded_fetch::forget_cookies;
 pub use guarded_fetch::GuardedFetchError as BrowserError;
 pub use json_fetch::fetch_bytes;
 pub(crate) use net_guard::is_blocked_ip;

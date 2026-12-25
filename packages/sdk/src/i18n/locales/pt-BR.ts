@@ -3869,7 +3869,6 @@ export const ptBR: TranslationDict = {
   'shell.history.reportSaved': 'Relatório salvo neste computador: {{file}}. Nada foi enviado a lugar nenhum.',
   'shell.history.reportError': 'Não foi possível salvar o relatório.',
   'shell.history.reportTooLong': 'Essa mensagem é longa demais para ser reportada (limite: {{max}} caracteres).',
-  'settings.privacy.panel.clearSkipped': 'Ainda não cobertos: {{stores}}.',
   'chat.effectFailed': 'Não consegui fazer isso.',
   'chat.failover.invalidKey':
     'A chave de API do {{provider}} foi recusada, então respondi com o {{fallback}}. Corrija a chave em Configurações > LLM.',

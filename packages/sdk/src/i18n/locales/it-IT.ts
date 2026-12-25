@@ -3901,7 +3901,6 @@ export const itIT: TranslationDict = {
   'shell.history.reportSaved': 'Segnalazione salvata su questo computer: {{file}}. Non è stato inviato nulla.',
   'shell.history.reportError': 'Impossibile salvare la segnalazione.',
   'shell.history.reportTooLong': 'Questo messaggio è troppo lungo per essere segnalato (limite: {{max}} caratteri).',
-  'settings.privacy.panel.clearSkipped': 'Non ancora coperti: {{stores}}.',
   'chat.effectFailed': 'Non sono riuscita a farlo.',
   'chat.failover.invalidKey':
     '{{provider}} ha rifiutato la chiave API, quindi ho risposto con {{fallback}}. Correggi la chiave in Impostazioni > LLM.',

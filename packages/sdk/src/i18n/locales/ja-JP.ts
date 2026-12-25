@@ -3800,7 +3800,6 @@ export const jaJP: TranslationDict = {
   'shell.history.reportSaved': 'このコンピューターに報告を保存しました：{{file}}。どこにも送信していません。',
   'shell.history.reportError': '報告を保存できませんでした。',
   'shell.history.reportTooLong': 'このメッセージは長すぎて報告できません（上限：{{max}}文字）。',
-  'settings.privacy.panel.clearSkipped': 'まだ対象外：{{stores}}。',
   'chat.effectFailed': 'それはできませんでした。',
   'chat.failover.invalidKey':
     '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',

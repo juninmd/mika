@@ -3953,7 +3953,6 @@ export const frFR: TranslationDict = {
   'shell.history.reportSaved': 'Signalement enregistré sur cet ordinateur : {{file}}. Rien n’a été envoyé.',
   'shell.history.reportError': 'Impossible d’enregistrer le signalement.',
   'shell.history.reportTooLong': 'Ce message est trop long pour être signalé (limite : {{max}} caractères).',
-  'settings.privacy.panel.clearSkipped': 'Pas encore couverts : {{stores}}.',
   'chat.effectFailed': 'Je n’ai pas réussi à le faire.',
   'chat.failover.invalidKey':
     '{{provider}} a refusé la clé d’API, j’ai donc répondu avec {{fallback}}. Corrige la clé dans Paramètres > LLM.',
