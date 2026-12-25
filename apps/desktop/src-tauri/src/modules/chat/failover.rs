@@ -29,6 +29,9 @@ pub(super) fn notice(store: &ConfigStore, provider: &str, failure: Option<&Healt
 }
 
 fn display_name(provider: &str) -> &str {
+    if let Some(external) = crate::modules::llm::external_provider::get(provider) {
+        return external.label();
+    }
     match provider {
         "google" => "Google Gemini",
         "openrouter" => "OpenRouter",

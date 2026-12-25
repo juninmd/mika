@@ -66,6 +66,7 @@ export const deDE: WizardCopy = {
       ollama: 'Lokale Modelle über Ollama für private oder Offline-Nutzung.',
       openaiCompatible: 'Ein eigener OpenAI-kompatibler Endpunkt, z. B. LiteLLM.',
       unsloth: 'Lokale GGUF-Modelle, von Unsloth über die OpenAI-kompatible API bereitgestellt.',
+      acp: 'Ein Coding-Agent auf diesem PC, etwa OpenCode, antwortet über sein eigenes Konto.',
     },
     ollama: {
       offlineTitle: 'Ollama läuft nicht',

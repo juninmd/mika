@@ -49,6 +49,7 @@ export function VisionMissionPanel({
     { label: t('settings.vision.field.provider.option.ollama'), value: 'ollama' },
     { label: t('settings.vision.field.provider.option.openaiCompatible'), value: 'openaiCompatible' },
     { label: t('settings.vision.field.provider.option.unsloth'), value: 'unsloth' },
+    { label: t('settings.vision.field.provider.option.acp'), value: 'acp' },
   ]
 
   const analysisModeOptions = [

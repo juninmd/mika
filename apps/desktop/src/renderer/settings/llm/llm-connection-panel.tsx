@@ -44,6 +44,8 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
     configStr(rawCfg, 'llm.openaiCompatibleModel', defaultModel('openaiCompatible')),
   )
   const unslothModel = pick(props.unslothModel, () => configStr(rawCfg, 'llm.unslothModel', defaultModel('unsloth')))
+  const acpModel = pick(props.acpModel, () => configStr(rawCfg, 'llm.acpModel'))
+  const acpAgentId = configStr(rawCfg, 'llm.acpAgentId')
   const temperature = pick(props.temperature, () => configNum(rawCfg, 'llm.temperature', 0.7))
   const topP = pick(props.topP, () => configNum(rawCfg, 'llm.topP', 0.95))
   const maxTokens = pick(props.maxTokens, () => configNum(rawCfg, 'llm.maxTokens', 4096))
@@ -65,6 +67,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
     ollama: 'llm.ollamaModel',
     openaiCompatible: 'llm.openaiCompatibleModel',
     unsloth: 'llm.unslothModel',
+    acp: 'llm.acpModel',
   }
   const MODEL_VALUE_BY_PROVIDER: Record<string, string> = {
     google: googleModel,
@@ -72,6 +75,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
     ollama: ollamaModel,
     openaiCompatible: openaiCompatibleModel,
     unsloth: unslothModel,
+    acp: acpModel,
   }
 
   const notifySaveError = useCallback(
@@ -107,6 +111,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
     'llm.ollamaModel': ollamaModel,
     'llm.openaiCompatibleModel': openaiCompatibleModel,
     'llm.unslothModel': unslothModel,
+    'llm.acpModel': acpModel,
     'llm.systemPrompt': systemPrompt,
     // Without these two the toggles read `undefined`, stayed frozen and every click saved the same value.
     'llm.suggestNextPrompt': configBool(rawCfg, 'llm.suggestNextPrompt'),
@@ -145,6 +150,7 @@ export function LLMConnectionPanel(props: LLMConnectionPanelProps) {
           provider={provider}
           MODEL_PATH_BY_PROVIDER={MODEL_PATH_BY_PROVIDER}
           MODEL_VALUE_BY_PROVIDER={MODEL_VALUE_BY_PROVIDER}
+          acpAgentId={acpAgentId}
           selectProvider={selectProvider}
           doSave={doSave}
         />

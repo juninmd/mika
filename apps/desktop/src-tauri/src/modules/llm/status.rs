@@ -55,6 +55,7 @@ fn has_credential(store: &ConfigStore, provider: &str) -> bool {
         "openrouter" => !stored(store, super::CFG_OPENROUTER).trim().is_empty() || env("OPENROUTER_API_KEY"),
         // Pronto = tem endereço (a chave é opcional: o servidor responde 401 com o motivo, que sobe
         // ao usuário). O Unsloth tem endereço padrão, então só fica "sem credencial" se o apagarem.
+        id if super::external_provider::get(id).is_some() => super::external_provider::get(id).is_some_and(|external| external.is_ready(store)),
         id => super::openai_shaped(id).is_some_and(|shaped| !stored(store, shaped.base_url_path).trim().is_empty()),
     }
 }
