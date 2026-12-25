@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { TOOL_APPROVAL_COUNTDOWN_SECONDS } from '../../../shared/tool-approval-constants'
 import { useI18n } from '../hooks/useI18n'
+import { DelegateSummary } from './DelegateSummary'
 import { AlertTriangleIcon, ApprovalCountdownRing, ToolApprovalArgs } from './ToolApprovalParts'
 import { trapTab } from './tool-approval-focus'
 
@@ -161,9 +162,13 @@ export function ToolApprovalDialog({
             {t('shell.approval.irreversible')}
           </div>
 
-          <p className="text-sm text-text-main/80 mb-4 leading-relaxed">
-            {t('shell.approval.wants')} <span className="tabular-nums font-semibold text-accent">{toolName}</span>.
-          </p>
+          {toolName === 'delegate_code' ? (
+            <DelegateSummary args={args} />
+          ) : (
+            <p className="text-sm text-text-main/80 mb-4 leading-relaxed">
+              {t('shell.approval.wants')} <span className="tabular-nums font-semibold text-accent">{toolName}</span>.
+            </p>
+          )}
 
           {argEntries.length > 0 && <ToolApprovalArgs argEntries={argEntries} />}
 
