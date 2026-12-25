@@ -48,4 +48,17 @@ describe('quick commands in the chat', () => {
     await act(async () => shell.current.sendMessage('aumenta o volume'))
     expect(sendChatMessage).toHaveBeenCalledOnce()
   })
+
+  it('runs the order right away while she is still answering, and never queues it as a message', async () => {
+    const { shell, sendChatMessage, executeTool } = mountShell({ success: true })
+    let finishTurn = () => {}
+    sendChatMessage.mockImplementationOnce(
+      () => new Promise((resolve) => (finishTurn = () => resolve({ content: 'resposta' }))),
+    )
+    act(() => void shell.current.sendMessage('me conta uma história'))
+    await act(async () => shell.current.sendMessage('aumenta o volume'))
+    expect(executeTool).toHaveBeenCalledOnce()
+    await act(async () => finishTurn())
+    expect(sendChatMessage).toHaveBeenCalledOnce()
+  })
 })

@@ -55,6 +55,8 @@ export function useShellMessaging({
   const isSendingRef = useRef(false)
   const heldSpeechRef = useRef<{ text: string; at: number } | null>(null)
   const flushHeldSpeechRef = useRef<(() => void) | null>(null)
+  // Typed while she is still answering: sent in order as each turn ends, never dropped.
+  const queuedRef = useRef<Array<{ text: string; source: MessageSource }>>([])
   const [speechHeld, setSpeechHeld] = useState(false)
 
   // One warning per outage: the same notice rides every reply until the configured provider is back.
@@ -155,7 +157,12 @@ export function useShellMessaging({
       const quick = quickCommandIn(normalizedText)
       if (quick && (await runQuickCommand(quick))) return
       if (!normalizedText || pendingMessageRef.current === normalizedText) return
-      if (isSendingRef.current) return
+      if (isSendingRef.current) {
+        // The composer already cleared its input: returning here lost what was typed, without a word.
+        queuedRef.current.push({ text: normalizedText, source })
+        addNotification('info', normalizedText, t('shell.presence.held'))
+        return
+      }
       isSendingRef.current = true
       pendingMessageRef.current = normalizedText
 
@@ -179,7 +186,17 @@ export function useShellMessaging({
       setBubble('...', true)
       await runTurn(normalizedText, source, seq)
     },
-    [runQuickCommand, runTurn, endTurn, handleCommand, setMessages, setAppStatus, setBubble, setExpression],
+    [
+      runQuickCommand,
+      runTurn,
+      endTurn,
+      handleCommand,
+      setMessages,
+      setAppStatus,
+      setBubble,
+      setExpression,
+      addNotification,
+    ],
   )
 
   // Stop pressed: the UI leaves "thinking" now, without waiting for a backend that may be stuck; the
@@ -197,6 +214,11 @@ export function useShellMessaging({
 
   // Releases only the LAST held utterance; past HELD_SPEECH_TTL_MS it's dropped with a log instead.
   flushHeldSpeechRef.current = () => {
+    const queued = isSendingRef.current ? undefined : queuedRef.current.shift()
+    if (queued) {
+      void sendMessage(queued.text, queued.source)
+      return
+    }
     const held = heldSpeechRef.current
     if (!held || isSendingRef.current) return
 
