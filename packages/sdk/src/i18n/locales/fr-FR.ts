@@ -1584,6 +1584,7 @@ export const frFR: TranslationDict = {
   'settings.vision.monitor.status.waiting': "En attente d'observation",
   'settings.vision.monitor.count.singular': 'observation',
   'settings.vision.monitor.count.plural': 'observations',
+  'settings.vision.monitor.readBy': 'Lu par {{model}} en {{seconds}} s',
   'settings.vision.monitor.badge.game': 'jeu',
   'settings.vision.monitor.signal.app.label': 'App active',
   'settings.vision.monitor.signal.app.unknown': 'inconnue',

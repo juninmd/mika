@@ -1562,6 +1562,7 @@ export const ruRU: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Жду наблюдения',
   'settings.vision.monitor.count.singular': 'наблюдение',
   'settings.vision.monitor.count.plural': 'наблюдений',
+  'settings.vision.monitor.readBy': 'Прочитано моделью {{model}} за {{seconds}} с',
   'settings.vision.monitor.badge.game': 'игра',
   'settings.vision.monitor.signal.app.label': 'Активное приложение',
   'settings.vision.monitor.signal.app.unknown': 'неизвестно',

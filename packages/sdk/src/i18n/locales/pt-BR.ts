@@ -1539,6 +1539,7 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Aguardando observação',
   'settings.vision.monitor.count.singular': 'observação',
   'settings.vision.monitor.count.plural': 'observações',
+  'settings.vision.monitor.readBy': 'Lida por {{model}} em {{seconds}} s',
   'settings.vision.monitor.badge.game': 'jogo',
   'settings.vision.monitor.signal.app.label': 'App ativa',
   'settings.vision.monitor.signal.app.unknown': 'desconhecida',

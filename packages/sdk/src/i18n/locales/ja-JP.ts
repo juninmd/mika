@@ -1505,6 +1505,7 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.status.waiting': '観察待機中',
   'settings.vision.monitor.count.singular': '件の観察',
   'settings.vision.monitor.count.plural': '件の観察',
+  'settings.vision.monitor.readBy': '{{model}} が {{seconds}} 秒で読み取り',
   'settings.vision.monitor.badge.game': 'ゲーム',
   'settings.vision.monitor.signal.app.label': 'アクティブなアプリ',
   'settings.vision.monitor.signal.app.unknown': '不明',

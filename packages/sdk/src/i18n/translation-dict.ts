@@ -1418,6 +1418,7 @@ export type TranslationDict = {
   'settings.vision.monitor.status.waiting': string
   'settings.vision.monitor.count.singular': string
   'settings.vision.monitor.count.plural': string
+  'settings.vision.monitor.readBy': string
   'settings.vision.monitor.badge.game': string
   'settings.vision.monitor.signal.app.label': string
   'settings.vision.monitor.signal.app.unknown': string

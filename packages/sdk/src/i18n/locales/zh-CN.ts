@@ -1444,6 +1444,7 @@ export const zhCN: TranslationDict = {
   'settings.vision.monitor.status.waiting': '等待观察',
   'settings.vision.monitor.count.singular': '次观察',
   'settings.vision.monitor.count.plural': '次观察',
+  'settings.vision.monitor.readBy': '由 {{model}} 读取，用时 {{seconds}} 秒',
   'settings.vision.monitor.badge.game': '游戏',
   'settings.vision.monitor.signal.app.label': '活动应用',
   'settings.vision.monitor.signal.app.unknown': '未知',
