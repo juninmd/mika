@@ -15,10 +15,8 @@ async function reloadSession(sessionId: string) {
 
 export function useAcpPrompt(onRefused: (reason: unknown, text: string) => void) {
   return async (sessionId: string, text: string) => {
-    const { addUserPrompt, markRunning } = useAcpStore.getState()
-    addUserPrompt(sessionId, text)
     // Before the backend confirms, so a queued request cannot follow this one straight away.
-    markRunning(sessionId)
+    useAcpStore.getState().markRunning(sessionId)
     try {
       await getElectronApi().runtime.promptAcpSession({ sessionId, text })
     } catch (reason) {

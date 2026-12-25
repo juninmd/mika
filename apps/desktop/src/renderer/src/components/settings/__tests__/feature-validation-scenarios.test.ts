@@ -1,5 +1,6 @@
 import { t } from '@mika/sdk/i18n'
 import { describe, expect, it } from 'vitest'
+import { testedModel } from '../FeatureValidation'
 import { getFeatureValidationScenario, validationMessages } from '../feature-validation-scenarios'
 
 const feature = (tabId: string) => ({ tabId, tabLabel: tabId, groups: [] }) as never
@@ -22,5 +23,17 @@ describe('feature validation copy', () => {
     expect(getFeatureValidationScenario(feature('whatever')).subjectKey).toBe(
       'settings.featureValidation.subject.default',
     )
+  })
+})
+
+describe('testedModel', () => {
+  // Regression: without a vision override the result named no model, though the check used the chat one.
+  it('names the model the vision check really calls', () => {
+    const chat = {
+      llm: { provider: 'google', googleModel: 'gemini-3.8-flash' },
+      vision: { provider: 'default', model: '' },
+    }
+    expect(testedModel('vision', chat)).toBe('gemini-3.8-flash')
+    expect(testedModel('vision', { ...chat, vision: { provider: 'ollama', model: 'gemma4' } })).toBe('gemma4')
   })
 })

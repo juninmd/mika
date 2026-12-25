@@ -14,6 +14,7 @@ import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
+import { useAcpHistory } from './use-acp-history'
 import { useAcpPrompt } from './use-acp-prompt'
 import { useAcpQueue } from './use-acp-queue'
 
@@ -53,6 +54,7 @@ export function useAcpScreen() {
   const folders = [...new Set(known.filter(Boolean))].slice(0, MAX_FOLDERS)
   const cwd = typedCwd ?? folders[0] ?? ''
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
+  const loadHistory = useAcpHistory(activeSession)
 
   useEffect(() => {
     if (!view || agentId) return
@@ -110,8 +112,10 @@ export function useAcpScreen() {
       perform(async () => {
         const meta = await runtime().resumeAcpSession({ sessionId: session.id })
         upsertSession(meta, true)
+        // The agent may have sent the conversation again, now complete.
+        await loadHistory(session.id)
       }),
-    [perform, upsertSession],
+    [perform, upsertSession, loadHistory],
   )
 
   const closeSession = useCallback(

@@ -68,7 +68,9 @@ function hakamaWeights(joint, torso) {
     const front = smooth(z, -0.08, 0.07)
     const shin = 1 - smooth(y, 0.48, 0.62)
     // Sentada, o pano rodado com a coxa inteira armava uma tenda 9 cm acima dela e engolia as mãos.
-    const drape = 0.22 * smooth(front, 0.7, 1) * (1 - smooth(y, 0.68, 0.79)) * (1 - shin)
+    // Entre os joelhos o pano cai: preso às duas coxas, ele subia num bico.
+    const between = 0.22 + 0.2 * (1 - smooth(Math.abs(x), 0, 0.09))
+    const drape = between * smooth(front, 0.7, 1) * (1 - smooth(y, 0.68, 0.79)) * (1 - shin)
     const leg = free * (0.35 + 0.65 * front - drape)
     const knee = leg * front * 0.75 * shin
     const sway = free * 0.22 * (1 - front)
