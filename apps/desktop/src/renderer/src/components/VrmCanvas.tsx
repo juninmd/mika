@@ -4,6 +4,7 @@ import { useAvatarHeldCards } from '../hooks/useAvatarHeldCards'
 import { useAvatarTableTool } from '../hooks/useAvatarTableTool'
 import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useConfigFlag } from '../hooks/useConfigFlag'
+import { useAvatarFestive } from '../hooks/useFestive'
 import { useI18n } from '../hooks/useI18n'
 import { useMusicSway } from '../hooks/useMusicSway'
 import { useRenderSharpness } from '../hooks/useRenderSharpness'
@@ -299,6 +300,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
     if (!loading) avatarRef.current?.setHeldCards(heldCards)
   }, [heldCards, loading])
   useAvatarTableTool(avatarRef)
+  useAvatarFestive(avatarRef, loading, !headOnly)
   const activity = useChatStore(({ activeTool }) => activityObjectFor(activeTool?.name))
   useEffect(() => {
     if (!loading) avatarRef.current?.setActivity(activity)

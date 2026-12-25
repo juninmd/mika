@@ -1,6 +1,8 @@
+import type { VrmBodyAction } from '@mika/sdk/contracts'
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import { type SpringState, springTo } from './damped-spring'
+import { ACTION_FX } from './props/action-fx'
 import type { VrmActionClock } from './vrm-action-clock'
 import { ARM_REST, type ArmPose, BODY_ACTION_SECONDS, isVrmBodyAction, VrmArmDriver } from './vrm-body-rig'
 import { VrmClipLayer } from './vrm-clip-layer'
@@ -134,6 +136,11 @@ export class VrmBodyDriver {
     this.states.play(state)
   }
 
+  /** On a festive date: what she plays with by herself every few minutes. */
+  setFestiveEmotes(emotes: readonly VrmBodyAction[]): void {
+    this.idle.setFestive(emotes)
+  }
+
   /** Skin stage: idle states come within seconds, so a visitor sees them. */
   setShowcase(showcase: boolean): void {
     this.states.setShowcase(showcase)
@@ -183,7 +190,11 @@ export class VrmBodyDriver {
     this.poseGate.busy = this.quietGate.busy || this.states.current !== null
     this.poseGate.enabled = idleEnabled && !this.handsBusy
     const idleAction = this.idle.tick(dt, this.poseGate)
-    if (idleAction) this.play(idleAction)
+    if (idleAction) {
+      // What she holds and what flies around her follow the clock, not the arms.
+      if (idleAction in ACTION_FX) action.start(idleAction, true)
+      this.play(idleAction)
+    }
     addBodyPoseOffsets(humanoid, ARM_REST)
     this.driveIdleClip(idleEnabled)
     this.clips.blend(dt)

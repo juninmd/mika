@@ -58,7 +58,14 @@ export interface IdleGate {
   enabled: boolean
 }
 
+/** Quiet minutes between two festive emotes; the first of the day does not wait as long. */
+const FESTIVE_EVERY_SEC = 8 * 60
+const FESTIVE_FIRST_SEC = 45
+
 export class VrmIdleScheduler {
+  private festive: readonly VrmBodyAction[] = []
+  private festiveWait = 0
+  private festiveTurn = 0
   private timer = 0
   private nextInterval: number
   private previous?: VrmBodyAction
@@ -70,8 +77,22 @@ export class VrmIdleScheduler {
     this.nextInterval = randomInterval(this.rand)
   }
 
+  /** Emotes of the date she is dressed for; none on an ordinary day. */
+  setFestive(emotes: readonly VrmBodyAction[]): void {
+    if (emotes === this.festive) return
+    this.festive = emotes
+    this.festiveWait = FESTIVE_FIRST_SEC
+  }
+
+  private festiveAction(): VrmBodyAction | null {
+    if (this.festive.length === 0 || this.festiveWait > 0) return null
+    this.festiveWait = FESTIVE_EVERY_SEC
+    return this.festive[this.festiveTurn++ % this.festive.length]
+  }
+
   /** Advances the clock; returns the pose to play once it expires, or null otherwise. */
   tick(dt: number, gate: IdleGate): VrmBodyAction | null {
+    if (Number.isFinite(dt)) this.festiveWait -= Math.max(0, dt)
     if (gate.busy || !gate.enabled) {
       this.timer = 0
       return null
@@ -80,6 +101,8 @@ export class VrmIdleScheduler {
     if (this.timer < this.nextInterval) return null
     this.timer = 0
     this.nextInterval = randomInterval(this.rand)
+    const festive = this.festiveAction()
+    if (festive) return festive
     this.previous =
       isSleepyHour(this.hour()) && this.rand() < SLEEPY_SHARE
         ? pick(SLEEPY_ACTIONS, this.rand(), this.previous)

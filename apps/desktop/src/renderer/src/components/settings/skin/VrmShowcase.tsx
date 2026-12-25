@@ -1,7 +1,9 @@
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import { useEffect, useRef } from 'react'
 import { useAvatarWind } from '../../../hooks/useAvatarWind'
+import { useFestiveDate } from '../../../hooks/useFestive'
 import { prefersReducedMotion } from '../../../lib/effect-quality'
+import type { FestiveDate } from '../../../lib/festive-calendar'
 import { rendererLog } from '../../../lib/renderer-logger'
 import { VrmAvatar } from '../../avatar/vrm-adapter'
 import { gateFrame } from '../../avatar/vrm-frame-policy'
@@ -126,13 +128,18 @@ function startLoop(tick: (dt: number) => void, isVisible: () => boolean): () => 
   return () => cancelAnimationFrame(raf)
 }
 
-type Session = { dispose: () => void; play: (action: string) => void; wind: (strength: number) => void }
+type Session = {
+  dispose: () => void
+  play: (action: string) => void
+  wind: (strength: number) => void
+  festive: (date: FestiveDate | null) => void
+}
 
 function openSession(host: HTMLElement, modelPath: string, onStatus: (status: ShowcaseStatus) => void): Session {
   const mounted = mountAvatar(host)
   if (!mounted) {
     onStatus('error')
-    return { dispose: () => {}, play: () => {}, wind: () => {} }
+    return { dispose: () => {}, play: () => {}, wind: () => {}, festive: () => {} }
   }
   const { canvas, avatar } = mounted
   const orbit: Orbit = { yaw: 0, dragging: false, lastX: 0 }
@@ -196,6 +203,11 @@ function openSession(host: HTMLElement, modelPath: string, onStatus: (status: Sh
       if (shot) avatar.playAction(action)
     },
     wind: (strength) => avatar.setWind(strength),
+    festive: (date) => {
+      avatar.setFestive(date)
+      // The hat changes how tall she is: the stage frames her again.
+      if (shot) shot = avatar.modelFrame() ?? shot
+    },
     dispose: () => {
       alive = false
       for (const cleanup of cleanups.reverse()) cleanup()
@@ -235,6 +247,12 @@ export default function VrmShowcase({ modelPath, onStatus, specialMove = 0 }: Pr
   useEffect(() => {
     sessionRef.current?.wind(wind)
   }, [wind, modelPath])
+
+  const festive = useFestiveDate()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new model path is a new session, still undressed.
+  useEffect(() => {
+    sessionRef.current?.festive(festive)
+  }, [festive, modelPath])
 
   // Bottom inset keeps her feet (and the floor glow) above the name plate.
   return <div ref={hostRef} className="absolute inset-x-0 bottom-16 top-2 text-accent" />

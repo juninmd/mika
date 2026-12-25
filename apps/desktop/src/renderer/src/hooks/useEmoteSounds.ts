@@ -50,8 +50,8 @@ export function useEmoteSounds(isSpeaking: boolean): void {
       const level = soundVolumeFromConfig(enabled, volume) * (speakingRef.current ? DUCK_WHILE_SPEAKING : 1)
       void player.play(id, level)
     }
-    const offBurst = subscribeScreenBurst(({ id }) => {
-      if (isScreenHit(id)) play(id)
+    const offBurst = subscribeScreenBurst(({ id, silent }) => {
+      if (!silent && isScreenHit(id)) play(id)
     })
     const offSound = subscribeEmoteSound(play)
     return () => {

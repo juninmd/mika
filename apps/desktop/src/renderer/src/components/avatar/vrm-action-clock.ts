@@ -8,12 +8,15 @@ export class VrmActionClock {
   name = ''
   remaining = 0
   duration = ACTION_PULSE_SEC
+  /** Her own idea, not a request: it makes no sound and gives way to whoever asks for something. */
+  spontaneous = false
 
-  start(name: string): boolean {
+  start(name: string, spontaneous = false): boolean {
     const preset = ACTION_EXPRESSION[name]
     if (!preset) return false
     this.preset = preset
     this.name = name
+    this.spontaneous = spontaneous
     this.duration = isVrmBodyAction(name) ? BODY_ACTION_SECONDS[name] : ACTION_PULSE_SEC
     this.remaining = this.duration
     return true

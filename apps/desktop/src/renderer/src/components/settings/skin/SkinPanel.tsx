@@ -3,6 +3,7 @@ import { useI18n } from '../../../hooks/useI18n'
 import { AVATAR_MODELS, resolveLive2DModelPath } from '../../live2d/model-path'
 import { PageHero, StatusPill } from '../ds'
 import { SkinDeskSection } from '../SkinDeskSection'
+import { SkinFestiveSection } from '../SkinFestiveSection'
 import { SkinMusicSection } from '../SkinMusicSection'
 import { SkinRenderSection } from '../SkinRenderSection'
 import { SkinSoundSection } from '../SkinSoundSection'
@@ -57,6 +58,8 @@ export function SkinPanel({ config, saveSetting }: SkinPanelProps) {
       />
 
       <ModelStation config={config} save={journal.trackedSave} />
+
+      <SkinFestiveSection config={config} save={saveSetting} />
 
       <SkinWindSection config={config} save={saveSetting} />
 

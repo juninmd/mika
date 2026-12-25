@@ -1,5 +1,7 @@
 import { type ScreenBurstId, STICKER_EMOTES, type StickerEmote } from '../../../lib/screen-burst'
 import { createDrift } from './burst-drift'
+import { createDieRoll, createGhost, createStreamers } from './burst-festive'
+import { createFireworks } from './burst-fireworks'
 import { createGlass } from './burst-glass'
 import { createKiss } from './burst-kiss'
 import type { Burst, BurstOrigin } from './burst-kit'
@@ -38,6 +40,15 @@ const BURSTS: Record<ScreenBurstId, Create> = {
   seeds: (origin) => createShower('seeds', origin),
   flash: createFlash,
   slash: createSlash,
+  gifts: (origin) => createShower('gifts', origin),
+  snowfall: (origin) => createDrift('snowfall', origin),
+  fireworks: createFireworks,
+  streamers: createStreamers,
+  eggs: (origin) => createShower('eggs', origin),
+  bats: (origin) => createShower('bats', origin),
+  boo: createGhost,
+  'die-roll': createDieRoll,
+  embers: (origin) => createShower('embers', origin),
   bubbles: (origin) => createDrift('bubbles', origin),
   balloons: (origin) => createDrift('balloons', origin),
   rain: createRain,

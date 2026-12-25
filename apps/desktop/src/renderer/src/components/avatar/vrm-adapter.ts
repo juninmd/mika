@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ActivityObject } from '../../lib/activity-object'
 import type { EffectQuality } from '../../lib/effect-quality'
+import { FESTIVE_EMOTES, type FestiveDate, festiveDateOfEmote } from '../../lib/festive-calendar'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
 import { rendererLog } from '../../lib/renderer-logger'
@@ -13,6 +14,7 @@ import { MusicCheer } from './activity/music-cheer'
 import { VrmActivityHand } from './activity/vrm-activity-hand'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
 import { mountHaruLighting } from './haru-lighting'
+import { VrmHeadwear } from './headwear/vrm-headwear'
 import { VrmActionClock } from './vrm-action-clock'
 import { applyBeat } from './vrm-beat'
 import { BlinkDriver } from './vrm-blink'
@@ -58,6 +60,7 @@ export type { VowelWeightsLike } from './vrm-mouth'
 /** How fast the head-shot camera catches up with the head bone (1/s): quick enough for a jump, soft enough not to cancel her sway. */
 const HEAD_FOLLOW_RATE = 6
 const headNow = new THREE.Vector3()
+const NO_EMOTES = [] as const
 /** Floor for the measured head height (m): a model with an odd head bone still gets a frame, not a camera inside her head. */
 const MIN_HEAD_HEIGHT = 0.12
 
@@ -90,6 +93,8 @@ export class VrmAvatar implements AvatarEngine {
   private readonly cheer = new MusicCheer()
   private doing: ActivityObject | null = null
   private readonly headroom = new CameraHeadroom()
+  private readonly headwear = new VrmHeadwear(this.scene)
+  private festive: FestiveDate | null = null
   private readonly chair: VrmGamingChair
   private readonly blink = new BlinkDriver()
   private readonly blush = new VrmBlush()
@@ -176,7 +181,7 @@ export class VrmAvatar implements AvatarEngine {
       frameShowcase(this.camera, frame.bounds, 'head', 0, frame.head)
       this.headOffset.subVectors(this.camera.position, frame.head)
     } else {
-      fitCamera(this.camera, this.width, this.height, this.vrm)
+      fitCamera(this.camera, this.width, this.height, this.vrm, this.headwear.object)
     }
     this.refreshInk()
   }
@@ -237,18 +242,36 @@ export class VrmAvatar implements AvatarEngine {
     vrm.update(0)
     this.scene.add(vrm.scene)
     this.postFx?.trackGlow(vrm.scene)
-    const rest = this.modelFrame()
-    if (rest) this.headHeight = Math.max(MIN_HEAD_HEIGHT, rest.bounds.max.y - rest.head.y)
+    this.headwear.attach(vrm)
     // Bones only exist to frame against once the model is in the scene — refit now instead of
     // waiting for the next window resize.
+    this.wearFestive()
+  }
+
+  /** Dressed for a date (`resolveFestiveLook`), or `null` for an ordinary day. `playful`: she plays its emotes by herself. */
+  setFestive(date: FestiveDate | null, playful = false): void {
+    this.body.setFestiveEmotes(date && playful ? FESTIVE_EMOTES[date] : NO_EMOTES)
+    if (this.festive === date) return
+    this.festive = date
+    this.wearFestive()
+  }
+
+  /** The frame makes room for the hat, so it is measured again with it on. */
+  private wearFestive(): void {
+    this.headwear.dress(this.festive)
+    const frame = this.modelFrame()
+    if (!frame) return
+    // Bounds of a skinned mesh are cached on first use, so this is the rest pose even in the middle of a dance.
+    this.headHeight = Math.max(MIN_HEAD_HEIGHT, frame.bounds.max.y - frame.head.y)
     this.fit()
   }
 
-  /** World bounds of the loaded model alone (no props, lights or stage dressing) plus its head
+  /** World bounds of the loaded model and what she wears (no props, lights or stage dressing) plus its head
    * position, for showcase framing; null before load. */
   modelFrame(): { bounds: THREE.Box3; head: THREE.Vector3 } | null {
     if (!this.vrm) return null
     const bounds = visibleBounds(this.vrm.scene)
+    if (this.headwear.object) bounds.expandByObject(this.headwear.object)
     const headNode = this.vrm.humanoid?.getRawBoneNode('head')
     const head = headNode ? headNode.getWorldPosition(new THREE.Vector3()) : bounds.getCenter(new THREE.Vector3())
     return { bounds, head }
@@ -257,6 +280,7 @@ export class VrmAvatar implements AvatarEngine {
   applyLook(look: VrmLook): void {
     applyLookTints(this.vrm?.scene, look)
     if (this.vrm) this.body.wear(this.vrm, lapOf(look, this.modelUrl))
+    this.headwear.outfitChanged()
   }
 
   setLipSyncSources(volume?: NumberRef, vowels?: VowelsRef): void {
@@ -293,7 +317,7 @@ export class VrmAvatar implements AvatarEngine {
     const action = bodyActionForExpression(name)
     // At the desk only her face reacts: the agent's progress cues would pull her off the chair every few seconds.
     if (!action || this.coding !== 'off') return
-    if (this.action.remaining <= 0) {
+    if (this.action.remaining <= 0 || this.action.spontaneous) {
       this.playAction(action)
     } else {
       // Tool already told the LLM it succeeded; without this the miss looks like a flaky no-op.
@@ -421,7 +445,8 @@ export class VrmAvatar implements AvatarEngine {
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
     else this.headroom.apply(this.camera, this.props.headroom, dt)
-    this.props.update(dt, this.action.name, this.action.progress)
+    this.headwear.update(dt, this.action.remaining > 0 ? festiveDateOfEmote(this.action.name) : null)
+    this.props.update(dt, this.action.name, this.action.progress, this.action.spontaneous)
     this.activity.update()
     this.codingDesk.update(this.elapsed, this.body.desk)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
@@ -486,6 +511,7 @@ export class VrmAvatar implements AvatarEngine {
     this.tableHand.dispose()
     this.activity.dispose()
     this.chair.dispose()
+    this.headwear.dispose()
     if (this.vrm) {
       disposeVrmScene(this.scene, this.vrm)
       this.vrm = null

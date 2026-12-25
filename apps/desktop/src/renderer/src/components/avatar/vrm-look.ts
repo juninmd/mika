@@ -142,6 +142,22 @@ export const ACTION_EXPRESSION: Record<string, string> = {
   butterfly: 'relaxed',
   'plush-hug': 'happy',
   'grow-flower': 'relaxed',
+  'santa-gift': 'happy',
+  'christmas-tree': 'happy',
+  fireworks: 'happy',
+  countdown: 'happy',
+  'easter-egg': 'surprised',
+  'egg-hunt': 'happy',
+  'love-letter': 'happy',
+  'chocolate-box': 'happy',
+  carnival: 'happy',
+  tambourine: 'happy',
+  'fishing-game': 'happy',
+  bonfire: 'happy',
+  pumpkin: 'happy',
+  ghost: 'surprised',
+  d20: 'surprised',
+  potion: 'happy',
 }
 
 // Peak weight of an action's face preset; `happy` above ~0.6 closes the eyes into the anime ^^ smile.

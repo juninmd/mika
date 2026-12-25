@@ -53,9 +53,16 @@ export function visibleBounds(root: THREE.Object3D): THREE.Box3 {
 
 // Full-body framing from the loaded scene's own bounds (hair/hat to feet, arm span included): the
 // companion window is fixed-size, so anything outside the frustum is cut by the window edge.
-export function fitCamera(camera: THREE.PerspectiveCamera, width: number, height: number, vrm?: VRM | null): void {
+export function fitCamera(
+  camera: THREE.PerspectiveCamera,
+  width: number,
+  height: number,
+  vrm?: VRM | null,
+  hat?: THREE.Object3D | null,
+): void {
   camera.aspect = width / Math.max(1, height)
   const bounds = vrm ? visibleBounds(vrm.scene) : null
+  if (hat) bounds?.expandByObject(hat)
   if (!bounds || bounds.isEmpty()) {
     const portrait = camera.aspect < 0.8
     camera.position.set(0, 0.85, portrait ? 3.6 : 4.2)

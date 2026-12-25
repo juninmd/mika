@@ -52,6 +52,7 @@ export class VrmActionProps {
   /** Particles outlive the action that made them. */
   private readonly settling: ParticleField[] = []
   private reduced = false
+  private silent = false
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -78,9 +79,10 @@ export class VrmActionProps {
   }
 
   /** Call after `vrm.update()`, so the hands' world transforms are current. */
-  update(dt: number, action: string | undefined, progress: number): void {
+  update(dt: number, action: string | undefined, progress: number, silent = false): void {
     const rig = this.rig
     if (!rig) return
+    this.silent = silent
     this.follow(action, progress)
     if (this.playing) this.act(this.playing, rig, dt, progress)
     this.settle(dt)
@@ -163,13 +165,14 @@ export class VrmActionProps {
     const cues = EMOTE_BURSTS[now.action] ?? []
     while (now.fired < cues.length && progress >= cues[now.fired].at) {
       const { id, atHand } = cues[now.fired]
-      publishScreenBurst({ id, ...this.onWindow(atHand ? this.handOnStage(rig) : now.landing) })
+      publishScreenBurst({ id, silent: this.silent, ...this.onWindow(atHand ? this.handOnStage(rig) : now.landing) })
       now.fired++
     }
   }
 
   private sound(now: Playing, progress: number): void {
     const cues = EMOTE_SOUNDS[now.action] ?? []
+    if (this.silent) return
     while (now.heard < cues.length && progress >= cues[now.heard].at) publishEmoteSound(cues[now.heard++].id)
   }
 

@@ -12,6 +12,7 @@ import { TelemetryOptIn } from './components/TelemetryOptIn'
 import { ToolApprovalDialog } from './components/ToolApprovalDialog'
 import type { useAppShell } from './hooks/useAppShell'
 import { useEmoteSounds } from './hooks/useEmoteSounds'
+import { useFestiveAmbience } from './hooks/useFestive'
 import type { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { layerStyle } from './lib/layer-styles'
 
@@ -38,6 +39,7 @@ export function AppAvatarLayer({ shell, headOnly, action }: AvatarLayerProps) {
   } = shell
   const isSpeaking = appStatus === 'speaking' || ttsIsPlaying
   useEmoteSounds(isSpeaking)
+  useFestiveAmbience(!headOnly)
   // O caminho do modelo decide o canvas: .vrm → three-vrm, sprite/* → imagem animada, senão Live2D.
   const AvatarCanvas = isVrmModelPath(live2dModelPath)
     ? VrmCanvas

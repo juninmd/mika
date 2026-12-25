@@ -1,12 +1,18 @@
 import type { StickerEmote } from '../../../lib/screen-burst'
 import { rand } from '../scene-kit'
 import { type Burst, type BurstOrigin, clamp01, easeOut, slam } from './burst-kit'
+import { FESTIVE_STICKERS } from './sticker-festive'
 import type { Sticker } from './sticker-kit'
 import { PLAY_STICKERS } from './sticker-play'
 import { SNACK_STICKERS } from './sticker-snacks'
 import { STAGE_STICKERS } from './sticker-stage'
 
-const STICKERS: Record<StickerEmote, Sticker> = { ...SNACK_STICKERS, ...PLAY_STICKERS, ...STAGE_STICKERS }
+const STICKERS: Record<StickerEmote, Sticker> = {
+  ...SNACK_STICKERS,
+  ...PLAY_STICKERS,
+  ...STAGE_STICKERS,
+  ...FESTIVE_STICKERS,
+}
 const SECONDS = 2.8
 const SMALL = 5
 

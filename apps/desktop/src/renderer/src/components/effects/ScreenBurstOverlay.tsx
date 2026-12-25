@@ -12,7 +12,7 @@ import { PARTICLE_SCALE } from './scene-kit'
 /** A stalled tab must not turn into one giant step. */
 const MAX_STEP = 0.05
 /** Reduced motion: the hit still shows, without the light and with little flying around. */
-const LIGHT_BURSTS = new Set(['energy', 'lightning', 'flash', 'slash'])
+const LIGHT_BURSTS = new Set(['energy', 'lightning', 'flash', 'slash', 'fireworks'])
 
 /** The glass between her and the viewer: tomatoes, cracks and kisses land here, over the whole window. */
 export const ScreenBurstOverlay = memo(function ScreenBurstOverlay() {

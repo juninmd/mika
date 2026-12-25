@@ -1,10 +1,11 @@
 import { FX, PARTY_COLORS } from '../../../lib/fx-palette'
 import { rand } from '../scene-kit'
 import { type Burst, type BurstOrigin, clamp01, disc, pick } from './burst-kit'
+import { FESTIVE_LOOKS } from './shower-festive'
 
-type Draw = (g: CanvasRenderingContext2D, size: number, color: string, flip: number) => void
+export type ShowerDraw = (g: CanvasRenderingContext2D, size: number, color: string, flip: number) => void
 
-const heart: Draw = (g, s, color) => {
+const heart: ShowerDraw = (g, s, color) => {
   g.fillStyle = color
   g.beginPath()
   g.moveTo(0, s * 0.45)
@@ -13,7 +14,7 @@ const heart: Draw = (g, s, color) => {
   g.fill()
 }
 
-const star: Draw = (g, s, color) => {
+const star: ShowerDraw = (g, s, color) => {
   g.fillStyle = color
   g.beginPath()
   for (let i = 0; i < 8; i++) {
@@ -23,12 +24,12 @@ const star: Draw = (g, s, color) => {
   g.fill()
 }
 
-const paper: Draw = (g, s, color, flip) => {
+const paper: ShowerDraw = (g, s, color, flip) => {
   g.fillStyle = color
   g.fillRect(-s * 0.4, -s * 0.24 * flip, s * 0.8, s * 0.48 * flip)
 }
 
-const petal: Draw = (g, s, color, flip) => {
+const petal: ShowerDraw = (g, s, color, flip) => {
   g.fillStyle = color
   g.beginPath()
   g.moveTo(0, s * 0.5)
@@ -39,7 +40,7 @@ const petal: Draw = (g, s, color, flip) => {
   g.fill()
 }
 
-const coin: Draw = (g, s, _color, flip) => {
+const coin: ShowerDraw = (g, s, _color, flip) => {
   g.fillStyle = FX.goldDeep
   g.beginPath()
   g.ellipse(s * 0.05, 0, s * 0.5 * flip, s * 0.5, 0, 0, Math.PI * 2)
@@ -56,7 +57,7 @@ const coin: Draw = (g, s, _color, flip) => {
 }
 
 const SUITS = ['♥', '♠', '♦', '♣'] as const
-const card: Draw = (g, s, color, flip) => {
+const card: ShowerDraw = (g, s, color, flip) => {
   const width = s * 0.72 * flip
   g.fillStyle = flip > 0.35 ? FX.white : FX.violetDeep
   g.fillRect(-width / 2, -s / 2, width, s)
@@ -78,7 +79,7 @@ const card: Draw = (g, s, color, flip) => {
   g.restore()
 }
 
-const kernel: Draw = (g, s, color) => {
+const kernel: ShowerDraw = (g, s, color) => {
   g.fillStyle = color
   for (let i = 0; i < 4; i++) {
     const angle = i * 1.7
@@ -88,7 +89,7 @@ const kernel: Draw = (g, s, color) => {
   disc(g, 0, s * 0.03, s * 0.11)
 }
 
-const seed: Draw = (g, s) => {
+const seed: ShowerDraw = (g, s) => {
   g.fillStyle = FX.ink
   g.beginPath()
   g.ellipse(0, 0, s * 0.26, s * 0.46, 0, 0, Math.PI * 2)
@@ -99,8 +100,8 @@ const seed: Draw = (g, s) => {
   g.fill()
 }
 
-interface ShowerLook {
-  draw: Draw
+export interface ShowerLook {
+  draw: ShowerDraw
   colors: readonly string[]
   count: number
   /** Share of the window's shorter side. */
@@ -112,9 +113,14 @@ interface ShowerLook {
   life: readonly [number, number]
   spin: number
   tumble: number
+  /** Stays the right way up: things that fly instead of falling. */
+  level?: boolean
+  /** Rises all along the window instead of leaving one point. */
+  rising?: boolean
 }
 
 const LOOKS = {
+  ...FESTIVE_LOOKS,
   confetti: {
     draw: paper,
     colors: PARTY_COLORS,
@@ -221,13 +227,13 @@ export function createShower(id: ShowerId, { x, y, unit, density }: BurstOrigin)
   const items = Array.from({ length: Math.max(6, Math.round(look.count * density)) }, () => {
     const [angle, speed] = [rand(0, Math.PI * 2), unit * rand(...look.speed)]
     return {
-      x,
-      y,
+      x: look.rising ? x + unit * rand(-0.9, 0.9) : x,
+      y: look.rising ? y + unit * rand(0.1, 0.8) : y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed - unit * look.gravity * 0.35,
       size: unit * rand(...look.size),
       color: pick(look.colors),
-      turn: rand(0, Math.PI * 2),
+      turn: look.level ? rand(-0.25, 0.25) : rand(0, Math.PI * 2),
       spin: rand(-look.spin, look.spin),
       flip: rand(0, Math.PI * 2),
       life: rand(...look.life),

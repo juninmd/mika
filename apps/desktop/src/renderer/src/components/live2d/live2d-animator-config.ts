@@ -130,6 +130,22 @@ export const EXPRESSION_ACTION_MAP: Record<string, string[]> = {
   butterfly: ['happy'],
   'plush-hug': ['shy', 'happy'],
   'grow-flower': ['happy', 'nod'],
+  'santa-gift': ['happy', 'nod'],
+  'christmas-tree': ['happy', 'nod'],
+  fireworks: ['happy', 'wink'],
+  countdown: ['happy', 'nod'],
+  'easter-egg': ['happy', 'wink'],
+  'egg-hunt': ['nod', 'happy'],
+  'love-letter': ['shy', 'happy'],
+  'chocolate-box': ['happy', 'wink'],
+  carnival: ['happy', 'wink'],
+  tambourine: ['happy', 'nod'],
+  'fishing-game': ['nod', 'happy'],
+  bonfire: ['happy', 'nod'],
+  pumpkin: ['wink', 'happy'],
+  ghost: ['surprised', 'happy'],
+  d20: ['nod', 'happy'],
+  potion: ['nod', 'happy'],
 }
 
 export function randomBetween(min: number, max: number): number {
