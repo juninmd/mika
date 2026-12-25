@@ -1557,6 +1557,13 @@ export const itIT: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': 'nessun segnale',
   'settings.vision.monitor.historyTitle': 'Cronologia',
   'settings.vision.monitor.empty': 'Nessun segnale dello schermo ricevuto ancora.',
+  'settings.vision.monitor.refresh': 'Aggiorna ora',
+  'settings.vision.monitor.refreshing': 'Guardo lo schermo…',
+  'settings.vision.monitor.refreshPrompt':
+    'Descrivi in massimo 3 frasi, in italiano, cosa c’è ora sullo schermo e cosa colpisce di più.',
+  'settings.vision.monitor.refreshUnavailable':
+    'Impossibile catturare lo schermo. Controlla se è aperta un’app dell’elenco da non catturare mai e se il sistema consente la cattura.',
+  'settings.vision.monitor.refreshError': 'L’analisi dello schermo non è riuscita. Riprova.',
   'settings.llm.field.googleModel.label': 'Modello Google',
   'settings.llm.field.openrouterModel.label': 'Modello OpenRouter',
   'settings.llm.field.ollamaModel.label': 'Modello',

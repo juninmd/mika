@@ -1506,6 +1506,13 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': '信号なし',
   'settings.vision.monitor.historyTitle': '履歴',
   'settings.vision.monitor.empty': 'まだ画面の信号を受信していません。',
+  'settings.vision.monitor.refresh': '今すぐ更新',
+  'settings.vision.monitor.refreshing': '画面を見ています…',
+  'settings.vision.monitor.refreshPrompt':
+    '今の画面に何が映っていて、何が一番目立つかを、日本語で3文以内で説明してください。',
+  'settings.vision.monitor.refreshUnavailable':
+    '画面をキャプチャできませんでした。キャプチャ禁止リストのアプリが開いていないか、システムが画面キャプチャを許可しているか確認してください。',
+  'settings.vision.monitor.refreshError': '画面の分析に失敗しました。もう一度お試しください。',
   'settings.llm.field.googleModel.label': 'Googleモデル',
   'settings.llm.field.openrouterModel.label': 'OpenRouterモデル',
   'settings.llm.field.ollamaModel.label': 'モデル',

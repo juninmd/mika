@@ -1499,6 +1499,13 @@ export const koKR: TranslationDict = {
   'settings.vision.monitor.signal.meme.none': '신호 없음',
   'settings.vision.monitor.historyTitle': '기록',
   'settings.vision.monitor.empty': '아직 받은 화면 신호가 없어요.',
+  'settings.vision.monitor.refresh': '지금 새로고침',
+  'settings.vision.monitor.refreshing': '화면을 보는 중…',
+  'settings.vision.monitor.refreshPrompt':
+    '지금 화면에 무엇이 있고 무엇이 가장 눈에 띄는지 한국어로 3문장 이내로 설명해 주세요.',
+  'settings.vision.monitor.refreshUnavailable':
+    '화면을 캡처하지 못했어요. 캡처 금지 목록의 앱이 열려 있는지, 시스템이 화면 캡처를 허용하는지 확인해 주세요.',
+  'settings.vision.monitor.refreshError': '화면 분석에 실패했어요. 다시 시도해 주세요.',
   'settings.llm.field.googleModel.label': 'Google 모델',
   'settings.llm.field.openrouterModel.label': 'OpenRouter 모델',
   'settings.llm.field.ollamaModel.label': '모델',
