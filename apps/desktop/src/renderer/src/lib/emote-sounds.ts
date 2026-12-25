@@ -1,10 +1,10 @@
 import type { VrmBodyAction } from '@mika/sdk/contracts'
 import { clamp01 } from '@mika/sdk/utils/clamp'
-import type { ScreenBurstId } from './screen-burst'
+import type { ScreenHitId } from './screen-burst'
 
 /** Sounds of the emotes themselves. What lands on the screen brings its own, named after the burst. */
 export type EmoteSoundId = 'whoosh' | 'clink' | 'level-up' | 'rain' | 'fizz' | 'bubbles' | 'flip' | 'shimmer'
-export type SoundId = EmoteSoundId | ScreenBurstId
+export type SoundId = EmoteSoundId | ScreenHitId
 
 interface SoundCue {
   /** Progress of the emote (0..1). */

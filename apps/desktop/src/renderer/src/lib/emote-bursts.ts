@@ -34,13 +34,28 @@ export const EMOTE_BURSTS: Partial<Record<VrmBodyAction, readonly BurstCue[]>> =
   tada: [{ at: 0.32, id: 'confetti' }],
 }
 
-/** Hits and sounds for avatars without a body rig (Live2D, sprite) have no projectile to wait for: their gesture is a short bounce. */
+/** Scenery for the avatars that are a flat picture, in place of the 3D props. Starts with the emote's own sound. */
+export const FLAT_EMOTE_SCENES: Partial<Record<VrmBodyAction, readonly BurstCue[]>> = {
+  heart: [{ at: 0.2, id: 'hearts' }],
+  senbonzakura: [{ at: 0.2, id: 'petals' }],
+  'soap-bubbles': [{ at: 0.1, id: 'bubbles' }],
+  sparkler: [{ at: 0.12, id: 'fizz' }],
+  balloons: [{ at: 0.05, id: 'balloons' }],
+  toast: [{ at: 0.2, id: 'toast' }],
+  'crystal-ball': [{ at: 0.4, id: 'sparkle' }],
+  juggle: [{ at: 0, id: 'juggle' }],
+  'level-up': [{ at: 0.3, id: 'level-up' }],
+  sing: [{ at: 0, id: 'notes' }],
+  umbrella: [{ at: 0.05, id: 'rain' }],
+}
+
+/** Hits, scenery and sounds for avatars without a body rig (Live2D, sprite) have no projectile to wait for: their gesture is a short bounce. */
 const FLAT_EMOTE_SECONDS = 1.6
 
 export function scheduleEmoteBursts(name: string, seconds = FLAT_EMOTE_SECONDS): () => void {
   const action = name as VrmBodyAction
   const timers = [
-    ...(EMOTE_BURSTS[action] ?? []).map(({ at, id }) =>
+    ...[...(EMOTE_BURSTS[action] ?? []), ...(FLAT_EMOTE_SCENES[action] ?? [])].map(({ at, id }) =>
       setTimeout(() => publishScreenBurst({ id, ...randomLanding() }), at * seconds * 1000),
     ),
     ...(EMOTE_SOUNDS[action] ?? []).map(({ at, id }) => setTimeout(() => publishEmoteSound(id), at * seconds * 1000)),
