@@ -121,8 +121,13 @@ async fn listen() -> Result<u16, String> {
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0)).await.map_err(|e| format!("tools locais indisponíveis: {e}"))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     tauri::async_runtime::spawn(async move {
+        let mut shutdown_rx = crate::shutdown::subscribe();
         loop {
-            match listener.accept().await {
+            let accepted = tokio::select! {
+                _ = crate::shutdown::until_triggered(&mut shutdown_rx) => break,
+                accepted = listener.accept() => accepted,
+            };
+            match accepted {
                 Ok((socket, _)) => {
                     tauri::async_runtime::spawn(async move {
                         let _ = hyper::server::conn::http1::Builder::new().serve_connection(TokioIo::new(socket), service_fn(route)).await;
