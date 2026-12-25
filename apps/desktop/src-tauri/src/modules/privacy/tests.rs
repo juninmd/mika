@@ -214,7 +214,7 @@ fn every_reqwest_client_construction_site_is_an_allowlisted_funnel_that_calls_as
         ),
         (
             "modules/llm.rs",
-            "cliente único de chat/visão/embeddings/catálogo (connect 10 s, 120 s entre chunks) — \
+            "cliente único de chat/visão/embeddings/catálogo (connect 10 s; entre chunks, 120 s na nuvem e 600 s no servidor do usuário) — \
              provedor configurado pelo usuário; cada chamador passa pelo próprio `assert_network_allowed`",
         ),
         (

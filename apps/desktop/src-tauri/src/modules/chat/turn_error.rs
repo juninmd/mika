@@ -6,6 +6,7 @@
 //! A classificação lê o texto CRU só para decidir a chave; nada dele é mostrado sem redação.
 
 use crate::modules::brain::turn::TurnError;
+use crate::modules::llm::is_self_hosted;
 use crate::modules::llm::provider_health::{extract_http_status, is_data_policy_mismatch};
 use crate::modules::settings::t;
 use crate::modules::system::log_redact::redact;
@@ -50,7 +51,9 @@ pub(crate) fn with_advice(reason: &str, provider: &str, locale: &str) -> String 
 /// The provider refused the credential (as opposed to being down).
 pub(super) fn is_invalid_key(reason: &str) -> bool {
     let lower = reason.to_lowercase();
-    matches!(http_status(reason), Some(401 | 403)) || KEY_MARKERS.iter().any(|marker| lower.contains(marker))
+    // A firewall refusing the socket also says "permission denied", but as an error of the system.
+    let from_provider = !lower.contains("os error");
+    matches!(http_status(reason), Some(401 | 403)) || from_provider && KEY_MARKERS.iter().any(|marker| lower.contains(marker))
 }
 
 /// Chat and vision errors carry the status in rig's format; the embedding fetchers write `failed (404)`.
@@ -75,6 +78,10 @@ fn classify(reason: &str, provider: &str) -> Option<&'static str> {
         return Some("chat.error.invalidKey");
     }
     let lower = reason.to_lowercase();
+    // It accepted the request and went silent: the server is up, the model is slow. "Start Ollama" misled.
+    if is_self_hosted(provider) && lower.contains("timed out") && !lower.contains("connect") {
+        return Some("chat.error.modelTooSlow");
+    }
     if NETWORK_MARKERS.iter().any(|marker| lower.contains(marker)) {
         return Some(if provider == "ollama" { "chat.error.ollamaMissing" } else { "chat.error.network" });
     }
@@ -114,6 +121,43 @@ mod tests {
         let reason = "HttpError: error sending request for url (http://localhost:11434/api/chat): Connection refused";
         assert_eq!(user_message(&provider(reason), "ollama", "en-US"), t("chat.error.ollamaMissing", "en-US"));
         assert_eq!(user_message(&provider(reason), "openrouter", "en-US"), t("chat.error.network", "en-US"));
+    }
+
+    #[test]
+    fn a_connection_refused_by_the_system_is_not_a_wrong_key() {
+        let reason = "HttpError: error sending request: tcp connect error: Permission denied (os error 13)";
+        assert_eq!(user_message(&provider(reason), "openrouter", "en-US"), t("chat.error.network", "en-US"));
+    }
+
+    /// What the user reads when a real server takes the request and stays silent past the read timeout.
+    async fn failure_of(base_url: &str) -> String {
+        use crate::modules::brain::turn::provider_error_text;
+        use rig_core::completion::CompletionRequest;
+        let client = crate::modules::llm::client_with_read_timeout(std::time::Duration::from_millis(200));
+        let model = rig_core::providers::ollama::OllamaConfig::new()
+            .with_base_url(base_url)
+            .connect(rig_reqwest::ReqwestClient::from(client))
+            .native_completion("m")
+            .erase();
+        match model.stream(CompletionRequest::new("oi")) {
+            Ok(stream) => provider_error_text(&stream.finish().await.err().expect("the server never answers")),
+            Err(error) => provider_error_text(&error),
+        }
+    }
+
+    // A long prompt on a CPU takes minutes before the first byte: the user was told to start an Ollama
+    // that was running.
+    #[tokio::test]
+    async fn a_server_that_accepts_and_goes_silent_is_a_slow_model_and_a_closed_port_is_a_missing_ollama() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let silent = failure_of(&format!("http://{}", listener.local_addr().unwrap())).await;
+        assert_eq!(user_message(&provider(&silent), "ollama", "pt-BR"), t("chat.error.modelTooSlow", "pt-BR"), "{silent}");
+        assert_eq!(user_message(&provider(&silent), "google", "pt-BR"), t("chat.error.network", "pt-BR"), "{silent}");
+
+        let closed = listener.local_addr().unwrap();
+        drop(listener);
+        let refused = failure_of(&format!("http://{closed}")).await;
+        assert_eq!(user_message(&provider(&refused), "ollama", "pt-BR"), t("chat.error.ollamaMissing", "pt-BR"), "{refused}");
     }
 
     #[test]

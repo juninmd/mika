@@ -3934,6 +3934,8 @@ export const ptBR: TranslationDict = {
   'chat.crisis.region.ru': 'Rússia: emergência 112 (gratuito).',
   'chat.crisis.elsewhere': 'Em outro lugar? findahelpline.com lista linhas gratuitas por país.',
   'chat.crisis.dismiss': 'Dispensar',
+  'chat.error.modelTooSlow':
+    'O modelo demorou demais para começar a responder. Tente um modelo menor em Configurações > LLM.',
   'chat.error.network':
     'Não consegui falar com o modelo de linguagem. Verifique sua conexão com a internet e tente de novo.',
   'chat.error.invalidKey': 'O modelo de linguagem recusou a chave de API. Confira em Configurações > LLM.',

@@ -4018,6 +4018,8 @@ export const frFR: TranslationDict = {
   'chat.crisis.region.ru': 'Russie : urgences 112 (gratuit).',
   'chat.crisis.elsewhere': 'Ailleurs ? findahelpline.com liste des lignes gratuites par pays.',
   'chat.crisis.dismiss': 'Fermer',
+  'chat.error.modelTooSlow':
+    'Le modèle a mis trop de temps à commencer à répondre. Essaie un modèle plus petit dans Paramètres > LLM.',
   'chat.error.network': 'Impossible de joindre le modèle de langage. Vérifie ta connexion internet et réessaie.',
   'chat.error.invalidKey': 'Le modèle de langage a refusé la clé d’API. Vérifie-la dans Paramètres > LLM.',
   'chat.error.ollamaMissing':

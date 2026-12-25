@@ -3865,6 +3865,8 @@ export const jaJP: TranslationDict = {
   'chat.crisis.region.ru': 'ロシア：緊急通報 112（無料）。',
   'chat.crisis.elsewhere': '他の国なら、findahelpline.com で国別の無料窓口を探せます。',
   'chat.crisis.dismiss': '閉じる',
+  'chat.error.modelTooSlow':
+    'モデルが応答を始めるまでに時間がかかりすぎました。設定 > LLM で、より小さいモデルを試してください。',
   'chat.error.network': '言語モデルに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
   'chat.error.invalidKey': '言語モデルが API キーを拒否しました。設定 > LLM で確認してください。',
   'chat.error.ollamaMissing':
