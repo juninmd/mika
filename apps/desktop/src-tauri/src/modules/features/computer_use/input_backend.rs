@@ -60,6 +60,12 @@ fn open() -> Result<Enigo, String> {
     Enigo::new(&Settings::default()).map_err(|error| format!("could not open input backend: {error}"))
 }
 
+/// Where the pointer is, through the same backend that moves it.
+pub(super) fn pointer_location() -> Result<(i32, i32), String> {
+    use enigo::Mouse;
+    open()?.location().map_err(|error| error.to_string())
+}
+
 impl InputBackend for EnigoBackend {
     fn move_to(&self, x: i32, y: i32) -> Result<(), String> {
         use enigo::Mouse;
