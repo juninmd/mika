@@ -13,7 +13,7 @@ export const save = (page: Page, path: string, value: unknown) =>
   page.evaluate(([p, v]) => (window as unknown as Bridge).electronAPI.runtime.saveSetting(p as string, v), [path, value])
 
 /** Opens Configurações from the dock, after `prepare` has written the settings the test needs. */
-export async function openSettings(app: App, prepare?: (page: Page) => Promise<void>) {
+export async function openSettings(app: App, prepare?: (page: Page) => Promise<unknown>) {
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
   await prepare?.(page)
