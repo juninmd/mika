@@ -2,6 +2,7 @@ import { BentoGrid, GlassSection, PageHero, StatusPill } from '@mika/sdk-ui/sett
 import { Radar, ScanEye } from 'lucide-react'
 import { OpenRouterModelPanel } from '../../../settings/llm/openrouter-model-panel'
 import { DecisionProviderCard } from '../../../settings/vision/decision-provider-card'
+import { TextOnlyModelNotice } from '../../../settings/vision/text-only-model-notice'
 import { VisionDecisionCard } from '../../../settings/vision/vision-decision-card'
 import { useI18n } from '../../hooks/useI18n'
 import { configBool, configNum, configStr } from './settings-utils'
@@ -55,6 +56,7 @@ export function DecisionPanel({
         icon={Radar}
         description={t('settings.decision.section.description')}
       >
+        {provider !== 'llamaServer' && <TextOnlyModelNotice t={t} provider={provider} model={activeModel} />}
         <BentoGrid>
           <VisionDecisionCard
             t={t}

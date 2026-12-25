@@ -1,5 +1,6 @@
 import { marked, type Token, type Tokens } from 'marked'
 import { Fragment, memo, type ReactNode } from 'react'
+import { CopyCodeBtn } from '../../src/components/CodeBlock'
 import { withPositionalKeys } from '../../src/lib/positional-keys'
 
 /**
@@ -41,9 +42,10 @@ const BLOCK: Record<string, Render> = {
   ),
   code: (token: Tokens.Code) => (
     <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface-sunken">
-      {token.lang && (
-        <p className="border-b border-border-subtle px-3 py-1 font-mono text-caption text-text-muted">{token.lang}</p>
-      )}
+      <div className="flex items-center justify-between gap-2 border-b border-border-subtle py-1 pl-3 pr-1.5">
+        <span className="truncate font-mono text-caption text-text-muted">{token.lang}</span>
+        <CopyCodeBtn code={token.text} />
+      </div>
       <pre className="overflow-x-auto p-3 font-mono text-caption leading-relaxed">{token.text}</pre>
     </div>
   ),

@@ -1,3 +1,5 @@
+import { foldText } from './fold-text'
+
 // Wake word as a transcript gate: while enabled, speech that does not address Mika is dropped before it
 // becomes a turn. The match runs on text the local STT already produced, so no extra detector is added.
 export type WakeDecision = { action: 'drop' } | { action: 'wake' } | { action: 'send'; text: string }
@@ -7,14 +9,12 @@ const TOKEN = /[\p{L}\p{N}]+/gu
 const LEADING_PUNCTUATION = /^[\s,.!?:;、。！？-]+/
 const SPACELESS_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u
 
-const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
 type Token = { text: string; folded: string; start: number; end: number }
 
 function tokens(text: string): Token[] {
   return [...text.matchAll(TOKEN)].map((m) => {
     const start = m.index ?? 0
-    return { text: m[0], folded: fold(m[0]), start, end: start + m[0].length }
+    return { text: m[0], folded: foldText(m[0]), start, end: start + m[0].length }
   })
 }
 
@@ -38,7 +38,7 @@ function matchInsideToken(token: Token, wanted: string): NameMatch | null {
   let end = token.start
   for (const char of token.text) {
     if (folded.length >= index + wanted.length) break
-    folded += fold(char)
+    folded += foldText(char)
     end += char.length
   }
   return { opensSentence: index === 0, end }

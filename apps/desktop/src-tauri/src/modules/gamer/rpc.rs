@@ -37,8 +37,6 @@ use super::game_session_tool::session_json;
 use super::iso_time::now_ms;
 use super::session_stats::{playtime_by_game, streak, with_current};
 use super::session_types::GameSession;
-use super::game_moment_commentary::LiveCommentGenerator;
-use super::truco_taunts::generate_truco_taunts;
 use super::play_minigame_tool::{build_payload_data, next_requested, KNOWN_GAME_IDS};
 use super::session_memory::SessionMemory;
 use super::steam_art::read_game_art;
@@ -46,7 +44,7 @@ use super::steam_library::is_valid_steam_app_id;
 use super::steam_local_stats::resolve_steam_root;
 use super::steam_top_games::get_steam_top_games;
 
-const PLUGIN_ID: &str = "mika.gamer-companion";
+pub(super) const PLUGIN_ID: &str = "mika.gamer-companion";
 
 /// Espelha `boundedLimit` (`gamer-companion-rpc.ts`): não-número/infinito cai no `fallback`,
 /// truncado (não arredondado) e prensado em `[1, maximum]`.
@@ -186,22 +184,6 @@ impl RpcHandler for MiniGamePayload {
     }
 }
 
-/// Zoeira de uma partida de truco, gerada pelo LLM. `taunts: null` quando o modelo falha — a mesa
-/// segue jogável e diz que as provocações estão indisponíveis.
-struct TrucoTauntsHandler {
-    config: Arc<ConfigStore>,
-}
-
-#[async_trait]
-impl RpcHandler for TrucoTauntsHandler {
-    async fn call(&self, args: Value) -> Result<Value, String> {
-        let variant = args.get("variant").and_then(Value::as_str).unwrap_or("paulista");
-        let generator = LiveCommentGenerator::new(Arc::clone(&self.config));
-        let taunts = generate_truco_taunts(&self.config, &generator, variant).await;
-        Ok(json!({ "taunts": taunts }))
-    }
-}
-
 struct MiniGameRequested;
 
 #[async_trait]
@@ -211,7 +193,7 @@ impl RpcHandler for MiniGameRequested {
     }
 }
 
-/// Rótulo falado de cada minijogo — os 4 viram `GAME_MOMENT` para a Mika comentar o resultado.
+/// Rótulo falado de cada minijogo — todos viram `GAME_MOMENT` para a Mika comentar o resultado.
 fn mini_game_display_name(game: &str) -> Option<&'static str> {
     match game {
         "jokenpo" => Some("Pedra, Papel ou Tesoura"),
@@ -220,6 +202,25 @@ fn mini_game_display_name(game: &str) -> Option<&'static str> {
         "truco" => Some("Truco"),
         _ => None,
     }
+}
+
+/// O que aconteceu além de quem venceu, para o comentário falar DESTA partida. Só números e chaves
+/// conhecidas entram: o texto vai para o prompt.
+fn match_facts(args: &Value) -> String {
+    let mut facts = String::new();
+    let points = |who: &str| args.pointer(&format!("/score/{who}")).and_then(Value::as_u64);
+    if let (Some(user), Some(mika)) = (points("user"), points("mika")) {
+        facts.push_str(&format!(" Placar: você {user} x {mika} Mika."));
+    }
+    match args.get("ending").and_then(Value::as_str) {
+        Some("mikaFolds") => facts.push_str(" A Mika correu do seu pedido de truco."),
+        Some("userFolds") => facts.push_str(" Você correu do pedido de truco da Mika."),
+        _ => {}
+    }
+    if args.get("matchOver").and_then(Value::as_bool) == Some(true) {
+        facts.push_str(" Fim da partida.");
+    }
+    facts
 }
 
 struct MiniGameResult;
@@ -246,13 +247,15 @@ impl RpcHandler for MiniGameResult {
         } else {
             format!("Mika venceu uma rodada de {label} contra você.")
         };
+        let description = format!("{description}{}", match_facts(&args));
+        let already_spoken = args.get("spoken").and_then(Value::as_bool).unwrap_or(false);
         let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
         crate::events::bus().publish(
             crate::events::EventKey::GameMoment,
             // `source: "minigame"` (ver o cabeçalho de `vision::watcher::publish_game_moment`):
             // nunca passa pelo aterramento de visão de `game_moment_commentary` — é a própria Mika
             // jogando contra o usuário, sempre real.
-            json!({ "game": label, "type": moment_type, "description": description, "at": at, "source": "minigame" }),
+            json!({ "game": label, "type": moment_type, "description": description, "at": at, "source": "minigame", "spoken": already_spoken }),
         );
         Ok(Value::Null)
     }
@@ -270,7 +273,7 @@ pub(super) fn register(memory: Arc<SessionMemory>, config: Arc<ConfigStore>) {
     registry.register(PLUGIN_ID, "steam:root", Arc::new(SteamRoot { config: Arc::clone(&config) }));
     registry.register(PLUGIN_ID, "steam:top-games", Arc::new(SteamTopGamesHandler { config: Arc::clone(&config) }));
     registry.register(PLUGIN_ID, "steam:game-art", Arc::new(SteamGameArtHandler { config: Arc::clone(&config) }));
-    registry.register(PLUGIN_ID, "mini-game:truco-taunts", Arc::new(TrucoTauntsHandler { config }));
+    super::minigame_rpc::register(config);
     registry.register(PLUGIN_ID, "mini-game:payload", Arc::new(MiniGamePayload));
     registry.register(PLUGIN_ID, "mini-game:requested", Arc::new(MiniGameRequested));
     registry.register(PLUGIN_ID, "mini-game:result", Arc::new(MiniGameResult));
