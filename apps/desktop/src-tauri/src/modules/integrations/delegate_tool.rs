@@ -24,12 +24,19 @@ pub const NAME: &str = "delegate_code";
 pub const LIST_NAME: &str = "list_code_agents";
 const MAX_TASK_CHARS: usize = 4000;
 const MAX_RECENT_REPOS: usize = 10;
+const MIN_TIMEOUT_SECS: u64 = 30;
+const MAX_TIMEOUT_SECS: u64 = 1800;
 const TOOL_GRACE: Duration = Duration::from_secs(5);
+const OPEN_PR_CHECKLIST: &str = "\n\nPull request workflow:\n\
+1. Create a new git branch from the repository's default branch.\n\
+2. Implement the smallest correct fix and run relevant checks/tests.\n\
+3. Stage only intended files (never secrets or .env), commit with a clear message, push, and open a pull request summarizing the changes and test results.";
 
 const DESCRIPTION: &str = "Hand a coding task to the user's coding agent (configured in Settings > Integrations) and get its final report. \
 Use for real code work in a folder on the user's PC: fix a bug, write tests, explain a repo, create a branch and open a PR. \
 If you don't know which agent id or repository folder to use, call list_code_agents first and confirm with the user when ambiguous. \
-When asked to open a PR, instruct the agent clearly to branch, run checks, commit, push, and open the PR. \
+Set openPr=true when the user asks for a PR so the agent follows the full branch -> test -> commit -> push -> PR workflow. \
+Optional timeoutSeconds (30-1800) raises the deadline for builds/tests/PRs. \
 Optional agent/model/mode/preset select the harness/model; the result reports what was actually used. \
 The user approves every call and every permission request the harness asks for.";
 
@@ -45,7 +52,9 @@ fn schema() -> Value {
             "agent": { "type": "string", "description": "Agent id; omit for the default/first configured agent." },
             "model": { "type": "string", "description": "Optional model id to use (or a configured preset's model)." },
             "mode": { "type": "string", "description": "Optional session mode id to use." },
-            "preset": { "type": "string", "description": "Optional configured preset id for CLI/env model selection." }
+            "preset": { "type": "string", "description": "Optional configured preset id for CLI/env model selection." },
+            "openPr": { "type": "boolean", "description": "When true, append the branch/test/commit/push/PR checklist to the task." },
+            "timeoutSeconds": { "type": "number", "minimum": 30, "maximum": 1800, "description": "Optional per-call timeout override in seconds (30-1800)." }
         },
         "required": ["task", "cwd"]
     })
@@ -72,12 +81,15 @@ fn arg_string(args: &Value, key: &str) -> Option<String> {
 
 /// Resolve argumentos, cwd canônico e seleção de agente/preset/modelo/modo contra as configurações.
 pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<DelegatePlan, String> {
-    let task = args["task"]
+    let mut task = args["task"]
         .as_str()
         .map(str::trim)
         .filter(|t| !t.is_empty() && t.chars().count() <= MAX_TASK_CHARS)
         .ok_or("task must have 1 to 4000 characters")?
         .to_string();
+    if args.get("openPr").and_then(Value::as_bool) == Some(true) {
+        task.push_str(OPEN_PR_CHECKLIST);
+    }
     let raw_cwd = args["cwd"].as_str().unwrap_or_default();
     let cwd = acp::validate_cwd(raw_cwd)?;
     let call = acp::CallSelection {
@@ -87,6 +99,11 @@ pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<De
         preset: arg_string(args, "preset"),
     };
     let resolved = acp::resolve_selection_inner(settings, Some(&cwd), &call, &acp::ContextSelection::default())?;
+    let timeout = args
+        .get("timeoutSeconds")
+        .and_then(Value::as_u64)
+        .map(|secs| Duration::from_secs(secs.clamp(MIN_TIMEOUT_SECS, MAX_TIMEOUT_SECS)))
+        .unwrap_or(resolved.timeout);
     Ok(DelegatePlan {
         task,
         cwd,
@@ -94,7 +111,7 @@ pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<De
         preset: resolved.preset,
         model: resolved.model,
         mode: resolved.mode,
-        timeout: resolved.timeout,
+        timeout,
     })
 }
 
@@ -189,6 +206,7 @@ fn agents_overview(settings: &Settings, mut sessions: Vec<acp::metadata::AcpSess
                 "defaultModel": agent.default_model,
                 "defaultMode": agent.default_mode,
                 "defaultPreset": agent.default_preset,
+                "defaultTimeoutSeconds": agent.timeout_seconds,
                 "presets": presets,
             })
         })
@@ -308,6 +326,19 @@ mod tests {
         assert_eq!(call.model.as_deref(), Some("opus"));
         assert_eq!(call.mode.as_deref(), Some("plan"));
         assert_eq!(call.timeout, Duration::from_secs(180));
+    }
+
+    #[test]
+    fn open_pr_appends_workflow_checklist_and_timeout_override_clamps() {
+        let tmp = std::env::temp_dir();
+        let planned = plan(&json!({ "task": "fix bug", "cwd": tmp, "openPr": true, "timeoutSeconds": 600 }), &agents()).unwrap();
+        assert!(planned.task.starts_with("fix bug"));
+        assert!(planned.task.contains("open a pull request"));
+        assert_eq!(planned.timeout, Duration::from_secs(600));
+        let low = plan(&json!({ "task": "x", "cwd": tmp, "timeoutSeconds": 5 }), &agents()).unwrap();
+        let high = plan(&json!({ "task": "x", "cwd": tmp, "timeoutSeconds": 99999 }), &agents()).unwrap();
+        assert_eq!(low.timeout, Duration::from_secs(MIN_TIMEOUT_SECS));
+        assert_eq!(high.timeout, Duration::from_secs(MAX_TIMEOUT_SECS));
     }
 
     #[test]

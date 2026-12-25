@@ -63,6 +63,7 @@ fn antigravity_and_grok_build_are_detected_with_their_acp_commands() {
     assert!(configure(&mut settings, &installed(&["agy", "grok"])));
     let lines: Vec<String> = settings.acp_agents.iter().map(command_line).collect();
     assert_eq!(lines, ["agy acp", "grok agent stdio"]);
+    assert_eq!(settings.acp_agents[1].env_allowlist.as_deref(), Some(["GROK_HOME".to_string()].as_slice()));
     // Also repair a legacy single-flag grok entry without losing user defaults.
     let mut legacy = agent("grok", "grok", &["--acp"]);
     legacy.timeout_seconds = Some(420);
