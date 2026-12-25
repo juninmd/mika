@@ -170,6 +170,18 @@ mod tests {
         assert_eq!(all.len(), 1);
     }
 
+    /// O número é o que distingue os dois: some da comparação e o segundo jogo nunca era guardado.
+    #[test]
+    fn two_facts_that_differ_only_by_a_number_or_a_letter_are_both_kept() {
+        for (first, second) in [("tem Dark Souls 2", "tem Dark Souls 3"), ("programa em C", "programa em R")] {
+            let mem = store_kv();
+            add_fact(&mem, input(first), 1).unwrap();
+            add_fact(&mem, input(second), 2).unwrap();
+            let all: Vec<LearnedFact> = store::get_recent_by_subject(&mem, SOCIAL_TABLE_FACTS, USER_SUBJECT, 10).unwrap();
+            assert_eq!(all.iter().filter(|f| f.active != Some(false)).count(), 2, "{first} / {second}: {all:?}");
+        }
+    }
+
     #[test]
     fn add_fact_redacts_a_secret_before_it_ever_touches_the_store() {
         let mem = store_kv();

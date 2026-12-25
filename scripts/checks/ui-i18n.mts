@@ -68,7 +68,7 @@ const TEXT_PROP = new RegExp(`\\b(?:${TEXT_PROPS})=["']([A-ZÀ-Ú][^"'{}]{3,})["
 // `aria-label={`Abrir ${nome}`}` — o texto fixo mora no template, e o `${}` não o esconde.
 const TEMPLATE_PROP = new RegExp(`\\b(?:${TEXT_PROPS})=\\{\`([A-ZÀ-Ú][^\`$]{3,})`, 'g')
 const OBJECT_PROP =
-  /\b(?:label|title|placeholder|description|hint|subtitle|subLabel|detail|tooltip):\s*['"`]([A-ZÀ-Ú][^'"`$]{3,})['"`]/g
+  /\b(?:label|title|placeholder|description|hint|subtitle|subLabel|detail|tooltip|subject):\s*['"`]([A-ZÀ-Ú][^'"`$]{3,})['"`]/g
 // `cond ? 'Salvo' : 'Salvar'` — os dois braços do ternário, com maiúscula e uma palavra de 3+ letras.
 const TERNARY_THEN = /\?\s*['"`]([A-ZÀ-Ú][a-zà-ú][^'"`$\n]{2,})['"`]/g
 const TERNARY_ELSE = /\?\s*['"`][^'"`\n]*['"`]\s*:\s*['"`]([A-ZÀ-Ú][a-zà-ú][^'"`$\n]{2,})['"`]/g

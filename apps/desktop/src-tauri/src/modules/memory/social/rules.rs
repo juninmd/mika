@@ -72,6 +72,7 @@ pub fn is_valid_person_name(name: &str) -> bool {
     !matches!(
         clean.as_str(),
         "eu" | "voce" | "mika" | "ele" | "ela" | "eles" | "elas" | "meu" | "minha" | "the" | "a" | "o"
+            | "esse" | "essa" | "este" | "esta" | "isso" | "isto" | "aquele" | "aquela" | "aquilo" | "quem" | "qual" | "hoje" | "ontem" | "amanha"
     )
 }
 
@@ -95,6 +96,21 @@ fn rel_to_type() -> &'static HashMap<&'static str, PersonType> {
             ("colega", PersonType::Other),
         ])
     })
+}
+
+/// Relações que [`rel_to_type`] não classifica, mas que continuam sendo relação com ALGUÉM.
+const OTHER_RELATIONS: &[&str] = &[
+    "primo", "prima", "tio", "tia", "avo", "sogro", "sogra", "cunhado", "cunhada", "genro", "nora", "sobrinho", "sobrinha", "neto", "neta",
+    "marido", "mulher", "noivo", "noiva", "padrasto", "madrasta", "enteado", "enteada", "padrinho", "madrinha", "afilhado", "afilhada",
+    "companheiro", "companheira", "parceiro", "parceira", "vizinho", "vizinha", "professor", "professora", "aluno", "aluna", "gerente",
+    "socio", "socia", "medico", "medica", "psicologo", "psicologa", "ex", "cachorro", "cachorra", "gato", "gata",
+];
+
+/// "Hoje é meu aniversário" e "meu time é Flamengo" têm a mesma forma de "Dani é minha esposa": é o
+/// rótulo que diz se do outro lado há uma pessoa (ou o bicho da casa).
+pub fn is_relation_label(label: &str) -> bool {
+    let clean = normalize_text(label);
+    rel_to_type().contains_key(clean.as_str()) || OTHER_RELATIONS.contains(&clean.as_str())
 }
 
 /// = `inferPersonType`.

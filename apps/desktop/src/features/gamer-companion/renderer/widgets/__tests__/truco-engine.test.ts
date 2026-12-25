@@ -440,3 +440,33 @@ describe('mão de onze, mão de ferro and match end', () => {
     expect(restarted.phase).toBe('playing')
   })
 })
+
+describe('Mika answering truco in the last trick', () => {
+  /** One trick each, and Mika already played her last card: the hand is empty, the table is not. */
+  const lastCardOnTable = (mikaCard: TrucoCard) =>
+    callTruco(
+      baseState({
+        userHand: [card('2', 'copas')],
+        mikaHand: [],
+        bazas: [resolvedTrick('mika'), resolvedTrick('user'), { mikaCard }],
+      }),
+      'user',
+    )
+
+  it('stands by a strong card instead of always running with an empty hand', () => {
+    expect(mikaRespondToCall(lastCardOnTable(card('Q', 'paus'))).lastCall?.outcome).toBe('accepted')
+  })
+
+  it('still runs when that card is weak', () => {
+    expect(mikaRespondToCall(lastCardOnTable(card('5', 'copas'))).lastCall?.outcome).toBe('folded')
+  })
+
+  it('does not throw away a hand she is winning', () => {
+    const ahead = baseState({
+      userHand: [card('2', 'copas'), card('4', 'ouros')],
+      mikaHand: [card('A', 'espadas'), card('5', 'paus')],
+      bazas: [resolvedTrick('mika')],
+    })
+    expect(mikaRespondToCall(callTruco(ahead, 'user')).lastCall?.outcome).toBe('accepted')
+  })
+})

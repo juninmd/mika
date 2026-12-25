@@ -217,7 +217,10 @@ impl InterruptionDetector {
         if now_ms.saturating_sub(self.last_vad_activity_at_ms) < self.config.silence_ms {
             return InterruptionSignal::None;
         }
-        self.speaking = false;
+        // Um "hm" curto seguido de silêncio não acaba com a fala DELA: com o áudio ainda tocando o
+        // detector segue armado. `set_playback` só rearma na borda, então desarmar aqui deixava o
+        // usuário sem conseguir interromper até o fim da resposta.
+        self.speaking = self.playback;
         self.user_voiced_this_turn = false;
         InterruptionSignal::SilenceEndpoint { at_ms: now_ms }
     }
@@ -284,6 +287,21 @@ mod tests {
         for t in [10, 20, 30] {
             assert_eq!(d.feed_vad_sample(None, Some(0.9), t), InterruptionSignal::None);
         }
+    }
+
+    /// Um "hm" e uma pausa com ela ainda falando desarmavam o detector até o fim da resposta:
+    /// `set_playback` só rearma na borda, então a segunda tentativa de interromper era ignorada.
+    #[test]
+    fn a_short_sound_and_a_pause_do_not_disarm_barge_in_during_playback() {
+        let mut d = detector();
+        d.set_playback(true, 0);
+        d.feed_vad_sample(None, Some(0.9), 1_000);
+        d.feed_vad_sample(None, Some(0.0), 1_030);
+        assert_eq!(d.check_silence_endpoint(3_000), InterruptionSignal::SilenceEndpoint { at_ms: 3_000 });
+
+        d.feed_vad_sample(None, Some(0.9), 4_000);
+        d.feed_vad_sample(None, Some(0.9), 4_010);
+        assert!(matches!(d.feed_vad_sample(None, Some(0.9), 4_020), InterruptionSignal::BargeIn { .. }));
     }
 
     #[test]

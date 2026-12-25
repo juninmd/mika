@@ -10,7 +10,7 @@ type Params = {
   setInput: (v: string) => void
   showInput: boolean
   closeOverlays: () => void
-  stopTTS: () => void
+  stopSpeaking: () => Promise<void>
   sendMessage: (text: string) => Promise<void>
   setPinned: (v: boolean) => void
   setMicEnabled: (updater: boolean | ((prev: boolean) => boolean)) => void
@@ -27,7 +27,7 @@ export function useShellUiActions({
   setInput,
   showInput,
   closeOverlays,
-  stopTTS,
+  stopSpeaking,
   sendMessage,
   setPinned,
   setMicEnabled,
@@ -46,9 +46,9 @@ export function useShellUiActions({
     const msg = input.trim()
     setInput('')
     closeOverlays()
-    stopTTS()
+    await stopSpeaking()
     await sendMessage(msg)
-  }, [input, setInput, closeOverlays, stopTTS, sendMessage])
+  }, [input, setInput, closeOverlays, stopSpeaking, sendMessage])
 
   const handleTogglePin = useCallback(async () => {
     const next = await eAPI.shell.window?.toggleAlwaysOnTop()

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { rendererLog } from '../../src/lib/renderer-logger'
 import { getElectronApi } from '../../src/lib/shell-api'
 import { useUIStore } from '../../src/store/useUIStore'
+import { replacedFacts } from './fact-history'
 import { downloadSocialGraph } from './memory-export'
 import type { EpisodicMemory } from './memory-panel-cards'
 import type { SnapshotData } from './memory-panel-sections'
@@ -170,6 +171,7 @@ export function useMemoryConsole() {
   const relationships = (graph?.relationships ?? []).filter((r) => r.direction === 'user_to_person')
   // Superseded facts stay on disk for undo-on-delete but are no longer what she remembers.
   const facts = (graph?.facts ?? []).filter((f) => f.active !== false)
+  const replaced = replacedFacts(graph?.facts ?? [])
   const hasData = episodic.length > 0 || people.length > 0 || relationships.length > 0 || facts.length > 0
 
   return {
@@ -204,6 +206,7 @@ export function useMemoryConsole() {
     people,
     relationships,
     facts,
+    replaced,
     hasData,
   }
 }
