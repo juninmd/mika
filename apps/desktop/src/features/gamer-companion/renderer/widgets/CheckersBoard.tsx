@@ -15,6 +15,7 @@ import {
   startCheckers,
 } from './checkers-engine'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
+import type { MiniGameLevel } from './mini-game-level'
 import type { MiniGameScore } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
@@ -145,7 +146,7 @@ function useCheckersTalk(rpc: GameRpc, state: CheckersState, t: Translate) {
   return { status, line }
 }
 
-export const CheckersBoard = memo(function CheckersBoard({ rpc }: { rpc: GameRpc }) {
+export const CheckersBoard = memo(function CheckersBoard({ rpc, level }: { rpc: GameRpc; level: MiniGameLevel }) {
   const { t } = useI18n()
   const [state, setState] = useState(startCheckers)
   const [picked, setPicked] = useState<number[]>([])
@@ -157,13 +158,13 @@ export const CheckersBoard = memo(function CheckersBoard({ rpc }: { rpc: GameRpc
   useEffect(() => {
     if (state.turn !== 'mika' || state.winner) return
     const timer = setTimeout(() => {
-      const move = chooseMikaMove(state.board)
+      const move = chooseMikaMove(state.board, Math.random, level)
       if (!move) return
       playTool(state.board[move.path[0]]?.king ? 'king' : 'checker')
       setState(applyMove(state, move))
     }, MIKA_THINKING_MS)
     return () => clearTimeout(timer)
-  }, [state, playTool])
+  }, [state, level, playTool])
 
   const handlePick = (square: number) => {
     const path = [...picked, square]

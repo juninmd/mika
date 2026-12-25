@@ -1269,6 +1269,8 @@ export const esES: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (Local)',
   'settings.vision.field.provider.option.openaiCompatible': 'Compatible con OpenAI',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'Agente ACP',
+  'settings.vision.provider.acp.desc': 'El mismo agente del chat, si su modelo puede ver.',
   'settings.vision.provider.default.desc': 'Usa el mismo proveedor del chat y cambia junto con él.',
   'settings.vision.provider.openrouter.desc': 'Catálogo de modelos con visión de varios laboratorios.',
   'settings.vision.provider.google.desc': 'Gemini lee la pantalla directamente en la API de Google.',
@@ -1597,6 +1599,21 @@ export const esES: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Modelo',
   'settings.llm.field.unslothModel.label': 'Modelo',
   'settings.llm.field.unslothModel.helperText': 'El modelo cargado en Unsloth (lo lista GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Agente',
+  'settings.llm.field.acpAgentId.helperText':
+    'Quién responde por Mika. El inicio de sesión y la suscripción son los del propio agente.',
+  'settings.llm.field.acpModel.label': 'Modelo',
+  'settings.llm.field.acpModel.helperText': 'La lista viene del agente, con lo que sabe hacer cada modelo.',
+  'settings.acpProvider.chooseAgent': 'Elige un agente',
+  'settings.acpProvider.empty':
+    'No se encontró ningún agente ACP en este PC. Instala OpenCode u otro agente y busca de nuevo.',
+  'settings.acpProvider.rescan': 'Buscar agentes',
+  'settings.acpProvider.searching': 'Buscando agentes…',
+  'settings.acpProvider.loginHint':
+    'Inicia sesión desde la terminal del propio agente antes de usarlo (en OpenCode: opencode auth login).',
+  'settings.acpProvider.historyHint': 'El agente guarda en su historial local lo que hables con Mika.',
+  'settings.acpProvider.defaultModelHint': 'Vacío usa el modelo predeterminado del agente.',
+  'settings.provider.badge.agentAccount': 'Suscripción del agente',
   'settings.llm.panel.systemPromptOverridePlaceholder':
     'Instrucciones opcionales añadidas al prompt predeterminado de Mika',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, banco, bbva',
@@ -3450,6 +3467,10 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'Conectando a la sesión...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     'Ningún juego detectado — cuando abras un juego, seguiré la sesión aquí.',
+  'settings.gamerCompanion.widget.miniGames.level': 'Dificultad',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'Fácil',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'Normal',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'Difícil',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Elige un juego arriba para jugar con Mika. Ella comenta las jugadas mientras juegan.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Damas',
@@ -3982,6 +4003,8 @@ export const esES: TranslationDict = {
   'chat.error.network':
     'No pude conectar con el modelo de lenguaje. Revisa tu conexión a internet e inténtalo de nuevo.',
   'chat.error.invalidKey': 'El modelo de lenguaje rechazó la clave de API. Revísala en Ajustes > LLM.',
+  'chat.error.agentLogin':
+    'El agente no pudo usar su cuenta. Inicia sesión de nuevo desde la terminal del agente e inténtalo otra vez.',
   'chat.error.ollamaMissing':
     'Ollama no está en ejecución o no es accesible. Inicia Ollama (o elige otro proveedor en Ajustes > LLM) e inténtalo de nuevo.',
   'chat.error.generic': 'El modelo de lenguaje no pudo responder.',

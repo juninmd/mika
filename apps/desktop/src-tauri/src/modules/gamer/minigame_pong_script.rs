@@ -21,6 +21,7 @@ pub const PONG_SCRIPT: &str = r##"
     const ball = { x: W / 2, y: H / 2, r: 8, speed: 5, dx: 5, dy: 0, color: colors.text };
 
     const WIN_SCORE = __WIN_SCORE__;
+    const MIKA_SPEED = { easy: 3, normal: 4.5, hard: 6.5 };
     let gameActive = false;
     let serveUntil = 0;
     let shake = 0;
@@ -105,8 +106,9 @@ pub const PONG_SCRIPT: &str = r##"
     function moveMika() {
       // Follows the ball with a dead zone, so she can be beaten.
       const mikaCenter = mika.y + mika.h / 2;
-      if (mikaCenter < ball.y - 15 && mika.y < H - mika.h) mika.y += 4.5;
-      else if (mikaCenter > ball.y + 15 && mika.y > 0) mika.y -= 4.5;
+      const speed = MIKA_SPEED[level];
+      if (mikaCenter < ball.y - 15 && mika.y < H - mika.h) mika.y += speed;
+      else if (mikaCenter > ball.y + 15 && mika.y > 0) mika.y -= speed;
     }
 
     function bounceOffPaddle() {

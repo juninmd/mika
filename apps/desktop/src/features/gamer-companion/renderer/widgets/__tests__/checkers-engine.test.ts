@@ -7,10 +7,13 @@ import {
   chooseMikaMove,
   countPieces,
   legalMoves,
+  type Move,
+  otherSide,
   type Piece,
   type Side,
   startCheckers,
 } from '../checkers-engine'
+import type { MiniGameLevel } from '../mini-game-level'
 
 /** `u`/`U` = the user's man/king, `m`/`M` = Mika's; the user moves up. */
 function boardOf(...rows: string[]): Board {
@@ -86,7 +89,30 @@ describe('checkers rules', () => {
   })
 })
 
+/** The same position from the other chair, so Mika's own code can play the user. */
+const mirror = (board: Board): Board =>
+  [...board].reverse().map((piece) => piece && { ...piece, side: otherSide(piece.side) })
+
+function playMatch(mika: MiniGameLevel, user: MiniGameLevel): CheckersState {
+  let match = startCheckers()
+  const first = () => 0
+  while (!match.winner) {
+    if (match.turn === 'mika') {
+      match = applyMove(match, chooseMikaMove(match.board, first, mika) as Move)
+      continue
+    }
+    const { path, captured } = chooseMikaMove(mirror(match.board), first, user) as Move
+    match = applyMove(match, { path: path.map((at) => 63 - at), captured: captured.map((at) => 63 - at) })
+  }
+  return match
+}
+
 describe('Mika at checkers', () => {
+  it('loses to a normal player on easy and beats an easy one on normal', () => {
+    expect(playMatch('easy', 'normal').winner).toBe('user')
+    expect(playMatch('normal', 'easy').winner).toBe('mika')
+  })
+
   it('does not walk into a capture when she has a safe move', () => {
     const board = boardOf(E, '.m......', E, '.....m..', E, '....u...', E, E)
     const move = chooseMikaMove(board, () => 0)

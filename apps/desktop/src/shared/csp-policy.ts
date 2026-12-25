@@ -7,7 +7,7 @@ const LIVE2D_SCHEME_SOURCES = 'http://mika-live2d.localhost mika-live2d:'
 // Minijogos (`src-tauri/src/modules/gamer/minigame_*.rs`) rodam em `<iframe srcdoc>`, que herda esta
 // CSP: o script inline de cada um só executa pelo hash. `minigame_csp_tests.rs` recalcula e cobra.
 export const MINIGAME_SCRIPT_HASHES =
-  "'sha256-/5ezHIg4NW+f8b52Pd2TG++EMkvrAIejE4yvmVHylBA=' 'sha256-rQCOIG/nybSJrHfcVkODloAd+YIv8P3OevHBzkknRvA=' 'sha256-dK6cWd6V/KfbnTmq3dolMrHNxHkpnO+GN1ny+8QTP2c='"
+  "'sha256-/5ezHIg4NW+f8b52Pd2TG++EMkvrAIejE4yvmVHylBA=' 'sha256-c40ULG4k7FpIu42lLSNqFUEUR2eOZjLsnrohorwwv9Y=' 'sha256-MlNnwwxPKAoSCTCAGsdqSiAtszjKEoZvgkQKVwU3S8w='"
 
 export const PROD_CSP_DIRECTIVES = [
   "default-src 'self'",

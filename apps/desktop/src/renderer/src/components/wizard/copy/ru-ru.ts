@@ -65,6 +65,7 @@ export const ruRU: WizardCopy = {
       ollama: 'Локальные модели через Ollama для приватной или офлайн-работы.',
       openaiCompatible: 'Собственная конечная точка, совместимая с OpenAI, например LiteLLM.',
       unsloth: 'Локальные GGUF-модели, которые Unsloth предоставляет через OpenAI-совместимый API.',
+      acp: 'Агент для кода на этом ПК, например OpenCode, отвечает через свой аккаунт.',
     },
     ollama: {
       offlineTitle: 'Ollama не запущена',

@@ -1242,6 +1242,8 @@ export const enUS: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (Local)',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI Compatible',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'ACP agent',
+  'settings.vision.provider.acp.desc': 'The same agent as the chat, when its model can see.',
   'settings.vision.provider.default.desc': 'Uses the chat provider and follows it when it changes.',
   'settings.vision.provider.openrouter.desc': 'Catalog of vision models from many labs.',
   'settings.vision.provider.google.desc': 'Gemini reads the screen through Google’s API.',
@@ -1565,6 +1567,19 @@ export const enUS: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Model',
   'settings.llm.field.unslothModel.label': 'Model',
   'settings.llm.field.unslothModel.helperText': 'The model loaded in Unsloth (listed by GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Agent',
+  'settings.llm.field.acpAgentId.helperText': "Who answers for Mika. The login and subscription are the agent's own.",
+  'settings.llm.field.acpModel.label': 'Model',
+  'settings.llm.field.acpModel.helperText': 'The list comes from the agent, with what each model can do.',
+  'settings.acpProvider.chooseAgent': 'Choose an agent',
+  'settings.acpProvider.empty': 'No ACP agent found on this PC. Install OpenCode or another agent and search again.',
+  'settings.acpProvider.rescan': 'Search for agents',
+  'settings.acpProvider.searching': 'Searching for agents…',
+  'settings.acpProvider.loginHint':
+    "Sign in from the agent's own terminal before using it (in OpenCode: opencode auth login).",
+  'settings.acpProvider.historyHint': 'The agent keeps your conversations with Mika in its own local history.',
+  'settings.acpProvider.defaultModelHint': "Empty uses the agent's default model.",
+  'settings.provider.badge.agentAccount': 'Agent subscription',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Optional instructions added to Mika’s default prompt',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, bank, chase',
   'settings.privacy.tab.label': 'Privacy',
@@ -3395,6 +3410,10 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'Connecting to session...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     "No game detected — once you open a game, I'll track the session here!",
+  'settings.gamerCompanion.widget.miniGames.level': 'Difficulty',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'Easy',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'Normal',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'Hard',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     "Pick a game above to play with Mika. She'll comment on the moves while you play.",
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Checkers',
@@ -3924,6 +3943,8 @@ export const enUS: TranslationDict = {
   'chat.error.modelTooSlow': 'The model took too long to start answering. Try a smaller model in Settings > LLM.',
   'chat.error.network': 'Could not reach the language model. Check your internet connection and try again.',
   'chat.error.invalidKey': 'The language model rejected the API key. Check it in Settings > LLM.',
+  'chat.error.agentLogin':
+    "The agent couldn't use its account. Sign in again from the agent's terminal and try once more.",
   'chat.error.ollamaMissing':
     'Ollama is not running or not reachable. Start Ollama (or pick another provider in Settings > LLM) and try again.',
   'chat.error.generic': 'The language model failed to answer.',

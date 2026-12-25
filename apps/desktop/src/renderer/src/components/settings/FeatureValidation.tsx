@@ -12,6 +12,7 @@ const LLM_MODEL_PATH: Record<string, string> = {
   openrouter: 'llm.openrouterModel',
   openaiCompatible: 'llm.openaiCompatibleModel',
   unsloth: 'llm.unslothModel',
+  acp: 'llm.acpModel',
   ollama: 'llm.ollamaModel',
 }
 

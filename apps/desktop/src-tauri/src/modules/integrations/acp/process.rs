@@ -20,8 +20,9 @@ use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
 
 /// Limite de processos ACP vivos ao mesmo tempo no processo inteiro (sessões persistentes +
 /// tarefas avulsas + probes). Mais que isso no mesmo workspace costuma ser abuso de recurso, não
-/// caso de uso; o limite evita enxurrada de harnesses.
-pub const MAX_CONCURRENT_PROCESSES: usize = 4;
+/// caso de uso; o limite evita enxurrada de harnesses. Uma vaga é do agente que serve de provedor da
+/// conversa (`features/acp_provider`), que fica vivo entre os turnos.
+pub const MAX_CONCURRENT_PROCESSES: usize = 5;
 
 const INHERITED_ENV: &[&str] = &[
     "PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR", "SYSTEMROOT", "WINDIR",
@@ -225,6 +226,7 @@ pub async fn spawn_process(
 
 /// Última linha não vazia do stderr, para explicar uma queda no handshake.
 pub(crate) type LastStderr = Arc<Mutex<String>>;
+pub(crate) type StderrObserver = Arc<dyn Fn(&str) + Send + Sync>;
 const MAX_REASON_CHARS: usize = 300;
 
 const MAX_STDERR_LINE_CHARS: usize = 2000;
@@ -249,9 +251,17 @@ where
 
 /// Drena o stderr do agente em segundo plano até o EOF, logando truncado. Retorna handle para o
 /// cliente abortar no drop.
-pub(crate) fn spawn_stderr_logger(agent_id: String, stderr: ChildStderr, last: LastStderr) -> tokio::task::JoinHandle<()> {
+pub(crate) fn spawn_stderr_logger(
+    agent_id: String,
+    stderr: ChildStderr,
+    last: LastStderr,
+    observer: Option<StderrObserver>,
+) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         let result = read_stderr_lines(stderr, |line| {
+            if let Some(observer) = &observer {
+                observer(line);
+            }
             if !line.trim().is_empty() {
                 *last.lock().unwrap_or_else(|e| e.into_inner()) = line.trim().chars().take(MAX_REASON_CHARS).collect();
             }

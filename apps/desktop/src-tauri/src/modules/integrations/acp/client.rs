@@ -16,7 +16,7 @@ use tokio::sync::{oneshot, Mutex as AsyncMutex};
 use tokio::task::JoinHandle;
 
 use super::permissions::{PermissionContext, PermissionHandler};
-use super::process::{spawn_process, spawn_stderr_logger, validate_cwd_path, LastStderr, SpawnedProcess};
+use super::process::{spawn_process, spawn_stderr_logger, validate_cwd_path, LastStderr, SpawnedProcess, StderrObserver};
 use super::protocol::{classify, Inbound};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
 
@@ -149,10 +149,23 @@ impl AcpClient {
         permission: Arc<dyn PermissionHandler>,
         permission_context: PermissionContext,
     ) -> Result<Self, String> {
+        Self::spawn_observed(agent, preset, cwd, on_notification, permission, permission_context, None).await
+    }
+
+    /// `spawn` entregando também cada linha do stderr: há agente que só conta ali que o provedor dele recusou.
+    pub async fn spawn_observed(
+        agent: &AcpAgent,
+        preset: Option<&AcpPreset>,
+        cwd: &Path,
+        on_notification: NotificationHandler,
+        permission: Arc<dyn PermissionHandler>,
+        permission_context: PermissionContext,
+        on_stderr: Option<StderrObserver>,
+    ) -> Result<Self, String> {
         let cwd = validate_cwd_path(cwd)?;
         let (process, stdin, stdout, stderr) = spawn_process(agent, preset, &cwd).await?;
         let last_stderr = LastStderr::default();
-        let stderr_task = stderr.map(|stream| spawn_stderr_logger(agent.id.clone(), stream, last_stderr.clone()));
+        let stderr_task = stderr.map(|stream| spawn_stderr_logger(agent.id.clone(), stream, last_stderr.clone(), on_stderr));
         let inner = Arc::new(Inner {
             stdin: AsyncMutex::new(stdin),
             pending: Mutex::new(HashMap::new()),

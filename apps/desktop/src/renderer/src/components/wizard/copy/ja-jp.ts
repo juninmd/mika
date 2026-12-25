@@ -62,6 +62,7 @@ export const jaJP: WizardCopy = {
       ollama: 'Ollama によるローカルモデル。プライベートまたはオフライン利用向け。',
       openaiCompatible: 'LiteLLMなどのOpenAI互換エンドポイント。',
       unsloth: 'UnslothがOpenAI互換APIで提供するローカルのGGUFモデル。',
+      acp: 'OpenCodeなど、このPCのコーディングエージェントが自身のアカウントで応答します。',
     },
     ollama: {
       offlineTitle: 'Ollama が起動していません',
