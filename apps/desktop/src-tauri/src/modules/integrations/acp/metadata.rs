@@ -43,14 +43,8 @@ pub struct AcpSessionMetadata {
     pub config_options: Vec<ConfigOption>,
     pub history_summary: AcpHistorySummary,
     pub resumable: bool,
-}
-
-impl AcpSessionMetadata {
-    /// Quanto a sessão durou até a última atualização; rodando, até agora.
-    pub fn elapsed_seconds(&self) -> u64 {
-        let end = if self.status == "running" { super::emit::now_ms() } else { self.updated_at };
-        end.saturating_sub(self.created_at) / 1000
-    }
+    /// Tarefa do `delegate_code` em curso: o agente sai quando ela termina.
+    pub background: bool,
 }
 
 pub fn load_sessions(dir: &Path) -> Vec<AcpSessionMetadata> {

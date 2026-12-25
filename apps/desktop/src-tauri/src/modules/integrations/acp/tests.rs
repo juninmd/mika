@@ -525,6 +525,25 @@ async fn a_finished_background_task_hands_over_the_report_and_keeps_it() {
 /// A tarefa delegada pela conversa vira uma sessão como as outras: a tela mostra o pedido e o que o
 /// agente fez, e depois de terminar dá para retomar de onde ele parou.
 #[tokio::test]
+async fn a_task_that_outlives_several_others_still_reports_its_end() {
+    let (slow_dir, quick_dir) = (TestDir::new("background-slow"), TestDir::new("background-quick"));
+    let (slow_cwd, quick_cwd) = (std::fs::canonicalize(&slow_dir.path).unwrap(), std::fs::canonicalize(&quick_dir.path).unwrap());
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let (ended, slow_end) = tokio::sync::oneshot::channel();
+    let slow = spawn_task(&state, task_plan(&mock_agent(&slow_dir, "hangcancel"), &slow_cwd, "longa"), nobody_waits(), move |_, _, session| async move { ended.send(session.id).unwrap() }).unwrap();
+    for _ in 0..4 {
+        let (ended, quick_end) = tokio::sync::oneshot::channel();
+        spawn_task(&state, task_plan(&mock_agent(&quick_dir, "plain"), &quick_cwd, "curta"), nobody_waits(), move |_, _, _| async move { ended.send(()).unwrap() }).unwrap();
+        tokio::time::timeout(Duration::from_secs(10), quick_end).await.expect("terminou").unwrap();
+    }
+
+    state.cancel_session(&slow).await.unwrap();
+    let reported = tokio::time::timeout(Duration::from_secs(20), slow_end).await.expect("avisou o fim");
+    assert_eq!(reported.expect("o fim da tarefa longa não pode se perder"), slow);
+    assert!(state.background().list().iter().any(|task| task.meta.id == slow));
+}
+
+#[tokio::test]
 async fn a_delegated_task_keeps_its_conversation_and_can_be_resumed() {
     let dir = TestDir::new("background-resume");
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
@@ -563,7 +582,7 @@ async fn a_follow_up_continues_the_same_conversation_and_reports_only_the_new_an
     let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new()))));
     let (id, _) = run_and_keep(&state, &dir.path, task_plan(&agent, &cwd, "arrume o teste")).await;
 
-    let previous = state.finished_task(&dir.path, &id).unwrap();
+    let previous = crate::modules::integrations::acp::metadata::AcpSessionMetadata { created_at: 1, ..state.finished_task(&dir.path, &id).unwrap() };
     let follow_up = TaskPlan { continues: Some(previous), ..task_plan(&agent, &cwd, "agora o lint") };
     let (same_id, report) = run_and_keep(&state, &dir.path, follow_up).await;
 
@@ -571,6 +590,7 @@ async fn a_follow_up_continues_the_same_conversation_and_reports_only_the_new_an
     let texts: Vec<String> = state.session_history(&id).events.iter().filter_map(|event| event["text"].as_str()).filter(|text| !text.starts_with("trace:")).map(str::to_string).collect();
     assert_eq!(texts, ["arrume o teste", "feito", "agora o lint", "feito"]);
     assert_eq!(state.background().list().len(), 1, "é a mesma tarefa, não outra");
+    assert!(state.background().list()[0].elapsed_seconds() < 60, "o tempo é o desta rodada, não o da conversa");
 }
 
 #[tokio::test]
@@ -586,8 +606,12 @@ async fn a_follow_up_is_refused_while_the_conversation_is_busy_or_cannot_be_reop
 
     let agent = mock_agent(&dir, "models");
     let (id, _) = run_and_keep(&state, &dir.path, task_plan(&agent, &cwd, "b")).await;
+    let previous = state.finished_task(&dir.path, &id).unwrap();
     state.resume_session(&dir.path, &settings_with(agent), ResumeSessionRequest { session_id: id.clone(), ..Default::default() }).await.unwrap();
     assert!(state.finished_task(&dir.path, &id).unwrap_err().contains("open in the coding agents screen"));
+    let raced = TaskPlan { continues: Some(previous), ..task_plan(&mock_agent(&dir, "models"), &cwd, "c") };
+    assert!(spawn_task(&state, raced, nobody_waits(), |_, _, _| async {}).unwrap_err().contains("open in the coding agents screen"), "a tela abriu entre a checagem e o início");
+    assert!(state.background().running().is_empty(), "a recusa não prende a pasta");
     state.shutdown_all().await;
 }
 

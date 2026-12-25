@@ -308,10 +308,10 @@ describe('Coding Agents (ACP) screen', () => {
   })
 
   it('stops and then resumes a task delegated by Mika', async () => {
-    const task = { ...session, id: 'delegate-1', status: 'running' }
+    const task = { ...session, id: 'delegate-1', status: 'running', background: true }
     runtime.listAcpSessions.mockResolvedValue({ sessions: [task] })
     runtime.cancelAcpSession.mockResolvedValue(undefined)
-    runtime.resumeAcpSession.mockResolvedValue({ ...task, status: 'ready' })
+    runtime.resumeAcpSession.mockResolvedValue({ ...task, status: 'ready', background: false })
     render(<AcpPanel />)
     fireEvent.click(
       within(await screen.findByTestId('acp-session-delegate-1')).getAllByRole('button')[0] as HTMLElement,
@@ -329,6 +329,14 @@ describe('Coding Agents (ACP) screen', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Resume' }))
     await waitFor(() => expect(runtime.resumeAcpSession).toHaveBeenCalledWith({ sessionId: 'delegate-1' }))
     expect(await screen.findByLabelText('Prompt')).toBeTruthy()
+
+    // Resumed, it is an ordinary session: a request made while the agent works waits in the queue.
+    act(() => {
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'status', status: 'running', sessionId: 'delegate-1', timestamp: 3 })
+    })
+    expect(await screen.findByText(/A new request joins the queue/)).toBeTruthy()
   })
 
   it('offers no resume for a delegated task the agent never opened', async () => {
