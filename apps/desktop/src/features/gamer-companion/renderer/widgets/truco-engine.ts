@@ -289,6 +289,11 @@ export function playUserCard(state: TrucoGameState, cardId: string, hidden = fal
   return playCard(state, 'user', card, hidden)
 }
 
+export function playMikaCard(state: TrucoGameState, card: TrucoCard, hidden = false): TrucoGameState {
+  if (!isActivePlay(state) || state.turn !== 'mika') return state
+  return playCard(state, 'mika', card, hidden)
+}
+
 function cardStrength(card: TrucoCard): number {
   if (card.power >= 14) return 4.5
   if (card.power >= 11) return 4
@@ -444,5 +449,5 @@ export function playMikaTurn(state: TrucoGameState, nerve = 1): TrucoGameState {
   if (!isActivePlay(state) || state.turn !== 'mika') return state
   if (shouldMikaCall(state, nerve)) return callTruco(state, 'mika')
   const choice = chooseMikaPlay(state)
-  return playCard(state, 'mika', choice.card, choice.hidden)
+  return playMikaCard(state, choice.card, choice.hidden)
 }

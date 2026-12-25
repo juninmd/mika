@@ -3389,6 +3389,10 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'Подключаюсь к сессии...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     'Игра не обнаружена — как только ты запустишь игру, я начну следить за сессией здесь!',
+  'settings.gamerCompanion.widget.miniGames.level': 'Сложность',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'Легко',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'Нормально',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'Сложно',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Выбери игру выше, чтобы сыграть с Mika. Она будет комментировать ходы, пока ты играешь.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Шашки',

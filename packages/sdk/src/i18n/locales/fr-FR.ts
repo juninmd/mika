@@ -3416,6 +3416,10 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'Connexion à la session...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     'Aucun jeu détecté — dès que vous ouvrez un jeu, je suis la session ici !',
+  'settings.gamerCompanion.widget.miniGames.level': 'Difficulté',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'Facile',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'Normal',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'Difficile',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     'Choisissez un jeu ci-dessus pour jouer avec Mika. Elle commente les coups pendant que vous jouez.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Dames',
