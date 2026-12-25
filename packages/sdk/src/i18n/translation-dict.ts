@@ -1430,6 +1430,8 @@ export type TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': string
   'settings.vision.monitor.signal.meme.label': string
   'settings.vision.monitor.signal.meme.none': string
+  'settings.vision.monitor.clear': string
+  'settings.vision.monitor.clearError': string
   'settings.vision.monitor.historyTitle': string
   'settings.vision.monitor.showAll': string
   'settings.vision.monitor.showLess': string
@@ -1496,6 +1498,7 @@ export type TranslationDict = {
   'settings.privacy.panel.clearDescription': string
   'settings.privacy.panel.clearConfirmLabel': string
   'settings.privacy.panel.clearCancelLabel': string
+  'settings.privacy.panel.clearWaiting': string
   'settings.privacy.panel.clearSuccess': string
   'settings.privacy.panel.clearError': string
   'settings.privacy.panel.memoryTitle': string
@@ -3627,7 +3630,6 @@ export type TranslationDict = {
   'shell.history.reportSaved': string
   'shell.history.reportError': string
   'shell.history.reportTooLong': string
-  'settings.privacy.panel.clearSkipped': string
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string
