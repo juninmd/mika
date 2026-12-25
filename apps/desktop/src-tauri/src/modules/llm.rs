@@ -22,6 +22,8 @@
 mod feature;
 mod feature_fields;
 pub(crate) mod model_profile;
+mod ollama_capabilities;
+mod openrouter_catalog;
 mod profile_route;
 pub(crate) mod provider_health;
 pub(crate) mod pull;
@@ -227,20 +229,6 @@ fn key_for_endpoint(explicit: Option<&str>, requested_base_url: Option<&str>, st
 
 /// Preço pode vir número ou string da API (ex. OpenRouter); sempre normalizado para string, igual
 /// ao `.toString()` do TS.
-fn price_str(pricing: &Value, key: &str) -> Option<String> {
-    match pricing.get(key) {
-        Some(Value::String(s)) => Some(s.clone()),
-        Some(Value::Number(n)) => Some(n.to_string()),
-        _ => None,
-    }
-}
-
-/// Free only when OpenRouter states a zero price; a missing or unparsable price is unknown, not free.
-fn is_free_price(prompt: Option<&str>, completion: Option<&str>) -> bool {
-    let zero = |price: Option<&str>| price.and_then(|p| p.parse::<f64>().ok()) == Some(0.0);
-    zero(prompt) && zero(completion)
-}
-
 fn sort_by_name(models: &mut [Value]) {
     models.sort_by(|a, b| {
         a["name"]
@@ -348,75 +336,7 @@ async fn fetch_openrouter_models(store: &ConfigStore, explicit_key: Option<&str>
         .await
         .map_err(|_| "OpenRouter: resposta inválida".to_string())?;
 
-    let mut models: Vec<Value> = body
-        .get("data")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|m| {
-            if kind != "embedding" {
-                return true;
-            }
-            m.get("architecture")
-                .and_then(|a| a.get("output_modalities"))
-                .and_then(Value::as_array)
-                .is_some_and(|mods| mods.iter().any(|x| x.as_str() == Some("embedding")))
-        })
-        .map(|m| {
-            let id = m.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
-            let name = m
-                .get("name")
-                .and_then(Value::as_str)
-                .filter(|s| !s.is_empty())
-                .map(str::to_string)
-                .unwrap_or_else(|| id.clone());
-            let input_modalities: Vec<Value> = m
-                .get("architecture")
-                .and_then(|a| a.get("input_modalities"))
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            let output_modalities: Vec<Value> = m
-                .get("architecture")
-                .and_then(|a| a.get("output_modalities"))
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            let pricing = m.get("pricing").cloned().unwrap_or(Value::Null);
-            let prompt_price = price_str(&pricing, "prompt");
-            let completion_price = price_str(&pricing, "completion");
-            let supports_tools = m
-                .get("supported_parameters")
-                .and_then(Value::as_array)
-                .is_some_and(|params| params.iter().any(|p| p.as_str().is_some_and(|s| s.contains("tool"))));
-            let supports_vision = input_modalities.iter().any(|v| v.as_str() == Some("image") || v.as_str() == Some("file"));
-            let is_free = is_free_price(prompt_price.as_deref(), completion_price.as_deref());
-
-            json!({
-                "id": id,
-                "name": name,
-                "provider": "openrouter",
-                "source": "remote",
-                "vendor": id.split('/').next().unwrap_or_default(),
-                "description": m.get("description"),
-                "contextWindow": m.get("context_length").or_else(|| m.get("top_provider").and_then(|t| t.get("context_length"))),
-                "promptPrice": prompt_price,
-                "completionPrice": completion_price,
-                "inputCacheReadPrice": price_str(&pricing, "input_cache_read"),
-                "supportsTools": supports_tools,
-                "supportsVision": supports_vision,
-                "isFree": is_free,
-                "knowledgeCutoff": m.get("knowledge_cutoff"),
-                "created": m.get("created"),
-                "ended": m.get("ended"),
-                "maxCompletionTokens": m.get("top_provider").and_then(|t| t.get("max_completion_tokens")),
-                "inputModalities": input_modalities,
-                "outputModalities": output_modalities,
-            })
-        })
-        .collect();
-
+    let mut models = openrouter_catalog::items(&body, kind);
     sort_by_name(&mut models);
     super::token_usage::remember_openrouter_prices(&models);
     Ok(models)
@@ -428,48 +348,6 @@ pub(crate) async fn refresh_openrouter_prices(store: &ConfigStore) {
     if let Err(error) = fetch_openrouter_models(store, None, "chat").await {
         log::debug!("preços do OpenRouter não atualizados: {error}");
     }
-}
-
-/// Família/nome de modelo que só gera vetor, para Ollama antigo que não devolve `capabilities` em
-/// `/api/show`. A lista de famílias vem dos modelos de embedding da biblioteca oficial do Ollama.
-pub(crate) fn looks_like_embedding(name: &str, family: &str) -> bool {
-    let name = name.to_ascii_lowercase();
-    let family = family.to_ascii_lowercase();
-    name.contains("embed")
-        || name.contains("minilm")
-        || name.starts_with("bge-")
-        || matches!(family.as_str(), "bert" | "nomic-bert" | "xlm-roberta" | "jina-bert" | "jina-bert-v2")
-}
-
-/// Ollama lista chat e embedding no mesmo `/api/tags`. `capabilities` (`/api/show`) decide quando
-/// existe; sem ela, a heurística de nome/família. Antes o seletor de embedding oferecia `llama3.2`
-/// (não gera vetor) e o de chat oferecia `nomic-embed-text` (não conversa).
-fn ollama_model_matches_kind(capabilities: &[&str], name: &str, family: &str, kind: &str) -> bool {
-    let is_embedding = if capabilities.is_empty() {
-        looks_like_embedding(name, family)
-    } else {
-        capabilities.contains(&"embedding") && !capabilities.contains(&"completion")
-    };
-    (kind == "embedding") == is_embedding
-}
-
-/// `/api/show` por modelo é uma requisição a mais por item a cada abertura da tela; o `digest` de
-/// `/api/tags` muda quando o modelo muda, então `url|nome|digest` é chave suficiente.
-static OLLAMA_SHOW_CACHE: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, Value>>> =
-    std::sync::LazyLock::new(Default::default);
-
-async fn cached_ollama_capabilities(url: &str, api_key: &str, name: &str, digest: &str) -> Value {
-    let key = format!("{url}|{name}|{digest}");
-    if let Some(hit) = OLLAMA_SHOW_CACHE.lock().ok().and_then(|c| c.get(&key).cloned()) {
-        return hit;
-    }
-    let fresh = fetch_ollama_capabilities(url, api_key, name).await;
-    if fresh.get("capabilities").and_then(Value::as_array).is_some_and(|c| !c.is_empty()) {
-        if let Ok(mut cache) = OLLAMA_SHOW_CACHE.lock() {
-            cache.insert(key, fresh.clone());
-        }
-    }
-    fresh
 }
 
 /// `/api/show` só é consultado depois de `/api/tags` — mesma ordem de `fetchOllamaModels`.
@@ -507,13 +385,13 @@ async fn fetch_ollama_models(store: &ConfigStore, explicit_key: Option<&str>, ex
         let family = m.get("details").and_then(|d| d.get("family")).and_then(Value::as_str).unwrap_or("");
         let digest = m.get("digest").and_then(Value::as_str).unwrap_or("");
 
-        let capabilities = cached_ollama_capabilities(&url, &api_key, name, digest).await;
+        let capabilities = ollama_capabilities::cached(&url, &api_key, name, digest).await;
         let caps: Vec<&str> = capabilities
             .get("capabilities")
             .and_then(Value::as_array)
             .map(|arr| arr.iter().filter_map(Value::as_str).collect())
             .unwrap_or_default();
-        if !ollama_model_matches_kind(&caps, name, family, kind) {
+        if !ollama_capabilities::matches_kind(&caps, kind) {
             continue;
         }
         let vendor = if family.is_empty() { "local" } else { family };
@@ -532,49 +410,6 @@ async fn fetch_ollama_models(store: &ConfigStore, explicit_key: Option<&str>, ex
 
     sort_by_name(&mut models);
     Ok(models)
-}
-
-/// As capabilities (`tools`, `vision`) e o `contextWindow` só existem em `/api/show`; `/api/tags`
-/// NUNCA os traz. Já foi defeito real aqui — o app concluía, olhando só `/api/tags`, que o modelo
-/// local não suportava ferramentas.
-async fn fetch_ollama_capabilities(url: &str, api_key: &str, model_name: &str) -> Value {
-    let mut request = http_client()
-        .post(format!("{url}/api/show"))
-        .json(&json!({ "model": model_name }))
-        .timeout(CATALOG_TIMEOUT);
-    if !api_key.is_empty() {
-        request = request.bearer_auth(api_key);
-    }
-
-    let Ok(response) = request.send().await else {
-        return json!({});
-    };
-    if !response.status().is_success() {
-        return json!({});
-    }
-    let Ok(body) = response.json::<Value>().await else {
-        return json!({});
-    };
-
-    let capabilities: Vec<&str> = body
-        .get("capabilities")
-        .and_then(Value::as_array)
-        .map(|arr| arr.iter().filter_map(Value::as_str).collect())
-        .unwrap_or_default();
-    // A janela de contexto vem sob uma chave cujo prefixo varia por arquitetura (`qwen3.context_length`,
-    // `llama.context_length`, ...) — mesma pegadinha de `contextLengthFrom` no TS.
-    let context_window = body
-        .get("model_info")
-        .and_then(Value::as_object)
-        .and_then(|info| info.iter().find(|(k, v)| k.ends_with(".context_length") && v.as_u64().is_some_and(|n| n > 0)))
-        .and_then(|(_, v)| v.as_u64());
-
-    json!({
-        "capabilities": capabilities,
-        "supportsTools": capabilities.contains(&"tools"),
-        "supportsVision": capabilities.contains(&"vision"),
-        "contextWindow": context_window,
-    })
 }
 
 async fn fetch_openai_compatible_models(store: &ConfigStore, shaped: &OpenAiShaped, explicit_key: Option<&str>, explicit_base_url: Option<&str>) -> Result<Vec<Value>, String> {
@@ -616,10 +451,15 @@ async fn fetch_openai_compatible_models(store: &ConfigStore, shaped: &OpenAiShap
         .filter_map(|m| {
             let id = m.get("id").and_then(Value::as_str)?.to_string();
             let vendor = m.get("owned_by").and_then(Value::as_str).unwrap_or(shaped.id).to_string();
-            Some(json!({
+            let mut item = json!({
                 "id": id.clone(), "name": id, "provider": shaped.id, "source": "remote",
                 "vendor": vendor, "created": m.get("created"),
-            }))
+            });
+            // Só o servidor que declara `architecture` (llama-server) informa visão; nos outros o campo falta = "não informado".
+            if let Some(vision) = model_profile::declared_image_input(&m) {
+                item["supportsVision"] = json!(vision);
+            }
+            Some(item)
         })
         .collect();
 
@@ -1043,29 +883,6 @@ mod tests {
         assert_eq!(normalize_provider(""), "ollama");
     }
 
-    /// Defeito real: o card de embedding do Ollama listava `llama3.2` (não gera vetor) e o seletor
-    /// de chat listava `nomic-embed-text` (não conversa) — `/api/tags` mistura os dois.
-    #[test]
-    fn ollama_catalog_splits_chat_and_embedding_models_by_capability() {
-        let chat_caps = ["completion", "tools"];
-        let embed_caps = ["embedding"];
-        assert!(ollama_model_matches_kind(&embed_caps, "nomic-embed-text", "nomic-bert", "embedding"));
-        assert!(!ollama_model_matches_kind(&chat_caps, "llama3.2", "llama", "embedding"));
-        assert!(ollama_model_matches_kind(&chat_caps, "llama3.2", "llama", "chat"));
-        assert!(!ollama_model_matches_kind(&embed_caps, "nomic-embed-text", "nomic-bert", "chat"));
-    }
-
-    /// Ollama antigo não devolve `capabilities`: nome/família decidem.
-    #[test]
-    fn ollama_catalog_without_capabilities_falls_back_to_name_and_family() {
-        for (name, family) in [("mxbai-embed-large", "bert"), ("all-minilm:l6-v2", "bert"), ("bge-m3", "xlm-roberta"), ("custom", "nomic-bert")] {
-            assert!(ollama_model_matches_kind(&[], name, family, "embedding"), "{name}");
-            assert!(!ollama_model_matches_kind(&[], name, family, "chat"), "{name}");
-        }
-        assert!(ollama_model_matches_kind(&[], "qwen3:8b", "qwen3", "chat"));
-        assert!(!ollama_model_matches_kind(&[], "qwen3:8b", "qwen3", "embedding"));
-    }
-
     #[test]
     fn same_endpoint_ignores_case_trailing_slash_and_v1_suffix() {
         assert!(same_endpoint("http://localhost:11434/", "http://LOCALHOST:11434"));
@@ -1144,22 +961,6 @@ mod tests {
 
         let other_host = key_for_endpoint(Some(MASKED_SECRET), Some("http://host-diferente:11434"), "http://localhost:11434", "sk-salva");
         assert_eq!(other_host, "");
-    }
-
-    #[test]
-    fn price_str_normalizes_number_and_string_pricing() {
-        assert_eq!(price_str(&json!({ "prompt": 0.15 }), "prompt"), Some("0.15".to_string()));
-        assert_eq!(price_str(&json!({ "prompt": "0.15" }), "prompt"), Some("0.15".to_string()));
-        assert_eq!(price_str(&json!({}), "prompt"), None);
-    }
-
-    #[test]
-    fn a_model_without_a_stated_price_is_not_marked_free() {
-        assert!(is_free_price(Some("0"), Some("0.0")));
-        assert!(!is_free_price(None, None));
-        assert!(!is_free_price(Some("0"), None));
-        assert!(!is_free_price(Some("n/a"), Some("0")));
-        assert!(!is_free_price(Some("0.15"), Some("0")));
     }
 
     #[test]

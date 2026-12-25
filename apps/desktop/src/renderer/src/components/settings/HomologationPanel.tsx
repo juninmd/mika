@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { getElectronApi } from '../../lib/shell-api'
 import { BentoGrid, GlassSection, PageHero, StatTile, StatusPill } from './ds'
+import { buildFeatureValidationPayload } from './feature-validation-scenarios'
 import { type BuildIdentity, HomologationBuildCard } from './HomologationBuildCard'
 import { HomologationDevDetails } from './HomologationDevDetails'
 import { FeatureRow, type FeatureTestResult } from './HomologationFeatureRow'
@@ -42,7 +43,7 @@ async function testOne(tab: FeatureSettingsDeclaration, failure: string): Promis
   const started = performance.now()
   const latencyMs = () => Math.round(performance.now() - started)
   try {
-    const res = await getElectronApi().runtime.testPlugin({ pluginId: tab.pluginId || tab.tabId })
+    const res = await getElectronApi().runtime.testPlugin(buildFeatureValidationPayload(tab))
     return { ok: res.ok, message: res.message, latencyMs: latencyMs() }
   } catch {
     return { ok: false, message: failure, latencyMs: latencyMs() }

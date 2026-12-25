@@ -4,8 +4,9 @@
  */
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
-import { solveTwoBoneInto } from './vrm-grip'
+import { type SpringState, springTo } from './damped-spring'
 import { easePose } from './vrm-keyframes'
+import { bendTwoBone } from './vrm-two-bone'
 
 /** The pose may move a planted foot this far (m) before she steps. */
 const STEP_AT = 0.035
@@ -15,7 +16,16 @@ const STEP_SEC = 0.36
 /** Above its resting height by this much, the foot is in the air on purpose: follow it. */
 const AIRBORNE = 0.035
 /** A leg pulled fully straight snaps at the knee: stop just short. */
-const MAX_REACH = 0.999
+const MAX_REACH = 0.9995
+/**
+ * From here on (share of the leg's length) the leg straightens ever more slowly. Near full stretch a
+ * millimetre at the foot moves the knee by centimetres, so a hard stop made it pop on every step.
+ */
+const SOFT_REACH = 0.992
+/** The most the pelvis sinks (m) so that a foot out of reach stays on the floor. */
+const MAX_SINK = 0.06
+/** Response of that sink (1/s): a foot leaving the floor frees the hips, and they must not spring up. */
+const SINK_OMEGA = 12
 
 interface Leg {
   upper: THREE.Object3D
@@ -38,19 +48,16 @@ interface Leg {
 
 const hip = new THREE.Vector3()
 const knee = new THREE.Vector3()
-const ankle = new THREE.Vector3()
-const newKnee = new THREE.Vector3()
-const newAnkle = new THREE.Vector3()
 const pole = new THREE.Vector3()
 const target = new THREE.Vector3()
 const a = new THREE.Vector3()
 const b = new THREE.Vector3()
 const q = new THREE.Quaternion()
-const parentQ = new THREE.Quaternion()
 const worldQ = new THREE.Quaternion()
 const base = new THREE.Matrix4()
 const baseQ = new THREE.Quaternion()
 const toRoot = new THREE.Matrix4()
+const back = new THREE.Vector3()
 const rootQ = new THREE.Quaternion()
 
 function findLeg(vrm: VRM, side: 'left' | 'right'): Leg | null {
@@ -79,22 +86,28 @@ function findLeg(vrm: VRM, side: 'left' | 'right'): Leg | null {
   }
 }
 
-/** Points `bone` from its current direction to a new one, in world space. */
-function aim(bone: THREE.Object3D, current: THREE.Vector3, next: THREE.Vector3): void {
-  q.setFromUnitVectors(current.normalize(), next.normalize())
-  bone.getWorldQuaternion(worldQ).premultiply(q)
-  setWorldQuaternion(bone, worldQ)
+/** Where the root stands without this frame's sway, drop and sit-back. */
+export interface RootRest {
+  x: number
+  y: number
+  z: number
+  turn: number
 }
 
-function setWorldQuaternion(bone: THREE.Object3D, world: THREE.Quaternion): void {
-  bone.parent?.getWorldQuaternion(parentQ)
-  bone.quaternion.copy(parentQ.invert().multiply(world))
-  bone.updateWorldMatrix(false, true)
+/** The length a leg takes when the pose asks for `span`: the same up to SOFT_REACH, then easing into MAX_REACH. */
+export function softReach(span: number, length: number): number {
+  const from = length * SOFT_REACH
+  if (span <= from) return span
+  const room = length * MAX_REACH - from
+  return from + room * (1 - Math.exp(-(span - from) / room))
 }
+
+const legLength = (leg: Leg) => leg.lower.position.length() + leg.foot.position.length()
 
 export class FootPlant {
   private legs: Leg[] = []
   private planted = false
+  private readonly sunk: SpringState = { value: 0, velocity: 0 }
 
   attach(vrm: VRM): void {
     this.legs = (['left', 'right'] as const).map((side) => findLeg(vrm, side)).filter((leg) => leg !== null)
@@ -102,23 +115,29 @@ export class FootPlant {
   }
 
   /**
-   * Call with the whole frame's pose written. `rest` is the root without this frame's sway, `lift` how
-   * far a jump carries the feet.
+   * Call with the whole frame's pose written. `lift` is how far a jump carries the feet. The root sinks
+   * a little when a planted foot would otherwise be pulled off the floor.
    */
-  apply(root: THREE.Object3D, rest: { x: number; y: number; turn: number }, lift: number, dt: number): void {
+  apply(root: THREE.Object3D, rest: RootRest, lift: number, dt: number): void {
     if (this.legs.length < 2) return
     const drop = root.position.y - rest.y - lift
     root.updateWorldMatrix(true, true)
     toRoot.copy(root.matrixWorld).invert()
     root.getWorldQuaternion(rootQ).invert()
+    // Sitting down moves the hips back over the chair: the feet stay where they were.
+    back.set(0, 0, root.position.z - rest.z).applyQuaternion(rootQ)
     for (const leg of this.legs) {
       leg.want.setFromMatrixPosition(leg.foot.matrixWorld).applyMatrix4(toRoot)
       // Knees folded under dropped hips keep the foot on the floor: only what is left over is airborne.
       leg.want.y = Math.max(leg.want.y + drop, Math.min(leg.want.y, leg.restY))
+      leg.want.x += back.x
+      leg.want.z += back.z
       leg.foot.getWorldQuaternion(leg.wantTurn).premultiply(rootQ)
     }
     this.walk(dt)
     this.baseMatrix(root, rest, lift)
+    root.position.y -= springTo(this.sunk, this.sink(), SINK_OMEGA, Number.isFinite(dt) ? Math.max(0, dt) : 0)
+    root.updateWorldMatrix(false, true)
     for (const leg of this.legs) this.solve(leg)
   }
 
@@ -167,9 +186,22 @@ export class FootPlant {
     if (progress >= 1 && leg.want.y - leg.restY <= AIRBORNE) this.land(leg)
   }
 
-  private baseMatrix(root: THREE.Object3D, rest: { x: number; y: number; turn: number }, lift: number): void {
+  /** How far the hips must come down for the leg that is stretched the most. */
+  private sink(): number {
+    let sink = 0
+    for (const leg of this.legs) {
+      hip.setFromMatrixPosition(leg.upper.matrixWorld).sub(target.copy(leg.at).applyMatrix4(base))
+      const span = hip.length()
+      const soft = softReach(span, legLength(leg))
+      const across = Math.hypot(hip.x, hip.z)
+      if (soft < span && soft > across) sink = Math.max(sink, hip.y - Math.sqrt(soft * soft - across * across))
+    }
+    return Math.min(sink, MAX_SINK)
+  }
+
+  private baseMatrix(root: THREE.Object3D, rest: RootRest, lift: number): void {
     baseQ.setFromAxisAngle(a.set(0, 1, 0), rest.turn)
-    base.compose(b.set(rest.x, rest.y + lift, root.position.z), baseQ, root.scale)
+    base.compose(b.set(rest.x, rest.y + lift, rest.z), baseQ, root.scale)
     if (!root.parent) return
     base.premultiply(root.parent.matrixWorld)
     baseQ.premultiply(root.parent.getWorldQuaternion(q))
@@ -179,9 +211,8 @@ export class FootPlant {
     target.copy(leg.at).applyMatrix4(base)
     hip.setFromMatrixPosition(leg.upper.matrixWorld)
     knee.setFromMatrixPosition(leg.lower.matrixWorld)
-    ankle.setFromMatrixPosition(leg.foot.matrixWorld)
-    const reach = (hip.distanceTo(knee) + knee.distanceTo(ankle)) * MAX_REACH
     const span = target.distanceTo(hip)
+    const reach = softReach(span, legLength(leg))
     if (span > reach)
       target
         .sub(hip)
@@ -189,11 +220,6 @@ export class FootPlant {
         .add(hip)
     // The knee bends where the pose had it, and forward when the leg was straight.
     pole.copy(knee).add(a.set(0, 0, 0.3 * leg.forward).applyQuaternion(baseQ))
-    solveTwoBoneInto(newKnee, newAnkle, hip, knee, ankle, target, pole)
-    aim(leg.upper, a.subVectors(knee, hip), b.subVectors(newKnee, hip))
-    knee.setFromMatrixPosition(leg.lower.matrixWorld)
-    ankle.setFromMatrixPosition(leg.foot.matrixWorld)
-    aim(leg.lower, a.subVectors(ankle, knee), b.subVectors(newAnkle, newKnee))
-    setWorldQuaternion(leg.foot, worldQ.copy(leg.turn).premultiply(baseQ))
+    bendTwoBone(leg.upper, leg.lower, leg.foot, target, pole, worldQ.copy(leg.turn).premultiply(baseQ))
   }
 }

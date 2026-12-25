@@ -7,6 +7,7 @@ mod api_server;
 mod channels;
 mod delegate_tool;
 mod discord;
+pub mod plugin_test;
 pub mod settings;
 mod telegram;
 mod webhooks;
