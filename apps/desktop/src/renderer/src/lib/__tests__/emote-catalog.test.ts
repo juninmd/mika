@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SPRITE_ACTIONS } from '../../components/avatar/sprite-engine'
 import { getReactionActionNames } from '../../components/live2d/live2d-expression'
+import { EMOTE_BURSTS, FLAT_EMOTE_SCENES } from '../emote-bursts'
 import { EMOTE_PAGES } from '../emote-catalog'
 
 describe('catálogo da roda de animações', () => {
@@ -12,6 +13,15 @@ describe('catálogo da roda de animações', () => {
       expect(SPRITE_ACTIONS, id).toContain(id)
       expect(getReactionActionNames(id).length, id).toBeGreaterThan(0)
     }
+  })
+
+  // The bounce alone looks the same for all of them: without scenery, "Balões" shows no balloon.
+  it('toda animação com objeto mostra algo na tela mesmo no avatar que é só uma imagem', () => {
+    const withProps = EMOTE_PAGES.filter(({ id }) => id === 'throws' || id === 'party' || id === 'magic')
+    const bare = withProps
+      .flatMap((page) => page.emotes.map(({ id }) => id))
+      .filter((id) => !(EMOTE_BURSTS[id] ?? FLAT_EMOTE_SCENES[id]))
+    expect(bare).toEqual([])
   })
 
   it('cada página cabe nas teclas 1 a 8 e nenhuma animação se repete', () => {

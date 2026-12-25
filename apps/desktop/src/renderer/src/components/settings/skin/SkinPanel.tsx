@@ -4,6 +4,7 @@ import { AVATAR_MODELS, resolveLive2DModelPath } from '../../live2d/model-path'
 import { PageHero, StatusPill } from '../ds'
 import { SkinMusicSection } from '../SkinMusicSection'
 import { SkinRenderSection } from '../SkinRenderSection'
+import { SkinSoundSection } from '../SkinSoundSection'
 import { SkinWindSection } from '../SkinWindSection'
 import { configStr } from '../settings-utils'
 import { ModelStation } from './ModelStation'
@@ -57,6 +58,8 @@ export function SkinPanel({ config, saveSetting }: SkinPanelProps) {
       <ModelStation config={config} save={journal.trackedSave} />
 
       <SkinWindSection config={config} save={saveSetting} />
+
+      <SkinSoundSection config={config} save={saveSetting} />
 
       <SkinMusicSection config={config} save={saveSetting} />
 
