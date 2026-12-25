@@ -296,7 +296,7 @@ pub fn register(store: Arc<ConfigStore>) {
         tool_definition(),
         Arc::new(UserProfileToolHandler { store: Arc::clone(&store), social: Box::new(crate::modules::memory::social_reader) }),
     );
-    super::plugin_test::register();
+    super::plugin_test::register(Arc::clone(&store));
 
     if let Some(settings) = super::feature::declaration(store.schema()) {
         crate::feature_registry::shared().register(

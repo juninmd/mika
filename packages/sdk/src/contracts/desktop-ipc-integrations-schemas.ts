@@ -276,8 +276,16 @@ export const acpSessionUpdatePayloadSchema = z
     stopReason: z.string().optional(),
     resumed: z.boolean().optional(),
     configOptions: z.array(acpConfigOptionSchema).optional(),
+    /** Order of this event in the backend's log; `delegate_code` streams have none. */
+    seq: z.number().optional(),
   })
   .passthrough()
+
+/** Conversation kept in memory by the backend, for a window opened after it happened. */
+export const acpSessionHistorySchema = z.object({
+  events: z.array(acpSessionUpdatePayloadSchema),
+  lastSeq: z.number(),
+})
 
 export const acpSessionListResponseSchema = z.object({ sessions: z.array(acpSessionMetadataSchema) })
 
@@ -322,6 +330,11 @@ export const DESKTOP_ACP_ROUTES = {
     command: DESKTOP_ACP_COMMANDS.SessionList,
     requestSchema: z.undefined(),
     responseSchema: acpSessionListResponseSchema,
+  },
+  sessionHistory: {
+    command: DESKTOP_ACP_COMMANDS.SessionHistory,
+    requestSchema: acpSessionIdRequestSchema,
+    responseSchema: acpSessionHistorySchema,
   },
   sessionCreate: {
     command: DESKTOP_ACP_COMMANDS.SessionCreate,
@@ -413,6 +426,7 @@ export type AcpSetSessionConfigRequest = z.infer<typeof acpSetSessionConfigReque
 export type AcpPermissionOption = z.infer<typeof acpPermissionOptionSchema>
 export type AcpPermissionResponseRequest = z.infer<typeof acpPermissionResponseRequestSchema>
 export type AcpPermissionRequestPayload = z.infer<typeof acpPermissionRequestPayloadSchema>
+export type AcpSessionHistory = z.infer<typeof acpSessionHistorySchema>
 export type AcpSessionUpdatePayload = z.infer<typeof acpSessionUpdatePayloadSchema>
 export type NormalizedRect = z.infer<typeof normalizedRectSchema>
 export type ScreenAskCapture = z.infer<typeof screenAskCaptureSchema>

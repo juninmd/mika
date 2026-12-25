@@ -62,6 +62,7 @@ export const DESKTOP_ACP_COMMANDS = {
   PermissionResponse: 'acp_permission_response',
   SessionCreate: 'acp_session_create',
   SessionList: 'acp_session_list',
+  SessionHistory: 'acp_session_history',
   SessionResume: 'acp_session_resume',
   SessionPrompt: 'acp_session_prompt',
   SessionSetConfig: 'acp_session_set_config',

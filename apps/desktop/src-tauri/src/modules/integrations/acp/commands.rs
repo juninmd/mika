@@ -188,6 +188,13 @@ pub async fn acp_session_list(webview: Webview, app: AppHandle) -> Result<Value,
 }
 
 #[tauri::command]
+pub async fn acp_session_history(webview: Webview, app: AppHandle, request: SessionIdRequest) -> Result<Value, String> {
+    ensure_owner(&webview, "acp_session_history")?;
+    let history = app.state::<AcpState>().session_history(request.session_id.trim());
+    serde_json::to_value(history).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn acp_session_resume(webview: Webview, app: AppHandle, request: ResumeSessionRequest) -> Result<Value, String> {
     ensure_owner(&webview, "acp_session_resume")?;
     let (dir, settings) = load_settings(&app)?;

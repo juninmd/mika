@@ -26,6 +26,7 @@ describe('ACP runtime bridge', () => {
     await api.probeAcpAgent({ agentId: 'claude' })
     await api.pickAcpFolder({ startIn: '/tmp' })
     await api.listAcpSessions()
+    await api.getAcpSessionHistory('s1')
     await api.createAcpSession({ cwd: '/tmp/project' })
     await api.resumeAcpSession({ sessionId: 's1' })
     await api.promptAcpSession({ sessionId: 's1', text: 'oi' })
@@ -38,6 +39,7 @@ describe('ACP runtime bridge', () => {
       [DESKTOP_ACP_COMMANDS.ProbeAgent, { request: { agentId: 'claude' } }],
       [DESKTOP_ACP_COMMANDS.PickFolder, { request: { startIn: '/tmp' } }],
       [DESKTOP_ACP_COMMANDS.SessionList],
+      [DESKTOP_ACP_COMMANDS.SessionHistory, { request: { sessionId: 's1' } }],
       [DESKTOP_ACP_COMMANDS.SessionCreate, { request: { cwd: '/tmp/project' } }],
       [DESKTOP_ACP_COMMANDS.SessionResume, { request: { sessionId: 's1' } }],
       [DESKTOP_ACP_COMMANDS.SessionPrompt, { request: { sessionId: 's1', text: 'oi' } }],

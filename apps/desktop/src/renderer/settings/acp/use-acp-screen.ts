@@ -14,6 +14,7 @@ import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
+import { useAcpHistory } from './use-acp-history'
 import { useFolderPicker } from './use-folder-picker'
 
 export type AcpProbeState =
@@ -37,7 +38,6 @@ export function useAcpScreen() {
   const setSessions = useAcpStore((state) => state.setSessions)
   const upsertSession = useAcpStore((state) => state.upsertSession)
   const selectSession = useAcpStore((state) => state.selectSession)
-  const addUserPrompt = useAcpStore((state) => state.addUserPrompt)
 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -54,6 +54,7 @@ export function useAcpScreen() {
   const cwd = typedCwd ?? folders[0] ?? ''
   const folderPicker = useFolderPicker(cwd, setCwd, setError)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
+  const loadHistory = useAcpHistory(activeSession)
 
   useEffect(() => {
     if (!view || agentId) return
@@ -111,8 +112,10 @@ export function useAcpScreen() {
       perform(async () => {
         const meta = await runtime().resumeAcpSession({ sessionId: session.id })
         upsertSession(meta, true)
+        // The agent may have sent the conversation again, now complete.
+        await loadHistory(session.id)
       }),
-    [perform, upsertSession],
+    [perform, upsertSession, loadHistory],
   )
 
   const closeSession = useCallback(
@@ -191,7 +194,6 @@ export function useAcpScreen() {
   )
 
   const promptSession = async (sessionId: string, text: string) => {
-    addUserPrompt(sessionId, text)
     try {
       await runtime().promptAcpSession({ sessionId, text })
     } catch (reason) {

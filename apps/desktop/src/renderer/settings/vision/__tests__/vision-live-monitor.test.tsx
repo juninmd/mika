@@ -59,6 +59,19 @@ describe('live monitor', () => {
     expect(screen.getByText('Lendo um artigo')).toBeTruthy()
   })
 
+  it('shows the whole latest analysis and opens a long history item in full', () => {
+    const long = `${'O usuário revisa um pull request. '.repeat(10)}Há um erro na linha 42.`
+    mount()
+    observe(long, 'GitHub')
+    expect(screen.getByText(/Há um erro na linha 42\.$/)).toBeTruthy()
+
+    observe('Mesa de jogo', 'Steam')
+    expect(screen.queryByText(/linha 42/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver tudo' }))
+    expect(screen.getByText(/linha 42/)).toBeTruthy()
+    expect(screen.getByText('GitHub')).toBeTruthy()
+  })
+
   it('refresh asks for a real capture and says why when there is none', async () => {
     executeTool.mockResolvedValue({
       success: false,

@@ -1,4 +1,9 @@
-import type { AcpPermissionRequestPayload, AcpSessionMetadata, AcpSessionUpdatePayload } from '@mika/sdk/contracts'
+import type {
+  AcpPermissionRequestPayload,
+  AcpSessionHistory,
+  AcpSessionMetadata,
+  AcpSessionUpdatePayload,
+} from '@mika/sdk/contracts'
 import { create } from 'zustand'
 import {
   type AcpTimelineEntry,
@@ -6,7 +11,6 @@ import {
   enqueuePermissionRequest,
   isDelegatedSession,
   mergeSessionMetadata,
-  nextAcpId,
   upsertSessionMetadata,
 } from '../lib/acp-session-helpers'
 
@@ -14,11 +18,15 @@ type AcpStoreState = {
   sessions: AcpSessionMetadata[]
   activeSessionId: string | null
   timelines: Record<string, AcpTimelineEntry[]>
+  historyBuffers: Record<string, AcpSessionUpdatePayload[]>
   pendingPermissions: AcpPermissionRequestPayload[]
   setSessions: (sessions: AcpSessionMetadata[]) => void
   upsertSession: (meta: AcpSessionMetadata, select?: boolean) => void
   selectSession: (sessionId: string | null) => void
-  addUserPrompt: (sessionId: string, text: string) => void
+  /** Live events are also kept aside until the history they may be missing from arrives. */
+  beginHistory: (sessionId: string) => void
+  /** Rebuilds the conversation from the backend log; null when it could not be read. */
+  endHistory: (sessionId: string, history: AcpSessionHistory | null) => void
   applySessionUpdate: (payload: AcpSessionUpdatePayload) => void
   enqueuePermission: (request: AcpPermissionRequestPayload) => void
   removePermission: (requestId: string) => void
@@ -28,11 +36,20 @@ type AcpStoreState = {
   reset: () => void
 }
 
-const EMPTY: Pick<AcpStoreState, 'sessions' | 'activeSessionId' | 'timelines' | 'pendingPermissions'> = {
+const EMPTY: Pick<
+  AcpStoreState,
+  'sessions' | 'activeSessionId' | 'timelines' | 'historyBuffers' | 'pendingPermissions'
+> = {
   sessions: [],
   activeSessionId: null,
   timelines: {},
+  historyBuffers: {},
   pendingPermissions: [],
+}
+
+function bufferEvent(buffers: AcpStoreState['historyBuffers'], payload: AcpSessionUpdatePayload) {
+  const buffer = buffers[payload.sessionId]
+  return buffer ? { ...buffers, [payload.sessionId]: [...buffer, payload] } : buffers
 }
 
 export const useAcpStore = create<AcpStoreState>((set) => ({
@@ -53,24 +70,25 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
       activeSessionId: select ? meta.id : state.activeSessionId,
     })),
   selectSession: (activeSessionId) => set({ activeSessionId }),
-  addUserPrompt: (sessionId, text) =>
-    set((state) => ({
-      timelines: {
-        ...state.timelines,
-        [sessionId]: [
-          ...(state.timelines[sessionId] ?? []).map((entry) =>
-            entry.type === 'message' && entry.streaming ? { ...entry, streaming: false } : entry,
-          ),
-          { id: nextAcpId('user'), type: 'user', text, timestamp: Date.now() },
-        ],
-      },
-    })),
+  beginHistory: (sessionId) => set((state) => ({ historyBuffers: { ...state.historyBuffers, [sessionId]: [] } })),
+  endHistory: (sessionId, history) =>
+    set((state) => {
+      const { [sessionId]: missed = [], ...historyBuffers } = state.historyBuffers
+      if (!history) return { historyBuffers }
+      const events = [
+        ...history.events,
+        ...missed.filter((event) => (event.seq ?? Number.POSITIVE_INFINITY) > history.lastSeq),
+      ]
+      const timelines = { ...state.timelines, [sessionId]: events.reduce(applyAcpTimelineUpdate, []) }
+      return { historyBuffers, timelines }
+    }),
   applySessionUpdate: (payload) =>
     set((state) => {
       const sessions = state.sessions.map((session) => {
         if (session.id !== payload.sessionId) return session
         return mergeSessionMetadata(session, payload) ?? session
       })
+      const historyBuffers = bufferEvent(state.historyBuffers, payload)
       const timeline = state.timelines[payload.sessionId] ?? []
       const timelines = {
         ...state.timelines,
@@ -88,9 +106,9 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           status: payload.kind === 'status' ? (payload.status ?? 'ready') : (previous?.status ?? 'ready'),
           updatedAt: payload.timestamp,
         }
-        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines }
+        return { sessions: upsertSessionMetadata(sessions, synthetic), timelines, historyBuffers }
       }
-      return { sessions, timelines }
+      return { sessions, timelines, historyBuffers }
     }),
   enqueuePermission: (request) =>
     set((state) => ({

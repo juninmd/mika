@@ -8,6 +8,7 @@ const runtime = {
   probeAcpAgent: vi.fn(),
   pickAcpFolder: vi.fn(),
   listAcpSessions: vi.fn(),
+  getAcpSessionHistory: vi.fn(),
   createAcpSession: vi.fn(),
   resumeAcpSession: vi.fn(),
   promptAcpSession: vi.fn(),
@@ -116,6 +117,7 @@ describe('Coding Agents (ACP) screen', () => {
     useAcpStore.getState().reset()
     runtime.integrations.mockResolvedValue(view)
     runtime.listAcpSessions.mockResolvedValue({ sessions: [] })
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [], lastSeq: 0 })
     runtime.onAcpSessionUpdate.mockReturnValue(vi.fn())
     runtime.onAcpPermissionRequest.mockReturnValue(vi.fn())
     runtime.resolveAcpPermission.mockResolvedValue({ resolved: true })
@@ -151,6 +153,11 @@ describe('Coding Agents (ACP) screen', () => {
     )
     await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: 'Fix the bug' }))
     const sessionItem = await screen.findByTestId('acp-session-s1')
+    act(() =>
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'user_prompt', text: 'Fix the bug', sessionId: 's1', timestamp: 1 }),
+    )
     expect(within(sessionItem).getByText('Fix the bug')).toBeTruthy()
 
     await pickOption('Model', 'Opus')
@@ -203,6 +210,7 @@ describe('Coding Agents (ACP) screen', () => {
     fireEvent.change(composer, { target: { value: 'Fix the bug' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: 'Fix the bug' }))
+    act(() => onUpdate?.({ kind: 'user_prompt', text: 'Fix the bug', sessionId: 's1', timestamp: 1 }))
     expect(await screen.findByTestId('acp-user-entry')).toBeTruthy()
 
     act(() => {
@@ -351,11 +359,38 @@ describe('Coding Agents (ACP) screen', () => {
         },
       })
     })
+    // The history read on opening rebuilds the entries, the clicked one included.
+    await waitFor(() => expect(useAcpStore.getState().historyBuffers).toEqual({}))
     fireEvent.click(await screen.findByTestId('acp-changed-files'))
     const panel = await screen.findByTestId('acp-changes-panel')
     expect(within(panel).getByText('src/a.ts')).toBeTruthy()
     expect(within(panel).getByText('- old')).toBeTruthy()
     expect(within(panel).getByText('+ new')).toBeTruthy()
+  })
+
+  it('rebuilds the conversation from the backend without losing or repeating what arrives meanwhile', async () => {
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [{ ...session, status: 'running' }] })
+    const update = (seq: number, kind: string, text: string) => ({ kind, text, sessionId: 's1', timestamp: seq, seq })
+    let answer: ((history: unknown) => void) | undefined
+    runtime.getAcpSessionHistory.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve
+        }),
+    )
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const live = (payload: ReturnType<typeof update>) => act(() => useAcpStore.getState().applySessionUpdate(payload))
+    live(update(3, 'agent_message_chunk', 'lo '))
+    live(update(4, 'agent_message_chunk', 'world'))
+
+    // The snapshot was taken between the two live chunks.
+    const events = [update(1, 'user_prompt', 'Say hi'), update(3, 'agent_message_chunk', 'hello ')]
+    await act(async () => answer?.({ events, lastSeq: 3 }))
+    expect(screen.getByTestId('acp-user-entry').textContent).toContain('Say hi')
+    expect(screen.getByTestId('acp-message-entry').textContent).toBe('hello world')
+    live(update(5, 'agent_message_chunk', '!'))
+    expect(screen.getByTestId('acp-message-entry').textContent).toBe('hello world!')
   })
 
   // The backend auto-answers a pending permission as cancelled when its session is cancelled; the
