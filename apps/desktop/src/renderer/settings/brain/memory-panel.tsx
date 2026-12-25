@@ -202,7 +202,8 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
               onNameChange={setNewName}
               onSave={() => void saveName()}
               onForget={() => void forgetName()}
-              busy={busyName || writeBlocked}
+              busy={busyName}
+              writeBlocked={writeBlocked}
             />
           </div>
         </GlassCard>

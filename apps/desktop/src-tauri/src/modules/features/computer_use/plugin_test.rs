@@ -7,7 +7,7 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 
 use crate::config::store::ConfigStore;
-use crate::modules::settings::plugin_test::{registry, TestConnection};
+use crate::modules::settings::plugin_test::{registry, switched_off, TestConnection};
 
 type ReadPointer = fn() -> Result<(i32, i32), String>;
 
@@ -20,7 +20,7 @@ struct ComputerUseTestConnection {
 impl TestConnection for ComputerUseTestConnection {
     async fn call(&self, _prompt: Option<&str>) -> Value {
         if self.store.get("computer-use.enabled") != Some(json!(true)) {
-            return json!({ "ok": false, "message": "Uso do computador desligado: ligue nesta aba para a Mika usar mouse e teclado." });
+            return switched_off("Uso do computador desligado: ligue nesta aba para a Mika usar mouse e teclado.");
         }
         match (self.read_pointer)() {
             Ok((x, y)) => json!({ "ok": true, "message": format!("Mouse e teclado acessíveis (ponteiro em {x}, {y}). Nada foi clicado nem digitado.") }),
@@ -53,9 +53,9 @@ mod tests {
         let refused = probe(|| Err("sem permissão".into())).call(None).await;
         let _ = std::fs::remove_dir_all(&dir);
 
-        assert_eq!(off["ok"], json!(false), "{off}");
+        assert_eq!((&off["ok"], &off["off"]), (&json!(false), &json!(true)), "{off}");
         assert_eq!(granted["ok"], json!(true), "{granted}");
-        assert_eq!(refused["ok"], json!(false), "{refused}");
+        assert_eq!((&refused["ok"], &refused["off"]), (&json!(false), &Value::Null), "a refusal is a real failure: {refused}");
         assert!(refused["message"].as_str().unwrap().contains("sem permissão"));
     }
 }

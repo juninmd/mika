@@ -67,7 +67,15 @@ test('the settings live monitor shows what the watcher observed, stays visible c
   await monitor.getByRole('button', { name: 'Ver tudo' }).click()
   await expect(monitor.getByText(ANALYSIS)).toBeVisible()
   await expect(monitor.getByText('mika — Visual Studio Code')).toBeVisible()
-  await monitor.scrollIntoViewIfNeeded()
+
+  // The app keeps the readings in memory, so a fresh settings renderer gets them back.
+  await settings.reload()
+  await settings.getByLabel('Abrir paleta de comandos').click()
+  await settings.getByLabel('Buscar configurações').fill('Vision')
+  await settings.keyboard.press('Enter')
+  await expect(monitor.getByText('2 observações')).toBeVisible({ timeout: 10_000 })
+  await expect(monitor.getByText('mika — Visual Studio Code')).toBeVisible()
+  await monitor.getByRole('button', { name: 'Limpar monitor' }).scrollIntoViewIfNeeded()
   await settings.waitForTimeout(500)
   await settings.screenshot({ path: artifactPath('vision-live-monitor-refreshed.png') })
   writeArtifact('vision-live-monitor', {
@@ -75,4 +83,11 @@ test('the settings live monitor shows what the watcher observed, stays visible c
     refreshSentImage: visionRequests().length > before,
     monitorText: (await monitor.innerText()).split('\n').filter(Boolean),
   })
+  await monitor.getByRole('button', { name: 'Limpar monitor' }).click()
+  await expect(monitor.getByText('Nenhum sinal de tela recebido ainda.')).toBeVisible()
+  await settings.reload()
+  await settings.getByLabel('Abrir paleta de comandos').click()
+  await settings.getByLabel('Buscar configurações').fill('Vision')
+  await settings.keyboard.press('Enter')
+  await expect(monitor.getByText('Nenhum sinal de tela recebido ainda.')).toBeVisible({ timeout: 10_000 })
 })

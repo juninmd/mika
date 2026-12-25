@@ -701,6 +701,9 @@ export const enUS: TranslationDict = {
   'settings.character.field.musicSway.label': 'Dance to music',
   'settings.character.field.musicSway.description':
     'While listening, when she hears music through the mic, she bobs her head and body to the beat. Turns itself off under reduced motion.',
+  'settings.character.field.codingDesk.label': 'Code at the desk',
+  'settings.character.field.codingDesk.description':
+    'She sits and types on a laptop while the agent works, and looks up at you when it asks for permission. Off, she stays on her feet.',
   'settings.character.field.windStrength.label': 'Wind strength',
   'settings.character.field.windStrength.description': 'From a light breeze to a stormy day.',
   'settings.character.field.formalityLevel.description': 'How formal or informal Mika is when communicating.',
@@ -1543,6 +1546,8 @@ export const enUS: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutral',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'no signal',
+  'settings.vision.monitor.clear': 'Clear monitor',
+  'settings.vision.monitor.clearError': 'Could not clear the monitor. Try again.',
   'settings.vision.monitor.historyTitle': 'History',
   'settings.vision.monitor.showAll': 'Show all',
   'settings.vision.monitor.showLess': 'Show less',
@@ -1618,6 +1623,7 @@ export const enUS: TranslationDict = {
     'Permanently deletes your conversation history, episodic memory, profile, contact catalog and social memory, screen captures, local telemetry, reminders, mood/goals state and game sessions. This cannot be undone.',
   'settings.privacy.panel.clearConfirmLabel': 'Confirm erase',
   'settings.privacy.panel.clearCancelLabel': 'Cancel',
+  'settings.privacy.panel.clearWaiting': 'Confirm the request in Mika’s window.',
   'settings.privacy.panel.clearSuccess': 'Local data erased.',
   'settings.privacy.panel.clearError': 'Failed to erase local data.',
   'settings.privacy.panel.memoryTitle': 'What Mika remembers',
@@ -3211,6 +3217,8 @@ export const enUS: TranslationDict = {
   'settings.skin.wind.storm': 'Stormy',
   'settings.skin.music.title': 'Music',
   'settings.skin.music.description': 'She follows the rhythm of the music she hears through the mic.',
+  'settings.skin.desk.title': 'Coding desk',
+  'settings.skin.desk.description': 'What she does while a code agent works.',
   'settings.skin.modelStation.description': "Click a model to switch Mika's avatar — 3D (VRM), 2D (Live2D), or sprite.",
   'settings.skin.modelStation.swapError': 'Failed to swap the model',
   'settings.skin.modelStation.thirdPartyBadge': '3rd-party',
@@ -3594,6 +3602,7 @@ export const enUS: TranslationDict = {
   'settings.diagnostics.runAll': 'Run all',
   'settings.diagnostics.runningAll': 'Testing {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} failed',
+  'settings.diagnostics.offCount': '{{off}} turned off',
   'settings.gamerCompanion.customGames.title': 'Custom games',
   'settings.gamerCompanion.customGames.description':
     'Teach games detection does not know: the process name becomes the title Mika uses. Checked before Steam and the built-in list.',
@@ -3667,6 +3676,7 @@ export const enUS: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Run a real test of {{label}}',
   'settings.tabHero.test.passed': 'Working',
   'settings.tabHero.test.failed': 'Did not pass',
+  'settings.tabHero.test.off': 'Turned off',
   'settings.tabHero.test.latency': 'Latency',
   'settings.tabHero.test.model': 'Model',
   'settings.tabHero.test.dismiss': 'Dismiss result',
@@ -3895,6 +3905,12 @@ export const enUS: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama is not running or not reachable. Start Ollama (or pick another provider in Settings > LLM) and try again.',
   'chat.error.generic': 'The language model failed to answer.',
+  'chat.error.noCredits':
+    'Your balance with the model provider ran out. Add credits or pick another model in Settings > LLM.',
+  'chat.error.modelMissing':
+    'The provider could not find this model. Pick another one in Settings > LLM (with Ollama, download the model first).',
+  'chat.error.rateLimited':
+    'The provider is limiting requests for now. Wait a moment or pick another model in Settings > LLM.',
   'chat.error.noZdrEndpoint':
     'This OpenRouter model has no endpoint that meets your privacy policy (zero data retention). Pick another model in Settings > LLM.',
   'legal.consent.age': 'I am 18 years old or older',
@@ -3905,7 +3921,6 @@ export const enUS: TranslationDict = {
   'shell.history.reportSaved': 'Report saved on this computer: {{file}}. Nothing was sent anywhere.',
   'shell.history.reportError': 'Could not save the report.',
   'shell.history.reportTooLong': 'This message is too long to report (limit: {{max}} characters).',
-  'settings.privacy.panel.clearSkipped': 'Not covered yet: {{stores}}.',
   'chat.effectFailed': 'I could not do that.',
   'chat.failover.invalidKey':
     '{{provider}} rejected the API key, so I answered with {{fallback}}. Fix the key in Settings > LLM.',
@@ -4327,6 +4342,7 @@ export const enUS: TranslationDict = {
   'settings.acp.changes.title': 'Changes',
   'settings.acp.composer.delegatedHint': 'Mika delegated this task. Follow it here and talk to her to continue.',
   'settings.acp.composer.needFolder': 'Choose the project folder to start.',
+  'settings.acp.create.pickFolder': 'Choose folder',
   'settings.acp.create.headline': 'What are we working on?',
   'settings.acp.create.probe': 'Test the agent and list models',
   'settings.acp.family.edit': 'Edits',

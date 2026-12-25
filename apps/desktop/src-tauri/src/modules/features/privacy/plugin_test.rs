@@ -1,13 +1,5 @@
-//! `mika:plugin-test` (ramo genérico, `modules/settings/plugin_test.rs`) — porte de
-//! `apps/desktop/src/features/privacy/index.ts::testConnection` (`testPrivacyReach`).
-//!
-//! O TS soma 18 dependências opcionais do `PrivacyRuntime` e reporta `ok:false` nomeando as que
-//! faltam — na prática sempre 0 ou 18, porque `activate()` seta as 18 de uma vez, nunca parcial.
-//! **Aqui a resposta é medida, não simétrica ao TS**: [`super::clear::SKIPPED_STORES`] é a MESMA
-//! lista que `clear_history` usa para o que este build de Rust ainda não alcança (12 de 18 stores
-//! hoje) — reusada em vez de duplicada, para as duas nunca divergirem em silêncio. Enquanto a lista
-//! não estiver vazia, `ok:false` nomeia exatamente o que um "apaga tudo" deixaria no disco; fica
-//! `ok:true` sozinho quando `clear.rs` fechar as últimas 6.
+//! `mika:plugin-test` for the Privacidade tab. The three tools behind the tab only register once
+//! every store they reach has opened (`super::register`), so a missing tool is a button that fails.
 
 use std::sync::Arc;
 
@@ -17,16 +9,9 @@ use serde_json::{json, Value};
 use crate::config::store::ConfigStore;
 use crate::modules::settings::plugin_test::{registry, TestConnection};
 
-/// = `required.length` no TS (`testPrivacyReach`) — as 18 dependências do `PrivacyRuntime`.
-const TOTAL_STORES: usize = 18;
+const TOOLS: [(&str, &str); 3] =
+    [("clear_history", "apagar tudo"), ("export_data", "exportar seus dados"), ("list_memories", "listar o que a Mika lembra")];
 
-/// The [`super::clear::SKIPPED_STORES`] that hold data in this build. The other three only existed in
-/// the TypeScript backend, so there is nothing of them to erase.
-const LEFT_BEHIND: [(&str, &str); 2] =
-    [("mood", "a afinidade com a Mika (salva no disco)"), ("browser session", "os cookies de busca (na memória, somem ao fechar o app)")];
-
-/// Espelha os 3 `gates` de `testPrivacyReach` — só entram na mensagem quando a cobertura já é
-/// total, mesma condição do TS (`ok:true` é o único ramo que os lê).
 fn gates_summary(config: &ConfigStore) -> String {
     let offline = config.get("privacy.offlineMode").and_then(|v| v.as_bool()).unwrap_or(false);
     let screen_capture = config.get("privacy.screenCapture").and_then(|v| v.as_bool()).unwrap_or(false);
@@ -39,6 +24,23 @@ fn gates_summary(config: &ConfigStore) -> String {
     )
 }
 
+fn verdict(config: &ConfigStore, is_ready: impl Fn(&str) -> bool) -> Value {
+    let missing: Vec<&str> = TOOLS.iter().filter(|(tool, _)| !is_ready(tool)).map(|(_, label)| *label).collect();
+    if missing.is_empty() {
+        return json!({
+            "ok": true,
+            "message": format!("Apagar tudo, exportar e listar memórias prontos. Estado atual: {}.", gates_summary(config)),
+        });
+    }
+    json!({
+        "ok": false,
+        "message": format!(
+            "Não abri os dados locais, então isto não funciona agora: {}. Reinicie a Mika; se continuar, veja os logs.",
+            missing.join(", "),
+        ),
+    })
+}
+
 struct PrivacyTestConnection {
     config: Arc<ConfigStore>,
 }
@@ -46,20 +48,7 @@ struct PrivacyTestConnection {
 #[async_trait]
 impl TestConnection for PrivacyTestConnection {
     async fn call(&self, _prompt: Option<&str>) -> Value {
-        if super::clear::SKIPPED_STORES.is_empty() {
-            return json!({
-                "ok": true,
-                "message": format!("Apagamento alcança as {TOTAL_STORES} stores. Estado atual: {}.", gates_summary(&self.config)),
-            });
-        }
-        json!({
-            "ok": false,
-            "message": format!(
-                "O \"apaga tudo\" ainda deixa para trás {}, além dos contadores de uso e custo. Estado atual: {}.",
-                LEFT_BEHIND.map(|(_, label)| label).join(", "),
-                gates_summary(&self.config),
-            ),
-        })
+        verdict(&self.config, |tool| crate::modules::tools::registry().get(tool).is_some())
     }
 }
 
@@ -71,7 +60,6 @@ pub(super) fn register(config: Arc<ConfigStore>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::protocol::{InvokeContext, WindowType};
     use std::path::PathBuf;
 
     struct TempDir(PathBuf);
@@ -91,21 +79,26 @@ mod tests {
         }
     }
 
-    /// NEGATIVE: never `ok:true` while something the user stored survives "apaga tudo".
-    #[tokio::test]
-    async fn dispatch_names_every_store_this_build_does_not_reach_yet() {
-        let dir = TempDir::new();
-        let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
-        register(Arc::new(ConfigStore::open(&dir.0.join("cfg2"), crate::config::schemas::registry()).unwrap()));
+    fn config(dir: &TempDir) -> ConfigStore {
+        ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap()
+    }
 
-        let ctx = InvokeContext { window_type: WindowType::Main, window_label: "test".into(), plugin_id: None };
-        let result = crate::modules::settings::plugin_test::dispatch(&store, &ctx, &dir.0, &json!({ "pluginId": "mika.privacy" }))
-            .await
-            .unwrap();
+    #[test]
+    fn a_button_whose_store_did_not_open_is_named() {
+        let dir = TempDir::new();
+        let result = verdict(&config(&dir), |tool| tool != "clear_history");
         assert_eq!(result["ok"], json!(false));
-        for (store, label) in LEFT_BEHIND {
-            assert!(super::super::clear::SKIPPED_STORES.contains(&store), "'{store}' já é apagado: tire de LEFT_BEHIND");
-            assert!(result["message"].as_str().unwrap().contains(label), "mensagem não nomeia '{label}'");
-        }
+        let message = result["message"].as_str().unwrap();
+        assert!(message.contains("apagar tudo") && !message.contains("exportar"), "{message}");
+    }
+
+    #[test]
+    fn a_working_tab_reports_the_gates_as_they_are_now() {
+        let dir = TempDir::new();
+        let store = config(&dir);
+        store.set("privacy.offlineMode", json!(true)).unwrap();
+        let result = verdict(&store, |_| true);
+        assert_eq!(result["ok"], json!(true));
+        assert!(result["message"].as_str().unwrap().contains("rede bloqueada"));
     }
 }
