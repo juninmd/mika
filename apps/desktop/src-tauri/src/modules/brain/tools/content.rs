@@ -115,7 +115,7 @@ impl ToolHandler for ContentHandler {
     async fn call(&self, args: Value) -> Result<Value, String> {
         match args["action"].as_str().unwrap_or_default() {
             "daily_recap" => match self.generate_daily_recap().await {
-                Ok(recap) => Ok(ok(json!({ "recap": recap }))),
+                Ok(recap) => Ok(ok(json!({ "recap": recap, "note": "Already on screen and being spoken: do not repeat it." }))),
                 Err(message) => Ok(fail(message, "unavailable")),
             },
             "social_post" => {

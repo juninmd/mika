@@ -238,7 +238,7 @@ pub fn spawn_auto_speak(store: Arc<ConfigStore>, cache_dir: PathBuf, bus: &'stat
                 EventKey::ToolCall => flush_pending_buffer(&mut turn, &tx, &generation),
                 EventKey::ThinkingStop => handle_thinking_stop(&mut turn, &tx, &generation),
                 EventKey::AssistantMessage => {
-                    assistant_message::handle_assistant_message(&mut turn, &store, &tx, &generation, &envelope.payload);
+                    assistant_message::handle_assistant_message(&store, &tx, &generation, &envelope.payload);
                 }
                 // Ambos sinalizam barge-in do usuário — `ForceStopTts` já cala o ÁUDIO em voo
                 // (`bus_bridge::spawn_force_stop_listener`); aqui é a metade que falta: descartar o
