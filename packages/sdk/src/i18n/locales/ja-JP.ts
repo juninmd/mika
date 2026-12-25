@@ -1513,6 +1513,8 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': '普通',
   'settings.vision.monitor.signal.meme.label': 'ミーム',
   'settings.vision.monitor.signal.meme.none': '信号なし',
+  'settings.vision.monitor.clear': 'モニターを消去',
+  'settings.vision.monitor.clearError': 'モニターを消去できませんでした。もう一度お試しください。',
   'settings.vision.monitor.historyTitle': '履歴',
   'settings.vision.monitor.showAll': 'すべて表示',
   'settings.vision.monitor.showLess': '折りたたむ',

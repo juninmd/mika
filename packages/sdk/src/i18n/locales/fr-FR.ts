@@ -1592,6 +1592,8 @@ export const frFR: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutre',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'aucun signal',
+  'settings.vision.monitor.clear': 'Effacer le moniteur',
+  'settings.vision.monitor.clearError': 'Impossible d’effacer le moniteur. Réessaie.',
   'settings.vision.monitor.historyTitle': 'Historique',
   'settings.vision.monitor.showAll': 'Tout afficher',
   'settings.vision.monitor.showLess': 'Afficher moins',

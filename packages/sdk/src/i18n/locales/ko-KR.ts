@@ -1506,6 +1506,8 @@ export const koKR: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': '중립',
   'settings.vision.monitor.signal.meme.label': '밈',
   'settings.vision.monitor.signal.meme.none': '신호 없음',
+  'settings.vision.monitor.clear': '모니터 지우기',
+  'settings.vision.monitor.clearError': '모니터를 지우지 못했어요. 다시 시도해 주세요.',
   'settings.vision.monitor.historyTitle': '기록',
   'settings.vision.monitor.showAll': '모두 보기',
   'settings.vision.monitor.showLess': '접기',

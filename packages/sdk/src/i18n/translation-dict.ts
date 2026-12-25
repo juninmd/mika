@@ -1426,6 +1426,8 @@ export type TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': string
   'settings.vision.monitor.signal.meme.label': string
   'settings.vision.monitor.signal.meme.none': string
+  'settings.vision.monitor.clear': string
+  'settings.vision.monitor.clearError': string
   'settings.vision.monitor.historyTitle': string
   'settings.vision.monitor.showAll': string
   'settings.vision.monitor.showLess': string

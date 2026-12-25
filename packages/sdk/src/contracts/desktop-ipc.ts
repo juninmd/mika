@@ -62,6 +62,7 @@ export type {
   ScreenAskCapture,
   UserTheme,
   UserThemesListResponse,
+  VisionReading,
 } from './desktop-ipc-integrations-schemas'
 export { DESKTOP_ACP_ROUTES } from './desktop-ipc-integrations-schemas'
 export {
