@@ -114,6 +114,7 @@ export type ChatRuntimeApi = {
       audio: string
       mimeType: string
       words?: Array<{ word: string; offset_ms: number; duration_ms: number }>
+      delivery?: 'normal' | 'shout'
     }) => void,
   ) => () => void
   onChatStreamChunk: (callback: (payload: { text: string; origin?: ToolCallOrigin }) => void) => () => void

@@ -10,6 +10,8 @@ use crate::config::store::ConfigStore;
 use crate::events::EventKey;
 use crate::modules::voice::speak_guard;
 
+use crate::modules::voice::delivery::Delivery;
+
 use super::turn::gate_open;
 use super::{enqueue_speak, now_millis, speech_text, strip_emotion_tags, SpeakJob};
 
@@ -38,7 +40,7 @@ pub(super) fn handle_assistant_message(store: &ConfigStore, tx: &UnboundedSender
     if was_already_spoken(timestamp, &clean, now_millis()) {
         return;
     }
-    enqueue_speak(tx, generation, clean, timestamp);
+    enqueue_speak(tx, generation, clean, timestamp, Delivery::Normal);
 }
 
 /// O texto de um `EventKey::SpeechRequest`, ou `None` quando não há o que falar — mesmo filtro que

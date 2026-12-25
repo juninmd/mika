@@ -359,6 +359,24 @@ describe('Coding Agents (ACP) screen', () => {
     expect(screen.queryByRole('button', { name: 'Close session' })).toBeNull()
   })
 
+  it('copies the raw answer and a code block, not their rendered text', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }))
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const answer = 'Use **this**:\n\n```ts\nconst a = 1\n```'
+    const send = useAcpStore.getState().applySessionUpdate
+    act(() => send({ kind: 'agent_message_chunk', text: answer, sessionId: 's1', timestamp: 1 }))
+    expect(screen.queryByRole('button', { name: 'Copy answer' })).toBeNull()
+    act(() => send({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy answer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    await waitFor(() => expect(writeText.mock.calls).toEqual([[answer], ['const a = 1']]))
+    vi.unstubAllGlobals()
+  })
+
   it('opens the changes panel from the files a finished turn edited', async () => {
     runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
     render(<AcpPanel />)
@@ -409,6 +427,25 @@ describe('Coding Agents (ACP) screen', () => {
     expect(screen.getByTestId('acp-message-entry').textContent).toBe('hello world')
     live(update(5, 'agent_message_chunk', '!'))
     expect(screen.getByTestId('acp-message-entry').textContent).toBe('hello world!')
+  })
+
+  it('shows how full the context is and keeps the cost between updates that omit it', async () => {
+    const usage = (update: Record<string, unknown>) => ({ kind: 'usage_update', update, sessionId: 's1', timestamp: 1 })
+    const before = usage({ used: 50_000, size: 200_000, cost: { amount: 0.42, currency: 'USD' } })
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [before], lastSeq: 1 })
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const meter = await screen.findByTestId('acp-usage')
+    expect(meter.textContent).toContain('25%')
+    const report = (update: Record<string, unknown>) =>
+      act(() => useAcpStore.getState().applySessionUpdate(usage(update)))
+    report({ used: 150_000, size: 200_000 })
+    expect(meter.textContent).toBe('75%Context: 150K of 200K tokens · $0.42 so far')
+    // An agent that does not know its window, or sends a made-up currency, must not break the screen.
+    report({ used: 10, size: 0 })
+    report({ used: 190_000, size: 200_000, cost: { amount: 1, currency: 'credits' } })
+    expect(meter.textContent).toContain('95%')
   })
 
   // The backend auto-answers a pending permission as cancelled when its session is cancelled; the

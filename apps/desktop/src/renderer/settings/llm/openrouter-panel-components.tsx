@@ -19,6 +19,7 @@ export const FilterChip = memo(function FilterChip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
         active
           ? 'border-warn-rim bg-warn-soft text-warn shadow-xs'

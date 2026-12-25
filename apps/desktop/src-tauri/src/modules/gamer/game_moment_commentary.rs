@@ -11,7 +11,8 @@
 //! tensão de jogo (`brain::awareness::tension::GameTensionState`, MESMA instância que o motor
 //! proativo consulta) → `voice::tts::speech_mute::is_muted` → jogo competitivo fora de
 //! vitória/derrota → piso de 15s entre QUALQUER comentário → cooldown por tipo
-//! (`gamer-companion.momentCooldowns[type]` ou o default de `DEFAULT_MOMENT_COOLDOWNS`).
+//! (`gamer-companion.momentCooldowns[type]` ou o default de `DEFAULT_MOMENT_COOLDOWNS`; minijogo
+//! só respeita o piso, senão ela ficava calada em quase toda mão de truco).
 //!
 //! **Reserva-antes-do-LLM**: mesma técnica de `engine.rs::speak` — grava o slot do tipo ANTES do
 //! `await` da geração, desfaz se a geração falhar (`generate_or_rollback`), pela mesma razão do TS
@@ -80,7 +81,12 @@ pub fn moment_pose(moment_type: &str) -> Option<&'static str> {
 const POSE_HOLD: std::time::Duration = std::time::Duration::from_secs(5);
 
 fn publish_moment_pose(moment_type: &str) {
-    let Some(pose) = moment_pose(moment_type) else { return };
+    if let Some(pose) = moment_pose(moment_type) {
+        strike_pose(pose);
+    }
+}
+
+pub(super) fn strike_pose(pose: &'static str) {
     let bus = crate::events::bus();
     bus.publish(crate::events::EventKey::Expression, serde_json::json!({ "expression": pose }));
     tokio::spawn(async move {
@@ -280,13 +286,22 @@ pub async fn maybe_comment_on_game_moment(
     // para jogo de verdade). Mute, tensão e cooldowns continuam valendo.
     let from_minigame = payload.get("source").and_then(Value::as_str) == Some("minigame");
     let backseat_enabled = from_minigame || config_bool(store, "gamer-companion.backseatGamingEnabled", false);
+    // A tela já reagiu a este lance com uma fala pronta (`mini-game:say`): comentar de novo seria eco.
+    if from_minigame && payload.get("spoken").and_then(Value::as_bool) == Some(true) {
+        return false;
+    }
     let muted = is_muted(now_ms as i64);
     // Perfil escolhido para ESTE jogo (`companion_style`): `quiet` só fala no fim da luta e espera o dobro.
     let style = style_for_game(store, game);
     let competitive_blocks = is_competitive_game(game) && moment_type != "victory" && moment_type != "defeat";
     let style_blocks = style.is_some_and(|s| !s.allows_moment(moment_type));
-    let cooldown_ms = cooldown_override_ms(store, moment_type).unwrap_or_else(|| default_cooldown_ms(moment_type))
-        * style.map_or(1, CompanionStyle::cooldown_factor);
+    // `momentCooldowns` mede jogo de verdade, e o schema sempre traz um valor: minijogo passa por fora dele.
+    let base_cooldown_ms = if from_minigame {
+        HARD_FLOOR_MS
+    } else {
+        cooldown_override_ms(store, moment_type).unwrap_or_else(|| default_cooldown_ms(moment_type))
+    };
+    let cooldown_ms = base_cooldown_ms * style.map_or(1, CompanionStyle::cooldown_factor);
 
     if state.is_blocked(moment_type, backseat_enabled, tense, muted, competitive_blocks || style_blocks, cooldown_ms, now_ms) {
         return false;
