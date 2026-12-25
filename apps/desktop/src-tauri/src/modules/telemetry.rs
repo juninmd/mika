@@ -108,6 +108,16 @@ async fn with_token_usage_db(app: &AppHandle, op: fn(&Connection) -> Result<Valu
     .map_err(|e| format!("token_usage.db: {e}"))?
 }
 
+/// "Apaga tudo" (`features/privacy/clear.rs`): every usage counter, including the paid voice ones.
+pub(crate) fn erase_usage(app: &AppHandle) -> Result<(), String> {
+    erase_usage_with(&token_usage_db(app)?.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+fn erase_usage_with(conn: &Connection) -> Result<(), String> {
+    token_usage_reset_with(conn)?;
+    conn.execute("DELETE FROM provider_usage", []).map(|_| ()).map_err(|e| format!("falha ao apagar provider_usage: {e}"))
+}
+
 /// Equivalente a `assertOwnerSurface`: só main/settings/wizard leem ou mudam telemetria e uso de
 /// tokens. `plugin-view` e janela desconhecida são recusadas.
 fn ensure_owner_surface(ctx: &InvokeContext, channel: &str) -> Result<(), String> {
@@ -562,6 +572,18 @@ mod tests {
 
         let stats = token_usage_get_with(&conn).unwrap();
         assert_eq!(stats, default_token_usage());
+    }
+
+    #[test]
+    fn erase_also_removes_the_paid_voice_usage_that_the_reset_button_keeps() {
+        let conn = test_conn();
+        conn.execute("INSERT INTO provider_usage (provider, amount, requests) VALUES ('elevenlabs', 900, 3)", []).unwrap();
+        let rows = || conn.query_row("SELECT COUNT(*) FROM provider_usage", [], |r| r.get::<_, i64>(0)).unwrap();
+
+        token_usage_reset_with(&conn).unwrap();
+        assert_eq!(rows(), 1);
+        erase_usage_with(&conn).unwrap();
+        assert_eq!(rows(), 0);
     }
 
     /// Banco legado (só `token_usage`, `user_version = 0`): migra sem perder o total acumulado.

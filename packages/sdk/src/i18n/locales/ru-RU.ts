@@ -1667,6 +1667,7 @@ export const ruRU: TranslationDict = {
     'Безвозвратно удаляет историю разговоров, эпизодическую память, профиль, каталог контактов и социальную память, снимки экрана, локальную телеметрию, напоминания, состояние настроения/целей и игровые сессии. Это нельзя отменить.',
   'settings.privacy.panel.clearConfirmLabel': 'Подтвердить стирание',
   'settings.privacy.panel.clearCancelLabel': 'Отмена',
+  'settings.privacy.panel.clearWaiting': 'Подтверди запрос в окне Мики.',
   'settings.privacy.panel.clearSuccess': 'Локальные данные стёрты.',
   'settings.privacy.panel.clearError': 'Не удалось стереть локальные данные.',
   'settings.privacy.panel.memoryTitle': 'Что помнит Mika',
@@ -3675,6 +3676,7 @@ export const ruRU: TranslationDict = {
   'settings.diagnostics.runAll': 'Запустить все',
   'settings.diagnostics.runningAll': 'Проверяю {{done}}/{{total}}…',
   'settings.diagnostics.summary': 'Успешно: {{passed}}/{{total}} · сбоев: {{failed}}',
+  'settings.diagnostics.offCount': 'выключено: {{off}}',
   'settings.gamerCompanion.customGames.title': 'Свои игры',
   'settings.gamerCompanion.customGames.description':
     'Научи Mika играм, которых не знает автоопределение: имя процесса становится названием, которое использует Mika. Проверяется раньше Steam и встроенного списка.',
@@ -3748,6 +3750,7 @@ export const ruRU: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Запустить настоящую проверку: {{label}}',
   'settings.tabHero.test.passed': 'Работает',
   'settings.tabHero.test.failed': 'Не прошло',
+  'settings.tabHero.test.off': 'Выключено',
   'settings.tabHero.test.latency': 'Задержка',
   'settings.tabHero.test.model': 'Модель',
   'settings.tabHero.test.dismiss': 'Скрыть результат',
@@ -3979,6 +3982,12 @@ export const ruRU: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama не запущена или недоступна. Запусти Ollama (или выбери другого провайдера в Настройки > LLM) и попробуй снова.',
   'chat.error.generic': 'Языковая модель не смогла ответить.',
+  'chat.error.noCredits':
+    'Баланс у провайдера модели закончился. Пополни его или выбери другую модель в Настройки > LLM.',
+  'chat.error.modelMissing':
+    'Провайдер не нашёл эту модель. Выбери другую в Настройки > LLM (для Ollama сначала скачай модель).',
+  'chat.error.rateLimited':
+    'Провайдер сейчас ограничивает запросы. Подожди немного или выбери другую модель в Настройки > LLM.',
   'chat.error.noZdrEndpoint':
     'У этой модели OpenRouter нет эндпоинта, соответствующего твоей политике конфиденциальности (нулевое хранение данных). Выбери другую модель в Настройки > LLM.',
   'legal.consent.age': 'Мне 18 лет или больше',
@@ -3989,7 +3998,6 @@ export const ruRU: TranslationDict = {
   'shell.history.reportSaved': 'Жалоба сохранена на этом компьютере: {{file}}. Никуда ничего не отправлено.',
   'shell.history.reportError': 'Не удалось сохранить жалобу.',
   'shell.history.reportTooLong': 'Это сообщение слишком длинное для жалобы (максимум {{max}} символов).',
-  'settings.privacy.panel.clearSkipped': 'Пока не затронуто: {{stores}}.',
   'chat.effectFailed': 'У меня не получилось это сделать.',
   'chat.failover.invalidKey':
     '{{provider}} отклонил API-ключ, поэтому я ответила через {{fallback}}. Исправь ключ в Настройки > LLM.',
@@ -4434,6 +4442,8 @@ export const ruRU: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Не прикреплено изображений: {{count}}. До 5 на запрос, в PNG, JPEG, WebP или GIF, до 5 МБ каждое.',
   'settings.acp.composer.removeImage': 'Удалить изображение {{number}}',
+  'settings.acp.composer.commands': 'Команды агента',
+  'settings.acp.composer.commandsHint': '/ показывает команды',
   'settings.acp.composer.hint': 'Enter — отправить · Shift+Enter — новая строка',
   'settings.acp.composer.inactiveHint': 'Возобновите сеанс, чтобы отправить запрос.',
   'settings.acp.composer.label': 'Запрос',

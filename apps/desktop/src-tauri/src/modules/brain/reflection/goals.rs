@@ -88,9 +88,7 @@ pub fn get_active_goals(mem: &MemoryStore) -> Result<Vec<GoalEntry>, String> {
 }
 
 /// Apaga TODAS as metas — `del` sobre a MESMA chave que `h_set`/`h_get_all` usam, então nenhum
-/// campo sobrevive. Usado por `features::privacy::clear` ("goals" deixou de estar `SKIPPED` nesta
-/// rodada: a store existe desde `add_goal`, só faltava expor uma forma de limpar sem vazar
-/// `GOALS_KEY` para fora deste módulo).
+/// campo sobrevive. Usado por `features::privacy::clear`.
 pub fn clear_goals(mem: &MemoryStore) -> Result<(), String> {
     mem.del(GOALS_KEY).map(|_| ())
 }

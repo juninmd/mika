@@ -1543,6 +1543,7 @@ export const zhCN: TranslationDict = {
     '永久删除对话历史、情景记忆、你的个人资料、联系人目录和社交记忆、屏幕截图、本地遥测数据、提醒、心情/目标状态以及游戏会话。此操作无法撤销。',
   'settings.privacy.panel.clearConfirmLabel': '确认清除',
   'settings.privacy.panel.clearCancelLabel': '取消',
+  'settings.privacy.panel.clearWaiting': '请在 Mika 的窗口中确认该请求。',
   'settings.privacy.panel.clearSuccess': '本地数据已清除。',
   'settings.privacy.panel.clearError': '清除本地数据失败。',
   'settings.privacy.panel.memoryTitle': '米卡记得的事',
@@ -3396,6 +3397,7 @@ export const zhCN: TranslationDict = {
   'settings.diagnostics.runAll': '全部运行',
   'settings.diagnostics.runningAll': '测试中 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} 通过 · {{failed}} 失败',
+  'settings.diagnostics.offCount': '{{off}} 已关闭',
   'settings.gamerCompanion.customGames.title': '自定义游戏',
   'settings.gamerCompanion.customGames.description':
     '教会检测不认识的游戏：进程名将成为 Mika 使用的标题。优先于 Steam 和内置列表。',
@@ -3468,6 +3470,7 @@ export const zhCN: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '真实测试 {{label}}',
   'settings.tabHero.test.passed': '运行正常',
   'settings.tabHero.test.failed': '未通过',
+  'settings.tabHero.test.off': '已关闭',
   'settings.tabHero.test.latency': '延迟',
   'settings.tabHero.test.model': '模型',
   'settings.tabHero.test.dismiss': '关闭结果',
@@ -3692,6 +3695,9 @@ export const zhCN: TranslationDict = {
   'chat.error.invalidKey': '语言模型拒绝了 API 密钥。请在“设置 > LLM”中检查。',
   'chat.error.ollamaMissing': 'Ollama 未运行或无法访问。请启动 Ollama（或在“设置 > LLM”中选择其他提供商）后重试。',
   'chat.error.generic': '语言模型未能给出回答。',
+  'chat.error.noCredits': '你在模型提供商处的余额已用完。请充值，或在“设置 > LLM”中选择其他模型。',
+  'chat.error.modelMissing': '提供商找不到此模型。请在“设置 > LLM”中选择其他模型（使用 Ollama 时请先下载模型）。',
+  'chat.error.rateLimited': '提供商目前正在限制请求。请稍等，或在“设置 > LLM”中选择其他模型。',
   'chat.error.noZdrEndpoint':
     '此 OpenRouter 模型没有符合你隐私政策（零数据留存）的端点。请在“设置 > LLM”中选择其他模型。',
   'legal.consent.age': '我已年满 18 周岁',
@@ -3701,7 +3707,6 @@ export const zhCN: TranslationDict = {
   'shell.history.reportSaved': '报告已保存在本机：{{file}}。未向任何地方发送内容。',
   'shell.history.reportError': '无法保存报告。',
   'shell.history.reportTooLong': '此消息过长，无法报告（上限：{{max}} 个字符）。',
-  'settings.privacy.panel.clearSkipped': '尚未覆盖：{{stores}}。',
   'chat.effectFailed': '我没能做到这件事。',
   'chat.failover.invalidKey':
     '{{provider}} 拒绝了 API 密钥，所以我改用 {{fallback}} 回答。请在“设置 > LLM”中修正密钥。',
@@ -4112,6 +4117,8 @@ export const zhCN: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '未添加的图片：{{count}}。每次请求最多 5 张，支持 PNG、JPEG、WebP 或 GIF，每张不超过 5 MB。',
   'settings.acp.composer.removeImage': '移除图片 {{number}}',
+  'settings.acp.composer.commands': '代理命令',
+  'settings.acp.composer.commandsHint': '/ 显示命令',
   'settings.acp.composer.hint': 'Enter 发送 · Shift+Enter 换行',
   'settings.acp.composer.inactiveHint': '恢复会话后再发送提示。',
   'settings.acp.composer.label': '提示',

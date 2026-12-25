@@ -1,5 +1,5 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
-import { AlertCircle, CheckCircle2, Cpu, Loader2, PlayCircle, Timer, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, CircleSlash, Cpu, Loader2, PlayCircle, Timer, X } from 'lucide-react'
 import { activeVisionModel } from '../../../settings/vision/vision-active-model'
 import { useI18n } from '../../hooks/useI18n'
 import { getByPath } from './settings-utils'
@@ -83,6 +83,12 @@ const RESULT_LOOK = {
     text: 'text-ok',
     icon: CheckCircle2,
     titleKey: 'settings.tabHero.test.passed',
+  },
+  off: {
+    box: 'border-border-subtle bg-surface-raise/60',
+    text: 'text-text-muted',
+    icon: CircleSlash,
+    titleKey: 'settings.tabHero.test.off',
   },
   error: {
     box: 'border-danger-rim bg-danger-soft',

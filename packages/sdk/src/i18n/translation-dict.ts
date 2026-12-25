@@ -1510,6 +1510,7 @@ export type TranslationDict = {
   'settings.privacy.panel.clearDescription': string
   'settings.privacy.panel.clearConfirmLabel': string
   'settings.privacy.panel.clearCancelLabel': string
+  'settings.privacy.panel.clearWaiting': string
   'settings.privacy.panel.clearSuccess': string
   'settings.privacy.panel.clearError': string
   'settings.privacy.panel.memoryTitle': string
@@ -3328,6 +3329,7 @@ export type TranslationDict = {
   'settings.diagnostics.runAll': string
   'settings.diagnostics.runningAll': string
   'settings.diagnostics.summary': string
+  'settings.diagnostics.offCount': string
   'settings.gamerCompanion.customGames.title': string
   'settings.gamerCompanion.customGames.description': string
   'settings.gamerCompanion.customGames.processLabel': string
@@ -3399,6 +3401,7 @@ export type TranslationDict = {
   'settings.tabHero.test.ariaLabel': string
   'settings.tabHero.test.passed': string
   'settings.tabHero.test.failed': string
+  'settings.tabHero.test.off': string
   'settings.tabHero.test.latency': string
   'settings.tabHero.test.model': string
   'settings.tabHero.test.dismiss': string
@@ -3625,6 +3628,9 @@ export type TranslationDict = {
   'chat.error.invalidKey': string
   'chat.error.ollamaMissing': string
   'chat.error.generic': string
+  'chat.error.noCredits': string
+  'chat.error.modelMissing': string
+  'chat.error.rateLimited': string
   'chat.error.noZdrEndpoint': string
   'legal.consent.age': string
   'legal.consent.ageDescription': string
@@ -3633,7 +3639,6 @@ export type TranslationDict = {
   'shell.history.reportSaved': string
   'shell.history.reportError': string
   'shell.history.reportTooLong': string
-  'settings.privacy.panel.clearSkipped': string
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string
@@ -3991,6 +3996,8 @@ export type TranslationDict = {
   'settings.acp.composer.imageAlt': string
   'settings.acp.composer.imagesRefused': string
   'settings.acp.composer.removeImage': string
+  'settings.acp.composer.commands': string
+  'settings.acp.composer.commandsHint': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string

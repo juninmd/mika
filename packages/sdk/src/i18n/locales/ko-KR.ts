@@ -1600,6 +1600,7 @@ export const koKR: TranslationDict = {
     '대화 기록, 일화 기억, 프로필, 연락처 카탈로그와 사회적 기억, 화면 캡처, 로컬 텔레메트리, 리마인더, 기분/목표 상태, 게임 세션을 영구적으로 삭제해요. 되돌릴 수 없어요.',
   'settings.privacy.panel.clearConfirmLabel': '삭제 확인',
   'settings.privacy.panel.clearCancelLabel': '취소',
+  'settings.privacy.panel.clearWaiting': '미카 창에서 요청을 승인해 주세요.',
   'settings.privacy.panel.clearSuccess': '로컬 데이터를 삭제했어요.',
   'settings.privacy.panel.clearError': '로컬 데이터를 삭제하지 못했어요.',
   'settings.privacy.panel.memoryTitle': 'Mika가 기억하는 것',
@@ -3537,6 +3538,7 @@ export const koKR: TranslationDict = {
   'settings.diagnostics.runAll': '모두 실행',
   'settings.diagnostics.runningAll': '테스트 중 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} 통과 · {{failed}} 실패',
+  'settings.diagnostics.offCount': '꺼짐 {{off}}',
   'settings.gamerCompanion.customGames.title': '사용자 지정 게임',
   'settings.gamerCompanion.customGames.description':
     '게임 감지가 모르는 게임을 알려 주세요. 프로세스 이름이 Mika가 쓰는 제목이 돼요. Steam과 내장 목록보다 먼저 확인해요.',
@@ -3610,6 +3612,7 @@ export const koKR: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '{{label}} 실제 테스트 실행',
   'settings.tabHero.test.passed': '작동 중',
   'settings.tabHero.test.failed': '통과하지 못했어요',
+  'settings.tabHero.test.off': '꺼짐',
   'settings.tabHero.test.latency': '지연 시간',
   'settings.tabHero.test.model': '모델',
   'settings.tabHero.test.dismiss': '결과 닫기',
@@ -3837,6 +3840,12 @@ export const koKR: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama가 실행 중이 아니거나 연결할 수 없어요. Ollama를 시작하거나(또는 설정 > LLM에서 다른 제공자를 선택하고) 다시 시도해 주세요.',
   'chat.error.generic': '언어 모델이 응답하지 못했어요.',
+  'chat.error.noCredits':
+    '모델 제공업체의 잔액이 떨어졌어요. 크레딧을 추가하거나 설정 > LLM에서 다른 모델을 선택해 주세요.',
+  'chat.error.modelMissing':
+    '제공업체에서 이 모델을 찾지 못했어요. 설정 > LLM에서 다른 모델을 선택해 주세요(Ollama라면 먼저 모델을 다운로드하세요).',
+  'chat.error.rateLimited':
+    '제공업체가 지금 요청을 제한하고 있어요. 잠시 기다리거나 설정 > LLM에서 다른 모델을 선택해 주세요.',
   'chat.error.noZdrEndpoint':
     '이 OpenRouter 모델에는 개인정보 정책(데이터 보관 없음)을 충족하는 엔드포인트가 없어요. 설정 > LLM에서 다른 모델을 선택해 주세요.',
   'legal.consent.age': '만 18세 이상입니다',
@@ -3847,7 +3856,6 @@ export const koKR: TranslationDict = {
   'shell.history.reportSaved': '이 컴퓨터에 신고 내용을 저장했어요: {{file}}. 어디로도 전송되지 않았어요.',
   'shell.history.reportError': '신고 내용을 저장하지 못했어요.',
   'shell.history.reportTooLong': '이 메시지는 너무 길어서 신고할 수 없어요 (최대 {{max}}자).',
-  'settings.privacy.panel.clearSkipped': '아직 지워지지 않는 항목: {{stores}}.',
   'chat.effectFailed': '그건 하지 못했어요.',
   'chat.failover.invalidKey':
     '{{provider}}에서 API 키를 거부해서 {{fallback}}(으)로 답했어요. 설정 > LLM에서 키를 수정해 주세요.',
@@ -4273,6 +4281,8 @@ export const koKR: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '첨부하지 못한 이미지: {{count}}. 요청당 최대 5장, PNG, JPEG, WebP 또는 GIF, 장당 5MB까지 보낼 수 있습니다.',
   'settings.acp.composer.removeImage': '이미지 {{number}} 제거',
+  'settings.acp.composer.commands': '에이전트 명령',
+  'settings.acp.composer.commandsHint': '/ 로 명령 표시',
   'settings.acp.composer.hint': 'Enter 전송 · Shift+Enter 줄바꿈',
   'settings.acp.composer.inactiveHint': '세션을 재개하면 프롬프트를 보낼 수 있습니다.',
   'settings.acp.composer.label': '프롬프트',
