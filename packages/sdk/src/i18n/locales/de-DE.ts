@@ -1571,6 +1571,7 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Wartet auf Beobachtung',
   'settings.vision.monitor.count.singular': 'Beobachtung',
   'settings.vision.monitor.count.plural': 'Beobachtungen',
+  'settings.vision.monitor.readBy': 'Gelesen von {{model}} in {{seconds}} s',
   'settings.vision.monitor.badge.game': 'Spiel',
   'settings.vision.monitor.signal.app.label': 'Aktive App',
   'settings.vision.monitor.signal.app.unknown': 'unbekannt',
@@ -1582,6 +1583,8 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutral',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'kein Signal',
+  'settings.vision.monitor.clear': 'Monitor leeren',
+  'settings.vision.monitor.clearError': 'Der Monitor konnte nicht geleert werden. Versuche es erneut.',
   'settings.vision.monitor.historyTitle': 'Verlauf',
   'settings.vision.monitor.showAll': 'Alles anzeigen',
   'settings.vision.monitor.showLess': 'Weniger anzeigen',
@@ -1659,6 +1662,7 @@ export const deDE: TranslationDict = {
     'Löscht dauerhaft deinen Gesprächsverlauf, das episodische Gedächtnis, das Profil, den Kontaktkatalog und das soziale Gedächtnis, Bildschirmaufnahmen, lokale Telemetrie, Erinnerungen, den Stimmungs-/Zielzustand und Spielsitzungen. Das kann nicht rückgängig gemacht werden.',
   'settings.privacy.panel.clearConfirmLabel': 'Löschen bestätigen',
   'settings.privacy.panel.clearCancelLabel': 'Abbrechen',
+  'settings.privacy.panel.clearWaiting': 'Bestätige die Anfrage in Mikas Fenster.',
   'settings.privacy.panel.clearSuccess': 'Lokale Daten gelöscht.',
   'settings.privacy.panel.clearError': 'Lokale Daten konnten nicht gelöscht werden.',
   'settings.privacy.panel.memoryTitle': 'Woran sich Mika erinnert',
@@ -3679,6 +3683,7 @@ export const deDE: TranslationDict = {
   'settings.diagnostics.runAll': 'Alle ausführen',
   'settings.diagnostics.runningAll': 'Teste {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} fehlgeschlagen',
+  'settings.diagnostics.offCount': '{{off}} ausgeschaltet',
   'settings.gamerCompanion.customGames.title': 'Eigene Spiele',
   'settings.gamerCompanion.customGames.description':
     'Bring der Erkennung Spiele bei, die sie nicht kennt: Der Prozessname wird zu dem Titel, den Mika verwendet. Wird vor Steam und der integrierten Liste geprüft.',
@@ -3752,6 +3757,7 @@ export const deDE: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Echten Test von {{label}} ausführen',
   'settings.tabHero.test.passed': 'Funktioniert',
   'settings.tabHero.test.failed': 'Nicht bestanden',
+  'settings.tabHero.test.off': 'Ausgeschaltet',
   'settings.tabHero.test.latency': 'Latenz',
   'settings.tabHero.test.model': 'Modell',
   'settings.tabHero.test.dismiss': 'Ergebnis schließen',
@@ -3986,6 +3992,12 @@ export const deDE: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama läuft nicht oder ist nicht erreichbar. Starte Ollama (oder wähle unter Einstellungen > LLM einen anderen Anbieter) und versuche es erneut.',
   'chat.error.generic': 'Das Sprachmodell konnte nicht antworten.',
+  'chat.error.noCredits':
+    'Dein Guthaben beim Modellanbieter ist aufgebraucht. Lade Guthaben auf oder wähle ein anderes Modell unter Einstellungen > LLM.',
+  'chat.error.modelMissing':
+    'Der Anbieter hat dieses Modell nicht gefunden. Wähle ein anderes unter Einstellungen > LLM (bei Ollama das Modell zuerst herunterladen).',
+  'chat.error.rateLimited':
+    'Der Anbieter begrenzt gerade die Anfragen. Warte kurz oder wähle ein anderes Modell unter Einstellungen > LLM.',
   'chat.error.noZdrEndpoint':
     'Dieses OpenRouter-Modell hat keinen Endpunkt, der deiner Datenschutzrichtlinie entspricht (keine Datenspeicherung). Wähle ein anderes Modell unter Einstellungen > LLM.',
   'legal.consent.age': 'Ich bin 18 Jahre oder älter',
@@ -3996,7 +4008,6 @@ export const deDE: TranslationDict = {
   'shell.history.reportSaved': 'Meldung auf diesem Computer gespeichert: {{file}}. Es wurde nichts gesendet.',
   'shell.history.reportError': 'Die Meldung konnte nicht gespeichert werden.',
   'shell.history.reportTooLong': 'Diese Nachricht ist zu lang, um gemeldet zu werden (Limit: {{max}} Zeichen).',
-  'settings.privacy.panel.clearSkipped': 'Noch nicht abgedeckt: {{stores}}.',
   'chat.effectFailed': 'Das hat nicht geklappt.',
   'chat.failover.invalidKey':
     '{{provider}} hat den API-Schlüssel abgelehnt, deshalb habe ich mit {{fallback}} geantwortet. Korrigiere ihn unter Einstellungen > LLM.',
@@ -4421,6 +4432,7 @@ export const deDE: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika hat diese Aufgabe delegiert. Verfolge sie hier und sprich mit ihr, um weiterzumachen.',
   'settings.acp.composer.needFolder': 'Wähle den Projektordner, um zu beginnen.',
+  'settings.acp.create.pickFolder': 'Ordner wählen',
   'settings.acp.create.headline': 'Woran arbeiten wir?',
   'settings.acp.create.probe': 'Agent testen und Modelle auflisten',
   'settings.acp.family.edit': 'Bearbeitungen',
@@ -4439,6 +4451,8 @@ export const deDE: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Nicht angehängte Bilder: {{count}}. Pro Anfrage bis zu 5 Bilder als PNG, JPEG, WebP oder GIF mit je bis zu 5 MB.',
   'settings.acp.composer.removeImage': 'Bild {{number}} entfernen',
+  'settings.acp.composer.commands': 'Befehle des Agenten',
+  'settings.acp.composer.commandsHint': '/ zeigt die Befehle',
   'settings.acp.composer.hint': 'Enter sendet · Umschalt+Enter neue Zeile',
   'settings.acp.composer.inactiveHint': 'Setzen Sie die Sitzung fort, um Eingaben zu senden.',
   'settings.acp.composer.label': 'Eingabe',

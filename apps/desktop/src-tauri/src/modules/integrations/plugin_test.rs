@@ -14,14 +14,26 @@ use super::acp::{resolve_selection_inner, CallSelection, ContextSelection};
 use super::settings::{self, ApiSettings, BridgeSettings, Settings};
 use super::{discord, telegram};
 use crate::config::store::ConfigStore;
+use crate::modules::settings::plugin_test::switched_off;
 
 const AGENT_START: Duration = Duration::from_secs(60);
 const API_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub async fn run(store: &ConfigStore, data_dir: &Path, tab_id: Option<&str>) -> Value {
     let settings = settings::load(data_dir, store);
+    if let Some(message) = nothing_set_up(&settings, tab_id) {
+        return switched_off(message);
+    }
     let result = if tab_id == Some("acp") { test_agent(store, &settings, data_dir).await } else { test_connections(store, &settings).await };
     json!({ "ok": result.is_ok(), "message": result.unwrap_or_else(|error| error) })
+}
+
+fn nothing_set_up(settings: &Settings, tab_id: Option<&str>) -> Option<&'static str> {
+    if tab_id == Some("acp") {
+        return settings.acp_agents.is_empty().then_some("Nenhum agente de código configurado. Adicione um nesta aba.");
+    }
+    let any = settings.api.enabled || settings.telegram.enabled || settings.discord.enabled || !settings.webhooks.is_empty();
+    (!any).then_some("Nenhuma integração ligada. Ligue a API local, um webhook, o Telegram ou o Discord nesta aba.")
 }
 
 async fn test_agent(store: &ConfigStore, settings: &Settings, data_dir: &Path) -> Result<String, String> {
@@ -70,9 +82,6 @@ fn bridge_token<'a>(name: &str, bridge: &'a BridgeSettings) -> Result<&'a str, S
 
 /// One failure fails the button, and the ones that passed still show.
 fn summarize(results: Vec<Result<String, String>>) -> Result<String, String> {
-    if results.is_empty() {
-        return Err("Nenhuma integração ligada. Ligue a API local, um webhook, o Telegram ou o Discord nesta aba.".into());
-    }
     let failed = results.iter().any(Result::is_err);
     let message = results.into_iter().map(|result| result.unwrap_or_else(|error| error)).collect::<Vec<_>>().join(" ");
     if failed { Err(message) } else { Ok(message) }
@@ -115,10 +124,11 @@ mod tests {
     #[tokio::test]
     async fn each_tab_tests_its_own_feature() {
         let fixture = Fixture::new(&Settings::default());
+        assert_eq!(run(&fixture.1, &fixture.0, Some("acp")).await["off"], json!(true));
         let (ok, connections) = fixture.run("integrations").await;
         assert!(!ok && connections.contains("Nenhuma integração ligada"), "{connections}");
         let (ok, agents) = fixture.run("acp").await;
-        assert!(!ok && agents.contains("nenhum agente ACP"), "{agents}");
+        assert!(!ok && agents.contains("Nenhum agente de código"), "{agents}");
     }
 
     /// NEGATIVE, without external network: a dead port, a bridge with no token and offline mode are

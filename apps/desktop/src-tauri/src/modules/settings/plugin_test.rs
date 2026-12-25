@@ -84,6 +84,11 @@ pub fn registry() -> &'static TestRegistry {
     REGISTRY.get_or_init(TestRegistry::default)
 }
 
+/// Nothing broke: the user turned this off or never set it up. The UI shows it apart from a failure.
+pub(crate) fn switched_off(message: &str) -> Value {
+    json!({ "ok": false, "off": true, "message": message })
+}
+
 pub(super) fn named_ok(message: String) -> Value {
     json!({ "ok": true, "message": message })
 }
@@ -111,6 +116,10 @@ fn endpoint_and_key(transient: &Value, store: &ConfigStore, url_path: &str, key_
     (cfg_str(transient, store, url_path), cfg_str(&Value::Null, store, key_path).unwrap_or_default())
 }
 
+fn advised(store: &ConfigStore, error: &str, provider: &str) -> String {
+    crate::modules::chat::turn_error::with_advice(error, provider, &crate::config::locale::app_locale(store))
+}
+
 // === llm ==========================================================================================
 
 /// Deixou de ser Ollama-only em 2026-09-22, no mesmo dia em que `chat/send.rs` passou a resolver os
@@ -134,12 +143,15 @@ async fn test_llm_connection(store: &ConfigStore, prompt: Option<&str>, transien
     match turn::run_as_foreground(turn::run_turn_llm_raw_family(turn::PromptFamily::Chat, store, None, user_content, signal, &NullObserver)).await {
         Ok(result) => {
             let normalized = result.text.trim().to_string();
+            if normalized.is_empty() {
+                return named_fail(format!("O modelo ({provider}) respondeu vazio. Escolha outro modelo nesta aba."));
+            }
             if !has_custom_prompt && !normalized.to_uppercase().contains("MIKA_OK") {
                 return named_fail(mask_secret(format!("LLM respondeu fora do contrato ({provider}). Resposta: {normalized}"), store));
             }
             named_ok(normalized)
         }
-        Err(err) => named_fail(mask_secret(format!("Falha ao validar LLM: {err}"), store)),
+        Err(err) => named_fail(mask_secret(format!("Falha ao validar LLM: {}", advised(store, &err.to_string(), &provider)), store)),
     }
 }
 
@@ -201,7 +213,7 @@ async fn test_embedding_connection(store: &ConfigStore, prompt: Option<&str>, tr
 
     match crate::modules::memory::episodic::test_embedding(&provider, &base_url, &api_key, &model, content).await {
         Ok(vector) => named_ok(format!("Embedding gerado com {} dimensões.", vector.len())),
-        Err(err) => named_fail(mask_secret(format!("Falha ao validar embeddings: {err}"), store)),
+        Err(err) => named_fail(mask_secret(format!("Falha ao validar embeddings: {}", advised(store, &err, &provider)), store)),
     }
 }
 
@@ -237,7 +249,9 @@ pub async fn dispatch(store: &ConfigStore, ctx: &InvokeContext, cache_dir: &Path
         return Ok(crate::modules::integrations::plugin_test::run(store, cache_dir.parent().unwrap_or(cache_dir), tab_id).await);
     }
 
-    match registry().get(plugin_id) {
+    // `<plugin>/<tab>` first: a plugin with two tabs answers for the one on screen.
+    let own_tab = tab_id.and_then(|tab| registry().get(&format!("{plugin_id}/{tab}")));
+    match own_tab.or_else(|| registry().get(plugin_id)) {
         Some(handler) => Ok(handler.call(prompt).await),
         None => Ok(named_fail(format!("Plugin \"{plugin_id}\" não tem teste de conexão portado para Rust ainda."))),
     }

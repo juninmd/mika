@@ -1505,6 +1505,7 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.status.waiting': '観察待機中',
   'settings.vision.monitor.count.singular': '件の観察',
   'settings.vision.monitor.count.plural': '件の観察',
+  'settings.vision.monitor.readBy': '{{model}} が {{seconds}} 秒で読み取り',
   'settings.vision.monitor.badge.game': 'ゲーム',
   'settings.vision.monitor.signal.app.label': 'アクティブなアプリ',
   'settings.vision.monitor.signal.app.unknown': '不明',
@@ -1516,6 +1517,8 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': '普通',
   'settings.vision.monitor.signal.meme.label': 'ミーム',
   'settings.vision.monitor.signal.meme.none': '信号なし',
+  'settings.vision.monitor.clear': 'モニターを消去',
+  'settings.vision.monitor.clearError': 'モニターを消去できませんでした。もう一度お試しください。',
   'settings.vision.monitor.historyTitle': '履歴',
   'settings.vision.monitor.showAll': 'すべて表示',
   'settings.vision.monitor.showLess': '折りたたむ',
@@ -1591,6 +1594,7 @@ export const jaJP: TranslationDict = {
     '会話履歴、エピソード記憶、プロフィール、連絡先カタログとソーシャルメモリ、スクリーンキャプチャ、ローカルテレメトリ、リマインダー、気分/目標の状態、ゲームセッションを完全に削除します。元に戻せません。',
   'settings.privacy.panel.clearConfirmLabel': '消去を確認',
   'settings.privacy.panel.clearCancelLabel': 'キャンセル',
+  'settings.privacy.panel.clearWaiting': 'ミカのウィンドウでリクエストを承認してください。',
   'settings.privacy.panel.clearSuccess': 'ローカルデータを消去しました。',
   'settings.privacy.panel.clearError': 'ローカルデータの消去に失敗しました。',
   'settings.privacy.panel.memoryTitle': 'Mikaが覚えていること',
@@ -3540,6 +3544,7 @@ export const jaJP: TranslationDict = {
   'settings.diagnostics.runAll': 'すべて実行',
   'settings.diagnostics.runningAll': 'テスト中 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} OK · 失敗 {{failed}}',
+  'settings.diagnostics.offCount': 'オフ {{off}}',
   'settings.gamerCompanion.customGames.title': 'カスタムゲーム',
   'settings.gamerCompanion.customGames.description':
     '検出が知らないゲームを登録：プロセス名が Mika の使うタイトルになります。Steam や内蔵リストより優先されます。',
@@ -3612,6 +3617,7 @@ export const jaJP: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '{{label}} を実際にテスト',
   'settings.tabHero.test.passed': '正常に動作',
   'settings.tabHero.test.failed': '不合格',
+  'settings.tabHero.test.off': 'オフ',
   'settings.tabHero.test.latency': 'レイテンシ',
   'settings.tabHero.test.model': 'モデル',
   'settings.tabHero.test.dismiss': '結果を閉じる',
@@ -3841,6 +3847,12 @@ export const jaJP: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama が起動していないか、接続できません。Ollama を起動する（または 設定 > LLM で別のプロバイダーを選ぶ）してから、もう一度お試しください。',
   'chat.error.generic': '言語モデルが応答できませんでした。',
+  'chat.error.noCredits':
+    'モデルのプロバイダーの残高がなくなりました。クレジットを追加するか、設定 > LLM で別のモデルを選んでください。',
+  'chat.error.modelMissing':
+    'プロバイダーでこのモデルが見つかりませんでした。設定 > LLM で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
+  'chat.error.rateLimited':
+    'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > LLM で別のモデルを選んでください。',
   'chat.error.noZdrEndpoint':
     'この OpenRouter モデルには、プライバシーポリシー（データ保持ゼロ）を満たすエンドポイントがありません。設定 > LLM で別のモデルを選んでください。',
   'legal.consent.age': '18歳以上です',
@@ -3851,7 +3863,6 @@ export const jaJP: TranslationDict = {
   'shell.history.reportSaved': 'このコンピューターに報告を保存しました：{{file}}。どこにも送信していません。',
   'shell.history.reportError': '報告を保存できませんでした。',
   'shell.history.reportTooLong': 'このメッセージは長すぎて報告できません（上限：{{max}}文字）。',
-  'settings.privacy.panel.clearSkipped': 'まだ対象外：{{stores}}。',
   'chat.effectFailed': 'それはできませんでした。',
   'chat.failover.invalidKey':
     '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',
@@ -4262,6 +4273,7 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika が任せたタスクです。ここで進み具合を見て、続きは Mika に話しかけてください。',
   'settings.acp.composer.needFolder': 'プロジェクトのフォルダーを選んで始めてください。',
+  'settings.acp.create.pickFolder': 'フォルダーを選択',
   'settings.acp.create.headline': '何に取り組みますか？',
   'settings.acp.create.probe': 'エージェントをテストしてモデルを表示',
   'settings.acp.family.edit': '編集',
@@ -4279,6 +4291,8 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '添付できなかった画像: {{count}}。1回の依頼につき5枚まで、PNG・JPEG・WebP・GIF、各5 MBまでです。',
   'settings.acp.composer.removeImage': '画像 {{number}} を削除',
+  'settings.acp.composer.commands': 'エージェントのコマンド',
+  'settings.acp.composer.commandsHint': '/ でコマンドを表示',
   'settings.acp.composer.hint': 'Enterで送信・Shift+Enterで改行',
   'settings.acp.composer.inactiveHint': 'プロンプトを送るにはセッションを再開してください。',
   'settings.acp.composer.label': 'プロンプト',

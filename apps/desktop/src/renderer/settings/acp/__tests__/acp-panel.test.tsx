@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 const runtime = {
   integrations: vi.fn(),
   probeAcpAgent: vi.fn(),
+  pickAcpFolder: vi.fn(),
   listAcpSessions: vi.fn(),
   getAcpSessionHistory: vi.fn(),
   renameAcpSession: vi.fn(),
@@ -371,6 +372,23 @@ describe('Coding Agents (ACP) screen', () => {
     expect(runtime.promptAcpSession).not.toHaveBeenCalled()
   })
 
+  it('fills the working folder from the OS dialog and keeps it when the dialog is cancelled', async () => {
+    runtime.pickAcpFolder.mockResolvedValueOnce('/tmp/picked').mockResolvedValueOnce(null)
+    render(<AcpPanel />)
+    const field = (await screen.findByLabelText('Working folder (cwd)')) as HTMLInputElement
+    const choose = screen.getByRole('button', { name: 'Choose folder' })
+
+    fireEvent.click(choose)
+    await waitFor(() => expect(field.value).toBe('/tmp/picked'))
+    expect(runtime.pickAcpFolder).toHaveBeenLastCalledWith({ startIn: '/tmp/project' })
+
+    await waitFor(() => expect(choose).toHaveProperty('disabled', false))
+    fireEvent.click(choose)
+    await waitFor(() => expect(runtime.pickAcpFolder).toHaveBeenLastCalledWith({ startIn: '/tmp/picked' }))
+    await waitFor(() => expect(choose).toHaveProperty('disabled', false))
+    expect(field.value).toBe('/tmp/picked')
+  })
+
   // Confirming a Japanese/Chinese candidate with Enter sent the half-typed text; WebKit only marks it with 229.
   it.each([
     ['isComposing', { isComposing: true }],
@@ -383,6 +401,45 @@ describe('Coding Agents (ACP) screen', () => {
     fireEvent.keyDown(prompt, { key: 'Enter', ...init })
     await act(async () => {})
     expect(runtime.createAcpSession).not.toHaveBeenCalled()
+  })
+
+  it('completes a command the agent announced, then sends it with its arguments', async () => {
+    const announce = (...availableCommands: object[]) => ({
+      kind: 'available_commands_update',
+      update: { sessionUpdate: 'available_commands_update', availableCommands },
+      sessionId: 's1',
+      timestamp: 1,
+    })
+    const compact = { name: 'compact', description: 'Summarize the conversation' }
+    const review = { name: 'review', description: 'Review a pull request', input: { hint: '[pr]' } }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    // Announced once per session, so a reopened window only has it in the history.
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [announce(compact)], lastSeq: 1 })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const box = screen.getByLabelText('Prompt')
+    fireEvent.change(box, { target: { value: '/' } })
+    expect(await screen.findAllByRole('option')).toHaveLength(1)
+
+    act(() => useAcpStore.getState().applySessionUpdate(announce(compact, review)))
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect((box as HTMLTextAreaElement).value).toBe('/review ')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+
+    fireEvent.change(box, { target: { value: '/review 12' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/review 12' }))
+
+    act(() =>
+      useAcpStore.getState().applySessionUpdate({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }),
+    )
+    // Nothing left to complete: Enter goes straight to the agent.
+    fireEvent.change(box, { target: { value: '/compact' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
   })
 
   it('offers no prompt, resume or close for a task delegated by Mika', async () => {

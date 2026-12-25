@@ -14,16 +14,14 @@
 //! | `conversation history` | **apagado** (2026-09-25) | `crate::modules::chat::clear_all_history` — a sessão corrente (como `mika:chat-clear`) E as demais sessões de `chat.db` |
 //! | `chat session memory` | **apagado** | `SessionMemoryAccumulator::clear` — sem isto o acumulador seguia no prompt e era regravado no episódico na ociosidade, ressuscitando o que foi apagado |
 //! | `goals` (metade de `goals and mood`) | **apagado** (2026-09-25) | ver [`super::clear_more`] — `brain::reflection::goals::clear_goals` |
-//! | `local telemetry` | **SKIPPED, nomeado** | `TelemetryService.clearAll` apaga `telemetry_events`; `modules/telemetry.rs` só tem `token_usage` (dado DIFERENTE) |
-//! | `mood` (a outra metade de `goals and mood`) | **SKIPPED, nomeado** | `mood/persistence.rs::character.affinityScore` é um mecanismo ADITIVO separado do que `clearGoalsAndMood` de fato apagava (`this.emotional`, numa tabela `kv` própria do `PluginStore` de `brain` — ver o cabeçalho de `clear_more.rs`); nenhum Rust hoje tem essa tabela |
-//! | `screen analysis cache`, `ocr cache` | **SKIPPED, nomeado** | caches em memória (DI) sem equivalente Rust — visão que depende de LLM ainda degrada honesto |
-//! | `browser session` | **SKIPPED, nomeado** | o cookie jar existe (`guarded_fetch::guarded_http_client`), mas é um `OnceLock<reqwest::Client>` sem API de reset — exigiria reestruturar o cliente HTTP compartilhado |
+//! | `usage counters` (`local telemetry`) | **apagado** | `telemetry::erase_usage`: tokens, custo e uso de voz paga |
+//! | `affinity` (`mood`) | **apagado** | `character.affinityScore` volta ao default do schema; o humor do momento só vive na memória e decai sozinho |
+//! | `search cookies` (`browser session`) | **apagado** | `browser::forget_cookies` descarta o cliente HTTP com o cookie jar |
+//! | `screen analysis cache`, `ocr cache` | não existem | eram caches do backend TypeScript; este build não tem nada equivalente para apagar |
 //!
-//! Isto NUNCA apaga mais do que a tabela acima: nenhum dos 6 skipped é tocado, mesmo de leve, e
-//! nenhum dos 9 recém-cobertos apaga além da função TS correspondente (medido função a função, não
-//! inferido do nome — ver o relatório da tarefa). `confirm: true` continua obrigatório e a tool é
-//! registrada via `register_destructive` — toda chamada passa pelo `ApprovalGateService` antes de
-//! despachar (ver `modules/tools/registry/mod.rs`, §"Gate de aprovação").
+//! `confirm: true` é obrigatório e a tool é registrada via `register_destructive`: toda chamada
+//! passa pelo `ApprovalGateService` antes de despachar (ver `modules/tools/registry/mod.rs`,
+//! §"Gate de aprovação").
 
 use std::sync::Arc;
 
@@ -40,18 +38,7 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 use super::clear_ext::ExtraStores;
 use super::clear_more;
 
-/// Os 5 stores que este build não alcança ainda — nomeados um a um, nunca resumidos, para que
-/// quem ler a resposta da tool saiba EXATAMENTE o que não foi tocado. `pub(super)`: `plugin_test.rs`
-/// reusa a MESMA lista para `mika:plugin-test` em vez de duplicá-la (ver o cabeçalho de lá).
-pub(super) const SKIPPED_STORES: [&str; 5] = [
-    "local telemetry",
-    "mood",
-    "screen analysis cache",
-    "ocr cache",
-    "browser session",
-];
-
-const DESCRIPTION: &str = "Permanently delete the user's data this build can reach: conversation history, episodic memory, user profile, reminders, goals, TTS audio cache, person catalog (and photos), social memory, game sessions, stored screen captures, saved secrets, log files, previous export .zip files, usage habits (foreground-program counter), pre-update backups and saved response reports. Cannot be undone. Only when the user explicitly asks to wipe or clear their data/history. NOT covered yet: local telemetry, mood state, screen-analysis and OCR caches, embedded browser session.";
+const DESCRIPTION: &str = "Permanently delete the user's data this build can reach: conversation history, episodic memory, user profile, reminders, goals, TTS audio cache, person catalog (and photos), social memory, game sessions, stored screen captures, saved secrets, log files, previous export .zip files, usage habits (foreground-program counter), pre-update backups, saved response reports, affinity with Mika, web search cookies and token/cost usage counters. Cannot be undone. Only when the user explicitly asks to wipe or clear their data/history.";
 
 fn tool_definition() -> ToolDefinition {
     ToolDefinition {
@@ -97,6 +84,8 @@ fn clear_user_profile(config: &ConfigStore) -> Result<(), String> {
     Ok(())
 }
 
+type AppStep = Box<dyn Fn() -> Result<(), String> + Send + Sync>;
+
 struct ClearHistoryHandler {
     config: Arc<ConfigStore>,
     memory: &'static MemoryStore,
@@ -108,13 +97,13 @@ struct ClearHistoryHandler {
     /// Fecha sobre o `AppHandle` de produção (`crate::modules::chat::clear_all_history`: todas as sessões) — uma
     /// closure, não uma chamada direta, para este arquivo continuar testável sem forjar
     /// `AppHandle` (este crate não habilita a feature `test-support` do `tauri`, mesma nota de
-    /// `chat/history_store.rs`). Ver [`super::clear_more`] para o porquê deste store deixar de
-    /// estar em [`SKIPPED_STORES`].
-    clear_conversation_history: Box<dyn Fn() -> Result<(), String> + Send + Sync>,
+    /// `chat/history_store.rs`).
+    clear_conversation_history: AppStep,
+    clear_usage_counters: AppStep,
 }
 
-/// Espelha `wipeEveryStore`: tenta cada store alcançável, acumula `cleared`/`failed`, e devolve
-/// `skipped` para o resto — MESMA forma de resposta do TS (`Removed: … . NOT covered: …`).
+/// Espelha `wipeEveryStore`: tenta cada store alcançável, acumula `cleared`/`failed`, e
+/// a resposta nomeia cada um.
 fn wipe_everything(handler: &ClearHistoryHandler) -> Value {
     let mut cleared: Vec<&str> = Vec::new();
     let mut failed: Vec<(&str, String)> = Vec::new();
@@ -152,21 +141,23 @@ fn wipe_everything(handler: &ClearHistoryHandler) -> Value {
         Err(error) => failed.push(("conversation history", error)),
     }
 
+    match (handler.clear_usage_counters)() {
+        Ok(()) => cleared.push("usage counters"),
+        Err(error) => failed.push(("usage counters", error)),
+    }
+
     clear_more::clear_goals(handler.memory, &mut cleared, &mut failed);
+    clear_more::clear_affinity(&handler.config, &mut cleared, &mut failed);
+    crate::modules::browser::forget_cookies();
+    cleared.push("search cookies");
 
     handler.extra.wipe(handler.memory, &mut cleared, &mut failed);
-
-    let skipped: Vec<&str> = SKIPPED_STORES.to_vec();
 
     if failed.is_empty() {
         return json!({
             "success": true,
-            "data": { "cleared": cleared, "skipped": skipped },
-            "message": format!(
-                "Removed: {}. NOT covered (no Rust backend yet): {}.",
-                cleared.join(", "),
-                skipped.join(", "),
-            ),
+            "message": format!("Removed: {}.", cleared.join(", ")),
+            "data": { "cleared": cleared },
         });
     }
 
@@ -178,7 +169,7 @@ fn wipe_everything(handler: &ClearHistoryHandler) -> Value {
             failed.iter().map(|(store, error)| format!("{store} ({error})")).collect::<Vec<_>>().join(", "),
         ),
         "errorCode": "internal",
-        "data": { "cleared": cleared, "failed": failed.iter().map(|(store, _)| *store).collect::<Vec<_>>(), "skipped": skipped },
+        "data": { "cleared": cleared, "failed": failed.iter().map(|(store, _)| *store).collect::<Vec<_>>() },
     })
 }
 
@@ -204,12 +195,13 @@ pub(crate) fn register(store: Arc<ConfigStore>, app: &AppHandle) -> Result<(), S
     let scheduler = SchedulerStore::open(&scheduler_db_path(app)?)?;
     let extra = ExtraStores::open(app)?;
     let app_handle = app.clone();
-    let clear_conversation_history: Box<dyn Fn() -> Result<(), String> + Send + Sync> =
-        Box::new(move || crate::modules::chat::clear_all_history(&app_handle));
+    let clear_conversation_history: AppStep = Box::new(move || crate::modules::chat::clear_all_history(&app_handle));
+    let app_handle = app.clone();
+    let clear_usage_counters: AppStep = Box::new(move || crate::modules::telemetry::erase_usage(&app_handle));
 
     crate::modules::tools::registry().register_destructive(
         tool_definition(),
-        Arc::new(ClearHistoryHandler { config: store, memory, scheduler, extra, clear_conversation_history }),
+        Arc::new(ClearHistoryHandler { config: store, memory, scheduler, extra, clear_conversation_history, clear_usage_counters }),
     );
     Ok(())
 }
@@ -260,8 +252,9 @@ mod tests {
         let memory: &'static MemoryStore = Box::leak(Box::new(MemoryStore::open_in_memory().unwrap()));
         let scheduler = SchedulerStore::open(&dir.0.join("scheduler.db")).unwrap();
         let extra = ExtraStores::open_for_test(&dir.0);
-        let clear_conversation_history: Box<dyn Fn() -> Result<(), String> + Send + Sync> = Box::new(move || result.clone());
-        ClearHistoryHandler { config, memory, scheduler, extra, clear_conversation_history }
+        let clear_conversation_history: AppStep = Box::new(move || result.clone());
+        let clear_usage_counters: AppStep = Box::new(|| Ok(()));
+        ClearHistoryHandler { config, memory, scheduler, extra, clear_conversation_history, clear_usage_counters }
     }
 
     #[tokio::test]
@@ -276,15 +269,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn with_confirm_clears_the_wired_stores_and_names_the_skipped_ones() {
+    async fn with_confirm_clears_every_store_and_names_each_one() {
         let (config, dir) = config_store();
         config.set("user.name", json!("Ana")).unwrap();
+        config.set("character.affinityScore", json!(80.0)).unwrap();
         let h = handler(config.clone(), &dir);
         h.memory.set("mika:mem:short:1", "{}", None).unwrap();
 
         let result = h.call(json!({ "confirm": true })).await.unwrap();
         assert_eq!(result["success"], json!(true));
         assert_eq!(config.get("user.name"), Some(json!("")), "perfil não voltou ao default");
+        assert_eq!(config.get("character.affinityScore"), Some(json!(0.0)), "a afinidade sobreviveu ao apagamento");
         assert!(h.memory.keys("mika:mem:*").unwrap().is_empty(), "memória episódica não foi apagada");
 
         let cleared = result["data"]["cleared"].as_array().unwrap();
@@ -305,15 +300,13 @@ mod tests {
             "usage habits",
             "update backups",
             "response reports",
+            "chat session memory",
+            "affinity",
+            "usage counters",
+            "search cookies",
         ] {
             assert!(cleared.iter().any(|v| v == expected), "'{expected}' não está em cleared: {cleared:?}");
         }
-        let skipped = result["data"]["skipped"].as_array().unwrap();
-        assert_eq!(skipped.len(), SKIPPED_STORES.len());
-        assert!(skipped.iter().any(|v| v == "mood"));
-        assert!(cleared.iter().any(|v| v == "chat session memory"), "a memória de sessão tem backing Rust e é apagada");
-        assert!(!skipped.iter().any(|v| v == "chat session memory"));
-        assert!(!skipped.iter().any(|v| v == "conversation history"), "conversation history já tem backing Rust — não pode mais estar skipped");
     }
 
     #[tokio::test]
@@ -353,18 +346,6 @@ mod tests {
 
         h.call(json!({ "confirm": true })).await.unwrap();
         assert!(crate::modules::brain::reflection::goals::get_active_goals(h.memory).unwrap().is_empty());
-    }
-
-    /// NEGATIVO — nenhum dos 5 stores nomeados como skipped aparece em `cleared`.
-    #[tokio::test]
-    async fn skipped_stores_never_leak_into_cleared() {
-        let (config, dir) = config_store();
-        let h = handler(config, &dir);
-        let result = h.call(json!({ "confirm": true })).await.unwrap();
-        let cleared: Vec<&str> = result["data"]["cleared"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
-        for skipped in SKIPPED_STORES {
-            assert!(!cleared.contains(&skipped), "'{skipped}' deveria estar skipped, não cleared");
-        }
     }
 
     #[tokio::test]

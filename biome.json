@@ -70,6 +70,7 @@
       "!**/test-results",
       "!**/playwright-report",
       "!**/apps/desktop/Python",
+      "!**/harness-icons",
       "!**/live2d-action-catalog.generated.ts",
       "!**/e2e",
       "!**/apps/mobile/src-tauri/gen"

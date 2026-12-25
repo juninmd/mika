@@ -54,9 +54,11 @@ export function ObservationHistory({ observations, t }: { observations: Observat
   return (
     <div className="space-y-1.5">
       <p className="text-micro font-bold text-text-subtle">{t('settings.vision.monitor.historyTitle')}</p>
-      {observations.map((obs) => (
-        <HistoryItem key={obs.id} observation={obs} t={t} />
-      ))}
+      <div className="max-h-80 space-y-1.5 overflow-y-auto">
+        {observations.map((obs) => (
+          <HistoryItem key={obs.id} observation={obs} t={t} />
+        ))}
+      </div>
     </div>
   )
 }
