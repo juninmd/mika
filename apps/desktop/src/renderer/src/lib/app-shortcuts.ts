@@ -1,9 +1,10 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 
 /**
- * Every keyboard shortcut the app really answers to — the one list the "Atalhos" card, the wizard
- * and `useGlobalShortcuts` read. `GLOBAL_SHORTCUTS` are OS-level (`src-tauri/src/shortcuts.rs`
- * registers them; a Rust test reads this block and fails if the two sides diverge).
+ * Every keyboard shortcut the app really answers to — the one list the "Atalhos" tab, the wizard
+ * and `useGlobalShortcuts` read. `GLOBAL_SHORTCUTS` are OS-level and carry only the DEFAULT keys: the
+ * ones in use come from `shortcut-state.ts` (`src-tauri/src/modules/shortcuts/` registers them; a Rust test
+ * reads this block and fails if the two sides diverge).
  * Accelerators use the Tauri syntax on both scopes.
  */
 export type AppShortcut = {
@@ -58,6 +59,12 @@ export const GLOBAL_SHORTCUTS: readonly AppShortcut[] = [
     accelerator: 'CommandOrControl+Shift+T',
     label: 'settings.shortcuts.visionScreenshot.label',
     description: 'settings.shortcuts.visionScreenshot.description',
+  },
+  {
+    id: 'screenAsk',
+    accelerator: 'CommandOrControl+Shift+A',
+    label: 'settings.shortcuts.screenAsk.label',
+    description: 'settings.shortcuts.screenAsk.description',
   },
   {
     id: 'pauseSenses',
@@ -130,13 +137,56 @@ export function matchesAccelerator(e: KeyLike, accelerator: string): boolean {
   )
 }
 
+const TOKEN_LABELS: Record<string, string> = {
+  CommandOrControl: 'Ctrl',
+  Super: 'Win',
+  Escape: 'Esc',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+}
+const MAC_TOKEN_LABELS: Record<string, string> = { ...TOKEN_LABELS, CommandOrControl: '⌘', Control: 'Ctrl' }
+
 export function formatAccelerator(accelerator: string, mac: boolean): string {
+  const labels = mac ? MAC_TOKEN_LABELS : TOKEN_LABELS
   return accelerator
     .split('+')
-    .map((token) => {
-      if (token === 'CommandOrControl') return mac ? '⌘' : 'Ctrl'
-      if (token === 'Escape') return 'Esc'
-      return token
-    })
+    .map((token) => labels[token] ?? token)
     .join('+')
+}
+
+type TypedKey = KeyLike & Pick<KeyboardEvent, 'key'> & Partial<Pick<KeyboardEvent, 'getModifierState'>>
+
+const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'AltGraph', 'Meta', 'OS'])
+
+/**
+ * The combination the user is holding, in Tauri syntax; `null` while only modifiers are down. Letters
+ * come from what the key types, not from its place: Windows registers the letter, and on an AZERTY
+ * keyboard the two differ. On macOS it is the place that counts.
+ */
+export function acceleratorFromEvent(e: TypedKey, mac: boolean): string | null {
+  if (!e.code || MODIFIER_KEYS.has(e.key)) return null
+  // On Windows, Ctrl+Alt+Q that types a character arrives as AltGr+Q, without Ctrl and Alt.
+  const altGr = !mac && Boolean(e.getModifierState?.('AltGraph'))
+  const command = mac ? e.metaKey : e.ctrlKey || altGr
+  const main = !mac && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : e.code.replace(/^(Key|Digit)/, '')
+  return [
+    command && 'CommandOrControl',
+    mac && e.ctrlKey && 'Control',
+    !mac && e.metaKey && 'Super',
+    (e.altKey || altGr) && 'Alt',
+    e.shiftKey && 'Shift',
+    main,
+  ]
+    .filter(Boolean)
+    .join('+')
+}
+
+const COMMAND_MODIFIERS = { mac: ['CommandOrControl', 'Control'], other: ['CommandOrControl', 'Alt'] }
+
+/** The modifiers that make a letter a valid global key, as the user reads them ("Ctrl / Alt"). */
+export function commandModifiersLabel(mac: boolean): string {
+  const modifiers = mac ? COMMAND_MODIFIERS.mac : COMMAND_MODIFIERS.other
+  return modifiers.map((modifier) => formatAccelerator(modifier, mac)).join(' / ')
 }

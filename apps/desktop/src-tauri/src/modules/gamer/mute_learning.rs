@@ -6,7 +6,7 @@
 //! **Antecipa reusando o MESMO mecanismo de silêncio, não um segundo.** Em vez de ensinar
 //! `game_moment_commentary`/`vision::watcher` a consultar mais um estado, [`MuteLearning`] publica
 //! `EventKey::MuteSpeech{muted:true}` sozinha — o MESMO evento que
-//! `shortcuts.rs::register_mute_shortcut` já publica na tecla de atalho — quando o histórico mostra
+//! `modules/shortcuts` (`toggle_mute`) já publica na tecla de atalho — quando o histórico mostra
 //! correlação forte entre um tipo de momento e um mute que veio logo depois dele. Todo consumidor
 //! que já respeita mute (`game_moment_commentary::is_blocked`, e no futuro qualquer outro) passa a
 //! respeitar a antecipação de graça, sem saber que ela existe.

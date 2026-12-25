@@ -3287,6 +3287,19 @@ export type TranslationDict = {
   'settings.shortcuts.global': string
   'settings.shortcuts.window': string
   'settings.shortcuts.holdBadge': string
+  'settings.shortcuts.change': string
+  'settings.shortcuts.recording': string
+  'settings.shortcuts.reset': string
+  'settings.shortcuts.notActive': string
+  'settings.shortcuts.saveFailed': string
+  'settings.shortcuts.windowFixed': string
+  'settings.shortcuts.refused.invalid': string
+  'settings.shortcuts.refused.needsModifier': string
+  'settings.shortcuts.refused.reserved': string
+  'settings.shortcuts.refused.taken': string
+  'settings.shortcuts.refused.busy': string
+  'settings.shortcuts.screenAsk.label': string
+  'settings.shortcuts.screenAsk.description': string
   'settings.shortcuts.toggleMic.label': string
   'settings.shortcuts.toggleMic.description': string
   'settings.shortcuts.pushToTalk.label': string

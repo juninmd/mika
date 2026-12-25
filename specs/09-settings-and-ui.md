@@ -157,6 +157,27 @@ Alguns painéis explicam o fluxo do sistema com diagrama.
 
 **MUST**: rótulos de diagrama sobrevivem à sanitização (não dependem de HTML embutido no SVG).
 
+## Atalhos globais (aba Atalhos)
+
+**MUST**: toda tecla global pode ser trocada ou desligada em Configurações > Sistema > Atalhos. O
+catálogo (id, tecla de fábrica, ação) vive em `src-tauri/src/modules/shortcuts/catalog.rs` e é espelhado por
+`GLOBAL_SHORTCUTS` (`app-shortcuts.ts`) e pelo namespace `shortcuts` da config; um teste em Rust
+compara os três.
+
+**MUST**: o que o SO tem registrado é igual à config, em tempo real: `shortcuts/registry.rs` observa
+`shortcuts.*`, então aba e backup importado passam pelo mesmo caminho. Desligar guarda a tecla
+escolhida (`shortcuts.disabled` tem só os ids).
+
+**MUST**: tecla recusada (repetida, reservada, letra sem Ctrl/Alt, ou de outro programa) não derruba a
+anterior, e a tela diz o motivo. Enquanto uma tecla nova é gravada, as globais ficam soltas (o SO
+engoliria a tecla), por no máximo 20 s.
+
+**MUST NOT**: a parada de emergência do controle do PC (Ctrl+Alt+End) entrar nesse catálogo. Ela é uma
+trava de segurança: não muda, não desliga e nenhum atalho pode tomar a tecla dela.
+
+**MUST**: dica de tecla na interface (dock, menu, paleta, compositor, assistente) vem de
+`shortcut-state.ts`, nunca de texto fixo; atalho desligado não é anunciado.
+
 ## Tela cheia da janela do avatar
 
 **MUST**: a tela cheia é uma preferência (`app.fullscreen`), não um estado só da janela. O
@@ -165,7 +186,7 @@ interruptor de Configurações (`WindowModeCard`, aba Resumo), o **F11** com a j
 um observador do `ConfigStore` (`src-tauri/src/fullscreen.rs`) aplica `set_fullscreen`. Reaplicada
 quando o avatar é revelado no boot; o Tauri devolve tamanho e posição de antes ao sair.
 
-**MUST NOT**: F11 virar atalho global do SO (`shortcuts.rs`) — engoliria a tela cheia do jogo ou do
+**MUST NOT**: F11 virar atalho global do SO (`modules/shortcuts`) — engoliria a tela cheia do jogo ou do
 navegador do usuário. Vale só com a janela do avatar em foco (`WINDOW_SHORTCUTS` em `app-shortcuts.ts`).
 
 **MUST**: o estado mostrado vem do backend (`window-get-fullscreen` + evento `window:fullscreen`),
@@ -209,7 +230,7 @@ janela; a geometria devolvida ao sair continua a de antes do mini.
   (`dock_discreet.rs` sobre `active_window::foreground_fullscreen` — `SHQueryUserNotificationState`
   no Windows, `_NET_WM_STATE_FULLSCREEN` no X11, app em primeiro plano com cara de jogo no macOS;
   Wayland sem sonda fica como está), o dock some por inteiro e todo clique atravessa a janela.
-- **Atalho global** `Ctrl+Shift+Space` (`shortcuts.rs`, `DockTalk`): abre o chat compacto e o
+- **Atalho global** `dockTalk`, Ctrl+Shift+Space de fábrica (`modules/shortcuts`, `DockTalk`): abre o chat compacto e o
   microfone sem trazer a janela para a frente; abrir, nunca alternar. Chat aberto vence o discreto.
 - **Bolha e cartões** (`DockFeed`): com o chat fechado, a última fala da Mika (inclusive a proativa)
   e os pensamentos proativos aparecem numa bolha ao lado da coluna; resultados de `reminder`,

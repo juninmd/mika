@@ -1,6 +1,6 @@
 //! Modo discreto do dock de borda (`app.dockDiscreet`): com um app em tela cheia na frente — jogo,
 //! apresentação —, o dock some de vez e a janela inteira deixa o clique passar (`EdgeDock.tsx`).
-//! Só o atalho global de conversa (`shortcuts.rs`, `DockTalk`) ou o chat já aberto o trazem de volta.
+//! Só o atalho global de conversa (`modules/shortcuts`, `DockTalk`) ou o chat já aberto o trazem de volta.
 //!
 //! A sonda (`system_signals::active_window::foreground_fullscreen`) só roda com o dock na tela: fora
 //! dele não há o que esconder, e o laço fica num `is_dock()` barato a cada passada. A mudança vai ao

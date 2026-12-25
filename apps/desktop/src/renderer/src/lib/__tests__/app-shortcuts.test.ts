@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { formatAccelerator, matchesAccelerator, shortcutById, WINDOW_SHORTCUTS } from '../app-shortcuts'
+import {
+  acceleratorFromEvent,
+  formatAccelerator,
+  matchesAccelerator,
+  shortcutById,
+  WINDOW_SHORTCUTS,
+} from '../app-shortcuts'
 
 const key = (code: string, mods: Partial<Record<'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey', boolean>> = {}) => ({
   code,
@@ -43,5 +49,28 @@ describe('app shortcuts catalog', () => {
     expect(fullscreen.accelerator).toBe('F11')
     expect(WINDOW_SHORTCUTS).toContain(fullscreen)
     expect(matchesAccelerator(key('F11'), fullscreen.accelerator)).toBe(true)
+  })
+
+  it('reads the held combination from the keyboard event', () => {
+    const press = (k: string, code: string, mods = {}) => ({ ...key(code, mods), key: k })
+    expect(acceleratorFromEvent(press('Control', 'ControlLeft', { ctrlKey: true }), false)).toBeNull()
+    expect(acceleratorFromEvent(press('m', 'KeyM', { ctrlKey: true, shiftKey: true }), false)).toBe(
+      'CommandOrControl+Shift+M',
+    )
+    expect(acceleratorFromEvent(press('!', 'Digit1', { altKey: true, shiftKey: true }), false)).toBe('Alt+Shift+1')
+    expect(acceleratorFromEvent(press('F7', 'F7'), false)).toBe('F7')
+    // Windows on ABNT2: Ctrl+Alt+Q types "/" and arrives as AltGr, with Ctrl and Alt cleared.
+    const altGr = { ...press('/', 'KeyQ'), getModifierState: (k: string) => k === 'AltGraph' }
+    expect(acceleratorFromEvent(altGr, false)).toBe('CommandOrControl+Alt+Q')
+  })
+
+  // AZERTY: the key that types "a" sits where QWERTY has Q. Windows registers the letter, macOS the place.
+  it('takes letters from what the key types, except on macOS', () => {
+    const azertyA = { ...key('KeyQ', { altKey: true }), key: 'a' }
+    expect(acceleratorFromEvent(azertyA, false)).toBe('Alt+A')
+    expect(acceleratorFromEvent(azertyA, true)).toBe('Alt+Q')
+    expect(acceleratorFromEvent({ ...key('KeyJ', { metaKey: true, ctrlKey: true }), key: 'j' }, true)).toBe(
+      'CommandOrControl+Control+J',
+    )
   })
 })

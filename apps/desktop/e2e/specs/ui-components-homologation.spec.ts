@@ -187,7 +187,7 @@ test.describe('Homologação Completa de UI — Componentes e Telas', () => {
     await expect(composer).toHaveCount(0)
 
     // 3. Neural Wheel button
-    await clickDockButton(p, 'Roda Neural (Ctrl+Shift+Space)')
+    await clickDockButton(p, 'Roda Neural')
     const wheelDialog = p.getByRole('dialog', { name: 'Menu de navegação rápida' })
     await expect(wheelDialog).toBeVisible()
     await p.screenshot({ path: shot('04-dock-neural-wheel-opened') })

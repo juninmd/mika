@@ -112,6 +112,7 @@ const SETTINGS_TABS = [
     'sistema',
     {
       overview: '06-sistema-resumo',
+      shortcuts: '06-sistema-atalhos',
       modules: '06-sistema-modulos',
       homologation: '06-sistema-diagnostico',
       logs: '06-sistema-logs',
@@ -193,7 +194,7 @@ for (const lang of LANGUAGES) {
       await shot(page, lang, 'shell/avatar')
 
       await chatOnce(page, llm, lang)
-      await clickDockButton(page, lang.t['shell.dock.chat'])
+      await clickDockButton(page, `${lang.t['shell.dock.chat']} (Ctrl+Space)`)
       const composer = page.locator('textarea[name="prompt"]')
       await expect(composer).toBeVisible()
       await shot(page, lang, 'shell/chat')

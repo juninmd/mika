@@ -448,14 +448,21 @@ only on `v*` tags or manual dispatch; [`audit.yml`](.github/workflows/audit.yml)
 
 ### ⌨️ Global shortcuts
 
-| Shortcut                                                                                     | Action                          |
-| -------------------------------------------------------------------------------------------- | ------------------------------- |
-| <kbd>F9</kbd>                                                                                | Toggle the microphone           |
-| <kbd>Ctrl</kbd>+<kbd>Space</kbd> / <kbd>Cmd</kbd>+<kbd>Space</kbd>                           | Toggle keyboard capture         |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | Show/hide the main window       |
+| Default shortcut (Cmd instead of Ctrl on macOS)       | Action                                       |
+| ----------------------------------------------------- | -------------------------------------------- |
+| <kbd>F9</kbd>                                         | Toggle the microphone                        |
+| <kbd>F8</kbd> (hold)                                  | Push to talk                                 |
+| <kbd>Ctrl</kbd>+<kbd>Space</kbd>                      | Open the chat                                |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>     | Compact chat and mic, focus stays in the game |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>         | Show/hide the main window                    |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>         | Mute her voice for 15 minutes                |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>         | Look at the screen now                       |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>         | Ask about the screen                         |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>        | Pause mic and screen                         |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>End</kbd> (fixed) | Emergency stop of PC control                 |
 
-Registered in [`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs); they work
-without window focus.
+They work without window focus. Change a key or turn one off in **Settings > System > Shortcuts**; the
+emergency stop can't be changed. Code: [`apps/desktop/src-tauri/src/modules/shortcuts/`](apps/desktop/src-tauri/src/modules/shortcuts).
 
 With Mika's window focused, <kbd>B</kbd> opens the **emote wheel**: aim and click, press <kbd>1</kbd> to <kbd>8</kbd>, or hold
 <kbd>B</kbd> and let go over a slice. <kbd>Q</kbd> and <kbd>E</kbd> switch pages.

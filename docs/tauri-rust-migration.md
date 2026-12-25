@@ -404,19 +404,8 @@ chamador junto:
   escopo de quem porta `modules/vision/**`. A análise por LLM da imagem colada
   (`BRAIN_PROACTIVE_THOUGHT` no TS) também fica de fora — a chave de evento não existe em
   `events/keys.rs` ainda.
-- **Rebind de atalho pelo usuário** (`register`/`unregister`/`unregister_all` em `shortcuts.rs`).
-  Reconfirmado em 2026-09-22: os três atalhos fixos (`F9`, `CommandOrControl+Space`,
-  `CommandOrControl+Shift+M`) continuam registrados no boot em `register_app_shortcuts`, e o quarto
-  atalho fixo do TS (mute de fala, `CommandOrControl+Shift+S` em ~~`apps/desktop/src/main/infrastructure/mute-shortcut.ts`~~)
-  nem chegou a ser portado — nenhum dos dois é o que falta aqui. O host adapter
-  `registerShortcut`/`unregisterShortcut` (~~`packages/sdk/src/host/adapters.ts`~~) só tem um chamador
-  em produção — ~~`apps/desktop/src/main/windows/main-window-shortcuts.ts`~~, chamado uma vez no BOOT para registrar os
-  quatro aceleradores fixos — e nenhuma feature, painel de settings ou schema de config (`grep` por
-  `shortcut`/`accelerator` em `apps/desktop/src/features` e nos `*.schema.ts` não bate em nada) pede
-  para trocar um acelerador em runtime. Rota sob demanda existe? Não — foi removida com o sidecar
-  porque o único chamador dela era o próprio sidecar. **Não portado** — sem UI/settings key que
-  precise disso, implementar rebind seria capacidade sem chamador; volta junto com quem primeiro
-  pedir essa tela.
+- **Rebind de atalho pelo usuário** — feito em 2026-12-25: aba Atalhos, `src-tauri/src/modules/shortcuts/`
+  (catálogo, registro no SO e canal `mika:global-shortcuts`). Contrato em `specs/09-settings-and-ui.md`.
 - **A cadeia de dedup da visão** — atualizado em 2026-09-22: não está mais dormente.
   `modules/vision/image_hash.rs`/`text_density.rs` agora têm chamador real,
   `modules/vision/watcher.rs::spawn_screen_watcher` (o observador periódico de tela, port funcional

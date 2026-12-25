@@ -42,10 +42,7 @@
 //!   `main/index.ts`). O mecanismo de porte deste módulo é `NativeModule::invoke`, que só responde
 //!   a chamada VINDA do renderer (`mika_invoke`/`mika_send`) — não há gancho aqui para "registrar
 //!   isto uma vez quando o app sobe": isso é `lib.rs`/`.setup()`, fora do único arquivo desta
-//!   tarefa. `shortcuts.rs` já cobre o registro DINÂMICO (usado por atalhos configuráveis, como
-//!   mute); F9/Space são HARDCODED e authorize permanente do app, categoria diferente. Registrar
-//!   os dois aqui sem o AppHandle do boot seria inventar um segundo ponto de entrada não pedido.
-//!   Relatado para quem tiver `lib.rs` no escopo.
+//!   tarefa. Quem registra (e deixa o usuário trocar) as duas teclas é `modules/shortcuts`.
 //!
 //! **Isolamento da inferência: já implementado, não mais uma recomendação.** `inference/vad.rs` e
 //! `inference/whisper.rs` já rodam toda chamada síncrona de `ort` (`Session::run`) dentro de

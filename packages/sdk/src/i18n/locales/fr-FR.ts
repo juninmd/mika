@@ -98,7 +98,7 @@ export const frFR: TranslationDict = {
   'shell.composer.shortcuts.newline': 'Maj+Entrée — nouvelle ligne',
   'shell.composer.shortcuts.recall': '↑ — récupère le dernier message',
   'shell.composer.shortcuts.closeOrStop': 'Échap — ferme / arrête l’écoute',
-  'shell.composer.shortcuts.openGlobal': "Ctrl+Espace — ouvre le chat depuis n'importe où",
+  'shell.composer.shortcuts.openGlobal': '{{key}} — ouvre le chat depuis n’importe où',
   'shell.telemetry.title': 'La confidentialité d’abord',
   'shell.telemetry.subtitle': 'Mika n’envoie aucune donnée d’usage aujourd’hui',
   'shell.telemetry.close': 'Fermer',
@@ -198,11 +198,11 @@ export const frFR: TranslationDict = {
   'shell.history.interactionsCount.one': '{{count}} interaction',
   'shell.dock.unseenReply': 'nouvelle réponse',
   'shell.dock.label': 'Panneau de contrôle de Mika',
-  'shell.dock.mic': 'Microphone (F9)',
+  'shell.dock.mic': 'Microphone',
   'shell.dock.micPtt': 'Microphone — maintenir pour parler (Push-to-Talk)',
-  'shell.dock.micOff': 'Activer le mode vocal (F9)',
-  'shell.dock.chat': 'Chat (Ctrl+Space)',
-  'shell.dock.wheel': 'Roue Neurale (Ctrl+Shift+Space)',
+  'shell.dock.micOff': 'Activer le mode vocal',
+  'shell.dock.chat': 'Chat',
+  'shell.dock.wheel': 'Roue Neurale',
   'shell.dock.settings': 'Paramètres',
   'shell.dock.updateAvailable': 'Mise à jour disponible',
   'shell.dock.providerDown': 'Fournisseur LLM indisponible — ouvrir les paramètres',
@@ -1948,11 +1948,11 @@ export const frFR: TranslationDict = {
   'settings.voiceStt.panel.inputMode.hint.continuous':
     'Le micro reste ouvert ; la détection vocale repère quand vous parlez',
   'settings.voiceStt.panel.inputMode.hint.ptt':
-    "N'écoute que pendant que vous maintenez F8 (dans toute app) ou le bouton micro du dock",
+    'N’écoute que pendant que vous maintenez la touche « Maintenir pour parler » (dans toute app, voir l’onglet Raccourcis) ou le bouton micro du dock',
   'settings.voiceStt.panel.listenActivityTitle': "Activité d'écoute",
   'settings.voiceStt.panel.listenActivityDescription': "État réel du microphone de l'overlay.",
   'settings.voiceStt.panel.micListening': "À l'écoute",
-  'settings.voiceStt.panel.micOff': "Micro coupé (F9 ou le bouton du dock sur l'overlay)",
+  'settings.voiceStt.panel.micOff': 'Micro coupé (utilisez le raccourci ou le bouton du dock sur l’overlay)',
   'settings.validation.numberInvalid': 'Indiquez un nombre valide.',
   'settings.validation.numberMin': 'Valeur minimale : {{min}}.',
   'settings.validation.numberMax': 'Valeur maximale : {{max}}.',
@@ -3658,10 +3658,28 @@ export const frFR: TranslationDict = {
   'settings.voiceStt.calibration.zoneSpeech': 'parole',
   'settings.shortcuts.title': 'Raccourcis',
   'settings.shortcuts.description':
-    'Tous les raccourcis auxquels Mika répond. Les globaux fonctionnent quelle que soit l’app active, jeux compris.',
+    'Changez la touche ou désactivez ce que vous n’utilisez pas. Les globaux fonctionnent quelle que soit l’app active, jeux compris.',
   'settings.shortcuts.global': 'Globaux — dans toute app',
   'settings.shortcuts.window': 'Avec la fenêtre de Mika active',
   'settings.shortcuts.holdBadge': 'Maintenir',
+  'settings.shortcuts.change': 'Modifier',
+  'settings.shortcuts.recording': 'Appuyez sur la nouvelle combinaison (Échap annule)',
+  'settings.shortcuts.reset': 'Rétablir les valeurs par défaut',
+  'settings.shortcuts.notActive':
+    'Inactif : le système a refusé cette touche, peut-être parce qu’un autre programme l’utilise. Choisissez-en une autre.',
+  'settings.shortcuts.saveFailed': 'Impossible d’enregistrer le raccourci.',
+  'settings.shortcuts.windowFixed': 'Ceux-ci sont fixes : ils ne font rien hors de sa fenêtre.',
+  'settings.shortcuts.refused.invalid': 'Cette touche ne peut pas être un raccourci global.',
+  'settings.shortcuts.refused.needsModifier':
+    '{{key}} seule bloquerait la saisie dans les autres programmes. Ajoutez {{modifiers}}.',
+  'settings.shortcuts.refused.reserved':
+    '{{key}} sert déjà à autre chose sur l’ordinateur ou dans la fenêtre de Mika. Choisissez-en une autre.',
+  'settings.shortcuts.refused.taken':
+    '{{key}} appartient déjà à « {{other}} ». Modifiez ou désactivez d’abord ce raccourci.',
+  'settings.shortcuts.refused.busy':
+    'Le système a refusé {{key}}, peut-être parce qu’un autre programme l’utilise. L’ancienne touche reste active.',
+  'settings.shortcuts.screenAsk.label': 'Question sur l’écran',
+  'settings.shortcuts.screenAsk.description': 'Capture ce qui est à l’écran et ouvre le recadrage pour votre question.',
   'settings.shortcuts.toggleMic.label': 'Activer/couper le micro',
   'settings.shortcuts.toggleMic.description': 'Sans voler le focus du jeu.',
   'settings.shortcuts.pushToTalk.label': 'Maintenir pour parler',
@@ -3680,7 +3698,8 @@ export const frFR: TranslationDict = {
   'settings.shortcuts.pauseSenses.description':
     "Touche panique : elle cesse d'écouter et de regarder l'écran tout de suite ; appuyez de nouveau pour reprendre. Comme l'élément de la zone de notification.",
   'settings.shortcuts.windowMic.label': 'Activer/couper le micro',
-  'settings.shortcuts.windowMic.description': 'Raccourci local ; F9 fait de même depuis toute app.',
+  'settings.shortcuts.windowMic.description':
+    'Raccourci local ; le raccourci global du micro fait de même depuis toute app.',
   'settings.shortcuts.palette.label': 'Palette de commandes',
   'settings.shortcuts.palette.description': 'Recherche actions, écrans et outils.',
   'settings.shortcuts.chatBubbles.label': 'Bulles de conversation',
@@ -4417,7 +4436,7 @@ export const frFR: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Se connecter',
   'settings.mcp.oauth.logoutShort': 'Déconnexion',
   'settings.mcp.oauth.waiting': 'Terminez la connexion dans le navigateur ouvert',
-  'shell.composer.commands.screen': "Poser une question sur une zone de l'écran (Ctrl+Maj+A)",
+  'shell.composer.commands.screen': 'Poser une question sur une zone de l’écran',
   'shell.screenAsk.title': "Question sur l'écran",
   'shell.screenAsk.hint':
     'Faites glisser pour choisir la zone et masquez le privé avec des bandes noires. Seule la zone choisie, masquée, part au modèle de vision.',

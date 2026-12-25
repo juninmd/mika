@@ -15,7 +15,7 @@ mod voice;
 pub(crate) mod voice_voices;
 
 use super::registry::{Namespace, SchemaRegistry};
-use super::schema::{boolean, choice, float, int_range, text, FieldUi};
+use super::schema::{boolean, choice, float, int_range, list, text, FieldUi};
 
 /// `apps/desktop/src/main/services/memory/memory.schema.ts`
 ///
@@ -70,6 +70,27 @@ fn telemetry() -> Namespace {
             boolean("enabled", false),
             boolean("optInShown", false),
             text("sessionId", ""),
+        ],
+    }
+}
+
+/// Keys of the global shortcuts, one field per id of `modules::shortcuts::catalog::CATALOG` (its test compares the
+/// defaults). Written by the "Atalhos" tab, which draws itself: no field declares UI.
+fn shortcuts() -> Namespace {
+    Namespace {
+        name: "shortcuts",
+        fields: vec![
+            text("toggleMic", "F9"),
+            text("pushToTalk", "F8"),
+            text("toggleInput", "CommandOrControl+Space"),
+            text("dockTalk", "CommandOrControl+Shift+Space"),
+            text("toggleVisibility", "CommandOrControl+Shift+M"),
+            text("muteSpeech", "CommandOrControl+Shift+S"),
+            text("visionScreenshot", "CommandOrControl+Shift+T"),
+            text("screenAsk", "CommandOrControl+Shift+A"),
+            text("pauseSenses", "CommandOrControl+Shift+F9"),
+            // Ids turned off; the key above stays saved for when the shortcut comes back.
+            list("disabled"),
         ],
     }
 }
@@ -180,7 +201,7 @@ fn app() -> Namespace {
 
 /// Os namespaces já portados. Cada fase acrescenta uma linha.
 pub fn registry() -> SchemaRegistry {
-    let mut namespaces = vec![app(), memory(), setup(), telemetry(), legal()];
+    let mut namespaces = vec![app(), memory(), setup(), telemetry(), legal(), shortcuts()];
 
     namespaces.extend(brain::namespaces());
     namespaces.extend(character::namespaces());

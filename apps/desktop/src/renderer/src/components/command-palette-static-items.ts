@@ -11,8 +11,6 @@ import {
   Pin,
   Settings,
 } from 'lucide-react'
-import { formatAccelerator, shortcutById } from '../lib/app-shortcuts'
-import { isMacPlatform } from '../lib/keyboard-shortcuts'
 import { type PaletteDeps, type PaletteItem, toolFailureMessage } from './command-palette-items'
 
 export interface StaticPaletteDeps extends PaletteDeps {
@@ -22,6 +20,8 @@ export interface StaticPaletteDeps extends PaletteDeps {
   micEnabled: boolean
   bubblesOn: boolean
   toggleBubbles: () => void
+  /** The key in use, or `undefined` for a shortcut that is off (`useShortcutKey`). */
+  keyOf: (id: string) => string | undefined
 }
 
 export function buildStaticItems({
@@ -35,13 +35,14 @@ export function buildStaticItems({
   micEnabled,
   bubblesOn,
   toggleBubbles,
+  keyOf,
 }: StaticPaletteDeps): PaletteItem[] {
   return [
     {
       id: 'chat',
       label: t('shell.palette.openChat'),
       icon: MessageSquare,
-      description: 'Ctrl+Space',
+      description: keyOf('toggleInput'),
       group: t('shell.palette.group.navigation'),
       onSelect: () => {
         close()
@@ -52,7 +53,7 @@ export function buildStaticItems({
       id: 'history',
       label: t('shell.palette.history'),
       icon: History,
-      description: 'Ctrl+Shift+H',
+      description: keyOf('history'),
       group: t('shell.palette.group.navigation'),
       onSelect: () => {
         close()
@@ -113,7 +114,7 @@ export function buildStaticItems({
     {
       id: 'toggle-fullscreen',
       label: t('shell.palette.fullscreen'),
-      description: 'F11',
+      description: keyOf('fullscreen'),
       icon: Maximize,
       group: t('shell.palette.group.system'),
       onSelect: () => {
@@ -134,7 +135,7 @@ export function buildStaticItems({
     {
       id: 'toggle-bubbles',
       label: bubblesOn ? t('shell.dock.hideBubbles') : t('shell.dock.showBubbles'),
-      description: formatAccelerator(shortcutById('chatBubbles').accelerator, isMacPlatform()),
+      description: keyOf('chatBubbles'),
       icon: MessageSquareText,
       group: t('shell.palette.group.system'),
       onSelect: () => {
@@ -145,7 +146,7 @@ export function buildStaticItems({
     {
       id: 'toggle-mic',
       label: micEnabled ? t('shell.menu.micOff') : t('shell.menu.micOn'),
-      description: 'Ctrl+M / F9',
+      description: [keyOf('windowMic'), keyOf('toggleMic')].filter(Boolean).join(' / '),
       icon: Mic,
       group: t('shell.palette.group.system'),
       onSelect: () => {

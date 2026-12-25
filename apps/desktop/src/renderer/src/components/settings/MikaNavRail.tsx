@@ -58,7 +58,7 @@ export const MIKA_NAV_SECTIONS: NavSection[] = [
     id: 'sistema',
     labelKey: 'shell.settingsNav.section.sistema',
     icon: Settings,
-    tabIds: ['overview', 'modules', 'homologation', 'logs', 'updates', 'about'],
+    tabIds: ['overview', 'shortcuts', 'modules', 'homologation', 'logs', 'updates', 'about'],
   },
 ]
 
@@ -74,6 +74,7 @@ export const BUILT_IN_TAB_IDS = new Set([
   'overview',
   'permissions',
   'prompts',
+  'shortcuts',
   'skin',
   'tools-mcp',
   'updates',

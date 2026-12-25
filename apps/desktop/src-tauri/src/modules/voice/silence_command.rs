@@ -15,7 +15,7 @@
 //! esses três eixos entre chamadas do MESMO comando (mesma razão de `transcribe.rs::is_pcm16_mime`
 //! comparar por prefixo, não igualdade exata, mas aqui o eixo variável é texto, não mimeType).
 //!
-//! **Duração idêntica ao atalho.** `crate::shortcuts::MUTE_WINDOW_MS` (15 minutos) é a MESMA janela
+//! **Duração idêntica ao atalho.** `crate::modules::shortcuts::MUTE_WINDOW_MS` (15 minutos) é a MESMA janela
 //! de `CommandOrControl+Shift+S` — um comando de voz não é mais nem menos definitivo que o atalho de
 //! teclado, então não inventa um prazo próprio.
 //!
@@ -139,10 +139,10 @@ fn now_ms() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0)
 }
 
-/// Mesma forma de payload que `shortcuts.rs::next_mute_payload` publica para o atalho de teclado —
+/// Mesma forma de payload que `modules::shortcuts::next_mute_payload` publica para o atalho de teclado —
 /// um assinante de `MuteSpeech` (`speech_mute::apply`) não pode ver diferença entre as duas origens.
 fn mute_payload() -> Value {
-    json!({ "muted": true, "untilMs": now_ms() + crate::shortcuts::MUTE_WINDOW_MS })
+    json!({ "muted": true, "untilMs": now_ms() + crate::modules::shortcuts::MUTE_WINDOW_MS })
 }
 
 fn unmute_payload() -> Value {
@@ -291,7 +291,7 @@ mod tests {
 
         let found = drain_until(&mut sub, Duration::from_millis(500), |payload| {
             payload["muted"] == json!(true)
-                && payload["untilMs"].as_i64().is_some_and(|until_ms| until_ms >= before + crate::shortcuts::MUTE_WINDOW_MS)
+                && payload["untilMs"].as_i64().is_some_and(|until_ms| until_ms >= before + crate::modules::shortcuts::MUTE_WINDOW_MS)
         })
         .await;
         assert!(found, "MuteSpeech com a janela do comando de voz devia aparecer no barramento real");
