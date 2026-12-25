@@ -1077,7 +1077,7 @@ export const koKR: TranslationDict = {
     '긴 채팅에서 맥락과 토큰을 아끼려고 오래된 대화 기록을 자동으로 요약해요.',
   'settings.llm.field.enableThinking.label': '확장 추론',
   'settings.llm.field.enableThinking.description':
-    '호환되는 OpenRouter 모델(r1/o1/o3)에서 추론(thinking) 모드를 켜요. 기본은 꺼짐이에요. 토큰과 지연 시간은 아끼지만 복잡한 문제에서는 품질이 떨어져요.',
+    '호환되는 OpenRouter 모델에서 추론(thinking) 모드를 켜요. 기본은 꺼짐이에요. 토큰과 지연 시간은 아끼지만 복잡한 문제에서는 품질이 떨어져요.',
   'settings.llm.field.thinkingMaxTokens.label': '추론 예산 (토큰)',
   'settings.llm.field.thinkingMaxTokens.description':
     'OpenRouter 추론(thinking) 모드의 토큰 상한이에요. 확장 추론이 켜져 있을 때만 쓰여요.',

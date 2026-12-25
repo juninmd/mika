@@ -273,6 +273,7 @@ export const DESKTOP_LOCAL_INVOKE_ROUTES = {
       maxOutputTokens: z.number().nullable(),
       reasoning: z.boolean().nullable(),
       topP: z.boolean().nullable(),
+      thinkingBudget: z.boolean().nullable(),
       thinkingBudgetMax: z.number().nullable(),
     }),
   },

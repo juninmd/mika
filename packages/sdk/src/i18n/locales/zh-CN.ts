@@ -1039,7 +1039,7 @@ export const zhCN: TranslationDict = {
   'settings.llm.field.enableSummarization.description': '自动汇总旧的对话历史，在长对话中节省上下文和 Token。',
   'settings.llm.field.enableThinking.label': '扩展推理',
   'settings.llm.field.enableThinking.description':
-    '在兼容的 OpenRouter 模型（r1/o1/o3）上启用推理（thinking）模式。默认关闭：节省 Token 和延迟，但在复杂问题上质量会下降。',
+    '在兼容的 OpenRouter 模型上启用推理（thinking）模式。默认关闭：节省 Token 和延迟，但在复杂问题上质量会下降。',
   'settings.llm.field.thinkingMaxTokens.label': '推理预算（Token）',
   'settings.llm.field.thinkingMaxTokens.description':
     'OpenRouter 推理（thinking）模式的 Token 上限。仅在启用扩展推理时使用。',

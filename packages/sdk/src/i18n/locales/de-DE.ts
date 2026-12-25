@@ -1124,7 +1124,7 @@ export const deDE: TranslationDict = {
     'Fasst alten Gesprächsverlauf automatisch zusammen, um in langen Chats Kontext und Tokens zu sparen.',
   'settings.llm.field.enableThinking.label': 'Erweitertes Reasoning',
   'settings.llm.field.enableThinking.description':
-    'Aktiviert den Reasoning-Modus (Thinking) bei kompatiblen OpenRouter-Modellen (r1/o1/o3). Standardmäßig aus: spart Tokens und Latenz, verringert aber die Qualität bei komplexen Problemen.',
+    'Aktiviert den Reasoning-Modus (Thinking) bei kompatiblen OpenRouter-Modellen. Standardmäßig aus: spart Tokens und Latenz, verringert aber die Qualität bei komplexen Problemen.',
   'settings.llm.field.thinkingMaxTokens.label': 'Reasoning-Budget (Tokens)',
   'settings.llm.field.thinkingMaxTokens.description':
     'Token-Obergrenze für den Reasoning-Modus (Thinking) von OpenRouter. Wird nur verwendet, wenn Erweitertes Reasoning aktiviert ist.',

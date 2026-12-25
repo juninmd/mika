@@ -1110,7 +1110,7 @@ export const itIT: TranslationDict = {
     'Riassume automaticamente la cronologia di conversazione vecchia per risparmiare contesto e token nelle chat lunghe.',
   'settings.llm.field.enableThinking.label': 'Ragionamento esteso',
   'settings.llm.field.enableThinking.description':
-    'Attiva la modalità di ragionamento (thinking) sui modelli OpenRouter compatibili (r1/o1/o3). Disattivata di default: risparmia token e latenza, ma riduce la qualità su problemi complessi.',
+    'Attiva la modalità di ragionamento (thinking) sui modelli OpenRouter compatibili. Disattivata di default: risparmia token e latenza, ma riduce la qualità su problemi complessi.',
   'settings.llm.field.thinkingMaxTokens.label': 'Budget di ragionamento (token)',
   'settings.llm.field.thinkingMaxTokens.description':
     'Tetto di token della modalità di ragionamento (thinking) di OpenRouter. Usato solo quando il ragionamento esteso è attivo.',

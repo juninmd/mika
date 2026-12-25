@@ -1136,7 +1136,7 @@ export const frFR: TranslationDict = {
     'Résume automatiquement l’historique de conversation ancien pour économiser du contexte et des jetons dans les longues discussions.',
   'settings.llm.field.enableThinking.label': 'Raisonnement étendu',
   'settings.llm.field.enableThinking.description':
-    'Active le mode de raisonnement (thinking) sur les modèles OpenRouter compatibles (r1/o1/o3). Désactivé par défaut : économise des jetons et de la latence, mais réduit la qualité sur les problèmes complexes.',
+    'Active le mode de raisonnement (thinking) sur les modèles OpenRouter compatibles. Désactivé par défaut : économise des jetons et de la latence, mais réduit la qualité sur les problèmes complexes.',
   'settings.llm.field.thinkingMaxTokens.label': 'Budget de raisonnement (jetons)',
   'settings.llm.field.thinkingMaxTokens.description':
     'Plafond de jetons du mode de raisonnement (thinking) d’OpenRouter. Utilisé uniquement lorsque le raisonnement étendu est activé.',

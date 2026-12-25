@@ -1115,7 +1115,7 @@ export const esES: TranslationDict = {
     'Resume automáticamente el historial de conversación antiguo para ahorrar contexto y tokens en chats largos.',
   'settings.llm.field.enableThinking.label': 'Razonamiento extendido',
   'settings.llm.field.enableThinking.description':
-    'Activa el modo de razonamiento (thinking) en modelos compatibles de OpenRouter (r1/o1/o3). Desactivado por defecto: ahorra tokens y latencia, pero reduce la calidad en problemas complejos.',
+    'Activa el modo de razonamiento (thinking) en modelos compatibles de OpenRouter. Desactivado por defecto: ahorra tokens y latencia, pero reduce la calidad en problemas complejos.',
   'settings.llm.field.thinkingMaxTokens.label': 'Presupuesto de razonamiento (tokens)',
   'settings.llm.field.thinkingMaxTokens.description':
     'Tope de tokens del modo de razonamiento (thinking) de OpenRouter. Se usa solo cuando el razonamiento extendido está activado.',
