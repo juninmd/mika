@@ -80,7 +80,8 @@ pub const TICTACTOE_SCRIPT: &str = r#"
         showBanner(status, 'Empate! 🤝', 'draw');
         restartAnimation(document.getElementById('board'), 'shake');
       }
-      window.parent.postMessage({ game: 'tictactoe', result: outcome }, '*');
+      const beat = outcome === 'draw' ? 'tie' : undefined;
+      window.parent.postMessage({ game: 'tictactoe', result: outcome, beat: beat, score: { user: wins, mika: losses } }, '*');
     }
 
     function makeMove(index) {
@@ -113,7 +114,8 @@ pub const TICTACTOE_SCRIPT: &str = r#"
 
       // Win if possible, else block the player, else random.
       let chosenMove = findLineMove(mika);
-      if (chosenMove === -1) chosenMove = findLineMove(player);
+      const blockingMove = chosenMove === -1 ? findLineMove(player) : -1;
+      if (chosenMove === -1) chosenMove = blockingMove;
       if (chosenMove === -1) chosenMove = empties[Math.floor(Math.random() * empties.length)];
 
       place(chosenMove, mika);
@@ -123,6 +125,8 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       showBanner(status, 'Sua vez!', 'turn');
       setTurn('you');
       gameActive = true;
+      const beat = blockingMove !== -1 ? 'mikaBlocks' : findLineMove(mika) !== -1 ? 'mikaThreatens' : null;
+      if (beat) window.parent.postMessage({ game: 'tictactoe', beat: beat, score: { user: wins, mika: losses } }, '*');
     }
 
     function resetBoard() {

@@ -49,6 +49,14 @@ pub struct AcpSessionMetadata {
     pub resumable: bool,
 }
 
+impl AcpSessionMetadata {
+    /// Quanto a sessão durou até a última atualização; rodando, até agora.
+    pub fn elapsed_seconds(&self) -> u64 {
+        let end = if self.status == "running" { super::emit::now_ms() } else { self.updated_at };
+        end.saturating_sub(self.created_at) / 1000
+    }
+}
+
 const MAX_TITLE_CHARS: usize = 80;
 
 fn title_line(text: &str) -> Option<String> {

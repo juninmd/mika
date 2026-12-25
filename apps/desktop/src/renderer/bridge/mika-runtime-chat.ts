@@ -53,6 +53,7 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
         audio: string
         mimeType: string
         words?: Array<{ word: string; offset_ms: number; duration_ms: number }>
+        delivery?: 'normal' | 'shout'
       }) => void,
     ) => onChannel(DESKTOP_EVENT_CHANNELS.TtsAudio, callback),
     onChatStreamChunk: (callback: (payload: { text: string; origin?: ToolCallOrigin }) => void) =>

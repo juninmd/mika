@@ -673,6 +673,10 @@ export type TranslationDict = {
   'settings.character.field.moodBaseline.hint.chaotic': string
   'settings.character.field.energyLevel.label': string
   'settings.character.field.energyLevel.description': string
+  'settings.character.field.soundEnabled.label': string
+  'settings.character.field.soundEnabled.description': string
+  'settings.character.field.soundVolume.label': string
+  'settings.character.field.soundVolume.description': string
   'settings.character.field.windEnabled.label': string
   'settings.character.field.windEnabled.description': string
   'settings.character.field.musicSway.label': string
@@ -2010,6 +2014,10 @@ export type TranslationDict = {
   'settings.openrouter.panel.filterFree': string
   'settings.openrouter.panel.filterTools': string
   'settings.openrouter.panel.filterVision': string
+  'settings.openrouter.panel.filterReasoning': string
+  'settings.openrouter.panel.reasoning': string
+  'settings.openrouter.panel.alwaysReasons': string
+  'settings.openrouter.panel.alwaysReasonsHint': string
   'settings.openrouter.panel.filterDecision': string
   'settings.openrouter.panel.inheritedModel': string
   'settings.openrouter.panel.useInheritedModel': string
@@ -2638,9 +2646,18 @@ export type TranslationDict = {
   'shell.emotes.title': string
   'shell.emotes.page.dances': string
   'shell.emotes.page.gestures': string
+  'shell.emotes.page.throws': string
+  'shell.emotes.page.party': string
+  'shell.emotes.page.magic': string
   'shell.emotes.prevPage': string
   'shell.emotes.nextPage': string
   'shell.emotes.hint': string
+  'shell.emotes.page.mine': string
+  'shell.emotes.search': string
+  'shell.emotes.noResults': string
+  'shell.emotes.mineEmpty': string
+  'shell.emotes.favoritesFull': string
+  'shell.emotes.favorite': string
   'shell.emotes.sixSeven': string
   'shell.emotes.floss': string
   'shell.emotes.dab': string
@@ -2657,6 +2674,30 @@ export type TranslationDict = {
   'shell.emotes.facepalm': string
   'shell.emotes.tomato': string
   'shell.emotes.senbonzakura': string
+  'shell.emotes.snowball': string
+  'shell.emotes.pie': string
+  'shell.emotes.waterBalloon': string
+  'shell.emotes.paint': string
+  'shell.emotes.punch': string
+  'shell.emotes.energy': string
+  'shell.emotes.fireball': string
+  'shell.emotes.cards': string
+  'shell.emotes.confetti': string
+  'shell.emotes.kiss': string
+  'shell.emotes.bubbles': string
+  'shell.emotes.sparkler': string
+  'shell.emotes.gift': string
+  'shell.emotes.balloons': string
+  'shell.emotes.toast': string
+  'shell.emotes.rose': string
+  'shell.emotes.wand': string
+  'shell.emotes.lightning': string
+  'shell.emotes.crystal': string
+  'shell.emotes.juggle': string
+  'shell.emotes.coin': string
+  'shell.emotes.levelUp': string
+  'shell.emotes.sing': string
+  'shell.emotes.umbrella': string
   'shell.plugin.unknownError': string
   'shell.plugin.crashed': string
   'shell.plugin.showDetails': string
@@ -2910,6 +2951,11 @@ export type TranslationDict = {
   'settings.skin.render.description': string
   'settings.skin.render.density': string
   'settings.skin.render.densityHint': string
+  'settings.skin.sound.title': string
+  'settings.skin.sound.description': string
+  'settings.skin.sound.quiet': string
+  'settings.skin.sound.loud': string
+  'settings.skin.sound.sample': string
   'settings.skin.wind.title': string
   'settings.skin.wind.description': string
   'settings.skin.wind.calm': string
@@ -3135,6 +3181,7 @@ export type TranslationDict = {
   'settings.vision.readiness.noWindowProbe': string
   'settings.vision.readiness.screenBlocked': string
   'settings.vision.readiness.clipboardBlocked': string
+  'settings.vision.readiness.modelTextOnly': string
   'settings.vision.readiness.allowScreen': string
   'settings.vision.readiness.allowClipboard': string
   'settings.vision.monitor.blocked': string
@@ -3926,6 +3973,10 @@ export type TranslationDict = {
   'settings.acp.composer.label': string
   'settings.acp.composer.permissionHint': string
   'settings.acp.composer.placeholder': string
+  'settings.acp.composer.queue': string
+  'settings.acp.composer.queueAdd': string
+  'settings.acp.composer.queueEdit': string
+  'settings.acp.composer.queueRemove': string
   'settings.acp.composer.runningHint': string
   'settings.acp.composer.send': string
   'settings.acp.create.creating': string
@@ -3936,6 +3987,8 @@ export type TranslationDict = {
   'settings.acp.header.cancel': string
   'settings.acp.header.cwd': string
   'settings.acp.header.cwdPlaceholder': string
+  'settings.acp.header.context': string
+  'settings.acp.header.cost': string
   'settings.acp.header.harness': string
   'settings.acp.header.mode': string
   'settings.acp.header.modeDefault': string
@@ -3972,6 +4025,7 @@ export type TranslationDict = {
   'settings.acp.tab.description': string
   'settings.acp.tab.label': string
   'settings.acp.timeline.empty': string
+  'settings.acp.timeline.copyAnswer': string
   'settings.acp.timeline.plan': string
   'settings.acp.timeline.thought': string
   'settings.acp.timeline.toolInput': string
