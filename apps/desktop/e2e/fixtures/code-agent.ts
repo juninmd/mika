@@ -1,0 +1,48 @@
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { type Page, test } from '@playwright/test'
+import { openComposer } from './composer'
+
+type ShellWindow = {
+  electronAPI: import('../../src/shared/electron-api-types').ElectronShellApi
+  acpStatuses: string[]
+}
+
+const FAKE_AGENT = join(__dirname, 'fake-acp-agent.mjs')
+
+/** Registers the fake ACP agent and starts recording its statuses; returns the project folder. */
+export async function setUpCodeAgent(page: Page, stepMs: number): Promise<string> {
+  const cwd = join(test.info().outputDir, 'projeto')
+  mkdirSync(cwd, { recursive: true })
+  await page.evaluate(
+    async ({ script, step }) => {
+      const shell = window as unknown as ShellWindow
+      shell.acpStatuses = []
+      shell.electronAPI.runtime.onAcpSessionUpdate((update) => {
+        if (update.kind === 'status' && update.status) shell.acpStatuses.push(update.status)
+      })
+      await shell.electronAPI.runtime.saveSetting('voice.sttEnabled', false)
+      await shell.electronAPI.runtime.integrations({
+        action: 'save-agents',
+        agents: [{ id: 'fake', name: 'Fake ACP', command: 'node', args: [script, String(step)] }],
+      })
+    },
+    { script: FAKE_AGENT, step: stepMs },
+  )
+  return cwd
+}
+
+export const agentStatuses = (page: Page) => page.evaluate(() => (window as unknown as ShellWindow).acpStatuses)
+
+/** What Mika said, in order, from the saved history. */
+export const mikaReplies = (page: Page) =>
+  page.evaluate(async () => {
+    const { messages } = await (window as unknown as ShellWindow).electronAPI.runtime.getChatHistory()
+    return messages.filter((message) => message.role === 'assistant').map((message) => message.content)
+  })
+
+export async function sendChat(page: Page, text: string): Promise<void> {
+  const composer = await openComposer(page)
+  await composer.fill(text)
+  await composer.press('Enter')
+}

@@ -254,6 +254,11 @@ function toolCallFor(
     return { name: 'delegate_code', args: { task: 'rode os testes', cwd: code[1] } }
   }
 
+  // "Stop the agent" (`delegate-code-stop.spec.ts`).
+  if (asked.includes('HOMOLOGA_PARAR_AGENTE') && available.has('stop_code_agent')) {
+    return (chat.at(-1) as { role?: string } | undefined)?.role === 'tool' ? null : { name: 'stop_code_agent', args: {} }
+  }
+
   // Coordinator hands two tasks to subagents (`llm-roles.spec.ts`); `_FUNDO` asks for background mode.
   if (turn.includes('HOMOLOGA_DELEGAR') && available.has('delegate')) {
     const messages = Array.isArray(body.messages) ? body.messages : []

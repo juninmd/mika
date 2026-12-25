@@ -125,6 +125,22 @@ impl BackgroundTasks {
         self.lock().iter().filter(|task| task.is_running()).map(|task| task.meta.clone()).collect()
     }
 
+    /// A tarefa que o usuário quis dizer: a do id ou, sem id, a única em voo.
+    pub fn pick_running(&self, id: Option<&str>) -> Result<AcpSessionMetadata, String> {
+        let mut running = self.running();
+        if let Some(id) = id {
+            running.retain(|meta| meta.id == id);
+        }
+        match running.len() {
+            0 => Err("no delegated task is running".into()),
+            1 => Ok(running.remove(0)),
+            _ => {
+                let options: Vec<String> = running.iter().map(|meta| format!("{} ({} in {})", meta.id, meta.agent_name, meta.cwd)).collect();
+                Err(format!("more than one task is running, send taskId: {}", options.join("; ")))
+            }
+        }
+    }
+
     /// Pede para uma tarefa em voo parar; `None` quando o id não é de uma delas.
     pub fn cancel(&self, id: &str) -> Option<AcpSessionMetadata> {
         let tasks = self.lock();

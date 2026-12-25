@@ -472,6 +472,27 @@ async fn a_delegated_task_runs_in_the_background_and_can_be_stopped() {
     assert_eq!(state.background().list()[0].meta.status, "cancelled");
 }
 
+/// "Para o agente" sem dizer qual: com uma tarefa é ela; com duas, parar a errada perderia trabalho,
+/// então a Mika recebe as opções para perguntar.
+#[tokio::test]
+async fn stopping_without_an_id_only_picks_an_unambiguous_task() {
+    let dirs = [TestDir::new("pick-a"), TestDir::new("pick-b")];
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    assert!(state.background().pick_running(None).is_err());
+    let mut ids = Vec::new();
+    for dir in &dirs {
+        let cwd = std::fs::canonicalize(&dir.path).unwrap();
+        ids.push(spawn_task(&state, task_plan(&mock_agent(dir, "plain"), &cwd, "rode"), |_, _| async {}).unwrap());
+        if ids.len() == 1 {
+            assert_eq!(state.background().pick_running(None).unwrap().id, ids[0]);
+        }
+    }
+    let ambiguous = state.background().pick_running(None).unwrap_err();
+    assert!(ids.iter().all(|id| ambiguous.contains(id)), "{ambiguous}");
+    assert_eq!(state.background().pick_running(Some(&ids[1])).unwrap().id, ids[1]);
+    assert!(state.background().pick_running(Some("delegate-outro")).is_err());
+}
+
 #[tokio::test]
 async fn a_finished_background_task_hands_over_the_report_and_keeps_it() {
     let dir = TestDir::new("background-done");
