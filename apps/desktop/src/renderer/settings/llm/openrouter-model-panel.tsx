@@ -16,18 +16,21 @@ import { useResponsiveCols } from './use-responsive-cols'
 
 type OpenRouterModelPanelProps = {
   activeModel: string
+  /** Model used while `activeModel` is empty (`vision.model` falls back to the LLM tab's). */
+  inheritedModel?: string
   apiKey: string
   /** Config key that stores the pick: the LLM tab by default, `vision.model` / the decision model elsewhere. */
   configPath?: string
   /** Start with the vision-capable filter on: screens that send frames need an image-input model. */
   visionOnly?: boolean
-  /** Decision-model screen: list only small image-input models (`isDecisionModel`), with a chip to see all. */
+  /** Decision-model screen: list only image-input models that answer at once in JSON (`isDecisionModel`), with a chip to see all. */
   decisionOnly?: boolean
   onSave: (path: string, value: unknown) => Promise<void>
 }
 
 export function OpenRouterModelPanel({
   activeModel,
+  inheritedModel,
   apiKey,
   configPath = 'llm.openrouterModel',
   visionOnly = false,
@@ -207,7 +210,11 @@ export function OpenRouterModelPanel({
           onSelect={(id) => void selectModel(id)}
         />
 
-        <ActiveModelBadge activeModel={activeModel} />
+        <ActiveModelBadge
+          activeModel={activeModel}
+          inheritedModel={inheritedModel}
+          onInherit={() => void selectModel('')}
+        />
 
         {error && (
           <div

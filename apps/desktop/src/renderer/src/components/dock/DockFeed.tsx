@@ -85,14 +85,16 @@ function useDockCards(hovered: boolean) {
   return { cards, dismissCard: (id: string) => setCards((prev) => prev.filter((c) => c.id !== id)) }
 }
 
-/** `busy`: she is still thinking or speaking, so her words stay up; `hovered` holds everything. */
+/** `bubblesOn` hides her words, never the result cards; `busy`: she is still thinking or speaking, so her words stay up; `hovered` holds everything. */
 export function useDockFeed(opts: {
   chatOpen: boolean
+  bubblesOn: boolean
   messages: ChatMessage[]
   busy: boolean
   hovered: boolean
 }): DockFeedState {
-  return { ...useDockBubble(opts.chatOpen, opts.messages, opts.busy || opts.hovered), ...useDockCards(opts.hovered) }
+  const { bubble, dismissBubble } = useDockBubble(opts.chatOpen, opts.messages, opts.busy || opts.hovered)
+  return { bubble: opts.bubblesOn ? bubble : null, dismissBubble, ...useDockCards(opts.hovered) }
 }
 
 const ITEM =

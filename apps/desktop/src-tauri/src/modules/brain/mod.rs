@@ -77,6 +77,7 @@ pub(crate) mod provider_params;
 pub mod post_turn;
 pub(crate) mod reply_language;
 pub mod reflection;
+mod plugin_test;
 mod response_json;
 mod settings;
 pub mod thought;
@@ -110,5 +111,6 @@ pub fn arm(app: &tauri::AppHandle) {
 /// `daily_recap` degrada nomeado em vez de este módulo precisar de `AppHandle` também (ver
 /// `tools::register_config_bound_tools` e `tools/content.rs::ContentHandler`).
 pub fn register(store: Arc<ConfigStore>, chat_db_path: Option<PathBuf>) {
+    plugin_test::register(Arc::clone(&store));
     tools::register_config_bound_tools(store, chat_db_path);
 }

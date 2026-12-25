@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use super::settings::BridgeSettings;
+use crate::config::store::ConfigStore;
 
 const API: &str = "https://discord.com/api/v10";
 const POLL_EVERY: Duration = Duration::from_secs(4);
@@ -70,6 +71,13 @@ async fn poll_channel(app: &AppHandle, token: &str, channel: &str, after: &mut O
         request(token, client.post(format!("{API}/channels/{channel}/messages")).json(&body)).await?;
     }
     Ok(())
+}
+
+/// Nome do bot dono do token: prova o token sem ler canal nem mandar mensagem.
+pub(super) async fn identify(store: &ConfigStore, token: &str) -> Result<String, String> {
+    crate::modules::privacy::assert_network_allowed(store, API, "discord")?;
+    let doc = request(token, crate::modules::privacy::fixed_endpoint_client().get(format!("{API}/users/@me"))).await?;
+    Ok(format!("Discord conectado como {}.", doc["username"].as_str().unwrap_or("bot")))
 }
 
 /// Laço de consulta até a tarefa ser abortada.
