@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
+use super::images::prompt_blocks;
 use super::cancel::CancelFlag;
 use super::client::{AcpClient, NotificationHandler};
 use super::permissions::{PermissionContext, PermissionHandler};
@@ -171,7 +172,7 @@ impl AcpSession {
     /// - depois de [`CANCEL_GRACE`] sem resposta do harness, o processo é morto;
     /// - `timeout` tem o mesmo caminho de cancelamento + kill (sem processo órfão).
     pub async fn prompt(&self, text: &str, cancel: &CancelFlag, timeout: Duration) -> Result<PromptOutcome, String> {
-        send_prompt(&self.client, &self.acp_session_id, text, cancel, timeout).await
+        send_prompt(&self.client, &self.acp_session_id, prompt_blocks(text, &[]), cancel, timeout).await
     }
 
     pub async fn kill(&self) {
@@ -184,14 +185,11 @@ impl AcpSession {
 pub async fn send_prompt(
     client: &AcpClient,
     acp_session_id: &str,
-    text: &str,
+    prompt: Vec<Value>,
     cancel: &CancelFlag,
     timeout: Duration,
 ) -> Result<PromptOutcome, String> {
-    let params = json!({
-        "sessionId": acp_session_id,
-        "prompt": [{ "type": "text", "text": text }]
-    });
+    let params = json!({ "sessionId": acp_session_id, "prompt": prompt });
     // Prazo interno maior: quem manda no deadline é o select abaixo, para dar tempo do
     // `session/cancel` + prazo de graça antes de matar.
     let request = client.request("session/prompt", params, timeout + CANCEL_GRACE + Duration::from_secs(2));

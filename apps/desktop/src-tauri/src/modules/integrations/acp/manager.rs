@@ -12,14 +12,16 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::sync::Mutex as AsyncMutex;
 
+use super::background::BackgroundTasks;
 use super::cancel::CancelFlag;
 use super::client::AcpClient;
 use super::emit::{now_ms, session_update_payload, status_update_payload, EventSink};
 use super::history::{HistoryLog, SessionHistory, USER_PROMPT};
+use super::images::{self, PromptImage};
 use super::metadata::{load_sessions, merge_sessions, save_sessions, AcpSessionMetadata};
 use super::negotiate::{apply_selection, set_config_option_value};
 use super::permissions::{InteractivePermissionHandler, PermissionContext};
-use super::process::{effective_timeout, validate_cwd, validate_cwd_path};
+use super::process::{effective_timeout, interactive_timeout, validate_cwd, validate_cwd_path};
 use super::protocol::translate_session_update;
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
 use super::session::{open_resumed_session, open_session, send_cancel, send_prompt, AcpSession};
@@ -56,6 +58,7 @@ pub struct SessionPromptRequest {
     pub model: Option<String>,
     pub mode: Option<String>,
     pub timeout_seconds: Option<u64>,
+    pub images: Vec<PromptImage>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -173,8 +176,8 @@ impl SessionEvents {
         }
     }
 
-    fn user_prompt(&self, meta: &AcpSessionMetadata, text: &str) {
-        let event = serde_json::json!({ "kind": USER_PROMPT, "text": text });
+    fn user_prompt(&self, meta: &AcpSessionMetadata, text: &str, attached: &[PromptImage]) {
+        let event = serde_json::json!({ "kind": USER_PROMPT, "text": text, "images": images::previews(attached) });
         self.session_update(session_update_payload(&meta.id, &meta.acp_session_id, &meta.agent_id, &meta.agent_name, event));
     }
 }
@@ -207,6 +210,7 @@ pub struct AcpState {
     permissions: Arc<InteractivePermissionHandler>,
     events: SessionEvents,
     persist_lock: AsyncMutex<()>,
+    background: BackgroundTasks,
 }
 
 impl Default for AcpState {
@@ -219,7 +223,7 @@ impl AcpState {
     pub fn with_events(events: EventSink) -> Self {
         let permissions = Arc::new(InteractivePermissionHandler::new(events.clone()));
         let events = SessionEvents { sink: events, history: HistoryLog::default() };
-        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()) }
+        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()), background: BackgroundTasks::default() }
     }
 
     pub fn resolve_permission(&self, request_id: &str, option_id: Option<&str>) -> Result<bool, String> {
@@ -228,6 +232,10 @@ impl AcpState {
 
     pub fn permission_handler(&self) -> Arc<dyn super::permissions::PermissionHandler> {
         self.permissions.clone()
+    }
+
+    pub fn background(&self) -> &BackgroundTasks {
+        &self.background
     }
 
     pub fn events(&self) -> EventSink {
@@ -262,13 +270,14 @@ impl AcpState {
     }
 
     pub fn list_sessions(&self, dir: &Path) -> Result<Vec<AcpSessionMetadata>, String> {
-        let live: Vec<AcpSessionMetadata> = self
+        let mut live: Vec<AcpSessionMetadata> = self
             .sessions
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .values()
             .filter_map(|entry| entry.shared.metadata.lock().ok().map(|metadata| metadata.clone()))
             .collect();
+        live.extend(self.background.running());
         let live_ids: std::collections::HashSet<String> = live.iter().map(|meta| meta.id.clone()).collect();
         let persisted = load_sessions(dir)
             .into_iter()
@@ -427,6 +436,7 @@ impl AcpState {
             return Err(format!("prompt precisa ter 1 a {MAX_PROMPT_TEXT_CHARS} caracteres"));
         }
         let entry = self.get_entry(&req.session_id)?;
+        images::validate(&req.images, &entry.shared.metadata.lock().unwrap_or_else(|e| e.into_inner()).capabilities)?;
         let _prompt_guard = entry.prompt_lock.lock().await;
         entry.shared.cancel.reset();
         if let Ok(mut report) = entry.shared.report.lock() {
@@ -437,10 +447,11 @@ impl AcpState {
         let client = entry.client.lock().await.clone().ok_or_else(|| format!("sessão '{}' não está viva; retome-a antes", meta.id))?;
         let agent = settings.acp_agents.iter().find(|agent| agent.id == meta.agent_id);
         let preset = agent.and_then(|agent| agent.presets.iter().find(|p| Some(&p.id) == meta.preset.as_ref()).cloned());
-        let timeout = timeout_override(req.timeout_seconds, agent.map(effective_timeout).unwrap_or(Duration::from_secs(180)));
+        let selection_timeout = timeout_override(req.timeout_seconds, agent.map(effective_timeout).unwrap_or(Duration::from_secs(180)));
+        let prompt_timeout = timeout_override(req.timeout_seconds, interactive_timeout(agent));
         if req.model.is_some() || req.mode.is_some() {
             let mut caps = super::protocol::SessionCapabilities { models: meta.models.clone(), modes: meta.modes.clone(), config_options: meta.config_options.clone() };
-            let applied = match apply_selection(&client, &meta.acp_session_id, &mut caps, req.model.as_deref(), req.mode.as_deref(), preset.as_ref(), timeout).await {
+            let applied = match apply_selection(&client, &meta.acp_session_id, &mut caps, req.model.as_deref(), req.mode.as_deref(), preset.as_ref(), selection_timeout).await {
                 Ok(applied) => applied,
                 Err(error) => {
                     entry.active_prompt.store(false, Ordering::SeqCst);
@@ -462,10 +473,10 @@ impl AcpState {
             guard.status = "running".into();
             guard.clone()
         };
-        self.events.user_prompt(&current, text);
+        self.events.user_prompt(&current, text, &req.images);
         status_event(&self.events, &current, "running", serde_json::json!({ "model": current.model, "mode": current.mode }));
         let started = Instant::now();
-        let outcome = send_prompt(&client, &current.acp_session_id, text, &entry.shared.cancel, timeout).await;
+        let outcome = send_prompt(&client, &current.acp_session_id, images::prompt_blocks(text, &req.images), &entry.shared.cancel, prompt_timeout).await;
         entry.active_prompt.store(false, Ordering::SeqCst);
         match outcome {
             Ok(outcome) => {
@@ -544,7 +555,17 @@ impl AcpState {
         Ok(updated)
     }
 
+    fn cancel_background(&self, session_id: &str) -> Option<AcpSessionMetadata> {
+        let meta = self.background.cancel(session_id)?;
+        self.permissions.cancel_session(session_id);
+        status_event(&self.events, &meta, "cancelling", serde_json::json!({}));
+        Some(meta)
+    }
+
     pub async fn cancel_session(&self, session_id: &str) -> Result<AcpSessionMetadata, String> {
+        if let Some(meta) = self.cancel_background(session_id) {
+            return Ok(meta);
+        }
         let entry = self.get_entry(session_id)?;
         entry.shared.cancel.cancel();
         self.permissions.cancel_session(session_id);
@@ -557,6 +578,9 @@ impl AcpState {
     }
 
     pub async fn close_session(&self, dir: &Path, session_id: &str) -> Result<AcpSessionMetadata, String> {
+        if let Some(meta) = self.cancel_background(session_id) {
+            return Ok(AcpSessionMetadata { status: "cancelling".into(), ..meta });
+        }
         let removed = self.sessions.lock().unwrap_or_else(|e| e.into_inner()).remove(session_id);
         let meta = match removed {
             Some(entry) => {
@@ -594,6 +618,7 @@ impl AcpState {
             let mut map = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
             map.drain().map(|(_, entry)| entry).collect()
         };
+        self.background.cancel_all();
         for entry in entries {
             entry.shared.cancel.cancel();
             if let Ok(meta) = entry.shared.metadata.lock() {
