@@ -121,6 +121,16 @@ pub fn namespaces() -> Vec<Namespace> {
                 FieldUi::new("settings.character.field.windStrength.label")
                     .described("settings.character.field.windStrength.description"),
             ),
+            // Sound of the emotes and of what lands on the screen, synthesized in the renderer
+            // (`useEmoteSounds.ts` → `soundVolumeFromConfig`), controls on the Skin tab.
+            boolean("soundEnabled", true).with_ui(
+                FieldUi::new("settings.character.field.soundEnabled.label")
+                    .described("settings.character.field.soundEnabled.description"),
+            ),
+            float_range("soundVolume", 50.0, 0.0, 100.0).with_ui(
+                FieldUi::new("settings.character.field.soundVolume.label")
+                    .described("settings.character.field.soundVolume.description"),
+            ),
             // Beat sway: the avatar bobs to music the STT music gate heard. Read by the renderer
             // (`useMusicSway.ts` → `music-beat.ts`), toggle on the Skin tab.
             boolean("musicSway", true).with_ui(
@@ -469,6 +479,20 @@ mod tests {
         let FieldKind::Float { min, max } = strength.kind else { panic!("windStrength deveria ser número") };
         assert_eq!((min, max), (Some(0.0), Some(100.0)));
         assert_eq!(field("windEnabled").default, serde_json::json!(true));
+    }
+
+    /// Until the config arrives the renderer plays at `DEFAULT_SOUND_VOLUME`: a different schema
+    /// default would make the first emote after boot louder (or quieter) than the setting.
+    #[test]
+    fn sound_defaults_match_the_renderer_and_stay_in_range() {
+        let renderer = include_str!("../../../../src/renderer/src/lib/emote-sounds.ts");
+        let volume = field("soundVolume");
+        let default = volume.default.as_f64().expect("numeric soundVolume");
+        let expected = format!("export const DEFAULT_SOUND_VOLUME = {}", default / 100.0);
+        assert!(renderer.contains(&expected), "soundVolume default {default} differs from DEFAULT_SOUND_VOLUME");
+        let FieldKind::Float { min, max } = volume.kind else { panic!("soundVolume should be a number") };
+        assert_eq!((min, max), (Some(0.0), Some(100.0)));
+        assert_eq!(field("soundEnabled").default, serde_json::json!(true));
     }
 
     /// `useMusicSway` treats a missing value as on: the schema default must agree.
