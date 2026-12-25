@@ -9,6 +9,7 @@
  */
 import { smooth, warpInPlace } from '../generators/haru-warp.mjs'
 import { centroid, outermostHit, outlineAround, seatOnSurface, skinToStrand } from '../generators/vrm-fit.mjs'
+import { closeSlits } from './garment-slits.mjs'
 import { knitSock } from './knit-sock.mjs'
 import { closeContour, point, sewEdges } from './mesh-seams.mjs'
 import { editVrm } from './vrm-edit.mjs'
@@ -239,6 +240,12 @@ function repairAccessories() {
   }
 }
 
+// The pieces were cut and never sewn: the widest slit, at the armhole, is a centimetre.
+for (const name of ['Renewal_CroppedJacket', 'Renewal_FittedShirt']) {
+  const pieces = open(name)
+  closeSlits(pieces, 0.0125, setWeights)
+  for (const piece of pieces) piece.save('positions', 'normals', 'joints', 'weights', 'indices')
+}
 repairSkirt()
 repairFeet()
 repairSneakerLights()
