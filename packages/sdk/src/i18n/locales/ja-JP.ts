@@ -2185,6 +2185,7 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'プレイ中の皮肉な存在感',
   'settings.gamerCompanion.panel.loopOnline': 'オンライン',
   'settings.gamerCompanion.panel.loopPaused': '一時停止中',
+  'settings.gamerCompanion.truco.strengthTitle': 'カードの強さ',
   'settings.gamerCompanion.truco.scoreYouLabel': 'あなた',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': '賭け金:',
