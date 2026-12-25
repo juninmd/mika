@@ -1116,7 +1116,7 @@ export const ruRU: TranslationDict = {
     'Автоматически сворачивает старую историю разговора в резюме, чтобы экономить контекст и токены в долгих чатах.',
   'settings.llm.field.enableThinking.label': 'Расширенное рассуждение',
   'settings.llm.field.enableThinking.description':
-    'Включает режим рассуждения (thinking) на совместимых моделях OpenRouter (r1/o1/o3). По умолчанию выключено: экономит токены и задержку, но снижает качество на сложных задачах.',
+    'Включает режим рассуждения (thinking) на совместимых моделях OpenRouter. По умолчанию выключено: экономит токены и задержку, но снижает качество на сложных задачах.',
   'settings.llm.field.thinkingMaxTokens.label': 'Бюджет рассуждения (токены)',
   'settings.llm.field.thinkingMaxTokens.description':
     'Лимит токенов для режима рассуждения (thinking) в OpenRouter. Используется, только если включено расширенное рассуждение.',

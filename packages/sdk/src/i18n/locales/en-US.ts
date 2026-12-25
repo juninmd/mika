@@ -1096,7 +1096,7 @@ export const enUS: TranslationDict = {
     'Automatically summarizes old conversation history to save context and tokens in long chats.',
   'settings.llm.field.enableThinking.label': 'Extended Reasoning',
   'settings.llm.field.enableThinking.description':
-    'Enables reasoning (thinking) mode on compatible OpenRouter models (r1/o1/o3). Off by default: saves tokens and latency but reduces quality on complex problems.',
+    'Enables reasoning (thinking) mode on compatible OpenRouter models. Off by default: saves tokens and latency but reduces quality on complex problems.',
   'settings.llm.field.thinkingMaxTokens.label': 'Reasoning Budget (tokens)',
   'settings.llm.field.thinkingMaxTokens.description':
     'Token cap for OpenRouter’s reasoning (thinking) mode. Used only when Extended Reasoning is enabled.',

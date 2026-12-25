@@ -21,7 +21,7 @@ type OpenRouterModelPanelProps = {
   configPath?: string
   /** Start with the vision-capable filter on: screens that send frames need an image-input model. */
   visionOnly?: boolean
-  /** Decision-model screen: list only small image-input models (`isDecisionModel`), with a chip to see all. */
+  /** Decision-model screen: list only image-input models that answer at once in JSON (`isDecisionModel`), with a chip to see all. */
   decisionOnly?: boolean
   onSave: (path: string, value: unknown) => Promise<void>
 }

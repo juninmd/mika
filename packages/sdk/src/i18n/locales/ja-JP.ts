@@ -1081,7 +1081,7 @@ export const jaJP: TranslationDict = {
     '古い会話履歴を自動要約し、長い会話でコンテキストとトークンを節約します。',
   'settings.llm.field.enableThinking.label': '拡張推論',
   'settings.llm.field.enableThinking.description':
-    'OpenRouter互換モデル（r1/o1/o3）で推論（thinking）モードを有効化します。デフォルトはオフ：トークンと遅延を節約しますが、複雑な問題では品質が下がります。',
+    'OpenRouter互換モデルで推論（thinking）モードを有効化します。デフォルトはオフ：トークンと遅延を節約しますが、複雑な問題では品質が下がります。',
   'settings.llm.field.thinkingMaxTokens.label': '推論予算（トークン）',
   'settings.llm.field.thinkingMaxTokens.description':
     'OpenRouterの推論（thinking）モードのトークン上限。拡張推論が有効な場合のみ使用されます。',
