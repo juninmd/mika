@@ -223,10 +223,29 @@ export const acpPromptImageSchema = z.object({
   preview: z.string().max(128 * 1024),
 })
 
+export const ACP_MAX_FILES = 10
+
+/** A file the user picked or dropped; an image small enough to be sent also brings its content. */
+export const acpPickedFileSchema = z.object({
+  path: z.string().min(1),
+  name: z.string(),
+  image: acpPromptImageSchema.pick({ mimeType: true, data: true }).optional(),
+})
+
+export const acpFilesDraggedSchema = z.object({
+  phase: z.enum(['over', 'leave', 'drop']),
+  files: z.array(acpPickedFileSchema),
+})
+
 export const acpSessionPromptRequestSchema = z.object({
   sessionId: z.string().min(1).max(256),
   text: z.string().trim().min(1).max(20000),
   images: z.array(acpPromptImageSchema).max(ACP_MAX_IMAGES).optional(),
+  /** Full paths. Images the agent cannot read as images are here too. */
+  files: z
+    .array(z.string().min(1))
+    .max(ACP_MAX_FILES + ACP_MAX_IMAGES)
+    .optional(),
   model: optionalText(256),
   mode: optionalText(256),
   timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
@@ -311,6 +330,8 @@ export const acpSessionUpdatePayloadSchema = z
     configOptions: z.array(acpConfigOptionSchema).optional(),
     /** Thumbnails of the images sent with a `user_prompt`. */
     images: z.array(z.string()).optional(),
+    /** Names of the files sent with a `user_prompt`. */
+    files: z.array(z.string()).optional(),
     /** Order of this event in the backend's log; `delegate_code` streams have none. */
     seq: z.number().optional(),
   })
@@ -454,6 +475,8 @@ export type AcpProbeAgentRequest = z.infer<typeof acpProbeAgentRequestSchema>
 export type AcpProbeResult = z.infer<typeof acpProbeResultSchema>
 export type AcpCreateSessionRequest = z.infer<typeof acpCreateSessionRequestSchema>
 export type AcpResumeSessionRequest = z.infer<typeof acpResumeSessionRequestSchema>
+export type AcpPickedFile = z.infer<typeof acpPickedFileSchema>
+export type AcpFilesDragged = z.infer<typeof acpFilesDraggedSchema>
 export type AcpPromptImage = z.infer<typeof acpPromptImageSchema>
 export type AcpSessionPromptRequest = z.infer<typeof acpSessionPromptRequestSchema>
 export type AcpSessionPromptResponse = z.infer<typeof acpSessionPromptResponseSchema>

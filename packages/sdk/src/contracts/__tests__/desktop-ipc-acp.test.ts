@@ -12,7 +12,7 @@ describe('ACP Tauri commands ↔ TypeScript contracts', () => {
     const commands = readFileSync(COMMANDS_RS, 'utf8')
     const lib = readFileSync(LIB_RS, 'utf8')
     const names = new Set(Object.values(DESKTOP_ACP_COMMANDS))
-    expect(names.size).toBe(11)
+    expect(names.size).toBe(12)
     for (const name of names) {
       expect(commands).toContain(`pub async fn ${name}(`)
       expect(lib).toContain(`acp::commands::${name}`)

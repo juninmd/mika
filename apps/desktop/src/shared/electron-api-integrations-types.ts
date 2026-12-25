@@ -1,7 +1,9 @@
 import type {
   AcpCreateSessionRequest,
+  AcpFilesDragged,
   AcpPermissionRequestPayload,
   AcpPermissionResponseRequest,
+  AcpPickedFile,
   AcpProbeAgentRequest,
   AcpProbeResult,
   AcpResumeSessionRequest,
@@ -60,6 +62,8 @@ export type AcpRuntimeApi = {
   probeAcpAgent: (request: AcpProbeAgentRequest) => Promise<AcpProbeResult>
   /** Seletor de pastas do sistema; `null` quando o usuário cancela. */
   pickAcpFolder: (request: { startIn?: string }) => Promise<string | null>
+  /** Seletor de arquivos do sistema; vazio quando o usuário cancela. */
+  pickAcpFiles: (request: { startIn?: string }) => Promise<AcpPickedFile[]>
   /** Sessões persistentes (vivas + salvas em disco). */
   listAcpSessions: () => Promise<{ sessions: AcpSessionMetadata[] }>
   /** Conversa guardada em memória pelo backend (vazia depois de reiniciar o app). */
@@ -72,6 +76,8 @@ export type AcpRuntimeApi = {
   closeAcpSession: (sessionId: string) => Promise<AcpSessionMetadata>
   /** Resposta a `session/request_permission`: opção exata do harness ou cancelamento. */
   resolveAcpPermission: (request: AcpPermissionResponseRequest) => Promise<{ resolved: boolean }>
+  /** Arquivos arrastados sobre a janela de Configurações. */
+  onAcpFilesDragged: (callback: (payload: AcpFilesDragged) => void) => () => void
   onAcpSessionUpdate: (callback: (payload: AcpSessionUpdatePayload) => void) => () => void
   onAcpPermissionRequest: (callback: (payload: AcpPermissionRequestPayload) => void) => () => void
 }

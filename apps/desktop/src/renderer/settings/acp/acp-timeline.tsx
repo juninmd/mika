@@ -7,8 +7,8 @@ import { useI18n } from '../../src/hooks/useI18n'
 import { fileChanges } from '../../src/lib/acp-diff'
 import type { AcpTimelineEntry } from '../../src/lib/acp-session-helpers'
 import { withPositionalKeys } from '../../src/lib/positional-keys'
+import { SentAttachments } from './acp-attachments'
 import { AcpMarkdown } from './acp-markdown'
-import { SentImages } from './acp-prompt-images'
 import { relativePath, type TranscriptBlock, type Turn, toTurns } from './acp-transcript'
 import { isWorkingStatus } from './acp-view'
 import { AcpWorkLog } from './acp-work-log'
@@ -68,7 +68,7 @@ function EntryBlock({ entry }: { entry: Extract<TranscriptBlock, { type: 'entry'
   if (entry.type === 'user') {
     return (
       <div data-testid="acp-user-entry" className="flex flex-col items-end gap-2">
-        <SentImages previews={entry.images} />
+        <SentAttachments previews={entry.images} files={entry.files} />
         <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-surface-raise-strong px-4 py-2.5 text-sm leading-relaxed text-text-main">
           {entry.text}
         </p>

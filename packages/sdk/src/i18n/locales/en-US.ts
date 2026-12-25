@@ -4405,8 +4405,13 @@ export const enUS: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} steps',
   'settings.acp.timeline.steps.one': '{{count}} step',
   'settings.acp.timeline.working': 'Working for {{time}}',
-  'settings.acp.composer.attachImage': 'Attach images',
-  'settings.acp.composer.attachedImages': 'Attached images',
+  'settings.acp.composer.attachFiles': 'Attach files',
+  'settings.acp.composer.attachments': 'Attachments',
+  'settings.acp.composer.dropFiles': 'Drop to attach to the request',
+  'settings.acp.composer.filesRefused': 'Files not attached: {{count}}. Send up to 10 per request.',
+  'settings.acp.composer.pasteRefused':
+    'This agent cannot receive what was pasted. Use the paperclip to attach the file.',
+  'settings.acp.composer.removeFile': 'Remove {{name}}',
   'settings.acp.composer.imageAlt': 'Image {{number}}',
   'settings.acp.composer.imagesRefused':
     'Images not attached: {{count}}. Send up to 5 per request, as PNG, JPEG, WebP or GIF, up to 5 MB each.',

@@ -4030,8 +4030,12 @@ export type TranslationDict = {
   'settings.acp.timeline.jumpToEnd': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
-  'settings.acp.composer.attachImage': string
-  'settings.acp.composer.attachedImages': string
+  'settings.acp.composer.attachFiles': string
+  'settings.acp.composer.attachments': string
+  'settings.acp.composer.dropFiles': string
+  'settings.acp.composer.filesRefused': string
+  'settings.acp.composer.pasteRefused': string
+  'settings.acp.composer.removeFile': string
   'settings.acp.composer.imageAlt': string
   'settings.acp.composer.imagesRefused': string
   'settings.acp.composer.removeImage': string
