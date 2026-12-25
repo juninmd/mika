@@ -11,13 +11,14 @@ export type ModelFilter = {
   onlyFree: boolean
   onlyTools: boolean
   onlyVision: boolean
+  onlyReasoning?: boolean
   onlyDecision?: boolean
   sortBy: SortBy
 }
 
 export function filterAndSortModels(
   models: LLMModelCatalogItem[],
-  { query, vendor, onlyFree, onlyTools, onlyVision, onlyDecision = false, sortBy }: ModelFilter,
+  { query, vendor, onlyFree, onlyTools, onlyVision, onlyReasoning = false, onlyDecision = false, sortBy }: ModelFilter,
 ): LLMModelCatalogItem[] {
   const q = query.trim().toLowerCase()
   const filtered = models.filter((m) => {
@@ -30,7 +31,8 @@ export function filterAndSortModels(
     const f = !onlyFree || Boolean(m.isFree)
     const t = !onlyTools || Boolean(m.supportsTools)
     const vi = !onlyVision || Boolean(m.supportsVision)
-    return s && v && f && t && vi && (!onlyDecision || isDecisionModel(m))
+    const r = !onlyReasoning || Boolean(m.supportsReasoning)
+    return s && v && f && t && vi && r && (!onlyDecision || isDecisionModel(m))
   })
   switch (sortBy) {
     case 'context':
