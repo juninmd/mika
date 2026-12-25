@@ -2373,6 +2373,9 @@ export const jaJP: TranslationDict = {
     'サーバーの応答が遅すぎます。初回の npx/uvx はパッケージをダウンロードします。再テストするか「詳細」で待ち時間を延ばしてください。',
   'settings.mcp.hint.env': '環境変数の値がありません。サーバーを編集してキーを入力し直してください。',
   'settings.mcp.hint.offline': 'プライバシーでオフラインモードがオンです。有効な間はMCPサーバーは起動しません。',
+  'settings.mcp.hint.restarting': 'サーバーが停止しました。Mika が自動で再起動します。',
+  'settings.mcp.hint.keepsStopping':
+    'サーバーが何度も停止しています。引数とキーを確認し、ここで一度オフにしてからオンにしてください。',
   'settings.mcp.hint.generic':
     '応答前にプロセスが終了しました。引数とキーを確認し、エディターの「接続をテスト」で詳細なエラーを確認してください。',
   'settings.mcp.form.name': '名前',

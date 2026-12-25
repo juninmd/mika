@@ -2359,6 +2359,8 @@ export const koKR: TranslationDict = {
     '서버가 너무 오래 걸렸어요. npx/uvx를 처음 실행하면 패키지를 내려받아요. 다시 테스트하거나 고급 설정에서 타임아웃을 늘려 보세요.',
   'settings.mcp.hint.env': '환경 변수에 값이 없어요. 서버를 편집해서 키를 다시 입력하세요.',
   'settings.mcp.hint.offline': '개인정보에서 오프라인 모드가 켜져 있어요. 켜져 있는 동안은 MCP 서버가 시작되지 않아요.',
+  'settings.mcp.hint.restarting': '서버가 멈췄어요. Mika가 알아서 다시 켤 거예요.',
+  'settings.mcp.hint.keepsStopping': '서버가 계속 멈춰요. 인자와 키를 확인한 다음 여기서 껐다가 다시 켜 주세요.',
   'settings.mcp.hint.generic':
     '프로세스가 응답하기 전에 종료됐어요. 인자와 키를 확인한 다음 편집기의 "연결 테스트"로 전체 오류를 확인하세요.',
   'settings.mcp.form.name': '이름',

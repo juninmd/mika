@@ -2444,6 +2444,9 @@ export const itIT: TranslationDict = {
     'Il server ha impiegato troppo. Al primo avvio npx/uvx scarica il pacchetto: riprova o aumenta il timeout in Avanzate.',
   'settings.mcp.hint.env': 'Manca il valore di una variabile d’ambiente. Modifica il server e reinserisci la chiave.',
   'settings.mcp.hint.offline': 'La modalità offline è attiva in Privacy: nessun server MCP parte finché è attiva.',
+  'settings.mcp.hint.restarting': 'Il server si è arrestato. Mika lo riavvierà da sola.',
+  'settings.mcp.hint.keepsStopping':
+    'Il server continua ad arrestarsi. Controlla argomenti e chiavi, poi spegnilo e riaccendilo qui.',
   'settings.mcp.hint.generic':
     'Il processo è terminato prima di rispondere. Controlla argomenti e chiavi e usa “Prova connessione” nell’editor per vedere l’errore completo.',
   'settings.mcp.form.name': 'Nome',

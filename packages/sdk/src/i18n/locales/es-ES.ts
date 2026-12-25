@@ -2454,6 +2454,9 @@ export const esES: TranslationDict = {
   'settings.mcp.hint.env': 'Falta el valor de una variable de entorno. Edita el servidor y vuelve a rellenar la clave.',
   'settings.mcp.hint.offline':
     'El modo sin conexión está activado en Privacidad: ningún servidor MCP arranca mientras esté activo.',
+  'settings.mcp.hint.restarting': 'El servidor se cayó. Mika lo iniciará de nuevo sola.',
+  'settings.mcp.hint.keepsStopping':
+    'El servidor se cae una y otra vez. Revisa los argumentos y las claves; después apágalo y enciéndelo aquí.',
   'settings.mcp.hint.generic':
     'El proceso terminó antes de responder. Revisa los argumentos y las claves y usa “Probar conexión” en el editor para ver el error completo.',
   'settings.mcp.form.name': 'Nombre',

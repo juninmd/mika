@@ -2468,6 +2468,9 @@ export const deDE: TranslationDict = {
     'Eine Umgebungsvariable hat keinen Wert. Bearbeite den Server und trage den Schlüssel erneut ein.',
   'settings.mcp.hint.offline':
     'Der Offline-Modus ist unter Datenschutz aktiv — solange er aktiv ist, startet kein MCP-Server.',
+  'settings.mcp.hint.restarting': 'Der Server ist abgestürzt. Mika startet ihn von selbst neu.',
+  'settings.mcp.hint.keepsStopping':
+    'Der Server stürzt immer wieder ab. Prüfe Argumente und Schlüssel und schalte ihn dann hier aus und wieder ein.',
   'settings.mcp.hint.generic':
     'Der Prozess wurde beendet, bevor er geantwortet hat. Prüfe Argumente und Schlüssel und nutze dann „Verbindung testen“ im Editor, um den vollständigen Fehler zu sehen.',
   'settings.mcp.form.name': 'Name',

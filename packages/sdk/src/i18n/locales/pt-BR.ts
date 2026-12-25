@@ -2423,6 +2423,9 @@ export const ptBR: TranslationDict = {
   'settings.mcp.hint.env': 'Falta o valor de uma variável de ambiente. Edite o servidor e preencha a chave de novo.',
   'settings.mcp.hint.offline':
     'O modo offline está ligado em Privacidade, nenhum servidor MCP sobe enquanto ele estiver ativo.',
+  'settings.mcp.hint.restarting': 'O servidor caiu e a Mika vai ligar de novo sozinha.',
+  'settings.mcp.hint.keepsStopping':
+    'O servidor caiu várias vezes seguidas. Confira os argumentos e as chaves; depois desligue e ligue o servidor aqui.',
   'settings.mcp.hint.generic':
     'O processo saiu antes de responder. Confira os argumentos e as chaves e use “Testar conexão” no editor para ver o erro completo.',
   'settings.mcp.form.name': 'Nome',

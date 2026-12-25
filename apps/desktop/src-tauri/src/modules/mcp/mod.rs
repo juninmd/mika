@@ -67,6 +67,7 @@ pub mod oauth;
 mod plugin_test;
 pub mod register;
 pub mod servers;
+mod supervisor;
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -258,6 +259,7 @@ pub async fn disconnect_all() {
 pub fn boot(app: &AppHandle) {
     watch_config(app);
     plugin_test::register_from_boot(app);
+    supervisor::spawn(app);
 
     let app = app.clone();
     tauri::async_runtime::spawn(async move {

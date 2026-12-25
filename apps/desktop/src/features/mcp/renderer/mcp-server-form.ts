@@ -211,9 +211,18 @@ export function validateForm(form: McpServerForm, taken: readonly string[], orig
   return errors
 }
 
-export type McpErrorHint = 'notFoundNode' | 'notFoundUv' | 'notFound' | 'timeout' | 'env' | 'offline' | 'generic'
+export type McpErrorHint =
+  | 'notFoundNode'
+  | 'notFoundUv'
+  | 'notFound'
+  | 'timeout'
+  | 'env'
+  | 'offline'
+  | 'restarting'
+  | 'keepsStopping'
+  | 'generic'
 
-/** Traduz a mensagem crua do backend (`client.rs`/`servers.rs`) numa dica de correção. */
+/** Traduz a mensagem crua do backend (`client.rs`/`servers.rs`/`supervisor.rs`) numa dica de correção. */
 export function errorHint(message: string, command: string): McpErrorHint {
   if (/not on PATH|not found|ENOENT|No such file/i.test(message)) {
     const bin =
@@ -229,5 +238,7 @@ export function errorHint(message: string, command: string): McpErrorHint {
   if (/no answer in|timed? ?out/i.test(message)) return 'timeout'
   if (/\benv\b/i.test(message)) return 'env'
   if (/offline/i.test(message)) return 'offline'
+  if (/not starting it again/i.test(message)) return 'keepsStopping'
+  if (/starting it again in/i.test(message)) return 'restarting'
   return 'generic'
 }

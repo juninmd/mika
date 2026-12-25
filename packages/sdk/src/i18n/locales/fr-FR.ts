@@ -2482,6 +2482,9 @@ export const frFR: TranslationDict = {
     'Une variable d’environnement n’a pas de valeur. Modifiez le serveur et saisissez à nouveau la clé.',
   'settings.mcp.hint.offline':
     'Le mode hors ligne est activé dans Confidentialité — aucun serveur MCP ne démarre tant qu’il est actif.',
+  'settings.mcp.hint.restarting': 'Le serveur a planté. Mika va le relancer toute seule.',
+  'settings.mcp.hint.keepsStopping':
+    'Le serveur plante sans cesse. Vérifiez les arguments et les clés, puis désactivez-le et réactivez-le ici.',
   'settings.mcp.hint.generic':
     'Le processus s’est arrêté avant de répondre. Vérifiez les arguments et les clés, puis utilisez « Tester la connexion » dans l’éditeur.',
   'settings.mcp.form.name': 'Nom',

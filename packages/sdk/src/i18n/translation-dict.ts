@@ -2226,6 +2226,8 @@ export type TranslationDict = {
   'settings.mcp.hint.timeout': string
   'settings.mcp.hint.env': string
   'settings.mcp.hint.offline': string
+  'settings.mcp.hint.restarting': string
+  'settings.mcp.hint.keepsStopping': string
   'settings.mcp.hint.generic': string
   'settings.mcp.form.name': string
   'settings.mcp.form.nameHint': string
