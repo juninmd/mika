@@ -2203,6 +2203,9 @@ export const itIT: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Strumenti',
   'settings.openrouter.panel.filterVision': 'Visione',
   'settings.openrouter.panel.filterDecision': 'Solo decisione',
+  'settings.openrouter.panel.inheritedModel':
+    'Viene dalla scheda LLM. Scegli un modello sopra per usarne un altro solo qui.',
+  'settings.openrouter.panel.useInheritedModel': 'Torna al modello della scheda LLM',
   'settings.openrouter.panel.activeModel': 'Modello attivo',
   'settings.openrouter.panel.noneSelected': 'Nessuno selezionato',
   'settings.openrouter.panel.noResultsFor': 'Niente per',

@@ -2182,6 +2182,8 @@ export const ptBR: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Ferramentas',
   'settings.openrouter.panel.filterVision': 'Visão',
   'settings.openrouter.panel.filterDecision': 'Só decisão',
+  'settings.openrouter.panel.inheritedModel': 'Vem da aba LLM. Escolha um modelo acima para usar outro só aqui.',
+  'settings.openrouter.panel.useInheritedModel': 'Voltar ao modelo da aba LLM',
   'settings.openrouter.panel.activeModel': 'Modelo ativo',
   'settings.openrouter.panel.noneSelected': 'Nenhum selecionado',
   'settings.openrouter.panel.noResultsFor': 'Nada para',

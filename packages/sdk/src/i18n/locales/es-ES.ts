@@ -2211,6 +2211,9 @@ export const esES: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Herramientas',
   'settings.openrouter.panel.filterVision': 'Visión',
   'settings.openrouter.panel.filterDecision': 'Solo decisión',
+  'settings.openrouter.panel.inheritedModel':
+    'Viene de la pestaña LLM. Elige un modelo arriba para usar otro solo aquí.',
+  'settings.openrouter.panel.useInheritedModel': 'Volver al modelo de la pestaña LLM',
   'settings.openrouter.panel.activeModel': 'Modelo activo',
   'settings.openrouter.panel.noneSelected': 'Ninguno seleccionado',
   'settings.openrouter.panel.noResultsFor': 'Nada para',

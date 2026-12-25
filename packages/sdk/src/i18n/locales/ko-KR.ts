@@ -2125,6 +2125,8 @@ export const koKR: TranslationDict = {
   'settings.openrouter.panel.filterTools': '도구',
   'settings.openrouter.panel.filterVision': '비전',
   'settings.openrouter.panel.filterDecision': '판단 모델만',
+  'settings.openrouter.panel.inheritedModel': 'LLM 탭의 모델이에요. 여기서만 다른 모델을 쓰려면 위에서 선택하세요.',
+  'settings.openrouter.panel.useInheritedModel': 'LLM 탭의 모델로 되돌리기',
   'settings.openrouter.panel.activeModel': '활성 모델',
   'settings.openrouter.panel.noneSelected': '선택 안 됨',
   'settings.openrouter.panel.noResultsFor': '결과 없음:',

@@ -2238,6 +2238,9 @@ export const frFR: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Outils',
   'settings.openrouter.panel.filterVision': 'Vision',
   'settings.openrouter.panel.filterDecision': 'Décision seulement',
+  'settings.openrouter.panel.inheritedModel':
+    'Vient de l’onglet LLM. Choisissez un modèle ci-dessus pour en utiliser un autre seulement ici.',
+  'settings.openrouter.panel.useInheritedModel': 'Revenir au modèle de l’onglet LLM',
   'settings.openrouter.panel.activeModel': 'Modèle actif',
   'settings.openrouter.panel.noneSelected': 'Aucun sélectionné',
   'settings.openrouter.panel.noResultsFor': 'Rien pour',

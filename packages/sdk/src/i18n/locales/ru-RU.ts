@@ -2204,6 +2204,9 @@ export const ruRU: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Инструменты',
   'settings.openrouter.panel.filterVision': 'Зрение',
   'settings.openrouter.panel.filterDecision': 'Только решающие',
+  'settings.openrouter.panel.inheritedModel':
+    'Берётся с вкладки LLM. Выберите модель выше, чтобы использовать другую только здесь.',
+  'settings.openrouter.panel.useInheritedModel': 'Вернуть модель с вкладки LLM',
   'settings.openrouter.panel.activeModel': 'Активная модель',
   'settings.openrouter.panel.noneSelected': 'Ничего не выбрано',
   'settings.openrouter.panel.noResultsFor': 'Ничего не найдено по запросу',

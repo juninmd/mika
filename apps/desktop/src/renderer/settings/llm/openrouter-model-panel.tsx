@@ -16,6 +16,8 @@ import { useResponsiveCols } from './use-responsive-cols'
 
 type OpenRouterModelPanelProps = {
   activeModel: string
+  /** Model used while `activeModel` is empty (`vision.model` falls back to the LLM tab's). */
+  inheritedModel?: string
   apiKey: string
   /** Config key that stores the pick: the LLM tab by default, `vision.model` / the decision model elsewhere. */
   configPath?: string
@@ -28,6 +30,7 @@ type OpenRouterModelPanelProps = {
 
 export function OpenRouterModelPanel({
   activeModel,
+  inheritedModel,
   apiKey,
   configPath = 'llm.openrouterModel',
   visionOnly = false,
@@ -207,7 +210,11 @@ export function OpenRouterModelPanel({
           onSelect={(id) => void selectModel(id)}
         />
 
-        <ActiveModelBadge activeModel={activeModel} />
+        <ActiveModelBadge
+          activeModel={activeModel}
+          inheritedModel={inheritedModel}
+          onInherit={() => void selectModel('')}
+        />
 
         {error && (
           <div

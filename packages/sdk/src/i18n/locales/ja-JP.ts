@@ -2138,6 +2138,9 @@ export const jaJP: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'ツール',
   'settings.openrouter.panel.filterVision': 'ビジョン',
   'settings.openrouter.panel.filterDecision': '判定モデルのみ',
+  'settings.openrouter.panel.inheritedModel':
+    'LLM タブの設定を使用中です。ここだけ別のモデルにするには上で選んでください。',
+  'settings.openrouter.panel.useInheritedModel': 'LLM タブのモデルに戻す',
   'settings.openrouter.panel.activeModel': 'アクティブなモデル',
   'settings.openrouter.panel.noneSelected': '未選択',
   'settings.openrouter.panel.noResultsFor': '該当なし：',

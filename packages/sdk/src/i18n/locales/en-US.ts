@@ -2166,6 +2166,9 @@ export const enUS: TranslationDict = {
   'settings.openrouter.panel.filterTools': 'Tools',
   'settings.openrouter.panel.filterVision': 'Vision',
   'settings.openrouter.panel.filterDecision': 'Decision models',
+  'settings.openrouter.panel.inheritedModel':
+    'Comes from the LLM tab. Pick a model above to use another one only here.',
+  'settings.openrouter.panel.useInheritedModel': 'Back to the LLM tab model',
   'settings.openrouter.panel.activeModel': 'Active model',
   'settings.openrouter.panel.noneSelected': 'None selected',
   'settings.openrouter.panel.noResultsFor': 'Nothing for',

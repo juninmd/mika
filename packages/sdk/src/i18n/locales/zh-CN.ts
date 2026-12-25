@@ -2047,6 +2047,8 @@ export const zhCN: TranslationDict = {
   'settings.openrouter.panel.filterTools': '工具',
   'settings.openrouter.panel.filterVision': '视觉',
   'settings.openrouter.panel.filterDecision': '仅决策模型',
+  'settings.openrouter.panel.inheritedModel': '来自 LLM 标签页。在上方选择模型即可仅在此处使用其他模型。',
+  'settings.openrouter.panel.useInheritedModel': '恢复为 LLM 标签页的模型',
   'settings.openrouter.panel.activeModel': '当前模型',
   'settings.openrouter.panel.noneSelected': '未选择',
   'settings.openrouter.panel.noResultsFor': '未找到：',
