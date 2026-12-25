@@ -28,8 +28,8 @@ import {
   type TrucoVariant,
 } from './truco-engine'
 import { TrucoOverlays } from './truco-overlays'
-import { useHeldCards } from './use-held-cards'
 import { TrucoStrength } from './truco-strength'
+import { useHeldCards } from './use-held-cards'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
