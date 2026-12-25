@@ -2,7 +2,7 @@
 //! prompt/troca config/cancela/fecha sessões, publica streaming isolado e salva metadados em
 //! `<app_data>/acp-sessions.json` para reaparecerem após reiniciar o app.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -28,6 +28,7 @@ use crate::modules::integrations::settings::Settings;
 
 const MAX_PROMPT_TEXT_CHARS: usize = 20_000;
 const DISCONNECTED: &str = "disconnected";
+pub(super) const OPEN_ELSEWHERE: &str = "that conversation is open in the coding agents screen; continue it there or close it first";
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -223,6 +224,19 @@ pub struct AcpState {
     events: SessionEvents,
     persist_lock: AsyncMutex<()>,
     background: BackgroundTasks,
+    opening: Mutex<HashSet<String>>,
+}
+
+/// Sessão sendo retomada: o processo demora a abrir e só então ela entra em `sessions`.
+struct Opening<'a> {
+    ids: &'a Mutex<HashSet<String>>,
+    id: String,
+}
+
+impl Drop for Opening<'_> {
+    fn drop(&mut self) {
+        self.ids.lock().unwrap_or_else(|e| e.into_inner()).remove(&self.id);
+    }
 }
 
 impl Default for AcpState {
@@ -235,7 +249,7 @@ impl AcpState {
     pub fn with_events(events: EventSink) -> Self {
         let permissions = Arc::new(InteractivePermissionHandler::new(events.clone()));
         let events = SessionEvents { sink: events, history: HistoryLog::default() };
-        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()), background: BackgroundTasks::default() }
+        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()), background: BackgroundTasks::default(), opening: Mutex::default() }
     }
 
     pub fn resolve_permission(&self, request_id: &str, option_id: Option<&str>) -> Result<bool, String> {
@@ -266,10 +280,22 @@ impl AcpState {
             return Ok(());
         }
         // O processo do agente já saiu: a tela oferece retomar, não um pedido que ninguém leria.
-        let meta = AcpSessionMetadata { status: DISCONNECTED.into(), ..meta };
+        let meta = AcpSessionMetadata { status: DISCONNECTED.into(), background: false, ..meta };
         self.persist(dir, vec![meta.clone()]).await?;
         status_event(&self.events, &meta, DISCONNECTED, serde_json::json!({}));
         Ok(())
+    }
+
+    /// Aberta na tela, ou a caminho de abrir.
+    pub(super) fn is_open(&self, id: &str) -> bool {
+        self.opening.lock().unwrap_or_else(|e| e.into_inner()).contains(id) || self.get_entry(id).is_ok()
+    }
+
+    fn reserve(&self, id: &str) -> Result<Opening<'_>, String> {
+        if !self.opening.lock().unwrap_or_else(|e| e.into_inner()).insert(id.to_string()) {
+            return Err("esta sessão já está sendo retomada".into());
+        }
+        Ok(Opening { ids: &self.opening, id: id.to_string() })
     }
 
     /// A tarefa encerrada que dá para continuar com um novo pedido.
@@ -277,8 +303,8 @@ impl AcpState {
         if self.background.pick_running(Some(id)).is_ok() {
             return Err("that task is still running; wait for it to finish or stop it first".into());
         }
-        if self.get_entry(id).is_ok() {
-            return Err("that conversation is open in the coding agents screen; continue it there or close it first".into());
+        if self.is_open(id) {
+            return Err(OPEN_ELSEWHERE.into());
         }
         let stored = load_sessions(dir).into_iter().find(|meta| meta.id == id).ok_or("no finished task has this id; call list_code_agents")?;
         if !stored.resumable {
@@ -410,6 +436,7 @@ impl AcpState {
                 .set_session_config(dir, settings, SetSessionConfigRequest { session_id: req.session_id, model: req.model, mode: req.mode, config_option: None })
                 .await;
         }
+        let _opening = self.reserve(&req.session_id)?;
         if self.background.pick_running(Some(&req.session_id)).is_ok() {
             return Err("o agente ainda está trabalhando nesta tarefa".into());
         }

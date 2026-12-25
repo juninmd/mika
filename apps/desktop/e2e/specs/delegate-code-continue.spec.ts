@@ -22,7 +22,7 @@ test('a follow-up in the chat continues the finished task', async ({ app }) => {
   await expect.poll(finished, { timeout: 40_000 }).toBe(1)
   const [task] = await sessions()
 
-  await sendChat(page, `HOMOLOGA_CONTINUAR ${task?.id}`)
+  await sendChat(page, `HOMOLOGA_CONTINUAR ${task?.id} ${cwd}`)
   await allow.click({ timeout: 30_000 })
   await expect.poll(finished, { timeout: 40_000 }).toBe(2)
   expect((await sessions()).map((session) => session.id)).toEqual([task?.id])
