@@ -4254,7 +4254,12 @@ export const koKR: TranslationDict = {
   'settings.acp.composer.label': '프롬프트',
   'settings.acp.composer.permissionHint': '계속하려면 권한 요청에 응답하세요.',
   'settings.acp.composer.placeholder': '코딩 에이전트에게 요청하세요…',
-  'settings.acp.composer.runningHint': '에이전트가 작업 중입니다. 언제든 취소할 수 있습니다.',
+  'settings.acp.composer.queue': '대기 중인 요청',
+  'settings.acp.composer.queueAdd': '대기열에 추가',
+  'settings.acp.composer.queueEdit': '대기 중인 요청 편집',
+  'settings.acp.composer.queueRemove': '대기열에서 제거',
+  'settings.acp.composer.runningHint':
+    '에이전트가 작업 중입니다. 새 요청은 대기열에 들어가고 작업이 끝나면 전송됩니다.',
   'settings.acp.composer.send': '전송',
   'settings.acp.create.creating': '생성 중…',
   'settings.acp.create.hint': '첫 요청으로 세션이 시작되고, 나중에 이어서 할 수 있게 저장됩니다.',

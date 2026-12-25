@@ -2,7 +2,7 @@
 //! barramento ACP, permissões interativas e relatório final. O texto do harness nunca vira fala da
 //! Mika; o retorno da tool é rotulado como conteúdo externo por `delegate_tool`.
 
-use std::path::Path;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -19,13 +19,24 @@ use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
 
 const MAX_REPORT_CHARS: usize = 6000;
 
+/// Uma tarefa já resolvida contra as configurações (agente, preset, modelo, modo e prazo).
+#[derive(Debug, Clone)]
+pub struct TaskPlan {
+    pub task: String,
+    pub cwd: PathBuf,
+    pub agent: AcpAgent,
+    pub preset: Option<AcpPreset>,
+    pub model: Option<String>,
+    pub mode: Option<String>,
+    pub timeout: Duration,
+}
+
 #[derive(Debug, Clone)]
 pub struct TaskOutcome {
     pub report: String,
     pub stop_reason: String,
     pub used: UsedSelection,
     pub session_id: String,
-    pub duration_ms: u64,
 }
 
 struct TaskStream {
@@ -91,31 +102,26 @@ fn final_report(raw: &str, stop_reason: &str) -> String {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 pub async fn run_task(
-    agent: &AcpAgent,
-    preset: Option<&AcpPreset>,
-    cwd: &Path,
-    model: Option<&str>,
-    mode: Option<&str>,
-    task: &str,
-    timeout: Duration,
+    plan: &TaskPlan,
+    session_id: &str,
+    cancel: &CancelFlag,
     events: EventSink,
     permission: Arc<dyn PermissionHandler>,
 ) -> Result<TaskOutcome, String> {
     let started = Instant::now();
-    let session_id = format!("delegate-{}", uuid::Uuid::new_v4());
-    let cancel = CancelFlag::new();
+    let TaskPlan { task, cwd, agent, timeout, .. } = plan;
+    let (preset, timeout) = (plan.preset.as_ref(), *timeout);
     let stream = Arc::new(TaskStream {
         events,
-        session_id: session_id.clone(),
+        session_id: session_id.to_string(),
         acp_session_id: Arc::new(Mutex::new(None)),
         agent_id: agent.id.clone(),
         agent_name: agent.name.clone(),
         report: Arc::new(Mutex::new(String::new())),
     });
     let context = PermissionContext {
-        session_id: session_id.clone(),
+        session_id: session_id.to_string(),
         agent_id: agent.id.clone(),
         agent_name: agent.name.clone(),
         cancel: cancel.clone(),
@@ -150,8 +156,8 @@ pub async fn run_task(
         &session.client,
         &session.acp_session_id,
         &mut caps,
-        model,
-        mode,
+        plan.model.as_deref(),
+        plan.mode.as_deref(),
         preset,
         remaining(started, timeout)?,
     )
@@ -176,10 +182,17 @@ pub async fn run_task(
         serde_json::json!({ "model": used.model, "mode": used.mode, "preset": used.preset }),
     );
 
-    let prompt = match session.prompt(task, &cancel, remaining(started, timeout)?).await {
+    // Parada durante a abertura: nem manda a tarefa, para o agente não começar a mexer nos arquivos.
+    if cancel.is_cancelled() {
+        stream.status("cancelled", serde_json::json!({}));
+        session.kill().await;
+        return Err("sessão ACP cancelada antes de começar".into());
+    }
+    let prompt = match session.prompt(task, cancel, remaining(started, timeout)?).await {
         Ok(outcome) => outcome,
         Err(error) => {
-            stream.status("error", serde_json::json!({ "error": error }));
+            let status = if cancel.is_cancelled() { "cancelled" } else { "error" };
+            stream.status(status, serde_json::json!({ "error": error }));
             session.kill().await;
             return Err(error);
         }
@@ -194,7 +207,6 @@ pub async fn run_task(
         stop_reason: prompt.stop_reason,
         used,
         session_id: session.acp_session_id.clone(),
-        duration_ms: started.elapsed().as_millis() as u64,
     })
 }
 

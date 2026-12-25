@@ -33,12 +33,13 @@ pub(super) const COLLABORATION_TURN: &str =
 
 pub(super) const SUBAGENT: &str = include_str!("../../../../../prompts/brain/subagent.md");
 pub(super) const DELEGATE_DONE: &str = include_str!("../../../../../prompts/brain/delegate-done.md");
+pub(crate) const CODE_AGENT_DONE: &str = include_str!("../../../../../prompts/brain/code-agent-done.md");
 
 /// Preenche `{{placeholder}}` (`\w+` ASCII) — mesmo contrato de `renderTemplate`
 /// (`packages/sdk/src/prompts/loader.ts`) e o mesmo padrão já duplicado em `chat/prompt.rs`/
 /// `reflection.rs` (motivo idêntico: a função de lá não é `pub`, e este arquivo só toca a si
 /// mesmo). Um placeholder sem valor em `vars` vira string vazia, com aviso — nunca panica.
-pub(super) fn render(template: &str, vars: &[(&str, &str)]) -> String {
+pub(crate) fn render(template: &str, vars: &[(&str, &str)]) -> String {
     let map: HashMap<&str, &str> = vars.iter().copied().collect();
     let chars: Vec<char> = template.chars().collect();
     let mut out = String::with_capacity(template.len());
