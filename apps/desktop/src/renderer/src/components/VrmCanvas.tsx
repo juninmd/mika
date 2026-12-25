@@ -4,7 +4,7 @@ import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useI18n } from '../hooks/useI18n'
 import { useMusicSway } from '../hooks/useMusicSway'
 import { useRenderSharpness } from '../hooks/useRenderSharpness'
-import { isAcpCodingActive } from '../lib/acp-avatar-cue'
+import { acpDeskState } from '../lib/acp-avatar-cue'
 import { publishAvatarFace } from '../lib/avatar-face-bus'
 import { prefersReducedMotion, resolveEffectQuality, subscribeWindowDragging } from '../lib/effect-quality'
 import { sampleMusicBeat } from '../lib/music-beat'
@@ -78,12 +78,12 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   musicSwayRef.current = useMusicSway()
   const onBatteryRef = useRef(false)
   const syncQualityRef = useRef<(() => void) | null>(null)
-  const codingActive = useAcpStore((state) => isAcpCodingActive(state.sessions))
-  const codingActiveRef = useRef(codingActive)
-  codingActiveRef.current = codingActive
+  const deskState = useAcpStore((state) => acpDeskState(state.sessions))
+  const deskStateRef = useRef(deskState)
+  deskStateRef.current = deskState
   useEffect(() => {
-    avatarRef.current?.setCoding(codingActive)
-  }, [codingActive])
+    avatarRef.current?.setCoding(deskState)
+  }, [deskState])
 
   // Bateria e teto do governador de energia (jogo/ocioso baixam o fps do avatar).
   useEffect(
@@ -185,7 +185,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
         if (!mounted) return
         setLoading(false)
         avatar.setExpression(expressionRef.current, intensityRef.current)
-        avatar.setCoding(codingActiveRef.current)
+        avatar.setCoding(deskStateRef.current)
         // Um frame imediato, como o Live2D faz depois de carregar. O laço de RAF fica pausado com a
         // janela oculta (`resolveEffectQuality`), e uma carga que termina nesse estado não desenhava
         // nada: ao reexibir sem um `visibilitychange` confiável, o palco do VRM ficava em branco.
@@ -205,9 +205,9 @@ export const VrmCanvas = React.memo(function VrmCanvas({
             lipSyncSpeakingOverrideRef.current = volume > 0 ? true : null
             avatar.driveLipSyncForTest(volume, vowels)
           },
-          setCoding: (active) => {
-            codingActiveRef.current = active
-            avatar.setCoding(active)
+          setCoding: (state) => {
+            deskStateRef.current = state
+            avatar.setCoding(state)
           },
         })
       })

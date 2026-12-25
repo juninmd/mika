@@ -1,6 +1,7 @@
 import type { AcpSessionUpdatePayload } from '@mika/sdk/contracts'
 import { describe, expect, it } from 'vitest'
-import { acpAvatarCue, isAcpCodingActive } from '../acp-avatar-cue'
+import { acpAvatarCue, acpDeskState } from '../acp-avatar-cue'
+import { statusAfterEvent } from '../acp-session-helpers'
 
 const event = (kind: string, extra: Partial<AcpSessionUpdatePayload> = {}) =>
   ({ sessionId: 's1', kind, ...extra }) as AcpSessionUpdatePayload
@@ -32,12 +33,22 @@ describe('acpAvatarCue', () => {
   })
 })
 
-describe('isAcpCodingActive', () => {
-  it('turns on while any session is starting, running, or awaiting permission', () => {
-    expect(isAcpCodingActive([])).toBe(false)
-    expect(isAcpCodingActive([{ status: 'completed' }, { status: 'closed' }])).toBe(false)
-    expect(isAcpCodingActive([{ status: 'starting' }])).toBe(true)
-    expect(isAcpCodingActive([{ status: 'running' }])).toBe(true)
-    expect(isAcpCodingActive([{ status: 'awaiting_permission' }])).toBe(true)
+describe('acpDeskState', () => {
+  it('works while an agent runs, and stops for the owner when any of them waits for permission', () => {
+    expect(acpDeskState([])).toBe('off')
+    expect(acpDeskState([{ status: 'completed' }, { status: 'closed' }])).toBe('off')
+    expect(acpDeskState([{ status: 'starting' }])).toBe('working')
+    expect(acpDeskState([{ status: 'running' }])).toBe('working')
+    expect(acpDeskState([{ status: 'running' }, { status: 'awaiting_permission' }])).toBe('waiting')
+  })
+})
+
+describe('statusAfterEvent', () => {
+  // The answer is given in one window; the avatar's window only sees the agent carry on.
+  it('leaves the wait once the agent moves on, not while it still explains the request', () => {
+    expect(statusAfterEvent('awaiting_permission', event('agent_thought_chunk'))).toBe('awaiting_permission')
+    expect(statusAfterEvent('awaiting_permission', event('tool_call_update'))).toBe('running')
+    expect(statusAfterEvent('awaiting_permission', event('agent_message_chunk'))).toBe('running')
+    expect(statusAfterEvent('ready', event('tool_call_update'))).toBe('ready')
   })
 })

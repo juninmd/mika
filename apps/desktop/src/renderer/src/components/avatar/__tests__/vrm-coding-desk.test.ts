@@ -11,6 +11,7 @@ const ARRIVED = 330
 const TYPING = 240
 const LEFT = 330
 
+const turn = new THREE.Quaternion()
 type Stage = Awaited<ReturnType<typeof onStage>>
 const HANDS = ['leftHand', 'rightHand'] as const
 const KNUCKLES = ['leftMiddleProximal', 'rightMiddleProximal'] as const
@@ -46,7 +47,7 @@ describe('mesa de programação', () => {
       const stage = await onStage(skin)
       expect(stage.deskOnScreen()).toBeUndefined()
       let through = 0
-      stage.code(true, ARRIVED, () => {
+      stage.code('working', ARRIVED, () => {
         through += insideBoard(stage)
       })
       const desk = stage.deskOnScreen()
@@ -54,7 +55,7 @@ describe('mesa de programação', () => {
       expect(stage.chairOnScreen()).toBeDefined()
 
       const reach = { side: 0, depth: 0, lowest: 1, highest: 0 }
-      stage.code(true, TYPING, () => {
+      stage.code('working', TYPING, () => {
         through += insideBoard(stage)
         for (const bone of KNUCKLES) {
           const { x, y, z } = fromKeys(stage.at(bone), desk)
@@ -77,7 +78,7 @@ describe('mesa de programação', () => {
       const lid = new THREE.Box3().setFromObject(desk.getObjectByName('CodingDesk_Lid') as THREE.Object3D)
       expect(stage.at('head').y).toBeGreaterThan(lid.max.y)
 
-      stage.code(false, LEFT, () => {
+      stage.code('off', LEFT, () => {
         through += insideBoard(stage)
       })
       expect(through).toBe(0)
@@ -85,4 +86,27 @@ describe('mesa de programação', () => {
       expect(stage.chairOnScreen()).toBeUndefined()
     },
   )
+
+  it('para de digitar e olha para o dono enquanto o agente espera uma permissão', { timeout: 40_000 }, async () => {
+    const stage = await onStage('original')
+    const head = stage.vrm.humanoid.getNormalizedBoneNode('head')
+    const facing = () => new THREE.Vector3(0, 0, 1).applyQuaternion(head?.getWorldQuaternion(turn) ?? turn).y
+    const watch = (state: 'working' | 'waiting') => {
+      const seen = { travel: 0, lowest: 1 }
+      let last = stage.at('leftHand')
+      stage.code(state, TYPING, () => {
+        const at = stage.at('leftHand')
+        seen.travel += at.distanceTo(last)
+        seen.lowest = Math.min(seen.lowest, facing())
+        last = at
+      })
+      return seen
+    }
+    stage.code('working', ARRIVED, () => {})
+    const working = watch('working')
+    stage.code('waiting', 60, () => {})
+    const waiting = watch('waiting')
+    expect(waiting.travel).toBeLessThan(working.travel * 0.4)
+    expect(waiting.lowest).toBeGreaterThan(working.lowest + 0.1)
+  })
 })

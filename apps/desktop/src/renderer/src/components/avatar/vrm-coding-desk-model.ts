@@ -10,7 +10,7 @@ const EDGE = 0.135
 const LAPTOP = { width: 0.34, depth: 0.23, lid: 0.205 }
 /** Lean of the screen away from her (rad): low enough for her face to show over it. */
 const LID_LEAN = 0.42
-const GLOW = '#8fe3ff'
+export const BADGE = { working: new THREE.Color('#8fe3ff'), waiting: new THREE.Color('#ffb84d') }
 
 export interface CodingDeskModel {
   /** Origin on the desk's surface, at the centre of the keyboard. */
@@ -18,6 +18,8 @@ export interface CodingDeskModel {
   /** One metre tall, origin on the floor: scaled to the height the board ends up at. */
   legs: THREE.Group
   screen: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+  /** The light on the lid, the only part of the screen side the owner sees. */
+  badge: THREE.MeshBasicMaterial
 }
 
 const middle = DEPTH / 2 - EDGE
@@ -29,12 +31,12 @@ function buildLegs(): THREE.Group {
   return legs.build('CodingDesk_Legs')
 }
 
-function buildLid(): { lid: THREE.Group; screen: CodingDeskModel['screen'] } {
+function buildLid(): Pick<CodingDeskModel, 'screen' | 'badge'> & { lid: THREE.Group } {
   const { width, lid: height } = LAPTOP
   const lid = new Parts().add('metal', box(width, height, 0.01, 0.004), 0, height / 2, 0).build('CodingDesk_Lid')
-  const glow = new THREE.MeshBasicMaterial({ color: GLOW, toneMapped: false })
-  const badge = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24), glow)
-  badge.position.set(0, height / 2, 0.0095)
+  const badge = new THREE.MeshBasicMaterial({ color: BADGE.working, toneMapped: false })
+  const light = new THREE.Mesh(new THREE.CircleGeometry(0.02, 24), badge)
+  light.position.set(0, height / 2, 0.0095)
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(width - 0.024, height - 0.024),
     new THREE.MeshBasicMaterial({ color: '#0d1321', toneMapped: false }),
@@ -42,8 +44,8 @@ function buildLid(): { lid: THREE.Group; screen: CodingDeskModel['screen'] } {
   // Turned to her: the viewer sees the back of the lid.
   screen.position.set(0, height / 2, -0.0095)
   screen.rotation.y = Math.PI
-  lid.add(badge, screen)
-  return { lid, screen }
+  lid.add(light, screen)
+  return { lid, screen, badge }
 }
 
 export function buildCodingDesk(): CodingDeskModel {
@@ -54,9 +56,9 @@ export function buildCodingDesk(): CodingDeskModel {
     .add('metal', box(width, 0.014, depth, 0.005), 0, 0.008, 0.03)
     .add('shell', box(width - 0.04, 0.004, 0.095, 0.0015), 0, 0.0165, 0.045)
     .build('CodingDesk_Top')
-  const { lid, screen } = buildLid()
+  const { lid, screen, badge } = buildLid()
   lid.position.set(0, 0.014, 0.03 + depth / 2)
   lid.rotation.x = LID_LEAN
   top.add(lid)
-  return { top, legs: buildLegs(), screen }
+  return { top, legs: buildLegs(), screen, badge }
 }

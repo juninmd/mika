@@ -3,11 +3,13 @@ import type { AcpSessionMetadata, AcpSessionUpdatePayload, VTuberExpression } fr
 // Mirrors what a delegated coding agent (Claude Code, Codex... over ACP) is doing on Mika's face.
 // Mapping idea from Puppet's `acp/engine.zig` (MIT, Copyright (c) 2026 Somme4096).
 
-const CODING_STATUSES = new Set(['starting', 'running', 'awaiting_permission'])
+/** What the agents ask of her desk: `waiting` stops the typing until the owner answers a permission request. */
+export type AcpDeskState = 'off' | 'working' | 'waiting'
 
-/** True while at least one ACP coding session is actively starting, running, or waiting for permission. */
-export function isAcpCodingActive(sessions: readonly Pick<AcpSessionMetadata, 'status'>[]): boolean {
-  return sessions.some((session) => session.status !== undefined && CODING_STATUSES.has(session.status))
+/** One waiting session outranks any number of working ones: only the owner can unblock it. */
+export function acpDeskState(sessions: readonly Pick<AcpSessionMetadata, 'status'>[]): AcpDeskState {
+  if (sessions.some(({ status }) => status === 'awaiting_permission')) return 'waiting'
+  return sessions.some(({ status }) => status === 'starting' || status === 'running') ? 'working' : 'off'
 }
 
 /** The expression for one ACP stream event; `null` leaves her face alone (text chunks, plain progress). */
