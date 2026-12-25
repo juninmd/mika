@@ -98,6 +98,7 @@ fn classify(reason: &str, provider: &str) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Duration;
 
     fn provider(reason: &str) -> TurnError {
         TurnError::Provider(reason.to_string())
@@ -144,11 +145,11 @@ mod tests {
         assert_eq!(user_message(&provider(reason), "openrouter", "en-US"), t("chat.error.network", "en-US"));
     }
 
-    /// What the user reads when a real server takes the request and stays silent past the read timeout.
-    async fn failure_of(base_url: &str) -> String {
+    /// The failure text of a real request to `base_url`, from a client that gives up after `patience`.
+    async fn failure_of(base_url: &str, patience: Duration) -> String {
         use crate::modules::brain::turn::provider_error_text;
         use rig_core::completion::CompletionRequest;
-        let client = crate::modules::llm::client_with_read_timeout(std::time::Duration::from_millis(200));
+        let client = crate::modules::llm::client_with_read_timeout(patience);
         let model = rig_core::providers::ollama::OllamaConfig::new()
             .with_base_url(base_url)
             .connect(rig_reqwest::ReqwestClient::from(client))
@@ -165,13 +166,14 @@ mod tests {
     #[tokio::test]
     async fn a_server_that_accepts_and_goes_silent_is_a_slow_model_and_a_closed_port_is_a_missing_ollama() {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let silent = failure_of(&format!("http://{}", listener.local_addr().unwrap())).await;
+        let silent = failure_of(&format!("http://{}", listener.local_addr().unwrap()), Duration::from_millis(200)).await;
         assert_eq!(user_message(&provider(&silent), "ollama", "pt-BR"), t("chat.error.modelTooSlow", "pt-BR"), "{silent}");
         assert_eq!(user_message(&provider(&silent), "google", "pt-BR"), t("chat.error.network", "pt-BR"), "{silent}");
 
         let closed = listener.local_addr().unwrap();
         drop(listener);
-        let refused = failure_of(&format!("http://{closed}")).await;
+        // Windows retries a closed local port for about two seconds before it reports the refusal.
+        let refused = failure_of(&format!("http://{closed}"), Duration::from_secs(30)).await;
         assert_eq!(user_message(&provider(&refused), "ollama", "pt-BR"), t("chat.error.ollamaMissing", "pt-BR"), "{refused}");
     }
 
