@@ -27,7 +27,7 @@ pub struct LineRequest<'a> {
 }
 
 /// Lances que cada jogo comenta. O texto de cada um mora em `minigame-beats-<jogo>.md`.
-fn beats_of(game: &str) -> Option<&'static [&'static str]> {
+pub(super) fn beats_of(game: &str) -> Option<&'static [&'static str]> {
     Some(match game {
         "truco" => &[
             "callTruco",
