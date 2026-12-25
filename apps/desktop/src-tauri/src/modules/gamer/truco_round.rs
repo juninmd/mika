@@ -3,26 +3,12 @@
 //! (`renderer/widgets/TrucoBoard.tsx`) tanto no TS quanto aqui ÔÇö nenhum dos dois lados chama
 //! `playTurn` do processo principal, ent├úo n├úo h├í gap ao deix├í-lo de fora deste porte.
 //!
-//! **Zoeira da Mika (`taunts`) chega depois.** O sorteio sai vazio e com `tauntsUnavailable: true`
-//! para a mesa abrir na hora; o renderer pede as falas ├á RPC `mini-game:truco-taunts`
-//! ([`super::truco_taunts`], LLM) e s├│ ent├úo as liga.
+//! As falas da Mika não vêm no sorteio: a tela as pede à RPC `mini-game:lines` ([`super::minigame_lines`]).
 
 use rand::seq::SliceRandom;
 use serde::Serialize;
 
 use super::truco_deck::{compute_card_power, create_deck, get_manilha_rank, TrucoCard};
-
-#[derive(Debug, Clone, Serialize, Default)]
-#[serde(rename_all = "camelCase")]
-pub struct TrucoTaunts {
-    pub truco_shouts: Vec<String>,
-    pub taunts: Vec<String>,
-    pub win_taunts: Vec<String>,
-    pub lose_taunts: Vec<String>,
-    pub fold_lines: Vec<String>,
-    pub accept_lines: Vec<String>,
-    pub raise_lines: Vec<String>,
-}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -54,8 +40,6 @@ pub struct TrucoGameState {
     pub hand_mode: String,
     pub iron_hand: bool,
     pub hand_points_awarded: u32,
-    pub taunts: TrucoTaunts,
-    pub taunts_unavailable: bool,
     pub turn: String,
 }
 
@@ -97,8 +81,6 @@ pub fn start_truco_round() -> TrucoGameState {
         hand_mode: "normal".into(),
         iron_hand: false,
         hand_points_awarded: 0,
-        taunts: TrucoTaunts::default(),
-        taunts_unavailable: true,
         turn: "user".into(),
     }
 }
@@ -144,7 +126,5 @@ mod tests {
         assert_eq!(state.hand_mode, "normal");
         assert_eq!(state.stake, 1);
         assert!(!state.iron_hand);
-        assert!(state.taunts_unavailable);
-        assert!(state.taunts.taunts.is_empty());
     }
 }

@@ -20,7 +20,6 @@ import {
   startTrucoRound,
   type TrucoGameState,
 } from '../truco-engine'
-import { EMPTY_TAUNTS } from '../truco-types'
 
 function card(rank: Rank, suit: Suit, manilhaRank: Rank = 'Q'): TrucoCard {
   const { power, isManilha } = computeCardPower(rank, suit, manilhaRank)
@@ -46,8 +45,6 @@ function baseState(overrides: Partial<TrucoGameState> = {}): TrucoGameState {
     handMode: 'normal',
     ironHand: false,
     handPointsAwarded: 0,
-    taunts: EMPTY_TAUNTS,
-    tauntsUnavailable: true,
     ...overrides,
   }
 }
@@ -66,7 +63,7 @@ describe('truco deck rules', () => {
   })
 
   it('deals 3 cards each with a separate vira, Mika as first dealer and the user leading', () => {
-    const state = startTrucoRound({ user: 0, mika: 0 }, EMPTY_TAUNTS, true)
+    const state = startTrucoRound({ user: 0, mika: 0 })
     expect(state.userHand).toHaveLength(3)
     expect(state.mikaHand).toHaveLength(3)
     expect(state.vira?.id).not.toBe(state.userHand[0]?.id)
@@ -331,7 +328,7 @@ describe('truco calls and raises', () => {
 
 describe('mão de onze, mão de ferro and match end', () => {
   it('opens mão de onze at 11 points, worth 3, letting the user play or run for 1', () => {
-    const state = startTrucoRound({ user: 11, mika: 5 }, EMPTY_TAUNTS, true)
+    const state = startTrucoRound({ user: 11, mika: 5 })
     expect(state.handMode).toBe('maoDeOnze')
     expect(state.phase).toBe('maoDeOnze')
     expect(state.maoDeOnzePlayer).toBe('user')
@@ -350,11 +347,15 @@ describe('mão de onze, mão de ferro and match end', () => {
   })
 
   it('auto-decides Mika mão de onze without allowing Truco', () => {
-    const state = startTrucoRound({ user: 5, mika: 11 }, EMPTY_TAUNTS, true)
+    const state = startTrucoRound({ user: 5, mika: 11 })
     expect(state.handMode).toBe('maoDeOnze')
     expect(canCallTruco(state, 'user')).toBe(false)
     if (state.phase === 'playing') {
       expect(state.stake).toBe(3)
+    } else if (state.phase === 'matchOver') {
+      // Dealt the two strongest manilhas, she shows the hand and takes the match.
+      expect(hasGuaranteedHand(state.mikaHand)).toBe(true)
+      expect(state.matchWinner).toBe('mika')
     } else {
       expect(state.phase).toBe('handOver')
       expect(state.handWinner).toBe('user')
@@ -363,7 +364,7 @@ describe('mão de onze, mão de ferro and match end', () => {
   })
 
   it('penalizes calling Truco in mão de onze with 3 points to the opponent', () => {
-    const opened = resolveUserMaoDeOnze(startTrucoRound({ user: 11, mika: 5 }, EMPTY_TAUNTS, true), 'play')
+    const opened = resolveUserMaoDeOnze(startTrucoRound({ user: 11, mika: 5 }), 'play')
     const penalized = callTruco(opened, 'user')
     expect(penalized.handWinner).toBe('mika')
     expect(penalized.handPointsAwarded).toBe(3)
@@ -372,7 +373,7 @@ describe('mão de onze, mão de ferro and match end', () => {
   })
 
   it('lets a guaranteed hand (top two manilhas) be shown in mão de onze for the win', () => {
-    const opened = startTrucoRound({ user: 11, mika: 5 }, EMPTY_TAUNTS, true)
+    const opened = startTrucoRound({ user: 11, mika: 5 })
     const strong = {
       ...opened,
       userHand: [card('Q', 'paus'), card('Q', 'copas'), card('4', 'ouros')],
@@ -391,7 +392,7 @@ describe('mão de onze, mão de ferro and match end', () => {
   })
 
   it('plays mão de ferro at 11-11 with hidden hands, no Truco and winner takes the match', () => {
-    const state = startTrucoRound({ user: 11, mika: 11 }, EMPTY_TAUNTS, true)
+    const state = startTrucoRound({ user: 11, mika: 11 })
     expect(state.handMode).toBe('maoDeFerro')
     expect(state.ironHand).toBe(true)
     expect(state.stake).toBe(3)
