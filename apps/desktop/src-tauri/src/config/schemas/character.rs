@@ -296,6 +296,11 @@ pub fn namespaces() -> Vec<Namespace> {
                 FieldUi::new("settings.character.field.proactiveness.label")
                     .described("settings.character.field.proactiveness.description"),
             ),
+            // "Agora não"/"Boa hora" on her bubble: one level per topic (`brain::awareness::topic_timing`).
+            map("topicTiming").with_ui(
+                FieldUi::new("settings.character.field.topicTiming.label")
+                    .described("settings.character.field.topicTiming.description"),
+            ),
             float_range("empathyLevel", 70.0, 0.0, 100.0).with_ui(
                 FieldUi::new("settings.character.field.empathyLevel.label")
                     .described("settings.character.field.empathyLevel.description"),

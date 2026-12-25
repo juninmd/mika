@@ -8,6 +8,7 @@ import type {
   ThinkingStep,
 } from '../components/app/app-shell.types'
 import { DEFAULT_SESSION_USAGE } from '../components/app/app-shell.types'
+import type { Topic } from '../lib/topic-timing'
 
 const MAX_STORE_MESSAGES = 500
 /** Um turno com muitos passos vira ruido na bolha; os ultimos sao os que importam. */
@@ -17,6 +18,8 @@ interface ChatState {
   messages: AppMessage[]
   bubbleText: string
   bubbleVisible: boolean
+  /** Set only on a line she started herself: the bubble then asks whether it was good timing. */
+  bubbleTopic: Topic | null
   appStatus: AppStatus
   activeTool: ActiveToolState
   turnSteps: ThinkingStep[]
@@ -26,7 +29,7 @@ interface ChatState {
 
   setMessages: (messages: AppMessage[] | ((prev: AppMessage[]) => AppMessage[])) => void
   addMessage: (message: AppMessage) => void
-  setBubble: (text: string, visible?: boolean) => void
+  setBubble: (text: string, visible?: boolean, topic?: Topic) => void
   setBubbleVisible: (visible: boolean) => void
   setAppStatus: (status: AppStatus | ((prev: AppStatus) => AppStatus)) => void
   setActiveTool: (tool: ActiveToolState) => void
@@ -41,6 +44,7 @@ export const useChatStore = create<ChatState>((set) => ({
   messages: [],
   bubbleText: '',
   bubbleVisible: false,
+  bubbleTopic: null,
   appStatus: 'idle',
   activeTool: null,
   turnSteps: [],
@@ -64,9 +68,10 @@ export const useChatStore = create<ChatState>((set) => ({
       return { messages: next }
     }),
 
-  setBubble: (text, visible) =>
+  setBubble: (text, visible, topic) =>
     set((state) => ({
       bubbleText: text,
+      bubbleTopic: topic ?? null,
       bubbleVisible: visible !== undefined ? visible : state.bubbleVisible,
     })),
 

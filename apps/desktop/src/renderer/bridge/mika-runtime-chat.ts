@@ -61,8 +61,9 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
       onChannel(DESKTOP_EVENT_CHANNELS.ChatThinkingStart, callback),
     onChatThinkingStop: (callback: (payload: Record<string, never>) => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.ChatThinkingStop, callback),
-    onAssistantMessage: (callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata }) => void) =>
-      onChannel(DESKTOP_EVENT_CHANNELS.ChatAssistantMessage, callback),
+    onAssistantMessage: (
+      callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata; topic?: string }) => void,
+    ) => onChannel(DESKTOP_EVENT_CHANNELS.ChatAssistantMessage, callback),
     onAvatarExpression: (callback: (payload: { expression: VTuberExpression }) => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.AvatarExpression, callback),
     onToolCall: (

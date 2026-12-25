@@ -76,7 +76,7 @@ impl turn::TurnObserver for ProactiveTurnObserver<'_> {
 /// A fired reminder: never held back as a repeat — "beber água" twice a day is the point.
 pub async fn send_reminder(app: &AppHandle, store: &ConfigStore, prompt: &str) -> String {
     let (_handle, signal) = turn::TurnAbortHandle::new();
-    run_proactive_turn(app, store, prompt, signal, &|| false, None, false).await.into_text()
+    run_proactive_turn(app, store, prompt, signal, &|| false, None, false, None).await.into_text()
 }
 
 /// How a routine turn ended: `Passed` is the model saying there was nothing to report.
@@ -90,7 +90,7 @@ pub enum RoutineReply {
 /// when the instruction only asks it to speak if something holds, so "nada novo" is not spoken.
 pub async fn send_routine(app: &AppHandle, store: &ConfigStore, prompt: &str) -> RoutineReply {
     let (_handle, signal) = turn::TurnAbortHandle::new();
-    match run_proactive_turn(app, store, prompt, signal, &|| false, None, false).await {
+    match run_proactive_turn(app, store, prompt, signal, &|| false, None, false, None).await {
         ProactiveReply::Spoken(text) => RoutineReply::Spoken(text),
         ProactiveReply::HeldBack => RoutineReply::Passed,
         ProactiveReply::Silent => RoutineReply::Silent,
@@ -115,11 +115,12 @@ impl ProactiveReply {
 }
 
 /// The awareness engine's turn: sees what she said lately and may pass, see [`super::proactive_novelty`].
-pub async fn send_awareness(app: &AppHandle, store: &ConfigStore, prompt: &str) -> String {
+/// `topic` reaches the renderer with the line, for the "agora não"/"boa hora" buttons on its bubble.
+pub async fn send_awareness(app: &AppHandle, store: &ConfigStore, prompt: &str, topic: Option<&'static str>) -> String {
     let recent = crate::modules::brain::guards::repetition_guard().recent().to_vec();
     let prompt = super::proactive_novelty::with_recent_lines(prompt, &recent);
     let (_handle, signal) = turn::TurnAbortHandle::new();
-    match run_proactive_turn(app, store, &prompt, signal, &|| false, None, true).await {
+    match run_proactive_turn(app, store, &prompt, signal, &|| false, None, true, topic).await {
         ProactiveReply::HeldBack => crate::modules::brain::awareness::engine::HELD_BACK.to_string(),
         reply => reply.into_text(),
     }
@@ -152,7 +153,7 @@ pub async fn send_proactive_unless(
     let (_handle, signal) = turn::TurnAbortHandle::new();
     // `None`: nenhum barge-in envolvido aqui, então a checagem extra de `chat_turn_completed_since`
     // não se aplica (ver o cabeçalho do arquivo, "barge_in_at_ms").
-    run_proactive_turn(app, store, prompt, signal, stale, None, true).await.into_text()
+    run_proactive_turn(app, store, prompt, signal, stale, None, true, None).await.into_text()
 }
 
 /// Variante de `send_proactive_unless` para a resposta a uma interrupção de voz
@@ -172,7 +173,7 @@ pub async fn send_interruption_reply(
 ) -> String {
     let (handle, signal) = turn::TurnAbortHandle::new();
     // Foreground: it answers the user, and behind the background queue it took 40 s (smoke 2026-09-26).
-    let reply = run_proactive_turn(app, store, prompt, signal, &|| false, barge_in_at_ms, true);
+    let reply = run_proactive_turn(app, store, prompt, signal, &|| false, barge_in_at_ms, true, None);
     with_registered_turn(window_label, handle, turn::run_as_foreground(reply)).await.into_text()
 }
 
@@ -191,6 +192,7 @@ async fn with_registered_turn<F: std::future::Future>(window_label: &str, handle
 /// mesmo do barge-in que motivou esta resposta (`barge_in_at_ms`, `None` para candidatos sem barge-in
 /// envolvido — ver o cabeçalho do arquivo), grava e fala se o texto veio não-vazio e passou pelo
 /// guarda de repetição.
+#[allow(clippy::too_many_arguments)]
 async fn run_proactive_turn(
     app: &AppHandle,
     store: &ConfigStore,
@@ -199,6 +201,7 @@ async fn run_proactive_turn(
     stale: &(dyn Fn() -> bool + Sync),
     barge_in_at_ms: Option<u64>,
     repetition_guarded: bool,
+    topic: Option<&'static str>,
 ) -> ProactiveReply {
     let observer = ProactiveTurnObserver::new(bus());
     let turns_before = turn::chat_turns_started();
@@ -240,7 +243,10 @@ async fn run_proactive_turn(
             };
             crate::modules::token_usage::record(app, "chat", &provider, &model, &result.usage, cost);
             let context_window = crate::modules::llm::model_profile::effective_context_window(store, &provider, &model).await;
-            let payload = super::assistant_bridge::turn_payload(&result.text, super::send::now_millis(), &result.usage, cost, context_window);
+            let mut payload = super::assistant_bridge::turn_payload(&result.text, super::send::now_millis(), &result.usage, cost, context_window);
+            if let Some(topic) = topic {
+                payload["topic"] = serde_json::json!(topic);
+            }
             super::assistant_bridge::emit_to_renderer(app, &payload);
             ProactiveReply::Spoken(result.text)
         }

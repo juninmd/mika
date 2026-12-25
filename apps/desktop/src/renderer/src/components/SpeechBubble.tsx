@@ -9,6 +9,7 @@ import { useTimeoutRef } from '../hooks/useTransientFlag'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
 import type { ActiveToolState, AppStatus } from './app/app-shell.types'
+import { BubbleTimingFeedback } from './BubbleTimingFeedback'
 import { FencedText } from './FencedText'
 import { bubbleHideDelayMs } from './hud/bubble-timing'
 import { emotionAccent } from './hud/emotion-accent'
@@ -246,6 +247,7 @@ export const SpeechBubble = memo(function SpeechBubble({
               <RevealText text={bubbleText} streaming={busy} />
             </div>
           )}
+          <BubbleTimingFeedback key={bubbleText} busy={busy} />
           {showDots && <ThinkingDots activeTool={activeTool} />}
 
           {status === 'error' && onRetry && (

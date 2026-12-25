@@ -239,6 +239,10 @@ export type TranslationDict = {
   'shell.bubble.you': string
   'shell.bubble.mika': string
   'shell.bubble.openHistory': string
+  'shell.bubble.timing.ask': string
+  'shell.bubble.timing.later': string
+  'shell.bubble.timing.good': string
+  'shell.bubble.timing.saved': string
   'shell.dock.history': string
   'shell.dock.stopSpeech': string
   'shell.dock.stopThinking': string
@@ -707,6 +711,17 @@ export type TranslationDict = {
   'settings.character.field.jokeFrequency.hint.frequent': string
   'settings.character.field.proactiveness.label': string
   'settings.character.field.proactiveness.description': string
+  'settings.character.field.topicTiming.label': string
+  'settings.character.field.topicTiming.description': string
+  'settings.character.topicTiming.empty': string
+  'settings.character.topicTiming.reset': string
+  'settings.character.topicTiming.topic.chat': string
+  'settings.character.topicTiming.topic.game': string
+  'settings.character.topicTiming.topic.screen': string
+  'settings.character.topicTiming.topic.system': string
+  'settings.character.topicTiming.topic.people': string
+  'settings.character.topicTiming.pace.less': string
+  'settings.character.topicTiming.pace.more': string
   'settings.character.field.empathyLevel.label': string
   'settings.character.field.empathyLevel.description': string
   'settings.character.field.swearTolerance.label': string

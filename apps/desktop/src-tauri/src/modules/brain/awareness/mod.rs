@@ -53,6 +53,7 @@ pub mod providers;
 pub mod screen_provider;
 pub mod tension;
 pub mod tick;
+pub mod topic_timing;
 pub mod types;
 
 use std::path::PathBuf;
@@ -142,7 +143,11 @@ struct ChatSender {
 #[async_trait]
 impl ProactiveSender for ChatSender {
     async fn send(&self, prompt: &str) -> String {
-        super::super::chat::proactive::send_awareness(&self.app, &self.store, prompt).await
+        super::super::chat::proactive::send_awareness(&self.app, &self.store, prompt, None).await
+    }
+
+    async fn send_about(&self, prompt: &str, topic: &'static str) -> String {
+        super::super::chat::proactive::send_awareness(&self.app, &self.store, prompt, Some(topic)).await
     }
 
     /// Só `on_interruption` chama isto (ver o trait) — registra o abort sob `window_label` para que
@@ -224,7 +229,7 @@ pub fn spawn_proactive_engine(
     let mute_learning = Arc::new(crate::modules::gamer::mute_learning::MuteLearning::new());
 
     let sender = Box::new(ChatSender { app: app.clone(), store: Arc::clone(&store) });
-    let engine = Arc::new(ProactiveEngine::with_user_speech_gate(
+    let engine = ProactiveEngine::with_user_speech_gate(
         providers,
         sender,
         cfg!(any(test, feature = "e2e")) && std::env::var("MIKA_E2E").as_deref() == Ok("1"),
@@ -252,7 +257,11 @@ pub fn spawn_proactive_engine(
         // defects.md "barge-in", item 3: nunca começar uma fala proativa em cima do usuário — mesmo
         // tracker que `voice::vad_audio` alimenta a cada janela do VAD, Mika falando ou não.
         Box::new(|| crate::modules::voice::user_speech_activity::global().should_defer_proactive_speech(now_ms())),
-    ));
+    );
+    let engine = Arc::new(engine.with_topic_timing({
+        let store = Arc::clone(&store);
+        Box::new(move |key| topic_timing::cooldown_scale(&store, key))
+    }));
 
     // Assina ANTES do spawn — `broadcast` não entrega retroativamente (mesmo aviso de
     // `voice::tts::bus_bridge::spawn_force_stop_listener`).

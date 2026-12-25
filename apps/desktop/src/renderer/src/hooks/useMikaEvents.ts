@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { isForegroundToolEvent } from '../lib/tool-call-origin'
+import { isTopic } from '../lib/topic-timing'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
 import {
@@ -115,7 +116,7 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'user', content, timestamp: Date.now() }]),
     )
 
-    const unsubMsg = eAPI.runtime.onAssistantMessage(({ content, timestamp, usage }) => {
+    const unsubMsg = eAPI.runtime.onAssistantMessage(({ content, timestamp, usage, topic }) => {
       aggregator.flush()
       // Replies that never streamed (or streamed only a partial tag) still get their pose.
       if (content) applyOpeningTag(content)
@@ -136,7 +137,7 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
 
         // Fade is the bubble's own job (`hud/bubble-timing.ts`): reading time counted from here,
         // and never while she is still speaking it.
-        setBubble(displayContent, true)
+        setBubble(displayContent, true, isTopic(topic) ? topic : undefined)
       }
       setAppStatus((s) => (s === 'thinking' ? 'idle' : s))
       setActiveTool(null)
