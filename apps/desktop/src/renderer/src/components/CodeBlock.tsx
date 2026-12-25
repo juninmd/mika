@@ -9,13 +9,13 @@ import { useUIStore } from '../store/useUIStore'
 const COMPACT_MAX_LINES = 6
 const COMPACT_MAX_CHARS = 320
 
-function CopyCodeBtn({ code }: { code: string }) {
+export function CopyCodeBtn({ code, idleLabel }: { code: string; idleLabel?: string }) {
   const { t } = useI18n()
   const { copied, copy } = useCopyToClipboard()
   const handleCopy = useCallback(() => {
     copy(code).catch(() => {})
   }, [code, copy])
-  const label = copied ? t('button.copied') : t('button.copy')
+  const label = copied ? t('button.copied') : (idleLabel ?? t('button.copy'))
 
   return (
     <button

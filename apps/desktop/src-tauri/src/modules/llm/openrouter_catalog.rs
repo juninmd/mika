@@ -63,6 +63,7 @@ fn item(m: &Value) -> Value {
         "inputCacheReadPrice": price_str(&pricing, "input_cache_read"),
         "supportsTools": params.contains(&"tools"),
         "supportsVision": model_profile::declared_image_input(m).unwrap_or(false),
+        "supportsReasoning": params.contains(&"reasoning"),
         "supportsJson": params.iter().any(|p| matches!(*p, "structured_outputs" | "response_format")),
         "answersWithoutThinking": reasoning.is_none_or(|control| control.can_skip_thinking()),
         "knowledgeCutoff": m.get("knowledge_cutoff"),
@@ -107,6 +108,7 @@ mod tests {
         let deepseek = &models[0];
         assert_eq!(deepseek["id"], "deepseek/deepseek-v4.1-flash");
         assert_eq!((&deepseek["supportsVision"], &deepseek["supportsJson"], &deepseek["answersWithoutThinking"]), (&json!(true), &json!(true), &json!(true)));
+        assert_eq!((&deepseek["supportsReasoning"], &models[1]["supportsReasoning"]), (&json!(true), &json!(false)));
     }
 
     /// `file` é PDF: o modelo recusa a captura de tela.
