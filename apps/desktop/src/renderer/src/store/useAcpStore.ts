@@ -115,6 +115,7 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           agentId: payload.agentId,
           agentName: payload.agentName ?? payload.agentId,
           cwd: '',
+          background: payload.sessionId.startsWith('delegate-'),
           status: payload.kind === 'status' ? (payload.status ?? 'ready') : (previous?.status ?? 'ready'),
           updatedAt: payload.timestamp,
         }

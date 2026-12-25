@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::cancel::CancelFlag;
 use super::emit::now_ms;
-use super::manager::{apply_caps_to_metadata, AcpState};
+use super::manager::{apply_caps_to_metadata, AcpState, OPEN_ELSEWHERE};
 use super::metadata::AcpSessionMetadata;
 use super::progress::{track_updates, TaskProgress, TrackedPermission};
 use super::task::{run_task, OpenedSession, TaskOutcome, TaskPlan};
@@ -24,12 +24,20 @@ pub struct BackgroundTask {
     pub progress: TaskProgress,
     /// Relatório do agente ou, se falhou, o erro.
     pub result: Option<Result<String, String>>,
+    /// Início desta rodada: uma tarefa continuada mantém o `created_at` da conversa.
+    started_at: u64,
     cancel: CancelFlag,
 }
 
 impl BackgroundTask {
     pub fn is_running(&self) -> bool {
         self.result.is_none()
+    }
+
+    /// Quanto esta rodada durou; rodando, até agora.
+    pub fn elapsed_seconds(&self) -> u64 {
+        let end = if self.is_running() { now_ms() } else { self.meta.updated_at };
+        end.saturating_sub(self.started_at) / 1000
     }
 }
 
@@ -47,7 +55,8 @@ struct Ticket {
 }
 
 impl Ticket {
-    fn finish(&self, outcome: &Result<TaskOutcome, String>) {
+    /// A sessão como ficou, para quem vai guardá-la e contar o resultado.
+    fn finish(&self, outcome: &Result<TaskOutcome, String>) -> Option<AcpSessionMetadata> {
         let status = match outcome {
             _ if self.cancel.is_cancelled() => "cancelled",
             Ok(outcome) if outcome.stop_reason == "cancelled" => "cancelled",
@@ -55,7 +64,7 @@ impl Ticket {
             Err(_) => "error",
         };
         let result = outcome.as_ref().map(|outcome| outcome.report.clone()).map_err(Clone::clone);
-        self.tasks.settle(&self.id, status, result);
+        self.tasks.settle(&self.id, status, result)
     }
 }
 
@@ -93,10 +102,11 @@ impl BackgroundTasks {
             mode: plan.mode.clone(),
             preset: plan.preset.as_ref().map(|preset| preset.id.clone()),
             status: RUNNING.into(),
+            background: true,
             updated_at: now_ms(),
             ..previous
         };
-        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, cancel: cancel.clone() });
+        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, started_at: now_ms(), cancel: cancel.clone() });
         Ok(Ticket { tasks: self.clone(), id, cancel })
     }
 
@@ -116,20 +126,29 @@ impl BackgroundTasks {
         }
     }
 
+    fn forget(&self, id: &str) {
+        self.lock().retain(|task| task.meta.id != id);
+    }
+
     fn meta(&self, id: &str) -> Option<AcpSessionMetadata> {
         self.lock().iter().find(|task| task.meta.id == id).map(|task| task.meta.clone())
     }
 
-    fn settle(&self, id: &str, status: &str, result: Result<String, String>) {
+    fn settle(&self, id: &str, status: &str, result: Result<String, String>) -> Option<AcpSessionMetadata> {
         let mut tasks = self.lock();
-        let Some(task) = tasks.iter_mut().find(|task| task.meta.id == id && task.is_running()) else { return };
+        let at = tasks.iter().position(|task| task.meta.id == id && task.is_running())?;
+        // O registro fica em ordem de término: quem sai é o que acabou há mais tempo.
+        let mut task = tasks.remove(at)?;
         task.meta.status = status.into();
         task.meta.updated_at = now_ms();
         task.result = Some(result);
+        let meta = task.meta.clone();
+        tasks.push_back(task);
         while tasks.iter().filter(|task| !task.is_running()).count() > MAX_FINISHED {
-            let Some(oldest) = tasks.iter().position(|task| !task.is_running()) else { return };
+            let oldest = tasks.iter().position(|task| !task.is_running())?;
             tasks.remove(oldest);
         }
+        Some(meta)
     }
 
     pub fn list(&self) -> Vec<BackgroundTask> {
@@ -177,6 +196,11 @@ where
     Fut: Future<Output = ()> + Send,
 {
     let ticket = state.background().start(&plan)?;
+    // Depois de registrar: quem retoma pela tela reserva antes de olhar aqui, então um dos dois sempre vê o outro.
+    if plan.continues.is_some() && state.is_open(&ticket.id) {
+        state.background().forget(&ticket.id);
+        return Err(OPEN_ELSEWHERE.into());
+    }
     let id = ticket.id.clone();
     let tasks = state.background().clone();
     let events = track_updates(state.events(), tasks.clone(), id.clone());
@@ -187,8 +211,7 @@ where
     tokio::spawn(async move {
         let on_open = |opened: OpenedSession<'_>| ticket.tasks.record_opened(&ticket.id, &opened);
         let outcome = run_task(&plan, &ticket.id, &ticket.cancel, events, permission, &on_open).await;
-        ticket.finish(&outcome);
-        if let Some(meta) = ticket.tasks.meta(&ticket.id) {
+        if let Some(meta) = ticket.finish(&outcome) {
             on_done(plan, outcome, meta).await;
         }
     });

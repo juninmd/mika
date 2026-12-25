@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAcpEventBridge } from '../../src/hooks/useAcpEventBridge'
 import {
   canPrompt,
-  isDelegatedSession,
   isLiveStatus,
   neverOpened,
   normalizeAcpStatus,
@@ -199,8 +198,8 @@ export function useAcpScreen() {
   })
   const { queued, enqueue, takeQueued } = useAcpQueue(sessions, activeSession?.id, promptSession)
   const isWorkingActive = isWorkingStatus(activeSession?.status)
-  // The agent of a delegated task leaves when it ends: a queued request would have nobody to go to.
-  const canQueue = isWorkingActive && !(activeSession && isDelegatedSession(activeSession))
+  // The agent of a background task leaves when it ends: a queued request would have nobody to go to.
+  const canQueue = isWorkingActive && !activeSession?.background
 
   const editQueued = (index: number) => {
     const text = takeQueued(index)

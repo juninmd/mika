@@ -59,8 +59,8 @@ fn schema() -> Value {
         "type": "object",
         "properties": {
             "task": { "type": "string", "description": "What the agent must do, with all context it needs." },
-            "cwd": { "type": "string", "description": "Absolute path of the project folder. Required unless continueTaskId is set." },
-            "continueTaskId": { "type": "string", "description": "Task id from list_code_agents: send this as a follow-up to that finished task. The agent remembers the whole conversation; folder and agent stay the same." },
+            "cwd": { "type": "string", "description": "Absolute path of the project folder. With continueTaskId, the folder of that task." },
+            "continueTaskId": { "type": "string", "description": "Task id from list_code_agents: send this as a follow-up to that finished task. The agent remembers the whole conversation. Send the same cwd and agent list_code_agents shows for it." },
             "agent": { "type": "string", "description": "Agent id; omit for the default/first configured agent." },
             "model": { "type": "string", "description": "Optional model id to use (or a configured preset's model)." },
             "mode": { "type": "string", "description": "Optional session mode id to use." },
@@ -68,7 +68,7 @@ fn schema() -> Value {
             "openPr": { "type": "boolean", "description": "When true, append the branch/test/commit/push/PR checklist to the task." },
             "timeoutSeconds": { "type": "number", "minimum": 30, "maximum": 1800, "description": "Optional per-call timeout override in seconds (30-1800)." }
         },
-        "required": ["task"]
+        "required": ["task", "cwd"]
     })
 }
 
@@ -118,20 +118,25 @@ pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<Ta
 }
 
 /// Continuar uma tarefa: mesma pasta e mesmo agente dela; modelo, modo e preset só mudam se pedidos.
+/// Quem aprova vê a pasta e o agente da chamada, então os que não batem são recusados, nunca trocados.
 fn continuing(mut args: Value, previous: AcpSessionMetadata, settings: &Settings) -> Result<TaskPlan, String> {
-    for key in ["model", "mode", "preset"] {
-        let kept = match key {
-            "model" => &previous.model,
-            "mode" => &previous.mode,
-            _ => &previous.preset,
-        };
-        if arg_string(&args, key).is_none() {
-            args[key] = json!(kept);
+    if arg_string(&args, "agent").is_some_and(|agent| agent != previous.agent_id) {
+        return Err(format!("this task belongs to agent {}; send that agent or start a new task", previous.agent_id));
+    }
+    args["agent"] = json!(previous.agent_id);
+    // Um preset pedido traz o próprio modelo e modo.
+    if arg_string(&args, "preset").is_none() {
+        for (key, kept) in [("model", &previous.model), ("mode", &previous.mode), ("preset", &previous.preset)] {
+            if arg_string(&args, key).is_none() {
+                args[key] = json!(kept);
+            }
         }
     }
-    args["cwd"] = json!(previous.cwd);
-    args["agent"] = json!(previous.agent_id);
-    Ok(TaskPlan { continues: Some(previous), ..plan_with_settings(&args, settings)? })
+    let plan = plan_with_settings(&args, settings)?;
+    if plan.cwd.to_string_lossy() != previous.cwd {
+        return Err(format!("this task ran in {}; send that cwd or start a new task", previous.cwd));
+    }
+    Ok(TaskPlan { continues: Some(previous), ..plan })
 }
 
 struct DelegateHandler {
@@ -203,7 +208,7 @@ fn task_view(task: &BackgroundTask) -> Value {
         "cwd": task.meta.cwd,
         "status": task.meta.status,
         "progress": task.is_running().then(|| labeled_report(&task.meta.agent_id, &task.progress.describe())),
-        "elapsedSeconds": task.meta.elapsed_seconds(),
+        "elapsedSeconds": task.elapsed_seconds(),
         "report": report.map(|report| labeled_report(&task.meta.agent_id, report)),
         "error": error.map(|error| labeled_report(&task.meta.agent_id, error)),
     })
@@ -351,16 +356,26 @@ mod tests {
     #[test]
     fn a_follow_up_keeps_the_folder_and_choices_of_the_task_it_continues() {
         let tmp = std::env::temp_dir().canonicalize().unwrap().to_string_lossy().to_string();
-        let settings = Settings { acp_agents: agents(), ..Default::default() };
+        let mut agents = agents();
+        agents[0].presets.push(AcpPreset { id: "fast".into(), model: Some("haiku".into()), ..Default::default() });
+        let settings = Settings { acp_agents: agents, ..Default::default() };
         let previous = AcpSessionMetadata { id: "delegate-1".into(), agent_id: "claude".into(), cwd: tmp.clone(), model: Some("opus".into()), mode: Some("plan".into()), ..Default::default() };
 
-        let kept = continuing(json!({ "task": "now the docs", "cwd": "/elsewhere", "agent": "other" }), previous.clone(), &settings).unwrap();
-        assert_eq!((kept.cwd.to_string_lossy().to_string(), kept.agent.id.as_str()), (tmp, "claude"));
-        assert_eq!((kept.model.as_deref(), kept.mode.as_deref()), (Some("opus"), Some("plan")));
+        let follow_up = |extra: Value| {
+            let mut args = json!({ "task": "now the docs", "cwd": tmp });
+            args.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            continuing(args, previous.clone(), &settings)
+        };
+        let kept = follow_up(json!({})).unwrap();
+        assert_eq!((kept.model.as_deref(), kept.mode.as_deref(), kept.agent.id.as_str()), (Some("opus"), Some("plan"), "claude"));
         assert_eq!(kept.continues.unwrap().id, "delegate-1");
+        assert_eq!(follow_up(json!({ "model": "sonnet" })).unwrap().model.as_deref(), Some("sonnet"));
+        let preset = follow_up(json!({ "preset": "fast" })).unwrap();
+        assert_eq!(preset.model.as_deref(), Some("haiku"), "o preset pedido manda no modelo antigo");
 
-        let changed = continuing(json!({ "task": "x", "model": "sonnet" }), previous, &settings).unwrap();
-        assert_eq!(changed.model.as_deref(), Some("sonnet"));
+        let elsewhere = std::env::current_dir().unwrap();
+        assert!(follow_up(json!({ "cwd": elsewhere })).unwrap_err().contains(&tmp), "a pasta aprovada nunca é trocada por outra");
+        assert!(follow_up(json!({ "agent": "other" })).unwrap_err().contains("claude"));
     }
 
     #[test]
