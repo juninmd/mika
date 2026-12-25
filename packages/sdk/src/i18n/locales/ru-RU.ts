@@ -225,6 +225,8 @@ export const ruRU: TranslationDict = {
   'shell.game.events.one': '{{count}} событие',
   'shell.game.events.few': '{{count}} события',
   'shell.game.events.many': '{{count}} событий',
+  'shell.bubble.pin': 'Закрепить облачко',
+  'shell.bubble.unpin': 'Открепить облачко',
   'shell.bubble.you': 'Ты',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Открыть историю',

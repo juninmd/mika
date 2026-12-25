@@ -214,6 +214,8 @@ export const zhCN: TranslationDict = {
   'shell.presence.unmuteAction': '点击打开麦克风',
   'shell.game.aria': '游戏会话：{{game}}，{{time}}',
   'shell.game.events': '{{count}} 个事件',
+  'shell.bubble.pin': '固定气泡',
+  'shell.bubble.unpin': '取消固定',
   'shell.bubble.you': '你',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': '打开历史',

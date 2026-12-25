@@ -1,7 +1,7 @@
 import { toDisplayError, useCopyToClipboard } from '@mika/sdk-ui'
 import { SPRING } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
-import { Check, Copy, History, X } from 'lucide-react'
+import { Check, Copy, History, Pin, PinOff, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useI18n } from '../hooks/useI18n'
@@ -34,8 +34,8 @@ const PEEK_COUNT = 2
 const ICON_BTN =
   'flex h-6 w-6 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
 
-/** Fades the bubble after a reading time proportional to its length — never mid-speech, never under the pointer. */
-function useBubbleAutoHide(status: AppStatus, text: string, visible: boolean, hovered: boolean) {
+/** Fades the bubble after a reading time proportional to its length — never mid-speech, under the pointer or pinned. */
+function useBubbleAutoHide(status: AppStatus, text: string, visible: boolean, hovered: boolean, pinned: boolean) {
   const shownAtRef = useRef(Date.now())
   const { set, clear } = useTimeoutRef()
   // Reading time counts from the last change of what is on screen: a new reply, the last streamed
@@ -47,9 +47,9 @@ function useBubbleAutoHide(status: AppStatus, text: string, visible: boolean, ho
   useEffect(() => {
     clear()
     if (!visible) return
-    const delay = bubbleHideDelayMs({ status, text, shownForMs: Date.now() - shownAtRef.current, hovered })
+    const delay = bubbleHideDelayMs({ status, text, shownForMs: Date.now() - shownAtRef.current, hovered, pinned })
     if (delay !== null) set(() => useChatStore.getState().setBubbleVisible(false), delay)
-  }, [status, text, visible, hovered, set, clear])
+  }, [status, text, visible, hovered, pinned, set, clear])
 }
 
 /** Streaming reveal: only the newly arrived tail fades in, so a growing reply reads smoothly instead of jumping. */
@@ -165,7 +165,17 @@ function BubbleTail({ anchor }: { anchor: BubbleAnchor }) {
   )
 }
 
-function BubbleHeader({ status, text, onDismiss }: { status: AppStatus; text: string; onDismiss: () => void }) {
+type BubbleHeaderProps = {
+  status: AppStatus
+  text: string
+  onDismiss: () => void
+  pinned: boolean
+  onTogglePin: () => void
+}
+
+function BubbleHeader({ status, text, onDismiss, pinned, onTogglePin }: BubbleHeaderProps) {
+  // While the text is still arriving there is no finished reply to pin.
+  const finished = status !== 'thinking' && status !== 'acting'
   const { t } = useI18n()
   const { copied, copy } = useCopyToClipboard()
   const handleCopy = useCallback(() => {
@@ -182,6 +192,21 @@ function BubbleHeader({ status, text, onDismiss }: { status: AppStatus; text: st
       </div>
       {text && (
         <div className="-mr-1 flex shrink-0 items-center gap-0.5">
+          {finished && (
+            <button
+              type="button"
+              onClick={onTogglePin}
+              title={t(pinned ? 'shell.bubble.unpin' : 'shell.bubble.pin')}
+              aria-label={t(pinned ? 'shell.bubble.unpin' : 'shell.bubble.pin')}
+              className={`${ICON_BTN} ${pinned ? 'bg-accent-soft text-accent' : ''}`}
+            >
+              {pinned ? (
+                <PinOff className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <Pin className="h-3 w-3" aria-hidden="true" />
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={handleCopy}
@@ -208,6 +233,13 @@ function BubbleHeader({ status, text, onDismiss }: { status: AppStatus; text: st
       )}
     </div>
   )
+}
+
+/** The pin belongs to one reply: the next one brings different text and fades as usual. */
+function usePinnedReply(text: string) {
+  const [pinnedText, setPinnedText] = useState<string | null>(null)
+  const pinned = pinnedText !== null && pinnedText === text
+  return { pinned, togglePin: () => setPinnedText(pinned ? null : text) }
 }
 
 function useMountedWhile(show: boolean): boolean {
@@ -237,9 +269,10 @@ export const SpeechBubble = memo(function SpeechBubble({
   const bubbleText = useChatStore((s) => s.bubbleText)
   const bubbleVisible = useChatStore((s) => s.bubbleVisible)
   const [hovered, setHovered] = useState(false)
+  const { pinned, togglePin } = usePinnedReply(bubbleText)
 
   const mounted = useMountedWhile(visible || (enabled && status !== 'idle'))
-  useBubbleAutoHide(status, bubbleText, bubbleVisible, hovered)
+  useBubbleAutoHide(status, bubbleText, bubbleVisible, hovered, pinned)
 
   const handleDismiss = useCallback(() => useChatStore.getState().setBubbleVisible(false), [])
 
@@ -280,7 +313,13 @@ export const SpeechBubble = memo(function SpeechBubble({
             style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }}
           />
           {hovered && !busy && <HistoryPeek current={bubbleText} />}
-          <BubbleHeader status={status} text={bubbleText} onDismiss={handleDismiss} />
+          <BubbleHeader
+            status={status}
+            text={bubbleText}
+            onDismiss={handleDismiss}
+            pinned={pinned}
+            onTogglePin={togglePin}
+          />
 
           {bubbleText && <BubbleText text={bubbleText} busy={busy} maxHeight={Math.max(64, anchor.maxHeight - 56)} />}
           <BubbleTimingFeedback key={bubbleText} busy={busy} />

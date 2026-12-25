@@ -215,6 +215,8 @@ export const koKR: TranslationDict = {
   'shell.presence.unmuteAction': '클릭하면 마이크를 켜요',
   'shell.game.aria': '게임 세션: {{game}}, {{time}}',
   'shell.game.events': '이벤트 {{count}}개',
+  'shell.bubble.pin': '말풍선 고정',
+  'shell.bubble.unpin': '고정 해제',
   'shell.bubble.you': '나',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': '기록 열기',

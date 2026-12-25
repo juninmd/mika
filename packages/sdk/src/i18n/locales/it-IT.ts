@@ -219,6 +219,8 @@ export const itIT: TranslationDict = {
   'shell.game.aria': 'Sessione di gioco: {{game}}, {{time}}',
   'shell.game.events': '{{count}} eventi',
   'shell.game.events.one': '{{count}} evento',
+  'shell.bubble.pin': 'Fissa il fumetto',
+  'shell.bubble.unpin': 'Sblocca il fumetto',
   'shell.bubble.you': 'Tu',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Apri cronologia',
