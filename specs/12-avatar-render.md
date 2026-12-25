@@ -61,6 +61,12 @@ nome repetido, e o usuário escolheu aquela animação agora. Cada pedido é um 
 próxima no Live2D e transform no sprite. As danças do VRM moram em
 `apps/desktop/src/renderer/src/components/avatar/vrm-dance-moves.ts` e são coreografias próprias, sem arquivo de terceiros.
 
+**MUST** — o que atinge o usuário (tomate, soco, beijo) é pintado pelo `ScreenBurstOverlay` sobre a janela
+inteira, nunca como malha perto da lente: no corpo inteiro o plano `near` fica a quase 2 m da câmera e corta
+qualquer objeto mais próximo. O momento do impacto está em `lib/emote-bursts.ts`; o objeto arremessado
+termina logo depois do `near`, nesse mesmo instante. Objetos e partículas de cada ação são dados em
+`components/avatar/props/action-fx*.ts`. Movimento reduzido mantém o impacto, sem clarões e com poucas partículas.
+
 ## Render suave do VRM
 
 **MUST** — o acabamento do VRM mira um 3D macio de gradiente contínuo (a key art 3D da Mika), não
