@@ -127,9 +127,9 @@ fn require_asset(data_dir: &Path, spec: &WhisperModelSpec, file: &str) -> Result
     let path = whisper_cache_path(data_dir, spec, file);
     if !path.is_file() {
         return Err(format!(
-            "asset do Whisper ausente: {path:?} — rode o wizard (`mika:wizard-prepare-asset`, branch \"whisper\") \
-             para baixar {}",
-            spec.id
+            "modelo {} não baixado ({file} ausente em {:?}) — baixe em Configurações > Voz ou refaça o passo de voz do wizard",
+            spec.id,
+            path.parent().unwrap_or(&path)
         ));
     }
     Ok(path)

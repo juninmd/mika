@@ -1,6 +1,7 @@
 import { AuroraField } from '@mika/sdk-ui/settings'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../../src/hooks/useI18n'
+import { usePreviewAudio } from '../../src/hooks/usePreviewAudio'
 import { rendererLog } from '../../src/lib/renderer-logger'
 import { getElectronApi } from '../../src/lib/shell-api'
 import { ElevenLabsVoiceOption } from './ElevenLabsVoiceOption'
@@ -19,20 +20,12 @@ export function ElevenLabsVoicePicker({ apiKey, selectedId, onSelect }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [gender, setGender] = useState<Gender>('all')
-  const [playing, setPlaying] = useState<string | null>(null)
+  const preview = usePreviewAudio()
   const [manualId, setManualId] = useState(selectedId)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
     setManualId(selectedId)
   }, [selectedId])
-
-  useEffect(
-    () => () => {
-      audioRef.current?.pause()
-    },
-    [],
-  )
 
   useEffect(() => {
     if (!apiKey) return
@@ -63,16 +56,8 @@ export function ElevenLabsVoicePicker({ apiKey, selectedId, onSelect }: Props) {
 
   const playPreview = (v: ElevenVoice, e: React.MouseEvent) => {
     e.stopPropagation()
-    audioRef.current?.pause()
-    if (playing === v.voice_id) {
-      setPlaying(null)
-      return
-    }
-    const audio = new Audio(v.preview_url)
-    audioRef.current = audio
-    setPlaying(v.voice_id)
-    audio.play().catch(() => setPlaying(null))
-    audio.onended = () => setPlaying(null)
+    if (preview.playingId === v.voice_id) preview.stop()
+    else void preview.play(v.voice_id, v.preview_url)
   }
 
   if (!apiKey) {
@@ -123,7 +108,7 @@ export function ElevenLabsVoicePicker({ apiKey, selectedId, onSelect }: Props) {
       <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1 scrollbar-thin" role="listbox">
         {filtered.map((v) => {
           const selected = selectedId === v.voice_id
-          const isPlaying = playing === v.voice_id
+          const isPlaying = preview.playingId === v.voice_id
 
           return (
             <ElevenLabsVoiceOption
@@ -143,6 +128,12 @@ export function ElevenLabsVoicePicker({ apiKey, selectedId, onSelect }: Props) {
           </p>
         )}
       </div>
+
+      {preview.failed && (
+        <p role="alert" className="text-caption text-danger">
+          {t('settings.audioPreview.failed')}
+        </p>
+      )}
 
       <AuroraField
         label={t('settings.voiceTts.panel.elevenLabs.manualIdAriaLabel')}

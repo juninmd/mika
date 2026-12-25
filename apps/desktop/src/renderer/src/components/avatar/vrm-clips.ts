@@ -24,6 +24,11 @@ export const VRM_ACTION_CLIPS: Partial<Record<VrmBodyAction, string>> = {
   yawn: 'Sleepy',
 }
 
+/** Captures played without their arms: the actor's hands met behind the back, which here is inside her waist. */
+export const CLIPS_WITHOUT_ARMS: ReadonlySet<string> = new Set(['Sad'])
+/** Seconds they take to come in: the arms must be free before the capture could pull them along. */
+export const ARMLESS_FADE_SEC = 0.9
+
 export const VRM_CLIP_URLS: Record<string, string> = Object.fromEntries(
   [IDLE_CLIP, ...Object.values(VRM_ACTION_CLIPS)].map((name) => [name, `/vrm/animations/${name}.vrma`]),
 )

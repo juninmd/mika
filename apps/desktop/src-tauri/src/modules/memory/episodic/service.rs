@@ -166,6 +166,10 @@ impl<'a> EpisodicMemoryService<'a> {
         queries::clear(self.store)
     }
 
+    pub fn count(&self) -> Result<usize, String> {
+        queries::count(self.store)
+    }
+
     pub fn count_short(&self) -> Result<usize, String> {
         queries::count_short(self.store)
     }
@@ -221,13 +225,6 @@ impl<'a> EpisodicMemoryService<'a> {
 /// Funde o ranking semântico com o BM25 por RRF (`hybrid::rrf_fuse`), até `top_k`.
 fn fuse_with_bm25(semantic: Vec<MemoryEntry>, bm25: Vec<MemoryEntry>, top_k: usize) -> Vec<MemoryEntry> {
     super::hybrid::rrf_fuse(&[&semantic, &bm25], top_k)
-}
-
-#[cfg(test)]
-impl EpisodicMemoryService<'_> {
-    pub fn count(&self) -> Result<usize, String> {
-        queries::count(self.store)
-    }
 }
 
 #[cfg(test)]

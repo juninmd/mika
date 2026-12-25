@@ -1,58 +1,37 @@
 import { GlassSlider, usePluginTest } from '@mika/sdk-ui/settings'
 import type { ReactNode } from 'react'
-import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../src/hooks/useI18n'
-import { rendererLog } from '../../src/lib/renderer-logger'
+import { usePreviewAudio } from '../../src/hooks/usePreviewAudio'
+import { audioMimeFromBase64 } from './tts-provider-constants'
 
 export interface UseTtsAudioTestOptions {
   testFn: () => Promise<{ ok: boolean; message?: string; audio?: string }>
   runningMessage: string
-  audioMimeFromBase64: (audio: string) => string
 }
 
 // Runs the TTS test and plays the resulting audio; a repeated click stops the previous audio instead of overlapping two.
-export function useTtsAudioTest({ testFn, runningMessage, audioMimeFromBase64 }: UseTtsAudioTestOptions) {
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-
-  useEffect(
-    () => () => {
-      audioRef.current?.pause()
-    },
-    [],
-  )
-
-  const {
-    status,
-    message: result,
-    runTest,
-  } = usePluginTest({
+export function useTtsAudioTest({ testFn, runningMessage }: UseTtsAudioTestOptions) {
+  const { t } = useI18n()
+  const { playingId, failed, play, stop } = usePreviewAudio()
+  const { status, message, runTest } = usePluginTest({
     testFn,
     runningMessage,
-    onAudio: (audio) => {
-      audioRef.current?.pause()
-      const a = new Audio(`data:${audioMimeFromBase64(audio)};base64,${audio}`)
-      audioRef.current = a
-      setIsPlaying(true)
-      a.onended = () => setIsPlaying(false)
-      a.play().catch((e) => {
-        rendererLog.warn('[Test] Audio play failed:', e)
-        setIsPlaying(false)
-      })
-    },
-    resetDelayMs: 3000,
+    onAudio: (audio) => void play('tts-test', `data:${audioMimeFromBase64(audio)};base64,${audio}`),
+    resetDelayMs: 0,
   })
 
   const handleTestClick = async (): Promise<void> => {
-    if (isPlaying) {
-      audioRef.current?.pause()
-      setIsPlaying(false)
-      return
-    }
+    if (playingId) return stop()
+    stop()
     await runTest()
   }
 
-  return { status, result, isPlaying, handleTestClick }
+  return {
+    status: failed ? ('error' as const) : status,
+    result: failed ? t('settings.audioPreview.failed') : message,
+    isPlaying: playingId !== null,
+    handleTestClick,
+  }
 }
 
 export interface TtsSettingsCardProps {

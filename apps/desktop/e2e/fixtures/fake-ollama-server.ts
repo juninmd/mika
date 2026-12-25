@@ -80,6 +80,10 @@ function bioLine(prompt: string): string | undefined {
 const TAILS = ['nem tinha reparado', 'ia falar outra coisa', 'lembrei do grupo', 'anotei pra cobrar', 'fiquei curiosa']
 
 function replyFor(turn: string, names: string[], funny: boolean, nonce: number, variant: number): string {
+  // A reply taller than any bubble (`bubble-long-reply.spec.ts`): numbered lines tell which part is on screen.
+  if (turn.includes('HOMOLOGA_RESPOSTA_LONGA')) {
+    return Array.from({ length: 24 }, (_, i) => `Linha ${i + 1} da resposta longa, com texto que ocupa espaço.`).join(' ')
+  }
   const parts: string[] = []
 
   const LAUGHS = ['kkkkk que coisa boa', 'hahaha morri', 'kkkk não acredito nessa', 'kkkkkk ri alto', 'hahaha pesado']
@@ -448,7 +452,8 @@ export async function startFakeOllama(): Promise<FakeOllama> {
 
       if (path === '/api/tags') {
         res.writeHead(200, { 'Content-Type': 'application/json' })
-        res.end(JSON.stringify({ models: [{ name: model, model, size: 1, details: {} }] }))
+        const names = [...new Set([model, 'fake-background', 'fake-subagent'])]
+        res.end(JSON.stringify({ models: names.map((name) => ({ name, model: name, size: 1, details: {} })) }))
         return
       }
 
