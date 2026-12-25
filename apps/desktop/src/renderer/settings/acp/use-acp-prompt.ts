@@ -1,5 +1,6 @@
 import { rendererLog } from '../../src/lib/renderer-logger'
 import { getElectronApi } from '../../src/lib/shell-api'
+import type { AcpRequest } from '../../src/store/useAcpQueueStore'
 import { useAcpStore } from '../../src/store/useAcpStore'
 
 /** A request refused before the backend emitted any event leaves the local status behind. */
@@ -13,15 +14,16 @@ async function reloadSession(sessionId: string) {
   }
 }
 
-export function useAcpPrompt(onRefused: (reason: unknown, text: string) => void) {
-  return async (sessionId: string, text: string) => {
+export function useAcpPrompt(onRefused: (reason: unknown, request: AcpRequest) => void) {
+  return async (sessionId: string, request: AcpRequest) => {
+    const { text, images } = request
     // Before the backend confirms, so a queued request cannot follow this one straight away.
     useAcpStore.getState().markRunning(sessionId)
     try {
-      await getElectronApi().runtime.promptAcpSession({ sessionId, text })
+      await getElectronApi().runtime.promptAcpSession({ sessionId, text, ...(images.length > 0 && { images }) })
     } catch (reason) {
       rendererLog.warn('[ACP] prompt failed', reason)
-      onRefused(reason, text)
+      onRefused(reason, request)
       await reloadSession(sessionId)
     }
   }

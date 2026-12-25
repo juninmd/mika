@@ -3,6 +3,7 @@ import { AuroraField, GlassCard, GlassSelect } from '@mika/sdk-ui/settings'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
+import { HarnessIcon } from '../../src/components/acp/HarnessIcon'
 import { useI18n } from '../../src/hooks/useI18n'
 import { AgentCard } from './agent-card'
 import { detectedToAgent, splitArgs } from './agents-config'
@@ -50,7 +51,11 @@ export function AgentsSection({ view, run, busy }: Props) {
 
   const defaultOptions = [
     { value: '', label: t('settings.integrations.agents.defaultAgentNone') },
-    ...view.acpAgents.map((agent) => ({ value: agent.id, label: agent.name })),
+    ...view.acpAgents.map((agent) => ({
+      value: agent.id,
+      label: agent.name,
+      icon: <HarnessIcon id={agent.id} name={agent.name} />,
+    })),
   ]
 
   return (

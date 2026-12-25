@@ -1,8 +1,15 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
-import { Activity, CheckCircle2, ExternalLink, XCircle } from 'lucide-react'
+import { Activity, CheckCircle2, CircleSlash, ExternalLink, XCircle } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
+import { testOutcome } from './feature-test-outcome'
 
-export type FeatureTestResult = { ok: boolean; message?: string; latencyMs?: number }
+export type FeatureTestResult = { ok: boolean; off?: boolean; message?: string; latencyMs?: number }
+
+const OUTCOME = {
+  passed: { icon: CheckCircle2, tone: 'text-ok', labelKey: 'settings.homologation.featureRow.synced' },
+  off: { icon: CircleSlash, tone: 'text-text-muted', labelKey: 'settings.tabHero.test.off' },
+  failed: { icon: XCircle, tone: 'text-danger', labelKey: 'settings.homologation.featureRow.failed' },
+} as const
 
 const ICON_BTN =
   'p-1.5 rounded-lg bg-surface-raise border border-border-subtle text-text-muted hover:text-text-main hover:border-border-strong hover:bg-surface-raise-strong disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
@@ -10,20 +17,18 @@ const ICON_BTN =
 function StatusCell({ result }: { result?: FeatureTestResult }) {
   const { t } = useI18n()
   if (!result) return <span className="text-text-subtle">{t('settings.homologation.featureRow.untested')}</span>
-  const Icon = result.ok ? CheckCircle2 : XCircle
+  const { icon: Icon, tone, labelKey } = OUTCOME[testOutcome(result)]
   return (
-    <div className={`flex min-w-0 flex-col gap-0.5 ${result.ok ? 'text-ok' : 'text-danger'}`}>
+    <div className={`flex min-w-0 flex-col gap-0.5 ${tone}`}>
       <span className="flex items-center gap-1.5 font-bold">
         <Icon size={12} aria-hidden="true" />
-        {result.ok ? t('settings.homologation.featureRow.synced') : t('settings.homologation.featureRow.failed')}
+        {t(labelKey)}
         {typeof result.latencyMs === 'number' && (
           <span className="font-mono font-normal text-text-muted">{result.latencyMs} ms</span>
         )}
       </span>
       {result.message && (
-        <span className="max-w-[28rem] truncate text-caption text-text-muted" title={result.message}>
-          {result.message}
-        </span>
+        <span className="max-w-[28rem] text-caption text-text-muted [overflow-wrap:anywhere]">{result.message}</span>
       )}
     </div>
   )

@@ -19,8 +19,8 @@ const PAINT = {
 }
 type Paint = Exclude<keyof typeof PAINT, 'ink'>
 
-/** Parts of one paint, merged into a single mesh when the chair is built. */
-class Parts {
+/** Parts of one paint, merged into a single mesh when the furniture is built (chair and desk share the paints). */
+export class Parts {
   private readonly byPaint = new Map<Paint, THREE.BufferGeometry[]>()
 
   add(paint: Paint, geometry: THREE.BufferGeometry, x = 0, y = 0, z = 0, turn?: THREE.Euler): this {
@@ -72,7 +72,7 @@ function contour(part: THREE.BufferGeometry): THREE.BufferGeometry {
   return loose
 }
 
-const box = (width: number, height: number, depth: number, radius: number) =>
+export const box = (width: number, height: number, depth: number, radius: number) =>
   new RoundedBoxGeometry(width, height, depth, 4, radius)
 const tube = (top: number, bottom: number, height: number) => new THREE.CylinderGeometry(top, bottom, height, 20)
 

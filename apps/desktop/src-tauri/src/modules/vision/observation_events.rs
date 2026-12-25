@@ -48,12 +48,29 @@ fn observation_payload(analysis: &str, image_count: usize, window: Option<&Activ
     })
 }
 
+/// Which model read the screen and how long it took: the live monitor shows it next to the analysis,
+/// so the user can tell whether the model they picked is the one that answered.
+pub(super) struct Reading {
+    pub provider: &'static str,
+    pub model: String,
+    pub elapsed: std::time::Duration,
+}
+
+pub(super) fn with_reading(mut payload: Value, reading: &Reading) -> Value {
+    payload["reading"] = json!({
+        "provider": reading.provider,
+        "model": reading.model,
+        "durationMs": reading.elapsed.as_millis() as u64,
+    });
+    payload
+}
+
 /// Sem `imagePaths`/`entities` — sem captura em disco nem extração estruturada portadas.
-pub(super) fn emit_screen_observation(store: &ConfigStore, analysis: &str, image_count: usize, window: Option<&ActiveWindowSnapshot>) {
+pub(super) fn emit_screen_observation(store: &ConfigStore, analysis: &str, image_count: usize, window: Option<&ActiveWindowSnapshot>, reading: &Reading) {
     if !is_vision_enabled(store) {
         return;
     }
-    crate::events::bus().publish(EventKey::ScreenObservation, observation_payload(analysis, image_count, window));
+    crate::events::bus().publish(EventKey::ScreenObservation, with_reading(observation_payload(analysis, image_count, window), reading));
 }
 
 #[cfg(test)]
@@ -91,13 +108,17 @@ mod tests {
         (store, dir)
     }
 
+    fn reading() -> Reading {
+        Reading { provider: "openrouter", model: "deepseek/deepseek-v4.1-flash".into(), elapsed: std::time::Duration::from_millis(2300) }
+    }
+
     /// Vazio: `is_vision_enabled` recusa antes de tocar `crate::events::bus()` — sem assinante
     /// nenhum, só prova que não panica publicando no vazio (mesmo comportamento documentado em
     /// `events/bus.rs::publish`).
     #[test]
     fn emit_screen_observation_is_a_no_op_when_vision_is_disabled() {
         let (store, _dir) = store_with(false);
-        emit_screen_observation(&store, "não deveria publicar", 1, None);
+        emit_screen_observation(&store, "não deveria publicar", 1, None, &reading());
     }
 
     /// O screenshot mandava ao LLM e ao `screen_provider` uma tela sem contexto: qual janela, qual
@@ -124,7 +145,7 @@ mod tests {
         let (store, _dir) = store_with(true);
         let mut sub = crate::events::bus().subscribe();
 
-        emit_screen_observation(&store, "tela parada", 2, None);
+        emit_screen_observation(&store, "tela parada", 2, None, &reading());
 
         let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(2);
         loop {
@@ -134,6 +155,10 @@ mod tests {
                     assert_eq!(envelope.payload["imageCount"], json!(2));
                     assert_eq!(envelope.payload["isLikelyGame"], json!(false));
                     assert_eq!(envelope.payload["foregroundApp"], json!({ "title": null, "processName": null }));
+                    assert_eq!(
+                        envelope.payload["reading"],
+                        json!({ "provider": "openrouter", "model": "deepseek/deepseek-v4.1-flash", "durationMs": 2300 })
+                    );
                     return;
                 }
                 Ok(Some(_)) => continue, // evento de outro teste concorrente no mesmo processo.

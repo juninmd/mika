@@ -11,7 +11,7 @@ import {
   validationMessages,
 } from './feature-validation-scenarios'
 
-type FeatureValidationStatus = 'idle' | 'running' | 'success' | 'error'
+type FeatureValidationStatus = 'idle' | 'running' | 'success' | 'off' | 'error'
 
 export type FeatureValidationState = {
   status: FeatureValidationStatus
@@ -34,12 +34,12 @@ export function useFeatureValidation(feature: FeatureSettingsDeclaration) {
     stop()
     setState({ status: 'running', message: messages.running })
     const started = performance.now()
-    const done = (status: 'success' | 'error', message: string) =>
+    const done = (status: 'success' | 'off' | 'error', message: string) =>
       setState({ status, message, latencyMs: Math.round(performance.now() - started), testedAt: Date.now() })
     try {
       const result = await getElectronApi().runtime.testPlugin(payload)
       if (result.ok) done('success', result.message || messages.success)
-      else done('error', result.message || messages.failure)
+      else done(result.off ? 'off' : 'error', result.message || messages.failure)
       // The voice check synthesizes a phrase: hearing it is the point of the button.
       if (result.audio)
         void play(payload.tabId ?? '', `data:${audioMimeFromBase64(result.audio)};base64,${result.audio}`)

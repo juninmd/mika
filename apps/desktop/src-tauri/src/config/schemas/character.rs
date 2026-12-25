@@ -137,6 +137,12 @@ pub fn namespaces() -> Vec<Namespace> {
                 FieldUi::new("settings.character.field.musicSway.label")
                     .described("settings.character.field.musicSway.description"),
             ),
+            // Coding desk: a VRM skin sits and types while an ACP agent works. Read by the renderer
+            // (`VrmCanvas.tsx`), toggle on the Skin tab. Off, she stays on her feet.
+            boolean("codingDesk", true).with_ui(
+                FieldUi::new("settings.character.field.codingDesk.label")
+                    .described("settings.character.field.codingDesk.description"),
+            ),
             // Nitidez do render do avatar (densidade de pixels dos canvases VRM/Live2D). Lida pelo
             // renderer (`useRenderSharpness.ts` → `render-pixel-ratio.ts`), controle na aba Skin.
             choice("renderSharpness", "auto", &["auto", "performance", "sharp"]).with_ui(
@@ -495,6 +501,14 @@ mod tests {
         let renderer = include_str!("../../../../src/renderer/src/hooks/useMusicSway.ts");
         assert_eq!(field("musicSway").default, serde_json::json!(true));
         assert!(renderer.contains("musicSway !== false"), "renderer default diverge do schema");
+    }
+
+    /// The renderer shows the desk until the config arrives: the schema default must agree.
+    #[test]
+    fn coding_desk_defaults_on_like_the_renderer() {
+        let renderer = include_str!("../../../../src/renderer/src/components/VrmCanvas.tsx");
+        assert_eq!(field("codingDesk").default, serde_json::json!(true));
+        assert!(renderer.contains("useConfigFlag('character.codingDesk', true)"), "renderer default diverge do schema");
     }
 
     /// The Skin tab offers the renderer's sharpness modes: one the schema refuses is a click that

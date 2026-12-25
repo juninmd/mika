@@ -38,15 +38,38 @@ fn provider_message(reason: &str, provider: &str, locale: &str) -> String {
     }
 }
 
+/// The Settings test buttons say what to do and keep the raw detail: whoever clicks "Testar" is
+/// diagnosing. The caller redacts, since the detail can carry the request URL.
+pub(crate) fn with_advice(reason: &str, provider: &str, locale: &str) -> String {
+    match classify(reason, provider) {
+        Some(key) => format!("{} ({reason})", t(key, locale)),
+        None => reason.to_string(),
+    }
+}
+
 /// The provider refused the credential (as opposed to being down).
 pub(super) fn is_invalid_key(reason: &str) -> bool {
     let lower = reason.to_lowercase();
-    matches!(extract_http_status(reason), Some(401 | 403)) || KEY_MARKERS.iter().any(|marker| lower.contains(marker))
+    matches!(http_status(reason), Some(401 | 403)) || KEY_MARKERS.iter().any(|marker| lower.contains(marker))
+}
+
+/// Chat and vision errors carry the status in rig's format; the embedding fetchers write `failed (404)`.
+fn http_status(reason: &str) -> Option<u16> {
+    extract_http_status(reason).or_else(|| reason.split("failed (").nth(1)?.split(')').next()?.parse().ok())
 }
 
 fn classify(reason: &str, provider: &str) -> Option<&'static str> {
     if is_data_policy_mismatch(reason) {
         return Some("chat.error.noZdrEndpoint");
+    }
+    let by_status = match http_status(reason) {
+        Some(402) => Some("chat.error.noCredits"),
+        Some(404) => Some("chat.error.modelMissing"),
+        Some(429) => Some("chat.error.rateLimited"),
+        _ => None,
+    };
+    if by_status.is_some() {
+        return by_status;
     }
     if is_invalid_key(reason) {
         // Um agente entra com a conta dele: não há chave na Mika para conferir.
@@ -130,6 +153,32 @@ mod tests {
     fn the_message_follows_the_requested_locale() {
         let reason = "error sending request for url (https://api.example.com)";
         assert_ne!(user_message(&provider(reason), "google", "pt-BR"), user_message(&provider(reason), "google", "en-US"));
+    }
+
+    /// These three fell into "falhou ao responder" plus raw JSON: nothing told the user to add credits,
+    /// pick another model or wait.
+    #[test]
+    fn credits_model_and_limit_failures_say_what_to_do_in_every_locale() {
+        let cases = [
+            ("ProviderResponseError: status 402 Payment Required: {}", "chat.error.noCredits"),
+            ("HttpError: Invalid status code 404 Not Found with message: model \"x\" not found, try pulling it first", "chat.error.modelMissing"),
+            ("OpenRouter embeddings failed (404)", "chat.error.modelMissing"),
+            ("ProviderResponseError: status 429 Too Many Requests: slow down", "chat.error.rateLimited"),
+        ];
+        for (reason, key) in cases {
+            for locale in ["en-US", "pt-BR", "es-ES", "fr-FR", "it-IT", "ja-JP", "zh-CN", "ko-KR", "ru-RU", "de-DE"] {
+                assert_eq!(user_message(&provider(reason), "openrouter", locale), t(key, locale), "{reason}");
+                assert_ne!(t(key, locale), key, "{locale}: missing translation");
+            }
+        }
+    }
+
+    #[test]
+    fn a_test_button_gets_the_advice_and_keeps_the_detail() {
+        let reason = "Ollama embeddings failed (404)";
+        let message = with_advice(reason, "ollama", "pt-BR");
+        assert!(message.starts_with(&t("chat.error.modelMissing", "pt-BR")) && message.contains(reason), "{message}");
+        assert_eq!(with_advice("falha estranha", "ollama", "pt-BR"), "falha estranha");
     }
 
     /// Stopping is the user's own choice: it reads as such, in their language, not as an internal error.

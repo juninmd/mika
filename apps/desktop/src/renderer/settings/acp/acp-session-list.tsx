@@ -1,5 +1,6 @@
 import type { AcpSessionMetadata } from '@mika/sdk/contracts'
 import { Folder, RotateCcw, Sparkles, SquarePen, X } from 'lucide-react'
+import { HarnessIcon } from '../../src/components/acp/HarnessIcon'
 import { useI18n } from '../../src/hooks/useI18n'
 import { isDelegatedSession } from '../../src/lib/acp-session-helpers'
 import { ICON_BUTTON } from './acp-styles'
@@ -32,6 +33,7 @@ function SessionRow({ screen, session }: { screen: AcpScreen; session: AcpSessio
   const active = screen.activeSession?.id === session.id
   const title = screen.titleOf(session)
   const agent = session.agentName || session.agentId
+  const icon = <HarnessIcon id={session.agentId} name={session.agentName} size={12} />
   return (
     <li data-testid={`acp-session-${session.id}`} className="group relative">
       <button
@@ -47,8 +49,16 @@ function SessionRow({ screen, session }: { screen: AcpScreen; session: AcpSessio
         <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${statusDotClass(session.status)}`} />
         <span className="sr-only">{t(statusLabelKey(session.status))}</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-caption">{title}</span>
-          {agent !== title && <span className="block truncate text-caption text-text-subtle">{agent}</span>}
+          <span className="flex items-center gap-1.5 text-caption">
+            {agent === title && icon}
+            <span className="truncate">{title}</span>
+          </span>
+          {agent !== title && (
+            <span className="flex items-center gap-1.5 text-caption text-text-subtle">
+              {icon}
+              <span className="truncate">{agent}</span>
+            </span>
+          )}
         </span>
         <span className="shrink-0 text-caption tabular-nums text-text-subtle">
           {shortAge(Number(session.updatedAt), locale)}
