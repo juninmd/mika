@@ -2623,6 +2623,12 @@ export type TranslationDict = {
   'shell.emotes.prevPage': string
   'shell.emotes.nextPage': string
   'shell.emotes.hint': string
+  'shell.emotes.page.mine': string
+  'shell.emotes.search': string
+  'shell.emotes.noResults': string
+  'shell.emotes.mineEmpty': string
+  'shell.emotes.favoritesFull': string
+  'shell.emotes.favorite': string
   'shell.emotes.sixSeven': string
   'shell.emotes.floss': string
   'shell.emotes.dab': string
