@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { VrmActionClock } from '../vrm-action-clock'
 import { VrmBodyDriver } from '../vrm-body-driver'
 import { IDLE_CLIP } from '../vrm-clips'
+import { lapOf, lookById } from '../vrm-look'
 import { stepVrm } from '../vrm-scene-setup'
 import { DEFAULT_WIND_STRENGTH, SpringWind, windInto } from '../vrm-wind'
 import { crossings, load, pierces, publicFile, skinnedPositions, surfaceOf } from './vrm-in-node'
@@ -80,12 +81,18 @@ function frontTips({ vrm }: Model): { name: string; x: number }[] {
 }
 
 /** Plays the action as the app does, over the captured idle loop and in the usual breeze, `from` frames into her idle sway. */
-async function play(action: string, from: number, look: (model: Model, seconds: number) => void): Promise<void> {
+async function play(
+  action: string,
+  from: number,
+  look: (model: Model, seconds: number) => void,
+  skin = 'mel',
+): Promise<void> {
   const model = await mel()
   const driver = new VrmBodyDriver(new THREE.Scene())
   const clock = new VrmActionClock()
   driver.attach(model.vrm)
   await driver.loadClips(model.vrm)
+  driver.wear(model.vrm, lapOf(lookById(skin), 'mika-mel.vrm'))
   const wind = new SpringWind(model.vrm.springBoneManager?.joints ?? new Set())
   const breeze = { x: 0, y: 0, z: 0 }
   for (let frame = -from; frame < 180; frame++) {
@@ -130,16 +137,25 @@ describe('física da roupa da Mika Mel', () => {
   })
 
   it.each([
-    ['Mel', /^Haru_Skirt(Ruffle)?$/],
-    ['Maid', /^Outfit_Maid_(Skirt|Apron)/],
-  ])('%s: sentada, as mãos pousam sobre a saia em vez de sumir dentro dela', { timeout: 30_000 }, async (_, skirt) => {
-    const under: number[] = []
-    await play('sitting', 60, (model, seconds) => {
-      if (seconds >= 2) under.push(handsUnder(model, skirt))
-    })
-    expect(under.length).toBeGreaterThan(0)
-    expect(Math.max(...under)).toBe(0)
-  })
+    ['mel', /^Haru_Skirt(Ruffle)?$/],
+    ['maid', /^Outfit_Maid_(Skirt|Apron)/],
+  ])(
+    '%s: sentada, as mãos pousam sobre a saia em vez de sumir dentro dela',
+    { timeout: 30_000 },
+    async (skin, skirt) => {
+      const under: number[] = []
+      await play(
+        'sitting',
+        60,
+        (model, seconds) => {
+          if (seconds >= 2) under.push(handsUnder(model, skirt))
+        },
+        skin,
+      )
+      expect(under.length).toBeGreaterThan(0)
+      expect(Math.max(...under)).toBe(0)
+    },
+  )
 
   it('sentada, as tiras da frente da saia não se cruzam nem viram do avesso', { timeout: 30_000 }, async () => {
     let across: string[] = []
