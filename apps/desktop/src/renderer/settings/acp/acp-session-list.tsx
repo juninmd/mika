@@ -5,7 +5,7 @@ import { Folder, RotateCcw, Search, Sparkles, SquarePen, Trash2, X } from 'lucid
 import { useState } from 'react'
 import { HarnessIcon } from '../../src/components/acp/HarnessIcon'
 import { useI18n } from '../../src/hooks/useI18n'
-import { isDelegatedSession } from '../../src/lib/acp-session-helpers'
+import { isDelegatedSession, neverOpened } from '../../src/lib/acp-session-helpers'
 import { ICON_BUTTON } from './acp-styles'
 import { groupByProject } from './acp-transcript'
 import { basename, shortAge, statusDotClass, statusLabelKey } from './acp-view'
@@ -13,7 +13,7 @@ import type { AcpScreen } from './use-acp-screen'
 
 function RowActions({ screen, session }: { screen: AcpScreen; session: AcpSessionMetadata }) {
   const { t } = useI18n()
-  if (isDelegatedSession(session)) return null
+  if (neverOpened(session)) return null
   const live = screen.isLive(session)
   const Icon = live ? X : RotateCcw
   const label = t(live ? 'settings.acp.sessions.close' : 'settings.acp.sessions.resume')

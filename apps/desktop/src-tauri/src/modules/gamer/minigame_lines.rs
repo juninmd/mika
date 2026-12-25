@@ -22,10 +22,12 @@ pub struct LineRequest<'a> {
     pub variant: &'a str,
     pub user_score: u64,
     pub mika_score: u64,
+    /// O histórico entre os dois neste jogo (`minigame_history::for_prompt`).
+    pub rivalry: String,
 }
 
 /// Lances que cada jogo comenta. O texto de cada um mora em `minigame-beats-<jogo>.md`.
-fn beats_of(game: &str) -> Option<&'static [&'static str]> {
+pub(super) fn beats_of(game: &str) -> Option<&'static [&'static str]> {
     Some(match game {
         "truco" => &[
             "callTruco",
@@ -39,9 +41,11 @@ fn beats_of(game: &str) -> Option<&'static [&'static str]> {
             "userWinsTrick",
             "mikaWinsHand",
             "userWinsHand",
+            "userSlow",
         ],
-        "jokenpo" => &["mikaWins", "userWins", "tie", "userStreak"],
-        "tictactoe" => &["mikaBlocks", "mikaThreatens", "tie"],
+        "jokenpo" => &["mikaWins", "userWins", "tie", "userStreak", "userSlow"],
+        "tictactoe" => &["mikaBlocks", "mikaThreatens", "tie", "userSlow"],
+        "checkers" => &["mikaCaptures", "mikaChain", "userCaptures", "mikaKing", "userKing", "userSlow"],
         "pong" => &["mikaScores", "userScores", "longRally", "matchPoint"],
         _ => return None,
     })
@@ -98,6 +102,7 @@ fn game_label(request: &LineRequest) -> &'static str {
         ("truco", _) => "Brazilian truco (paulista)",
         ("jokenpo", _) => "rock, paper, scissors (jokenpô)",
         ("tictactoe", _) => "tic-tac-toe",
+        ("checkers", _) => "Brazilian checkers (damas)",
         _ => "Pong",
     }
 }
@@ -110,6 +115,7 @@ fn render_prompt(store: &ConfigStore, request: &LineRequest) -> Result<String, S
         ("beats".to_string(), beats.trim().to_string()),
         ("userScore".to_string(), request.user_score.to_string()),
         ("mikaScore".to_string(), request.mika_score.to_string()),
+        ("rivalry".to_string(), request.rivalry.clone()),
         ("aggressiveness".to_string(), aggressiveness.to_string()),
         ("language".to_string(), crate::config::locale::app_language(store)),
     ]

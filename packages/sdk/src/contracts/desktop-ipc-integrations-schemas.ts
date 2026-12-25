@@ -153,6 +153,8 @@ export const acpSessionMetadataSchema = z.object({
   configOptions: z.array(acpConfigOptionSchema).optional(),
   historySummary: acpHistorySummarySchema.optional(),
   resumable: z.boolean().optional(),
+  /** `delegate_code` task still running: its agent leaves when it ends. */
+  background: z.boolean().optional(),
 })
 
 export const acpProbeAgentRequestSchema = z.object({

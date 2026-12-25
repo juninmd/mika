@@ -11,7 +11,7 @@ use serde_json::json;
 use crate::events::{EventBus, EventEnvelope, EventKey};
 use crate::modules::integrations::acp::emit::EventSink;
 use crate::modules::integrations::acp::manager::{
-    AcpState, CreateSessionRequest, SessionPromptRequest, SetSessionConfigRequest,
+    AcpState, CreateSessionRequest, ResumeSessionRequest, SessionPromptRequest, SetSessionConfigRequest,
 };
 use crate::modules::integrations::acp::permissions::DenyPermissionHandler;
 use crate::modules::integrations::acp::process;
@@ -264,9 +264,15 @@ async fn run_task_with_events(
         mode: mode.map(Into::into),
         ..task_plan(agent, cwd, task)
     };
-    let result = run_task(&plan, "delegate-test", &CancelFlag::new(), state.events(), permission).await;
+    let result = run_task(&plan, "delegate-test", &CancelFlag::new(), state.events(), permission, &|_| {}).await;
     let events = drain_events(sub).await;
     (result, events)
+}
+
+/// Modelo e modo que a tela recebe como em uso.
+fn applied(events: &[EventEnvelope]) -> (serde_json::Value, serde_json::Value) {
+    let running = events.iter().find(|event| event.payload["status"] == "running").expect("tarefa começou");
+    (running.payload["model"].clone(), running.payload["mode"].clone())
 }
 
 fn thought_trace(events: &[EventEnvelope]) -> String {
@@ -337,7 +343,7 @@ async fn streaming_emits_isolated_session_updates_and_report() {
     let tool_call = events.iter().find(|event| event.payload["kind"] == json!("tool_call")).unwrap();
     assert_eq!(tool_call.payload["update"]["title"], json!("Ler arquivo"));
     assert_eq!(tool_call.payload["agentId"], json!("mock"));
-    assert_eq!(tool_call.payload["acpSessionId"], json!(outcome.session_id));
+    assert_eq!(tool_call.payload["acpSessionId"], json!("mock-session-1"));
     assert!(tool_call.payload["sessionId"].as_str().unwrap().starts_with("delegate-"));
 }
 
@@ -347,9 +353,8 @@ async fn dynamic_model_and_mode_use_config_options_first() {
     let agent = mock_agent(&dir, "configopts");
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
     let (result, events) = run_task_with_events(&agent, None, &cwd, Some("opus"), Some("plan"), "troque").await;
-    let outcome = result.unwrap();
-    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
-    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
+    result.unwrap();
+    assert_eq!(applied(&events), (json!("opus"), json!("plan")));
     let trace = thought_trace(&events);
     assert!(trace.contains("session/set_config_option:model=opus"), "{trace}");
     assert!(trace.contains("session/set_config_option:mode=plan"), "{trace}");
@@ -362,9 +367,8 @@ async fn dynamic_model_and_mode_fall_back_to_set_model_and_set_mode() {
     let agent = mock_agent(&dir, "models");
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
     let (result, events) = run_task_with_events(&agent, None, &cwd, Some("opus"), Some("plan"), "troque").await;
-    let outcome = result.unwrap();
-    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
-    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
+    result.unwrap();
+    assert_eq!(applied(&events), (json!("opus"), json!("plan")));
     let trace = thought_trace(&events);
     assert!(trace.contains("session/set_model:opus"), "{trace}");
     assert!(trace.contains("session/set_mode:plan"), "{trace}");
@@ -388,10 +392,9 @@ async fn preset_fallback_applies_cli_args_and_env_when_dynamic_switching_is_abse
     };
     agent.presets.push(preset.clone());
     let (result, events) = run_task_with_events(&agent, Some(&preset), &cwd, Some("opus"), Some("plan"), "x").await;
-    let outcome = result.unwrap();
-    assert_eq!(outcome.used.model.as_deref(), Some("opus"));
-    assert_eq!(outcome.used.mode.as_deref(), Some("plan"));
-    assert_eq!(outcome.used.preset.as_deref(), Some("opus"));
+    result.unwrap();
+    assert_eq!(applied(&events), (json!("opus"), json!("plan")));
+    assert!(events.iter().any(|event| event.payload["status"] == "running" && event.payload["preset"] == "opus"));
     let trace = thought_trace(&events);
     assert!(trace.contains("--preset-flag"), "args do preset não chegaram: {trace}");
     assert!(trace.contains("preset-ok"), "env do preset não chegou: {trace}");
@@ -433,7 +436,7 @@ async fn permission_approve_and_reject_flows_return_the_exact_chosen_option() {
         let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::clone(&bus))));
         let permission = state.permission_handler();
         let plan = task_plan(&agent, &cwd, "rode");
-        let task = tokio::spawn(async move { run_task(&plan, "delegate-test", &CancelFlag::new(), EventSink::from_bus(bus), permission).await });
+        let task = tokio::spawn(async move { run_task(&plan, "delegate-test", &CancelFlag::new(), EventSink::from_bus(bus), permission, &|_| {}).await });
         let envelope = loop {
             let event = tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal");
             if event.key == EventKey::AcpPermissionRequest {
@@ -467,19 +470,41 @@ async fn a_delegated_task_runs_in_the_background_and_can_be_stopped() {
     let state = AcpState::with_events(EventSink::from_bus(bus));
     let (announce, mut announced) = tokio::sync::mpsc::unbounded_channel();
 
-    let id = spawn_task(&state, plan.clone(), move |_, _| async move { announce.send(()).unwrap() }).unwrap();
+    let id = spawn_task(&state, plan.clone(), move |_, _, session| async move { announce.send(session.status).unwrap() }).unwrap();
     while tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal").key != EventKey::AcpPermissionRequest {}
 
+    let waiting = state.background().list()[0].progress.describe();
+    assert!(waiting.contains("waiting for the user's permission") && waiting.contains("Rodar comando"), "{waiting}");
     let listed = state.list_sessions(&dir.path).unwrap();
     assert_eq!(listed.iter().map(|meta| (meta.id.as_str(), meta.status.as_str())).collect::<Vec<_>>(), [(id.as_str(), "running")]);
-    let refused = spawn_task(&state, plan, |_, _| async {}).unwrap_err();
+    let refused = spawn_task(&state, plan, |_, _, _| async {}).unwrap_err();
     assert!(refused.contains("Mock Agent"), "{refused}");
 
     state.cancel_session(&id).await.unwrap();
-    // O canal fecha sem mensagem: `on_done` foi descartado, não chamado.
-    assert_eq!(tokio::time::timeout(Duration::from_secs(5), announced.recv()).await.expect("a tarefa parou"), None);
+    assert_eq!(tokio::time::timeout(Duration::from_secs(5), announced.recv()).await.expect("a tarefa parou").as_deref(), Some("cancelled"));
     assert!(state.background().running().is_empty());
     assert_eq!(state.background().list()[0].meta.status, "cancelled");
+}
+
+/// "Para o agente" sem dizer qual: com uma tarefa é ela; com duas, parar a errada perderia trabalho,
+/// então a Mika recebe as opções para perguntar.
+#[tokio::test]
+async fn stopping_without_an_id_only_picks_an_unambiguous_task() {
+    let dirs = [TestDir::new("pick-a"), TestDir::new("pick-b")];
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    assert!(state.background().pick_running(None).is_err());
+    let mut ids = Vec::new();
+    for dir in &dirs {
+        let cwd = std::fs::canonicalize(&dir.path).unwrap();
+        ids.push(spawn_task(&state, task_plan(&mock_agent(dir, "plain"), &cwd, "rode"), |_, _, _| async {}).unwrap());
+        if ids.len() == 1 {
+            assert_eq!(state.background().pick_running(None).unwrap().id, ids[0]);
+        }
+    }
+    let ambiguous = state.background().pick_running(None).unwrap_err();
+    assert!(ids.iter().all(|id| ambiguous.contains(id)), "{ambiguous}");
+    assert_eq!(state.background().pick_running(Some(&ids[1])).unwrap().id, ids[1]);
+    assert!(state.background().pick_running(Some("delegate-outro")).is_err());
 }
 
 #[tokio::test]
@@ -488,13 +513,59 @@ async fn a_finished_background_task_hands_over_the_report_and_keeps_it() {
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
     let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
     let (announce, announced) = tokio::sync::oneshot::channel();
-    let plan = task_plan(&mock_agent(&dir, "plain"), &cwd, "explique");
-    spawn_task(&state, plan, move |plan, outcome| async move { announce.send((plan.task, outcome.unwrap().report)).unwrap() }).unwrap();
+    let plan = task_plan(&mock_agent(&dir, "streaming"), &cwd, "explique");
+    spawn_task(&state, plan, move |plan, outcome, _| async move { announce.send((plan.task, outcome.unwrap().report)).unwrap() }).unwrap();
 
     let (task, report) = tokio::time::timeout(Duration::from_secs(10), announced).await.expect("avisou").unwrap();
     assert_eq!(task, "explique");
     assert!(!report.is_empty());
+    assert_eq!(state.background().list()[0].progress.describe(), "plan: 1 of 2 steps done; latest step: Ler arquivo");
     assert_eq!(state.background().list()[0].result, Some(Ok(report)), "perguntar depois ainda acha o relatório");
+}
+
+/// A tarefa delegada pela conversa vira uma sessão como as outras: a tela mostra o pedido e o que o
+/// agente fez, e depois de terminar dá para retomar de onde ele parou.
+#[tokio::test]
+async fn a_task_that_outlives_several_others_still_reports_its_end() {
+    let (slow_dir, quick_dir) = (TestDir::new("background-slow"), TestDir::new("background-quick"));
+    let (slow_cwd, quick_cwd) = (std::fs::canonicalize(&slow_dir.path).unwrap(), std::fs::canonicalize(&quick_dir.path).unwrap());
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let (ended, slow_end) = tokio::sync::oneshot::channel();
+    let slow = spawn_task(&state, task_plan(&mock_agent(&slow_dir, "hangcancel"), &slow_cwd, "longa"), move |_, _, session| async move { ended.send(session.id).unwrap() }).unwrap();
+    for _ in 0..4 {
+        let (ended, quick_end) = tokio::sync::oneshot::channel();
+        spawn_task(&state, task_plan(&mock_agent(&quick_dir, "plain"), &quick_cwd, "curta"), move |_, _, _| async move { ended.send(()).unwrap() }).unwrap();
+        tokio::time::timeout(Duration::from_secs(10), quick_end).await.expect("terminou").unwrap();
+    }
+
+    state.cancel_session(&slow).await.unwrap();
+    let reported = tokio::time::timeout(Duration::from_secs(20), slow_end).await.expect("avisou o fim");
+    assert_eq!(reported.expect("o fim da tarefa longa não pode se perder"), slow);
+    assert!(state.background().list().iter().any(|task| task.meta.id == slow));
+}
+
+#[tokio::test]
+async fn a_delegated_task_keeps_its_conversation_and_can_be_resumed() {
+    let dir = TestDir::new("background-resume");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let agent = mock_agent(&dir, "models");
+    let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new()))));
+    let (kept, done) = tokio::sync::oneshot::channel();
+    let (saver, store) = (Arc::clone(&state), dir.path.clone());
+    let id = spawn_task(&state, task_plan(&agent, &cwd, "arrume o teste"), move |_, _, session| async move {
+        kept.send(saver.keep_task(&store, session).await).unwrap();
+    })
+    .unwrap();
+    tokio::time::timeout(Duration::from_secs(10), done).await.expect("terminou").unwrap().unwrap();
+
+    let kinds: Vec<String> = state.session_history(&id).events.iter().map(|event| event["kind"].as_str().unwrap().to_string()).collect();
+    assert_eq!(kinds.first().map(String::as_str), Some("user_prompt"), "{kinds:?}");
+    assert!(kinds.iter().any(|kind| kind == "agent_message_chunk"), "{kinds:?}");
+    let listed = state.list_sessions(&dir.path).unwrap();
+    assert_eq!((listed[0].id.as_str(), listed[0].status.as_str()), (id.as_str(), "disconnected"), "o agente saiu: a tela oferece retomar");
+    let resumed = state.resume_session(&dir.path, &settings_with(agent), ResumeSessionRequest { session_id: id.clone(), ..Default::default() }).await.unwrap();
+    assert_eq!((resumed.id, resumed.status.as_str()), (id, "ready"));
+    state.shutdown_all().await;
 }
 
 #[tokio::test]

@@ -54,7 +54,7 @@ pub(super) fn spec(provider: &str) -> Option<Spec> {
     use Meter as M;
     Some(match provider {
         "openrouter" => paid(M::Tokens, A::OpenRouter),
-        "google" | "openaiCompatible" => paid(M::Tokens, A::None),
+        "google" | "openaiCompatible" | "acp" => paid(M::Tokens, A::None),
         "ollama" | "unsloth" => local(Some(M::Tokens)),
         "elevenlabs" => paid(M::Characters, A::ElevenLabs),
         "azure-tts" | "google-tts" | "openai-tts" => paid(M::Characters, A::None),
@@ -77,7 +77,7 @@ mod tests {
         let llm = include_str!("../../../../src/renderer/settings/llm/llm-providers.ts");
         let tts = include_str!("../../../../src/renderer/settings/voice/tts-provider-constants.ts");
         let stt = include_str!("../../../../src/renderer/settings/voice/stt-provider-choices.ts");
-        for id in ["google", "openrouter", "ollama", "openaiCompatible", "unsloth"] {
+        for id in ["google", "openrouter", "ollama", "openaiCompatible", "unsloth", "acp"] {
             assert!(llm.contains(&format!("id: '{id}'")) && spec(id).is_some(), "{id}");
         }
         for id in ["elevenlabs", "azure-tts", "google-tts", "openai-tts", "piper", "phonon", "supertonic", "system"] {

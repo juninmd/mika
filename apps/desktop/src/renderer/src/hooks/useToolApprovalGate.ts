@@ -1,6 +1,7 @@
 import { t } from '@mika/sdk/i18n'
 import { toDisplayError } from '@mika/sdk-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { TOOL_APPROVAL_COUNTDOWN_SECONDS } from '../../../shared/tool-approval-constants'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 
@@ -15,6 +16,8 @@ export interface PendingApproval {
   suggestAlways?: boolean
   /** The backend can store a permanent denial for this call; without it the control is not offered. */
   canDenyAlways?: boolean
+  /** Epoch ms when the backend stops waiting; it counts from the request, not from when the dialog shows. */
+  expiresAt: number
 }
 
 export type ApprovalScope = 'once' | 'session' | 'always'
@@ -30,6 +33,8 @@ export function useToolApprovalGate(): {
   const currentRef = useRef<PendingApproval | null>(null)
 
   const showNext = useCallback(() => {
+    // A request that waited its whole deadline behind another dialog was already denied.
+    queueRef.current = queueRef.current.filter((entry) => entry.expiresAt > Date.now())
     const next = queueRef.current.shift() ?? null
     currentRef.current = next
     setPending(next)
@@ -62,6 +67,7 @@ export function useToolApprovalGate(): {
             args: payload.args,
             suggestAlways: payload.suggestAlways === true,
             canDenyAlways: payload.canDenyAlways === true,
+            expiresAt: Date.now() + TOOL_APPROVAL_COUNTDOWN_SECONDS * 1000,
           })
         })
       }

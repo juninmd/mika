@@ -1,4 +1,4 @@
-import type { ActivityPayload, DesktopMemoryUsage, PowerProfileState } from '@mika/sdk/contracts'
+import type { ActivityPayload, AvatarTableToolEvent, DesktopMemoryUsage, PowerProfileState } from '@mika/sdk/contracts'
 import { DESKTOP_INVOKE_CHANNELS, DESKTOP_RENDERER_EVENT_CHANNELS, DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
 import type { BrainProactiveThoughtPayload, EventsRuntimeApi } from '../../shared/electron-api-types'
 import { MIKA_EVENT_CHANNELS } from '../../shared/mika-event-channels'
@@ -21,6 +21,9 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
     },
     onSensesPaused: (callback: (payload: { paused: boolean }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.sensesPaused, callback),
+    onHeldCards: (callback: (payload: { count: number }) => void) => onChannel(MIKA_EVENT_CHANNELS.heldCards, callback),
+    onTableTool: (callback: (payload: AvatarTableToolEvent) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.tableTool, callback),
     onForceStopTts: (callback: (payload: { reason?: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.forceStopTts, callback),
     onInterruption: (

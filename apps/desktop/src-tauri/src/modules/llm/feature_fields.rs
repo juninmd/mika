@@ -40,6 +40,7 @@ pub fn provider_field() -> Value {
             { "label": "Ollama (local)", "value": "ollama" },
             { "label": "OpenAI Compatible", "value": "openaiCompatible" },
             { "label": "Unsloth (local)", "value": "unsloth" },
+            { "label": "Agente ACP (OpenCode e outros)", "value": "acp" },
         ],
     })
 }
@@ -54,6 +55,8 @@ pub fn model_and_behavior_fields() -> Vec<Value> {
         json!({ "configPath": "llm.model", "type": "text", "label": "settings.llm.field.ollamaModel.label", "helperText": "Modelos locais servidos por Ollama para uso offline ou privado.", "placeholder": "qwen3.5:4b, qwen3.5:9b, gemma4:12b...", "visibleWhen": visible_when_provider("ollama") }),
         json!({ "configPath": "llm.openaiCompatibleModel", "type": "text", "label": "settings.llm.field.openaiCompatibleModel.label", "helperText": "Qualquer endpoint que fale o protocolo da OpenAI: LiteLLM, vLLM, Ollama (/v1), a própria OpenAI, NVIDIA NIM.", "placeholder": "gpt-5.4-mini, gpt-5.4-nano, qualquer modelo do seu proxy...", "visibleWhen": visible_when_provider("openaiCompatible") }),
         json!({ "configPath": "llm.unslothModel", "type": "text", "label": "settings.llm.field.unslothModel.label", "helperText": "settings.llm.field.unslothModel.helperText", "placeholder": "gemma-4-26B-A4B-it-GGUF...", "visibleWhen": visible_when_provider("unsloth") }),
+        json!({ "configPath": "llm.acpAgentId", "type": "text", "label": "settings.llm.field.acpAgentId.label", "helperText": "settings.llm.field.acpAgentId.helperText", "placeholder": "opencode", "visibleWhen": visible_when_provider("acp") }),
+        json!({ "configPath": "llm.acpModel", "type": "text", "label": "settings.llm.field.acpModel.label", "helperText": "settings.llm.field.acpModel.helperText", "placeholder": "opencode/kimi-k3...", "visibleWhen": visible_when_provider("acp") }),
         json!({ "configPath": "llm.temperature", "type": "number", "label": "settings.llm.field.temperature.label", "min": 0, "max": 2, "step": 0.05, "description": "settings.llm.field.temperature.description" }),
         json!({ "configPath": "llm.topP", "type": "number", "label": "settings.llm.field.topP.label", "min": 0, "max": 1, "step": 0.01, "description": "settings.llm.field.topP.description" }),
         json!({ "configPath": "llm.maxTokens", "type": "number", "label": "settings.llm.field.maxTokens.label", "min": 256, "max": 32768, "description": "settings.llm.field.maxTokens.description" }),
@@ -77,7 +80,7 @@ mod tests {
     #[test]
     fn field_counts_match_the_ts_schema() {
         assert_eq!(api_key_fields().len(), 8);
-        assert_eq!(model_and_behavior_fields().len(), 18);
+        assert_eq!(model_and_behavior_fields().len(), 20);
     }
 
     /// O único campo com `configPath` sobrescrito — se isso regredir para `llm.ollamaModel`, o
@@ -97,7 +100,7 @@ mod tests {
     fn provider_options_are_literal_labels_not_i18n_keys() {
         let field = provider_field();
         let options = field["options"].as_array().unwrap();
-        assert_eq!(options.len(), 5);
+        assert_eq!(options.len(), 6);
         assert_eq!(options[4]["value"], json!("unsloth"));
         assert_eq!(options[2]["value"], json!("ollama"));
         assert_eq!(options[2]["label"], json!("Ollama (local)"));

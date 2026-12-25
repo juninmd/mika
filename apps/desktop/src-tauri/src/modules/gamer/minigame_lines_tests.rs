@@ -25,7 +25,7 @@ fn store() -> ConfigStore {
 }
 
 fn request<'a>(game: &'a str, variant: &'a str) -> LineRequest<'a> {
-    LineRequest { game, variant, user_score: 7, mika_score: 3 }
+    LineRequest { game, variant, user_score: 7, mika_score: 3, rivalry: "you won the last 4 in a row".to_string() }
 }
 
 fn parse(game: &str, text: &str) -> Option<MiniGameLines> {

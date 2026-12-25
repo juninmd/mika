@@ -681,6 +681,8 @@ export type TranslationDict = {
   'settings.character.field.windEnabled.description': string
   'settings.character.field.musicSway.label': string
   'settings.character.field.musicSway.description': string
+  'settings.character.field.codingDesk.label': string
+  'settings.character.field.codingDesk.description': string
   'settings.character.field.windStrength.label': string
   'settings.character.field.windStrength.description': string
   'settings.character.field.formalityLevel.description': string
@@ -1166,6 +1168,8 @@ export type TranslationDict = {
   'settings.vision.field.provider.option.ollama': string
   'settings.vision.field.provider.option.openaiCompatible': string
   'settings.vision.field.provider.option.unsloth': string
+  'settings.vision.field.provider.option.acp': string
+  'settings.vision.provider.acp.desc': string
   'settings.vision.provider.default.desc': string
   'settings.vision.provider.openrouter.desc': string
   'settings.vision.provider.google.desc': string
@@ -1447,6 +1451,18 @@ export type TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': string
   'settings.llm.field.unslothModel.label': string
   'settings.llm.field.unslothModel.helperText': string
+  'settings.llm.field.acpAgentId.label': string
+  'settings.llm.field.acpAgentId.helperText': string
+  'settings.llm.field.acpModel.label': string
+  'settings.llm.field.acpModel.helperText': string
+  'settings.acpProvider.chooseAgent': string
+  'settings.acpProvider.empty': string
+  'settings.acpProvider.rescan': string
+  'settings.acpProvider.searching': string
+  'settings.acpProvider.loginHint': string
+  'settings.acpProvider.historyHint': string
+  'settings.acpProvider.defaultModelHint': string
+  'settings.provider.badge.agentAccount': string
   'settings.llm.panel.systemPromptOverridePlaceholder': string
   'settings.vision.panel.blocklistPlaceholder': string
   'settings.privacy.tab.label': string
@@ -2073,6 +2089,15 @@ export type TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': string
   'settings.gamerCompanion.panel.loopOnline': string
   'settings.gamerCompanion.panel.loopPaused': string
+  'settings.gamerCompanion.checkers.boardLabel': string
+  'settings.gamerCompanion.checkers.squareLabel': string
+  'settings.gamerCompanion.checkers.emptySquare': string
+  'settings.gamerCompanion.checkers.yourPiece': string
+  'settings.gamerCompanion.checkers.yourKing': string
+  'settings.gamerCompanion.checkers.mikaPiece': string
+  'settings.gamerCompanion.checkers.mikaKing': string
+  'settings.gamerCompanion.checkers.mustCapture': string
+  'settings.gamerCompanion.checkers.draw': string
   'settings.gamerCompanion.truco.voiceHint': string
   'settings.gamerCompanion.truco.voiceAccept': string
   'settings.gamerCompanion.truco.voiceFold': string
@@ -2164,6 +2189,10 @@ export type TranslationDict = {
   'settings.audioDevices.micTestDescription': string
   'settings.audioDevices.stop': string
   'settings.audioDevices.test': string
+  'settings.audioDevices.playback.description': string
+  'settings.audioDevices.playback.record': string
+  'settings.audioDevices.playback.recording': string
+  'settings.audioDevices.playback.playing': string
   'settings.audioDevices.levelLabel': string
   'settings.relationship.acquaintanceLabel': string
   'settings.relationship.acquaintanceDesc': string
@@ -2969,6 +2998,8 @@ export type TranslationDict = {
   'settings.skin.wind.storm': string
   'settings.skin.music.title': string
   'settings.skin.music.description': string
+  'settings.skin.desk.title': string
+  'settings.skin.desk.description': string
   'settings.skin.modelStation.description': string
   'settings.skin.modelStation.swapError': string
   'settings.skin.modelStation.thirdPartyBadge': string
@@ -3080,6 +3111,8 @@ export type TranslationDict = {
   'settings.openrouter.model.contextWindow': string
   'settings.openrouter.model.priceIn': string
   'settings.openrouter.model.priceOut': string
+  'settings.gamerCompanion.widget.steam.askGame': string
+  'settings.gamerCompanion.widget.steam.askLibrary': string
   'settings.gamerCompanion.widget.steam.gamesCount': string
   'settings.gamerCompanion.widget.steam.refresh': string
   'settings.gamerCompanion.widget.steam.recent': string
@@ -3115,7 +3148,16 @@ export type TranslationDict = {
   'settings.featureValidation.subject.gamerCompanion': string
   'settings.gamerCompanion.widget.gameHud.connecting': string
   'settings.gamerCompanion.widget.gameHud.noGameDetected': string
+  'settings.gamerCompanion.widget.miniGames.level': string
+  'settings.gamerCompanion.widget.miniGames.level.easy': string
+  'settings.gamerCompanion.widget.miniGames.level.normal': string
+  'settings.gamerCompanion.widget.miniGames.level.hard': string
   'settings.gamerCompanion.widget.miniGames.emptyState': string
+  'settings.gamerCompanion.widget.miniGames.game.checkers': string
+  'settings.gamerCompanion.widget.miniGames.rivalry': string
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': string
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': string
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': string
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': string
   'settings.gamerCompanion.widget.miniGames.game.pong': string
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': string
@@ -3502,6 +3544,9 @@ export type TranslationDict = {
   'shell.toolLabel.skill': string
   'shell.toolLabel.speak': string
   'shell.toolLabel.delegate': string
+  'shell.toolLabel.delegate_code': string
+  'shell.toolLabel.list_code_agents': string
+  'shell.toolLabel.stop_code_agent': string
   'shell.toolLabel.needs': string
   'shell.toolLabel.habits': string
   'shell.toolLabel.app_update': string
@@ -3612,8 +3657,10 @@ export type TranslationDict = {
   'chat.crisis.region.ru': string
   'chat.crisis.elsewhere': string
   'chat.crisis.dismiss': string
+  'chat.error.modelTooSlow': string
   'chat.error.network': string
   'chat.error.invalidKey': string
+  'chat.error.agentLogin': string
   'chat.error.ollamaMissing': string
   'chat.error.generic': string
   'chat.error.noCredits': string
@@ -3630,6 +3677,9 @@ export type TranslationDict = {
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string
+  'speech.codeInChat': string
+  'speech.link': string
+  'speech.voiceTest': string
   'chat.stopped': string
   'shell.chat.toolStillRunning': string
   'settings.about.aiLive': string

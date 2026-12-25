@@ -65,7 +65,7 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
   ...EMPTY,
   setSessions: (listed) =>
     set((state) => {
-      // The backend list never has delegated tasks; replacing blindly dropped the one still running.
+      // The backend does not list a delegated task that failed to open; replacing blindly dropped it.
       const delegated = state.sessions.filter(
         (session) => isDelegatedSession(session) && !listed.some((item) => item.id === session.id),
       )
@@ -131,6 +131,7 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
           agentId: payload.agentId,
           agentName: payload.agentName ?? payload.agentId,
           cwd: '',
+          background: payload.sessionId.startsWith('delegate-'),
           status: payload.kind === 'status' ? (payload.status ?? 'ready') : (previous?.status ?? 'ready'),
           updatedAt: payload.timestamp,
         }

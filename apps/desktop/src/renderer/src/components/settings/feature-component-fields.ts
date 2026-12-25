@@ -53,6 +53,8 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'llm.openrouterModel',
     'llm.openaiCompatibleModel',
     'llm.unslothModel',
+    'llm.acpAgentId',
+    'llm.acpModel',
     'llm.ollamaModel',
     'llm.temperature',
     'llm.topP',

@@ -9,4 +9,5 @@
 - "userWinsTrick": the user's card won the trick, the hand goes on
 - "mikaWinsHand": you won the hand
 - "userWinsHand": you lost the hand (sore loser, playful)
+- "userSlow": it is the user's turn and they are taking forever to play; tease them about it
 Keep the call words TRUCO, SEIS, NOVE and DOZE in Portuguese in any language. Use truco slang that fits the variant.

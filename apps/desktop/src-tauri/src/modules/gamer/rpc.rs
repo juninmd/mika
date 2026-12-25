@@ -200,6 +200,7 @@ fn mini_game_display_name(game: &str) -> Option<&'static str> {
         "tictactoe" => Some("Jogo da Velha"),
         "pong" => Some("Pong"),
         "truco" => Some("Truco"),
+        "checkers" => Some("Damas"),
         _ => None,
     }
 }
@@ -223,7 +224,7 @@ fn match_facts(args: &Value) -> String {
     facts
 }
 
-struct MiniGameResult;
+struct MiniGameResult(Arc<SessionMemory>);
 
 #[async_trait]
 impl RpcHandler for MiniGameResult {
@@ -235,6 +236,7 @@ impl RpcHandler for MiniGameResult {
         let game = args.get("game").and_then(Value::as_str).unwrap_or_default();
         let result = args.get("result").and_then(Value::as_str).unwrap_or_default();
         let label = mini_game_display_name(game);
+        let rivalry = super::minigame_history::record(self.0.db(), &args);
         let moment_type = match result {
             "win" => Some("victory"),
             "lose" => Some("defeat"),
@@ -247,7 +249,7 @@ impl RpcHandler for MiniGameResult {
         } else {
             format!("Mika venceu uma rodada de {label} contra você.")
         };
-        let description = format!("{description}{}", match_facts(&args));
+        let description = format!("{description}{}{rivalry}", match_facts(&args));
         let already_spoken = args.get("spoken").and_then(Value::as_bool).unwrap_or(false);
         let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
         crate::events::bus().publish(
@@ -269,14 +271,15 @@ pub(super) fn register(memory: Arc<SessionMemory>, config: Arc<ConfigStore>) {
     registry.register(PLUGIN_ID, "session-current", Arc::new(SessionCurrent { memory: Arc::clone(&memory) }));
     registry.register(PLUGIN_ID, "session-stats", Arc::new(SessionStats { memory: Arc::clone(&memory) }));
     super::album_rpc::register(Arc::clone(&memory), Arc::clone(&config));
-    super::discoveries::register(memory);
+    super::discoveries::register(Arc::clone(&memory));
+    super::minigame_history::register(Arc::clone(&memory));
     registry.register(PLUGIN_ID, "steam:root", Arc::new(SteamRoot { config: Arc::clone(&config) }));
     registry.register(PLUGIN_ID, "steam:top-games", Arc::new(SteamTopGamesHandler { config: Arc::clone(&config) }));
     registry.register(PLUGIN_ID, "steam:game-art", Arc::new(SteamGameArtHandler { config: Arc::clone(&config) }));
-    super::minigame_rpc::register(config);
+    super::minigame_rpc::register(config, Arc::clone(&memory));
     registry.register(PLUGIN_ID, "mini-game:payload", Arc::new(MiniGamePayload));
     registry.register(PLUGIN_ID, "mini-game:requested", Arc::new(MiniGameRequested));
-    registry.register(PLUGIN_ID, "mini-game:result", Arc::new(MiniGameResult));
+    registry.register(PLUGIN_ID, "mini-game:result", Arc::new(MiniGameResult(memory)));
 }
 
 /// Serializa os testes que chamam [`register`] — ele SOBRESCREVE as mesmas 7 chaves globais de

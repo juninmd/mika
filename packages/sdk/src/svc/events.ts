@@ -32,6 +32,8 @@ export const Events = {
   ERROR: 'chat:error',
 
   EXPRESSION: 'avatar:expression',
+  HELD_CARDS: 'avatar:held-cards',
+  TABLE_TOOL: 'avatar:table-tool',
 
   SPEECH_STARTED: 'voice:speech-started',
   SPEECH_FINISHED: 'voice:speech-finished',

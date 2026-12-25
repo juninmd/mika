@@ -1,6 +1,8 @@
 import type { LLMModelCatalogItem } from '@mika/sdk/contracts'
 import { AuroraField, BentoGrid, GlassCard, GlassSelect } from '@mika/sdk-ui/settings'
-import { Cloud, Server } from 'lucide-react'
+import { Bot, Cloud, Server } from 'lucide-react'
+import { AcpProviderDetails } from '../../../../features/acp-provider/renderer/acp-provider-details'
+import { configStr } from '../settings/settings-utils'
 import { OllamaSetupGuide } from './OllamaSetupGuide'
 import { ErrorBanner, OptionCard, PrimaryButton, SecondaryButton, StepHeader } from './WizardPrimitives'
 import type { WizardCopy } from './wizard-copy'
@@ -25,10 +27,17 @@ type LlmStepProps = {
   provider: ProviderId
   saving: boolean
   selectedProvider: LlmProvider
+  config: Record<string, unknown>
+  onSaveConfig: (path: string, value: unknown) => Promise<void>
 }
 
 /** Runs on this PC (or the user's own host); the rest are hosted APIs. */
 const LOCAL_LLM = new Set<string>(['ollama', 'unsloth', 'openaiCompatible'])
+
+function providerIcon(id: ProviderId) {
+  if (id === 'acp') return <Bot size={16} />
+  return LOCAL_LLM.has(id) ? <Server size={16} /> : <Cloud size={16} />
+}
 
 export function LlmStep({
   apiKey,
@@ -48,6 +57,8 @@ export function LlmStep({
   provider,
   saving,
   selectedProvider,
+  config,
+  onSaveConfig,
 }: LlmStepProps) {
   return (
     <>
@@ -62,7 +73,7 @@ export function LlmStep({
               title={item.name}
               description={copy.providers[item.id]}
               disabled={saving}
-              icon={LOCAL_LLM.has(item.id) ? <Server size={16} /> : <Cloud size={16} />}
+              icon={providerIcon(item.id)}
               onClick={() => onProviderChange(item.id)}
             />
           ))}
@@ -71,14 +82,22 @@ export function LlmStep({
 
       <div className="mt-3.5 space-y-3">
         <GlassCard span="full">
-          <GlassSelect
-            label={copy.modelLabel}
-            description={modelsLoading ? copy.modelLoading : copy.modelHint}
-            value={model}
-            onChange={onModelChange}
-            variant="dropdown"
-            options={modelCatalog.map((option) => ({ label: option.name, value: option.id }))}
-          />
+          {provider === 'acp' ? (
+            <AcpProviderDetails
+              agentId={configStr(config, 'llm.acpAgentId')}
+              model={configStr(config, 'llm.acpModel')}
+              onSave={onSaveConfig}
+            />
+          ) : (
+            <GlassSelect
+              label={copy.modelLabel}
+              description={modelsLoading ? copy.modelLoading : copy.modelHint}
+              value={model}
+              onChange={onModelChange}
+              variant="dropdown"
+              options={modelCatalog.map((option) => ({ label: option.name, value: option.id }))}
+            />
+          )}
 
           {selectedProvider.credentialConfigKey && (
             <div className="mt-3">

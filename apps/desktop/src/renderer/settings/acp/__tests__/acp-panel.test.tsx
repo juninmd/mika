@@ -403,6 +403,38 @@ describe('Coding Agents (ACP) screen', () => {
     expect(runtime.createAcpSession).not.toHaveBeenCalled()
   })
 
+  it('stops and then resumes a task delegated by Mika', async () => {
+    const task = { ...session, id: 'delegate-1', status: 'running', background: true }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [task] })
+    runtime.cancelAcpSession.mockResolvedValue(undefined)
+    runtime.resumeAcpSession.mockResolvedValue({ ...task, status: 'ready', background: false })
+    render(<AcpPanel />)
+    fireEvent.click(
+      within(await screen.findByTestId('acp-session-delegate-1')).getAllByRole('button')[0] as HTMLElement,
+    )
+    await waitFor(() => expect(runtime.getAcpSessionHistory).toHaveBeenCalledWith('delegate-1'))
+    expect(await screen.findByText(/Mika delegated this task/)).toBeTruthy()
+    fireEvent.click(await screen.findByTestId('acp-cancel-session'))
+    await waitFor(() => expect(runtime.cancelAcpSession).toHaveBeenCalledWith('delegate-1'))
+
+    act(() => {
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'status', status: 'disconnected', sessionId: 'delegate-1', timestamp: 2 })
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Resume' }))
+    await waitFor(() => expect(runtime.resumeAcpSession).toHaveBeenCalledWith({ sessionId: 'delegate-1' }))
+    expect(await screen.findByLabelText('Prompt')).toBeTruthy()
+
+    // Resumed, it is an ordinary session: a request made while the agent works waits in the queue.
+    act(() => {
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'status', status: 'running', sessionId: 'delegate-1', timestamp: 3 })
+    })
+    expect(await screen.findByText(/A new request joins the queue/)).toBeTruthy()
+  })
+
   it('completes a command the agent announced, then sends it with its arguments', async () => {
     const announce = (...availableCommands: object[]) => ({
       kind: 'available_commands_update',
@@ -442,14 +474,15 @@ describe('Coding Agents (ACP) screen', () => {
     await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
   })
 
-  it('offers no prompt, resume or close for a task delegated by Mika', async () => {
+  it('offers no resume for a delegated task the agent never opened', async () => {
     render(<AcpPanel />)
     await screen.findByLabelText('Working folder (cwd)')
     act(() => {
       useAcpStore.getState().applySessionUpdate({
         kind: 'status',
-        status: 'completed',
+        status: 'error',
         sessionId: 'delegate-1',
+        acpSessionId: '',
         agentId: 'claude',
         agentName: 'Claude Code',
         timestamp: 1,

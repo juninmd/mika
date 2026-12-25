@@ -107,6 +107,7 @@ impl TtsState {
                     defaults.preprocessor.ignore_angle_brackets,
                 ),
                 remove_emoji: get_bool(store, "voice.ttsRemoveEmoji", defaults.preprocessor.remove_emoji),
+                locale: crate::config::locale::locale_for_os_tag(&crate::config::locale::app_locale(store)),
             },
         }
     }

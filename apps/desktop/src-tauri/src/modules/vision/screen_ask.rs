@@ -83,7 +83,7 @@ pub(crate) fn parse_request(payload: &Value) -> Result<(String, Option<Rect>, Ve
     Ok((question.to_string(), crop, redactions))
 }
 
-/// Captura o monitor principal (mesmos portões de privacidade da visão) e guarda o quadro.
+/// Captura o monitor em uso (mesmos portões de privacidade da visão) e guarda o quadro.
 fn grab(store: &ConfigStore) -> Result<DynamicImage, String> {
     #[cfg(feature = "e2e")]
     if let Some(frame) = e2e_screen() {

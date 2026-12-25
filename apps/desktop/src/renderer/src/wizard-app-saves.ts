@@ -35,6 +35,7 @@ const MODEL_KEY_FOR_PROVIDER: Partial<Record<ProviderId, ConfigKey>> = {
   ollama: ConfigKey.LlmOllamaModel,
   openaiCompatible: ConfigKey.LlmOpenaiCompatibleModel,
   unsloth: ConfigKey.LlmUnslothModel,
+  acp: ConfigKey.LlmAcpModel,
 }
 
 function isLlmConfiguredInSavedConfig(config: Record<string, unknown>): boolean {
@@ -43,6 +44,7 @@ function isLlmConfiguredInSavedConfig(config: Record<string, unknown>): boolean 
   const configuredProvider =
     typeof savedProvider === 'string' ? LLM_PROVIDERS.find((item) => item.id === savedProvider) : undefined
   if (!configuredProvider) return false
+  if (configuredProvider.id === 'acp') return Boolean(llm?.acpAgentId)
 
   const credentialKey = configuredProvider.credentialConfigKey
   if (!credentialKey || configuredProvider.id === 'ollama') return true

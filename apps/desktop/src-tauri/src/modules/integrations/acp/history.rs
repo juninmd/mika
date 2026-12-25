@@ -60,7 +60,7 @@ fn is_session_state(kind: &str) -> bool {
 
 /// Só entram os status que mudam a conversa exibida.
 fn is_silent_status(event: &Value) -> bool {
-    kind_of(event) == "status" && matches!(event["status"].as_str(), Some("ready" | "config" | "cancelling"))
+    kind_of(event) == "status" && matches!(event["status"].as_str(), Some("ready" | "config" | "cancelling" | "disconnected"))
 }
 
 fn has_diff(event: &Value) -> bool {
