@@ -4377,7 +4377,8 @@ export const jaJP: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'テスト中…',
   'settings.integrations.agents.probe.yes': 'はい',
   'settings.integrations.agents.timeout': 'タイムアウト（秒）',
-  'settings.integrations.agents.timeoutHint': 'タスクまたはプロンプトの最大時間。既定は180秒です。',
+  'settings.integrations.agents.timeoutHint':
+    'タスクまたはリクエストの最大時間。空欄の場合、Mikaが委任するタスクは180秒、エージェントタブでのリクエストは24時間です。',
   'settings.integrations.agents.detect.again': '再検出',
   'settings.integrations.agents.detect.found': 'このPCで見つかったエージェント: {{names}}',
   'settings.integrations.agents.detect.none':

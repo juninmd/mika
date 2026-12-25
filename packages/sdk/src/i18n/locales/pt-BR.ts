@@ -4456,7 +4456,8 @@ export const ptBR: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Testando…',
   'settings.integrations.agents.probe.yes': 'Sim',
   'settings.integrations.agents.timeout': 'Tempo limite (segundos)',
-  'settings.integrations.agents.timeoutHint': 'Tempo máximo para uma tarefa ou prompt; padrão de 180 segundos.',
+  'settings.integrations.agents.timeoutHint':
+    'Tempo máximo de uma tarefa ou pedido. Vazio: 180 segundos nas tarefas que a Mika delega e 24 horas nos pedidos feitos em Agentes de código.',
   'settings.integrations.agents.detect.again': 'Detectar de novo',
   'settings.integrations.agents.detect.found': 'Encontrados neste PC: {{names}}',
   'settings.integrations.agents.detect.none':

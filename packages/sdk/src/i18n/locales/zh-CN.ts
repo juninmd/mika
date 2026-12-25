@@ -4191,7 +4191,8 @@ export const zhCN: TranslationDict = {
   'settings.integrations.agents.probe.testing': '测试中…',
   'settings.integrations.agents.probe.yes': '是',
   'settings.integrations.agents.timeout': '超时（秒）',
-  'settings.integrations.agents.timeoutHint': '任务或提示的最长时间；默认 180 秒。',
+  'settings.integrations.agents.timeoutHint':
+    '任务或请求的最长时间。留空时，Mika 委派的任务为 180 秒，在代理标签页发出的请求为 24 小时。',
   'settings.integrations.agents.detect.again': '重新检测',
   'settings.integrations.agents.detect.found': '在这台电脑上找到：{{names}}',
   'settings.integrations.agents.detect.none':
