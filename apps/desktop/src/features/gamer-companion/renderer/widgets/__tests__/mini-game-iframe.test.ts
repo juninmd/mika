@@ -17,6 +17,12 @@ describe('readIframeMessage', () => {
     expect(readIframeMessage({ game: 'pong', moved: 'yes' })).toBeNull()
   })
 
+  it('passes the sign of a round before it has a result, and only at rock-paper-scissors', () => {
+    expect(readIframeMessage({ game: 'jokenpo', sign: 'scissors' })?.sign).toBe('scissors')
+    expect(readIframeMessage({ game: 'jokenpo', sign: 'lizard' })).toBeNull()
+    expect(readIframeMessage({ game: 'pong', sign: 'rock' })).toBeNull()
+  })
+
   it('refuses unknown games, beats of another game and forged scores', () => {
     expect(readIframeMessage({ game: 'truco', result: 'win' })).toBeNull()
     expect(readIframeMessage({ game: 'pong', beat: 'mikaBlocks' })).toBeNull()

@@ -248,6 +248,15 @@ describe('readWizardRestore', () => {
     expect(readWizardRestore({ ...unsloth, apiKeys: { openaiCompatibleApiKey: 'outra' } }).llmConfigured).toBe(false)
   })
 
+  // Sem agente escolhido não há quem responda: seguir como configurado deixaria a Mika muda.
+  it('só considera o agente ACP configurado quando há um agente escolhido', () => {
+    const acp = { setup: { wizardCurrentStep: 'privacy' }, llm: { provider: 'acp' } }
+    expect(readWizardRestore(acp).llmConfigured).toBe(false)
+    const chosen = { ...acp, llm: { provider: 'acp', acpAgentId: 'opencode', acpModel: 'opencode/kimi-k3' } }
+    expect(readWizardRestore(chosen).llmConfigured).toBe(true)
+    expect(readWizardRestore(chosen).llm).toEqual({ provider: 'acp', model: 'opencode/kimi-k3' })
+  })
+
   it('mantém mic/tela desligados quando a config não tem os campos (instalação nova)', () => {
     const restored = readWizardRestore({})
 

@@ -1,6 +1,7 @@
 import { ConfigKey } from '@mika/sdk/contracts'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useModelCatalog } from './components/settings/model-catalog'
+import { configStr } from './components/settings/settings-utils'
 import type { PrivacyChoices } from './components/wizard/PrivacyStep'
 import { reactionFor, useMikaReaction } from './components/wizard/use-mika-reaction'
 import { getWizardCopy } from './components/wizard/wizard-copy'
@@ -84,7 +85,8 @@ export function useWizardState() {
     models: modelCatalog,
     loading: modelsLoading,
     reload: reloadModels,
-  } = useModelCatalog(provider, 'chat', fallbackModels, catalogKey || undefined)
+    // O agente ACP tem o próprio seletor de modelo, que só lista depois de o agente ser escolhido.
+  } = useModelCatalog(provider === 'acp' ? undefined : provider, 'chat', fallbackModels, catalogKey || undefined)
   const activeStepIndex = useMemo(() => {
     const index = WIZARD_STEPS.indexOf(step)
     return index === -1 ? 0 : index
@@ -226,11 +228,21 @@ export function useWizardState() {
       setError(copy.llm.credentialRequiredError)
       return
     }
+    if (provider === 'acp' && !configStr(config, 'llm.acpAgentId')) {
+      setError(t('settings.acpProvider.chooseAgent'))
+      return
+    }
 
     setSaving(true)
 
     await runWizardSave(
-      () => saveLlmSelection(provider, model, apiKey, selectedProvider.credentialConfigKey),
+      () =>
+        saveLlmSelection(
+          provider,
+          provider === 'acp' ? configStr(config, 'llm.acpModel') : model,
+          apiKey,
+          selectedProvider.credentialConfigKey,
+        ),
       copy.llm.saveError,
       () => {
         const brain =
@@ -250,6 +262,8 @@ export function useWizardState() {
     copy.llm.saveError,
     copy.llm.credentialRequiredError,
     advance,
+    config,
+    t,
   ])
 
   const handleSkipLlm = useCallback(() => {
