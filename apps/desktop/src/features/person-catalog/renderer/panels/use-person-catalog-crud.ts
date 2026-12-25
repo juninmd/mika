@@ -1,4 +1,4 @@
-import { toDisplayError, usePluginContext } from '@mika/sdk-ui'
+import { matchesSearch, toDisplayError, usePluginContext } from '@mika/sdk-ui'
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { getElectronApi } from '../../../../renderer/src/lib/shell-api'
@@ -90,10 +90,9 @@ export function usePersonCatalogCrud() {
 
   const deferredSearch = useDeferredValue(search)
   const filtered = useMemo(() => {
-    const q = deferredSearch.toLowerCase()
     return persons.filter((p) => {
       const matchType = filter === 'all' || p.type === filter
-      return matchType && (!q || p.primaryName.toLowerCase().includes(q) || (p.origin ?? '').toLowerCase().includes(q))
+      return matchType && matchesSearch(deferredSearch, p.primaryName, p.origin)
     })
   }, [persons, filter, deferredSearch])
 

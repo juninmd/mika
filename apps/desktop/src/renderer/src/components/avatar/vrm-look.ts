@@ -214,7 +214,7 @@ export const HARU_OUTFITS: readonly VrmLook[] = [
     file: 'mika-mel.vrm',
     tints: [tint(DARK_CLOTH, '#2b2735', '#121019'), tint(CREAM, '#fbfaff', '#c4c3d6')],
     show: /^Outfit_Maid_/,
-    hide: /^Haru_(Cardigan|Skirt|Sash)/,
+    hide: /^Haru_(Cardigan|Skirt|Sash|Placket)/,
   },
 ]
 

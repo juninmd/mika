@@ -1,4 +1,4 @@
-# Mika Mel (ex-Haru) — VRM 6
+# Mika Mel (ex-Haru) — VRM 7
 
 Variante 3D adulta, de cabelo mel em rabo baixo ondulado e olhos âmbar. Até 24/12/2026 chamava-se Haru
 (`haru.vrm`) e vestia um uniforme de blazer e saia lápis. As peças e os módulos do gerador mantêm o
@@ -9,13 +9,14 @@ fofa, nunca infantil. `adult-proportions.test.ts` compara cabeça e ombros de ca
 Rabo duplo, saia curta de boneca, meia caída e cabeça grande já leram como criança e saíram por isso.
 
 Roupa: cardigã de tricô longo, usado aberto (`haru-cardigan.mjs`), blusa marfim com laço fino
-(`haru-dress.mjs`), saia midi vinho (`haru-skirt.mjs`), meia-calça (`haru-legwear.mjs`) e sapato de
+(`haru-dress.mjs`), babadinhos e botões, saia midi vinho (`haru-skirt.mjs`) com flores bordadas, babado,
+renda e laços (`haru-skirt-trim.mjs`), meia-calça (`haru-legwear.mjs`) e sapato de
 salto (`haru-shoes.mjs`). O traje **Maid** usa o mesmo corpo, a mesma meia-calça e a mesma blusa,
 tingida, com mangas e saia próprias.
 
 Corpo (`haru-proportions.mjs`, `haru-anatomy.mjs`, `haru-garments.mjs`): cerca de 6,6 cabeças de altura
 (a Aurora tem 6,1), ombros suaves, coluna em S e coxas que convergem para o joelho. O esqueleto
-acompanha cada mudança. Sob a saia não há malha: a meia-calça começa no joelho.
+acompanha cada mudança. Sob a saia, um forro escuro fecha a vista e a meia-calça vai até a coxa.
 
 Direção de arte (revisão de 15/09/2026, substitui a "HD" de 14/09, que usava PBR e ACES e deixava a
 figura com aspecto de boneco de plástico):
@@ -30,10 +31,13 @@ figura com aspecto de boneco de plástico):
   rosto e boca em um nível, com as 57 expressões interpoladas e regravadas como morphs esparsos.
 - O gerador compacta o binário no fim (`haru-compact.mjs`): só vai ao arquivo o que o glTF referencia.
 
-Física (`haru-springs.mjs`): 12 cadeias na saia, 1 no rabo, 2 nas mechas laterais, 3 na franja e 2 no
-laço, com colisores de cabeça, tronco, ombros, coxas e joelhos. Cada cadeia fica mais
-solta em direção à ponta. A saia pende só do quadril e é empurrada pelas coxas; presa aos ossos da
-perna, ela girava junto como uma casca. É movimento secundário por ossos, não simulação de tecido.
+Física (`haru-springs.mjs`): 20 cadeias na saia, 1 no rabo, 2 nas mechas laterais, 3 na franja e 2 no
+laço, com colisores de cabeça, tronco, ombros, costas, coxas, colo, joelhos e canelas. Cada cadeia fica mais
+solta em direção à ponta. Cada cadeia da saia pende de um osso na
+cintura que gira com as coxas à sua frente (`VRMC_node_constraint`): ao sentar, o tecido sobe com o colo e
+cai solto dos joelhos. Presa direto aos ossos da perna, ela girava junto como uma casca. O rabo tem
+colisores próprios do tamanho do cardigã. `mel-clothes-physics.test.ts` roda poses reais e reprova perna
+fora da saia ou cabelo dentro da roupa. É movimento secundário por ossos, não simulação de tecido.
 
 Regenerar: `node scripts/generators/generate-mika-mel-vrm.mjs`, na raiz do repositório.
 O gerador preserva a base `mika.vrm` e os créditos/licença embutidos e escreve `mika-mel.vrm`.

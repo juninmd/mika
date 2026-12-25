@@ -1,5 +1,5 @@
 import type { FeatureSettingsDeclaration } from '@mika/sdk/contracts'
-import { toDisplayError } from '@mika/sdk-ui'
+import { matchesSearch, toDisplayError } from '@mika/sdk-ui'
 import { Boxes, SearchX } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
@@ -50,10 +50,7 @@ export function SettingsModulesDeck({
 
   const filteredModules = useMemo(() => {
     if (!search) return modules
-    const term = search.toLowerCase()
-    return modules.filter(
-      (m) => m.tabLabel.toLowerCase().includes(term) || m.tabDescription?.toLowerCase().includes(term),
-    )
+    return modules.filter((m) => matchesSearch(search, m.tabLabel, m.tabDescription))
   }, [modules, search])
 
   const toggle = useCallback(

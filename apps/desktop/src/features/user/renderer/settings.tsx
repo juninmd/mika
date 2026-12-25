@@ -96,7 +96,7 @@ export function UserProfilePanel(rawProps: UserProfilePanelProps) {
             {field('user.hobbies', t('settings.user.panel.hobbiesLabel'), {
               type: 'textarea',
               rows: 2,
-              placeholder: 'games, anime, código...',
+              placeholder: t('settings.user.panel.hobbiesPlaceholder'),
             })}
             {field('user.favoriteGames', t('settings.user.field.favoriteGames.label'), {
               type: 'textarea',

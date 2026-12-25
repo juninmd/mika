@@ -145,7 +145,7 @@ export function RoutineForm({ preset, editing, disabled, onSaved, onCancelEdit }
 async function save(draft: RoutineDraft, editing: Routine | null, fallback: string): Promise<void> {
   const text = { name: draft.name.trim(), prompt: draft.prompt.trim() }
   if (!editing) return void (await routineApi.create({ ...text, ...triggerArgs(draft) }, fallback))
-  const trigger = triggerChanged(draft, editing) ? triggerArgs(draft) : {}
+  const trigger = triggerChanged(draft, editing) ? triggerArgs(draft, editing) : {}
   await routineApi.update(editing.id, { ...text, ...trigger }, fallback)
 }
 

@@ -7,12 +7,14 @@ import type { LearnedFact } from './memory-types'
 /** Weekly review: what Mika learned in the last 7 days, to fix, delete or accept in one go. */
 export function MemoryReviewCard({
   facts,
+  replaced,
   onDelete,
   onUpdate,
   onAccept,
   writeBlocked,
 }: {
   facts: LearnedFact[]
+  replaced: Map<string, LearnedFact[]>
   onDelete: (id: string) => void
   onUpdate: (id: string, text: string) => Promise<boolean>
   onAccept: () => void
@@ -28,7 +30,14 @@ export function MemoryReviewCard({
       <p className="text-caption text-text-muted">{t('settings.memory.review.description')}</p>
       <div className="mt-3 space-y-1.5" data-testid="memory-review">
         {facts.map((fact) => (
-          <FactRow key={fact.id} fact={fact} onDelete={onDelete} onUpdate={onUpdate} writeBlocked={writeBlocked} />
+          <FactRow
+            key={fact.id}
+            fact={fact}
+            replaced={replaced.get(fact.id)}
+            onDelete={onDelete}
+            onUpdate={onUpdate}
+            writeBlocked={writeBlocked}
+          />
         ))}
       </div>
       <div className="mt-3 flex justify-end">

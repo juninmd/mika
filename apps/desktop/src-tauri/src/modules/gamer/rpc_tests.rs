@@ -238,11 +238,16 @@ fn session_stats_are_raw_numbers_for_today_week_and_streak() {
     };
     let now = 10 * DAY + 20 * 3_600_000;
     let history = vec![session("Hades", 10 * DAY, 60), session("Dota 2", 9 * DAY, 30), session("Hades", 2 * DAY, 90)];
-    let stats = session_stats_json(&history, now, &chrono::Utc);
+    let stats = session_stats_json(&history, None, now, &chrono::Utc);
     assert_eq!(stats["todayMs"], json!(3_600_000));
     assert_eq!(stats["weekMs"], json!(5_400_000));
     assert_eq!(stats["currentStreakDays"], json!(2));
     assert_eq!(stats["topGames"][0], json!({ "game": "Hades", "ms": 3_600_000 }));
+
+    // O card diz "jogando há 3h"; o número ao lado tem de contar essas 3h.
+    let live = GameSession { id: "live".into(), end_time_ms: None, ..session("Celeste", now - 3 * 3_600_000, 0) };
+    let stats = session_stats_json(&history, Some(&live), now, &chrono::Utc);
+    assert_eq!(stats["todayMs"], json!(4 * 3_600_000));
 }
 
 #[tokio::test]

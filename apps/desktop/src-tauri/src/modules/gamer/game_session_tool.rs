@@ -25,7 +25,7 @@ use serde_json::{json, Value};
 
 use super::iso_time::{format_iso8601, now_ms};
 use super::session_memory::SessionMemory;
-use super::session_stats::{day_key, format_duration_ms, playtime_by_game, streak};
+use super::session_stats::{format_duration_ms, playtime_by_game, streak, with_current};
 use super::session_types::{GameEvent, GameSession};
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn::{self, NullObserver, TurnAbortHandle};
@@ -130,7 +130,8 @@ fn playtime_response(memory: &SessionMemory) -> Value {
         Ok(h) => h,
         Err(error) => return json!({ "success": false, "error": error, "errorCode": "internal" }),
     };
-    let today_key = day_key(now_ms(), &chrono::Local);
+    let now = now_ms();
+    let sessions = with_current(&history, memory.current_session().as_ref(), now);
     let to_breakdown = |totals: &[(String, u64)]| -> Value {
         json!(
             totals
@@ -141,8 +142,8 @@ fn playtime_response(memory: &SessionMemory) -> Value {
     };
     let sum_ms = |totals: &[(String, u64)]| totals.iter().map(|(_, ms)| *ms).sum::<u64>();
 
-    let today_totals = playtime_by_game(&history, today_key, 0, &chrono::Local);
-    let week_totals = playtime_by_game(&history, today_key, 6, &chrono::Local);
+    let today_totals = playtime_by_game(&sessions, now, 0, &chrono::Local);
+    let week_totals = playtime_by_game(&sessions, now, 6, &chrono::Local);
     json!({
         "success": true,
         "data": {

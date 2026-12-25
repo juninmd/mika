@@ -263,6 +263,8 @@ pub fn run() {
 
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
+                    let game_session = tauri::async_runtime::spawn_blocking(modules::gamer::end_session_on_exit);
+                    shutdown::within("encerrar sessão de jogo", shutdown::STEP_TIMEOUT, async { game_session.await }).await;
                     // "O que ficou estabelecido nessa conversa" (session_accumulator.rs) vive só no
                     // processo — sem flush aqui, morre com ele. Este é o único "fim de sessão" que o
                     // Rust tem hoje (ver o cabeçalho daquele arquivo para o porquê de não haver um
