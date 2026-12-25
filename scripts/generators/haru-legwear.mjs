@@ -1,6 +1,6 @@
 /** Tights as their own skin-weighted shell over the legs, so every look can tint them. */
 const OFFSET = 0.0016
-/** Height over which the open top draws in, so a bent knee stays under the skirt. */
+/** Height over which the open top draws in, so it never touches the skirt. */
 const TAPER = 0.07
 const TAPER_DEPTH = 0.02
 

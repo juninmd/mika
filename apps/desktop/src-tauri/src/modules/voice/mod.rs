@@ -118,13 +118,14 @@ use crate::native::NativeModule;
 use crate::protocol::InvokeContext;
 use crate::shell_actions::is_owner_surface;
 
-const CHANNELS: [&str; 6] = [
+const CHANNELS: [&str; 7] = [
     "voice:mic-state",
     "voice:mic-state-request",
     "mika:voice-transcribe",
     "voice:vad-audio",
     "voice:smart-turn",
     "mika:voice-silence-command",
+    "mika:voice-stop-speaking",
 ];
 
 /// Espelha `DESKTOP_RENDERER_EVENT_CHANNELS.HudMicState` — o HUD do microfone em toda janela viva.
@@ -231,6 +232,17 @@ fn handle_mic_state_request(app: &AppHandle, ctx: &InvokeContext, breaker: &Mute
     Ok(json!({ "ok": true }))
 }
 
+/// `mika:voice-stop-speaking`: o usuário mandou parar (botão, ou mensagem nova por cima da fala). O
+/// renderer já esvaziou a própria fila de áudio; sem isto as frases ainda na fila de SÍNTESE
+/// (`auto_speak`) continuavam saindo e ela voltava a falar segundos depois do "parar". Não aborta o
+/// turno do LLM: quem quer isso também chama `mika:chat-cancel`.
+///
+/// `reason` diz ao renderer que o corte partiu dele (ver `useMikaEvents.ts`).
+fn handle_stop_speaking(bus: &crate::events::EventBus) -> Result<Value, String> {
+    bus.publish(crate::events::EventKey::ForceStopTts, json!({ "reason": "user" }));
+    Ok(json!({ "success": true }))
+}
+
 struct VoiceModule {
     mic: Mutex<MicStateBreaker>,
 }
@@ -267,6 +279,7 @@ impl NativeModule for VoiceModule {
             "voice:vad-audio" => vad_audio::handle(app, ctx, &payload).await,
             "voice:smart-turn" => smart_turn::handle(app, &payload).await,
             "mika:voice-silence-command" => silence_command::handle(&payload),
+            "mika:voice-stop-speaking" => handle_stop_speaking(crate::events::bus()),
             other => Err(format!("canal '{other}' declarado por 'voice' mas não tratado")),
         }
     }
@@ -309,6 +322,7 @@ mod tests {
                 "voice:vad-audio",
                 "voice:smart-turn",
                 "mika:voice-silence-command",
+                "mika:voice-stop-speaking",
             ]
         );
     }
@@ -331,6 +345,14 @@ mod tests {
             channels_contract.contains(&format!("'{HUD_MIC_STATE_EVENT}'")),
             "'{HUD_MIC_STATE_EVENT}' não existe em desktop-ipc-channels.ts — o HUD nunca receberia o evento"
         );
+    }
+
+    #[tokio::test]
+    async fn the_stop_button_silences_the_speech_in_progress() {
+        let bus: &'static crate::events::EventBus = Box::leak(Box::new(crate::events::EventBus::new()));
+        let mut sub = bus.subscribe();
+        handle_stop_speaking(bus).unwrap();
+        assert_eq!(sub.recv().await.unwrap().key, crate::events::EventKey::ForceStopTts);
     }
 
     #[test]

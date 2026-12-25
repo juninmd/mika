@@ -19,6 +19,7 @@
 //! defeito que este repo já documentou como "resposta que significa não fiz". O `?` sobe o erro
 //! até o IPC; o renderer vê a falha em vez de um sucesso fabricado.
 
+use std::collections::HashSet;
 use std::sync::{Mutex, MutexGuard};
 
 use rig_core::completion::Message as RigMessage;
@@ -38,6 +39,9 @@ struct Inner {
     // onde `system` (turno que falhou) deslocaria o recorte.
     rolling_summary: Option<String>,
     summarized_through: usize,
+    // Ids das mensagens ditas no modo passageiro: vivem só na memória. O resumo rolante VAI para o
+    // disco, então nunca as lê, e o índice gravado as desconta (o banco não tem essas linhas).
+    ephemeral: HashSet<String>,
     // Geração da conversa: sobe a cada `clear`. O resumo é calculado em segundo plano; quem o pediu
     // devolve a geração que viu e uma escrita de geração velha é descartada (descrevia mensagens
     // que o usuário já apagou).
@@ -53,7 +57,7 @@ pub struct HistoryStore {
 impl HistoryStore {
     pub fn new() -> Self {
         Self {
-            inner: Mutex::new(Inner { messages: Vec::new(), db: None, session_id: None, rolling_summary: None, summarized_through: 0, epoch: 0 }),
+            inner: Mutex::new(Inner { messages: Vec::new(), db: None, session_id: None, rolling_summary: None, summarized_through: 0, ephemeral: HashSet::new(), epoch: 0 }),
         }
     }
 
@@ -119,7 +123,13 @@ impl HistoryStore {
 
     pub fn push(&self, message: ChatMessage) -> Result<(), String> {
         let mut inner = self.lock()?;
-        push_locked(&mut inner, message)
+        push_locked(&mut inner, message, crate::modules::privacy::passenger::passenger_mode())
+    }
+
+    /// Uma mensagem dita no modo passageiro, sem o interruptor de processo que um teste não pode ligar.
+    #[cfg(test)]
+    fn push_as_passenger(&self, message: ChatMessage) {
+        push_locked(&mut self.lock().unwrap(), message, true).unwrap();
     }
 
     /// Geração atual: o chamador a captura ANTES do turno e a devolve a [`Self::push_turn_if_epoch`].
@@ -135,8 +145,9 @@ impl HistoryStore {
         if inner.epoch != epoch {
             return Ok(false);
         }
+        let passenger = crate::modules::privacy::passenger::passenger_mode();
         for message in messages {
-            push_locked(&mut inner, message)?;
+            push_locked(&mut inner, message, passenger)?;
         }
         Ok(true)
     }
@@ -166,6 +177,7 @@ impl HistoryStore {
             inner.db.as_ref().expect("checado acima").clear_session(&session_id)?;
         }
         inner.messages.clear();
+        inner.ephemeral.clear();
         inner.rolling_summary = None;
         inner.summarized_through = 0;
         inner.epoch += 1;
@@ -225,8 +237,10 @@ impl HistoryStore {
     /// `to_turn_history` já corta fora da janela recente crua — por isso os índices contam só as
     /// mensagens user/assistant, o mesmo vetor filtrado de `to_turn_history`. O terceiro valor é a
     /// geração a devolver em [`Self::set_rolling_summary`].
+    ///
+    /// Mensagem do modo passageiro sai do lote; um lote só delas é dado por visto sem passar pelo LLM.
     pub fn overflow_for_summary(&self, limit: usize) -> Result<Option<(usize, Vec<ChatMessage>, u64)>, String> {
-        let inner = self.lock()?;
+        let mut inner = self.lock()?;
         let conversation: Vec<&ChatMessage> = inner.messages.iter().filter(|m| m.to_rig().is_some()).collect();
         let overflow_end = conversation.len().saturating_sub(limit);
         if overflow_end <= inner.summarized_through {
@@ -235,7 +249,12 @@ impl HistoryStore {
         // Um lote por vez, das mais antigas: o prompt só carrega `MAX_MESSAGES`, e o que ele cortasse
         // seria dado por resumido (o índice avança até o fim) sem nunca ter entrado em resumo algum.
         let overflow_end = overflow_end.min(inner.summarized_through + super::rolling_summary::MAX_MESSAGES);
-        let slice = conversation[inner.summarized_through..overflow_end].iter().map(|m| (*m).clone()).collect();
+        let batch = &conversation[inner.summarized_through..overflow_end];
+        let slice: Vec<ChatMessage> = batch.iter().filter(|m| !inner.ephemeral.contains(&m.id)).map(|m| (*m).clone()).collect();
+        if slice.is_empty() {
+            inner.summarized_through = overflow_end;
+            return Ok(None);
+        }
         Ok(Some((overflow_end, slice, inner.epoch)))
     }
 
@@ -253,7 +272,7 @@ impl HistoryStore {
             return Ok(false);
         }
         if let (Some(db), Some(session_id)) = (&inner.db, &inner.session_id) {
-            db.set_rolling_summary(session_id, summary, summarized_through, now_ms())?;
+            db.set_rolling_summary(session_id, summary, persisted_index(&inner, summarized_through), now_ms())?;
         }
         inner.rolling_summary = Some(summary.to_string());
         inner.summarized_through = summarized_through;
@@ -269,17 +288,26 @@ impl HistoryStore {
         }
         if let (Some(db), Some(session_id)) = (&inner.db, &inner.session_id) {
             let summary = inner.rolling_summary.clone().unwrap_or_default();
-            db.set_rolling_summary(session_id, &summary, summarized_through, now_ms())?;
+            db.set_rolling_summary(session_id, &summary, persisted_index(&inner, summarized_through), now_ms())?;
         }
         inner.summarized_through = summarized_through;
         Ok(true)
     }
 }
 
+/// O índice de `summarized_through` contado só no que está no disco: depois de reiniciar, as mensagens
+/// do modo passageiro não existem mais e o índice cheio pularia mensagens que nenhum resumo leu.
+fn persisted_index(inner: &Inner, summarized_through: usize) -> usize {
+    let seen = inner.messages.iter().filter(|m| m.to_rig().is_some()).take(summarized_through);
+    seen.filter(|m| !inner.ephemeral.contains(&m.id)).count()
+}
+
 /// Grava uma mensagem no disco (se houver sessão anexada) e na memória, sob o lock já tomado.
-fn push_locked(inner: &mut Inner, message: ChatMessage) -> Result<(), String> {
+fn push_locked(inner: &mut Inner, message: ChatMessage, passenger: bool) -> Result<(), String> {
     // Modo passageiro: a conversa segue na memória (contexto desta sessão), nunca no disco.
-    if inner.db.is_some() && !crate::modules::privacy::passenger::passenger_mode() {
+    if passenger {
+        inner.ephemeral.insert(message.id.clone());
+    } else if inner.db.is_some() {
         let session_id = inner.session_id.clone().unwrap_or_default();
         super::chat_write::append_with_retry(inner.db.as_ref().expect("checado acima"), &session_id, &message)?;
     }
@@ -730,6 +758,38 @@ mod tests {
     /// `system` (turno que falhou) não entra no prompt nem no resumo: os índices de
     /// `overflow_for_summary`/`summarized_through` têm de contar só user/assistant, como
     /// `to_turn_history` — contar a lista crua deslocava o recorte e resumia a mensagem errada.
+    /// O resumo rolante é gravado em `chat.db`: resumir o que foi dito no modo passageiro levava para o
+    /// disco justamente a conversa que ele promete não guardar, inclusive depois de desligado.
+    #[test]
+    fn what_was_said_in_passenger_mode_never_reaches_the_summary_on_disk() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        store.push(message("user", "antes")).unwrap();
+        store.push_as_passenger(message("user", "segredo"));
+        store.push(message("user", "depois")).unwrap();
+        store.push(message("user", "agora")).unwrap();
+
+        let (through, batch, epoch) = store.overflow_for_summary(1).unwrap().unwrap();
+        assert_eq!(batch.iter().map(|m| m.content.as_str()).collect::<Vec<_>>(), vec!["antes", "depois"]);
+        store.set_rolling_summary("resumo", through, epoch).unwrap();
+
+        let db = ChatDb::open(&path).unwrap();
+        let session = db.current_session_id().unwrap();
+        assert_eq!(db.rolling_summary(&session).unwrap(), Some(("resumo".to_string(), 2)), "o índice salvo conta só o que está no disco");
+    }
+
+    #[test]
+    fn a_batch_said_only_in_passenger_mode_is_skipped_without_asking_the_model() {
+        let store = HistoryStore::new();
+        store.push_as_passenger(message("user", "segredo 1"));
+        store.push_as_passenger(message("user", "segredo 2"));
+        store.push(message("user", "agora")).unwrap();
+        assert!(store.overflow_for_summary(1).unwrap().is_none());
+        assert!(store.overflow_for_summary(0).unwrap().is_some_and(|(_, batch, _)| batch.len() == 1));
+    }
+
     #[test]
     fn overflow_for_summary_indexes_only_user_and_assistant_messages() {
         let store = HistoryStore::new();

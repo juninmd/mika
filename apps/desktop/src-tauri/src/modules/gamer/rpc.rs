@@ -35,7 +35,7 @@ use crate::modules::plugins::rpc::{registry, RpcHandler};
 
 use super::game_session_tool::session_json;
 use super::iso_time::now_ms;
-use super::session_stats::{day_key, playtime_by_game, streak};
+use super::session_stats::{playtime_by_game, streak, with_current};
 use super::session_types::GameSession;
 use super::game_moment_commentary::LiveCommentGenerator;
 use super::truco_taunts::generate_truco_taunts;
@@ -100,17 +100,22 @@ struct SessionStats {
 impl RpcHandler for SessionStats {
     async fn call(&self, _args: Value) -> Result<Value, String> {
         let history = self.memory.history(500)?;
-        Ok(session_stats_json(&history, now_ms(), &chrono::Local))
+        Ok(session_stats_json(&history, self.memory.current_session().as_ref(), now_ms(), &chrono::Local))
     }
 }
 
-pub(super) fn session_stats_json<Tz: chrono::TimeZone>(history: &[GameSession], now: u64, tz: &Tz) -> Value {
-    let today_key = day_key(now, tz);
+pub(super) fn session_stats_json<Tz: chrono::TimeZone>(
+    history: &[GameSession],
+    current: Option<&GameSession>,
+    now: u64,
+    tz: &Tz,
+) -> Value {
+    let sessions = with_current(history, current, now);
     let total = |totals: &[(String, u64)]| totals.iter().map(|(_, ms)| *ms).sum::<u64>();
-    let week = playtime_by_game(history, today_key, 6, tz);
+    let week = playtime_by_game(&sessions, now, 6, tz);
     let (current, longest) = streak(history, now, tz);
     json!({
-        "todayMs": total(&playtime_by_game(history, today_key, 0, tz)),
+        "todayMs": total(&playtime_by_game(&sessions, now, 0, tz)),
         "weekMs": total(&week),
         "currentStreakDays": current,
         "longestStreakDays": longest,

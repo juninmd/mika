@@ -94,6 +94,14 @@ impl SpeechSink for EventBusSink {
     }
 }
 
+/// "Fica quieta" cala NA HORA (`specs/08-gamer-companion.md`, "Silêncio é feature"): o mudo só
+/// recusava falas futuras, e a que já estava tocando ia até o fim. O silêncio antecipado
+/// (`mute_learning`) não foi pedido por ninguém, então não corta uma frase no meio.
+fn silences_now(payload: &serde_json::Value) -> bool {
+    payload.get("muted").and_then(serde_json::Value::as_bool) == Some(true)
+        && payload.get("source").and_then(serde_json::Value::as_str) != Some("mute_learning")
+}
+
 /// Assina `EventKey::ForceStopTts` no barramento passado e aciona `abort_registry::force_stop_tts`
 /// — o lado de CONSUMO da atuação de barge-in. Quem PUBLICA esta chave (o barge-in real, disparado
 /// por `VadPipeline`/`InterruptionDetector`) ainda não existe fora de teste — ver o cabeçalho deste
@@ -128,7 +136,12 @@ pub fn spawn_force_stop_listener(bus: &'static EventBus) {
                 // O outro lado da ação `mute`. A tabela de paridade de `voice_tool.rs` dizia
                 // "portado" porque o evento era publicado com o payload certo — e ninguém o lia:
                 // mandar a Mika calar a boca devolvia sucesso e ela continuava falando.
-                EventKey::MuteSpeech => super::speech_mute::apply(&envelope.payload),
+                EventKey::MuteSpeech => {
+                    super::speech_mute::apply(&envelope.payload);
+                    if silences_now(&envelope.payload) {
+                        bus.publish(EventKey::ForceStopTts, json!({ "reason": "mute" }));
+                    }
+                }
                 _ => {}
             }
         }
@@ -186,6 +199,13 @@ mod tests {
             received.payload["audio"],
             base64::engine::general_purpose::STANDARD.encode([1u8, 2, 3, 4])
         );
+    }
+
+    #[test]
+    fn being_told_to_be_quiet_cuts_the_current_sentence_but_a_learned_silence_does_not() {
+        assert!(silences_now(&json!({ "muted": true, "minutes": 30 })));
+        assert!(!silences_now(&json!({ "muted": false })));
+        assert!(!silences_now(&json!({ "muted": true, "source": "mute_learning" })));
     }
 
     /// Prova de ponta a ponta da metade que ESTE arquivo fecha: publicar `ForceStopTts` num

@@ -38,6 +38,7 @@ export function addDress({ T, add, m, springChain, bonePosition }) {
   collar({ T, add, m })
   sash({ T, add, m })
   ribbon({ T, add, m, springChain })
+  placket({ T, add, m })
 }
 
 /** The everyday look wears the cardigan's sleeves; the gathered ones only show with an outfit. */
@@ -93,6 +94,33 @@ function collar({ T, add, m }) {
     [-0.074, 1.3],
   ]
   add('Haru_Collar', curvedPanel(T, rounded(T, nape), 0.009, garmentBack), m.cream, 'chest')
+}
+
+/** Two lace frills down the front with pearl buttons between them, framed by the open cardigan. */
+function placket({ T, add, m }) {
+  const [top, bottom] = [1.262, 1.03]
+  for (const side of [-1, 1]) {
+    const frill = new T.PlaneGeometry(1, 1, 6, 120)
+    const p = frill.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const across = p.getX(i) + 0.5
+      const t = 0.5 - p.getY(i)
+      const width = 0.017 * (0.75 + 0.25 * Math.abs(Math.sin(t * 34))) * (1 - 0.35 * t)
+      const lift = 0.009 + Math.sin(t * 68) * 0.0024 * across + 0.004 * across
+      p.setXYZ(i, ...garmentFront(side * (0.014 + across * width), top + (bottom - top) * t, lift))
+    }
+    const edge = Array.from({ length: 121 }, (_, row) => new T.Vector3().fromBufferAttribute(p, row * 7 + 6))
+    const trim = new T.TubeGeometry(new T.CatmullRomCurve3(edge), 240, 0.0011, 6, false)
+    add('Haru_PlacketTrim', trim, m.bow, 'chest')
+    // Mirrored by its coordinates, so one side needs its winding turned back outward.
+    if (side < 0) frill.index.array.reverse()
+    frill.computeVertexNormals()
+    add('Haru_PlacketFrill', frill, m.cream, 'chest')
+  }
+  for (const y of [1.1, 1.068, 1.036]) {
+    const pearl = new T.SphereGeometry(0.0056, 16, 10).translate(...garmentFront(0, y, 0.0115))
+    add('Haru_PlacketPearl', pearl, m.bow, 'chest')
+  }
 }
 
 /** Soft cloth belt: wrinkles that wander around the waist. */

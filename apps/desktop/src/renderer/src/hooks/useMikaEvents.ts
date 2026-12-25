@@ -172,8 +172,10 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       }, 4000)
     })
 
-    const unsubForceStop = eAPI.runtime.onForceStopTts?.(() => {
+    const unsubForceStop = eAPI.runtime.onForceStopTts?.(({ reason }) => {
       stopTTSRef.current?.()
+      // Only a barge-in ends the turn on screen. A stop button or a mute silences the voice; the text goes on.
+      if (reason) return
       aggregator.flush()
       tagRead = false
       rawAccumulated = ''

@@ -31,8 +31,8 @@ export function chainMix(root, chain, stops, at, blend) {
 
 /** Per-piece feel. Soft cloth trails and settles late; `wind` in the app adds to `gravityPower`. */
 const FEEL = [
-  [/^Haru_Skirt/, { stiffness: 0.9, dragForce: 0.42, gravityPower: 0.16, hitRadius: 0.018, groups: ['legs'] }],
-  [/^Haru_Tail/, { stiffness: 0.85, dragForce: 0.34, gravityPower: 0.09, hitRadius: 0.02, groups: ['torso', 'head'] }],
+  [/^Haru_Skirt/, { stiffness: 0.7, dragForce: 0.32, gravityPower: 0.3, hitRadius: 0.024, groups: ['legs'] }],
+  [/^Haru_Tail/, { stiffness: 0.85, dragForce: 0.34, gravityPower: 0.09, hitRadius: 0.024, groups: ['back', 'head'] }],
   [/^Haru_Ribbon/, { stiffness: 0.8, dragForce: 0.36, gravityPower: 0.08, hitRadius: 0.008, groups: ['torso'] }],
   [/^Haru_Lock/, { stiffness: 1.3, dragForce: 0.36, gravityPower: 0.04, hitRadius: 0.006, groups: ['head'] }],
   [/^Haru_Fringe/, { stiffness: 2.6, dragForce: 0.4, gravityPower: 0.02, hitRadius: 0.004, groups: ['head'] }],

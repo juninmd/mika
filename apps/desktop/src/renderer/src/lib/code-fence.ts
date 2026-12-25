@@ -1,9 +1,9 @@
 // Hand-rolled fence parser — no markdown dependency. Covers exactly what the chat surfaces need:
-// fenced ```lang blocks and inline `code` spans (WORK PACKAGE 6 — the model can now execute code
+// **bold**, fenced ```lang blocks and inline `code` spans (WORK PACKAGE 6 — the model can now execute code
 // via the `code` tool, and its reply must render as real code, not raw backticks — see the
 // speech-bubble/chat-history smoke defect this closes).
 
-export type InlineNode = { type: 'text'; value: string } | { type: 'code'; value: string }
+export type InlineNode = { type: 'text' | 'code' | 'strong'; value: string }
 
 export type FencedBlock =
   { type: 'text'; nodes: InlineNode[] } | { type: 'code-block'; lang: string | null; code: string }
@@ -12,7 +12,8 @@ const FENCE = '```'
 // Lang tags are short bare identifiers (js, ts, python, c++) — anything else on the fence's first
 // line is treated as part of the code itself, not a tag (lenient: LLM output isn't always spec-correct).
 const LANG_TAG_RE = /^[a-zA-Z0-9_+-]{1,20}$/
-const INLINE_CODE_RE = /`([^`\n]+)`/g
+// Code first: `**` inside a code span is code (`2 ** 3`). Bold needs text glued to both markers, on one line.
+const INLINE_RE = /`([^`\n]+)`|\*\*(?=\S)([^\n]+?)(?<=\S)\*\*/g
 
 function splitLangAndCode(raw: string): { lang: string | null; code: string } {
   const newlineIdx = raw.indexOf('\n')
@@ -28,10 +29,10 @@ function splitLangAndCode(raw: string): { lang: string | null; code: string } {
 function parseInline(text: string): InlineNode[] {
   const nodes: InlineNode[] = []
   let last = 0
-  for (const match of text.matchAll(INLINE_CODE_RE)) {
+  for (const match of text.matchAll(INLINE_RE)) {
     const index = match.index ?? 0
     if (index > last) nodes.push({ type: 'text', value: text.slice(last, index) })
-    nodes.push({ type: 'code', value: match[1] })
+    nodes.push(match[1] ? { type: 'code', value: match[1] } : { type: 'strong', value: match[2] ?? '' })
     last = index + match[0].length
   }
   // Also fires when there was no match at all — a single text node carrying the whole string.
