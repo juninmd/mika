@@ -3080,6 +3080,8 @@ export type TranslationDict = {
   'settings.openrouter.model.contextWindow': string
   'settings.openrouter.model.priceIn': string
   'settings.openrouter.model.priceOut': string
+  'settings.gamerCompanion.widget.steam.askGame': string
+  'settings.gamerCompanion.widget.steam.askLibrary': string
   'settings.gamerCompanion.widget.steam.gamesCount': string
   'settings.gamerCompanion.widget.steam.refresh': string
   'settings.gamerCompanion.widget.steam.recent': string
@@ -3630,6 +3632,9 @@ export type TranslationDict = {
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string
+  'speech.codeInChat': string
+  'speech.link': string
+  'speech.voiceTest': string
   'chat.stopped': string
   'shell.chat.toolStillRunning': string
   'settings.about.aiLive': string

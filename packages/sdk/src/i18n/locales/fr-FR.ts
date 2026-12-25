@@ -3418,6 +3418,9 @@ export const frFR: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Fenêtre de contexte',
   'settings.openrouter.model.priceIn': 'Entrée',
   'settings.openrouter.model.priceOut': 'Sortie',
+  'settings.gamerCompanion.widget.steam.askGame': 'Parle-moi de "{{game}}" : ça vaut le coup d\'y jouer maintenant ?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Regarde ma bibliothèque Steam : {{names}}. Lequel me conseilles-tu maintenant, et pourquoi ?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} jeux',
   'settings.gamerCompanion.widget.steam.refresh': 'Actualiser la bibliothèque',
   'settings.gamerCompanion.widget.steam.recent': 'Récents',
@@ -4022,6 +4025,9 @@ export const frFR: TranslationDict = {
     '{{provider}} a refusé la clé d’API, j’ai donc répondu avec {{fallback}}. Corrige la clé dans Paramètres > LLM.',
   'chat.failover.unavailable':
     'Je n’ai pas pu utiliser {{provider}}, j’ai donc répondu avec {{fallback}}. Vérifie dans Paramètres > LLM.',
+  'speech.codeInChat': "J'ai laissé le code ici dans le chat.",
+  'speech.link': 'le lien',
+  'speech.voiceTest': "Salut ! Voici ma voix, générée pour que tu l'écoutes.",
   'chat.stopped': 'Réponse interrompue.',
   'shell.chat.toolStillRunning':
     '{{tool}} : arrêter la réponse n’annule pas cette action. Si elle est déjà approuvée, ou l’est maintenant, elle se termine en arrière-plan.',

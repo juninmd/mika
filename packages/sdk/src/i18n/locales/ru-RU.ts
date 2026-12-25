@@ -3394,6 +3394,9 @@ export const ruRU: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Окно контекста',
   'settings.openrouter.model.priceIn': 'Вход',
   'settings.openrouter.model.priceOut': 'Выход',
+  'settings.gamerCompanion.widget.steam.askGame': 'Расскажи про "{{game}}": стоит ли играть сейчас?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Посмотри мою библиотеку Steam: {{names}}. Во что посоветуешь поиграть сейчас и почему?',
   'settings.gamerCompanion.widget.steam.gamesCount': 'Игр: {{count}}',
   'settings.gamerCompanion.widget.steam.refresh': 'Обновить библиотеку',
   'settings.gamerCompanion.widget.steam.recent': 'Недавние',
@@ -3988,6 +3991,9 @@ export const ruRU: TranslationDict = {
     '{{provider}} отклонил API-ключ, поэтому я ответила через {{fallback}}. Исправь ключ в Настройки > LLM.',
   'chat.failover.unavailable':
     'Не удалось использовать {{provider}}, поэтому я ответила через {{fallback}}. Проверь в Настройки > LLM.',
+  'speech.codeInChat': 'Я оставила код здесь, в чате.',
+  'speech.link': 'ссылка',
+  'speech.voiceTest': 'Привет! Это мой голос, послушай, как он звучит.',
   'chat.stopped': 'Ответ остановлен.',
   'shell.chat.toolStillRunning':
     '{{tool}}: остановка ответа не отменяет это действие. Если оно уже одобрено или будет одобрено сейчас, оно завершится в фоне.',

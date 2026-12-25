@@ -30,7 +30,7 @@ export function SteamLibraryWidget() {
         return
       }
       try {
-        await api.mika.sendChatMessage(`Fala sobre "${name}" — vale a pena jogar agora?`)
+        await api.mika.sendChatMessage(t('settings.gamerCompanion.widget.steam.askGame', { game: name }))
       } catch (err) {
         useUIStore
           .getState()
@@ -50,9 +50,7 @@ export function SteamLibraryWidget() {
       .map((g) => g.name)
       .join(', ')
     try {
-      await api.mika.sendChatMessage(
-        `Olha minha biblioteca Steam: ${names}. Qual você me recomenda jogar agora e por quê?`,
-      )
+      await api.mika.sendChatMessage(t('settings.gamerCompanion.widget.steam.askLibrary', { names }))
     } catch (err) {
       useUIStore
         .getState()

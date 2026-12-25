@@ -3269,6 +3269,9 @@ export const koKR: TranslationDict = {
   'settings.openrouter.model.contextWindow': '컨텍스트 윈도우',
   'settings.openrouter.model.priceIn': '입력',
   'settings.openrouter.model.priceOut': '출력',
+  'settings.gamerCompanion.widget.steam.askGame': '"{{game}}"에 대해 말해 줘. 지금 할 만해?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    '내 Steam 라이브러리를 봐 줘: {{names}}. 지금 뭘 하면 좋을지, 그 이유도 알려 줘.',
   'settings.gamerCompanion.widget.steam.gamesCount': '게임 {{count}}개',
   'settings.gamerCompanion.widget.steam.refresh': '라이브러리 새로고침',
   'settings.gamerCompanion.widget.steam.recent': '최근',
@@ -3848,6 +3851,9 @@ export const koKR: TranslationDict = {
     '{{provider}}에서 API 키를 거부해서 {{fallback}}(으)로 답했어요. 설정 > LLM에서 키를 수정해 주세요.',
   'chat.failover.unavailable':
     '{{provider}}을(를) 사용할 수 없어 {{fallback}}(으)로 답했어요. 설정 > LLM에서 확인해 주세요.',
+  'speech.codeInChat': '코드는 여기 채팅에 남겨 뒀어.',
+  'speech.link': '링크',
+  'speech.voiceTest': '안녕! 이게 내 목소리야. 한번 들어 봐.',
   'chat.stopped': '답변을 중지했어요.',
   'shell.chat.toolStillRunning':
     '{{tool}}: 답변을 멈춰도 이 작업은 취소되지 않아요. 이미 승인했거나 지금 승인하면 백그라운드에서 완료돼요.',
