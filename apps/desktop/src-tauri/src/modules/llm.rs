@@ -301,6 +301,7 @@ async fn fetch_google_models(store: &ConfigStore, explicit_key: Option<&str>, ki
                 "description": m.get("description"),
                 "contextWindow": m.get("inputTokenLimit"),
                 "maxCompletionTokens": m.get("outputTokenLimit"),
+                "supportsReasoning": m.get("thinking"),
             })
         })
         .collect();
@@ -402,7 +403,7 @@ async fn fetch_ollama_models(store: &ConfigStore, explicit_key: Option<&str>, ex
             "id": name, "name": name, "provider": "ollama", "source": "remote", "vendor": vendor,
         });
         if let Some(obj) = item.as_object_mut() {
-            for field in ["supportsTools", "supportsVision", "contextWindow"] {
+            for field in ["supportsTools", "supportsVision", "supportsReasoning", "contextWindow"] {
                 if let Some(value) = capabilities.get(field) {
                     obj.insert(field.to_string(), value.clone());
                 }

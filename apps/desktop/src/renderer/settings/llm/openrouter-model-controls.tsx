@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react'
-import { CheckIcon, CoinsIcon, EyeIcon, WrenchIcon } from '../../src/components/Icons'
+import { BrainIcon, CheckIcon, CoinsIcon, EyeIcon, WrenchIcon } from '../../src/components/Icons'
 import { useI18n } from '../../src/hooks/useI18n'
 import { FilterChip } from './openrouter-panel-components'
 
@@ -9,23 +9,27 @@ type CapabilityFiltersProps = {
   onlyFree: boolean
   onlyTools: boolean
   onlyVision: boolean
+  onlyReasoning: boolean
   /** Set only on the decision-model screen, which offers a "decision models" chip. */
   onlyDecision?: boolean
   setOnlyDecision?: Toggle
   setOnlyFree: Toggle
   setOnlyTools: Toggle
   setOnlyVision: Toggle
+  setOnlyReasoning: Toggle
 }
 
 export function CapabilityFilters({
   onlyFree,
   onlyTools,
   onlyVision,
+  onlyReasoning,
   onlyDecision,
   setOnlyDecision,
   setOnlyFree,
   setOnlyTools,
   setOnlyVision,
+  setOnlyReasoning,
 }: CapabilityFiltersProps) {
   const { t } = useI18n()
   return (
@@ -47,6 +51,12 @@ export function CapabilityFilters({
         label={t('settings.openrouter.panel.filterVision')}
         active={onlyVision}
         onClick={() => setOnlyVision((v) => !v)}
+      />
+      <FilterChip
+        icon={<BrainIcon className="h-3 w-3" />}
+        label={t('settings.openrouter.panel.filterReasoning')}
+        active={onlyReasoning}
+        onClick={() => setOnlyReasoning((v) => !v)}
       />
       {setOnlyDecision && (
         <FilterChip

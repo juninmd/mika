@@ -20,7 +20,7 @@ export function subscribeTTSAudio(
   enqueueTTSRef: { current: UseMikaEventsProps['enqueueTTS'] },
   onTTSErrorRef: { current: UseMikaEventsProps['onTTSError'] },
 ) {
-  return eAPI.runtime.onTTSAudio(({ audio, mimeType, words }) => {
+  return eAPI.runtime.onTTSAudio(({ audio, mimeType, words, delivery }) => {
     const sanitizedAudio = typeof audio === 'string' ? audio.trim() : ''
     if (!sanitizedAudio) {
       rendererLog.warn('[TTS] Ignoring empty audio payload from desktop event bridge')
@@ -33,7 +33,7 @@ export function subscribeTTSAudio(
       words: words?.length ?? 0,
     })
     setAppStatus('speaking')
-    enqueueTTSRef.current(sanitizedAudio, mimeType ?? 'audio/mpeg', words)
+    enqueueTTSRef.current(sanitizedAudio, mimeType ?? 'audio/mpeg', words, delivery)
   })
 }
 

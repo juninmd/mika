@@ -3,6 +3,7 @@
 //! canonizado, `which_command`, stderr capturado, limite de concorrência e shutdown global),
 //! probe/handshake, permissões interativas, streaming isolado e sessões persistentes.
 
+mod background;
 pub(crate) mod cancel;
 pub(crate) mod client;
 pub mod commands;
@@ -24,10 +25,11 @@ mod task;
 #[cfg(test)]
 mod tests;
 
+pub use background::{spawn_task, BackgroundTask};
 pub use manager::AcpState;
 pub use process::validate_cwd;
 pub use selection::{resolve_selection_inner, CallSelection, ContextSelection};
-pub use task::run_task;
+pub use task::{TaskOutcome, TaskPlan};
 
 use tauri::{AppHandle, Manager};
 

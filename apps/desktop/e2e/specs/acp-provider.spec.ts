@@ -60,7 +60,7 @@ test('um agente ACP escolhido na tela responde a conversa e usa as tools da Mika
   await settings.getByRole('option', { name: 'Gemini CLI' }).click()
   await expect.poll(async () => (await llmConfig(settings)).acpAgentId).toBe('gemini')
 
-  const vision = details.getByRole('button', { name: 'Vision', exact: true })
+  const vision = details.getByRole('button', { name: /^Vision/ })
   await expect(vision).toBeVisible({ timeout: 30_000 })
   await vision.click()
   await expect.poll(async () => (await llmConfig(settings)).acpModel).toBe('vendor/vision')
