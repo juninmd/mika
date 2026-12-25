@@ -1,5 +1,5 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
-import type { PillVariant } from '@mika/sdk-ui/settings'
+import { formatArguments } from '../../src/components/acp/acp-permission-view'
 
 export function statusLabelKey(status: string | undefined): keyof TranslationDict {
   switch (status) {
@@ -30,21 +30,33 @@ export function statusLabelKey(status: string | undefined): keyof TranslationDic
   }
 }
 
-const STATUS_VARIANT: Record<string, PillVariant> = {
-  ready: 'ok',
-  starting: 'loading',
-  resuming: 'loading',
-  running: 'loading',
-  awaiting_permission: 'warn',
-  cancelling: 'loading',
-  cancelled: 'inactive',
-  error: 'error',
-  disconnected: 'inactive',
-  closed: 'inactive',
+const WORKING = new Set(['starting', 'resuming', 'running', 'awaiting_permission', 'cancelling'])
+
+/** The agent is busy with this session: nothing can be sent or reconfigured until it stops. */
+export function isWorkingStatus(status: string | undefined): boolean {
+  return WORKING.has(status ?? '')
 }
 
-export function statusVariant(status: string | undefined): PillVariant {
-  return (status && STATUS_VARIANT[status]) || 'neutral'
+export function statusDotClass(status: string | undefined): string {
+  if (status === 'awaiting_permission') return 'bg-warn'
+  if (status === 'error') return 'bg-danger'
+  if (status === 'ready') return 'bg-ok'
+  return isWorkingStatus(status) ? 'animate-pulse bg-accent' : 'bg-border-strong'
+}
+
+const AGE_UNITS = [
+  ['day', 86_400],
+  ['hour', 3600],
+  ['minute', 60],
+] as const
+
+/** Age in one unit ("5min", "2d"); empty under a minute or without a date. */
+export function shortAge(timestamp: number, locale: string, now = Date.now()): string {
+  const seconds = Math.floor((now - timestamp) / 1000)
+  if (!(timestamp > 0)) return ''
+  const unit = AGE_UNITS.find(([, size]) => seconds >= size)
+  if (!unit) return ''
+  return Math.floor(seconds / unit[1]).toLocaleString(locale, { style: 'unit', unit: unit[0], unitDisplay: 'narrow' })
 }
 
 const TOOL_STATUS_KEYS: Record<string, keyof TranslationDict> = {
@@ -59,56 +71,26 @@ export function toolStatusLabel(status: string, t: (key: keyof TranslationDict) 
   return key ? t(key) : status
 }
 
-export function toolStatusVariant(status: string): PillVariant {
-  if (status === 'completed') return 'ok'
-  if (status === 'failed' || status === 'error') return 'error'
-  if (status === 'in_progress' || status === 'pending') return 'loading'
-  return 'neutral'
-}
-
-export function structuredText(value: unknown): string {
-  if (value === null || value === undefined) return ''
-  if (typeof value === 'string') return value
-  try {
-    return JSON.stringify(value, null, 2)
-  } catch {
-    return String(value)
-  }
+/** ACP wraps output as `{ type: 'content', content: { type: 'text', text } }`; diffs and terminals are not text. */
+function blockText(block: unknown): string {
+  if (typeof block === 'string') return block
+  if (typeof block !== 'object' || block === null) return formatArguments(block)
+  const record = block as Record<string, unknown>
+  if (record.type === 'diff' || record.type === 'terminal') return ''
+  if (typeof record.text === 'string') return record.text
+  if (record.type === 'content') return blockText(record.content)
+  if (typeof record.path === 'string') return record.path
+  return formatArguments(block)
 }
 
 export function toolContentText(content: unknown): string {
   if (!content) return ''
-  if (typeof content === 'string') return content
-  if (Array.isArray(content)) {
-    return content
-      .map((block) => {
-        if (typeof block === 'string') return block
-        if (typeof block === 'object' && block !== null) {
-          const record = block as Record<string, unknown>
-          if (typeof record.text === 'string') return record.text
-          if (typeof record.path === 'string') return record.path
-        }
-        return structuredText(block)
-      })
-      .filter(Boolean)
-      .join('\n')
-  }
-  if (typeof content === 'object') {
-    const record = content as Record<string, unknown>
-    if (typeof record.text === 'string') return record.text
-  }
-  return structuredText(content)
+  const blocks = Array.isArray(content) ? content : [content]
+  return blocks.map(blockText).filter(Boolean).join('\n')
 }
 
 export function basename(path: string): string {
   const trimmed = path.replace(/[\\/]+$/, '')
   const parts = trimmed.split(/[\\/]/)
   return parts[parts.length - 1] || path
-}
-
-export function planStatusVariant(status: string): PillVariant {
-  if (status === 'completed') return 'ok'
-  if (status === 'failed' || status === 'blocked') return 'error'
-  if (status === 'in_progress') return 'loading'
-  return 'neutral'
 }

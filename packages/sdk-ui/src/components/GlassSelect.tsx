@@ -7,10 +7,12 @@ import { accentVars } from '../utils/accent'
 import { cn } from '../utils/cn'
 import { GlassChoiceCards } from './GlassChoiceCards'
 import {
+  chevronSize,
   containerClass,
   type GlassSelectOption,
   type GlassSelectProps,
   LIST_MAX_HEIGHT,
+  labelClass,
   rendersAsCards,
   selectDescribedBy,
   triggerClass,
@@ -18,7 +20,7 @@ import {
 import { useGlassSelect } from './use-glass-select'
 
 export function GlassSelect(props: GlassSelectProps) {
-  const { label, description, searchable, accentHue: accentHueProp, disabled = false, hideLabel, describedBy } = props
+  const { label, description, searchable, accentHue: accentHueProp, disabled = false, compact, describedBy } = props
   const {
     accentHue,
     selectId,
@@ -58,11 +60,7 @@ export function GlassSelect(props: GlassSelectProps) {
 
   return (
     <div className={containerClass(disabled)} style={accentVars(accentHueProp)}>
-      <label
-        id={`${selectId}-label`}
-        htmlFor={selectId}
-        className={hideLabel ? 'sr-only' : 'text-[13px] font-medium text-text-main'}
-      >
+      <label id={`${selectId}-label`} htmlFor={selectId} className={labelClass(props)}>
         {label}
       </label>
 
@@ -87,16 +85,16 @@ export function GlassSelect(props: GlassSelectProps) {
             close(true)
           }
         }}
-        className={triggerClass(isOpen)}
+        className={triggerClass(isOpen, compact)}
       >
-        <div className="flex items-center gap-2 truncate">
+        <div className="flex min-w-0 items-center gap-2 truncate">
           {selectedOption?.icon}
           <span className="truncate" title={selectedOption?.label}>
             {selectedOption?.label ?? t('sdkUi.select.placeholder')}
           </span>
         </div>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: DURATION.fast, ease: EASE.out }}>
-          <ChevronDown size={16} aria-hidden="true" className="text-text-muted" />
+          <ChevronDown size={chevronSize(compact)} aria-hidden="true" className="text-text-muted" />
         </motion.div>
       </button>
 

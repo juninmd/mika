@@ -3,8 +3,10 @@ import { lazy, memo, type ReactElement, Suspense } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import type { useSettingsController } from '../../hooks/useSettingsController'
 import { BootHealthBanner } from './BootHealthBanner'
+import { resolveFeatureComponent } from './feature-components'
 import { PluginFeaturePanel } from './PluginFeaturePanel'
 import { ProviderHealthBanner } from './ProviderHealthBanner'
+import { isWorkspaceTab } from './workspace-tabs'
 
 // Built-in tabs load on first visit: a window that opens on "Personagem" no longer parses the logs
 // viewer, the homologation board, the backup wizard and eight other panels it never shows.
@@ -112,6 +114,9 @@ function emptySelectionState(t: T): ReactElement {
 
 function renderPluginTab(ctrl: Ctrl): ReactElement | null {
   if (!ctrl.active) return null
+  const { component, tabId, pluginId } = ctrl.active
+  const Workspace = isWorkspaceTab(tabId) ? resolveFeatureComponent(component) : null
+  if (Workspace) return <Workspace config={ctrl.config} onSave={ctrl.saveSetting} tabId={tabId} pluginId={pluginId} />
 
   return (
     <PluginFeaturePanel
