@@ -9,6 +9,7 @@
  */
 import { smooth, warpInPlace } from '../generators/haru-warp.mjs'
 import { centroid, outermostHit, outlineAround, seatOnSurface, skinToStrand } from '../generators/vrm-fit.mjs'
+import { closeContour, point, sewEdges } from './mesh-seams.mjs'
 import { editVrm } from './vrm-edit.mjs'
 
 const [input, output] = process.argv.slice(2)
@@ -17,7 +18,6 @@ const { gltf, open, save } = editVrm(input)
 if (gltf.asset.extras?.repaired) throw new Error(`${input} was already repaired: start from the original file`)
 
 const joint = (name) => gltf.skins[0].joints.findIndex((node) => gltf.nodes[node].name === name)
-const point = (positions, i) => [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]]
 
 function setWeights(piece, i, influences) {
   const top = influences
@@ -37,7 +37,8 @@ const HIPS = joint('J_Bip_C_Hips')
 
 /** Over the hip joint the cloth stays on the waist; below it rides the thigh, and the hem swings on its springs. */
 function skirtWeights([x, y, z]) {
-  const left = smooth(x, -0.05, 0.05)
+  // Each hip stands at its own height: a narrow blend showed that centimetre as a step in the hem.
+  const left = smooth(x, -0.12, 0.12)
   const angle = Math.atan2(z, Math.abs(x))
   const front = smooth(angle, 0.35, 0.95)
   const hem = 1 - smooth(y, 0.75, 0.84)
@@ -46,17 +47,18 @@ function skirtWeights([x, y, z]) {
   const shin = 0.15 * front * hem
   const sway = 0.5 * hem * (1 - front)
   const back = 1 - smooth(angle, -0.95, -0.35)
+  // A vertex holds 4 bones: with both legs' helpers alive at the centre, the fifth was cut off and the hem stepped there.
   const sides = [
-    ['L', left],
-    ['R', 1 - left],
+    ['L', left, Math.max(0, 2 * left - 1)],
+    ['R', 1 - left, Math.max(0, 1 - 2 * left)],
   ]
   return [
     [HIPS, 1 - thigh],
-    ...sides.flatMap(([side, share]) => [
-      [joint(`J_Bip_${side}_UpperLeg`), thigh * share * (1 - sway - shin)],
-      [joint(`J_Bip_${side}_LowerLeg`), thigh * share * shin],
-      [joint(`J_Sec_${side}_TopsUpperLegBack`), thigh * share * sway * back],
-      [joint(`J_Sec_${side}_TopsUpperLegSide`), thigh * share * sway * (1 - back)],
+    ...sides.flatMap(([side, share, lead]) => [
+      [joint(`J_Bip_${side}_UpperLeg`), thigh * (share - lead * (sway + shin))],
+      [joint(`J_Bip_${side}_LowerLeg`), thigh * lead * shin],
+      [joint(`J_Sec_${side}_TopsUpperLegBack`), thigh * lead * sway * back],
+      [joint(`J_Sec_${side}_TopsUpperLegSide`), thigh * lead * sway * (1 - back)],
     ]),
   ]
 }
@@ -176,16 +178,23 @@ function repairFeet() {
     // Above the shoe the sock alone covers the ankle: a second layer there drew a torn line across it.
     removeFaces(body, ([x, y]) => y > 0.09 && y < 0.2 && x * side > 0, 'some')
     const faces = removeFaces(body, ([x, y]) => y < 0.2 && x * side > 0)
+    // The sole of the foot is never seen, only pokes through the leather.
+    const seen = faces.filter((_, k) => [0, 1, 2].some((j) => body.positions[faces[k - (k % 3) + j] * 3 + 1] > 0.05))
     const axis = { x: side * ANKLE.x, z: ANKLE.z }
     // The knit has an inner wall; pressed against the outer one it flickers through it.
-    removeFaces(sock, ([x, y, z], v) => {
-      const out = outward(x - axis.x, z - axis.z)
-      return y < 0.2 && out[0] * sock.normals[v * 3] + out[2] * sock.normals[v * 3 + 2] < 0
-    })
+    removeFaces(
+      sock,
+      ([x, y, z], v) => {
+        const out = outward(x - axis.x, z - axis.z)
+        return y < 0.2 && out[0] * sock.normals[v * 3] + out[2] * sock.normals[v * 3 + 2] < 0.3
+      },
+      'some',
+    )
+    sewEdges(sock, 0.2, 0.006)
     joinAnkle(sock, axis)
     warpInPlace(slimAnkle(side, 0.006), sock.positions, sock.normals, ([, y]) => y < 0.19)
     warpInPlace(insideShoe(shoe, axis, side), sock.positions, sock.normals, ([, y]) => y > 0.06 && y < 0.135)
-    wearFoot(sock, body, faces, side)
+    wearFoot(sock, body, seen, side)
     sock.save('positions', 'normals', 'uvs', 'joints', 'weights', 'indices')
   }
   // Knee skin a hair wider than the sock broke through its elastic.
@@ -223,6 +232,7 @@ function repairSneakerLights() {
         strip.positions[i * 3] = hit.point[0] + 0.0025 + Math.max(-0.002, Math.min(0.001, (x - middle) * side)) * side
     }
     strip.save('positions')
+    sole.forEach(closeContour)
   }
 }
 
@@ -256,6 +266,7 @@ function repairAccessories() {
 repairSkirt()
 repairFeet()
 repairSneakerLights()
+closeContour(open('Body')[1])
 repairAccessories()
 
 gltf.asset.extras = { ...gltf.asset.extras, repaired: true }

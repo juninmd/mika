@@ -6,6 +6,7 @@ interface GlobalShortcutsOptions {
   onToggleInput: () => void
   onToggleMic: () => void
   onToggleHistory?: () => void
+  onToggleBubbles?: () => void
   onToggleFullscreen?: () => void
   onHide?: () => void
   /** Hold-to-talk (F8, OS-level). Only passed in push-to-talk mode — in continuous mode a release would cut the open mic. */
@@ -29,6 +30,7 @@ function windowBindings(opts: GlobalShortcutsOptions, hasShell: boolean): Array<
     [shortcutById('toggleInput').accelerator, hasShell ? undefined : opts.onToggleInput],
     [shortcutById('history').accelerator, opts.onToggleHistory],
     [shortcutById('windowMic').accelerator, opts.onToggleMic],
+    [shortcutById('chatBubbles').accelerator, opts.onToggleBubbles],
     [shortcutById('fullscreen').accelerator, opts.onToggleFullscreen],
     [shortcutById('close').accelerator, opts.onHide],
   ]
@@ -56,15 +58,16 @@ function shellApi(): ReturnType<typeof getElectronApi> | null {
 }
 
 export function useGlobalShortcuts(opts: GlobalShortcutsOptions) {
-  const { onToggleInput, onToggleMic, onToggleHistory, onToggleFullscreen, onHide, onPushToTalk, onDockTalk } = opts
+  const { onToggleInput, onToggleMic, onToggleHistory, onToggleBubbles, onToggleFullscreen, onHide } = opts
+  const { onPushToTalk, onDockTalk } = opts
 
   useEffect(() => {
     const hasShell = Boolean(shellApi()?.shell.shortcuts)
-    const current = { onToggleInput, onToggleMic, onToggleHistory, onToggleFullscreen, onHide }
+    const current = { onToggleInput, onToggleMic, onToggleHistory, onToggleBubbles, onToggleFullscreen, onHide }
     const listener = (e: KeyboardEvent) => handleKey(e, current, hasShell)
     window.addEventListener('keydown', listener)
     return () => window.removeEventListener('keydown', listener)
-  }, [onToggleHistory, onToggleInput, onToggleMic, onToggleFullscreen, onHide])
+  }, [onToggleHistory, onToggleInput, onToggleMic, onToggleBubbles, onToggleFullscreen, onHide])
 
   useEffect(() => {
     const shortcuts = shellApi()?.shell.shortcuts

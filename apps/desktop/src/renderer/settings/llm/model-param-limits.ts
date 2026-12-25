@@ -21,7 +21,8 @@ export function modelParamLimits(provider: string, profile: LlmModelProfile): Mo
   return {
     showTopP: profile.topP !== false,
     showThinking: profile.reasoning !== false,
-    showThinkingBudget: profile.reasoning === true && THINKING_BUDGET_PROVIDERS.has(provider),
+    showThinkingBudget:
+      profile.reasoning === true && profile.thinkingBudget !== false && THINKING_BUDGET_PROVIDERS.has(provider),
     thinkingBudgetMax: profile.thinkingBudgetMax ?? UNKNOWN_THINKING_BUDGET,
     maxTokensMax: Math.min(profile.maxOutputTokens ?? SCHEMA_MAX_OUTPUT, SCHEMA_MAX_OUTPUT),
     contextMax: profile.contextWindow ?? undefined,

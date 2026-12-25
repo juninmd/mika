@@ -1,3 +1,4 @@
+use super::super::plugin_test_voice::{test_stt_provider, test_tts_connection, tts_verdict};
 use super::*;
 use crate::protocol::WindowType;
 use serde_json::json;
@@ -81,43 +82,33 @@ async fn dispatch_falls_back_to_tab_id_when_plugin_id_is_absent() {
 
 // --- mika.voice: STT ---------------------------------------------------------------------------
 
+/// A local engine without its weights cannot hear anything: the button used to answer "ok" with a
+/// fixed sentence, so a fresh install passed the test and then never transcribed a word.
 #[tokio::test]
-async fn stt_electron_is_real_and_names_the_whisper_model_without_network() {
-    let (store, _dir) = store();
-    let result = test_stt_provider(&store, &json!({ "asrProvider": "electron" })).await;
-    assert_eq!(result["ok"], json!(true));
-    assert!(result["message"].as_str().unwrap().contains("Whisper local"));
-}
-
-#[tokio::test]
-async fn stt_nemotron_is_local_and_the_default_when_nothing_is_saved() {
-    let (store, _dir) = store();
-    for config in [json!({ "asrProvider": "nemotron" }), json!({})] {
-        let result = test_stt_provider(&store, &config).await;
-        assert_eq!(result["ok"], json!(true));
-        assert!(result["message"].as_str().unwrap().contains("Nemotron"));
+async fn stt_local_engine_without_the_model_fails_naming_the_download() {
+    let (store, dir) = store();
+    for provider in ["nemotron", "parakeet", "electron", "local-whisper"] {
+        let payload = json!({ "pluginId": "mika.voice", "tabId": "stt", "config": { "asrProvider": provider } });
+        let result = dispatch(&store, &ctx(WindowType::Settings), &dir.0.join("supertonic"), &payload).await.unwrap();
+        assert_eq!(result["ok"], json!(false), "{provider}: {result}");
+        assert!(result["message"].as_str().unwrap().contains("não baixado"), "{provider}: {result}");
     }
 }
 
 #[tokio::test]
-async fn stt_parakeet_is_local_and_names_the_download() {
-    let (store, _dir) = store();
-    let result = test_stt_provider(&store, &json!({ "asrProvider": "parakeet" })).await;
-    assert_eq!(result["ok"], json!(true));
-    let message = result["message"].as_str().unwrap();
-    assert!(message.contains("Parakeet") && message.contains("670 MB"), "{message}");
-}
-#[tokio::test]
-async fn stt_local_whisper_is_also_treated_as_local() {
-    let (store, _dir) = store();
-    let result = test_stt_provider(&store, &json!({ "asrProvider": "local-whisper" })).await;
-    assert_eq!(result["ok"], json!(true));
+async fn stt_browser_fails_when_the_microphone_would_refuse_to_start() {
+    let (store, dir) = store();
+    let missing = test_stt_provider(&store, &dir.0, &json!({ "asrProvider": "browser", "browserRecognition": false })).await;
+    assert_eq!(missing["ok"], json!(false), "{missing}");
+    store.set("privacy.offlineMode", json!(true)).unwrap();
+    let offline = test_stt_provider(&store, &dir.0, &json!({ "asrProvider": "browser", "browserRecognition": true })).await;
+    assert!(offline["message"].as_str().unwrap().contains("offline"), "{offline}");
 }
 
 #[tokio::test]
 async fn stt_browser_is_real_without_network() {
-    let (store, _dir) = store();
-    let result = test_stt_provider(&store, &json!({ "asrProvider": "browser" })).await;
+    let (store, dir) = store();
+    let result = test_stt_provider(&store, &dir.0, &json!({ "asrProvider": "browser" })).await;
     assert_eq!(result["ok"], json!(true));
     assert!(result["message"].as_str().unwrap().contains("navegador"));
 }
@@ -130,9 +121,9 @@ async fn stt_browser_is_real_without_network() {
 /// e a regra da casa é que nenhuma suíte o dispare. Quem o exercita é o usuário, no botão.
 #[tokio::test]
 async fn stt_cloud_providers_report_the_missing_key_without_touching_the_network() {
-    let (store, _dir) = store();
+    let (store, dir) = store();
     for (provider, expected) in [("groq-whisper", "Groq"), ("openai-whisper", "OpenAI"), ("groq", "Groq"), ("openai", "OpenAI")] {
-        let result = test_stt_provider(&store, &json!({ "asrProvider": provider })).await;
+        let result = test_stt_provider(&store, &dir.0, &json!({ "asrProvider": provider })).await;
         assert_eq!(result["ok"], json!(false), "sem chave não pode dar ok para {provider}");
         let message = result["message"].as_str().unwrap();
         assert!(message.contains(expected), "mensagem deveria nomear o provedor: {message}");
@@ -142,8 +133,8 @@ async fn stt_cloud_providers_report_the_missing_key_without_touching_the_network
 
 #[tokio::test]
 async fn stt_unknown_provider_is_a_named_failure() {
-    let (store, _dir) = store();
-    let result = test_stt_provider(&store, &json!({ "asrProvider": "carrier-pigeon" })).await;
+    let (store, dir) = store();
+    let result = test_stt_provider(&store, &dir.0, &json!({ "asrProvider": "carrier-pigeon" })).await;
     assert_eq!(result["ok"], json!(false));
     assert!(result["message"].as_str().unwrap().contains("não reconhecido"));
 }
@@ -178,6 +169,18 @@ async fn tts_cut_provider_degrades_named_without_touching_the_network() {
     let result = test_tts_connection(&store, &dir.0, &json!({ "voice.ttsProvider": "kokoro" })).await;
     assert_eq!(result["ok"], json!(false));
     assert!(result["message"].as_str().unwrap().contains("kokoro"), "mensagem deveria nomear o provedor cortado");
+}
+
+/// The voice heard after an ElevenLabs refusal is the local fallback: calling that a pass hid a bad
+/// key, and calling a cloud voice "tudo rodando na sua máquina" was false.
+#[test]
+fn the_verdict_says_who_really_spoke() {
+    assert!(tts_verdict("supertonic", "audio/wav").1.contains("na sua máquina"));
+    let (ok, cloud) = tts_verdict("openai", "audio/mpeg");
+    assert!(ok && cloud.contains("nuvem") && !cloud.contains("na sua máquina"), "{cloud}");
+    assert!(tts_verdict("elevenlabs", "audio/mpeg").0);
+    let (ok, fallback) = tts_verdict("elevenlabs", "audio/wav");
+    assert!(!ok && fallback.contains("voz local reserva"), "{fallback}");
 }
 
 /// O par positivo: um provedor remoto portado NÃO pode mais responder "não foi portado". Sem chave
@@ -229,6 +232,16 @@ async fn a_ported_remote_llm_provider_names_the_missing_credential_not_a_missing
         assert!(!message.contains("sem cliente nativo"), "{provider} está portado; a mensagem envelheceu: {message}");
         assert!(message.contains("não configurada"), "deveria apontar a credencial faltando: {message}");
     }
+}
+
+/// Homologation tests a tab by its plugin id alone; `mika.llm` used to fall through to the generic
+/// "sem teste" answer although the LLM branch exists.
+#[tokio::test]
+async fn the_llm_tab_plugin_id_reaches_the_llm_test() {
+    let (store, dir) = store();
+    point_llm_at_dead_port(&store);
+    let result = dispatch(&store, &ctx(WindowType::Settings), &dir.0, &json!({ "pluginId": "mika.llm" })).await.unwrap();
+    assert!(result["message"].as_str().unwrap().contains("Falha ao validar LLM"), "{result}");
 }
 
 #[tokio::test]
