@@ -113,7 +113,7 @@ test('o assistente inicial só avança com um agente ACP escolhido', async ({ ap
   await details.getByRole('button', { name: /^Agente/ }).click()
   await wizard.getByRole('option', { name: 'Gemini CLI' }).click()
   await expect(wizard.getByRole('alert')).toHaveCount(0)
-  const vision = details.getByRole('button', { name: 'Vision', exact: true })
+  const vision = details.getByRole('button', { name: /^Vision/ })
   await vision.click({ timeout: 30_000 })
   await expect(vision).toHaveAttribute('aria-pressed', 'true')
   await details.scrollIntoViewIfNeeded()
