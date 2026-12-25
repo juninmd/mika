@@ -4395,6 +4395,7 @@ export const esES: TranslationDict = {
   'settings.acp.changes.title': 'Cambios',
   'settings.acp.composer.delegatedHint': 'Mika delegó esta tarea. Síguela aquí y habla con ella para continuar.',
   'settings.acp.composer.needFolder': 'Elige la carpeta del proyecto para empezar.',
+  'settings.acp.create.pickFolder': 'Elegir carpeta',
   'settings.acp.create.headline': '¿En qué vamos a trabajar?',
   'settings.acp.create.probe': 'Probar el agente y listar modelos',
   'settings.acp.family.edit': 'Ediciones',

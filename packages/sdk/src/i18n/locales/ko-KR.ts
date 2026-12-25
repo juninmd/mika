@@ -4251,6 +4251,7 @@ export const koKR: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika가 맡긴 작업입니다. 여기서 진행 상황을 보고, 이어서 하려면 Mika에게 말하세요.',
   'settings.acp.composer.needFolder': '시작하려면 프로젝트 폴더를 선택하세요.',
+  'settings.acp.create.pickFolder': '폴더 선택',
   'settings.acp.create.headline': '무엇을 작업할까요?',
   'settings.acp.create.probe': '에이전트를 테스트하고 모델 보기',
   'settings.acp.family.edit': '편집',

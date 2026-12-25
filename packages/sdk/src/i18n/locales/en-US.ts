@@ -4337,6 +4337,7 @@ export const enUS: TranslationDict = {
   'settings.acp.changes.title': 'Changes',
   'settings.acp.composer.delegatedHint': 'Mika delegated this task. Follow it here and talk to her to continue.',
   'settings.acp.composer.needFolder': 'Choose the project folder to start.',
+  'settings.acp.create.pickFolder': 'Choose folder',
   'settings.acp.create.headline': 'What are we working on?',
   'settings.acp.create.probe': 'Test the agent and list models',
   'settings.acp.family.edit': 'Edits',

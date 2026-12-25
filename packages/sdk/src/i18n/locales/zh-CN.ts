@@ -4088,6 +4088,7 @@ export const zhCN: TranslationDict = {
   'settings.acp.changes.title': '更改',
   'settings.acp.composer.delegatedHint': '这是 Mika 委派的任务。在这里查看进度，想继续就跟她说。',
   'settings.acp.composer.needFolder': '选择项目文件夹即可开始。',
+  'settings.acp.create.pickFolder': '选择文件夹',
   'settings.acp.create.headline': '我们来做什么？',
   'settings.acp.create.probe': '测试智能体并列出模型',
   'settings.acp.family.edit': '编辑',

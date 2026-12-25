@@ -3968,6 +3968,7 @@ export type TranslationDict = {
   'settings.acp.changes.title': string
   'settings.acp.composer.delegatedHint': string
   'settings.acp.composer.needFolder': string
+  'settings.acp.create.pickFolder': string
   'settings.acp.create.headline': string
   'settings.acp.create.probe': string
   'settings.acp.family.edit': string
