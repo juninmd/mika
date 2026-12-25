@@ -52,7 +52,6 @@ test('um agente ACP escolhido na tela responde a conversa e usa as tools da Mika
 
   const settings = await openLlmSettings(page)
   const card = settings.locator('button[aria-pressed]', { hasText: 'Agente ACP' }).first()
-  await card.scrollIntoViewIfNeeded()
   await card.click()
   await expect.poll(async () => (await llmConfig(settings)).provider).toBe('acp')
 
