@@ -1,7 +1,7 @@
 import type { LLMModelCatalogItem } from '@mika/sdk/contracts'
 import { formatLocalNumber } from '@mika/sdk-ui'
 import { ArrowRight, Calendar, Rocket } from 'lucide-react'
-import { CpuIcon, EyeIcon, WrenchIcon } from '../../src/components/Icons'
+import { BrainIcon, CpuIcon, EyeIcon, WrenchIcon } from '../../src/components/Icons'
 import { useI18n } from '../../src/hooks/useI18n'
 
 export function VendorBadge({ vendor }: { vendor?: string }) {
@@ -27,6 +27,23 @@ export function VendorBadge({ vendor }: { vendor?: string }) {
   return (
     <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-micro font-semibold ${cls}`}>
       {vendor || 'unknown'}
+    </span>
+  )
+}
+
+/** A model that cannot stop reasoning costs latency on every spoken turn, so it reads as a warning. */
+function ReasoningBadge({ forced }: { forced: boolean }) {
+  const { t } = useI18n()
+  const tone = forced
+    ? 'border-warn-rim bg-warn-soft text-warn'
+    : 'border-border-subtle bg-surface-raise/60 text-text-main'
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-caption font-semibold ${tone}`}
+      title={forced ? t('settings.openrouter.panel.alwaysReasonsHint') : undefined}
+    >
+      <BrainIcon className="h-2.5 w-2.5" />{' '}
+      {t(forced ? 'settings.openrouter.panel.alwaysReasons' : 'settings.openrouter.panel.reasoning')}
     </span>
   )
 }
@@ -66,7 +83,7 @@ export function ModelBadges({
       )}
       {model.supportsTools && (
         <span className="inline-flex items-center gap-1 rounded-md border border-info-rim/30 bg-info-soft px-1.5 py-0.5 text-caption font-semibold text-info">
-          <WrenchIcon className="h-2.5 w-2.5" /> tools
+          <WrenchIcon className="h-2.5 w-2.5" /> {t('settings.modelPicker.capabilityTools')}
         </span>
       )}
       {model.supportsVision && (
@@ -74,6 +91,7 @@ export function ModelBadges({
           <EyeIcon className="h-2.5 w-2.5" /> {t('settings.openrouter.panel.vision')}
         </span>
       )}
+      {model.supportsReasoning && <ReasoningBadge forced={model.answersWithoutThinking === false} />}
       {cutoff && (
         <span
           className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface-raise/40 px-1.5 py-0.5 text-caption text-text-muted"
