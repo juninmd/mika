@@ -9,6 +9,7 @@ pub(crate) mod client;
 pub mod commands;
 pub mod detect;
 mod emit;
+pub(crate) mod files;
 mod history;
 mod images;
 mod locate;

@@ -4525,8 +4525,13 @@ export const deDE: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} Schritte',
   'settings.acp.timeline.steps.one': '{{count}} Schritt',
   'settings.acp.timeline.working': 'Arbeitet seit {{time}}',
-  'settings.acp.composer.attachImage': 'Bilder anhängen',
-  'settings.acp.composer.attachedImages': 'Angehängte Bilder',
+  'settings.acp.composer.attachFiles': 'Dateien anhängen',
+  'settings.acp.composer.attachments': 'Anhänge',
+  'settings.acp.composer.dropFiles': 'Loslassen, um an die Anfrage anzuhängen',
+  'settings.acp.composer.filesRefused': 'Nicht angehängte Dateien: {{count}}. Pro Anfrage bis zu 10 Dateien.',
+  'settings.acp.composer.pasteRefused':
+    'Dieser Agent kann das Eingefügte nicht empfangen. Hänge die Datei mit der Büroklammer an.',
+  'settings.acp.composer.removeFile': '{{name}} entfernen',
   'settings.acp.composer.imageAlt': 'Bild {{number}}',
   'settings.acp.composer.imagesRefused':
     'Nicht angehängte Bilder: {{count}}. Pro Anfrage bis zu 5 Bilder als PNG, JPEG, WebP oder GIF mit je bis zu 5 MB.',

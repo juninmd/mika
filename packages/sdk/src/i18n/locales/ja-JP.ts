@@ -4367,8 +4367,13 @@ export const jaJP: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '最新へ移動',
   'settings.acp.timeline.steps': '{{count}} ステップ',
   'settings.acp.timeline.working': '作業中 {{time}}',
-  'settings.acp.composer.attachImage': '画像を添付',
-  'settings.acp.composer.attachedImages': '添付した画像',
+  'settings.acp.composer.attachFiles': 'ファイルを添付',
+  'settings.acp.composer.attachments': '添付',
+  'settings.acp.composer.dropFiles': 'ドロップして依頼に添付',
+  'settings.acp.composer.filesRefused': '添付できなかったファイル: {{count}}。1回の依頼につき10個までです。',
+  'settings.acp.composer.pasteRefused':
+    'このエージェントは貼り付けた内容を受け取れません。クリップからファイルを添付してください。',
+  'settings.acp.composer.removeFile': '{{name}} を削除',
   'settings.acp.composer.imageAlt': '画像 {{number}}',
   'settings.acp.composer.imagesRefused':
     '添付できなかった画像: {{count}}。1回の依頼につき5枚まで、PNG・JPEG・WebP・GIF、各5 MBまでです。',

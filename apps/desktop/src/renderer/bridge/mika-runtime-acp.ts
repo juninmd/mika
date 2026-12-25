@@ -1,6 +1,7 @@
 import type {
   AcpCreateSessionRequest,
   AcpPermissionResponseRequest,
+  AcpPickedFile,
   AcpProbeAgentRequest,
   AcpProbeResult,
   AcpResumeSessionRequest,
@@ -22,6 +23,8 @@ export function createAcpRuntimeApi(): AcpRuntimeApi {
       invokeTauriCommand<AcpProbeResult>(DESKTOP_ACP_COMMANDS.ProbeAgent, { request }),
     pickAcpFolder: (request: { startIn?: string }) =>
       invokeTauriCommand<string | null>(DESKTOP_ACP_COMMANDS.PickFolder, { request }),
+    pickAcpFiles: (request: { startIn?: string }) =>
+      invokeTauriCommand<AcpPickedFile[]>(DESKTOP_ACP_COMMANDS.PickFiles, { request }),
     listAcpSessions: () => invokeTauriCommand<{ sessions: AcpSessionMetadata[] }>(DESKTOP_ACP_COMMANDS.SessionList),
     getAcpSessionHistory: (sessionId: string) =>
       invokeTauriCommand<AcpSessionHistory>(DESKTOP_ACP_COMMANDS.SessionHistory, { request: { sessionId } }),
@@ -39,6 +42,7 @@ export function createAcpRuntimeApi(): AcpRuntimeApi {
       invokeTauriCommand<AcpSessionMetadata>(DESKTOP_ACP_COMMANDS.SessionClose, { request: { sessionId } }),
     resolveAcpPermission: (request: AcpPermissionResponseRequest) =>
       invokeTauriCommand<{ resolved: boolean }>(DESKTOP_ACP_COMMANDS.PermissionResponse, { request }),
+    onAcpFilesDragged: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpFilesDragged, callback),
     onAcpSessionUpdate: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpSessionUpdate, callback),
     onAcpPermissionRequest: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpPermissionRequest, callback),
   }

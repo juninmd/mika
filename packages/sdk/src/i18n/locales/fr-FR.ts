@@ -4534,8 +4534,13 @@ export const frFR: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} étapes',
   'settings.acp.timeline.steps.one': '{{count}} étape',
   'settings.acp.timeline.working': 'Au travail depuis {{time}}',
-  'settings.acp.composer.attachImage': 'Joindre des images',
-  'settings.acp.composer.attachedImages': 'Images jointes',
+  'settings.acp.composer.attachFiles': 'Joindre des fichiers',
+  'settings.acp.composer.attachments': 'Pièces jointes',
+  'settings.acp.composer.dropFiles': 'Déposez pour joindre à la demande',
+  'settings.acp.composer.filesRefused': 'Fichiers non joints : {{count}}. Envoyez jusqu’à 10 fichiers par demande.',
+  'settings.acp.composer.pasteRefused':
+    'Cet agent ne reçoit pas ce qui a été collé. Utilisez le trombone pour joindre le fichier.',
+  'settings.acp.composer.removeFile': 'Retirer {{name}}',
   'settings.acp.composer.imageAlt': 'Image {{number}}',
   'settings.acp.composer.imagesRefused':
     'Images non jointes : {{count}}. Envoyez jusqu’à 5 images par demande, en PNG, JPEG, WebP ou GIF, de 5 Mo maximum chacune.',

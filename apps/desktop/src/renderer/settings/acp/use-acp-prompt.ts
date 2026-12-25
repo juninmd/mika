@@ -2,6 +2,7 @@ import { rendererLog } from '../../src/lib/renderer-logger'
 import { getElectronApi } from '../../src/lib/shell-api'
 import type { AcpRequest } from '../../src/store/useAcpQueueStore'
 import { useAcpStore } from '../../src/store/useAcpStore'
+import { promptPayload } from './prompt-attachments'
 
 /** A request refused before the backend emitted any event leaves the local status behind. */
 async function reloadSession(sessionId: string) {
@@ -16,11 +17,11 @@ async function reloadSession(sessionId: string) {
 
 export function useAcpPrompt(onRefused: (reason: unknown, request: AcpRequest) => void) {
   return async (sessionId: string, request: AcpRequest) => {
-    const { text, images } = request
+    const session = useAcpStore.getState().sessions.find((item) => item.id === sessionId)
     // Before the backend confirms, so a queued request cannot follow this one straight away.
     useAcpStore.getState().markRunning(sessionId)
     try {
-      await getElectronApi().runtime.promptAcpSession({ sessionId, text, ...(images.length > 0 && { images }) })
+      await getElectronApi().runtime.promptAcpSession({ sessionId, ...promptPayload(session, request) })
     } catch (reason) {
       rendererLog.warn('[ACP] prompt failed', reason)
       onRefused(reason, request)

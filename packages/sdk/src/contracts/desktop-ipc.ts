@@ -38,11 +38,13 @@ export type {
   AcpConfigOptionPatch,
   AcpCreateSessionRequest,
   AcpDetectedAgent,
+  AcpFilesDragged,
   AcpModeInfo,
   AcpModelInfo,
   AcpPermissionOption,
   AcpPermissionRequestPayload,
   AcpPermissionResponseRequest,
+  AcpPickedFile,
   AcpPreset,
   AcpProbeAgentRequest,
   AcpProbeResult,
@@ -71,6 +73,7 @@ export type {
 } from './desktop-ipc-integrations-schemas'
 export {
   ACP_IMAGE_TYPES,
+  ACP_MAX_FILES,
   ACP_MAX_IMAGE_BYTES,
   ACP_MAX_IMAGES,
   DESKTOP_ACP_ROUTES,

@@ -195,12 +195,12 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 });
 "#;
 
-struct TestDir {
-    path: PathBuf,
+pub(super) struct TestDir {
+    pub(super) path: PathBuf,
 }
 
 impl TestDir {
-    fn new(tag: &str) -> Self {
+    pub(super) fn new(tag: &str) -> Self {
         let path = std::env::temp_dir().join(format!("mika-acp-test-{tag}-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&path).unwrap();
         Self { path }
@@ -714,21 +714,24 @@ async fn the_conversation_survives_a_closed_window_and_a_restarted_app() {
 }
 
 #[tokio::test]
-async fn an_attached_image_reaches_the_agent_and_only_its_thumbnail_is_kept() {
+async fn attachments_reach_the_agent_and_only_a_thumbnail_and_the_names_are_kept() {
     let dir = TestDir::new("image");
     let cwd_dir = TestDir::new("image-cwd");
     let settings = settings_with(mock_agent(&cwd_dir, "echo"));
     let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
     let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    let notes = cwd_dir.path.join("notas.txt");
+    std::fs::write(&notes, "oi").unwrap();
     let request: SessionPromptRequest = serde_json::from_value(json!({
-        "sessionId": meta.id, "text": "o que há aqui?",
+        "sessionId": meta.id, "text": "o que há aqui?", "files": [notes],
         "images": [{ "mimeType": "image/png", "data": "AAAA", "preview": "data:image/webp;base64,BBBB" }],
     }))
     .unwrap();
     let answer = state.prompt_session(&dir.path, &settings, request).await.unwrap();
     let received: serde_json::Value = serde_json::from_str(&answer.text).unwrap();
-    assert_eq!(received, json!([{ "type": "text", "text": "o que há aqui?" }, { "type": "image", "mimeType": "image/png", "data": "AAAA" }]));
-    assert_eq!(state.session_history(&meta.id).events[0]["images"], json!(["data:image/webp;base64,BBBB"]));
+    assert_eq!(received, json!([{ "type": "text", "text": "o que há aqui?" }, { "type": "image", "mimeType": "image/png", "data": "AAAA" }, { "type": "resource_link", "uri": tauri::Url::from_file_path(&notes).unwrap().as_str(), "name": "notas.txt", "size": 2 }]));
+    let kept = &state.session_history(&meta.id).events[0];
+    assert_eq!((&kept["images"], &kept["files"]), (&json!(["data:image/webp;base64,BBBB"]), &json!(["notas.txt"])));
     state.close_session(&dir.path, &meta.id).await.unwrap();
 }
 

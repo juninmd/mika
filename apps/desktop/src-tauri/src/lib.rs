@@ -135,6 +135,7 @@ pub fn run() {
             bridge::mika_smart_turn_pcm,
             modules::integrations::acp::commands::acp_probe_agent,
             modules::integrations::acp::commands::acp_pick_folder,
+            modules::integrations::acp::commands::acp_pick_files,
             modules::integrations::acp::commands::acp_permission_response,
             modules::integrations::acp::commands::acp_session_create,
             modules::integrations::acp::commands::acp_session_list,

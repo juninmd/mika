@@ -65,6 +65,7 @@ export const API_UNSAFE: string[] = [
   'shell.system.importAvatarModel',
   'shell.system.importCharacterCard',
   'runtime.pickAcpFolder',
+  'runtime.pickAcpFiles',
   // Open the OS file manager, like revealPath.
   'runtime.openSkillsDir',
   'runtime.openUserThemesDir',
