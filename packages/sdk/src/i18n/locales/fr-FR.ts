@@ -4026,11 +4026,11 @@ export const frFR: TranslationDict = {
     'Ollama n’est pas lancé ou est inaccessible. Démarre Ollama (ou choisis un autre fournisseur dans Paramètres > LLM) et réessaie.',
   'chat.error.generic': 'Le modèle de langage n’a pas pu répondre.',
   'chat.error.noCredits':
-    'Ton solde chez le fournisseur du modèle est épuisé. Ajoute des crédits ou choisis un autre modèle dans Paramètres > LLM.',
+    'Ton solde chez le fournisseur du modèle est épuisé. Ajoute des crédits ou choisis un autre modèle dans Paramètres > {{screen}}.',
   'chat.error.modelMissing':
-    'Le fournisseur n’a pas trouvé ce modèle. Choisis-en un autre dans Paramètres > LLM (avec Ollama, télécharge d’abord le modèle).',
+    'Le fournisseur n’a pas trouvé ce modèle. Choisis-en un autre dans Paramètres > {{screen}} (avec Ollama, télécharge d’abord le modèle).',
   'chat.error.rateLimited':
-    'Le fournisseur limite les requêtes pour le moment. Attends un peu ou choisis un autre modèle dans Paramètres > LLM.',
+    'Le fournisseur limite les requêtes pour le moment. Attends un peu ou choisis un autre modèle dans Paramètres > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'Ce modèle OpenRouter n’a aucun point d’accès conforme à ta politique de confidentialité (zéro rétention de données). Choisis un autre modèle dans Paramètres > LLM.',
   'legal.consent.age': 'J’ai 18 ans ou plus',

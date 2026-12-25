@@ -8,7 +8,7 @@
 use crate::modules::brain::turn::TurnError;
 use crate::modules::llm::is_self_hosted;
 use crate::modules::llm::provider_health::{extract_http_status, is_data_policy_mismatch};
-use crate::modules::settings::t;
+use crate::modules::settings::{t, tf};
 use crate::modules::system::log_redact::redact;
 
 /// Teto do detalhe técnico anexado ao erro genérico — o suficiente para diagnosticar, não para
@@ -31,7 +31,7 @@ pub(super) fn user_message(err: &TurnError, provider: &str, locale: &str) -> Str
 
 fn provider_message(reason: &str, provider: &str, locale: &str) -> String {
     match classify(reason, provider) {
-        Some(key) => t(key, locale),
+        Some(key) => advice(key, "settings.llm.tab.label", locale),
         None => {
             let detail: String = redact(reason).chars().take(DETAIL_MAX_CHARS).collect();
             format!("{} ({detail})", t("chat.error.generic", locale))
@@ -39,11 +39,16 @@ fn provider_message(reason: &str, provider: &str, locale: &str) -> String {
     }
 }
 
+/// `screen` is the label key of the tab where this model is chosen.
+fn advice(key: &str, screen: &str, locale: &str) -> String {
+    tf(key, locale, &[("screen", &t(screen, locale))])
+}
+
 /// The Settings test buttons say what to do and keep the raw detail: whoever clicks "Testar" is
 /// diagnosing. The caller redacts, since the detail can carry the request URL.
-pub(crate) fn with_advice(reason: &str, provider: &str, locale: &str) -> String {
+pub(crate) fn with_advice(reason: &str, provider: &str, screen: &str, locale: &str) -> String {
     match classify(reason, provider) {
-        Some(key) => format!("{} ({reason})", t(key, locale)),
+        Some(key) => format!("{} ({reason})", advice(key, screen, locale)),
         None => reason.to_string(),
     }
 }
@@ -201,8 +206,14 @@ mod tests {
         ];
         for (reason, key) in cases {
             for locale in ["en-US", "pt-BR", "es-ES", "fr-FR", "it-IT", "ja-JP", "zh-CN", "ko-KR", "ru-RU", "de-DE"] {
-                assert_eq!(user_message(&provider(reason), "openrouter", locale), t(key, locale), "{reason}");
+                let chat = user_message(&provider(reason), "openrouter", locale);
+                assert_eq!(chat, t(key, locale).replace("{{screen}}", &t("settings.llm.tab.label", locale)), "{reason}");
                 assert_ne!(t(key, locale), key, "{locale}: missing translation");
+                for tab in ["settings.llm.tab.label", "settings.vision.tab.label", "settings.embeddings.tab.label"] {
+                    let message = with_advice(reason, "openrouter", tab, locale);
+                    let names_tab = message.contains(&format!("> {}", t(tab, locale)));
+                    assert!(names_tab && !message.contains("{{"), "{locale}: {message}");
+                }
             }
         }
     }
@@ -210,9 +221,10 @@ mod tests {
     #[test]
     fn a_test_button_gets_the_advice_and_keeps_the_detail() {
         let reason = "Ollama embeddings failed (404)";
-        let message = with_advice(reason, "ollama", "pt-BR");
-        assert!(message.starts_with(&t("chat.error.modelMissing", "pt-BR")) && message.contains(reason), "{message}");
-        assert_eq!(with_advice("falha estranha", "ollama", "pt-BR"), "falha estranha");
+        let message = with_advice(reason, "ollama", "settings.embeddings.tab.label", "pt-BR");
+        // Regression: Embeddings and Visão sent the user to the LLM tab, which does not pick their model.
+        assert!(message.contains("Configurações > Embeddings") && message.contains(reason), "{message}");
+        assert_eq!(with_advice("falha estranha", "ollama", "settings.vision.tab.label", "pt-BR"), "falha estranha");
     }
 
     /// Stopping is the user's own choice: it reads as such, in their language, not as an internal error.
