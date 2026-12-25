@@ -1638,7 +1638,7 @@ export const ptBR: TranslationDict = {
   'settings.voiceTts.testAction.label': 'Testar API',
   'settings.voiceTts.field.ttsProvider.label': 'Provedor de Voz (TTS)',
   'settings.voiceTts.field.ttsProvider.helperText':
-    'Escolha como a Mika irá gerar a fala. "Supertonic" e "Kokoro" rodam dentro do app, sem instalar nada.',
+    'Escolha como a Mika irá gerar a fala. "Supertonic", "Piper" e "Phonon" rodam dentro do app, sem instalar nada.',
   'settings.voiceTts.field.ttsProvider.option.supertonic': 'Supertonic (Embutido)',
   'settings.voiceTts.field.ttsProvider.option.piper': 'Piper (Local, offline)',
   'settings.voiceTts.field.ttsProvider.option.elevenlabs': 'ElevenLabs (Premium)',
@@ -2100,7 +2100,7 @@ export const ptBR: TranslationDict = {
   'settings.providerCredentials.field.steamApiKey.placeholder': 'chave da API Steam',
   'settings.providerCredentials.field.steamApiKey.description': 'Obtida em steamcommunity.com/dev/apikey',
   'settings.memory.panel.episodicTitle': 'Memórias episódicas',
-  'settings.memory.panel.episodicSearchPlaceholder': 'Buscar por significado em tudo que ela guardou…',
+  'settings.memory.panel.episodicSearchPlaceholder': 'Buscar por palavra em tudo que ela guardou…',
   'settings.memory.panel.episodicSearchAriaLabel': 'Buscar memórias episódicas no banco',
   'settings.memory.panel.recentButton': 'Recentes',
   'settings.memory.panel.episodicEmptyForTerm': 'Nenhuma memória encontrada para',
@@ -3165,7 +3165,7 @@ export const ptBR: TranslationDict = {
   'settings.skin.music.title': 'Música',
   'settings.skin.music.description': 'Ela acompanha o ritmo da música que ouve pelo microfone.',
   'settings.skin.modelStation.description':
-    'Clique num modelo para trocar o avatar da Mika: 3D (VRM), 2D (Live2D) ou sprite.',
+    'Clique num modelo para pré-visualizar; Aplicar (ou clique duplo) troca o avatar da Mika: 3D (VRM), 2D (Live2D) ou sprite.',
   'settings.skin.modelStation.swapError': 'Falha ao trocar o modelo',
   'settings.skin.modelStation.thirdPartyBadge': 'Terceiros',
   'settings.skin.modelStation.thirdPartyTooltip': 'Este modelo não veio empacotado com o app',
@@ -4079,9 +4079,9 @@ export const ptBR: TranslationDict = {
   'settings.routines.info.title': 'Como as rotinas funcionam',
   'settings.routines.info.text':
     'Na hora marcada a Mika segue a instrução e fala com você. Se o app estava fechado, ela executa ao abrir e avisa que atrasou; intervalos recomeçam a contar a partir daí, sem repetir o que perdeu. Cada rotina guarda as últimas 30 execuções.',
-  'settings.character.cardImport.title': 'Importar card de personagem',
+  'settings.character.cardImport.title': 'Importar card de personagem (SillyTavern)',
   'settings.character.cardImport.description':
-    'Escolha um card PNG ou JSON (padrão V2/V3). A prévia aparece antes de qualquer mudança e o arquivo é lido só no seu computador.',
+    'Escolha um card PNG ou JSON exportado do SillyTavern ou compatível (padrão V2/V3). A prévia aparece antes de qualquer mudança e o arquivo é lido só no seu computador.',
   'settings.character.cardImport.button': 'Escolher card…',
   'settings.character.cardImport.previewTitle': 'Prévia: {{name}}',
   'settings.character.cardImport.persona': 'Personalidade',
