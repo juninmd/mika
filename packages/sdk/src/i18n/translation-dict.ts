@@ -1496,6 +1496,7 @@ export type TranslationDict = {
   'settings.privacy.panel.clearDescription': string
   'settings.privacy.panel.clearConfirmLabel': string
   'settings.privacy.panel.clearCancelLabel': string
+  'settings.privacy.panel.clearWaiting': string
   'settings.privacy.panel.clearSuccess': string
   'settings.privacy.panel.clearError': string
   'settings.privacy.panel.memoryTitle': string
@@ -3624,7 +3625,6 @@ export type TranslationDict = {
   'shell.history.reportSaved': string
   'shell.history.reportError': string
   'shell.history.reportTooLong': string
-  'settings.privacy.panel.clearSkipped': string
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string

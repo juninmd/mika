@@ -1673,6 +1673,7 @@ export const frFR: TranslationDict = {
     "Supprime définitivement l'historique des conversations, la mémoire épisodique, votre profil, le catalogue de contacts et la mémoire sociale, les captures d'écran, la télémétrie locale, les rappels, l'état d'humeur/objectifs et les sessions de jeu. Action irréversible.",
   'settings.privacy.panel.clearConfirmLabel': 'Confirmer la suppression',
   'settings.privacy.panel.clearCancelLabel': 'Annuler',
+  'settings.privacy.panel.clearWaiting': 'Confirme la demande dans la fenêtre de Mika.',
   'settings.privacy.panel.clearSuccess': 'Données locales effacées.',
   'settings.privacy.panel.clearError': 'Échec de la suppression des données locales.',
   'settings.privacy.panel.memoryTitle': 'Ce dont Mika se souvient',
@@ -4014,7 +4015,6 @@ export const frFR: TranslationDict = {
   'shell.history.reportSaved': 'Signalement enregistré sur cet ordinateur : {{file}}. Rien n’a été envoyé.',
   'shell.history.reportError': 'Impossible d’enregistrer le signalement.',
   'shell.history.reportTooLong': 'Ce message est trop long pour être signalé (limite : {{max}} caractères).',
-  'settings.privacy.panel.clearSkipped': 'Pas encore couverts : {{stores}}.',
   'chat.effectFailed': 'Je n’ai pas réussi à le faire.',
   'chat.failover.invalidKey':
     '{{provider}} a refusé la clé d’API, j’ai donc répondu avec {{fallback}}. Corrige la clé dans Paramètres > LLM.',

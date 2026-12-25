@@ -1660,6 +1660,7 @@ export const deDE: TranslationDict = {
     'Löscht dauerhaft deinen Gesprächsverlauf, das episodische Gedächtnis, das Profil, den Kontaktkatalog und das soziale Gedächtnis, Bildschirmaufnahmen, lokale Telemetrie, Erinnerungen, den Stimmungs-/Zielzustand und Spielsitzungen. Das kann nicht rückgängig gemacht werden.',
   'settings.privacy.panel.clearConfirmLabel': 'Löschen bestätigen',
   'settings.privacy.panel.clearCancelLabel': 'Abbrechen',
+  'settings.privacy.panel.clearWaiting': 'Bestätige die Anfrage in Mikas Fenster.',
   'settings.privacy.panel.clearSuccess': 'Lokale Daten gelöscht.',
   'settings.privacy.panel.clearError': 'Lokale Daten konnten nicht gelöscht werden.',
   'settings.privacy.panel.memoryTitle': 'Woran sich Mika erinnert',
@@ -4005,7 +4006,6 @@ export const deDE: TranslationDict = {
   'shell.history.reportSaved': 'Meldung auf diesem Computer gespeichert: {{file}}. Es wurde nichts gesendet.',
   'shell.history.reportError': 'Die Meldung konnte nicht gespeichert werden.',
   'shell.history.reportTooLong': 'Diese Nachricht ist zu lang, um gemeldet zu werden (Limit: {{max}} Zeichen).',
-  'settings.privacy.panel.clearSkipped': 'Noch nicht abgedeckt: {{stores}}.',
   'chat.effectFailed': 'Das hat nicht geklappt.',
   'chat.failover.invalidKey':
     '{{provider}} hat den API-Schlüssel abgelehnt, deshalb habe ich mit {{fallback}} geantwortet. Korrigiere ihn unter Einstellungen > LLM.',

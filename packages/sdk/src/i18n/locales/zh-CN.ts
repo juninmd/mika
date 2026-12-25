@@ -1529,6 +1529,7 @@ export const zhCN: TranslationDict = {
     '永久删除对话历史、情景记忆、你的个人资料、联系人目录和社交记忆、屏幕截图、本地遥测数据、提醒、心情/目标状态以及游戏会话。此操作无法撤销。',
   'settings.privacy.panel.clearConfirmLabel': '确认清除',
   'settings.privacy.panel.clearCancelLabel': '取消',
+  'settings.privacy.panel.clearWaiting': '请在 Mika 的窗口中确认该请求。',
   'settings.privacy.panel.clearSuccess': '本地数据已清除。',
   'settings.privacy.panel.clearError': '清除本地数据失败。',
   'settings.privacy.panel.memoryTitle': '米卡记得的事',
@@ -3692,7 +3693,6 @@ export const zhCN: TranslationDict = {
   'shell.history.reportSaved': '报告已保存在本机：{{file}}。未向任何地方发送内容。',
   'shell.history.reportError': '无法保存报告。',
   'shell.history.reportTooLong': '此消息过长，无法报告（上限：{{max}} 个字符）。',
-  'settings.privacy.panel.clearSkipped': '尚未覆盖：{{stores}}。',
   'chat.effectFailed': '我没能做到这件事。',
   'chat.failover.invalidKey':
     '{{provider}} 拒绝了 API 密钥，所以我改用 {{fallback}} 回答。请在“设置 > LLM”中修正密钥。',

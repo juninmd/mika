@@ -1626,6 +1626,7 @@ export const ptBR: TranslationDict = {
     'Apaga permanentemente o histórico de conversas, a memória episódica, seu perfil, o catálogo de contatos e a memória social, as capturas de tela, a telemetria local, os lembretes, o estado de metas/humor e as sessões de jogo. Isso não pode ser desfeito.',
   'settings.privacy.panel.clearConfirmLabel': 'Confirmar apagamento',
   'settings.privacy.panel.clearCancelLabel': 'Cancelar',
+  'settings.privacy.panel.clearWaiting': 'Confirme o pedido na janela da Mika.',
   'settings.privacy.panel.clearSuccess': 'Dados locais apagados.',
   'settings.privacy.panel.clearError': 'Falha ao apagar os dados locais.',
   'settings.privacy.panel.memoryTitle': 'O que a Mika lembra',
@@ -3930,7 +3931,6 @@ export const ptBR: TranslationDict = {
   'shell.history.reportSaved': 'Relatório salvo neste computador: {{file}}. Nada foi enviado a lugar nenhum.',
   'shell.history.reportError': 'Não foi possível salvar o relatório.',
   'shell.history.reportTooLong': 'Essa mensagem é longa demais para ser reportada (limite: {{max}} caracteres).',
-  'settings.privacy.panel.clearSkipped': 'Ainda não cobertos: {{stores}}.',
   'chat.effectFailed': 'Não consegui fazer isso.',
   'chat.failover.invalidKey':
     'A chave de API do {{provider}} foi recusada, então respondi com o {{fallback}}. Corrija a chave em Configurações > LLM.',

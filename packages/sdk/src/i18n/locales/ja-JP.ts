@@ -1592,6 +1592,7 @@ export const jaJP: TranslationDict = {
     '会話履歴、エピソード記憶、プロフィール、連絡先カタログとソーシャルメモリ、スクリーンキャプチャ、ローカルテレメトリ、リマインダー、気分/目標の状態、ゲームセッションを完全に削除します。元に戻せません。',
   'settings.privacy.panel.clearConfirmLabel': '消去を確認',
   'settings.privacy.panel.clearCancelLabel': 'キャンセル',
+  'settings.privacy.panel.clearWaiting': 'ミカのウィンドウでリクエストを承認してください。',
   'settings.privacy.panel.clearSuccess': 'ローカルデータを消去しました。',
   'settings.privacy.panel.clearError': 'ローカルデータの消去に失敗しました。',
   'settings.privacy.panel.memoryTitle': 'Mikaが覚えていること',
@@ -3860,7 +3861,6 @@ export const jaJP: TranslationDict = {
   'shell.history.reportSaved': 'このコンピューターに報告を保存しました：{{file}}。どこにも送信していません。',
   'shell.history.reportError': '報告を保存できませんでした。',
   'shell.history.reportTooLong': 'このメッセージは長すぎて報告できません（上限：{{max}}文字）。',
-  'settings.privacy.panel.clearSkipped': 'まだ対象外：{{stores}}。',
   'chat.effectFailed': 'それはできませんでした。',
   'chat.failover.invalidKey':
     '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',

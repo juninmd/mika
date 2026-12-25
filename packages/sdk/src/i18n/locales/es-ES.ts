@@ -1651,6 +1651,7 @@ export const esES: TranslationDict = {
     'Elimina permanentemente el historial de conversaciones, la memoria episódica, tu perfil, el catálogo de contactos y la memoria social, las capturas de pantalla, la telemetría local, los recordatorios, el estado de objetivos/ánimo y las sesiones de juego. Esto no se puede deshacer.',
   'settings.privacy.panel.clearConfirmLabel': 'Confirmar borrado',
   'settings.privacy.panel.clearCancelLabel': 'Cancelar',
+  'settings.privacy.panel.clearWaiting': 'Confirma la solicitud en la ventana de Mika.',
   'settings.privacy.panel.clearSuccess': 'Datos locales borrados.',
   'settings.privacy.panel.clearError': 'Error al borrar los datos locales.',
   'settings.privacy.panel.memoryTitle': 'Lo que Mika recuerda',
@@ -3970,7 +3971,6 @@ export const esES: TranslationDict = {
   'shell.history.reportSaved': 'Informe guardado en este equipo: {{file}}. No se ha enviado nada a ningún sitio.',
   'shell.history.reportError': 'No se pudo guardar el informe.',
   'shell.history.reportTooLong': 'Este mensaje es demasiado largo para informarlo (límite: {{max}} caracteres).',
-  'settings.privacy.panel.clearSkipped': 'Aún no cubiertos: {{stores}}.',
   'chat.effectFailed': 'No pude hacer eso.',
   'chat.failover.invalidKey':
     '{{provider}} rechazó la clave de API, así que respondí con {{fallback}}. Corrige la clave en Ajustes > LLM.',

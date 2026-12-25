@@ -1585,6 +1585,7 @@ export const koKR: TranslationDict = {
     '대화 기록, 일화 기억, 프로필, 연락처 카탈로그와 사회적 기억, 화면 캡처, 로컬 텔레메트리, 리마인더, 기분/목표 상태, 게임 세션을 영구적으로 삭제해요. 되돌릴 수 없어요.',
   'settings.privacy.panel.clearConfirmLabel': '삭제 확인',
   'settings.privacy.panel.clearCancelLabel': '취소',
+  'settings.privacy.panel.clearWaiting': '미카 창에서 요청을 승인해 주세요.',
   'settings.privacy.panel.clearSuccess': '로컬 데이터를 삭제했어요.',
   'settings.privacy.panel.clearError': '로컬 데이터를 삭제하지 못했어요.',
   'settings.privacy.panel.memoryTitle': 'Mika가 기억하는 것',
@@ -3840,7 +3841,6 @@ export const koKR: TranslationDict = {
   'shell.history.reportSaved': '이 컴퓨터에 신고 내용을 저장했어요: {{file}}. 어디로도 전송되지 않았어요.',
   'shell.history.reportError': '신고 내용을 저장하지 못했어요.',
   'shell.history.reportTooLong': '이 메시지는 너무 길어서 신고할 수 없어요 (최대 {{max}}자).',
-  'settings.privacy.panel.clearSkipped': '아직 지워지지 않는 항목: {{stores}}.',
   'chat.effectFailed': '그건 하지 못했어요.',
   'chat.failover.invalidKey':
     '{{provider}}에서 API 키를 거부해서 {{fallback}}(으)로 답했어요. 설정 > LLM에서 키를 수정해 주세요.',
