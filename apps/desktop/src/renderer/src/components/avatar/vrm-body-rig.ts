@@ -128,7 +128,7 @@ export const BODY_ACTION_SECONDS: Readonly<Record<VrmBodyAction, number>> = {
   celebrate: 3.4,
   relaxed: 3.8,
   reading: 5.0,
-  sitting: 6.0,
+  sitting: 8,
   point: 3.0,
   'six-seven': 4.8,
   floss: 4.8,

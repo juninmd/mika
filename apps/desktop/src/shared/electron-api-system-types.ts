@@ -71,6 +71,8 @@ export interface LlmModelProfile {
   maxOutputTokens: number | null
   reasoning: boolean | null
   topP: boolean | null
+  /** Accepts a reasoning budget in tokens; `null` when the provider does not say. */
+  thinkingBudget: boolean | null
   thinkingBudgetMax: number | null
 }
 

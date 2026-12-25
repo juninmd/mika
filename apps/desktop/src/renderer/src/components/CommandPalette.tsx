@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Search } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ToolCatalogItem } from '../../../shared/electron-api-types'
+import { useChatBubbles } from '../hooks/useChatBubbles'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
 import { isPaletteShortcut } from '../lib/keyboard-shortcuts'
@@ -16,6 +17,7 @@ import { buildStaticItems } from './command-palette-static-items'
 
 export const CommandPalette = memo(function CommandPalette({ micEnabled }: { micEnabled: boolean }) {
   const { t } = useI18n()
+  const { bubblesOn, toggleBubbles } = useChatBubbles()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [tools, setTools] = useState<ToolCatalogItem[]>([])
@@ -84,14 +86,35 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
 
   const { grouped, flat } = useMemo(() => {
     const deps = { t, eAPI, close, addNotification }
-    const staticItems = buildStaticItems({ ...deps, toggleOverlay, pinned, setPinned, micEnabled })
+    const staticItems = buildStaticItems({
+      ...deps,
+      toggleOverlay,
+      pinned,
+      setPinned,
+      micEnabled,
+      bubblesOn,
+      toggleBubbles,
+    })
     const toolItems = buildToolItems(tools, deps)
     const effectItems = buildEffectItems(tools, deps)
 
     const allItems = [...staticItems, ...effectItems, ...toolItems]
 
     return groupPaletteItems(allItems, query, t)
-  }, [query, tools, eAPI, close, addNotification, toggleOverlay, t, setPinned, pinned, micEnabled])
+  }, [
+    query,
+    tools,
+    eAPI,
+    close,
+    addNotification,
+    toggleOverlay,
+    t,
+    setPinned,
+    pinned,
+    micEnabled,
+    bubblesOn,
+    toggleBubbles,
+  ])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

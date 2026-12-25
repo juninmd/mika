@@ -68,9 +68,9 @@ function openModel(name: string) {
 }
 type Model = ReturnType<typeof openModel>
 
-/** Linear skinning of both thighs swung forward by `angle`, everything below them following rigidly. */
-function legsRaised(model: Model, angle: number) {
-  const legs = ['J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg'].map((bone) => ({
+/** Linear skinning of the thighs swung forward by `angle`, everything below them following rigidly. */
+function legsRaised(model: Model, angle: number, thighs = ['J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg']) {
+  const legs = thighs.map((bone) => ({
     pivot: model.origin(bone),
     bones: model.below(bone),
   }))
@@ -115,6 +115,24 @@ function clothPiercedByThigh(file: string, skirtNode: RegExp, angle: number): nu
   return pierced
 }
 
+type Edge = readonly [THREE.Vector3, THREE.Vector3]
+
+/** Edges with cloth on one side only: where a garment ends, or where it is torn. */
+function openEdges(points: THREE.Vector3[], indices: number[]): Edge[] {
+  const place = (i: number) =>
+    points[i]
+      .toArray()
+      .map((v) => Math.round(v * 2e4))
+      .join()
+  const edges = new Map<string, { count: number; edge: Edge }>()
+  indices.forEach((from, i) => {
+    const to = indices[i % 3 === 2 ? i - 2 : i + 1]
+    const key = [place(from), place(to)].sort().join('|')
+    edges.set(key, { count: (edges.get(key)?.count ?? 0) + 1, edge: [points[from], points[to]] })
+  })
+  return [...edges.values()].filter(({ count }) => count === 1).map(({ edge }) => edge)
+}
+
 function gapBetween(pieces: Piece[], surface: Piece[]): number {
   const triangles = surface.flatMap((piece) => trianglesOf(restPoints(piece), piece.indices))
   const nearest = new THREE.Vector3()
@@ -137,6 +155,33 @@ describe('clothes follow the body', () => {
     for (const angle of [0.5, 1, 1.45]) {
       expect(clothPiercedByThigh(file, skirt, angle), `${angle} rad`).toBe(0)
     }
+  })
+
+  // Two overlapping tubes and an open slit drew a dark line around the ankle, seen from close by.
+  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the sock is one piece of cloth from the shoe to the calf', (file) => {
+    const socks = openModel(file).pieces(/^Renewal_-?1_KnitSock$/)
+    const torn = socks
+      .flatMap((sock) => openEdges(restPoints(sock), sock.indices))
+      .filter((edge) => edge.every(({ y }) => y > 0.1 && y < 0.195))
+    expect(torn).toEqual([])
+  })
+
+  // Standing on one leg, the hem dropped a centimetre from one pleat to the next at the front.
+  it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the hem slopes between the legs, with no step', (file) => {
+    const model = openModel(file)
+    const pose = legsRaised(model, 0.3, ['J_Bip_L_UpperLeg'])
+    const steepest = model.pieces(/^Renewal_PleatedSkirt$/).flatMap((piece) => {
+      const [rest, posed] = [restPoints(piece), pose(piece)]
+      return piece.indices.flatMap((from, i) => {
+        const to = piece.indices[i % 3 === 2 ? i - 2 : i + 1]
+        const front = [from, to].every((v) => rest[v].y < 0.76 && Math.abs(rest[v].x) < 0.07 && rest[v].z > 0.1)
+        const run = Math.abs(rest[from].x - rest[to].x)
+        const drop = Math.abs(posed[from].y - rest[from].y - (posed[to].y - rest[to].y))
+        return front && run > 0.002 ? [drop / run] : []
+      })
+    })
+    expect(steepest.length).toBeGreaterThan(20)
+    expect(Math.max(...steepest)).toBeLessThan(0.6)
   })
 
   it.each(['mika.vrm', 'mika-suave.vrm'])('%s: the hair clip rests on the hair', (file) => {

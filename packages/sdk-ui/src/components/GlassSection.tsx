@@ -44,7 +44,9 @@ interface GlassSectionProps {
   actions?: ReactNode
   collapsible?: boolean
   defaultCollapsed?: boolean
-  children: ReactNode
+  /** Always visible, collapsed or not: the part of a live section the user must not lose. */
+  pinned?: ReactNode
+  children?: ReactNode
   className?: string
 }
 
@@ -59,6 +61,7 @@ export function GlassSection({
   actions,
   collapsible = false,
   defaultCollapsed = false,
+  pinned,
   children,
   className = '',
 }: GlassSectionProps) {
@@ -151,8 +154,14 @@ export function GlassSection({
         </div>
       </div>
 
+      {pinned && (
+        <div className="border-t border-border-subtle px-5 py-4">
+          <AccentProvider hue={effectiveHue}>{pinned}</AccentProvider>
+        </div>
+      )}
+
       <AnimatePresence initial={false}>
-        {!collapsed && (
+        {!collapsed && children && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}

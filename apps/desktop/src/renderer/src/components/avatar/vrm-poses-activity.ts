@@ -116,7 +116,7 @@ export const ACTIVITY_POSES = {
     leftGrip: 0.2,
     rightGrip: 0.25,
     headX: 0.05,
-    chestX: 0.04,
+    chestX: -0.04,
     spineZ: -0.05,
   },
   // Hand over the open mouth, head back: the sleepy clip plays it when loaded.

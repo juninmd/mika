@@ -17,10 +17,11 @@ import type { ArmPose } from './vrm-body-rig'
 import type { VrmLifeSnapshot } from './vrm-debug-bridge'
 import { applyFabricDetail } from './vrm-fabric'
 import { frameDelta } from './vrm-frame-policy'
+import { VrmGamingChair } from './vrm-gaming-chair'
 import { CameraHeadroom } from './vrm-headroom'
 import { IDLE_STATES, type IdleState } from './vrm-idle-states'
 import { VrmKatana } from './vrm-katana'
-import { bodyActionForExpression, expressionPreset, ORIGINAL_LOOK, type VrmLook } from './vrm-look'
+import { bodyActionForExpression, expressionPreset, lapOf, ORIGINAL_LOOK, type VrmLook } from './vrm-look'
 import { applyOutlineInk, sharpenTextures, tuneAnimeMaterials, worldPerPixel } from './vrm-materials'
 import { VisemeSmoother, type VowelWeightsLike, visemeTargets } from './vrm-mouth'
 import { AnimePostFx } from './vrm-postfx'
@@ -62,6 +63,7 @@ export class VrmAvatar implements AvatarEngine {
   readonly camera: THREE.PerspectiveCamera
   private readonly renderer: THREE.WebGLRenderer
   private vrm: VRM | null = null
+  private modelUrl = ''
   private mouthOpen = 0
   private vowels: VowelWeightsLike = { a: 0, i: 0, u: 0, e: 0, o: 0 }
   private expression = 'neutral'
@@ -74,6 +76,7 @@ export class VrmAvatar implements AvatarEngine {
   private readonly props: VrmActionProps
   private readonly katana: VrmKatana
   private readonly headroom = new CameraHeadroom()
+  private readonly chair: VrmGamingChair
   private readonly blink = new BlinkDriver()
   private readonly blush = new VrmBlush()
   private readonly mouth = new VisemeSmoother()
@@ -122,6 +125,7 @@ export class VrmAvatar implements AvatarEngine {
     this.katana = new VrmKatana(this.scene, () =>
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
     )
+    this.chair = new VrmGamingChair(this.scene)
     this.postFx = new AnimePostFx(this.renderer, this.scene, this.camera)
   }
 
@@ -185,6 +189,7 @@ export class VrmAvatar implements AvatarEngine {
     // A second load replaces the model: free the previous one's GPU resources before it is overwritten.
     if (this.vrm) disposeVrmScene(this.scene, this.vrm)
     this.vrm = vrm
+    this.modelUrl = url
     this.releaseHaruLighting?.()
     this.releaseHaruLighting = undefined
     if (gltf.scene.getObjectsByProperty('name', 'Haru_Blouse').length > 0) {
@@ -199,6 +204,7 @@ export class VrmAvatar implements AvatarEngine {
     this.body.attach(vrm)
     this.props.attach(vrm)
     this.katana.attach(vrm)
+    this.chair.attach(vrm, lapOf(look, url) !== undefined)
     await this.body.loadClips(vrm).catch((error: unknown) => {
       rendererLog.warn('[VrmAvatar] clipes .vrma indisponíveis, só o rig procedural', { error: String(error) })
     })
@@ -228,6 +234,7 @@ export class VrmAvatar implements AvatarEngine {
 
   applyLook(look: VrmLook): void {
     applyLookTints(this.vrm?.scene, look)
+    if (this.vrm) this.body.wear(this.vrm, lapOf(look, this.modelUrl))
   }
 
   setLipSyncSources(volume?: NumberRef, vowels?: VowelsRef): void {
@@ -342,6 +349,7 @@ export class VrmAvatar implements AvatarEngine {
     applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
+    this.chair.update(dt, this.action, this.body.seated)
     windInto(this.windNow, this.elapsed, this.windStrength)
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
@@ -402,6 +410,7 @@ export class VrmAvatar implements AvatarEngine {
     this.blush.dispose()
     this.props.dispose()
     this.katana.dispose()
+    this.chair.dispose()
     if (this.vrm) {
       disposeVrmScene(this.scene, this.vrm)
       this.vrm = null

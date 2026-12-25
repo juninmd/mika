@@ -19,7 +19,7 @@ use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use crate::config::schemas::cloud_stt::{GROQ_MODELS_URL, OPENAI_MODELS_URL};
-use crate::config::store::ConfigStore;
+use crate::config::store::{ConfigStore, MASKED_SECRET};
 use crate::modules::privacy;
 use crate::native::NativeModule;
 use crate::protocol::InvokeContext;
@@ -116,8 +116,9 @@ fn plan(provider: Provider, key: &str, region: &str) -> Result<Probe, String> {
     })
 }
 
+/// Valor digitado > valor salvo. A tela só conhece a máscara da chave salva: ela quer dizer "use a sua".
 fn explicit_or_stored(payload: &Value, field: &str, store: &ConfigStore, path: &str) -> String {
-    let explicit = payload.get(field).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
+    let explicit = payload.get(field).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty() && *s != MASKED_SECRET);
     match explicit {
         Some(value) => value.to_string(),
         None => store.get(path).and_then(|v| v.as_str().map(|s| s.trim().to_string())).unwrap_or_default(),
@@ -274,6 +275,17 @@ mod tests {
         assert_eq!(unknown["ok"], json!(false));
         let empty = test_credential(&store, &json!({ "provider": "groq" })).await;
         assert_eq!(empty["error"], json!("Preencha a chave antes de testar"));
+    }
+
+    /// O renderer só tem o config mascarado: sem o filtro, "Testar" mandava `[REDACTED]` ao provedor
+    /// e acusava de recusada uma chave salva e boa.
+    #[test]
+    fn a_masked_key_means_use_the_saved_one() {
+        let (store, _dir) = store();
+        store.set("voice.groqApiKey", json!(KEY)).unwrap();
+
+        let key = explicit_or_stored(&json!({ "apiKey": MASKED_SECRET }), "apiKey", &store, "voice.groqApiKey");
+        assert_eq!(key, KEY);
     }
 
     #[tokio::test]

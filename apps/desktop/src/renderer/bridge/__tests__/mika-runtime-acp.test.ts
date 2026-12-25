@@ -25,6 +25,7 @@ describe('ACP runtime bridge', () => {
     const api = createAcpRuntimeApi()
     await api.probeAcpAgent({ agentId: 'claude' })
     await api.listAcpSessions()
+    await api.getAcpSessionHistory('s1')
     await api.createAcpSession({ cwd: '/tmp/project' })
     await api.resumeAcpSession({ sessionId: 's1' })
     await api.promptAcpSession({ sessionId: 's1', text: 'oi' })
@@ -36,6 +37,7 @@ describe('ACP runtime bridge', () => {
     expect(invokeTauriCommand.mock.calls).toEqual([
       [DESKTOP_ACP_COMMANDS.ProbeAgent, { request: { agentId: 'claude' } }],
       [DESKTOP_ACP_COMMANDS.SessionList],
+      [DESKTOP_ACP_COMMANDS.SessionHistory, { request: { sessionId: 's1' } }],
       [DESKTOP_ACP_COMMANDS.SessionCreate, { request: { cwd: '/tmp/project' } }],
       [DESKTOP_ACP_COMMANDS.SessionResume, { request: { sessionId: 's1' } }],
       [DESKTOP_ACP_COMMANDS.SessionPrompt, { request: { sessionId: 's1', text: 'oi' } }],

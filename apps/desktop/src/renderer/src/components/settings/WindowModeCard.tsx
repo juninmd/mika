@@ -1,5 +1,6 @@
 import { Maximize } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useChatBubbles } from '../../hooks/useChatBubbles'
 import { saveConfigFlag, useConfigFlag } from '../../hooks/useConfigFlag'
 import { useI18n } from '../../hooks/useI18n'
 import { setMiniModeStyle, useMiniMode, useMiniModeStyle } from '../../hooks/useMiniMode'
@@ -22,6 +23,7 @@ export function WindowModeCard() {
   const style = useMiniModeStyle()
   const dockAutoHide = useConfigFlag('app.dockAutoHide', true)
   const dockDiscreet = useConfigFlag('app.dockDiscreet', true)
+  const { bubblesOn, toggleBubbles } = useChatBubbles()
   const windowApi = getElectronApi().shell.window
   const state = mini ? 'mini' : fullscreen ? 'fullscreen' : 'windowed'
 
@@ -36,6 +38,12 @@ export function WindowModeCard() {
           value={fullscreen === true}
           disabled={!windowApi?.toggleFullscreen}
           onChange={() => void windowApi?.toggleFullscreen?.()}
+        />
+        <GlassToggle
+          label={t('settings.window.bubbles.label')}
+          description={t('settings.window.bubbles.hint')}
+          value={bubblesOn}
+          onChange={toggleBubbles}
         />
         <GlassToggle
           label={t('settings.window.mini.label')}

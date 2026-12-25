@@ -32,6 +32,10 @@ const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 38,
     reason: 'cores físicas dos objetos e respingos das animações (tomate, neve, fogo); não seguem o tema',
   },
+  'apps/desktop/src/renderer/src/components/avatar/vrm-gaming-chair-model.ts': {
+    count: 6,
+    reason: 'material da cadeira gamer 3D',
+  },
   'apps/desktop/src/renderer/src/components/avatar/vrm-postfx.ts': {
     count: 2,
     reason: 'pós-processamento do canvas 3D',

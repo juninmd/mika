@@ -69,11 +69,10 @@ export function resolveTestActionLabel(
   t: (key: keyof TranslationDict) => string,
   testStatus: string,
   isTestAudioPlaying: boolean,
-  testResult: string | null,
 ): string {
   if (testStatus === 'testing') return t('settings.voiceTts.panel.testing')
   if (isTestAudioPlaying) return t('settings.voiceTts.panel.playing')
-  return testResult ?? t('settings.voiceTts.panel.testVoice')
+  return t('settings.voiceTts.panel.testVoice')
 }
 
 /** Resolve todos os campos do painel de TTS: prop explícita (form controlado) > config lida do store. */
