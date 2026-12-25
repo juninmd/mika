@@ -114,6 +114,7 @@ pub mod known_games;
 mod llm_dead_port;
 #[cfg(test)]
 mod minigame_csp_tests;
+pub mod minigame_history;
 pub mod minigame_jokenpo;
 pub mod minigame_lines;
 pub mod minigame_pong;

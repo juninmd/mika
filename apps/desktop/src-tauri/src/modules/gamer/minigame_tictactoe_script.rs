@@ -84,8 +84,16 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       window.parent.postMessage({ game: 'tictactoe', result: outcome, beat: beat, score: { user: wins, mika: losses } }, '*');
     }
 
+    function letPlayerMove() {
+      showBanner(status, 'Sua vez!', 'turn');
+      setTurn('you');
+      gameActive = true;
+      waitForPlayer({ game: 'tictactoe', score: { user: wins, mika: losses } });
+    }
+
     function makeMove(index) {
       if (board[index] !== '' || !gameActive) return;
+      stopWaiting();
 
       place(index, player);
       if (checkWin(player)) return finish('win', winningLine(player));
@@ -149,9 +157,7 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       if (checkWin(mika)) return finish('lose', winningLine(mika));
       if (board.every(cell => cell !== '')) return finish('draw', null);
 
-      showBanner(status, 'Sua vez!', 'turn');
-      setTurn('you');
-      gameActive = true;
+      letPlayerMove();
       const beat = blockingMove !== -1 ? 'mikaBlocks' : findLineMove(mika) !== -1 ? 'mikaThreatens' : null;
       if (beat) window.parent.postMessage({ game: 'tictactoe', beat: beat, score: { user: wins, mika: losses } }, '*');
     }
@@ -168,9 +174,7 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       });
       document.getElementById('strike').innerHTML = '';
       document.getElementById('board').classList.remove('over');
-      gameActive = true;
-      setTurn('you');
-      showBanner(status, 'Sua vez!', 'turn');
+      letPlayerMove();
     }
 
     cells.forEach((cell) => {

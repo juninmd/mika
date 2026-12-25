@@ -222,4 +222,15 @@ pub const GAME_FX_SCRIPT: &str = r#"
       el.className = 'banner ' + tone;
       restartAnimation(el, 'pop');
     }
+
+    // Once per turn: the widget lets Mika nudge a player who takes this long.
+    const SLOW_PLAYER_MS = 20000;
+    let slowTimer = null;
+    function stopWaiting() { clearTimeout(slowTimer); }
+    function waitForPlayer(message) {
+      stopWaiting();
+      slowTimer = setTimeout(() => {
+        if (!document.hidden) window.parent.postMessage({ ...message, beat: 'userSlow' }, '*');
+      }, SLOW_PLAYER_MS);
+    }
 "#;

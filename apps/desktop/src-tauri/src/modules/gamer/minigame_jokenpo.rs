@@ -80,6 +80,7 @@ pub const JOKENPO_SCRIPT: &str = r#"
     function play(playerChoice) {
       if (busy) return;
       busy = true;
+      stopWaiting();
       document.body.classList.add('busy');
       const mikaChoice = items[Math.floor(Math.random() * 3)];
       $('game-result').innerText = '';
@@ -87,6 +88,7 @@ pub const JOKENPO_SCRIPT: &str = r#"
       window.parent.postMessage({ game: 'jokenpo', sign: signs[mikaChoice], score: { user: pScore, mika: mScore } }, '*');
       countdown(() => {
         reveal(playerChoice, mikaChoice);
+        waitForPlayer({ game: 'jokenpo', score: { user: pScore, mika: mScore } });
         busy = false;
         document.body.classList.remove('busy');
       });
@@ -99,6 +101,7 @@ pub const JOKENPO_SCRIPT: &str = r#"
       const index = ['1', '2', '3'].indexOf(e.key);
       if (index >= 0) play(items[index]);
     });
+    waitForPlayer({ game: 'jokenpo', score: { user: 0, mika: 0 } });
   "#;
 
 const TEMPLATE: &str = r#"<!DOCTYPE html>

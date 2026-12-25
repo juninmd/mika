@@ -5,7 +5,7 @@ import { type Translate, useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
 import type { MiniGameLevel } from './mini-game-level'
 import { submitMiniGameResult } from './mini-game-result'
-import { CALL_BEATS, handJustEnded, trucoBeat, trucoResult } from './truco-beats'
+import { CALL_BEATS, handJustEnded, trucoBeat, trucoResult, waitsForUser } from './truco-beats'
 import { BazaDots, BeanScore, CardBack, CardView } from './truco-card'
 import {
   type CallResponse,
@@ -32,6 +32,7 @@ import { TrucoStrength } from './truco-strength'
 import { TrucoVoiceHint, trucoVoiceMoves, useVoiceMoves, type VoiceMove } from './truco-voice'
 import { useHeldCards } from './use-held-cards'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
+import { useSlowPlayer } from './use-slow-player'
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
 const CALL_KEYS: Record<TrucoCallLevel, keyof TranslationDict> = {
@@ -540,6 +541,7 @@ function useTrucoTalk(rpc: GameRpc, state: TrucoGameState, t: Translate) {
       notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
     )
   }, [rpc, state, t, react, clear])
+  useSlowPlayer(waitsForUser(state) ? state : null, () => react({ beat: 'userSlow', score: state.score }))
   return { status, line }
 }
 

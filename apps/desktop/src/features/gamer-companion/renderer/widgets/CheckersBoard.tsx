@@ -19,6 +19,7 @@ import type { MiniGameLevel } from './mini-game-level'
 import type { MiniGameScore } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
+import { useSlowPlayer } from './use-slow-player'
 
 const PIECES_PER_SIDE = 12
 const MIKA_THINKING_MS = 900
@@ -142,6 +143,8 @@ function useCheckersTalk(rpc: GameRpc, state: CheckersState, t: Translate) {
       notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
     )
   }, [rpc, state, t, react])
+  const isUserTurn = state.turn === 'user' && !state.winner
+  useSlowPlayer(isUserTurn ? state : null, () => react({ beat: 'userSlow', score: scoreOf(state) }))
   return { status, line }
 }
 

@@ -2,3 +2,4 @@
 - "userWins": the user won this round (sore loser, playful)
 - "tie": both picked the same hand
 - "userStreak": the user has won three or more rounds in a row
+- "userSlow": it is the user's turn and they are taking forever to play; tease them about it
