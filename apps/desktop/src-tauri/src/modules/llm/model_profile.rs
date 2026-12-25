@@ -29,6 +29,7 @@ pub struct ModelProfile {
     pub max_output_tokens: Option<u64>,
     pub reasoning: Option<bool>,
     pub top_p: Option<bool>,
+    pub image_input: Option<bool>,
 }
 
 const GOOGLE_MODEL_BASE: &str = endpoints::GOOGLE_AI_MODEL_BASE;
@@ -47,11 +48,16 @@ pub fn parse_openrouter(body: &Value, model: &str) -> Option<ModelProfile> {
     let entry = body.get("data")?.as_array()?.iter().find(|m| m.get("id").and_then(Value::as_str) == Some(model))?;
     let params: Vec<&str> =
         entry.get("supported_parameters").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+    let image_input = entry
+        .pointer("/architecture/input_modalities")
+        .and_then(Value::as_array)
+        .map(|mods| mods.iter().any(|m| m.as_str() == Some("image")));
     Some(ModelProfile {
         context_window: u64_at(entry, "/context_length").or_else(|| u64_at(entry, "/top_provider/context_length")),
         max_output_tokens: u64_at(entry, "/top_provider/max_completion_tokens"),
         reasoning: Some(params.contains(&"reasoning")),
         top_p: Some(params.contains(&"top_p")),
+        image_input,
     })
 }
 
@@ -61,6 +67,7 @@ pub fn parse_google(body: &Value) -> ModelProfile {
         max_output_tokens: u64_at(body, "/outputTokenLimit"),
         reasoning: body.get("thinking").and_then(Value::as_bool).or(Some(false)),
         top_p: Some(true),
+        image_input: None,
     }
 }
 
@@ -71,11 +78,17 @@ pub fn parse_ollama_show(body: &Value) -> ModelProfile {
         .and_then(|info| info.iter().find_map(|(k, v)| k.ends_with(".context_length").then(|| v.as_u64()).flatten()))
         .filter(|&n| n > 0);
     let thinking = body.get("capabilities").and_then(Value::as_array).map(|caps| caps.iter().any(|c| c.as_str() == Some("thinking")));
-    ModelProfile { context_window, max_output_tokens: None, reasoning: thinking, top_p: Some(true) }
+    ModelProfile { context_window, max_output_tokens: None, reasoning: thinking, top_p: Some(true), image_input: None }
 }
 
 pub fn parse_llama_props(body: &Value) -> ModelProfile {
-    ModelProfile { context_window: u64_at(body, "/default_generation_settings/n_ctx"), max_output_tokens: None, reasoning: None, top_p: Some(true) }
+    ModelProfile {
+        context_window: u64_at(body, "/default_generation_settings/n_ctx"),
+        max_output_tokens: None,
+        reasoning: None,
+        top_p: Some(true),
+        image_input: None,
+    }
 }
 
 /// Id de modelo Google vai no PATH da URL — só o alfabeto dos ids reais passa.
@@ -224,16 +237,18 @@ mod tests {
     fn openrouter_profile_reads_limits_and_supported_parameters_of_the_requested_model_only() {
         let body = json!({ "data": [
             { "id": "google/gemini-2.5-flash", "context_length": 1048576,
+              "architecture": { "input_modalities": ["text", "image"] },
               "top_provider": { "context_length": 1048576, "max_completion_tokens": 65535 },
               "supported_parameters": ["max_tokens", "reasoning", "temperature", "tools", "top_p"] },
             { "id": "google/gemma-3-27b-it", "context_length": 131072,
+              "architecture": { "input_modalities": ["text"] },
               "top_provider": { "max_completion_tokens": 117964 },
               "supported_parameters": ["max_tokens", "temperature", "tools"] },
         ]});
         let flash = parse_openrouter(&body, "google/gemini-2.5-flash").unwrap();
-        assert_eq!((flash.context_window, flash.max_output_tokens, flash.reasoning, flash.top_p), (Some(1048576), Some(65535), Some(true), Some(true)));
+        assert_eq!((flash.context_window, flash.max_output_tokens, flash.reasoning, flash.top_p, flash.image_input), (Some(1048576), Some(65535), Some(true), Some(true), Some(true)));
         let gemma = parse_openrouter(&body, "google/gemma-3-27b-it").unwrap();
-        assert_eq!((gemma.reasoning, gemma.top_p), (Some(false), Some(false)));
+        assert_eq!((gemma.reasoning, gemma.top_p, gemma.image_input), (Some(false), Some(false), Some(false)));
         assert_eq!(parse_openrouter(&body, "vendor/unknown"), None);
     }
 

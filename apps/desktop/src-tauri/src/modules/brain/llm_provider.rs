@@ -147,6 +147,46 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
     }
 }
 
+/// `ModelFacts` que declara suporte a imagem para o provedor/modelo informado. O `rig-core` mantém
+/// regras fixas por prefixo de vendedor (ex.: `image_rule("deepseek")` sempre `false`), então
+/// modelos multimodais novos como `deepseek/deepseek-v4.1-flash-1214` tinham o screenshot trocado
+/// por `(image omitted: model does not support images)` mesmo quando o `/api/v1/models` do
+/// OpenRouter informa `input_modalities: ["text", "image"]`.
+fn image_capable_facts(provider: &str, model: &str) -> Option<rig_core::catalog::ModelFacts> {
+    let provider_id = rig_core::providers::registry::ProviderId::catalog(provider)
+        .or_else(|| rig_core::providers::registry::ProviderId::declare(provider).ok())?;
+    let mut spec = rig_core::catalog::ModelSpec::new(provider_id, model);
+    spec.input.image = true;
+    Some(rig_core::catalog::ModelFacts::new(spec))
+}
+
+/// Igual a [`build_remote_model`], mas respeita a modalidade de imagem informada pelo catálogo do
+/// provedor (`image_input = Some(true)`) no wire OpenAI/OpenRouter antes de o `rig-core` decidir se
+/// descarta a imagem.
+pub fn build_remote_vision_model(
+    store: &ConfigStore,
+    provider: &str,
+    config: &RemoteLlmConfig,
+    image_input: Option<bool>,
+) -> Result<ChatModel, String> {
+    if provider == "openrouter" && image_input == Some(true) {
+        if config.api_key.is_empty() {
+            return Err("openrouter: chave de API não configurada".to_string());
+        }
+        privacy::assert_network_allowed(store, OPENROUTER_CHAT_ENDPOINT, "brain:turn:openrouter")?;
+        let mut provider_cfg = OpenAIConfig::with_key(&OPENROUTER, config.api_key.as_str());
+        if let Some(base) = e2e_cloud_base() {
+            provider_cfg = provider_cfg.with_base_url(format!("{base}/api/v1"));
+        }
+        let mut wire = provider_cfg.chat(config.model.as_str());
+        if let Some(facts) = image_capable_facts(provider, &config.model) {
+            wire = wire.with_facts(facts);
+        }
+        return Ok(rig_core::Model::new(wire, transport()).erase());
+    }
+    build_remote_model(store, provider, config)
+}
+
 /// Resolve credencial, passa pelo chokepoint certo (offline vs. SSRF — ver cabeçalho) e constrói o
 /// modelo `rig-core` do provedor remoto pedido. Nunca chamado para `"ollama"` — esse caminho
 /// continua em [`build_ollama_model`].
