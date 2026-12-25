@@ -3,7 +3,6 @@ import { GlassCard, GlassSelect, GlassToggle, ProviderChoiceGrid, SectionHeader 
 import type { ReactNode } from 'react'
 import { configBool, configStr } from '../../src/components/settings/settings-utils'
 import { MicCalibrationCard } from './mic-calibration-card'
-import { ShortcutsCard } from './shortcuts-card'
 import { asrLanguageOptions, sttCardId, sttProviderChoices, vadEngineChoices } from './stt-provider-choices'
 import { SileroVadDetails, SttProviderDetails } from './stt-provider-details'
 import { WakeWordCard } from './wake-word-card'
@@ -144,8 +143,6 @@ export function SttSettingsCards({
         numSave={numSave}
         boolSave={boolSave}
       />
-
-      <ShortcutsCard t={t} />
     </>
   )
 }

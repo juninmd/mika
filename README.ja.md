@@ -382,7 +382,7 @@ LLM キー：アプリは **`.env` を読みません** —— 設定 › LLM �
 | <kbd>Ctrl</kbd>+<kbd>Space</kbd> / <kbd>Cmd</kbd>+<kbd>Space</kbd>                           | キーボード キャプチャの切り替え     |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> | メイン ウィンドウの表示/非表示      |
 
-[`apps/desktop/src-tauri/src/shortcuts.rs`](apps/desktop/src-tauri/src/shortcuts.rs) に登録されており、ウィンドウにフォーカスがなくても動作します。
+ウィンドウにフォーカスがなくても動作します。すべてのショートカットは**設定 > システム > ショートカット**にあり、キーの変更やオフができます。
 
 Mika のウィンドウにフォーカスがあるとき、<kbd>B</kbd> で**エモートホイール**が開きます。狙ってクリックするか、<kbd>1</kbd>〜<kbd>8</kbd> を押すか、
 <kbd>B</kbd> を押したまま選んで離します。<kbd>Q</kbd> と <kbd>E</kbd> でページを切り替えます。

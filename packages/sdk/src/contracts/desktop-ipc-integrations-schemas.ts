@@ -69,6 +69,32 @@ export const visionMonitorResponseSchema = z.object({
 })
 export const screenAskCaptureSchema = z.object({ preview: z.string(), width: z.number(), height: z.number() })
 
+const shortcutIdSchema = z.string().regex(/^[a-zA-Z]{1,40}$/)
+/** Aba Atalhos: `record` solta as teclas globais enquanto a nova é gravada; `set` e `cancel` as devolvem. */
+export const globalShortcutsRequestSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('list') }),
+  z.object({ action: z.literal('record') }),
+  z.object({ action: z.literal('cancel') }),
+  z.object({ action: z.literal('reset') }),
+  z.object({ action: z.literal('set'), id: shortcutIdSchema, accelerator: z.string().min(1).max(80) }),
+  z.object({ action: z.literal('enable'), id: shortcutIdSchema, enabled: z.boolean() }),
+])
+/** `active: false` com `enabled: true` = o sistema recusou a tecla, em geral porque outro programa a usa. */
+const globalShortcutStateSchema = z.object({
+  id: z.string(),
+  accelerator: z.string(),
+  enabled: z.boolean(),
+  active: z.boolean(),
+})
+const shortcutRefusalSchema = z.object({
+  reason: z.enum(['invalid', 'needsModifier', 'reserved', 'taken', 'busy']),
+  by: z.string().optional(),
+})
+export const globalShortcutsReplySchema = z.object({
+  shortcuts: z.array(globalShortcutStateSchema),
+  refusal: shortcutRefusalSchema.nullable(),
+})
+
 const bridgeViewSchema = z.object({ enabled: z.boolean(), tokenSet: z.boolean(), allowed: z.array(z.string()) })
 
 const optionalText = (max: number) => z.string().max(max).nullable().optional()
@@ -489,6 +515,10 @@ export type NormalizedRect = z.infer<typeof normalizedRectSchema>
 export type VisionWatchStatus = z.infer<typeof visionWatchStatusSchema>
 export type VisionReading = z.infer<typeof visionReadingSchema>
 export type ScreenAskCapture = z.infer<typeof screenAskCaptureSchema>
+export type GlobalShortcutsRequest = z.infer<typeof globalShortcutsRequestSchema>
+export type GlobalShortcutState = z.infer<typeof globalShortcutStateSchema>
+export type ShortcutRefusal = z.infer<typeof shortcutRefusalSchema>
+export type GlobalShortcutsReply = z.infer<typeof globalShortcutsReplySchema>
 export type UserTheme = z.infer<typeof userThemeSchema>
 export type UserThemesListResponse = z.infer<typeof userThemesListResponseSchema>
 
@@ -514,6 +544,12 @@ export const DESKTOP_INTEGRATIONS_ROUTES = {
     namespace: 'runtime',
     requestSchema: visionMonitorRequestSchema,
     responseSchema: visionMonitorResponseSchema,
+  },
+  globalShortcuts: {
+    channel: DESKTOP_INVOKE_CHANNELS.GlobalShortcuts,
+    namespace: 'runtime',
+    requestSchema: globalShortcutsRequestSchema,
+    responseSchema: globalShortcutsReplySchema,
   },
   screenAsk: {
     channel: DESKTOP_INVOKE_CHANNELS.ScreenAsk,

@@ -180,7 +180,7 @@ pub use feature::register_feature;
 pub use media_reaction::spawn_media_reactions;
 pub(crate) use monitor_history::clear as clear_monitor_history;
 pub use monitor_history::spawn_monitor_history;
-pub use screen_ask_channel::register_shortcut as register_screen_ask_shortcut;
+pub use screen_ask_channel::open_from_shortcut as open_screen_ask_from_shortcut;
 pub(crate) use screenshot_thought::proactive_thought_payload_for_screenshot;
 #[cfg(any(test, feature = "e2e"))]
 pub use watcher::ingest_analysis_for_e2e;

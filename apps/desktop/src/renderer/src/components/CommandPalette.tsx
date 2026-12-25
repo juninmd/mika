@@ -10,6 +10,7 @@ import { useI18n } from '../hooks/useI18n'
 import { isPaletteShortcut } from '../lib/keyboard-shortcuts'
 import { layerStyle } from '../lib/layer-styles'
 import { getElectronApi } from '../lib/shell-api'
+import { useShortcutKey } from '../lib/shortcut-state'
 import { useUIStore } from '../store/useUIStore'
 import { CommandPaletteResults } from './CommandPaletteResults'
 import { buildEffectItems, buildToolItems, groupPaletteItems } from './command-palette-items'
@@ -18,6 +19,7 @@ import { buildStaticItems } from './command-palette-static-items'
 export const CommandPalette = memo(function CommandPalette({ micEnabled }: { micEnabled: boolean }) {
   const { t } = useI18n()
   const { bubblesOn, toggleBubbles } = useChatBubbles()
+  const keyOf = useShortcutKey()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [tools, setTools] = useState<ToolCatalogItem[]>([])
@@ -94,6 +96,7 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
       micEnabled,
       bubblesOn,
       toggleBubbles,
+      keyOf,
     })
     const toolItems = buildToolItems(tools, deps)
     const effectItems = buildEffectItems(tools, deps)
@@ -111,6 +114,7 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
     t,
     setPinned,
     pinned,
+    keyOf,
     micEnabled,
     bubblesOn,
     toggleBubbles,

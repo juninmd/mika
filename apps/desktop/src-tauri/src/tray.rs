@@ -163,7 +163,7 @@ fn build_menu(
 
 /// "Pausar mic e tela": alterna o interruptor ([`crate::modules::privacy::senses`]), remonta o menu
 /// (marca de check) e o tooltip, e avisa dentro do app — o toast é o que diz, na hora, que mudou.
-/// Também o atalho de pânico (`shortcuts.rs`): bandeja e teclado mudam o mesmo estado e avisam igual.
+/// Também o atalho de pânico (`modules/shortcuts`): bandeja e teclado mudam o mesmo estado e avisam igual.
 pub(crate) fn toggle_senses(app: &AppHandle) {
     let paused = crate::modules::privacy::senses::toggle_and_announce();
     refresh_labels(app);

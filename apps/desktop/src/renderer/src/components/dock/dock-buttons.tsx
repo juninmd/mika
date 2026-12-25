@@ -30,7 +30,8 @@ export const DOCK_SHORT_LABEL: Record<DockKey, keyof TranslationDict> = {
   settings: 'shell.dock.short.settings',
 }
 
-/** `useNeuralWheel` binds ctrlKey+Shift+Space on every OS (not Cmd on macOS), so it is not an accelerator of the catalog. */
+/** `useNeuralWheel` binds ctrlKey+Shift+Space on every OS (not Cmd on macOS), so it is not an accelerator of the catalog. The
+ * dock-talk shortcut takes the same keys by default, and a global key never reaches the window. */
 export const WHEEL_KEY = 'Ctrl+Shift+Space'
 
 /** Lucide, the same set as the wheel and settings: one stroke weight across every Mika surface. */

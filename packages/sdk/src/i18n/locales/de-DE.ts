@@ -98,7 +98,7 @@ export const deDE: TranslationDict = {
   'shell.composer.shortcuts.newline': 'Shift+Enter — neue Zeile',
   'shell.composer.shortcuts.recall': '↑ — letzte Nachricht abrufen',
   'shell.composer.shortcuts.closeOrStop': 'Esc — schließen / Zuhören beenden',
-  'shell.composer.shortcuts.openGlobal': 'Ctrl+Space — Chat von überall öffnen',
+  'shell.composer.shortcuts.openGlobal': '{{key}} — Chat von überall öffnen',
   'shell.telemetry.title': 'Datenschutz zuerst',
   'shell.telemetry.subtitle': 'Mika sendet heute keine Nutzungsdaten',
   'shell.telemetry.close': 'Schließen',
@@ -198,11 +198,11 @@ export const deDE: TranslationDict = {
   'shell.history.interactionsCount.one': '{{count}} Interaktion',
   'shell.dock.unseenReply': 'neue Antwort',
   'shell.dock.label': 'Mika-Bedienfeld',
-  'shell.dock.mic': 'Mikrofon (F9)',
+  'shell.dock.mic': 'Mikrofon',
   'shell.dock.micPtt': 'Mikrofon — zum Sprechen halten (Push-to-Talk)',
-  'shell.dock.micOff': 'Sprachmodus aktivieren (F9)',
-  'shell.dock.chat': 'Chat (Ctrl+Space)',
-  'shell.dock.wheel': 'Neural Wheel (Ctrl+Shift+Space)',
+  'shell.dock.micOff': 'Sprachmodus aktivieren',
+  'shell.dock.chat': 'Chat',
+  'shell.dock.wheel': 'Neural Wheel',
   'shell.dock.settings': 'Einstellungen',
   'shell.dock.updateAvailable': 'Update verfügbar',
   'shell.dock.providerDown': 'LLM-Anbieter nicht verfügbar — Einstellungen öffnen',
@@ -1949,11 +1949,11 @@ export const deDE: TranslationDict = {
   'settings.voiceStt.panel.inputMode.hint.continuous':
     'Mikrofon bleibt offen; die Spracherkennung entscheidet, wann du sprichst',
   'settings.voiceStt.panel.inputMode.hint.ptt':
-    'Hört nur zu, solange du F8 (in jeder App) oder die Mikrofon-Taste im Dock hältst',
+    'Hört nur zu, solange du die Taste für „Zum Sprechen halten“ (in jeder App, siehe Tab „Tastenkürzel“) oder die Mikrofon-Taste im Dock hältst',
   'settings.voiceStt.panel.listenActivityTitle': 'Zuhör-Aktivität',
   'settings.voiceStt.panel.listenActivityDescription': 'Tatsächlicher Zustand des Mikrofons im Overlay.',
   'settings.voiceStt.panel.micListening': 'Hört gerade zu',
-  'settings.voiceStt.panel.micOff': 'Mikrofon aus (F9 oder die Dock-Taste im Overlay)',
+  'settings.voiceStt.panel.micOff': 'Mikrofon aus (nutze das Tastenkürzel oder die Dock-Taste im Overlay)',
   'settings.validation.numberInvalid': 'Gib eine gültige Zahl ein.',
   'settings.validation.numberMin': 'Mindestwert: {{min}}.',
   'settings.validation.numberMax': 'Höchstwert: {{max}}.',
@@ -3666,10 +3666,28 @@ export const deDE: TranslationDict = {
   'settings.voiceStt.calibration.zoneSpeech': 'Sprache',
   'settings.shortcuts.title': 'Tastenkürzel',
   'settings.shortcuts.description':
-    'Jedes Tastenkürzel, auf das Mika hört. Globale funktionieren bei jeder fokussierten App, auch in Spielen.',
+    'Ändere die Taste oder schalte ab, was du nicht brauchst. Globale funktionieren bei jeder fokussierten App, auch in Spielen.',
   'settings.shortcuts.global': 'Global — in jeder App',
   'settings.shortcuts.window': 'Bei fokussiertem Mika-Fenster',
   'settings.shortcuts.holdBadge': 'Halten',
+  'settings.shortcuts.change': 'Ändern',
+  'settings.shortcuts.recording': 'Drück die neue Kombination (Esc bricht ab)',
+  'settings.shortcuts.reset': 'Standard wiederherstellen',
+  'settings.shortcuts.notActive':
+    'Funktioniert nicht: Das System hat diese Taste abgelehnt, vielleicht weil ein anderes Programm sie nutzt. Wähl eine andere.',
+  'settings.shortcuts.saveFailed': 'Das Tastenkürzel konnte nicht gespeichert werden.',
+  'settings.shortcuts.windowFixed': 'Diese sind fest: Außerhalb ihres Fensters tun sie nichts.',
+  'settings.shortcuts.refused.invalid': 'Diese Taste kann kein globales Tastenkürzel sein.',
+  'settings.shortcuts.refused.needsModifier':
+    '{{key}} allein würde das Tippen in anderen Programmen blockieren. Nimm {{modifiers}} dazu.',
+  'settings.shortcuts.refused.reserved':
+    '{{key}} hat am Computer oder in Mikas Fenster schon eine Aufgabe. Wähl eine andere.',
+  'settings.shortcuts.refused.taken': '{{key}} gehört schon zu „{{other}}“. Ändere oder deaktiviere das zuerst.',
+  'settings.shortcuts.refused.busy':
+    'Das System hat {{key}} abgelehnt, vielleicht weil ein anderes Programm sie nutzt. Die alte Taste gilt weiter.',
+  'settings.shortcuts.screenAsk.label': 'Zum Bildschirm fragen',
+  'settings.shortcuts.screenAsk.description':
+    'Nimmt auf, was auf dem Bildschirm ist, und öffnet den Ausschnitt für deine Frage.',
   'settings.shortcuts.toggleMic.label': 'Mikrofon umschalten',
   'settings.shortcuts.toggleMic.description': 'Ohne deinem Spiel den Fokus zu stehlen.',
   'settings.shortcuts.pushToTalk.label': 'Zum Sprechen halten',
@@ -3688,7 +3706,8 @@ export const deDE: TranslationDict = {
   'settings.shortcuts.pauseSenses.description':
     'Paniktaste: Sie hört sofort auf zuzuhören und den Bildschirm zu sehen; erneut drücken zum Fortsetzen. Wie der Eintrag im Infobereich.',
   'settings.shortcuts.windowMic.label': 'Mikrofon umschalten',
-  'settings.shortcuts.windowMic.description': 'Lokales Tastenkürzel; F9 macht dasselbe aus jeder App.',
+  'settings.shortcuts.windowMic.description':
+    'Lokales Tastenkürzel; das globale fürs Mikrofon macht dasselbe aus jeder App.',
   'settings.shortcuts.palette.label': 'Befehlspalette',
   'settings.shortcuts.palette.description': 'Durchsucht Aktionen, Bildschirme und Tools.',
   'settings.shortcuts.chatBubbles.label': 'Sprechblasen',
@@ -4424,7 +4443,7 @@ export const deDE: TranslationDict = {
   'settings.mcp.oauth.loginShort': 'Anmelden',
   'settings.mcp.oauth.logoutShort': 'Abmelden',
   'settings.mcp.oauth.waiting': 'Schließe die Anmeldung im geöffneten Browser ab',
-  'shell.composer.commands.screen': 'Zu einem Bildschirmausschnitt fragen (Strg+Umschalt+A)',
+  'shell.composer.commands.screen': 'Zu einem Bildschirmausschnitt fragen',
   'shell.screenAsk.title': 'Zum Bildschirm fragen',
   'shell.screenAsk.hint':
     'Ziehe, um den Bereich zu wählen, und schwärze Privates. Nur der gewählte Bereich mit den Schwärzungen geht an das Vision-Modell.',
