@@ -769,7 +769,7 @@ pub(crate) fn register_tools(app: &tauri::AppHandle) -> Result<(), String> {
     };
 
     crate::modules::tools::registry().register(tool_definition(), Arc::new(PersonCatalogToolHandler { store, social_mem, config }));
-    super::plugin_test::register();
+    super::plugin_test::register(store);
     Ok(())
 }
 

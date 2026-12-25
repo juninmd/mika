@@ -7,6 +7,7 @@ const UNKNOWN: LlmModelProfile = {
   maxOutputTokens: null,
   reasoning: null,
   topP: null,
+  thinkingBudget: null,
   thinkingBudgetMax: null,
 }
 
@@ -32,6 +33,7 @@ describe('modelParamLimits', () => {
       maxOutputTokens: 65536,
       reasoning: true,
       topP: true,
+      thinkingBudget: null,
       thinkingBudgetMax: 24576,
     }
     const limits = modelParamLimits('google', flash)
@@ -56,6 +58,9 @@ describe('modelParamLimits', () => {
     expect(modelParamLimits('ollama', reasoning).showThinkingBudget).toBe(false)
     expect(modelParamLimits('openaiCompatible', reasoning).showThinkingBudget).toBe(false)
     expect(modelParamLimits('openrouter', UNKNOWN).showThinkingBudget).toBe(false)
+    // DeepSeek/GPT declare effort levels, not a token budget: the turn sends no `max_tokens` to them.
+    expect(modelParamLimits('openrouter', { ...reasoning, thinkingBudget: false }).showThinkingBudget).toBe(false)
+    expect(modelParamLimits('openrouter', { ...reasoning, thinkingBudget: true }).showThinkingBudget).toBe(true)
   })
 
   // A janela só é escolha do app no Ollama (num_ctx); nos outros é fixa do modelo/servidor.
