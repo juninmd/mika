@@ -2,6 +2,7 @@ import { formatLocalDuration } from '@mika/sdk-ui/settings'
 import { ArrowDown, CheckCircle2, Circle, Loader2, XCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { DiffStat } from '../../src/components/acp/AcpDiffView'
+import { CopyCodeBtn } from '../../src/components/CodeBlock'
 import { useI18n } from '../../src/hooks/useI18n'
 import { fileChanges } from '../../src/lib/acp-diff'
 import type { AcpTimelineEntry } from '../../src/lib/acp-session-helpers'
@@ -48,6 +49,20 @@ function PlanEntry({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'plan' 
   )
 }
 
+function Answer({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'message' }> }) {
+  const { t } = useI18n()
+  return (
+    <div data-testid="acp-message-entry" className="group">
+      <AcpMarkdown text={entry.text} />
+      {!entry.streaming && (
+        <div className="-ml-1.5 mt-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          <CopyCodeBtn code={entry.text} idleLabel={t('settings.acp.timeline.copyAnswer')} />
+        </div>
+      )}
+    </div>
+  )
+}
+
 function EntryBlock({ entry }: { entry: Extract<TranscriptBlock, { type: 'entry' }>['entry'] }) {
   if (entry.type === 'user') {
     return (
@@ -58,13 +73,7 @@ function EntryBlock({ entry }: { entry: Extract<TranscriptBlock, { type: 'entry'
       </div>
     )
   }
-  if (entry.type === 'message') {
-    return (
-      <div data-testid="acp-message-entry">
-        <AcpMarkdown text={entry.text} />
-      </div>
-    )
-  }
+  if (entry.type === 'message') return <Answer entry={entry} />
   if (entry.type === 'plan') return <PlanEntry entry={entry} />
   return (
     <p role="alert" className="rounded-xl border border-danger-rim bg-danger-soft px-4 py-2.5 text-caption text-danger">

@@ -72,7 +72,8 @@ pub const JOKENPO_SCRIPT: &str = r#"
         burstAt($('mika-hand'), [themeColor('--accent'), themeColor('--danger')], 26, 120);
       }
       pushHistory(outcome);
-      window.parent.postMessage({ game: 'jokenpo', result: outcome, pScore: pScore, mScore: mScore }, '*');
+      const beat = { draw: 'tie', win: streak >= 3 ? 'userStreak' : 'userWins', lose: 'mikaWins' }[outcome];
+      window.parent.postMessage({ game: 'jokenpo', result: outcome, beat: beat, score: { user: pScore, mika: mScore } }, '*');
     }
 
     function play(playerChoice) {

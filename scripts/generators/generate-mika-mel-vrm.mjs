@@ -31,7 +31,7 @@ import { refineAnimeProportions } from './haru-proportions.mjs'
 import { addShoes, tuckFoot } from './haru-shoes.mjs'
 import { addSkirt, rigSkirt, SEAM } from './haru-skirt.mjs'
 import { embroidery } from './haru-skirt-trim.mjs'
-import { tuneSprings } from './haru-springs.mjs'
+import { LIMIT, tuneSprings } from './haru-springs.mjs'
 import { subdividePrimitive } from './haru-subdivision.mjs'
 import { addTail, hairMix, rigHair } from './haru-tails.mjs'
 import { warpInPlace } from './haru-warp.mjs'
@@ -427,6 +427,8 @@ function collider(name, bone, from, to, radius) {
     }) - 1
   return physics.colliderGroups.push({ name, colliders: [index] }) - 1
 }
+gltf.extensionsUsed.push(LIMIT)
+const neckAt = (up) => [0, bonePosition('neck').y + up, bonePosition('neck').z]
 tuneSprings(physics.springs, {
   // The cardigan's back, which hangs well outside the ribcage: without it the ponytail sinks into the knit.
   back: [
@@ -438,6 +440,12 @@ tuneSprings(physics.springs, {
   torso: [
     collider('Haru_TorsoCollider', 'chest', [0, 1.13, 0.03], [0, 1.225, 0.04], 0.088),
     collider('Haru_ShoulderCollider', 'chest', [-0.08, 1.255, 0], [0.08, 1.255, 0], 0.07),
+  ],
+  // Top and front of the knit beside the collar, where the side locks lie when she tilts her head.
+  collar: [
+    collider('Haru_CollarCollider', 'chest', [-0.11, 1.255, 0.02], [0.11, 1.255, 0.02], 0.077),
+    collider('Haru_CollarCollider', 'chest', [-0.09, 1.198, 0.053], [0.09, 1.198, 0.053], 0.074),
+    collider('Haru_NeckCollider', 'neck', neckAt(-0.03), neckAt(0.05), 0.065),
   ],
   head: [collider('Haru_HeadCollider', 'head', [0, 1.42, 0], [0, 1.5, 0], 0.075)],
   legs: [-1, 1].flatMap((side) => {
