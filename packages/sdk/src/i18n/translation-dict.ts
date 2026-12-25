@@ -3969,6 +3969,11 @@ export type TranslationDict = {
   'settings.acp.timeline.jumpToEnd': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
+  'settings.acp.composer.attachImage': string
+  'settings.acp.composer.attachedImages': string
+  'settings.acp.composer.imageAlt': string
+  'settings.acp.composer.imagesRefused': string
+  'settings.acp.composer.removeImage': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string

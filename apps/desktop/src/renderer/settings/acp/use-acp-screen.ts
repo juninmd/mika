@@ -7,6 +7,7 @@ import {
   isDelegatedSession,
   isLiveStatus,
   normalizeAcpStatus,
+  readsImages,
   sessionTitle,
 } from '../../src/lib/acp-session-helpers'
 import { rendererLog } from '../../src/lib/renderer-logger'
@@ -19,6 +20,7 @@ import { useAcpPrompt } from './use-acp-prompt'
 import { useAcpQueue } from './use-acp-queue'
 import { useAgentProbe } from './use-agent-probe'
 import { useFolderPicker } from './use-folder-picker'
+import { usePromptImages } from './use-prompt-images'
 
 const MAX_FOLDERS = 6
 const CANCELABLE = new Set(['running', 'awaiting_permission', 'cancelling'])
@@ -39,6 +41,7 @@ export function useAcpScreen() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState('')
+  const { images, setImages, putImagesBack, ...imageActions } = usePromptImages(setError)
   const [typedCwd, setCwd] = useState<string | null>(null)
   const [agentId, setAgentId] = useState('')
   const [model, setModel] = useState('')
@@ -190,28 +193,37 @@ export function useAcpScreen() {
     [view, activeSession, agentId, perform, upsertSession],
   )
 
-  const promptSession = useAcpPrompt((reason, text) => {
+  const promptSession = useAcpPrompt((reason, request) => {
     setError(toErrorMessage(reason))
-    setDraft((current) => current || text)
+    setDraft((current) => current || request.text)
+    setImages((current) => (current.length > 0 ? current : request.images))
   })
   const { queued, enqueue, takeQueued } = useAcpQueue(sessions, activeSession?.id, promptSession)
   const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
   const canQueue = isWorkingStatus(activeSession?.status) && !isDelegatedActive
 
   const editQueued = (index: number) => {
-    const text = takeQueued(index)
-    if (text) setDraft((current) => [text, current.trim()].filter(Boolean).join('\n\n'))
+    const request = takeQueued(index)
+    if (!request) return
+    setDraft((current) => [request.text, current.trim()].filter(Boolean).join('\n\n'))
+    putImagesBack(request.images)
+  }
+
+  const clearDraft = () => {
+    setDraft('')
+    setImages([])
   }
 
   /** Sends the draft, creating the session first on the start screen. The text comes back if it could not be sent. */
   const submitDraft = async () => {
     const text = draft.trim()
     if (!text) return
+    const request = { text, images }
     setError(null)
     if (activeSession) {
-      setDraft('')
-      if (canQueue) return enqueue(activeSession.id, text)
-      return promptSession(activeSession.id, text)
+      clearDraft()
+      if (canQueue) return enqueue(activeSession.id, request)
+      return promptSession(activeSession.id, request)
     }
     let created: AcpSessionMetadata | undefined
     await perform(async () => {
@@ -225,8 +237,8 @@ export function useAcpScreen() {
       upsertSession(created, true)
     })
     if (!created) return
-    setDraft('')
-    await promptSession(created.id, text)
+    clearDraft()
+    await promptSession(created.id, request)
   }
 
   const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
@@ -244,6 +256,10 @@ export function useAcpScreen() {
     busy,
     draft,
     setDraft,
+    images,
+    ...imageActions,
+    /** Unknown before the session exists: only a started agent says whether it reads images. */
+    canAttachImages: !activeSession || readsImages(activeSession),
     folders,
     cwd,
     setCwd,
