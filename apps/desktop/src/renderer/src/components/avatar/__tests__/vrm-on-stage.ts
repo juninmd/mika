@@ -2,8 +2,10 @@ import type * as THREE from 'three'
 import { Scene, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { vi } from 'vitest'
+import type { AcpDeskState } from '../../../lib/acp-avatar-cue'
 import { VrmActionClock } from '../vrm-action-clock'
 import { VrmBodyDriver } from '../vrm-body-driver'
+import { VrmCodingDesk } from '../vrm-coding-desk'
 import { VrmGamingChair } from '../vrm-gaming-chair'
 import { lapOf, lookById } from '../vrm-look'
 import { applyLookTints, stepVrm } from '../vrm-scene-setup'
@@ -38,6 +40,7 @@ export async function onStage(skin: Skin) {
   scene.add(vrm.scene)
   const props = scene.children.length
   const [body, chair, clock] = [new VrmBodyDriver(scene), new VrmGamingChair(scene), new VrmActionClock()]
+  const desk = new VrmCodingDesk(scene)
   body.attach(vrm)
   await body.loadClips(vrm)
   const lap = lapOf(look, url)
@@ -51,7 +54,8 @@ export async function onStage(skin: Skin) {
     elapsed += FRAME
     clock.tick(FRAME)
     body.update(vrm, FRAME, elapsed, clock)
-    chair.update(FRAME, clock, body.seated)
+    chair.update(FRAME, clock, body.seated, body.desk.wanted)
+    desk.update(elapsed, body.desk)
     windInto(breeze, elapsed, DEFAULT_WIND_STRENGTH)
     wind.apply(breeze)
     stepVrm(vrm, FRAME)
@@ -59,8 +63,17 @@ export async function onStage(skin: Skin) {
   }
   return {
     vrm,
-    /** What the scene shows besides her. */
-    chairOnScreen: () => scene.children.slice(props).find((node) => node.visible && node.children.length > 0),
+    chairOnScreen: () => scene.children.slice(props).find((node) => node.visible && node.name === 'GamingChair'),
+    deskOnScreen: () => scene.children.slice(props).find((node) => node.visible && node.name === 'CodingDesk'),
+    /** Sits her at the desk (or gets her up) and calls `look` on every frame. */
+    code(state: AcpDeskState, frames: number, look: (frame: number) => void) {
+      body.desk.wanted = state !== 'off'
+      body.desk.waiting = state === 'waiting'
+      for (let frame = 0; frame < frames; frame++) {
+        step()
+        look(frame)
+      }
+    },
     at: (bone: Parameters<typeof vrm.humanoid.getRawBoneNode>[0]) =>
       vrm.humanoid.getRawBoneNode(bone)?.getWorldPosition(new Vector3()) ?? new Vector3(),
     wearing: (names: RegExp) => {
