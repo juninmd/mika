@@ -1418,6 +1418,7 @@ export type TranslationDict = {
   'settings.vision.monitor.status.waiting': string
   'settings.vision.monitor.count.singular': string
   'settings.vision.monitor.count.plural': string
+  'settings.vision.monitor.readBy': string
   'settings.vision.monitor.badge.game': string
   'settings.vision.monitor.signal.app.label': string
   'settings.vision.monitor.signal.app.unknown': string
@@ -3986,6 +3987,8 @@ export type TranslationDict = {
   'settings.acp.composer.imageAlt': string
   'settings.acp.composer.imagesRefused': string
   'settings.acp.composer.removeImage': string
+  'settings.acp.composer.commands': string
+  'settings.acp.composer.commandsHint': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string

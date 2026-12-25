@@ -1584,6 +1584,7 @@ export const frFR: TranslationDict = {
   'settings.vision.monitor.status.waiting': "En attente d'observation",
   'settings.vision.monitor.count.singular': 'observation',
   'settings.vision.monitor.count.plural': 'observations',
+  'settings.vision.monitor.readBy': 'Lu par {{model}} en {{seconds}} s',
   'settings.vision.monitor.badge.game': 'jeu',
   'settings.vision.monitor.signal.app.label': 'App active',
   'settings.vision.monitor.signal.app.unknown': 'inconnue',
@@ -4456,6 +4457,8 @@ export const frFR: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Images non jointes : {{count}}. Envoyez jusqu’à 5 images par demande, en PNG, JPEG, WebP ou GIF, de 5 Mo maximum chacune.',
   'settings.acp.composer.removeImage': 'Retirer l’image {{number}}',
+  'settings.acp.composer.commands': 'Commandes de l’agent',
+  'settings.acp.composer.commandsHint': '/ affiche les commandes',
   'settings.acp.composer.hint': 'Entrée envoie · Maj+Entrée nouvelle ligne',
   'settings.acp.composer.inactiveHint': 'Reprenez la session pour envoyer des instructions.',
   'settings.acp.composer.label': 'Instruction',

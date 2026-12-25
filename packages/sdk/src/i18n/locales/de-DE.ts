@@ -1571,6 +1571,7 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Wartet auf Beobachtung',
   'settings.vision.monitor.count.singular': 'Beobachtung',
   'settings.vision.monitor.count.plural': 'Beobachtungen',
+  'settings.vision.monitor.readBy': 'Gelesen von {{model}} in {{seconds}} s',
   'settings.vision.monitor.badge.game': 'Spiel',
   'settings.vision.monitor.signal.app.label': 'Aktive App',
   'settings.vision.monitor.signal.app.unknown': 'unbekannt',
@@ -4449,6 +4450,8 @@ export const deDE: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Nicht angehängte Bilder: {{count}}. Pro Anfrage bis zu 5 Bilder als PNG, JPEG, WebP oder GIF mit je bis zu 5 MB.',
   'settings.acp.composer.removeImage': 'Bild {{number}} entfernen',
+  'settings.acp.composer.commands': 'Befehle des Agenten',
+  'settings.acp.composer.commandsHint': '/ zeigt die Befehle',
   'settings.acp.composer.hint': 'Enter sendet · Umschalt+Enter neue Zeile',
   'settings.acp.composer.inactiveHint': 'Setzen Sie die Sitzung fort, um Eingaben zu senden.',
   'settings.acp.composer.label': 'Eingabe',

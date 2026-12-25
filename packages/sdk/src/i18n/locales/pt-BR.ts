@@ -1539,6 +1539,7 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Aguardando observação',
   'settings.vision.monitor.count.singular': 'observação',
   'settings.vision.monitor.count.plural': 'observações',
+  'settings.vision.monitor.readBy': 'Lida por {{model}} em {{seconds}} s',
   'settings.vision.monitor.badge.game': 'jogo',
   'settings.vision.monitor.signal.app.label': 'App ativa',
   'settings.vision.monitor.signal.app.unknown': 'desconhecida',
@@ -4368,6 +4369,8 @@ export const ptBR: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Imagens não anexadas: {{count}}. Envie até 5 por pedido, em PNG, JPEG, WebP ou GIF, com até 5 MB cada.',
   'settings.acp.composer.removeImage': 'Remover imagem {{number}}',
+  'settings.acp.composer.commands': 'Comandos do agente',
+  'settings.acp.composer.commandsHint': '/ mostra os comandos',
   'settings.acp.composer.hint': 'Enter envia · Shift+Enter nova linha',
   'settings.acp.composer.inactiveHint': 'Retome a sessão para enviar prompts.',
   'settings.acp.composer.label': 'Prompt',
