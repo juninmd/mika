@@ -4547,7 +4547,7 @@ export const frFR: TranslationDict = {
   'settings.integrations.agents.probe.yes': 'Oui',
   'settings.integrations.agents.timeout': 'Délai (secondes)',
   'settings.integrations.agents.timeoutHint':
-    'Durée maximale pour une tâche ou une instruction ; 180 secondes par défaut.',
+    'Durée maximale d’une tâche ou demande. Vide : 180 secondes pour les tâches déléguées par Mika et 24 heures pour les demandes faites dans l’onglet des agents.',
   'settings.integrations.agents.detect.again': 'Détecter à nouveau',
   'settings.integrations.agents.detect.found': 'Trouvés sur ce PC : {{names}}',
   'settings.integrations.agents.detect.none':

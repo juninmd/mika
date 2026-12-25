@@ -127,6 +127,15 @@ export const MANUAL_ASSETS: readonly ManualAsset[] = [
     textFile: 'onnxruntime-mit.txt',
   },
   {
+    name: 'GStreamer plugins (base and good sets)',
+    role: 'Sound and microphone of the Linux AppImage',
+    license: 'LGPL-2.1-or-later',
+    holder: 'GStreamer project contributors',
+    source: 'https://gstreamer.freedesktop.org',
+    delivery: 'bundled',
+    note: 'Linux AppImage only. Unmodified files of the Ubuntu packages gstreamer1.0-plugins-base, -good and -alsa (list in .github/scripts/gstreamer-plugins.sh), kept as separate shared libraries in usr/lib/gstreamer-1.0 that can be replaced. The "ugly" and "libav" sets, with GPL and patent terms, are NOT included.',
+  },
+  {
     name: 'Silero VAD (silero_vad.onnx)',
     role: 'Local voice-activity detection',
     license: 'MIT',

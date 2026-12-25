@@ -68,7 +68,7 @@ pub fn run() {
         // Panic na thread principal pode derrubar o processo antes de o escritor gravar esta linha.
         modules::system::log_files::flush();
     }));
-    with_updater(tauri::Builder::default())
+    permissions::guard(with_updater(tauri::Builder::default()))
         /*
          * PRIMEIRO plugin, porque tudo que vem depois já pode logar.
          *
