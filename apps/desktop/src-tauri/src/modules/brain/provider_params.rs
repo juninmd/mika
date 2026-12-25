@@ -66,6 +66,15 @@ pub fn thinking_budget_cap(model: &str, profile: &ModelProfile) -> u64 {
     family_cap.min(profile.max_output_tokens.unwrap_or(u64::MAX))
 }
 
+/// O turno manda `llm.thinkingMaxTokens` a este modelo? `None` = o provedor não disse. Sem isto a tela
+/// oferecia o slider de orçamento a Gemini 3+, que só recebe nível.
+pub fn takes_thinking_budget(model: &str, profile: &ModelProfile) -> Option<bool> {
+    if gemini_uses_thinking_levels(model) {
+        return Some(false);
+    }
+    profile.reasoning_control.as_ref().map(|control| control.budget)
+}
+
 fn thinking_budget(model: &str, settings: &SamplingSettings, profile: &ModelProfile) -> u64 {
     settings.thinking_max_tokens.min(thinking_budget_cap(model, profile))
 }
