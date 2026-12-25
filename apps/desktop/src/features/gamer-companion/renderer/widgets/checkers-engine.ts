@@ -1,3 +1,5 @@
+import type { MiniGameLevel } from './mini-game-level'
+
 /** Brazilian checkers (damas): 8x8, men capture backwards, kings fly, the longest capture is mandatory. */
 export type Side = 'user' | 'mika'
 export type Piece = { side: Side; king: boolean }
@@ -162,17 +164,26 @@ function search(board: Board, side: Side, depth: number, alpha: number, beta: nu
   return best
 }
 
-const MIKA_DEPTH = 4
+/** How many moves ahead she looks. */
+const MIKA_DEPTH: Record<MiniGameLevel, number> = { easy: 1, normal: 4, hard: 6 }
 
 /** Mika's move; ties are broken by `random`, so she does not replay the same match. */
-export function chooseMikaMove(board: Board, random: () => number = Math.random): Move | undefined {
-  const scored = legalMoves(board, 'mika').map((move) => ({
-    move,
-    score: -search(movePiece(board, move), 'user', MIKA_DEPTH - 1, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY),
-  }))
-  const best = Math.max(...scored.map(({ score }) => score))
-  const top = scored.filter(({ score }) => score === best)
-  return top[Math.floor(random() * top.length)]?.move
+export function chooseMikaMove(
+  board: Board,
+  random: () => number = Math.random,
+  level: MiniGameLevel = 'normal',
+): Move | undefined {
+  let best = Number.NEGATIVE_INFINITY
+  let top: Move[] = []
+  for (const move of legalMoves(board, 'mika')) {
+    // One below the best so far: a worse move is dropped early, and a tie still gets its exact score.
+    const floor = best - 1
+    const score = -search(movePiece(board, move), 'user', MIKA_DEPTH[level] - 1, Number.NEGATIVE_INFINITY, -floor)
+    if (score > best) top = []
+    if (score >= best) top.push(move)
+    best = Math.max(best, score)
+  }
+  return top[Math.floor(random() * top.length)]
 }
 
 export type CheckersBeat = 'mikaCaptures' | 'mikaChain' | 'userCaptures' | 'mikaKing' | 'userKing'

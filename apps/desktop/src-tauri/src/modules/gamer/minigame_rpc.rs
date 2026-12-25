@@ -6,9 +6,10 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
-use super::game_moment_commentary::{strike_pose, LiveCommentGenerator};
+use super::game_moment_commentary::LiveCommentGenerator;
 use super::minigame_lines::{generate_minigame_lines, LineRequest, MAX_LINE_CHARS};
 use super::rpc::PLUGIN_ID;
+use super::session_memory::SessionMemory;
 use crate::config::store::ConfigStore;
 use crate::events::{bus, EventKey};
 use crate::modules::plugins::rpc::{registry, RpcHandler};
@@ -16,11 +17,11 @@ use crate::modules::plugins::rpc::{registry, RpcHandler};
 /// Entre duas falas comuns: os lances vêm mais rápido do que ela consegue dizer, e a fila de voz
 /// comentaria a jogada passada. O grito de um pedido nunca espera.
 const LINE_FLOOR_MS: u64 = 6_000;
-const SHOUT_POSE: &str = "determined";
 
 /// `lines: null` quando o modelo falha: o jogo segue e a tela diz que as falas estão indisponíveis.
 struct MiniGameLinesHandler {
     config: Arc<ConfigStore>,
+    memory: Arc<SessionMemory>,
 }
 
 #[async_trait]
@@ -33,6 +34,7 @@ impl RpcHandler for MiniGameLinesHandler {
             variant: text("variant"),
             user_score: score("user"),
             mika_score: score("mika"),
+            rivalry: super::minigame_history::for_prompt(self.memory.db(), text("game")),
         };
         let generator = LiveCommentGenerator::new(Arc::clone(&self.config));
         Ok(json!({ "lines": generate_minigame_lines(&self.config, &generator, &request).await }))
@@ -68,9 +70,6 @@ impl RpcHandler for MiniGameSay {
         let shout = args.get("shout").and_then(Value::as_bool).unwrap_or(false);
         let spoken = take_turn(&mut self.last_ms.lock().unwrap_or_else(|e| e.into_inner()), shout, now_ms());
         if spoken {
-            if shout {
-                strike_pose(SHOUT_POSE);
-            }
             let delivery = if shout { "shout" } else { "normal" };
             bus().publish(EventKey::SpeechRequest, json!({ "text": text, "origin": "mini-game", "delivery": delivery }));
         }
@@ -93,11 +92,33 @@ impl RpcHandler for MiniGameHand {
     }
 }
 
-pub(super) fn register(config: Arc<ConfigStore>) {
-    registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config }));
+/// O objeto com que ela joga, na mão direita do avatar. Espelha `AVATAR_TABLE_TOOLS` do SDK.
+struct MiniGameTool;
+
+const TABLE_TOOLS: [&str; 5] = ["pen", "racket", "checker", "king", "card"];
+
+#[async_trait]
+impl RpcHandler for MiniGameTool {
+    /// `tool: null` guarda o objeto; `move` é um lance com ele.
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        let is_move = args.get("move").and_then(Value::as_bool).unwrap_or(false);
+        let tool = args.get("tool").cloned().unwrap_or(Value::Null);
+        let known = tool.as_str().is_some_and(|name| TABLE_TOOLS.contains(&name));
+        if !known && (is_move || !tool.is_null()) {
+            return Err("mini-game:tool needs a known tool".to_string());
+        }
+        bus().publish(EventKey::TableTool, json!({ "tool": tool, "move": is_move }));
+        Ok(Value::Null)
+    }
+}
+
+pub(super) fn register(config: Arc<ConfigStore>, memory: Arc<SessionMemory>) {
+    registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config, memory }));
+    super::minigame_poses::register();
     super::minigame_voice::register();
     registry().register(PLUGIN_ID, "mini-game:say", Arc::new(MiniGameSay::default()));
     registry().register(PLUGIN_ID, "mini-game:hand", Arc::new(MiniGameHand));
+    registry().register(PLUGIN_ID, "mini-game:tool", Arc::new(MiniGameTool));
 }
 
 #[cfg(test)]
@@ -141,6 +162,26 @@ mod tests {
         assert!(MiniGameHand.call(json!({ "count": 4 })).await.is_err());
         assert!(MiniGameHand.call(json!({ "count": -1 })).await.is_err());
         assert!(MiniGameHand.call(json!({})).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn only_a_tool_the_avatar_can_hold_gets_through() {
+        for tool in TABLE_TOOLS {
+            assert!(MiniGameTool.call(json!({ "tool": tool, "move": true })).await.is_ok());
+        }
+        assert!(MiniGameTool.call(json!({ "tool": null })).await.is_ok(), "guardar o objeto");
+        assert!(MiniGameTool.call(json!({ "tool": null, "move": true })).await.is_err());
+        assert!(MiniGameTool.call(json!({ "tool": "sword" })).await.is_err());
+        assert!(MiniGameTool.call(json!({ "tool": 3 })).await.is_err());
+    }
+
+    /// Um nome que só existe de um lado some sem erro: o avatar não monta o objeto.
+    #[test]
+    fn the_tools_are_the_ones_the_sdk_declares() {
+        let sdk = include_str!("../../../../../../packages/sdk/src/contracts/types/avatar-types.ts");
+        let list = sdk.split_once("AVATAR_TABLE_TOOLS = [").and_then(|(_, rest)| rest.split_once(']')).unwrap().0;
+        let declared: Vec<&str> = list.split(',').map(|name| name.trim().trim_matches('\'')).collect();
+        assert_eq!(declared, TABLE_TOOLS);
     }
 
     #[tokio::test]

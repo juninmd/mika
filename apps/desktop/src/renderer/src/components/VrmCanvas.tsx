@@ -1,6 +1,7 @@
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarHeldCards } from '../hooks/useAvatarHeldCards'
+import { useAvatarTableTool } from '../hooks/useAvatarTableTool'
 import { useAvatarWind } from '../hooks/useAvatarWind'
 import { useConfigFlag } from '../hooks/useConfigFlag'
 import { useI18n } from '../hooks/useI18n'
@@ -297,6 +298,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   useEffect(() => {
     if (!loading) avatarRef.current?.setHeldCards(heldCards)
   }, [heldCards, loading])
+  useAvatarTableTool(avatarRef)
   const activity = useChatStore(({ activeTool }) => activityObjectFor(activeTool?.name))
   useEffect(() => {
     if (!loading) avatarRef.current?.setActivity(activity)

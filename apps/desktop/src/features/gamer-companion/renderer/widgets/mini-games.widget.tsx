@@ -1,18 +1,29 @@
+import type { AvatarTableTool } from '@mika/sdk/contracts'
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { toDisplayError, usePluginContext } from '@mika/sdk-ui'
 import { CircleDot, Crown, Grid3x3, Hand, type LucideIcon, Spade } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { unwrapRpcData } from '../../../../renderer/src/lib/plugin-rpc'
+import { rendererLog } from '../../../../renderer/src/lib/renderer-logger'
 import { CheckersBoard } from './CheckersBoard'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
-import { readIframeMessage } from './mini-game-iframe'
+import { type IframeMessage, readIframeMessage } from './mini-game-iframe'
+import {
+  hasLevels,
+  MINI_GAME_LEVELS,
+  type MiniGameLevel,
+  readMiniGameLevel,
+  storeMiniGameLevel,
+} from './mini-game-level'
 import type { MiniGameId } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
+import { MiniGameRivalry, useMiniGameRivalry } from './mini-game-rivalry'
 import { readRootThemeVar, withGameTheme } from './mini-game-theme'
 import { TrucoBoard } from './TrucoBoard'
 import type { TrucoGameState } from './truco-engine'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
+import { useTableTool } from './use-table-tool'
 
 type MiniGamePayload =
   | { kind?: 'html'; html: string; message: string }
@@ -42,28 +53,52 @@ const GAMES: ReadonlyArray<{ id: MiniGameId; labelKey: keyof TranslationDict; ic
   { id: 'checkers', labelKey: 'settings.gamerCompanion.widget.miniGames.game.checkers', icon: Crown },
 ]
 
+/** What stays in her hand while the game is open. */
+const GAME_TOOLS: Partial<Record<MiniGameId, AvatarTableTool>> = { tictactoe: 'pen', pong: 'racket' }
+
+/** Her avatar throws the same sign as the game; without it the match goes on. */
+function showSign(rpc: GameRpc, sign: NonNullable<IframeMessage['sign']>) {
+  rpc.call('mini-game:sign', { sign }).catch((err) => rendererLog.warn('[MiniGame] sign not shown:', err))
+}
+
 /** Jokenpo, tic-tac-toe and pong run in a sandboxed iframe and post what happens in the match. */
-function IframeGame({ game, html, rpc }: { game: MiniGameId; html: string; rpc: GameRpc }) {
+type IframeGameProps = { game: MiniGameId; html: string; level: MiniGameLevel; rpc: GameRpc }
+
+function IframeGame({ game, html, level, rpc }: IframeGameProps) {
   const { t } = useI18n()
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const themedHtml = useMemo(() => withGameTheme(html, readRootThemeVar), [html])
   const { status, line, react } = useMiniGameLines(rpc, game, '', t('settings.gamerCompanion.truco.tauntsUnavailable'))
+  const tool = GAME_TOOLS[game] ?? null
+  const playTool = useTableTool(rpc, tool)
+
+  const tell = useCallback(
+    ({ result, beat, score }: IframeMessage) => {
+      const spoken = beat ? react({ beat, score }) : false
+      if (!result) return
+      void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
+        notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
+      )
+    },
+    [game, rpc, t, react],
+  )
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return
       const message = readIframeMessage(event.data)
       if (message?.game !== game) return
-      const { result, beat, score } = message
-      const spoken = beat ? react({ beat, score }) : false
-      if (!result) return
-      void submitMiniGameResult(rpc, { game, result, score, spoken }, (err) =>
-        notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
-      )
+      if (message.moved && tool) playTool(tool)
+      if (message.sign) showSign(rpc, message.sign)
+      tell(message)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [game, rpc, t, react])
+  }, [game, rpc, tool, playTool, tell])
+
+  // The sandboxed page has an opaque origin, so `*` is the only target that reaches it.
+  const sendLevel = useCallback(() => iframeRef.current?.contentWindow?.postMessage({ level }, '*'), [level])
+  useEffect(sendLevel, [sendLevel])
 
   return (
     <>
@@ -74,9 +109,35 @@ function IframeGame({ game, html, rpc }: { game: MiniGameId; html: string; rpc: 
         title={t('settings.gamerCompanion.widget.miniGame.iframeTitle', { game })}
         sandbox="allow-scripts"
         srcDoc={themedHtml}
+        onLoad={sendLevel}
         className="min-h-0 w-full flex-1 rounded-xl border border-border-subtle bg-bg-deep"
       />
     </>
+  )
+}
+
+/** Changes how Mika plays from her next move on, without restarting the match. */
+function LevelPicker({ level, onPick }: { level: MiniGameLevel; onPick: (level: MiniGameLevel) => void }) {
+  const { t } = useI18n()
+  return (
+    <fieldset className="flex items-center gap-1 text-micro font-semibold">
+      <legend className="float-left mr-1 text-text-muted">{t('settings.gamerCompanion.widget.miniGames.level')}</legend>
+      {MINI_GAME_LEVELS.map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === level}
+          onClick={() => onPick(option)}
+          className={`rounded-lg border px-2.5 py-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+            option === level
+              ? 'border-accent-rim bg-accent-soft text-accent'
+              : 'border-border-subtle bg-surface-raise text-text-muted hover:bg-surface-raise-strong hover:text-text-main'
+          }`}
+        >
+          {t(`settings.gamerCompanion.widget.miniGames.level.${option}`)}
+        </button>
+      ))}
+    </fieldset>
   )
 }
 
@@ -87,6 +148,8 @@ export function MiniGamesWidget() {
   const [loadedGame, setLoadedGame] = useState<LoadedGame>(EMPTY_GAME)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [level, setLevel] = useState(readMiniGameLevel)
+  const { rpc, rivalry } = useMiniGameRivalry(api.rpc, activeGame)
   const requestIdRef = useRef(0)
   const loadingRef = useRef(false)
 
@@ -175,6 +238,17 @@ export function MiniGamesWidget() {
           ))}
         </div>
 
+        {activeGame && hasLevels(activeGame) && !loading && (
+          <LevelPicker
+            level={level}
+            onPick={(next) => {
+              setLevel(next)
+              storeMiniGameLevel(next)
+            }}
+          />
+        )}
+        {!loading && <MiniGameRivalry rivalry={rivalry} />}
+
         {loading && (
           <p className="animate-pulse text-xs text-text-muted" role="status">
             {t('settings.gamerCompanion.widget.miniGames.loading')}
@@ -188,13 +262,13 @@ export function MiniGamesWidget() {
         )}
 
         {activeGame === 'truco' && loadedGame.trucoState && !loading && (
-          <TrucoBoard initialState={loadedGame.trucoState} rpc={api.rpc} />
+          <TrucoBoard initialState={loadedGame.trucoState} level={level} rpc={rpc} />
         )}
 
-        {activeGame === 'checkers' && !loading && <CheckersBoard rpc={api.rpc} />}
+        {activeGame === 'checkers' && !loading && <CheckersBoard level={level} rpc={rpc} />}
 
         {loadedGame.html && activeGame && !loading && (
-          <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} rpc={api.rpc} />
+          <IframeGame key={activeGame} game={activeGame} html={loadedGame.html} level={level} rpc={rpc} />
         )}
 
         {!activeGame && !loading && !error && (

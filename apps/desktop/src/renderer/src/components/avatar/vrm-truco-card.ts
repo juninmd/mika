@@ -87,11 +87,11 @@ function cardGeometry(): THREE.ShapeGeometry {
   return geometry
 }
 
-/** One playing card, upright, its back toward +Z. */
-export function buildTrucoCard(): THREE.Group {
+/** One playing card, upright, its back toward +Z; `blind` has no face to show. */
+export function buildTrucoCard({ blind = false } = {}): THREE.Group {
   const side = (draw: Draw) => new THREE.Mesh(cardGeometry(), new THREE.MeshToonMaterial({ map: paint(draw) }))
   const back = side(drawBack)
-  const face = side(drawFace)
+  const face = side(blind ? drawBack : drawFace)
   face.rotation.y = Math.PI
   face.position.z = -0.0004
   return new THREE.Group().add(back, face)

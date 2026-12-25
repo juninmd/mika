@@ -22,6 +22,7 @@
 //! Testável sem LLM real: [`CommentGenerator`] é injetado.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
@@ -86,11 +87,18 @@ fn publish_moment_pose(moment_type: &str) {
     }
 }
 
+/// Only the latest pose eases back: a mini game strikes a new one before the last ran out.
+static LAST_POSE: AtomicU64 = AtomicU64::new(0);
+
 pub(super) fn strike_pose(pose: &'static str) {
     let bus = crate::events::bus();
+    let turn = LAST_POSE.fetch_add(1, Ordering::Relaxed) + 1;
     bus.publish(crate::events::EventKey::Expression, serde_json::json!({ "expression": pose }));
     tokio::spawn(async move {
         tokio::time::sleep(POSE_HOLD).await;
+        if LAST_POSE.load(Ordering::Relaxed) != turn {
+            return;
+        }
         bus.publish(crate::events::EventKey::Expression, serde_json::json!({ "expression": "neutral" }));
     });
 }

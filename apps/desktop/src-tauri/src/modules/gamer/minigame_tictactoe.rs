@@ -1,7 +1,7 @@
 //! Payload HTML do jogo da velha. Auto-contido, sem I/O. Script em arquivo separado
 //! ([`super::minigame_tictactoe_script`]) — ver o cabeçalho de lá.
 
-use super::minigame_shell::{GAME_FX_SCRIPT, GAME_SHELL_BODY_CSS};
+use super::minigame_shell::{GAME_FX_SCRIPT, GAME_LEVEL_SCRIPT, GAME_SHELL_BODY_CSS};
 use super::minigame_tictactoe_script::TICTACTOE_SCRIPT;
 
 const TEMPLATE: &str = r#"<!DOCTYPE html>
@@ -103,7 +103,7 @@ const TEMPLATE: &str = r#"<!DOCTYPE html>
     <button class="btn" id="reset">Nova partida</button>
   </main>
 
-  <script>__FX_SCRIPT____TICTACTOE_SCRIPT__  </script>
+  <script>__FX_SCRIPT____LEVEL_SCRIPT____TICTACTOE_SCRIPT__  </script>
 </body>
 </html>"#;
 
@@ -111,6 +111,7 @@ pub fn tictactoe_html() -> String {
     TEMPLATE
         .replace("__SHELL_CSS__", GAME_SHELL_BODY_CSS)
         .replace("__FX_SCRIPT__", GAME_FX_SCRIPT)
+        .replace("__LEVEL_SCRIPT__", GAME_LEVEL_SCRIPT)
         .replace("__TICTACTOE_SCRIPT__", TICTACTOE_SCRIPT)
 }
 

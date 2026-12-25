@@ -15,9 +15,12 @@ import {
   startCheckers,
 } from './checkers-engine'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
+import type { MiniGameLevel } from './mini-game-level'
 import type { MiniGameScore } from './mini-game-lines'
 import { submitMiniGameResult } from './mini-game-result'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
+import { useSlowPlayer } from './use-slow-player'
+import { useTableTool } from './use-table-tool'
 
 const PIECES_PER_SIDE = 12
 const MIKA_THINKING_MS = 900
@@ -141,25 +144,30 @@ function useCheckersTalk(rpc: GameRpc, state: CheckersState, t: Translate) {
       notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
     )
   }, [rpc, state, t, react])
+  const isUserTurn = state.turn === 'user' && !state.winner
+  useSlowPlayer(isUserTurn ? state : null, () => react({ beat: 'userSlow', score: scoreOf(state) }))
   return { status, line }
 }
 
-export const CheckersBoard = memo(function CheckersBoard({ rpc }: { rpc: GameRpc }) {
+export const CheckersBoard = memo(function CheckersBoard({ rpc, level }: { rpc: GameRpc; level: MiniGameLevel }) {
   const { t } = useI18n()
   const [state, setState] = useState(startCheckers)
   const [picked, setPicked] = useState<number[]>([])
   const { status, line } = useCheckersTalk(rpc, state, t)
   const moves = state.turn === 'user' && !state.winner ? legalMoves(state.board, 'user') : []
   const score = scoreOf(state)
+  const playTool = useTableTool(rpc)
 
   useEffect(() => {
     if (state.turn !== 'mika' || state.winner) return
     const timer = setTimeout(() => {
-      const move = chooseMikaMove(state.board)
-      if (move) setState(applyMove(state, move))
+      const move = chooseMikaMove(state.board, Math.random, level)
+      if (!move) return
+      playTool(state.board[move.path[0]]?.king ? 'king' : 'checker')
+      setState(applyMove(state, move))
     }, MIKA_THINKING_MS)
     return () => clearTimeout(timer)
-  }, [state])
+  }, [state, level, playTool])
 
   const handlePick = (square: number) => {
     const path = [...picked, square]

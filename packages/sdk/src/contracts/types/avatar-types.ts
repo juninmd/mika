@@ -91,6 +91,17 @@ export const VRM_BODY_ACTIONS = [
 
 export type VrmBodyAction = (typeof VRM_BODY_ACTIONS)[number]
 
+/** What she plays the mini-games with, in her right hand (Rust `TABLE_TOOLS`). */
+export const AVATAR_TABLE_TOOLS = ['pen', 'racket', 'checker', 'king', 'card'] as const
+
+export type AvatarTableTool = (typeof AVATAR_TABLE_TOOLS)[number]
+
+/** `move` is one play with the tool; without it the tool stays in her hand until `null`. */
+export interface AvatarTableToolEvent {
+  tool: AvatarTableTool | null
+  move: boolean
+}
+
 /** Every name the `avatar` tool accepts (Rust `EXPRESSIONS`); also the opening tags of a reply. */
 export const VTUBER_EXPRESSIONS = [
   'happy',

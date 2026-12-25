@@ -3,8 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { type Translate, useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
+import type { MiniGameLevel } from './mini-game-level'
 import { submitMiniGameResult } from './mini-game-result'
-import { CALL_BEATS, handJustEnded, trucoBeat, trucoResult } from './truco-beats'
+import { CALL_BEATS, handJustEnded, mikaPlayedCard, trucoBeat, trucoResult, waitsForUser } from './truco-beats'
 import { BazaDots, BeanScore, CardBack, CardView } from './truco-card'
 import {
   type CallResponse,
@@ -15,8 +16,6 @@ import {
   foldPoints,
   hasGuaranteedHand,
   type MaoDeOnzeAction,
-  mikaRespondToCall,
-  playMikaTurn,
   playUserCard,
   resolveUserMaoDeOnze,
   respondToCall,
@@ -27,11 +26,14 @@ import {
   type TrucoGameState,
   type TrucoVariant,
 } from './truco-engine'
+import { answerCallAt, playMikaTurnAt } from './truco-levels'
 import { TrucoOverlays } from './truco-overlays'
 import { TrucoStrength } from './truco-strength'
 import { TrucoVoiceHint, trucoVoiceMoves, useVoiceMoves, type VoiceMove } from './truco-voice'
 import { useHeldCards } from './use-held-cards'
 import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
+import { useSlowPlayer } from './use-slow-player'
+import { useTableTool } from './use-table-tool'
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
 const CALL_KEYS: Record<TrucoCallLevel, keyof TranslationDict> = {
@@ -540,14 +542,17 @@ function useTrucoTalk(rpc: GameRpc, state: TrucoGameState, t: Translate) {
       notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
     )
   }, [rpc, state, t, react, clear])
+  useSlowPlayer(waitsForUser(state) ? state : null, () => react({ beat: 'userSlow', score: state.score }))
   return { status, line }
 }
 
 export const TrucoBoard = memo(function TrucoBoard({
   initialState,
+  level,
   rpc,
 }: {
   initialState: TrucoGameState
+  level: MiniGameLevel
   rpc: GameRpc
 }) {
   const { t } = useI18n()
@@ -562,21 +567,24 @@ export const TrucoBoard = memo(function TrucoBoard({
 
   const { status: linesStatus, line } = useTrucoTalk(rpc, state, t)
   useHeldCards(rpc, state.matchWinner ? 0 : state.mikaHand.length)
+  const playTool = useTableTool(rpc)
+  const shownRef = useRef(state)
+  useEffect(() => {
+    if (mikaPlayedCard(shownRef.current, state)) playTool('card')
+    shownRef.current = state
+  }, [state, playTool])
 
   useEffect(() => {
     const shouldAnswer = state.phase === 'responding' && state.pendingCall?.by === 'user'
     const shouldPlay = state.phase === 'playing' && state.turn === 'mika' && !state.pendingCall
     if (!shouldAnswer && !shouldPlay) return
     const timer = setTimeout(() => {
-      const nerve = Math.random()
-      setState((prev) => {
-        if (prev.phase === 'responding' && prev.pendingCall?.by === 'user') return mikaRespondToCall(prev, nerve)
-        if (prev.phase === 'playing' && prev.turn === 'mika' && !prev.pendingCall) return playMikaTurn(prev, nerve)
-        return prev
-      })
+      const act = shouldAnswer ? answerCallAt : playMikaTurnAt
+      const next = act(state, level, Math.random())
+      setState((prev) => (prev === state ? next : prev))
     }, 850)
     return () => clearTimeout(timer)
-  }, [state])
+  }, [state, level])
 
   const handlePlayCard = useCallback(
     (cardId: string) => {

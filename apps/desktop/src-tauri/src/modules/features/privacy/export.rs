@@ -259,6 +259,7 @@ mod tests {
             "social-memory",
             "game-sessions",
             "moments-album",
+            "mini-game-matches",
             "goals",
             "chat-messages",
             "response-reports",

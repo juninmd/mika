@@ -3425,9 +3425,17 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'Connecting to session...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     "No game detected — once you open a game, I'll track the session here!",
+  'settings.gamerCompanion.widget.miniGames.level': 'Difficulty',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'Easy',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'Normal',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'Hard',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     "Pick a game above to play with Mika. She'll comment on the moves while you play.",
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'Checkers',
+  'settings.gamerCompanion.widget.miniGames.rivalry': 'All-time score: you {{user}} x {{mika}} Mika',
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': 'draws: {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': 'you won the last {{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': 'Mika won the last {{count}}',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'Rock-Paper-Scissors',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': 'Tic-Tac-Toe',

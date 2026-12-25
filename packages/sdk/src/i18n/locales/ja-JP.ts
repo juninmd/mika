@@ -3380,9 +3380,17 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': 'セッションに接続中...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     'ゲームが検出されていません — ゲームを開くと、ここでセッションを追跡します！',
+  'settings.gamerCompanion.widget.miniGames.level': '難易度',
+  'settings.gamerCompanion.widget.miniGames.level.easy': 'かんたん',
+  'settings.gamerCompanion.widget.miniGames.level.normal': 'ふつう',
+  'settings.gamerCompanion.widget.miniGames.level.hard': 'むずかしい',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     '上のゲームを選んでMikaと遊びましょう。プレイ中にコメントしてくれます。',
   'settings.gamerCompanion.widget.miniGames.game.checkers': 'チェッカー',
+  'settings.gamerCompanion.widget.miniGames.rivalry': '通算成績：あなた {{user}} x {{mika}} Mika',
+  'settings.gamerCompanion.widget.miniGames.rivalryDraws': '引き分け：{{count}}',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakUser': 'あなたが{{count}}連勝中',
+  'settings.gamerCompanion.widget.miniGames.rivalryStreakMika': 'Mikaが{{count}}連勝中',
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': 'じゃんけん',
   'settings.gamerCompanion.widget.miniGames.game.pong': 'Pong',
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': '三目並べ',

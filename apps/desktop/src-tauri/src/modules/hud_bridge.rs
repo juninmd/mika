@@ -76,6 +76,7 @@ const BRIDGED: &[(EventKey, &str)] = &[
     (EventKey::SensesPaused, "hud:senses-paused"),
     // A mesa de truco vive em outra janela; o leque aparece na mão do avatar, na `main`.
     (EventKey::HeldCards, "hud:held-cards"),
+    (EventKey::TableTool, "hud:table-tool"),
     // Streaming isolado do harness ACP (nunca entra no stream de fala/TTS/memória da Mika) e
     // pedido interativo de permissão (`AcpPermissionRequest`) para a UI escolher a opção exata.
     (EventKey::AcpSessionUpdate, "mika:event:acp:session-update"),

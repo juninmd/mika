@@ -36,6 +36,10 @@ const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 8,
     reason: 'pintura do baralho 3D na mão dela',
   },
+  'apps/desktop/src/renderer/src/components/avatar/table-tool-models.ts': {
+    count: 13,
+    reason: 'material dos objetos 3D dos minijogos (caneta, raquete, peça de damas)',
+  },
   'apps/desktop/src/renderer/src/components/avatar/vrm-gaming-chair-model.ts': {
     count: 6,
     reason: 'material da cadeira gamer 3D',
