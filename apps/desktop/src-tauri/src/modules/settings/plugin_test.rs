@@ -249,7 +249,9 @@ pub async fn dispatch(store: &ConfigStore, ctx: &InvokeContext, cache_dir: &Path
         return Ok(crate::modules::integrations::plugin_test::run(store, cache_dir.parent().unwrap_or(cache_dir), tab_id).await);
     }
 
-    match registry().get(plugin_id) {
+    // `<plugin>/<tab>` first: a plugin with two tabs answers for the one on screen.
+    let own_tab = tab_id.and_then(|tab| registry().get(&format!("{plugin_id}/{tab}")));
+    match own_tab.or_else(|| registry().get(plugin_id)) {
         Some(handler) => Ok(handler.call(prompt).await),
         None => Ok(named_fail(format!("Plugin \"{plugin_id}\" não tem teste de conexão portado para Rust ainda."))),
     }
