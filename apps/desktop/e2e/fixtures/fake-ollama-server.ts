@@ -9,6 +9,8 @@ export interface FakeOllama {
   requests: { path: string; body: unknown }[]
   /** Atraso (ms) antes do 1º token das respostas em stream: o "pensando" de um turno real, observável. */
   setChatDelay: (ms: number) => void
+  /** Fixed text for the next free-form replies (screenshots); `null` goes back to the synthetic ones. */
+  setReply: (text: string | null) => void
   /** `true`: the pretend cloud (Google/OpenRouter) refuses the key with a 401, like an expired credential. */
   refuseCloudKey: (refuse: boolean) => void
   close: () => Promise<void>
@@ -225,8 +227,8 @@ function toolCallFor(
     return { name: 'get_system_info', args: {} }
   }
 
-  // "What did we do today?" — the dock quick action (`shell.edgeDock.quick.todayPrompt`, pt-BR).
-  if (turn.includes('O que fizemos hoje?') && available.has('game_session')) {
+  // "What did we do today?" — the dock quick action (`shell.edgeDock.quick.todayPrompt`, pt-BR and en-US).
+  if (/O que fizemos hoje\?|What did we do today\?/.test(turn) && available.has('game_session')) {
     const messages = Array.isArray(body.messages) ? body.messages : []
     const last = messages.at(-1) as { role?: string } | undefined
     if (last?.role === 'tool') return null
@@ -422,6 +424,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
   // A new observation takes the next template, a repeated one keeps its own: hashing collided
   // often enough that three distinct replies shared a verb and tripped the topic-saturation guard.
   let chatDelayMs = 0
+  let fixedReply: string | null = null
   let cloudKeyRefused = false
   const variants = new Map<string, number>()
   const variantFor = (turn: string): number => {
@@ -562,7 +565,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(
@@ -602,6 +605,9 @@ export async function startFakeOllama(): Promise<FakeOllama> {
     requests,
     setChatDelay: (ms) => {
       chatDelayMs = ms
+    },
+    setReply: (text) => {
+      fixedReply = text
     },
     refuseCloudKey: (refuse) => {
       cloudKeyRefused = refuse
