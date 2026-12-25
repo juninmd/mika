@@ -1423,6 +1423,8 @@ export type TranslationDict = {
   'settings.vision.monitor.signal.meme.label': string
   'settings.vision.monitor.signal.meme.none': string
   'settings.vision.monitor.historyTitle': string
+  'settings.vision.monitor.showAll': string
+  'settings.vision.monitor.showLess': string
   'settings.vision.monitor.empty': string
   'settings.vision.monitor.refresh': string
   'settings.vision.monitor.refreshing': string

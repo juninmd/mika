@@ -1503,6 +1503,8 @@ export const koKR: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': '밈',
   'settings.vision.monitor.signal.meme.none': '신호 없음',
   'settings.vision.monitor.historyTitle': '기록',
+  'settings.vision.monitor.showAll': '모두 보기',
+  'settings.vision.monitor.showLess': '접기',
   'settings.vision.monitor.empty': '아직 받은 화면 신호가 없어요.',
   'settings.vision.monitor.refresh': '지금 새로고침',
   'settings.vision.monitor.refreshing': '화면을 보는 중…',

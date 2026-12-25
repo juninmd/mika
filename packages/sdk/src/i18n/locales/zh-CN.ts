@@ -1449,6 +1449,8 @@ export const zhCN: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': '梗图',
   'settings.vision.monitor.signal.meme.none': '无信号',
   'settings.vision.monitor.historyTitle': '历史记录',
+  'settings.vision.monitor.showAll': '显示全部',
+  'settings.vision.monitor.showLess': '收起',
   'settings.vision.monitor.empty': '尚未收到屏幕信号。',
   'settings.vision.monitor.refresh': '立即刷新',
   'settings.vision.monitor.refreshing': '正在查看屏幕…',

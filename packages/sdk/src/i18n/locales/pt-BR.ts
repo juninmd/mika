@@ -1544,6 +1544,8 @@ export const ptBR: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'sem sinal',
   'settings.vision.monitor.historyTitle': 'Histórico',
+  'settings.vision.monitor.showAll': 'Ver tudo',
+  'settings.vision.monitor.showLess': 'Ver menos',
   'settings.vision.monitor.empty': 'Nenhum sinal de tela recebido ainda.',
   'settings.vision.monitor.refresh': 'Atualizar agora',
   'settings.vision.monitor.refreshing': 'Olhando a tela…',

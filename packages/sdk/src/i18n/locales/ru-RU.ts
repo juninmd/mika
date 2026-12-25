@@ -1567,6 +1567,8 @@ export const ruRU: TranslationDict = {
   'settings.vision.monitor.signal.meme.label': 'Мем',
   'settings.vision.monitor.signal.meme.none': 'нет сигнала',
   'settings.vision.monitor.historyTitle': 'История',
+  'settings.vision.monitor.showAll': 'Показать всё',
+  'settings.vision.monitor.showLess': 'Свернуть',
   'settings.vision.monitor.empty': 'Сигналов с экрана пока не поступало.',
   'settings.vision.monitor.refresh': 'Обновить сейчас',
   'settings.vision.monitor.refreshing': 'Смотрю на экран…',
