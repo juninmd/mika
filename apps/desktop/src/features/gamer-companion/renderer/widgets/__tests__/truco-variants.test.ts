@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDeck } from '../truco-deck'
 import { startTrucoRound } from '../truco-engine'
-import { EMPTY_TAUNTS } from '../truco-types'
 
 describe('truco variants', () => {
   it('mineiro has fixed manilhas ranked zap > 7 copas > espadilha > 7 ouros above every other card', () => {
@@ -15,14 +14,14 @@ describe('truco variants', () => {
   })
 
   it('paulista derives the manilha from the vira, as before', () => {
-    const state = startTrucoRound(undefined, EMPTY_TAUNTS, false, 'paulista')
+    const state = startTrucoRound(undefined, 'paulista')
     expect(state.variant).toBe('paulista')
     expect(state.vira).toBeDefined()
     expect(state.stake).toBe(1)
   })
 
   it('mineiro deals no vira and a hand is worth 2 points', () => {
-    const state = startTrucoRound(undefined, EMPTY_TAUNTS, false, 'mineiro')
+    const state = startTrucoRound(undefined, 'mineiro')
     expect(state.variant).toBe('mineiro')
     expect(state.vira).toBeUndefined()
     expect(state.stake).toBe(2)

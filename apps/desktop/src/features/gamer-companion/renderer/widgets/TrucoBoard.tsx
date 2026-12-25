@@ -1,7 +1,10 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { memo, useCallback, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { type Translate, useI18n } from '../../../../renderer/src/hooks/useI18n'
+import { MikaBubble, MikaLinesStatus } from './mini-game-bubble'
+import { submitMiniGameResult } from './mini-game-result'
+import { CALL_BEATS, handJustEnded, trucoBeat, trucoResult } from './truco-beats'
 import { BazaDots, BeanScore, CardBack, CardView } from './truco-card'
 import {
   type CallResponse,
@@ -25,7 +28,7 @@ import {
   type TrucoVariant,
 } from './truco-engine'
 import { TrucoOverlays } from './truco-overlays'
-import { type TrucoRpc, useTrucoRoundReport, useTrucoTaunts } from './use-truco-commentary'
+import { type GameRpc, notifyGameError, useMiniGameLines } from './use-mini-game-lines'
 
 const VARIANTS: readonly TrucoVariant[] = ['paulista', 'mineiro']
 const CALL_KEYS: Record<TrucoCallLevel, keyof TranslationDict> = {
@@ -167,7 +170,7 @@ function StatusArea({
             initial={{ opacity: 0, scale: 0.5, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.7 }}
-            className="pointer-events-none absolute inset-x-0 top-24 z-20 flex justify-center"
+            className="pointer-events-none absolute inset-x-0 top-48 z-20 flex justify-center"
           >
             <span className="rounded-2xl border-2 border-warn/70 bg-bg-surface/90 px-5 py-1.5 text-4xl font-black uppercase tracking-[0.12em] text-warn shadow-2xl backdrop-blur-md">
               {callLabel(t, pending.level)}!
@@ -179,22 +182,10 @@ function StatusArea({
   )
 }
 
-function MikaHand({ state, reduce }: { state: TrucoGameState; reduce: boolean }) {
+function MikaHand({ state, line, reduce }: { state: TrucoGameState; line: string | undefined; reduce: boolean }) {
   return (
     <div className="z-10 flex flex-col items-center gap-2">
-      <AnimatePresence>
-        {state.currentTaunt && (
-          <motion.div
-            key={state.currentTaunt}
-            initial={{ opacity: 0, y: 6, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="max-w-[300px] rounded-full border border-accent-rim/40 bg-accent-soft/60 px-3 py-1 text-center text-xs font-semibold text-accent shadow-md backdrop-blur-md"
-          >
-            💬 "{state.currentTaunt}"
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <MikaBubble line={line} />
       <div className="flex">
         <AnimatePresence>
           {state.mikaHand.map((card, i) => (
@@ -513,12 +504,48 @@ function ActionArea({
   )
 }
 
+/** These end the hand, and `mini-game:result` makes Mika comment that hand out loud with its real facts. */
+const HAND_END_BEATS: ReadonlySet<string> = new Set(['mikaWinsHand', 'userWinsHand', 'mikaFolds', 'userFolds'])
+
+/** Follows the table and gives Mika her side of it: shouts, reactions and the report of each hand. */
+function useTrucoTalk(rpc: GameRpc, state: TrucoGameState, t: Translate) {
+  const { status, line, react, clear } = useMiniGameLines(
+    rpc,
+    'truco',
+    state.variant,
+    t('settings.gamerCompanion.truco.tauntsUnavailable'),
+  )
+  const prevRef = useRef(state)
+  useEffect(() => {
+    const prev = prevRef.current
+    prevRef.current = state
+    if (prev.handNumber !== state.handNumber || prev.variant !== state.variant) clear()
+    const beat = trucoBeat(prev, state)
+    const call = state.pendingCall
+    if (beat) {
+      const isShout = call !== undefined && beat === CALL_BEATS[call.level]
+      react({
+        beat,
+        score: state.score,
+        aloud: !HAND_END_BEATS.has(beat),
+        shout: isShout ? { fallback: `${callLabel(t, call.level)}!` } : undefined,
+      })
+    }
+    const result = handJustEnded(prev, state) ? trucoResult(state) : undefined
+    if (!result) return
+    void submitMiniGameResult(rpc, result, (err) =>
+      notifyGameError(err, t('settings.gamerCompanion.widget.miniGame.resultFailed')),
+    )
+  }, [rpc, state, t, react, clear])
+  return { status, line }
+}
+
 export const TrucoBoard = memo(function TrucoBoard({
   initialState,
   rpc,
 }: {
   initialState: TrucoGameState
-  rpc: TrucoRpc
+  rpc: GameRpc
 }) {
   const { t } = useI18n()
   const [state, setState] = useState<TrucoGameState>(initialState)
@@ -526,21 +553,11 @@ export const TrucoBoard = memo(function TrucoBoard({
   const reduce = useReducedMotion() ?? false
 
   useEffect(() => {
-    setState((prev) => ({ ...initialState, taunts: prev.taunts, tauntsUnavailable: prev.tauntsUnavailable }))
+    setState(initialState)
     setConcealNext(false)
   }, [initialState])
 
-  const tauntsLoading = useTrucoTaunts(
-    rpc,
-    state.variant,
-    setState,
-    t('settings.gamerCompanion.truco.tauntsUnavailable'),
-  )
-  useTrucoRoundReport(
-    rpc,
-    state.handWinner === 'draw' ? undefined : state.handWinner,
-    t('settings.gamerCompanion.widget.miniGame.resultFailed'),
-  )
+  const { status: linesStatus, line } = useTrucoTalk(rpc, state, t)
 
   useEffect(() => {
     const shouldAnswer = state.phase === 'responding' && state.pendingCall?.by === 'user'
@@ -585,11 +602,7 @@ export const TrucoBoard = memo(function TrucoBoard({
   }, [])
   const handleSelectVariant = useCallback((variant: TrucoVariant) => {
     setConcealNext(false)
-    setState((prev) =>
-      prev.variant === variant
-        ? prev
-        : startTrucoRound({ user: 0, mika: 0 }, prev.taunts, prev.tauntsUnavailable, variant),
-    )
+    setState((prev) => (prev.variant === variant ? prev : startTrucoRound({ user: 0, mika: 0 }, variant)))
   }, [])
 
   const revealHidden = Boolean(state.handWinner || state.matchWinner)
@@ -605,18 +618,10 @@ export const TrucoBoard = memo(function TrucoBoard({
         <BazaDots bazas={state.bazas} />
       </div>
 
-      {state.tauntsUnavailable && (
-        <p className="z-10 text-center text-caption font-semibold text-text-subtle" role="status">
-          {t(
-            tauntsLoading
-              ? 'settings.gamerCompanion.truco.tauntsLoading'
-              : 'settings.gamerCompanion.truco.tauntsUnavailable',
-          )}
-        </p>
-      )}
+      <MikaLinesStatus status={linesStatus} />
 
       <StatusArea state={state} t={t} status={status} pending={pending} />
-      <MikaHand state={state} reduce={reduce} />
+      <MikaHand state={state} line={line} reduce={reduce} />
 
       <div className="z-10 flex items-center justify-center gap-6">
         <ViraPanel state={state} t={t} reduce={reduce} />
@@ -645,7 +650,13 @@ export const TrucoBoard = memo(function TrucoBoard({
         onMaoDeOnze={handleMaoDeOnze}
         onPlayCard={handlePlayCard}
       />
-      <TrucoOverlays state={state} handleNextHand={handleNextHand} handleRestartMatch={handleRestartMatch} t={t} />
+      <TrucoOverlays
+        state={state}
+        line={line}
+        handleNextHand={handleNextHand}
+        handleRestartMatch={handleRestartMatch}
+        t={t}
+      />
     </div>
   )
 })

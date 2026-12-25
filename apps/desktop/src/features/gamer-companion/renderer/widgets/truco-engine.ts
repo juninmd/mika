@@ -8,17 +8,7 @@ import {
   type TrucoCard,
   type TrucoVariant,
 } from './truco-deck'
-import {
-  EMPTY_TAUNTS,
-  type HandMode,
-  type HandOutcome,
-  type LastCall,
-  type PendingCall,
-  type Player,
-  type TrucoCallLevel,
-  type TrucoLevel,
-  type TrucoTaunts,
-} from './truco-types'
+import type { HandMode, HandOutcome, LastCall, PendingCall, Player, TrucoCallLevel, TrucoLevel } from './truco-types'
 
 export type { Rank, Suit, TrucoCard, TrucoVariant } from './truco-deck'
 export { computeCardPower, createDeck, getManilhaRank, SUIT_COLORS, SUIT_SYMBOLS } from './truco-deck'
@@ -30,7 +20,6 @@ export type {
   Player,
   TrucoCallLevel,
   TrucoLevel,
-  TrucoTaunts,
 } from './truco-types'
 
 export interface BazaRecord {
@@ -57,9 +46,6 @@ export interface TrucoGameState {
   handWinner?: HandOutcome
   handPointsAwarded: number
   matchWinner?: Player
-  currentTaunt?: string
-  taunts: TrucoTaunts
-  tauntsUnavailable?: boolean
   turn: Player
   leader: Player
   dealer: Player
@@ -137,11 +123,6 @@ function resolveHandMode(score: { user: number; mika: number }, variant: TrucoVa
   return 'normal'
 }
 
-function pickRandomTaunt(lines: string[]): string | undefined {
-  if (!lines || lines.length === 0) return undefined
-  return lines[Math.floor(Math.random() * lines.length)]
-}
-
 function awardHand(
   state: TrucoGameState,
   handWinner: HandOutcome,
@@ -152,12 +133,6 @@ function awardHand(
   if (handWinner === 'user') score.user = Math.min(MATCH_TARGET, score.user + points)
   if (handWinner === 'mika') score.mika = Math.min(MATCH_TARGET, score.mika + points)
   const matchWinner = score.user >= MATCH_TARGET ? 'user' : score.mika >= MATCH_TARGET ? 'mika' : undefined
-  const currentTaunt =
-    handWinner === 'mika'
-      ? pickRandomTaunt(state.taunts.winTaunts)
-      : handWinner === 'user'
-        ? pickRandomTaunt(state.taunts.loseTaunts)
-        : state.currentTaunt
   return {
     ...state,
     ...extra,
@@ -167,14 +142,11 @@ function awardHand(
     matchWinner,
     phase: matchWinner ? 'matchOver' : 'handOver',
     pendingCall: undefined,
-    currentTaunt,
   }
 }
 
 export function startTrucoRound(
   score = { user: 0, mika: 0 },
-  taunts: TrucoTaunts = EMPTY_TAUNTS,
-  tauntsUnavailable?: boolean,
   variant: TrucoVariant = 'paulista',
   options: StartTrucoOptions = {},
 ): TrucoGameState {
@@ -198,8 +170,6 @@ export function startTrucoRound(
     handMode,
     ironHand: handMode === 'maoDeFerro',
     handPointsAwarded: 0,
-    taunts,
-    tauntsUnavailable,
   }
   if (handMode === 'normal' || handMode === 'maoDeFerro') return base
   if (score.user === 11) return { ...base, phase: 'maoDeOnze', maoDeOnzePlayer: 'user' }
@@ -214,14 +184,14 @@ export function hasGuaranteedHand(hand: TrucoCard[]): boolean {
 }
 
 export function startNextHand(state: TrucoGameState): TrucoGameState {
-  return startTrucoRound(state.score, state.taunts, state.tauntsUnavailable, state.variant, {
+  return startTrucoRound(state.score, state.variant, {
     handNumber: state.handNumber + 1,
     dealer: opponent(state.dealer),
   })
 }
 
 export function restartTrucoMatch(state: TrucoGameState): TrucoGameState {
-  return startTrucoRound({ user: 0, mika: 0 }, state.taunts, state.tauntsUnavailable, state.variant, {
+  return startTrucoRound({ user: 0, mika: 0 }, state.variant, {
     handNumber: 1,
     dealer: 'mika',
   })
