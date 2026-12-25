@@ -192,6 +192,12 @@ function openLoopsReplyFor(all: string): string | null {
   return JSON.stringify({ items: pending ? [{ text: `Decidir ${pending}`, confidence: 0.95 }] : [] })
 }
 
+/** Mika announcing what the coding agent did (`code-agent-done.md`): the reply repeats its report. */
+function codeAgentReplyFor(all: string): string | null {
+  const report = all.match(/<agent_report>([\s\S]*?)<\/agent_report>/)?.[1]
+  return report ? `Voltei com notícia do código! ${report.includes('Corrigi o teste') ? 'O teste foi corrigido.' : 'Não deu certo.'}` : null
+}
+
 function collectPrompt(body: Record<string, unknown>): { all: string; turn: string } {
   const messages = Array.isArray(body.messages) ? body.messages : []
   const system = typeof body.system === 'string' ? body.system : ''
@@ -241,12 +247,14 @@ function toolCallFor(
     return { name: 'desktop', args: { action: 'launch', target: 'calculadora' } }
   }
 
-  // A coding task for the ACP agent (`puppet-ideas.spec.ts`); the folder rides in the turn. Before
-  // `HOMOLOGA_DELEGAR`, which this marker contains.
-  const code = /HOMOLOGA_DELEGAR_CODIGO (\S+)/.exec(turn)
+  // A coding task for the ACP agent (`puppet-ideas.spec.ts`, `delegate-code-parallel.spec.ts`); the
+  // folder rides in the message. Before `HOMOLOGA_DELEGAR`, which this marker contains. Only the last
+  // user message counts: the marker stays in the history and a chat turn after it must not delegate again.
+  const chat = Array.isArray(body.messages) ? body.messages : []
+  const asked = textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
+  const code = /HOMOLOGA_DELEGAR_CODIGO (\S+)/.exec(asked)
   if (code && available.has('delegate_code')) {
-    const messages = Array.isArray(body.messages) ? body.messages : []
-    if ((messages.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
+    if ((chat.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
     return { name: 'delegate_code', args: { task: 'rode os testes', cwd: code[1] } }
   }
 
@@ -554,7 +562,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

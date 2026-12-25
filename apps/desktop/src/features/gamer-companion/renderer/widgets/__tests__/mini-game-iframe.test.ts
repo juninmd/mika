@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { readIframeMessage } from '../mini-game-iframe'
+
+describe('readIframeMessage', () => {
+  it('passes a beat in the middle of the match and a result with its beat', () => {
+    const score = { user: 2, mika: 6 }
+    expect(readIframeMessage({ game: 'pong', beat: 'matchPoint', score })).toEqual({
+      game: 'pong',
+      beat: 'matchPoint',
+      score,
+    })
+    expect(readIframeMessage({ game: 'jokenpo', result: 'draw', beat: 'tie', score })?.result).toBe('draw')
+  })
+
+  it('refuses unknown games, beats of another game and forged scores', () => {
+    expect(readIframeMessage({ game: 'truco', result: 'win' })).toBeNull()
+    expect(readIframeMessage({ game: 'pong', beat: 'mikaBlocks' })).toBeNull()
+    expect(readIframeMessage('win')).toBeNull()
+    expect(readIframeMessage({ game: 'pong', result: 'win', score: { user: -1, mika: '9' } })?.score).toEqual({
+      user: 0,
+      mika: 0,
+    })
+  })
+})

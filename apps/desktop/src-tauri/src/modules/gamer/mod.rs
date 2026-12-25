@@ -26,9 +26,7 @@
 //!   (CRUD novo na MESMA `SessionDb`/arquivo que `session_db.rs` já abre). `ask` foi remedido numa
 //!   rodada seguinte — ver abaixo.
 //! - `play_minigame`: jokenpo/tictactoe/pong são fiéis (payload HTML estático, porte literal).
-//!   truco é fiel na distribuição das cartas; a zoeira da Mika (`taunts`) fica sempre vazia pelo
-//!   MESMO motivo (sem LLM) — o mesmo fallback que o próprio TS já usa quando a chamada falha, não
-//!   uma simulação nova.
+//!   truco é fiel na distribuição das cartas. As falas da Mika nos 4 jogos vêm de [`minigame_lines`].
 //! - `playtime`/`streak` agrupam por dia no fuso do SO (`chrono::Local`), não pelo
 //!   `user.timezone` IANA do TS (`resolveUserTimeZone()`) — sem `chrono-tz`.
 //!
@@ -117,8 +115,10 @@ mod llm_dead_port;
 #[cfg(test)]
 mod minigame_csp_tests;
 pub mod minigame_jokenpo;
+pub mod minigame_lines;
 pub mod minigame_pong;
 pub mod minigame_pong_script;
+mod minigame_rpc;
 pub mod minigame_shell;
 pub mod minigame_tictactoe;
 pub mod minigame_tictactoe_script;
@@ -142,7 +142,6 @@ pub mod steam_top_games;
 pub mod test_support;
 pub mod truco_deck;
 pub mod truco_round;
-pub mod truco_taunts;
 pub mod vdf;
 
 use crate::config::store::ConfigStore;

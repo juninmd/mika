@@ -1,12 +1,14 @@
 import { type UsageMetadata, VTUBER_EXPRESSIONS, type VTuberExpression } from '@mika/sdk/contracts'
 import type { SessionUsage } from '../components/app/app-shell.types'
 import { useChatStore } from '../store/useChatStore'
+import type { SpeechDelivery } from './shout-effect'
 
 export type UseMikaEventsProps = {
   enqueueTTS: (
     audio: string,
     mimeType: string,
     words?: Array<{ word: string; offset_ms: number; duration_ms: number }>,
+    delivery?: SpeechDelivery,
   ) => void
   setExpression: (expr: VTuberExpression, intensity?: number) => void
   onTTSError?: (message: string) => void

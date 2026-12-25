@@ -29,6 +29,8 @@ pub const PONG_SCRIPT: &str = r##"
     let particles = [];
     let flash = null;
     let looping = false;
+    let rally = 0;
+    const LONG_RALLY = 8;
     let upPressed = false;
     let downPressed = false;
 
@@ -59,7 +61,12 @@ pub const PONG_SCRIPT: &str = r##"
       }
     }
 
+    function tell(beat, result) {
+      window.parent.postMessage({ game: 'pong', beat: beat, result: result, score: { user: player.score, mika: mika.score } }, '*');
+    }
+
     function serve(direction) {
+      rally = 0;
       ball.x = W / 2;
       ball.y = H / 2;
       ball.speed = 5;
@@ -116,6 +123,8 @@ pub const PONG_SCRIPT: &str = r##"
       // Move the ball out of the paddle in the same frame, so the overlap cannot hit twice.
       ball.x = direction === 1 ? paddle.x + paddle.w + ball.r : paddle.x - ball.r;
       ball.color = paddle.color;
+      rally++;
+      if (rally === LONG_RALLY) tell('longRally');
       spark(ball.x, ball.y, paddle.color, 14);
     }
 
@@ -129,6 +138,8 @@ pub const PONG_SCRIPT: &str = r##"
         endMatch(scorer === player ? "Você venceu! 🎉" : "Mika venceu! 😈", scorer === player ? "win" : "lose");
         return;
       }
+      const matchPoint = Math.max(player.score, mika.score) === WIN_SCORE - 1;
+      tell(matchPoint ? 'matchPoint' : scorer === player ? 'userScores' : 'mikaScores');
       serve(direction);
     }
 
@@ -153,7 +164,7 @@ pub const PONG_SCRIPT: &str = r##"
 
     function endMatch(message, result) {
       gameActive = false;
-      window.parent.postMessage({ game: 'pong', result: result }, '*');
+      tell(undefined, result);
       showBanner(document.getElementById("status"), message, result);
       document.getElementById("cta").innerText = "Jogar de novo";
       document.getElementById("overlay").hidden = false;
