@@ -220,6 +220,8 @@ export const deDE: TranslationDict = {
   'shell.game.aria': 'Spielsitzung: {{game}}, {{time}}',
   'shell.game.events': '{{count}} Ereignisse',
   'shell.game.events.one': '{{count}} Ereignis',
+  'shell.bubble.pin': 'Sprechblase anheften',
+  'shell.bubble.unpin': 'Sprechblase lösen',
   'shell.bubble.you': 'Du',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Verlauf öffnen',

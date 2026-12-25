@@ -220,6 +220,8 @@ export const frFR: TranslationDict = {
   'shell.game.aria': 'Session de jeu : {{game}}, {{time}}',
   'shell.game.events': '{{count}} événements',
   'shell.game.events.one': '{{count}} événement',
+  'shell.bubble.pin': 'Épingler la bulle',
+  'shell.bubble.unpin': 'Détacher la bulle',
   'shell.bubble.you': 'Toi',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Ouvrir l’historique',

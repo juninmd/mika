@@ -239,6 +239,8 @@ export type TranslationDict = {
   'shell.presence.unmuteAction': string
   'shell.game.aria': string
   'shell.game.events': string
+  'shell.bubble.pin': string
+  'shell.bubble.unpin': string
   'shell.bubble.you': string
   'shell.bubble.mika': string
   'shell.bubble.openHistory': string

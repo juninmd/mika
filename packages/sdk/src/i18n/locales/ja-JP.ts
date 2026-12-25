@@ -215,6 +215,8 @@ export const jaJP: TranslationDict = {
   'shell.presence.unmuteAction': 'クリックでマイクをオン',
   'shell.game.aria': 'ゲームセッション: {{game}}、{{time}}',
   'shell.game.events': '{{count}} 件のイベント',
+  'shell.bubble.pin': '吹き出しを固定',
+  'shell.bubble.unpin': '固定を解除',
   'shell.bubble.you': 'あなた',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': '履歴を開く',

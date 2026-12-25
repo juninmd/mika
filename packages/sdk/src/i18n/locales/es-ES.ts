@@ -218,6 +218,8 @@ export const esES: TranslationDict = {
   'shell.game.aria': 'Sesión de juego: {{game}}, {{time}}',
   'shell.game.events': '{{count}} eventos',
   'shell.game.events.one': '{{count}} evento',
+  'shell.bubble.pin': 'Fijar globo',
+  'shell.bubble.unpin': 'Soltar globo',
   'shell.bubble.you': 'Tú',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Abrir historial',

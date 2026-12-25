@@ -218,6 +218,8 @@ export const ptBR: TranslationDict = {
   'shell.game.aria': 'Sessão de jogo: {{game}}, {{time}}',
   'shell.game.events': '{{count}} eventos',
   'shell.game.events.one': '{{count}} evento',
+  'shell.bubble.pin': 'Fixar balão',
+  'shell.bubble.unpin': 'Soltar balão',
   'shell.bubble.you': 'Você',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Abrir histórico',
