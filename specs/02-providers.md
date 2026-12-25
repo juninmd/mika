@@ -65,7 +65,9 @@ implementa e registra.
   executadas no laço de turno normal: a chamada do agente fica suspensa até o resultado chegar.
 - **As tools do agente ficam desligadas.** No OpenCode, por configuração; nos demais, toda permissão que
   não seja de uma tool da Mika é recusada. **Limite conhecido:** um agente que executa sem pedir
-  permissão pelo ACP não é barrado por isso. O processo roda numa pasta vazia do perfil da Mika.
+  permissão pelo ACP não é barrado por isso. O processo roda numa pasta vazia do perfil da Mika e no modo
+  em que o agente pede licença, quando a sessão oferece um. As regras globais do próprio agente (no
+  OpenCode, o `AGENTS.md` da pasta de config dele) continuam valendo.
 - **Capacidades vêm do agente**, nunca de lista nossa: `opencode models --verbose` traz visão, tools,
   raciocínio e contexto por modelo; nos outros, o que o handshake e a sessão ACP anunciam.
 - **Modo offline barra o provedor**: o agente vai à internet sem passar pela política de rede da Mika.

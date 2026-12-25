@@ -3917,6 +3917,8 @@ export const deDE: TranslationDict = {
   'chat.crisis.dismiss': 'Schließen',
   'chat.error.network': 'Das Sprachmodell ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.',
   'chat.error.invalidKey': 'Das Sprachmodell hat den API-Schlüssel abgelehnt. Prüfe ihn unter Einstellungen > LLM.',
+  'chat.error.agentLogin':
+    'Der Agent konnte sein Konto nicht nutzen. Melde dich im Terminal des Agenten neu an und versuche es noch einmal.',
   'chat.error.ollamaMissing':
     'Ollama läuft nicht oder ist nicht erreichbar. Starte Ollama (oder wähle unter Einstellungen > LLM einen anderen Anbieter) und versuche es erneut.',
   'chat.error.generic': 'Das Sprachmodell konnte nicht antworten.',

@@ -3756,6 +3756,8 @@ export const koKR: TranslationDict = {
   'chat.crisis.dismiss': '닫기',
   'chat.error.network': '언어 모델에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
   'chat.error.invalidKey': '언어 모델이 API 키를 거부했어요. 설정 > LLM에서 확인해 주세요.',
+  'chat.error.agentLogin':
+    '에이전트가 자체 계정을 사용하지 못했어요. 에이전트 터미널에서 다시 로그인한 뒤 시도해 주세요.',
   'chat.error.ollamaMissing':
     'Ollama가 실행 중이 아니거나 연결할 수 없어요. Ollama를 시작하거나(또는 설정 > LLM에서 다른 제공자를 선택하고) 다시 시도해 주세요.',
   'chat.error.generic': '언어 모델이 응답하지 못했어요.',

@@ -3877,6 +3877,8 @@ export const itIT: TranslationDict = {
   'chat.error.network':
     'Non riesco a raggiungere il modello linguistico. Controlla la connessione a internet e riprova.',
   'chat.error.invalidKey': 'Il modello linguistico ha rifiutato la chiave API. Controllala in Impostazioni > LLM.',
+  'chat.error.agentLogin':
+    "L'agente non è riuscito a usare il suo account. Accedi di nuovo dal terminale dell'agente e riprova.",
   'chat.error.ollamaMissing':
     'Ollama non è in esecuzione o non è raggiungibile. Avvia Ollama (o scegli un altro provider in Impostazioni > LLM) e riprova.',
   'chat.error.generic': 'Il modello linguistico non è riuscito a rispondere.',

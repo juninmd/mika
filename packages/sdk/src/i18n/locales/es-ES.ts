@@ -3885,6 +3885,8 @@ export const esES: TranslationDict = {
   'chat.error.network':
     'No pude conectar con el modelo de lenguaje. Revisa tu conexión a internet e inténtalo de nuevo.',
   'chat.error.invalidKey': 'El modelo de lenguaje rechazó la clave de API. Revísala en Ajustes > LLM.',
+  'chat.error.agentLogin':
+    'El agente no pudo usar su cuenta. Inicia sesión de nuevo desde la terminal del agente e inténtalo otra vez.',
   'chat.error.ollamaMissing':
     'Ollama no está en ejecución o no es accesible. Inicia Ollama (o elige otro proveedor en Ajustes > LLM) e inténtalo de nuevo.',
   'chat.error.generic': 'El modelo de lenguaje no pudo responder.',

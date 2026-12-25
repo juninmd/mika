@@ -215,9 +215,8 @@ impl Connection {
     }
 
     async fn configure(&self, session: &str, capabilities: &mut SessionCapabilities, request: &PromptRequest) -> Result<(), String> {
-        if let Some(model) = &request.model {
-            negotiate::apply_selection(&self.client, session, capabilities, Some(model), None, None, SESSION_TIMEOUT).await?;
-        }
+        let mode = launch::asking_mode(capabilities);
+        negotiate::apply_selection(&self.client, session, capabilities, request.model.as_deref(), mode.as_deref(), None, SESSION_TIMEOUT).await?;
         if let Some((option, value)) = request.low_effort.then(|| launch::lowest_effort(capabilities)).flatten() {
             // Raciocínio curto é preferência, não requisito: a recusa não derruba a resposta.
             if let Err(error) = negotiate::set_config_option_value(&self.client, session, capabilities, &option, value, SESSION_TIMEOUT).await {

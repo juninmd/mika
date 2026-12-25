@@ -49,7 +49,9 @@ fn classify(reason: &str, provider: &str) -> Option<&'static str> {
         return Some("chat.error.noZdrEndpoint");
     }
     if is_invalid_key(reason) {
-        return Some("chat.error.invalidKey");
+        // Um agente entra com a conta dele: não há chave na Mika para conferir.
+        let has_own_login = crate::modules::llm::external_provider::get(provider).is_some();
+        return Some(if has_own_login { "chat.error.agentLogin" } else { "chat.error.invalidKey" });
     }
     let lower = reason.to_lowercase();
     if NETWORK_MARKERS.iter().any(|marker| lower.contains(marker)) {
@@ -84,6 +86,14 @@ mod tests {
             assert_eq!(message, t("chat.error.invalidKey", "en-US"), "{reason}");
             assert!(!message.contains("SEGREDO123"), "{message}");
         }
+    }
+
+    /// "Confira a chave" mandaria o usuário procurar um campo que não existe para esse provedor.
+    #[test]
+    fn a_refused_login_of_an_agent_provider_points_to_the_agent_and_not_to_a_key() {
+        let _ = crate::modules::features::modules();
+        let message = user_message(&provider("AI_APICallError: Unauthorized"), "acp", "en-US");
+        assert_eq!(message, t("chat.error.agentLogin", "en-US"));
     }
 
     #[test]

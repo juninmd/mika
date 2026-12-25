@@ -25,7 +25,7 @@ export function AcpProviderDetails({ agentId, model, onSave }: AcpProviderDetail
 
   return (
     <div className="space-y-4" data-testid="acp-provider-details">
-      <div className="flex items-end gap-2">
+      <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <GlassSelect
             label={t('settings.llm.field.acpAgentId.label')}
@@ -44,7 +44,7 @@ export function AcpProviderDetails({ agentId, model, onSave }: AcpProviderDetail
           type="button"
           onClick={() => void search()}
           disabled={searching}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-raise px-3 text-caption font-semibold text-text-muted transition hover:border-border-strong hover:text-text-main disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="mt-6 flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-raise px-3 text-caption font-semibold text-text-muted transition hover:border-border-strong hover:text-text-main disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <RefreshCw className={`h-3 w-3 ${searching ? 'animate-spin' : ''}`} aria-hidden="true" />
           {searching ? t('settings.acpProvider.searching') : t('settings.acpProvider.rescan')}

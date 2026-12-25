@@ -3614,6 +3614,7 @@ export const zhCN: TranslationDict = {
   'chat.crisis.dismiss': '关闭',
   'chat.error.network': '无法连接到语言模型。请检查网络连接后重试。',
   'chat.error.invalidKey': '语言模型拒绝了 API 密钥。请在“设置 > LLM”中检查。',
+  'chat.error.agentLogin': '代理无法使用它的账户。请在代理的终端中重新登录,然后再试一次。',
   'chat.error.ollamaMissing': 'Ollama 未运行或无法访问。请启动 Ollama（或在“设置 > LLM”中选择其他提供商）后重试。',
   'chat.error.generic': '语言模型未能给出回答。',
   'chat.error.noZdrEndpoint':

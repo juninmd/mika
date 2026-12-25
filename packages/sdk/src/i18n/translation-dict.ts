@@ -3549,6 +3549,7 @@ export type TranslationDict = {
   'chat.crisis.dismiss': string
   'chat.error.network': string
   'chat.error.invalidKey': string
+  'chat.error.agentLogin': string
   'chat.error.ollamaMissing': string
   'chat.error.generic': string
   'chat.error.noZdrEndpoint': string

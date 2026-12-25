@@ -3826,6 +3826,8 @@ export const enUS: TranslationDict = {
   'chat.crisis.dismiss': 'Dismiss',
   'chat.error.network': 'Could not reach the language model. Check your internet connection and try again.',
   'chat.error.invalidKey': 'The language model rejected the API key. Check it in Settings > LLM.',
+  'chat.error.agentLogin':
+    "The agent couldn't use its account. Sign in again from the agent's terminal and try once more.",
   'chat.error.ollamaMissing':
     'Ollama is not running or not reachable. Start Ollama (or pick another provider in Settings > LLM) and try again.',
   'chat.error.generic': 'The language model failed to answer.',

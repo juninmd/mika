@@ -3776,6 +3776,8 @@ export const jaJP: TranslationDict = {
   'chat.crisis.dismiss': '閉じる',
   'chat.error.network': '言語モデルに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
   'chat.error.invalidKey': '言語モデルが API キーを拒否しました。設定 > LLM で確認してください。',
+  'chat.error.agentLogin':
+    'エージェントが自身のアカウントを使えませんでした。エージェントのターミナルで再度ログインしてから、もう一度試してください。',
   'chat.error.ollamaMissing':
     'Ollama が起動していないか、接続できません。Ollama を起動する（または 設定 > LLM で別のプロバイダーを選ぶ）してから、もう一度お試しください。',
   'chat.error.generic': '言語モデルが応答できませんでした。',

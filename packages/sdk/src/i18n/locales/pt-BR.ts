@@ -3846,6 +3846,8 @@ export const ptBR: TranslationDict = {
   'chat.error.network':
     'Não consegui falar com o modelo de linguagem. Verifique sua conexão com a internet e tente de novo.',
   'chat.error.invalidKey': 'O modelo de linguagem recusou a chave de API. Confira em Configurações > LLM.',
+  'chat.error.agentLogin':
+    'O agente não conseguiu usar a conta dele. Entre de novo pelo terminal do agente e tente outra vez.',
   'chat.error.ollamaMissing':
     'O Ollama não está rodando ou não está acessível. Inicie o Ollama (ou escolha outro provedor em Configurações > LLM) e tente de novo.',
   'chat.error.generic': 'O modelo de linguagem falhou ao responder.',

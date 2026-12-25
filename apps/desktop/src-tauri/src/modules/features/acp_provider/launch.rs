@@ -94,6 +94,16 @@ pub fn lowest_effort(capabilities: &SessionCapabilities) -> Option<(String, Valu
     (choice.value != option.current_value).then(|| (option.id.clone(), choice.value.clone()))
 }
 
+/// O modo em que o agente pede licença, quando a sessão abre em outro. Há agente que começa num modo que
+/// aprova sozinho as próprias ações, e aí a recusa de [`super::permissions`] nunca seria consultada.
+pub fn asking_mode(capabilities: &SessionCapabilities) -> Option<String> {
+    let listed = capabilities.modes.available_modes.iter().map(|mode| mode.id.as_str());
+    let from_config = capabilities.config_option_for("mode").into_iter().flat_map(|option| &option.options).filter_map(|choice| choice.value.as_str());
+    let offered: Vec<&str> = listed.chain(from_config).collect();
+    let mode = ["default", "ask", "read-only"].into_iter().find(|mode| offered.contains(mode))?;
+    (capabilities.current_mode().as_deref() != Some(mode)).then(|| mode.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -154,5 +164,20 @@ mod tests {
         assert_eq!(lowest_effort(&session("low", &["low", "high"])), None);
         assert_eq!(lowest_effort(&session("high", &["high", "max"])), None);
         assert_eq!(lowest_effort(&parse_session_capabilities(&json!({}))), None);
+    }
+
+    /// Qwen Code opens in `auto`, which approves its own actions without asking anyone.
+    #[test]
+    fn a_session_that_approves_itself_is_moved_to_the_mode_that_asks() {
+        let session = |current: &str, modes: &[&str]| {
+            let modes: Vec<Value> = modes.iter().map(|id| json!({ "id": id, "name": id })).collect();
+            parse_session_capabilities(&json!({ "modes": { "currentModeId": current, "availableModes": modes } }))
+        };
+        assert_eq!(asking_mode(&session("auto", &["plan", "default", "auto", "yolo"])).as_deref(), Some("default"));
+        assert_eq!(asking_mode(&session("auto", &["read-only", "auto", "full-access"])).as_deref(), Some("read-only"));
+        assert_eq!(asking_mode(&session("default", &["default", "auto"])), None);
+        assert_eq!(asking_mode(&session("mika", &["build", "plan", "mika"])), None);
+        let by_option = json!({ "configOptions": [{ "id": "mode", "category": "mode", "currentValue": "auto", "options": [{ "value": "default" }, { "value": "auto" }] }] });
+        assert_eq!(asking_mode(&parse_session_capabilities(&by_option)).as_deref(), Some("default"));
     }
 }

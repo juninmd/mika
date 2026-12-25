@@ -3928,6 +3928,8 @@ export const frFR: TranslationDict = {
   'chat.crisis.dismiss': 'Fermer',
   'chat.error.network': 'Impossible de joindre le modèle de langage. Vérifie ta connexion internet et réessaie.',
   'chat.error.invalidKey': 'Le modèle de langage a refusé la clé d’API. Vérifie-la dans Paramètres > LLM.',
+  'chat.error.agentLogin':
+    "L'agent n'a pas pu utiliser son compte. Reconnecte-toi depuis le terminal de l'agent, puis réessaie.",
   'chat.error.ollamaMissing':
     'Ollama n’est pas lancé ou est inaccessible. Démarre Ollama (ou choisis un autre fournisseur dans Paramètres > LLM) et réessaie.',
   'chat.error.generic': 'Le modèle de langage n’a pas pu répondre.',
