@@ -246,3 +246,20 @@ fn renaming_onto_an_existing_person_touches_the_survivor() {
     let pedro = only(&index);
     assert_eq!(report.touched, vec![pedro.id.clone()]);
 }
+
+/// "Não gosta de sorvete" contains "gosta de sorvete": the dedupe kept the old, longer sentence and
+/// Mika went on repeating the opposite of what she had just been told.
+#[test]
+fn a_changed_mind_replaces_the_fact_it_denies() {
+    let mut index = PersonCatalogIndex::default();
+    let say = |index: &mut PersonCatalogIndex, fact: &str, now| {
+        let ops = format!(r#"{{"ops":[{{"op":"add_fact","ref":{{"relation":"esposa"}},"fact":"{fact}","confidence":0.9}}]}}"#);
+        apply(index, &ops, fact, now);
+    };
+    say(&mut index, "não gosta de sorvete", T0);
+    say(&mut index, "gosta de sorvete", T0 + 1);
+    assert_eq!(fact_texts(only(&index)), vec!["gosta de sorvete"]);
+
+    say(&mut index, "não gosta de sorvete", T0 + 2);
+    assert_eq!(fact_texts(only(&index)), vec!["não gosta de sorvete"]);
+}

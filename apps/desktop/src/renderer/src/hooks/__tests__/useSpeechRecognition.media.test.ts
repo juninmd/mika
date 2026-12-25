@@ -269,6 +269,42 @@ describe('startMediaRecorderTranscription', () => {
       session.stop()
     })
 
+    // Push-to-talk: letting go right after the last word dropped the whole sentence, because the session
+    // was already closed when the recorder handed the audio over.
+    it('releasing push-to-talk sends what was just said', async () => {
+      transcribeAudio.mockResolvedValue({ success: true, data: { text: 'que horas são?' } })
+      const onTranscript = vi.fn()
+      const session = await startMediaRecorderTranscription({ lang: 'pt-BR', vadSilenceMs: 1200, onTranscript })
+      await vi.waitFor(() => expect(workletPort).not.toBeNull())
+      await silence(50)
+      await speak(500)
+
+      session.stop({ flush: true })
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(onTranscript).toHaveBeenCalledTimes(1)
+      expect(onTranscript).toHaveBeenCalledWith('que horas são?', expect.anything())
+    })
+
+    it('a settings restart in the middle of a sentence still drops it, and an unspoken press sends nothing', async () => {
+      const onTranscript = vi.fn()
+      const restarted = await startMediaRecorderTranscription({ lang: 'pt-BR', vadSilenceMs: 1200, onTranscript })
+      await vi.waitFor(() => expect(workletPort).not.toBeNull())
+      await silence(50)
+      await speak(500)
+      restarted.stop()
+
+      workletPort = null
+      const silent = await startMediaRecorderTranscription({ lang: 'pt-BR', vadSilenceMs: 1200, onTranscript })
+      await vi.waitFor(() => expect(workletPort).not.toBeNull())
+      await silence(500)
+      silent.stop({ flush: true })
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(transcribeAudio).not.toHaveBeenCalled()
+      expect(onTranscript).not.toHaveBeenCalled()
+    })
+
     it('discards the early transcript when the user speaks again', async () => {
       transcribeAudio
         .mockResolvedValueOnce({ success: true, data: { text: 'mika' } })

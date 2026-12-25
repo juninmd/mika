@@ -19,5 +19,11 @@ pub struct ProactiveCandidate {
 pub trait ProactiveProvider: Send + Sync {
     #[allow(dead_code)] // usado por diagnóstico/teste; nenhum chamador de produção lê o id ainda.
     fn id(&self) -> &'static str;
+    /// OFERECE um candidato: oferecer não é falar. Quieta de madrugada, usuário falando, outro assunto
+    /// venceu ou o LLM caiu, e a fala não sai. O que só pode ser gasto quando ela sai de verdade (tirar
+    /// o assunto da fila, contar a janela até o próximo aviso) vai em [`Self::on_delivered`].
     fn due(&self, now_ms: u64) -> Option<ProactiveCandidate>;
+    /// A fala do candidato `key` saiu (ou a Mika, consultada, escolheu não repetir o assunto). Chamado
+    /// em todos os providers: cada um reconhece a própria chave.
+    fn on_delivered(&self, _key: &str, _now_ms: u64) {}
 }

@@ -172,22 +172,39 @@ impl GameWatcher {
                 );
                 ended
             }
-            Transition::Stopped => {
-                let ended = match self.session_memory.end_session() {
-                    Ok(session) => session,
-                    Err(error) => {
-                        log::warn!("gamer: falha ao encerrar sessão: {error}");
-                        // Mantém nome/processo: o próximo tick tenta `Stopped` de novo e o payload
-                        // de `GameStopped` (que usa o último nome) continua correto no retry.
-                        return None;
-                    }
-                };
-                self.clear_last_game();
-                crate::events::bus().publish(
-                    crate::events::EventKey::GameStopped,
-                    serde_json::json!({ "game": last_name.clone().unwrap_or_default(), "source": "watcher" }),
-                );
-                ended
+            Transition::Stopped => self.stop_session(last_name),
+        }
+    }
+
+    fn stop_session(&self, game_name: Option<String>) -> Option<GameSession> {
+        let ended = match self.session_memory.end_session() {
+            Ok(session) => session,
+            Err(error) => {
+                log::warn!("gamer: falha ao encerrar sessão: {error}");
+                // Mantém nome/processo: o próximo tick tenta `Stopped` de novo e o payload
+                // de `GameStopped` (que usa o último nome) continua correto no retry.
+                return None;
+            }
+        };
+        self.clear_last_game();
+        crate::events::bus().publish(
+            crate::events::EventKey::GameStopped,
+            serde_json::json!({ "game": game_name.unwrap_or_default(), "source": "watcher" }),
+        );
+        ended
+    }
+
+    /// Detecção desligada no meio de um jogo: sem isto a sessão ficava aberta até o app reiniciar, a
+    /// Mika seguia achando que o usuário estava jogando e as horas até religar viravam tempo de jogo.
+    fn stop_when_disabled(&self) -> Option<GameSession> {
+        let playing = self.last_game_name.lock().ok().and_then(|guard| guard.clone())?;
+        self.stop_session(Some(playing))
+    }
+
+    fn summarize_ended(&self, ended: Option<GameSession>) {
+        if let Some(session) = ended {
+            if self.session_summary_enabled() {
+                self.spawn_llm_summary(session);
             }
         }
     }
@@ -239,13 +256,15 @@ impl GameWatcher {
     /// `ticking` evita uma segunda passada sobrepor a primeira se a leitura demorar mais que o
     /// intervalo configurado.
     pub fn tick(&self) {
-        if !self.is_enabled() {
-            return;
-        }
         if self.ticking.swap(true, Ordering::SeqCst) {
             return;
         }
         let _ticking = TickingGuard(&self.ticking);
+        if !self.is_enabled() {
+            let ended = self.stop_when_disabled();
+            self.summarize_ended(ended);
+            return;
+        }
         let games = self.steam_games();
         let window = crate::modules::system_signals::active_window::last_known();
         let custom = game_detection::custom_games(self.config.get("gamer-companion.customGames").as_ref());
@@ -258,11 +277,7 @@ impl GameWatcher {
                 .and_then(|guard| guard.clone())
                 .is_some_and(|p| game_detection::list_process_names().contains(&p))
         });
-        if let Some(session) = ended {
-            if self.session_summary_enabled() {
-                self.spawn_llm_summary(session);
-            }
-        }
+        self.summarize_ended(ended);
     }
 }
 
@@ -606,6 +621,24 @@ mod tests {
         w.tick();
         assert_eq!(w.session_memory.current_session(), None);
         assert!(w.session_memory.history(10).unwrap().is_empty());
+    }
+
+    /// Desligar a detecção com um jogo aberto encerra a sessão na hora: ela ficava "jogando" até o app
+    /// reiniciar, e religar no dia seguinte gravava as horas do meio como tempo de jogo.
+    #[test]
+    fn turning_detection_off_mid_game_ends_the_session() {
+        for toggle in ["gamer-companion.gameWatcherEnabled", "gamer-companion.enabled"] {
+            let (w, _dir) = watcher(true);
+            w.config.set("gamer-companion.sessionSummaryEnabled", serde_json::json!(false)).unwrap();
+            w.apply(Some(&game("Hades", Some("1145360"))), Some("hades"), Source::ForegroundWindow, || false);
+            w.config.set(toggle, serde_json::json!(false)).unwrap();
+
+            w.tick();
+
+            assert_eq!(w.session_memory.current_session(), None, "{toggle}: a sessão continuou aberta");
+            assert_eq!(*w.last_game_name.lock().unwrap(), None);
+            assert!(w.session_memory.history(1).unwrap()[0].end_time_ms.is_some());
+        }
     }
 
     /// `gamer-companion.enabled=false` (toggle mestre) tem de parar o watcher mesmo com

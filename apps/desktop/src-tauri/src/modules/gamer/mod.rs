@@ -176,6 +176,15 @@ pub fn session_memory() -> Option<Arc<SessionMemory>> {
     session_memory_slot().lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
+/// Encerramento do app com um jogo aberto. Os momentos da sessão vivem na memória até o fim dela: sem
+/// isto, sair da Mika no meio do jogo perdia vitórias e mortes e a sessão contava 0 minutos.
+pub fn end_session_on_exit() {
+    let Some(memory) = session_memory() else { return };
+    if let Err(error) = memory.end_session() {
+        log::warn!("gamer: sessão de jogo não encerrada na saída: {error}");
+    }
+}
+
 /// Serializa testes de OUTROS módulos (`brain::persona::gaming_context`) que escrevem em
 /// [`SESSION_MEMORY`] — mesmo padrão de `features::mood::TOOL_REGISTRATION_ORDER`.
 #[cfg(test)]

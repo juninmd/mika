@@ -1,3 +1,4 @@
+import { matchesSearch } from '@mika/sdk-ui'
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { getElectronApi, type ToolCatalogItem } from '../../lib/shell-api'
@@ -75,11 +76,8 @@ export function useToolsMcpPanel() {
 
   const deferredSearch = useDeferredValue(search)
   const filtered = useMemo(() => {
-    const term = deferredSearch.trim().toLowerCase()
-    if (!term) return tools
-    return tools.filter(
-      (tool) => tool.name.toLowerCase().includes(term) || (tool.description ?? '').toLowerCase().includes(term),
-    )
+    if (!deferredSearch.trim()) return tools
+    return tools.filter((tool) => matchesSearch(deferredSearch, tool.name, tool.description))
   }, [tools, deferredSearch])
 
   const groups = useMemo(() => groupByPlugin(filtered), [filtered])

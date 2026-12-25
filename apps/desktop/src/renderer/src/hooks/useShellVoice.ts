@@ -33,10 +33,11 @@ type Params = {
   adaptiveEndpointing: boolean
   offlineMode: boolean
   micEnabled: boolean
+  inputMode: 'ptt' | 'continuous'
   setMicEnabled: (v: boolean | ((prev: boolean) => boolean)) => void
   appStatus: AppStatus
   ttsIsPlaying: boolean
-  stopTTS: () => void
+  stopSpeaking: () => Promise<void>
   isSendingRef: { current: boolean }
   holdSpeech: (text: string) => void
   sendMessage: (text: string, source?: MessageSource) => Promise<void>
@@ -57,10 +58,11 @@ export function useShellVoice({
   adaptiveEndpointing,
   offlineMode,
   micEnabled,
+  inputMode,
   setMicEnabled,
   appStatus,
   ttsIsPlaying,
-  stopTTS,
+  stopSpeaking,
   isSendingRef,
   holdSpeech,
   sendMessage,
@@ -148,10 +150,8 @@ export function useShellVoice({
       return
     }
 
-    if (appStatus === 'speaking' || ttsIsPlaying) {
-      stopTTS()
-    }
-    void sendMessage(spoken, 'voice')
+    const silenced = appStatus === 'speaking' || ttsIsPlaying ? stopSpeaking() : Promise.resolve()
+    void silenced.then(() => sendMessage(spoken, 'voice'))
   }
 
   const {
@@ -190,7 +190,7 @@ export function useShellVoice({
           }
           window.dispatchEvent(new CustomEvent('stt-transcript', { detail: spoken }))
           if (appStatus === 'speaking' || ttsIsPlaying) {
-            stopTTS()
+            void stopSpeaking()
           }
           rendererLog.info('[STT] comando de silêncio — não vira turno de chat', { muted: silence.muted })
         })
@@ -202,6 +202,11 @@ export function useShellVoice({
       if (isFatalSpeechError(error)) setMicEnabled(false)
     },
   })
+
+  // Read by the effect cleanup, which runs after the render that turned the mic off: releasing push-to-talk
+  // sends the sentence, while a restart caused by a settings change drops it.
+  const releasedToTalkRef = useRef(false)
+  releasedToTalkRef.current = inputMode === 'ptt' && !micEnabled
 
   // Capture reads device/language/VAD settings once, when it opens: they are trigger-only deps here, so a
   // change made in Settings (mic device, thresholds, silence) restarts the capture instead of waiting for the next mic toggle.
@@ -224,7 +229,7 @@ export function useShellVoice({
 
     startSpeechRec()
     return () => {
-      stopSpeechRec()
+      stopSpeechRec({ flush: releasedToTalkRef.current })
     }
   }, [
     asrProvider,

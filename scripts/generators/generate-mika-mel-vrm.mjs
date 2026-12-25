@@ -29,7 +29,8 @@ import { addOutfits } from './haru-outfits.mjs'
 import { recodePng } from './haru-png.mjs'
 import { refineAnimeProportions } from './haru-proportions.mjs'
 import { addShoes, tuckFoot } from './haru-shoes.mjs'
-import { addSkirt, rigSkirt } from './haru-skirt.mjs'
+import { addSkirt, rigSkirt, SEAM } from './haru-skirt.mjs'
+import { embroidery } from './haru-skirt-trim.mjs'
 import { tuneSprings } from './haru-springs.mjs'
 import { subdividePrimitive } from './haru-subdivision.mjs'
 import { addTail, hairMix, rigHair } from './haru-tails.mjs'
@@ -144,6 +145,7 @@ const clothMap = texture('Haru_WovenCloth', texturePng(512, 512, clothColor))
 const knitMap = texture('Haru_Knit', texturePng(1024, 1024, knitColor))
 const ribMap = texture('Haru_Rib', texturePng(1024, 16, ribColor))
 const foldMap = texture('Haru_BlouseFolds', texturePng(1024, 512, foldColor))
+const embroideryMap = texture('Haru_Embroidery', texturePng(2048, 1024, embroidery(SEAM)))
 const foldedCloth = { texture: foldMap, outline: 0.0009 }
 const m = {
   blouse: material('Haru_Blouse', PALETTE.blouse, foldedCloth),
@@ -152,8 +154,11 @@ const m = {
   knit: material('Haru_Knit', PALETTE.knit, { texture: knitMap, outline: 0.0011 }),
   rib: material('Haru_Rib', PALETTE.rib, { texture: ribMap, outline: 0.0009 }),
   stockings: material('Haru_Stockings', PALETTE.stockings, { outline: 0.0007, rim: 0.35 }),
-  skirt: material('Haru_SkirtCloth', PALETTE.skirt, { texture: clothMap, outline: 0.0009 }),
+  skirt: material('Haru_SkirtCloth', PALETTE.embroidered, { texture: embroideryMap, outline: 0.0009, rim: 0.07 }),
+  ruffle: material('Haru_SkirtRuffle', PALETTE.skirt, { texture: clothMap, outline: 0.0009 }),
   ribbon: material('Haru_Ribbon', PALETTE.ribbon, { outline: 0.0008, rim: 0.3 }),
+  bow: material('Haru_SkirtBow', PALETTE.bow, { outline: 0.0007, rim: 0.2 }),
+  pearl: material('Haru_Pearl', PALETTE.pearl, { outline: 0.0004, rim: 0.4 }),
   button: material('Haru_Button', PALETTE.shoes, { outline: 0.0004 }),
   shoe: material('Haru_ShoeLeather', PALETTE.shoes, { outline: 0.0008, rim: 0.35 }),
   sole: material('Haru_ShoeSole', PALETTE.sole, { outline: 0.0006 }),
@@ -321,8 +326,8 @@ const hairSkin = gltf.skins[2]
 const hairBind = Array.from(data(hairSkin.inverseBindMatrices))
 /** `worn`: hair chains also join the skin of the original strands, so those can bend with them. */
 function springChain(name, parent, points, worn = false) {
-  let parentNode = bones[parent].node
-  let inverse = new T.Matrix4().fromArray(matrices, skin.joints.indexOf(parentNode) * 16)
+  let parentNode = typeof parent === 'number' ? parent : bones[parent].node
+  let inverse = new T.Matrix4().fromArray(bindMatrices, skin.joints.indexOf(parentNode) * 16)
   const chain = points.map((point, i) => {
     const world = new T.Matrix4().makeTranslation(...point)
     const local = inverse.clone().multiply(world)
@@ -353,7 +358,40 @@ function springChain(name, parent, points, worn = false) {
   gltf.extensions.VRMC_springBone.springs.push({ name, joints: chain })
   return chain.map((joint) => joint.node)
 }
-const skirtWeights = rigSkirt(springChain)
+/**
+ * Bone at `at` that turns with each source by its weight (VRMC_node_constraint), so what hangs from it
+ * follows a raised thigh without being welded to it. One constraint per node: the shares are nested.
+ */
+function follower(name, at, sources) {
+  const hips = bones.hips.node
+  let parent = hips
+  let inverse = new T.Matrix4().fromArray(matrices, skin.joints.indexOf(hips) * 16)
+  for (const [source, weight] of sources) {
+    const bone = bones[source].node
+    const world = new T.Matrix4().fromArray(matrices, skin.joints.indexOf(bone) * 16).invert()
+    world.setPosition(...at)
+    const [position, rotation, scale] = [new T.Vector3(), new T.Quaternion(), new T.Vector3()]
+    inverse.clone().multiply(world).decompose(position, rotation, scale)
+    const node =
+      gltf.nodes.push({
+        name: name + source,
+        translation: position.toArray(),
+        rotation: rotation.toArray(),
+        scale: scale.toArray(),
+        children: [],
+        extensions: {
+          VRMC_node_constraint: { specVersion: '1.0', constraint: { rotation: { source: bone, weight } } },
+        },
+      }) - 1
+    gltf.nodes[parent].children.push(node)
+    inverse = world.invert()
+    skin.joints.push(node)
+    bindMatrices.push(...inverse.toArray())
+    parent = node
+  }
+  return parent
+}
+const skirtWeights = rigSkirt(springChain, follower)
 addDress({ T, add, m, springChain, bonePosition })
 addSkirt({ T, add, m, skirtWeights })
 addCardigan({ T, add, m, torsoMix: chestWeights, skirtWeights, bonePosition })
@@ -390,6 +428,13 @@ function collider(name, bone, from, to, radius) {
   return physics.colliderGroups.push({ name, colliders: [index] }) - 1
 }
 tuneSprings(physics.springs, {
+  // The cardigan's back, which hangs well outside the ribcage: without it the ponytail sinks into the knit.
+  back: [
+    collider('Haru_BackCollider', 'chest', [-0.075, 1.25, -0.005], [0.075, 1.25, -0.005], 0.092),
+    collider('Haru_BackCollider', 'chest', [-0.055, 1.14, 0], [0.055, 1.14, 0], 0.096),
+    collider('Haru_BackCollider', 'spine', [-0.045, 1.03, 0], [0.045, 1.03, 0], 0.1),
+    collider('Haru_BackCollider', 'hips', [-0.05, 0.93, 0], [0.05, 0.93, 0], 0.115),
+  ],
   torso: [
     collider('Haru_TorsoCollider', 'chest', [0, 1.13, 0.03], [0, 1.225, 0.04], 0.088),
     collider('Haru_ShoulderCollider', 'chest', [-0.08, 1.255, 0], [0.08, 1.255, 0], 0.07),
@@ -399,16 +444,20 @@ tuneSprings(physics.springs, {
     const x = side * 0.077
     const name = side > 0 ? 'left' : 'right'
     return [
-      collider('Haru_ThighCollider', `${name}UpperLeg`, [x, 0.85, 0], [x, 0.53, 0], 0.08),
+      // Starts toward the middle: over the hip joint it would puff the skirt out into the hanging hands.
+      collider('Haru_ThighCollider', `${name}UpperLeg`, [x * 0.5, 0.86, 0], [x, 0.53, 0], 0.088),
+      // One lap, highest in the middle: in a dip between the thighs the front chains slid past each other,
+      // which turned the cloth inside out, and dragged the rest over a rising knee.
+      collider('Haru_LapCollider', `${name}UpperLeg`, [0, 0.86, 0], [0, 0.53, 0], 0.096),
       // Wider at the knee: seated, it holds the cloth off the shin; standing, the hem is far outside it.
+      collider('Haru_CalfCollider', `${name}LowerLeg`, [x, 0.5, 0], [x, 0.3, -0.01], 0.06),
       collider('Haru_KneeCollider', `${name}UpperLeg`, [x, 0.6, 0.01], [x, 0.51, 0.015], 0.1),
     ]
   }),
 })
-// Tights shared by every look, from under the midi skirt down; the leg inside them is then cut away.
-// Nothing exists above the knee, so a raised thigh has no surface to push through the cloth.
+// Tights shared by every look, from the thigh down; the leg inside them is then cut away.
 {
-  const LEG_TOP = 0.55
+  const LEG_TOP = 0.8
   const primitive = gltf.meshes[0].primitives.find((p) => p.material === 0)
   const legs = {
     positions: data(primitive.attributes.POSITION),
@@ -433,7 +482,7 @@ replaceImage('Body_00', recodePng(imageBytes(imageIndex('Body_00'))))
 refineAnimeProportions(T, gltf, binary)
 
 gltf.extensions.VRMC_vrm.meta.name = 'Mika Mel'
-gltf.extensions.VRMC_vrm.meta.version = '6.0.0'
+gltf.extensions.VRMC_vrm.meta.version = '7.0.0'
 gltf.extensions.VRMC_vrm.meta.authors.push('Mika project — procedural outfit and hairstyle')
 const thumbnail = readFileSync(new URL('preview-mel.png', folder))
 gltf.images[gltf.extensions.VRMC_vrm.meta.thumbnailImage] = {
