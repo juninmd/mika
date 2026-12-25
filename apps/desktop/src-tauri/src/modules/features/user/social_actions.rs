@@ -13,6 +13,7 @@
 use serde_json::{json, Value};
 
 use crate::config::store::ConfigStore;
+use crate::modules::brain::persona::user_clock::is_known_zone;
 use crate::modules::memory::social::types::UserProfile;
 use crate::modules::memory::social::{ForgetOutcome, ForgetUserProfileInput, PersonalityInput, SetUserProfileInput, SocialMemoryService};
 
@@ -41,18 +42,38 @@ pub(super) fn str_array(args: &Value, key: &str) -> Vec<String> {
     args.get(key).and_then(Value::as_array).map(|arr| arr.iter().filter_map(|v| v.as_str().map(str::to_string)).collect()).unwrap_or_default()
 }
 
+/// The clock (prompt time, quiet hours, routines) reads `user.timezone`, never the social profile:
+/// without this copy "I'm in Tokyo now" was stored and she kept the old time.
+fn mirror_timezone(store: &ConfigStore, timezone: &str) -> Option<String> {
+    store.set("user.timezone", json!(timezone)).err().map(|error| {
+        log::warn!("user_profile set: user.timezone not updated: {error}");
+        format!("saved, but the clock still uses the previous timezone: {error}")
+    })
+}
+
 /// = `runSet`.
-pub fn handle_set(social: &SocialMemoryService<'_>, recording_allowed: bool, args: &Value, now_ms: i64) -> Value {
+pub fn handle_set(store: &ConfigStore, social: &SocialMemoryService<'_>, recording_allowed: bool, args: &Value, now_ms: i64) -> Value {
+    let timezone = opt_str(args, "timezone").map(|zone| zone.trim().to_string()).filter(|zone| !zone.is_empty());
+    if let Some(zone) = timezone.as_deref().filter(|zone| !is_known_zone(zone)) {
+        let error = format!("unknown timezone \"{zone}\": use an IANA zone such as \"America/Sao_Paulo\"; nothing was saved");
+        return json!({ "success": false, "error": error, "errorCode": "invalid_args" });
+    }
     let input = SetUserProfileInput {
         preferred_name: opt_str(args, "preferredName"),
         pronouns: opt_str(args, "pronouns"),
-        timezone: opt_str(args, "timezone"),
+        timezone: timezone.clone(),
         languages: str_array(args, "languages"),
         facts: str_array(args, "facts"),
         personality: None,
     };
     match social.set_user_profile(recording_allowed, input, now_ms) {
-        Ok(Some(profile)) => json!({ "success": true, "data": { "profile": profile_to_json(&profile) } }),
+        Ok(Some(profile)) => {
+            let mut data = json!({ "profile": profile_to_json(&profile) });
+            if let Some(warning) = timezone.and_then(|zone| mirror_timezone(store, &zone)) {
+                data["warning"] = json!(warning);
+            }
+            json!({ "success": true, "data": data })
+        }
         Ok(None) => memory_disabled(),
         Err(error) => social_error(error),
     }
@@ -167,9 +188,10 @@ mod tests {
 
     #[test]
     fn handle_set_dispatches_for_real_and_returns_the_written_profile() {
+        let (config, _dir) = config_store();
         let memory = mem();
         let social = SocialMemoryService::new(&memory);
-        let result = handle_set(&social, true, &json!({ "preferredName": "Ada", "languages": ["pt"] }), 1);
+        let result = handle_set(&config, &social, true, &json!({ "preferredName": "Ada", "languages": ["pt"] }), 1);
         assert_eq!(result["success"], json!(true));
         assert_eq!(result["data"]["profile"]["preferredName"], json!("Ada"));
         assert_eq!(social.get_user_profile().unwrap().unwrap().preferred_name.as_deref(), Some("Ada"));
@@ -178,11 +200,37 @@ mod tests {
     /// NEGATIVO — `memory.enabled=false` recusa nomeado, nada é gravado.
     #[test]
     fn handle_set_blocked_by_memory_enabled_false_persists_nothing_and_names_the_cause() {
+        let (config, _dir) = config_store();
         let memory = mem();
         let social = SocialMemoryService::new(&memory);
-        let result = handle_set(&social, false, &json!({ "preferredName": "Ada" }), 1);
+        let result = handle_set(&config, &social, false, &json!({ "preferredName": "Ada" }), 1);
         assert_eq!(result["errorCode"], json!("denied"));
         assert!(social.get_user_profile().unwrap().is_none());
+    }
+
+    /// "I'm in Tokyo now" was stored in the social profile and the clock never moved.
+    #[test]
+    fn a_timezone_told_in_conversation_moves_the_clock_and_forgetting_it_restores_the_system_one() {
+        let (config, _dir) = config_store();
+        let memory = mem();
+        let social = SocialMemoryService::new(&memory);
+        let result = handle_set(&config, &social, true, &json!({ "timezone": " Asia/Tokyo " }), 1);
+        assert_eq!(result["success"], json!(true));
+        assert_eq!(config.get("user.timezone"), Some(json!("Asia/Tokyo")));
+
+        handle_forget(&config, &social, true, &json!({ "fields": ["timezone"] }), 2);
+        assert_eq!(config.get("user.timezone"), Some(json!("")));
+    }
+
+    #[test]
+    fn an_unknown_timezone_is_refused_by_name_and_saves_nothing() {
+        let (config, _dir) = config_store();
+        let memory = mem();
+        let social = SocialMemoryService::new(&memory);
+        let result = handle_set(&config, &social, true, &json!({ "preferredName": "Ada", "timezone": "Marte/Olimpo" }), 1);
+        assert_eq!(result["errorCode"], json!("invalid_args"));
+        assert!(social.get_user_profile().unwrap().is_none());
+        assert_eq!(config.get("user.timezone"), Some(json!("")));
     }
 
     #[test]
@@ -190,7 +238,7 @@ mod tests {
         let (config, _dir) = config_store();
         let memory = mem();
         let social = SocialMemoryService::new(&memory);
-        handle_set(&social, true, &json!({ "preferredName": "Ada" }), 1);
+        handle_set(&config, &social, true, &json!({ "preferredName": "Ada" }), 1);
         config.set("user.name", json!("Ada")).unwrap();
 
         let result = handle_forget(&config, &social, true, &json!({ "all": true }), 2);
@@ -227,7 +275,7 @@ mod tests {
         let (config, _dir) = config_store();
         let memory = mem();
         let social = SocialMemoryService::new(&memory);
-        handle_set(&social, true, &json!({ "preferredName": "Ada" }), 1);
+        handle_set(&config, &social, true, &json!({ "preferredName": "Ada" }), 1);
         config.set("user.name", json!("Ada")).unwrap();
 
         let result = handle_forget(&config, &social, false, &json!({ "all": true }), 2);
@@ -254,9 +302,10 @@ mod tests {
     /// NEGATIVO — já existe `preferredName`, não sobrescreve.
     #[test]
     fn fill_preferred_name_if_empty_never_overwrites_an_existing_one() {
+        let (config, _dir) = config_store();
         let memory = mem();
         let social = SocialMemoryService::new(&memory);
-        handle_set(&social, true, &json!({ "preferredName": "Original" }), 1);
+        handle_set(&config, &social, true, &json!({ "preferredName": "Original" }), 1);
         fill_preferred_name_if_empty(&social, true, "Outro", 2);
         assert_eq!(social.get_user_profile().unwrap().unwrap().preferred_name.as_deref(), Some("Original"));
     }
