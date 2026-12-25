@@ -1,6 +1,7 @@
 import { clamp01 } from '@mika/sdk/utils/clamp'
 import { type VRM, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
+import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { EffectQuality } from '../../lib/effect-quality'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
@@ -93,7 +94,7 @@ export class VrmAvatar implements AvatarEngine {
   private height = 1
   private disposed = false
   private headOnly = false
-  private coding = false
+  private coding: AcpDeskState = 'off'
   private beat: BeatSample = NO_BEAT
   /** Head bone to crown (hair, hat) in the rest pose, measured once per loaded model. */
   private headHeight = MIN_HEAD_HEIGHT
@@ -252,7 +253,7 @@ export class VrmAvatar implements AvatarEngine {
 
   reactToPoke(): void {
     const roll = Math.random()
-    if (this.coding || roll < 0.35) this.body.nod()
+    if (this.coding !== 'off' || roll < 0.35) this.body.nod()
     else if (roll < 0.7) this.body.jump()
     else this.playAction('shy')
   }
@@ -271,7 +272,7 @@ export class VrmAvatar implements AvatarEngine {
     if (intensity < 0.5) return
     const action = bodyActionForExpression(name)
     // At the desk only her face reacts: the agent's progress cues would pull her off the chair every few seconds.
-    if (!action || this.coding) return
+    if (!action || this.coding !== 'off') return
     if (this.action.remaining <= 0) {
       this.playAction(action)
     } else {
@@ -337,14 +338,15 @@ export class VrmAvatar implements AvatarEngine {
     this.idleEnabled = enabled
   }
 
-  /** At the desk typing while a coding agent works for her (ACP). */
-  setCoding(active: boolean): void {
-    this.coding = active
+  /** At the desk while a coding agent works for her (ACP); it stops typing when the agent waits for the owner. */
+  setCoding(state: AcpDeskState): void {
+    this.coding = state
+    this.body.desk.waiting = state === 'waiting'
   }
 
   /** A move the owner picks gets her up from the desk; she goes back to it once it ends. */
   private get atDesk(): boolean {
-    return this.coding && !this.headOnly && (this.action.remaining <= 0 || this.action.isPlaying('sitting'))
+    return this.coding !== 'off' && !this.headOnly && (this.action.remaining <= 0 || this.action.isPlaying('sitting'))
   }
 
   update(dt: number): void {
@@ -403,7 +405,7 @@ export class VrmAvatar implements AvatarEngine {
       ...readVrmLife(this.vrm, this.renderer, this.postFxEnabled),
       expression: this.expressionName,
       beat: this.beat.pulse,
-      coding: this.coding && !this.headOnly,
+      coding: this.coding !== 'off' && !this.headOnly,
     }
   }
 

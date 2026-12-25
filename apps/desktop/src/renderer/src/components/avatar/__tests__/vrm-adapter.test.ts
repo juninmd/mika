@@ -91,12 +91,12 @@ describe('VrmAvatar', () => {
   it('coding at the desk, an expression moves only her face; a move the owner picks still plays', () => {
     const play = vi.spyOn(VrmBodyDriver.prototype, 'play').mockImplementation(() => {})
     const avatar = makeAvatar()
-    avatar.setCoding(true)
+    avatar.setCoding('working')
     avatar.setExpression('thinking', 0.8)
     expect(play).not.toHaveBeenCalled()
     avatar.playAction('wave')
     expect(play).toHaveBeenCalledExactlyOnceWith('wave')
-    avatar.setCoding(false)
+    avatar.setCoding('off')
     play.mockRestore()
   })
 

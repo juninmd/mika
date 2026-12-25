@@ -213,7 +213,7 @@ export class VrmBodyDriver {
       head.rotation.x += extra.x
       head.rotation.y += extra.y
     }
-    const onScreen = action.remaining > 0 ? action.name : this.states.current
+    const onScreen = action.remaining > 0 ? action.name : (this.desk.reading ?? this.states.current)
     this.glance.aim(onScreen, speaking, dt)
     // Nod and headshake actions own the bone while playing; gaze yields.
     const busy = this.nodImpulse > 0 || action.isPlaying('shakehead')

@@ -2,6 +2,7 @@ import type * as THREE from 'three'
 import { Scene, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { vi } from 'vitest'
+import type { AcpDeskState } from '../../../lib/acp-avatar-cue'
 import { VrmActionClock } from '../vrm-action-clock'
 import { VrmBodyDriver } from '../vrm-body-driver'
 import { VrmCodingDesk } from '../vrm-coding-desk'
@@ -65,8 +66,9 @@ export async function onStage(skin: Skin) {
     chairOnScreen: () => scene.children.slice(props).find((node) => node.visible && node.name === 'GamingChair'),
     deskOnScreen: () => scene.children.slice(props).find((node) => node.visible && node.name === 'CodingDesk'),
     /** Sits her at the desk (or gets her up) and calls `look` on every frame. */
-    code(wanted: boolean, frames: number, look: (frame: number) => void) {
-      body.desk.wanted = wanted
+    code(state: AcpDeskState, frames: number, look: (frame: number) => void) {
+      body.desk.wanted = state !== 'off'
+      body.desk.waiting = state === 'waiting'
       for (let frame = 0; frame < frames; frame++) {
         step()
         look(frame)
