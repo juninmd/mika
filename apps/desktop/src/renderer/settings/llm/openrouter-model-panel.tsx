@@ -41,6 +41,7 @@ export function OpenRouterModelPanel({
   const [onlyFree, setOnlyFree] = useState(false)
   const [onlyTools, setOnlyTools] = useState(false)
   const [onlyVision, setOnlyVision] = useState(visionOnly)
+  const [onlyReasoning, setOnlyReasoning] = useState(false)
   const [onlyDecision, setOnlyDecision] = useState(decisionOnly)
   // Each frame is billed, so the decision screen lists the cheapest first.
   const [sortBy, setSortBy] = useState<SortBy>(decisionOnly ? 'price' : 'name')
@@ -60,10 +61,11 @@ export function OpenRouterModelPanel({
       onlyFree,
       onlyTools,
       onlyVision,
+      onlyReasoning,
       onlyDecision,
       sortBy,
     })
-  }, [models, deferredSearch, vendor, onlyFree, onlyTools, onlyVision, onlyDecision, sortBy])
+  }, [models, deferredSearch, vendor, onlyFree, onlyTools, onlyVision, onlyReasoning, onlyDecision, sortBy])
 
   const loadModels = useCallback(async () => {
     const requestKey = apiKey.trim()
@@ -189,9 +191,11 @@ export function OpenRouterModelPanel({
               onlyFree={onlyFree}
               onlyTools={onlyTools}
               onlyVision={onlyVision}
+              onlyReasoning={onlyReasoning}
               setOnlyFree={setOnlyFree}
               setOnlyTools={setOnlyTools}
               setOnlyVision={setOnlyVision}
+              setOnlyReasoning={setOnlyReasoning}
               onlyDecision={onlyDecision}
               setOnlyDecision={decisionOnly ? setOnlyDecision : undefined}
             />

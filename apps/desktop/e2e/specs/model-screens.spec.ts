@@ -50,6 +50,21 @@ test('Visão e Decisão usam o catálogo OpenRouter e mostram o modelo ativo; TT
   await expect(settings.getByText('Meta: Llama 3.3 70B Instruct')).toHaveCount(0)
   await expect(settings.getByText(`${VISION_MODEL_NAME} (batch)`)).toHaveCount(0)
   await expect(settings.getByText(VISION_MODEL).first()).toBeVisible()
+
+  // Each card says what the model declares, and the chip filters by it.
+  const card = (name: string) => settings.getByRole('button').filter({ hasText: name })
+  await expect(card(VISION_MODEL)).toContainText('raciocínio')
+  await expect(card('google/gemini-3.8-flash')).toContainText('sempre raciocina')
+  await expect(card(DECISION_MODEL)).not.toContainText('racioc')
+  const reasoningChip = settings.getByRole('button', { name: 'Raciocínio', exact: true })
+  await reasoningChip.click()
+  await expect(reasoningChip).toHaveAttribute('aria-pressed', 'true')
+  await expect(card(DECISION_MODEL)).toHaveCount(0)
+  await expect(card(VISION_MODEL)).toHaveCount(1)
+  await reasoningChip.scrollIntoViewIfNeeded()
+  await settings.screenshot({ path: artifactPath('vision-catalog-reasoning-filter.png') })
+  await reasoningChip.click()
+
   await settings.getByRole('main').evaluate((el) => el.scrollTo(0, 0)).catch(() => {})
   await settings.screenshot({ path: artifactPath('vision-active-model.png') })
   await visionCatalog.scrollIntoViewIfNeeded()

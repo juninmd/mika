@@ -2210,6 +2210,11 @@ export const esES: TranslationDict = {
   'settings.openrouter.panel.filterFree': 'Gratuitos',
   'settings.openrouter.panel.filterTools': 'Herramientas',
   'settings.openrouter.panel.filterVision': 'Visión',
+  'settings.openrouter.panel.filterReasoning': 'Razonamiento',
+  'settings.openrouter.panel.reasoning': 'razonamiento',
+  'settings.openrouter.panel.alwaysReasons': 'siempre razona',
+  'settings.openrouter.panel.alwaysReasonsHint':
+    'Razona antes de cada respuesta y no se puede desactivar: tarda más y gasta más.',
   'settings.openrouter.panel.filterDecision': 'Solo decisión',
   'settings.openrouter.panel.activeModel': 'Modelo activo',
   'settings.openrouter.panel.noneSelected': 'Ninguno seleccionado',
