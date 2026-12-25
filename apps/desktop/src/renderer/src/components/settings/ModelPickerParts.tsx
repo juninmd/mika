@@ -1,8 +1,16 @@
 import type { LLMModelCatalogItem } from '@mika/sdk/contracts'
 import { ConfirmButton } from '@mika/sdk-ui/settings'
-import { Check, Eye, Wrench } from 'lucide-react'
+import { Brain, Check, Eye, type LucideIcon, Wrench } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
 import { formatContext, type ModelCapability } from './model-catalog'
+
+function CapabilityIcon({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  return (
+    <span role="img" aria-label={label} title={label}>
+      <Icon className="h-3 w-3 text-info/70" aria-hidden="true" />
+    </span>
+  )
+}
 
 export function ModelRow({
   model,
@@ -14,6 +22,7 @@ export function ModelRow({
   selected: boolean
   onPick: () => void
 }) {
+  const { t } = useI18n()
   const context = formatContext(model.contextWindow)
   return (
     <button
@@ -25,8 +34,13 @@ export function ModelRow({
       <Check className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-accent-text' : 'opacity-0'}`} aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate text-caption text-text-main">{model.name}</span>
       <span className="flex shrink-0 items-center gap-1.5">
-        {model.supportsVision ? <Eye className="h-3 w-3 text-info/70" aria-hidden="true" /> : null}
-        {model.supportsTools ? <Wrench className="h-3 w-3 text-accent/70" aria-hidden="true" /> : null}
+        {model.supportsVision ? <CapabilityIcon icon={Eye} label={t('settings.openrouter.panel.vision')} /> : null}
+        {model.supportsTools ? (
+          <CapabilityIcon icon={Wrench} label={t('settings.modelPicker.capabilityTools')} />
+        ) : null}
+        {model.supportsReasoning ? (
+          <CapabilityIcon icon={Brain} label={t('settings.openrouter.panel.reasoning')} />
+        ) : null}
         {model.isFree ? <span className="rounded bg-ok-soft px-1 text-caption font-bold text-ok">FREE</span> : null}
         {context ? <span className="text-caption text-text-muted">{context}</span> : null}
       </span>
