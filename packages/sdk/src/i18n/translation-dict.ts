@@ -3983,6 +3983,8 @@ export type TranslationDict = {
   'settings.acp.header.cancel': string
   'settings.acp.header.cwd': string
   'settings.acp.header.cwdPlaceholder': string
+  'settings.acp.header.context': string
+  'settings.acp.header.cost': string
   'settings.acp.header.harness': string
   'settings.acp.header.mode': string
   'settings.acp.header.modeDefault': string

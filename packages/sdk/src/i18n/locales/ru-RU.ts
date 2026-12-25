@@ -4422,6 +4422,8 @@ export const ruRU: TranslationDict = {
   'settings.acp.header.cancel': 'Отменить задачу',
   'settings.acp.header.cwd': 'Рабочая папка (cwd)',
   'settings.acp.header.cwdPlaceholder': '/home/you/project',
+  'settings.acp.header.context': 'Контекст: {{used}} из {{size}} токенов',
+  'settings.acp.header.cost': '{{cost}} на данный момент',
   'settings.acp.header.harness': 'Агент (harness)',
   'settings.acp.header.mode': 'Режим',
   'settings.acp.header.modeDefault': 'Режим по умолчанию агента',

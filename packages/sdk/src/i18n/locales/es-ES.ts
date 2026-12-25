@@ -4408,6 +4408,8 @@ export const esES: TranslationDict = {
   'settings.acp.header.cancel': 'Cancelar tarea',
   'settings.acp.header.cwd': 'Carpeta de trabajo (cwd)',
   'settings.acp.header.cwdPlaceholder': '/home/tu/proyecto',
+  'settings.acp.header.context': 'Contexto: {{used}} de {{size}} tokens',
+  'settings.acp.header.cost': '{{cost}} hasta ahora',
   'settings.acp.header.harness': 'Agente (harness)',
   'settings.acp.header.mode': 'Modo',
   'settings.acp.header.modeDefault': 'Modo predeterminado del agente',

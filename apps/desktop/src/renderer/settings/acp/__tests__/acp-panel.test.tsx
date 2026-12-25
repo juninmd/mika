@@ -393,6 +393,25 @@ describe('Coding Agents (ACP) screen', () => {
     expect(screen.getByTestId('acp-message-entry').textContent).toBe('hello world!')
   })
 
+  it('shows how full the context is and keeps the cost between updates that omit it', async () => {
+    const usage = (update: Record<string, unknown>) => ({ kind: 'usage_update', update, sessionId: 's1', timestamp: 1 })
+    const before = usage({ used: 50_000, size: 200_000, cost: { amount: 0.42, currency: 'USD' } })
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [before], lastSeq: 1 })
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const meter = await screen.findByTestId('acp-usage')
+    expect(meter.textContent).toContain('25%')
+    const report = (update: Record<string, unknown>) =>
+      act(() => useAcpStore.getState().applySessionUpdate(usage(update)))
+    report({ used: 150_000, size: 200_000 })
+    expect(meter.textContent).toBe('75%Context: 150K of 200K tokens · $0.42 so far')
+    // An agent that does not know its window, or sends a made-up currency, must not break the screen.
+    report({ used: 10, size: 0 })
+    report({ used: 190_000, size: 200_000, cost: { amount: 1, currency: 'credits' } })
+    expect(meter.textContent).toContain('95%')
+  })
+
   // The backend auto-answers a pending permission as cancelled when its session is cancelled; the
   // dialog stayed open and its buttons answered a request that no longer existed.
   it('drops the pending permission of a session that is cancelled', async () => {

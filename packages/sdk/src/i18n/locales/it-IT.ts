@@ -4400,6 +4400,8 @@ export const itIT: TranslationDict = {
   'settings.acp.header.cancel': 'Annulla attività',
   'settings.acp.header.cwd': 'Cartella di lavoro (cwd)',
   'settings.acp.header.cwdPlaceholder': '/home/tu/progetto',
+  'settings.acp.header.context': 'Contesto: {{used}} di {{size}} token',
+  'settings.acp.header.cost': '{{cost}} finora',
   'settings.acp.header.harness': 'Agente (harness)',
   'settings.acp.header.mode': 'Modalità',
   'settings.acp.header.modeDefault': "Modalità predefinita dell'agente",

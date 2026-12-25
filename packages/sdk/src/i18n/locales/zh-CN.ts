@@ -4103,6 +4103,8 @@ export const zhCN: TranslationDict = {
   'settings.acp.header.cancel': '取消任务',
   'settings.acp.header.cwd': '工作文件夹（cwd）',
   'settings.acp.header.cwdPlaceholder': '/home/you/project',
+  'settings.acp.header.context': '上下文：{{used}} / {{size}} 个 token',
+  'settings.acp.header.cost': '目前已用 {{cost}}',
   'settings.acp.header.harness': '代理（harness）',
   'settings.acp.header.mode': '模式',
   'settings.acp.header.modeDefault': '代理默认模式',

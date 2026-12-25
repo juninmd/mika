@@ -4285,6 +4285,8 @@ export const jaJP: TranslationDict = {
   'settings.acp.header.cancel': 'タスクをキャンセル',
   'settings.acp.header.cwd': '作業フォルダー（cwd）',
   'settings.acp.header.cwdPlaceholder': '/home/user/project',
+  'settings.acp.header.context': 'コンテキスト: {{size}}トークン中{{used}}',
+  'settings.acp.header.cost': 'これまでに{{cost}}',
   'settings.acp.header.harness': 'エージェント（ハーネス）',
   'settings.acp.header.mode': 'モード',
   'settings.acp.header.modeDefault': 'エージェントの既定モード',

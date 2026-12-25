@@ -4263,6 +4263,8 @@ export const koKR: TranslationDict = {
   'settings.acp.header.cancel': '작업 취소',
   'settings.acp.header.cwd': '작업 폴더(cwd)',
   'settings.acp.header.cwdPlaceholder': '/home/user/project',
+  'settings.acp.header.context': '컨텍스트: {{size}} 토큰 중 {{used}}',
+  'settings.acp.header.cost': '지금까지 {{cost}}',
   'settings.acp.header.harness': '에이전트(하네스)',
   'settings.acp.header.mode': '모드',
   'settings.acp.header.modeDefault': '에이전트 기본 모드',
