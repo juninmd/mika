@@ -1,3 +1,4 @@
+import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ArmPose } from './vrm-body-rig'
 import type { VowelWeightsLike } from './vrm-mouth'
 
@@ -19,6 +20,9 @@ export interface VrmDebugBridge {
 
   /** Feeds synthetic volume/vowels into the real lip-sync pipeline — TTS audio is off in E2E. */
   driveLipSync(volume: number, vowels: VowelWeightsLike): void
+
+  /** Puts her at the coding desk, typing or waiting for the owner's answer. */
+  setCoding(state: AcpDeskState): void
 }
 
 export interface VrmLifeSnapshot {
@@ -39,6 +43,8 @@ export interface VrmLifeSnapshot {
   expression: string
   /** This frame's music beat pulse, 0 without music (`music-beat.ts`). */
   beat: number
+  /** True while she is seated at her coding desk (`setCoding`). */
+  coding: boolean
 }
 
 declare global {

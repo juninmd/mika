@@ -2069,6 +2069,9 @@ export type TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': string
   'settings.gamerCompanion.panel.loopOnline': string
   'settings.gamerCompanion.panel.loopPaused': string
+  'settings.gamerCompanion.truco.voiceHint': string
+  'settings.gamerCompanion.truco.voiceAccept': string
+  'settings.gamerCompanion.truco.voiceFold': string
   'settings.gamerCompanion.truco.strengthTitle': string
   'settings.gamerCompanion.truco.scoreYouLabel': string
   'settings.gamerCompanion.truco.scoreMikaLabel': string
@@ -3971,6 +3974,11 @@ export type TranslationDict = {
   'settings.acp.timeline.jumpToEnd': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
+  'settings.acp.composer.attachImage': string
+  'settings.acp.composer.attachedImages': string
+  'settings.acp.composer.imageAlt': string
+  'settings.acp.composer.imagesRefused': string
+  'settings.acp.composer.removeImage': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string
