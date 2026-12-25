@@ -715,6 +715,9 @@ export const itIT: TranslationDict = {
   'settings.character.field.musicSway.label': 'Ballare con la musica',
   'settings.character.field.musicSway.description':
     "Con l'ascolto attivo, quando sente musica dal microfono, muove testa e corpo a ritmo. Si spegne da solo con movimento ridotto.",
+  'settings.character.field.codingDesk.label': 'Programmare alla scrivania',
+  'settings.character.field.codingDesk.description':
+    'Si siede e scrive al portatile mentre l’agente lavora, e ti guarda quando chiede un permesso. Disattivato, resta in piedi.',
   'settings.character.field.windStrength.label': 'Forza del vento',
   'settings.character.field.windStrength.description': 'Da una brezza leggera a una giornata di burrasca.',
   'settings.character.field.formalityLevel.description': 'Quanto Mika è formale o informale nel comunicare.',
@@ -3262,6 +3265,8 @@ export const itIT: TranslationDict = {
   'settings.skin.wind.storm': 'Burrasca',
   'settings.skin.music.title': 'Musica',
   'settings.skin.music.description': 'Segue il ritmo della musica che sente dal microfono.',
+  'settings.skin.desk.title': 'Scrivania di programmazione',
+  'settings.skin.desk.description': 'Cosa fa mentre un agente di codice lavora.',
   'settings.skin.modelStation.description': "Clicca un modello per cambiare l'avatar di Mika — 3D (VRM) o 2D (Live2D).",
   'settings.skin.modelStation.swapError': 'Impossibile cambiare il modello',
   'settings.skin.modelStation.thirdPartyBadge': 'Terze parti',
@@ -4395,6 +4400,7 @@ export const itIT: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika ha delegato questa attività. Seguila qui e parla con lei per continuare.',
   'settings.acp.composer.needFolder': 'Scegli la cartella del progetto per iniziare.',
+  'settings.acp.create.pickFolder': 'Scegli cartella',
   'settings.acp.create.headline': 'Su cosa lavoriamo?',
   'settings.acp.create.probe': "Prova l'agente ed elenca i modelli",
   'settings.acp.family.edit': 'Modifiche',

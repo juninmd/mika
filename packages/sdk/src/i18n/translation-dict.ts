@@ -686,6 +686,8 @@ export type TranslationDict = {
   'settings.character.field.windEnabled.description': string
   'settings.character.field.musicSway.label': string
   'settings.character.field.musicSway.description': string
+  'settings.character.field.codingDesk.label': string
+  'settings.character.field.codingDesk.description': string
   'settings.character.field.windStrength.label': string
   'settings.character.field.windStrength.description': string
   'settings.character.field.formalityLevel.description': string
@@ -2974,6 +2976,8 @@ export type TranslationDict = {
   'settings.skin.wind.storm': string
   'settings.skin.music.title': string
   'settings.skin.music.description': string
+  'settings.skin.desk.title': string
+  'settings.skin.desk.description': string
   'settings.skin.modelStation.description': string
   'settings.skin.modelStation.swapError': string
   'settings.skin.modelStation.thirdPartyBadge': string
@@ -3976,6 +3980,7 @@ export type TranslationDict = {
   'settings.acp.changes.title': string
   'settings.acp.composer.delegatedHint': string
   'settings.acp.composer.needFolder': string
+  'settings.acp.create.pickFolder': string
   'settings.acp.create.headline': string
   'settings.acp.create.probe': string
   'settings.acp.family.edit': string

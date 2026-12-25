@@ -1,5 +1,5 @@
 import { AuroraField } from '@mika/sdk-ui/settings'
-import { Folder, Play } from 'lucide-react'
+import { Folder, FolderOpen, Play } from 'lucide-react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
 import { useI18n } from '../../src/hooks/useI18n'
 import { AgentProbeResultView } from '../integrations/agent-probe-result'
@@ -82,6 +82,17 @@ export function AcpNewSession({ screen }: { screen: AcpScreen }) {
           onChange={screen.setCwd}
           disabled={screen.busy}
           placeholder={t('settings.acp.header.cwdPlaceholder')}
+          trailing={
+            <button
+              type="button"
+              className={BTN.ghost}
+              disabled={screen.busy || screen.folderPicker.picking}
+              onClick={() => void screen.folderPicker.pick()}
+            >
+              <FolderOpen size={14} aria-hidden="true" />
+              {t('settings.acp.create.pickFolder')}
+            </button>
+          }
         />
         <AcpComposer screen={screen} />
         <div>

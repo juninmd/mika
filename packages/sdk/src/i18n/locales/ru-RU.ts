@@ -716,6 +716,9 @@ export const ruRU: TranslationDict = {
   'settings.character.field.musicSway.label': 'Танцевать под музыку',
   'settings.character.field.musicSway.description':
     'Когда прослушивание включено и она слышит музыку через микрофон, она покачивает головой и телом в такт. Сам отключается при включённом режиме уменьшения анимации.',
+  'settings.character.field.codingDesk.label': 'Программировать за столом',
+  'settings.character.field.codingDesk.description':
+    'Она сидит и печатает на ноутбуке, пока агент работает, и смотрит на вас, когда он просит разрешение. Если выключено, она остаётся стоять.',
   'settings.character.field.windStrength.label': 'Сила ветра',
   'settings.character.field.windStrength.description': 'От лёгкого бриза до штормового дня.',
   'settings.character.field.formalityLevel.description': 'Насколько формально или неформально Mika общается.',
@@ -3278,6 +3281,8 @@ export const ruRU: TranslationDict = {
   'settings.skin.wind.storm': 'Шторм',
   'settings.skin.music.title': 'Музыка',
   'settings.skin.music.description': 'Она следует ритму музыки, которую слышит через микрофон.',
+  'settings.skin.desk.title': 'Стол для программирования',
+  'settings.skin.desk.description': 'Что она делает, пока работает агент для кода.',
   'settings.skin.modelStation.description': 'Нажми на модель, чтобы сменить аватар Mika — 3D (VRM) или 2D (Live2D).',
   'settings.skin.modelStation.swapError': 'Не удалось сменить модель',
   'settings.skin.modelStation.thirdPartyBadge': 'сторонняя',
@@ -4415,6 +4420,7 @@ export const ruRU: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Эту задачу поручила Mika. Следите за ней здесь, а чтобы продолжить, скажите ей.',
   'settings.acp.composer.needFolder': 'Выберите папку проекта, чтобы начать.',
+  'settings.acp.create.pickFolder': 'Выбрать папку',
   'settings.acp.create.headline': 'Над чем поработаем?',
   'settings.acp.create.probe': 'Проверить агента и показать модели',
   'settings.acp.family.edit': 'Правки',

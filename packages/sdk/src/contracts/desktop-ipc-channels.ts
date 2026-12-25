@@ -59,6 +59,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
 /** Direct Tauri commands (`#[tauri::command]` in `modules/integrations/acp/commands.rs`). */
 export const DESKTOP_ACP_COMMANDS = {
   ProbeAgent: 'acp_probe_agent',
+  PickFolder: 'acp_pick_folder',
   PermissionResponse: 'acp_permission_response',
   SessionCreate: 'acp_session_create',
   SessionList: 'acp_session_list',

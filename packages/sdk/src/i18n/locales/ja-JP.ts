@@ -695,6 +695,9 @@ export const jaJP: TranslationDict = {
   'settings.character.field.musicSway.label': '音楽に合わせて踊る',
   'settings.character.field.musicSway.description':
     '聞き取りがオンのとき、マイクから音楽が聞こえると、ビートに合わせて頭と体を揺らします。視差効果を減らす設定では自動でオフになります。',
+  'settings.character.field.codingDesk.label': '机でプログラミング',
+  'settings.character.field.codingDesk.description':
+    'エージェントの作業中は座ってノートパソコンを打ち、許可を求められるとあなたを見ます。オフにすると立ったままです。',
   'settings.character.field.windStrength.label': '風の強さ',
   'settings.character.field.windStrength.description': 'そよ風から嵐の日まで。',
   'settings.character.field.formalityLevel.description': 'Mikaがどれくらいフォーマルかカジュアルかを表します。',
@@ -3173,6 +3176,8 @@ export const jaJP: TranslationDict = {
   'settings.skin.wind.storm': '強風',
   'settings.skin.music.title': '音楽',
   'settings.skin.music.description': 'マイクから聞こえる音楽のリズムに乗ります。',
+  'settings.skin.desk.title': 'プログラミング机',
+  'settings.skin.desk.description': 'コードエージェントの作業中に彼女がすること。',
   'settings.skin.modelStation.description':
     'モデルをクリックして Mika のアバターを切り替え — 3D (VRM) または 2D (Live2D)。',
   'settings.skin.modelStation.swapError': 'モデルの切り替えに失敗しました',
@@ -4281,6 +4286,7 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika が任せたタスクです。ここで進み具合を見て、続きは Mika に話しかけてください。',
   'settings.acp.composer.needFolder': 'プロジェクトのフォルダーを選んで始めてください。',
+  'settings.acp.create.pickFolder': 'フォルダーを選択',
   'settings.acp.create.headline': '何に取り組みますか？',
   'settings.acp.create.probe': 'エージェントをテストしてモデルを表示',
   'settings.acp.family.edit': '編集',
