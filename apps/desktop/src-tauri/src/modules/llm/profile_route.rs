@@ -9,13 +9,12 @@ use serde_json::{json, Value};
 use super::model_profile::ModelProfile;
 use crate::modules::brain::provider_params::thinking_budget_cap;
 
-const PROVIDERS: &[&str] = &["google", "openrouter", "ollama", "openaiCompatible", "unsloth"];
 const MAX_MODEL_ID_LEN: usize = 256;
 
 /// Provedor por lista fechada; o modelo só vira chave de cache e argumento das buscas já gateadas
 /// de `model_profile::fetch` (id Google ainda passa por `is_safe_google_id`).
 pub fn parse_request(payload: &Value) -> Result<(String, String), String> {
-    let provider = payload.get("provider").and_then(Value::as_str).filter(|p| PROVIDERS.contains(p));
+    let provider = payload.get("provider").and_then(Value::as_str).filter(|p| *p == "ollama" || super::is_remote_provider(p));
     let model = payload.get("model").and_then(Value::as_str).map(str::trim).filter(|m| !m.is_empty() && m.len() <= MAX_MODEL_ID_LEN);
     match (provider, model) {
         (Some(provider), Some(model)) => Ok((provider.to_string(), model.to_string())),

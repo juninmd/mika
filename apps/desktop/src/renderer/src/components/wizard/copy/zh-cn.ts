@@ -61,6 +61,7 @@ export const zhCN: WizardCopy = {
       ollama: '通过 Ollama 运行的本地模型，适合隐私或离线使用。',
       openaiCompatible: '使用 LiteLLM 等 OpenAI 兼容端点。',
       unsloth: '由 Unsloth 通过兼容 OpenAI 的 API 提供的本地 GGUF 模型。',
+      acp: '由这台电脑上的编程代理(如 OpenCode)使用它自己的账户回答。',
     },
     ollama: {
       offlineTitle: 'Ollama 未运行',

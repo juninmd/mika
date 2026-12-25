@@ -46,6 +46,7 @@ use rig_core::providers::openai::OpenAIConfig;
 use rig_core::DynModel;
 
 use crate::config::store::ConfigStore;
+use crate::modules::llm::external_provider;
 use crate::modules::privacy;
 
 /// O modelo de chat/completion de qualquer um dos 4 provedores, com wire e transporte apagados.
@@ -102,7 +103,7 @@ pub fn build_ollama_model(base_url: &str, api_key: &str, model: &str) -> ChatMod
 /// aqui pelo mesmo precedente já citado no cabeçalho).
 pub fn resolve_provider_id(store: &ConfigStore) -> String {
     match store.get("llm.provider").and_then(|v| v.as_str().map(str::to_string)) {
-        Some(id) if id == "google" || id == "openrouter" || crate::modules::llm::openai_shaped(&id).is_some() => id,
+        Some(id) if crate::modules::llm::is_remote_provider(&id) => id,
         _ => "ollama".to_string(),
     }
 }
@@ -125,7 +126,9 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
     let get_str = |path: &str| store.get(path).and_then(|v| v.as_str().map(str::to_string)).filter(|s| !s.is_empty());
 
     let shaped = crate::modules::llm::openai_shaped(provider);
+    let external = external_provider::get(provider);
     let (model_path, model_default, key_path) = match (provider, shaped) {
+        _ if external.is_some() => (external.as_ref().map_or("", |external| external.model_path()), "", ""),
         ("google", _) => ("llm.googleModel", llm_defaults::GOOGLE_MODEL, "apiKeys.googleAI"),
         ("openrouter", _) => ("llm.openrouterModel", llm_defaults::OPENROUTER_MODEL, "apiKeys.openrouter"),
         (_, Some(shaped)) => (shaped.model_path, shaped.model_default, shaped.api_key_path),
@@ -147,16 +150,16 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
     }
 }
 
-/// `ModelFacts` que declara suporte a imagem para o provedor/modelo informado. O `rig-core` mantém
+/// `ModelFacts` que declara se o provedor/modelo informado aceita imagem. O `rig-core` mantém
 /// regras fixas por prefixo de vendedor (ex.: `image_rule("deepseek")` sempre `false`), então
 /// modelos multimodais novos como `deepseek/deepseek-v4.1-flash-1214` tinham o screenshot trocado
 /// por `(image omitted: model does not support images)` mesmo quando o `/api/v1/models` do
 /// OpenRouter informa `input_modalities: ["text", "image"]`.
-fn image_capable_facts(provider: &str, model: &str) -> Option<rig_core::catalog::ModelFacts> {
+pub(crate) fn image_facts(provider: &str, model: &str, accepts_images: bool) -> Option<rig_core::catalog::ModelFacts> {
     let provider_id = rig_core::providers::registry::ProviderId::catalog(provider)
         .or_else(|| rig_core::providers::registry::ProviderId::declare(provider).ok())?;
     let mut spec = rig_core::catalog::ModelSpec::new(provider_id, model);
-    spec.input.image = true;
+    spec.input.image = accepts_images;
     Some(rig_core::catalog::ModelFacts::new(spec))
 }
 
@@ -169,6 +172,9 @@ pub fn build_remote_vision_model(
     config: &RemoteLlmConfig,
     image_input: Option<bool>,
 ) -> Result<ChatModel, String> {
+    if let Some(external) = external_provider::get(provider) {
+        return external.build_model(store, &config.model, image_input);
+    }
     if provider == "openrouter" && image_input == Some(true) {
         if config.api_key.is_empty() {
             return Err("openrouter: chave de API não configurada".to_string());
@@ -179,7 +185,7 @@ pub fn build_remote_vision_model(
             provider_cfg = provider_cfg.with_base_url(format!("{base}/api/v1"));
         }
         let mut wire = provider_cfg.chat(config.model.as_str());
-        if let Some(facts) = image_capable_facts(provider, &config.model) {
+        if let Some(facts) = image_facts(provider, &config.model, true) {
             wire = wire.with_facts(facts);
         }
         return Ok(rig_core::Model::new(wire, transport()).erase());
@@ -191,6 +197,9 @@ pub fn build_remote_vision_model(
 /// modelo `rig-core` do provedor remoto pedido. Nunca chamado para `"ollama"` — esse caminho
 /// continua em [`build_ollama_model`].
 pub fn build_remote_model(store: &ConfigStore, provider: &str, config: &RemoteLlmConfig) -> Result<ChatModel, String> {
+    if let Some(external) = external_provider::get(provider) {
+        return external.build_model(store, &config.model, None);
+    }
     match provider {
         "google" => {
             if config.api_key.is_empty() {

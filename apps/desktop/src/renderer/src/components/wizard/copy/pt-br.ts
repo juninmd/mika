@@ -64,6 +64,7 @@ export const ptBR: WizardCopy = {
       ollama: 'Modelos locais via Ollama para uso privado ou offline.',
       openaiCompatible: 'Endpoint compatível com OpenAI, como LiteLLM.',
       unsloth: 'Modelos GGUF locais servidos pelo Unsloth pela API compatível com OpenAI.',
+      acp: 'Um agente de código deste PC, como o OpenCode, responde pela conta dele.',
     },
     ollama: {
       offlineTitle: 'O Ollama não está rodando',

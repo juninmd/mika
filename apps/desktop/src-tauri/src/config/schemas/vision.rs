@@ -18,12 +18,12 @@ fn vision() -> Namespace {
         fields: vec![
             boolean("enabled", false).with_ui(FieldUi::new("settings.vision.field.enabled")),
             // Variantes = `VISION_PROVIDER_IDS = ['default', ...LLM_PROVIDER_IDS]`, e
-            // `LLM_PROVIDER_IDS = ['google', 'openrouter', 'ollama', 'openaiCompatible', 'unsloth']`
+            // `LLM_PROVIDER_IDS = ['google', 'openrouter', 'ollama', 'openaiCompatible', 'unsloth', 'acp']`
             // (`packages/sdk/src/llm/llm-catalog-data.ts`) — ordem de validação, não a de exibição
             // no dropdown (essa segue a ordem do `options` abaixo, que é outra).
             // Chave na MESMA linha do `choice(` — o gate de paridade lê campo por regex e não
             // enxerga um argumento que abra em linha própria.
-            choice("provider", "default", &["default", "google", "openrouter", "ollama", "openaiCompatible", "unsloth"])
+            choice("provider", "default", &["default", "google", "openrouter", "ollama", "openaiCompatible", "unsloth", "acp"])
                 .with_ui(
                     FieldUi::new("settings.vision.field.provider.label").options(&[
                         UiOption {
@@ -49,6 +49,10 @@ fn vision() -> Namespace {
                         UiOption {
                             label: "settings.vision.field.provider.option.unsloth",
                             value: "unsloth",
+                        },
+                        UiOption {
+                            label: "settings.vision.field.provider.option.acp",
+                            value: "acp",
                         },
                     ]),
                 ),

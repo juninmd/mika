@@ -19,6 +19,7 @@
 //! settings da tela, não os 5 canais IPC deste arquivo) no `feature_registry::shared()`. Ver o
 //! cabeçalho de `feature.rs` para por que sob `mika.llm` e não `mika.brain`.
 
+pub(crate) mod external_provider;
 mod feature;
 mod feature_fields;
 pub(crate) mod model_profile;
@@ -178,13 +179,15 @@ pub(crate) fn openai_shaped(provider: &str) -> Option<&'static OpenAiShaped> {
     OPENAI_SHAPED.iter().find(|shaped| shaped.id == provider)
 }
 
-/// Espelha `isLLMProviderId`/`DEFAULT_LLM_PROVIDER_ID` de `llm-catalog-data.ts`. Só 5 provedores
-/// existem hoje; qualquer string desconhecida (ou ausente) cai no default real do app: `ollama`.
+/// Todo provedor que não é o Ollama local: os do catálogo e o que uma feature registrou.
+pub(crate) fn is_remote_provider(id: &str) -> bool {
+    matches!(id, "google" | "openrouter") || openai_shaped(id).is_some() || external_provider::get(id).is_some()
+}
+
+/// Espelha `isLLMProviderId`/`DEFAULT_LLM_PROVIDER_ID` de `llm-catalog-data.ts`: string desconhecida
+/// (ou ausente) cai no default real do app, `ollama`.
 fn normalize_provider(raw: &str) -> String {
-    match raw {
-        "google" | "openrouter" | "ollama" | "openaiCompatible" | "unsloth" => raw.to_string(),
-        _ => "ollama".to_string(),
-    }
+    if is_remote_provider(raw) { raw.to_string() } else { "ollama".to_string() }
 }
 
 /// Chave explícita > credencial salva > variável de ambiente — mesma ordem de `loadLLMModels`.
@@ -637,7 +640,12 @@ async fn list_llm_models(store: &ConfigStore, payload: &Value) -> Value {
     let explicit_key = payload.get("apiKey").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
     let explicit_base_url = payload.get("baseUrl").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
 
+    let external = external_provider::get(&provider);
     let result = match provider.as_str() {
+        _ if external.is_some() => match external {
+            Some(external) if kind == "chat" => external.list_models(store).await,
+            _ => Ok(Vec::new()),
+        },
         "google" => fetch_google_models(store, explicit_key, kind).await,
         id if openai_shaped(id).is_some() => {
             fetch_openai_compatible_models(store, openai_shaped(id).expect("checado no guard"), explicit_key, explicit_base_url).await

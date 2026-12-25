@@ -9,13 +9,13 @@ cabeçalho de cada um):
   e quota (5 canais IPC); o cabeçalho do próprio arquivo ainda diz "chat/streaming fica no sidecar
   Node" — **esse comentário está desatualizado**, ver o item abaixo.
 - `apps/desktop/src-tauri/src/modules/brain/llm_provider.rs` + `apps/desktop/src-tauri/src/modules/brain/turn.rs`
-  — a **chamada de chat de verdade**, para os 5 provedores, via `rig-core`. Roda inteira em Rust desde
+  — a **chamada de chat de verdade**, para os 6 provedores, via `rig-core`. Roda inteira em Rust desde
   a onda `6b9bb6ec` (`brain::turn::run_turn_llm`); não existe mais sidecar Node nenhum no app
   (`packages/llm` apagado, `check:sidecar-attrition` em 0 — ver `AGENTS.md`).
 
-## Os cinco
+## Os seis
 
-O mesmo conjunto vale para **chat, visão e embeddings**. Sem exceção por superfície.
+O mesmo conjunto vale para **chat, visão e embeddings**, menos o `acp`, que não gera embedding.
 
 | id                 | Nome               | Credencial                  | Catálogo de modelos | Local?             |
 | ------------------ | ------------------ | --------------------------- | ------------------- | ------------------ |
@@ -24,6 +24,7 @@ O mesmo conjunto vale para **chat, visão e embeddings**. Sem exceção por supe
 | `ollama`           | Ollama             | base URL + **key opcional** | `/api/tags`         | local **ou** cloud |
 | `openaiCompatible` | OpenAI Compatible  | base URL + key opcional     | `{baseUrl}/models`  | depende            |
 | `unsloth`          | Unsloth (Studio/Desktop) | base URL (padrão `http://localhost:8888/v1`) + key `sk-unsloth-…` | `{baseUrl}/models` (o que está carregado) | local |
+| `acp`              | Agente ACP (OpenCode, Gemini CLI…) | nenhuma: login do próprio agente | perguntado ao agente | processo local, modelo quase sempre remoto |
 
 `openaiCompatible` cobre LiteLLM, vLLM, NVIDIA NIM, **a própria OpenAI** (`https://api.openai.com/v1`)
 e o Ollama pelo `/v1` dele.
@@ -52,6 +53,24 @@ motivo, que sobe ao usuário), mas a doc do Unsloth a exige em toda requisição
 **MUST NOT** existir o provedor embarcado `local` (transformers.js). Ele saiu do catálogo, das
 settings e do código junto com `packages/llm-local` e `packages/embedding-local`: o runtime ONNX
 pesava no boot, duplicava o host de inferência e o offline-first já é coberto pelo Ollama.
+
+## `acp`: um agente de código como provedor
+
+Serve quem já paga a assinatura de um agente e não quer outra chave de API. É uma feature própria
+(`modules/features/acp_provider`); o núcleo só conhece o trait `llm::external_provider`, que ela
+implementa e registra.
+
+- **O agente é só o modelo.** Personalidade, memória, tools e aprovação continuam as da Mika. As tools
+  do turno são servidas ao agente por um servidor MCP em `127.0.0.1`, com token próprio por sessão, e
+  executadas no laço de turno normal: a chamada do agente fica suspensa até o resultado chegar.
+- **As tools do agente ficam desligadas.** No OpenCode, por configuração; nos demais, toda permissão que
+  não seja de uma tool da Mika é recusada. **Limite conhecido:** um agente que executa sem pedir
+  permissão pelo ACP não é barrado por isso. O processo roda numa pasta vazia do perfil da Mika.
+- **Capacidades vêm do agente**, nunca de lista nossa: `opencode models --verbose` traz visão, tools,
+  raciocínio e contexto por modelo; nos outros, o que o handshake e a sessão ACP anunciam.
+- **Modo offline barra o provedor**: o agente vai à internet sem passar pela política de rede da Mika.
+- **O agente guarda a conversa** no histórico local dele. A tela avisa.
+- `llm.maxTokens` não tem equivalente no ACP; temperatura e `top_p` só chegam ao OpenCode.
 
 ## O provedor de fábrica é o Ollama
 

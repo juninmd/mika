@@ -145,6 +145,9 @@ async fn fetch(store: &ConfigStore, provider: &str, model: &str) -> Result<Model
             Ok(parse_ollama_show(&json_of(with_bearer(request, &stored(store, "apiKeys.ollamaApiKey"))).await?))
         }
         id => {
+            if let Some(external) = super::external_provider::get(id) {
+                return external.profile(store, model).await;
+            }
             let shaped = super::openai_shaped(id).ok_or_else(|| format!("provedor sem perfil: {id}"))?;
             let url = props_url(shaped.id, &stored(store, shaped.base_url_path));
             if url.is_empty() {
@@ -187,6 +190,7 @@ fn endpoint_of(store: &ConfigStore, provider: &str) -> String {
     match provider {
         "ollama" => stored(store, "apiKeys.ollamaBaseUrl"),
         "openrouter" | "google" => String::new(),
+        id if super::external_provider::get(id).is_some() => super::external_provider::get(id).map(|external| external.endpoint(store)).unwrap_or_default(),
         id => super::openai_shaped(id).map(|shaped| stored(store, shaped.base_url_path)).unwrap_or_default(),
     }
 }

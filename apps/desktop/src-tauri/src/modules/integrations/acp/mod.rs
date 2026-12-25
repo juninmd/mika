@@ -3,21 +3,21 @@
 //! canonizado, `which_command`, stderr capturado, limite de concorrência e shutdown global),
 //! probe/handshake, permissões interativas, streaming isolado e sessões persistentes.
 
-mod cancel;
-mod client;
+pub(crate) mod cancel;
+pub(crate) mod client;
 pub mod commands;
 pub mod detect;
 mod emit;
 mod locate;
 mod manager;
 pub(crate) mod metadata;
-mod negotiate;
-mod permissions;
+pub(crate) mod negotiate;
+pub(crate) mod permissions;
 mod probe;
-mod process;
-mod protocol;
+pub(crate) mod process;
+pub(crate) mod protocol;
 mod selection;
-mod session;
+pub(crate) mod session;
 mod task;
 
 #[cfg(test)]
