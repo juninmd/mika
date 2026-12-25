@@ -3,6 +3,17 @@
 import { smooth } from './haru-warp.mjs'
 
 const STYLE = { eyes: 1.47, longest: 1.03, brow: 1.452, jaw: 1.272, nape: 1.39, center: -0.034, hugRadius: 0.118 }
+// The single strand between the two halves of the fringe: where it hangs once styled, and how much wider it gets.
+const STRAND = { x: [-0.037, -0.024], z: 0.07, top: 1.526, full: 1.49, tip: 1.464, widen: 4 }
+
+/** At 6 mm it was thinner than the two ink lines around it, and read as a dark scratch on her forehead. */
+export function broadenStrand([x, y, z]) {
+  if (y > STRAND.top || z < STRAND.z || x < STRAND.x[0] || x > STRAND.x[1]) return [x, y, z]
+  const middle = -0.0312 + 0.005 * (1 - smooth(y, STRAND.tip, 1.5))
+  const wide = 1 + (STRAND.widen - 1) * (1 - smooth(y, STRAND.full, STRAND.top))
+  return [middle + (x - middle) * wide, y, z]
+}
+
 /**
  * Penteado da Haru Live2D a partir das mechas longas VRoid, sem cortar triângulos (as pontas
  * afiladas continuam sendo o fim de cada mecha): franja até a sobrancelha, mechas laterais até

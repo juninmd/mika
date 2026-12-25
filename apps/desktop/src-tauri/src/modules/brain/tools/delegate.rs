@@ -6,7 +6,7 @@
 //! pelo MESMO gate de permissão do chat (`ToolOrigin::Llm`).
 //!
 //! `background=true` devolve na hora e a Mika avisa por voz quando termina
-//! (`chat::proactive::send_reminder`, a mesma fala gerada por LLM dos lembretes).
+//! (`chat::proactive::send_reminder_until_heard`, a mesma fala gerada por LLM dos lembretes).
 
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -33,10 +33,6 @@ const MAX_RESULT_CHARS: usize = 4_000;
 const SUBAGENT_TIMEOUT: Duration = Duration::from_secs(120);
 /// Em segundo plano o subagente cede a vez a cada turno de conversa e recomeça: o teto é maior.
 const BACKGROUND_TIMEOUT: Duration = Duration::from_secs(600);
-/// O aviso de "terminei" é descartado se o usuário estiver falando; tenta de novo depois.
-const ANNOUNCE_ATTEMPTS: u32 = 4;
-const ANNOUNCE_RETRY: Duration = Duration::from_secs(20);
-
 static APP: OnceLock<AppHandle> = OnceLock::new();
 
 /// Para o aviso de "terminei" do modo em segundo plano, que fala pela janela do app.
@@ -102,17 +98,9 @@ async fn announce(store: Arc<ConfigStore>, results: Vec<Value>) {
     let locale = crate::config::locale::app_locale(&store);
     let listed = serde_json::to_string_pretty(&results).unwrap_or_default();
     let prompt = prompts::render(prompts::DELEGATE_DONE, &[("results", &listed), ("locale", &locale)]);
-    // `send_reminder` devolve vazio quando a fala foi descartada (o usuário falou no meio): o
-    // resultado de um trabalho longo não pode sumir por isso.
-    for attempt in 1..=ANNOUNCE_ATTEMPTS {
-        if !crate::modules::chat::proactive::send_reminder(app, &store, &prompt).await.is_empty() {
-            return;
-        }
-        if attempt < ANNOUNCE_ATTEMPTS {
-            tokio::time::sleep(ANNOUNCE_RETRY).await;
-        }
+    if !crate::modules::chat::proactive::send_reminder_until_heard(app, &store, &prompt).await {
+        log::warn!("delegate: background result was ready but could not be announced");
     }
-    log::warn!("delegate: background result was ready but could not be announced after {ANNOUNCE_ATTEMPTS} attempts");
 }
 
 pub(super) struct DelegateHandler {

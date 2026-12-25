@@ -37,7 +37,7 @@ mod content;
 pub(crate) mod delegate;
 mod match_effect;
 mod memory_console;
-mod prompts;
+pub(crate) mod prompts;
 mod web;
 
 use std::path::PathBuf;

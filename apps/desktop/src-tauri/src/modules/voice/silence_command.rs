@@ -93,7 +93,7 @@ fn normalize(text: &str) -> String {
 
 /// Só os acentos que os quatro locais suportados (pt/en/es/fr) realmente usam — não é um
 /// desacentuador Unicode genérico, é o suficiente para as frases de [`MUTE_PHRASES`]/[`UNMUTE_PHRASES`].
-fn strip_accent(ch: char) -> char {
+pub(crate) fn strip_accent(ch: char) -> char {
     match ch {
         'á' | 'à' | 'â' | 'ã' | 'ä' => 'a',
         'é' | 'è' | 'ê' | 'ë' => 'e',
@@ -172,7 +172,8 @@ pub(crate) fn handle(payload: &Value) -> Result<Value, String> {
             bus().publish(EventKey::MuteSpeech, unmute_payload());
             Ok(json!({ "matched": true, "muted": false }))
         }
-        None => Ok(json!({ "matched": false })),
+        // Lance falado de um minijogo aberto também não vira turno de chat.
+        None => Ok(json!({ "matched": crate::modules::gamer::minigame_voice::hear(text) })),
     }
 }
 

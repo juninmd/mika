@@ -13,8 +13,14 @@ const STEP_AT = 0.035
 /** Or turn it this much (rad). */
 const TURN_AT = 0.3
 const STEP_SEC = 0.36
+/** Share of the step at each end that only lifts or lowers the foot: moved while still low, the toes scrape. */
+const STEP_LIFT = 0.2
+/** How high the foot goes (m), however short the step. */
+const STEP_HEIGHT = [0.022, 0.05] as const
 /** Above its resting height by this much, the foot is in the air on purpose: follow it. */
 const AIRBORNE = 0.035
+/** This close (m) to where it stands, the foot is down. */
+const LANDED = 0.004
 /** A leg pulled fully straight snaps at the knee: stop just short. */
 const MAX_REACH = 0.9995
 /**
@@ -38,10 +44,18 @@ interface Leg {
   at: THREE.Vector3
   turn: THREE.Quaternion
   from: THREE.Vector3
+  fromGap: number
   fromTurn: THREE.Quaternion
   /** Where the pose puts it this frame. */
   want: THREE.Vector3
   wantTurn: THREE.Quaternion
+  /** How far that is above the floor, heel or toes. */
+  gap: number
+  /** Where the current step comes down. It stops following the pose once the foot is lowering. */
+  to: THREE.Vector3
+  toTurn: THREE.Quaternion
+  /** From the ankle to the toes, at rest. */
+  toes: THREE.Vector3
   /** Seconds into the current step; negative while planted. */
   step: number
 }
@@ -69,16 +83,22 @@ function findLeg(vrm: VRM, side: 'left' | 'right'): Leg | null {
   vrm.scene.updateWorldMatrix(true, true)
   const vector = () => new THREE.Vector3()
   const turn = () => new THREE.Quaternion()
+  const toes = vrm.humanoid.getNormalizedBoneNode(`${side}Toes`)?.position.clone() ?? vector().set(0, 0, 0.1)
   const restY = vrm.scene.worldToLocal(foot.getWorldPosition(vector())).y
   return {
     upper,
     lower,
     foot,
     restY,
-    forward: (vrm.humanoid.getNormalizedBoneNode(`${side}Toes`)?.position.z ?? 1) < 0 ? -1 : 1,
+    toes,
+    gap: 0,
+    to: vector(),
+    toTurn: turn(),
+    forward: toes.z < 0 ? -1 : 1,
     at: vector(),
     turn: turn(),
     from: vector(),
+    fromGap: 0,
     fromTurn: turn(),
     want: vector(),
     wantTurn: turn(),
@@ -103,6 +123,11 @@ export function softReach(span: number, length: number): number {
 }
 
 const legLength = (leg: Leg) => leg.lower.position.length() + leg.foot.position.length()
+
+/** Ankle height that puts the foot, turned this way, on the floor: on its heel or on its toes. */
+function standing(leg: Leg, turn: THREE.Quaternion): number {
+  return leg.restY + Math.max(0, leg.toes.y - a.copy(leg.toes).applyQuaternion(turn).y)
+}
 
 export class FootPlant {
   private legs: Leg[] = []
@@ -133,12 +158,19 @@ export class FootPlant {
       leg.want.x += back.x
       leg.want.z += back.z
       leg.foot.getWorldQuaternion(leg.wantTurn).premultiply(rootQ)
+      this.ground(leg)
     }
     this.walk(dt)
     this.baseMatrix(root, rest, lift)
     root.position.y -= springTo(this.sunk, this.sink(), SINK_OMEGA, Number.isFinite(dt) ? Math.max(0, dt) : 0)
     root.updateWorldMatrix(false, true)
     for (const leg of this.legs) this.solve(leg)
+  }
+
+  /** A pose that leaves the foot just above or below the floor means it standing on it. */
+  private ground(leg: Leg): void {
+    leg.gap = leg.want.y - standing(leg, leg.wantTurn)
+    if (leg.gap <= AIRBORNE) leg.want.y -= leg.gap
   }
 
   private walk(dt: number): void {
@@ -156,7 +188,7 @@ export class FootPlant {
 
   /** How badly the foot is out of place: past 1 it has to step. */
   private offset(leg: Leg): number {
-    if (leg.want.y - leg.restY > AIRBORNE) return Number.POSITIVE_INFINITY
+    if (leg.gap > AIRBORNE) return Number.POSITIVE_INFINITY
     const slide = Math.hypot(leg.want.x - leg.at.x, leg.want.z - leg.at.z)
     return Math.max(slide / STEP_AT, leg.turn.angleTo(leg.wantTurn) / TURN_AT)
   }
@@ -169,6 +201,7 @@ export class FootPlant {
 
   private lift(leg: Leg): void {
     leg.from.copy(leg.at)
+    leg.fromGap = leg.at.y - standing(leg, leg.turn)
     leg.fromTurn.copy(leg.turn)
     leg.step = 0
   }
@@ -177,13 +210,22 @@ export class FootPlant {
   private advance(leg: Leg, dt: number): void {
     leg.step += Number.isFinite(dt) ? Math.max(0, dt) : 0
     const progress = Math.min(1, leg.step / STEP_SEC)
-    const eased = easePose(progress)
-    const distance = leg.from.distanceTo(leg.want)
-    leg.at.lerpVectors(leg.from, leg.want, eased)
-    leg.at.y += Math.sin(Math.PI * eased) * Math.min(0.045, 0.012 + distance * 0.2)
-    leg.turn.slerpQuaternions(leg.fromTurn, leg.wantTurn, eased)
-    // A foot the pose keeps in the air stays with it; it lands once the pose puts it down.
-    if (progress >= 1 && leg.want.y - leg.restY <= AIRBORNE) this.land(leg)
+    const airborne = leg.gap > AIRBORNE
+    if (airborne || progress < 1 - STEP_LIFT) {
+      leg.to.copy(leg.want)
+      leg.toTurn.copy(leg.wantTurn)
+    }
+    const eased = easePose((progress - STEP_LIFT) / (1 - 2 * STEP_LIFT))
+    const height = Math.min(STEP_HEIGHT[1], STEP_HEIGHT[0] + leg.from.distanceTo(leg.to) * 0.2)
+    leg.at.lerpVectors(leg.from, leg.to, eased)
+    leg.turn.slerpQuaternions(leg.fromTurn, leg.toTurn, eased)
+    const toGap = airborne ? leg.gap : 0
+    const arc = Math.sin(Math.PI * progress) ** 2 * Math.max(0, height - leg.fromGap - toGap)
+    leg.at.y = standing(leg, leg.turn) + leg.fromGap + (toGap - leg.fromGap) * eased + arc
+    // A foot the pose keeps in the air stays with it; it comes down once the pose lowers it.
+    if (progress < 1 || airborne) return
+    if (leg.at.y - leg.want.y > LANDED) this.lift(leg)
+    else leg.step = -1
   }
 
   /** How far the hips must come down for the leg that is stretched the most. */
