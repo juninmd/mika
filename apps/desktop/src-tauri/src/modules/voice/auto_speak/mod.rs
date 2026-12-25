@@ -40,6 +40,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 
 use crate::config::store::ConfigStore;
 use crate::events::{EventBus, EventKey};
+use crate::modules::voice::delivery::Delivery;
 use crate::modules::voice::speak_guard;
 
 use speech_text::strip_emotion_tags;
@@ -62,14 +63,15 @@ struct SpeakJob {
     /// Geração da fila no instante em que a frase entrou; o worker descarta o job se a geração já
     /// tiver avançado (barge-in) antes de chegar a vez dele.
     generation: u64,
+    delivery: Delivery,
 }
 
 /// Marca a frase no tracker GLOBAL agora (mesmo instante de sempre — nada muda para quem lê
 /// `speak_guard`) e empilha para o worker sintetizar, SEM esperar a vez dela: enfileirar nunca
 /// bloqueia o laço do assinante.
-fn enqueue_speak(tx: &UnboundedSender<SpeakJob>, generation: &AtomicU64, text: String, timestamp_ms: u64) {
+fn enqueue_speak(tx: &UnboundedSender<SpeakJob>, generation: &AtomicU64, text: String, timestamp_ms: u64, delivery: Delivery) {
     speak_guard::mark_spoken(timestamp_ms, &text, now_millis());
-    let _ = tx.send(SpeakJob { text, timestamp_ms, generation: generation.load(Ordering::SeqCst) });
+    let _ = tx.send(SpeakJob { text, timestamp_ms, generation: generation.load(Ordering::SeqCst), delivery });
 }
 
 /// Consome a fila de fala em SÉRIE, uma frase de cada vez — a mesma serialização que o laço único
@@ -90,7 +92,7 @@ async fn spawn_speak_worker(
             continue;
         }
         speak_guard::refresh_echo(job.timestamp_ms, &job.text, now_millis());
-        let result = crate::modules::voice::speak_tool::run_speak(&store, &cache_dir, bus, &job.text).await;
+        let result = crate::modules::voice::speak_tool::run_speak(&store, &cache_dir, bus, &job.text, job.delivery).await;
         if result.get("success").and_then(Value::as_bool) == Some(true) {
             // Observabilidade (specs/10-observability.md): só a PRIMEIRA síntese do turno vira
             // linha — `note_audio_ready` já garante isso (ver o cabeçalho de `turn_timing.rs`).
@@ -155,7 +157,7 @@ fn handle_stream_chunk(
             continue;
         }
         if let Some(text) = turn.record_streamed_sentence(&clean) {
-            enqueue_speak(tx, generation, text, now_millis());
+            enqueue_speak(tx, generation, text, now_millis(), Delivery::Normal);
         }
     }
 }
@@ -176,7 +178,7 @@ fn flush_pending_buffer(turn: &mut TurnState, tx: &UnboundedSender<SpeakJob>, ge
             continue;
         }
         if let Some(text) = turn.record_streamed_sentence(&clean) {
-            enqueue_speak(tx, generation, text, now_millis());
+            enqueue_speak(tx, generation, text, now_millis(), Delivery::Normal);
         }
     }
 }
@@ -259,7 +261,7 @@ pub fn spawn_auto_speak(store: Arc<ConfigStore>, cache_dir: PathBuf, bus: &'stat
                 EventKey::ListeningStopped => turn.on_listening_stopped(),
                 EventKey::SpeechRequest => {
                     if let Some(text) = assistant_message::speech_request_text(envelope.key, &envelope.payload) {
-                        enqueue_speak(&tx, &generation, text, now_millis());
+                        enqueue_speak(&tx, &generation, text, now_millis(), Delivery::from_payload(&envelope.payload));
                     }
                 }
                 _ => {}

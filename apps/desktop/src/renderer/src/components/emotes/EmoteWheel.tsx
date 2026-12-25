@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { memo, type RefObject, useRef } from 'react'
+import { memo, type RefObject, useCallback, useRef } from 'react'
+import { useEmoteShelf } from '../../hooks/useEmoteShelf'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useI18n } from '../../hooks/useI18n'
-import { EMOTE_PAGES, type Emote, type EmoteId } from '../../lib/emote-catalog'
+import type { Emote, EmoteId } from '../../lib/emote-catalog'
 import { layerStyle } from '../../lib/layer-styles'
-import { sliceCenter, slicePath } from '../../lib/radial-wheel'
-import { EmoteIcon } from './emote-icons'
+import { EmoteDial } from './EmoteDial'
+import { EmoteFinder } from './EmoteFinder'
+import { useEmotePages } from './use-emote-pages'
 import { useEmoteWheelInput } from './use-emote-wheel-input'
 
 interface EmoteWheelProps {
@@ -17,51 +19,12 @@ interface EmoteWheelProps {
   onPlay: (id: EmoteId) => void
 }
 
-function SliceButton({
-  emote,
-  index,
-  count,
-  active,
-  onFocus,
-  onPlay,
-}: {
-  emote: Emote
-  index: number
-  count: number
-  active: boolean
-  onFocus: () => void
-  onPlay: () => void
-}) {
-  const { t } = useI18n()
-  const { x, y } = sliceCenter(index, count)
-  return (
-    <button
-      type="button"
-      data-slice={index}
-      data-testid={`emote-${emote.id}`}
-      aria-label={t(emote.labelKey)}
-      onFocus={onFocus}
-      onClick={(e) => {
-        e.stopPropagation()
-        onPlay()
-      }}
-      className={`absolute flex w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-xl py-1 transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-        active ? 'scale-110 text-bg-surface' : 'text-text-main'
-      }`}
-      style={{ left: `${x}%`, top: `${y}%` }}
-    >
-      <EmoteIcon id={emote.id} />
-      <span className="text-center text-micro font-semibold leading-tight">{t(emote.labelKey)}</span>
-    </button>
-  )
-}
-
 function WheelHub({
-  page,
+  title,
   activeEmote,
   onTurn,
 }: {
-  page: number
+  title: string
   activeEmote?: Emote
   onTurn: (step: number) => void
 }) {
@@ -70,7 +33,7 @@ function WheelHub({
     'rounded-full p-1 text-text-muted transition hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
   return (
     <div className="absolute left-1/2 top-1/2 flex h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border border-border-subtle bg-bg-surface text-center shadow-xl">
-      <span className="text-micro font-semibold text-accent">{t(EMOTE_PAGES[page].titleKey)}</span>
+      <span className="text-micro font-semibold text-accent">{title}</span>
       <span aria-live="polite" className="px-3 text-caption font-bold leading-tight text-text-main">
         {activeEmote ? t(activeEmote.labelKey) : t('shell.emotes.title')}
       </span>
@@ -84,9 +47,6 @@ function WheelHub({
         >
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
-        <span className="text-micro tabular-nums text-text-muted">
-          {page + 1}/{EMOTE_PAGES.length}
-        </span>
         <button
           type="button"
           aria-label={t('shell.emotes.nextPage')}
@@ -105,10 +65,30 @@ export const EmoteWheel = memo(function EmoteWheel({ isOpen, releaseToPlay, onCl
   const { t } = useI18n()
   const dialogRef = useRef<HTMLDivElement>(null)
   const dialRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLDivElement>(null)
   const trapTab = useFocusTrap(dialogRef)
-  const input = useEmoteWheelInput({ isOpen, releaseToPlay, dialRef, dialogRef, onClose, onPlay })
-  const { page, active } = input
-  const emotes: readonly Emote[] = EMOTE_PAGES[page].emotes
+  const { shelf, isFull, toggle, remember } = useEmoteShelf()
+  const pages = useEmotePages({ isOpen, shelf })
+  const play = useCallback(
+    (id: EmoteId) => {
+      remember(id)
+      onPlay(id)
+    },
+    [remember, onPlay],
+  )
+  const input = useEmoteWheelInput({
+    isOpen,
+    releaseToPlay,
+    dialRef,
+    dialogRef,
+    searchRef,
+    pages,
+    onClose,
+    onPlay: play,
+    onFavorite: toggle,
+  })
+  const { active } = input
+  const { emotes } = pages
 
   return (
     <AnimatePresence>
@@ -131,7 +111,10 @@ export const EmoteWheel = memo(function EmoteWheel({ isOpen, releaseToPlay, onCl
           onPointerMove={input.aim}
           onClick={input.click}
           onWheel={input.scroll}
-          onContextMenu={(e) => e.preventDefault()}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            input.star()
+          }}
         >
           <motion.div
             ref={dialRef}
@@ -139,34 +122,22 @@ export const EmoteWheel = memo(function EmoteWheel({ isOpen, releaseToPlay, onCl
             animate={{ scale: 1 }}
             exit={{ scale: 0.9 }}
             transition={{ type: 'spring', damping: 24, stiffness: 420 }}
-            className="relative aspect-square w-[min(27rem,88vmin)]"
+            className="relative aspect-square w-[min(27rem,88vw,calc(100vh-11rem))]"
           >
-            <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 h-full w-full drop-shadow-2xl">
-              {emotes.map((emote, i) => (
-                <path
-                  key={emote.id}
-                  d={slicePath(i, emotes.length)}
-                  strokeWidth="0.4"
-                  className={`transition-colors duration-150 ${
-                    active === i ? 'fill-accent stroke-accent-rim' : 'fill-bg-surface/90 stroke-border-subtle'
-                  }`}
-                />
-              ))}
-            </svg>
-            {emotes.map((emote, i) => (
-              <SliceButton
-                key={emote.id}
-                emote={emote}
-                index={i}
-                count={emotes.length}
-                active={active === i}
-                onFocus={() => input.setActive(i)}
-                onPlay={() => input.playSlice(i)}
-              />
-            ))}
-            <WheelHub page={page} activeEmote={active === null ? undefined : emotes[active]} onTurn={input.turnPage} />
+            <EmoteDial
+              emotes={emotes}
+              active={active}
+              favorites={shelf.favorites}
+              onFocus={input.setActive}
+              onPlay={input.playSlice}
+            />
+            <WheelHub
+              title={pages.title}
+              activeEmote={active === null ? undefined : emotes[active]}
+              onTurn={input.turnPage}
+            />
           </motion.div>
-          <p className="rounded-full bg-bg-surface/90 px-3 py-1 text-micro text-text-muted">{t('shell.emotes.hint')}</p>
+          <EmoteFinder pages={pages} searchRef={searchRef} isFull={isFull} />
         </motion.div>
       )}
     </AnimatePresence>

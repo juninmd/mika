@@ -323,6 +323,24 @@ describe('Coding Agents (ACP) screen', () => {
     expect(screen.queryByRole('button', { name: 'Close session' })).toBeNull()
   })
 
+  it('copies the raw answer and a code block, not their rendered text', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }))
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const answer = 'Use **this**:\n\n```ts\nconst a = 1\n```'
+    const send = useAcpStore.getState().applySessionUpdate
+    act(() => send({ kind: 'agent_message_chunk', text: answer, sessionId: 's1', timestamp: 1 }))
+    expect(screen.queryByRole('button', { name: 'Copy answer' })).toBeNull()
+    act(() => send({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy answer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    await waitFor(() => expect(writeText.mock.calls).toEqual([[answer], ['const a = 1']]))
+    vi.unstubAllGlobals()
+  })
+
   it('opens the changes panel from the files a finished turn edited', async () => {
     runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
     render(<AcpPanel />)
