@@ -3559,6 +3559,8 @@ export const deDE: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Lokales Tastenkürzel; F9 macht dasselbe aus jeder App.',
   'settings.shortcuts.palette.label': 'Befehlspalette',
   'settings.shortcuts.palette.description': 'Durchsucht Aktionen, Bildschirme und Tools.',
+  'settings.shortcuts.chatBubbles.label': 'Sprechblasen',
+  'settings.shortcuts.chatBubbles.description': 'Blendet die Sprechblasen neben Mika ein oder aus.',
   'settings.shortcuts.history.label': 'Gesprächsverlauf',
   'settings.shortcuts.history.description': 'Öffnet und schließt das Verlaufspanel.',
   'settings.shortcuts.fullscreen.label': 'Vollbild',

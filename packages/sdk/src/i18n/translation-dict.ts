@@ -3199,6 +3199,8 @@ export type TranslationDict = {
   'settings.shortcuts.windowMic.description': string
   'settings.shortcuts.palette.label': string
   'settings.shortcuts.palette.description': string
+  'settings.shortcuts.chatBubbles.label': string
+  'settings.shortcuts.chatBubbles.description': string
   'settings.shortcuts.history.label': string
   'settings.shortcuts.history.description': string
   'settings.shortcuts.fullscreen.label': string

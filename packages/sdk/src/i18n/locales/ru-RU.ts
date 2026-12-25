@@ -3538,6 +3538,8 @@ export const ruRU: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Локальное сочетание; F9 делает то же самое из любого приложения.',
   'settings.shortcuts.palette.label': 'Палитра команд',
   'settings.shortcuts.palette.description': 'Ищет действия, экраны и инструменты.',
+  'settings.shortcuts.chatBubbles.label': 'Облачка с репликами',
+  'settings.shortcuts.chatBubbles.description': 'Показывает или скрывает облачка рядом с Mika.',
   'settings.shortcuts.history.label': 'История разговоров',
   'settings.shortcuts.history.description': 'Открывает и закрывает панель истории.',
   'settings.shortcuts.fullscreen.label': 'Полный экран',

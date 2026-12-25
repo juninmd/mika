@@ -3528,6 +3528,8 @@ export const esES: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Atajo local; F9 hace lo mismo desde cualquier app.',
   'settings.shortcuts.palette.label': 'Paleta de comandos',
   'settings.shortcuts.palette.description': 'Busca acciones, pantallas y herramientas.',
+  'settings.shortcuts.chatBubbles.label': 'Globos de conversación',
+  'settings.shortcuts.chatBubbles.description': 'Muestra u oculta los globos junto a Mika.',
   'settings.shortcuts.history.label': 'Historial de conversaciones',
   'settings.shortcuts.history.description': 'Abre y cierra el panel de historial.',
   'settings.shortcuts.fullscreen.label': 'Pantalla completa',

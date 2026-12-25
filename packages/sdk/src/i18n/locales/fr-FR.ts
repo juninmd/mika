@@ -3567,6 +3567,8 @@ export const frFR: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Raccourci local ; F9 fait de même depuis toute app.',
   'settings.shortcuts.palette.label': 'Palette de commandes',
   'settings.shortcuts.palette.description': 'Recherche actions, écrans et outils.',
+  'settings.shortcuts.chatBubbles.label': 'Bulles de conversation',
+  'settings.shortcuts.chatBubbles.description': 'Affiche ou masque les bulles à côté de Mika.',
   'settings.shortcuts.history.label': 'Historique des conversations',
   'settings.shortcuts.history.description': 'Ouvre et ferme le panneau d’historique.',
   'settings.shortcuts.fullscreen.label': 'Plein écran',

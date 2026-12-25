@@ -3475,6 +3475,8 @@ export const enUS: TranslationDict = {
   'settings.shortcuts.windowMic.description': 'Local shortcut; F9 does the same from any app.',
   'settings.shortcuts.palette.label': 'Command palette',
   'settings.shortcuts.palette.description': 'Searches actions, screens and tools.',
+  'settings.shortcuts.chatBubbles.label': 'Chat bubbles',
+  'settings.shortcuts.chatBubbles.description': 'Shows or hides the bubbles beside Mika.',
   'settings.shortcuts.history.label': 'Conversation history',
   'settings.shortcuts.history.description': 'Opens and closes the history panel.',
   'settings.shortcuts.fullscreen.label': 'Fullscreen',
