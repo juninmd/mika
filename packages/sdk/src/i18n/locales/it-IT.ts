@@ -3947,6 +3947,12 @@ export const itIT: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama non è in esecuzione o non è raggiungibile. Avvia Ollama (o scegli un altro provider in Impostazioni > LLM) e riprova.',
   'chat.error.generic': 'Il modello linguistico non è riuscito a rispondere.',
+  'chat.error.noCredits':
+    'Il tuo credito presso il fornitore del modello è finito. Aggiungi credito o scegli un altro modello in Impostazioni > LLM.',
+  'chat.error.modelMissing':
+    'Il fornitore non ha trovato questo modello. Scegline un altro in Impostazioni > LLM (con Ollama, scarica prima il modello).',
+  'chat.error.rateLimited':
+    'Il fornitore sta limitando le richieste per ora. Aspetta un momento o scegli un altro modello in Impostazioni > LLM.',
   'chat.error.noZdrEndpoint':
     'Questo modello di OpenRouter non ha alcun endpoint conforme alla tua politica sulla privacy (zero conservazione dei dati). Scegli un altro modello in Impostazioni > LLM.',
   'legal.consent.age': 'Ho 18 anni o più',

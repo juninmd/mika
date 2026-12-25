@@ -3844,6 +3844,12 @@ export const jaJP: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama が起動していないか、接続できません。Ollama を起動する（または 設定 > LLM で別のプロバイダーを選ぶ）してから、もう一度お試しください。',
   'chat.error.generic': '言語モデルが応答できませんでした。',
+  'chat.error.noCredits':
+    'モデルのプロバイダーの残高がなくなりました。クレジットを追加するか、設定 > LLM で別のモデルを選んでください。',
+  'chat.error.modelMissing':
+    'プロバイダーでこのモデルが見つかりませんでした。設定 > LLM で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
+  'chat.error.rateLimited':
+    'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > LLM で別のモデルを選んでください。',
   'chat.error.noZdrEndpoint':
     'この OpenRouter モデルには、プライバシーポリシー（データ保持ゼロ）を満たすエンドポイントがありません。設定 > LLM で別のモデルを選んでください。',
   'legal.consent.age': '18歳以上です',
