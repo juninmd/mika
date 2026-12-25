@@ -3987,6 +3987,8 @@ export const deDE: TranslationDict = {
   'chat.crisis.region.ru': 'Russland: Notruf 112 (kostenlos).',
   'chat.crisis.elsewhere': 'Woanders? findahelpline.com listet kostenlose Hotlines nach Land auf.',
   'chat.crisis.dismiss': 'Schließen',
+  'chat.error.modelTooSlow':
+    'Das Modell hat zu lange gebraucht, um mit der Antwort zu beginnen. Versuche ein kleineres Modell unter Einstellungen > LLM.',
   'chat.error.network': 'Das Sprachmodell ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.',
   'chat.error.invalidKey': 'Das Sprachmodell hat den API-Schlüssel abgelehnt. Prüfe ihn unter Einstellungen > LLM.',
   'chat.error.ollamaMissing':

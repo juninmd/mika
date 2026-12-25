@@ -3679,6 +3679,7 @@ export const zhCN: TranslationDict = {
   'chat.crisis.region.ru': '俄罗斯：紧急电话 112（免费）。',
   'chat.crisis.elsewhere': '在其他地方？findahelpline.com 按国家列出了免费热线。',
   'chat.crisis.dismiss': '关闭',
+  'chat.error.modelTooSlow': '模型太久没有开始回答。请在 设置 > LLM 中换用更小的模型。',
   'chat.error.network': '无法连接到语言模型。请检查网络连接后重试。',
   'chat.error.invalidKey': '语言模型拒绝了 API 密钥。请在“设置 > LLM”中检查。',
   'chat.error.ollamaMissing': 'Ollama 未运行或无法访问。请启动 Ollama（或在“设置 > LLM”中选择其他提供商）后重试。',

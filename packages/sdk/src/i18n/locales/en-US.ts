@@ -3895,6 +3895,7 @@ export const enUS: TranslationDict = {
   'chat.crisis.region.ru': 'Russia: emergency 112 (free).',
   'chat.crisis.elsewhere': 'Somewhere else? findahelpline.com lists free lines by country.',
   'chat.crisis.dismiss': 'Dismiss',
+  'chat.error.modelTooSlow': 'The model took too long to start answering. Try a smaller model in Settings > LLM.',
   'chat.error.network': 'Could not reach the language model. Check your internet connection and try again.',
   'chat.error.invalidKey': 'The language model rejected the API key. Check it in Settings > LLM.',
   'chat.error.ollamaMissing':

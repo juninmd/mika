@@ -3951,6 +3951,8 @@ export const esES: TranslationDict = {
   'chat.crisis.region.ru': 'Rusia: emergencias 112 (gratuito).',
   'chat.crisis.elsewhere': '¿En otro lugar? findahelpline.com lista líneas gratuitas por país.',
   'chat.crisis.dismiss': 'Descartar',
+  'chat.error.modelTooSlow':
+    'El modelo tardó demasiado en empezar a responder. Prueba un modelo más pequeño en Ajustes > LLM.',
   'chat.error.network':
     'No pude conectar con el modelo de lenguaje. Revisa tu conexión a internet e inténtalo de nuevo.',
   'chat.error.invalidKey': 'El modelo de lenguaje rechazó la clave de API. Revísala en Ajustes > LLM.',

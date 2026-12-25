@@ -3944,6 +3944,8 @@ export const itIT: TranslationDict = {
   'chat.crisis.region.ru': 'Russia: emergenze 112 (gratuito).',
   'chat.crisis.elsewhere': 'In un altro posto? findahelpline.com elenca linee gratuite per paese.',
   'chat.crisis.dismiss': 'Chiudi',
+  'chat.error.modelTooSlow':
+    'Il modello ha impiegato troppo tempo per iniziare a rispondere. Prova un modello più piccolo in Impostazioni > LLM.',
   'chat.error.network':
     'Non riesco a raggiungere il modello linguistico. Controlla la connessione a internet e riprova.',
   'chat.error.invalidKey': 'Il modello linguistico ha rifiutato la chiave API. Controllala in Impostazioni > LLM.',

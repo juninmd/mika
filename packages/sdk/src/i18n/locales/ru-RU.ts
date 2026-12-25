@@ -3962,6 +3962,8 @@ export const ruRU: TranslationDict = {
   'chat.crisis.region.ru': 'Россия: экстренная помощь 112 (бесплатно).',
   'chat.crisis.elsewhere': 'В другом месте? На findahelpline.com есть бесплатные линии по странам.',
   'chat.crisis.dismiss': 'Закрыть',
+  'chat.error.modelTooSlow':
+    'Модель слишком долго не начинала отвечать. Попробуй модель поменьше в разделе Настройки > LLM.',
   'chat.error.network': 'Не удалось связаться с языковой моделью. Проверь подключение к интернету и попробуй снова.',
   'chat.error.invalidKey': 'Языковая модель отклонила API-ключ. Проверь его в Настройки > LLM.',
   'chat.error.ollamaMissing':

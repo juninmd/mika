@@ -3612,6 +3612,7 @@ export type TranslationDict = {
   'chat.crisis.region.ru': string
   'chat.crisis.elsewhere': string
   'chat.crisis.dismiss': string
+  'chat.error.modelTooSlow': string
   'chat.error.network': string
   'chat.error.invalidKey': string
   'chat.error.ollamaMissing': string

@@ -3822,6 +3822,8 @@ export const koKR: TranslationDict = {
   'chat.crisis.region.ru': '러시아: 긴급 전화 112(무료).',
   'chat.crisis.elsewhere': '다른 곳에 계신가요? findahelpline.com에서 국가별 무료 상담 전화를 찾을 수 있어요.',
   'chat.crisis.dismiss': '닫기',
+  'chat.error.modelTooSlow':
+    '모델이 응답을 시작하는 데 너무 오래 걸렸어요. 설정 > LLM에서 더 작은 모델을 사용해 보세요.',
   'chat.error.network': '언어 모델에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
   'chat.error.invalidKey': '언어 모델이 API 키를 거부했어요. 설정 > LLM에서 확인해 주세요.',
   'chat.error.ollamaMissing':
