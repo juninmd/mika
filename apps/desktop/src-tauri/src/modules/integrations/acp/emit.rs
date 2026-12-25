@@ -28,6 +28,20 @@ impl EventSink {
         }
     }
 
+    /// O mesmo destino, com `observe` vendo cada `session/update` antes de ele sair.
+    pub fn observing(self, observe: impl Fn(&Value) + Send + Sync + 'static) -> Self {
+        let publish = self.publish;
+        Self {
+            publish: Arc::new(move |key, payload| {
+                if key == EventKey::AcpSessionUpdate {
+                    observe(&payload);
+                }
+                publish(key, payload);
+            }),
+            has_subscribers: self.has_subscribers,
+        }
+    }
+
     #[cfg(test)]
     pub fn from_bus(bus: Arc<crate::events::EventBus>) -> Self {
         let listener_bus = Arc::clone(&bus);

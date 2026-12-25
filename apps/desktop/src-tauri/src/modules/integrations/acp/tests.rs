@@ -460,6 +460,8 @@ async fn a_delegated_task_runs_in_the_background_and_can_be_stopped() {
     let id = spawn_task(&state, plan.clone(), move |_, _| async move { announce.send(()).unwrap() }).unwrap();
     while tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal").key != EventKey::AcpPermissionRequest {}
 
+    let waiting = state.background().list()[0].progress.describe();
+    assert!(waiting.contains("waiting for the user's permission") && waiting.contains("Rodar comando"), "{waiting}");
     let listed = state.list_sessions(&dir.path).unwrap();
     assert_eq!(listed.iter().map(|meta| (meta.id.as_str(), meta.status.as_str())).collect::<Vec<_>>(), [(id.as_str(), "running")]);
     let refused = spawn_task(&state, plan, |_, _| async {}).unwrap_err();
@@ -499,12 +501,13 @@ async fn a_finished_background_task_hands_over_the_report_and_keeps_it() {
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
     let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
     let (announce, announced) = tokio::sync::oneshot::channel();
-    let plan = task_plan(&mock_agent(&dir, "plain"), &cwd, "explique");
+    let plan = task_plan(&mock_agent(&dir, "streaming"), &cwd, "explique");
     spawn_task(&state, plan, move |plan, outcome| async move { announce.send((plan.task, outcome.unwrap().report)).unwrap() }).unwrap();
 
     let (task, report) = tokio::time::timeout(Duration::from_secs(10), announced).await.expect("avisou").unwrap();
     assert_eq!(task, "explique");
     assert!(!report.is_empty());
+    assert_eq!(state.background().list()[0].progress.describe(), "plan: 1 of 2 steps done; latest step: Ler arquivo");
     assert_eq!(state.background().list()[0].result, Some(Ok(report)), "perguntar depois ainda acha o relatório");
 }
 

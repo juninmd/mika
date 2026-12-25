@@ -16,6 +16,7 @@ mod negotiate;
 mod permissions;
 mod probe;
 mod process;
+mod progress;
 mod protocol;
 mod selection;
 mod session;

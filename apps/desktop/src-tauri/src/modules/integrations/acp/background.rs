@@ -11,6 +11,7 @@ use super::cancel::CancelFlag;
 use super::emit::now_ms;
 use super::manager::AcpState;
 use super::metadata::AcpSessionMetadata;
+use super::progress::{track_updates, TaskProgress, TrackedPermission};
 use super::task::{run_task, TaskOutcome, TaskPlan};
 
 const MAX_FINISHED: usize = 3;
@@ -20,6 +21,7 @@ const RUNNING: &str = "running";
 pub struct BackgroundTask {
     pub meta: AcpSessionMetadata,
     pub task: String,
+    pub progress: TaskProgress,
     /// Relatório do agente ou, se falhou, o erro.
     pub result: Option<Result<String, String>>,
     cancel: CancelFlag,
@@ -92,8 +94,14 @@ impl BackgroundTasks {
             updated_at: now_ms(),
             ..Default::default()
         };
-        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), result: None, cancel: cancel.clone() });
+        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, cancel: cancel.clone() });
         Ok(Ticket { tasks: self.clone(), id, cancel })
+    }
+
+    pub(super) fn update_progress(&self, id: &str, change: impl FnOnce(&mut TaskProgress)) {
+        if let Some(task) = self.lock().iter_mut().find(|task| task.meta.id == id) {
+            change(&mut task.progress);
+        }
     }
 
     /// O modelo e o modo que o agente usou de fato, que podem não ser os pedidos.
@@ -163,7 +171,9 @@ where
 {
     let ticket = state.background().start(&plan)?;
     let id = ticket.id.clone();
-    let (events, permission) = (state.events(), state.permission_handler());
+    let tasks = state.background().clone();
+    let events = track_updates(state.events(), tasks.clone(), id.clone());
+    let permission = Arc::new(TrackedPermission { inner: state.permission_handler(), tasks });
     tokio::spawn(async move {
         let outcome = run_task(&plan, &ticket.id, &ticket.cancel, events, permission).await;
         ticket.finish(&outcome);
