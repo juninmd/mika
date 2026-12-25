@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 const HOME_DIRS: &[&str] = &[
     ".local/bin", ".claude/local", ".npm-global/bin", ".bun/bin", ".volta/bin", ".opencode/bin", ".cargo/bin",
-    "AppData/Roaming/npm", "scoop/shims",
+    ".grok/bin", "AppData/Roaming/npm", "AppData/Local/agy/bin", "scoop/shims",
 ];
 #[cfg(not(windows))]
 const SYSTEM_DIRS: &[&str] = &["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin"];

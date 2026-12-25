@@ -21,13 +21,20 @@ use crate::modules::browser::label_untrusted_content;
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
 pub const NAME: &str = "delegate_code";
+pub const LIST_NAME: &str = "list_code_agents";
 const MAX_TASK_CHARS: usize = 4000;
+const MAX_RECENT_REPOS: usize = 10;
 const TOOL_GRACE: Duration = Duration::from_secs(5);
 
 const DESCRIPTION: &str = "Hand a coding task to the user's coding agent (configured in Settings > Integrations) and get its final report. \
-Use for real code work in a folder on the user's PC: fix a bug, write tests, explain a repo. Needs the folder's absolute path. \
+Use for real code work in a folder on the user's PC: fix a bug, write tests, explain a repo, create a branch and open a PR. \
+If you don't know which agent id or repository folder to use, call list_code_agents first and confirm with the user when ambiguous. \
+When asked to open a PR, instruct the agent clearly to branch, run checks, commit, push, and open the PR. \
 Optional agent/model/mode/preset select the harness/model; the result reports what was actually used. \
 The user approves every call and every permission request the harness asks for.";
+
+const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, and recently used repositories. \
+Call this before delegate_code when the user doesn't specify the exact agent id or absolute repository path.";
 
 fn schema() -> Value {
     json!({
@@ -158,6 +165,78 @@ impl ToolHandler for DelegateHandler {
     }
 }
 
+fn agents_overview(settings: &Settings, mut sessions: Vec<acp::metadata::AcpSessionMetadata>) -> Value {
+    let default_agent = settings
+        .acp_default_agent
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .or_else(|| settings.acp_agents.first().map(|a| a.id.as_str()));
+    let agents: Vec<Value> = settings
+        .acp_agents
+        .iter()
+        .map(|agent| {
+            let presets: Vec<Value> = agent
+                .presets
+                .iter()
+                .map(|p| json!({ "id": p.id, "name": p.name, "model": p.model, "mode": p.mode }))
+                .collect();
+            json!({
+                "id": agent.id,
+                "name": agent.name,
+                "command": agent.command,
+                "args": agent.args,
+                "defaultModel": agent.default_model,
+                "defaultMode": agent.default_mode,
+                "defaultPreset": agent.default_preset,
+                "presets": presets,
+            })
+        })
+        .collect();
+    let projects: Vec<Value> = settings
+        .acp_projects
+        .iter()
+        .map(|p| json!({ "cwd": p.cwd, "agentId": p.agent_id, "model": p.model, "mode": p.mode, "preset": p.preset }))
+        .collect();
+    sessions.sort_by_key(|s| std::cmp::Reverse(s.updated_at));
+    let mut seen_cwds = std::collections::HashSet::new();
+    let mut recent_repos = Vec::new();
+    for session in sessions {
+        let cwd = session.cwd.trim();
+        if cwd.is_empty() || !seen_cwds.insert(cwd.to_ascii_lowercase()) {
+            continue;
+        }
+        recent_repos.push(json!({ "cwd": cwd, "agentId": session.agent_id, "agentName": session.agent_name }));
+        if recent_repos.len() >= MAX_RECENT_REPOS {
+            break;
+        }
+    }
+    json!({
+        "success": true,
+        "data": {
+            "defaultAgent": default_agent,
+            "agents": agents,
+            "projects": projects,
+            "recentRepos": recent_repos,
+        }
+    })
+}
+
+struct ListCodeAgentsHandler {
+    app: AppHandle,
+}
+
+#[async_trait]
+impl ToolHandler for ListCodeAgentsHandler {
+    async fn call(&self, _args: Value) -> Result<Value, String> {
+        let dir = crate::state::app_data_dir(&self.app).map_err(|e| e.to_string())?;
+        let store = crate::state::config_store(&self.app)?;
+        let settings = settings::load(&dir, &store);
+        let sessions = acp::metadata::load_sessions(&dir);
+        Ok(agents_overview(&settings, sessions))
+    }
+}
+
 pub fn register(app: AppHandle) {
     let definition = ToolDefinition {
         name: NAME.into(),
@@ -166,7 +245,15 @@ pub fn register(app: AppHandle) {
         plugin_id: super::INTEGRATIONS_PLUGIN_ID.into(),
         requires_window: false,
     };
-    crate::modules::tools::registry().register_destructive(definition, Arc::new(DelegateHandler { app }));
+    crate::modules::tools::registry().register_destructive(definition, Arc::new(DelegateHandler { app: app.clone() }));
+    let list_definition = ToolDefinition {
+        name: LIST_NAME.into(),
+        description: Some(LIST_DESCRIPTION.into()),
+        input_schema: json!({ "type": "object", "properties": {} }),
+        plugin_id: super::INTEGRATIONS_PLUGIN_ID.into(),
+        requires_window: false,
+    };
+    crate::modules::tools::registry().register(list_definition, Arc::new(ListCodeAgentsHandler { app }));
 }
 
 #[cfg(test)]
@@ -221,5 +308,30 @@ mod tests {
         assert_eq!(call.model.as_deref(), Some("opus"));
         assert_eq!(call.mode.as_deref(), Some("plan"));
         assert_eq!(call.timeout, Duration::from_secs(180));
+    }
+
+    #[test]
+    fn agents_overview_lists_agents_projects_and_deduped_recent_repos_without_secrets() {
+        let mut agent = agents().remove(0);
+        agent.env.insert("ANTHROPIC_API_KEY".into(), "sk-secret".into());
+        let settings = Settings {
+            acp_agents: vec![agent],
+            acp_projects: vec![AcpProjectOverride { cwd: "D:\\Solutions\\mika".into(), agent_id: Some("claude".into()), ..Default::default() }],
+            ..Default::default()
+        };
+        let sessions = vec![
+            acp::metadata::AcpSessionMetadata { cwd: "D:\\Solutions\\mika".into(), agent_id: "opencode".into(), agent_name: "OpenCode".into(), updated_at: 20, ..Default::default() },
+            acp::metadata::AcpSessionMetadata { cwd: "d:\\solutions\\mika".into(), agent_id: "claude".into(), agent_name: "Claude".into(), updated_at: 10, ..Default::default() },
+            acp::metadata::AcpSessionMetadata { cwd: "D:\\Solutions\\other".into(), agent_id: "agy".into(), agent_name: "Antigravity".into(), updated_at: 15, ..Default::default() },
+        ];
+        let out = agents_overview(&settings, sessions);
+        let serialized = out.to_string();
+        assert!(!serialized.contains("sk-secret"));
+        assert_eq!(out["data"]["defaultAgent"], "claude");
+        assert_eq!(out["data"]["projects"].as_array().unwrap().len(), 1);
+        let recent = out["data"]["recentRepos"].as_array().unwrap();
+        assert_eq!(recent.len(), 2);
+        assert_eq!(recent[0]["agentId"], "opencode");
+        assert_eq!(recent[1]["agentId"], "agy");
     }
 }
