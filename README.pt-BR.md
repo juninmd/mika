@@ -23,6 +23,8 @@ Ela escuta, olha a tela, conversa por voz ou texto, usa ferramentas — e diz o 
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 ![Local-first](https://img.shields.io/badge/100%25-local--first-A855F7)
 
+[Baixar](#-download) ·
+[Site](https://juninmd.github.io/mika/) ·
 [O que ela faz](#-o-que-ela-faz) ·
 [Telas](#-telas) ·
 [Arquitetura](#-arquitetura) ·
@@ -49,7 +51,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 
 |     | Capacidade                           | Destaque                                                                                      |
 | --- | ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| 🎙️  | **Voz nos dois sentidos**            | Whisper local em Rust (ONNX Runtime); Supertonic ou Kokoro para falar, sete provedores de TTS |
+| 🎙️  | **Voz nos dois sentidos**            | Whisper local em Rust (ONNX Runtime); Supertonic, Piper ou Phonon para falar, sete provedores de TTS |
 | ⚡  | **Fala antes de terminar de pensar** | Os deltas do stream do LLM viram frases assim que fecham; a primeira sai com 12 caracteres    |
 | ✋  | **Dá para interromper**              | VAD Silero escuta enquanto ela fala: fade de 5 ms, geração abortada, pre-roll de 300 ms       |
 | 👀  | **Olha a tela**                      | Captura e OCR com indicador que acende em **todo** ciclo, não só nos que geram comentário     |
@@ -64,7 +66,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 
 <br/>
 
-A fala do usuário é transcrita por Whisper rodando em Rust (`ort`, ONNX Runtime) dentro do próprio app, com fallback para Groq/OpenAI. A resposta é falada por Supertonic ou Kokoro localmente.
+A fala do usuário é transcrita por Whisper rodando em Rust (`ort`, ONNX Runtime) dentro do próprio app, com fallback para Groq/OpenAI. A resposta é falada localmente por Supertonic, Piper ou Phonon, ou por outro provedor de TTS configurado.
 
 **Dá para cortar ela no meio.** Um VAD dedicado (Silero, ONNX) escuta enquanto ela fala; ao detectar
 voz sustentada, o áudio para com fade de 5 ms, a geração do LLM é abortada, e o que você disse
@@ -300,6 +302,26 @@ suíte Playwright em Linux. Os textos das falas vêm do LLM dublê dos testes, n
 </table>
 
 </details>
+
+## ⬇️ Download
+
+Os instaladores são publicados no [GitHub Releases](https://github.com/juninmd/mika/releases/latest) e a
+[página da Mika](https://juninmd.github.io/mika/) resolve os arquivos da versão mais recente para você.
+Baixe só o arquivo do seu sistema — os demais arquivos da release (`.sig`, `latest.json`) são para o
+atualizador automático do app.
+
+| Plataforma | Pacote |
+| --- | --- |
+| **Windows x64** | [Instalador NSIS](https://github.com/juninmd/mika/releases/latest) (`Mika_<versão>_x64-setup.exe`) |
+| **Linux x86_64** | [AppImage](https://github.com/juninmd/mika/releases/latest) (`Mika_<versão>_amd64.AppImage`) |
+
+Dica: instale o [Ollama](https://ollama.com) antes para usar um modelo local sem custo — o modelo padrão
+tem cerca de 3,3 GB e uma GPU com ~6 GB de VRAM é o recomendado; com provedor remoto (Google, OpenRouter
+ou compatível com OpenAI), um PC comum dá conta. O assistente de primeiro uso guia o restante.
+
+> [!NOTE]
+> O workflow de release também está escrito para um dmg macOS arm64, mas ele não está disponível na
+> release atual do GitHub.
 
 ## 🧩 Arquitetura
 

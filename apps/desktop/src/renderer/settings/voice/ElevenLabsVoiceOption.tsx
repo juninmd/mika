@@ -67,6 +67,8 @@ export function ElevenLabsVoiceOption({
       aria-selected={selected}
       onClick={() => onSelect(v.voice_id)}
       onKeyDown={(e) => {
+        // Enter on the inner play button must play the sample, not pick the voice.
+        if (e.target !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onSelect(v.voice_id)
@@ -83,12 +85,14 @@ export function ElevenLabsVoiceOption({
         <button
           type="button"
           onClick={(e) => playPreview(v, e)}
+          disabled={!v.preview_url}
           aria-label={
             isPlaying
               ? t('settings.voiceTts.panel.elevenLabs.stopPreview')
               : `${t('settings.voiceTts.panel.elevenLabs.playVoicePrefix')} ${v.name}`
           }
-          className="shrink-0 rounded-md border border-warn-rim p-1 text-warn/70 hover:text-warn hover:bg-warn-soft transition focus-visible:ring-2 focus-visible:ring-warn focus-visible:outline-none"
+          title={v.preview_url ? undefined : t('settings.audioPreview.noSample')}
+          className="shrink-0 rounded-md disabled:cursor-not-allowed disabled:opacity-40 border border-warn-rim p-1 text-warn/70 hover:text-warn hover:bg-warn-soft transition focus-visible:ring-2 focus-visible:ring-warn focus-visible:outline-none"
         >
           {isPlaying ? (
             <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

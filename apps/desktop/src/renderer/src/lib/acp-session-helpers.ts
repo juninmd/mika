@@ -137,6 +137,11 @@ export function applyAcpTimelineUpdate(
     case 'agent_message_chunk':
     case 'agent_thought_chunk':
       return applyTextChunk(entries, payload, timestamp)
+    case 'user_prompt':
+      return [
+        ...markStreamingDone(entries),
+        { id: nextAcpId('user'), type: 'user', text: payload.text ?? '', timestamp },
+      ]
     case 'tool_call':
     case 'tool_call_update':
       return applyToolEntry(entries, payload, timestamp)

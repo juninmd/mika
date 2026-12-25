@@ -130,6 +130,10 @@ export interface LLMModelCatalogItem {
   inputCacheReadPrice?: string
   supportsTools?: boolean
   supportsVision?: boolean
+  /** Declared by the provider; absent when it does not say (local runtimes). */
+  supportsJson?: boolean
+  /** Reasoning can be switched off, or drops to `minimal`; absent when the provider does not say. */
+  answersWithoutThinking?: boolean
   supportsImageGeneration?: boolean
   isFree?: boolean
   knowledgeCutoff?: string

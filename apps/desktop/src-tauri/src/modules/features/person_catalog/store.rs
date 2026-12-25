@@ -49,6 +49,8 @@ pub struct CatalogStore {
     /// `ENOENT`) ou estava corrompido E o backup falhou. `save` recusa gravar por cima nesse
     /// estado, mesma política do TS ("refusing to overwrite it").
     load_failed: bool,
+    /// Where the original went when the file was corrupted at boot and the catalog restarted empty.
+    recovered_backup: Option<PathBuf>,
 }
 
 impl CatalogStore {
@@ -56,8 +58,8 @@ impl CatalogStore {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("não criou {}: {e}", parent.display()))?;
         }
-        let (index, load_failed) = load_index(path);
-        Ok(Self { index: Mutex::new(index), path: path.to_path_buf(), load_failed })
+        let (index, load_failed, recovered_backup) = load_index(path);
+        Ok(Self { index: Mutex::new(index), path: path.to_path_buf(), load_failed, recovered_backup })
     }
 
     fn save(&self, index: &PersonCatalogIndex) -> Result<(), String> {
@@ -82,6 +84,18 @@ impl CatalogStore {
 
     pub fn search(&self, query: &str, limit: usize) -> Vec<PersonRecord> {
         search_persons(&self.lock(), query, limit).into_iter().cloned().collect()
+    }
+
+    /// How many people are in the file, or why it could not be read: with `load_failed` every list is
+    /// empty and every save is refused, which on screen looks like an empty catalog.
+    pub fn health(&self) -> Result<usize, String> {
+        if self.load_failed {
+            return Err(format!("{} existe, mas não pôde ser lido", self.path.display()));
+        }
+        if let Some(backup) = &self.recovered_backup {
+            return Err(format!("o arquivo estava corrompido e recomeçou vazio; o original está em {}", backup.display()));
+        }
+        Ok(self.lock().persons.len())
     }
 
     pub fn list(&self, kind: Option<PersonType>, sort_by: Option<&str>, limit: usize) -> Vec<PersonRecord> {
@@ -285,15 +299,15 @@ impl CatalogStore {
 /// leitura, ou corrupção cujo backup também falhe, marca `load_failed` (recusa sobrescrever depois).
 /// JSON corrompido faz backup em `<path>.corrupt-<epoch_ms>.bak` e recomeça vazio, mesma política do
 /// TS — nunca perde o arquivo original, só para de confiar nele.
-fn load_index(path: &Path) -> (PersonCatalogIndex, bool) {
+fn load_index(path: &Path) -> (PersonCatalogIndex, bool, Option<PathBuf>) {
     let empty = PersonCatalogIndex { version: INDEX_VERSION, persons: vec![], alias_map: Default::default(), blocked: None, social_imported_at: None, ..Default::default() };
 
     let raw = match std::fs::read_to_string(path) {
         Ok(raw) => raw,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (empty, false),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (empty, false, None),
         Err(e) => {
             log::error!("person catalog unreadable, refusing to overwrite it: {e}");
-            return (empty, true);
+            return (empty, true, None);
         }
     };
 
@@ -301,7 +315,7 @@ fn load_index(path: &Path) -> (PersonCatalogIndex, bool) {
         Ok(parsed) => {
             let mut index = PersonCatalogIndex { version: INDEX_VERSION, ..parsed };
             super::mutate::rebuild_alias_map(&mut index);
-            (index, false)
+            (index, false, None)
         }
         Err(parse_error) => {
             let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
@@ -309,11 +323,11 @@ fn load_index(path: &Path) -> (PersonCatalogIndex, bool) {
             match std::fs::rename(path, &backup) {
                 Ok(()) => {
                     log::error!("person catalog corrupted ({parse_error}); original preserved at {}", backup.display());
-                    (empty, false)
+                    (empty, false, Some(backup))
                 }
                 Err(rename_error) => {
                     log::error!("person catalog corrupted and backup failed, refusing to write: {rename_error}");
-                    (empty, true)
+                    (empty, true, None)
                 }
             }
         }
