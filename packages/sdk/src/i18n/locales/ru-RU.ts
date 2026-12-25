@@ -1562,6 +1562,7 @@ export const ruRU: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Жду наблюдения',
   'settings.vision.monitor.count.singular': 'наблюдение',
   'settings.vision.monitor.count.plural': 'наблюдений',
+  'settings.vision.monitor.readBy': 'Прочитано моделью {{model}} за {{seconds}} с',
   'settings.vision.monitor.badge.game': 'игра',
   'settings.vision.monitor.signal.app.label': 'Активное приложение',
   'settings.vision.monitor.signal.app.unknown': 'неизвестно',
@@ -2268,6 +2269,9 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Саркастичное присутствие во время игры',
   'settings.gamerCompanion.panel.loopOnline': 'в сети',
   'settings.gamerCompanion.panel.loopPaused': 'на паузе',
+  'settings.gamerCompanion.truco.voiceHint': 'Или скажите вслух: {{moves}}.',
+  'settings.gamerCompanion.truco.voiceAccept': 'принимаю',
+  'settings.gamerCompanion.truco.voiceFold': 'пас',
   'settings.gamerCompanion.truco.strengthTitle': 'Сила карт',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Ты',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
@@ -3654,6 +3658,7 @@ export const ruRU: TranslationDict = {
   'settings.diagnostics.runAll': 'Запустить все',
   'settings.diagnostics.runningAll': 'Проверяю {{done}}/{{total}}…',
   'settings.diagnostics.summary': 'Успешно: {{passed}}/{{total}} · сбоев: {{failed}}',
+  'settings.diagnostics.offCount': 'выключено: {{off}}',
   'settings.gamerCompanion.customGames.title': 'Свои игры',
   'settings.gamerCompanion.customGames.description':
     'Научи Mika играм, которых не знает автоопределение: имя процесса становится названием, которое использует Mika. Проверяется раньше Steam и встроенного списка.',
@@ -3727,6 +3732,7 @@ export const ruRU: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Запустить настоящую проверку: {{label}}',
   'settings.tabHero.test.passed': 'Работает',
   'settings.tabHero.test.failed': 'Не прошло',
+  'settings.tabHero.test.off': 'Выключено',
   'settings.tabHero.test.latency': 'Задержка',
   'settings.tabHero.test.model': 'Модель',
   'settings.tabHero.test.dismiss': 'Скрыть результат',
@@ -3958,6 +3964,12 @@ export const ruRU: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama не запущена или недоступна. Запусти Ollama (или выбери другого провайдера в Настройки > LLM) и попробуй снова.',
   'chat.error.generic': 'Языковая модель не смогла ответить.',
+  'chat.error.noCredits':
+    'Баланс у провайдера модели закончился. Пополни его или выбери другую модель в Настройки > LLM.',
+  'chat.error.modelMissing':
+    'Провайдер не нашёл эту модель. Выбери другую в Настройки > LLM (для Ollama сначала скачай модель).',
+  'chat.error.rateLimited':
+    'Провайдер сейчас ограничивает запросы. Подожди немного или выбери другую модель в Настройки > LLM.',
   'chat.error.noZdrEndpoint':
     'У этой модели OpenRouter нет эндпоинта, соответствующего твоей политике конфиденциальности (нулевое хранение данных). Выбери другую модель в Настройки > LLM.',
   'legal.consent.age': 'Мне 18 лет или больше',
@@ -4407,6 +4419,14 @@ export const ruRU: TranslationDict = {
   'settings.acp.timeline.steps.few': '{{count}} шага',
   'settings.acp.timeline.steps.many': '{{count}} шагов',
   'settings.acp.timeline.working': 'В работе {{time}}',
+  'settings.acp.composer.attachImage': 'Прикрепить изображения',
+  'settings.acp.composer.attachedImages': 'Прикреплённые изображения',
+  'settings.acp.composer.imageAlt': 'Изображение {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Не прикреплено изображений: {{count}}. До 5 на запрос, в PNG, JPEG, WebP или GIF, до 5 МБ каждое.',
+  'settings.acp.composer.removeImage': 'Удалить изображение {{number}}',
+  'settings.acp.composer.commands': 'Команды агента',
+  'settings.acp.composer.commandsHint': '/ показывает команды',
   'settings.acp.composer.hint': 'Enter — отправить · Shift+Enter — новая строка',
   'settings.acp.composer.inactiveHint': 'Возобновите сеанс, чтобы отправить запрос.',
   'settings.acp.composer.label': 'Запрос',

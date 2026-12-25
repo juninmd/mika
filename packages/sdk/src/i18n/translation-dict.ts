@@ -1418,6 +1418,7 @@ export type TranslationDict = {
   'settings.vision.monitor.status.waiting': string
   'settings.vision.monitor.count.singular': string
   'settings.vision.monitor.count.plural': string
+  'settings.vision.monitor.readBy': string
   'settings.vision.monitor.badge.game': string
   'settings.vision.monitor.signal.app.label': string
   'settings.vision.monitor.signal.app.unknown': string
@@ -2069,6 +2070,9 @@ export type TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': string
   'settings.gamerCompanion.panel.loopOnline': string
   'settings.gamerCompanion.panel.loopPaused': string
+  'settings.gamerCompanion.truco.voiceHint': string
+  'settings.gamerCompanion.truco.voiceAccept': string
+  'settings.gamerCompanion.truco.voiceFold': string
   'settings.gamerCompanion.truco.strengthTitle': string
   'settings.gamerCompanion.truco.scoreYouLabel': string
   'settings.gamerCompanion.truco.scoreMikaLabel': string
@@ -3310,6 +3314,7 @@ export type TranslationDict = {
   'settings.diagnostics.runAll': string
   'settings.diagnostics.runningAll': string
   'settings.diagnostics.summary': string
+  'settings.diagnostics.offCount': string
   'settings.gamerCompanion.customGames.title': string
   'settings.gamerCompanion.customGames.description': string
   'settings.gamerCompanion.customGames.processLabel': string
@@ -3381,6 +3386,7 @@ export type TranslationDict = {
   'settings.tabHero.test.ariaLabel': string
   'settings.tabHero.test.passed': string
   'settings.tabHero.test.failed': string
+  'settings.tabHero.test.off': string
   'settings.tabHero.test.latency': string
   'settings.tabHero.test.model': string
   'settings.tabHero.test.dismiss': string
@@ -3607,6 +3613,9 @@ export type TranslationDict = {
   'chat.error.invalidKey': string
   'chat.error.ollamaMissing': string
   'chat.error.generic': string
+  'chat.error.noCredits': string
+  'chat.error.modelMissing': string
+  'chat.error.rateLimited': string
   'chat.error.noZdrEndpoint': string
   'legal.consent.age': string
   'legal.consent.ageDescription': string
@@ -3968,6 +3977,13 @@ export type TranslationDict = {
   'settings.acp.timeline.jumpToEnd': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
+  'settings.acp.composer.attachImage': string
+  'settings.acp.composer.attachedImages': string
+  'settings.acp.composer.imageAlt': string
+  'settings.acp.composer.imagesRefused': string
+  'settings.acp.composer.removeImage': string
+  'settings.acp.composer.commands': string
+  'settings.acp.composer.commandsHint': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string

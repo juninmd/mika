@@ -1556,6 +1556,7 @@ export const itIT: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'In attesa di osservazione',
   'settings.vision.monitor.count.singular': 'osservazione',
   'settings.vision.monitor.count.plural': 'osservazioni',
+  'settings.vision.monitor.readBy': 'Letto da {{model}} in {{seconds}} s',
   'settings.vision.monitor.badge.game': 'gioco',
   'settings.vision.monitor.signal.app.label': 'App attiva',
   'settings.vision.monitor.signal.app.unknown': 'sconosciuta',
@@ -2268,6 +2269,9 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Presenza sarcastica durante il gameplay',
   'settings.gamerCompanion.panel.loopOnline': 'online',
   'settings.gamerCompanion.panel.loopPaused': 'in pausa',
+  'settings.gamerCompanion.truco.voiceHint': 'Oppure dillo ad alta voce: {{moves}}.',
+  'settings.gamerCompanion.truco.voiceAccept': 'accetto',
+  'settings.gamerCompanion.truco.voiceFold': 'mi ritiro',
   'settings.gamerCompanion.truco.strengthTitle': 'Forza delle carte',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Tu',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
@@ -3635,6 +3639,7 @@ export const itIT: TranslationDict = {
   'settings.diagnostics.runAll': 'Esegui tutti',
   'settings.diagnostics.runningAll': 'Test {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} errori',
+  'settings.diagnostics.offCount': '{{off}} disattivati',
   'settings.gamerCompanion.customGames.title': 'Giochi personalizzati',
   'settings.gamerCompanion.customGames.description':
     'Insegna giochi che il rilevamento non conosce: il nome del processo diventa il titolo usato da Mika. Ha la precedenza su Steam e sulla lista integrata.',
@@ -3708,6 +3713,7 @@ export const itIT: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Prova {{label}} davvero',
   'settings.tabHero.test.passed': 'Funziona',
   'settings.tabHero.test.failed': 'Non superato',
+  'settings.tabHero.test.off': 'Disattivato',
   'settings.tabHero.test.latency': 'Latenza',
   'settings.tabHero.test.model': 'Modello',
   'settings.tabHero.test.dismiss': 'Chiudi risultato',
@@ -3941,6 +3947,12 @@ export const itIT: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama non è in esecuzione o non è raggiungibile. Avvia Ollama (o scegli un altro provider in Impostazioni > LLM) e riprova.',
   'chat.error.generic': 'Il modello linguistico non è riuscito a rispondere.',
+  'chat.error.noCredits':
+    'Il tuo credito presso il fornitore del modello è finito. Aggiungi credito o scegli un altro modello in Impostazioni > LLM.',
+  'chat.error.modelMissing':
+    'Il fornitore non ha trovato questo modello. Scegline un altro in Impostazioni > LLM (con Ollama, scarica prima il modello).',
+  'chat.error.rateLimited':
+    'Il fornitore sta limitando le richieste per ora. Aspetta un momento o scegli un altro modello in Impostazioni > LLM.',
   'chat.error.noZdrEndpoint':
     'Questo modello di OpenRouter non ha alcun endpoint conforme alla tua politica sulla privacy (zero conservazione dei dati). Scegli un altro modello in Impostazioni > LLM.',
   'legal.consent.age': 'Ho 18 anni o più',
@@ -4385,6 +4397,14 @@ export const itIT: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} passaggi',
   'settings.acp.timeline.steps.one': '{{count}} passaggio',
   'settings.acp.timeline.working': 'Al lavoro da {{time}}',
+  'settings.acp.composer.attachImage': 'Allega immagini',
+  'settings.acp.composer.attachedImages': 'Immagini allegate',
+  'settings.acp.composer.imageAlt': 'Immagine {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Immagini non allegate: {{count}}. Inviane fino a 5 per richiesta, in PNG, JPEG, WebP o GIF, fino a 5 MB ciascuna.',
+  'settings.acp.composer.removeImage': 'Rimuovi immagine {{number}}',
+  'settings.acp.composer.commands': 'Comandi dell’agente',
+  'settings.acp.composer.commandsHint': '/ mostra i comandi',
   'settings.acp.composer.hint': 'Invio invia · Maiusc+Invio nuova riga',
   'settings.acp.composer.inactiveHint': 'Riprendi la sessione per inviare richieste.',
   'settings.acp.composer.label': 'Richiesta',

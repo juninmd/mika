@@ -282,6 +282,52 @@ describe('Coding Agents (ACP) screen', () => {
     await waitFor(() => expect(runtime.cancelAcpSession).toHaveBeenCalledWith('s1'))
   })
 
+  it('sends pasted images with the request and says which ones it left out', async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 960, height: 480, close: vi.fn() }))
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/jpeg;base64,cHJldmlldw==')
+    const blind = { ...session, id: 's2' }
+    const seeing = { ...session, capabilities: { promptCapabilities: { image: true } } }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [seeing, blind] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s2')).getAllByRole('button')[0] as HTMLElement)
+    expect(screen.queryByRole('button', { name: 'Attach images' })).toBeNull()
+
+    fireEvent.click(within(screen.getByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const files = [
+      new File(['png'], 'a.png', { type: 'image/png' }),
+      new File(['x'], 'a.svg', { type: 'image/svg+xml' }),
+    ]
+    fireEvent.paste(screen.getByLabelText('Prompt'), { clipboardData: { files } })
+    expect(await screen.findByRole('img', { name: 'Image 1' })).toBeTruthy()
+    expect(screen.getByText(/Images not attached: 1/)).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'What is wrong here?' } })
+    fireEvent.keyDown(screen.getByLabelText('Prompt'), { key: 'Enter' })
+    const images = [{ mimeType: 'image/png', data: btoa('png'), preview: 'data:image/jpeg;base64,cHJldmlldw==' }]
+    await waitFor(() =>
+      expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: 'What is wrong here?', images }),
+    )
+    expect(screen.queryByRole('img')).toBeNull()
+
+    // Written while the agent works: the image waits in the queue, survives an edit and leaves with its text.
+    fireEvent.paste(screen.getByLabelText('Prompt'), { clipboardData: { files: files.slice(0, 1) } })
+    await screen.findByRole('img', { name: 'Image 1' })
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'And here?' } })
+    fireEvent.keyDown(screen.getByLabelText('Prompt'), { key: 'Enter' })
+    expect(screen.getByRole('img', { name: 'Attached images: 1' })).toBeTruthy()
+    expect(screen.queryByRole('img', { name: 'Image 1' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit queued request' }))
+    expect(screen.getByRole('img', { name: 'Image 1' })).toBeTruthy()
+    fireEvent.keyDown(screen.getByLabelText('Prompt'), { key: 'Enter' })
+    act(() =>
+      useAcpStore.getState().applySessionUpdate({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }),
+    )
+    expect(runtime.promptAcpSession.mock.calls[1]).toEqual([{ sessionId: 's1', text: 'And here?', images }])
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
   it('gives the request back when the session cannot be created', async () => {
     runtime.createAcpSession.mockRejectedValue(new Error('agent not found'))
     render(<AcpPanel />)
@@ -305,6 +351,45 @@ describe('Coding Agents (ACP) screen', () => {
     fireEvent.keyDown(prompt, { key: 'Enter', ...init })
     await act(async () => {})
     expect(runtime.createAcpSession).not.toHaveBeenCalled()
+  })
+
+  it('completes a command the agent announced, then sends it with its arguments', async () => {
+    const announce = (...availableCommands: object[]) => ({
+      kind: 'available_commands_update',
+      update: { sessionUpdate: 'available_commands_update', availableCommands },
+      sessionId: 's1',
+      timestamp: 1,
+    })
+    const compact = { name: 'compact', description: 'Summarize the conversation' }
+    const review = { name: 'review', description: 'Review a pull request', input: { hint: '[pr]' } }
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    // Announced once per session, so a reopened window only has it in the history.
+    runtime.getAcpSessionHistory.mockResolvedValue({ events: [announce(compact)], lastSeq: 1 })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const box = screen.getByLabelText('Prompt')
+    fireEvent.change(box, { target: { value: '/' } })
+    expect(await screen.findAllByRole('option')).toHaveLength(1)
+
+    act(() => useAcpStore.getState().applySessionUpdate(announce(compact, review)))
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect((box as HTMLTextAreaElement).value).toBe('/review ')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+
+    fireEvent.change(box, { target: { value: '/review 12' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/review 12' }))
+
+    act(() =>
+      useAcpStore.getState().applySessionUpdate({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: 2 }),
+    )
+    // Nothing left to complete: Enter goes straight to the agent.
+    fireEvent.change(box, { target: { value: '/compact' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: '/compact' }))
   })
 
   it('offers no prompt, resume or close for a task delegated by Mika', async () => {

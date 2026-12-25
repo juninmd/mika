@@ -1563,6 +1563,7 @@ export const esES: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Esperando observación',
   'settings.vision.monitor.count.singular': 'observación',
   'settings.vision.monitor.count.plural': 'observaciones',
+  'settings.vision.monitor.readBy': 'Leída por {{model}} en {{seconds}} s',
   'settings.vision.monitor.badge.game': 'juego',
   'settings.vision.monitor.signal.app.label': 'App activa',
   'settings.vision.monitor.signal.app.unknown': 'desconocida',
@@ -2276,6 +2277,9 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Presencia sarcástica durante el juego',
   'settings.gamerCompanion.panel.loopOnline': 'en línea',
   'settings.gamerCompanion.panel.loopPaused': 'pausada',
+  'settings.gamerCompanion.truco.voiceHint': 'O dilo en voz alta: {{moves}}.',
+  'settings.gamerCompanion.truco.voiceAccept': 'quiero',
+  'settings.gamerCompanion.truco.voiceFold': 'no quiero',
   'settings.gamerCompanion.truco.strengthTitle': 'Fuerza de las cartas',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Tú',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
@@ -3644,6 +3648,7 @@ export const esES: TranslationDict = {
   'settings.diagnostics.runAll': 'Ejecutar todos',
   'settings.diagnostics.runningAll': 'Probando {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} fallos',
+  'settings.diagnostics.offCount': '{{off}} desactivados',
   'settings.gamerCompanion.customGames.title': 'Juegos personalizados',
   'settings.gamerCompanion.customGames.description':
     'Enseña juegos que la detección no conoce: el nombre del proceso se convierte en el título que usa Mika. Tiene prioridad sobre Steam y la lista integrada.',
@@ -3717,6 +3722,7 @@ export const esES: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Probar {{label}} de verdad',
   'settings.tabHero.test.passed': 'Funciona',
   'settings.tabHero.test.failed': 'No pasó',
+  'settings.tabHero.test.off': 'Desactivado',
   'settings.tabHero.test.latency': 'Latencia',
   'settings.tabHero.test.model': 'Modelo',
   'settings.tabHero.test.dismiss': 'Cerrar resultado',
@@ -3948,6 +3954,12 @@ export const esES: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama no está en ejecución o no es accesible. Inicia Ollama (o elige otro proveedor en Ajustes > LLM) e inténtalo de nuevo.',
   'chat.error.generic': 'El modelo de lenguaje no pudo responder.',
+  'chat.error.noCredits':
+    'Se acabó tu saldo en el proveedor del modelo. Añade créditos o elige otro modelo en Ajustes > LLM.',
+  'chat.error.modelMissing':
+    'El proveedor no encontró este modelo. Elige otro en Ajustes > LLM (con Ollama, descarga antes el modelo).',
+  'chat.error.rateLimited':
+    'El proveedor está limitando las solicitudes por ahora. Espera un momento o elige otro modelo en Ajustes > LLM.',
   'chat.error.noZdrEndpoint':
     'Este modelo de OpenRouter no tiene ningún endpoint que cumpla tu política de privacidad (retención cero de datos). Elige otro modelo en Ajustes > LLM.',
   'legal.consent.age': 'Tengo 18 años o más',
@@ -4393,6 +4405,14 @@ export const esES: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} pasos',
   'settings.acp.timeline.steps.one': '{{count}} paso',
   'settings.acp.timeline.working': 'Trabajando desde hace {{time}}',
+  'settings.acp.composer.attachImage': 'Adjuntar imágenes',
+  'settings.acp.composer.attachedImages': 'Imágenes adjuntas',
+  'settings.acp.composer.imageAlt': 'Imagen {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Imágenes no adjuntadas: {{count}}. Envía hasta 5 por solicitud, en PNG, JPEG, WebP o GIF, de hasta 5 MB cada una.',
+  'settings.acp.composer.removeImage': 'Quitar imagen {{number}}',
+  'settings.acp.composer.commands': 'Comandos del agente',
+  'settings.acp.composer.commandsHint': '/ muestra los comandos',
   'settings.acp.composer.hint': 'Intro envía · Shift+Intro nueva línea',
   'settings.acp.composer.inactiveHint': 'Reanuda la sesión para enviar indicaciones.',
   'settings.acp.composer.label': 'Indicación',

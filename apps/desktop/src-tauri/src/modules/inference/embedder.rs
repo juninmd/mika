@@ -105,7 +105,7 @@ pub(super) fn status(now_ms: u64) -> super::ModelStatus {
 fn load(data_dir: &Path) -> Result<Engine, String> {
     if !is_downloaded(data_dir) {
         return Err(format!(
-            "modelo de embedding local não baixado ({:?})",
+            "modelo de embedding local não baixado ({:?}) — baixe em Configurações > Embeddings",
             cache_dir(data_dir)
         ));
     }
