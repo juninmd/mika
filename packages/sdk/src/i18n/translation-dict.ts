@@ -244,11 +244,14 @@ export type TranslationDict = {
   'shell.bubble.timing.good': string
   'shell.bubble.timing.saved': string
   'shell.dock.history': string
+  'shell.dock.hideBubbles': string
+  'shell.dock.showBubbles': string
   'shell.dock.stopSpeech': string
   'shell.dock.stopThinking': string
   'shell.dock.short.stop': string
   'shell.dock.short.mic': string
   'shell.dock.short.chat': string
+  'shell.dock.short.bubbles': string
   'shell.dock.short.history': string
   'shell.dock.short.wheel': string
   'shell.dock.short.settings': string
@@ -307,6 +310,7 @@ export type TranslationDict = {
   'shell.menu.pin': string
   'shell.menu.miniMode': string
   'shell.menu.edgeDock': string
+  'shell.menu.bubbles': string
   'shell.menu.pinOn': string
   'shell.menu.pinOff': string
   'shell.menu.settings': string
@@ -2542,6 +2546,8 @@ export type TranslationDict = {
   'shell.edgeDock.card.level.hint': string
   'shell.edgeDock.card.level.tip': string
   'shell.edgeDock.card.level.solution': string
+  'settings.window.bubbles.label': string
+  'settings.window.bubbles.hint': string
   'settings.window.dockAutoHide.label': string
   'settings.window.dockAutoHide.hint': string
   'settings.window.dockDiscreet.label': string

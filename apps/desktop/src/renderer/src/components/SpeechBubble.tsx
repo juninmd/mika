@@ -19,6 +19,10 @@ import { SPEECH_STATUS_DOT as STATUS_DOT, SPEECH_STATUS_LABELS as STATUS_LABELS 
 
 type SpeechBubbleProps = {
   status: AppStatus
+  /** Decided by `bubbleVisibility` (hud/bubble-visibility.ts). */
+  visible: boolean
+  /** `app.chatBubbles`. Off, the bubble leaves the DOM instead of waiting there transparent. */
+  enabled: boolean
   activeTool?: ActiveToolState
   onRetry?: () => void
   anchor: BubbleAnchor
@@ -175,6 +179,8 @@ function useMountedWhile(show: boolean): boolean {
 
 export const SpeechBubble = memo(function SpeechBubble({
   status,
+  visible,
+  enabled,
   activeTool,
   onRetry,
   anchor,
@@ -186,10 +192,7 @@ export const SpeechBubble = memo(function SpeechBubble({
   const bubbleVisible = useChatStore((s) => s.bubbleVisible)
   const [hovered, setHovered] = useState(false)
 
-  // Um erro tem de aparecer mesmo com o balão recolhido: `handleSendError` fecha o balão e deixa
-  // `status` em `error` por alguns segundos, e o botão de retry precisa ser clicável.
-  const isVisible = bubbleVisible || status === 'error'
-  const mounted = useMountedWhile(bubbleVisible || status !== 'idle')
+  const mounted = useMountedWhile(visible || (enabled && status !== 'idle'))
   useBubbleAutoHide(status, bubbleText, bubbleVisible, hovered)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: bubbleText is a trigger-only dep — it re-runs the scroll-to-bottom whenever new text streams in, even though the body reads textRef, not bubbleText.
@@ -216,10 +219,10 @@ export const SpeechBubble = memo(function SpeechBubble({
     <div aria-live="polite" aria-atomic="true" className="pointer-events-none absolute" style={wrapper}>
       <motion.div
         initial={false}
-        animate={isVisible ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 6, scale: 0.98 }}
+        animate={visible ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 6, scale: 0.98 }}
         transition={SPRING.soft}
         style={{ transformOrigin: { right: 'left top', left: 'right top', below: 'center top' }[anchor.side] }}
-        className={`relative ${isVisible ? 'pointer-events-auto' : 'pointer-events-none'}`}
+        className={`relative ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
       >

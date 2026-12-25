@@ -26,6 +26,8 @@ type T = {
   ttsIsPlaying: boolean
   showInput: boolean
   showHistory: boolean
+  bubblesOn: boolean
+  onToggleBubbles: () => void
   /** Pointer or keyboard is on the dock: the legend (label + shortcut) is showing. */
   showLegend: boolean
   sttEnabled?: boolean
@@ -41,6 +43,8 @@ type ItemState = {
   active?: boolean
   pulse?: boolean
   hold?: boolean
+  /** The button switches something that is currently off: draws the crossed-out icon. */
+  off?: boolean
   badge?: 'warn' | 'danger'
   disabled?: boolean
 }
@@ -77,6 +81,11 @@ function useDockItems(p: T): Partial<Record<DockKey, ItemState>> {
       hold: pttMode,
     },
     chat: { title: `${t('shell.dock.chat')}`, kbd: keyOf('toggleInput'), onClick: p.onOpenInput, active: p.showInput },
+    bubbles: {
+      title: t(p.bubblesOn ? 'shell.dock.hideBubbles' : 'shell.dock.showBubbles'),
+      onClick: p.onToggleBubbles,
+      off: !p.bubblesOn,
+    },
     history: {
       title: `${t('shell.dock.history')} (${keyOf('history')})`,
       kbd: keyOf('history'),
@@ -199,7 +208,7 @@ export const CommandDock = memo(function CommandDock(p: T) {
                 onHoldStart={item.hold ? () => p.onSetMic?.(true) : undefined}
                 onHoldEnd={item.hold ? () => p.onSetMic?.(false) : undefined}
               >
-                {DOCK_ICONS[key]()}
+                {DOCK_ICONS[key](item.off)}
                 {item.badge && (
                   <span
                     className={`pointer-events-none absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ${item.badge === 'danger' ? 'bg-danger' : 'bg-warn'}`}
