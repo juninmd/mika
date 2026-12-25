@@ -48,11 +48,11 @@ export class VrmGamingChair {
     this.scene.add(this.model.root)
   }
 
-  /** `seated` is 0 standing … 1 on the seat. */
-  update(dt: number, action: VrmActionClock, seated: number): void {
+  /** `seated` is 0 standing … 1 on the seat; `wanted` calls the chair in without the sitting action. */
+  update(dt: number, action: VrmActionClock, seated: number, wanted = false): void {
     const model = this.model
     if (!model) return
-    const here = (action.isPlaying('sitting') && action.progress < LEAVES_AT) || seated > STILL_SEATED
+    const here = wanted || (action.isPlaying('sitting') && action.progress < LEAVES_AT) || seated > STILL_SEATED
     this.ride = Math.min(1, Math.max(0, this.ride + (here ? dt / ROLL_IN_SEC : -dt / ROLL_OUT_SEC)))
     model.root.visible = this.ride > 0
     if (model.root.visible) this.pose(model, seated)
