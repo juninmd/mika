@@ -42,6 +42,7 @@ fn block_text(block: &ContentBlock) -> String {
             ResourceContents::BlobResourceContents { uri, mime_type, .. } => {
                 format!("[binary resource not shown to you: {uri} ({})]", mime_type.as_deref().unwrap_or("unknown type"))
             }
+            _ => "[unsupported resource]".to_string(),
         },
         ContentBlock::ResourceLink(link) => format!("[resource link: {} — {}]", link.title.as_deref().unwrap_or(&link.name), link.uri),
         other => format!("[unsupported block: {}]", serde_json::to_value(other).ok().and_then(|v| v["type"].as_str().map(str::to_string)).unwrap_or_default()),
