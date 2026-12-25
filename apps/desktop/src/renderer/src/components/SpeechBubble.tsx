@@ -5,6 +5,7 @@ import { Check, Copy, History, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useI18n } from '../hooks/useI18n'
+import { useTextOverflow } from '../hooks/useTextOverflow'
 import { useTimeoutRef } from '../hooks/useTransientFlag'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
@@ -104,6 +105,52 @@ function HistoryPeek({ current }: { current: string }) {
   )
 }
 
+/** The bubble only has the room her pose leaves; the history panel has the whole height. */
+function ReadAllButton() {
+  const { t } = useI18n()
+  return (
+    <button
+      type="button"
+      onClick={() => useUIStore.getState().toggleOverlay('history')}
+      className="mt-2 flex items-center gap-1 rounded-md px-1 py-0.5 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+    >
+      <History aria-hidden="true" className="size-3" />
+      {t('shell.bubble.readAll')}
+    </button>
+  )
+}
+
+/** The view stays where the reader is: a long reply opens on its first line and streams in below. */
+function BubbleText({ text, busy, maxHeight }: { text: string; busy: boolean; maxHeight: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const shown = useRef(text)
+  // A different reply, not the same one growing, starts from its first line again.
+  useEffect(() => {
+    if (ref.current && !text.startsWith(shown.current)) ref.current.scrollTop = 0
+    shown.current = text
+  }, [text])
+  const { clipped, below, onScroll } = useTextOverflow(ref, text)
+  return (
+    <>
+      {/* `<div>`, not `<p>`: a fenced code block renders a `<div>` (CodeBlock), which would close the `<p>` early. */}
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        // A clipped reply has to be scrollable from the keyboard.
+        tabIndex={clipped ? 0 : undefined}
+        className="hud-halo m-0 overflow-y-auto break-words text-sm leading-relaxed text-text-main [overflow-wrap:anywhere] [scrollbar-width:thin] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        style={{
+          maxHeight,
+          maskImage: below ? 'linear-gradient(to bottom, black calc(100% - 28px), transparent)' : undefined,
+        }}
+      >
+        <RevealText text={text} streaming={busy} />
+      </div>
+      {clipped && !busy && <ReadAllButton />}
+    </>
+  )
+}
+
 function BubbleTail({ anchor }: { anchor: BubbleAnchor }) {
   // Drawn under the body, so only the outward half of the rotated square shows: a tail that points
   // at her mouth (side bubble) or her chin (bubble below).
@@ -187,18 +234,12 @@ export const SpeechBubble = memo(function SpeechBubble({
   expression,
 }: SpeechBubbleProps) {
   const { t } = useI18n()
-  const textRef = useRef<HTMLDivElement>(null)
   const bubbleText = useChatStore((s) => s.bubbleText)
   const bubbleVisible = useChatStore((s) => s.bubbleVisible)
   const [hovered, setHovered] = useState(false)
 
   const mounted = useMountedWhile(visible || (enabled && status !== 'idle'))
   useBubbleAutoHide(status, bubbleText, bubbleVisible, hovered)
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: bubbleText is a trigger-only dep — it re-runs the scroll-to-bottom whenever new text streams in, even though the body reads textRef, not bubbleText.
-  useEffect(() => {
-    if (textRef.current) textRef.current.scrollTop = textRef.current.scrollHeight
-  }, [bubbleText])
 
   const handleDismiss = useCallback(() => useChatStore.getState().setBubbleVisible(false), [])
 
@@ -241,17 +282,7 @@ export const SpeechBubble = memo(function SpeechBubble({
           {hovered && !busy && <HistoryPeek current={bubbleText} />}
           <BubbleHeader status={status} text={bubbleText} onDismiss={handleDismiss} />
 
-          {bubbleText && (
-            // `<div>`, not `<p>`: a fenced code block renders a `<div>` (CodeBlock), and a block element
-            // inside a `<p>` gets closed early by the parser, truncating what auto-scroll sees.
-            <div
-              ref={textRef}
-              className="hud-halo m-0 overflow-y-auto break-words text-sm leading-relaxed text-text-main [overflow-wrap:anywhere] [scrollbar-width:thin]"
-              style={{ maxHeight: Math.max(64, anchor.maxHeight - 56) }}
-            >
-              <RevealText text={bubbleText} streaming={busy} />
-            </div>
-          )}
+          {bubbleText && <BubbleText text={bubbleText} busy={busy} maxHeight={Math.max(64, anchor.maxHeight - 56)} />}
           <BubbleTimingFeedback key={bubbleText} busy={busy} />
           {showDots && <ThinkingDots activeTool={activeTool} />}
 

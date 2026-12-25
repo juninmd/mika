@@ -218,6 +218,7 @@ export const koKR: TranslationDict = {
   'shell.bubble.you': '나',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': '기록 열기',
+  'shell.bubble.readAll': '기록에서 전체 읽기',
   'shell.bubble.timing.ask': '좋은 타이밍이었나요?',
   'shell.bubble.timing.later': '지금은 말고',
   'shell.bubble.timing.good': '좋은 타이밍',

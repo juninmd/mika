@@ -223,6 +223,7 @@ export const deDE: TranslationDict = {
   'shell.bubble.you': 'Du',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Verlauf öffnen',
+  'shell.bubble.readAll': 'Alles im Verlauf lesen',
   'shell.bubble.timing.ask': 'War das ein guter Moment?',
   'shell.bubble.timing.later': 'Jetzt nicht',
   'shell.bubble.timing.good': 'Guter Moment',

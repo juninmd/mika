@@ -242,6 +242,7 @@ export type TranslationDict = {
   'shell.bubble.you': string
   'shell.bubble.mika': string
   'shell.bubble.openHistory': string
+  'shell.bubble.readAll': string
   'shell.bubble.timing.ask': string
   'shell.bubble.timing.later': string
   'shell.bubble.timing.good': string

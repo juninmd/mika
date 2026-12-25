@@ -221,6 +221,7 @@ export const enUS: TranslationDict = {
   'shell.bubble.you': 'You',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Open history',
+  'shell.bubble.readAll': 'Read it all in the history',
   'shell.bubble.timing.ask': 'Was this good timing?',
   'shell.bubble.timing.later': 'Not now',
   'shell.bubble.timing.good': 'Good timing',

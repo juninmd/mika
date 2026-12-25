@@ -222,6 +222,7 @@ export const itIT: TranslationDict = {
   'shell.bubble.you': 'Tu',
   'shell.bubble.mika': 'Mika',
   'shell.bubble.openHistory': 'Apri cronologia',
+  'shell.bubble.readAll': 'Leggi tutto nella cronologia',
   'shell.bubble.timing.ask': 'Era un buon momento?',
   'shell.bubble.timing.later': 'Non ora',
   'shell.bubble.timing.good': 'Buon momento',

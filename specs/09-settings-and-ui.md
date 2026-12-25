@@ -223,6 +223,9 @@ janela; a geometria devolvida ao sair continua a de antes do mini.
 
 ## Balões da conversa
 
+**MUST**: resposta maior que o balão abre na primeira linha e a rolagem fica onde o leitor deixou, também
+enquanto o texto chega. O fim do texto visível esmaece e um botão leva ao texto inteiro no histórico.
+
 **MUST**: `app.chatBubbles` (padrão ligado) mostra ou esconde os balões ao lado da Mika: a resposta, os
 passos do turno, o que ela ouviu e os pensamentos proativos, na janela inteira e no dock de borda. O
 botão do dock, `Ctrl+Shift+B`, a paleta, o menu de contexto e `WindowModeCard` gravam a mesma chave.
