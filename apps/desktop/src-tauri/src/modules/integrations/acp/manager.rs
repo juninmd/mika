@@ -21,7 +21,7 @@ use super::metadata::{load_sessions, merge_sessions, save_sessions, AcpSessionMe
 use super::negotiate::{apply_selection, set_config_option_value};
 use super::permissions::{InteractivePermissionHandler, PermissionContext};
 use super::process::{effective_timeout, validate_cwd, validate_cwd_path};
-use super::protocol::translate_session_update;
+use super::protocol::{translate_session_update, SessionCapabilities};
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
 use super::session::{open_resumed_session, open_session, send_cancel, send_prompt, AcpSession};
 use crate::modules::integrations::settings::Settings;
@@ -194,7 +194,7 @@ fn permission_context(meta: &AcpSessionMetadata, cancel: CancelFlag) -> Permissi
     }
 }
 
-pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &super::protocol::SessionCapabilities, initialize_caps: Value, resumable: bool) {
+pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &SessionCapabilities, initialize_caps: Value, resumable: bool) {
     meta.capabilities = initialize_caps;
     meta.models = caps.models.clone();
     meta.modes = caps.modes.clone();
@@ -202,6 +202,19 @@ pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &super
     meta.model = caps.current_model().or_else(|| meta.model.clone());
     meta.mode = caps.current_mode().or_else(|| meta.mode.clone());
     meta.resumable = resumable;
+}
+
+/// Um agente que retoma a sessão sem repetir as opções não deixa os seletores vazios.
+pub(super) fn keep_known_options(caps: &mut SessionCapabilities, stored: &AcpSessionMetadata) {
+    if caps.models.available_models.is_empty() && caps.models.current_model_id.is_none() {
+        caps.models = stored.models.clone();
+    }
+    if caps.modes.available_modes.is_empty() && caps.modes.current_mode_id.is_none() {
+        caps.modes = stored.modes.clone();
+    }
+    if caps.config_options.is_empty() {
+        caps.config_options = stored.config_options.clone();
+    }
 }
 
 pub struct AcpState {
@@ -257,6 +270,21 @@ impl AcpState {
         self.persist(dir, vec![meta.clone()]).await?;
         status_event(&self.events, &meta, DISCONNECTED, serde_json::json!({}));
         Ok(())
+    }
+
+    /// A tarefa encerrada que dá para continuar com um novo pedido.
+    pub fn finished_task(&self, dir: &Path, id: &str) -> Result<AcpSessionMetadata, String> {
+        if self.background.pick_running(Some(id)).is_ok() {
+            return Err("that task is still running; wait for it to finish or stop it first".into());
+        }
+        if self.get_entry(id).is_ok() {
+            return Err("that conversation is open in the coding agents screen; continue it there or close it first".into());
+        }
+        let stored = load_sessions(dir).into_iter().find(|meta| meta.id == id).ok_or("no finished task has this id; call list_code_agents")?;
+        if !stored.resumable {
+            return Err(format!("{} cannot pick up a finished conversation; delegate a new task with all the context", stored.agent_name));
+        }
+        Ok(stored)
     }
 
     pub fn session_history(&self, session_id: &str) -> SessionHistory {
@@ -382,6 +410,9 @@ impl AcpState {
                 .set_session_config(dir, settings, SetSessionConfigRequest { session_id: req.session_id, model: req.model, mode: req.mode, config_option: None })
                 .await;
         }
+        if self.background.pick_running(Some(&req.session_id)).is_ok() {
+            return Err("o agente ainda está trabalhando nesta tarefa".into());
+        }
         let persisted = load_sessions(dir);
         let stored = persisted
             .into_iter()
@@ -417,15 +448,7 @@ impl AcpState {
         self.events.history.end_replay(&stored.id, opened.is_ok());
         let AcpSession { client, acp_session_id, initialize, capabilities: loaded_caps, cwd: cwd_string } = opened?;
         let mut caps = loaded_caps;
-        if caps.models.available_models.is_empty() && caps.models.current_model_id.is_none() {
-            caps.models = stored.models.clone();
-        }
-        if caps.modes.available_modes.is_empty() && caps.modes.current_mode_id.is_none() {
-            caps.modes = stored.modes.clone();
-        }
-        if caps.config_options.is_empty() {
-            caps.config_options = stored.config_options.clone();
-        }
+        keep_known_options(&mut caps, &stored);
         if let Err(error) = apply_selection(&client, &acp_session_id, &mut caps, req.model.as_deref(), req.mode.as_deref(), preset.as_ref(), timeout).await {
             client.kill().await;
             return Err(error);

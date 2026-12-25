@@ -76,7 +76,13 @@ impl BackgroundTasks {
         if let Some(busy) = tasks.iter().find(|task| task.is_running() && task.meta.cwd == cwd) {
             return Err(format!("{} is already working in this folder; wait for it to finish", busy.meta.agent_name));
         }
-        let id = format!("delegate-{}", uuid::Uuid::new_v4());
+        let previous = plan.continues.clone().unwrap_or_else(|| AcpSessionMetadata {
+            id: format!("delegate-{}", uuid::Uuid::new_v4()),
+            created_at: now_ms(),
+            ..Default::default()
+        });
+        let id = previous.id.clone();
+        tasks.retain(|task| task.meta.id != id);
         let cancel = CancelFlag::new();
         let meta = AcpSessionMetadata {
             id: id.clone(),
@@ -87,9 +93,8 @@ impl BackgroundTasks {
             mode: plan.mode.clone(),
             preset: plan.preset.as_ref().map(|preset| preset.id.clone()),
             status: RUNNING.into(),
-            created_at: now_ms(),
             updated_at: now_ms(),
-            ..Default::default()
+            ..previous
         };
         tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, cancel: cancel.clone() });
         Ok(Ticket { tasks: self.clone(), id, cancel })

@@ -237,7 +237,7 @@ async fn drain_events(mut sub: crate::events::EventSubscription) -> Vec<EventEnv
 }
 
 fn task_plan(agent: &AcpAgent, cwd: &Path, task: &str) -> TaskPlan {
-    TaskPlan { task: task.into(), cwd: cwd.into(), agent: agent.clone(), preset: None, model: None, mode: None, timeout: Duration::from_secs(10) }
+    TaskPlan { task: task.into(), cwd: cwd.into(), agent: agent.clone(), preset: None, model: None, mode: None, timeout: Duration::from_secs(10), continues: None }
 }
 
 async fn run_task_with_events(
@@ -253,6 +253,7 @@ async fn run_task_with_events(
     let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::clone(&bus))));
     let permission = state.permission_handler();
     let plan = TaskPlan {
+        continues: None,
         preset: preset.cloned(),
         model: model.map(Into::into),
         mode: mode.map(Into::into),
@@ -522,13 +523,7 @@ async fn a_delegated_task_keeps_its_conversation_and_can_be_resumed() {
     let cwd = std::fs::canonicalize(&dir.path).unwrap();
     let agent = mock_agent(&dir, "models");
     let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new()))));
-    let (kept, done) = tokio::sync::oneshot::channel();
-    let (saver, store) = (Arc::clone(&state), dir.path.clone());
-    let id = spawn_task(&state, task_plan(&agent, &cwd, "arrume o teste"), move |_, _, session| async move {
-        kept.send(saver.keep_task(&store, session).await).unwrap();
-    })
-    .unwrap();
-    tokio::time::timeout(Duration::from_secs(10), done).await.expect("terminou").unwrap().unwrap();
+    let (id, _) = run_and_keep(&state, &dir.path, task_plan(&agent, &cwd, "arrume o teste")).await;
 
     let kinds: Vec<String> = state.session_history(&id).events.iter().map(|event| event["kind"].as_str().unwrap().to_string()).collect();
     assert_eq!(kinds.first().map(String::as_str), Some("user_prompt"), "{kinds:?}");
@@ -537,6 +532,55 @@ async fn a_delegated_task_keeps_its_conversation_and_can_be_resumed() {
     assert_eq!((listed[0].id.as_str(), listed[0].status.as_str()), (id.as_str(), "disconnected"), "o agente saiu: a tela oferece retomar");
     let resumed = state.resume_session(&dir.path, &settings_with(agent), ResumeSessionRequest { session_id: id.clone(), ..Default::default() }).await.unwrap();
     assert_eq!((resumed.id, resumed.status.as_str()), (id, "ready"));
+    state.shutdown_all().await;
+}
+
+/// Roda uma tarefa até ela ser guardada; devolve o id e o relatório.
+async fn run_and_keep(state: &Arc<AcpState>, dir: &Path, plan: TaskPlan) -> (String, String) {
+    let (kept, done) = tokio::sync::oneshot::channel();
+    let (saver, store) = (Arc::clone(state), dir.to_path_buf());
+    let id = spawn_task(state, plan, move |_, outcome, session| async move {
+        saver.keep_task(&store, session).await.unwrap();
+        kept.send(outcome.unwrap().report).unwrap();
+    })
+    .unwrap();
+    let report = tokio::time::timeout(Duration::from_secs(10), done).await.expect("terminou").unwrap();
+    (id, report)
+}
+
+#[tokio::test]
+async fn a_follow_up_continues_the_same_conversation_and_reports_only_the_new_answer() {
+    let dir = TestDir::new("background-continue");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let agent = mock_agent(&dir, "replay");
+    let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new()))));
+    let (id, _) = run_and_keep(&state, &dir.path, task_plan(&agent, &cwd, "arrume o teste")).await;
+
+    let previous = state.finished_task(&dir.path, &id).unwrap();
+    let follow_up = TaskPlan { continues: Some(previous), ..task_plan(&agent, &cwd, "agora o lint") };
+    let (same_id, report) = run_and_keep(&state, &dir.path, follow_up).await;
+
+    assert_eq!((same_id, report.as_str()), (id.clone(), "feito"), "a resposta antiga reenviada não é relatório novo");
+    let texts: Vec<String> = state.session_history(&id).events.iter().filter_map(|event| event["text"].as_str()).filter(|text| !text.starts_with("trace:")).map(str::to_string).collect();
+    assert_eq!(texts, ["arrume o teste", "feito", "agora o lint", "feito"]);
+    assert_eq!(state.background().list().len(), 1, "é a mesma tarefa, não outra");
+}
+
+#[tokio::test]
+async fn a_follow_up_is_refused_while_the_conversation_is_busy_or_cannot_be_reopened() {
+    let dir = TestDir::new("background-continue-refused");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new()))));
+    assert!(state.finished_task(&dir.path, "delegate-x").unwrap_err().contains("no finished task"));
+
+    let plain = mock_agent(&dir, "plain");
+    let (id, _) = run_and_keep(&state, &dir.path, task_plan(&plain, &cwd, "a")).await;
+    assert!(state.finished_task(&dir.path, &id).unwrap_err().contains("cannot pick up"));
+
+    let agent = mock_agent(&dir, "models");
+    let (id, _) = run_and_keep(&state, &dir.path, task_plan(&agent, &cwd, "b")).await;
+    state.resume_session(&dir.path, &settings_with(agent), ResumeSessionRequest { session_id: id.clone(), ..Default::default() }).await.unwrap();
+    assert!(state.finished_task(&dir.path, &id).unwrap_err().contains("open in the coding agents screen"));
     state.shutdown_all().await;
 }
 
