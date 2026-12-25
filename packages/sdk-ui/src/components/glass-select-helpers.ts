@@ -43,6 +43,9 @@ export interface GlassSelectProps {
   /** Rótulo só para leitor de tela — filtros compactos numa barra de ferramentas. */
   hideLabel?: boolean
 
+  /** Gatilho sem moldura, da largura do valor, para a barra de um composer. Implica rótulo oculto e dropdown. */
+  compact?: boolean
+
   /** Id de texto externo que descreve o campo (erro/ajuda renderizados fora do controle). */
   describedBy?: string
 
@@ -62,21 +65,27 @@ export const CARD_MAX_OPTIONS = 6
  * Uma escolha curta como cards: todas as opções e suas descrições visíveis de uma vez, sem abrir
  * nada. Lista longa, pesquisável ou compacta de barra de ferramentas continua dropdown.
  */
-export function rendersAsCards({ variant = 'auto', options, searchable, hideLabel }: GlassSelectProps): boolean {
+export function rendersAsCards(props: GlassSelectProps): boolean {
+  const { variant = 'auto', options, searchable, hideLabel, compact } = props
+  if (compact) return false
   if (variant !== 'auto') return variant === 'cards'
   return !searchable && !hideLabel && options.length >= 2 && options.length <= CARD_MAX_OPTIONS
 }
 
 export type PanelPosition = { top: number; left: number; width: number; listMaxHeight: number }
 
-export function computePosition(rect: DOMRect, panelHeight: number): PanelPosition {
+/** Um gatilho compacto é estreito demais para ler as opções; a lista nunca fica menor que isto. */
+export const COMPACT_PANEL_WIDTH = 220
+
+export function computePosition(rect: DOMRect, panelHeight: number, minWidth = 0): PanelPosition {
+  const panelWidth = Math.max(rect.width, minWidth)
   const spaceBelow = window.innerHeight - rect.bottom - PANEL_GAP - VIEWPORT_MARGIN
   const spaceAbove = rect.top - PANEL_GAP - VIEWPORT_MARGIN
   const flipUp = panelHeight > spaceBelow && spaceAbove > spaceBelow
   const available = Math.max(MIN_LIST_HEIGHT, flipUp ? spaceAbove : spaceBelow)
-  const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - rect.width - VIEWPORT_MARGIN)
+  const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - panelWidth - VIEWPORT_MARGIN)
   const left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, maxLeft))
-  const width = Math.min(rect.width, window.innerWidth - VIEWPORT_MARGIN * 2)
+  const width = Math.min(panelWidth, window.innerWidth - VIEWPORT_MARGIN * 2)
   const top = flipUp
     ? Math.max(VIEWPORT_MARGIN, rect.top - PANEL_GAP - Math.min(panelHeight, available))
     : Math.min(rect.bottom + PANEL_GAP, window.innerHeight - Math.min(panelHeight, available) - VIEWPORT_MARGIN)
@@ -107,7 +116,21 @@ export function containerClass(disabled: boolean): string {
   return cn('flex flex-col gap-2', disabled && 'opacity-50')
 }
 
-export function triggerClass(isOpen: boolean): string {
+export function labelClass({ hideLabel, compact }: GlassSelectProps): string {
+  return hideLabel || compact ? 'sr-only' : 'text-[13px] font-medium text-text-main'
+}
+
+export function chevronSize(compact = false): number {
+  return compact ? 13 : 16
+}
+
+export function triggerClass(isOpen: boolean, compact = false): string {
+  if (compact) {
+    return cn(
+      'flex max-w-56 items-center gap-1 rounded-lg px-2 py-1.5 text-caption text-text-muted transition hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed',
+      isOpen && 'bg-surface-raise text-text-main',
+    )
+  }
   return cn(
     'flex w-full items-center justify-between rounded-lg border border-border-subtle bg-surface-raise px-3 py-2 text-caption text-text-main transition duration-200 hover:border-border-strong hover:bg-surface-raise-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 disabled:cursor-not-allowed',
     isOpen && 'border-[var(--accent)]/50 ring-2 ring-[var(--accent)]/40',

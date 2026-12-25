@@ -5,6 +5,9 @@
  */
 export type PluralBase =
   | 'settings.gamerCompanion.discoveries.places'
+  | 'settings.acp.changes.files'
+  | 'settings.acp.changes.skipped'
+  | 'settings.acp.timeline.steps'
   | 'settings.mcp.summary.tools'
   | 'settings.mcp.card.toolCount'
   | 'settings.mcp.card.secretCount'
@@ -3905,18 +3908,32 @@ export type TranslationDict = {
   'acp.permission.sending': string
   'acp.permission.session': string
   'acp.permission.title': string
+  'settings.acp.changes.close': string
+  'settings.acp.changes.files': string
+  'settings.acp.changes.skipped': string
+  'settings.acp.changes.title': string
+  'settings.acp.composer.delegatedHint': string
+  'settings.acp.composer.needFolder': string
+  'settings.acp.create.headline': string
+  'settings.acp.create.probe': string
+  'settings.acp.family.edit': string
+  'settings.acp.family.execute': string
+  'settings.acp.family.other': string
+  'settings.acp.family.read': string
+  'settings.acp.family.search': string
+  'settings.acp.sessions.delegated': string
+  'settings.acp.timeline.jumpToEnd': string
+  'settings.acp.timeline.steps': string
+  'settings.acp.timeline.working': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string
-  'settings.acp.composer.noSession': string
   'settings.acp.composer.permissionHint': string
   'settings.acp.composer.placeholder': string
   'settings.acp.composer.runningHint': string
   'settings.acp.composer.send': string
-  'settings.acp.create.button': string
   'settings.acp.create.creating': string
   'settings.acp.create.hint': string
-  'settings.acp.create.title': string
   'settings.acp.empty.noAgents.hint': string
   'settings.acp.empty.noAgents.title': string
   'settings.acp.empty.openIntegrations': string
@@ -3953,9 +3970,7 @@ export type TranslationDict = {
   'settings.acp.tab.description': string
   'settings.acp.tab.label': string
   'settings.acp.timeline.empty': string
-  'settings.acp.timeline.emptyCreate': string
   'settings.acp.timeline.plan': string
-  'settings.acp.timeline.streaming': string
   'settings.acp.timeline.thought': string
   'settings.acp.timeline.toolInput': string
   'settings.acp.timeline.toolOutput': string

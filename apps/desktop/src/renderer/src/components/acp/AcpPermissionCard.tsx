@@ -1,8 +1,11 @@
 import type { AcpPermissionOption, AcpPermissionRequestPayload } from '@mika/sdk/contracts'
-import { GlassCard, StatusPill } from '@mika/sdk-ui/settings'
 import { ShieldAlert, X } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
+import { collapseUnchanged, lineDiff } from '../../lib/acp-diff'
+import { withPositionalKeys } from '../../lib/positional-keys'
+import { AcpDiffView } from './AcpDiffView'
 import {
+  type DiffEntry,
   formatArguments,
   normalizeDiffEntries,
   permissionContextLines,
@@ -10,16 +13,15 @@ import {
   permissionOptionTone,
 } from './acp-permission-view'
 
+const OPTION_BASE =
+  'rounded-lg border px-3 py-1.5 text-caption font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50'
 const OPTION_CLASS: Record<string, string> = {
-  primary:
-    'rounded-xl border border-accent-rim bg-accent-soft px-4 py-2.5 text-sm font-bold text-text-main transition hover:bg-accent/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50',
-  secondary:
-    'rounded-xl border border-border-strong bg-surface-raise px-4 py-2.5 text-sm font-semibold text-text-main transition hover:border-accent-rim hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50',
-  danger:
-    'rounded-xl border border-danger-rim bg-danger-soft px-4 py-2.5 text-sm font-bold text-danger transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50',
-  ghost:
-    'rounded-xl border border-border-subtle bg-surface-raise/60 px-4 py-2.5 text-sm font-medium text-text-main transition hover:border-border-strong hover:bg-surface-raise focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50',
+  primary: `${OPTION_BASE} border-transparent bg-text-main text-bg-deep hover:opacity-85`,
+  secondary: `${OPTION_BASE} border-border-strong text-text-main hover:bg-surface-raise`,
+  danger: `${OPTION_BASE} border-danger-rim text-danger hover:bg-danger-soft`,
+  ghost: `${OPTION_BASE} border-border-subtle text-text-main hover:bg-surface-raise`,
 }
+const PANEL = 'rounded-xl border border-border-subtle bg-surface-sunken'
 
 function OptionButton({
   option,
@@ -38,13 +40,30 @@ function OptionButton({
       data-testid="acp-permission-option"
       data-option-id={option.optionId}
       data-tone={tone}
+      title={option.optionId}
       disabled={busy}
       className={OPTION_CLASS[tone]}
       onClick={() => onPick(option.optionId)}
     >
-      <span className="block text-left">{permissionOptionLabel(option, t)}</span>
-      <code className="block text-left text-micro font-normal opacity-70">{option.optionId}</code>
+      {permissionOptionLabel(option, t)}
     </button>
+  )
+}
+
+function DiffEntryView({ entry }: { entry: DiffEntry }) {
+  const edited = entry.oldText !== undefined || entry.newText !== undefined
+  return (
+    <div className={`${PANEL} overflow-hidden`}>
+      {entry.path && (
+        <p className="border-b border-border-subtle px-3 py-1.5 font-mono text-caption text-text-muted">{entry.path}</p>
+      )}
+      {entry.text && <pre className="overflow-x-auto whitespace-pre-wrap px-3 py-2 text-caption">{entry.text}</pre>}
+      {edited && (
+        <div className="max-h-60 overflow-y-auto">
+          <AcpDiffView lines={collapseUnchanged(lineDiff(entry.oldText ?? '', entry.newText ?? ''))} />
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -53,24 +72,10 @@ function DiffPreview({ diff }: { diff: unknown }) {
   const entries = normalizeDiffEntries(diff)
   if (entries.length === 0) return null
   return (
-    <section className="mt-3">
-      <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">{t('acp.permission.diff')}</p>
-      <div className="mt-1 space-y-2">
-        {entries.map((entry, index) => (
-          <div key={`diff-${entry.path ?? index}`} className="rounded-lg border border-border-subtle bg-bg-deep/60 p-2">
-            {entry.path && <p className="mb-1 font-mono text-caption text-text-muted">{entry.path}</p>}
-            {entry.text && (
-              <pre className="overflow-x-auto whitespace-pre-wrap text-caption text-text-main">{entry.text}</pre>
-            )}
-            {entry.oldText !== undefined && (
-              <pre className="overflow-x-auto whitespace-pre-wrap text-caption text-danger">- {entry.oldText}</pre>
-            )}
-            {entry.newText !== undefined && (
-              <pre className="overflow-x-auto whitespace-pre-wrap text-caption text-ok">+ {entry.newText}</pre>
-            )}
-          </div>
-        ))}
-      </div>
+    <section aria-label={t('acp.permission.diff')} className="mt-3 space-y-2">
+      {withPositionalKeys(entries, (entry) => entry.path ?? '').map(({ key, item }) => (
+        <DiffEntryView key={key} entry={item} />
+      ))}
     </section>
   )
 }
@@ -94,25 +99,23 @@ export function AcpPermissionCard({
   const { t } = useI18n()
   const context = permissionContextLines(request)
   const args = formatArguments(request.arguments)
-  const body = (
-    <>
+  return (
+    <div
+      data-testid="acp-permission-card"
+      className={compact ? 'rounded-2xl border border-warn-rim bg-bg-surface p-4 shadow-soft' : 'p-5'}
+    >
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 text-warn" aria-hidden="true">
-          <ShieldAlert size={18} />
-        </div>
+        <ShieldAlert size={18} className="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-text-main">
-              {t('acp.permission.title')}
-            </h2>
-            {request.kind && <StatusPill variant="warn" label={request.kind} />}
-          </div>
-          <p className="mt-1 text-sm font-semibold text-text-main">{request.title}</p>
-          <p className="mt-1 text-caption text-text-muted">
-            {t('acp.permission.agent')}: <span className="text-text-main">{context.agent}</span>
-            {' · '}
-            {t('acp.permission.session')}: <code className="font-mono text-text-main">{context.session}</code>
-          </p>
+          <h2 className="font-sans text-caption font-medium text-text-muted">{t('acp.permission.title')}</h2>
+          <p className="mt-0.5 break-words text-sm font-semibold text-text-main">{request.title}</p>
+          {!compact && (
+            <p className="mt-1 text-caption text-text-muted">
+              {t('acp.permission.agent')}: <span className="text-text-main">{context.agent}</span>
+              {' · '}
+              {t('acp.permission.session')}: <code className="font-mono">{context.session}</code>
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -120,23 +123,19 @@ export function AcpPermissionCard({
           title={t('acp.permission.cancel')}
           disabled={busy}
           onClick={() => onResolve(null)}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle text-text-muted transition hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
         >
           <X size={14} aria-hidden="true" />
         </button>
       </div>
 
       {args && (
-        <section className="mt-3">
-          <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
-            {t('acp.permission.arguments')}
-          </p>
-          <pre
-            data-testid="acp-permission-arguments"
-            className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-border-subtle bg-bg-deep/60 p-2 font-mono text-caption text-text-main"
-          >
-            {args}
-          </pre>
+        <section
+          data-testid="acp-permission-arguments"
+          aria-label={t('acp.permission.arguments')}
+          className={`${PANEL} mt-3 max-h-40 overflow-y-auto px-3 py-2`}
+        >
+          <pre className="whitespace-pre-wrap font-mono text-caption text-text-main">{args}</pre>
         </section>
       )}
       <DiffPreview diff={request.diff} />
@@ -150,35 +149,20 @@ export function AcpPermissionCard({
         </p>
       )}
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         {request.options.map((option) => (
           <OptionButton key={option.optionId} option={option} busy={busy} onPick={onResolve} />
         ))}
-      </div>
-
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <p className="text-caption text-text-subtle">{busy ? t('acp.permission.sending') : t('acp.permission.hint')}</p>
         <button
           type="button"
           disabled={busy}
           onClick={() => onResolve(null)}
-          className="rounded-lg border border-border-subtle px-3 py-1.5 text-caption font-medium text-text-muted transition hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+          className="ml-auto rounded-lg px-3 py-1.5 text-caption text-text-muted transition hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
         >
           {t('acp.permission.cancel')}
         </button>
       </div>
-    </>
-  )
-  return compact ? (
-    <div
-      data-testid="acp-permission-card"
-      className="rounded-xl border border-warn-rim bg-surface-raise p-4 shadow-soft"
-    >
-      {body}
+      <p className="mt-2 text-caption text-text-subtle">{t(busy ? 'acp.permission.sending' : 'acp.permission.hint')}</p>
     </div>
-  ) : (
-    <GlassCard hover={false} data-testid="acp-permission-card" className="w-full">
-      {body}
-    </GlassCard>
   )
 }
