@@ -46,6 +46,7 @@ import {
 } from './vrm-scene-setup'
 import { applyHairShine } from './vrm-shine'
 import { frameShowcase } from './vrm-showcase-framing'
+import { VrmTrucoHand } from './vrm-truco-hand'
 import { DEFAULT_WIND_STRENGTH, SpringWind, type Vec3, windInto } from './vrm-wind'
 
 export type { VowelWeightsLike } from './vrm-mouth'
@@ -81,6 +82,7 @@ export class VrmAvatar implements AvatarEngine {
   private readonly props: VrmActionProps
   private readonly codingDesk: VrmCodingDesk
   private readonly katana: VrmKatana
+  private readonly trucoHand: VrmTrucoHand
   private readonly activity: VrmActivityHand
   private readonly cheer = new MusicCheer()
   private doing: ActivityObject | null = null
@@ -136,6 +138,7 @@ export class VrmAvatar implements AvatarEngine {
     this.katana = new VrmKatana(this.scene, () =>
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
     )
+    this.trucoHand = new VrmTrucoHand(this.scene)
     this.activity = new VrmActivityHand(this.scene)
     this.chair = new VrmGamingChair(this.scene)
     this.postFx = new AnimePostFx(this.renderer, this.scene, this.camera)
@@ -216,6 +219,7 @@ export class VrmAvatar implements AvatarEngine {
     this.body.attach(vrm)
     this.props.attach(vrm)
     this.katana.attach(vrm)
+    this.trucoHand.attach(vrm)
     this.activity.attach(vrm)
     this.chair.attach(vrm, lapOf(look, url) !== undefined)
     await this.body.loadClips(vrm).catch((error: unknown) => {
@@ -329,6 +333,11 @@ export class VrmAvatar implements AvatarEngine {
     this.windStrength = strength
   }
 
+  /** Truco table open: she holds this many cards until told 0. */
+  setHeldCards(count: number): void {
+    this.trucoHand.setCount(count)
+  }
+
   /** What she is working on now (`activityObjectFor`): she holds the object that goes with it. */
   setActivity(object: ActivityObject | null): void {
     this.doing = object
@@ -379,13 +388,15 @@ export class VrmAvatar implements AvatarEngine {
     this.updateExpressions(vrm, dt)
     const cheering = this.cheer.advance(dt, this.beat)
     this.activity.want(this.doing ?? (cheering ? 'lightstick' : null))
-    this.body.setHandsBusy(this.activity.holding)
+    this.body.setHandsBusy(this.trucoHand.holding || this.activity.holding)
     this.body.desk.wanted = this.atDesk
     this.body.update(vrm, dt, this.elapsed, this.action, this.speaking, this.mouthOpen, this.idleEnabled)
     applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
-    this.activity.hold(dt, this.body.gesturing || this.props.busy)
+    // What she plays with wins the arms: the object of her work waits until the table closes.
+    this.activity.hold(dt, this.body.gesturing || this.props.busy || this.trucoHand.holding)
+    this.trucoHand.hold(dt, this.body.gesturing || this.props.busy)
     this.chair.update(dt, this.action, this.body.seated, this.atDesk)
     windInto(this.windNow, this.elapsed, this.windStrength)
     this.wind?.apply(this.windNow)
@@ -396,6 +407,7 @@ export class VrmAvatar implements AvatarEngine {
     this.activity.update()
     this.codingDesk.update(this.elapsed, this.body.desk)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
+    this.trucoHand.update()
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)
   }
 
@@ -451,6 +463,7 @@ export class VrmAvatar implements AvatarEngine {
     this.props.dispose()
     this.codingDesk.dispose()
     this.katana.dispose()
+    this.trucoHand.dispose()
     this.activity.dispose()
     this.chair.dispose()
     if (this.vrm) {

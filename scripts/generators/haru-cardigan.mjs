@@ -28,12 +28,15 @@ function opening(y, side) {
   return 0.4 + collar + fall + (side > 0 ? 0.08 : 0)
 }
 
+/** How far the knit stands off the blouse. */
+const looseness = (y) => 0.0175 + 0.0105 * smooth(TOP - y, 0, 0.26)
+
 /** `u` runs from the left front edge around the back to the right one; `y` is the height. */
 function cardiganPoint(u, y, lift = 0) {
   const start = FRONT - opening(y, 1)
   const end = FRONT + opening(y, -1) - 2 * Math.PI
   const angle = start + (end - start) * u
-  const loose = 0.0175 + 0.0105 * smooth(TOP - y, 0, 0.26)
+  const loose = looseness(y)
   const [width, front, back] = torsoSection(Math.max(y, 0.94))
   const s = Math.sin(angle)
   const c = Math.cos(angle)
@@ -73,7 +76,16 @@ const alongArm = (geometry, columns, rows) => {
 }
 
 export function addCardigan({ T, add, m, torsoMix, skirtWeights, bonePosition }) {
-  const weights = (p, i) => (p.getY(i) < 0.95 ? skirtWeights(p, i) : torsoMix(p, i))
+  // The knit follows the arm by as much as the blouse right under it: by its own wider x it followed more,
+  // and the blouse came out through the front of the shoulder.
+  const under = (p) => ({
+    getX: (i) => {
+      const [width] = torsoSection(p.getY(i))
+      return (p.getX(i) * width) / (width + looseness(p.getY(i)))
+    },
+    getY: (i) => p.getY(i),
+  })
+  const weights = (p, i) => (p.getY(i) < 0.95 ? skirtWeights(p, i) : torsoMix(under(p), i))
   const knit = (name, geometry, mat = m.knit) => add(name, geometry, mat, 'chest', weights)
   knit('Haru_Cardigan', scaleUv(patch(T, [0, 1], [TOP, HEM + 0.028], [192, 96]), 5, 4))
   knit(

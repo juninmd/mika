@@ -126,7 +126,7 @@ const RECORDER_MIME_TYPES = [
 ] as const
 
 /** Sem opção quando nenhum candidato serve: aí o padrão do motor é a melhor aposta que resta. */
-function recorderOptions(): MediaRecorderOptions | undefined {
+export function recorderOptions(): MediaRecorderOptions | undefined {
   if (typeof MediaRecorder?.isTypeSupported !== 'function') return undefined
 
   const supported = RECORDER_MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type))

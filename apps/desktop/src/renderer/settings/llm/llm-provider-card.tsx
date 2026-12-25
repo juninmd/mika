@@ -1,6 +1,7 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { GlassCard, ProviderChoiceGrid, SectionHeader } from '@mika/sdk-ui/settings'
-import { Globe, Plug, Server, Sparkles, Zap } from 'lucide-react'
+import { Bot, Globe, Plug, Server, Sparkles, Zap } from 'lucide-react'
+import { AcpProviderDetails } from '../../../features/acp-provider/renderer/acp-provider-details'
 import { ModelPickerField } from '../../src/components/settings/ModelPickerField'
 import { type BadgeKind, providerBadges } from '../../src/components/settings/provider-badges'
 import type { useProviderModelTransaction } from '../../src/components/settings/useProviderModelTransaction'
@@ -12,6 +13,7 @@ const LOOK: Record<string, { icon: typeof Globe; badges: BadgeKind[] }> = {
   ollama: { icon: Server, badges: ['local', 'gpu'] },
   openaiCompatible: { icon: Plug, badges: ['apiKey'] },
   unsloth: { icon: Zap, badges: ['local', 'apiKey'] },
+  acp: { icon: Bot, badges: ['cloud', 'agentAccount'] },
 }
 
 type LlmProviderCardProps = {
@@ -19,6 +21,7 @@ type LlmProviderCardProps = {
   provider: string
   MODEL_PATH_BY_PROVIDER: Record<string, string>
   MODEL_VALUE_BY_PROVIDER: Record<string, string>
+  acpAgentId: string
   selectProvider: ReturnType<typeof useProviderModelTransaction>
   doSave: (path: string, value: unknown) => Promise<void>
 }
@@ -28,6 +31,7 @@ export function LlmProviderCard({
   provider,
   MODEL_PATH_BY_PROVIDER,
   MODEL_VALUE_BY_PROVIDER,
+  acpAgentId,
   selectProvider,
   doSave,
 }: LlmProviderCardProps) {
@@ -50,6 +54,8 @@ export function LlmProviderCard({
             // Catálogo do OpenRouter tem seção própria (busca por preço/visão/tools) logo abaixo —
             // duplicar o ModelPickerField genérico aqui dava dois seletores pro mesmo llm.openrouterModel.
             <p className="text-caption text-text-muted">{t('settings.llm.panel.modelPickedInCatalogBelow')}</p>
+          ) : item.id === 'acp' ? (
+            <AcpProviderDetails agentId={acpAgentId} model={MODEL_VALUE_BY_PROVIDER.acp ?? ''} onSave={doSave} />
           ) : (
             <ModelPickerField
               label={t('settings.llm.panel.modelLabel')}

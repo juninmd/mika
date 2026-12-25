@@ -145,6 +145,11 @@ fn corresponds(agent: &AcpAgent, known: &Known) -> bool {
         })
 }
 
+/// Id de catálogo do CLI por trás de um agente configurado, qualquer que seja o id que o usuário deu.
+pub(crate) fn catalog_id(agent: &AcpAgent) -> Option<&'static str> {
+    CATALOG.iter().find(|known| corresponds(agent, known)).map(|known| known.id)
+}
+
 /// Liga cada CLI detectado ao agente configurado correspondente, se houver.
 pub fn link(settings: &Settings, detected: &mut [Detected]) {
     for item in detected {
