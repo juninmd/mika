@@ -1,6 +1,8 @@
+import { toDisplayError } from '@mika/sdk-ui'
 import { GlassSection } from '@mika/sdk-ui/settings'
-import { Eye, RefreshCw } from 'lucide-react'
+import { Eye, RefreshCw, Trash2 } from 'lucide-react'
 import { useI18n } from '../../src/hooks/useI18n'
+import { useUIStore } from '../../src/store/useUIStore'
 import { useObservationFeed, useRelativeTimeTick, useVisionRefresh } from './use-vision-monitor'
 import { LatestObservation, VisionStatusBar } from './vision-monitor-observation'
 import { EmptyObservation, ObservationHistory, VisionSignalGrid } from './vision-monitor-signals'
@@ -8,11 +10,15 @@ import { useVisionMonitorStore } from './vision-monitor-store'
 
 export function VisionLiveMonitor({ canCapture, blockedReason }: { canCapture: boolean; blockedReason?: string }) {
   const { t } = useI18n()
-  const { observations, totalCount, lastAt } = useVisionMonitorStore()
+  const { observations, lastAt, clear } = useVisionMonitorStore()
   const active = useObservationFeed()
   useRelativeTimeTick(lastAt)
   const { refreshing, error, refresh } = useVisionRefresh(t)
   const latest = observations[0]
+  const clearMonitor = () =>
+    clear().catch((err) =>
+      useUIStore.getState().addNotification('error', toDisplayError(err, t('settings.vision.monitor.clearError'))),
+    )
 
   return (
     <GlassSection
@@ -31,7 +37,7 @@ export function VisionLiveMonitor({ canCapture, blockedReason }: { canCapture: b
       }
       pinned={
         <div className="space-y-3">
-          <VisionStatusBar active={active} hasObservations={Boolean(latest)} totalCount={totalCount} t={t} />
+          <VisionStatusBar active={active} hasObservations={Boolean(latest)} totalCount={observations.length} t={t} />
           {error && (
             <p
               role="alert"
@@ -52,6 +58,14 @@ export function VisionLiveMonitor({ canCapture, blockedReason }: { canCapture: b
         <div className="space-y-3">
           <VisionSignalGrid observation={latest} t={t} />
           <ObservationHistory observations={observations.slice(1)} t={t} />
+          <button
+            type="button"
+            onClick={() => void clearMonitor()}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-caption font-medium text-text-muted transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            <Trash2 size={13} aria-hidden="true" />
+            {t('settings.vision.monitor.clear')}
+          </button>
         </div>
       )}
     </GlassSection>

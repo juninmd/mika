@@ -1,39 +1,50 @@
 //! `mika:plugin-test` (ramo genérico, `modules/settings/plugin_test.rs`) — porte de
 //! `apps/desktop/src/features/character/index.ts::testConnection`.
 //!
-//! O TS responde `ok:false` quando `activeService` é `null` (plugin desativado ou falhou ao
-//! ativar). Aqui não existe esse estado para reproduzir: `character` é `tier: 'core'` (sem
-//! `enabledConfigPath` — nunca desativável pelo usuário) e [`register`] SEMPRE roda dentro de
-//! `modules::register_config_bound_tools`, então alcançar este handler já prova o equivalente de
-//! `activeService` não-nulo. `ok:true` fixo é medido a partir do comportamento real do boot em
-//! Rust, não presumido por conveniência.
+//! O que a aba muda é o prompt: o teste monta o mesmo system prompt de um turno e confere se a
+//! personagem salva está nele. Antes respondia um "ok" fixo.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
+use crate::config::store::ConfigStore;
 use crate::modules::settings::plugin_test::{registry, TestConnection};
 
-struct CharacterTestConnection;
+struct CharacterTestConnection {
+    store: Arc<ConfigStore>,
+}
+
+async fn run(store: &ConfigStore) -> Result<String, String> {
+    let name = store.get("character.name").and_then(|v| v.as_str().map(|s| s.trim().to_string())).unwrap_or_default();
+    if name.is_empty() {
+        return Err("A personagem está sem nome. Preencha o nome nesta aba.".into());
+    }
+    let prompt = crate::modules::brain::persona::compose_system_prompt(store, "").await.map_err(|error| format!("O prompt da personagem não foi montado: {error}"))?;
+    if !prompt.system.contains(&name) && !prompt.context.contains(&name) {
+        return Err(format!("O nome {name} não chegou ao prompt."));
+    }
+    let size = prompt.system.chars().count() + prompt.context.chars().count();
+    Ok(format!("{name} está pronta para conversar: personalidade e regras montadas ({size} caracteres)."))
+}
 
 #[async_trait]
 impl TestConnection for CharacterTestConnection {
     async fn call(&self, _prompt: Option<&str>) -> Value {
-        json!({ "ok": true, "message": "Serviço de personagem montado. Nada externo para testar." })
+        let result = run(&self.store).await;
+        json!({ "ok": result.is_ok(), "message": result.unwrap_or_else(|error| error) })
     }
 }
 
 /// Chamado por `super::tool::register`, único chamador de produção.
-pub(super) fn register() {
-    registry().register("mika.character", Arc::new(CharacterTestConnection));
+pub(super) fn register(store: Arc<ConfigStore>) {
+    registry().register("mika.character", Arc::new(CharacterTestConnection { store }));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::store::ConfigStore;
-    use crate::protocol::{InvokeContext, WindowType};
     use std::path::PathBuf;
 
     struct TempDir(PathBuf);
@@ -53,19 +64,15 @@ mod tests {
         }
     }
 
-    /// Dispacha via `plugin_test::dispatch`, não o handler direto — prova o caminho real que a
-    /// tela de Settings percorre (guarda de superfície + resolução de `pluginId` inclusas).
     #[tokio::test]
-    async fn dispatch_reaches_the_character_handler_and_reports_it_mounted() {
+    async fn passes_with_the_saved_name_in_the_prompt_and_fails_without_one() {
         let dir = TempDir::new();
         let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
-        register();
+        store.set("character.name", json!("Zefirina")).unwrap();
+        let message = run(&store).await.unwrap();
+        assert!(message.contains("Zefirina"), "{message}");
 
-        let ctx = InvokeContext { window_type: WindowType::Main, window_label: "test".into(), plugin_id: None };
-        let result = crate::modules::settings::plugin_test::dispatch(&store, &ctx, &dir.0, &json!({ "pluginId": "mika.character" }))
-            .await
-            .unwrap();
-        assert_eq!(result["ok"], json!(true));
-        assert!(result["message"].as_str().unwrap().contains("Serviço de personagem montado"));
+        store.set("character.name", json!("  ")).unwrap();
+        assert!(run(&store).await.unwrap_err().contains("sem nome"));
     }
 }

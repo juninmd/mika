@@ -69,6 +69,7 @@ export async function onStage(skin: Skin) {
     code(state: AcpDeskState, frames: number, look: (frame: number) => void) {
       body.desk.wanted = state !== 'off'
       body.desk.waiting = state === 'waiting'
+      body.desk.studying = state === 'studying'
       for (let frame = 0; frame < frames; frame++) {
         step()
         look(frame)

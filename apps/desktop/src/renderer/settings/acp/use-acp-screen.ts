@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAcpEventBridge } from '../../src/hooks/useAcpEventBridge'
 import {
   canPrompt,
-  isDelegatedSession,
   isLiveStatus,
+  neverOpened,
   normalizeAcpStatus,
   readsImages,
   sessionTitle,
@@ -19,12 +19,12 @@ import { useAcpHistory } from './use-acp-history'
 import { useAcpPrompt } from './use-acp-prompt'
 import { useAcpQueue } from './use-acp-queue'
 import { useAgentProbe } from './use-agent-probe'
+import { useFolderPicker } from './use-folder-picker'
 import { usePromptImages } from './use-prompt-images'
 
 const MAX_FOLDERS = 6
 const CANCELABLE = new Set(['running', 'awaiting_permission', 'cancelling'])
-const isLive = (session: AcpSessionMetadata) =>
-  !isDelegatedSession(session) && isLiveStatus(normalizeAcpStatus(session.status))
+const isLive = (session: AcpSessionMetadata) => isLiveStatus(normalizeAcpStatus(session.status))
 const runtime = () => getElectronApi().runtime
 
 export function useAcpScreen() {
@@ -51,6 +51,7 @@ export function useAcpScreen() {
   const folders = [...new Set(known.filter(Boolean))].slice(0, MAX_FOLDERS)
   const cwd = typedCwd ?? folders[0] ?? ''
   const { probe, probeAgent, resetProbe } = useAgentProbe(agentId, cwd, preset)
+  const folderPicker = useFolderPicker(cwd, setCwd, setError)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
   const loadHistory = useAcpHistory(activeSession)
 
@@ -197,8 +198,9 @@ export function useAcpScreen() {
     setImages((current) => (current.length > 0 ? current : request.images))
   })
   const { queued, enqueue, takeQueued } = useAcpQueue(sessions, activeSession?.id, promptSession)
-  const isDelegatedActive = activeSession ? isDelegatedSession(activeSession) : false
-  const canQueue = isWorkingStatus(activeSession?.status) && !isDelegatedActive
+  const isWorkingActive = isWorkingStatus(activeSession?.status)
+  // The agent of a background task leaves when it ends: a queued request would have nobody to go to.
+  const canQueue = isWorkingActive && !activeSession?.background
 
   const editQueued = (index: number) => {
     const request = takeQueued(index)
@@ -241,7 +243,7 @@ export function useAcpScreen() {
 
   const selectedAgent = view?.acpAgents.find((item) => item.id === (activeSession?.agentId ?? agentId))
   const presets = selectedAgent?.presets ?? []
-  const canPromptActive = Boolean(activeSession) && !isDelegatedActive && canPrompt(activeSession?.status)
+  const canPromptActive = Boolean(activeSession) && canPrompt(activeSession?.status)
 
   return {
     view,
@@ -261,6 +263,7 @@ export function useAcpScreen() {
     folders,
     cwd,
     setCwd,
+    folderPicker,
     agentId,
     chooseAgent,
     model,
@@ -283,11 +286,11 @@ export function useAcpScreen() {
     selectSession,
     isLive,
     titleOf: (session: AcpSessionMetadata) => sessionTitle(session, timelines[session.id]),
-    isDelegatedActive,
+    neverOpenedActive: Boolean(activeSession && neverOpened(activeSession)),
     canPromptActive,
-    canCancelActive: Boolean(activeSession) && !isDelegatedActive && CANCELABLE.has(activeSession?.status ?? ''),
-    /** No request can reach this session: it was closed, lost its process, or belongs to `delegate_code`. */
-    isClosedActive: Boolean(activeSession) && !canPromptActive && !canQueue,
+    canCancelActive: Boolean(activeSession) && CANCELABLE.has(activeSession?.status ?? ''),
+    /** No request can reach this session: it was closed or lost its process. */
+    isClosedActive: Boolean(activeSession) && !canPromptActive && !isWorkingActive,
   }
 }
 

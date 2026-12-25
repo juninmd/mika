@@ -38,6 +38,9 @@ const PACE_RATE = 8
 const HEAD_RATE = 4
 const HEAD_DOWN = 0.24
 const HEAD_TILT = 0.17
+/** Following the lines while she studies: how far the head turns to each side (rad) and how fast (rad/s). */
+const SCAN = 0.09
+const SCAN_RATE = 1.5
 /** Below this pace she is between bursts: that is when she glances up at the owner. */
 const GLANCE_UP = 0.15
 /** How low the elbow hangs against the straight line (m). */
@@ -69,6 +72,8 @@ export class VrmDeskWork {
   wanted = false
   /** The agent is stuck until the owner answers: she stops typing and looks up. */
   waiting = false
+  /** The agent is reading or thinking, not writing: her hands rest on the keys while she follows the lines. */
+  studying = false
   /** Desk surface height and keyboard centre in the world, measured on the loaded model. */
   readonly keys = new THREE.Vector3(0, 0.56, 0.06)
   private readonly place = new THREE.Vector3()
@@ -83,6 +88,8 @@ export class VrmDeskWork {
   private asking = 0
   /** 0 facing the owner … 1 bent over the screen. */
   private bent = 0
+  /** 0 typing … 1 following the lines of what the agent reads. */
+  private study = 0
 
   /** Call with the model in its rest pose. */
   attach(vrm: VRM): void {
@@ -113,9 +120,10 @@ export class VrmDeskWork {
     this.ride = Math.min(1, Math.max(0, this.ride + (this.wanted ? step / ARRIVE_SEC : -step / LEAVE_SEC)))
     // Bursts, with pauses to read; a request for the owner ends the burst within a moment, not in one frame.
     const burst = Math.sin(elapsed * 0.9) + Math.sin(elapsed * 0.37) * 0.6 + 0.9
-    const goal = this.waiting ? 0 : easePose(burst)
+    const goal = this.waiting || this.studying ? 0 : easePose(burst)
     this.pace += (goal - this.pace) * (1 - Math.exp(-step * PACE_RATE))
     this.bent += ((this.reading ? 1 : 0) - this.bent) * (1 - Math.exp(-step * HEAD_RATE))
+    this.study += ((this.studying ? 1 : 0) - this.study) * (1 - Math.exp(-step * HEAD_RATE))
     this.asking += ((this.waiting ? 1 : 0) - this.asking) * (1 - Math.exp(-step * HEAD_RATE))
   }
 
@@ -145,13 +153,14 @@ export class VrmDeskWork {
     out.leftGrip += press * Math.sin(this.elapsed * TAP_RATE)
     out.rightGrip += press * Math.sin(this.elapsed * TAP_RATE * 0.87 + 1.8)
     out.headX += this.typing * this.bent * HEAD_DOWN
+    out.headY += this.typing * this.study * SCAN * Math.sin(this.elapsed * SCAN_RATE)
     out.headZ += this.typing * this.asking * HEAD_TILT
     return out
   }
 
   /** What her eyes are on, or null when it is the owner. */
   get reading(): typeof AT_LAPTOP | null {
-    return this.typing > 0.5 && this.pace > GLANCE_UP ? AT_LAPTOP : null
+    return this.typing > 0.5 && (this.studying || this.pace > GLANCE_UP) ? AT_LAPTOP : null
   }
 
   /** Bends one arm so its wrist hovers over the keyboard. World matrices must be current. */

@@ -44,6 +44,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   McpOpenConfigDir: 'mika:mcp-open-config-dir',
   McpOAuth: 'mika:mcp-oauth',
   ScreenAsk: 'mika:screen-ask',
+  VisionMonitor: 'mika:vision-monitor',
   Integrations: 'mika:integrations',
   SkillsList: 'mika:skills-list',
   SkillsOpenDir: 'mika:skills-open-dir',
@@ -58,6 +59,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
 /** Direct Tauri commands (`#[tauri::command]` in `modules/integrations/acp/commands.rs`). */
 export const DESKTOP_ACP_COMMANDS = {
   ProbeAgent: 'acp_probe_agent',
+  PickFolder: 'acp_pick_folder',
   PermissionResponse: 'acp_permission_response',
   SessionCreate: 'acp_session_create',
   SessionList: 'acp_session_list',

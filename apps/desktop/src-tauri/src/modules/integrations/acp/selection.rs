@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 use super::process::{effective_timeout, validate_cwd};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset, Settings};
@@ -138,18 +138,6 @@ pub fn resolve_selection_inner(
 
     let timeout = effective_timeout(&agent);
     Ok(ResolvedSelection { agent, preset, model, mode, timeout })
-}
-
-/// Forma curta devolvida ao LLM/UI: nunca finge troca que o harness não fez — os campos são os
-/// efetivamente aplicados em `negotiate::apply_selection`.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct UsedSelection {
-    pub agent_id: String,
-    pub agent_name: String,
-    pub model: Option<String>,
-    pub mode: Option<String>,
-    pub preset: Option<String>,
 }
 
 #[cfg(test)]

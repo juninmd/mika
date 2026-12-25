@@ -105,10 +105,13 @@ async fn screenshot(store: &ConfigStore, app: Option<&tauri::AppHandle>, args: &
     let window = crate::modules::system_signals::active_window::last_known();
     let prompt = args["prompt"].as_str().filter(|p| !p.trim().is_empty()).map_or_else(|| observation_events::screenshot_prompt(window.as_ref()), str::to_string);
 
+    let (provider, model) = llm_client::resolve_health_key(store);
+    let started = std::time::Instant::now();
     match llm_client::analyze_with_usage(store, "vision:capture:screenshot", &prompt, &images).await {
         Ok(outcome) => {
             llm_client::record_usage(store, app, &outcome);
-            observation_events::emit_screen_observation(store, &outcome.text, images.len(), window.as_ref());
+            let reading = observation_events::Reading { provider, model, elapsed: started.elapsed() };
+            observation_events::emit_screen_observation(store, &outcome.text, images.len(), window.as_ref(), &reading);
             let foreground_app = observation_events::foreground_json(window.as_ref());
             json!({
                 "success": true,
