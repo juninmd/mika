@@ -123,6 +123,7 @@ mod minigame_rpc;
 pub mod minigame_shell;
 pub mod minigame_tictactoe;
 pub mod minigame_tictactoe_script;
+pub(crate) mod minigame_voice;
 pub mod mood_tracker;
 pub mod mute_learning;
 pub mod play_minigame_tool;

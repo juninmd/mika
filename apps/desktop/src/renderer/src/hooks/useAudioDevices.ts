@@ -69,11 +69,12 @@ interface AudioDevice {
 
 export function useAudioDevices(onSave?: (path: string, value: unknown) => Promise<void>) {
   const [devices, setDevices] = useState<AudioDevice[]>([])
+  // `||`: the config mirrors "no choice yet" here as an empty string, which matches no option of the list.
   const [selectedInputId, setSelectedInputIdState] = useState(
-    () => readLocalStorage(AUDIO_INPUT_DEVICE_KEY) ?? 'default',
+    () => readLocalStorage(AUDIO_INPUT_DEVICE_KEY) || 'default',
   )
   const [selectedOutputId, setSelectedOutputIdState] = useState(
-    () => readLocalStorage(AUDIO_OUTPUT_DEVICE_KEY) ?? 'default',
+    () => readLocalStorage(AUDIO_OUTPUT_DEVICE_KEY) || 'default',
   )
   const [micLevel, setMicLevel] = useState(0)
   const [isMonitoring, setIsMonitoring] = useState(false)
@@ -151,11 +152,14 @@ export function useAudioDevices(onSave?: (path: string, value: unknown) => Promi
         audioCtxRef.current = monitor.ctx
         setIsMonitoring(true)
         startLevelLoop(monitor.analyser, setMicLevel, animRef)
+        // The mic opened, so access is granted, and only now does the webview reveal device names.
+        setPermissionState('granted')
+        void enumerate()
       } catch (err) {
         if (guardRef.current.isCurrent(token)) setPermissionState(classifyMicError(err))
       }
     },
-    [isMonitoring, selectedInputId, stopMonitoring],
+    [enumerate, isMonitoring, selectedInputId, stopMonitoring],
   )
 
   const setSelectedInputId = useCallback(

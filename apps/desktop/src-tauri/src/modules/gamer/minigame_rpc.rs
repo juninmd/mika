@@ -83,6 +83,7 @@ impl RpcHandler for MiniGameSay {
 
 pub(super) fn register(config: Arc<ConfigStore>, memory: Arc<SessionMemory>) {
     registry().register(PLUGIN_ID, "mini-game:lines", Arc::new(MiniGameLinesHandler { config, memory }));
+    super::minigame_voice::register();
     registry().register(PLUGIN_ID, "mini-game:say", Arc::new(MiniGameSay::default()));
 }
 
