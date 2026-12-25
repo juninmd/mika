@@ -42,13 +42,13 @@
 
 |     | 功能                                  | 亮点                                                                                                      |
 | --- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 🎙️  | **双向语音**                          | Rust 中的本地 Whisper（ONNX Runtime）；用 Supertonic 或 Kokoro 发声，还有其他 TTS 提供商可选               |
+| 🎙️  | **双向语音**                          | Rust 中的本地语音识别（Nemotron、Parakeet 或 Whisper）；用 Supertonic、Piper 或 Phonon 离线发声，另有四种云端语音               |
 | ⚡  | **还没想完就先开口**                   | LLM 流式增量一形成完整句子就被读出；第一句最快在 12 个字符后开始                                           |
 | ✋  | **可以打断她**                        | Silero VAD 在她说话时持续监听：5 ms 淡出、中止生成、300 ms 预缓冲                                            |
 | 👀  | **看你的屏幕**                        | 捕获与 OCR 带指示灯，**每个**周期都会亮起，而不只是产生评论的周期                                            |
 | 🛠️  | **调用工具**                          | Rust 中的真实循环（`rig-core`）、每轮成本上限、**逐动作**的人工批准                                           |
-| 🔌  | **MCP**                               | Stdio 服务器加入同一个工具注册表；离线模式下不会启动                                                        |
-| 🎭  | **Live2D 与 VRM**                     | 同一 `AvatarEngine` 契约下的两种引擎，唇形同步来自真实的 TTS 音频                                           |
+| 🔌  | **MCP**                               | Stdio 与 HTTP 服务器都加入同一个工具注册表；离线模式下不会启动                                                        |
+| 🎭  | **VRM、Live2D 与精灵**                | 同一 `AvatarEngine` 契约下的三种引擎，唇形同步来自真实的 TTS 音频                                           |
 | 🎮  | **游戏伙伴**                          | 对聚焦的游戏作出反应，并带冷却地主动开启话题                                                               |
 
 <details>
@@ -56,7 +56,7 @@
 
 <br/>
 
-你的话语由应用内 Rust（`ort`，ONNX Runtime）运行的 Whisper 转写，并有 Groq/OpenAI 兜底。回复由本地的 Supertonic 或 Kokoro 发声，或由其他已配置的 TTS 提供商朗读。
+你的话语由应用内 Rust（`ort`，ONNX Runtime）运行的 Nemotron（默认）、Parakeet 或 Whisper 转写，也可选用 Groq/OpenAI。回复由本地的 Supertonic（默认）、Piper 或 Phonon 发声，或由其他已配置的 TTS 提供商朗读。
 
 **你可以在一句话中间打断她。** 专用的 VAD（Silero，ONNX）在她说话时持续监听；当检测到持续语音时，音频以 5 ms 淡出停止，LLM 生成被中止，你在打断期间说的话会从 300 ms 预缓冲中转写出来。
 
@@ -81,18 +81,18 @@
 | **Google**            | 聊天与 `gemini-embedding-001`                                                                                      |
 | **OpenAI 兼容**       | 任意端点                                                                                                             |
 
-用 `nomic-embed-text` 做本地嵌入。
+嵌入默认在应用内运行（Granite，ONNX Runtime）；也可选用 Ollama 的 `nomic-embed-text`。
 
 运行时读取的 `mcp.json` 是 `<userData>/Mika/plugins/mika.mcp/mcp.json`——**不是**仓库根目录的 `mcp.json`，那是开发工具配置。开启**离线模式**时，MCP 服务器不会启动：它们是拥有自身网络的外部进程，位于应用密钥的漏斗之外。
 
 </details>
 
 <details>
-<summary><b>🎭 头像：Live2D 与 VRM</b></summary>
+<summary><b>🎭 头像：VRM、Live2D 与精灵</b></summary>
 
 <br/>
 
-按模型文件扩展名选择的两种渲染后端。两者实现同一 `AvatarEngine` 契约，能力差异是明确声明而非隐瞒——目前只有 Live2D 附带手臂骨骼。参见 [`specs/12-avatar-render.md`](specs/12-avatar-render.md)。
+按模型文件扩展名选择的三种渲染后端。它们实现同一 `AvatarEngine` 契约，能力差异是明确声明而非隐瞒——像素与动漫精灵没有身体骨骼。参见 [`specs/12-avatar-render.md`](specs/12-avatar-render.md)。
 
 唇形同步来自**真实的 TTS 音频**（RMS + 共振峰），而不是文本音素。
 
@@ -326,8 +326,8 @@ scripts/checks/                       不变式门禁（由 `pnpm gates` 运行�
 
 **核心**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
 `vision`、`voice`，以及 `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
-`system`、`themes`、`tools`、`update` 等支撑上下文。**功能**（`modules/features/`）：`character`、
-`code_runner`、`computer_use`、`desktop`、`mood`、`person_catalog`、`privacy`、`scheduler`、`user`。
+`system`、`themes`、`tools`、`update` 等支撑上下文。**功能**（`modules/features/`）：`calculator`、`character`、
+`code_runner`、`computer_use`、`desktop`、`dice`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。
 `gamer` 位于 `modules/gamer/`，各功能的界面位于 `apps/desktop/src/features/`。
 
 > [!IMPORTANT]
@@ -388,6 +388,9 @@ LLM 密钥：应用**不读取 `.env`**——请在“设置 › LLM”中保存
 
 Mika 窗口获得焦点时，按 <kbd>B</kbd> 打开**表情动作轮盘**：瞄准后点击，按 <kbd>1</kbd> 至 <kbd>8</kbd>，
 或按住 <kbd>B</kbd> 在扇区上松开。<kbd>Q</kbd> 和 <kbd>E</kbd> 翻页。
+
+工具运行时，3D Mika 会拿着与之相配的物品：搜索网页用放大镜，回忆用相册，看屏幕用相机，提醒用闹钟。
+听到音乐时，她会挥动荧光棒。
 
 ## ✅ 质量
 

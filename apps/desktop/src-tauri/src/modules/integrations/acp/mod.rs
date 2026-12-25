@@ -18,6 +18,7 @@ mod negotiate;
 mod permissions;
 pub(super) mod probe;
 pub(super) mod process;
+mod progress;
 mod protocol;
 mod selection;
 mod session;

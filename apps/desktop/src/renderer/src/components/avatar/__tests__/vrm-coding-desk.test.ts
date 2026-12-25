@@ -109,4 +109,28 @@ describe('mesa de programação', () => {
     expect(waiting.travel).toBeLessThan(working.travel * 0.4)
     expect(waiting.lowest).toBeGreaterThan(working.lowest + 0.1)
   })
+
+  it('acompanha a tela sem digitar enquanto o agente lê ou pensa', { timeout: 40_000 }, async () => {
+    const stage = await onStage('original')
+    const head = stage.vrm.humanoid.getNormalizedBoneNode('head')
+    const watch = (state: 'working' | 'studying') => {
+      const seen = { travel: 0, highest: -1 }
+      let last = stage.at('leftHand')
+      stage.code(state, TYPING * 2, () => {
+        const at = stage.at('leftHand')
+        seen.travel += at.distanceTo(last)
+        const facing = new THREE.Vector3(0, 0, 1).applyQuaternion(head?.getWorldQuaternion(turn) ?? turn)
+        seen.highest = Math.max(seen.highest, facing.y)
+        last = at
+      })
+      return seen
+    }
+    stage.code('working', ARRIVED, () => {})
+    const working = watch('working')
+    stage.code('studying', 60, () => {})
+    const studying = watch('studying')
+    expect(studying.travel).toBeLessThan(working.travel * 0.5)
+    // Typing has pauses to look up at the owner; studying has none.
+    expect(studying.highest).toBeLessThan(working.highest - 0.05)
+  })
 })

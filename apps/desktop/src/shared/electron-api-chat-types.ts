@@ -145,6 +145,7 @@ export type ChatRuntimeApi = {
       isFunny?: boolean
       memeContext?: string
       at?: number
+      reading?: { provider: string; model: string; durationMs: number }
     }) => void,
   ) => () => void
 }

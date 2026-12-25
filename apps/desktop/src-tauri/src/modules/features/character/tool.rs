@@ -124,7 +124,7 @@ impl ToolHandler for AvatarToolHandler {
 pub fn register(store: Arc<ConfigStore>) {
     let handler = AvatarToolHandler { store: Arc::clone(&store), expression_revert_generation: Arc::new(AtomicU64::new(0)) };
     crate::modules::tools::registry().register(tool_definition(), Arc::new(handler));
-    super::plugin_test::register();
+    super::plugin_test::register(Arc::clone(&store));
 
     if let Some(settings) = super::feature::declaration(store.schema()) {
         crate::feature_registry::shared().register(
