@@ -93,15 +93,86 @@ pub fn get_sources(payload: &Value) -> Result<Value, String> {
 
 /// Every monitor's raw frame, no encode — the vision pipeline resizes and encodes it once for the
 /// LLM (`vision::compression`). A monitor that fails to capture (protected content) is skipped.
+/// The monitor in use comes first: "focused" vision and "ask about the screen" read only that one.
 pub fn capture_monitor_frames() -> Result<Vec<DynamicImage>, String> {
-    let frames = Monitor::all()
-        .map_err(|e| e.to_string())?
+    let mut monitors = Monitor::all().map_err(|e| e.to_string())?;
+    let front = front_window_monitor(&monitors);
+    monitors.sort_by_key(|monitor| monitor_rank(monitor.id().ok(), monitor.is_primary().unwrap_or(false), front));
+    let frames = monitors
         .iter()
         .filter_map(|monitor| monitor.capture_image().ok())
         .filter(|image| image.width() > 0 && image.height() > 0)
         .map(DynamicImage::ImageRgba8)
         .collect();
     Ok(frames)
+}
+
+/// Monitor of the window in use.
+fn front_window_monitor(monitors: &[Monitor]) -> Option<u32> {
+    let windows = Window::all().ok()?;
+    let seen: Vec<SeenWindow> = windows.iter().map(SeenWindow::of).collect();
+    monitor_of(&windows[window_in_use(&seen, std::process::id())?], monitors)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn monitor_of(window: &Window, _monitors: &[Monitor]) -> Option<u32> {
+    window.current_monitor().ok()?.id().ok()
+}
+
+/// xcap 0.10 compares the top of the window with the monitor's `x` on Linux, so its `current_monitor`
+/// never finds one to the right of the first.
+#[cfg(target_os = "linux")]
+fn monitor_of(window: &Window, monitors: &[Monitor]) -> Option<u32> {
+    let area = (window.x().ok()?, window.y().ok()?, window.width().ok()?, window.height().ok()?);
+    let shared = |m: &Monitor| -> XCapResult<i64> { Ok(shared_area(area, (m.x()?, m.y()?, m.width()?, m.height()?))) };
+    monitors.iter().max_by_key(|monitor| shared(monitor).unwrap_or(0))?.id().ok()
+}
+
+/// Pixels two rectangles (x, y, width, height) have in common.
+#[cfg(target_os = "linux")]
+fn shared_area(a: (i32, i32, u32, u32), b: (i32, i32, u32, u32)) -> i64 {
+    let side = |a: i32, a_len: u32, b: i32, b_len: u32| {
+        let end = (i64::from(a) + i64::from(a_len)).min(i64::from(b) + i64::from(b_len));
+        (end - i64::from(a.max(b))).max(0)
+    };
+    side(a.0, a.2, b.0, b.2) * side(a.1, a.3, b.1, b.3)
+}
+
+struct SeenWindow {
+    pid: u32,
+    titled: bool,
+    focused: bool,
+    minimized: bool,
+}
+
+impl SeenWindow {
+    fn of(window: &Window) -> Self {
+        Self {
+            pid: window.pid().unwrap_or(0),
+            titled: window.title().is_ok_and(|title| !title.trim().is_empty()),
+            focused: window.is_focused().unwrap_or(false),
+            minimized: window.is_minimized().unwrap_or(false),
+        }
+    }
+}
+
+/// Index of the window the user works in. Mika's own never count: she is in front while the user types
+/// to her, about another window. With none focused, the frontmost with a title decides (`Window::all`
+/// comes front to back): the taskbar and overlays have none.
+fn window_in_use(windows: &[SeenWindow], own_pid: u32) -> Option<usize> {
+    let counts = |w: &SeenWindow| w.pid != own_pid && !w.minimized;
+    windows.iter().position(|w| counts(w) && w.focused).or_else(|| windows.iter().position(|w| counts(w) && w.titled))
+}
+
+/// Sort key: the monitor in use, then the primary one, then the rest in the order of the OS.
+fn monitor_rank(id: Option<u32>, is_primary: bool, front: Option<u32>) -> u8 {
+    if front.is_some() && id == front {
+        0
+    } else if is_primary {
+        1
+    } else {
+        2
+    }
 }
 
 fn source_json(id: String, name: String, thumbnail_base64: String, thumbnail_empty: bool) -> Value {
@@ -154,6 +225,42 @@ fn encode_thumbnail(captured: XCapResult<RgbaImage>, max_w: u32, max_h: u32, qua
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_window_in_use_is_never_mika_the_taskbar_or_a_minimized_one() {
+        const MIKA: u32 = 7;
+        let window = |pid, titled, focused, minimized| SeenWindow { pid, titled, focused, minimized };
+        let taskbar = || window(1, false, false, false);
+        let typing_to_mika = [window(MIKA, true, true, false), taskbar(), window(3, true, false, true), window(4, true, false, false)];
+        assert_eq!(window_in_use(&typing_to_mika, MIKA), Some(3));
+        let focused_behind_an_overlay = [window(2, true, false, false), window(4, true, true, false)];
+        assert_eq!(window_in_use(&focused_behind_an_overlay, MIKA), Some(1));
+        let old_game_without_a_readable_title = [window(2, true, false, false), window(5, false, true, false)];
+        assert_eq!(window_in_use(&old_game_without_a_readable_title, MIKA), Some(1));
+        assert_eq!(window_in_use(&[window(MIKA, true, true, false), taskbar()], MIKA), None);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_window_shares_area_only_with_the_monitor_it_is_on() {
+        let on_the_right = (860, 60, 660, 480);
+        assert_eq!(shared_area(on_the_right, (800, 0, 800, 600)), 660 * 480);
+        assert_eq!(shared_area(on_the_right, (0, 0, 800, 600)), 0);
+        assert_eq!(shared_area((-100, -50, 200, 100), (0, 0, 800, 600)), 100 * 50, "partly outside");
+    }
+
+    // With a game on the second monitor, "focused" vision and "ask about the screen" read the first one.
+    #[test]
+    fn the_monitor_in_use_comes_first_then_the_primary_one() {
+        let order = |front: Option<u32>| {
+            let mut monitors = vec![(1, false), (2, true), (3, false)];
+            monitors.sort_by_key(|(id, primary)| monitor_rank(Some(*id), *primary, front));
+            monitors.into_iter().map(|(id, _)| id).collect::<Vec<u32>>()
+        };
+        assert_eq!(order(Some(3)), [3, 2, 1]);
+        assert_eq!(order(Some(2)), [2, 1, 3]);
+        assert_eq!(order(None), [2, 1, 3], "no window to go by: the primary monitor");
+    }
 
     /// A regra do `thumbnailSize` do Electron: cabe na caixa, proporção preservada, nos dois sentidos.
     #[test]
