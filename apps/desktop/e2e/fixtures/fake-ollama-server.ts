@@ -266,6 +266,10 @@ function toolCallFor(
   }
 
   // "Stop the agent" (`delegate-code-stop.spec.ts`).
+  const followUp = /^\s*HOMOLOGA_CONTINUAR (\S+)/.exec(asked)
+  if (followUp && available.has('delegate_code')) {
+    return { name: 'delegate_code', args: { task: 'agora arrume o lint', continueTaskId: followUp[1] } }
+  }
   if (asked.includes('HOMOLOGA_PARAR_AGENTE') && available.has('stop_code_agent')) {
     return (chat.at(-1) as { role?: string } | undefined)?.role === 'tool' ? null : { name: 'stop_code_agent', args: {} }
   }
