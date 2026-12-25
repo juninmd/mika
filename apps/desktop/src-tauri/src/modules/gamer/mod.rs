@@ -118,6 +118,7 @@ pub mod minigame_jokenpo;
 pub mod minigame_lines;
 pub mod minigame_pong;
 pub mod minigame_pong_script;
+mod minigame_poses;
 mod minigame_rpc;
 pub mod minigame_shell;
 pub mod minigame_tictactoe;
