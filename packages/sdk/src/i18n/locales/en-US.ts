@@ -1242,6 +1242,8 @@ export const enUS: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (Local)',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI Compatible',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'ACP agent',
+  'settings.vision.provider.acp.desc': 'The same agent as the chat, when its model can see.',
   'settings.vision.provider.default.desc': 'Uses the chat provider and follows it when it changes.',
   'settings.vision.provider.openrouter.desc': 'Catalog of vision models from many labs.',
   'settings.vision.provider.google.desc': 'Gemini reads the screen through Google’s API.',
@@ -1565,6 +1567,19 @@ export const enUS: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Model',
   'settings.llm.field.unslothModel.label': 'Model',
   'settings.llm.field.unslothModel.helperText': 'The model loaded in Unsloth (listed by GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Agent',
+  'settings.llm.field.acpAgentId.helperText': "Who answers for Mika. The login and subscription are the agent's own.",
+  'settings.llm.field.acpModel.label': 'Model',
+  'settings.llm.field.acpModel.helperText': 'The list comes from the agent, with what each model can do.',
+  'settings.acpProvider.chooseAgent': 'Choose an agent',
+  'settings.acpProvider.empty': 'No ACP agent found on this PC. Install OpenCode or another agent and search again.',
+  'settings.acpProvider.rescan': 'Search for agents',
+  'settings.acpProvider.searching': 'Searching for agents…',
+  'settings.acpProvider.loginHint':
+    "Sign in from the agent's own terminal before using it (in OpenCode: opencode auth login).",
+  'settings.acpProvider.historyHint': 'The agent keeps your conversations with Mika in its own local history.',
+  'settings.acpProvider.defaultModelHint': "Empty uses the agent's default model.",
+  'settings.provider.badge.agentAccount': 'Agent subscription',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Optional instructions added to Mika’s default prompt',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, bank, chase',
   'settings.privacy.tab.label': 'Privacy',
@@ -2342,6 +2357,11 @@ export const enUS: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitor input level in real time',
   'settings.audioDevices.stop': 'Stop',
   'settings.audioDevices.test': 'Test',
+  'settings.audioDevices.playback.description':
+    'Speak for up to 5 seconds and hear how Mika hears you. The audio is not saved or sent.',
+  'settings.audioDevices.playback.record': 'Record and listen',
+  'settings.audioDevices.playback.recording': 'Recording… click to listen',
+  'settings.audioDevices.playback.playing': 'Stop',
   'settings.audioDevices.levelLabel': 'Level:',
   'settings.relationship.acquaintanceLabel': 'Acquaintance',
   'settings.relationship.acquaintanceDesc': 'Professional and distant. Task-focused, no personality.',
@@ -3345,6 +3365,9 @@ export const enUS: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Context window',
   'settings.openrouter.model.priceIn': 'Input',
   'settings.openrouter.model.priceOut': 'Output',
+  'settings.gamerCompanion.widget.steam.askGame': 'Tell me about "{{game}}": is it worth playing now?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Look at my Steam library: {{names}}. Which one should I play now, and why?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} games',
   'settings.gamerCompanion.widget.steam.refresh': 'Refresh library',
   'settings.gamerCompanion.widget.steam.recent': 'Recent',
@@ -3917,17 +3940,20 @@ export const enUS: TranslationDict = {
   'chat.crisis.region.ru': 'Russia: emergency 112 (free).',
   'chat.crisis.elsewhere': 'Somewhere else? findahelpline.com lists free lines by country.',
   'chat.crisis.dismiss': 'Dismiss',
+  'chat.error.modelTooSlow': 'The model took too long to start answering. Try a smaller model in Settings > LLM.',
   'chat.error.network': 'Could not reach the language model. Check your internet connection and try again.',
   'chat.error.invalidKey': 'The language model rejected the API key. Check it in Settings > LLM.',
+  'chat.error.agentLogin':
+    "The agent couldn't use its account. Sign in again from the agent's terminal and try once more.",
   'chat.error.ollamaMissing':
     'Ollama is not running or not reachable. Start Ollama (or pick another provider in Settings > LLM) and try again.',
   'chat.error.generic': 'The language model failed to answer.',
   'chat.error.noCredits':
-    'Your balance with the model provider ran out. Add credits or pick another model in Settings > LLM.',
+    'Your balance with the model provider ran out. Add credits or pick another model in Settings > {{screen}}.',
   'chat.error.modelMissing':
-    'The provider could not find this model. Pick another one in Settings > LLM (with Ollama, download the model first).',
+    'The provider could not find this model. Pick another one in Settings > {{screen}} (with Ollama, download the model first).',
   'chat.error.rateLimited':
-    'The provider is limiting requests for now. Wait a moment or pick another model in Settings > LLM.',
+    'The provider is limiting requests for now. Wait a moment or pick another model in Settings > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'This OpenRouter model has no endpoint that meets your privacy policy (zero data retention). Pick another model in Settings > LLM.',
   'legal.consent.age': 'I am 18 years old or older',
@@ -3943,6 +3969,9 @@ export const enUS: TranslationDict = {
     '{{provider}} rejected the API key, so I answered with {{fallback}}. Fix the key in Settings > LLM.',
   'chat.failover.unavailable':
     'I could not use {{provider}}, so I answered with {{fallback}}. Check it in Settings > LLM.',
+  'speech.codeInChat': 'I left the code here in the chat.',
+  'speech.link': 'the link',
+  'speech.voiceTest': 'Hi! This is my voice, made for you to hear.',
   'chat.stopped': 'Reply stopped.',
   'shell.chat.toolStillRunning':
     '{{tool}}: stopping the reply does not cancel this action. If it was approved, or is approved now, it finishes in the background.',

@@ -1252,6 +1252,8 @@ export const ptBR: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (Local)',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI Compatible',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'Agente ACP',
+  'settings.vision.provider.acp.desc': 'O mesmo agente da conversa, se o modelo dele enxerga.',
   'settings.vision.provider.default.desc': 'Usa o mesmo provedor do chat; troca junto com ele.',
   'settings.vision.provider.openrouter.desc': 'Catálogo de modelos com visão de vários laboratórios.',
   'settings.vision.provider.google.desc': 'Gemini lê a tela direto na API do Google.',
@@ -1573,6 +1575,21 @@ export const ptBR: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'Modelo',
   'settings.llm.field.unslothModel.label': 'Modelo',
   'settings.llm.field.unslothModel.helperText': 'O modelo carregado no Unsloth (listado por GET /v1/models).',
+  'settings.llm.field.acpAgentId.label': 'Agente',
+  'settings.llm.field.acpAgentId.helperText':
+    'Quem responde pela Mika. O login e a assinatura são os do próprio agente.',
+  'settings.llm.field.acpModel.label': 'Modelo',
+  'settings.llm.field.acpModel.helperText': 'A lista vem do agente, com o que cada modelo sabe fazer.',
+  'settings.acpProvider.chooseAgent': 'Escolha um agente',
+  'settings.acpProvider.empty':
+    'Nenhum agente ACP encontrado neste PC. Instale o OpenCode ou outro agente e procure de novo.',
+  'settings.acpProvider.rescan': 'Procurar agentes',
+  'settings.acpProvider.searching': 'Procurando agentes…',
+  'settings.acpProvider.loginHint':
+    'Entre na sua conta pelo terminal do próprio agente antes de usar (no OpenCode: opencode auth login).',
+  'settings.acpProvider.historyHint': 'O agente guarda no histórico local dele o que você conversar com a Mika.',
+  'settings.acpProvider.defaultModelHint': 'Vazio usa o modelo padrão do agente.',
+  'settings.provider.badge.agentAccount': 'Assinatura do agente',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Instruções opcionais acrescentadas ao prompt padrão da Mika',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, banco, nubank',
   'settings.privacy.tab.label': 'Privacidade',
@@ -2355,6 +2372,11 @@ export const ptBR: TranslationDict = {
   'settings.audioDevices.micTestDescription': 'Monitorar nível de entrada em tempo real',
   'settings.audioDevices.stop': 'Parar',
   'settings.audioDevices.test': 'Testar',
+  'settings.audioDevices.playback.description':
+    'Fale por até 5 segundos e ouça como a Mika escuta você. O áudio não é salvo nem enviado.',
+  'settings.audioDevices.playback.record': 'Gravar e ouvir',
+  'settings.audioDevices.playback.recording': 'Gravando… clique para ouvir',
+  'settings.audioDevices.playback.playing': 'Parar',
   'settings.audioDevices.levelLabel': 'Nível:',
   'settings.relationship.acquaintanceLabel': 'Conhecida',
   'settings.relationship.acquaintanceDesc': 'Profissional e distante. Foco em tarefas, sem personalidade.',
@@ -3362,6 +3384,9 @@ export const ptBR: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'Janela de contexto',
   'settings.openrouter.model.priceIn': 'Entrada',
   'settings.openrouter.model.priceOut': 'Saída',
+  'settings.gamerCompanion.widget.steam.askGame': 'Fala sobre "{{game}}": vale a pena jogar agora?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    'Olha minha biblioteca Steam: {{names}}. Qual você me recomenda jogar agora e por quê?',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} jogos',
   'settings.gamerCompanion.widget.steam.refresh': 'Atualizar biblioteca',
   'settings.gamerCompanion.widget.steam.recent': 'Recentes',
@@ -3933,18 +3958,22 @@ export const ptBR: TranslationDict = {
   'chat.crisis.region.ru': 'Rússia: emergência 112 (gratuito).',
   'chat.crisis.elsewhere': 'Em outro lugar? findahelpline.com lista linhas gratuitas por país.',
   'chat.crisis.dismiss': 'Dispensar',
+  'chat.error.modelTooSlow':
+    'O modelo demorou demais para começar a responder. Tente um modelo menor em Configurações > LLM.',
   'chat.error.network':
     'Não consegui falar com o modelo de linguagem. Verifique sua conexão com a internet e tente de novo.',
   'chat.error.invalidKey': 'O modelo de linguagem recusou a chave de API. Confira em Configurações > LLM.',
+  'chat.error.agentLogin':
+    'O agente não conseguiu usar a conta dele. Entre de novo pelo terminal do agente e tente outra vez.',
   'chat.error.ollamaMissing':
     'O Ollama não está rodando ou não está acessível. Inicie o Ollama (ou escolha outro provedor em Configurações > LLM) e tente de novo.',
   'chat.error.generic': 'O modelo de linguagem falhou ao responder.',
   'chat.error.noCredits':
-    'Seu saldo no provedor do modelo acabou. Adicione créditos ou escolha outro modelo em Configurações > LLM.',
+    'Seu saldo no provedor do modelo acabou. Adicione créditos ou escolha outro modelo em Configurações > {{screen}}.',
   'chat.error.modelMissing':
-    'O provedor não encontrou este modelo. Escolha outro em Configurações > LLM (no Ollama, baixe o modelo antes).',
+    'O provedor não encontrou este modelo. Escolha outro em Configurações > {{screen}} (no Ollama, baixe o modelo antes).',
   'chat.error.rateLimited':
-    'O provedor limitou os pedidos por enquanto. Espere um pouco ou escolha outro modelo em Configurações > LLM.',
+    'O provedor limitou os pedidos por enquanto. Espere um pouco ou escolha outro modelo em Configurações > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'Este modelo do OpenRouter não tem endpoint que cumpra a sua política de privacidade (retenção zero de dados). Escolha outro modelo em Configurações > LLM.',
   'legal.consent.age': 'Tenho 18 anos ou mais',
@@ -3960,6 +3989,9 @@ export const ptBR: TranslationDict = {
     'A chave de API do {{provider}} foi recusada, então respondi com o {{fallback}}. Corrija a chave em Configurações > LLM.',
   'chat.failover.unavailable':
     'Não consegui usar o {{provider}}, então respondi com o {{fallback}}. Confira em Configurações > LLM.',
+  'speech.codeInChat': 'Deixei o código aqui no chat.',
+  'speech.link': 'o link',
+  'speech.voiceTest': 'Oi! Esta é a minha voz, gerada para você ouvir.',
   'chat.stopped': 'Resposta interrompida.',
   'shell.chat.toolStillRunning':
     '{{tool}}: parar a resposta não cancela esta ação. Se ela já foi aprovada, ou for aprovada agora, termina em segundo plano.',

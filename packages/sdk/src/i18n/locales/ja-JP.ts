@@ -1229,6 +1229,8 @@ export const jaJP: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama（ローカル）',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI互換',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'ACPエージェント',
+  'settings.vision.provider.acp.desc': 'モデルが画像を見られる場合、会話と同じエージェントを使います。',
   'settings.vision.provider.default.desc': 'チャットと同じプロバイダーを使い、切り替えにも追従します。',
   'settings.vision.provider.openrouter.desc': '多数のラボの視覚モデルをそろえたカタログ。',
   'settings.vision.provider.google.desc': 'Gemini が Google API で画面を直接読み取ります。',
@@ -1539,6 +1541,21 @@ export const jaJP: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': 'モデル',
   'settings.llm.field.unslothModel.label': 'モデル',
   'settings.llm.field.unslothModel.helperText': 'Unslothにロードされているモデル(GET /v1/models で一覧表示)。',
+  'settings.llm.field.acpAgentId.label': 'エージェント',
+  'settings.llm.field.acpAgentId.helperText':
+    'Mikaの返答を担当します。ログインとサブスクリプションはエージェント自身のものです。',
+  'settings.llm.field.acpModel.label': 'モデル',
+  'settings.llm.field.acpModel.helperText': '一覧はエージェントから取得し、各モデルの機能も表示します。',
+  'settings.acpProvider.chooseAgent': 'エージェントを選択',
+  'settings.acpProvider.empty':
+    'このPCにACPエージェントが見つかりません。OpenCodeなどをインストールして、もう一度検索してください。',
+  'settings.acpProvider.rescan': 'エージェントを検索',
+  'settings.acpProvider.searching': 'エージェントを検索中…',
+  'settings.acpProvider.loginHint':
+    '使う前に、エージェント自身のターミナルでログインしてください(OpenCodeの場合: opencode auth login)。',
+  'settings.acpProvider.historyHint': 'Mikaとの会話は、エージェント自身のローカル履歴に保存されます。',
+  'settings.acpProvider.defaultModelHint': '空欄の場合はエージェントの既定モデルを使います。',
+  'settings.provider.badge.agentAccount': 'エージェントの契約',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Mikaのデフォルトのプロンプトに追加する任意の指示',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, 銀行, みずほ',
   'settings.privacy.tab.label': 'プライバシー',
@@ -2312,6 +2329,11 @@ export const jaJP: TranslationDict = {
   'settings.audioDevices.micTestDescription': '入力レベルをリアルタイムで監視',
   'settings.audioDevices.stop': '停止',
   'settings.audioDevices.test': 'テスト',
+  'settings.audioDevices.playback.description':
+    '最大5秒話して、ミカにどう聞こえているか確かめられます。音声は保存も送信もされません。',
+  'settings.audioDevices.playback.record': '録音して聞く',
+  'settings.audioDevices.playback.recording': '録音中… クリックで再生',
+  'settings.audioDevices.playback.playing': '停止',
   'settings.audioDevices.levelLabel': 'レベル：',
   'settings.relationship.acquaintanceLabel': '知人',
   'settings.relationship.acquaintanceDesc': 'プロフェッショナルで距離を置いた態度。タスク重視で個性なし。',
@@ -3299,6 +3321,9 @@ export const jaJP: TranslationDict = {
   'settings.openrouter.model.contextWindow': 'コンテキスト長',
   'settings.openrouter.model.priceIn': '入力',
   'settings.openrouter.model.priceOut': '出力',
+  'settings.gamerCompanion.widget.steam.askGame': '「{{game}}」について教えて。今プレイする価値ある？',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    '私のSteamライブラリを見て：{{names}}。今プレイするならどれがおすすめ？理由も教えて。',
   'settings.gamerCompanion.widget.steam.gamesCount': '{{count}} 本',
   'settings.gamerCompanion.widget.steam.refresh': 'ライブラリを更新',
   'settings.gamerCompanion.widget.steam.recent': '最近',
@@ -3864,17 +3889,21 @@ export const jaJP: TranslationDict = {
   'chat.crisis.region.ru': 'ロシア：緊急通報 112（無料）。',
   'chat.crisis.elsewhere': '他の国なら、findahelpline.com で国別の無料窓口を探せます。',
   'chat.crisis.dismiss': '閉じる',
+  'chat.error.modelTooSlow':
+    'モデルが応答を始めるまでに時間がかかりすぎました。設定 > LLM で、より小さいモデルを試してください。',
   'chat.error.network': '言語モデルに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
   'chat.error.invalidKey': '言語モデルが API キーを拒否しました。設定 > LLM で確認してください。',
+  'chat.error.agentLogin':
+    'エージェントが自身のアカウントを使えませんでした。エージェントのターミナルで再度ログインしてから、もう一度試してください。',
   'chat.error.ollamaMissing':
     'Ollama が起動していないか、接続できません。Ollama を起動する（または 設定 > LLM で別のプロバイダーを選ぶ）してから、もう一度お試しください。',
   'chat.error.generic': '言語モデルが応答できませんでした。',
   'chat.error.noCredits':
-    'モデルのプロバイダーの残高がなくなりました。クレジットを追加するか、設定 > LLM で別のモデルを選んでください。',
+    'モデルのプロバイダーの残高がなくなりました。クレジットを追加するか、設定 > {{screen}} で別のモデルを選んでください。',
   'chat.error.modelMissing':
-    'プロバイダーでこのモデルが見つかりませんでした。設定 > LLM で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
+    'プロバイダーでこのモデルが見つかりませんでした。設定 > {{screen}} で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
   'chat.error.rateLimited':
-    'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > LLM で別のモデルを選んでください。',
+    'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > {{screen}} で別のモデルを選んでください。',
   'chat.error.noZdrEndpoint':
     'この OpenRouter モデルには、プライバシーポリシー（データ保持ゼロ）を満たすエンドポイントがありません。設定 > LLM で別のモデルを選んでください。',
   'legal.consent.age': '18歳以上です',
@@ -3890,6 +3919,9 @@ export const jaJP: TranslationDict = {
     '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',
   'chat.failover.unavailable':
     '{{provider}}を使えなかったため、{{fallback}}で答えました。「設定 > LLM」で確認してください。',
+  'speech.codeInChat': 'コードはこのチャットに置いておいたよ。',
+  'speech.link': 'リンク',
+  'speech.voiceTest': 'こんにちは！これが私の声だよ。聞いてみてね。',
   'chat.stopped': '返答を停止しました。',
   'shell.chat.toolStillRunning':
     '{{tool}}：返答を止めても、この操作は取り消されません。承認済みか、これから承認した場合は、バックグラウンドで完了します。',

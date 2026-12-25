@@ -35,6 +35,7 @@ const MODEL_KEY_FOR_PROVIDER: Partial<Record<ProviderId, ConfigKey>> = {
   ollama: ConfigKey.LlmOllamaModel,
   openaiCompatible: ConfigKey.LlmOpenaiCompatibleModel,
   unsloth: ConfigKey.LlmUnslothModel,
+  acp: ConfigKey.LlmAcpModel,
 }
 
 function isLlmConfiguredInSavedConfig(config: Record<string, unknown>): boolean {

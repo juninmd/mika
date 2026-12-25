@@ -36,8 +36,7 @@ fn text(store: &ConfigStore, path: &str) -> Option<String> {
 }
 
 fn known_provider(id: String) -> Option<String> {
-    let known = matches!(id.as_str(), "google" | "openrouter" | "ollama") || crate::modules::llm::openai_shaped(&id).is_some();
-    known.then_some(id)
+    (id == "ollama" || crate::modules::llm::is_remote_provider(&id)).then_some(id)
 }
 
 /// Um papel sem provedor próprio herda o da conversa; só o modelo configurado troca o modelo dela.

@@ -140,9 +140,11 @@ rig-reqwest = "0.47"
 # spawn (equivalente a `isRunnable`/`where`/`which` do lado TS), inclusive shims `.cmd` do Windows
 # (`npx.cmd`) que `tokio::process::Command` sozinho não acha. `transport-streamable-http-client-reqwest`:
 # servidor MCP remoto (`"url"` no `mcp.json`) sobre o `reqwest` que já está no grafo. Ver `modules/mcp/`.
+# `server` + `transport-streamable-http-server`: a Mika serve as próprias tools, em loopback, ao agente
+# ACP que faz de provedor da conversa (`features/acp_provider/tool_server.rs`).
 # Já no grafo via `rmcp`: `modules/integrations/acp/locate.rs` precisa de `which_in` (PATH próprio), que o `rmcp` não expõe.
 which = "8.0"
-rmcp = { version = "3.15", features = ["client", "transport-child-process", "which-command", "transport-streamable-http-client-reqwest"] }
+rmcp = { version = "3.15", features = ["client", "transport-child-process", "which-command", "transport-streamable-http-client-reqwest", "server", "transport-streamable-http-server"] }
 ort = "2.0.0-rc.15"
 realfft = "3.5"
 tokenizers = { version = "1.0.0", features = ["regex"] }
@@ -272,8 +274,7 @@ rig-core = { version = "0.47", features = ["test-utils"] }
 # virtual — deterministas, sem `sleep` real que vira flaky em CI lento. Só `cargo test`.
 tokio = { version = "1", features = ["test-util"] }
 # Servidor MCP remoto de verdade em loopback para provar o cliente Streamable HTTP
-# (`modules/mcp/client_http_tests.rs`): o lado servidor do `rmcp` e o host `hyper` que já estão no grafo.
-rmcp = { version = "3.15", features = ["server", "transport-streamable-http-server"] }
+# (`modules/mcp/client_http_tests.rs`): o host `hyper` que já está no grafo.
 hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio", "service"] }
 http-body-util = "0.1"

@@ -21,6 +21,7 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
     },
     onSensesPaused: (callback: (payload: { paused: boolean }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.sensesPaused, callback),
+    onHeldCards: (callback: (payload: { count: number }) => void) => onChannel(MIKA_EVENT_CHANNELS.heldCards, callback),
     onForceStopTts: (callback: (payload: { reason?: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.forceStopTts, callback),
     onInterruption: (

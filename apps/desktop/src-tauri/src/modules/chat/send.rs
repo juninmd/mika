@@ -14,6 +14,7 @@ use super::history_store::HistoryStore;
 use super::turns;
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn;
+use crate::modules::llm::external_provider;
 use crate::modules::llm::provider_health::{self, credential_fingerprint};
 use crate::events::{bus, EventKey};
 use crate::protocol::{renderer_event_targets, InvokeContext};
@@ -30,19 +31,16 @@ const PROVIDER_HEALTH_EVENT: &str = "llm:provider-health";
 /// para IDENTIFICAR qual provedor+modelo respondeu, não para requisitar nada.
 pub(super) fn resolve_health_key(store: &ConfigStore) -> (String, String) {
     let get_str = |path: &str| store.get(path).and_then(|v| v.as_str().map(str::to_string)).filter(|s| !s.is_empty());
-    let provider = match get_str("llm.provider").as_deref() {
-        Some("google") => "google",
-        Some("openrouter") => "openrouter",
-        Some("openaiCompatible") => "openaiCompatible",
-        Some("unsloth") => "unsloth",
-        _ => "ollama",
-    };
-    health_key_for(store, provider)
+    let provider = get_str("llm.provider").filter(|id| crate::modules::llm::is_remote_provider(id));
+    health_key_for(store, provider.as_deref().unwrap_or("ollama"))
 }
 
 /// The pair (`provider`, its configured model) for a provider that may not be the chosen one.
 pub(super) fn health_key_for(store: &ConfigStore, provider: &str) -> (String, String) {
     let get_str = |path: &str| store.get(path).and_then(|v| v.as_str().map(str::to_string)).filter(|s| !s.is_empty());
+    if let Some(external) = external_provider::get(provider) {
+        return (provider.to_string(), external_provider::model_of(store, external.as_ref()));
+    }
     let model = match provider {
         "google" => get_str("llm.googleModel").unwrap_or_else(|| llm_defaults::GOOGLE_MODEL.to_string()),
         "openrouter" => get_str("llm.openrouterModel").unwrap_or_else(|| llm_defaults::OPENROUTER_MODEL.to_string()),

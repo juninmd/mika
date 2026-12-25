@@ -1,5 +1,6 @@
 import { choiceOption, GlassCard, GlassSlider, GlassToggle, type ProviderChoice } from '@mika/sdk-ui/settings'
 import {
+  Bot,
   Code2,
   Gamepad2,
   Globe,
@@ -24,10 +25,11 @@ const PROVIDER_LOOK: Record<string, { icon: ProviderChoice['icon']; badges: Badg
   ollama: { icon: Server, badges: ['local', 'gpu'] },
   openaiCompatible: { icon: Plug, badges: ['apiKey'] },
   unsloth: { icon: Zap, badges: ['local', 'apiKey'] },
+  acp: { icon: Bot, badges: ['cloud', 'agentAccount'] },
 }
 
 export function getProviderChoices(t: Translate): ProviderChoice[] {
-  const ids = ['default', 'openrouter', 'google', 'ollama', 'openaiCompatible', 'unsloth'] as const
+  const ids = ['default', 'openrouter', 'google', 'ollama', 'openaiCompatible', 'unsloth', 'acp'] as const
   return ids.map((id) => ({
     id,
     label: t(`settings.vision.field.provider.option.${id}`),

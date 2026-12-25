@@ -174,7 +174,7 @@
 //! `modules/mod.rs::the_boot_actually_calls_the_config_bound_registration` ancora que o boot chama
 //! aquela função. `install` (e não `set_approval_handler` direto) porque o handler precisa ficar
 //! alcançável para `resolve()` — sem isso o diálogo apareceria e a resposta não chegaria em
-//! ninguém: toda aprovação penduraria 30s e negaria. O gate deixou de negar por padrão porque
+//! ninguém: toda aprovação penduraria até o prazo e negaria. O gate deixou de negar por padrão porque
 //! existe handler, não porque afrouxou.
 //!
 //! **Fechado:** `modules/mcp/register.rs` trocou para `.register_destructive(...)` e despacha de
