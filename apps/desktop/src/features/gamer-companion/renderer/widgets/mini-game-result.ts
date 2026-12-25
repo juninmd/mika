@@ -1,6 +1,13 @@
+import type { MiniGameId, MiniGameScore } from './mini-game-lines'
+
 export type MiniGameResultPayload = {
-  game: 'jokenpo' | 'tictactoe' | 'pong' | 'truco'
+  game: MiniGameId
   result: 'win' | 'lose' | 'draw'
+  score?: MiniGameScore
+  ending?: 'mikaFolds' | 'userFolds'
+  matchOver?: boolean
+  /** Mika already reacted out loud to this very moment; the backend must not comment it again. */
+  spoken?: boolean
 }
 
 export type MiniGameRpc = { call: (method: string, args: MiniGameResultPayload) => Promise<unknown> }

@@ -14,6 +14,7 @@ import {
 import { useState } from 'react'
 import { AcpDiffHunks, DiffStat } from '../../src/components/acp/AcpDiffView'
 import { formatArguments } from '../../src/components/acp/acp-permission-view'
+import { CopyCodeBtn } from '../../src/components/CodeBlock'
 import { useI18n } from '../../src/hooks/useI18n'
 import { changeTotals, type FileChange, fileChanges } from '../../src/lib/acp-diff'
 import { countFamilies, type ToolFamily, type ToolTimelineEntry, toolFamily, type WorkEntry } from './acp-transcript'
@@ -51,8 +52,13 @@ function ToolDetail({ input, output, changes }: { input: string; output: string;
         </section>
       )}
       {output && (
-        <section aria-label={t('settings.acp.timeline.toolOutput')} className="max-h-60 overflow-auto px-3 py-2">
-          <pre className="whitespace-pre-wrap font-mono text-caption text-text-muted">{output}</pre>
+        <section aria-label={t('settings.acp.timeline.toolOutput')} className="relative">
+          <pre className="max-h-60 overflow-auto whitespace-pre-wrap py-2 pl-3 pr-10 font-mono text-caption text-text-muted">
+            {output}
+          </pre>
+          <div className="absolute right-3 top-1.5 rounded-md bg-surface-sunken">
+            <CopyCodeBtn code={output} />
+          </div>
         </section>
       )}
     </div>

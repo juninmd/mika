@@ -38,6 +38,7 @@ use serde_json::json;
 use crate::events::{EventBus, EventKey};
 
 use super::abort_registry;
+use crate::modules::voice::delivery::Delivery;
 use super::speaker::{SpeechObserver, SpeechSink, TtsChunkAudio};
 
 /// Publica `EventKey::SpeechStarted`/`SpeechFinished` no barramento injetado — a ponte real que
@@ -70,11 +71,12 @@ impl SpeechObserver for EventBusObserver {
 /// esse campo aqui é reportar a mesma ausência, não inventar um valor.
 pub struct EventBusSink {
     bus: &'static EventBus,
+    delivery: Delivery,
 }
 
 impl EventBusSink {
-    pub fn new(bus: &'static EventBus) -> Self {
-        Self { bus }
+    pub fn new(bus: &'static EventBus, delivery: Delivery) -> Self {
+        Self { bus, delivery }
     }
 }
 
@@ -89,6 +91,7 @@ impl SpeechSink for EventBusSink {
                 "provider": chunk.provider,
                 "chunkIndex": chunk.chunk_index,
                 "totalChunks": chunk.total_chunks,
+                "delivery": self.delivery.as_str(),
             }),
         );
     }
@@ -179,7 +182,7 @@ mod tests {
     #[tokio::test]
     async fn sink_encodes_audio_as_base64_with_mime_and_chunk_metadata() {
         let bus = Box::leak(Box::new(EventBus::new()));
-        let sink = EventBusSink::new(bus);
+        let sink = EventBusSink::new(bus, Delivery::Shout);
         let mut sub = bus.subscribe();
 
         sink.on_chunk_ready(TtsChunkAudio {
@@ -195,6 +198,7 @@ mod tests {
         assert_eq!(received.payload["mimeType"], "audio/wav");
         assert_eq!(received.payload["chunkIndex"], 0);
         assert_eq!(received.payload["totalChunks"], 2);
+        assert_eq!(received.payload["delivery"], "shout", "sem isto o renderer toca o grito como fala comum");
         assert_eq!(
             received.payload["audio"],
             base64::engine::general_purpose::STANDARD.encode([1u8, 2, 3, 4])

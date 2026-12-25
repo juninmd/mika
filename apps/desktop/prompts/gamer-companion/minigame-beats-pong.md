@@ -1,0 +1,4 @@
+- "mikaScores": you scored a point
+- "userScores": the user scored a point on you
+- "longRally": the ball has been going back and forth for a long time without a miss
+- "matchPoint": one of you is a single point away from winning the match

@@ -29,11 +29,13 @@ function WinSparks() {
 
 export function TrucoOverlays({
   state,
+  line,
   handleNextHand,
   handleRestartMatch,
   t,
 }: {
   state: TrucoGameState
+  line: string | undefined
   handleNextHand: () => void
   handleRestartMatch: () => void
   t: Translate
@@ -66,9 +68,7 @@ export function TrucoOverlays({
                 : t('settings.gamerCompanion.truco.recipientMika')}
             </div>
           )}
-          {state.currentTaunt && (
-            <p className="mb-4 max-w-[320px] text-sm font-semibold text-accent">💬 "{state.currentTaunt}"</p>
-          )}
+          {line && <p className="mb-4 max-w-[320px] text-sm font-semibold text-accent">💬 "{line}"</p>}
           <button
             type="button"
             onClick={handleNextHand}

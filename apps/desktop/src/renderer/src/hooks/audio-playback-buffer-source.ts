@@ -4,6 +4,7 @@ import type { LipSyncSource, WordBoundary } from '../lib/lip-sync-source'
 import { rendererLog } from '../lib/renderer-logger'
 import { decodeBase64Audio } from './audio-playback-codec'
 import type { PlaybackRefs } from './audio-playback-types'
+import { connectShout, type SpeechDelivery } from './shout-effect'
 
 const AUDIO_STOP_FADE_SEC = 0.005
 const AUDIO_START_FADE_SEC = 0.005
@@ -17,6 +18,7 @@ export async function tryPlayBufferSource(
   words: WordBoundary[] | undefined,
   targetVolume: number,
   refs: PlaybackRefs,
+  delivery: SpeechDelivery = 'normal',
 ): Promise<boolean> {
   let audioBuffer: AudioBuffer | null
   try {
@@ -40,7 +42,7 @@ export async function tryPlayBufferSource(
 
   const source = ctx.createBufferSource()
   source.buffer = audioBuffer
-  const gainNode = lipSync.attachBufferSource(source)
+  const gainNode = lipSync.attachBufferSource(delivery === 'shout' ? connectShout(ctx, source) : source)
   const startNow = ctx.currentTime
   gainNode.gain.setValueAtTime(0.001, startNow)
   gainNode.gain.linearRampToValueAtTime(targetVolume, startNow + AUDIO_START_FADE_SEC)

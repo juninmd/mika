@@ -1,0 +1,4 @@
+- "mikaWins": you won this round of rock, paper, scissors
+- "userWins": the user won this round (sore loser, playful)
+- "tie": both picked the same hand
+- "userStreak": the user has won three or more rounds in a row
