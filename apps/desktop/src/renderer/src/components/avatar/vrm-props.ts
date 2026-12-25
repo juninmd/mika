@@ -1,256 +1,222 @@
+import type { VrmBodyAction } from '@mika/sdk/contracts'
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
-import { drinkSip } from './vrm-body-rig'
+import { EMOTE_BURSTS } from '../../lib/emote-bursts'
+import { EMOTE_SOUNDS, publishEmoteSound } from '../../lib/emote-sounds'
+import { publishScreenBurst, randomLanding, type ScreenBurst } from '../../lib/screen-burst'
+import { ACTION_FX } from './props/action-fx'
+import { HeldProp } from './props/held-prop'
+import { ParticleField } from './props/particle-field'
+import { presence } from './props/prop-kit'
+import { PropRig } from './props/prop-rig'
+import type { ActionFx, EmitterSpec, PropClock } from './props/prop-types'
+import { ThrownProp } from './props/thrown-prop'
+import { BODY_ACTION_SECONDS, drinkSip } from './vrm-body-rig'
 
-/** Action progress at which the throw lets go of the tomato. */
-const RELEASE = 0.44
-const FLIGHT_SEC = 0.45
-const SPLAT_SEC = 3.4
-/** Depth in front of the lens where the tomato lands, inside the view but past the near plane. */
-const SPLAT_DEPTH = 0.32
-
-interface Grip {
-  offset: THREE.Vector3
-  rotation: THREE.Quaternion
-}
-
-// Normalized hand space: identity at rest, fingers along -X for the right hand, palm facing -Y.
-const BOTTLE_GRIP: Grip = {
-  offset: new THREE.Vector3(-0.06, -0.025, 0.01),
-  rotation: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)),
-}
-/** Lips in normalized head space, where the bottle's neck is aimed while she drinks. */
-const MOUTH = new THREE.Vector3(0, 0.05, 0.08)
 const UP = new THREE.Vector3(0, 1, 0)
-const TOMATO_GRIP: Grip = { offset: new THREE.Vector3(-0.065, -0.03, 0), rotation: new THREE.Quaternion() }
+/** Reduced motion keeps the object and drops most of what flies around it. */
+const REDUCED_SHARE = 0.15
 
-const toon = (color: string, opacity = 1) =>
-  new THREE.MeshToonMaterial({ color: new THREE.Color(color), transparent: opacity < 1, opacity })
-
-function buildBottle(): THREE.Group {
-  const bottle = new THREE.Group()
-  const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.13, 20), toon('#cfeaff', 0.55))
-  const water = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.09, 20), toon('#4fb4f0', 0.85))
-  water.position.y = -0.018
-  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.0215, 0.0215, 0.035, 20, 1, true), toon('#f6a6c6'))
-  label.position.y = -0.01
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.019, 0.022, 16), toon('#cfeaff', 0.55))
-  neck.position.y = 0.076
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0105, 0.014, 16), toon('#ffffff'))
-  cap.position.y = 0.093
-  bottle.add(shell, water, label, neck, cap)
-  return bottle
+interface Emitter {
+  spec: EmitterSpec
+  field: ParticleField
+  opened: boolean
 }
 
-function buildTomato(): THREE.Group {
-  const tomato = new THREE.Group()
-  const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.032, 24, 16), toon('#e8322b'))
-  fruit.scale.set(1, 0.84, 1)
-  tomato.add(fruit)
-  for (let i = 0; i < 5; i++) {
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.003, 0.007), toon('#3f9a3a'))
-    const angle = (i / 5) * Math.PI * 2
-    leaf.position.set(Math.cos(angle) * 0.01, 0.027, Math.sin(angle) * 0.01)
-    leaf.rotation.set(0, -angle, 0.25)
-    tomato.add(leaf)
-  }
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.003, 0.012, 8), toon('#2f7a2c'))
-  stem.position.y = 0.033
-  tomato.add(stem)
-  return tomato
+type Landing = Pick<ScreenBurst, 'x' | 'y'>
+
+interface Playing {
+  action: VrmBodyAction
+  fx: ActionFx
+  held: HeldProp[]
+  thrown?: ThrownProp
+  landing: Landing
+  emitters: Emitter[]
+  /** Screen bursts already fired. */
+  fired: number
+  /** Sound cues already played. */
+  heard: number
+  progress: number
 }
 
-/** Juice splash drawn once: a lumpy core, flung droplets, drips running down and a few seeds. */
-function splatTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 512
-  const g = canvas.getContext('2d') as CanvasRenderingContext2D
-  const blob = (x: number, y: number, r: number, color: string) => {
-    g.fillStyle = color
-    g.beginPath()
-    g.arc(x, y, r, 0, Math.PI * 2)
-    g.fill()
-  }
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2 + Math.sin(i * 7.3) * 0.2
-    const d = 60 + (Math.sin(i * 12.9) * 0.5 + 0.5) * 150
-    blob(256 + Math.cos(a) * d, 230 + Math.sin(a) * d * 0.9, 6 + (i % 4) * 5, '#c9160f')
-  }
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2
-    blob(256 + Math.cos(a) * 55, 230 + Math.sin(a) * 50, 62 + (i % 3) * 12, '#d81d14')
-  }
-  blob(256, 230, 95, '#e2261a')
-  for (const [x, length] of [
-    [190, 170],
-    [240, 250],
-    [300, 205],
-    [335, 130],
-  ]) {
-    g.fillStyle = '#d81d14'
-    g.fillRect(x - 9, 250, 18, length)
-    blob(x, 250 + length, 13, '#d81d14')
-  }
-  for (let i = 0; i < 11; i++) {
-    g.fillStyle = '#ffd86b'
-    g.beginPath()
-    g.ellipse(200 + ((i * 47) % 120), 190 + ((i * 29) % 90), 7, 4, i, 0, Math.PI * 2)
-    g.fill()
-  }
-  blob(215, 185, 22, 'rgba(255,255,255,0.45)')
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  return texture
-}
+const origin = new THREE.Vector3()
+const lips = new THREE.Vector3()
+const toLips = new THREE.Vector3()
+const aimed = new THREE.Quaternion()
+const lens = new THREE.Quaternion()
 
-const easeOutBack = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2
-/** Anime prop pop: grows out of the hand, shrinks away before the pose releases. */
-function presence(progress: number): number {
-  const grow = Math.min(1, Math.max(0, (progress - 0.04) / 0.12))
-  const shrink = Math.min(1, Math.max(0, (0.96 - progress) / 0.1))
-  return Math.max(0, Math.min(easeOutBack(grow), shrink))
-}
-
-const handPosition = new THREE.Vector3()
-const handQuaternion = new THREE.Quaternion()
-
-/** Props the body actions hold or throw: a water bottle for `drink`, a tomato for `throw-tomato`. */
+/** Everything an action puts on stage: what she holds, what she throws and what fills the air around her. */
 export class VrmActionProps {
-  private hand?: THREE.Object3D
-  private head?: THREE.Object3D
-  private readonly bottle = buildBottle()
-  private readonly tomato = buildTomato()
-  private splat?: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
-  private flight = -1
-  private launched = false
-  private splatAge = -1
-  private readonly from = new THREE.Vector3()
-  private readonly landing = new THREE.Vector3()
+  private rig: PropRig | null = null
+  private playing: Playing | null = null
+  /** Particles outlive the action that made them. */
+  private readonly settling: ParticleField[] = []
+  private reduced = false
 
   constructor(
-    scene: THREE.Scene,
-    private readonly camera: THREE.Camera,
-  ) {
-    // The splat rides the camera, which only renders its children once it is in the scene.
-    scene.add(this.bottle, this.tomato, camera)
-    this.bottle.visible = this.tomato.visible = false
-  }
+    private readonly scene: THREE.Scene,
+    private readonly camera: THREE.PerspectiveCamera,
+    private readonly stage?: HTMLCanvasElement,
+  ) {}
 
   attach(vrm: VRM): void {
-    this.hand = vrm.humanoid?.getNormalizedBoneNode('rightHand') ?? undefined
-    this.head = vrm.humanoid?.getNormalizedBoneNode('head') ?? undefined
+    this.rig = PropRig.from(vrm)
   }
 
-  /** Call after `vrm.update()`, so the hand's world transform is current. */
+  setReducedMotion(reduced: boolean): void {
+    this.reduced = reduced
+  }
+
+  /** An emote's own object is in her hands: anything she holds for longer should give way. */
+  get busy(): boolean {
+    return Boolean(this.playing?.thrown || this.playing?.held.length)
+  }
+
+  /** Metres of air the running action needs above her head. */
+  get headroom(): number {
+    return this.playing?.fx.headroom ?? 0
+  }
+
+  /** Call after `vrm.update()`, so the hands' world transforms are current. */
   update(dt: number, action: string | undefined, progress: number): void {
-    const throwing = action === 'throw-tomato' && progress < 1
-    if (throwing && progress >= RELEASE && !this.launched) this.launch()
-    if (!throwing || progress < RELEASE) this.launched = false
-    this.hold(this.bottle, action === 'drink' && progress < 1 ? presence(progress) : 0, BOTTLE_GRIP)
-    if (this.bottle.visible) this.aimAtLips(drinkSip(progress))
-    if (this.flight < 0) this.hold(this.tomato, throwing && progress < RELEASE ? presence(progress) : 0, TOMATO_GRIP)
-    this.fly(dt)
-    this.drip(dt)
+    const rig = this.rig
+    if (!rig) return
+    this.follow(action, progress)
+    if (this.playing) this.act(this.playing, rig, dt, progress)
+    this.settle(dt)
   }
 
-  private hold(prop: THREE.Object3D, scale: number, grip: Grip): void {
-    prop.visible = scale > 0.01 && Boolean(this.hand)
-    if (!prop.visible || !this.hand) return
-    this.hand.getWorldPosition(handPosition)
-    this.hand.getWorldQuaternion(handQuaternion)
-    prop.position.copy(grip.offset).applyQuaternion(handQuaternion).add(handPosition)
-    prop.quaternion.copy(handQuaternion).multiply(grip.rotation)
-    prop.scale.setScalar(scale)
+  private follow(action: string | undefined, progress: number): void {
+    const running = progress < 1 ? action : undefined
+    const now = this.playing
+    // The same emote again starts its film from zero.
+    if (now && now.action === running && progress >= now.progress) return
+    this.stop()
+    if (running) this.start(running as VrmBodyAction)
+  }
+
+  private start(action: VrmBodyAction): void {
+    const fx = ACTION_FX[action] ?? (EMOTE_BURSTS[action] ? {} : undefined)
+    if (!fx) return
+    const landing = randomLanding()
+    const hitAt = EMOTE_BURSTS[action]?.[0]?.at ?? 1
+    this.playing = {
+      action,
+      fx,
+      held: (fx.props ?? []).map((spec) => new HeldProp(this.scene, spec)),
+      thrown: fx.throws && new ThrownProp(this.scene, fx.throws, hitAt, landing),
+      landing,
+      emitters: (fx.emitters ?? []).map((spec) => ({ spec, field: this.openField(spec), opened: false })),
+      fired: 0,
+      heard: 0,
+      progress: 0,
+    }
+  }
+
+  private openField(spec: EmitterSpec): ParticleField {
+    const field = new ParticleField(spec)
+    this.scene.add(field.mesh)
+    return field
+  }
+
+  private act(now: Playing, rig: PropRig, dt: number, progress: number): void {
+    const clock: PropClock = { progress, time: progress * BODY_ACTION_SECONDS[now.action] }
+    now.progress = progress
+    now.held.forEach((prop, i) => {
+      const spec = now.fx.props?.[i]
+      prop.place(rig, spec ? presence(progress, spec.from, spec.to) : 0, clock)
+    })
+    if (now.action === 'drink') this.aimAtLips(now.held[0].root, rig, drinkSip(progress))
+    now.thrown?.update(rig, this.camera, clock)
+    for (const emitter of now.emitters) this.emit(now, emitter, rig, dt, progress)
+    this.fireBursts(now, rig, progress)
+    this.sound(now, progress)
+  }
+
+  private emit(now: Playing, emitter: Emitter, rig: PropRig, dt: number, progress: number): void {
+    const { spec, field } = emitter
+    if (progress < spec.from || (progress > spec.to && emitter.opened)) return
+    const share = this.reduced ? REDUCED_SHARE : 1
+    this.originInto(origin, now, spec, rig)
+    if (!emitter.opened) {
+      emitter.opened = true
+      field.spawn(Math.round((spec.burst ?? 0) * share), origin)
+    }
+    field.pour(dt, origin, share)
+  }
+
+  private originInto(out: THREE.Vector3, now: Playing, { origin: from, at }: EmitterSpec, rig: PropRig): void {
+    if (typeof from === 'number') {
+      out.set(...(at ?? [0, 0, 0]))
+      now.held[from]?.root.localToWorld(out)
+      return
+    }
+    rig.anchorInto(out, from)
+    if (at) out.add(lips.set(...at))
+  }
+
+  private fireBursts(now: Playing, rig: PropRig, progress: number): void {
+    const cues = EMOTE_BURSTS[now.action] ?? []
+    while (now.fired < cues.length && progress >= cues[now.fired].at) {
+      const { id, atHand } = cues[now.fired]
+      publishScreenBurst({ id, ...this.onWindow(atHand ? this.handOnStage(rig) : now.landing) })
+      now.fired++
+    }
+  }
+
+  private sound(now: Playing, progress: number): void {
+    const cues = EMOTE_SOUNDS[now.action] ?? []
+    while (now.heard < cues.length && progress >= cues[now.heard].at) publishEmoteSound(cues[now.heard++].id)
+  }
+
+  private handOnStage(rig: PropRig): Landing {
+    rig.anchorInto(lips, 'right').project(this.camera)
+    return { x: (lips.x + 1) / 2, y: (1 - lips.y) / 2 }
+  }
+
+  /** The burst covers the window; the stage may be only part of it. */
+  private onWindow({ x, y }: Landing): Landing {
+    const stage = this.stage?.getBoundingClientRect()
+    if (!stage?.width || !stage.height) return { x, y }
+    return { x: (stage.left + x * stage.width) / innerWidth, y: (stage.top + y * stage.height) / innerHeight }
   }
 
   /** Near the face the fist turns the bottle so its neck meets the lips; far away it stays in the grip. */
-  private aimAtLips(sip: number): void {
-    if (!this.head) return
-    this.head.updateWorldMatrix(true, false)
-    const mouth = this.head.localToWorld(MOUTH.clone())
-    const fist = this.bottle.position.clone()
-    const toMouth = mouth.sub(fist)
-    const near = 1 - THREE.MathUtils.smoothstep(toMouth.length(), 0.15, 0.35)
+  private aimAtLips(bottle: THREE.Object3D, rig: PropRig, sip: number): void {
+    toLips.copy(rig.anchorInto(lips, 'mouth')).sub(bottle.position)
+    const near = 1 - THREE.MathUtils.smoothstep(toLips.length(), 0.15, 0.35)
     if (near <= 0) return
-    const axis = toMouth.normalize()
-    axis.y -= sip * 0.35
-    axis.normalize()
-    const aimed = new THREE.Quaternion().setFromUnitVectors(UP, axis)
-    this.bottle.quaternion.slerp(aimed, near)
-    this.bottle.position.addScaledVector(axis, 0.02 * near)
+    toLips.normalize()
+    toLips.y -= sip * 0.35
+    toLips.normalize()
+    bottle.quaternion.slerp(aimed.setFromUnitVectors(UP, toLips), near)
+    bottle.position.addScaledVector(toLips, 0.02 * near)
   }
 
-  private launch(): void {
-    this.launched = true
-    this.flight = 0
-    this.from.copy(this.tomato.position)
-    const x = (Math.random() - 0.5) * 0.06
-    const y = (Math.random() - 0.3) * 0.05
-    this.landing.set(x, y, -SPLAT_DEPTH)
-  }
-
-  private fly(dt: number): void {
-    if (this.flight < 0) return
-    this.flight += dt
-    const t = Math.min(1, this.flight / FLIGHT_SEC)
-    const target = this.camera.localToWorld(this.landing.clone())
-    this.tomato.visible = true
-    this.tomato.scale.setScalar(1)
-    this.tomato.position.lerpVectors(this.from, target, t)
-    this.tomato.position.y += Math.sin(t * Math.PI) * 0.1
-    this.tomato.rotation.set(t * 9, t * 5, 0)
-    if (t < 1) return
-    this.flight = -1
-    this.tomato.visible = false
-    this.impact()
-  }
-
-  private impact(): void {
-    if (!this.splat) {
-      const material = new THREE.MeshBasicMaterial({
-        map: splatTexture(),
-        transparent: true,
-        depthTest: false,
-        depthWrite: false,
-        toneMapped: false,
-      })
-      this.splat = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), material)
-      this.splat.renderOrder = 999
-      this.camera.add(this.splat)
+  private settle(dt: number): void {
+    this.camera.getWorldQuaternion(lens)
+    for (const { field } of this.playing?.emitters ?? []) field.step(dt, lens)
+    for (let i = this.settling.length - 1; i >= 0; i--) {
+      const field = this.settling[i]
+      field.step(dt, lens)
+      if (field.alive > 0) continue
+      field.dispose()
+      this.settling.splice(i, 1)
     }
-    this.splat.position.copy(this.landing)
-    this.splat.rotation.z = (Math.random() - 0.5) * 0.8
-    this.splatAge = 0
   }
 
-  /** Squash on impact, then the juice slides down the glass and fades. */
-  private drip(dt: number): void {
-    const splat = this.splat
-    if (!splat || this.splatAge < 0) return
-    this.splatAge += dt
-    const age = this.splatAge
-    splat.visible = age < SPLAT_SEC
-    if (!splat.visible) {
-      this.splatAge = -1
-      return
-    }
-    const squash = Math.min(1, age / 0.12)
-    splat.scale.set(0.6 + squash * 0.45, (0.6 + squash * 0.4) * (1 + age * 0.06), 1)
-    splat.position.y = this.landing.y - age * 0.004
-    splat.material.opacity = Math.min(1, (SPLAT_SEC - age) / 0.9)
+  private stop(): void {
+    const now = this.playing
+    if (!now) return
+    this.playing = null
+    for (const prop of now.held) prop.dispose()
+    now.thrown?.dispose()
+    this.settling.push(...now.emitters.map(({ field }) => field))
   }
 
   dispose(): void {
-    for (const root of [this.bottle, this.tomato, this.splat]) {
-      root?.parent?.remove(root)
-      root?.traverse((child) => {
-        const mesh = child as THREE.Mesh
-        if (!mesh.isMesh) return
-        mesh.geometry.dispose()
-        const material = mesh.material as THREE.MeshBasicMaterial
-        material.map?.dispose()
-        material.dispose()
-      })
-    }
+    this.stop()
+    for (const field of this.settling) field.dispose()
+    this.settling.length = 0
   }
 }

@@ -33,6 +33,11 @@ const GLANCES: Partial<Record<VrmBodyAction | IdleState | typeof AT_LAPTOP, Glan
   shy: { x: 0.4, y: -0.4 },
   pout: { x: 0.5, y: -0.05 },
   stretch: { x: 0, y: 0.3 },
+  'crystal-ball': { x: 0, y: -0.5 },
+  juggle: { x: 0, y: 0.35 },
+  balloons: { x: -0.2, y: 0.5 },
+  umbrella: { x: 0.35, y: 0.25 },
+  sparkler: { x: -0.35, y: 0.1 },
   'hands-behind-back': { x: -0.3, y: 0.15 },
   'humming-sway': { x: 0.25, y: 0.2 },
 }
