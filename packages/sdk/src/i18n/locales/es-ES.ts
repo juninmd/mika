@@ -2259,6 +2259,7 @@ export const esES: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Presencia sarcástica durante el juego',
   'settings.gamerCompanion.panel.loopOnline': 'en línea',
   'settings.gamerCompanion.panel.loopPaused': 'pausada',
+  'settings.gamerCompanion.truco.strengthTitle': 'Fuerza de las cartas',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Tú',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': 'Apuesta:',

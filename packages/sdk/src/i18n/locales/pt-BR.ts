@@ -2230,6 +2230,7 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Presença sarcástica durante gameplay',
   'settings.gamerCompanion.panel.loopOnline': 'online',
   'settings.gamerCompanion.panel.loopPaused': 'pausada',
+  'settings.gamerCompanion.truco.strengthTitle': 'Força das cartas',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Você',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': 'Aposta:',

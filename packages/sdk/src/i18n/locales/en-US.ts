@@ -2214,6 +2214,7 @@ export const enUS: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Sarcastic presence during gameplay',
   'settings.gamerCompanion.panel.loopOnline': 'online',
   'settings.gamerCompanion.panel.loopPaused': 'paused',
+  'settings.gamerCompanion.truco.strengthTitle': 'Card strength',
   'settings.gamerCompanion.truco.scoreYouLabel': 'You',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': 'Stake:',

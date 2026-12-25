@@ -2251,6 +2251,7 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Presenza sarcastica durante il gameplay',
   'settings.gamerCompanion.panel.loopOnline': 'online',
   'settings.gamerCompanion.panel.loopPaused': 'in pausa',
+  'settings.gamerCompanion.truco.strengthTitle': 'Forza delle carte',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Tu',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': 'Posta:',

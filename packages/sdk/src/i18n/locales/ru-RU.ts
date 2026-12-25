@@ -2252,6 +2252,7 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Саркастичное присутствие во время игры',
   'settings.gamerCompanion.panel.loopOnline': 'в сети',
   'settings.gamerCompanion.panel.loopPaused': 'на паузе',
+  'settings.gamerCompanion.truco.strengthTitle': 'Сила карт',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Ты',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': 'Ставка:',

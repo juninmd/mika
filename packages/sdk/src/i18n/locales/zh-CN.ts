@@ -2095,6 +2095,7 @@ export const zhCN: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': '游戏过程中的讽刺陪伴',
   'settings.gamerCompanion.panel.loopOnline': '在线',
   'settings.gamerCompanion.panel.loopPaused': '已暂停',
+  'settings.gamerCompanion.truco.strengthTitle': '牌力大小',
   'settings.gamerCompanion.truco.scoreYouLabel': '你',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': '赌注:',

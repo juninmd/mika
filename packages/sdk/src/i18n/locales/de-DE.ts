@@ -2270,6 +2270,7 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': 'Sarkastische Präsenz während des Spielens',
   'settings.gamerCompanion.panel.loopOnline': 'online',
   'settings.gamerCompanion.panel.loopPaused': 'pausiert',
+  'settings.gamerCompanion.truco.strengthTitle': 'Kartenstärke',
   'settings.gamerCompanion.truco.scoreYouLabel': 'Du',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': 'Einsatz:',

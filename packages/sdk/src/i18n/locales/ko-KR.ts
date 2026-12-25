@@ -2173,6 +2173,7 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': '게임 중에 곁에서 비꼬는 존재감',
   'settings.gamerCompanion.panel.loopOnline': '온라인',
   'settings.gamerCompanion.panel.loopPaused': '일시 중지',
+  'settings.gamerCompanion.truco.strengthTitle': '카드 세기',
   'settings.gamerCompanion.truco.scoreYouLabel': '나',
   'settings.gamerCompanion.truco.scoreMikaLabel': 'Mika',
   'settings.gamerCompanion.truco.stakeLabel': '판돈:',
