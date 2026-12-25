@@ -1,20 +1,6 @@
-import type { Page } from '@playwright/test'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
-import { agentStatuses, sendChat, setUpCodeAgent } from '../fixtures/code-agent'
-import { clickDockButton } from '../fixtures/dock'
+import { agentStatuses, openCodeAgents, sendChat, setUpCodeAgent } from '../fixtures/code-agent'
 import { expect, test } from '../fixtures/tauri-app'
-
-async function openCodeAgents(page: Page): Promise<Page> {
-  const opened = page.context().waitForEvent('page')
-  await clickDockButton(page, 'Configurações')
-  const settings = await opened
-  await settings.waitForLoadState('domcontentloaded')
-  await settings.getByLabel('Abrir paleta de comandos').click()
-  await settings.getByLabel('Buscar configurações').fill('Agentes de código')
-  await settings.keyboard.press('Enter')
-  await expect(settings.getByTestId('acp-panel')).toBeVisible({ timeout: 30_000 })
-  return settings
-}
 
 // A task handed over in the chat used to be a dead row on this screen: no request, no way back to it.
 test('a delegated task shows its conversation and can be picked up again', async ({ app }) => {

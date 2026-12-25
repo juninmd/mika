@@ -318,6 +318,11 @@ export const itIT: TranslationDict = {
   'shell.approval.autoDenyIn': 'Senza risposta, l’azione viene negata automaticamente tra',
   'shell.approval.alwaysHint': 'Salvato e revocabile in Impostazioni → Permessi',
   'shell.approval.details': 'Dettagli tecnici',
+  'shell.approval.delegate': 'Mika vuole affidare questa attività all’agente di codice:',
+  'shell.approval.delegateFolder': 'Cartella',
+  'shell.approval.delegateAgent': 'Agente',
+  'shell.approval.delegateContinues': 'Continua l’attività precedente, nella stessa cartella',
+  'shell.approval.delegatePr': 'Apre una pull request alla fine',
   'shell.approval.keys': 'Esc nega · Ctrl+Invio consente',
   'settings.mood.tab.label': 'Umore e Affinità',
   'settings.mood.tab.description':

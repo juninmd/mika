@@ -48,12 +48,6 @@ pub struct AcpSessionMetadata {
 }
 
 impl AcpSessionMetadata {
-    /// Quanto a sessão durou até a última atualização; rodando, até agora.
-    pub fn elapsed_seconds(&self) -> u64 {
-        let end = if self.status == "running" { super::emit::now_ms() } else { self.updated_at };
-        end.saturating_sub(self.created_at) / 1000
-    }
-
     /// O agente também troca de modo e de modelo sozinho, como ao sair do planejamento. Devolve se
     /// algo mudou.
     pub fn follow_agent(&mut self, update: &Value) -> bool {

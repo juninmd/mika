@@ -2,7 +2,7 @@
 //! prompt/troca config/cancela/fecha sessões, publica streaming isolado e salva metadados em
 //! `<app_data>/acp-sessions.json` para reaparecerem após reiniciar o app.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -22,13 +22,14 @@ use super::metadata::{load_sessions, merge_sessions, save_sessions, AcpSessionMe
 use super::negotiate::{apply_selection, set_config_option_value};
 use super::permissions::{InteractivePermissionHandler, PermissionContext};
 use super::process::{effective_timeout, interactive_timeout, validate_cwd, validate_cwd_path};
-use super::protocol::translate_session_update;
+use super::protocol::{translate_session_update, SessionCapabilities};
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
 use super::session::{open_resumed_session, open_session, send_cancel, send_prompt, AcpSession};
 use crate::modules::integrations::settings::Settings;
 
 const MAX_PROMPT_TEXT_CHARS: usize = 20_000;
 const DISCONNECTED: &str = "disconnected";
+pub(super) const OPEN_ELSEWHERE: &str = "that conversation is open in the coding agents screen; continue it there or close it first";
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -201,7 +202,7 @@ fn permission_context(meta: &AcpSessionMetadata, cancel: CancelFlag) -> Permissi
     }
 }
 
-pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &super::protocol::SessionCapabilities, initialize_caps: Value, resumable: bool) {
+pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &SessionCapabilities, initialize_caps: Value, resumable: bool) {
     meta.capabilities = initialize_caps;
     meta.models = caps.models.clone();
     meta.modes = caps.modes.clone();
@@ -211,12 +212,38 @@ pub(super) fn apply_caps_to_metadata(meta: &mut AcpSessionMetadata, caps: &super
     meta.resumable = resumable;
 }
 
+/// Um agente que retoma a sessão sem repetir as opções não deixa os seletores vazios.
+pub(super) fn keep_known_options(caps: &mut SessionCapabilities, stored: &AcpSessionMetadata) {
+    if caps.models.available_models.is_empty() && caps.models.current_model_id.is_none() {
+        caps.models = stored.models.clone();
+    }
+    if caps.modes.available_modes.is_empty() && caps.modes.current_mode_id.is_none() {
+        caps.modes = stored.modes.clone();
+    }
+    if caps.config_options.is_empty() {
+        caps.config_options = stored.config_options.clone();
+    }
+}
+
 pub struct AcpState {
     sessions: Mutex<HashMap<String, Arc<SessionEntry>>>,
     permissions: Arc<InteractivePermissionHandler>,
     events: SessionEvents,
     persist_lock: AsyncMutex<()>,
     background: BackgroundTasks,
+    opening: Mutex<HashSet<String>>,
+}
+
+/// Sessão sendo retomada: o processo demora a abrir e só então ela entra em `sessions`.
+struct Opening<'a> {
+    ids: &'a Mutex<HashSet<String>>,
+    id: String,
+}
+
+impl Drop for Opening<'_> {
+    fn drop(&mut self) {
+        self.ids.lock().unwrap_or_else(|e| e.into_inner()).remove(&self.id);
+    }
 }
 
 impl Default for AcpState {
@@ -229,7 +256,7 @@ impl AcpState {
     pub fn with_events(events: EventSink) -> Self {
         let permissions = Arc::new(InteractivePermissionHandler::new(events.clone()));
         let events = SessionEvents { sink: events, history: HistoryLog::default() };
-        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()), background: BackgroundTasks::default() }
+        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()), background: BackgroundTasks::default(), opening: Mutex::default() }
     }
 
     pub fn resolve_permission(&self, request_id: &str, option_id: Option<&str>) -> Result<bool, String> {
@@ -264,6 +291,33 @@ impl AcpState {
         self.persist(dir, vec![meta.clone()]).await?;
         status_event(&self.events, &meta, DISCONNECTED, serde_json::json!({}));
         Ok(())
+    }
+
+    /// Aberta na tela, ou a caminho de abrir.
+    pub(super) fn is_open(&self, id: &str) -> bool {
+        self.opening.lock().unwrap_or_else(|e| e.into_inner()).contains(id) || self.get_entry(id).is_ok()
+    }
+
+    fn reserve(&self, id: &str) -> Result<Opening<'_>, String> {
+        if !self.opening.lock().unwrap_or_else(|e| e.into_inner()).insert(id.to_string()) {
+            return Err("esta sessão já está sendo retomada".into());
+        }
+        Ok(Opening { ids: &self.opening, id: id.to_string() })
+    }
+
+    /// A tarefa encerrada que dá para continuar com um novo pedido.
+    pub fn finished_task(&self, dir: &Path, id: &str) -> Result<AcpSessionMetadata, String> {
+        if self.background.pick_running(Some(id)).is_ok() {
+            return Err("that task is still running; wait for it to finish or stop it first".into());
+        }
+        if self.is_open(id) {
+            return Err(OPEN_ELSEWHERE.into());
+        }
+        let stored = load_sessions(dir).into_iter().find(|meta| meta.id == id).ok_or("no finished task has this id; call list_code_agents")?;
+        if !stored.resumable {
+            return Err(format!("{} cannot pick up a finished conversation; delegate a new task with all the context", stored.agent_name));
+        }
+        Ok(stored)
     }
 
     pub fn session_history(&self, session_id: &str) -> SessionHistory {
@@ -389,6 +443,10 @@ impl AcpState {
                 .set_session_config(dir, settings, SetSessionConfigRequest { session_id: req.session_id, model: req.model, mode: req.mode, config_option: None })
                 .await;
         }
+        let _opening = self.reserve(&req.session_id)?;
+        if self.background.pick_running(Some(&req.session_id)).is_ok() {
+            return Err("o agente ainda está trabalhando nesta tarefa".into());
+        }
         let persisted = load_sessions(dir);
         let stored = persisted
             .into_iter()
@@ -424,15 +482,7 @@ impl AcpState {
         self.events.history.end_replay(&stored.id, opened.is_ok());
         let AcpSession { client, acp_session_id, initialize, capabilities: loaded_caps, cwd: cwd_string } = opened?;
         let mut caps = loaded_caps;
-        if caps.models.available_models.is_empty() && caps.models.current_model_id.is_none() {
-            caps.models = stored.models.clone();
-        }
-        if caps.modes.available_modes.is_empty() && caps.modes.current_mode_id.is_none() {
-            caps.modes = stored.modes.clone();
-        }
-        if caps.config_options.is_empty() {
-            caps.config_options = stored.config_options.clone();
-        }
+        keep_known_options(&mut caps, &stored);
         if let Err(error) = apply_selection(&client, &acp_session_id, &mut caps, req.model.as_deref(), req.mode.as_deref(), preset.as_ref(), timeout).await {
             client.kill().await;
             return Err(error);

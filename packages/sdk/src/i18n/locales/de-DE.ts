@@ -319,6 +319,11 @@ export const deDE: TranslationDict = {
   'shell.approval.autoDenyIn': 'Ohne Antwort wird die Aktion automatisch abgelehnt in',
   'shell.approval.alwaysHint': 'Gespeichert und in Einstellungen → Berechtigungen widerrufbar',
   'shell.approval.details': 'Technische Details',
+  'shell.approval.delegate': 'Mika möchte diese Aufgabe an den Coding-Agenten geben:',
+  'shell.approval.delegateFolder': 'Ordner',
+  'shell.approval.delegateAgent': 'Agent',
+  'shell.approval.delegateContinues': 'Setzt die vorherige Aufgabe im selben Ordner fort',
+  'shell.approval.delegatePr': 'Öffnet am Ende einen Pull Request',
   'shell.approval.keys': 'Esc lehnt ab · Strg+Enter erlaubt',
   'settings.mood.tab.label': 'Stimmung & Zuneigung',
   'settings.mood.tab.description':

@@ -4,6 +4,9 @@ import { createInterface } from 'node:readline'
 
 // Optional first argument: a longer step, for work that outlives several chat turns.
 const STEP_MS = Number(process.argv[2] ?? 1500)
+// Optional second argument `permission`: the agent stops at its tool until the user answers.
+const ASKS_PERMISSION = process.argv[3] === 'permission'
+const answers = new Map()
 const select = (id, choices) => ({
   id,
   category: id,
@@ -20,10 +23,22 @@ const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0
 const update = (sessionId, body) => send({ method: 'session/update', params: { sessionId, update: body } })
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+function askPermission(sessionId) {
+  const id = `permission-${answers.size + 1}`
+  const options = [
+    { optionId: 'allow', name: 'Permitir uma vez', kind: 'allow_once' },
+    { optionId: 'reject', name: 'Recusar', kind: 'reject_once' },
+  ]
+  const toolCall = { toolCallId: 't1', title: 'pnpm test', kind: 'execute', rawInput: { command: 'pnpm test' } }
+  send({ id, method: 'session/request_permission', params: { sessionId, toolCall, options } })
+  return new Promise((resolve) => answers.set(id, resolve))
+}
+
 async function prompt(id, sessionId) {
   update(sessionId, { sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'Lendo o projeto…' } })
   await sleep(STEP_MS)
   update(sessionId, { sessionUpdate: 'tool_call', toolCallId: 't1', title: 'pnpm test', kind: 'execute', status: 'in_progress' })
+  if (ASKS_PERMISSION) await askPermission(sessionId)
   await sleep(STEP_MS)
   update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: 't1', status: 'failed' })
   await sleep(STEP_MS)
@@ -33,7 +48,9 @@ async function prompt(id, sessionId) {
 
 createInterface({ input: process.stdin }).on('line', (line) => {
   const message = JSON.parse(line)
-  if (message.method === 'initialize') {
+  if (!message.method) {
+    answers.get(message.id)?.(message.result)
+  } else if (message.method === 'initialize') {
     send({ id: message.id, result: { protocolVersion: 1, agentCapabilities: { loadSession: true }, agentInfo: { name: 'Fake ACP', version: '1.0.0' } } })
   } else if (message.method === 'session/new') {
     send({ id: message.id, result: { sessionId: 'fake-session', configOptions: CONFIG_OPTIONS } })

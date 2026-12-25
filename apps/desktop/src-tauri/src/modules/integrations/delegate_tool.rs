@@ -17,7 +17,8 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 
-use super::acp::{self, AcpState, BackgroundTask, TaskOutcome, TaskPlan};
+use super::acp::metadata::AcpSessionMetadata;
+use super::acp::{self, AcpState, PermissionWait, BackgroundTask, TaskOutcome, TaskPlan};
 use super::settings::{self, Settings};
 use crate::config::store::ConfigStore;
 use crate::modules::brain::tools::prompts;
@@ -41,6 +42,7 @@ const DESCRIPTION: &str = "Hand a coding task to the user's coding agent (config
 Use for real code work in a folder on the user's PC: fix a bug, write tests, explain a repo, create a branch and open a PR. \
 If you don't know which agent id or repository folder to use, call list_code_agents first and confirm with the user when ambiguous. \
 Set openPr=true when the user asks for a PR so the agent follows the full branch -> test -> commit -> push -> PR workflow. \
+When the user asks to fix, change or add something to what a finished task did, or answers a question the agent asked, pass continueTaskId instead of starting over. \
 Optional timeoutSeconds (30-1800) raises the deadline for builds/tests/PRs. \
 Optional agent/model/mode/preset select the harness/model. \
 The user approves every call and every permission request the harness asks for.";
@@ -57,7 +59,8 @@ fn schema() -> Value {
         "type": "object",
         "properties": {
             "task": { "type": "string", "description": "What the agent must do, with all context it needs." },
-            "cwd": { "type": "string", "description": "Absolute path of the project folder." },
+            "cwd": { "type": "string", "description": "Absolute path of the project folder. With continueTaskId, the folder of that task." },
+            "continueTaskId": { "type": "string", "description": "Task id from list_code_agents: send this as a follow-up to that finished task. The agent remembers the whole conversation. Send the same cwd and agent list_code_agents shows for it." },
             "agent": { "type": "string", "description": "Agent id; omit for the default/first configured agent." },
             "model": { "type": "string", "description": "Optional model id to use (or a configured preset's model)." },
             "mode": { "type": "string", "description": "Optional session mode id to use." },
@@ -110,7 +113,30 @@ pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<Ta
         model: resolved.model,
         mode: resolved.mode,
         timeout,
+        continues: None,
     })
+}
+
+/// Continuar uma tarefa: mesma pasta e mesmo agente dela; modelo, modo e preset só mudam se pedidos.
+/// Quem aprova vê a pasta e o agente da chamada, então os que não batem são recusados, nunca trocados.
+fn continuing(mut args: Value, previous: AcpSessionMetadata, settings: &Settings) -> Result<TaskPlan, String> {
+    if arg_string(&args, "agent").is_some_and(|agent| agent != previous.agent_id) {
+        return Err(format!("this task belongs to agent {}; send that agent or start a new task", previous.agent_id));
+    }
+    args["agent"] = json!(previous.agent_id);
+    // Um preset pedido traz o próprio modelo e modo.
+    if arg_string(&args, "preset").is_none() {
+        for (key, kept) in [("model", &previous.model), ("mode", &previous.mode), ("preset", &previous.preset)] {
+            if arg_string(&args, key).is_none() {
+                args[key] = json!(kept);
+            }
+        }
+    }
+    let plan = plan_with_settings(&args, settings)?;
+    if plan.cwd.to_string_lossy() != previous.cwd {
+        return Err(format!("this task ran in {}; send that cwd or start a new task", previous.cwd));
+    }
+    Ok(TaskPlan { continues: Some(previous), ..plan })
 }
 
 struct DelegateHandler {
@@ -123,13 +149,18 @@ impl ToolHandler for DelegateHandler {
         let dir = crate::state::app_data_dir(&self.app).map_err(|e| e.to_string())?;
         let store = crate::state::config_store(&self.app)?;
         let settings = settings::load(&dir, &store);
-        let planned = match plan_with_settings(&args, &settings) {
+        let planned = match arg_string(&args, "continueTaskId") {
+            Some(id) => self.app.state::<AcpState>().finished_task(&dir, &id).and_then(|previous| continuing(args, previous, &settings)),
+            None => plan_with_settings(&args, &settings),
+        };
+        let planned = match planned {
             Ok(plan) => plan,
             Err(error) => return Ok(json!({ "success": false, "error": error })),
         };
         let agent = planned.agent.name.clone();
         let app = self.app.clone();
-        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, move |plan, outcome, session| async move {
+        let on_waiting = waiting_notice(&self.app, &store, &planned);
+        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, on_waiting, move |plan, outcome, session| async move {
             let stopped_by_user = session.status == "cancelled";
             if let Err(error) = app.state::<AcpState>().keep_task(&dir, session).await {
                 log::warn!("delegate_code: finished session not saved: {error}");
@@ -158,9 +189,24 @@ async fn announce(app: &AppHandle, store: &ConfigStore, plan: &TaskPlan, outcome
     let locale = crate::config::locale::app_locale(store);
     let vars = [("agent", plan.agent.name.as_str()), ("task", plan.task.as_str()), ("status", status), ("report", detail.as_str()), ("locale", locale.as_str())];
     let prompt = prompts::render(prompts::CODE_AGENT_DONE, &vars);
-    if !proactive::send_reminder_until_heard(app, store, &prompt).await {
+    if !proactive::send_reminder_until_heard(app, store, &prompt, &|| false).await {
         log::warn!("delegate_code: result was ready but could not be announced");
     }
+}
+
+/// Avisa que o agente parou num pedido de permissão; a resposta continua só na tela.
+fn waiting_notice(app: &AppHandle, store: &Arc<ConfigStore>, plan: &TaskPlan) -> Arc<dyn Fn(PermissionWait) + Send + Sync> {
+    let (app, store, agent, task) = (app.clone(), store.clone(), plan.agent.clone(), plan.task.clone());
+    Arc::new(move |wait| {
+        let (app, store) = (app.clone(), store.clone());
+        let request = labeled_report(&agent.id, &wait.title);
+        let locale = crate::config::locale::app_locale(&store);
+        let vars = [("agent", agent.name.as_str()), ("task", task.as_str()), ("request", request.as_str()), ("locale", locale.as_str())];
+        let prompt = prompts::render(prompts::CODE_AGENT_WAITING, &vars);
+        tokio::spawn(async move {
+            proactive::send_reminder_until_heard(&app, &store, &prompt, &|| wait.is_over()).await;
+        });
+    })
 }
 
 fn task_view(task: &BackgroundTask) -> Value {
@@ -178,13 +224,13 @@ fn task_view(task: &BackgroundTask) -> Value {
         "cwd": task.meta.cwd,
         "status": task.meta.status,
         "progress": task.is_running().then(|| labeled_report(&task.meta.agent_id, &task.progress.describe())),
-        "elapsedSeconds": task.meta.elapsed_seconds(),
+        "elapsedSeconds": task.elapsed_seconds(),
         "report": report.map(|report| labeled_report(&task.meta.agent_id, report)),
         "error": error.map(|error| labeled_report(&task.meta.agent_id, error)),
     })
 }
 
-fn agents_overview(settings: &Settings, mut sessions: Vec<acp::metadata::AcpSessionMetadata>) -> Value {
+fn agents_overview(settings: &Settings, mut sessions: Vec<AcpSessionMetadata>) -> Value {
     let default_agent = settings
         .acp_default_agent
         .as_deref()
@@ -273,7 +319,7 @@ impl ToolHandler for StopCodeAgentHandler {
     }
 }
 
-async fn stop(state: &AcpState, task_id: Option<&str>) -> Result<acp::metadata::AcpSessionMetadata, String> {
+async fn stop(state: &AcpState, task_id: Option<&str>) -> Result<AcpSessionMetadata, String> {
     let meta = state.background().pick_running(task_id)?;
     state.cancel_session(&meta.id).await
 }
@@ -321,6 +367,31 @@ mod tests {
 
     fn agents() -> Vec<AcpAgent> {
         vec![AcpAgent { id: "claude".into(), name: "Claude Code".into(), command: "claude-code-acp".into(), ..Default::default() }]
+    }
+
+    #[test]
+    fn a_follow_up_keeps_the_folder_and_choices_of_the_task_it_continues() {
+        let tmp = std::env::temp_dir().canonicalize().unwrap().to_string_lossy().to_string();
+        let mut agents = agents();
+        agents[0].presets.push(AcpPreset { id: "fast".into(), model: Some("haiku".into()), ..Default::default() });
+        let settings = Settings { acp_agents: agents, ..Default::default() };
+        let previous = AcpSessionMetadata { id: "delegate-1".into(), agent_id: "claude".into(), cwd: tmp.clone(), model: Some("opus".into()), mode: Some("plan".into()), ..Default::default() };
+
+        let follow_up = |extra: Value| {
+            let mut args = json!({ "task": "now the docs", "cwd": tmp });
+            args.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            continuing(args, previous.clone(), &settings)
+        };
+        let kept = follow_up(json!({})).unwrap();
+        assert_eq!((kept.model.as_deref(), kept.mode.as_deref(), kept.agent.id.as_str()), (Some("opus"), Some("plan"), "claude"));
+        assert_eq!(kept.continues.unwrap().id, "delegate-1");
+        assert_eq!(follow_up(json!({ "model": "sonnet" })).unwrap().model.as_deref(), Some("sonnet"));
+        let preset = follow_up(json!({ "preset": "fast" })).unwrap();
+        assert_eq!(preset.model.as_deref(), Some("haiku"), "o preset pedido manda no modelo antigo");
+
+        let elsewhere = std::env::current_dir().unwrap();
+        assert!(follow_up(json!({ "cwd": elsewhere })).unwrap_err().contains(&tmp), "a pasta aprovada nunca é trocada por outra");
+        assert!(follow_up(json!({ "agent": "other" })).unwrap_err().contains("claude"));
     }
 
     #[test]

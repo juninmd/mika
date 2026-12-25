@@ -9,9 +9,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::cancel::CancelFlag;
 use super::emit::now_ms;
-use super::manager::{apply_caps_to_metadata, AcpState};
+use super::manager::{apply_caps_to_metadata, AcpState, OPEN_ELSEWHERE};
 use super::metadata::AcpSessionMetadata;
-use super::progress::{track_updates, TaskProgress, TrackedPermission};
+use super::progress::{track_updates, OnWaiting, TaskProgress, TrackedPermission};
 use super::task::{run_task, OpenedSession, TaskOutcome, TaskPlan};
 
 const MAX_FINISHED: usize = 3;
@@ -24,12 +24,20 @@ pub struct BackgroundTask {
     pub progress: TaskProgress,
     /// Relatório do agente ou, se falhou, o erro.
     pub result: Option<Result<String, String>>,
+    /// Início desta rodada: uma tarefa continuada mantém o `created_at` da conversa.
+    started_at: u64,
     cancel: CancelFlag,
 }
 
 impl BackgroundTask {
     pub fn is_running(&self) -> bool {
         self.result.is_none()
+    }
+
+    /// Quanto esta rodada durou; rodando, até agora.
+    pub fn elapsed_seconds(&self) -> u64 {
+        let end = if self.is_running() { now_ms() } else { self.meta.updated_at };
+        end.saturating_sub(self.started_at) / 1000
     }
 }
 
@@ -77,7 +85,13 @@ impl BackgroundTasks {
         if let Some(busy) = tasks.iter().find(|task| task.is_running() && task.meta.cwd == cwd) {
             return Err(format!("{} is already working in this folder; wait for it to finish", busy.meta.agent_name));
         }
-        let id = format!("delegate-{}", uuid::Uuid::new_v4());
+        let previous = plan.continues.clone().unwrap_or_else(|| AcpSessionMetadata {
+            id: format!("delegate-{}", uuid::Uuid::new_v4()),
+            created_at: now_ms(),
+            ..Default::default()
+        });
+        let id = previous.id.clone();
+        tasks.retain(|task| task.meta.id != id);
         let cancel = CancelFlag::new();
         let meta = AcpSessionMetadata {
             id: id.clone(),
@@ -89,11 +103,10 @@ impl BackgroundTasks {
             preset: plan.preset.as_ref().map(|preset| preset.id.clone()),
             status: RUNNING.into(),
             background: true,
-            created_at: now_ms(),
             updated_at: now_ms(),
-            ..Default::default()
+            ..previous
         };
-        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, cancel: cancel.clone() });
+        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, started_at: now_ms(), cancel: cancel.clone() });
         Ok(Ticket { tasks: self.clone(), id, cancel })
     }
 
@@ -111,6 +124,10 @@ impl BackgroundTasks {
             task.meta.mode = opened.mode.clone();
             apply_caps_to_metadata(&mut task.meta, opened.capabilities, opened.initialize.agent_capabilities.clone(), resumable);
         }
+    }
+
+    fn forget(&self, id: &str) {
+        self.lock().retain(|task| task.meta.id != id);
     }
 
     fn meta(&self, id: &str) -> Option<AcpSessionMetadata> {
@@ -172,17 +189,23 @@ impl BackgroundTasks {
 }
 
 /// Solta a tarefa e devolve o id dela na hora. `on_done` recebe o desfecho e a sessão como ficou;
-/// `status` "cancelled" é o usuário que parou.
-pub fn spawn_task<F, Fut>(state: &AcpState, plan: TaskPlan, on_done: F) -> Result<String, String>
+/// `status` "cancelled" é o usuário que parou. `on_waiting` é chamado quando um pedido de permissão
+/// fica sem resposta.
+pub fn spawn_task<F, Fut>(state: &AcpState, plan: TaskPlan, on_waiting: OnWaiting, on_done: F) -> Result<String, String>
 where
     F: FnOnce(TaskPlan, Result<TaskOutcome, String>, AcpSessionMetadata) -> Fut + Send + 'static,
     Fut: Future<Output = ()> + Send,
 {
     let ticket = state.background().start(&plan)?;
+    // Depois de registrar: quem retoma pela tela reserva antes de olhar aqui, então um dos dois sempre vê o outro.
+    if plan.continues.is_some() && state.is_open(&ticket.id) {
+        state.background().forget(&ticket.id);
+        return Err(OPEN_ELSEWHERE.into());
+    }
     let id = ticket.id.clone();
     let tasks = state.background().clone();
     let events = track_updates(state.events(), tasks.clone(), id.clone());
-    let permission = Arc::new(TrackedPermission { inner: state.permission_handler(), tasks });
+    let permission = Arc::new(TrackedPermission { inner: state.permission_handler(), tasks, on_waiting });
     if let Some(meta) = state.background().meta(&id) {
         state.record_prompt(&meta, &plan.task);
     }
