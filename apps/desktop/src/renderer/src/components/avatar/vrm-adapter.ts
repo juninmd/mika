@@ -1,6 +1,7 @@
 import { clamp01 } from '@mika/sdk/utils/clamp'
 import { type VRM, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
+import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { EffectQuality } from '../../lib/effect-quality'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
@@ -14,6 +15,7 @@ import { BlinkDriver } from './vrm-blink'
 import { blushTarget, VrmBlush } from './vrm-blush'
 import { VrmBodyDriver } from './vrm-body-driver'
 import type { ArmPose } from './vrm-body-rig'
+import { VrmCodingDesk } from './vrm-coding-desk'
 import type { VrmLifeSnapshot } from './vrm-debug-bridge'
 import { applyFabricDetail } from './vrm-fabric'
 import { frameDelta } from './vrm-frame-policy'
@@ -75,6 +77,7 @@ export class VrmAvatar implements AvatarEngine {
   private readonly action = new VrmActionClock()
   private readonly body: VrmBodyDriver
   private readonly props: VrmActionProps
+  private readonly codingDesk: VrmCodingDesk
   private readonly katana: VrmKatana
   private readonly trucoHand: VrmTrucoHand
   private readonly headroom = new CameraHeadroom()
@@ -95,6 +98,7 @@ export class VrmAvatar implements AvatarEngine {
   private height = 1
   private disposed = false
   private headOnly = false
+  private coding: AcpDeskState = 'off'
   private beat: BeatSample = NO_BEAT
   /** Head bone to crown (hair, hat) in the rest pose, measured once per loaded model. */
   private headHeight = MIN_HEAD_HEIGHT
@@ -123,6 +127,7 @@ export class VrmAvatar implements AvatarEngine {
     addDefaultLights(this.scene)
     this.body = new VrmBodyDriver(this.scene)
     this.props = new VrmActionProps(this.scene, this.camera, canvas)
+    this.codingDesk = new VrmCodingDesk(this.scene)
     // The blade's petals open the same full-screen /sakura storm the chat command does.
     this.katana = new VrmKatana(this.scene, () =>
       useEffectsStore.getState().applyMatchEffect({ effect: 'sakura', mode: 'show' }),
@@ -255,7 +260,7 @@ export class VrmAvatar implements AvatarEngine {
 
   reactToPoke(): void {
     const roll = Math.random()
-    if (roll < 0.35) this.body.nod()
+    if (this.coding !== 'off' || roll < 0.35) this.body.nod()
     else if (roll < 0.7) this.body.jump()
     else this.playAction('shy')
   }
@@ -273,7 +278,8 @@ export class VrmAvatar implements AvatarEngine {
     this.expressionIntensity = clamp01(intensity, 1)
     if (intensity < 0.5) return
     const action = bodyActionForExpression(name)
-    if (!action) return
+    // At the desk only her face reacts: the agent's progress cues would pull her off the chair every few seconds.
+    if (!action || this.coding !== 'off') return
     if (this.action.remaining <= 0) {
       this.playAction(action)
     } else {
@@ -346,6 +352,17 @@ export class VrmAvatar implements AvatarEngine {
     this.idleEnabled = enabled
   }
 
+  /** At the desk while a coding agent works for her (ACP); it stops typing when the agent waits for the owner. */
+  setCoding(state: AcpDeskState): void {
+    this.coding = state
+    this.body.desk.waiting = state === 'waiting'
+  }
+
+  /** A move the owner picks gets her up from the desk; she goes back to it once it ends. */
+  private get atDesk(): boolean {
+    return this.coding !== 'off' && !this.headOnly && (this.action.remaining <= 0 || this.action.isPlaying('sitting'))
+  }
+
   update(dt: number): void {
     const vrm = this.vrm
     if (!vrm) return
@@ -355,18 +372,20 @@ export class VrmAvatar implements AvatarEngine {
     if (this.vowelsRef) this.vowels = this.vowelsRef.current
     this.elapsed += dt
     this.updateExpressions(vrm, dt)
+    this.body.desk.wanted = this.atDesk
     this.body.update(vrm, dt, this.elapsed, this.action, this.speaking, this.mouthOpen, this.idleEnabled)
     applyBeat(vrm, this.beat)
     // The grip bends the arms onto the hilt on the normalized rig, so it must land before the copy.
     this.katana.hold(this.action.name, this.action.progress)
     this.trucoHand.hold(dt, this.body.gesturing || this.props.busy)
-    this.chair.update(dt, this.action, this.body.seated)
+    this.chair.update(dt, this.action, this.body.seated, this.atDesk)
     windInto(this.windNow, this.elapsed, this.windStrength)
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
     else this.headroom.apply(this.camera, this.props.headroom, dt)
     this.props.update(dt, this.action.name, this.action.progress)
+    this.codingDesk.update(this.elapsed, this.body.desk)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
     this.trucoHand.update()
     this.blush.update(blushTarget(this.expressionName, this.action.name, this.action.pulse), dt)
@@ -403,6 +422,7 @@ export class VrmAvatar implements AvatarEngine {
       ...readVrmLife(this.vrm, this.renderer, this.postFxEnabled),
       expression: this.expressionName,
       beat: this.beat.pulse,
+      coding: this.coding !== 'off' && !this.headOnly,
     }
   }
 
@@ -421,6 +441,7 @@ export class VrmAvatar implements AvatarEngine {
     this.releaseHaruLighting = undefined
     this.blush.dispose()
     this.props.dispose()
+    this.codingDesk.dispose()
     this.katana.dispose()
     this.trucoHand.dispose()
     this.chair.dispose()
