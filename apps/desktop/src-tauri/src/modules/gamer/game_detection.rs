@@ -133,6 +133,11 @@ const NON_GAME_FOREGROUND_PROCESSES: &[&str] = &[
     "brave",
     "opera",
     "vivaldi",
+    "chromium",
+    "librewolf",
+    "waterfox",
+    "floorp",
+    "thorium",
     "figma",
     "notion",
     "slack",
@@ -150,12 +155,25 @@ const NON_GAME_FOREGROUND_PROCESSES: &[&str] = &[
     "gnometerminal",
     "konsole",
     "iterm2",
+    "vlc",
+    "mpv",
+    "stremio",
+    "kodi",
+    "obs64",
+    "whatsapp",
+    "spotify",
 ];
+
+/// Browsers whose name also opens a game's ("ARC Raiders.exe"): only the whole executable name counts.
+const NON_GAME_EXACT_PROCESSES: &[&str] = &["arc", "zen", "zenbrowser", "zenbin", "safari", "obs"];
 
 /// Casa por PALAVRA inicial do nome cru do executável: `Code.exe` e `gnome-terminal-server` casam,
 /// mas `CodeVein-Win64-Shipping.exe` e `hedgehog.exe` não casam com `code`/`edge` (com `contains`
 /// desligavam o match por título de jogos cujo nome contém essas sílabas).
 fn is_non_game_foreground(process_name: &str) -> bool {
+    if NON_GAME_EXACT_PROCESSES.contains(&normalize(process_name).as_str()) {
+        return true;
+    }
     let words = words(process_name);
     NON_GAME_FOREGROUND_PROCESSES.iter().any(|name| joins_to_word(&words, name))
 }
@@ -384,6 +402,16 @@ mod tests {
     /// NEGATIVO — porte de `isNonGameForeground`: um título que contém o nome de um jogo por
     /// coincidência (aba de navegador, documento) não conta enquanto o PROCESSO em foco é
     /// claramente não-jogo (browser, IDE, launcher de OS).
+    // A guide open in Zen or Chromium started a play session: playtime, streak and gaming mode.
+    #[test]
+    fn a_game_named_in_a_browser_or_player_title_is_not_being_played() {
+        for process in ["chromium", "chromium-browser", "librewolf", "zen", "zen-bin", "Arc.exe", "Safari", "vlc.exe", "obs64.exe", "WhatsApp.exe"] {
+            assert!(find_foreground_game("Elden Ring boss guide - YouTube", process, &[]).is_none(), "{process}");
+        }
+        let games = [game("1808500", "ARC Raiders", None)];
+        assert!(find_foreground_game("ARC Raiders", "ARC Raiders.exe", &games).is_some(), "the game is not the Arc browser");
+    }
+
     #[test]
     fn find_foreground_game_ignores_a_title_match_when_the_process_is_a_known_non_game_app() {
         let games = vec![game("1145360", "Hades", None)];
