@@ -4,6 +4,7 @@ import { type KeyboardEvent, useId } from 'react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
 import { useI18n } from '../../src/hooks/useI18n'
 import { configState, presetState } from './acp-config-options'
+import { AttachedImages, AttachImageButton, pasteImages } from './acp-prompt-images'
 import { AcpQueuedPrompts } from './acp-queued-prompts'
 import { AcpSlashMenu } from './acp-slash-menu'
 import { ROUND_SEND, ROUND_STOP } from './acp-styles'
@@ -137,11 +138,13 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
         <label htmlFor={fieldId} className="sr-only">
           {t('settings.acp.composer.label')}
         </label>
+        <AttachedImages screen={screen} />
         <textarea
           id={fieldId}
           rows={2}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
+          onPaste={(event) => screen.canAttachImages && pasteImages(event, screen.addImages)}
           onKeyDown={(event) => {
             if (!menu.handleKey(event)) submitOnEnter(event)
           }}
@@ -155,6 +158,7 @@ export function AcpComposer({ screen }: { screen: AcpScreen }) {
           className="block max-h-60 min-h-[4.25rem] w-full resize-none bg-transparent px-4 pb-1 pt-3 text-sm leading-relaxed text-text-main outline-none [field-sizing:content] placeholder:text-text-subtle"
         />
         <div className="flex items-end gap-2 px-2 pb-2">
+          {screen.canAttachImages && <AttachImageButton screen={screen} />}
           <ConfigSelects screen={screen} />
           {screen.canCancelActive && <StopButton screen={screen} />}
           {(!screen.canCancelActive || canSend) && <SendButton screen={screen} canSend={canSend} />}

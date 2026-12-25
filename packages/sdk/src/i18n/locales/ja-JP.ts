@@ -4270,6 +4270,12 @@ export const jaJP: TranslationDict = {
   'settings.acp.timeline.jumpToEnd': '最新へ移動',
   'settings.acp.timeline.steps': '{{count}} ステップ',
   'settings.acp.timeline.working': '作業中 {{time}}',
+  'settings.acp.composer.attachImage': '画像を添付',
+  'settings.acp.composer.attachedImages': '添付した画像',
+  'settings.acp.composer.imageAlt': '画像 {{number}}',
+  'settings.acp.composer.imagesRefused':
+    '添付できなかった画像: {{count}}。1回の依頼につき5枚まで、PNG・JPEG・WebP・GIF、各5 MBまでです。',
+  'settings.acp.composer.removeImage': '画像 {{number}} を削除',
   'settings.acp.composer.commands': 'エージェントのコマンド',
   'settings.acp.composer.commandsHint': '/ でコマンドを表示',
   'settings.acp.composer.hint': 'Enterで送信・Shift+Enterで改行',
@@ -4379,7 +4385,8 @@ export const jaJP: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'テスト中…',
   'settings.integrations.agents.probe.yes': 'はい',
   'settings.integrations.agents.timeout': 'タイムアウト（秒）',
-  'settings.integrations.agents.timeoutHint': 'タスクまたはプロンプトの最大時間。既定は180秒です。',
+  'settings.integrations.agents.timeoutHint':
+    'タスクまたはリクエストの最大時間。空欄の場合、Mikaが委任するタスクは180秒、エージェントタブでのリクエストは24時間です。',
   'settings.integrations.agents.detect.again': '再検出',
   'settings.integrations.agents.detect.found': 'このPCで見つかったエージェント: {{names}}',
   'settings.integrations.agents.detect.none':
