@@ -162,9 +162,14 @@ mod tests {
         ];
         for (reason, key) in cases {
             for locale in ["en-US", "pt-BR", "es-ES", "fr-FR", "it-IT", "ja-JP", "zh-CN", "ko-KR", "ru-RU", "de-DE"] {
-                assert_eq!(user_message(&provider(reason), "openrouter", locale), advice(key, "settings.llm.tab.label", locale), "{reason}");
-                assert!(!user_message(&provider(reason), "openrouter", locale).contains("{{"), "{locale}");
+                let chat = user_message(&provider(reason), "openrouter", locale);
+                assert_eq!(chat, t(key, locale).replace("{{screen}}", &t("settings.llm.tab.label", locale)), "{reason}");
                 assert_ne!(t(key, locale), key, "{locale}: missing translation");
+                for tab in ["settings.llm.tab.label", "settings.vision.tab.label", "settings.embeddings.tab.label"] {
+                    let message = with_advice(reason, "openrouter", tab, locale);
+                    let names_tab = message.contains(&format!("> {}", t(tab, locale)));
+                    assert!(names_tab && !message.contains("{{"), "{locale}: {message}");
+                }
             }
         }
     }
