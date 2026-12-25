@@ -80,7 +80,7 @@ export function McpTemplatesGallery({ servers, disabled, onPick }: GalleryProps)
                 {t(`settings.mcp.template.desc.${template.id}`)}
               </span>
               <code className="block truncate rounded-md border border-border-subtle bg-bg-deep/60 px-2 py-1 font-mono text-micro text-text-muted">
-                {commandPreview(template.command, template.args)}
+                {template.url ?? commandPreview(template.command, template.args)}
               </code>
               <span className="inline-flex items-center gap-1 text-caption font-bold text-accent opacity-80 transition-opacity group-hover:opacity-100">
                 {installed ? <Check size={12} aria-hidden="true" /> : <Plus size={12} aria-hidden="true" />}

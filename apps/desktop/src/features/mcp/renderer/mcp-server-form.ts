@@ -1,11 +1,18 @@
 import type { McpServerSpecInput, McpServerSummary } from '@mika/sdk/contracts'
-import type { McpTemplate } from './mcp-templates'
+import { MCP_TEMPLATES, type McpTemplate, sameUrl } from './mcp-templates'
 
 /**
  * Formulário de servidor MCP ↔ `McpServerSpecInput`. A lista nunca devolve valores de env, só as
  * chaves: uma linha `saved` deixada em branco vira `null` ("mantenha o segredo salvo").
  */
-export type EnvRow = { id: string; key: string; value: string; saved: boolean }
+export type EnvRow = {
+  id: string
+  key: string
+  value: string
+  saved: boolean
+  /** Put before a pasted value that lacks it: a token goes in `Authorization` as `Bearer <token>`. */
+  prefix?: string
+}
 
 export type McpServerForm = {
   name: string
@@ -60,6 +67,14 @@ export const emptyForm = (): McpServerForm => ({
 
 const savedRows = (keys: readonly string[]): EnvRow[] => keys.map((key) => ({ id: key, key, value: '', saved: true }))
 
+/** Saved headers, with the prefix the template of the same address gives them: a new token pasted while
+ * editing also goes in as `Bearer <token>`. */
+function savedHeaders(server: McpServerSummary): EnvRow[] {
+  const template = MCP_TEMPLATES.find((t) => sameUrl(t.url, server.url))
+  const prefixOf = (key: string) => template?.headers?.find((h) => h.key.toLowerCase() === key.toLowerCase())?.prefix
+  return savedRows(server.headerKeys ?? []).map((row) => ({ ...row, prefix: prefixOf(row.key) }))
+}
+
 export function formFromServer(server: McpServerSummary): McpServerForm {
   return {
     name: server.name,
@@ -69,7 +84,7 @@ export function formFromServer(server: McpServerSummary): McpServerForm {
     cwd: server.cwd ?? '',
     remote: Boolean(server.url),
     url: server.url ?? '',
-    headers: savedRows(server.headerKeys ?? []),
+    headers: savedHeaders(server),
     enabled: server.enabled,
   }
 }
@@ -92,8 +107,17 @@ export function formFromTemplate(template: McpTemplate, taken: readonly string[]
     command: template.command,
     args: [...template.args],
     env: template.env.map((key) => ({ id: key, key, value: '', saved: false })),
+    remote: Boolean(template.url),
+    url: template.url ?? '',
+    headers: (template.headers ?? []).map(({ key, prefix }) => ({ id: key, key, value: '', saved: false, prefix })),
     minArgs: template.minArgs,
   }
+}
+
+function withPrefix({ value, prefix = '' }: EnvRow): string {
+  if (!prefix) return value
+  const pasted = value.trim()
+  return pasted.toLowerCase().startsWith(prefix.toLowerCase()) ? pasted : prefix + pasted
 }
 
 function envFromRows(rows: readonly EnvRow[]): Record<string, string | null> {
@@ -101,7 +125,7 @@ function envFromRows(rows: readonly EnvRow[]): Record<string, string | null> {
   for (const row of rows) {
     const key = row.key.trim()
     if (!key) continue
-    env[key] = row.saved && row.value === '' ? null : row.value
+    env[key] = row.saved && row.value === '' ? null : withPrefix(row)
   }
   return env
 }
