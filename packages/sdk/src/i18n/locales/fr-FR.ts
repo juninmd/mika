@@ -4442,6 +4442,7 @@ export const frFR: TranslationDict = {
     "Lancez des sessions d'agents de code ACP, suivez leur progression et approuvez chaque action demandée.",
   'settings.acp.tab.label': 'Agents de code',
   'settings.acp.timeline.empty': "Envoyez une instruction pour suivre ici la progression de l'agent.",
+  'settings.acp.timeline.copyAnswer': 'Copier la réponse',
   'settings.acp.timeline.plan': 'Plan',
   'settings.acp.timeline.thought': 'Réflexion',
   'settings.acp.timeline.toolInput': 'Entrée',

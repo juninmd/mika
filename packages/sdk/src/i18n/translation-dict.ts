@@ -3971,6 +3971,7 @@ export type TranslationDict = {
   'settings.acp.tab.description': string
   'settings.acp.tab.label': string
   'settings.acp.timeline.empty': string
+  'settings.acp.timeline.copyAnswer': string
   'settings.acp.timeline.plan': string
   'settings.acp.timeline.thought': string
   'settings.acp.timeline.toolInput': string

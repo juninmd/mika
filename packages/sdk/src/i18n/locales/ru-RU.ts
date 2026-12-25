@@ -4410,6 +4410,7 @@ export const ruRU: TranslationDict = {
     'Запускайте сеансы ACP-агентов кода, следите за ходом работы и подтверждайте запрошенные действия.',
   'settings.acp.tab.label': 'Агенты кода',
   'settings.acp.timeline.empty': 'Отправьте запрос, чтобы увидеть здесь ход работы агента.',
+  'settings.acp.timeline.copyAnswer': 'Копировать ответ',
   'settings.acp.timeline.plan': 'План',
   'settings.acp.timeline.thought': 'Размышления',
   'settings.acp.timeline.toolInput': 'Входные данные',

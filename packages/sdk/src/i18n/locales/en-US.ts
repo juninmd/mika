@@ -4339,6 +4339,7 @@ export const enUS: TranslationDict = {
     'Run ACP coding agent sessions, follow their progress and approve each action they request.',
   'settings.acp.tab.label': 'Coding Agents',
   'settings.acp.timeline.empty': "Send a prompt to see the agent's progress here.",
+  'settings.acp.timeline.copyAnswer': 'Copy answer',
   'settings.acp.timeline.plan': 'Plan',
   'settings.acp.timeline.thought': 'Thinking',
   'settings.acp.timeline.toolInput': 'Input',

@@ -4435,6 +4435,7 @@ export const deDE: TranslationDict = {
     'Starten Sie ACP-Coding-Agent-Sitzungen, verfolgen Sie den Fortschritt und genehmigen Sie jede angeforderte Aktion.',
   'settings.acp.tab.label': 'Coding-Agenten',
   'settings.acp.timeline.empty': 'Senden Sie eine Eingabe, um hier den Fortschritt des Agenten zu sehen.',
+  'settings.acp.timeline.copyAnswer': 'Antwort kopieren',
   'settings.acp.timeline.plan': 'Plan',
   'settings.acp.timeline.thought': 'Denken',
   'settings.acp.timeline.toolInput': 'Eingabe',

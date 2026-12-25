@@ -4397,6 +4397,7 @@ export const esES: TranslationDict = {
     'Ejecuta sesiones de agentes de código ACP, sigue su progreso y aprueba cada acción solicitada.',
   'settings.acp.tab.label': 'Agentes de código',
   'settings.acp.timeline.empty': 'Envía una indicación para ver aquí el progreso del agente.',
+  'settings.acp.timeline.copyAnswer': 'Copiar respuesta',
   'settings.acp.timeline.plan': 'Plan',
   'settings.acp.timeline.thought': 'Razonamiento',
   'settings.acp.timeline.toolInput': 'Entrada',

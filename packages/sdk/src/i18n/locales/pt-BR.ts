@@ -4353,6 +4353,7 @@ export const ptBR: TranslationDict = {
     'Rode sessões de agentes de código ACP, acompanhe o progresso e aprove cada ação pedida.',
   'settings.acp.tab.label': 'Agentes de código',
   'settings.acp.timeline.empty': 'Envie um prompt para ver o progresso do agente aqui.',
+  'settings.acp.timeline.copyAnswer': 'Copiar resposta',
   'settings.acp.timeline.plan': 'Plano',
   'settings.acp.timeline.thought': 'Raciocínio',
   'settings.acp.timeline.toolInput': 'Entrada',
