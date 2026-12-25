@@ -2,12 +2,14 @@
 //! usuário (Claude Code, Gemini CLI, Codex...) numa pasta do PC. Registrada como destrutiva: cada
 //! chamada mostra a tarefa e a pasta na tela e só roda com o OK do usuário.
 //!
+//! O agente trabalha em segundo plano ([`acp::spawn_task`]): a tool responde na hora, a conversa
+//! segue, e a Mika conta o resultado quando ele termina. `list_code_agents` mostra o andamento.
+//!
 //! Evolução ACP: aceita `model`/`mode`/`preset` opcionais, resolve a precedência
 //! chamada > projeto/sessão > default do agente, aplica dinamicamente quando o harness suporta
-//! (ou cai no preset de spawn), devolve o que foi realmente usado e rotula o relatório como
-//! conteúdo externo não confiável antes de voltar ao LLM.
+//! (ou cai no preset de spawn) e rotula o relatório como conteúdo externo não confiável antes de
+//! voltar ao LLM.
 
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -15,9 +17,12 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 
-use super::acp::{self, AcpState};
-use super::settings::{self, AcpAgent, AcpPreset, Settings};
+use super::acp::{self, AcpState, BackgroundTask, TaskOutcome, TaskPlan};
+use super::settings::{self, Settings};
+use crate::config::store::ConfigStore;
+use crate::modules::brain::tools::prompts;
 use crate::modules::browser::label_untrusted_content;
+use crate::modules::chat::proactive;
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
 pub const NAME: &str = "delegate_code";
@@ -26,22 +31,22 @@ const MAX_TASK_CHARS: usize = 4000;
 const MAX_RECENT_REPOS: usize = 10;
 const MIN_TIMEOUT_SECS: u64 = 30;
 const MAX_TIMEOUT_SECS: u64 = 1800;
-const TOOL_GRACE: Duration = Duration::from_secs(5);
 const OPEN_PR_CHECKLIST: &str = "\n\nPull request workflow:\n\
 1. Create a new git branch from the repository's default branch.\n\
 2. Implement the smallest correct fix and run relevant checks/tests.\n\
 3. Stage only intended files (never secrets or .env), commit with a clear message, push, and open a pull request summarizing the changes and test results.";
 
-const DESCRIPTION: &str = "Hand a coding task to the user's coding agent (configured in Settings > Integrations) and get its final report. \
+const DESCRIPTION: &str = "Hand a coding task to the user's coding agent (configured in Settings > Integrations). It works in the background: this returns at once, you keep talking with the user, and you announce the result when it finishes. \
 Use for real code work in a folder on the user's PC: fix a bug, write tests, explain a repo, create a branch and open a PR. \
 If you don't know which agent id or repository folder to use, call list_code_agents first and confirm with the user when ambiguous. \
 Set openPr=true when the user asks for a PR so the agent follows the full branch -> test -> commit -> push -> PR workflow. \
 Optional timeoutSeconds (30-1800) raises the deadline for builds/tests/PRs. \
-Optional agent/model/mode/preset select the harness/model; the result reports what was actually used. \
+Optional agent/model/mode/preset select the harness/model. \
 The user approves every call and every permission request the harness asks for.";
 
-const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, and recently used repositories. \
-Call this before delegate_code when the user doesn't specify the exact agent id or absolute repository path.";
+const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, recently used repositories, and the delegated tasks still running or just finished (with their reports). \
+Call this to answer how a delegated task is going or what it did, and before delegate_code when the user doesn't specify the exact agent id or absolute repository path.";
+const STARTED: &str = "The agent is now working in the background. Tell the user it started, never that it is done, and keep the conversation going. You will be asked to announce the result when it finishes.";
 
 fn schema() -> Value {
     json!({
@@ -60,17 +65,6 @@ fn schema() -> Value {
     })
 }
 
-#[derive(Debug, Clone)]
-pub(crate) struct DelegatePlan {
-    pub task: String,
-    pub cwd: PathBuf,
-    pub agent: AcpAgent,
-    pub preset: Option<AcpPreset>,
-    pub model: Option<String>,
-    pub mode: Option<String>,
-    pub timeout: Duration,
-}
-
 fn arg_string(args: &Value, key: &str) -> Option<String> {
     args.get(key)
         .and_then(Value::as_str)
@@ -80,7 +74,7 @@ fn arg_string(args: &Value, key: &str) -> Option<String> {
 }
 
 /// Resolve argumentos, cwd canônico e seleção de agente/preset/modelo/modo contra as configurações.
-pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<DelegatePlan, String> {
+pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<TaskPlan, String> {
     let mut task = args["task"]
         .as_str()
         .map(str::trim)
@@ -104,7 +98,7 @@ pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<De
         .and_then(Value::as_u64)
         .map(|secs| Duration::from_secs(secs.clamp(MIN_TIMEOUT_SECS, MAX_TIMEOUT_SECS)))
         .unwrap_or(resolved.timeout);
-    Ok(DelegatePlan {
+    Ok(TaskPlan {
         task,
         cwd,
         agent: resolved.agent,
@@ -113,13 +107,6 @@ pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<De
         mode: resolved.mode,
         timeout,
     })
-}
-
-/// Wrapper de teste/chamada antiga: só a lista de agentes importa.
-#[cfg(test)]
-pub(crate) fn plan(args: &Value, agents: &[AcpAgent]) -> Result<DelegatePlan, String> {
-    let settings = Settings { acp_agents: agents.to_vec(), ..Default::default() };
-    plan_with_settings(args, &settings)
 }
 
 struct DelegateHandler {
@@ -136,50 +123,54 @@ impl ToolHandler for DelegateHandler {
             Ok(plan) => plan,
             Err(error) => return Ok(json!({ "success": false, "error": error })),
         };
-        let state = self.app.state::<AcpState>();
-        let outcome = match acp::run_task(
-            &planned.agent,
-            planned.preset.as_ref(),
-            &planned.cwd,
-            planned.model.as_deref(),
-            planned.mode.as_deref(),
-            &planned.task,
-            planned.timeout,
-            state.events(),
-            state.permission_handler(),
-        )
-        .await
-        {
-            Ok(outcome) => outcome,
-            Err(error) => return Ok(json!({ "success": false, "error": error })),
-        };
-        let origin = format!("ACP_{}", planned.agent.id.to_uppercase());
-        let report = label_untrusted_content(&origin, &outcome.report);
-        Ok(json!({
-            "success": true,
-            "data": {
-                "agent": outcome.used.agent_name,
-                "agentId": outcome.used.agent_id,
-                "model": outcome.used.model,
-                "mode": outcome.used.mode,
-                "preset": outcome.used.preset,
-                "sessionId": outcome.session_id,
-                "stopReason": outcome.stop_reason,
-                "durationMs": outcome.duration_ms,
-                "report": report,
-            }
-        }))
+        let agent = planned.agent.name.clone();
+        let app = self.app.clone();
+        let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, move |plan, outcome| async move {
+            announce(&app, &store, &plan, outcome).await;
+        });
+        Ok(match started {
+            Ok(task_id) => json!({ "success": true, "data": { "status": "running", "taskId": task_id, "agent": agent, "message": STARTED } }),
+            Err(error) => json!({ "success": false, "error": error }),
+        })
     }
+}
 
-    fn timeout_hint(&self, args: &Value) -> Option<Duration> {
-        let dir = crate::state::app_data_dir(&self.app).ok()?;
-        let store = crate::state::config_store(&self.app).ok()?;
-        let settings = settings::load(&dir, &store);
-        let planned = plan_with_settings(args, &settings).ok()?;
-        // Um pouco acima do prazo interno do ACP para o cliente ter tempo de mandar
-        // `session/cancel`, matar o processo e devolver o erro limpo ao laço de tools.
-        Some(planned.timeout + TOOL_GRACE)
+fn labeled_report(agent_id: &str, report: &str) -> String {
+    label_untrusted_content(&format!("ACP_{}", agent_id.to_uppercase()), report)
+}
+
+async fn announce(app: &AppHandle, store: &ConfigStore, plan: &TaskPlan, outcome: Result<TaskOutcome, String>) {
+    let (status, detail) = match outcome {
+        Ok(outcome) => ("finished", outcome.report),
+        Err(error) => ("failed", error),
+    };
+    let detail = labeled_report(&plan.agent.id, &detail);
+    let locale = crate::config::locale::app_locale(store);
+    let vars = [("agent", plan.agent.name.as_str()), ("task", plan.task.as_str()), ("status", status), ("report", detail.as_str()), ("locale", locale.as_str())];
+    let prompt = prompts::render(prompts::CODE_AGENT_DONE, &vars);
+    if !proactive::send_reminder_until_heard(app, store, &prompt).await {
+        log::warn!("delegate_code: result was ready but could not be announced");
     }
+}
+
+fn task_view(task: &BackgroundTask) -> Value {
+    let (report, error) = match &task.result {
+        Some(Ok(report)) => (Some(report), None),
+        Some(Err(error)) => (None, Some(error)),
+        None => (None, None),
+    };
+    json!({
+        "taskId": task.meta.id,
+        "task": task.task,
+        "agentId": task.meta.agent_id,
+        "model": task.meta.model,
+        "mode": task.meta.mode,
+        "cwd": task.meta.cwd,
+        "status": task.meta.status,
+        "elapsedSeconds": task.meta.elapsed_seconds(),
+        "report": report.map(|report| labeled_report(&task.meta.agent_id, report)),
+        "error": error.map(|error| labeled_report(&task.meta.agent_id, error)),
+    })
 }
 
 fn agents_overview(settings: &Settings, mut sessions: Vec<acp::metadata::AcpSessionMetadata>) -> Value {
@@ -251,7 +242,9 @@ impl ToolHandler for ListCodeAgentsHandler {
         let store = crate::state::config_store(&self.app)?;
         let settings = settings::load(&dir, &store);
         let sessions = acp::metadata::load_sessions(&dir);
-        Ok(agents_overview(&settings, sessions))
+        let mut overview = agents_overview(&settings, sessions);
+        overview["data"]["tasks"] = self.app.state::<AcpState>().background().list().iter().map(task_view).collect();
+        Ok(overview)
     }
 }
 
@@ -277,7 +270,13 @@ pub fn register(app: AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::integrations::settings::{AcpPreset, AcpProjectOverride};
+    use crate::modules::integrations::settings::{AcpAgent, AcpPreset, AcpProjectOverride};
+
+    /// Só a lista de agentes importa.
+    fn plan(args: &Value, agents: &[AcpAgent]) -> Result<TaskPlan, String> {
+        let settings = Settings { acp_agents: agents.to_vec(), ..Default::default() };
+        plan_with_settings(args, &settings)
+    }
 
     fn agents() -> Vec<AcpAgent> {
         vec![AcpAgent { id: "claude".into(), name: "Claude Code".into(), command: "claude-code-acp".into(), ..Default::default() }]

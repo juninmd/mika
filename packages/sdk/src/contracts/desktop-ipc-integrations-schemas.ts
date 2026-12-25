@@ -206,9 +206,25 @@ export const acpResumeSessionRequestSchema = z.object({
   timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
 })
 
+export const ACP_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const
+export const ACP_MAX_IMAGES = 5
+export const ACP_MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+export const acpPromptImageSchema = z.object({
+  mimeType: z.enum(ACP_IMAGE_TYPES),
+  /** File content in base64. */
+  data: z
+    .string()
+    .min(1)
+    .max(Math.ceil(ACP_MAX_IMAGE_BYTES / 3) * 4),
+  /** Thumbnail as a `data:` URL, the only part kept in the conversation. */
+  preview: z.string().max(128 * 1024),
+})
+
 export const acpSessionPromptRequestSchema = z.object({
   sessionId: z.string().min(1).max(256),
   text: z.string().trim().min(1).max(20000),
+  images: z.array(acpPromptImageSchema).max(ACP_MAX_IMAGES).optional(),
   model: optionalText(256),
   mode: optionalText(256),
   timeoutSeconds: z.number().int().min(1).max(86400).nullable().optional(),
@@ -291,6 +307,8 @@ export const acpSessionUpdatePayloadSchema = z
     stopReason: z.string().optional(),
     resumed: z.boolean().optional(),
     configOptions: z.array(acpConfigOptionSchema).optional(),
+    /** Thumbnails of the images sent with a `user_prompt`. */
+    images: z.array(z.string()).optional(),
     /** Order of this event in the backend's log; `delegate_code` streams have none. */
     seq: z.number().optional(),
   })
@@ -434,6 +452,7 @@ export type AcpProbeAgentRequest = z.infer<typeof acpProbeAgentRequestSchema>
 export type AcpProbeResult = z.infer<typeof acpProbeResultSchema>
 export type AcpCreateSessionRequest = z.infer<typeof acpCreateSessionRequestSchema>
 export type AcpResumeSessionRequest = z.infer<typeof acpResumeSessionRequestSchema>
+export type AcpPromptImage = z.infer<typeof acpPromptImageSchema>
 export type AcpSessionPromptRequest = z.infer<typeof acpSessionPromptRequestSchema>
 export type AcpSessionPromptResponse = z.infer<typeof acpSessionPromptResponseSchema>
 export type AcpConfigOptionPatch = z.infer<typeof acpConfigOptionPatchSchema>

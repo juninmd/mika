@@ -1,7 +1,16 @@
-import type { AcpSessionUpdatePayload, VTuberExpression } from '@mika/sdk/contracts'
+import type { AcpSessionMetadata, AcpSessionUpdatePayload, VTuberExpression } from '@mika/sdk/contracts'
 
 // Mirrors what a delegated coding agent (Claude Code, Codex... over ACP) is doing on Mika's face.
 // Mapping idea from Puppet's `acp/engine.zig` (MIT, Copyright (c) 2026 Somme4096).
+
+/** What the agents ask of her desk: `waiting` stops the typing until the owner answers a permission request. */
+export type AcpDeskState = 'off' | 'working' | 'waiting'
+
+/** One waiting session outranks any number of working ones: only the owner can unblock it. */
+export function acpDeskState(sessions: readonly Pick<AcpSessionMetadata, 'status'>[]): AcpDeskState {
+  if (sessions.some(({ status }) => status === 'awaiting_permission')) return 'waiting'
+  return sessions.some(({ status }) => status === 'starting' || status === 'running') ? 'working' : 'off'
+}
 
 /** The expression for one ACP stream event; `null` leaves her face alone (text chunks, plain progress). */
 export function acpAvatarCue(payload: AcpSessionUpdatePayload): VTuberExpression | null {

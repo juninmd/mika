@@ -6,6 +6,7 @@ import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import { type SpringState, springTo } from './damped-spring'
 import { ClothesFit } from './vrm-clothes-fit'
+import type { VrmDeskWork } from './vrm-desk-work'
 import { easePose } from './vrm-keyframes'
 import type { LapHeight } from './vrm-look'
 import { aim, bendTwoBone } from './vrm-two-bone'
@@ -20,6 +21,9 @@ const ELBOW_DROP = 3
 const MAX_PUSH = 0.2
 /** Response of the correction (1/s): quick enough for a wave, soft enough to hide the map's cells. */
 const PUSH_OMEGA = 36
+/** Time (s) the spring trails a moving target, and the most the aim may run ahead (m) to make up for it. */
+const PUSH_LAG = 2 / PUSH_OMEGA
+const MAX_LEAD = 0.1
 const HAND_POINTS = [
   'Hand',
   'IndexProximal',
@@ -40,6 +44,8 @@ interface Arm {
   shin: THREE.Object3D
   /** Out of the clothes, along the hips' X and Z. */
   out: readonly [SpringState, SpringState]
+  /** The push the previous frame asked for. */
+  asked: THREE.Vector3
   /** Onto the lap: up and forward in the world. */
   lap: readonly [SpringState, SpringState]
 }
@@ -48,6 +54,7 @@ const at = new THREE.Vector3()
 /** What this frame asks of the arm: out of the clothes (hips' frame) and onto the lap (world). */
 const clear = new THREE.Vector3()
 const settle = new THREE.Vector3()
+const lead = new THREE.Vector3()
 const handAt = new THREE.Vector3()
 const hipAt = new THREE.Vector3()
 const kneeAt = new THREE.Vector3()
@@ -75,6 +82,7 @@ function findArm(vrm: VRM, side: 'left' | 'right'): Arm | null {
     thigh,
     shin,
     out: [still(), still()],
+    asked: new THREE.Vector3(),
     lap: [still(), still()],
   }
 }
@@ -102,10 +110,11 @@ export class HandRest {
   }
 
   /** Last word on the arms: call with the whole pose written. `seated` is 0 standing … 1 on a seat. */
-  apply(root: THREE.Object3D, seated: number, dt: number): void {
+  apply(root: THREE.Object3D, seated: number, dt: number, desk?: VrmDeskWork): void {
     if (!this.hips || this.arms.length === 0) return
     root.updateWorldMatrix(true, true)
-    const onLap = easePose((seated - 0.75) / 0.25)
+    const typing = desk?.typing ?? 0
+    const onLap = easePose((seated - 0.75) / 0.25) * (1 - typing)
     for (const arm of this.arms) {
       clear.set(0, 0, 0)
       settle.set(0, 0, 0)
@@ -113,6 +122,7 @@ export class HandRest {
       this.outOfClothes(arm, 1 - easePose((seated - 0.2) / 0.3))
       this.ontoLap(arm, onLap)
       this.move(arm, dt)
+      if (typing > 0) desk?.reachKeys(arm)
     }
   }
 
@@ -148,8 +158,17 @@ export class HandRest {
     settle.z -= past * weight
   }
 
+  /** A hand that swings down into the skirt meets it already moving out: a spring alone gets there late. */
+  private runAhead(arm: Arm, dt: number): void {
+    const growing = clear.length() - arm.asked.length()
+    lead.subVectors(clear, arm.asked).multiplyScalar(PUSH_LAG / Math.max(dt, 1e-3))
+    arm.asked.copy(clear)
+    if (growing > 0) clear.add(lead.clampLength(0, MAX_LEAD))
+  }
+
   private move(arm: Arm, dt: number): void {
     if (!this.hips) return
+    this.runAhead(arm, dt)
     at.set(springTo(arm.out[0], clear.x, PUSH_OMEGA, dt), 0, springTo(arm.out[1], clear.z, PUSH_OMEGA, dt))
     if (at.lengthSq() > 1e-8) this.swingOut(arm, at.applyQuaternion(this.hips.getWorldQuaternion(turn)))
     at.set(0, springTo(arm.lap[0], settle.y, PUSH_OMEGA, dt), springTo(arm.lap[1], settle.z, PUSH_OMEGA, dt))
