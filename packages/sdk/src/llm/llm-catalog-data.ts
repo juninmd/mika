@@ -2,12 +2,13 @@ import type { SettingsFieldOption } from '../contracts'
 import { ConfigKey } from '../contracts'
 import { OLLAMA_DEFAULT_BASE_URL, UNSLOTH_DEFAULT_BASE_URL } from './llm-constants'
 
-export const LLM_PROVIDER_IDS = ['google', 'openrouter', 'ollama', 'openaiCompatible', 'unsloth'] as const
+export const LLM_PROVIDER_IDS = ['google', 'openrouter', 'ollama', 'openaiCompatible', 'unsloth', 'acp'] as const
 export type LLMProviderId = (typeof LLM_PROVIDER_IDS)[number]
 
 export const DEFAULT_LLM_PROVIDER_ID: LLMProviderId = 'ollama'
 
-export const EMBEDDING_PROVIDER_IDS = [...LLM_PROVIDER_IDS] as const
+// Agente ACP conversa, mas não gera vetor: fica fora da memória.
+export const EMBEDDING_PROVIDER_IDS = LLM_PROVIDER_IDS.filter((id) => id !== 'acp')
 
 export type LLMProviderCatalogEntry = {
   id: LLMProviderId
@@ -136,6 +137,15 @@ export const LLM_PROVIDER_CATALOG: readonly LLMProviderCatalogEntry[] = [
     credentialLink: 'https://unsloth.ai/docs/basics/api',
     // Sem modelo de fábrica: o id é o que o Unsloth tem carregado (`GET /v1/models`), e a lista vem
     // do catálogo vivo (`llm.rs`), nunca de um nome embutido.
+    defaultModel: '',
+    models: [],
+  },
+  {
+    id: 'acp',
+    label: 'Agente ACP',
+    description:
+      'Um agente de código instalado no PC (OpenCode, Gemini CLI e outros) responde pela conta e pela assinatura dele.',
+    // Sem chave nem modelo de fábrica: o login é do agente e a lista vem dele.
     defaultModel: '',
     models: [],
   },

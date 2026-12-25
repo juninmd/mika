@@ -7,6 +7,7 @@ import { rendererLog } from '../../lib/renderer-logger'
 import { playTestTone } from '../../lib/test-tone'
 import { DeviceSelect, MicLevelBars } from './AudioDeviceControls'
 import { GlassCard, GlassSection, PageHero, SectionHeader, StatusPill } from './ds'
+import { MicPlaybackTest } from './MicPlaybackTest'
 
 type Props = { onSave: (path: string, value: unknown) => Promise<void> }
 
@@ -166,6 +167,7 @@ export function AudioDevicesPanel({ onSave }: Props) {
                 <span className="text-ok tabular-nums font-bold">{Math.round(audio.micLevel)}%</span>
               </p>
             )}
+            <MicPlaybackTest deviceId={audio.selectedInputId} />
           </GlassCard>
         </div>
       </GlassSection>

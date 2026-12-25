@@ -48,6 +48,7 @@ use rig_core::providers::registry::ProviderId;
 use rig_core::DynModel;
 
 use crate::config::store::ConfigStore;
+use crate::modules::llm::external_provider;
 use crate::modules::privacy;
 
 /// O modelo de chat/completion de qualquer um dos 4 provedores, com wire e transporte apagados.
@@ -61,9 +62,10 @@ pub type ChatModel = DynModel<Completion>;
 const GOOGLE_CHAT_ENDPOINT: &str = endpoints::GOOGLE_AI_ORIGIN;
 const OPENROUTER_CHAT_ENDPOINT: &str = endpoints::OPENROUTER_ORIGIN;
 
-/// O `reqwest::Client` do app como transporte do `rig-core`. Clonar é barato (o pool é compartilhado).
-fn transport() -> rig_reqwest::ReqwestClient {
-    rig_reqwest::ReqwestClient::from(crate::modules::llm::http_client().clone())
+/// O `reqwest::Client` do app para `provider`, como transporte do `rig-core`. Clonar é barato (o pool
+/// é compartilhado).
+fn transport(provider: &str) -> rig_reqwest::ReqwestClient {
+    rig_reqwest::ReqwestClient::from(crate::modules::llm::chat_http_client(provider).clone())
 }
 
 /// **Teste-only, dupla trava — nunca uma chave de `ConfigStore`.** Google e OpenRouter têm URL FIXA
@@ -96,7 +98,7 @@ fn e2e_cloud_base_with(mika_e2e: Option<&str>, base: Option<&str>) -> Option<Str
 /// `keep_alive` e `options.num_ctx`, que `turn::build_ollama_additional_params` envia. Sem chave
 /// configurada o cabeçalho `Authorization` simplesmente não vai.
 pub fn build_ollama_model(base_url: &str, api_key: &str, model: &str) -> ChatModel {
-    OllamaConfig::new().with_base_url(base_url).with_api_key(api_key).connect(transport()).native_completion(model).erase()
+    OllamaConfig::new().with_base_url(base_url).with_api_key(api_key).connect(transport("ollama")).native_completion(model).erase()
 }
 
 /// Espelha `isLLMProviderId`/`DEFAULT_LLM_PROVIDER_ID` (`llm-catalog-data.ts`) — mesmo fallback de
@@ -104,7 +106,7 @@ pub fn build_ollama_model(base_url: &str, api_key: &str, model: &str) -> ChatMod
 /// aqui pelo mesmo precedente já citado no cabeçalho).
 pub fn resolve_provider_id(store: &ConfigStore) -> String {
     match store.get("llm.provider").and_then(|v| v.as_str().map(str::to_string)) {
-        Some(id) if id == "google" || id == "openrouter" || crate::modules::llm::openai_shaped(&id).is_some() => id,
+        Some(id) if crate::modules::llm::is_remote_provider(&id) => id,
         _ => "ollama".to_string(),
     }
 }
@@ -127,7 +129,9 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
     let get_str = |path: &str| store.get(path).and_then(|v| v.as_str().map(str::to_string)).filter(|s| !s.is_empty());
 
     let shaped = crate::modules::llm::openai_shaped(provider);
+    let external = external_provider::get(provider);
     let (model_path, model_default, key_path) = match (provider, shaped) {
+        _ if external.is_some() => (external.as_ref().map_or("", |external| external.model_path()), "", ""),
         ("google", _) => ("llm.googleModel", llm_defaults::GOOGLE_MODEL, "apiKeys.googleAI"),
         ("openrouter", _) => ("llm.openrouterModel", llm_defaults::OPENROUTER_MODEL, "apiKeys.openrouter"),
         (_, Some(shaped)) => (shaped.model_path, shaped.model_default, shaped.api_key_path),
@@ -154,7 +158,7 @@ pub fn resolve_remote_config(store: &ConfigStore, provider: &str) -> RemoteLlmCo
 /// captura por `(image omitted: model does not support images)`: o modelo descreve uma tela que
 /// nunca viu. Quem sabe se o modelo lê imagem é o provedor (`ModelProfile::image_input`), consultado
 /// ANTES por quem chama.
-fn image_reading_facts(provider: &str, model: &str) -> Option<ModelFacts> {
+pub(crate) fn image_reading_facts(provider: &str, model: &str) -> Option<ModelFacts> {
     let provider_id = ProviderId::catalog(provider).or_else(|| ProviderId::declare(provider).ok())?;
     let mut spec = ModelSpec::new(provider_id, model);
     spec.input.image = true;
@@ -164,7 +168,7 @@ fn image_reading_facts(provider: &str, model: &str) -> Option<ModelFacts> {
 /// Igual a [`build_remote_model`], para pedido COM imagem: nenhum provedor de wire OpenAI descarta a
 /// captura pelo nome do modelo. O wire do Google não tem essa regra.
 pub fn build_remote_vision_model(store: &ConfigStore, provider: &str, config: &RemoteLlmConfig) -> Result<ChatModel, String> {
-    if provider == "google" {
+    if provider == "google" || external_provider::get(provider).is_some() {
         return build_remote_model(store, provider, config);
     }
     let wire = openai_wire_config(store, provider, config)?;
@@ -177,7 +181,7 @@ pub(crate) fn vision_model(config: OpenAIConfig, provider: &str, model: &str) ->
         Some(facts) => wire.with_facts(facts),
         None => wire,
     };
-    rig_core::Model::new(wire, transport()).erase()
+    rig_core::Model::new(wire, transport(provider)).erase()
 }
 
 /// Credencial, chokepoint e endereço dos provedores que falam Chat Completions.
@@ -211,6 +215,9 @@ fn openai_wire_config(store: &ConfigStore, provider: &str, config: &RemoteLlmCon
 /// modelo `rig-core` do provedor remoto pedido. Nunca chamado para `"ollama"` — esse caminho
 /// continua em [`build_ollama_model`].
 pub fn build_remote_model(store: &ConfigStore, provider: &str, config: &RemoteLlmConfig) -> Result<ChatModel, String> {
+    if let Some(external) = external_provider::get(provider) {
+        return external.build_model(store, &config.model);
+    }
     match provider {
         "google" => {
             if config.api_key.is_empty() {
@@ -221,9 +228,9 @@ pub fn build_remote_model(store: &ConfigStore, provider: &str, config: &RemoteLl
             if let Some(base) = e2e_cloud_base() {
                 provider = provider.with_base_url(base);
             }
-            Ok(provider.connect(transport()).completion(config.model.as_str()).erase())
+            Ok(provider.connect(transport("google")).completion(config.model.as_str()).erase())
         }
-        id => Ok(openai_wire_config(store, id, config)?.connect(transport()).chat(config.model.as_str()).erase()),
+        id => Ok(openai_wire_config(store, id, config)?.connect(transport(id)).chat(config.model.as_str()).erase()),
     }
 }
 

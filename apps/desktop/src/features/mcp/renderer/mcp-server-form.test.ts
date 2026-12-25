@@ -142,8 +142,26 @@ describe('templates', () => {
     const gh = MCP_TEMPLATES.find((t) => t.id === 'github')
     if (!gh) throw new Error('github template')
     const f = formFromTemplate(gh, [])
-    expect(f).toMatchObject({ name: 'github', command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'] })
-    expect(f.env.map((r) => [r.key, r.value, r.saved])).toEqual([['GITHUB_PERSONAL_ACCESS_TOKEN', '', false]])
+    expect(f).toMatchObject({ name: 'github', remote: true, url: 'https://api.githubcopilot.com/mcp/' })
+    expect(f.headers.map((r) => [r.key, r.value, r.saved])).toEqual([['Authorization', '', false]])
+
+    const paste = (value: string) => specFromForm({ ...f, headers: f.headers.map((r) => ({ ...r, value })) }).headers
+    expect(paste('ghp_token')).toEqual({ Authorization: 'Bearer ghp_token' })
+    expect(paste(' Bearer ghp_token\n')).toEqual({ Authorization: 'Bearer ghp_token' })
+  })
+
+  it('changing the token of a saved template server still sends it as Bearer', () => {
+    const url = 'https://api.githubcopilot.com/mcp'
+    const f = formFromServer(server({ command: '', args: [], envKeys: [], url, headerKeys: ['Authorization'] }))
+    const headers = f.headers.map((r) => ({ ...r, value: 'ghp_new' }))
+    expect(specFromForm({ ...f, headers }).headers).toEqual({ Authorization: 'Bearer ghp_new' })
+  })
+
+  // Both were archived on npm: the gallery was handing the user's token to abandoned packages.
+  it('offers no archived package', () => {
+    const packages = MCP_TEMPLATES.flatMap((t) => t.args)
+    expect(packages).not.toContain('@modelcontextprotocol/server-github')
+    expect(packages).not.toContain('@modelcontextprotocol/server-brave-search')
   })
 
   it('picks a free name when the template name is taken', () => {
@@ -167,6 +185,7 @@ describe('templates', () => {
         ...f,
         args: tpl.minArgs ? [...f.args, '/tmp/x'] : f.args,
         env: f.env.map((r) => ({ ...r, value: 'secret' })),
+        headers: f.headers.map((r) => ({ ...r, value: 'secret' })),
       }
       expect(validateForm(filled, []), tpl.id).toEqual({})
     }
@@ -197,7 +216,8 @@ describe('templateInstalled', () => {
   }
   it('matches the package under any server name and version tag', () => {
     expect(templateInstalled(tpl('playwright'), [{ args: ['@playwright/mcp@0.0.40'] }])).toBe(true)
-    expect(templateInstalled(tpl('github'), [{ args: ['-y', '@modelcontextprotocol/server-github'] }])).toBe(true)
+    expect(templateInstalled(tpl('github'), [{ args: [], url: 'https://api.githubcopilot.com/mcp' }])).toBe(true)
+    expect(templateInstalled(tpl('github'), [{ args: ['-y', '@modelcontextprotocol/server-github'] }])).toBe(false)
     expect(templateInstalled(tpl('fetch'), [{ args: ['mcp-server-fetch'] }])).toBe(true)
   })
   it('does not confuse sibling packages', () => {

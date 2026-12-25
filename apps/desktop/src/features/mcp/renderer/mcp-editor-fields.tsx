@@ -158,7 +158,7 @@ export function EnvEditor({ rows, onChange, errors, keyUrl, kind = 'env', t }: E
               label={t(labels.key)}
               hideLabel
               value={row.key}
-              onChange={(key) => patch(row.id, { key: normalizeKey(kind, key), saved: false })}
+              onChange={(key) => patch(row.id, { key: normalizeKey(kind, key), saved: false, prefix: undefined })}
               placeholder={t(labels.keyPlaceholder)}
               warning={errorText(t, errors[`${kind}.${row.id}`])}
               invalid={Boolean(errors[`${kind}.${row.id}`])}

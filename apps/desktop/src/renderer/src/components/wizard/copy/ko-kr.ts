@@ -63,6 +63,7 @@ export const koKR: WizardCopy = {
       ollama: '비공개 또는 오프라인 사용을 위한 Ollama 로컬 모델.',
       openaiCompatible: 'LiteLLM 같은 OpenAI 호환 사용자 지정 엔드포인트.',
       unsloth: 'Unsloth가 OpenAI 호환 API로 제공하는 로컬 GGUF 모델입니다.',
+      acp: 'OpenCode 같은 이 PC의 코딩 에이전트가 자체 계정으로 응답합니다.',
     },
     ollama: {
       offlineTitle: 'Ollama가 실행 중이 아닙니다',

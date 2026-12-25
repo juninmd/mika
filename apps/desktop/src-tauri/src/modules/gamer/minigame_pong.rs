@@ -2,7 +2,7 @@
 //! ([`super::minigame_pong_script`]) — ver o cabeçalho de lá.
 
 use super::minigame_pong_script::{PONG_SCRIPT, WIN_SCORE};
-use super::minigame_shell::{GAME_FX_SCRIPT, GAME_SHELL_BODY_CSS};
+use super::minigame_shell::{GAME_FX_SCRIPT, GAME_LEVEL_SCRIPT, GAME_SHELL_BODY_CSS};
 
 const TEMPLATE: &str = r#"<!DOCTYPE html>
 <html lang="pt-BR">
@@ -69,7 +69,7 @@ const TEMPLATE: &str = r#"<!DOCTYPE html>
     <p class="hint">Mova com o mouse, <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>W</kbd> <kbd>S</kbd>. Primeiro a __WIN_SCORE__ vence. Derrote a Mika!</p>
   </main>
 
-  <script>__FX_SCRIPT____PONG_SCRIPT__  </script>
+  <script>__FX_SCRIPT____LEVEL_SCRIPT____PONG_SCRIPT__  </script>
 </body>
 </html>"#;
 
@@ -77,6 +77,7 @@ pub fn pong_html() -> String {
     TEMPLATE
         .replace("__SHELL_CSS__", GAME_SHELL_BODY_CSS)
         .replace("__FX_SCRIPT__", GAME_FX_SCRIPT)
+        .replace("__LEVEL_SCRIPT__", GAME_LEVEL_SCRIPT)
         .replace("__PONG_SCRIPT__", PONG_SCRIPT)
         .replace("__WIN_SCORE__", &WIN_SCORE.to_string())
 }

@@ -18,8 +18,8 @@ test('o teste que falha diz o que fazer', async ({ app }) => {
   const run = settings.getByRole('button', { name: /^Testar .*Visão/ })
   const seen: Record<number, string> = {}
   for (const [status, advice] of [
-    [402, /Adicione créditos/],
-    [404, /não encontrou este modelo/],
+    [402, /Adicione créditos.*Configurações > Visão/],
+    [404, /não encontrou este modelo.*Configurações > Visão/],
   ] as const) {
     vision.status = status
     await run.click()

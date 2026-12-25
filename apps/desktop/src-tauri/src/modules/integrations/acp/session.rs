@@ -47,7 +47,7 @@ fn wrap_update_handler(on_update: Arc<dyn Fn(&Value) + Send + Sync>) -> Notifica
     })
 }
 
-async fn handshake(
+pub(crate) async fn handshake(
     client: &AcpClient,
     agent: &AcpAgent,
     timeout: Duration,

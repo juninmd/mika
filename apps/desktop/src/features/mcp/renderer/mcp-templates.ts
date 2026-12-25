@@ -14,6 +14,10 @@ export type McpTemplate = {
   args: string[]
   /** Chaves de env que o servidor exige (valor preenchido pelo usuário). */
   env: string[]
+  /** Hosted server (Streamable HTTP): replaces command, args and env. */
+  url?: string
+  /** Headers the hosted server needs; `prefix` goes before what the user pastes (`Bearer `). */
+  headers?: { key: string; prefix: string }[]
   /** Quantos args são obrigatórios antes de salvar (ex.: a pasta do filesystem). */
   minArgs?: number
   need: McpTemplateNeed
@@ -36,9 +40,12 @@ export const MCP_TEMPLATES: readonly McpTemplate[] = [
     id: 'github',
     brand: 'GitHub',
     serverName: 'github',
-    command: 'npx',
-    args: ['-y', '@modelcontextprotocol/server-github'],
-    env: ['GITHUB_PERSONAL_ACCESS_TOKEN'],
+    // GitHub's own server: the npm package this used to install is archived, without security fixes.
+    command: '',
+    args: [],
+    env: [],
+    url: 'https://api.githubcopilot.com/mcp/',
+    headers: [{ key: 'Authorization', prefix: 'Bearer ' }],
     need: 'apiKey',
     docsUrl: 'https://github.com/settings/tokens',
   },
@@ -47,7 +54,7 @@ export const MCP_TEMPLATES: readonly McpTemplate[] = [
     brand: 'Brave Search',
     serverName: 'brave-search',
     command: 'npx',
-    args: ['-y', '@modelcontextprotocol/server-brave-search'],
+    args: ['-y', '@brave/brave-search-mcp-server'],
     env: ['BRAVE_API_KEY'],
     need: 'apiKey',
     docsUrl: 'https://brave.com/search/api/',
@@ -88,8 +95,16 @@ export const MCP_TEMPLATES: readonly McpTemplate[] = [
 const packageOf = (template: McpTemplate): string =>
   (template.args.find((arg) => !arg.startsWith('-')) ?? '').replace(/(.)@[^@/]*$/, '$1')
 
+/** The same address, with or without the final slash. */
+export const sameUrl = (a?: string | null, b?: string | null): boolean =>
+  Boolean(a && b) && a?.trim().replace(/\/+$/, '') === b?.trim().replace(/\/+$/, '')
+
 /** Algum servidor já roda este pacote (qualquer nome, qualquer versão)? */
-export function templateInstalled(template: McpTemplate, servers: readonly { args: readonly string[] }[]): boolean {
+export function templateInstalled(
+  template: McpTemplate,
+  servers: readonly { args: readonly string[]; url?: string | null }[],
+): boolean {
+  if (template.url) return servers.some((s) => sameUrl(s.url, template.url))
   const pkg = packageOf(template)
   return servers.some((s) => s.args.some((arg) => arg === pkg || arg.startsWith(`${pkg}@`)))
 }

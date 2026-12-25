@@ -55,6 +55,8 @@ export enum ConfigKey {
   LlmOpenrouterModel = 'llm.openrouterModel',
   LlmOpenaiCompatibleModel = 'llm.openaiCompatibleModel',
   LlmUnslothModel = 'llm.unslothModel',
+  LlmAcpAgentId = 'llm.acpAgentId',
+  LlmAcpModel = 'llm.acpModel',
   LlmOllamaModel = 'llm.ollamaModel',
   LlmEmbeddingProvider = 'llm.embeddingProvider',
   LlmEmbeddingModel = 'llm.embeddingModel',

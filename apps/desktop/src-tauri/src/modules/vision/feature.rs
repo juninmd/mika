@@ -42,6 +42,7 @@ fn fields() -> Vec<Value> {
             option("settings.vision.field.provider.option.ollama", "ollama"),
             option("settings.vision.field.provider.option.openaiCompatible", "openaiCompatible"),
             option("settings.vision.field.provider.option.unsloth", "unsloth"),
+            option("settings.vision.field.provider.option.acp", "acp"),
         ]}),
         json!({ "configPath": "vision.model", "type": "text", "label": "settings.vision.field.model.label", "placeholder": "ex.: llava:7b", "description": "settings.vision.field.model.description" }),
         json!({ "configPath": "vision.captureQuality", "type": "number", "label": "settings.vision.field.captureQuality.label", "min": 1, "max": 100 }),

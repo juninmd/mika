@@ -15,7 +15,7 @@ use super::llm_defaults;
 use super::super::registry::Namespace;
 use super::super::schema::{boolean, choice, float_range, int_range, text, FieldUi, UiOption};
 
-/// Rótulos e ids dos cinco provedores de LLM (`packages/sdk/src/llm/llm-catalog-data.ts`). Os
+/// Rótulos e ids dos provedores de LLM (`packages/sdk/src/llm/llm-catalog-data.ts`). Os
 /// rótulos são texto literal do catálogo TypeScript, não chave de i18n — copiados como estão.
 const PROVIDER_OPTIONS: &[UiOption] = &[
     UiOption {
@@ -38,6 +38,10 @@ const PROVIDER_OPTIONS: &[UiOption] = &[
         label: "Unsloth (local)",
         value: "unsloth",
     },
+    UiOption {
+        label: "Agente ACP (OpenCode e outros)",
+        value: "acp",
+    },
 ];
 
 const PROVIDER_IDS: &[&str] = &[
@@ -46,9 +50,10 @@ const PROVIDER_IDS: &[&str] = &[
     "ollama",
     "openaiCompatible",
     "unsloth",
+    "acp",
 ];
 /// Um papel pode não ter provedor próprio (`""`): herda o da conversa.
-const ROLE_PROVIDER_IDS: &[&str] = &["", "google", "openrouter", "ollama", "openaiCompatible", "unsloth"];
+const ROLE_PROVIDER_IDS: &[&str] = &["", "google", "openrouter", "ollama", "openaiCompatible", "unsloth", "acp"];
 /// Embeddings add `local` (in-process granite, `inference::embedder`): semantic memory with no server.
 const EMBEDDING_PROVIDER_IDS: &[&str] = &[
     "local",
@@ -109,6 +114,14 @@ fn llm() -> Namespace {
                 FieldUi::new("settings.llm.field.unslothModel.label")
                     .control("text")
                     .helper("settings.llm.field.unslothModel.helperText"),
+            ),
+            // Agente de código como provedor (`features/acp_provider`): qual dos configurados na aba
+            // ACP e qual modelo dele. Modelo vazio = o padrão do próprio agente.
+            text("acpAgentId", "").with_ui(
+                FieldUi::new("settings.llm.field.acpAgentId.label").control("text").helper("settings.llm.field.acpAgentId.helperText"),
+            ),
+            text("acpModel", "").with_ui(
+                FieldUi::new("settings.llm.field.acpModel.label").control("text").helper("settings.llm.field.acpModel.helperText"),
             ),
             // Papéis (`brain::model_route`): vazio = o provedor/modelo da conversa.
             choice("backgroundProvider", "", ROLE_PROVIDER_IDS)

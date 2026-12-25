@@ -26,7 +26,7 @@ describe('llm-catalog-data - Fuzzy / property-based', () => {
     }
   })
 
-  it('EMBEDDING_PROVIDER_IDS matches LLM_PROVIDER_IDS', () => {
-    expect([...EMBEDDING_PROVIDER_IDS]).toEqual([...LLM_PROVIDER_IDS])
+  it('every chat provider also serves embeddings, except the ACP agent, which has no such call', () => {
+    expect([...EMBEDDING_PROVIDER_IDS]).toEqual(LLM_PROVIDER_IDS.filter((id) => id !== 'acp'))
   })
 })

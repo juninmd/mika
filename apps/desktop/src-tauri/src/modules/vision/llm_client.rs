@@ -139,7 +139,7 @@ pub(super) struct AnalyzeOutcome {
     pub usage: rig_core::completion::Usage,
 }
 
-const REMOTE_PROVIDERS: [&str; 4] = ["openaiCompatible", "unsloth", "google", "openrouter"];
+const REMOTE_PROVIDERS: [&str; 5] = ["openaiCompatible", "unsloth", "google", "openrouter", "acp"];
 
 fn as_remote(provider: Option<&str>) -> Option<&'static str> {
     provider.and_then(|p| REMOTE_PROVIDERS.into_iter().find(|remote| *remote == p))

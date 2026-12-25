@@ -1227,6 +1227,8 @@ export const koKR: TranslationDict = {
   'settings.vision.field.provider.option.ollama': 'Ollama (로컬)',
   'settings.vision.field.provider.option.openaiCompatible': 'OpenAI 호환',
   'settings.vision.field.provider.option.unsloth': 'Unsloth',
+  'settings.vision.field.provider.option.acp': 'ACP 에이전트',
+  'settings.vision.provider.acp.desc': '모델이 이미지를 볼 수 있으면 대화와 같은 에이전트를 사용합니다.',
   'settings.vision.provider.default.desc': '채팅 제공자를 사용하고, 채팅 제공자가 바뀌면 따라 바뀌어요.',
   'settings.vision.provider.openrouter.desc': '여러 연구소의 비전 모델 카탈로그예요.',
   'settings.vision.provider.google.desc': 'Gemini가 Google API로 화면을 읽어요.',
@@ -1532,6 +1534,20 @@ export const koKR: TranslationDict = {
   'settings.llm.field.openaiCompatibleModel.label': '모델',
   'settings.llm.field.unslothModel.label': '모델',
   'settings.llm.field.unslothModel.helperText': 'Unsloth에 로드된 모델(GET /v1/models로 목록 표시).',
+  'settings.llm.field.acpAgentId.label': '에이전트',
+  'settings.llm.field.acpAgentId.helperText':
+    'Mika 대신 응답하는 에이전트입니다. 로그인과 구독은 에이전트 자체의 것입니다.',
+  'settings.llm.field.acpModel.label': '모델',
+  'settings.llm.field.acpModel.helperText': '목록은 에이전트에서 가져오며 각 모델의 기능을 보여 줍니다.',
+  'settings.acpProvider.chooseAgent': '에이전트 선택',
+  'settings.acpProvider.empty':
+    '이 PC에서 ACP 에이전트를 찾지 못했습니다. OpenCode 같은 에이전트를 설치하고 다시 검색하세요.',
+  'settings.acpProvider.rescan': '에이전트 검색',
+  'settings.acpProvider.searching': '에이전트 검색 중…',
+  'settings.acpProvider.loginHint': '사용하기 전에 에이전트의 터미널에서 로그인하세요(OpenCode: opencode auth login).',
+  'settings.acpProvider.historyHint': 'Mika와의 대화는 에이전트의 로컬 기록에 저장됩니다.',
+  'settings.acpProvider.defaultModelHint': '비워 두면 에이전트의 기본 모델을 사용합니다.',
+  'settings.provider.badge.agentAccount': '에이전트 구독',
   'settings.llm.panel.systemPromptOverridePlaceholder': 'Mika의 기본 프롬프트에 추가할 선택 지침',
   'settings.vision.panel.blocklistPlaceholder': 'bitwarden, 1password, 은행, chase',
   'settings.privacy.tab.label': '개인정보',
@@ -2297,6 +2313,11 @@ export const koKR: TranslationDict = {
   'settings.audioDevices.micTestDescription': '입력 레벨을 실시간으로 모니터링해요',
   'settings.audioDevices.stop': '정지',
   'settings.audioDevices.test': '테스트',
+  'settings.audioDevices.playback.description':
+    '최대 5초 동안 말하고 미카에게 어떻게 들리는지 확인해 보세요. 오디오는 저장되거나 전송되지 않아요.',
+  'settings.audioDevices.playback.record': '녹음하고 듣기',
+  'settings.audioDevices.playback.recording': '녹음 중… 클릭하면 재생',
+  'settings.audioDevices.playback.playing': '중지',
   'settings.audioDevices.levelLabel': '레벨:',
   'settings.relationship.acquaintanceLabel': '지인',
   'settings.relationship.acquaintanceDesc': '전문적이고 거리감 있어요. 업무 중심이고 개성은 없어요.',
@@ -3283,6 +3304,9 @@ export const koKR: TranslationDict = {
   'settings.openrouter.model.contextWindow': '컨텍스트 윈도우',
   'settings.openrouter.model.priceIn': '입력',
   'settings.openrouter.model.priceOut': '출력',
+  'settings.gamerCompanion.widget.steam.askGame': '"{{game}}"에 대해 말해 줘. 지금 할 만해?',
+  'settings.gamerCompanion.widget.steam.askLibrary':
+    '내 Steam 라이브러리를 봐 줘: {{names}}. 지금 뭘 하면 좋을지, 그 이유도 알려 줘.',
   'settings.gamerCompanion.widget.steam.gamesCount': '게임 {{count}}개',
   'settings.gamerCompanion.widget.steam.refresh': '라이브러리 새로고침',
   'settings.gamerCompanion.widget.steam.recent': '최근',
@@ -3320,6 +3344,10 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': '세션에 연결하는 중...',
   'settings.gamerCompanion.widget.gameHud.noGameDetected':
     '감지된 게임이 없어요. 게임을 켜면 여기서 세션을 기록할게요!',
+  'settings.gamerCompanion.widget.miniGames.level': '난이도',
+  'settings.gamerCompanion.widget.miniGames.level.easy': '쉬움',
+  'settings.gamerCompanion.widget.miniGames.level.normal': '보통',
+  'settings.gamerCompanion.widget.miniGames.level.hard': '어려움',
   'settings.gamerCompanion.widget.miniGames.emptyState':
     '위에서 게임을 골라 Mika와 같이 해 보세요. 하는 동안 Mika가 수에 대해 코멘트해 줄 거예요.',
   'settings.gamerCompanion.widget.miniGames.game.checkers': '체커',
@@ -3840,17 +3868,21 @@ export const koKR: TranslationDict = {
   'chat.crisis.region.ru': '러시아: 긴급 전화 112(무료).',
   'chat.crisis.elsewhere': '다른 곳에 계신가요? findahelpline.com에서 국가별 무료 상담 전화를 찾을 수 있어요.',
   'chat.crisis.dismiss': '닫기',
+  'chat.error.modelTooSlow':
+    '모델이 응답을 시작하는 데 너무 오래 걸렸어요. 설정 > LLM에서 더 작은 모델을 사용해 보세요.',
   'chat.error.network': '언어 모델에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
   'chat.error.invalidKey': '언어 모델이 API 키를 거부했어요. 설정 > LLM에서 확인해 주세요.',
+  'chat.error.agentLogin':
+    '에이전트가 자체 계정을 사용하지 못했어요. 에이전트 터미널에서 다시 로그인한 뒤 시도해 주세요.',
   'chat.error.ollamaMissing':
     'Ollama가 실행 중이 아니거나 연결할 수 없어요. Ollama를 시작하거나(또는 설정 > LLM에서 다른 제공자를 선택하고) 다시 시도해 주세요.',
   'chat.error.generic': '언어 모델이 응답하지 못했어요.',
   'chat.error.noCredits':
-    '모델 제공업체의 잔액이 떨어졌어요. 크레딧을 추가하거나 설정 > LLM에서 다른 모델을 선택해 주세요.',
+    '모델 제공업체의 잔액이 떨어졌어요. 크레딧을 추가하거나 설정 > {{screen}}에서 다른 모델을 선택해 주세요.',
   'chat.error.modelMissing':
-    '제공업체에서 이 모델을 찾지 못했어요. 설정 > LLM에서 다른 모델을 선택해 주세요(Ollama라면 먼저 모델을 다운로드하세요).',
+    '제공업체에서 이 모델을 찾지 못했어요. 설정 > {{screen}}에서 다른 모델을 선택해 주세요(Ollama라면 먼저 모델을 다운로드하세요).',
   'chat.error.rateLimited':
-    '제공업체가 지금 요청을 제한하고 있어요. 잠시 기다리거나 설정 > LLM에서 다른 모델을 선택해 주세요.',
+    '제공업체가 지금 요청을 제한하고 있어요. 잠시 기다리거나 설정 > {{screen}}에서 다른 모델을 선택해 주세요.',
   'chat.error.noZdrEndpoint':
     '이 OpenRouter 모델에는 개인정보 정책(데이터 보관 없음)을 충족하는 엔드포인트가 없어요. 설정 > LLM에서 다른 모델을 선택해 주세요.',
   'legal.consent.age': '만 18세 이상입니다',
@@ -3866,6 +3898,9 @@ export const koKR: TranslationDict = {
     '{{provider}}에서 API 키를 거부해서 {{fallback}}(으)로 답했어요. 설정 > LLM에서 키를 수정해 주세요.',
   'chat.failover.unavailable':
     '{{provider}}을(를) 사용할 수 없어 {{fallback}}(으)로 답했어요. 설정 > LLM에서 확인해 주세요.',
+  'speech.codeInChat': '코드는 여기 채팅에 남겨 뒀어.',
+  'speech.link': '링크',
+  'speech.voiceTest': '안녕! 이게 내 목소리야. 한번 들어 봐.',
   'chat.stopped': '답변을 중지했어요.',
   'shell.chat.toolStillRunning':
     '{{tool}}: 답변을 멈춰도 이 작업은 취소되지 않아요. 이미 승인했거나 지금 승인하면 백그라운드에서 완료돼요.',
