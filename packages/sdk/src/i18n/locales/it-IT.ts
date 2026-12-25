@@ -4393,7 +4393,12 @@ export const itIT: TranslationDict = {
   'settings.acp.composer.label': 'Richiesta',
   'settings.acp.composer.permissionHint': 'Rispondi alla richiesta di autorizzazione per continuare.',
   'settings.acp.composer.placeholder': "Chiedi all'agente di codice…",
-  'settings.acp.composer.runningHint': "L'agente sta lavorando. Puoi annullare in qualsiasi momento.",
+  'settings.acp.composer.queue': 'Richieste in coda',
+  'settings.acp.composer.queueAdd': 'Metti in coda',
+  'settings.acp.composer.queueEdit': 'Modifica richiesta in coda',
+  'settings.acp.composer.queueRemove': 'Togli dalla coda',
+  'settings.acp.composer.runningHint':
+    'L’agente sta lavorando. Una nuova richiesta entra in coda e parte quando ha finito.',
   'settings.acp.composer.send': 'Invia',
   'settings.acp.create.creating': 'Creazione…',
   'settings.acp.create.hint': 'La sessione inizia con la prima richiesta e resta salvata per riprenderla più tardi.',
@@ -4491,7 +4496,8 @@ export const itIT: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Test…',
   'settings.integrations.agents.probe.yes': 'Sì',
   'settings.integrations.agents.timeout': 'Timeout (secondi)',
-  'settings.integrations.agents.timeoutHint': "Tempo massimo per un'attività o richiesta; predefinito 180 secondi.",
+  'settings.integrations.agents.timeoutHint':
+    'Tempo massimo di un’attività o richiesta. Vuoto: 180 secondi per le attività delegate da Mika e 24 ore per le richieste fatte nella scheda degli agenti.',
   'settings.integrations.agents.detect.again': 'Rileva di nuovo',
   'settings.integrations.agents.detect.found': 'Trovati su questo PC: {{names}}',
   'settings.integrations.agents.detect.none':

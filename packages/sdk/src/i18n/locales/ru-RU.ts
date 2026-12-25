@@ -4415,7 +4415,12 @@ export const ruRU: TranslationDict = {
   'settings.acp.composer.label': 'Запрос',
   'settings.acp.composer.permissionHint': 'Ответьте на запрос разрешения, чтобы продолжить.',
   'settings.acp.composer.placeholder': 'Попросите агента кода…',
-  'settings.acp.composer.runningHint': 'Агент работает. Вы можете отменить в любой момент.',
+  'settings.acp.composer.queue': 'Запросы в очереди',
+  'settings.acp.composer.queueAdd': 'Добавить в очередь',
+  'settings.acp.composer.queueEdit': 'Изменить запрос в очереди',
+  'settings.acp.composer.queueRemove': 'Убрать из очереди',
+  'settings.acp.composer.runningHint':
+    'Агент работает. Новый запрос попадёт в очередь и отправится, когда он закончит.',
   'settings.acp.composer.send': 'Отправить',
   'settings.acp.create.creating': 'Создание…',
   'settings.acp.create.hint': 'Сессия начинается с первого запроса и сохраняется, чтобы её можно было продолжить.',
@@ -4512,7 +4517,8 @@ export const ruRU: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Проверка…',
   'settings.integrations.agents.probe.yes': 'Да',
   'settings.integrations.agents.timeout': 'Тайм-аут (секунды)',
-  'settings.integrations.agents.timeoutHint': 'Максимальное время задачи или запроса; по умолчанию 180 секунд.',
+  'settings.integrations.agents.timeoutHint':
+    'Максимальное время задачи или запроса. Пусто: 180 секунд для задач, которые делегирует Mika, и 24 часа для запросов на вкладке агентов.',
   'settings.integrations.agents.detect.again': 'Найти снова',
   'settings.integrations.agents.detect.found': 'Найдены на этом ПК: {{names}}',
   'settings.integrations.agents.detect.none':

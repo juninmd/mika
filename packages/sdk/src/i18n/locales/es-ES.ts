@@ -4401,7 +4401,12 @@ export const esES: TranslationDict = {
   'settings.acp.composer.label': 'Indicación',
   'settings.acp.composer.permissionHint': 'Responde a la solicitud de permiso para continuar.',
   'settings.acp.composer.placeholder': 'Pide algo al agente de código…',
-  'settings.acp.composer.runningHint': 'El agente está trabajando. Puedes cancelar en cualquier momento.',
+  'settings.acp.composer.queue': 'Peticiones en cola',
+  'settings.acp.composer.queueAdd': 'Añadir a la cola',
+  'settings.acp.composer.queueEdit': 'Editar petición en cola',
+  'settings.acp.composer.queueRemove': 'Quitar de la cola',
+  'settings.acp.composer.runningHint':
+    'El agente está trabajando. Una nueva petición entra en la cola y se envía cuando termine.',
   'settings.acp.composer.send': 'Enviar',
   'settings.acp.create.creating': 'Creando…',
   'settings.acp.create.hint': 'La sesión empieza con tu primera petición y queda guardada para retomarla después.',
@@ -4498,7 +4503,8 @@ export const esES: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Probando…',
   'settings.integrations.agents.probe.yes': 'Sí',
   'settings.integrations.agents.timeout': 'Tiempo límite (segundos)',
-  'settings.integrations.agents.timeoutHint': 'Tiempo máximo para una tarea o indicación; por defecto 180 segundos.',
+  'settings.integrations.agents.timeoutHint':
+    'Tiempo máximo de una tarea o petición. Vacío: 180 segundos en las tareas que Mika delega y 24 horas en las peticiones hechas en la pestaña de agentes.',
   'settings.integrations.agents.detect.again': 'Detectar de nuevo',
   'settings.integrations.agents.detect.found': 'Encontrados en este PC: {{names}}',
   'settings.integrations.agents.detect.none':

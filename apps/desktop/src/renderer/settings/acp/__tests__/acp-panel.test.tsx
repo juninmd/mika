@@ -159,6 +159,11 @@ describe('Coding Agents (ACP) screen', () => {
     )
     expect(within(sessionItem).getByText('Fix the bug')).toBeTruthy()
 
+    act(() =>
+      useAcpStore
+        .getState()
+        .applySessionUpdate({ kind: 'status', status: 'completed', sessionId: 's1', timestamp: Date.now() }),
+    )
     await pickOption('Model', 'Opus')
     await waitFor(() =>
       expect(runtime.setAcpSessionConfig).toHaveBeenCalledWith(
@@ -366,6 +371,33 @@ describe('Coding Agents (ACP) screen', () => {
     expect(within(panel).getByText('src/a.ts')).toBeTruthy()
     expect(within(panel).getByText('- old')).toBeTruthy()
     expect(within(panel).getByText('+ new')).toBeTruthy()
+  })
+
+  it('holds requests written while the agent works and sends them one per finished turn', async () => {
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [{ ...session, status: 'running' }] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    const box = screen.getByLabelText('Prompt') as HTMLTextAreaElement
+    for (const text of ['first', 'second', 'third']) {
+      fireEvent.change(box, { target: { value: text } })
+      fireEvent.keyDown(box, { key: 'Enter' })
+    }
+    const queue = () => within(screen.getByRole('list', { name: 'Queued requests' })).getAllByRole('listitem')
+    expect(queue().map((item) => item.textContent)).toEqual(['first', 'second', 'third'])
+    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+
+    fireEvent.click(within(queue()[1] as HTMLElement).getByRole('button', { name: 'Edit queued request' }))
+    expect(box.value).toBe('second')
+
+    const status = (value: string) =>
+      act(() =>
+        useAcpStore.getState().applySessionUpdate({ kind: 'status', status: value, sessionId: 's1', timestamp: 1 }),
+      )
+    status('completed')
+    expect(runtime.promptAcpSession.mock.calls).toEqual([[{ sessionId: 's1', text: 'first' }]])
+    status('completed')
+    expect(runtime.promptAcpSession.mock.calls[1]).toEqual([{ sessionId: 's1', text: 'third' }])
+    expect(screen.queryByRole('list', { name: 'Queued requests' })).toBeNull()
   })
 
   it('rebuilds the conversation from the backend without losing or repeating what arrives meanwhile', async () => {

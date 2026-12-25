@@ -4256,7 +4256,12 @@ export const koKR: TranslationDict = {
   'settings.acp.composer.label': '프롬프트',
   'settings.acp.composer.permissionHint': '계속하려면 권한 요청에 응답하세요.',
   'settings.acp.composer.placeholder': '코딩 에이전트에게 요청하세요…',
-  'settings.acp.composer.runningHint': '에이전트가 작업 중입니다. 언제든 취소할 수 있습니다.',
+  'settings.acp.composer.queue': '대기 중인 요청',
+  'settings.acp.composer.queueAdd': '대기열에 추가',
+  'settings.acp.composer.queueEdit': '대기 중인 요청 편집',
+  'settings.acp.composer.queueRemove': '대기열에서 제거',
+  'settings.acp.composer.runningHint':
+    '에이전트가 작업 중입니다. 새 요청은 대기열에 들어가고 작업이 끝나면 전송됩니다.',
   'settings.acp.composer.send': '전송',
   'settings.acp.create.creating': '생성 중…',
   'settings.acp.create.hint': '첫 요청으로 세션이 시작되고, 나중에 이어서 할 수 있게 저장됩니다.',
@@ -4352,7 +4357,8 @@ export const koKR: TranslationDict = {
   'settings.integrations.agents.probe.testing': '테스트 중…',
   'settings.integrations.agents.probe.yes': '예',
   'settings.integrations.agents.timeout': '시간제한(초)',
-  'settings.integrations.agents.timeoutHint': '작업 또는 프롬프트의 최대 시간. 기본값은 180초입니다.',
+  'settings.integrations.agents.timeoutHint':
+    '작업 또는 요청의 최대 시간. 비워 두면 Mika가 위임한 작업은 180초, 에이전트 탭의 요청은 24시간입니다.',
   'settings.integrations.agents.detect.again': '다시 감지',
   'settings.integrations.agents.detect.found': '이 PC에서 찾음: {{names}}',
   'settings.integrations.agents.detect.none':

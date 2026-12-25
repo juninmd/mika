@@ -4438,7 +4438,12 @@ export const deDE: TranslationDict = {
   'settings.acp.composer.label': 'Eingabe',
   'settings.acp.composer.permissionHint': 'Beantworten Sie die Berechtigungsanfrage, um fortzufahren.',
   'settings.acp.composer.placeholder': 'Fragen Sie den Coding-Agenten…',
-  'settings.acp.composer.runningHint': 'Der Agent arbeitet. Sie können jederzeit abbrechen.',
+  'settings.acp.composer.queue': 'Anfragen in der Warteschlange',
+  'settings.acp.composer.queueAdd': 'In die Warteschlange',
+  'settings.acp.composer.queueEdit': 'Wartende Anfrage bearbeiten',
+  'settings.acp.composer.queueRemove': 'Aus der Warteschlange entfernen',
+  'settings.acp.composer.runningHint':
+    'Der Agent arbeitet. Eine neue Anfrage kommt in die Warteschlange und wird danach gesendet.',
   'settings.acp.composer.send': 'Senden',
   'settings.acp.create.creating': 'Erstellen…',
   'settings.acp.create.hint':
@@ -4538,7 +4543,8 @@ export const deDE: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Teste…',
   'settings.integrations.agents.probe.yes': 'Ja',
   'settings.integrations.agents.timeout': 'Zeitlimit (Sekunden)',
-  'settings.integrations.agents.timeoutHint': 'Maximale Zeit für Aufgabe oder Eingabe; Standard sind 180 Sekunden.',
+  'settings.integrations.agents.timeoutHint':
+    'Maximale Zeit für Aufgabe oder Anfrage. Leer: 180 Sekunden für von Mika delegierte Aufgaben und 24 Stunden für Anfragen im Agenten-Tab.',
   'settings.integrations.agents.detect.again': 'Erneut suchen',
   'settings.integrations.agents.detect.found': 'Auf diesem PC gefunden: {{names}}',
   'settings.integrations.agents.detect.none':
