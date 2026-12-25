@@ -127,6 +127,10 @@ export class VrmActionProps {
       prop.place(rig, spec ? presence(progress, spec.from, spec.to) : 0, clock)
     })
     if (now.action === 'drink') this.aimAtLips(now.held[0].root, rig, drinkSip(progress))
+    now.held.forEach((prop, i) => {
+      const straw = now.fx.props?.[i].straw
+      if (straw) this.aimAtLips(prop.root, rig, 0, straw)
+    })
     now.thrown?.update(rig, this.camera, clock)
     for (const emitter of now.emitters) this.emit(now, emitter, rig, dt, progress)
     this.fireBursts(now, rig, progress)
@@ -182,15 +186,17 @@ export class VrmActionProps {
   }
 
   /** Near the face the fist turns the bottle so its neck meets the lips; far away it stays in the grip. */
-  private aimAtLips(bottle: THREE.Object3D, rig: PropRig, sip: number): void {
+  private aimAtLips(bottle: THREE.Object3D, rig: PropRig, sip: number, straw?: number): void {
     toLips.copy(rig.anchorInto(lips, 'mouth')).sub(bottle.position)
-    const near = 1 - THREE.MathUtils.smoothstep(toLips.length(), 0.15, 0.35)
+    const far = toLips.length()
+    const near = 1 - THREE.MathUtils.smoothstep(far, straw ?? 0.15, 0.35)
     if (near <= 0) return
     toLips.normalize()
     toLips.y -= sip * 0.35
     toLips.normalize()
     bottle.quaternion.slerp(aimed.setFromUnitVectors(UP, toLips), near)
-    bottle.position.addScaledVector(toLips, 0.02 * near)
+    const slide = straw ? THREE.MathUtils.clamp(far - straw, -0.04, 0.04) : 0.02
+    bottle.position.addScaledVector(toLips, slide * near)
   }
 
   private settle(dt: number): void {

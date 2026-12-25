@@ -75,6 +75,48 @@ export const EMOTE_PAGES = [
       { id: 'umbrella', labelKey: 'shell.emotes.umbrella' },
     ],
   },
+  {
+    id: 'snacks',
+    titleKey: 'shell.emotes.page.snacks',
+    emotes: [
+      { id: 'ramen', labelKey: 'shell.emotes.ramen' },
+      { id: 'ice-cream', labelKey: 'shell.emotes.iceCream' },
+      { id: 'popcorn', labelKey: 'shell.emotes.popcorn' },
+      { id: 'birthday-cake', labelKey: 'shell.emotes.birthdayCake' },
+      { id: 'hot-cocoa', labelKey: 'shell.emotes.cocoa' },
+      { id: 'boba', labelKey: 'shell.emotes.boba' },
+      { id: 'watermelon', labelKey: 'shell.emotes.watermelon' },
+      { id: 'pizza', labelKey: 'shell.emotes.pizza' },
+    ],
+  },
+  {
+    id: 'play',
+    titleKey: 'shell.emotes.page.play',
+    emotes: [
+      { id: 'gaming', labelKey: 'shell.emotes.gaming' },
+      { id: 'basketball', labelKey: 'shell.emotes.basketball' },
+      { id: 'yo-yo', labelKey: 'shell.emotes.yoYo' },
+      { id: 'paper-plane', labelKey: 'shell.emotes.paperPlane' },
+      { id: 'cupid', labelKey: 'shell.emotes.cupid' },
+      { id: 'magic-cube', labelKey: 'shell.emotes.magicCube' },
+      { id: 'pom-poms', labelKey: 'shell.emotes.pomPoms' },
+      { id: 'gg-sign', labelKey: 'shell.emotes.ggSign' },
+    ],
+  },
+  {
+    id: 'stage',
+    titleKey: 'shell.emotes.page.stage',
+    emotes: [
+      { id: 'photo', labelKey: 'shell.emotes.photo' },
+      { id: 'light-sword', labelKey: 'shell.emotes.lightSword' },
+      { id: 'maracas', labelKey: 'shell.emotes.maracas' },
+      { id: 'folding-fan', labelKey: 'shell.emotes.foldingFan' },
+      { id: 'sky-lantern', labelKey: 'shell.emotes.skyLantern' },
+      { id: 'butterfly', labelKey: 'shell.emotes.butterfly' },
+      { id: 'plush-hug', labelKey: 'shell.emotes.plushHug' },
+      { id: 'grow-flower', labelKey: 'shell.emotes.growFlower' },
+    ],
+  },
 ] as const satisfies readonly {
   id: string
   titleKey: I18nKey

@@ -1,4 +1,5 @@
 import type { SoundId } from './emote-sounds'
+import { PROP_SOUNDS } from './sound-recipes-props'
 
 type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth'
 
@@ -71,6 +72,7 @@ const thump = (from: number, seconds: number, gain: number): SoundLayer => ({
 
 /** Everything is synthesized: nothing to license, download or decode. */
 export const SOUND_RECIPES: Record<SoundId, readonly SoundLayer[]> = {
+  ...PROP_SOUNDS,
   tomato: [...wetSplat(1), drips(4, 0.45)],
   cream: [...wetSplat(1.5), drips(2, 0.7)],
   paint: [
@@ -166,6 +168,33 @@ export const SOUND_RECIPES: Record<SoundId, readonly SoundLayer[]> = {
       seconds: 0.28,
       repeat: { count: 12, every: 0.07, jitter: 0.05, notes: [1, 1.34, 1.12, 1.5, 1.26] },
     },
+  ],
+  popcorn: [
+    thump(260, 0.12, 0.6),
+    {
+      source: 'sine',
+      from: 300,
+      to: 840,
+      gain: 0.3,
+      seconds: 0.045,
+      repeat: { count: 16, every: 0.055, jitter: 0.05, notes: SCATTER },
+    },
+  ],
+  seeds: [
+    {
+      source: 'triangle',
+      from: 1500,
+      to: 1100,
+      gain: 0.3,
+      seconds: 0.035,
+      repeat: { count: 9, every: 0.05, jitter: 0.04, notes: SCATTER },
+    },
+  ],
+  flash: [{ source: 'noise', filter: 'highpass', from: 3200, to: 5200, gain: 0.16, seconds: 0.35 }],
+  slash: [
+    { source: 'noise', filter: 'bandpass', q: 1, from: 5200, to: 500, gain: 0.85, seconds: 0.38 },
+    { source: 'sawtooth', from: 620, to: 90, gain: 0.2, seconds: 0.4 },
+    { source: 'triangle', from: 3300, to: 3280, gain: 0.12, seconds: 0.8, at: 0.05 },
   ],
   whoosh: [{ source: 'noise', filter: 'bandpass', q: 1.2, from: 380, to: 1900, gain: 0.5, seconds: 0.3, attack: 0.16 }],
   clink: [

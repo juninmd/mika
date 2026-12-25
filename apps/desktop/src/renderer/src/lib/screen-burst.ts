@@ -19,13 +19,47 @@ export const SCREEN_BURSTS = [
   'sparkle',
   'petals',
   'coins',
+  'popcorn',
+  'seeds',
+  'flash',
+  'slash',
 ] as const
 
 /** Scene objects for avatars that are a flat picture: on the 3D ones the prop itself is on stage. */
 export const FLAT_SCENES = ['bubbles', 'balloons', 'rain', 'notes', 'level-up', 'juggle', 'toast', 'fizz'] as const
 
+/** Emotes whose object is painted once in 2D for those same avatars. */
+export const STICKER_EMOTES = [
+  'ramen',
+  'ice-cream',
+  'popcorn',
+  'birthday-cake',
+  'hot-cocoa',
+  'boba',
+  'watermelon',
+  'pizza',
+  'gaming',
+  'basketball',
+  'yo-yo',
+  'paper-plane',
+  'cupid',
+  'magic-cube',
+  'pom-poms',
+  'gg-sign',
+  'photo',
+  'light-sword',
+  'maracas',
+  'folding-fan',
+  'sky-lantern',
+  'butterfly',
+  'plush-hug',
+  'grow-flower',
+] as const
+export type StickerEmote = (typeof STICKER_EMOTES)[number]
+type StickerId = `sticker:${StickerEmote}`
+
 export type ScreenHitId = (typeof SCREEN_BURSTS)[number]
-export type ScreenBurstId = ScreenHitId | (typeof FLAT_SCENES)[number]
+export type ScreenBurstId = ScreenHitId | (typeof FLAT_SCENES)[number] | StickerId
 
 const HITS: ReadonlySet<string> = new Set(SCREEN_BURSTS)
 export const isScreenHit = (id: ScreenBurstId): id is ScreenHitId => HITS.has(id)

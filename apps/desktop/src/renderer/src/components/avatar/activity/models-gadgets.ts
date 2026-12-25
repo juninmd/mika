@@ -1,13 +1,10 @@
 /** Things she works with. Origin of each model: where the hand holds it; its front faces +Z. */
 import * as THREE from 'three'
 import { FX } from '../../../lib/fx-palette'
-import { glow, group, paint, part, toon } from '../props/prop-kit'
+import { box, cylinder, glow, group, paint, part, toon } from '../props/prop-kit'
 import type { PropClock } from '../props/prop-types'
 
 const UPRIGHT_DISC = [Math.PI / 2, 0, 0] as const
-const cylinder = (top: number, bottom: number, height: number, sides = 24) =>
-  new THREE.CylinderGeometry(top, bottom, height, sides)
-const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z)
 
 const LENS_HEIGHT = 0.128
 export function buildMagnifier(): THREE.Group {

@@ -1,4 +1,4 @@
-import type { ScreenBurstId } from '../../../lib/screen-burst'
+import { type ScreenBurstId, STICKER_EMOTES, type StickerEmote } from '../../../lib/screen-burst'
 import { createDrift } from './burst-drift'
 import { createGlass } from './burst-glass'
 import { createKiss } from './burst-kiss'
@@ -6,9 +6,18 @@ import type { Burst, BurstOrigin } from './burst-kit'
 import { createEnergy, createFire, createLightning } from './burst-light'
 import { createShower } from './burst-shower'
 import { createSplatter } from './burst-splatter'
+import { createSticker } from './burst-sticker'
+import { createFlash, createSlash } from './burst-strike'
 import { createFizz, createJuggle, createRain, createToast } from './burst-tricks'
 
-const BURSTS: Record<ScreenBurstId, (origin: BurstOrigin) => Burst> = {
+type Create = (origin: BurstOrigin) => Burst
+
+const stickers = Object.fromEntries(
+  STICKER_EMOTES.map((emote) => [`sticker:${emote}`, (origin: BurstOrigin) => createSticker(emote, origin)]),
+) as Record<`sticker:${StickerEmote}`, Create>
+
+const BURSTS: Record<ScreenBurstId, Create> = {
+  ...stickers,
   tomato: (origin) => createSplatter('tomato', origin),
   cream: (origin) => createSplatter('cream', origin),
   snow: (origin) => createSplatter('snow', origin),
@@ -25,6 +34,10 @@ const BURSTS: Record<ScreenBurstId, (origin: BurstOrigin) => Burst> = {
   sparkle: (origin) => createShower('sparkle', origin),
   petals: (origin) => createShower('petals', origin),
   coins: (origin) => createShower('coins', origin),
+  popcorn: (origin) => createShower('popcorn', origin),
+  seeds: (origin) => createShower('seeds', origin),
+  flash: createFlash,
+  slash: createSlash,
   bubbles: (origin) => createDrift('bubbles', origin),
   balloons: (origin) => createDrift('balloons', origin),
   rain: createRain,
