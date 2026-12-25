@@ -3842,6 +3842,12 @@ export const enUS: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama is not running or not reachable. Start Ollama (or pick another provider in Settings > LLM) and try again.',
   'chat.error.generic': 'The language model failed to answer.',
+  'chat.error.noCredits':
+    'Your balance with the model provider ran out. Add credits or pick another model in Settings > LLM.',
+  'chat.error.modelMissing':
+    'The provider could not find this model. Pick another one in Settings > LLM (with Ollama, download the model first).',
+  'chat.error.rateLimited':
+    'The provider is limiting requests for now. Wait a moment or pick another model in Settings > LLM.',
   'chat.error.noZdrEndpoint':
     'This OpenRouter model has no endpoint that meets your privacy policy (zero data retention). Pick another model in Settings > LLM.',
   'legal.consent.age': 'I am 18 years old or older',

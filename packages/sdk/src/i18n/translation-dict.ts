@@ -3560,6 +3560,9 @@ export type TranslationDict = {
   'chat.error.invalidKey': string
   'chat.error.ollamaMissing': string
   'chat.error.generic': string
+  'chat.error.noCredits': string
+  'chat.error.modelMissing': string
+  'chat.error.rateLimited': string
   'chat.error.noZdrEndpoint': string
   'legal.consent.age': string
   'legal.consent.ageDescription': string

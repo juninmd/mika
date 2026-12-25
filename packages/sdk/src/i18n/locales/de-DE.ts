@@ -3933,6 +3933,12 @@ export const deDE: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama läuft nicht oder ist nicht erreichbar. Starte Ollama (oder wähle unter Einstellungen > LLM einen anderen Anbieter) und versuche es erneut.',
   'chat.error.generic': 'Das Sprachmodell konnte nicht antworten.',
+  'chat.error.noCredits':
+    'Dein Guthaben beim Modellanbieter ist aufgebraucht. Lade Guthaben auf oder wähle ein anderes Modell unter Einstellungen > LLM.',
+  'chat.error.modelMissing':
+    'Der Anbieter hat dieses Modell nicht gefunden. Wähle ein anderes unter Einstellungen > LLM (bei Ollama das Modell zuerst herunterladen).',
+  'chat.error.rateLimited':
+    'Der Anbieter begrenzt gerade die Anfragen. Warte kurz oder wähle ein anderes Modell unter Einstellungen > LLM.',
   'chat.error.noZdrEndpoint':
     'Dieses OpenRouter-Modell hat keinen Endpunkt, der deiner Datenschutzrichtlinie entspricht (keine Datenspeicherung). Wähle ein anderes Modell unter Einstellungen > LLM.',
   'legal.consent.age': 'Ich bin 18 Jahre oder älter',
