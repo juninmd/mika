@@ -194,6 +194,7 @@ export const esES: TranslationDict = {
   'shell.history.resultsCount.one': '{{count}} resultado',
   'shell.history.interactionsCount': '{{count}} interacciones',
   'shell.history.interactionsCount.one': '{{count}} interacción',
+  'shell.dock.unseenReply': 'respuesta nueva',
   'shell.dock.label': 'Panel de control de Mika',
   'shell.dock.mic': 'Micrófono (F9)',
   'shell.dock.micPtt': 'Micrófono — mantener para hablar (Push-to-Talk)',

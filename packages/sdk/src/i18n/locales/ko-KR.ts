@@ -192,6 +192,7 @@ export const koKR: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '결과 {{count}}개',
   'shell.history.interactionsCount': '상호작용 {{count}}회',
+  'shell.dock.unseenReply': '새 답장',
   'shell.dock.label': 'Mika 제어 패널',
   'shell.dock.mic': '마이크 (F9)',
   'shell.dock.micPtt': '마이크 — 누르고 있는 동안 말하기 (푸시투토크)',

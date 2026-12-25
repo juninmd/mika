@@ -216,6 +216,7 @@ export type TranslationDict = {
   'shell.history.roleMika': string
   'shell.history.resultsCount': string
   'shell.history.interactionsCount': string
+  'shell.dock.unseenReply': string
   'shell.dock.label': string
   'shell.dock.mic': string
   'shell.dock.micPtt': string

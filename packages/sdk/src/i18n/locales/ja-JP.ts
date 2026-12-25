@@ -192,6 +192,7 @@ export const jaJP: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}}件の結果',
   'shell.history.interactionsCount': '{{count}}回のやり取り',
+  'shell.dock.unseenReply': '新しい返事',
   'shell.dock.label': 'Mikaのコントロールパネル',
   'shell.dock.mic': 'マイク (F9)',
   'shell.dock.micPtt': 'マイク — 押し続けて話す (プッシュトゥトーク)',

@@ -199,6 +199,7 @@ export const ruRU: TranslationDict = {
   'shell.history.interactionsCount.one': '{{count}} взаимодействие',
   'shell.history.interactionsCount.few': '{{count}} взаимодействия',
   'shell.history.interactionsCount.many': '{{count}} взаимодействий',
+  'shell.dock.unseenReply': 'новый ответ',
   'shell.dock.label': 'Панель управления Mika',
   'shell.dock.mic': 'Микрофон (F9)',
   'shell.dock.micPtt': 'Микрофон — удерживай, чтобы говорить (Push-to-Talk)',
