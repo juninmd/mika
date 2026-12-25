@@ -3680,9 +3680,10 @@ export const zhCN: TranslationDict = {
   'chat.error.invalidKey': '语言模型拒绝了 API 密钥。请在“设置 > LLM”中检查。',
   'chat.error.ollamaMissing': 'Ollama 未运行或无法访问。请启动 Ollama（或在“设置 > LLM”中选择其他提供商）后重试。',
   'chat.error.generic': '语言模型未能给出回答。',
-  'chat.error.noCredits': '你在模型提供商处的余额已用完。请充值，或在“设置 > LLM”中选择其他模型。',
-  'chat.error.modelMissing': '提供商找不到此模型。请在“设置 > LLM”中选择其他模型（使用 Ollama 时请先下载模型）。',
-  'chat.error.rateLimited': '提供商目前正在限制请求。请稍等，或在“设置 > LLM”中选择其他模型。',
+  'chat.error.noCredits': '你在模型提供商处的余额已用完。请充值，或在“设置 > {{screen}}”中选择其他模型。',
+  'chat.error.modelMissing':
+    '提供商找不到此模型。请在“设置 > {{screen}}”中选择其他模型（使用 Ollama 时请先下载模型）。',
+  'chat.error.rateLimited': '提供商目前正在限制请求。请稍等，或在“设置 > {{screen}}”中选择其他模型。',
   'chat.error.noZdrEndpoint':
     '此 OpenRouter 模型没有符合你隐私政策（零数据留存）的端点。请在“设置 > LLM”中选择其他模型。',
   'legal.consent.age': '我已年满 18 周岁',

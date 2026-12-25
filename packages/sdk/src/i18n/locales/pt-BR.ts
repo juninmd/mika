@@ -3915,11 +3915,11 @@ export const ptBR: TranslationDict = {
     'O Ollama não está rodando ou não está acessível. Inicie o Ollama (ou escolha outro provedor em Configurações > LLM) e tente de novo.',
   'chat.error.generic': 'O modelo de linguagem falhou ao responder.',
   'chat.error.noCredits':
-    'Seu saldo no provedor do modelo acabou. Adicione créditos ou escolha outro modelo em Configurações > LLM.',
+    'Seu saldo no provedor do modelo acabou. Adicione créditos ou escolha outro modelo em Configurações > {{screen}}.',
   'chat.error.modelMissing':
-    'O provedor não encontrou este modelo. Escolha outro em Configurações > LLM (no Ollama, baixe o modelo antes).',
+    'O provedor não encontrou este modelo. Escolha outro em Configurações > {{screen}} (no Ollama, baixe o modelo antes).',
   'chat.error.rateLimited':
-    'O provedor limitou os pedidos por enquanto. Espere um pouco ou escolha outro modelo em Configurações > LLM.',
+    'O provedor limitou os pedidos por enquanto. Espere um pouco ou escolha outro modelo em Configurações > {{screen}}.',
   'chat.error.noZdrEndpoint':
     'Este modelo do OpenRouter não tem endpoint que cumpra a sua política de privacidade (retenção zero de dados). Escolha outro modelo em Configurações > LLM.',
   'legal.consent.age': 'Tenho 18 anos ou mais',
