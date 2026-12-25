@@ -31,7 +31,7 @@ pub struct FetchedPage {
 
 pub async fn fetch_page(store: &ConfigStore, url: &str) -> Result<FetchedPage, GuardedFetchError> {
     let client = guarded_fetch::guarded_http_client();
-    let fetcher = guarded_fetch::ReqwestFetcher { client };
+    let fetcher = guarded_fetch::ReqwestFetcher { client: &client };
     let response = guarded_fetch::guarded_get(store, &fetcher, url).await?;
 
     Ok(extract_page(&response.text()))

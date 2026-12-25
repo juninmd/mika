@@ -31,6 +31,21 @@ export const screenAskRequestSchema = z.discriminatedUnion('action', [
     redactions: z.array(normalizedRectSchema).max(24),
   }),
 ])
+/** Monitor ao Vivo: leituras de tela desta sessão, só em memória. */
+export const visionMonitorRequestSchema = z.object({ action: z.enum(['history', 'clear']) })
+export const visionReadingSchema = z.object({
+  analysis: z.string(),
+  foregroundApp: z.object({ title: z.string().nullish(), processName: z.string().nullish() }).optional(),
+  isLikelyGame: z.boolean().optional(),
+  isFunny: z.boolean().optional(),
+  memeContext: z.string().optional(),
+  people: z
+    .array(z.object({ name: z.string(), type: z.string().nullish(), confidence: z.string().nullish() }))
+    .optional(),
+  reading: z.object({ provider: z.string(), model: z.string(), durationMs: z.number() }).optional(),
+  at: z.number(),
+})
+export const visionMonitorResponseSchema = z.object({ observations: z.array(visionReadingSchema) })
 export const screenAskCaptureSchema = z.object({ preview: z.string(), width: z.number(), height: z.number() })
 
 const bridgeViewSchema = z.object({ enabled: z.boolean(), tokenSet: z.boolean(), allowed: z.array(z.string()) })
@@ -450,6 +465,7 @@ export type AcpPermissionRequestPayload = z.infer<typeof acpPermissionRequestPay
 export type AcpSessionHistory = z.infer<typeof acpSessionHistorySchema>
 export type AcpSessionUpdatePayload = z.infer<typeof acpSessionUpdatePayloadSchema>
 export type NormalizedRect = z.infer<typeof normalizedRectSchema>
+export type VisionReading = z.infer<typeof visionReadingSchema>
 export type ScreenAskCapture = z.infer<typeof screenAskCaptureSchema>
 export type UserTheme = z.infer<typeof userThemeSchema>
 export type UserThemesListResponse = z.infer<typeof userThemesListResponseSchema>
@@ -470,6 +486,12 @@ export const DESKTOP_INTEGRATIONS_ROUTES = {
       z.object({ token: z.string() }),
       z.object({ ok: z.literal(true) }),
     ]),
+  },
+  visionMonitor: {
+    channel: DESKTOP_INVOKE_CHANNELS.VisionMonitor,
+    namespace: 'runtime',
+    requestSchema: visionMonitorRequestSchema,
+    responseSchema: visionMonitorResponseSchema,
   },
   screenAsk: {
     channel: DESKTOP_INVOKE_CHANNELS.ScreenAsk,

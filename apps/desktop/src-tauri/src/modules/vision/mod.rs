@@ -158,6 +158,7 @@ mod people_tool;
 mod plugin_test;
 mod read_tool;
 mod responses;
+mod monitor_history;
 mod screen_ask;
 mod screen_ask_channel;
 mod screen_capture;
@@ -176,6 +177,8 @@ pub(crate) use media_classify::is_watching;
 pub use clipboard_watch::spawn_clipboard_watch;
 pub use feature::register_feature;
 pub use media_reaction::spawn_media_reactions;
+pub(crate) use monitor_history::clear as clear_monitor_history;
+pub use monitor_history::spawn_monitor_history;
 pub use screen_ask_channel::register_shortcut as register_screen_ask_shortcut;
 pub(crate) use screenshot_thought::proactive_thought_payload_for_screenshot;
 #[cfg(any(test, feature = "e2e"))]
@@ -183,7 +186,7 @@ pub use watcher::ingest_analysis_for_e2e;
 pub use watcher::spawn_screen_watcher;
 
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
-    vec![Box::new(screen_ask_channel::ScreenAskModule)]
+    vec![Box::new(screen_ask_channel::ScreenAskModule), Box::new(monitor_history::VisionMonitorModule)]
 }
 
 /// Registra `vision_capture`/`vision_read` no `ToolRegistry` nativo. Chame UMA VEZ, com o
@@ -228,12 +231,12 @@ mod tests {
     use serde_json::json;
     use std::path::PathBuf;
 
-    /// `vision` reivindica só o canal de "pergunte sobre a tela", e ele é restrito ao dono:
+    /// `vision` reivindica só "pergunte sobre a tela" e o histórico do monitor, ambos restritos ao dono:
     /// um canal novo aqui precisa mudar este teste de propósito.
     #[test]
-    fn claims_only_the_screen_ask_channel() {
+    fn claims_only_the_screen_ask_and_monitor_channels() {
         let channels: Vec<_> = super::modules().iter().flat_map(|m| m.channels().to_vec()).collect();
-        assert_eq!(channels, vec![screen_ask_channel::CH_SCREEN_ASK]);
+        assert_eq!(channels, vec![screen_ask_channel::CH_SCREEN_ASK, monitor_history::CH_VISION_MONITOR]);
     }
 
     /// Pin da investigação: as duas tools reais e as 6 actions que elas somam. `vision.feature.ts`

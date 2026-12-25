@@ -1,4 +1,10 @@
-import type { IntegrationsView, ScreenAskCapture, SkillSuggestion, UserThemesListResponse } from '@mika/sdk/contracts'
+import type {
+  IntegrationsView,
+  ScreenAskCapture,
+  SkillSuggestion,
+  UserThemesListResponse,
+  VisionReading,
+} from '@mika/sdk/contracts'
 import { DESKTOP_EVENT_CHANNELS, DESKTOP_INVOKE_CHANNELS } from '@mika/sdk/contracts'
 import type { IntegrationsRuntimeApi } from '../../shared/electron-api-integrations-types'
 import { ipcRenderer } from '../../shared/tauri-renderer-runtime'
@@ -33,6 +39,14 @@ export function createIntegrationsRuntimeApi(): IntegrationsRuntimeApi {
       }
       return reply.answer
     },
+    getVisionHistory: async () => {
+      const reply = (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.VisionMonitor, { action: 'history' })) as {
+        observations: VisionReading[]
+      }
+      return reply.observations
+    },
+    clearVisionHistory: async () =>
+      void (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.VisionMonitor, { action: 'clear' })),
     cancelScreenAsk: async () =>
       void (await ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ScreenAsk, { action: 'cancel' })),
     onScreenAskOpen: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.ScreenAskOpen, callback),
