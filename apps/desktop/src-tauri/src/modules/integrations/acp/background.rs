@@ -1,0 +1,159 @@
+//! Tarefas do `delegate_code` em segundo plano: a tool responde na hora e o agente segue numa task
+//! própria, porque segurar o turno até ele terminar (até 30 min) deixava a Mika muda. O registro
+//! guarda o que está rodando e os últimos resultados, para listar, parar e não pôr dois agentes na
+//! mesma pasta.
+
+use std::collections::VecDeque;
+use std::future::Future;
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use super::cancel::CancelFlag;
+use super::emit::now_ms;
+use super::manager::AcpState;
+use super::metadata::AcpSessionMetadata;
+use super::task::{run_task, TaskOutcome, TaskPlan};
+
+const MAX_FINISHED: usize = 3;
+const RUNNING: &str = "running";
+
+#[derive(Debug, Clone)]
+pub struct BackgroundTask {
+    pub meta: AcpSessionMetadata,
+    pub task: String,
+    /// Relatório do agente ou, se falhou, o erro.
+    pub result: Option<Result<String, String>>,
+    cancel: CancelFlag,
+}
+
+impl BackgroundTask {
+    pub fn is_running(&self) -> bool {
+        self.result.is_none()
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct BackgroundTasks {
+    inner: Arc<Mutex<VecDeque<BackgroundTask>>>,
+}
+
+/// Uma tarefa em voo. Solta sem `finish` (panic, runtime encerrando), vira erro: "rodando" para
+/// sempre travaria a pasta.
+struct Ticket {
+    tasks: BackgroundTasks,
+    id: String,
+    cancel: CancelFlag,
+}
+
+impl Ticket {
+    fn finish(&self, outcome: &Result<TaskOutcome, String>) {
+        let status = match outcome {
+            _ if self.cancel.is_cancelled() => "cancelled",
+            Ok(outcome) if outcome.stop_reason == "cancelled" => "cancelled",
+            Ok(_) => "completed",
+            Err(_) => "error",
+        };
+        if let Ok(outcome) = outcome {
+            self.tasks.record_used(&self.id, outcome);
+        }
+        let result = outcome.as_ref().map(|outcome| outcome.report.clone()).map_err(Clone::clone);
+        self.tasks.settle(&self.id, status, result);
+    }
+}
+
+impl Drop for Ticket {
+    fn drop(&mut self) {
+        self.tasks.settle(&self.id, "error", Err("a tarefa foi interrompida".into()));
+    }
+}
+
+impl BackgroundTasks {
+    fn lock(&self) -> MutexGuard<'_, VecDeque<BackgroundTask>> {
+        self.inner.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn start(&self, plan: &TaskPlan) -> Result<Ticket, String> {
+        let cwd = plan.cwd.to_string_lossy().to_string();
+        let mut tasks = self.lock();
+        if let Some(busy) = tasks.iter().find(|task| task.is_running() && task.meta.cwd == cwd) {
+            return Err(format!("{} is already working in this folder; wait for it to finish", busy.meta.agent_name));
+        }
+        let id = format!("delegate-{}", uuid::Uuid::new_v4());
+        let cancel = CancelFlag::new();
+        let meta = AcpSessionMetadata {
+            id: id.clone(),
+            agent_id: plan.agent.id.clone(),
+            agent_name: plan.agent.name.clone(),
+            cwd,
+            model: plan.model.clone(),
+            mode: plan.mode.clone(),
+            preset: plan.preset.as_ref().map(|preset| preset.id.clone()),
+            status: RUNNING.into(),
+            created_at: now_ms(),
+            updated_at: now_ms(),
+            ..Default::default()
+        };
+        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), result: None, cancel: cancel.clone() });
+        Ok(Ticket { tasks: self.clone(), id, cancel })
+    }
+
+    /// O modelo e o modo que o agente usou de fato, que podem não ser os pedidos.
+    fn record_used(&self, id: &str, outcome: &TaskOutcome) {
+        if let Some(task) = self.lock().iter_mut().find(|task| task.meta.id == id) {
+            task.meta.acp_session_id = outcome.session_id.clone();
+            task.meta.model = outcome.used.model.clone();
+            task.meta.mode = outcome.used.mode.clone();
+        }
+    }
+
+    fn settle(&self, id: &str, status: &str, result: Result<String, String>) {
+        let mut tasks = self.lock();
+        let Some(task) = tasks.iter_mut().find(|task| task.meta.id == id && task.is_running()) else { return };
+        task.meta.status = status.into();
+        task.meta.updated_at = now_ms();
+        task.result = Some(result);
+        while tasks.iter().filter(|task| !task.is_running()).count() > MAX_FINISHED {
+            let Some(oldest) = tasks.iter().position(|task| !task.is_running()) else { return };
+            tasks.remove(oldest);
+        }
+    }
+
+    pub fn list(&self) -> Vec<BackgroundTask> {
+        self.lock().iter().cloned().collect()
+    }
+
+    pub fn running(&self) -> Vec<AcpSessionMetadata> {
+        self.lock().iter().filter(|task| task.is_running()).map(|task| task.meta.clone()).collect()
+    }
+
+    /// Pede para uma tarefa em voo parar; `None` quando o id não é de uma delas.
+    pub fn cancel(&self, id: &str) -> Option<AcpSessionMetadata> {
+        let tasks = self.lock();
+        let task = tasks.iter().find(|task| task.meta.id == id && task.is_running())?;
+        task.cancel.cancel();
+        Some(task.meta.clone())
+    }
+
+    pub fn cancel_all(&self) {
+        self.lock().iter().filter(|task| task.is_running()).for_each(|task| task.cancel.cancel());
+    }
+}
+
+/// Solta a tarefa e devolve o id dela na hora. `on_done` recebe o desfecho, menos quando o usuário
+/// parou a tarefa: ele já sabe.
+pub fn spawn_task<F, Fut>(state: &AcpState, plan: TaskPlan, on_done: F) -> Result<String, String>
+where
+    F: FnOnce(TaskPlan, Result<TaskOutcome, String>) -> Fut + Send + 'static,
+    Fut: Future<Output = ()> + Send,
+{
+    let ticket = state.background().start(&plan)?;
+    let id = ticket.id.clone();
+    let (events, permission) = (state.events(), state.permission_handler());
+    tokio::spawn(async move {
+        let outcome = run_task(&plan, &ticket.id, &ticket.cancel, events, permission).await;
+        ticket.finish(&outcome);
+        if !ticket.cancel.is_cancelled() {
+            on_done(plan, outcome).await;
+        }
+    });
+    Ok(id)
+}

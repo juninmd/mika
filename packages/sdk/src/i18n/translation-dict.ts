@@ -3975,6 +3975,10 @@ export type TranslationDict = {
   'settings.acp.composer.label': string
   'settings.acp.composer.permissionHint': string
   'settings.acp.composer.placeholder': string
+  'settings.acp.composer.queue': string
+  'settings.acp.composer.queueAdd': string
+  'settings.acp.composer.queueEdit': string
+  'settings.acp.composer.queueRemove': string
   'settings.acp.composer.runningHint': string
   'settings.acp.composer.send': string
   'settings.acp.create.creating': string

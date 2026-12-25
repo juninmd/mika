@@ -60,7 +60,6 @@ pub(super) async fn run(
 
         let started = std::time::Instant::now();
         let call_key = format!("{name}\u{0}{arguments}");
-        let call_limit = crate::modules::tools::registry().timeout_hint(&name, &arguments).unwrap_or(limit);
         let outcome = match succeeded.get(&call_key) {
             Some(previous) => Ok(serde_json::json!({ "success": true, "alreadyDone": true, "previous": previous })),
             // Carregar tools é estado DESTE turno, não efeito no mundo: responde aqui, sem o registro.
@@ -72,7 +71,7 @@ pub(super) async fn run(
             // sem tools) nunca recebeu, e o nome vem do modelo.
             None if !was_offered(offered, &name) => Err("this tool is not available in this turn; nothing was run".to_string()),
             None if tool_call.function.invalid_arguments.is_some() => Err("tool arguments were not valid JSON (the call was cut off); nothing was run".to_string()),
-            None => match execute_observing_abort(&name, arguments, abort, call_limit).await {
+            None => match execute_observing_abort(&name, arguments, abort, limit).await {
                 Ok(outcome) => outcome,
                 Err(Stopped { still_running }) => {
                     let result = if still_running {

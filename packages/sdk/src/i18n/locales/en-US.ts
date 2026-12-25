@@ -4342,7 +4342,12 @@ export const enUS: TranslationDict = {
   'settings.acp.composer.label': 'Prompt',
   'settings.acp.composer.permissionHint': 'Respond to the permission request to continue.',
   'settings.acp.composer.placeholder': 'Ask the coding agent…',
-  'settings.acp.composer.runningHint': 'The agent is working. You can cancel at any time.',
+  'settings.acp.composer.queue': 'Queued requests',
+  'settings.acp.composer.queueAdd': 'Add to queue',
+  'settings.acp.composer.queueEdit': 'Edit queued request',
+  'settings.acp.composer.queueRemove': 'Remove from queue',
+  'settings.acp.composer.runningHint':
+    'The agent is working. A new request joins the queue and is sent when it finishes.',
   'settings.acp.composer.send': 'Send',
   'settings.acp.create.creating': 'Creating…',
   'settings.acp.create.hint': 'The session starts with your first request and is saved so you can resume it later.',

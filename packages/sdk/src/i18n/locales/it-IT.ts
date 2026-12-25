@@ -4392,7 +4392,12 @@ export const itIT: TranslationDict = {
   'settings.acp.composer.label': 'Richiesta',
   'settings.acp.composer.permissionHint': 'Rispondi alla richiesta di autorizzazione per continuare.',
   'settings.acp.composer.placeholder': "Chiedi all'agente di codice…",
-  'settings.acp.composer.runningHint': "L'agente sta lavorando. Puoi annullare in qualsiasi momento.",
+  'settings.acp.composer.queue': 'Richieste in coda',
+  'settings.acp.composer.queueAdd': 'Metti in coda',
+  'settings.acp.composer.queueEdit': 'Modifica richiesta in coda',
+  'settings.acp.composer.queueRemove': 'Togli dalla coda',
+  'settings.acp.composer.runningHint':
+    'L’agente sta lavorando. Una nuova richiesta entra in coda e parte quando ha finito.',
   'settings.acp.composer.send': 'Invia',
   'settings.acp.create.creating': 'Creazione…',
   'settings.acp.create.hint': 'La sessione inizia con la prima richiesta e resta salvata per riprenderla più tardi.',

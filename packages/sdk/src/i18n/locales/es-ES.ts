@@ -4400,7 +4400,12 @@ export const esES: TranslationDict = {
   'settings.acp.composer.label': 'Indicación',
   'settings.acp.composer.permissionHint': 'Responde a la solicitud de permiso para continuar.',
   'settings.acp.composer.placeholder': 'Pide algo al agente de código…',
-  'settings.acp.composer.runningHint': 'El agente está trabajando. Puedes cancelar en cualquier momento.',
+  'settings.acp.composer.queue': 'Peticiones en cola',
+  'settings.acp.composer.queueAdd': 'Añadir a la cola',
+  'settings.acp.composer.queueEdit': 'Editar petición en cola',
+  'settings.acp.composer.queueRemove': 'Quitar de la cola',
+  'settings.acp.composer.runningHint':
+    'El agente está trabajando. Una nueva petición entra en la cola y se envía cuando termine.',
   'settings.acp.composer.send': 'Enviar',
   'settings.acp.create.creating': 'Creando…',
   'settings.acp.create.hint': 'La sesión empieza con tu primera petición y queda guardada para retomarla después.',

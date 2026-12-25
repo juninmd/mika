@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::sync::Mutex as AsyncMutex;
 
+use super::background::BackgroundTasks;
 use super::cancel::CancelFlag;
 use super::client::AcpClient;
 use super::emit::{now_ms, session_update_payload, status_update_payload, EventSink};
@@ -207,6 +208,7 @@ pub struct AcpState {
     permissions: Arc<InteractivePermissionHandler>,
     events: SessionEvents,
     persist_lock: AsyncMutex<()>,
+    background: BackgroundTasks,
 }
 
 impl Default for AcpState {
@@ -219,7 +221,7 @@ impl AcpState {
     pub fn with_events(events: EventSink) -> Self {
         let permissions = Arc::new(InteractivePermissionHandler::new(events.clone()));
         let events = SessionEvents { sink: events, history: HistoryLog::default() };
-        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()) }
+        Self { sessions: Mutex::new(HashMap::new()), permissions, events, persist_lock: AsyncMutex::new(()), background: BackgroundTasks::default() }
     }
 
     pub fn resolve_permission(&self, request_id: &str, option_id: Option<&str>) -> Result<bool, String> {
@@ -228,6 +230,10 @@ impl AcpState {
 
     pub fn permission_handler(&self) -> Arc<dyn super::permissions::PermissionHandler> {
         self.permissions.clone()
+    }
+
+    pub fn background(&self) -> &BackgroundTasks {
+        &self.background
     }
 
     pub fn events(&self) -> EventSink {
@@ -262,13 +268,14 @@ impl AcpState {
     }
 
     pub fn list_sessions(&self, dir: &Path) -> Result<Vec<AcpSessionMetadata>, String> {
-        let live: Vec<AcpSessionMetadata> = self
+        let mut live: Vec<AcpSessionMetadata> = self
             .sessions
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .values()
             .filter_map(|entry| entry.shared.metadata.lock().ok().map(|metadata| metadata.clone()))
             .collect();
+        live.extend(self.background.running());
         let live_ids: std::collections::HashSet<String> = live.iter().map(|meta| meta.id.clone()).collect();
         let persisted = load_sessions(dir)
             .into_iter()
@@ -544,7 +551,17 @@ impl AcpState {
         Ok(updated)
     }
 
+    fn cancel_background(&self, session_id: &str) -> Option<AcpSessionMetadata> {
+        let meta = self.background.cancel(session_id)?;
+        self.permissions.cancel_session(session_id);
+        status_event(&self.events, &meta, "cancelling", serde_json::json!({}));
+        Some(meta)
+    }
+
     pub async fn cancel_session(&self, session_id: &str) -> Result<AcpSessionMetadata, String> {
+        if let Some(meta) = self.cancel_background(session_id) {
+            return Ok(meta);
+        }
         let entry = self.get_entry(session_id)?;
         entry.shared.cancel.cancel();
         self.permissions.cancel_session(session_id);
@@ -557,6 +574,9 @@ impl AcpState {
     }
 
     pub async fn close_session(&self, dir: &Path, session_id: &str) -> Result<AcpSessionMetadata, String> {
+        if let Some(meta) = self.cancel_background(session_id) {
+            return Ok(AcpSessionMetadata { status: "cancelling".into(), ..meta });
+        }
         let removed = self.sessions.lock().unwrap_or_else(|e| e.into_inner()).remove(session_id);
         let meta = match removed {
             Some(entry) => {
@@ -594,6 +614,7 @@ impl AcpState {
             let mut map = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
             map.drain().map(|(_, entry)| entry).collect()
         };
+        self.background.cancel_all();
         for entry in entries {
             entry.shared.cancel.cancel();
             if let Ok(meta) = entry.shared.metadata.lock() {

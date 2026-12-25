@@ -17,7 +17,9 @@ use crate::modules::integrations::acp::permissions::DenyPermissionHandler;
 use crate::modules::integrations::acp::process;
 use crate::modules::integrations::acp::probe::probe_agent;
 use crate::modules::integrations::acp::protocol::{classify, Inbound};
-use crate::modules::integrations::acp::task::run_task;
+use crate::modules::integrations::acp::background::spawn_task;
+use crate::modules::integrations::acp::cancel::CancelFlag;
+use crate::modules::integrations::acp::task::{run_task, TaskPlan};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset, Settings};
 
 const MOCK_SERVER: &str = r#"
@@ -234,6 +236,10 @@ async fn drain_events(mut sub: crate::events::EventSubscription) -> Vec<EventEnv
     events
 }
 
+fn task_plan(agent: &AcpAgent, cwd: &Path, task: &str) -> TaskPlan {
+    TaskPlan { task: task.into(), cwd: cwd.into(), agent: agent.clone(), preset: None, model: None, mode: None, timeout: Duration::from_secs(10) }
+}
+
 async fn run_task_with_events(
     agent: &AcpAgent,
     preset: Option<&AcpPreset>,
@@ -246,18 +252,13 @@ async fn run_task_with_events(
     let sub = bus.subscribe();
     let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::clone(&bus))));
     let permission = state.permission_handler();
-    let result = run_task(
-        agent,
-        preset,
-        cwd,
-        model,
-        mode,
-        task,
-        Duration::from_secs(10),
-        state.events(),
-        permission,
-    )
-    .await;
+    let plan = TaskPlan {
+        preset: preset.cloned(),
+        model: model.map(Into::into),
+        mode: mode.map(Into::into),
+        ..task_plan(agent, cwd, task)
+    };
+    let result = run_task(&plan, "delegate-test", &CancelFlag::new(), state.events(), permission).await;
     let events = drain_events(sub).await;
     (result, events)
 }
@@ -425,9 +426,8 @@ async fn permission_approve_and_reject_flows_return_the_exact_chosen_option() {
         let mut sub = bus.subscribe();
         let state = Arc::new(AcpState::with_events(EventSink::from_bus(Arc::clone(&bus))));
         let permission = state.permission_handler();
-        let agent_task = agent.clone();
-        let cwd_task = cwd.clone();
-        let task = tokio::spawn(async move { run_task(&agent_task, None, &cwd_task, None, None, "rode", Duration::from_secs(10), EventSink::from_bus(bus), permission).await });
+        let plan = task_plan(&agent, &cwd, "rode");
+        let task = tokio::spawn(async move { run_task(&plan, "delegate-test", &CancelFlag::new(), EventSink::from_bus(bus), permission).await });
         let envelope = loop {
             let event = tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal");
             if event.key == EventKey::AcpPermissionRequest {
@@ -446,6 +446,49 @@ async fn permission_approve_and_reject_flows_return_the_exact_chosen_option() {
         let outcome = tokio::time::timeout(Duration::from_secs(5), task).await.expect("prompt terminou").unwrap().unwrap();
         assert!(outcome.report.contains(expected), "{}", outcome.report);
     }
+}
+
+/// O agente parado num pedido de permissão é o caso real de trabalho longo: quem delega não pode
+/// ficar esperando, a tarefa aparece na lista e uma segunda na mesma pasta é recusada. Parada pelo
+/// usuário, ela libera a pasta e não vira aviso.
+#[tokio::test]
+async fn a_delegated_task_runs_in_the_background_and_can_be_stopped() {
+    let dir = TestDir::new("background");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let plan = task_plan(&mock_agent(&dir, "permission"), &cwd, "rode");
+    let bus = Arc::new(EventBus::new());
+    let mut sub = bus.subscribe();
+    let state = AcpState::with_events(EventSink::from_bus(bus));
+    let (announce, mut announced) = tokio::sync::mpsc::unbounded_channel();
+
+    let id = spawn_task(&state, plan.clone(), move |_, _| async move { announce.send(()).unwrap() }).unwrap();
+    while tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal").key != EventKey::AcpPermissionRequest {}
+
+    let listed = state.list_sessions(&dir.path).unwrap();
+    assert_eq!(listed.iter().map(|meta| (meta.id.as_str(), meta.status.as_str())).collect::<Vec<_>>(), [(id.as_str(), "running")]);
+    let refused = spawn_task(&state, plan, |_, _| async {}).unwrap_err();
+    assert!(refused.contains("Mock Agent"), "{refused}");
+
+    state.cancel_session(&id).await.unwrap();
+    // O canal fecha sem mensagem: `on_done` foi descartado, não chamado.
+    assert_eq!(tokio::time::timeout(Duration::from_secs(5), announced.recv()).await.expect("a tarefa parou"), None);
+    assert!(state.background().running().is_empty());
+    assert_eq!(state.background().list()[0].meta.status, "cancelled");
+}
+
+#[tokio::test]
+async fn a_finished_background_task_hands_over_the_report_and_keeps_it() {
+    let dir = TestDir::new("background-done");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let (announce, announced) = tokio::sync::oneshot::channel();
+    let plan = task_plan(&mock_agent(&dir, "plain"), &cwd, "explique");
+    spawn_task(&state, plan, move |plan, outcome| async move { announce.send((plan.task, outcome.unwrap().report)).unwrap() }).unwrap();
+
+    let (task, report) = tokio::time::timeout(Duration::from_secs(10), announced).await.expect("avisou").unwrap();
+    assert_eq!(task, "explique");
+    assert!(!report.is_empty());
+    assert_eq!(state.background().list()[0].result, Some(Ok(report)), "perguntar depois ainda acha o relatório");
 }
 
 #[tokio::test]
