@@ -1227,7 +1227,9 @@ export type TranslationDict = {
   'settings.user.field.partnerRelationship.option.unset': string
   'settings.user.field.partnerRelationship.option.wife': string
   'settings.user.field.partnerRelationship.option.girlfriend': string
+  'settings.user.field.partnerRelationship.option.boyfriend': string
   'settings.user.field.partnerRelationship.option.fiancee': string
+  'settings.user.field.partnerRelationship.option.fiance': string
   'settings.user.field.partnerRelationship.option.companion': string
   'settings.user.field.partnerRelationship.option.husband': string
   'settings.user.field.partnerRelationship.option.partner': string
