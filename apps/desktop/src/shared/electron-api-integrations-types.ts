@@ -53,6 +53,8 @@ export type IntegrationsRuntimeApi = {
 export type AcpRuntimeApi = {
   /** Probe/"Testar" de um agente configurado (initialize + session/new, depois encerra). */
   probeAcpAgent: (request: AcpProbeAgentRequest) => Promise<AcpProbeResult>
+  /** Seletor de pastas do sistema; `null` quando o usuário cancela. */
+  pickAcpFolder: (request: { startIn?: string }) => Promise<string | null>
   /** Sessões persistentes (vivas + salvas em disco). */
   listAcpSessions: () => Promise<{ sessions: AcpSessionMetadata[] }>
   createAcpSession: (request: AcpCreateSessionRequest) => Promise<AcpSessionMetadata>

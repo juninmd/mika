@@ -4197,6 +4197,7 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika が任せたタスクです。ここで進み具合を見て、続きは Mika に話しかけてください。',
   'settings.acp.composer.needFolder': 'プロジェクトのフォルダーを選んで始めてください。',
+  'settings.acp.create.pickFolder': 'フォルダーを選択',
   'settings.acp.create.headline': '何に取り組みますか？',
   'settings.acp.create.probe': 'エージェントをテストしてモデルを表示',
   'settings.acp.family.edit': '編集',

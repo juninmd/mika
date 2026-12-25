@@ -4362,6 +4362,7 @@ export const frFR: TranslationDict = {
   'settings.acp.changes.title': 'Modifications',
   'settings.acp.composer.delegatedHint': 'Mika a délégué cette tâche. Suivez-la ici et parlez-lui pour continuer.',
   'settings.acp.composer.needFolder': 'Choisissez le dossier du projet pour commencer.',
+  'settings.acp.create.pickFolder': 'Choisir un dossier',
   'settings.acp.create.headline': 'Sur quoi travaille-t-on ?',
   'settings.acp.create.probe': "Tester l'agent et lister les modèles",
   'settings.acp.family.edit': 'Modifications',

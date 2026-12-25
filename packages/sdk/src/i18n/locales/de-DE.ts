@@ -4354,6 +4354,7 @@ export const deDE: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika hat diese Aufgabe delegiert. Verfolge sie hier und sprich mit ihr, um weiterzumachen.',
   'settings.acp.composer.needFolder': 'Wähle den Projektordner, um zu beginnen.',
+  'settings.acp.create.pickFolder': 'Ordner wählen',
   'settings.acp.create.headline': 'Woran arbeiten wir?',
   'settings.acp.create.probe': 'Agent testen und Modelle auflisten',
   'settings.acp.family.edit': 'Bearbeitungen',

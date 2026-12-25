@@ -7,6 +7,7 @@ use std::time::Duration;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, Webview};
+use tauri_plugin_dialog::DialogExt;
 
 use super::manager::{
     AcpState, CreateSessionRequest, PermissionResponseRequest, ResumeSessionRequest, SessionPromptRequest,
@@ -35,6 +36,12 @@ pub struct ProbeAgentRequest {
 pub struct SessionIdRequest {
     #[serde(alias = "id")]
     pub session_id: String,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PickFolderRequest {
+    pub start_in: Option<String>,
 }
 
 fn ensure_owner(webview: &Webview, command: &str) -> Result<(), String> {
@@ -103,6 +110,29 @@ fn resolve_probe_selection(app: &AppHandle, request: &ProbeAgentRequest) -> Resu
 pub async fn acp_probe_agent(webview: Webview, app: AppHandle, request: ProbeAgentRequest) -> Result<Value, String> {
     ensure_owner(&webview, "acp_probe_agent")?;
     probe(&app, &request).await
+}
+
+/// Pasta inicial do diálogo: a que está no campo, só se ainda existir.
+fn dialog_start(raw: Option<&str>) -> Option<std::path::PathBuf> {
+    let path = std::path::PathBuf::from(raw?.trim());
+    (path.is_absolute() && path.is_dir()).then_some(path)
+}
+
+/// Abre o seletor de pastas do sistema. `null` quando o usuário cancela.
+#[tauri::command]
+pub async fn acp_pick_folder(webview: Webview, app: AppHandle, request: PickFolderRequest) -> Result<Option<String>, String> {
+    ensure_owner(&webview, "acp_pick_folder")?;
+    let mut dialog = app.dialog().file().set_parent(&webview.window());
+    if let Some(start) = dialog_start(request.start_in.as_deref()) {
+        dialog = dialog.set_directory(start);
+    }
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    dialog.pick_folder(move |picked| {
+        let _ = sender.send(picked);
+    });
+    let Some(picked) = receiver.await.map_err(|e| e.to_string())? else { return Ok(None) };
+    let path = picked.into_path().map_err(|e| e.to_string())?;
+    Ok(Some(path.to_string_lossy().into_owned()))
 }
 
 /// Corpo de `acp_probe_agent`, também servido pelo host E2E (sem `Webview`).
@@ -204,6 +234,16 @@ pub async fn acp_session_close(webview: Webview, app: AppHandle, request: Sessio
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_folder_dialog_only_starts_in_a_folder_that_still_exists() {
+        let dir = std::env::temp_dir();
+        assert_eq!(dialog_start(Some(&format!(" {} ", dir.display()))), Some(dir.clone()));
+        assert_eq!(dialog_start(Some(&dir.join("mika-pasta-apagada").to_string_lossy())), None);
+        assert_eq!(dialog_start(Some("projetos/loja")), None);
+        assert_eq!(dialog_start(Some("  ")), None);
+        assert_eq!(dialog_start(None), None);
+    }
 
     #[test]
     fn probe_request_parses_camel_case_payload() {

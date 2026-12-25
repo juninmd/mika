@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 const runtime = {
   integrations: vi.fn(),
   probeAcpAgent: vi.fn(),
+  pickAcpFolder: vi.fn(),
   listAcpSessions: vi.fn(),
   createAcpSession: vi.fn(),
   resumeAcpSession: vi.fn(),
@@ -278,6 +279,23 @@ describe('Coding Agents (ACP) screen', () => {
     expect(await screen.findByText(/agent not found/)).toBeTruthy()
     expect((screen.getByLabelText('Prompt') as HTMLTextAreaElement).value).toBe('Fix the bug')
     expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+  })
+
+  it('fills the working folder from the OS dialog and keeps it when the dialog is cancelled', async () => {
+    runtime.pickAcpFolder.mockResolvedValueOnce('/tmp/picked').mockResolvedValueOnce(null)
+    render(<AcpPanel />)
+    const field = (await screen.findByLabelText('Working folder (cwd)')) as HTMLInputElement
+    const choose = screen.getByRole('button', { name: 'Choose folder' })
+
+    fireEvent.click(choose)
+    await waitFor(() => expect(field.value).toBe('/tmp/picked'))
+    expect(runtime.pickAcpFolder).toHaveBeenLastCalledWith({ startIn: '/tmp/project' })
+
+    await waitFor(() => expect(choose).toHaveProperty('disabled', false))
+    fireEvent.click(choose)
+    await waitFor(() => expect(runtime.pickAcpFolder).toHaveBeenLastCalledWith({ startIn: '/tmp/picked' }))
+    await waitFor(() => expect(choose).toHaveProperty('disabled', false))
+    expect(field.value).toBe('/tmp/picked')
   })
 
   // Confirming a Japanese/Chinese candidate with Enter sent the half-typed text; WebKit only marks it with 229.

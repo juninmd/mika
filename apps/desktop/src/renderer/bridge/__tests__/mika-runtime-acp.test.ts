@@ -24,6 +24,7 @@ describe('ACP runtime bridge', () => {
     const { createAcpRuntimeApi } = await import('../mika-runtime-acp')
     const api = createAcpRuntimeApi()
     await api.probeAcpAgent({ agentId: 'claude' })
+    await api.pickAcpFolder({ startIn: '/tmp' })
     await api.listAcpSessions()
     await api.createAcpSession({ cwd: '/tmp/project' })
     await api.resumeAcpSession({ sessionId: 's1' })
@@ -35,6 +36,7 @@ describe('ACP runtime bridge', () => {
 
     expect(invokeTauriCommand.mock.calls).toEqual([
       [DESKTOP_ACP_COMMANDS.ProbeAgent, { request: { agentId: 'claude' } }],
+      [DESKTOP_ACP_COMMANDS.PickFolder, { request: { startIn: '/tmp' } }],
       [DESKTOP_ACP_COMMANDS.SessionList],
       [DESKTOP_ACP_COMMANDS.SessionCreate, { request: { cwd: '/tmp/project' } }],
       [DESKTOP_ACP_COMMANDS.SessionResume, { request: { sessionId: 's1' } }],

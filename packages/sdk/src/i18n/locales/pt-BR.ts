@@ -4275,6 +4275,7 @@ export const ptBR: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'A Mika delegou esta tarefa. Acompanhe por aqui e fale com ela para continuar.',
   'settings.acp.composer.needFolder': 'Escolha a pasta do projeto para começar.',
+  'settings.acp.create.pickFolder': 'Escolher pasta',
   'settings.acp.create.headline': 'No que vamos trabalhar?',
   'settings.acp.create.probe': 'Testar o agente e listar modelos',
   'settings.acp.family.edit': 'Edições',

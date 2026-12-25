@@ -4309,6 +4309,7 @@ export const itIT: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika ha delegato questa attività. Seguila qui e parla con lei per continuare.',
   'settings.acp.composer.needFolder': 'Scegli la cartella del progetto per iniziare.',
+  'settings.acp.create.pickFolder': 'Scegli cartella',
   'settings.acp.create.headline': 'Su cosa lavoriamo?',
   'settings.acp.create.probe': "Prova l'agente ed elenca i modelli",
   'settings.acp.family.edit': 'Modifiche',

@@ -4330,6 +4330,7 @@ export const ruRU: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Эту задачу поручила Mika. Следите за ней здесь, а чтобы продолжить, скажите ей.',
   'settings.acp.composer.needFolder': 'Выберите папку проекта, чтобы начать.',
+  'settings.acp.create.pickFolder': 'Выбрать папку',
   'settings.acp.create.headline': 'Над чем поработаем?',
   'settings.acp.create.probe': 'Проверить агента и показать модели',
   'settings.acp.family.edit': 'Правки',

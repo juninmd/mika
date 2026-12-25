@@ -245,6 +245,15 @@ export const MANUAL_ASSETS: readonly ManualAsset[] = [
     note: 'Only in the build compiled with the steam feature. Redistributable only under the Steamworks partner agreement; the steamworks crate (binding) is MIT/Apache-2.0 and appears in the Rust list.',
   },
   {
+    name: 'Code agent logos (apps/desktop/src/renderer/src/components/acp/harness-icons)',
+    role: 'Identify each third-party code agent (ACP) in the interface',
+    license: 'Apache-2.0 (registry repository)',
+    holder: 'The respective agent vendors; collected by the Agent Client Protocol registry',
+    source: 'https://github.com/agentclientprotocol/registry',
+    delivery: 'bundled',
+    note: 'Unmodified SVG files. The logos are trademarks of their owners and appear only next to the agent they name; Apache-2.0 grants no trademark rights (section 6). Vendor brand guidelines NOT checked: verify before publishing.',
+  },
+  {
     name: 'Application icon (apps/desktop/build/icon.png, icon.ico)',
     role: 'Visual identity',
     license: 'Proprietary — all rights reserved',

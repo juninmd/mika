@@ -14,6 +14,7 @@ import { getElectronApi } from '../../src/lib/shell-api'
 import { useAcpStore } from '../../src/store/useAcpStore'
 import { useIntegrations } from '../integrations/use-integrations'
 import { isWorkingStatus } from './acp-view'
+import { useFolderPicker } from './use-folder-picker'
 
 export type AcpProbeState =
   | { status: 'idle' }
@@ -51,6 +52,7 @@ export function useAcpScreen() {
   const known = [...(view?.acpProjects ?? []).map((item) => item.cwd), ...sessions.map((item) => item.cwd ?? '')]
   const folders = [...new Set(known.filter(Boolean))].slice(0, MAX_FOLDERS)
   const cwd = typedCwd ?? folders[0] ?? ''
+  const folderPicker = useFolderPicker(cwd, setCwd, setError)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? null
 
   useEffect(() => {
@@ -258,6 +260,7 @@ export function useAcpScreen() {
     folders,
     cwd,
     setCwd,
+    folderPicker,
     agentId,
     chooseAgent,
     model,
