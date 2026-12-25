@@ -153,6 +153,14 @@ pub const GAME_SHELL_BODY_CSS: &str = r#":root {
       .fx-layer { display: none; }
     }"#;
 
+/// Nível escolhido na tela do widget: chega por mensagem ao carregar e a cada troca, no meio da partida.
+pub const GAME_LEVEL_SCRIPT: &str = r#"
+    let level = 'normal';
+    window.addEventListener('message', (e) => {
+      if (e.source === window.parent && ['easy', 'normal', 'hard'].includes(e.data?.level)) level = e.data.level;
+    });
+"#;
+
 /// Efeitos compartilhados (placar que salta, faíscas, tremida). Entra no MESMO `<script>` de cada
 /// jogo, à frente dele: a CSP libera um hash por script e o teste `minigame_csp` cobra um só.
 pub const GAME_FX_SCRIPT: &str = r#"
@@ -213,5 +221,16 @@ pub const GAME_FX_SCRIPT: &str = r#"
       el.innerText = text;
       el.className = 'banner ' + tone;
       restartAnimation(el, 'pop');
+    }
+
+    // Once per turn: the widget lets Mika nudge a player who takes this long.
+    const SLOW_PLAYER_MS = 20000;
+    let slowTimer = null;
+    function stopWaiting() { clearTimeout(slowTimer); }
+    function waitForPlayer(message) {
+      stopWaiting();
+      slowTimer = setTimeout(() => {
+        if (!document.hidden) window.parent.postMessage({ ...message, beat: 'userSlow' }, '*');
+      }, SLOW_PLAYER_MS);
     }
 "#;

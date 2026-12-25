@@ -84,8 +84,16 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       window.parent.postMessage({ game: 'tictactoe', result: outcome, beat: beat, score: { user: wins, mika: losses } }, '*');
     }
 
+    function letPlayerMove() {
+      showBanner(status, 'Sua vez!', 'turn');
+      setTurn('you');
+      gameActive = true;
+      waitForPlayer({ game: 'tictactoe', score: { user: wins, mika: losses } });
+    }
+
     function makeMove(index) {
       if (board[index] !== '' || !gameActive) return;
+      stopWaiting();
 
       place(index, player);
       if (checkWin(player)) return finish('win', winningLine(player));
@@ -106,25 +114,50 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       return -1;
     }
 
+    // 1 she wins, 0 draw, -1 she loses, with perfect play from `turn` on.
+    function outcomeFor(turn) {
+      if (checkWin(mika)) return 1;
+      if (checkWin(player)) return -1;
+      const empties = emptyCells();
+      if (empties.length === 0) return 0;
+      const scores = empties.map(cell => outcomeAfter(cell, turn));
+      return turn === mika ? Math.max(...scores) : Math.min(...scores);
+    }
+
+    function outcomeAfter(cell, turn) {
+      board[cell] = turn;
+      const score = outcomeFor(turn === mika ? player : mika);
+      board[cell] = '';
+      return score;
+    }
+
+    const emptyCells = () => board.flatMap((val, idx) => val === '' ? [idx] : []);
+    const pickAny = (options) => options[Math.floor(Math.random() * options.length)];
+
+    // On hard she never loses; on easy she sees her own line but not yours.
+    function openMove() {
+      const empties = emptyCells();
+      if (level !== 'hard') return pickAny(empties);
+      const scores = empties.map(cell => outcomeAfter(cell, mika));
+      return pickAny(empties.filter((_, i) => scores[i] === Math.max(...scores)));
+    }
+
     function mikaMove(moveGeneration) {
       if (moveGeneration !== generation) return;
 
-      const empties = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
-      if (empties.length === 0) return;
+      if (emptyCells().length === 0) return;
 
-      // Win if possible, else block the player, else random.
+      // Win if possible, else block the player, else whatever her level finds.
       let chosenMove = findLineMove(mika);
-      const blockingMove = chosenMove === -1 ? findLineMove(player) : -1;
+      const blockingMove = chosenMove === -1 && level !== 'easy' ? findLineMove(player) : -1;
       if (chosenMove === -1) chosenMove = blockingMove;
-      if (chosenMove === -1) chosenMove = empties[Math.floor(Math.random() * empties.length)];
+      if (chosenMove === -1) chosenMove = openMove();
 
       place(chosenMove, mika);
       if (checkWin(mika)) return finish('lose', winningLine(mika));
       if (board.every(cell => cell !== '')) return finish('draw', null);
 
-      showBanner(status, 'Sua vez!', 'turn');
-      setTurn('you');
-      gameActive = true;
+      letPlayerMove();
       const beat = blockingMove !== -1 ? 'mikaBlocks' : findLineMove(mika) !== -1 ? 'mikaThreatens' : null;
       if (beat) window.parent.postMessage({ game: 'tictactoe', beat: beat, score: { user: wins, mika: losses } }, '*');
     }
@@ -141,9 +174,7 @@ pub const TICTACTOE_SCRIPT: &str = r#"
       });
       document.getElementById('strike').innerHTML = '';
       document.getElementById('board').classList.remove('over');
-      gameActive = true;
-      setTurn('you');
-      showBanner(status, 'Sua vez!', 'turn');
+      letPlayerMove();
     }
 
     cells.forEach((cell) => {

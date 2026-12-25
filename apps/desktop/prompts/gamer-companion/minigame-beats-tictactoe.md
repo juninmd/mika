@@ -1,3 +1,4 @@
 - "mikaBlocks": you just blocked the line the user was about to close
 - "mikaThreatens": you have two in a row and will win if the user does not block
 - "tie": the board filled up with no winner
+- "userSlow": it is the user's turn and they are taking forever to play; tease them about it
