@@ -148,14 +148,21 @@ pub fn link(settings: &Settings, detected: &mut [Detected]) {
 const ACP_FLAGS: &[&str] = &["--acp", "acp", "--experimental-acp", "--stdio"];
 
 /// Configuração que nunca funcionaria: o CLI de um agente que exige adaptador (`claude --acp`) ou um
-/// CLI nativo sem o argumento que liga o ACP. Qualquer outro argumento é escolha do usuário: não toca.
+/// CLI nativo sem o argumento que liga o ACP — ou com a flag errada (`opencode --acp` quando o CLI
+/// só aceita o subcomando `opencode acp`). Qualquer outro argumento é escolha do usuário: não toca.
 fn cannot_speak_acp(agent: &AcpAgent, known: &Known) -> bool {
     if !known.bins.contains(&stem(&agent.command).as_str()) {
         return false;
     }
     match known.adapter {
         Some(_) => agent.args.iter().all(|arg| ACP_FLAGS.contains(&arg.as_str())),
-        None => agent.args.is_empty() && !known.args.is_empty(),
+        None => {
+            !known.args.is_empty()
+                && (agent.args.is_empty()
+                    || (agent.args.len() == 1
+                        && ACP_FLAGS.contains(&agent.args[0].as_str())
+                        && agent.args != known.args))
+        }
     }
 }
 

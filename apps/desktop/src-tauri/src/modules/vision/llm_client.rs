@@ -239,10 +239,11 @@ async fn analyze_ollama(store: &ConfigStore, caller: &str, prompt_text: &str, im
 async fn analyze_remote(store: &ConfigStore, provider: &str, prompt_text: &str, images_base64: &[String]) -> Result<AnalyzeOutcome, VisionLlmError> {
     let mut remote_config = llm_provider::resolve_remote_config(store, provider);
     remote_config.model = resolve_openai_compatible_model(store, remote_config.model);
-    let model = llm_provider::build_remote_model(store, provider, &remote_config).map_err(VisionLlmError::Provider)?;
+    let profile = model_profile::resolve(store, provider, &remote_config.model).await;
+    let model = llm_provider::build_remote_vision_model(store, provider, &remote_config, profile.image_input)
+        .map_err(VisionLlmError::Provider)?;
     let message = build_user_message(prompt_text, images_base64);
 
-    let profile = model_profile::resolve(store, provider, &remote_config.model).await;
     let top_p = store.get("llm.topP").and_then(|v| v.as_f64());
     let request = CompletionRequest::new(message)
         .max_tokens(max_output_tokens(store, &profile))

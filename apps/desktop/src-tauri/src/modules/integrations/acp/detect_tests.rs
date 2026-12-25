@@ -43,6 +43,20 @@ fn a_claude_command_without_the_adapter_is_repaired_keeping_the_user_parameters(
     assert_eq!(AcpAgent { command: broken.command.clone(), args: broken.args.clone(), ..repaired }, broken);
 }
 
+/// Regressão: `opencode --acp` falha no OpenCode v2 (`Unrecognized flag: --acp`), que só aceita o
+/// subcomando `opencode acp`. Perfis salvos antes da troca precisam ser reparados sem perder ajustes.
+#[test]
+fn an_opencode_command_with_the_legacy_flag_is_repaired_keeping_the_user_parameters() {
+    let mut broken = agent("opencode", "opencode", &["--acp"]);
+    broken.default_model = Some("anthropic/claude-sonnet-4".into());
+    broken.timeout_seconds = Some(300);
+    let mut settings = Settings { acp_agents: vec![broken.clone()], ..Default::default() };
+    assert!(configure(&mut settings, &installed(&["opencode"])));
+    let repaired = settings.acp_agents[0].clone();
+    assert_eq!(command_line(&repaired), "opencode acp");
+    assert_eq!(AcpAgent { args: broken.args.clone(), ..repaired }, broken);
+}
+
 #[test]
 fn a_customized_command_is_never_touched_nor_duplicated() {
     let custom = vec![
