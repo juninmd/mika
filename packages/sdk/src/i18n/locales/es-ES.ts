@@ -4403,6 +4403,8 @@ export const esES: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Imágenes no adjuntadas: {{count}}. Envía hasta 5 por solicitud, en PNG, JPEG, WebP o GIF, de hasta 5 MB cada una.',
   'settings.acp.composer.removeImage': 'Quitar imagen {{number}}',
+  'settings.acp.composer.commands': 'Comandos del agente',
+  'settings.acp.composer.commandsHint': '/ muestra los comandos',
   'settings.acp.composer.hint': 'Intro envía · Shift+Intro nueva línea',
   'settings.acp.composer.inactiveHint': 'Reanuda la sesión para enviar indicaciones.',
   'settings.acp.composer.label': 'Indicación',

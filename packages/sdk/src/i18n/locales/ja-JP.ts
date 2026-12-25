@@ -4280,6 +4280,8 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '添付できなかった画像: {{count}}。1回の依頼につき5枚まで、PNG・JPEG・WebP・GIF、各5 MBまでです。',
   'settings.acp.composer.removeImage': '画像 {{number}} を削除',
+  'settings.acp.composer.commands': 'エージェントのコマンド',
+  'settings.acp.composer.commandsHint': '/ でコマンドを表示',
   'settings.acp.composer.hint': 'Enterで送信・Shift+Enterで改行',
   'settings.acp.composer.inactiveHint': 'プロンプトを送るにはセッションを再開してください。',
   'settings.acp.composer.label': 'プロンプト',

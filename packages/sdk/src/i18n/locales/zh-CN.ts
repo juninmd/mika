@@ -4098,6 +4098,8 @@ export const zhCN: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '未添加的图片：{{count}}。每次请求最多 5 张，支持 PNG、JPEG、WebP 或 GIF，每张不超过 5 MB。',
   'settings.acp.composer.removeImage': '移除图片 {{number}}',
+  'settings.acp.composer.commands': '代理命令',
+  'settings.acp.composer.commandsHint': '/ 显示命令',
   'settings.acp.composer.hint': 'Enter 发送 · Shift+Enter 换行',
   'settings.acp.composer.inactiveHint': '恢复会话后再发送提示。',
   'settings.acp.composer.label': '提示',

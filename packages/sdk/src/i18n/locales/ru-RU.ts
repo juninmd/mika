@@ -4417,6 +4417,8 @@ export const ruRU: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Не прикреплено изображений: {{count}}. До 5 на запрос, в PNG, JPEG, WebP или GIF, до 5 МБ каждое.',
   'settings.acp.composer.removeImage': 'Удалить изображение {{number}}',
+  'settings.acp.composer.commands': 'Команды агента',
+  'settings.acp.composer.commandsHint': '/ показывает команды',
   'settings.acp.composer.hint': 'Enter — отправить · Shift+Enter — новая строка',
   'settings.acp.composer.inactiveHint': 'Возобновите сеанс, чтобы отправить запрос.',
   'settings.acp.composer.label': 'Запрос',

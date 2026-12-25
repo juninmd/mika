@@ -4447,6 +4447,8 @@ export const frFR: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Images non jointes : {{count}}. Envoyez jusqu’à 5 images par demande, en PNG, JPEG, WebP ou GIF, de 5 Mo maximum chacune.',
   'settings.acp.composer.removeImage': 'Retirer l’image {{number}}',
+  'settings.acp.composer.commands': 'Commandes de l’agent',
+  'settings.acp.composer.commandsHint': '/ affiche les commandes',
   'settings.acp.composer.hint': 'Entrée envoie · Maj+Entrée nouvelle ligne',
   'settings.acp.composer.inactiveHint': 'Reprenez la session pour envoyer des instructions.',
   'settings.acp.composer.label': 'Instruction',

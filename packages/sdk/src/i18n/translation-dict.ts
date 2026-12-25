@@ -3977,6 +3977,8 @@ export type TranslationDict = {
   'settings.acp.composer.imageAlt': string
   'settings.acp.composer.imagesRefused': string
   'settings.acp.composer.removeImage': string
+  'settings.acp.composer.commands': string
+  'settings.acp.composer.commandsHint': string
   'settings.acp.composer.hint': string
   'settings.acp.composer.inactiveHint': string
   'settings.acp.composer.label': string

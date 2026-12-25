@@ -4258,6 +4258,8 @@ export const koKR: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '첨부하지 못한 이미지: {{count}}. 요청당 최대 5장, PNG, JPEG, WebP 또는 GIF, 장당 5MB까지 보낼 수 있습니다.',
   'settings.acp.composer.removeImage': '이미지 {{number}} 제거',
+  'settings.acp.composer.commands': '에이전트 명령',
+  'settings.acp.composer.commandsHint': '/ 로 명령 표시',
   'settings.acp.composer.hint': 'Enter 전송 · Shift+Enter 줄바꿈',
   'settings.acp.composer.inactiveHint': '세션을 재개하면 프롬프트를 보낼 수 있습니다.',
   'settings.acp.composer.label': '프롬프트',
