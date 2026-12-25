@@ -149,7 +149,7 @@ fn pick_first_non_empty(attempts: Vec<Result<Vec<SearchResult>, SearchError>>) -
 
 async fn search_single_engine(store: &ConfigStore, query: &str, engine: &str) -> Result<Vec<SearchResult>, SearchError> {
     let client = guarded_fetch::guarded_http_client();
-    let fetcher = guarded_fetch::ReqwestFetcher { client };
+    let fetcher = guarded_fetch::ReqwestFetcher { client: &client };
     let response = guarded_fetch::guarded_get(store, &fetcher, &search_request_url(query, engine, &interface_locale(store))).await?;
 
     let html = response.text();

@@ -23,7 +23,10 @@ fn is_allowed_caller(window: WindowType) -> bool {
 }
 
 /// Espelha `HIGH_RISK_TOOL_NAMES` e `HIGH_RISK_TOOL_PREFIXES` (`tool-risk.ts`).
-const HIGH_RISK_NAMES: &[&str] = &["clear_history"];
+const HIGH_RISK_NAMES: &[&str] = &[ERASE_ALL];
+/// The only high-risk tool with a button in Settings (Privacidade). It still goes through the
+/// approval dialog, which opens in the main window.
+const ERASE_ALL: &str = "clear_history";
 const HIGH_RISK_PREFIXES: &[&str] = &["mcp_"];
 
 /// `getToolRiskTier(name) === 'high'`. O tier `medium` (`vision_capture`/`vision_read`) não tem
@@ -172,7 +175,9 @@ pub fn assert_tool_execution_allowed(
         }
     }
 
-    if window != WindowType::Main && is_high_risk_tier(&super::registry::ToolRegistry::normalize_name(tool_name)) {
+    let clean_name = super::registry::ToolRegistry::normalize_name(tool_name);
+    let asked_on_its_own_screen = window == WindowType::Settings && clean_name == ERASE_ALL;
+    if window != WindowType::Main && !asked_on_its_own_screen && is_high_risk_tier(&clean_name) {
         return Err(format!("Tool execution denied by policy: {tool_name}"));
     }
 
@@ -294,13 +299,15 @@ mod tests {
         assert!(assert_tool_execution_allowed(WindowType::PluginView, Some(""), "some_tool", Some(&own)).is_err());
     }
 
-    /// `clear_history` é alto risco por tier: só a janela principal executa. Settings pede pela
-    /// tela de privacidade, que é outro caminho — não esta tool.
+    /// Regression: Settings was refused here, so "Apagar todos os dados locais" never erased anything.
     #[test]
-    fn high_tier_tools_are_main_window_only() {
+    fn settings_may_ask_to_erase_everything_but_no_other_high_tier_tool() {
         assert!(assert_tool_execution_allowed(WindowType::Main, None, "clear_history", None).is_ok());
-        assert!(assert_tool_execution_allowed(WindowType::Settings, None, "clear_history", None).is_err());
+        assert!(assert_tool_execution_allowed(WindowType::Settings, None, "clear_history", None).is_ok());
+        assert!(assert_tool_execution_allowed(WindowType::Settings, None, "mcp_any_tool", None).is_err());
+        assert!(assert_tool_execution_allowed(WindowType::PluginView, Some("mika.privacy"), "clear_history", Some(&definition("mika.privacy"))).is_err());
         assert!(assert_tool_execution_allowed(WindowType::Settings, None, "mood", None).is_ok());
+        assert!(is_high_risk_call("clear_history", &json!({ "confirm": true })), "o pedido continua passando pela aprovação");
     }
 
     #[test]

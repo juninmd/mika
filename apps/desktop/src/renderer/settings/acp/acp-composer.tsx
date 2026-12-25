@@ -2,6 +2,7 @@ import { GlassSelect } from '@mika/sdk-ui/settings'
 import { ArrowUp, Loader2, RotateCcw, Square } from 'lucide-react'
 import { type KeyboardEvent, useId } from 'react'
 import { BTN } from '../../../features/mcp/renderer/mcp-ui'
+import { HarnessIcon } from '../../src/components/acp/HarnessIcon'
 import { useI18n } from '../../src/hooks/useI18n'
 import { configState, presetState } from './acp-config-options'
 import { AttachedImages, AttachImageButton, pasteImages } from './acp-prompt-images'
@@ -25,7 +26,11 @@ function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
 function ConfigSelects({ screen }: { screen: AcpScreen }) {
   const { t } = useI18n()
   const active = screen.activeSession
-  const agents = (screen.view?.acpAgents ?? []).map((item) => ({ value: item.id, label: item.name }))
+  const agents = (screen.view?.acpAgents ?? []).map((item) => ({
+    value: item.id,
+    label: item.name,
+    icon: <HarnessIcon id={item.id} name={item.name} />,
+  }))
   const model = configState(screen, 'model', t)
   const mode = configState(screen, 'mode', t)
   const preset = presetState(screen, t)

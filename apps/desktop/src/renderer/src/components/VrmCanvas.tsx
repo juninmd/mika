@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useAvatarHeldCards } from '../hooks/useAvatarHeldCards'
 import { useAvatarTableTool } from '../hooks/useAvatarTableTool'
 import { useAvatarWind } from '../hooks/useAvatarWind'
+import { useConfigFlag } from '../hooks/useConfigFlag'
 import { useI18n } from '../hooks/useI18n'
 import { useMusicSway } from '../hooks/useMusicSway'
 import { useRenderSharpness } from '../hooks/useRenderSharpness'
@@ -81,7 +82,8 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   musicSwayRef.current = useMusicSway()
   const onBatteryRef = useRef(false)
   const syncQualityRef = useRef<(() => void) | null>(null)
-  const deskState = useAcpStore((state) => acpDeskState(state.sessions))
+  const deskOn = useConfigFlag('character.codingDesk', true)
+  const deskState = useAcpStore((state) => (deskOn ? acpDeskState(state.sessions, state.timelines) : 'off'))
   const deskStateRef = useRef(deskState)
   deskStateRef.current = deskState
   useEffect(() => {

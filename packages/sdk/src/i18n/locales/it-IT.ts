@@ -710,6 +710,9 @@ export const itIT: TranslationDict = {
   'settings.character.field.musicSway.label': 'Ballare con la musica',
   'settings.character.field.musicSway.description':
     "Con l'ascolto attivo, quando sente musica dal microfono, muove testa e corpo a ritmo. Si spegne da solo con movimento ridotto.",
+  'settings.character.field.codingDesk.label': 'Programmare alla scrivania',
+  'settings.character.field.codingDesk.description':
+    'Si siede e scrive al portatile mentre l’agente lavora, e ti guarda quando chiede un permesso. Disattivato, resta in piedi.',
   'settings.character.field.windStrength.label': 'Forza del vento',
   'settings.character.field.windStrength.description': 'Da una brezza leggera a una giornata di burrasca.',
   'settings.character.field.formalityLevel.description': 'Quanto Mika è formale o informale nel comunicare.',
@@ -1568,6 +1571,8 @@ export const itIT: TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': 'neutro',
   'settings.vision.monitor.signal.meme.label': 'Meme',
   'settings.vision.monitor.signal.meme.none': 'nessun segnale',
+  'settings.vision.monitor.clear': 'Svuota monitor',
+  'settings.vision.monitor.clearError': 'Impossibile svuotare il monitor. Riprova.',
   'settings.vision.monitor.historyTitle': 'Cronologia',
   'settings.vision.monitor.showAll': 'Mostra tutto',
   'settings.vision.monitor.showLess': 'Mostra meno',
@@ -1644,6 +1649,7 @@ export const itIT: TranslationDict = {
     'Elimina definitivamente la cronologia delle conversazioni, la memoria episodica, il tuo profilo, il catalogo dei contatti e la memoria sociale, le acquisizioni schermo, la telemetria locale, i promemoria, lo stato di umore/obiettivi e le sessioni di gioco. Azione irreversibile.',
   'settings.privacy.panel.clearConfirmLabel': 'Conferma cancellazione',
   'settings.privacy.panel.clearCancelLabel': 'Annulla',
+  'settings.privacy.panel.clearWaiting': 'Conferma la richiesta nella finestra di Mika.',
   'settings.privacy.panel.clearSuccess': 'Dati locali cancellati.',
   'settings.privacy.panel.clearError': 'Impossibile cancellare i dati locali.',
   'settings.privacy.panel.memoryTitle': 'Cosa ricorda Mika',
@@ -3263,6 +3269,8 @@ export const itIT: TranslationDict = {
   'settings.skin.wind.storm': 'Burrasca',
   'settings.skin.music.title': 'Musica',
   'settings.skin.music.description': 'Segue il ritmo della musica che sente dal microfono.',
+  'settings.skin.desk.title': 'Scrivania di programmazione',
+  'settings.skin.desk.description': 'Cosa fa mentre un agente di codice lavora.',
   'settings.skin.modelStation.description': "Clicca un modello per cambiare l'avatar di Mika — 3D (VRM) o 2D (Live2D).",
   'settings.skin.modelStation.swapError': 'Impossibile cambiare il modello',
   'settings.skin.modelStation.thirdPartyBadge': 'Terze parti',
@@ -3649,6 +3657,7 @@ export const itIT: TranslationDict = {
   'settings.diagnostics.runAll': 'Esegui tutti',
   'settings.diagnostics.runningAll': 'Test {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} errori',
+  'settings.diagnostics.offCount': '{{off}} disattivati',
   'settings.gamerCompanion.customGames.title': 'Giochi personalizzati',
   'settings.gamerCompanion.customGames.description':
     'Insegna giochi che il rilevamento non conosce: il nome del processo diventa il titolo usato da Mika. Ha la precedenza su Steam e sulla lista integrata.',
@@ -3722,6 +3731,7 @@ export const itIT: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Prova {{label}} davvero',
   'settings.tabHero.test.passed': 'Funziona',
   'settings.tabHero.test.failed': 'Non superato',
+  'settings.tabHero.test.off': 'Disattivato',
   'settings.tabHero.test.latency': 'Latenza',
   'settings.tabHero.test.model': 'Modello',
   'settings.tabHero.test.dismiss': 'Chiudi risultato',
@@ -3955,6 +3965,12 @@ export const itIT: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama non è in esecuzione o non è raggiungibile. Avvia Ollama (o scegli un altro provider in Impostazioni > LLM) e riprova.',
   'chat.error.generic': 'Il modello linguistico non è riuscito a rispondere.',
+  'chat.error.noCredits':
+    'Il tuo credito presso il fornitore del modello è finito. Aggiungi credito o scegli un altro modello in Impostazioni > LLM.',
+  'chat.error.modelMissing':
+    'Il fornitore non ha trovato questo modello. Scegline un altro in Impostazioni > LLM (con Ollama, scarica prima il modello).',
+  'chat.error.rateLimited':
+    'Il fornitore sta limitando le richieste per ora. Aspetta un momento o scegli un altro modello in Impostazioni > LLM.',
   'chat.error.noZdrEndpoint':
     'Questo modello di OpenRouter non ha alcun endpoint conforme alla tua politica sulla privacy (zero conservazione dei dati). Scegli un altro modello in Impostazioni > LLM.',
   'legal.consent.age': 'Ho 18 anni o più',
@@ -3965,7 +3981,6 @@ export const itIT: TranslationDict = {
   'shell.history.reportSaved': 'Segnalazione salvata su questo computer: {{file}}. Non è stato inviato nulla.',
   'shell.history.reportError': 'Impossibile salvare la segnalazione.',
   'shell.history.reportTooLong': 'Questo messaggio è troppo lungo per essere segnalato (limite: {{max}} caratteri).',
-  'settings.privacy.panel.clearSkipped': 'Non ancora coperti: {{stores}}.',
   'chat.effectFailed': 'Non sono riuscita a farlo.',
   'chat.failover.invalidKey':
     '{{provider}} ha rifiutato la chiave API, quindi ho risposto con {{fallback}}. Correggi la chiave in Impostazioni > LLM.',
@@ -4387,6 +4402,7 @@ export const itIT: TranslationDict = {
   'settings.acp.composer.delegatedHint':
     'Mika ha delegato questa attività. Seguila qui e parla con lei per continuare.',
   'settings.acp.composer.needFolder': 'Scegli la cartella del progetto per iniziare.',
+  'settings.acp.create.pickFolder': 'Scegli cartella',
   'settings.acp.create.headline': 'Su cosa lavoriamo?',
   'settings.acp.create.probe': "Prova l'agente ed elenca i modelli",
   'settings.acp.family.edit': 'Modifiche',

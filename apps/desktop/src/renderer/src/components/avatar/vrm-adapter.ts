@@ -370,6 +370,7 @@ export class VrmAvatar implements AvatarEngine {
   setCoding(state: AcpDeskState): void {
     this.coding = state
     this.body.desk.waiting = state === 'waiting'
+    this.body.desk.studying = state === 'studying'
   }
 
   /** A move the owner picks gets her up from the desk; she goes back to it once it ends. */

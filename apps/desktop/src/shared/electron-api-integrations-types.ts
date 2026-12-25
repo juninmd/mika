@@ -17,6 +17,7 @@ import type {
   ScreenAskCapture,
   SkillSuggestion,
   UserThemesListResponse,
+  VisionReading,
 } from '@mika/sdk/contracts'
 
 /** Integrações que vieram depois do núcleo: temas por arquivo, e as que se somarem aqui. */
@@ -40,6 +41,9 @@ export type IntegrationsRuntimeApi = {
     crop: NormalizedRect | null
     redactions: NormalizedRect[]
   }) => Promise<string>
+  /** Leituras de tela desta sessão, da mais antiga para a mais nova; só em memória. */
+  getVisionHistory: () => Promise<VisionReading[]>
+  clearVisionHistory: () => Promise<void>
   cancelScreenAsk: () => Promise<void>
   /** Atalho global: a captura já veio feita (ou `error`). */
   onScreenAskOpen: (callback: (payload: ScreenAskCapture | { error: string }) => void) => () => void
@@ -54,6 +58,8 @@ export type IntegrationsRuntimeApi = {
 export type AcpRuntimeApi = {
   /** Probe/"Testar" de um agente configurado (initialize + session/new, depois encerra). */
   probeAcpAgent: (request: AcpProbeAgentRequest) => Promise<AcpProbeResult>
+  /** Seletor de pastas do sistema; `null` quando o usuário cancela. */
+  pickAcpFolder: (request: { startIn?: string }) => Promise<string | null>
   /** Sessões persistentes (vivas + salvas em disco). */
   listAcpSessions: () => Promise<{ sessions: AcpSessionMetadata[] }>
   /** Conversa guardada em memória pelo backend (vazia depois de reiniciar o app). */

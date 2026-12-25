@@ -87,7 +87,7 @@ pub(super) trait HopFetcher {
     async fn fetch(&self, url: &str) -> Result<HopResponse, String>;
 }
 
-static GUARDED_HTTP: std::sync::OnceLock<Client> = std::sync::OnceLock::new();
+static GUARDED_HTTP: std::sync::Mutex<Option<Client>> = std::sync::Mutex::new(None);
 
 /// Cliente compartilhado do pipeline SSRF-guardado: redirect automático DESLIGADO (ver o porquê no
 /// cabeçalho do módulo) e cookie jar LIGADO — o Yahoo faz um bounce same-origin de verificação
@@ -95,8 +95,14 @@ static GUARDED_HTTP: std::sync::OnceLock<Client> = std::sync::OnceLock::new();
 /// confirmado com captura real (`curl -c/-b`) nesta rodada. Sem cookie jar esse bounce nunca
 /// resolve. Compartilhado processo-a-processo de propósito: um jar por processo imita o
 /// comportamento de UM navegador, não é estado por chamador.
-pub(super) fn guarded_http_client() -> &'static Client {
-    GUARDED_HTTP.get_or_init(|| guarded_client_builder().build().expect("cliente HTTP guardado"))
+pub(super) fn guarded_http_client() -> Client {
+    let mut shared = GUARDED_HTTP.lock().unwrap_or_else(|e| e.into_inner());
+    shared.get_or_insert_with(|| guarded_client_builder().build().expect("cliente HTTP guardado")).clone()
+}
+
+/// The jar has no `clear`, so the client goes with it: the next request starts from a clean one.
+pub(crate) fn forget_cookies() {
+    *GUARDED_HTTP.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
 /// O cliente inteiro menos o `build()`: os testes o constroem com `.no_proxy()` (o proxy do CI

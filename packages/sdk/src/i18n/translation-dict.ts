@@ -681,6 +681,8 @@ export type TranslationDict = {
   'settings.character.field.windEnabled.description': string
   'settings.character.field.musicSway.label': string
   'settings.character.field.musicSway.description': string
+  'settings.character.field.codingDesk.label': string
+  'settings.character.field.codingDesk.description': string
   'settings.character.field.windStrength.label': string
   'settings.character.field.windStrength.description': string
   'settings.character.field.formalityLevel.description': string
@@ -1430,6 +1432,8 @@ export type TranslationDict = {
   'settings.vision.monitor.signal.mood.neutral': string
   'settings.vision.monitor.signal.meme.label': string
   'settings.vision.monitor.signal.meme.none': string
+  'settings.vision.monitor.clear': string
+  'settings.vision.monitor.clearError': string
   'settings.vision.monitor.historyTitle': string
   'settings.vision.monitor.showAll': string
   'settings.vision.monitor.showLess': string
@@ -1496,6 +1500,7 @@ export type TranslationDict = {
   'settings.privacy.panel.clearDescription': string
   'settings.privacy.panel.clearConfirmLabel': string
   'settings.privacy.panel.clearCancelLabel': string
+  'settings.privacy.panel.clearWaiting': string
   'settings.privacy.panel.clearSuccess': string
   'settings.privacy.panel.clearError': string
   'settings.privacy.panel.memoryTitle': string
@@ -2975,6 +2980,8 @@ export type TranslationDict = {
   'settings.skin.wind.storm': string
   'settings.skin.music.title': string
   'settings.skin.music.description': string
+  'settings.skin.desk.title': string
+  'settings.skin.desk.description': string
   'settings.skin.modelStation.description': string
   'settings.skin.modelStation.swapError': string
   'settings.skin.modelStation.thirdPartyBadge': string
@@ -3324,6 +3331,7 @@ export type TranslationDict = {
   'settings.diagnostics.runAll': string
   'settings.diagnostics.runningAll': string
   'settings.diagnostics.summary': string
+  'settings.diagnostics.offCount': string
   'settings.gamerCompanion.customGames.title': string
   'settings.gamerCompanion.customGames.description': string
   'settings.gamerCompanion.customGames.processLabel': string
@@ -3395,6 +3403,7 @@ export type TranslationDict = {
   'settings.tabHero.test.ariaLabel': string
   'settings.tabHero.test.passed': string
   'settings.tabHero.test.failed': string
+  'settings.tabHero.test.off': string
   'settings.tabHero.test.latency': string
   'settings.tabHero.test.model': string
   'settings.tabHero.test.dismiss': string
@@ -3621,6 +3630,9 @@ export type TranslationDict = {
   'chat.error.invalidKey': string
   'chat.error.ollamaMissing': string
   'chat.error.generic': string
+  'chat.error.noCredits': string
+  'chat.error.modelMissing': string
+  'chat.error.rateLimited': string
   'chat.error.noZdrEndpoint': string
   'legal.consent.age': string
   'legal.consent.ageDescription': string
@@ -3629,7 +3641,6 @@ export type TranslationDict = {
   'shell.history.reportSaved': string
   'shell.history.reportError': string
   'shell.history.reportTooLong': string
-  'settings.privacy.panel.clearSkipped': string
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
   'chat.failover.unavailable': string
@@ -3971,6 +3982,7 @@ export type TranslationDict = {
   'settings.acp.changes.title': string
   'settings.acp.composer.delegatedHint': string
   'settings.acp.composer.needFolder': string
+  'settings.acp.create.pickFolder': string
   'settings.acp.create.headline': string
   'settings.acp.create.probe': string
   'settings.acp.family.edit': string
