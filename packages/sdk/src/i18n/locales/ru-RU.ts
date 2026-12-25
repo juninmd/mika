@@ -324,6 +324,11 @@ export const ruRU: TranslationDict = {
   'shell.approval.autoDenyIn': 'Если не ответить, действие будет автоматически отклонено через',
   'shell.approval.alwaysHint': 'Сохраняется и отзывается в Настройки → Разрешения',
   'shell.approval.details': 'Технические подробности',
+  'shell.approval.delegate': 'Mika хочет поручить эту задачу агенту для кода:',
+  'shell.approval.delegateFolder': 'Папка',
+  'shell.approval.delegateAgent': 'Агент',
+  'shell.approval.delegateContinues': 'Продолжает прошлую задачу в той же папке',
+  'shell.approval.delegatePr': 'В конце откроет pull request',
   'shell.approval.keys': 'Esc — отклонить · Ctrl+Enter — разрешить',
   'settings.mood.tab.label': 'Настроение и привязанность',
   'settings.mood.tab.description':

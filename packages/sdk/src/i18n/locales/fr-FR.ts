@@ -319,6 +319,11 @@ export const frFR: TranslationDict = {
   'shell.approval.autoDenyIn': 'Sans réponse, l’action est refusée automatiquement dans',
   'shell.approval.alwaysHint': 'Enregistré et révocable dans Paramètres → Autorisations',
   'shell.approval.details': 'Détails techniques',
+  'shell.approval.delegate': 'Mika veut confier cette tâche à l’agent de code :',
+  'shell.approval.delegateFolder': 'Dossier',
+  'shell.approval.delegateAgent': 'Agent',
+  'shell.approval.delegateContinues': 'Reprend la tâche précédente, dans le même dossier',
+  'shell.approval.delegatePr': 'Ouvre une pull request à la fin',
   'shell.approval.keys': 'Échap refuse · Ctrl+Entrée autorise',
   'settings.mood.tab.label': 'Humeur et Affinité',
   'settings.mood.tab.description':

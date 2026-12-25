@@ -337,6 +337,11 @@ export type TranslationDict = {
   'shell.approval.autoDenyIn': string
   'shell.approval.alwaysHint': string
   'shell.approval.details': string
+  'shell.approval.delegate': string
+  'shell.approval.delegateFolder': string
+  'shell.approval.delegateAgent': string
+  'shell.approval.delegateContinues': string
+  'shell.approval.delegatePr': string
   'shell.approval.keys': string
   'settings.mood.tab.label': string
   'settings.mood.tab.description': string

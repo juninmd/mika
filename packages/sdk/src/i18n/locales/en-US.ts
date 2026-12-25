@@ -317,6 +317,11 @@ export const enUS: TranslationDict = {
   'shell.approval.autoDenyIn': 'Without an answer, the action is denied automatically in',
   'shell.approval.alwaysHint': 'Saved and revocable in Settings → Permissions',
   'shell.approval.details': 'Technical details',
+  'shell.approval.delegate': 'Mika wants to hand this task to the coding agent:',
+  'shell.approval.delegateFolder': 'Folder',
+  'shell.approval.delegateAgent': 'Agent',
+  'shell.approval.delegateContinues': 'Continues the previous task, in the same folder',
+  'shell.approval.delegatePr': 'Opens a pull request at the end',
   'shell.approval.keys': 'Esc denies · Ctrl+Enter allows',
   'settings.mood.tab.label': 'Mood & Affinity',
   'settings.mood.tab.description':
