@@ -128,8 +128,9 @@ describe('Coding Agents (ACP) screen', () => {
     expect(screen.getByRole('button', { name: 'Open Integrations' })).toBeTruthy()
   })
 
-  it('creates and selects a session and changes model/mode from session capabilities', async () => {
+  it('starts a session from the first request and changes model/mode from session capabilities', async () => {
     runtime.createAcpSession.mockResolvedValue(session)
+    runtime.promptAcpSession.mockResolvedValue({})
     runtime.setAcpSessionConfig.mockImplementation(async (request: { model?: string; mode?: string }) => ({
       ...session,
       model: request.model ?? session.model,
@@ -137,17 +138,19 @@ describe('Coding Agents (ACP) screen', () => {
     }))
     render(<AcpPanel />)
 
-    const cwd = await screen.findByLabelText('Working folder (cwd)')
-    fireEvent.change(cwd, { target: { value: '/tmp/project' } })
-    fireEvent.click(screen.getByTestId('acp-create-session'))
+    fireEvent.change(await screen.findByLabelText('Working folder (cwd)'), { target: { value: '/tmp/other' } })
+    const prompt = screen.getByLabelText('Prompt')
+    fireEvent.change(prompt, { target: { value: 'Fix the bug' } })
+    fireEvent.keyDown(prompt, { key: 'Enter' })
 
     await waitFor(() =>
       expect(runtime.createAcpSession).toHaveBeenCalledWith(
-        expect.objectContaining({ cwd: '/tmp/project', agentId: 'claude', model: 'sonnet', mode: 'code' }),
+        expect.objectContaining({ cwd: '/tmp/other', agentId: 'claude', model: 'sonnet', mode: 'code' }),
       ),
     )
+    await waitFor(() => expect(runtime.promptAcpSession).toHaveBeenCalledWith({ sessionId: 's1', text: 'Fix the bug' }))
     const sessionItem = await screen.findByTestId('acp-session-s1')
-    expect(within(sessionItem).getByText('Ready')).toBeTruthy()
+    expect(within(sessionItem).getByText('Fix the bug')).toBeTruthy()
 
     await pickOption('Model', 'Opus')
     await waitFor(() =>
@@ -252,16 +255,89 @@ describe('Coding Agents (ACP) screen', () => {
       })
     })
 
-    expect(await screen.findByTestId('acp-thought-entry')).toBeTruthy()
-    expect(screen.getByText('checking files')).toBeTruthy()
+    // The agent moved on to its answer, so its steps folded to one line.
+    expect((await screen.findByTestId('acp-message-entry')).textContent).toContain('Hello world')
+    expect(screen.queryByTestId('acp-tool-entry')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /2 steps/ }))
+    expect(screen.getByTestId('acp-thought-entry').textContent).toContain('checking files')
     expect(screen.getByTestId('acp-tool-entry').textContent).toContain('Read file')
     expect(screen.getByTestId('acp-tool-entry').textContent).toContain('file content')
     expect(screen.getByTestId('acp-plan-entry').textContent).toContain('Step one')
-    expect(screen.getByTestId('acp-message-entry').textContent).toContain('Hello world')
 
     const cancel = await screen.findByTestId('acp-cancel-session')
     fireEvent.click(cancel)
     await waitFor(() => expect(runtime.cancelAcpSession).toHaveBeenCalledWith('s1'))
+  })
+
+  it('gives the request back when the session cannot be created', async () => {
+    runtime.createAcpSession.mockRejectedValue(new Error('agent not found'))
+    render(<AcpPanel />)
+    await screen.findByLabelText('Working folder (cwd)')
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'Fix the bug' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText(/agent not found/)).toBeTruthy()
+    expect((screen.getByLabelText('Prompt') as HTMLTextAreaElement).value).toBe('Fix the bug')
+    expect(runtime.promptAcpSession).not.toHaveBeenCalled()
+  })
+
+  // Confirming a Japanese/Chinese candidate with Enter sent the half-typed text; WebKit only marks it with 229.
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['keyCode 229', { keyCode: 229 }],
+  ])('does not send on the Enter that confirms an IME candidate (%s)', async (_, init) => {
+    render(<AcpPanel />)
+    await screen.findByLabelText('Working folder (cwd)')
+    const prompt = screen.getByLabelText('Prompt')
+    fireEvent.change(prompt, { target: { value: 'なおして' } })
+    fireEvent.keyDown(prompt, { key: 'Enter', ...init })
+    await act(async () => {})
+    expect(runtime.createAcpSession).not.toHaveBeenCalled()
+  })
+
+  it('offers no prompt, resume or close for a task delegated by Mika', async () => {
+    render(<AcpPanel />)
+    await screen.findByLabelText('Working folder (cwd)')
+    act(() => {
+      useAcpStore.getState().applySessionUpdate({
+        kind: 'status',
+        status: 'completed',
+        sessionId: 'delegate-1',
+        agentId: 'claude',
+        agentName: 'Claude Code',
+        timestamp: 1,
+      })
+    })
+    const item = screen.getByTestId('acp-session-delegate-1')
+    expect(within(item).getAllByRole('button')).toHaveLength(1)
+    fireEvent.click(within(item).getByRole('button'))
+    expect(await screen.findByText(/Mika delegated this task/)).toBeTruthy()
+    expect(screen.queryByLabelText('Prompt')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Close session' })).toBeNull()
+  })
+
+  it('opens the changes panel from the files a finished turn edited', async () => {
+    runtime.listAcpSessions.mockResolvedValue({ sessions: [session] })
+    render(<AcpPanel />)
+    fireEvent.click(within(await screen.findByTestId('acp-session-s1')).getAllByRole('button')[0] as HTMLElement)
+    act(() => {
+      useAcpStore.getState().applySessionUpdate({
+        kind: 'tool_call',
+        sessionId: 's1',
+        timestamp: 1,
+        update: {
+          toolCallId: 'e1',
+          title: 'Edit a.ts',
+          kind: 'edit',
+          status: 'completed',
+          content: [{ type: 'diff', path: '/tmp/project/src/a.ts', oldText: 'old', newText: 'new' }],
+        },
+      })
+    })
+    fireEvent.click(await screen.findByTestId('acp-changed-files'))
+    const panel = await screen.findByTestId('acp-changes-panel')
+    expect(within(panel).getByText('src/a.ts')).toBeTruthy()
+    expect(within(panel).getByText('- old')).toBeTruthy()
+    expect(within(panel).getByText('+ new')).toBeTruthy()
   })
 
   // The backend auto-answers a pending permission as cancelled when its session is cancelled; the

@@ -1,65 +1,21 @@
-import { GlassCard, StatusPill } from '@mika/sdk-ui/settings'
-import { CheckCircle2, Circle, Loader2, XCircle } from 'lucide-react'
+import { formatLocalDuration } from '@mika/sdk-ui/settings'
+import { ArrowDown, CheckCircle2, Circle, Loader2, XCircle } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { DiffStat } from '../../src/components/acp/AcpDiffView'
 import { useI18n } from '../../src/hooks/useI18n'
+import { fileChanges } from '../../src/lib/acp-diff'
 import type { AcpTimelineEntry } from '../../src/lib/acp-session-helpers'
-import {
-  planStatusVariant,
-  statusLabelKey,
-  statusVariant,
-  structuredText,
-  toolContentText,
-  toolStatusLabel,
-  toolStatusVariant,
-} from './acp-view'
+import { withPositionalKeys } from '../../src/lib/positional-keys'
+import { AcpMarkdown } from './acp-markdown'
+import { relativePath, type TranscriptBlock, type Turn, toTurns } from './acp-transcript'
+import { isWorkingStatus } from './acp-view'
+import { AcpWorkLog } from './acp-work-log'
 
-function MessageEntry({ text, streaming }: { text: string; streaming?: boolean }) {
-  const { t } = useI18n()
-  return (
-    <div data-testid="acp-message-entry" className="flex justify-start">
-      <div className="max-w-[92%] rounded-xl border border-border-subtle bg-surface-raise px-3 py-2">
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-text-main">{text}</p>
-        {streaming && <p className="mt-1 text-caption text-text-subtle">{t('settings.acp.timeline.streaming')}</p>}
-      </div>
-    </div>
-  )
-}
-
-function ToolEntry({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'tool' }> }) {
-  const { t } = useI18n()
-  const input = structuredText(entry.rawInput)
-  const output = toolContentText(entry.content)
-  return (
-    <GlassCard hover={false} className="p-3" data-testid="acp-tool-entry">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-text-main">{entry.title}</p>
-        {entry.kind && <span className="text-caption text-text-muted">{entry.kind}</span>}
-        <StatusPill variant={toolStatusVariant(entry.status)} label={toolStatusLabel(entry.status, t)} dot />
-      </div>
-      {input && (
-        <details className="mt-2 rounded-lg border border-border-subtle bg-bg-deep/50 p-2">
-          <summary className="cursor-pointer text-caption text-text-muted">
-            {t('settings.acp.timeline.toolInput')}
-          </summary>
-          <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap font-mono text-caption text-text-main">
-            {input}
-          </pre>
-        </details>
-      )}
-      {output && (
-        <div className="mt-2">
-          <p className="text-caption text-text-muted">{t('settings.acp.timeline.toolOutput')}</p>
-          <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-bg-deep/50 p-2 font-mono text-caption text-text-main">
-            {output}
-          </pre>
-        </div>
-      )}
-    </GlassCard>
-  )
-}
+const PINNED_PX = 80
 
 function PlanIcon({ status }: { status: string }) {
   if (status === 'completed') return <CheckCircle2 size={14} className="text-ok" aria-hidden="true" />
-  if (status === 'in_progress') return <Loader2 size={14} className="animate-spin text-warn" aria-hidden="true" />
+  if (status === 'in_progress') return <Loader2 size={14} className="animate-spin text-accent" aria-hidden="true" />
   if (status === 'failed' || status === 'blocked')
     return <XCircle size={14} className="text-danger" aria-hidden="true" />
   return <Circle size={14} className="text-text-subtle" aria-hidden="true" />
@@ -67,71 +23,179 @@ function PlanIcon({ status }: { status: string }) {
 
 function PlanEntry({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'plan' }> }) {
   const { t } = useI18n()
+  const done = entry.entries.filter((step) => step.status === 'completed').length
   return (
-    <GlassCard hover={false} className="p-3" data-testid="acp-plan-entry">
-      <p className="text-micro font-semibold uppercase tracking-[0.12em] text-text-muted">
+    <section data-testid="acp-plan-entry" className="rounded-xl border border-border-subtle bg-bg-surface px-4 py-3">
+      <p className="flex items-center justify-between text-caption font-medium text-text-main">
         {t('settings.acp.timeline.plan')}
+        <span className="tabular-nums text-text-muted">
+          {done}/{entry.entries.length}
+        </span>
       </p>
       <ol className="mt-2 space-y-1.5">
-        {entry.entries.map((step) => (
-          <li key={`${step.content}-${step.status}`} className="flex items-start gap-2 text-sm text-text-main">
+        {withPositionalKeys(entry.entries, (step) => step.content).map(({ key, item: step }) => (
+          <li key={key} className="flex items-start gap-2 text-caption">
             <span className="mt-0.5 shrink-0">
               <PlanIcon status={step.status} />
             </span>
-            <span className={step.status === 'completed' ? 'text-text-muted line-through' : ''}>{step.content}</span>
-            <StatusPill variant={planStatusVariant(step.status)} label={step.status} className="ml-auto shrink-0" />
+            <span className={step.status === 'completed' ? 'text-text-muted line-through' : 'text-text-main'}>
+              {step.content}
+            </span>
           </li>
         ))}
       </ol>
-    </GlassCard>
+    </section>
   )
 }
 
-function TimelineEntry({ entry }: { entry: AcpTimelineEntry }) {
-  const { t } = useI18n()
+function EntryBlock({ entry }: { entry: Extract<TranscriptBlock, { type: 'entry' }>['entry'] }) {
   if (entry.type === 'user') {
     return (
       <div data-testid="acp-user-entry" className="flex justify-end">
-        <div className="max-w-[92%] rounded-xl border border-accent-rim bg-accent-soft px-3 py-2">
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-text-main">{entry.text}</p>
-        </div>
+        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-surface-raise-strong px-4 py-2.5 text-sm leading-relaxed text-text-main">
+          {entry.text}
+        </p>
       </div>
     )
   }
-  if (entry.type === 'message') return <MessageEntry text={entry.text} streaming={entry.streaming} />
-  if (entry.type === 'thought') {
+  if (entry.type === 'message') {
     return (
-      <details
-        data-testid="acp-thought-entry"
-        className="rounded-xl border border-border-subtle bg-surface-raise/50 p-3"
-      >
-        <summary className="cursor-pointer text-caption font-medium text-text-muted">
-          {t('settings.acp.timeline.thought')}
-        </summary>
-        <p className="mt-2 whitespace-pre-wrap text-caption leading-relaxed text-text-main">{entry.text}</p>
-      </details>
+      <div data-testid="acp-message-entry">
+        <AcpMarkdown text={entry.text} />
+      </div>
     )
   }
-  if (entry.type === 'tool') return <ToolEntry entry={entry} />
   if (entry.type === 'plan') return <PlanEntry entry={entry} />
   return (
-    <p role="alert" className="rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-caption text-danger">
+    <p role="alert" className="rounded-xl border border-danger-rim bg-danger-soft px-4 py-2.5 text-caption text-danger">
       {entry.message}
     </p>
   )
 }
 
-export function AcpTimeline({ entries, status }: { entries: AcpTimelineEntry[]; status: string | undefined }) {
+function ChangedFiles({ turn, cwd, onOpen }: { turn: Turn; cwd?: string; onOpen: () => void }) {
   const { t } = useI18n()
+  const changes = fileChanges(turn.entries)
+  if (changes.length === 0) return null
   return (
-    <div data-testid="acp-timeline" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-      <div className="flex items-center gap-2">
-        <StatusPill variant={statusVariant(status)} label={t(statusLabelKey(status))} dot />
+    <button
+      type="button"
+      data-testid="acp-changed-files"
+      onClick={onOpen}
+      className="block w-full rounded-xl border border-border-subtle bg-bg-surface px-4 py-3 text-left transition hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+    >
+      <span className="block text-caption font-medium text-text-main">
+        {t('settings.acp.changes.files', { count: changes.length })}
+      </span>
+      {changes.map((change) => (
+        <span key={change.path} className="mt-1.5 flex items-center gap-3">
+          <span className="min-w-0 flex-1 truncate font-mono text-caption text-text-muted" title={change.path}>
+            {relativePath(change.path, cwd)}
+          </span>
+          <DiffStat added={change.added} removed={change.removed} />
+        </span>
+      ))}
+    </button>
+  )
+}
+
+function Working({ since }: { since: number }) {
+  const { t, locale } = useI18n()
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const time = formatLocalDuration(Math.max(0, (now - since) / 1000), locale)
+  return (
+    <p className="flex items-center gap-2 px-2 text-caption text-text-muted" aria-live="off">
+      <Loader2 size={14} className="animate-spin text-accent" aria-hidden="true" />
+      <span className="tabular-nums">{t('settings.acp.timeline.working', { time })}</span>
+    </p>
+  )
+}
+
+/** Follows new content only while the reader is at the end; scrolling up to read stops it. */
+function useStickToEnd(entries: AcpTimelineEntry[], status: string | undefined) {
+  const ref = useRef<HTMLDivElement>(null)
+  const pinned = useRef(true)
+  const [away, setAway] = useState(false)
+  const toEnd = () => {
+    const node = ref.current
+    if (node) node.scrollTop = node.scrollHeight
+  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: entries and status are the triggers — a chunk grows the content and a permission card shrinks the view.
+  useEffect(() => {
+    if (pinned.current) toEnd()
+  }, [entries, status])
+  const onScroll = () => {
+    const node = ref.current
+    if (!node) return
+    pinned.current = node.scrollHeight - node.scrollTop - node.clientHeight < PINNED_PX
+    setAway(!pinned.current)
+  }
+  return { ref, onScroll, away, toEnd }
+}
+
+type TimelineProps = {
+  entries: AcpTimelineEntry[]
+  status: string | undefined
+  cwd?: string
+  onOpenChanges: () => void
+}
+
+export function AcpTimeline({ entries, status, cwd, onOpenChanges }: TimelineProps) {
+  const { t } = useI18n()
+  const scroll = useStickToEnd(entries, status)
+  const turns = toTurns(entries)
+  const working = isWorkingStatus(status)
+  const lastTurn = turns[turns.length - 1]
+  return (
+    <div className="relative min-h-0 flex-1">
+      <div
+        ref={scroll.ref}
+        onScroll={scroll.onScroll}
+        data-testid="acp-timeline"
+        role="log"
+        aria-label={t('settings.acp.tab.label')}
+        className="h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+      >
+        <div className="mx-auto w-full max-w-3xl space-y-8 px-6 py-6">
+          {turns.length === 0 && !working && (
+            <p className="py-16 text-center text-caption text-text-muted">{t('settings.acp.timeline.empty')}</p>
+          )}
+          {turns.map((turn) => {
+            const live = working && turn === lastTurn
+            return (
+              <div key={turn.id} className="space-y-4">
+                {turn.blocks.map((block, index) =>
+                  block.type === 'work' ? (
+                    <AcpWorkLog
+                      key={block.id}
+                      entries={block.entries}
+                      live={live && index === turn.blocks.length - 1}
+                    />
+                  ) : (
+                    <EntryBlock key={block.id} entry={block.entry} />
+                  ),
+                )}
+                {!live && <ChangedFiles turn={turn} cwd={cwd} onOpen={onOpenChanges} />}
+              </div>
+            )
+          })}
+          {status === 'running' && <Working since={lastTurn?.entries[0]?.timestamp ?? Date.now()} />}
+        </div>
       </div>
-      {entries.length === 0 ? (
-        <p className="py-8 text-center text-caption text-text-muted">{t('settings.acp.timeline.empty')}</p>
-      ) : (
-        entries.map((entry) => <TimelineEntry key={entry.id} entry={entry} />)
+      {scroll.away && (
+        <button
+          type="button"
+          onClick={scroll.toEnd}
+          title={t('settings.acp.timeline.jumpToEnd')}
+          aria-label={t('settings.acp.timeline.jumpToEnd')}
+          className="absolute bottom-3 left-1/2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-border-strong bg-popover text-text-main shadow-soft transition hover:bg-surface-raise-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          <ArrowDown size={16} aria-hidden="true" />
+        </button>
       )}
     </div>
   )
