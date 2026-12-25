@@ -138,6 +138,7 @@ pub fn run() {
             modules::integrations::acp::commands::acp_permission_response,
             modules::integrations::acp::commands::acp_session_create,
             modules::integrations::acp::commands::acp_session_list,
+            modules::integrations::acp::commands::acp_session_history,
             modules::integrations::acp::commands::acp_session_resume,
             modules::integrations::acp::commands::acp_session_prompt,
             modules::integrations::acp::commands::acp_session_set_config,
