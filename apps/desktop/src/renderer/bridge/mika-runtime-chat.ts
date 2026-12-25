@@ -93,6 +93,7 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
         isFunny?: boolean
         memeContext?: string
         at?: number
+        reading?: { provider: string; model: string; durationMs: number }
       }) => void,
     ) => onChannel(DESKTOP_EVENT_CHANNELS.VisionScreenObservation, callback),
   }

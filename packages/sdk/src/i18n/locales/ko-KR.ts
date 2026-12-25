@@ -1494,6 +1494,7 @@ export const koKR: TranslationDict = {
   'settings.vision.monitor.status.waiting': '관찰을 기다리는 중',
   'settings.vision.monitor.count.singular': '관찰',
   'settings.vision.monitor.count.plural': '관찰',
+  'settings.vision.monitor.readBy': '{{model}}이(가) {{seconds}}초 만에 읽음',
   'settings.vision.monitor.badge.game': '게임',
   'settings.vision.monitor.signal.app.label': '활성 앱',
   'settings.vision.monitor.signal.app.unknown': '알 수 없음',
