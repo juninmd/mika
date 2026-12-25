@@ -10,6 +10,8 @@ import { inflateSync } from 'node:zlib'
 export interface FakeVision {
   baseUrl: string
   sees: boolean
+  /** Anything but 200 answers with that refusal. */
+  status: number
   close: () => Promise<void>
 }
 
@@ -32,7 +34,7 @@ function colourName([r, g, b]: [number, number, number]): string {
 }
 
 export async function startFakeVision(): Promise<FakeVision> {
-  const state: FakeVision = { baseUrl: '', sees: true, close: async () => {} }
+  const state: FakeVision = { baseUrl: '', sees: true, status: 200, close: async () => {} }
   const server: Server = createServer((req, res) => {
     let raw = ''
     req.on('data', (chunk) => {
@@ -41,6 +43,11 @@ export async function startFakeVision(): Promise<FakeVision> {
     req.on('end', () => {
       if (!req.url?.endsWith('/chat/completions')) {
         res.writeHead(404).end()
+        return
+      }
+      if (state.status !== 200) {
+        res.writeHead(state.status, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ error: { message: `refused with ${state.status}`, code: state.status } }))
         return
       }
       const image = raw.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/)?.[1]
