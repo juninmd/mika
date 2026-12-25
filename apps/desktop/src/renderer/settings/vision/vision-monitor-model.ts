@@ -1,3 +1,4 @@
+import { getLocale } from '@mika/sdk/i18n'
 import type { Translate } from '../../src/hooks/useI18n'
 
 export type Observation = {
@@ -9,6 +10,8 @@ export type Observation = {
   memeContext?: string
   at: number
   people?: Array<{ name: string; type: string; confidence?: string }>
+  /** The model that read the screen; absent only on observations no model produced. */
+  reading?: { provider: string; model: string; durationMs: number }
 }
 
 export type ObservationPayload = Omit<Observation, 'at' | 'id'> & { at?: number }
@@ -22,6 +25,11 @@ export function relativeTime(ms: number, t: Translate): string {
   return t('settings.vision.monitor.time.minutesAgo').replace('{{count}}', String(Math.round(diff / 60)))
 }
 
+export function readingLabel({ model, durationMs }: { model: string; durationMs: number }, t: Translate): string {
+  const seconds = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(durationMs / 1000)
+  return t('settings.vision.monitor.readBy').replace('{{model}}', model).replace('{{seconds}}', seconds)
+}
+
 export function observationFromPayload(payload: ObservationPayload): Observation {
   return {
     analysis: payload.analysis,
@@ -31,6 +39,7 @@ export function observationFromPayload(payload: ObservationPayload): Observation
     memeContext: payload.memeContext,
     at: payload.at ?? Date.now(),
     people: payload.people,
+    reading: payload.reading,
     id: crypto.randomUUID(),
   }
 }

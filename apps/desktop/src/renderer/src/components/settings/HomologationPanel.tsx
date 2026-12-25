@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { getElectronApi } from '../../lib/shell-api'
 import { BentoGrid, GlassSection, PageHero, StatTile, StatusPill } from './ds'
+import { countOutcomes } from './feature-test-outcome'
 import { buildFeatureValidationPayload } from './feature-validation-scenarios'
 import { type BuildIdentity, HomologationBuildCard } from './HomologationBuildCard'
 import { HomologationDevDetails } from './HomologationDevDetails'
@@ -44,7 +45,7 @@ async function testOne(tab: FeatureSettingsDeclaration, failure: string): Promis
   const latencyMs = () => Math.round(performance.now() - started)
   try {
     const res = await getElectronApi().runtime.testPlugin(buildFeatureValidationPayload(tab))
-    return { ok: res.ok, message: res.message, latencyMs: latencyMs() }
+    return { ok: res.ok, off: res.off, message: res.message, latencyMs: latencyMs() }
   } catch {
     return { ok: false, message: failure, latencyMs: latencyMs() }
   }
@@ -80,9 +81,12 @@ export function HomologationPanel({ declarations, onSelectTab }: HomologationPan
   }
 
   const done = Object.values(results)
-  const passed = done.filter((r) => r.ok).length
-  const failed = done.length - passed
+  const { passed, off, failed } = countOutcomes(done)
   const total = declarations.length
+  const summary = t('settings.diagnostics.summary')
+    .replace('{{passed}}', String(passed))
+    .replace('{{total}}', String(total))
+    .replace('{{failed}}', String(failed))
 
   return (
     <div className="space-y-6">
@@ -94,10 +98,7 @@ export function HomologationPanel({ declarations, onSelectTab }: HomologationPan
           done.length > 0 && (
             <StatusPill
               variant={runningAll ? 'info' : failed > 0 ? 'warn' : 'ok'}
-              label={t('settings.diagnostics.summary')
-                .replace('{{passed}}', String(passed))
-                .replace('{{total}}', String(total))
-                .replace('{{failed}}', String(failed))}
+              label={off > 0 ? `${summary} · ${t('settings.diagnostics.offCount', { off })}` : summary}
               dot
             />
           )

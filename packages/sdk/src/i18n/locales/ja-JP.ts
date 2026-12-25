@@ -1510,6 +1510,7 @@ export const jaJP: TranslationDict = {
   'settings.vision.monitor.status.waiting': '観察待機中',
   'settings.vision.monitor.count.singular': '件の観察',
   'settings.vision.monitor.count.plural': '件の観察',
+  'settings.vision.monitor.readBy': '{{model}} が {{seconds}} 秒で読み取り',
   'settings.vision.monitor.badge.game': 'ゲーム',
   'settings.vision.monitor.signal.app.label': 'アクティブなアプリ',
   'settings.vision.monitor.signal.app.unknown': '不明',
@@ -3545,6 +3546,7 @@ export const jaJP: TranslationDict = {
   'settings.diagnostics.runAll': 'すべて実行',
   'settings.diagnostics.runningAll': 'テスト中 {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} OK · 失敗 {{failed}}',
+  'settings.diagnostics.offCount': 'オフ {{off}}',
   'settings.gamerCompanion.customGames.title': 'カスタムゲーム',
   'settings.gamerCompanion.customGames.description':
     '検出が知らないゲームを登録：プロセス名が Mika の使うタイトルになります。Steam や内蔵リストより優先されます。',
@@ -3617,6 +3619,7 @@ export const jaJP: TranslationDict = {
   'settings.tabHero.test.ariaLabel': '{{label}} を実際にテスト',
   'settings.tabHero.test.passed': '正常に動作',
   'settings.tabHero.test.failed': '不合格',
+  'settings.tabHero.test.off': 'オフ',
   'settings.tabHero.test.latency': 'レイテンシ',
   'settings.tabHero.test.model': 'モデル',
   'settings.tabHero.test.dismiss': '結果を閉じる',
@@ -3849,6 +3852,12 @@ export const jaJP: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama が起動していないか、接続できません。Ollama を起動する（または 設定 > LLM で別のプロバイダーを選ぶ）してから、もう一度お試しください。',
   'chat.error.generic': '言語モデルが応答できませんでした。',
+  'chat.error.noCredits':
+    'モデルのプロバイダーの残高がなくなりました。クレジットを追加するか、設定 > LLM で別のモデルを選んでください。',
+  'chat.error.modelMissing':
+    'プロバイダーでこのモデルが見つかりませんでした。設定 > LLM で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
+  'chat.error.rateLimited':
+    'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > LLM で別のモデルを選んでください。',
   'chat.error.noZdrEndpoint':
     'この OpenRouter モデルには、プライバシーポリシー（データ保持ゼロ）を満たすエンドポイントがありません。設定 > LLM で別のモデルを選んでください。',
   'legal.consent.age': '18歳以上です',
@@ -4287,6 +4296,8 @@ export const jaJP: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     '添付できなかった画像: {{count}}。1回の依頼につき5枚まで、PNG・JPEG・WebP・GIF、各5 MBまでです。',
   'settings.acp.composer.removeImage': '画像 {{number}} を削除',
+  'settings.acp.composer.commands': 'エージェントのコマンド',
+  'settings.acp.composer.commandsHint': '/ でコマンドを表示',
   'settings.acp.composer.hint': 'Enterで送信・Shift+Enterで改行',
   'settings.acp.composer.inactiveHint': 'プロンプトを送るにはセッションを再開してください。',
   'settings.acp.composer.label': 'プロンプト',

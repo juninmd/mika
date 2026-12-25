@@ -82,7 +82,7 @@ function handle(msg) {
         });
         return;
       }
-      if (scenario === 'configopts') {
+      if (scenario === 'configopts' || scenario === 'switches') {
         respond(id, { sessionId: state.sessionId, configOptions: configOptions() });
         return;
       }
@@ -157,6 +157,11 @@ function handle(msg) {
         return;
       }
       trace(sid);
+      if (scenario === 'switches') {
+        const text = msg.params.prompt[0].text;
+        if (text === 'planeje') update(sid, { sessionUpdate: 'current_mode_update', currentModeId: 'plan' });
+        else update(sid, { sessionUpdate: 'config_option_update', configOptions: configOptions().map((o) => (o.id === 'model' ? { ...o, currentValue: 'opus' } : o)) });
+      }
       if (scenario === 'streaming') {
         update(sid, { sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'pensando' } });
         update(sid, { sessionUpdate: 'tool_call', toolCallId: 'tc1', title: 'Ler arquivo', kind: 'read', status: 'pending', rawInput: { path: 'a.rs' }, locations: [{ path: 'a.rs' }] });
@@ -724,6 +729,26 @@ async fn an_attached_image_reaches_the_agent_and_only_its_thumbnail_is_kept() {
     let received: serde_json::Value = serde_json::from_str(&answer.text).unwrap();
     assert_eq!(received, json!([{ "type": "text", "text": "o que há aqui?" }, { "type": "image", "mimeType": "image/png", "data": "AAAA" }]));
     assert_eq!(state.session_history(&meta.id).events[0]["images"], json!(["data:image/webp;base64,BBBB"]));
+    state.close_session(&dir.path, &meta.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_mode_or_model_switched_by_the_agent_shows_up_in_the_session() {
+    let dir = TestDir::new("switches");
+    let cwd_dir = TestDir::new("switches-cwd");
+    let settings = settings_with(mock_agent(&cwd_dir, "switches"));
+    let bus = Arc::new(EventBus::new());
+    let sub = bus.subscribe();
+    let state = AcpState::with_events(EventSink::from_bus(bus));
+    let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    assert_eq!((meta.model.as_deref(), meta.mode.as_deref()), (Some("sonnet"), Some("code")));
+    for (text, model, mode) in [("planeje", "sonnet", "plan"), ("execute", "opus", "code")] {
+        let answer = state.prompt_session(&dir.path, &settings, SessionPromptRequest { session_id: meta.id.clone(), text: text.into(), ..Default::default() }).await.unwrap();
+        assert_eq!((answer.model.as_deref(), answer.mode.as_deref()), (Some(model), Some(mode)));
+    }
+    let events = drain_events(sub).await;
+    let switch = events.iter().find(|event| event.payload["kind"] == json!("current_mode_update")).unwrap();
+    assert_eq!(switch.payload["mode"], json!("plan"));
     state.close_session(&dir.path, &meta.id).await.unwrap();
 }
 

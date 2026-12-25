@@ -1576,6 +1576,7 @@ export const deDE: TranslationDict = {
   'settings.vision.monitor.status.waiting': 'Wartet auf Beobachtung',
   'settings.vision.monitor.count.singular': 'Beobachtung',
   'settings.vision.monitor.count.plural': 'Beobachtungen',
+  'settings.vision.monitor.readBy': 'Gelesen von {{model}} in {{seconds}} s',
   'settings.vision.monitor.badge.game': 'Spiel',
   'settings.vision.monitor.signal.app.label': 'Aktive App',
   'settings.vision.monitor.signal.app.unknown': 'unbekannt',
@@ -3684,6 +3685,7 @@ export const deDE: TranslationDict = {
   'settings.diagnostics.runAll': 'Alle ausführen',
   'settings.diagnostics.runningAll': 'Teste {{done}}/{{total}}…',
   'settings.diagnostics.summary': '{{passed}}/{{total}} ok · {{failed}} fehlgeschlagen',
+  'settings.diagnostics.offCount': '{{off}} ausgeschaltet',
   'settings.gamerCompanion.customGames.title': 'Eigene Spiele',
   'settings.gamerCompanion.customGames.description':
     'Bring der Erkennung Spiele bei, die sie nicht kennt: Der Prozessname wird zu dem Titel, den Mika verwendet. Wird vor Steam und der integrierten Liste geprüft.',
@@ -3757,6 +3759,7 @@ export const deDE: TranslationDict = {
   'settings.tabHero.test.ariaLabel': 'Echten Test von {{label}} ausführen',
   'settings.tabHero.test.passed': 'Funktioniert',
   'settings.tabHero.test.failed': 'Nicht bestanden',
+  'settings.tabHero.test.off': 'Ausgeschaltet',
   'settings.tabHero.test.latency': 'Latenz',
   'settings.tabHero.test.model': 'Modell',
   'settings.tabHero.test.dismiss': 'Ergebnis schließen',
@@ -3994,6 +3997,12 @@ export const deDE: TranslationDict = {
   'chat.error.ollamaMissing':
     'Ollama läuft nicht oder ist nicht erreichbar. Starte Ollama (oder wähle unter Einstellungen > LLM einen anderen Anbieter) und versuche es erneut.',
   'chat.error.generic': 'Das Sprachmodell konnte nicht antworten.',
+  'chat.error.noCredits':
+    'Dein Guthaben beim Modellanbieter ist aufgebraucht. Lade Guthaben auf oder wähle ein anderes Modell unter Einstellungen > LLM.',
+  'chat.error.modelMissing':
+    'Der Anbieter hat dieses Modell nicht gefunden. Wähle ein anderes unter Einstellungen > LLM (bei Ollama das Modell zuerst herunterladen).',
+  'chat.error.rateLimited':
+    'Der Anbieter begrenzt gerade die Anfragen. Warte kurz oder wähle ein anderes Modell unter Einstellungen > LLM.',
   'chat.error.noZdrEndpoint':
     'Dieses OpenRouter-Modell hat keinen Endpunkt, der deiner Datenschutzrichtlinie entspricht (keine Datenspeicherung). Wähle ein anderes Modell unter Einstellungen > LLM.',
   'legal.consent.age': 'Ich bin 18 Jahre oder älter',
@@ -4447,6 +4456,8 @@ export const deDE: TranslationDict = {
   'settings.acp.composer.imagesRefused':
     'Nicht angehängte Bilder: {{count}}. Pro Anfrage bis zu 5 Bilder als PNG, JPEG, WebP oder GIF mit je bis zu 5 MB.',
   'settings.acp.composer.removeImage': 'Bild {{number}} entfernen',
+  'settings.acp.composer.commands': 'Befehle des Agenten',
+  'settings.acp.composer.commandsHint': '/ zeigt die Befehle',
   'settings.acp.composer.hint': 'Enter sendet · Umschalt+Enter neue Zeile',
   'settings.acp.composer.inactiveHint': 'Setzen Sie die Sitzung fort, um Eingaben zu senden.',
   'settings.acp.composer.label': 'Eingabe',
