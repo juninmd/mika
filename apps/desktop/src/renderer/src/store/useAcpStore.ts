@@ -29,6 +29,7 @@ type AcpStoreState = {
   beginHistory: (sessionId: string) => void
   /** Rebuilds the conversation from the backend log; null when it could not be read. */
   endHistory: (sessionId: string, history: AcpSessionHistory | null) => void
+  markRunning: (sessionId: string) => void
   applySessionUpdate: (payload: AcpSessionUpdatePayload) => void
   enqueuePermission: (request: AcpPermissionRequestPayload) => void
   removePermission: (requestId: string) => void
@@ -86,6 +87,12 @@ export const useAcpStore = create<AcpStoreState>((set) => ({
       const usage = events.reduce(usageAfterEvent, state.usage)
       return { historyBuffers, timelines, usage }
     }),
+  markRunning: (sessionId) =>
+    set((state) => ({
+      sessions: state.sessions.map((session) =>
+        session.id === sessionId ? { ...session, status: 'running' } : session,
+      ),
+    })),
   applySessionUpdate: (payload) =>
     set((state) => {
       const sessions = state.sessions.map((session) => {

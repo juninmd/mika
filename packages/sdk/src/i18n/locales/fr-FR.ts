@@ -4437,12 +4437,23 @@ export const frFR: TranslationDict = {
   'settings.acp.timeline.steps': '{{count}} étapes',
   'settings.acp.timeline.steps.one': '{{count}} étape',
   'settings.acp.timeline.working': 'Au travail depuis {{time}}',
+  'settings.acp.composer.attachImage': 'Joindre des images',
+  'settings.acp.composer.attachedImages': 'Images jointes',
+  'settings.acp.composer.imageAlt': 'Image {{number}}',
+  'settings.acp.composer.imagesRefused':
+    'Images non jointes : {{count}}. Envoyez jusqu’à 5 images par demande, en PNG, JPEG, WebP ou GIF, de 5 Mo maximum chacune.',
+  'settings.acp.composer.removeImage': 'Retirer l’image {{number}}',
   'settings.acp.composer.hint': 'Entrée envoie · Maj+Entrée nouvelle ligne',
   'settings.acp.composer.inactiveHint': 'Reprenez la session pour envoyer des instructions.',
   'settings.acp.composer.label': 'Instruction',
   'settings.acp.composer.permissionHint': "Répondez à la demande d'autorisation pour continuer.",
   'settings.acp.composer.placeholder': "Demandez quelque chose à l'agent de code…",
-  'settings.acp.composer.runningHint': "L'agent travaille. Vous pouvez annuler à tout moment.",
+  'settings.acp.composer.queue': 'Demandes en attente',
+  'settings.acp.composer.queueAdd': 'Ajouter à la file',
+  'settings.acp.composer.queueEdit': 'Modifier la demande en attente',
+  'settings.acp.composer.queueRemove': 'Retirer de la file',
+  'settings.acp.composer.runningHint':
+    'L’agent travaille. Une nouvelle demande rejoint la file et part dès qu’il a terminé.',
   'settings.acp.composer.send': 'Envoyer',
   'settings.acp.create.creating': 'Création…',
   'settings.acp.create.hint':
@@ -4541,7 +4552,7 @@ export const frFR: TranslationDict = {
   'settings.integrations.agents.probe.yes': 'Oui',
   'settings.integrations.agents.timeout': 'Délai (secondes)',
   'settings.integrations.agents.timeoutHint':
-    'Durée maximale pour une tâche ou une instruction ; 180 secondes par défaut.',
+    'Durée maximale d’une tâche ou demande. Vide : 180 secondes pour les tâches déléguées par Mika et 24 heures pour les demandes faites dans l’onglet des agents.',
   'settings.integrations.agents.detect.again': 'Détecter à nouveau',
   'settings.integrations.agents.detect.found': 'Trouvés sur ce PC : {{names}}',
   'settings.integrations.agents.detect.none':
