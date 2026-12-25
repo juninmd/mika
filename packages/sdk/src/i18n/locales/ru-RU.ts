@@ -1802,7 +1802,6 @@ export const ruRU: TranslationDict = {
   'settings.voiceTts.panel.systemModePrefix': 'Режим',
   'settings.voiceTts.panel.systemModeLabel': 'Системный',
   'settings.voiceTts.panel.systemModeSuffix': 'не генерирует звук: к приложению не подключён ни один нативный голос.',
-  'settings.voiceTts.panel.testSuccess': 'Проверка успешно завершена!',
   'settings.voiceStt.tab.label': 'Слух (STT)',
   'settings.voiceStt.tab.description': 'Настройка распознавания речи (Speech-to-Text) и порога активности микрофона.',
   'settings.voiceStt.group.asr': 'Слух и распознавание (STT)',
@@ -2333,6 +2332,9 @@ export const ruRU: TranslationDict = {
   'settings.audioDevices.inputLabel': 'Вход (микрофон)',
   'settings.audioDevices.outputLabel': 'Выход (динамики)',
   'settings.audioDevices.testOutputAriaLabel': 'Проверить звук на выходе',
+  'settings.audioPreview.failed':
+    'Не удалось воспроизвести звук на этом выходе. Проверьте устройство, выбранное в разделе аудиоустройств.',
+  'settings.audioPreview.noSample': 'Для этого голоса нет образца.',
   'settings.audioDevices.playingTest': 'Воспроизвожу…',
   'settings.audioDevices.testSound': 'Проверить звук',
   'settings.audioDevices.micTestTitle': 'Проверка микрофона',

@@ -1744,7 +1744,6 @@ export const jaJP: TranslationDict = {
   'settings.voiceTts.panel.systemModeLabel': 'システム',
   'settings.voiceTts.panel.systemModeSuffix':
     'モードのため、音声は生成されません:アプリにネイティブ音声が接続されていません。',
-  'settings.voiceTts.panel.testSuccess': 'テストが正常に完了しました!',
   'settings.voiceStt.tab.label': '聞き取り(STT)',
   'settings.voiceStt.tab.description': '音声認識(Speech-to-Text)とマイクの活動しきい値を設定します。',
   'settings.voiceStt.group.asr': '聞き取りと認識(STT)',
@@ -2267,6 +2266,9 @@ export const jaJP: TranslationDict = {
   'settings.audioDevices.inputLabel': '入力（マイク）',
   'settings.audioDevices.outputLabel': '出力（スピーカー）',
   'settings.audioDevices.testOutputAriaLabel': '出力音をテスト',
+  'settings.audioPreview.failed':
+    'この出力では音声を再生できませんでした。オーディオデバイスで選んだ機器を確認してください。',
+  'settings.audioPreview.noSample': 'この音声には試聴用サンプルがありません。',
   'settings.audioDevices.playingTest': '再生中…',
   'settings.audioDevices.testSound': '音をテスト',
   'settings.audioDevices.micTestTitle': 'マイクテスト',

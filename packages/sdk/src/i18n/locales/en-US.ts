@@ -1770,7 +1770,6 @@ export const enUS: TranslationDict = {
   'settings.voiceTts.panel.systemModePrefix': 'The',
   'settings.voiceTts.panel.systemModeLabel': 'System',
   'settings.voiceTts.panel.systemModeSuffix': "mode doesn't generate audio: no native voice is wired to the app.",
-  'settings.voiceTts.panel.testSuccess': 'Test completed successfully!',
   'settings.voiceStt.tab.label': 'Listening (STT)',
   'settings.voiceStt.tab.description':
     'Configure speech recognition (Speech-to-Text) and microphone activity threshold.',
@@ -2296,6 +2295,9 @@ export const enUS: TranslationDict = {
   'settings.audioDevices.inputLabel': 'Input (microphone)',
   'settings.audioDevices.outputLabel': 'Output (speaker)',
   'settings.audioDevices.testOutputAriaLabel': 'Test output sound',
+  'settings.audioPreview.failed':
+    'Could not play the audio on this output. Check the device chosen under Audio devices.',
+  'settings.audioPreview.noSample': 'This voice has no sample to play.',
   'settings.audioDevices.playingTest': 'Playing…',
   'settings.audioDevices.testSound': 'Test sound',
   'settings.audioDevices.micTestTitle': 'Microphone test',

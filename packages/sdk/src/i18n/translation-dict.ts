@@ -1652,7 +1652,6 @@ export type TranslationDict = {
   'settings.voiceTts.panel.systemModePrefix': string
   'settings.voiceTts.panel.systemModeLabel': string
   'settings.voiceTts.panel.systemModeSuffix': string
-  'settings.voiceTts.panel.testSuccess': string
   'settings.voiceStt.tab.label': string
   'settings.voiceStt.tab.description': string
   'settings.voiceStt.group.asr': string
@@ -2133,6 +2132,8 @@ export type TranslationDict = {
   'settings.audioDevices.inputLabel': string
   'settings.audioDevices.outputLabel': string
   'settings.audioDevices.testOutputAriaLabel': string
+  'settings.audioPreview.failed': string
+  'settings.audioPreview.noSample': string
   'settings.audioDevices.playingTest': string
   'settings.audioDevices.testSound': string
   'settings.audioDevices.micTestTitle': string

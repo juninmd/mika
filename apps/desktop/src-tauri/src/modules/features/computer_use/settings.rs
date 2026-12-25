@@ -37,8 +37,9 @@ pub(crate) fn register(app: &tauri::AppHandle, store: Arc<ConfigStore>) {
     register_tool_and_tab(store);
 }
 
-fn register_tool_and_tab(store: Arc<ConfigStore>) {
+pub(crate) fn register_tool_and_tab(store: Arc<ConfigStore>) {
     super::tool::register(Arc::clone(&store));
+    super::plugin_test::register(Arc::clone(&store));
 
     if let Some(settings) = declare_settings(store.schema()) {
         crate::feature_registry::shared().register(

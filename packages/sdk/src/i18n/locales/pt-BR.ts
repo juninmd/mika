@@ -1779,7 +1779,6 @@ export const ptBR: TranslationDict = {
   'settings.voiceTts.panel.systemModePrefix': 'O modo',
   'settings.voiceTts.panel.systemModeLabel': 'Sistema',
   'settings.voiceTts.panel.systemModeSuffix': 'não gera áudio: nenhuma voz nativa está ligada ao app.',
-  'settings.voiceTts.panel.testSuccess': 'Teste concluído com sucesso!',
   'settings.voiceStt.tab.label': 'Escuta (STT)',
   'settings.voiceStt.tab.description':
     'Configurar reconhecimento de voz (Fala-para-Texto) e limite de atividade do microfone.',
@@ -2310,6 +2309,9 @@ export const ptBR: TranslationDict = {
   'settings.audioDevices.inputLabel': 'Entrada (microfone)',
   'settings.audioDevices.outputLabel': 'Saída (alto-falante)',
   'settings.audioDevices.testOutputAriaLabel': 'Testar som de saída',
+  'settings.audioPreview.failed':
+    'Não consegui tocar o áudio nesta saída. Confira o dispositivo escolhido em Dispositivos de áudio.',
+  'settings.audioPreview.noSample': 'Esta voz não tem amostra para ouvir.',
   'settings.audioDevices.playingTest': 'Tocando…',
   'settings.audioDevices.testSound': 'Testar som',
   'settings.audioDevices.micTestTitle': 'Teste de microfone',

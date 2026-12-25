@@ -1829,7 +1829,6 @@ export const frFR: TranslationDict = {
   'settings.voiceTts.panel.systemModeLabel': 'Système',
   'settings.voiceTts.panel.systemModeSuffix':
     "ne génère pas d'audio : aucune voix native n'est connectée à l'application.",
-  'settings.voiceTts.panel.testSuccess': 'Test terminé avec succès !',
   'settings.voiceStt.tab.label': 'Écoute (STT)',
   'settings.voiceStt.tab.description':
     "Configurez la reconnaissance vocale (Parole vers texte) et le seuil d'activité du micro.",
@@ -2367,6 +2366,9 @@ export const frFR: TranslationDict = {
   'settings.audioDevices.inputLabel': 'Entrée (microphone)',
   'settings.audioDevices.outputLabel': 'Sortie (haut-parleur)',
   'settings.audioDevices.testOutputAriaLabel': 'Tester le son de sortie',
+  'settings.audioPreview.failed':
+    'Impossible de lire l’audio sur cette sortie. Vérifiez l’appareil choisi dans Périphériques audio.',
+  'settings.audioPreview.noSample': 'Cette voix n’a pas d’extrait à écouter.',
   'settings.audioDevices.playingTest': 'Lecture…',
   'settings.audioDevices.testSound': 'Tester le son',
   'settings.audioDevices.micTestTitle': 'Test du microphone',

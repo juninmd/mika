@@ -1736,7 +1736,6 @@ export const koKR: TranslationDict = {
   'settings.voiceTts.panel.systemModePrefix': '',
   'settings.voiceTts.panel.systemModeLabel': '시스템',
   'settings.voiceTts.panel.systemModeSuffix': '모드는 오디오를 생성하지 않아요. 앱에 연결된 기본 내장 음성이 없어요.',
-  'settings.voiceTts.panel.testSuccess': '테스트를 성공적으로 마쳤어요!',
   'settings.voiceStt.tab.label': '듣기 (STT)',
   'settings.voiceStt.tab.description': '음성 인식(Speech-to-Text)과 마이크 활동 임계값을 설정해요.',
   'settings.voiceStt.group.asr': '듣기와 인식 (STT)',
@@ -2253,6 +2252,9 @@ export const koKR: TranslationDict = {
   'settings.audioDevices.inputLabel': '입력 (마이크)',
   'settings.audioDevices.outputLabel': '출력 (스피커)',
   'settings.audioDevices.testOutputAriaLabel': '출력 소리 테스트',
+  'settings.audioPreview.failed':
+    '이 출력 장치에서 오디오를 재생하지 못했습니다. 오디오 장치에서 선택한 장치를 확인하세요.',
+  'settings.audioPreview.noSample': '이 음성에는 미리 들을 샘플이 없습니다.',
   'settings.audioDevices.playingTest': '재생 중…',
   'settings.audioDevices.testSound': '소리 테스트',
   'settings.audioDevices.micTestTitle': '마이크 테스트',

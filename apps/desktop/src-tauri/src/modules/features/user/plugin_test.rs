@@ -1,38 +1,38 @@
 //! `mika:plugin-test` (ramo genérico, `modules/settings/plugin_test.rs`) — porte de
 //! `apps/desktop/src/features/user/index.ts::testConnection`.
 //!
-//! O TS responde `ok:false` quando `activeRuntime` é `null` (plugin desativado ou falhou ao
-//! ativar). Aqui não existe esse estado para reproduzir: `user` é `tier: 'core'` (sem
-//! `enabledConfigPath`) e [`register`] SEMPRE roda dentro de `modules::register_config_bound_tools`
-//! — alcançar este handler já prova o equivalente de `activeRuntime` não-nulo. `ok:true` fixo é
-//! medido a partir do comportamento real do boot em Rust, não presumido.
+//! Tudo é local: o teste lê o perfil salvo e diz quantos campos a Mika conhece.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
+use super::tool::USER_PROFILE_KEYS;
+use crate::config::store::ConfigStore;
 use crate::modules::settings::plugin_test::{registry, TestConnection};
 
-struct UserTestConnection;
+struct UserTestConnection {
+    store: Arc<ConfigStore>,
+}
 
 #[async_trait]
 impl TestConnection for UserTestConnection {
     async fn call(&self, _prompt: Option<&str>) -> Value {
-        json!({ "ok": true, "message": "Acesso ao perfil montado. Nada externo para testar." })
+        let schema_defaults = self.store.schema().defaults();
+        let filled = USER_PROFILE_KEYS.iter().filter(|key| self.store.get(&format!("user.{key}")).as_ref() != schema_defaults["user"].get(**key)).count();
+        json!({ "ok": true, "message": format!("Perfil lido: {filled} de {} campos preenchidos.", USER_PROFILE_KEYS.len()) })
     }
 }
 
 /// Chamado por `super::tool::register`, único chamador de produção.
-pub(super) fn register() {
-    registry().register("mika.user", Arc::new(UserTestConnection));
+pub(super) fn register(store: Arc<ConfigStore>) {
+    registry().register("mika.user", Arc::new(UserTestConnection { store }));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::store::ConfigStore;
-    use crate::protocol::{InvokeContext, WindowType};
     use std::path::PathBuf;
 
     struct TempDir(PathBuf);
@@ -52,17 +52,14 @@ mod tests {
         }
     }
 
+    /// Calls the handler itself: other tests register the module with their own store in the shared registry.
     #[tokio::test]
-    async fn dispatch_reaches_the_user_handler_and_reports_it_mounted() {
+    async fn counts_the_fields_the_user_filled() {
         let dir = TempDir::new();
-        let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
-        register();
-
-        let ctx = InvokeContext { window_type: WindowType::Main, window_label: "test".into(), plugin_id: None };
-        let result = crate::modules::settings::plugin_test::dispatch(&store, &ctx, &dir.0, &json!({ "pluginId": "mika.user" }))
-            .await
-            .unwrap();
+        let store = Arc::new(ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap());
+        store.set("user.name", json!("Ana")).unwrap();
+        let result = UserTestConnection { store }.call(None).await;
         assert_eq!(result["ok"], json!(true));
-        assert!(result["message"].as_str().unwrap().contains("Acesso ao perfil montado"));
+        assert!(result["message"].as_str().unwrap().contains("Perfil lido: 1 de"), "{result}");
     }
 }

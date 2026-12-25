@@ -1,6 +1,5 @@
 import { BentoGrid } from '@mika/sdk-ui/settings'
 import { AudioLines, Cloud, VolumeX } from 'lucide-react'
-import { audioMimeFromBase64 } from '../../../settings/voice/tts-provider-constants'
 import { useTtsAudioTest } from '../../../settings/voice/tts-provider-subcomponents'
 import { runtimeApi } from '../../wizard-app-saves'
 import { SpeakerIcon, StopIcon } from '../Icons'
@@ -29,7 +28,6 @@ function VoicePreview({ copy, provider }: { copy: WizardCopy['tts']; provider: E
         config: { 'voice.ttsProvider': provider, ttsProvider: provider },
       }),
     runningMessage: copy.previewLoading,
-    audioMimeFromBase64,
   })
   const loading = status === 'testing'
   return (
