@@ -141,6 +141,12 @@ export function addHaikara(kit) {
   const { T, gltf, attribute, joint, addTexture } = kit
   const pieces = wornPieces(kit)
   const torso = nearestWeights(pieces.filter((piece) => /Jacket|Inner/.test(piece.material)))
+  // Faixa firme: com os pesos do corpo ela dobrava ao meio quando a Mika se curvava, e o laço sumia na dobra.
+  const waist = () => [
+    [joint('J_Bip_C_Spine'), 0.2],
+    [joint('J_Bip_C_Chest'), 0.5],
+    [joint('J_Bip_C_UpperChest'), 0.3],
+  ]
   const arm = nearestWeights(pieces.filter((piece) => /Sleeves|Cuff|Jacket/.test(piece.material)))
   const head = () => [[joint('J_Bip_C_Head'), 1]]
   const front = frontField(pieces.flatMap(trianglesOf))
@@ -206,14 +212,14 @@ export function addHaikara(kit) {
     add(`UnderSleeve${name}`, underSleeve(T, side), m.white, arm)
   }
   add('Hakama', hakama(T), m.hakama, hakamaWeights(joint, torso))
-  add('Obi', sash(T, 1.075, 1.155, 0.006), m.gold, torso)
+  add('Obi', sash(T, 1.075, 1.155, 0.006), m.gold, waist)
   const belt = sash(T, 1.045, 1.125, 0.01)
-  add('Belt', belt, m.wine, torso)
-  addWaistBow({ T, add, m, torso, belt })
+  add('Belt', belt, m.wine, waist)
+  addWaistBow({ T, add, m, waist, belt })
   addHeadBow({ T, add, m, head })
 }
 
-/** Ponto da frente da faixa numa altura: o laço assenta nela e dobra com os mesmos ossos. */
+/** Ponto da frente da faixa numa altura: o laço assenta nela. */
 function frontOf(belt) {
   const p = belt.attributes.position
   const points = Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]).filter(([, , z]) => z > 0)
@@ -230,12 +236,10 @@ function frontOf(belt) {
   }
 }
 
-function addWaistBow({ T, add, m, torso, belt }) {
+function addWaistBow({ T, add, m, waist, belt }) {
   const front = frontOf(belt)
   const at = [0.03, 1.085, front(0.03, 1.085)[2] + 0.011]
   const size = { width: 0.05, height: 0.014, depth: 0.009 }
-  // Pesada pelo próprio lugar no ar, cada alça seguia ossos diferentes da faixa e afundava nela.
-  const onBelt = ([x, y]) => torso(front(x, y))
   const seated = (piece) => {
     const p = piece.translate(...at).attributes.position
     for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + front(p.getX(i), p.getY(i))[2] - front(at[0], at[1])[2])
@@ -243,16 +247,16 @@ function addWaistBow({ T, add, m, torso, belt }) {
   }
   for (const side of [-1, 1]) {
     const name = side > 0 ? 'Left' : 'Right'
-    add(`WaistLoop${name}`, seated(ribbonLoop(T, side, size)), m.wine, onBelt)
+    add(`WaistLoop${name}`, seated(ribbonLoop(T, side, size)), m.wine, waist)
   }
-  add('WaistKnot', knot(T, 0.0095).translate(at[0], at[1], at[2] + 0.005), m.wine, () => onBelt(at))
+  add('WaistKnot', knot(T, 0.0095).translate(at[0], at[1], at[2] + 0.005), m.wine, waist)
   for (const [i, dx] of [-0.012, 0.016].entries()) {
     const path = [
       [at[0], at[1], at[2] + 0.002],
       [at[0] + dx * 0.6, 1.0, 0.16],
       [at[0] + dx, 0.93 - i * 0.03, 0.166],
     ]
-    add(`WaistTail${i}`, ribbonTail(T, path, 0.017), m.wine, () => onBelt(at))
+    add(`WaistTail${i}`, ribbonTail(T, path, 0.017), m.wine, waist)
   }
 }
 
