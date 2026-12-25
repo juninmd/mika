@@ -2054,6 +2054,15 @@ export type TranslationDict = {
   'settings.gamerCompanion.panel.loopModeDescription': string
   'settings.gamerCompanion.panel.loopOnline': string
   'settings.gamerCompanion.panel.loopPaused': string
+  'settings.gamerCompanion.checkers.boardLabel': string
+  'settings.gamerCompanion.checkers.squareLabel': string
+  'settings.gamerCompanion.checkers.emptySquare': string
+  'settings.gamerCompanion.checkers.yourPiece': string
+  'settings.gamerCompanion.checkers.yourKing': string
+  'settings.gamerCompanion.checkers.mikaPiece': string
+  'settings.gamerCompanion.checkers.mikaKing': string
+  'settings.gamerCompanion.checkers.mustCapture': string
+  'settings.gamerCompanion.checkers.draw': string
   'settings.gamerCompanion.truco.scoreYouLabel': string
   'settings.gamerCompanion.truco.scoreMikaLabel': string
   'settings.gamerCompanion.truco.stakeLabel': string
@@ -3053,6 +3062,7 @@ export type TranslationDict = {
   'settings.gamerCompanion.widget.gameHud.connecting': string
   'settings.gamerCompanion.widget.gameHud.noGameDetected': string
   'settings.gamerCompanion.widget.miniGames.emptyState': string
+  'settings.gamerCompanion.widget.miniGames.game.checkers': string
   'settings.gamerCompanion.widget.miniGames.game.jokenpo': string
   'settings.gamerCompanion.widget.miniGames.game.pong': string
   'settings.gamerCompanion.widget.miniGames.game.tictactoe': string
