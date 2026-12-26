@@ -1076,6 +1076,7 @@ export const jaJP: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': 'ウィンドウ',
   'settings.gamerCompanion.panel.openHud': 'ゲームHUDを開く',
   'settings.gamerCompanion.panel.openSteamLibrary': 'Steamライブラリを開く',
+  'settings.gamerCompanion.panel.openMiniGames': 'ミニゲームを開く',
   'settings.gamerCompanion.panel.openViewError': 'ウィンドウを開けませんでした。もう一度お試しください。',
   'settings.gamerCompanion.panel.riskBannerTitle': 'ローカル監視',
   'settings.gamerCompanion.panel.riskBannerDetail':
