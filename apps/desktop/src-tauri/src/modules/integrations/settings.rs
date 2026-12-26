@@ -70,7 +70,7 @@ pub struct AcpAgent {
     pub default_model: Option<String>,
     pub default_mode: Option<String>,
     pub default_preset: Option<String>,
-    /// Prazo da tarefa/sessão em segundos. Ausente = 180 s (o mesmo teto do laço de tools).
+    /// Prazo da tarefa/sessão em segundos. Ausente = 24 h (180 s só para abrir a sessão).
     pub timeout_seconds: Option<u64>,
     /// Nomes adicionais do ambiente do app que podem ser herdados pelo processo filho. A
     /// allowlist base é a mesma do cliente MCP; `MIKA_*` nunca é herdado.

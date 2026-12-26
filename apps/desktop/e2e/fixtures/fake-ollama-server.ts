@@ -213,6 +213,13 @@ function progressReplyFor(body: Record<string, unknown>): string | null {
   return step ? `Ainda tá trabalhando! Agora ele está em: ${step}.` : null
 }
 
+/** "What is the PR link?": the reply repeats what `search_code_session` found. */
+function foundLinkReplyFor(body: Record<string, unknown>): string | null {
+  const last = Array.isArray(body.messages) ? body.messages.at(-1) : undefined
+  const link = (last as { role?: string } | undefined)?.role === 'tool' && /https:\/\/\S+?\/pull\/\d+/.exec(JSON.stringify(last))?.[0]
+  return link ? `Achei! O PR é esse: ${link}` : null
+}
+
 function collectPrompt(body: Record<string, unknown>): { all: string; turn: string } {
   const messages = Array.isArray(body.messages) ? body.messages : []
   const system = typeof body.system === 'string' ? body.system : ''
@@ -285,6 +292,12 @@ function toolCallFor(
   // "How is it going?" (`delegate-code-progress.spec.ts`).
   if (asked.includes('HOMOLOGA_ANDAMENTO') && available.has('list_code_agents')) {
     return (chat.at(-1) as { role?: string } | undefined)?.role === 'tool' ? null : { name: 'list_code_agents', args: {} }
+  }
+
+  // "Open the PR it made" (`delegate-code-search.spec.ts`).
+  if (asked.includes('HOMOLOGA_LINK_DO_PR') && available.has('search_code_session')) {
+    const answered = (chat.at(-1) as { role?: string } | undefined)?.role === 'tool'
+    return answered ? null : { name: 'search_code_session', args: { pattern: 'https?://\\S+/pull/\\d+' } }
   }
 
   // Coordinator hands two tasks to subagents (`llm-roles.spec.ts`); `_FUNDO` asks for background mode.
@@ -592,7 +605,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? foundLinkReplyFor(body) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

@@ -7,8 +7,10 @@ mod api_server;
 mod channels;
 mod delegate_tool;
 mod discord;
+pub mod ongoing_code;
 pub mod plugin_test;
 pub mod settings;
+mod session_search_tool;
 mod telegram;
 mod webhooks;
 
@@ -106,6 +108,7 @@ pub(crate) async fn detect_agents(app: &AppHandle) -> Result<serde_json::Value, 
 /// Boot: agentes de código detectados, tool de delegação, entregador de webhooks e o que estiver ligado no arquivo.
 pub fn arm(app: &AppHandle) {
     delegate_tool::register(app.clone());
+    session_search_tool::register(app.clone());
     webhooks::spawn_dispatcher(app.clone());
     let app = app.clone();
     tauri::async_runtime::spawn(async move {

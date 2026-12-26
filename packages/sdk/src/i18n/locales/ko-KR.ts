@@ -4543,8 +4543,7 @@ export const koKR: TranslationDict = {
   'settings.integrations.agents.probe.testing': '테스트 중…',
   'settings.integrations.agents.probe.yes': '예',
   'settings.integrations.agents.timeout': '시간제한(초)',
-  'settings.integrations.agents.timeoutHint':
-    '작업 또는 요청의 최대 시간. 비워 두면 Mika가 위임한 작업은 180초, 에이전트 탭의 요청은 24시간입니다.',
+  'settings.integrations.agents.timeoutHint': '작업 또는 요청의 최대 시간. 비워 두면 24시간입니다.',
   'settings.integrations.agents.detect.again': '다시 감지',
   'settings.integrations.agents.detect.found': '이 PC에서 찾음: {{names}}',
   'settings.integrations.agents.detect.none':

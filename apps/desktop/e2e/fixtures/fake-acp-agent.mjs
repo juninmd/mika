@@ -42,7 +42,7 @@ async function prompt(id, sessionId) {
   await sleep(STEP_MS)
   update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: 't1', status: 'failed' })
   await sleep(STEP_MS)
-  update(sessionId, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Corrigi o teste.' } })
+  update(sessionId, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'Corrigi o teste. PR aberto: https://github.com/exemplo/loja/pull/390' } })
   send({ id, result: { stopReason: 'end_turn' } })
 }
 

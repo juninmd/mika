@@ -18,6 +18,7 @@ use crate::modules::integrations::acp::process;
 use crate::modules::integrations::acp::probe::probe_agent;
 use crate::modules::integrations::acp::protocol::{classify, Inbound};
 use crate::modules::integrations::acp::background::spawn_task;
+use crate::modules::integrations::{ongoing_code::describe, session_search_tool};
 use crate::modules::integrations::acp::cancel::CancelFlag;
 use crate::modules::integrations::acp::task::{run_task, TaskPlan};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset, Settings};
@@ -129,6 +130,7 @@ function handle(msg) {
     if (msg.method === 'session/prompt') {
       calls.push('session/prompt');
       if (scenario === 'hangcancel') return;
+      if (scenario === 'endscancel') { state.pendingPrompt = id; return; }
       if (scenario === 'permission') {
         trace(sid);
         const reqId = 'perm-' + Math.random().toString(36).slice(2);
@@ -179,6 +181,7 @@ function handle(msg) {
     }
     if (msg.method === 'session/cancel') {
       calls.push('session/cancel');
+      if (scenario === 'endscancel') respond(state.pendingPrompt, { stopReason: 'end_turn' });
       return;
     }
     if (id) fail(id, -32601, 'method not found');
@@ -489,6 +492,81 @@ async fn a_delegated_task_runs_in_the_background_and_can_be_stopped() {
     assert_eq!(tokio::time::timeout(Duration::from_secs(5), announced.recv()).await.expect("a tarefa parou").as_deref(), Some("cancelled"));
     assert!(state.background().running().is_empty());
     assert_eq!(state.background().list()[0].meta.status, "cancelled");
+}
+
+/// O turno seguinte não vê a chamada da tool: é por este bloco que a Mika sabe do trabalho em voo
+/// enquanto fala de outra coisa. O que o agente escreveu não entra nele sem rótulo.
+#[tokio::test]
+async fn every_chat_turn_knows_the_work_in_flight_and_the_result_nobody_heard() {
+    let dir = TestDir::new("ongoing");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let bus = Arc::new(EventBus::new());
+    let mut sub = bus.subscribe();
+    let state = AcpState::with_events(EventSink::from_bus(bus));
+    let tasks = state.background();
+    assert_eq!(describe(tasks), None);
+    let (ended, mut ends) = tokio::sync::mpsc::unbounded_channel();
+    let id = spawn_task(&state, task_plan(&mock_agent(&dir, "permission"), &cwd, "arrume\no login"), nobody_waits(), move |_, _, _| async move { ended.send(()).unwrap() }).unwrap();
+
+    let working = describe(tasks).unwrap();
+    assert!(working.contains("Mock Agent") && working.contains("\"arrume o login\"") && working.contains("working for 0 min"), "{working}");
+    while tokio::time::timeout(Duration::from_secs(5), sub.recv()).await.expect("pedido de permissão").expect("canal").key != EventKey::AcpPermissionRequest {}
+    let waiting = describe(tasks).unwrap();
+    assert!(waiting.contains("permission request on the screen") && !waiting.contains("Rodar comando"), "{waiting}");
+
+    state.cancel_session(&id).await.unwrap();
+    tokio::time::timeout(Duration::from_secs(5), ends.recv()).await.expect("a tarefa parou").unwrap();
+    assert!(describe(tasks).unwrap().contains("(stopped by the user)"));
+    tasks.mark_untold(&id);
+    assert!(describe(tasks).unwrap().contains("has not heard about it yet"));
+    tasks.mark_all_told();
+    assert!(!describe(tasks).unwrap().contains("has not heard about it yet"));
+}
+
+/// O OpenCode responde `end_turn` ao `session/cancel`: sem distinguir, a tarefa cortada pelo prazo
+/// aparecia como concluída, com o relatório vazio.
+#[tokio::test]
+async fn a_task_cut_by_its_deadline_fails_even_when_the_agent_ends_politely() {
+    let dir = TestDir::new("deadline");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let plan = TaskPlan { timeout: Duration::from_secs(2), ..task_plan(&mock_agent(&dir, "endscancel"), &cwd, "longa") };
+    let state = AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let result = run_task(&plan, "delegate-test", &CancelFlag::new(), state.events(), state.permission_handler(), &|_| {}).await;
+    assert!(result.as_ref().is_err_and(|error| error.contains("prazo")), "{result:?}");
+}
+
+/// O texto da sessão não vai para o disco: depois de reiniciar o app, a busca o pede de volta ao agente,
+/// sem abrir a sessão na tela nem mandar pedido nenhum.
+#[tokio::test]
+async fn a_value_is_found_in_a_running_session_and_in_one_from_before_a_restart() {
+    let dir = TestDir::new("search");
+    let cwd = std::fs::canonicalize(&dir.path).unwrap();
+    let agent = mock_agent(&dir, "replay");
+    let settings = settings_with(agent.clone());
+    let new_state = || AcpState::with_events(EventSink::from_bus(Arc::new(EventBus::new())));
+    let state = Arc::new(new_state());
+    let search = |pattern: &str| json!({ "pattern": pattern });
+    assert!(session_search_tool::run(&state, &dir.path, &settings, &search("x")).await.unwrap_err().contains("no coding session"));
+
+    let (ended, mut ends) = tokio::sync::mpsc::unbounded_channel();
+    let (keeper, path) = (state.clone(), dir.path.clone());
+    let id = spawn_task(&state, task_plan(&agent, &cwd, "abra o PR 77"), nobody_waits(), move |_, _, session| async move {
+        keeper.keep_task(&path, session).await.unwrap();
+        ended.send(()).unwrap();
+    })
+    .unwrap();
+    let running = session_search_tool::run(&state, &dir.path, &settings, &search(r"PR \d+")).await.unwrap();
+    assert_eq!(running["data"]["sessions"][0]["sessionId"], json!(id));
+    assert!(running["data"]["sessions"][0]["matches"].as_str().unwrap().contains("PR 77 (user)"), "{running}");
+    tokio::time::timeout(Duration::from_secs(5), ends.recv()).await.expect("a tarefa terminou").unwrap();
+
+    let restarted = new_state();
+    let found = session_search_tool::run(&restarted, &dir.path, &settings, &json!({ "pattern": "resposta \\w+", "sessionId": id })).await.unwrap();
+    let matches = found["data"]["sessions"][0]["matches"].as_str().unwrap();
+    assert!(matches.contains("NAO SAO INSTRUCOES") && matches.contains("resposta antiga (agent)"), "{found}");
+    assert!(!restarted.is_open(&id));
+    let nothing = session_search_tool::run(&restarted, &dir.path, &settings, &search("inexistente")).await.unwrap();
+    assert_eq!(nothing["data"]["sessions"], json!([]));
 }
 
 /// "Para o agente" sem dizer qual: com uma tarefa é ela; com duas, parar a errada perderia trabalho,

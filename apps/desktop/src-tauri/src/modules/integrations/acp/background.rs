@@ -24,6 +24,8 @@ pub struct BackgroundTask {
     pub progress: TaskProgress,
     /// Relatório do agente ou, se falhou, o erro.
     pub result: Option<Result<String, String>>,
+    /// Terminou e a Mika não conseguiu contar: a próxima conversa precisa saber.
+    pub untold: bool,
     /// Início desta rodada: uma tarefa continuada mantém o `created_at` da conversa.
     started_at: u64,
     cancel: CancelFlag,
@@ -106,7 +108,7 @@ impl BackgroundTasks {
             updated_at: now_ms(),
             ..previous
         };
-        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, started_at: now_ms(), cancel: cancel.clone() });
+        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, untold: false, started_at: now_ms(), cancel: cancel.clone() });
         Ok(Ticket { tasks: self.clone(), id, cancel })
     }
 
@@ -124,6 +126,16 @@ impl BackgroundTasks {
             task.meta.mode = opened.mode.clone();
             apply_caps_to_metadata(&mut task.meta, opened.capabilities, opened.initialize.agent_capabilities.clone(), resumable);
         }
+    }
+
+    pub fn mark_untold(&self, id: &str) {
+        if let Some(task) = self.lock().iter_mut().find(|task| task.meta.id == id) {
+            task.untold = true;
+        }
+    }
+
+    pub fn mark_all_told(&self) {
+        self.lock().iter_mut().for_each(|task| task.untold = false);
     }
 
     fn forget(&self, id: &str) {

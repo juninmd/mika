@@ -21,6 +21,8 @@ pub(super) mod probe;
 pub(crate) mod process;
 mod progress;
 pub(crate) mod protocol;
+mod recall;
+mod search;
 mod selection;
 pub(crate) mod session;
 mod task;
@@ -28,10 +30,12 @@ mod task;
 #[cfg(test)]
 mod tests;
 
-pub use background::{spawn_task, BackgroundTask};
+pub use background::{spawn_task, BackgroundTask, BackgroundTasks};
+pub use history::HistoryLog;
 pub use manager::AcpState;
-pub use process::validate_cwd;
+pub use process::{validate_cwd, work_timeout, MAX_TIMEOUT};
 pub use progress::PermissionWait;
+pub use search::{pattern, SearchHit};
 pub use selection::{resolve_selection_inner, CallSelection, ContextSelection};
 pub use task::{TaskOutcome, TaskPlan};
 
