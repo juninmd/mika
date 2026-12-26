@@ -1107,6 +1107,7 @@ export const itIT: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': 'Finestre',
   'settings.gamerCompanion.panel.openHud': 'Apri HUD del Gioco',
   'settings.gamerCompanion.panel.openSteamLibrary': 'Apri Libreria Steam',
+  'settings.gamerCompanion.panel.openMiniGames': 'Apri i minigiochi',
   'settings.gamerCompanion.panel.openViewError': 'Impossibile aprire la finestra. Riprova.',
   'settings.gamerCompanion.panel.riskBannerTitle': 'Monitoraggio locale',
   'settings.gamerCompanion.panel.riskBannerDetail':
