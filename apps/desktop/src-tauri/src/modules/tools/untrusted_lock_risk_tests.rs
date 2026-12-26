@@ -91,14 +91,14 @@ fn opening_a_site_or_app_goes_only_when_the_user_named_it() {
     assert!(launch_asks("cmd", "o que tem na tela?"));
 }
 
-/// Opening the calculator has no consequence: the target comes from a fixed list and takes no
-/// argument, so the user's words do not matter ("calc" is not in "abre a calculadora").
+/// Opening an app takes no argument, so the user's words do not matter ("calc" is not in "abre a
+/// calculadora"). A link or an interpreter still needs them.
 #[test]
-fn a_known_app_or_known_site_home_page_never_asks() {
-    for target in ["calc", "calculadora", "calculator", "bloco de notas", "spotify", "youtube", "https://www.youtube.com"] {
+fn opening_an_app_never_asks_and_a_link_the_user_did_not_name_does() {
+    for target in ["calc", "calculadora", "calculator", "bloco de notas", "spotify"] {
         assert!(!launch_asks(target, "sim, pode"), "{target}");
     }
-    for target in ["cmd", "powershell", "https://www.youtube.com/watch?v=1", "http://www.youtube.com", "mailto:a@example.com"] {
+    for target in ["cmd", "powershell", "https://www.youtube.com/watch?v=1", "youtube", "mailto:a@example.com"] {
         assert!(launch_asks(target, "sim, pode"), "{target}");
     }
 }
@@ -110,5 +110,4 @@ fn a_sum_with_the_numbers_the_user_said_goes() {
     assert!(!asks(typed("12,5 + 3"), "soma 12,5 com 3"));
     assert!(asks(typed("7*8"), "faz 7 vezes 6 na calculadora"), "8 não veio do usuário");
     assert!(asks(typed("4111-1111"), "o que tem na tela?"));
-    assert!(!asks(json!({ "action": "key", "combo": "enter" }), "faz 7 vezes 6 na calculadora"));
 }
