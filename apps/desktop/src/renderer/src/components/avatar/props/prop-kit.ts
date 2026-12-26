@@ -91,10 +91,10 @@ export const turnedSmooth = (profile: readonly (readonly [number, number])[]): T
 const easeOutBack = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2
 
 /** Anime prop pop: grows out of the hand on `from`, shrinks away before `to`. */
-export function presence(progress: number, from: number, to: number): number {
+export function presence(progress: number, from: number, to: number, pace = 1): number {
   if (progress <= from || progress >= to) return 0
-  const grow = Math.min(1, (progress - from) / 0.08)
-  const shrink = Math.min(1, (to - progress) / 0.06)
+  const grow = Math.min(1, ((progress - from) * pace) / 0.08)
+  const shrink = Math.min(1, ((to - progress) * pace) / 0.06)
   return Math.max(0, Math.min(easeOutBack(grow), shrink))
 }
 

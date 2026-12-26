@@ -37,6 +37,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   GetMemoryUsage: 'mika:get-memory-usage',
   WizardPrepareAsset: 'mika:wizard-prepare-asset',
   WizardReact: 'mika:wizard-react',
+  FestiveSpeak: 'mika:festive-speak',
   McpServersList: 'mika:mcp-servers-list',
   McpServerSave: 'mika:mcp-server-save',
   McpServerRemove: 'mika:mcp-server-remove',

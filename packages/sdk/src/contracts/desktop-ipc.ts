@@ -96,11 +96,14 @@ export {
   mcpServerTestRequestSchema,
 } from './desktop-ipc-mcp-schemas'
 export {
+  desktopFestiveSpeakRequestSchema,
+  desktopFestiveSpeakResponseSchema,
   desktopRendererLogRequestSchema,
   desktopWizardPrepareAssetRequestSchema,
   desktopWizardPrepareAssetResponseSchema,
   desktopWizardReactRequestSchema,
   desktopWizardReactResponseSchema,
+  type FestiveSpeakRequest,
   PROMPT_OVERRIDE_MAX_CHARS,
   type WizardReactStep,
   wizardReactStepSchema,

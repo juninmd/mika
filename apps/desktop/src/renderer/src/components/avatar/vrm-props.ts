@@ -11,7 +11,7 @@ import { presence } from './props/prop-kit'
 import { PropRig } from './props/prop-rig'
 import type { ActionFx, EmitterSpec, PropClock } from './props/prop-types'
 import { ThrownProp } from './props/thrown-prop'
-import { BODY_ACTION_SECONDS, drinkSip } from './vrm-body-rig'
+import { actionPace, BODY_ACTION_SECONDS, drinkSip } from './vrm-body-rig'
 
 const UP = new THREE.Vector3(0, 1, 0)
 /** Reduced motion keeps the object and drops most of what flies around it. */
@@ -37,6 +37,9 @@ interface Playing {
   /** Sound cues already played. */
   heard: number
   progress: number
+  /** Seconds on stage; `joined`: she came into it halfway. */
+  age: number
+  joined: boolean
 }
 
 const origin = new THREE.Vector3()
@@ -94,10 +97,10 @@ export class VrmActionProps {
     // The same emote again starts its film from zero.
     if (now && now.action === running && progress >= now.progress) return
     this.stop()
-    if (running) this.start(running as VrmBodyAction)
+    if (running) this.start(running as VrmBodyAction, progress)
   }
 
-  private start(action: VrmBodyAction): void {
+  private start(action: VrmBodyAction, progress: number): void {
     const fx = ACTION_FX[action] ?? (EMOTE_BURSTS[action] ? {} : undefined)
     if (!fx) return
     const landing = randomLanding()
@@ -112,6 +115,8 @@ export class VrmActionProps {
       fired: 0,
       heard: 0,
       progress: 0,
+      age: 0,
+      joined: progress > 0.1,
     }
   }
 
@@ -124,9 +129,12 @@ export class VrmActionProps {
   private act(now: Playing, rig: PropRig, dt: number, progress: number): void {
     const clock: PropClock = { progress, time: progress * BODY_ACTION_SECONDS[now.action] }
     now.progress = progress
+    now.age += dt
+    // Joined halfway: the object waits for the hands to come up.
+    const ready = now.joined ? THREE.MathUtils.smoothstep(now.age, 0.7, 1.1) : 1
     now.held.forEach((prop, i) => {
       const spec = now.fx.props?.[i]
-      prop.place(rig, spec ? presence(progress, spec.from, spec.to) : 0, clock)
+      prop.place(rig, spec ? ready * presence(progress, spec.from, spec.to, actionPace(now.action)) : 0, clock)
     })
     if (now.action === 'drink') this.aimAtLips(now.held[0].root, rig, drinkSip(progress))
     now.held.forEach((prop, i) => {

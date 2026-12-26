@@ -1,5 +1,6 @@
 import type { SoundId } from './emote-sounds'
 import { FESTIVE_SOUNDS } from './sound-recipes-festive'
+import { MIDNIGHT_SOUNDS } from './sound-recipes-midnight'
 import { PROP_SOUNDS } from './sound-recipes-props'
 
 type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth'
@@ -75,6 +76,7 @@ const thump = (from: number, seconds: number, gain: number): SoundLayer => ({
 export const SOUND_RECIPES: Record<SoundId, readonly SoundLayer[]> = {
   ...PROP_SOUNDS,
   ...FESTIVE_SOUNDS,
+  ...MIDNIGHT_SOUNDS,
   tomato: [...wetSplat(1), drips(4, 0.45)],
   cream: [...wetSplat(1.5), drips(2, 0.7)],
   paint: [

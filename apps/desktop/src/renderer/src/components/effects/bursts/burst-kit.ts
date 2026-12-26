@@ -15,6 +15,7 @@ export interface BurstOrigin {
   unit: number
   /** 0..1: how many particles this machine should pay for. */
   density: number
+  text?: string
 }
 
 export const clamp01 = (t: number): number => Math.min(1, Math.max(0, t))

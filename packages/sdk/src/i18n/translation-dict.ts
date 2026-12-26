@@ -2832,6 +2832,14 @@ export type TranslationDict = {
   'shell.emotes.ghost': string
   'shell.emotes.d20': string
   'shell.emotes.potion': string
+  'shell.festive.greeting.christmas': string
+  'shell.festive.greeting.newYear': string
+  'shell.festive.greeting.carnival': string
+  'shell.festive.greeting.easter': string
+  'shell.festive.greeting.geekPride': string
+  'shell.festive.greeting.valentines': string
+  'shell.festive.greeting.festaJunina': string
+  'shell.festive.greeting.halloween': string
   'shell.plugin.unknownError': string
   'shell.plugin.crashed': string
   'shell.plugin.showDetails': string

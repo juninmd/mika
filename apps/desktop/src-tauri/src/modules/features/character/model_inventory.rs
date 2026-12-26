@@ -263,6 +263,7 @@ pub const VRM_BODY_ACTIONS: &[&str] = &[
     "ghost",
     "d20",
     "potion",
+    "midnight",
 ];
 
 /// `SPRITE_ACTIONS` (`sprite-engine.ts`) — ações por transform das skins sprite embutidas.

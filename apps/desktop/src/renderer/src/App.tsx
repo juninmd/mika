@@ -11,6 +11,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { DockContainer } from './components/DockContainer'
 import { EdgeDock } from './components/dock/EdgeDock'
 import { EffectOverlay } from './components/effects/EffectOverlay'
+import { FestiveCountdown } from './components/effects/FestiveCountdown'
 import { ScreenBurstOverlay } from './components/effects/ScreenBurstOverlay'
 import { EmoteWheel } from './components/emotes/EmoteWheel'
 import { LegalGate } from './components/LegalGate'
@@ -24,6 +25,7 @@ import { useAcpEventBridge } from './hooks/useAcpEventBridge'
 import { useAppShell } from './hooks/useAppShell'
 import { useClickThrough } from './hooks/useClickThrough'
 import { useEmoteWheel } from './hooks/useEmoteWheel'
+import { useFestiveShow } from './hooks/useFestiveShow'
 import { useHudLayout } from './hooks/useHudLayout'
 import { useLegalGate } from './hooks/useLegalGate'
 import { useMikaContextMenu } from './hooks/useMikaContextMenu'
@@ -37,6 +39,7 @@ import { useScreenAskSync } from './hooks/useScreenAskSync'
 import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
+import type { EmoteId } from './lib/emote-catalog'
 import { layerStyle } from './lib/layer-styles'
 import { isDockStyle, miniOverlayOpen } from './lib/mini-mode'
 import { handleWindowDragPointerDown } from './lib/window-drag'
@@ -111,6 +114,12 @@ export const App = memo(function App() {
     enabled: !mini && !wheelOpen && approvalPending === null && !legalGate.needed && !legalGate.failed,
   })
   const closeEmotes = emotes.close
+  const rehearseMidnight = useFestiveShow(emotes.perform)
+  const playFromWheel = (name: EmoteId) => {
+    // The wheel's countdown is the real one: the last ten seconds of the year and its party, on any day.
+    if (name === 'countdown' && rehearseMidnight()) closeEmotes()
+    else emotes.play(name)
+  }
   // Dock de borda: o mesmo modo mini, mas uma coluna na lateral com o ícone e o chat compacto.
   const miniStyle = useMiniModeStyle()
   const dockSide = mini && isDockStyle(miniStyle) ? miniStyle : null
@@ -162,7 +171,9 @@ export const App = memo(function App() {
         <StageBackdrop backgroundMode={backgroundMode} backgroundSolidColor={backgroundSolidColor} />
 
         <EffectOverlay />
+        <ScreenBurstOverlay behind />
         <ScreenBurstOverlay />
+        {!mini && !dockSide && <FestiveCountdown />}
 
         <ScreenAskOverlay />
         <AcpPermissionGate variant="modal" />
@@ -286,7 +297,7 @@ export const App = memo(function App() {
               isOpen={emotes.isOpen}
               releaseToPlay={emotes.heldKey}
               onClose={emotes.close}
-              onPlay={emotes.play}
+              onPlay={playFromWheel}
             />
           </>
         )}

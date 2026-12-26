@@ -1,6 +1,7 @@
 import { PartyPopper } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
 import { DEFAULT_FESTIVE_LOOK, FESTIVE_LOOKS, type FestiveLook } from '../../lib/festive-calendar'
+import { FESTIVE_LABELS } from '../../lib/festive-labels'
 import { GlassSection, GlassSelect, GlassToggle } from './ds'
 import { configBool, configStr } from './settings-utils'
 
@@ -12,14 +13,7 @@ type Props = {
 const LABELS = {
   auto: 'settings.character.field.festiveLook.option.auto',
   off: 'settings.character.field.festiveLook.option.off',
-  christmas: 'settings.character.field.festiveLook.option.christmas',
-  'new-year': 'settings.character.field.festiveLook.option.newYear',
-  carnival: 'settings.character.field.festiveLook.option.carnival',
-  easter: 'settings.character.field.festiveLook.option.easter',
-  'geek-pride': 'settings.character.field.festiveLook.option.geekPride',
-  valentines: 'settings.character.field.festiveLook.option.valentines',
-  'festa-junina': 'settings.character.field.festiveLook.option.festaJunina',
-  halloween: 'settings.character.field.festiveLook.option.halloween',
+  ...FESTIVE_LABELS,
 } as const satisfies Record<FestiveLook, string>
 
 /** What she wears and what falls on the screen on each date (`useFestive` reads both in the render windows). */

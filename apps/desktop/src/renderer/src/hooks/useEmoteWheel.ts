@@ -12,7 +12,7 @@ const isPlainEmoteKey = (e: KeyboardEvent) =>
 /** Emote wheel state: open/closed, and the emote the avatar should play next. */
 export function useEmoteWheel({ enabled }: { enabled: boolean }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [request, setRequest] = useState<AvatarActionRequest | null>(null)
+  const [request, perform] = useState<AvatarActionRequest | null>(null)
   // Opened by holding B: releasing the key over a slice plays it. Any other way in waits for a click.
   const heldKey = useRef(false)
 
@@ -22,7 +22,7 @@ export function useEmoteWheel({ enabled }: { enabled: boolean }) {
   }, [])
   const close = useCallback(() => setIsOpen(false), [])
   const play = useCallback((name: EmoteId) => {
-    setRequest({ name })
+    perform({ name })
     setIsOpen(false)
   }, [])
 
@@ -45,5 +45,5 @@ export function useEmoteWheel({ enabled }: { enabled: boolean }) {
     }
   }, [enabled, isOpen, close])
 
-  return { isOpen, request, heldKey, open, close, play }
+  return { isOpen, request, heldKey, open, close, play, perform }
 }
