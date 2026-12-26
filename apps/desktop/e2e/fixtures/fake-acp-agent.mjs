@@ -34,9 +34,18 @@ function askPermission(sessionId) {
   return new Promise((resolve) => answers.set(id, resolve))
 }
 
+const STEPS = ['Ler o projeto', 'Rodar os testes', 'Corrigir o teste']
+const plan = (sessionId, done) =>
+  update(sessionId, {
+    sessionUpdate: 'plan',
+    entries: STEPS.map((content, index) => ({ content, priority: 'medium', status: index < done ? 'completed' : 'pending' })),
+  })
+
 async function prompt(id, sessionId) {
+  plan(sessionId, 0)
   update(sessionId, { sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'Lendo o projeto…' } })
   await sleep(STEP_MS)
+  plan(sessionId, 1)
   update(sessionId, { sessionUpdate: 'tool_call', toolCallId: 't1', title: 'pnpm test', kind: 'execute', status: 'in_progress' })
   if (ASKS_PERMISSION) await askPermission(sessionId)
   await sleep(STEP_MS)

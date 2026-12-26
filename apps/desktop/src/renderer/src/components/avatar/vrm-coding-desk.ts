@@ -37,6 +37,11 @@ export class VrmCodingDesk {
     if (waiting) this.model.badge.color.multiplyScalar(0.7 + 0.3 * Math.cos(elapsed * PULSE))
   }
 
+  /** Whether the ray meets the laptop on screen. */
+  laptopUnder(ray: THREE.Raycaster): boolean {
+    return this.root.visible && ray.intersectObject(this.model.grab).length > 0
+  }
+
   dispose(): void {
     this.root.parent?.remove(this.root)
     this.root.traverse((child) => {

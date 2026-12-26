@@ -176,6 +176,19 @@ impl ToolHandler for DelegateHandler {
     }
 }
 
+/// Um pedido que o usuário escreveu na tela para uma tarefa já encerrada: o mesmo caminho do
+/// `continueTaskId`, sem cartão de aprovação, porque quem pede é quem aprovaria.
+pub(crate) async fn continue_task(app: &AppHandle, id: &str, text: &str) -> Result<Value, String> {
+    let dir = crate::state::app_data_dir(app).map_err(|e| e.to_string())?;
+    let previous = app.state::<AcpState>().finished_task(&dir, id)?;
+    let args = json!({ "task": text, "cwd": previous.cwd, "continueTaskId": id });
+    let reply = DelegateHandler { app: app.clone() }.call(args).await?;
+    match reply["error"].as_str() {
+        Some(error) => Err(error.to_string()),
+        None => Ok(json!({ "ok": true })),
+    }
+}
+
 fn labeled_report(agent_id: &str, report: &str) -> String {
     label_untrusted_content(&format!("ACP_{}", agent_id.to_uppercase()), report)
 }

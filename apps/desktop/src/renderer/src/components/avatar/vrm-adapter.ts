@@ -113,6 +113,7 @@ export class VrmAvatar implements AvatarEngine {
   private disposed = false
   private headOnly = false
   private coding: AcpDeskState = 'off'
+  private readonly pointer = new THREE.Raycaster()
   private beat: BeatSample = NO_BEAT
   /** Head bone to crown (hair, hat) in the rest pose, measured once per loaded model. */
   private headHeight = MIN_HEAD_HEIGHT
@@ -409,6 +410,12 @@ export class VrmAvatar implements AvatarEngine {
     this.coding = state
     this.body.desk.waiting = state === 'waiting'
     this.body.desk.studying = state === 'studying'
+  }
+
+  /** Whether this point of the canvas (-1..1, y up) is on the laptop she codes on. */
+  laptopAt(x: number, y: number): boolean {
+    this.pointer.setFromCamera(new THREE.Vector2(x, y), this.camera)
+    return this.codingDesk.laptopUnder(this.pointer)
   }
 
   /** A move the owner picks gets her up from the desk; she goes back to it once it ends. */
