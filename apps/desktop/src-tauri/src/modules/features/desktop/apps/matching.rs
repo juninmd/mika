@@ -17,7 +17,7 @@ pub(in super::super) enum Found<'a> {
     None,
 }
 
-fn words(text: &str) -> Vec<String> {
+pub(super) fn words(text: &str) -> Vec<String> {
     let folded = strip_diacritics(text).to_lowercase();
     let mut words: Vec<String> = folded.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(String::from).collect();
     if words.len() > 1 && words.last().is_some_and(|last| last == "exe") {

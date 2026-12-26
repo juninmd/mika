@@ -8,7 +8,7 @@ use windows::Win32::Foundation::PROPERTYKEY;
 use windows::Win32::Storage::EnhancedStorage::{PKEY_Link_Arguments, PKEY_Link_TargetParsingPath};
 use windows::Win32::System::Com::{CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_APARTMENTTHREADED};
 use windows::Win32::UI::Shell::{BHID_EnumItems, IEnumShellItems, IShellItem, IShellItem2, SHCreateItemFromParsingName, SIGDN, SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING};
-use super::start_menu::{opens_a_window, plain_command, program_of, split_camel_case};
+use super::start_menu::{names, opens_a_window, plain_command, program_of};
 use super::{InstalledApp, OpenWith};
 
 const APPS_FOLDER: &str = "shell:AppsFolder";
@@ -54,14 +54,15 @@ fn read_item(item: &IShellItem, uninstallers: &[String]) -> Option<InstalledApp>
     let id = name_of(item, SIGDN_PARENTRELATIVEPARSING)?;
     let link: IShellItem2 = item.cast().ok()?;
     let target = property(&link, &PKEY_Link_TargetParsingPath);
+    let arguments = property(&link, &PKEY_Link_Arguments);
     if let Some(target) = &target {
-        let command = plain_command(&format!("{target} {}", property(&link, &PKEY_Link_Arguments).unwrap_or_default()));
+        let command = plain_command(&format!("{target} {}", arguments.as_deref().unwrap_or_default()));
         if uninstallers.contains(&command) || !opens_a_window(Path::new(target)) {
             return None;
         }
     }
     let program = program_of(target.as_deref().unwrap_or(&id));
-    let names = vec![shown, split_camel_case(&program), split_camel_case(&program_of(&id))];
+    let names = names(shown, &program, &program_of(&id), arguments.is_some());
     Some(InstalledApp { names, program, open: OpenWith::System(format!("{APPS_FOLDER}\\{id}")) })
 }
 

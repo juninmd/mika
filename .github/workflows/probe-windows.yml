@@ -17,4 +17,4 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup update stable --no-self-update && rustup default stable
-      - run: cargo run --manifest-path probe/Cargo.toml -- calculator calc notepad cmd photoshop
+      - run: cargo run --manifest-path probe/Cargo.toml -- calculator calc notepad cmd "git bash" powershell explorer

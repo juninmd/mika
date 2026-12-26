@@ -19,7 +19,7 @@ fn an_app_is_found_by_any_of_its_names_whole_or_in_part() {
 
 #[test]
 fn what_is_not_an_installed_app_is_not_found() {
-    for name in ["", "  ", "photoshop", "ca", "cmd", "calc.exe & del *", "../../etc/passwd", "C:\\Windows\\notepad.exe", "https://calculator.example", "mailto:spotify"] {
+    for name in ["", "  ", "photoshop", "ca", "cmd", "prompt de comando", "git bash", "powershell", "calc.exe & del *", "../../etc/passwd", "C:\\Windows\\notepad.exe", "https://calculator.example", "mailto:spotify"] {
         assert_eq!(found(name), None, "{name}");
     }
 }

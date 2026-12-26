@@ -20,7 +20,7 @@ pub(super) fn program_of(id: &str) -> String {
 
 /// The program is named in English whatever the language of Windows: `WindowsCalculator` is what makes
 /// "calculator" find "Calculadora".
-pub(super) fn split_camel_case(text: &str) -> String {
+fn split_camel_case(text: &str) -> String {
     let mut spaced = String::with_capacity(text.len() + 4);
     let mut after_lower = false;
     for c in text.chars() {
@@ -31,6 +31,20 @@ pub(super) fn split_camel_case(text: &str) -> String {
         spaced.push(c);
     }
     spaced
+}
+
+/// A program started with arguments names itself, not the app (`explorer.exe <folder>`, `pythonw.exe
+/// idle.pyw`), and Windows makes up an id (`{GUID}`) for a shortcut that declares none.
+pub(super) fn names(shown: String, program: &str, id: &str, has_arguments: bool) -> Vec<String> {
+    let program = Some(program).filter(|_| !has_arguments);
+    let others = program.into_iter().chain([id]).filter(|name| !name.starts_with('{')).map(split_camel_case);
+    let mut names = vec![shown];
+    for name in others {
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names
 }
 
 /// One spelling for the same command line: no quotes, one space, lower case.
@@ -64,6 +78,14 @@ mod tests {
         assert_eq!(program_of(r"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\notepad.exe"), "notepad.exe");
         assert_eq!(program_of("Chrome"), "Chrome");
         assert_eq!(split_camel_case("VLC media"), "VLC media");
+    }
+
+    /// Seen on a real Windows: "explorer" opened the "Windows Software Development Kit" shortcut.
+    #[test]
+    fn a_program_that_only_carries_the_app_does_not_name_it() {
+        let sdk = "Windows Software Development Kit";
+        assert_eq!(names(sdk.into(), "explorer.exe", "{3B6E7DF3-19A3-70DB-96F6-86E65A17E61C}", true), [sdk]);
+        assert_eq!(names("Paint".into(), "mspaint.exe", "mspaint.exe", false), ["Paint", "mspaint.exe"]);
     }
 
     #[test]

@@ -19,7 +19,7 @@ const BLOCKED_EXECUTABLES: &[&str] = &[
     "bitsadmin", "bitsadmin.exe", "cscript", "cscript.exe", "wscript", "wscript.exe", "msiexec",
     "msiexec.exe", "forfiles", "forfiles.exe", "installutil", "installutil.exe", "regasm",
     "regasm.exe", "regsvcs", "regsvcs.exe", "msbuild", "msbuild.exe", "csc", "csc.exe",
-    "windowsterminal", "windowsterminal.exe",
+    "windowsterminal", "windowsterminal.exe", "terminal", "bash", "zsh", "mintty",
 ];
 
 pub(super) fn is_blocked_executable(command: &str) -> bool {

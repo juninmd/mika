@@ -71,7 +71,13 @@ use macos::system_apps;
 use windows::system_apps;
 
 fn keep_openable(apps: Vec<InstalledApp>) -> Vec<InstalledApp> {
-    apps.into_iter().filter(|app| !app.names.is_empty() && !super::launch_target::is_blocked_executable(&app.program)).collect()
+    apps.into_iter().filter(|app| !app.names.is_empty() && !runs_commands(app)).collect()
+}
+
+/// By the program or by a word of a name: "Git Bash" is a window that starts `bash`.
+fn runs_commands(app: &InstalledApp) -> bool {
+    use super::launch_target::is_blocked_executable;
+    is_blocked_executable(&app.program) || app.names.iter().flat_map(|name| matching::words(name)).any(|word| is_blocked_executable(&word))
 }
 
 /// What the tests see as installed, the same on every machine.
@@ -91,6 +97,8 @@ pub(super) fn installed() -> std::sync::Arc<Vec<InstalledApp>> {
         app(&["Spotify"], "spotify"),
         app(&["Hollow Knight"], "hollow-knight"),
         app(&["Desinstalar Hollow Knight"], "remove-hollow-knight"),
-        app(&["Prompt de Comando", "cmd"], "cmd.exe"),
+        app(&["Prompt de Comando"], "cmd.exe"),
+        app(&["Git Bash"], "git-bash.exe"),
+        app(&["PowerShell"], "launcher"),
     ]))
 }
