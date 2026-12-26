@@ -28,6 +28,7 @@ export const MIKA_EVENT_CHANNELS = {
   tableTool: DESKTOP_BRIDGED_EVENT_CHANNELS.TableTool,
   acpSessionUpdate: DESKTOP_EVENT_CHANNELS.AcpSessionUpdate,
   acpPermissionRequest: DESKTOP_EVENT_CHANNELS.AcpPermissionRequest,
+  actionSummary: DESKTOP_EVENT_CHANNELS.ActionSummary,
 } as const
 
 export const MIKA_BRIDGED_EVENT_CHANNELS = {
@@ -72,6 +73,8 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
 
   'acp:session-update': MIKA_EVENT_CHANNELS.acpSessionUpdate,
   'acp:permission-request': MIKA_EVENT_CHANNELS.acpPermissionRequest,
+
+  'permission:action-summary': MIKA_EVENT_CHANNELS.actionSummary,
 } as const
 
 export type MikaBridgedEventName = keyof typeof MIKA_BRIDGED_EVENT_CHANNELS

@@ -22,6 +22,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tokio::sync::oneshot;
 
 use super::approval::{ApprovalDecision, ApprovalHandler, ApprovalRequest, ApprovalScope};
+use crate::modules::brain::action_summary::{summarize_until_answered, ActionFacts};
 use crate::protocol::WindowType;
 
 /// Espelha `DESKTOP_RENDERER_EVENT_CHANNELS.ToolApprovalRequest`
@@ -190,7 +191,14 @@ impl ApprovalHandler for WindowApprovalHandler {
             .emit_to(label.as_str(), TOOL_APPROVAL_REQUEST_EVENT, approval_request_payload(&request))
             .map_err(|error| format!("failed to emit {TOOL_APPROVAL_REQUEST_EVENT}: {error}"))?;
 
-        rx.await.map_err(|_| "approval channel closed before a decision arrived".to_string())
+        let facts = ActionFacts {
+            action: request.tool_name.clone(),
+            purpose: super::registry().get(&request.tool_name).and_then(|tool| tool.description),
+            arguments: request.args,
+        };
+        summarize_until_answered(&request.tool_call_id, facts, rx)
+            .await
+            .map_err(|_| "approval channel closed before a decision arrived".to_string())
     }
 }
 

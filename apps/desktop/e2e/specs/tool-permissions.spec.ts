@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { clickDockButton } from '../fixtures/dock'
+import { expectFullyShown } from '../fixtures/settled'
 import { expect, test } from '../fixtures/tauri-app'
 
 // "Permitir sempre" for one launch target: Mika asks once, never again for that target, and the
@@ -47,6 +48,9 @@ test('an always-allowed launch target is not asked again and can be revoked on t
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible({ timeout: 60_000 })
   await expect(dialog.getByRole('button', { name: 'Negar sempre' })).toBeVisible()
+  // The model explains the action; the exact call stays readable under it, without scrolling.
+  await expect(dialog.getByTestId('action-summary')).toContainText('Abre o aplicativo "calculadora"', { timeout: 30_000 })
+  await expectFullyShown(dialog.getByText('target: calculadora'))
   await page.screenshot({ path: artifactPath('tool-permissions-dialog.png') })
   await dialog.getByRole('button', { name: 'Permitir sempre' }).click()
   await expect(dialog).toBeHidden()

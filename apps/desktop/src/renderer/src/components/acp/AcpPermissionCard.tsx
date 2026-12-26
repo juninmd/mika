@@ -3,6 +3,7 @@ import { ShieldAlert, X } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
 import { collapseUnchanged, lineDiff } from '../../lib/acp-diff'
 import { withPositionalKeys } from '../../lib/positional-keys'
+import { ActionSummary } from '../ActionSummary'
 import { AcpDiffView } from './AcpDiffView'
 import {
   type DiffEntry,
@@ -127,6 +128,10 @@ export function AcpPermissionCard({
         >
           <X size={14} aria-hidden="true" />
         </button>
+      </div>
+
+      <div className="mt-3">
+        <ActionSummary requestId={request.requestId} />
       </div>
 
       {args && (

@@ -1191,7 +1191,7 @@ async fn run_turn_ollama_raw_refuses_a_remote_endpoint_under_offline_mode_before
     store.set("apiKeys.ollamaBaseUrl", json!("http://ollama-remoto.invalid:11434")).unwrap();
 
     let (_handle, signal) = TurnAbortHandle::new();
-    let result = run_turn_ollama_raw(&store, None, RawTools::none(), Some("tarefa"), "oi", signal, &NullObserver).await;
+    let result = run_turn_ollama_raw(&store, None, RawTools::none(), RawPrompt::Persona(Some("tarefa")), "oi", signal, &NullObserver).await;
 
     match result {
         Err(TurnError::Provider(message)) => assert!(message.contains("privacy.offlineMode")),

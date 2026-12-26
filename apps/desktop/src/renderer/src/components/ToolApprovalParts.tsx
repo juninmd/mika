@@ -21,28 +21,23 @@ export function AlertTriangleIcon() {
   )
 }
 
-/** Raw arguments are for the curious: collapsed by default so the decision reads in one glance. */
-export function ToolApprovalArgs({ argEntries }: { argEntries: string[] }) {
+/** The exact call, never folded nor cut: the summary is AI-written, and this is what will actually run. */
+export function ExactAction({ toolName, args }: { toolName: string; args: Record<string, unknown> }) {
   const { t } = useI18n()
   return (
-    <details className="group mb-4 rounded-lg bg-surface-raise border border-border-subtle">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium text-text-muted hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&::-webkit-details-marker]:hidden">
-        <span>{t('shell.approval.details')}</span>
-        <span aria-hidden="true" className="transition-transform group-open:rotate-90">
-          ›
-        </span>
-      </summary>
-      <div className="px-3 pb-3">
-        <p className="text-xs text-text-muted mb-2 tabular-nums font-medium">{t('shell.approval.args')}</p>
-        <div className="text-caption text-text-main tabular-nums space-y-1 max-h-24 overflow-y-auto">
-          {argEntries.map((entry) => (
-            <div key={entry} className="truncate" title={entry}>
-              {entry}
-            </div>
-          ))}
-        </div>
-      </div>
-    </details>
+    <div
+      data-testid="exact-action"
+      className="max-h-40 overflow-y-auto rounded-lg border border-border-subtle bg-surface-sunken px-3 py-1.5 text-caption leading-snug text-text-main"
+    >
+      <p className="text-text-muted">
+        {t('shell.approval.wants')} <span className="font-semibold text-accent">{toolName}</span>
+      </p>
+      {Object.entries(args).map(([key, value]) => (
+        <p key={key} className="whitespace-pre-wrap break-words tabular-nums">
+          {`${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`}
+        </p>
+      ))}
+    </div>
   )
 }
 

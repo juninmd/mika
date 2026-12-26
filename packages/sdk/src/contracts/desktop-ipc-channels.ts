@@ -102,6 +102,7 @@ export const DESKTOP_EVENT_CHANNELS = {
   ChatExternalMessage: 'mika:event:chat:external-message',
   AcpSessionUpdate: 'mika:event:acp:session-update',
   AcpPermissionRequest: 'mika:event:acp:permission-request',
+  ActionSummary: 'mika:event:permission:action-summary',
   /** Files dragged over the settings window, and the ones dropped (`acp/files.rs`). */
   AcpFilesDragged: 'mika:event:acp:files-dragged',
 } as const

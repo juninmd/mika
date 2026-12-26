@@ -42,6 +42,15 @@ barge-in de voz aciona via `chat::turns::abort_turn` ([13](13-voice-and-turn-tak
 **MUST**: negar por padrão em toda ramificação — nome desconhecido, janela desconhecida, identidade
 de plugin ausente é sempre recusa, nunca "deixa passar porque não sei".
 
+**MUST**: todo pedido de permissão (tool da Mika ou agente de código) diz em linguagem simples o que a
+ação faz. O texto vem do modelo (`apps/desktop/src-tauri/src/modules/brain/action_summary.rs`), chega
+depois do diálogo e nunca o segura; sem resposta do modelo, o diálogo avisa.
+
+**MUST**: a ação exata (tool e argumentos, ou o comando) fica visível junto do resumo, sem dobra nem corte.
+
+> **Por quê:** os argumentos podem carregar texto de uma página ou da tela, e esse texto pode influenciar
+> o resumo. Quem aprova precisa poder conferir o que vai rodar de verdade.
+
 ## Contrato de tool: nunca reportar sucesso para "não fiz"
 
 **MUST**: o retorno de uma ferramenta distingue **"não encontrei nada"** de **"não consegui nem

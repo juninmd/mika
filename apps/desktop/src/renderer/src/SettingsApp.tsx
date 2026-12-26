@@ -11,6 +11,7 @@ import { PanelContent } from './components/settings/SettingsPanelContent'
 import { SUB_TAB_PANEL_ID, subTabId } from './components/settings/sub-tab-navigation'
 import { isWorkspaceTab } from './components/settings/workspace-tabs'
 import { useAcpEventBridge } from './hooks/useAcpEventBridge'
+import { useActionSummaryBridge } from './hooks/useActionSummary'
 import { useI18n } from './hooks/useI18n'
 import { useSettingsController } from './hooks/useSettingsController'
 import { useTheme } from './hooks/useTheme'
@@ -74,6 +75,7 @@ function TopBar({
 export function SettingsApp() {
   const { currentTheme } = useTheme()
   useAcpEventBridge()
+  useActionSummaryBridge()
   const ctrl = useSettingsController()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const openPalette = useCallback(() => setPaletteOpen(true), [])

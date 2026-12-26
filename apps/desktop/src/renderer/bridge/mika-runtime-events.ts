@@ -1,4 +1,10 @@
-import type { ActivityPayload, AvatarTableToolEvent, DesktopMemoryUsage, PowerProfileState } from '@mika/sdk/contracts'
+import type {
+  ActionSummaryPayload,
+  ActivityPayload,
+  AvatarTableToolEvent,
+  DesktopMemoryUsage,
+  PowerProfileState,
+} from '@mika/sdk/contracts'
 import { DESKTOP_INVOKE_CHANNELS, DESKTOP_RENDERER_EVENT_CHANNELS, DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
 import type { BrainProactiveThoughtPayload, EventsRuntimeApi } from '../../shared/electron-api-types'
 import { MIKA_EVENT_CHANNELS } from '../../shared/mika-event-channels'
@@ -9,6 +15,8 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
   return {
     // Main-reported activity, replacing the renderer's own reconstruction from indirect events (two disagreeing state machines).
     onActivity: (callback: (payload: ActivityPayload) => void) => onChannel(MIKA_EVENT_CHANNELS.activity, callback),
+    onActionSummary: (callback: (payload: ActionSummaryPayload) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.actionSummary, callback),
     onMoodChanged: (callback: (payload: { valence: number; arousal: number; label: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.moodChanged, callback),
     onListeningCommand: (callback: (payload: { listening: boolean }) => void) => {
