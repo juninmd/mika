@@ -934,7 +934,7 @@ export const ptBR: TranslationDict = {
     'Desligado por padrão. Ligado, a Mika pode mover o mouse, clicar, digitar, mudar o volume e trocar de janela. Cliques e digitação pedem sua aprovação.',
   'settings.computerUse.field.screenGuard.label': 'Pedir aprovação depois de ler a tela',
   'settings.computerUse.field.screenGuard.description':
-    'Depois que a Mika lê a tela, uma página ou um resultado de MCP, ações com consequência pedem sua aprovação por 10 minutos, mesmo com "Permitir sempre" ou o yolo mode: enviar, comprar, apagar, digitar o que você não disse, colar, abrir app ou link e rodar código. Rolar, ler e clicar no que você pediu seguem direto.',
+    'Depois que a Mika lê a tela, uma página ou um resultado de MCP, ações com consequência pedem sua aprovação por 10 minutos, mesmo com "Permitir sempre" ou o yolo mode: enviar, comprar, apagar, digitar o que você não disse, colar, abrir link e rodar código. Rolar, ler e clicar no que você pediu seguem direto.',
   'settings.computerUse.panel.description':
     'A Mika opera mouse e teclado dentro do que já está aberto, sempre depois da sua aprovação.',
   'settings.computerUse.panel.statusOn': 'Ativo',
@@ -4527,6 +4527,12 @@ export const ptBR: TranslationDict = {
   'settings.acp.family.search': 'Buscas',
   'settings.acp.sessions.delegated': 'Delegadas pela Mika',
   'settings.acp.timeline.jumpToEnd': 'Ir para o fim',
+  'settings.acp.step.read': 'Ler',
+  'settings.acp.step.edit': 'Editar',
+  'settings.acp.step.execute': 'Executar',
+  'settings.acp.step.search': 'Buscar',
+  'settings.acp.timeline.earlier': 'Mostrar {{count}} etapas anteriores',
+  'settings.acp.timeline.earlier.one': 'Mostrar {{count}} etapa anterior',
   'settings.acp.timeline.steps': '{{count}} passos',
   'settings.acp.timeline.steps.one': '{{count}} passo',
   'settings.acp.timeline.working': 'Trabalhando há {{time}}',

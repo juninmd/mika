@@ -81,7 +81,7 @@ impl ToolRegistry {
             .and_then(|store| store.get("brain.approveRiskyTools"))
             .and_then(|value| value.as_bool())
             .unwrap_or(true);
-        // Abrir app ou link depois de ler conteúdo de fora pergunta mesmo no yolo (`untrusted_lock.rs`).
+        // Abrir link depois de ler conteúdo de fora pergunta mesmo no yolo (`untrusted_lock.rs`).
         let fresh = super::super::untrusted_lock::requires_fresh_approval(store, origin, name, args, false, std::time::Instant::now());
         if fresh.is_none() && trusted && (!enabled || yolo_enabled(store) || self.is_granted(store, &keys)) {
             return None;

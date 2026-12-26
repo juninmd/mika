@@ -929,7 +929,7 @@ export const enUS: TranslationDict = {
     'Off by default. When on, Mika can move the mouse, click, type, change the volume and switch windows. Clicks and typing ask for your approval.',
   'settings.computerUse.field.screenGuard.label': 'Ask for approval after reading the screen',
   'settings.computerUse.field.screenGuard.description':
-    'After Mika reads the screen, a page or an MCP result, actions with consequences ask for your approval for 10 minutes, even with "Always allow" or yolo mode: sending, buying, deleting, typing what you didn\'t say, pasting, opening an app or link and running code. Scrolling, reading and clicking what you asked for go straight through.',
+    'After Mika reads the screen, a page or an MCP result, actions with consequences ask for your approval for 10 minutes, even with "Always allow" or yolo mode: sending, buying, deleting, typing what you didn\'t say, pasting, opening a link and running code. Scrolling, reading and clicking what you asked for go straight through.',
   'settings.computerUse.panel.description':
     'Mika drives the mouse and keyboard inside what is already open — always after your approval.',
   'settings.computerUse.panel.statusOn': 'On',
@@ -4511,6 +4511,12 @@ export const enUS: TranslationDict = {
   'settings.acp.family.search': 'Searches',
   'settings.acp.sessions.delegated': 'Delegated by Mika',
   'settings.acp.timeline.jumpToEnd': 'Jump to latest',
+  'settings.acp.step.read': 'Read',
+  'settings.acp.step.edit': 'Edit',
+  'settings.acp.step.execute': 'Run',
+  'settings.acp.step.search': 'Search',
+  'settings.acp.timeline.earlier': 'Show {{count}} earlier stages',
+  'settings.acp.timeline.earlier.one': 'Show {{count}} earlier stage',
   'settings.acp.timeline.steps': '{{count}} steps',
   'settings.acp.timeline.steps.one': '{{count}} step',
   'settings.acp.timeline.working': 'Working for {{time}}',

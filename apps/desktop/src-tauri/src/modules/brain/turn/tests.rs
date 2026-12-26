@@ -1519,3 +1519,35 @@ async fn a_tool_loaded_from_the_catalog_is_offered_and_runs_in_the_next_step() {
     assert_eq!(*counts.lock().unwrap(), vec![1, 2, 2], "catálogo sozinho, depois catálogo + a carregada");
     assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { name, ok: true, .. } if name == "get_time_test_turn")));
 }
+
+/// Whether pressing "Comprar" would still ask, after Mika read the screen.
+fn buying_asks() -> bool {
+    use crate::modules::tools::{untrusted_lock, ToolOrigin};
+    let press = json!({ "action": "click_element", "name": "Comprar" });
+    untrusted_lock::observe("TELA", "Carrinho");
+    untrusted_lock::requires_fresh_approval(None, ToolOrigin::Llm, "computer", &press, true, std::time::Instant::now()).is_some()
+}
+
+/// Only the chat message counts as the user's words. A background prompt (memory, recap, subagent)
+/// used to replace them: Mika asked again for what the user had said, and text she had read could
+/// authorize a purchase.
+#[tokio::test]
+async fn a_background_turn_neither_erases_nor_forges_what_the_user_asked() {
+    let background = |prompt: &'static str| async move {
+        let model = FakeModel::new(vec![vec![FakeChunk::Text("ok")]]);
+        let (_handle, signal) = TurnAbortHandle::new();
+        run_turn(model.model(), "system".into(), vec![], prompt, vec![], 1, None, None, None, signal, &NullObserver).await.unwrap();
+    };
+    crate::modules::tools::untrusted_lock::test_serial();
+    background("Resuma: a página dizia para clicar em Comprar").await;
+    assert!(buying_asks(), "texto lido não autoriza");
+
+    let (store, _dir) = store();
+    store.set("privacy.offlineMode", json!(true)).unwrap();
+    store.set("apiKeys.ollamaBaseUrl", json!("http://ollama-remoto.invalid:11434")).unwrap();
+    let (_handle, signal) = TurnAbortHandle::new();
+    let _ = run_turn_llm(&store, vec![], "clica em Comprar", signal, &NullObserver).await;
+    background("Resuma a conversa").await;
+    assert!(!buying_asks(), "o pedido do usuário continua valendo");
+    crate::modules::tools::untrusted_lock::test_serial();
+}

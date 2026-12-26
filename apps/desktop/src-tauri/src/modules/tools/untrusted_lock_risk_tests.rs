@@ -90,3 +90,24 @@ fn opening_a_site_or_app_goes_only_when_the_user_named_it() {
     assert!(launch_asks("https://example.com/login", "o que tem na tela?"));
     assert!(launch_asks("cmd", "o que tem na tela?"));
 }
+
+/// Opening an app takes no argument, so the user's words do not matter ("calc" is not in "abre a
+/// calculadora"). A link or an interpreter still needs them.
+#[test]
+fn opening_an_app_never_asks_and_a_link_the_user_did_not_name_does() {
+    for target in ["calc", "calculadora", "calculator", "bloco de notas", "spotify"] {
+        assert!(!launch_asks(target, "sim, pode"), "{target}");
+    }
+    for target in ["cmd", "powershell", "https://www.youtube.com/watch?v=1", "youtube", "mailto:a@example.com"] {
+        assert!(launch_asks(target, "sim, pode"), "{target}");
+    }
+}
+
+#[test]
+fn a_sum_with_the_numbers_the_user_said_goes() {
+    let typed = |text: &str| json!({ "action": "type_text", "text": text });
+    assert!(!asks(typed("7*6="), "faz 7 vezes 6 na calculadora"));
+    assert!(!asks(typed("12,5 + 3"), "soma 12,5 com 3"));
+    assert!(asks(typed("7*8"), "faz 7 vezes 6 na calculadora"), "8 não veio do usuário");
+    assert!(asks(typed("4111-1111"), "o que tem na tela?"));
+}

@@ -259,7 +259,9 @@ function toolCallFor(
   if (turn.includes('HOMOLOGA_CALCULADORA') && available.has('desktop')) {
     const messages = Array.isArray(body.messages) ? body.messages : []
     if ((messages.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
-    return { name: 'desktop', args: { action: 'launch', target: 'calculadora' } }
+    // `_APELIDO`: the model's own short name, which is not a word the user said (`yolo-harmless.spec.ts`).
+    const target = turn.includes('HOMOLOGA_CALCULADORA_APELIDO') ? 'calc' : 'calculadora'
+    return { name: 'desktop', args: { action: 'launch', target } }
   }
 
   // A coding task for the ACP agent (`puppet-ideas.spec.ts`, `delegate-code-parallel.spec.ts`); the

@@ -184,3 +184,22 @@ describe('ipcRenderer.on / off', () => {
     ipcRenderer.off('chan:dup', handler)
   })
 })
+
+/*
+ * With `main` and `settings` open, Rust sends one `emit_to` per window, and a listener without a
+ * target hears the ones addressed to the other window too: every chunk of an agent's text was shown
+ * twice ("Run diagnostic.Run diagnostic.").
+ */
+describe('ipcRenderer.onOwn', () => {
+  it('only hears what was sent to this window', () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', { metadata: { currentWebview: { label: 'settings' } } })
+    const listener = vi.fn()
+    ipcRenderer.onOwn('mika:event:acp:session-update', listener)
+    vi.unstubAllGlobals()
+
+    const [channel, handler, options] = listen.mock.calls[0] as unknown as [string, (event: unknown) => void, unknown]
+    expect([channel, options]).toEqual(['mika:event:acp:session-update', { target: 'settings' }])
+    handler({ payload: { text: 'oi' } })
+    expect(listener).toHaveBeenCalledWith({}, { text: 'oi' })
+  })
+})

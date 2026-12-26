@@ -918,7 +918,7 @@ export const jaJP: TranslationDict = {
     '既定ではオフ。オンにすると、Mikaはマウス操作・クリック・入力・音量変更・ウィンドウ切り替えができます。クリックと入力はあなたの承認が必要です。',
   'settings.computerUse.field.screenGuard.label': '画面を読んだ後は承認を求める',
   'settings.computerUse.field.screenGuard.description':
-    'Mika が画面、ページ、MCP の結果を読んだ後 10 分間は、「常に許可」や yolo モードでも、影響のある操作に承認が必要です: 送信、購入、削除、あなたが言っていない文字の入力、貼り付け、アプリやリンクを開く、コードの実行。スクロール、読み取り、頼んだものへのクリックはそのまま進みます。',
+    'Mika が画面、ページ、MCP の結果を読んだ後 10 分間は、「常に許可」や yolo モードでも、影響のある操作に承認が必要です: 送信、購入、削除、あなたが言っていない文字の入力、貼り付け、リンクを開く、コードの実行。スクロール、読み取り、頼んだものへのクリックはそのまま進みます。',
   'settings.computerUse.panel.description':
     'Mikaは開いているアプリ内でマウスとキーボードを操作します。必ずあなたの承認後に。',
   'settings.computerUse.panel.statusOn': 'オン',
@@ -4452,6 +4452,11 @@ export const jaJP: TranslationDict = {
   'settings.acp.family.search': '検索',
   'settings.acp.sessions.delegated': 'Mika が任せたタスク',
   'settings.acp.timeline.jumpToEnd': '最新へ移動',
+  'settings.acp.step.read': '読み取り',
+  'settings.acp.step.edit': '編集',
+  'settings.acp.step.execute': '実行',
+  'settings.acp.step.search': '検索',
+  'settings.acp.timeline.earlier': '前の {{count}} 段階を表示',
   'settings.acp.timeline.steps': '{{count}} ステップ',
   'settings.acp.timeline.working': '作業中 {{time}}',
   'settings.acp.composer.attachFiles': 'ファイルを添付',

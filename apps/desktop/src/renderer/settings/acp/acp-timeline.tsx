@@ -6,12 +6,14 @@ import { CopyCodeBtn } from '../../src/components/CodeBlock'
 import { useI18n } from '../../src/hooks/useI18n'
 import { fileChanges } from '../../src/lib/acp-diff'
 import type { AcpTimelineEntry } from '../../src/lib/acp-session-helpers'
+import { relativePath, type ToolTimelineEntry } from '../../src/lib/acp-step'
 import { withPositionalKeys } from '../../src/lib/positional-keys'
 import { SentAttachments } from './acp-attachments'
 import { AcpMarkdown } from './acp-markdown'
-import { relativePath, type TranscriptBlock, type Turn, toTurns } from './acp-transcript'
+import { COLUMN } from './acp-styles'
+import { runningTool, type TranscriptBlock, type Turn, toTurns } from './acp-transcript'
 import { isWorkingStatus } from './acp-view'
-import { AcpWorkLog } from './acp-work-log'
+import { AcpWorkLog, StepText } from './acp-work-log'
 
 const PINNED_PX = 80
 
@@ -110,7 +112,7 @@ function ChangedFiles({ turn, cwd, onOpen }: { turn: Turn; cwd?: string; onOpen:
   )
 }
 
-function Working({ since }: { since: number }) {
+function Working({ since, tool, cwd }: { since: number; tool?: ToolTimelineEntry; cwd?: string }) {
   const { t, locale } = useI18n()
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -120,8 +122,9 @@ function Working({ since }: { since: number }) {
   const time = formatLocalDuration(Math.max(0, (now - since) / 1000), locale)
   return (
     <p className="flex items-center gap-2 px-2 text-caption text-text-muted" aria-live="off">
-      <Loader2 size={14} className="animate-spin text-accent" aria-hidden="true" />
-      <span className="tabular-nums">{t('settings.acp.timeline.working', { time })}</span>
+      <Loader2 size={14} className="shrink-0 animate-spin text-accent" aria-hidden="true" />
+      <span className="shrink-0 tabular-nums">{t('settings.acp.timeline.working', { time })}</span>
+      {tool && <StepText tool={tool} cwd={cwd} />}
     </p>
   )
 }
@@ -171,7 +174,7 @@ export function AcpTimeline({ entries, status, cwd, onOpenChanges }: TimelinePro
         aria-label={t('settings.acp.tab.label')}
         className="h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]"
       >
-        <div className="mx-auto w-full max-w-3xl space-y-8 px-6 py-6">
+        <div className={`${COLUMN} space-y-8 py-6`}>
           {turns.length === 0 && !working && (
             <p className="py-16 text-center text-caption text-text-muted">{t('settings.acp.timeline.empty')}</p>
           )}
@@ -184,6 +187,7 @@ export function AcpTimeline({ entries, status, cwd, onOpenChanges }: TimelinePro
                     <AcpWorkLog
                       key={block.id}
                       entries={block.entries}
+                      cwd={cwd}
                       live={live && index === turn.blocks.length - 1}
                     />
                   ) : (
@@ -194,7 +198,13 @@ export function AcpTimeline({ entries, status, cwd, onOpenChanges }: TimelinePro
               </div>
             )
           })}
-          {status === 'running' && <Working since={lastTurn?.entries[0]?.timestamp ?? Date.now()} />}
+          {status === 'running' && (
+            <Working
+              since={lastTurn?.entries[0]?.timestamp ?? Date.now()}
+              tool={runningTool(lastTurn?.entries ?? [])}
+              cwd={cwd}
+            />
+          )}
         </div>
       </div>
       {scroll.away && (
