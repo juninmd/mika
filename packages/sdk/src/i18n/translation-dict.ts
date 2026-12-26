@@ -264,6 +264,7 @@ export type TranslationDict = {
   'shell.bubble.unpin': string
   'shell.bubble.you': string
   'shell.bubble.mika': string
+  'shell.bubble.previous': string
   'shell.bubble.openHistory': string
   'shell.bubble.readAll': string
   'shell.bubble.timing.ask': string

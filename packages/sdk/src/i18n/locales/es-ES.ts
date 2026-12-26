@@ -242,6 +242,7 @@ export const esES: TranslationDict = {
   'shell.bubble.unpin': 'Soltar globo',
   'shell.bubble.you': 'Tú',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': 'Mensajes anteriores',
   'shell.bubble.openHistory': 'Abrir historial',
   'shell.bubble.readAll': 'Leer todo en el historial',
   'shell.bubble.timing.ask': '¿Fue un buen momento?',

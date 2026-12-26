@@ -238,6 +238,7 @@ export const zhCN: TranslationDict = {
   'shell.bubble.unpin': '取消固定',
   'shell.bubble.you': '你',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': '之前的消息',
   'shell.bubble.openHistory': '打开历史',
   'shell.bubble.readAll': '在历史中阅读全文',
   'shell.bubble.timing.ask': '这个时机合适吗？',

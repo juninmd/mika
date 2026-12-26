@@ -242,6 +242,7 @@ export const enUS: TranslationDict = {
   'shell.bubble.unpin': 'Unpin bubble',
   'shell.bubble.you': 'You',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': 'Previous messages',
   'shell.bubble.openHistory': 'Open history',
   'shell.bubble.readAll': 'Read it all in the history',
   'shell.bubble.timing.ask': 'Was this good timing?',

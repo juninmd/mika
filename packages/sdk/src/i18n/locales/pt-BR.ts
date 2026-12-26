@@ -242,6 +242,7 @@ export const ptBR: TranslationDict = {
   'shell.bubble.unpin': 'Soltar balão',
   'shell.bubble.you': 'Você',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': 'Mensagens anteriores',
   'shell.bubble.openHistory': 'Abrir histórico',
   'shell.bubble.readAll': 'Ler tudo no histórico',
   'shell.bubble.timing.ask': 'Foi uma boa hora para falar?',

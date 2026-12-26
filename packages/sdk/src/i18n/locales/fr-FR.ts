@@ -244,6 +244,7 @@ export const frFR: TranslationDict = {
   'shell.bubble.unpin': 'Détacher la bulle',
   'shell.bubble.you': 'Toi',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': 'Messages précédents',
   'shell.bubble.openHistory': 'Ouvrir l’historique',
   'shell.bubble.readAll': 'Tout lire dans l’historique',
   'shell.bubble.timing.ask': 'Était-ce le bon moment ?',
