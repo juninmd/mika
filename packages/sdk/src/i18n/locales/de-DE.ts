@@ -4748,8 +4748,7 @@ export const deDE: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Teste…',
   'settings.integrations.agents.probe.yes': 'Ja',
   'settings.integrations.agents.timeout': 'Zeitlimit (Sekunden)',
-  'settings.integrations.agents.timeoutHint':
-    'Maximale Zeit für Aufgabe oder Anfrage. Leer: 180 Sekunden für von Mika delegierte Aufgaben und 24 Stunden für Anfragen im Agenten-Tab.',
+  'settings.integrations.agents.timeoutHint': 'Maximale Zeit für Aufgabe oder Anfrage. Leer: 24 Stunden.',
   'settings.integrations.agents.detect.again': 'Erneut suchen',
   'settings.integrations.agents.detect.found': 'Auf diesem PC gefunden: {{names}}',
   'settings.integrations.agents.detect.none':

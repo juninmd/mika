@@ -32,7 +32,6 @@ pub const STOP_NAME: &str = "stop_code_agent";
 const MAX_TASK_CHARS: usize = 4000;
 const MAX_RECENT_REPOS: usize = 10;
 const MIN_TIMEOUT_SECS: u64 = 30;
-const MAX_TIMEOUT_SECS: u64 = 1800;
 const OPEN_PR_CHECKLIST: &str = "\n\nPull request workflow:\n\
 1. Create a new git branch from the repository's default branch.\n\
 2. Implement the smallest correct fix and run relevant checks/tests.\n\
@@ -43,13 +42,13 @@ Use for real code work in a folder on the user's PC: fix a bug, write tests, exp
 If you don't know which agent id or repository folder to use, call list_code_agents first and confirm with the user when ambiguous. \
 Set openPr=true when the user asks for a PR so the agent follows the full branch -> test -> commit -> push -> PR workflow. \
 When the user asks to fix, change or add something to what a finished task did, or answers a question the agent asked, pass continueTaskId instead of starting over. \
-Optional timeoutSeconds (30-1800) raises the deadline for builds/tests/PRs. \
+The agent works for as long as it needs: send timeoutSeconds only when the user asks for a time limit. \
 Optional agent/model/mode/preset select the harness/model. \
 The user approves every call and every permission request the harness asks for.";
 
 const LIST_DESCRIPTION: &str = "List configured ACP coding agents (claude, opencode, agy, grok, codex, gemini, copilot, ...), saved project folders, recently used repositories, and the delegated tasks still running (with their latest step, plan and whether they wait for the user's permission) or just finished (with their reports). \
 Call this to answer how a delegated task is going or what it did, and before delegate_code when the user doesn't specify the exact agent id or absolute repository path.";
-const STARTED: &str = "The agent is now working in the background. Tell the user it started, never that it is done, and keep the conversation going. You will be asked to announce the result when it finishes.";
+const STARTED: &str = "The agent is now working in the background. Tell the user it started, never that it is done, and keep the conversation going about anything. Do not check on it in this turn: you will be asked to announce the result when it finishes.";
 
 const STOP_DESCRIPTION: &str = "Stop a coding task started with delegate_code, when the user asks to cancel or stop the agent. \
 Omit taskId when only one is running. Files the agent already changed stay changed.";
@@ -66,7 +65,7 @@ fn schema() -> Value {
             "mode": { "type": "string", "description": "Optional session mode id to use." },
             "preset": { "type": "string", "description": "Optional configured preset id for CLI/env model selection." },
             "openPr": { "type": "boolean", "description": "When true, append the branch/test/commit/push/PR checklist to the task." },
-            "timeoutSeconds": { "type": "number", "minimum": 30, "maximum": 1800, "description": "Optional per-call timeout override in seconds (30-1800)." }
+            "timeoutSeconds": { "type": "number", "minimum": 30, "maximum": 86400, "description": "Stops the agent after this many seconds. Only when the user asks for a time limit." }
         },
         "required": ["task", "cwd"]
     })
@@ -103,8 +102,8 @@ pub(crate) fn plan_with_settings(args: &Value, settings: &Settings) -> Result<Ta
     let timeout = args
         .get("timeoutSeconds")
         .and_then(Value::as_u64)
-        .map(|secs| Duration::from_secs(secs.clamp(MIN_TIMEOUT_SECS, MAX_TIMEOUT_SECS)))
-        .unwrap_or(resolved.timeout);
+        .map(|secs| Duration::from_secs(secs.max(MIN_TIMEOUT_SECS)).min(acp::MAX_TIMEOUT))
+        .unwrap_or_else(|| acp::work_timeout(Some(&resolved.agent)));
     Ok(TaskPlan {
         task,
         cwd,
@@ -161,12 +160,12 @@ impl ToolHandler for DelegateHandler {
         let app = self.app.clone();
         let on_waiting = waiting_notice(&self.app, &store, &planned);
         let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, on_waiting, move |plan, outcome, session| async move {
-            let stopped_by_user = session.status == "cancelled";
+            let (id, stopped_by_user) = (session.id.clone(), session.status == "cancelled");
             if let Err(error) = app.state::<AcpState>().keep_task(&dir, session).await {
                 log::warn!("delegate_code: finished session not saved: {error}");
             }
-            if !stopped_by_user {
-                announce(&app, &store, &plan, outcome).await;
+            if !stopped_by_user && !announce(&app, &store, &plan, outcome).await {
+                app.state::<AcpState>().background().mark_untold(&id);
             }
         });
         Ok(match started {
@@ -180,7 +179,7 @@ fn labeled_report(agent_id: &str, report: &str) -> String {
     label_untrusted_content(&format!("ACP_{}", agent_id.to_uppercase()), report)
 }
 
-async fn announce(app: &AppHandle, store: &ConfigStore, plan: &TaskPlan, outcome: Result<TaskOutcome, String>) {
+async fn announce(app: &AppHandle, store: &ConfigStore, plan: &TaskPlan, outcome: Result<TaskOutcome, String>) -> bool {
     let (status, detail) = match outcome {
         Ok(outcome) => ("finished", outcome.report),
         Err(error) => ("failed", error),
@@ -189,9 +188,11 @@ async fn announce(app: &AppHandle, store: &ConfigStore, plan: &TaskPlan, outcome
     let locale = crate::config::locale::app_locale(store);
     let vars = [("agent", plan.agent.name.as_str()), ("task", plan.task.as_str()), ("status", status), ("report", detail.as_str()), ("locale", locale.as_str())];
     let prompt = prompts::render(prompts::CODE_AGENT_DONE, &vars);
-    if !proactive::send_reminder_until_heard(app, store, &prompt, &|| false).await {
-        log::warn!("delegate_code: result was ready but could not be announced");
+    let heard = proactive::send_reminder_until_heard(app, store, &prompt, &|| false).await;
+    if !heard {
+        log::warn!("delegate_code: result was ready but could not be announced; the next chat turn will mention it");
     }
+    heard
 }
 
 /// Avisa que o agente parou num pedido de permissão; a resposta continua só na tela.
@@ -300,7 +301,9 @@ impl ToolHandler for ListCodeAgentsHandler {
         let settings = settings::load(&dir, &store);
         let sessions = acp::metadata::load_sessions(&dir);
         let mut overview = agents_overview(&settings, sessions);
-        overview["data"]["tasks"] = self.app.state::<AcpState>().background().list().iter().map(task_view).collect();
+        let state = self.app.state::<AcpState>();
+        overview["data"]["tasks"] = state.background().list().iter().map(task_view).collect();
+        state.background().mark_all_told();
         Ok(overview)
     }
 }
@@ -325,6 +328,8 @@ async fn stop(state: &AcpState, task_id: Option<&str>) -> Result<AcpSessionMetad
 }
 
 pub fn register(app: AppHandle) {
+    let state = app.state::<AcpState>();
+    super::ongoing_code::watch(state.background().clone(), state.history().clone());
     let definition = ToolDefinition {
         name: NAME.into(),
         description: Some(DESCRIPTION.into()),
@@ -436,7 +441,16 @@ mod tests {
         assert_eq!(call.preset.as_ref().map(|p| p.id.as_str()), Some("opus"));
         assert_eq!(call.model.as_deref(), Some("opus"));
         assert_eq!(call.mode.as_deref(), Some("plan"));
-        assert_eq!(call.timeout, Duration::from_secs(180));
+    }
+
+    /// O prazo de 180 s derrubava a tarefa no meio enquanto a conversa seguia em paralelo.
+    #[test]
+    fn a_background_task_has_no_short_deadline_unless_someone_set_one() {
+        let task = json!({ "task": "refatore o módulo", "cwd": std::env::temp_dir() });
+        assert!(plan(&task, &agents()).unwrap().timeout >= Duration::from_secs(3600));
+        let mut limited = agents();
+        limited[0].timeout_seconds = Some(300);
+        assert_eq!(plan(&task, &limited).unwrap().timeout, Duration::from_secs(300));
     }
 
     #[test]
@@ -447,9 +461,9 @@ mod tests {
         assert!(planned.task.contains("open a pull request"));
         assert_eq!(planned.timeout, Duration::from_secs(600));
         let low = plan(&json!({ "task": "x", "cwd": tmp, "timeoutSeconds": 5 }), &agents()).unwrap();
-        let high = plan(&json!({ "task": "x", "cwd": tmp, "timeoutSeconds": 99999 }), &agents()).unwrap();
+        let high = plan(&json!({ "task": "x", "cwd": tmp, "timeoutSeconds": 999_999 }), &agents()).unwrap();
         assert_eq!(low.timeout, Duration::from_secs(MIN_TIMEOUT_SECS));
-        assert_eq!(high.timeout, Duration::from_secs(MAX_TIMEOUT_SECS));
+        assert_eq!(high.timeout, acp::MAX_TIMEOUT);
     }
 
     #[test]

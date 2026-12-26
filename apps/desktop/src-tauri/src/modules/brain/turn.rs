@@ -410,6 +410,10 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         prompt.push_str("\n\n");
         prompt.push_str(&block);
     }
+    if let Some(block) = crate::modules::integrations::ongoing_code::prompt_block() {
+        prompt.push_str("\n\n");
+        prompt.push_str(&block);
+    }
     super::crisis::with_note(prompt, user_content, &crate::config::locale::app_locale(store))
 }
 
@@ -605,7 +609,7 @@ async fn run_turn_once(
     // ver `log_buffer::audience_for`): tempo até o primeiro token e ms totais + nº de tools no fim.
     // Nunca o CONTEÚDO do turno na linha, só números.
     let offered_tools: Vec<String> = tools.iter().map(|tool| tool.name.to_string()).collect();
-    let mut catalog = tool_catalog::LazyCatalog::new(tools.clone());
+    let mut catalog = tool_catalog::LazyCatalog::new(tools.clone()).preload(crate::modules::integrations::ongoing_code::tools_in_use());
     let turn_started = std::time::Instant::now();
     // Mesmos números, agora também no anel que a aba LLM mostra (`llm::turn_metrics`).
     crate::modules::llm::turn_metrics::begin_turn();

@@ -329,7 +329,10 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
 
       killStaleInstances()
 
+      // No quiet hours: from 23h to 7h her bedtime nudge would be one more line in any chat spec.
+      const character = { quietHoursStart: 0, quietHoursEnd: 0 }
       const config: Record<string, unknown> = {
+        character,
         setup: { wizardCompleted: true },
         legal: legalAccepted(),
         telemetry: { optInShown: true },
@@ -348,14 +351,14 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
       const skinId = skin ?? process.env.MIKA_E2E_SKIN
       if (skinId?.startsWith('live2d/')) {
         // Modelo importado: não está no catálogo, o caminho É a escolha (como o `import_model.rs` grava).
-        config.character = { modelPath: skinId }
+        config.character = { ...character, modelPath: skinId }
       } else if (skinId) {
         const model = AVATAR_MODELS.find((option) => option.id === skinId)
         if (!model) {
           const known = AVATAR_MODELS.map((option) => option.id).join(', ')
           throw new Error(`skin "${skinId}" não é skin nenhuma do catálogo. Conhecidas: ${known}`)
         }
-        config.character = { modelPath: model.path }
+        config.character = { ...character, modelPath: model.path }
       }
       mkdirSync(profile.userDataDir, { recursive: true })
       writeFileSync(join(profile.userDataDir, 'config.json'), JSON.stringify(config, null, 2))

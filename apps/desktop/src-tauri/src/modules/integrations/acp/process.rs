@@ -302,11 +302,11 @@ pub(crate) fn is_child_live(id: u64) -> bool {
     LIVE_CHILDREN.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&id)
 }
 
-/// Prazo padrão de tarefa ACP, alinhado ao teto de tool call do chat (`180 s`). Agentes podem
-/// sobrescrever com `timeoutSeconds`.
-pub const DEFAULT_TASK_TIMEOUT: Duration = Duration::from_secs(180);
+/// Prazo padrão para abrir e configurar uma sessão; o trabalho em si usa [`work_timeout`]. Agentes
+/// podem sobrescrever com `timeoutSeconds`.
+pub const DEFAULT_SETUP_TIMEOUT: Duration = Duration::from_secs(180);
 
-const MAX_TIMEOUT: Duration = Duration::from_secs(86_400);
+pub const MAX_TIMEOUT: Duration = Duration::from_secs(86_400);
 
 /// `npx` e afins baixam o pacote antes de responder ao `initialize`.
 const RUNNER_START: Duration = Duration::from_secs(300);
@@ -322,13 +322,14 @@ pub fn start_limit(agent: &AcpAgent, local: Duration) -> Duration {
 }
 
 pub fn effective_timeout(agent: &AcpAgent) -> Duration {
-    let seconds = agent.timeout_seconds.unwrap_or(DEFAULT_TASK_TIMEOUT.as_secs()).clamp(1, MAX_TIMEOUT.as_secs());
+    let seconds = agent.timeout_seconds.unwrap_or(DEFAULT_SETUP_TIMEOUT.as_secs()).clamp(1, MAX_TIMEOUT.as_secs());
     Duration::from_secs(seconds)
 }
 
-/// Prazo de um pedido feito na tela: quem pediu acompanha e pode parar, então só o prazo
-/// configurado no agente encurta o teto. O tempo esperando uma permissão também conta aqui.
-pub fn interactive_timeout(agent: Option<&AcpAgent>) -> Duration {
+/// Prazo do trabalho, pedido na tela ou delegado em segundo plano: ninguém fica preso esperando e o
+/// usuário pode parar, então só o prazo configurado no agente encurta o teto. O tempo esperando uma
+/// permissão também conta aqui.
+pub fn work_timeout(agent: Option<&AcpAgent>) -> Duration {
     match agent {
         Some(agent) if agent.timeout_seconds.is_some() => effective_timeout(agent),
         _ => MAX_TIMEOUT,
@@ -396,7 +397,7 @@ mod tests {
     #[test]
     fn timeout_is_configurable_and_clamped() {
         let mut agent = AcpAgent::default();
-        assert_eq!(effective_timeout(&agent), DEFAULT_TASK_TIMEOUT);
+        assert_eq!(effective_timeout(&agent), DEFAULT_SETUP_TIMEOUT);
         agent.timeout_seconds = Some(300);
         assert_eq!(effective_timeout(&agent), Duration::from_secs(300));
         agent.timeout_seconds = Some(0);
@@ -404,10 +405,10 @@ mod tests {
     }
 
     #[test]
-    fn a_watched_request_outlives_the_delegated_task_deadline_unless_configured() {
+    fn work_outlives_the_setup_deadline_unless_configured() {
         let mut agent = AcpAgent::default();
-        assert!(interactive_timeout(Some(&agent)) >= Duration::from_secs(3600));
+        assert!(work_timeout(Some(&agent)) >= Duration::from_secs(3600));
         agent.timeout_seconds = Some(300);
-        assert_eq!(interactive_timeout(Some(&agent)), Duration::from_secs(300));
+        assert_eq!(work_timeout(Some(&agent)), Duration::from_secs(300));
     }
 }

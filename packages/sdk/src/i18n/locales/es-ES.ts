@@ -4706,8 +4706,7 @@ export const esES: TranslationDict = {
   'settings.integrations.agents.probe.testing': 'Probando…',
   'settings.integrations.agents.probe.yes': 'Sí',
   'settings.integrations.agents.timeout': 'Tiempo límite (segundos)',
-  'settings.integrations.agents.timeoutHint':
-    'Tiempo máximo de una tarea o petición. Vacío: 180 segundos en las tareas que Mika delega y 24 horas en las peticiones hechas en la pestaña de agentes.',
+  'settings.integrations.agents.timeoutHint': 'Tiempo máximo de una tarea o petición. Vacío: 24 horas.',
   'settings.integrations.agents.detect.again': 'Detectar de nuevo',
   'settings.integrations.agents.detect.found': 'Encontrados en este PC: {{names}}',
   'settings.integrations.agents.detect.none':
