@@ -1098,6 +1098,7 @@ export const ptBR: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': 'Janelas',
   'settings.gamerCompanion.panel.openHud': 'Abrir HUD do Jogo',
   'settings.gamerCompanion.panel.openSteamLibrary': 'Abrir Biblioteca Steam',
+  'settings.gamerCompanion.panel.openMiniGames': 'Abrir minijogos',
   'settings.gamerCompanion.panel.openViewError': 'Não foi possível abrir a janela. Tente novamente.',
   'settings.gamerCompanion.panel.riskBannerTitle': 'Monitoramento local',
   'settings.gamerCompanion.panel.riskBannerDetail':
