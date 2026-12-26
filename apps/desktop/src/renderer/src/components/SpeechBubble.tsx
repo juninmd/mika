@@ -1,15 +1,15 @@
 import { toDisplayError, useCopyToClipboard } from '@mika/sdk-ui'
 import { SPRING } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
-import { Check, Copy, History, Pin, PinOff, X } from 'lucide-react'
+import { Check, Copy, History, MessagesSquare, Pin, PinOff, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { useShallow } from 'zustand/react/shallow'
 import { useI18n } from '../hooks/useI18n'
 import { useTextOverflow } from '../hooks/useTextOverflow'
 import { useTimeoutRef } from '../hooks/useTransientFlag'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
 import type { ActiveToolState, AppStatus } from './app/app-shell.types'
+import { BubblePreviousMessages, usePreviousMessages } from './BubblePreviousMessages'
 import { BubbleTimingFeedback } from './BubbleTimingFeedback'
 import { FencedText } from './FencedText'
 import { bubbleHideDelayMs } from './hud/bubble-timing'
@@ -30,7 +30,6 @@ type SpeechBubbleProps = {
   expression?: string
 }
 
-const PEEK_COUNT = 2
 const ICON_BTN =
   'flex h-6 w-6 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
 
@@ -70,38 +69,6 @@ function RevealText({ text, streaming }: { text: string; streaming: boolean }) {
         </span>
       )}
     </>
-  )
-}
-
-/** The last exchanges before this reply, shown when the pointer rests on the bubble. */
-function HistoryPeek({ current }: { current: string }) {
-  const { t } = useI18n()
-  const recent = useChatStore(
-    useShallow((s) => {
-      const list = s.messages.at(-1)?.content === current ? s.messages.slice(0, -1) : s.messages
-      return list.slice(-PEEK_COUNT)
-    }),
-  )
-  if (recent.length === 0) return null
-  return (
-    <div className="mb-2 flex flex-col gap-1 border-b border-border-subtle pb-2">
-      {recent.map((m) => (
-        <p key={m.id} className="truncate text-caption leading-snug text-text-muted">
-          <span className="font-semibold text-text-subtle">
-            {m.role === 'user' ? t('shell.bubble.you') : t('shell.bubble.mika')}:
-          </span>{' '}
-          {m.content}
-        </p>
-      ))}
-      <button
-        type="button"
-        onClick={() => useUIStore.getState().toggleOverlay('history')}
-        className="flex items-center gap-1 self-start rounded-md px-1 py-0.5 text-caption font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-      >
-        <History aria-hidden="true" className="size-3" />
-        {t('shell.bubble.openHistory')}
-      </button>
-    </div>
   )
 }
 
@@ -165,15 +132,27 @@ function BubbleTail({ anchor }: { anchor: BubbleAnchor }) {
   )
 }
 
+function bubblePosition(anchor: BubbleAnchor) {
+  if (anchor.side === 'below') return { left: anchor.x, top: anchor.y, transform: 'translateX(-50%)' }
+  if (anchor.side === 'right') return { left: anchor.x, top: anchor.y }
+  // A left-side bubble grows leftward from her head: anchor its right edge, not its left.
+  return { right: `calc(100% - ${anchor.x + anchor.maxWidth}px)`, top: anchor.y }
+}
+
 type BubbleHeaderProps = {
   status: AppStatus
   text: string
   onDismiss: () => void
   pinned: boolean
   onTogglePin: () => void
+  previousOpen: boolean
+  /** False when nothing was said before this reply: no button for an empty list. */
+  hasPrevious: boolean
+  onTogglePrevious: () => void
 }
 
-function BubbleHeader({ status, text, onDismiss, pinned, onTogglePin }: BubbleHeaderProps) {
+function BubbleHeader(props: BubbleHeaderProps) {
+  const { status, text, onDismiss, pinned, onTogglePin, previousOpen, hasPrevious, onTogglePrevious } = props
   // While the text is still arriving there is no finished reply to pin.
   const finished = status !== 'thinking' && status !== 'acting'
   const { t } = useI18n()
@@ -192,6 +171,18 @@ function BubbleHeader({ status, text, onDismiss, pinned, onTogglePin }: BubbleHe
       </div>
       {text && (
         <div className="-mr-1 flex shrink-0 items-center gap-0.5">
+          {finished && hasPrevious && (
+            <button
+              type="button"
+              onClick={onTogglePrevious}
+              title={t('shell.bubble.previous')}
+              aria-label={t('shell.bubble.previous')}
+              aria-expanded={previousOpen}
+              className={`${ICON_BTN} ${previousOpen ? 'bg-accent-soft text-accent' : ''}`}
+            >
+              <MessagesSquare className="h-3 w-3" aria-hidden="true" />
+            </button>
+          )}
           {finished && (
             <button
               type="button"
@@ -235,11 +226,18 @@ function BubbleHeader({ status, text, onDismiss, pinned, onTogglePin }: BubbleHe
   )
 }
 
-/** The pin belongs to one reply: the next one brings different text and fades as usual. */
-function usePinnedReply(text: string) {
-  const [pinnedText, setPinnedText] = useState<string | null>(null)
-  const pinned = pinnedText !== null && pinnedText === text
-  return { pinned, togglePin: () => setPinnedText(pinned ? null : text) }
+/** A toggle that belongs to one reply: the next one brings different text and starts with it off. */
+function useReplyToggle(text: string) {
+  const [onFor, setOnFor] = useState<string | null>(null)
+  const on = onFor !== null && onFor === text
+  return [on, () => setOnFor(on ? null : text)] as const
+}
+
+/** Her head sways and dances, and the bubble follows it; under the pointer it waits, so a click lands where it was aimed. */
+function useStillWhile(held: boolean, anchor: BubbleAnchor): BubbleAnchor {
+  const [still, setStill] = useState(anchor)
+  if (!held && still !== anchor) setStill(anchor)
+  return held ? still : anchor
 }
 
 function useMountedWhile(show: boolean): boolean {
@@ -262,14 +260,17 @@ export const SpeechBubble = memo(function SpeechBubble({
   enabled,
   activeTool,
   onRetry,
-  anchor,
+  anchor: liveAnchor,
   expression,
 }: SpeechBubbleProps) {
   const { t } = useI18n()
   const bubbleText = useChatStore((s) => s.bubbleText)
   const bubbleVisible = useChatStore((s) => s.bubbleVisible)
   const [hovered, setHovered] = useState(false)
-  const { pinned, togglePin } = usePinnedReply(bubbleText)
+  const anchor = useStillWhile(hovered && visible, liveAnchor)
+  const [pinned, togglePin] = useReplyToggle(bubbleText)
+  const [previousOpen, togglePrevious] = useReplyToggle(bubbleText)
+  const previous = usePreviousMessages(bubbleText)
 
   const mounted = useMountedWhile(visible || (enabled && status !== 'idle'))
   useBubbleAutoHide(status, bubbleText, bubbleVisible, hovered, pinned)
@@ -281,16 +282,8 @@ export const SpeechBubble = memo(function SpeechBubble({
   const accent = emotionAccent(expression)
   const busy = status === 'thinking' || status === 'acting'
   const showDots = busy && (!bubbleText || status === 'acting')
-  // A left-side bubble grows leftward from her head: anchor its right edge, not its left.
-  const wrapper =
-    anchor.side === 'right'
-      ? { left: anchor.x, top: anchor.y }
-      : anchor.side === 'left'
-        ? { right: `calc(100% - ${anchor.x + anchor.maxWidth}px)`, top: anchor.y }
-        : { left: anchor.x, top: anchor.y, transform: 'translateX(-50%)' }
-
   return (
-    <div aria-live="polite" aria-atomic="true" className="pointer-events-none absolute" style={wrapper}>
+    <div aria-live="polite" aria-atomic="true" className="pointer-events-none absolute" style={bubblePosition(anchor)}>
       <motion.div
         initial={false}
         // Faded but still mounted (she is listening): its buttons must not take Tab or a click.
@@ -312,14 +305,18 @@ export const SpeechBubble = memo(function SpeechBubble({
             className="absolute inset-x-3 top-0 h-[2px] rounded-full"
             style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }}
           />
-          {hovered && !busy && <HistoryPeek current={bubbleText} />}
           <BubbleHeader
             status={status}
             text={bubbleText}
             onDismiss={handleDismiss}
             pinned={pinned}
             onTogglePin={togglePin}
+            previousOpen={previousOpen}
+            hasPrevious={previous.length > 0}
+            onTogglePrevious={togglePrevious}
           />
+          {/* Opens on a click, never on hover: what is under the pointer must not move. */}
+          {previousOpen && !busy && <BubblePreviousMessages messages={previous} />}
 
           {bubbleText && <BubbleText text={bubbleText} busy={busy} maxHeight={Math.max(64, anchor.maxHeight - 56)} />}
           <BubbleTimingFeedback key={bubbleText} busy={busy} />

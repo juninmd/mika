@@ -220,6 +220,7 @@ export const jaJP: TranslationDict = {
   'shell.bubble.unpin': '固定を解除',
   'shell.bubble.you': 'あなた',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': '前のメッセージ',
   'shell.bubble.openHistory': '履歴を開く',
   'shell.bubble.readAll': '履歴で全文を読む',
   'shell.bubble.timing.ask': 'いいタイミングでしたか？',

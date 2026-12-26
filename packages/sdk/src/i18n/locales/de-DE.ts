@@ -225,6 +225,7 @@ export const deDE: TranslationDict = {
   'shell.bubble.unpin': 'Sprechblase lösen',
   'shell.bubble.you': 'Du',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': 'Vorherige Nachrichten',
   'shell.bubble.openHistory': 'Verlauf öffnen',
   'shell.bubble.readAll': 'Alles im Verlauf lesen',
   'shell.bubble.timing.ask': 'War das ein guter Moment?',

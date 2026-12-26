@@ -220,6 +220,7 @@ export const koKR: TranslationDict = {
   'shell.bubble.unpin': '고정 해제',
   'shell.bubble.you': '나',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': '이전 메시지',
   'shell.bubble.openHistory': '기록 열기',
   'shell.bubble.readAll': '기록에서 전체 읽기',
   'shell.bubble.timing.ask': '좋은 타이밍이었나요?',

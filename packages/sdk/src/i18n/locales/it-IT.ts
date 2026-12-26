@@ -224,6 +224,7 @@ export const itIT: TranslationDict = {
   'shell.bubble.unpin': 'Sblocca il fumetto',
   'shell.bubble.you': 'Tu',
   'shell.bubble.mika': 'Mika',
+  'shell.bubble.previous': 'Messaggi precedenti',
   'shell.bubble.openHistory': 'Apri cronologia',
   'shell.bubble.readAll': 'Leggi tutto nella cronologia',
   'shell.bubble.timing.ask': 'Era un buon momento?',
