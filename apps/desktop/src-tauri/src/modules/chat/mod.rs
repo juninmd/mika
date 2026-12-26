@@ -61,6 +61,7 @@ mod chat_db;
 mod chat_recap;
 mod chat_write;
 mod failover;
+mod festive_speak;
 mod history;
 mod history_store;
 mod persona_composer;
@@ -157,8 +158,15 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 6] =
-    ["mika:chat-send", "mika:chat-history", "mika:chat-clear", "mika:chat-cancel", "mika:wizard-react", "mika:chat-report"];
+const CHANNELS: [&str; 7] = [
+    "mika:chat-send",
+    "mika:chat-history",
+    "mika:chat-clear",
+    "mika:chat-cancel",
+    "mika:wizard-react",
+    "mika:festive-speak",
+    "mika:chat-report",
+];
 
 /// `HistoryStore` do processo — MESMO padrão de `person_catalog::store_singleton::catalog_store` e
 /// `memory::memory_store`: um só `OnceLock`, para `features::privacy::clear` (`clear_history`)
@@ -246,6 +254,7 @@ impl NativeModule for ChatModule {
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
             wizard_react::CHANNEL => wizard_react::handle(app, ctx, payload).await,
+            festive_speak::CHANNEL => festive_speak::handle(app, ctx, payload).await,
             report::CHANNEL => report::handle(app, ctx, payload).await,
             other => Err(format!("canal '{other}' declarado por 'chat' mas não tratado")),
         }

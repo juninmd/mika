@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { prefersReducedMotion } from '../lib/effect-quality'
 import { startFestiveAmbience } from '../lib/festive-ambience'
 import {
@@ -8,6 +8,7 @@ import {
   isFestiveLook,
   resolveFestiveLook,
 } from '../lib/festive-calendar'
+import { currentCelebration, subscribeCelebration } from '../lib/festive-stage'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useConfigFlag } from './useConfigFlag'
@@ -15,7 +16,7 @@ import { useConfigFlag } from './useConfigFlag'
 /** Midnight comes with the window open, and so does a PC waking up days later. */
 const RECHECK_MS = 60_000
 
-function useFestiveLook(): FestiveLook | null {
+export function useFestiveLook(): FestiveLook | null {
   // Nothing is worn until the config answers: a hat the person switched off must not flash on screen.
   const [look, setLook] = useState<FestiveLook | null>(null)
   useEffect(() => {
@@ -46,7 +47,7 @@ function useFestiveLook(): FestiveLook | null {
   return look
 }
 
-/** The date Mika is dressed for now: `character.festiveLook` over the PC's calendar. */
+/** The date Mika is dressed for now: the one being celebrated, or `character.festiveLook` over the PC's calendar. */
 export function useFestiveDate(): FestiveDate | null {
   const look = useFestiveLook()
   const [now, setNow] = useState(() => new Date())
@@ -54,7 +55,9 @@ export function useFestiveDate(): FestiveDate | null {
     const timer = setInterval(() => setNow(new Date()), RECHECK_MS)
     return () => clearInterval(timer)
   }, [])
-  return useMemo(() => (look ? resolveFestiveLook(look, now) : null), [look, now])
+  const celebration = useSyncExternalStore(subscribeCelebration, currentCelebration)
+  const today = useMemo(() => (look ? resolveFestiveLook(look, now) : null), [look, now])
+  return celebration?.date ?? today
 }
 
 const useFestiveEffects = (): boolean => useConfigFlag('character.festiveEffects', true) && !prefersReducedMotion()

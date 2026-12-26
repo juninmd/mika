@@ -81,7 +81,8 @@ pub async fn send_reminder(app: &AppHandle, store: &ConfigStore, prompt: &str) -
     send_reminder_unless(app, store, prompt, &|| false).await
 }
 
-async fn send_reminder_unless(app: &AppHandle, store: &ConfigStore, prompt: &str, stale: &(dyn Fn() -> bool + Sync)) -> String {
+/// A reminder whose moment can pass while the LLM thinks: `stale()` drops it before it is spoken.
+pub(super) async fn send_reminder_unless(app: &AppHandle, store: &ConfigStore, prompt: &str, stale: &(dyn Fn() -> bool + Sync)) -> String {
     let (_handle, signal) = turn::TurnAbortHandle::new();
     run_proactive_turn(app, store, prompt, signal, stale, None, false, None).await.into_text()
 }

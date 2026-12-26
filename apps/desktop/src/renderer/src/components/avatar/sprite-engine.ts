@@ -113,6 +113,7 @@ export const SPRITE_ACTIONS = [
   'ghost',
   'd20',
   'potion',
+  'midnight',
 ] as const
 
 /** Danças: o sprite balança de um lado para o outro no compasso, por mais tempo que um gesto. */
@@ -227,6 +228,7 @@ const MOOD: Record<string, Mood> = {
   ghost: 'pulse',
   d20: 'pulse',
   potion: 'bright',
+  midnight: 'pulse',
   senbonzakura: 'bright',
   drink: 'bright',
   'throw-tomato': 'bright',

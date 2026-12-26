@@ -102,14 +102,14 @@ export class VrmBodyDriver {
     return this.clips.attach(vrm, VRM_CLIP_URLS)
   }
 
-  play(name: string): void {
+  play(name: string, from = 0): void {
     const clip = VRM_ACTION_CLIPS[name as keyof typeof VRM_ACTION_CLIPS] ?? name
     // The capture ends with the action (peaceSign runs 11.7 s for a 3 s gesture), then idle crossfades in.
     const hold = isVrmBodyAction(name) ? BODY_ACTION_SECONDS[name] : undefined
     const armless = CLIPS_WITHOUT_ARMS.has(clip)
     if (this.clips.play(clip, { fade: armless ? ARMLESS_FADE_SEC : 0.35, hold }) && !armless) return
     if (name === 'nod') this.nod()
-    this.arms.play(name)
+    this.arms.play(name, from)
   }
 
   /** Velocidade angular da cabeça (rad/s) — a piscada acompanha giros largos. */

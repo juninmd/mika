@@ -43,12 +43,12 @@ const fireworksAwe = arms(
   [-0.51, 0.09, -1.2, 0.2, -2.04, -0.54, -0.22, -0.47, 0.39],
   { rightGrip: 0.45, leftGrip: 0.45, headX: -0.17, chestX: -0.04, spineZ: -0.04 },
 )
-const countdownChest = arms(
+export const countdownChest = arms(
   [-0.17, 0.12, 1.11, 0.29, 1.61, -0.04, -0.5, 0.12, 0.05],
   [-0.18, -0.09, -1.11, 0.05, -1.61, -0.24, -0.51, -0.12, -0.05],
   { rightGrip: 0.55, leftGrip: 0.55, spineZ: -0.05 },
 )
-const countdownUp = arms(
+export const countdownUp = arms(
   [-0.65, 0.8, 0.23, 0.77, 2.36, -1.33, -0.9, -0.56, -0.64],
   [-0.47, -0.8, -0.09, 0.67, -2.38, 1.33, -0.9, 0.55, 0.64],
   { rightGrip: 0.55, leftGrip: 0.55, headX: -0.06, chestX: -0.05, spineZ: -0.05 },

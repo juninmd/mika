@@ -146,6 +146,7 @@ export const EXPRESSION_ACTION_MAP: Record<string, string[]> = {
   ghost: ['surprised', 'happy'],
   d20: ['nod', 'happy'],
   potion: ['nod', 'happy'],
+  midnight: ['happy', 'nod'],
 }
 
 export function randomBetween(min: number, max: number): number {
