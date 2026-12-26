@@ -1,0 +1,4 @@
+[package]
+name="tauri_plugin_shell"
+version="0.0.0"
+edition="2021"
