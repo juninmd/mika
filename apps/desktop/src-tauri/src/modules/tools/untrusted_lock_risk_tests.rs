@@ -88,7 +88,6 @@ fn opening_a_site_or_app_goes_only_when_the_user_named_it() {
     assert!(!launch_asks("https://www.bbc.co.uk/news", "abre a BBC"));
     assert!(launch_asks("https://youtube.com.golpe.com/login", "abre o YouTube"), "o nome que conta é o do dono do domínio");
     assert!(launch_asks("https://example.com/login", "o que tem na tela?"));
-    assert!(launch_asks("cmd", "o que tem na tela?"));
 }
 
 #[test]
@@ -97,15 +96,24 @@ fn one_consequential_button_inside_a_list_asks_for_the_whole_list() {
     assert!(asks(json!({ "action": "click_element", "name": "7", "names": ["7", "Comprar agora"] }), "o que tem na tela?"));
 }
 
-/// Opening an app takes no argument, so the user's words do not matter ("calc" is not in "abre a
-/// calculadora"). A link or an interpreter still needs them.
+/// The model says "calc", the user said "calculadora": the installed app knows both names.
 #[test]
-fn opening_an_app_never_asks_and_a_link_the_user_did_not_name_does() {
-    for target in ["calc", "calculadora", "calculator", "bloco de notas", "spotify"] {
-        assert!(!launch_asks(target, "sim, pode"), "{target}");
+fn an_app_goes_when_the_user_named_it_whatever_the_model_called_it() {
+    for target in ["calc", "calculadora", "calculator"] {
+        assert!(!launch_asks(target, "abre a calculadora"), "{target}");
+        assert!(launch_asks(target, "o que tem na tela?"), "{target}");
     }
-    for target in ["cmd", "powershell", "https://www.youtube.com/watch?v=1", "youtube", "mailto:a@example.com"] {
-        assert!(launch_asks(target, "sim, pode"), "{target}");
+    assert!(!launch_asks("notepad", "abre o bloco de notas"));
+    assert!(launch_asks("desinstalar hollow knight", "abre o hollow knight"), "o desinstalador é outro app");
+    assert!(launch_asks("https://www.youtube.com/watch?v=1", "abre a calculadora"));
+}
+
+/// `launch` refuses these with or without an answer, so a dialog would only be noise.
+#[test]
+fn what_launch_refuses_anyway_does_not_ask() {
+    for target in ["cmd", "powershell", "mailto:a@example.com", "definitely-not-an-app"] {
+        assert!(crate::modules::features::desktop::launch_grant_target(target).is_none(), "{target} cannot open");
+        assert!(!launch_asks(target, "o que tem na tela?"), "{target}");
     }
 }
 

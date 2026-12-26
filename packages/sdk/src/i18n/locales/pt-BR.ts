@@ -953,7 +953,7 @@ export const ptBR: TranslationDict = {
     'Desligado por padrão. Ligado, a Mika pode mover o mouse, clicar, digitar, mudar o volume e trocar de janela. Cliques e digitação pedem sua aprovação.',
   'settings.computerUse.field.screenGuard.label': 'Pedir aprovação depois de ler a tela',
   'settings.computerUse.field.screenGuard.description':
-    'Depois que a Mika lê a tela, uma página ou um resultado de MCP, ações com consequência pedem sua aprovação por 10 minutos, mesmo com "Permitir sempre" ou o yolo mode: enviar, comprar, apagar, digitar o que você não disse, colar, abrir link e rodar código. Rolar, ler e clicar no que você pediu seguem direto.',
+    'Depois que a Mika lê a tela, uma página ou um resultado de MCP, ações com consequência pedem sua aprovação por 10 minutos, mesmo com "Permitir sempre" ou o yolo mode: enviar, comprar, apagar, digitar o que você não disse, colar, abrir app ou link e rodar código. Rolar, ler e clicar no que você pediu seguem direto.',
   'settings.computerUse.panel.description':
     'A Mika opera mouse e teclado dentro do que já está aberto, sempre depois da sua aprovação.',
   'settings.computerUse.panel.statusOn': 'Ativo',

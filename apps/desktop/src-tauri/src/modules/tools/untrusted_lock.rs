@@ -7,7 +7,7 @@
 //! janela de aprovação — mesmo com "Permitir sempre" ou o yolo mode —, e essa aprovação não oferece
 //! "sempre" (`broker.rs`). O que é consequência está em [`super::untrusted_lock_risk`]: rolar,
 //! listar e clicar num botão comum seguem direto; enviar, comprar, apagar, digitar o que o usuário
-//! não disse, colar, abrir link, rodar código e qualquer outra tool destrutiva perguntam.
+//! não disse, colar, abrir app ou link, rodar código e qualquer outra tool destrutiva perguntam.
 //!
 //! **Por que pela origem e não pelo texto.** Um filtro de frases deixa passar paráfrase, outro
 //! idioma e texto codificado (OWASP, "LLM Prompt Injection Prevention Cheat Sheet"; "Design Patterns

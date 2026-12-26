@@ -3,9 +3,9 @@
 //! A regra: depois de ler a tela, uma página ou um resultado de MCP, a Mika só age sem perguntar
 //! quando a ação não tem consequência ou quando o PRÓPRIO pedido do usuário pede aquilo. Rolar,
 //! mover o mouse e listar elementos nunca perguntam. Clicar num botão comum também não. Enviar,
-//! comprar, apagar, confirmar, digitar texto que o usuário não disse, colar, abrir link e rodar
-//! código perguntam — a menos que o usuário tenha dito aquilo com as próprias palavras. Abrir um app
-//! (sempre sem argumento) não tem consequência.
+//! comprar, apagar, confirmar, digitar texto que o usuário não disse, colar, abrir app ou link e rodar
+//! código perguntam — a menos que o usuário tenha dito aquilo com as próprias palavras. Abrir app ou
+//! link também pergunta, a menos que o usuário tenha dito o nome dele.
 //!
 //! O pedido do usuário vem de `note_user_request` (início do turno, `brain/turn.rs`), nunca do
 //! modelo: um texto injetado consegue mudar o que o modelo pede, mas não o que o usuário disse.
@@ -58,15 +58,16 @@ pub(crate) fn computer_consequence(args: &Value, request: &str) -> Option<&'stat
     }
 }
 
-/// Abrir app segue sempre: vai sem argumento e nada sai do PC. Link leva dados e abre conteúdo de
-/// terceiros, então segue só quando o usuário disse o nome do site ("abre o YouTube").
+/// Abrir app ou link segue só quando o usuário disse o nome dele ("abre o YouTube"). O nome do app é
+/// qualquer um que o sistema dá a ele: "calc" é a calculadora de "abre a calculadora".
+/// Alvo que o `launch` recusa de qualquer jeito (terminal, nome ambíguo) não gera pergunta à toa.
 pub(crate) fn launch_consequence(args: &Value, request: &str) -> Option<&'static str> {
     let target = args.get("target").and_then(Value::as_str).unwrap_or_default();
-    if crate::modules::features::desktop::opens_only_an_app(target) {
+    if crate::modules::features::desktop::launch_was_asked_for(target, request) {
         return None;
     }
     let name = launch_name(&normalize(target));
-    (name.len() < 3 || !contains_word(&normalize(request), &name)).then_some("abrir link que você não pediu")
+    (name.len() < 3 || !contains_word(&normalize(request), &name)).then_some("abrir app ou link que você não pediu")
 }
 
 /// "https://www.youtube.com/x" → "youtube"; "youtube.com.golpe.com" → "golpe"; "spotify" → "spotify".

@@ -25,7 +25,7 @@ fn tool_definition() -> ToolDefinition {
             "type": "object",
             "properties": {
                 "action": { "type": "string", "enum": ["launch", "window", "process"] },
-                "target": { "type": "string", "description": "action=launch: app name (e.g. \"calculator\", \"steam\") or an http(s) URL. Ignored by window/process." },
+                "target": { "type": "string", "description": "action=launch: name of an app installed on this computer (e.g. \"calculator\"), or the full https:// address of a website. Ignored by window/process." },
             },
             "required": ["action"],
         }),

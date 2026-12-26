@@ -10,6 +10,10 @@
 use super::*;
 use std::path::PathBuf;
 
+async fn spawn_named(command: &str) -> Value {
+    spawn(command, std::process::Command::new(command), SPAWN_SETTLE).await
+}
+
 struct TempDir(PathBuf);
 impl TempDir {
     fn new() -> Self {
@@ -69,18 +73,14 @@ async fn malicious_or_out_of_policy_targets_are_always_refused() {
     }
 }
 
-/// NEGATIVO — interpretador de shell nunca abre. Onde um apelido o resolve (`cmd`/`powershell` no
-/// Windows) a SEGUNDA barreira (denylist) o barra como `not_configured`; fora disso a allowlist
-/// nem o reconhece (`invalid_args`). Nos dois casos nunca chega perto de `spawn_app`.
+/// NEGATIVO — interpretador de shell nunca abre: não está na lista de apps, mesmo instalado (o `cmd`
+/// está no menu de teste).
 #[tokio::test]
-async fn blocked_shell_interpreters_are_refused_before_any_spawn() {
+async fn shell_interpreters_are_refused_before_any_spawn() {
     let (store, _dir) = privacy_store(false);
     for target in ["cmd", "powershell", "regedit", "wsl", "cmd.exe", "bash", "sh", "python", "node", "osascript"] {
         let result = run_launch(Some(target), &store).await;
-        let aliased_on_windows = cfg!(windows) && matches!(target, "cmd" | "powershell" | "cmd.exe");
-        let expected = if aliased_on_windows { "not_configured" } else { "invalid_args" };
-        assert_eq!(result["success"], json!(false), "{target}");
-        assert_eq!(result["errorCode"], json!(expected), "target {target:?} deveria ser recusado: {result}");
+        assert_eq!(result["errorCode"], json!("invalid_args"), "target {target:?} deveria ser recusado: {result}");
     }
 }
 
@@ -105,29 +105,23 @@ async fn offline_mode_disabled_does_not_block_a_url_target_before_the_open_call(
 /// (não mockado). Chamado direto — a allowlist não deixa um nome arbitrário chegar até aqui.
 #[tokio::test]
 async fn an_unresolvable_binary_reaches_a_real_process_spawn_and_fails_named() {
-    let result = spawn_app("mika-test-nonexistent-binary-xyz").await;
+    let result = spawn_named("mika-test-nonexistent-binary-xyz").await;
     assert_eq!(result["success"], json!(false));
     assert_eq!(result["errorCode"], json!("internal"));
     assert!(result["error"].as_str().unwrap().contains("Failed to spawn"), "got: {result}");
 }
 
-/// A KDE or Linux Mint user has no `gnome-calculator` or `gedit`, and Flatpak names the app by its id.
+/// The arguments of the menu entry (Flatpak, Snap) go along, and the model's words do not.
 #[cfg(unix)]
-#[test]
-fn linux_opens_the_first_installed_equivalent() {
-    let dir = TempDir::new();
-    let dirs = [dir.0.join("empty"), dir.0.clone()];
-    assert_eq!(find_program(&linux_candidates("gnome-calculator"), &dirs), None);
-    let install = |name: &str, mode: u32| {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::write(dir.0.join(name), "").unwrap();
-        std::fs::set_permissions(dir.0.join(name), std::fs::Permissions::from_mode(mode)).unwrap();
+#[tokio::test]
+async fn an_app_opens_with_the_command_of_its_own_menu_entry() {
+    let app = |command: &[&str]| InstalledApp {
+        names: vec!["App".into()],
+        program: "sh".into(),
+        open: OpenWith::Command(command.iter().map(|arg| arg.to_string()).collect()),
     };
-    install("gnome-calculator", 0o644);
-    install("kcalc", 0o755);
-    install("com.valvesoftware.Steam", 0o755);
-    assert_eq!(find_program(&linux_candidates("gnome-calculator"), &dirs), Some(dir.0.join("kcalc")));
-    assert_eq!(find_program(&linux_candidates("steam"), &dirs), Some(dir.0.join("com.valvesoftware.Steam")));
+    assert_eq!(open_app(&app(&["sh", "-c", "exit 0"])).await["data"], json!({ "opened": "App", "kind": "app" }));
+    assert_eq!(open_app(&app(&["sh", "-c", "exit 3"])).await["success"], json!(false));
 }
 
 /// `open -a` takes a moment to say the app does not exist: answering before it does told the user the
@@ -140,7 +134,7 @@ async fn a_slow_launcher_that_fails_is_a_failure_within_its_limit() {
         process.args(["-c", "sleep 0.5; exit 1"]);
         process
     };
-    assert_eq!(spawn("App", slow_failure(), MACOS_OPEN_LIMIT).await["success"], json!(false));
+    assert_eq!(spawn("App", slow_failure(), SYSTEM_OPEN_LIMIT).await["success"], json!(false));
     let still_running = without_pid(spawn("App", slow_failure(), SPAWN_SETTLE).await);
     assert_eq!(still_running["data"], json!({ "opened": "App", "kind": "app" }));
 }
@@ -151,9 +145,9 @@ async fn a_slow_launcher_that_fails_is_a_failure_within_its_limit() {
 #[cfg(unix)]
 #[tokio::test]
 async fn a_launcher_that_hands_off_and_exits_zero_is_a_success_not_a_failure() {
-    let result = spawn_app("true").await;
+    let result = spawn_named("true").await;
     assert_eq!(result["success"], json!(true), "got: {result}");
-    let failed = spawn_app("false").await;
+    let failed = spawn_named("false").await;
     assert_eq!(failed["success"], json!(false), "got: {failed}");
     assert!(failed["error"].as_str().unwrap().contains("Exited immediately"), "got: {failed}");
 }

@@ -1,7 +1,7 @@
 //! Concessões e bloqueios permanentes de tool ("Permitir sempre" / "Negar sempre"): a chave que
 //! identifica uma chamada e as três listas do `ConfigStore` que a tela de Permissões edita.
 //!
-//! A chave carrega o ALVO quando a ação tem um (`desktop:launch:calc.exe`): "sempre" para a
+//! A chave carrega o ALVO quando a ação tem um (`desktop:launch:calculadora`): "sempre" para a
 //! calculadora não libera abrir qualquer app. A chave antiga sem alvo (`desktop:launch`) continua
 //! valendo para quem já a tinha gravado.
 
@@ -50,7 +50,17 @@ fn listed(store: &ConfigStore, path: &str) -> Vec<Value> {
 pub fn is_listed(store: Option<&ConfigStore>, path: &str, keys: &GrantKeys) -> bool {
     let Some(store) = store else { return false };
     let entries = listed(store, path);
-    [&keys.exact, &keys.legacy].into_iter().flatten().any(|key| entries.iter().any(|entry| entry.as_str() == Some(key)))
+    let holds = |key: &str| entries.iter().filter_map(Value::as_str).any(|entry| entry == key || is_older_name(entry, key));
+    [&keys.exact, &keys.legacy].into_iter().flatten().any(|key| holds(key))
+}
+
+const LAUNCH_PREFIX: &str = "desktop:launch:";
+
+/// Up to Dec/2026 the key had the executable (`calc.exe`), not the app's name: a "never" saved then
+/// must keep holding.
+fn is_older_name(entry: &str, key: &str) -> bool {
+    let (Some(older), Some(target)) = (entry.strip_prefix(LAUNCH_PREFIX), key.strip_prefix(LAUNCH_PREFIX)) else { return false };
+    crate::modules::features::desktop::launch_grant_target(older).as_deref() == Some(target)
 }
 
 /// Grava `key` em `path` com a data da decisão. Falha de escrita só perde a memória da decisão:
@@ -122,5 +132,12 @@ mod tests {
 
         let unknown = grant_keys("desktop", &json!({ "action": "launch", "target": "definitely-not-an-app" }));
         assert_eq!(unknown.exact, None, "alvo desconhecido não pode virar concessão larga");
+    }
+
+    #[test]
+    fn a_decision_saved_with_the_executable_still_covers_the_app() {
+        assert!(is_older_name("desktop:launch:calc.exe", "desktop:launch:calculadora"));
+        assert!(!is_older_name("desktop:launch:firefox", "desktop:launch:calculadora"));
+        assert!(!is_older_name("desktop:window", "desktop:launch:calculadora"));
     }
 }
