@@ -16,6 +16,7 @@ use tokio::sync::oneshot;
 
 use super::cancel::CancelFlag;
 use super::emit::{now_ms, EventSink};
+use crate::modules::brain::action_summary::{summarize_until_answered, ActionFacts};
 
 /// Tempo máximo que um pedido de permissão espera a resposta da UI. Maior que o gate de tools
 /// porque no meio de uma tarefa o usuário pode estar longe da tela.
@@ -103,6 +104,15 @@ pub fn permission_payload(request_id: &str, context: &PermissionContext, params:
         "options": options,
         "createdAt": now_ms(),
     })
+}
+
+/// The diff stays out: it is the user's source code, and the dialog already shows it.
+fn action_facts(payload: &Value) -> ActionFacts {
+    ActionFacts {
+        action: payload["title"].as_str().unwrap_or_default().to_string(),
+        purpose: payload["kind"].as_str().map(str::to_string),
+        arguments: payload["arguments"].clone(),
+    }
 }
 
 struct PendingPermission {
@@ -226,10 +236,12 @@ impl PermissionHandler for InteractivePermissionHandler {
         let allowed: HashSet<String> = ids.into_iter().collect();
         let receiver = self.pending.insert(request_id.clone(), allowed, context.session_id.clone());
         let _guard = PendingGuard { pending: &self.pending, request_id: request_id.clone() };
-        self.events.permission_request(permission_payload(&request_id, context, params));
+        let payload = permission_payload(&request_id, context, params);
+        let facts = action_facts(&payload);
+        self.events.permission_request(payload);
 
         tokio::select! {
-            received = receiver => match received {
+            received = summarize_until_answered(&request_id, facts, receiver) => match received {
                 Ok(reply) => reply,
                 Err(_) => cancelled_reply(),
             },

@@ -1108,6 +1108,24 @@ fn build_raw_system_prompt(store: &ConfigStore, task_prompt: Option<&str>) -> Re
     persona::system_prompt::build_full_system_prompt(store, &dynamic_context).map_err(TurnError::Provider)
 }
 
+/// What a turn outside the conversation starts from.
+#[derive(Clone, Copy)]
+pub(crate) enum RawPrompt<'a> {
+    /// Mika's full `system.md` and the user's profile, with the task as "CURRENT TASK".
+    Persona(Option<&'a str>),
+    /// Only this text: a neutral job where persona and profile would cost tokens and leak in.
+    Plain(&'a str),
+}
+
+impl RawPrompt<'_> {
+    fn system_prompt(self, store: &ConfigStore) -> Result<String, TurnError> {
+        match self {
+            Self::Persona(task_prompt) => build_raw_system_prompt(store, task_prompt),
+            Self::Plain(text) => Ok(text.to_string()),
+        }
+    }
+}
+
 /// As tools de um turno fora da conversa. [`RawTools::none`] é a geração tool-free das tarefas de
 /// fundo (`maxToolSteps: 1`, `aiTools: {}` de `generateRawOnce`); só o subagente recebe alguma.
 pub(crate) struct RawTools {
@@ -1143,7 +1161,7 @@ pub(crate) async fn run_turn_ollama_raw(
     store: &ConfigStore,
     model: Option<&str>,
     raw_tools: RawTools,
-    task_prompt: Option<&str>,
+    prompt: RawPrompt<'_>,
     user_content: &str,
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
@@ -1154,7 +1172,7 @@ pub(crate) async fn run_turn_ollama_raw(
     let config = ollama_config_for(store, model).await;
 
     let model = build_ollama_model(&config);
-    let system_prompt = build_raw_system_prompt(store, task_prompt)?.into();
+    let system_prompt = prompt.system_prompt(store)?.into();
     let additional_params = Some(build_ollama_additional_params(&config));
 
     run_turn(model, system_prompt, vec![], user_content, raw_tools.tools, raw_tools.max_steps, config.temperature, config.max_tokens, additional_params, abort, observer).await
@@ -1226,7 +1244,7 @@ async fn run_turn_llm_raw_provider(
     };
     // A fala proativa (`Chat`) já é gravada como "chat" por `chat::proactive`, com o custo dela.
     let surface = (prompt_family == PromptFamily::Background).then_some("background");
-    run_on_role(surface, &route, &chat_route, prompt_family, store, task_prompt, user_content, RawTools::none, abort, observer).await
+    run_on_role(surface, &route, &chat_route, prompt_family, store, RawPrompt::Persona(task_prompt), user_content, RawTools::none, abort, observer).await
 }
 
 /// Roda no modelo do papel; se ele estiver fora do ar, cai para o da conversa — um modelo de fundo
@@ -1238,14 +1256,14 @@ async fn run_on_role(
     chat_route: &super::model_route::ModelRoute,
     prompt_family: PromptFamily,
     store: &ConfigStore,
-    task_prompt: Option<&str>,
+    prompt: RawPrompt<'_>,
     user_content: &str,
     raw_tools: impl Fn() -> RawTools,
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
 ) -> Result<TurnResult, TurnError> {
     let started = std::time::Instant::now();
-    let served = run_raw_on(route, prompt_family, store, task_prompt, user_content, raw_tools(), abort.clone(), observer).await;
+    let served = run_raw_on(route, prompt_family, store, prompt, user_content, raw_tools(), abort.clone(), observer).await;
     let (served, served_by) = match served {
         Err(TurnError::Provider(reason) | TurnError::ProviderBeforeSideEffects(reason)) if route != chat_route => {
             crate::human_log!(
@@ -1253,7 +1271,7 @@ async fn run_on_role(
                 "mika: caí para o modelo da conversa porque o modelo do papel ({}) falhou ({reason})",
                 route.provider
             );
-            (run_raw_on(chat_route, prompt_family, store, task_prompt, user_content, raw_tools(), abort, observer).await, chat_route)
+            (run_raw_on(chat_route, prompt_family, store, prompt, user_content, raw_tools(), abort, observer).await, chat_route)
         }
         other => (other, route),
     };
@@ -1293,8 +1311,19 @@ pub(crate) async fn run_subagent(
     let chat_route = healthy(super::model_route::ModelRole::Chat);
     let route = healthy(super::model_route::ModelRole::Subagent);
     let raw_tools = || RawTools { tools: tool_definitions(|name| tool_names.contains(&name)), max_steps: SUBAGENT_MAX_TOOL_STEPS };
-    let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, Some(task_prompt), user_content, raw_tools, abort.clone(), &NullObserver);
+    let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, RawPrompt::Persona(Some(task_prompt)), user_content, raw_tools, abort.clone(), &NullObserver);
     llm_gate::run_background(&abort, llm_gate::Preempted::Requeue, attempt).await
+}
+
+/// A short neutral job on the background model that the user is waiting for right now (the summary
+/// beside a permission request). It skips the background queue on purpose: the chat turn is usually
+/// paused on that same request, so queueing behind it would wait for the answer it helps to give.
+pub(crate) async fn run_plain_task(store: &ConfigStore, system_prompt: &str, user_content: &str, abort: TurnAbortSignal) -> Result<TurnResult, TurnError> {
+    use super::model_route::{around_outage, resolve, ModelRole};
+    let healthy = |role| around_outage(store, resolve(store, role));
+    let (route, chat_route) = (healthy(ModelRole::Background), healthy(ModelRole::Chat));
+    let prompt = RawPrompt::Plain(system_prompt);
+    run_on_role(Some("background"), &route, &chat_route, PromptFamily::Background, store, prompt, user_content, RawTools::none, abort, &NullObserver).await
 }
 
 /// Um turno sem tools no provedor/modelo de `route` — o corpo comum dos papéis de [`run_turn_llm_raw`]
@@ -1304,7 +1333,7 @@ async fn run_raw_on(
     route: &super::model_route::ModelRoute,
     prompt_family: PromptFamily,
     store: &ConfigStore,
-    task_prompt: Option<&str>,
+    prompt: RawPrompt<'_>,
     user_content: &str,
     raw_tools: RawTools,
     abort: TurnAbortSignal,
@@ -1312,7 +1341,7 @@ async fn run_raw_on(
 ) -> Result<TurnResult, TurnError> {
     let provider = route.provider.as_str();
     if provider == "ollama" {
-        return run_turn_ollama_raw(store, route.model.as_deref(), raw_tools, task_prompt, user_content, abort, observer).await;
+        return run_turn_ollama_raw(store, route.model.as_deref(), raw_tools, prompt, user_content, abort, observer).await;
     }
 
     let mut config = super::llm_provider::resolve_remote_config(store, provider);
@@ -1322,7 +1351,7 @@ async fn run_raw_on(
     let model = super::llm_provider::build_remote_model(store, provider, &config).map_err(TurnError::Provider)?;
     let profile = crate::modules::llm::model_profile::resolve(store, provider, &config.model).await;
     fit_to_model(&mut 0, &mut config.max_tokens, &profile);
-    let system_prompt = build_raw_system_prompt(store, task_prompt)?.into();
+    let system_prompt = prompt.system_prompt(store)?.into();
     let additional_params = build_remote_additional_params(provider, store, prompt_family, &config.model, &profile);
 
     run_turn(model, system_prompt, vec![], user_content, raw_tools.tools, raw_tools.max_steps, config.temperature, config.max_tokens, additional_params, abort, observer).await

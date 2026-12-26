@@ -89,6 +89,7 @@
 //! probabilidade de cair numa janela de lag baixa mesmo sem essa garantia formal.
 //! | `AcpSessionUpdate` | Sim | É progresso de UI (`agent_message_chunk`, `tool_call`, `plan`); o relatório final da tarefa/sessão volta pela resposta da tool/prompt, não por este stream. |
 //! | `AcpPermissionRequest` | **Não** (risco aceito, baixa frequência) | É a única apresentação do pedido de permissão do harness; perder significa esperar até o timeout/cancelamento. Baixa frequência (só quando o harness pede permissão). |
+//! | `ActionSummary` | Sim | É só a explicação em linguagem simples ao lado de um pedido de permissão; a ação exata continua na tela e a resposta do usuário não depende dela. |
 
 /// Chave tipada de evento — ver o cabeçalho deste arquivo para o critério de quando uma variante
 /// nova entra e a tabela de tolerância a perda.
@@ -248,6 +249,7 @@ pub enum EventKey {
     /// pelo comando `acp_permission_response`. Tolera perda? Não — é a única vez que o pedido é
     /// apresentado; sem ele o harness fica esperando até o timeout/cancelamento.
     AcpPermissionRequest,
+    ActionSummary,
 }
 
 impl EventKey {
@@ -300,6 +302,7 @@ impl EventKey {
         Self::TableTool,
         Self::AcpSessionUpdate,
         Self::AcpPermissionRequest,
+        Self::ActionSummary,
     ];
 
     /// O literal exato do lado TypeScript (`packages/sdk/src/svc/events.ts`). O consumidor real
@@ -352,6 +355,7 @@ impl EventKey {
             Self::TableTool => "avatar:table-tool",
             Self::AcpSessionUpdate => "acp:session-update",
             Self::AcpPermissionRequest => "acp:permission-request",
+            Self::ActionSummary => "permission:action-summary",
         }
     }
 }

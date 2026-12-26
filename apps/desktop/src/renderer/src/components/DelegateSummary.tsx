@@ -1,4 +1,4 @@
-import { Bot, Folder, GitPullRequest, History, type LucideIcon } from 'lucide-react'
+import { Bot, Folder, GitPullRequest, History, type LucideIcon, Settings2 } from 'lucide-react'
 import { useI18n } from '../hooks/useI18n'
 
 const textOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
@@ -16,14 +16,16 @@ function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label?: strin
 /** What a yes hands over: the task and the folder are the decision, so they are never behind "details". */
 export function DelegateSummary({ args }: { args: Record<string, unknown> }) {
   const { t } = useI18n()
-  const folder = textOf(args.cwd)
-  const agent = textOf(args.agent)
-  const continues = Boolean(textOf(args.continueTaskId))
+  // Whatever has no line of its own (model, mode, timeout…) still shows: this card is the exact call.
+  const { task, cwd, agent: requestedAgent, continueTaskId, openPr, ...others } = args
+  const folder = textOf(cwd)
+  const agent = textOf(requestedAgent)
+  const continues = Boolean(textOf(continueTaskId))
   return (
-    <div className="mb-4 space-y-3 text-sm text-text-main">
+    <div className="space-y-3 text-sm text-text-main">
       <p className="leading-relaxed">{t('shell.approval.delegate')}</p>
       <blockquote className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border-subtle bg-surface-sunken px-3 py-2 leading-relaxed">
-        {textOf(args.task)}
+        {textOf(task)}
       </blockquote>
       <ul className="space-y-1.5 text-caption text-text-muted">
         {continues && <Fact icon={History}>{t('shell.approval.delegateContinues')}</Fact>}
@@ -37,7 +39,13 @@ export function DelegateSummary({ args }: { args: Record<string, unknown> }) {
             {agent}
           </Fact>
         )}
-        {args.openPr === true && <Fact icon={GitPullRequest}>{t('shell.approval.delegatePr')}</Fact>}
+        {openPr === true && <Fact icon={GitPullRequest}>{t('shell.approval.delegatePr')}</Fact>}
+        {Object.entries(others).map(([key, value]) => (
+          <Fact
+            key={key}
+            icon={Settings2}
+          >{`${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`}</Fact>
+        ))}
       </ul>
     </div>
   )

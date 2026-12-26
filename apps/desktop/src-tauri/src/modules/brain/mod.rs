@@ -58,6 +58,7 @@
 //! colateral de [`modules()`], mesmo padrão de `gamer::modules()`. Só `web` (gate `browser.enabled`)
 //! precisa — por isso [`register`] existe separado, para a segunda passada de boot.
 
+pub(crate) mod action_summary;
 pub mod awareness;
 /// Detector de crise (autolesão) na entrada do turno — `turn::compose_system_prompt` e `chat::send`.
 pub(crate) mod crisis;

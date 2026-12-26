@@ -13,6 +13,7 @@ test('she says out loud that the agent is waiting for permission', async ({ app 
   await page.getByRole('button', { name: 'Permitir', exact: true }).click({ timeout: 30_000 })
   const request = page.getByRole('dialog').filter({ hasText: 'pnpm test' })
   await expect(request).toBeVisible({ timeout: 30_000 })
+  await expect(request.getByTestId('action-summary')).toContainText('Roda os testes automáticos', { timeout: 30_000 })
   await page.screenshot({ path: artifactPath('delegate-code-permission-request.png') })
   await expect.poll(() => mikaReplies(page), { timeout: 60_000 }).toContainEqual(expect.stringContaining('o agente parou'))
 

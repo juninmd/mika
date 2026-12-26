@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { TOOL_APPROVAL_COUNTDOWN_SECONDS } from '../../../shared/tool-approval-constants'
 import { useI18n } from '../hooks/useI18n'
+import { ActionSummary } from './ActionSummary'
 import { DelegateSummary } from './DelegateSummary'
-import { AlertTriangleIcon, ApprovalCountdownRing, ToolApprovalArgs } from './ToolApprovalParts'
+import { AlertTriangleIcon, ApprovalCountdownRing, ExactAction } from './ToolApprovalParts'
 import { trapTab } from './tool-approval-focus'
 
 interface ToolApprovalDialogProps {
@@ -113,10 +114,7 @@ export function ToolApprovalDialog({
     }
   }
 
-  const argEntries = Object.entries(args).map(([key, value]) => {
-    const displayValue = typeof value === 'string' ? value : JSON.stringify(value)
-    return `${key}: ${displayValue}`
-  })
+  const delegating = toolName === 'delegate_code'
 
   return (
     <AnimatePresence mode="wait">
@@ -151,7 +149,7 @@ export function ToolApprovalDialog({
           onKeyDown={handleCardKeyDown}
           tabIndex={-1}
         >
-          <div className="flex items-start gap-3 mb-4">
+          <div className="flex items-start gap-3 mb-3">
             <div className="text-warn mt-0.5" aria-hidden="true">
               <AlertTriangleIcon />
             </div>
@@ -164,20 +162,17 @@ export function ToolApprovalDialog({
 
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-xs font-semibold text-danger"
+            className="mb-2 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-xs font-semibold text-danger"
           >
             {t('shell.approval.irreversible')}
           </div>
 
-          {toolName === 'delegate_code' ? (
-            <DelegateSummary args={args} />
-          ) : (
-            <p className="text-sm text-text-main/80 mb-4 leading-relaxed">
-              {t('shell.approval.wants')} <span className="tabular-nums font-semibold text-accent">{toolName}</span>.
-            </p>
-          )}
-
-          {argEntries.length > 0 && <ToolApprovalArgs argEntries={argEntries} />}
+          <div className="space-y-2">
+            {/* A delegated task already reads as plain words: it and the folder come first in a small window. */}
+            {delegating && <DelegateSummary args={args} />}
+            <ActionSummary requestId={toolCallId} />
+            {!delegating && <ExactAction toolName={toolName} args={args} />}
+          </div>
 
           {suggestAlways && (
             <div

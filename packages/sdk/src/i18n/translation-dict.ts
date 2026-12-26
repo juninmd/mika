@@ -182,7 +182,6 @@ export type TranslationDict = {
   'shell.toast.dismissAll': string
   'shell.toast.dismissAllAria': string
   'shell.approval.wants': string
-  'shell.approval.args': string
   'shell.approval.deny': string
   'shell.approval.once': string
   'shell.approval.session': string
@@ -357,7 +356,10 @@ export type TranslationDict = {
   'shell.approval.irreversible': string
   'shell.approval.autoDenyIn': string
   'shell.approval.alwaysHint': string
-  'shell.approval.details': string
+  'shell.approval.summary': string
+  'shell.approval.summaryWriting': string
+  'shell.approval.summaryFailed': string
+  'shell.approval.summaryNote': string
   'shell.approval.delegate': string
   'shell.approval.delegateFolder': string
   'shell.approval.delegateAgent': string

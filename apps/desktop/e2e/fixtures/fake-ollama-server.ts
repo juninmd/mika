@@ -206,6 +206,15 @@ function agentWaitingReplyFor(all: string): string | null {
   return request ? `Ei, o agente parou! ${request.includes('pnpm test') ? 'Ele quer rodar os testes' : 'Ele quer fazer algo'}, responde lá na tela.` : null
 }
 
+/** Plays the LLM for `brain/action-summary.md`: the sentence names the target it read in the action. */
+function actionSummaryReplyFor(all: string, turn: string): string | null {
+  if (!all.includes('before they allow or deny it')) return null
+  if (turn.includes('pnpm test')) return 'Roda os testes automáticos do projeto no terminal e mostra quais passaram.'
+  if (turn.includes('"delegate_code"')) return 'Entrega a tarefa a um agente de código, que pode mudar arquivos na pasta do projeto.'
+  const target = /"target":"([^"]+)"/.exec(turn)?.[1]
+  return target ? `Abre o aplicativo "${target}" no seu computador. Nada é apagado nem enviado: só uma janela nova aparece na tela.` : 'Faz uma ação no seu computador.'
+}
+
 /** "How is it going?": the reply repeats the step that `list_code_agents` reported. */
 function progressReplyFor(body: Record<string, unknown>): string | null {
   const last = Array.isArray(body.messages) ? body.messages.at(-1) : undefined
@@ -607,7 +616,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? foundLinkReplyFor(body) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? foundLinkReplyFor(body) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

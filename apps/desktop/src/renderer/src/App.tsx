@@ -22,6 +22,7 @@ import { ProactiveThoughtBubble } from './components/ProactiveThoughtBubble'
 import { ScreenAskOverlay } from './components/screen-ask/ScreenAskOverlay'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { useAcpEventBridge } from './hooks/useAcpEventBridge'
+import { useActionSummaryBridge } from './hooks/useActionSummary'
 import { useAppShell } from './hooks/useAppShell'
 import { useClickThrough } from './hooks/useClickThrough'
 import { useEmoteWheel } from './hooks/useEmoteWheel'
@@ -49,6 +50,7 @@ import { useUIStore } from './store/useUIStore'
 export const App = memo(function App() {
   useTheme()
   useAcpEventBridge()
+  useActionSummaryBridge()
   useClickThrough()
   usePromptSuggestionSync()
   useScreenAskSync()

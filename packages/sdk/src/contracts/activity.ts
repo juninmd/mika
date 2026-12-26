@@ -31,3 +31,11 @@ export interface ActivityPayload {
   detail?: string
   at: number
 }
+
+/** What the action of a pending permission request does, in plain words (`brain/action_summary.rs`). */
+export interface ActionSummaryPayload {
+  /** `toolCallId` of a tool approval or `requestId` of a coding agent's permission request. */
+  requestId: string
+  /** `null`: the model could not write one. */
+  summary: string | null
+}

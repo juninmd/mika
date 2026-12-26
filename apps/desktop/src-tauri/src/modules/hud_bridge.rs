@@ -81,6 +81,8 @@ const BRIDGED: &[(EventKey, &str)] = &[
     // pedido interativo de permissão (`AcpPermissionRequest`) para a UI escolher a opção exata.
     (EventKey::AcpSessionUpdate, "mika:event:acp:session-update"),
     (EventKey::AcpPermissionRequest, "mika:event:acp:permission-request"),
+    // Explains the pending request, wherever its dialog is open (main or settings).
+    (EventKey::ActionSummary, "mika:event:permission:action-summary"),
 ];
 
 /// The settings window shows these live too (Cognição > Visão > Monitor ao Vivo and Tools >
@@ -90,6 +92,7 @@ const OWNER_WIDE: &[EventKey] = &[
     EventKey::ScreenObservation,
     EventKey::AcpSessionUpdate,
     EventKey::AcpPermissionRequest,
+    EventKey::ActionSummary,
 ];
 
 fn targets_for(key: EventKey, labels: Vec<String>) -> Vec<String> {
