@@ -7,9 +7,9 @@ mod modules {
         pub fn is_offline_mode_enabled(_: &ConfigStore) -> bool { false }
         pub fn assert_network_allowed(_: &ConfigStore, _: &str, _: &str) -> Result<(), String> { Ok(()) } }
     pub mod desktop {
-        #[path = "../../../apps/desktop/src-tauri/src/modules/features/desktop/apps/mod.rs"] mod apps;
-        #[path = "../../../apps/desktop/src-tauri/src/modules/features/desktop/launch.rs"] mod launch;
-        #[path = "../../../apps/desktop/src-tauri/src/modules/features/desktop/launch_target.rs"] mod launch_target;
+        #[path = "../../../../apps/desktop/src-tauri/src/modules/features/desktop/apps/mod.rs"] mod apps;
+        #[path = "../../../../apps/desktop/src-tauri/src/modules/features/desktop/launch.rs"] mod launch;
+        #[path = "../../../../apps/desktop/src-tauri/src/modules/features/desktop/launch_target.rs"] mod launch_target;
         pub async fn probe() {
             for app in apps::installed().iter() { println!("{app:?}"); }
             for (t, r) in [("calc","abre a calculadora"),("calculator","open the calculator"),("notepad","open notepad"),("cmd","open cmd"),("explorer","open explorer")] {
