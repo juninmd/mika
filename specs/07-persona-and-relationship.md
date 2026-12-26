@@ -162,6 +162,10 @@ classifica como prioridade máxima.
 silêncio é sobre a Mika **puxar** assunto sozinha, nunca sobre deixar de responder quem já falou com
 ela.
 
+**Exceção**: a virada das datas especiais cai dentro da janela padrão. No Natal e no Ano-Novo ela fala
+no último minuto e na virada mesmo assim; nas outras datas, só se houve teclado ou mouse nos últimos
+15 minutos (`modules/chat/festive_speak.rs`). Desligar "Itens e efeitos da data" cala as duas falas.
+
 **Estado em 2026-09-26 (Portado)**: mecanismo real, com UI. `character.quietHoursStart`/
 `character.quietHoursEnd` (0-23, default 23/7, "vira a virada da noite" quando `start > end`) são
 lidos em `apps/desktop/src-tauri/src/modules/brain/awareness/mod.rs:109-111` a partir da hora LOCAL

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import { setCelebration } from '../../../lib/festive-stage'
 import {
   ARM_REST,
   type ArmPose,
@@ -127,21 +128,32 @@ describe('relógio da ação de corpo', () => {
   })
 
   // Collected, then asserted once: ~45 actions × 60 FPS × every channel as individual `expect`s timed out.
-  it('cada coreografia é contínua em todos os canais a 60 FPS', () => {
+  const jerksOf = (action: (typeof VRM_BODY_ACTIONS)[number]): string[] => {
     const broken: string[] = []
-    for (const action of VRM_BODY_ACTIONS) {
-      let previous = ARM_REST
-      const frames = Math.ceil(BODY_ACTION_SECONDS[action] * 60)
-      for (let frame = 0; frame <= frames; frame++) {
-        const pose = armPoseFor(action, frame / frames)
-        for (const key of Object.keys(pose) as (keyof typeof pose)[]) {
-          const step = Math.abs(pose[key] - previous[key])
-          if (!Number.isFinite(pose[key]) || !(step < 0.12)) broken.push(`${action}.${key} quadro ${frame}: ${step}`)
-        }
-        previous = pose
+    let previous = ARM_REST
+    const frames = Math.ceil(BODY_ACTION_SECONDS[action] * 60)
+    for (let frame = 0; frame <= frames; frame++) {
+      const pose = armPoseFor(action, frame / frames)
+      for (const key of Object.keys(pose) as (keyof typeof pose)[]) {
+        const step = Math.abs(pose[key] - previous[key])
+        if (!Number.isFinite(pose[key]) || !(step < 0.12)) broken.push(`${action}.${key} quadro ${frame}: ${step}`)
       }
+      previous = pose
     }
-    expect(broken).toEqual([])
+    return broken
+  }
+
+  it('cada coreografia é contínua em todos os canais a 60 FPS', () => {
+    expect(VRM_BODY_ACTIONS.flatMap(jerksOf)).toEqual([])
+  })
+
+  it('a virada do Ano-Novo, de braços abertos, também é contínua', () => {
+    setCelebration({ date: 'new-year', zero: 0 })
+    try {
+      expect(jerksOf('midnight')).toEqual([])
+    } finally {
+      setCelebration(null)
+    }
   })
 
   it('gesto de paz estende dois dedos e articula o punho; reverência move o tronco', () => {

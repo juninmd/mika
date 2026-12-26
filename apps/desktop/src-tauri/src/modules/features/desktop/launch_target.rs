@@ -252,6 +252,12 @@ pub(crate) fn launch_grant_target(raw: &str) -> Option<String> {
     }
 }
 
+/// The target is an app, not a link nor an interpreter. `launch` passes no argument, so opening it
+/// carries nothing chosen by whoever wrote the text the model read.
+pub(crate) fn opens_only_an_app(raw: &str) -> bool {
+    matches!(resolve_launch_target(raw, Platform::current()), Some(LaunchTarget::App(command)) if !is_blocked_executable(&command))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

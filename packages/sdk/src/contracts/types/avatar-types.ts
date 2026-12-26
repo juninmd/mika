@@ -127,6 +127,8 @@ export const VRM_BODY_ACTIONS = [
   'ghost',
   'd20',
   'potion',
+  // The last minute before a festive date; the calendar calls for it, not the model.
+  'midnight',
 ] as const
 
 export type VrmBodyAction = (typeof VRM_BODY_ACTIONS)[number]

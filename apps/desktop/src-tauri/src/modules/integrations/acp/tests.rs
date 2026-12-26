@@ -67,7 +67,7 @@ function handle(msg) {
       const loadSession = scenario !== 'plain' && scenario !== 'unsupportedresume';
       respond(id, {
         protocolVersion: 1,
-        agentCapabilities: { loadSession, promptCapabilities: { image: true }, mock: envInfo() },
+        agentCapabilities: { loadSession, promptCapabilities: { image: true }, mock: envInfo(), ...(scenario === 'titled' && { sessionCapabilities: { list: {} } }) },
         agentInfo: { name: 'Mock ACP', version: '1.2.3', title: 'Mock Agent' },
       });
       return;
@@ -92,6 +92,10 @@ function handle(msg) {
         return;
       }
       respond(id, { sessionId: state.sessionId });
+      return;
+    }
+    if (msg.method === 'session/list') {
+      respond(id, { sessions: [{ sessionId: state.sessionId, cwd: msg.params.cwd, title: 'Corrigir o frete' }] });
       return;
     }
     if (msg.method === 'session/load' || msg.method === 'session/resume') {
@@ -838,6 +842,29 @@ async fn a_mode_or_model_switched_by_the_agent_shows_up_in_the_session() {
     let events = drain_events(sub).await;
     let switch = events.iter().find(|event| event.payload["kind"] == json!("current_mode_update")).unwrap();
     assert_eq!(switch.payload["mode"], json!("plan"));
+    state.close_session(&dir.path, &meta.id).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_conversation_takes_the_name_the_agent_lists_unless_the_user_chose_one() {
+    let dir = TestDir::new("titled");
+    let cwd_dir = TestDir::new("titled-cwd");
+    let settings = settings_with(mock_agent(&cwd_dir, "titled"));
+    let bus = Arc::new(EventBus::new());
+    let sub = bus.subscribe();
+    let state = AcpState::with_events(EventSink::from_bus(bus));
+    let meta = state.create_session(&dir.path, &settings, CreateSessionRequest { agent_id: Some("mock".into()), cwd: cwd_string(&cwd_dir), ..Default::default() }).await.unwrap();
+    let ask = || SessionPromptRequest { session_id: meta.id.clone(), text: "continue".into(), ..Default::default() };
+    let title = || state.list_sessions(&dir.path).unwrap()[0].title.clone();
+
+    state.prompt_session(&dir.path, &settings, ask()).await.unwrap();
+    assert_eq!(title().as_deref(), Some("Corrigir o frete"));
+    let events = drain_events(sub).await;
+    assert!(events.iter().any(|event| event.payload["title"] == json!("Corrigir o frete")), "a tela precisa saber do nome novo");
+
+    state.rename_session(&dir.path, &meta.id, "Meu nome").await.unwrap();
+    state.prompt_session(&dir.path, &settings, ask()).await.unwrap();
+    assert_eq!(title().as_deref(), Some("Meu nome"));
     state.close_session(&dir.path, &meta.id).await.unwrap();
 }
 

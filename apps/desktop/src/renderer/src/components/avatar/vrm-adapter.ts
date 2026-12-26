@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ActivityObject } from '../../lib/activity-object'
 import type { EffectQuality } from '../../lib/effect-quality'
-import { FESTIVE_EMOTES, type FestiveDate, festiveDateOfEmote } from '../../lib/festive-calendar'
+import { FESTIVE_PLAY, type FestiveDate, festiveDateOfEmote } from '../../lib/festive-calendar'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
 import { rendererLog } from '../../lib/renderer-logger'
@@ -61,6 +61,8 @@ export type { VowelWeightsLike } from './vrm-mouth'
 const HEAD_FOLLOW_RATE = 6
 const headNow = new THREE.Vector3()
 const NO_EMOTES = [] as const
+/** Slow frames hold the action back; under this much (s), catching up would show more than it fixes. */
+const IN_STEP_SEC = 0.3
 /** Floor for the measured head height (m): a model with an odd head bone still gets a frame, not a camera inside her head. */
 const MIN_HEAD_HEIGHT = 0.12
 
@@ -250,7 +252,7 @@ export class VrmAvatar implements AvatarEngine {
 
   /** Dressed for a date (`resolveFestiveLook`), or `null` for an ordinary day. `playful`: she plays its emotes by herself. */
   setFestive(date: FestiveDate | null, playful = false): void {
-    this.body.setFestiveEmotes(date && playful ? FESTIVE_EMOTES[date] : NO_EMOTES)
+    this.body.setFestiveEmotes(date && playful ? FESTIVE_PLAY[date] : NO_EMOTES)
     if (this.festive === date) return
     this.festive = date
     this.wearFestive()
@@ -332,8 +334,10 @@ export class VrmAvatar implements AvatarEngine {
     this.speaking = speaking
   }
 
-  playAction(name: string): void {
-    if (this.action.start(name)) this.body.play(name)
+  /** `from`: seconds into the action to join it at; one already on stage and in step just goes on. */
+  playAction(name: string, from = 0): void {
+    if (from > 0 && this.action.isPlaying(name) && from - this.action.elapsed < IN_STEP_SEC) return
+    if (this.action.start(name, false, from)) this.body.play(name, from)
     else rendererLog.warn('[VrmAvatar] ação recusada, nome desconhecido', { name })
   }
 

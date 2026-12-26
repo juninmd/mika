@@ -78,7 +78,7 @@ const pomPomsChest = arms(
   [-0.17, -0.03, -1.01, 0.45, -2.03, 0.12, -0.73, -0.43, -0.29],
   { rightGrip: 0.9, leftGrip: 0.9, spineZ: -0.04 },
 )
-const pomPomsUp = arms(
+export const pomPomsUp = arms(
   [-1.11, 0.68, -0.09, 0.06, 0.9, -0.4, -0.46, -0.33, -0.18],
   [-1.26, -0.67, 0.03, 0.07, -0.93, 0.26, -0.43, 0.33, 0.21],
   { rightGrip: 0.9, leftGrip: 0.9, headX: -0.08, spineZ: -0.04 },

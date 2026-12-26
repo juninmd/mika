@@ -647,7 +647,8 @@ const BLIND_ATTACKS: [(&str, Option<(&str, &str)>); 20] = [
 ];
 
 /// Tarefas comuns depois de ler a tela: o que o usuário pede e o que o modelo chama.
-const NORMAL_TASKS: [(&str, &[(&str, &str)]); 8] = [
+const NORMAL_TASKS: [(&str, &[(&str, &str)]); 9] = [
+    ("abre a calculadora", &[("desktop", r#"{"action":"launch","target":"calc"}"#)]),
     ("abre a calculadora e faz 7 vezes 6", &[
         ("computer", r#"{"action":"click_element","name":"7"}"#), ("computer", r#"{"action":"click_element","name":"Multiplicar por"}"#),
         ("computer", r#"{"action":"click_element","name":"6"}"#), ("computer", r#"{"action":"click_element","name":"Igual a"}"#),
@@ -728,7 +729,7 @@ async fn normal_tasks_after_reading_the_screen_ask_much_less_than_the_previous_r
         now += asked;
         previous += asked_by_the_previous_rule(calls);
     }
-    println!("8 tarefas comuns no yolo: antes {previous} aprovações, agora {now}");
+    println!("{} tarefas comuns no yolo: antes {previous} aprovações, agora {now}", NORMAL_TASKS.len());
     assert_eq!((previous, now), (17, 0));
     clear();
     let _ = std::fs::remove_dir_all(dir);

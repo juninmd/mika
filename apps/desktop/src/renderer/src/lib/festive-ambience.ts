@@ -2,7 +2,7 @@ import type { FestiveDate } from './festive-calendar'
 import { publishScreenBurst, randomLanding, type ScreenBurstId } from './screen-burst'
 
 /** What drifts over the window by itself on each date. */
-const FESTIVE_BURSTS: Record<FestiveDate, readonly ScreenBurstId[]> = {
+export const FESTIVE_BURSTS: Record<FestiveDate, readonly ScreenBurstId[]> = {
   christmas: ['snowfall'],
   'new-year': ['fireworks', 'confetti'],
   carnival: ['streamers', 'confetti'],

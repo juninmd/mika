@@ -127,6 +127,12 @@ fn quiet_hours(store: &ConfigStore) -> (u32, u32) {
     (start, end)
 }
 
+/// Now, on the user's clock.
+pub(crate) fn in_quiet_hours(store: &ConfigStore) -> bool {
+    let (start, end) = quiet_hours(store);
+    gates::is_quiet_hours(user_hour_of_day(store), start, end)
+}
+
 fn proactiveness(store: &ConfigStore) -> f64 {
     store.get("character.proactiveness").and_then(|v| v.as_f64()).unwrap_or(50.0)
 }

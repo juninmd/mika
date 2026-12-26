@@ -604,8 +604,6 @@ async fn run_turn_once(
     }
 
     observer.emit(TurnEvent::ThinkingStart);
-    // Só as palavras do usuário liberam uma ação com consequência depois de ler a tela.
-    crate::modules::tools::untrusted_lock::note_user_request(user_content);
 
     // Observabilidade (specs/10-observability.md, tier humano — `info` cai em "human" por nível,
     // ver `log_buffer::audience_for`): tempo até o primeiro token e ms totais + nº de tools no fim.
@@ -969,6 +967,9 @@ async fn run_chat_turn(
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
 ) -> Result<TurnResult, TurnError> {
+    // Só as palavras do usuário liberam uma ação com consequência depois de ler a tela: o prompt de uma
+    // tarefa de fundo não passa por aqui.
+    crate::modules::tools::untrusted_lock::note_user_request(user_content);
     let announcer = ThinkingAnnouncer::start(observer);
     // Guarda por resultado (`effect_guard`): tool de efeito só com falha não termina em "pronto, fiz".
     let notice = crate::modules::settings::t("chat.effectFailed", &crate::config::locale::app_locale(store));

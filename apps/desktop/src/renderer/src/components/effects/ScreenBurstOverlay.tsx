@@ -12,10 +12,18 @@ import { PARTICLE_SCALE } from './scene-kit'
 /** A stalled tab must not turn into one giant step. */
 const MAX_STEP = 0.05
 /** Reduced motion: the hit still shows, without the light and with little flying around. */
-const LIGHT_BURSTS = new Set(['energy', 'lightning', 'flash', 'slash', 'fireworks'])
+const LIGHT_BURSTS = new Set(['energy', 'lightning', 'flash', 'slash', 'fireworks', 'finale'])
 
-/** The glass between her and the viewer: tomatoes, cracks and kisses land here, over the whole window. */
-export const ScreenBurstOverlay = memo(function ScreenBurstOverlay() {
+function densityOf(id: string, scale: number): number {
+  if (!prefersReducedMotion()) return scale
+  return LIGHT_BURSTS.has(id) ? 0 : scale * 0.2
+}
+
+/**
+ * The glass between her and the viewer: tomatoes, cracks and kisses land here, over the whole window.
+ * With `behind`, the sky at her back: the numbers of a countdown and the fireworks that must not cover her.
+ */
+export const ScreenBurstOverlay = memo(function ScreenBurstOverlay({ behind = false }: { behind?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const quality = useEffectQuality()
   const qualityRef = useRef(quality)
@@ -54,13 +62,14 @@ export const ScreenBurstOverlay = memo(function ScreenBurstOverlay() {
         canvas.width = canvas.height = 1
       }
     }
-    const unsubscribe = subscribeScreenBurst(({ id, x, y }) => {
+    const unsubscribe = subscribeScreenBurst(({ id, x, y, text, behind: back = false }) => {
+      if (back !== behind) return
       const tier = qualityRef.current
-      const reduced = prefersReducedMotion()
-      if (tier === 'paused' || (reduced && LIGHT_BURSTS.has(id))) return
+      if (tier === 'paused') return
+      const density = densityOf(id, PARTICLE_SCALE[tier])
+      if (density === 0) return
       const [width, height] = [window.innerWidth, window.innerHeight]
-      const density = PARTICLE_SCALE[tier] * (reduced ? 0.2 : 1)
-      const burst = createBurst(id, { x: x * width, y: y * height, unit: Math.min(width, height), density })
+      const burst = createBurst(id, { x: x * width, y: y * height, unit: Math.min(width, height), density, text })
       if (burst.wet) glass.hit(burst)
       else live.push(burst)
       if (raf) return
@@ -77,11 +86,21 @@ export const ScreenBurstOverlay = memo(function ScreenBurstOverlay() {
       document.documentElement.removeEventListener('pointerleave', lift)
       cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [behind])
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0" style={layerStyle('effects')}>
-      <canvas ref={canvasRef} width={1} height={1} data-testid="screen-burst" className="h-full w-full" />
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0"
+      style={layerStyle(behind ? 'backstage' : 'effects')}
+    >
+      <canvas
+        ref={canvasRef}
+        width={1}
+        height={1}
+        data-testid={behind ? 'backstage-burst' : 'screen-burst'}
+        className="h-full w-full"
+      />
     </div>
   )
 })

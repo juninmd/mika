@@ -7,6 +7,7 @@ export type PluralBase =
   | 'settings.gamerCompanion.discoveries.places'
   | 'settings.acp.changes.files'
   | 'settings.acp.changes.skipped'
+  | 'settings.acp.timeline.earlier'
   | 'settings.acp.timeline.steps'
   | 'settings.mcp.summary.tools'
   | 'settings.mcp.card.toolCount'
@@ -2812,6 +2813,14 @@ export type TranslationDict = {
   'shell.emotes.ghost': string
   'shell.emotes.d20': string
   'shell.emotes.potion': string
+  'shell.festive.greeting.christmas': string
+  'shell.festive.greeting.newYear': string
+  'shell.festive.greeting.carnival': string
+  'shell.festive.greeting.easter': string
+  'shell.festive.greeting.geekPride': string
+  'shell.festive.greeting.valentines': string
+  'shell.festive.greeting.festaJunina': string
+  'shell.festive.greeting.halloween': string
   'shell.plugin.unknownError': string
   'shell.plugin.crashed': string
   'shell.plugin.showDetails': string
@@ -4119,6 +4128,11 @@ export type TranslationDict = {
   'settings.acp.family.search': string
   'settings.acp.sessions.delegated': string
   'settings.acp.timeline.jumpToEnd': string
+  'settings.acp.step.read': string
+  'settings.acp.step.edit': string
+  'settings.acp.step.execute': string
+  'settings.acp.step.search': string
+  'settings.acp.timeline.earlier': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
   'settings.acp.composer.attachFiles': string

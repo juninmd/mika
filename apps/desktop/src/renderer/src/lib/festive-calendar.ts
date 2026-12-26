@@ -25,6 +25,21 @@ export const FESTIVE_EMOTES = {
   halloween: ['pumpkin', 'ghost'],
 } as const satisfies Record<FestiveDate, readonly VrmBodyAction[]>
 
+/**
+ * What she plays with by herself on each date: its own two emotes among others that suit the day.
+ * Nothing here throws a stain at the screen of someone who is working.
+ */
+export const FESTIVE_PLAY: Record<FestiveDate, readonly VrmBodyAction[]> = {
+  christmas: ['santa-gift', 'hot-cocoa', 'christmas-tree', 'open-gift', 'sing'],
+  'new-year': ['fireworks', 'toast', 'countdown', 'sparkler', 'confetti-cannon'],
+  carnival: ['carnival', 'maracas', 'tambourine', 'confetti-cannon', 'groove'],
+  easter: ['easter-egg', 'grow-flower', 'egg-hunt', 'butterfly'],
+  'geek-pride': ['d20', 'gaming', 'potion', 'magic-cube', 'light-sword'],
+  valentines: ['love-letter', 'offer-rose', 'chocolate-box', 'cupid', 'heart'],
+  'festa-junina': ['fishing-game', 'popcorn', 'bonfire', 'sparkler', 'sky-lantern'],
+  halloween: ['pumpkin', 'crystal-ball', 'ghost', 'potion', 'magic-wand'],
+}
+
 /** `auto` follows the calendar; a date's own name keeps her dressed for it all year. */
 export const FESTIVE_LOOKS = ['auto', 'off', ...FESTIVE_DATES] as const
 export type FestiveLook = (typeof FESTIVE_LOOKS)[number]
@@ -66,6 +81,42 @@ export function festiveDateOn(now: Date): FestiveDate | null {
   if (toEaster >= 0 && toEaster <= 2) return 'easter'
   if (toEaster >= CARNIVAL_BEFORE_EASTER && toEaster <= CARNIVAL_BEFORE_EASTER + 3) return 'carnival'
   return FIXED.find(([, at, from, to]) => at === month && day >= from && day <= to)?.[0] ?? null
+}
+
+/** The day itself, inside the season around it: the one worth staying up for. */
+const EVES: readonly (readonly [FestiveDate, number, number])[] = [
+  ['new-year', 1, 1],
+  ['geek-pride', 5, 25],
+  ['valentines', 6, 12],
+  // São João, the heart of the festa junina.
+  ['festa-junina', 6, 24],
+  ['halloween', 10, 31],
+  ['christmas', 12, 25],
+]
+
+function celebrationOn(day: Date): FestiveDate | null {
+  const [year, month, date] = [day.getFullYear(), day.getMonth() + 1, day.getDate()]
+  const toEaster = easterDay(year) - dayNumber(year, month, date)
+  if (toEaster === 0) return 'easter'
+  if (toEaster === CARNIVAL_BEFORE_EASTER + 3) return 'carnival'
+  return EVES.find(([, at, on]) => at === month && on === date)?.[0] ?? null
+}
+
+export interface Celebration {
+  date: FestiveDate
+  /** The midnight it starts at (epoch ms). */
+  zero: number
+}
+
+/** The celebration whose midnight is at most `before` seconds ahead or less than `after` seconds behind. */
+export function celebrationAround(now: Date, before: number, after: number): Celebration | null {
+  for (const ahead of [0, 1]) {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead)
+    const since = (now.getTime() - midnight.getTime()) / 1000
+    const date = since >= -before && since < after ? celebrationOn(midnight) : null
+    if (date) return { date, zero: midnight.getTime() }
+  }
+  return null
 }
 
 export const isFestiveLook = (value: unknown): value is FestiveLook =>

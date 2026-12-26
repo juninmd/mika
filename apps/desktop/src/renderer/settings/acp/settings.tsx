@@ -10,6 +10,7 @@ import { AcpChangesPanel } from './acp-changes-panel'
 import { AcpComposer } from './acp-composer'
 import { AcpNewSession } from './acp-new-session'
 import { AcpSessionList } from './acp-session-list'
+import { COLUMN } from './acp-styles'
 import { AcpTimeline } from './acp-timeline'
 import { AcpTopbar } from './acp-topbar'
 import { type AcpScreen, useAcpScreen } from './use-acp-screen'
@@ -42,8 +43,11 @@ function NoAgentsState() {
   )
 }
 
+/** Room for the conversation and the changes side by side. */
+const hasRoomForChanges = () => window.matchMedia?.('(min-width: 1600px)').matches === true
+
 function Conversation({ screen }: { screen: AcpScreen }) {
-  const [changesOpen, setChangesOpen] = useState(false)
+  const [changesOpen, setChangesOpen] = useState(hasRoomForChanges)
   const changes = useMemo(() => fileChanges(screen.timeline), [screen.timeline])
   const active = screen.activeSession
   const showChanges = changesOpen && changes.length > 0
@@ -62,7 +66,7 @@ function Conversation({ screen }: { screen: AcpScreen }) {
           cwd={active?.cwd}
           onOpenChanges={() => setChangesOpen(true)}
         />
-        <div className="mx-auto w-full max-w-3xl shrink-0 space-y-3 px-6 pb-3 pt-1">
+        <div className={`${COLUMN} shrink-0 space-y-3 pb-3 pt-1`}>
           <AcpPermissionGate sessionId={active?.id} variant="embedded" />
           <AcpComposer screen={screen} />
         </div>

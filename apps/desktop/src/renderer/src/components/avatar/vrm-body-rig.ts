@@ -186,9 +186,15 @@ for (const action of VRM_BODY_ACTIONS) {
   }))
 }
 
+/** The longest gesture that still comes in and out as a share of itself; past it, she takes as long as this one. */
+const LONGEST_EASE_SEC = 7
+/** How many of those fit in the action: 1 for every gesture but the minute-long ones. */
+export const actionPace = (action: VrmBodyAction): number => Math.max(1, BODY_ACTION_SECONDS[action] / LONGEST_EASE_SEC)
+
 /** Envelope com tempo para ler a pose; `delay` é o atraso da junta (`jointLag`). */
-function envelope(progress: number, delay = 0): number {
-  return easePose((progress - 0.09 - delay) / 0.22) * (1 - easePose((progress - 0.7 - delay) / (0.3 - delay)))
+function envelope(progress: number, delay = 0, pace = 1): number {
+  const leaving = 1 - (1 - progress) * pace
+  return easePose((progress * pace - 0.09 - delay) / 0.22) * (1 - easePose((leaving - 0.7 - delay) / (0.3 - delay)))
 }
 
 // Startle tremor: two close, non-multiple frequencies beat against each other instead of a clean
@@ -248,7 +254,7 @@ const PERFORMANCES: Partial<Record<VrmBodyAction, Performance>> = {
 }
 
 function addPerformance(pose: ArmPose, action: VrmBodyAction, progress: number): void {
-  const amount = envelope(progress)
+  const amount = envelope(progress, 0, actionPace(action))
   const phase = Math.max(0, progress - 0.3) * Math.PI * 8
   // O balanço rítmico entra devagar: o seno nasce com a velocidade máxima, e o punho arrancava.
   const sway = amount * swell(progress)
@@ -293,11 +299,12 @@ function addPointAim(pose: ArmPose, action: VrmBodyAction, progress: number, cur
 export function armPoseInto(out: ArmPose, action: VrmBodyAction, progress: number, cursorX = 0, cursorY = 0): ArmPose {
   Object.assign(out, ARM_REST)
   if (!Number.isFinite(progress) || progress <= 0 || progress >= 1) return out
+  const pace = actionPace(action)
   for (const { key, offset, delay, swings } of POSE_CHANNELS[action]) {
-    out[key] += offset * envelope(progress, delay) * (swings ? 1 + overshoot(action, progress, delay) : 1)
+    out[key] += offset * envelope(progress, delay, pace) * (swings ? 1 + overshoot(action, progress, delay) : 1)
   }
   // Pequena inspiração antes do gesto, sem deslocar os pés ou usar escala no esqueleto.
-  out.chestX -= Math.sin(Math.min(1, progress / 0.24) * Math.PI) ** 2 * 0.018
+  out.chestX -= Math.sin(Math.min(1, (progress * pace) / 0.24) * Math.PI) ** 2 * 0.018
   addPerformance(out, action, progress)
   addPointAim(out, action, progress, cursorX, cursorY)
   return out
@@ -311,17 +318,20 @@ export function armPoseFor(action: VrmBodyAction, progress: number, cursorX = 0,
 export class VrmArmDriver {
   private action: VrmBodyAction | null = null
   private elapsed = 0
+  /** Second the action was joined at: one caught halfway still takes its time to reach the pose. */
+  private from = 0
   /** Sorteia o miudinho de cada execução: dois acenos seguidos não são o mesmo filme. */
   private take = 0
   private readonly current: ArmPose = { ...ARM_REST }
   private readonly target: ArmPose = { ...ARM_REST }
   private readonly transitionFrom: ArmPose = { ...ARM_REST }
 
-  play(name: string): boolean {
+  /** `from`: seconds into the action to join it at. */
+  play(name: string, from = 0): boolean {
     if (!isVrmBodyAction(name)) return false
     Object.assign(this.transitionFrom, this.current)
     this.action = name
-    this.elapsed = 0
+    this.elapsed = this.from = from
     this.take += 1
     return true
   }
@@ -345,9 +355,14 @@ export class VrmArmDriver {
       return Object.assign(this.current, ARM_REST)
     }
     armPoseInto(this.target, action, progress, cursorX, cursorY)
-    addHoldSway(this.target, action, this.elapsed + this.take * 23.7, envelope(progress))
+    addHoldSway(this.target, action, this.elapsed + this.take * 23.7, envelope(progress, 0, actionPace(action)))
     coupleBody(this.target)
-    blendInto(this.current, this.transitionFrom, this.target, easePose(this.elapsed / 0.4))
+    blendInto(
+      this.current,
+      this.transitionFrom,
+      this.target,
+      easePose((this.elapsed - this.from) / (this.from > 0 ? 1.2 : 0.4)),
+    )
     return this.current
   }
 }

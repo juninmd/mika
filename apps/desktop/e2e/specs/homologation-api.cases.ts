@@ -61,6 +61,7 @@ export const API_UNSAFE: string[] = [
   'runtime.pullLlmModel',
   'runtime.testCredential',
   'runtime.wizardReact',
+  'runtime.festiveSpeak',
   // Native file picker: blocks until a person picks a file, so the call never settles headless.
   'shell.system.importAvatarModel',
   'shell.system.importCharacterCard',
