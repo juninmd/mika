@@ -1076,6 +1076,7 @@ export const koKR: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': '창',
   'settings.gamerCompanion.panel.openHud': '게임 HUD 열기',
   'settings.gamerCompanion.panel.openSteamLibrary': 'Steam 라이브러리 열기',
+  'settings.gamerCompanion.panel.openMiniGames': '미니게임 열기',
   'settings.gamerCompanion.panel.openViewError': '창을 열지 못했어요. 다시 시도해 주세요.',
   'settings.gamerCompanion.panel.riskBannerTitle': '로컬 모니터링',
   'settings.gamerCompanion.panel.riskBannerDetail':
