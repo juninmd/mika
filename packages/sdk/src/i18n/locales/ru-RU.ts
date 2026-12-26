@@ -1108,6 +1108,7 @@ export const ruRU: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': 'Окна',
   'settings.gamerCompanion.panel.openHud': 'Открыть игровой HUD',
   'settings.gamerCompanion.panel.openSteamLibrary': 'Открыть библиотеку Steam',
+  'settings.gamerCompanion.panel.openMiniGames': 'Открыть мини-игры',
   'settings.gamerCompanion.panel.openViewError': 'Не удалось открыть окно. Попробуй ещё раз.',
   'settings.gamerCompanion.panel.riskBannerTitle': 'Локальный мониторинг',
   'settings.gamerCompanion.panel.riskBannerDetail':
