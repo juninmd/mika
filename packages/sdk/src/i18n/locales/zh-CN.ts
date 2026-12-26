@@ -1041,6 +1041,7 @@ export const zhCN: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': '窗口',
   'settings.gamerCompanion.panel.openHud': '打开游戏 HUD',
   'settings.gamerCompanion.panel.openSteamLibrary': '打开 Steam 库',
+  'settings.gamerCompanion.panel.openMiniGames': '打开小游戏',
   'settings.gamerCompanion.panel.openViewError': '无法打开窗口，请重试。',
   'settings.gamerCompanion.panel.riskBannerTitle': '本地监控',
   'settings.gamerCompanion.panel.riskBannerDetail': '游戏检测使用本地信号,应保持保守的间隔以免与游戏本身竞争资源。',
