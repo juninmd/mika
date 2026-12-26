@@ -891,7 +891,7 @@ export const zhCN: TranslationDict = {
     '默认关闭。开启后,Mika 可以移动鼠标、点击、输入、调节音量和切换窗口。点击和输入需要你的批准。',
   'settings.computerUse.field.screenGuard.label': '读取屏幕后需要批准',
   'settings.computerUse.field.screenGuard.description':
-    'Mika 读取屏幕、网页或 MCP 结果后的 10 分钟内，即使开启“始终允许”或 yolo 模式，有后果的操作也需要你的批准：发送、购买、删除、输入你没说过的内容、粘贴、打开链接以及运行代码。滚动、阅读和点击你要求的内容会直接进行。',
+    'Mika 读取屏幕、网页或 MCP 结果后的 10 分钟内，即使开启“始终允许”或 yolo 模式，有后果的操作也需要你的批准：发送、购买、删除、输入你没说过的内容、粘贴、打开应用或链接以及运行代码。滚动、阅读和点击你要求的内容会直接进行。',
   'settings.computerUse.panel.description': 'Mika 在已打开的程序中操作鼠标和键盘——始终在你批准之后。',
   'settings.computerUse.panel.statusOn': '已启用',
   'settings.computerUse.panel.statusOff': '已关闭',

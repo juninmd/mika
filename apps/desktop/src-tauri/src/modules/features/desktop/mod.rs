@@ -52,15 +52,16 @@
 //! de programas e jogos) — ver o cabeçalho de `habits.rs` para as regras de privacidade.
 //!
 //! ## Política de segurança de `launch`, em uma linha
-//! Allowlist de formato (URL http(s) ou nome de comando seguro) **e** denylist de interpretador
+//! URL http(s) ou app instalado ([`apps`]) **e** denylist de interpretador
 //! (`cmd`/`powershell`/`wsl`/`mshta`/...) **e** chokepoint de modo offline — as três, sempre, antes
 //! de `std::process::Command`/abrir navegador; nenhum comando passa por shell, nenhuma string é
 //! concatenada. Ver o cabeçalho de [`launch`] para o detalhe barreira a barreira.
 
+mod apps;
 pub(crate) mod habits;
 mod launch;
 mod launch_target;
-pub(crate) use launch_target::{launch_grant_target, opens_only_an_app};
+pub(crate) use launch_target::{launch_grant_target, launch_was_asked_for};
 mod process;
 mod tool;
 pub(crate) mod usage;

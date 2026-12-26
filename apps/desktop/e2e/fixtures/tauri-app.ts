@@ -69,6 +69,9 @@ type MikaFixtures = {
   cdpPort: number
 }
 
+const CALCULATOR_ENTRY =
+  '[Desktop Entry]\nType=Application\nName=Calculadora\nGenericName=Calculator\nExec=true\n'
+
 // Skin pinned via `test.use({ skin: 'vrm-mel' })`, not process.env — workers:1 shares a process, so an env var would leak across specs.
 type MikaOptions = {
   skin: string | undefined
@@ -359,6 +362,12 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
       }
       mkdirSync(profile.userDataDir, { recursive: true })
       writeFileSync(join(profile.userDataDir, 'config.json'), JSON.stringify(config, null, 2))
+      // The CI host has no calculator in its menu; Windows and macOS always have one.
+      const dataHome = join(profile.userDataDir, 'xdg-data')
+      if (process.platform === 'linux') {
+        mkdirSync(join(dataHome, 'applications'), { recursive: true })
+        writeFileSync(join(dataHome, 'applications', 'e2e-calculator.desktop'), CALCULATOR_ENTRY)
+      }
 
       const hostToken = randomUUID()
       const child: ChildProcess = spawn(appBinaryPath, [`--user-data-dir=${profile.userDataDir}`], {
@@ -368,6 +377,7 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
           ...process.env,
           MIKA_E2E: '1',
           MIKA_PROFILE_DIR: profile.userDataDir,
+          ...(process.platform === 'linux' ? { XDG_DATA_HOME: dataHome } : {}),
           // Redireciona `en.wikipedia.org`/`upload.wikimedia.org` pro stub local (`wiki` fixture) —
           // ver `guarded_fetch::e2e_wiki_override` (dupla trava com `MIKA_E2E=1`, nunca uma chave
           // de config; sem esta env var o backend bate na Wikipedia real como sempre).
