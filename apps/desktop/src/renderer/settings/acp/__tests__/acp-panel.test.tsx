@@ -307,9 +307,9 @@ describe('Coding Agents (ACP) screen', () => {
     // The agent moved on to its answer, so its steps folded to one line.
     expect((await screen.findByTestId('acp-message-entry')).textContent).toContain('Hello world')
     expect(screen.queryByTestId('acp-tool-entry')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /2 steps/ }))
-    expect(screen.getByTestId('acp-thought-entry').textContent).toContain('checking files')
-    expect(screen.getByTestId('acp-tool-entry').textContent).toContain('Read file')
+    fireEvent.click(screen.getByRole('button', { name: /1 step/ }))
+    expect(screen.getByTestId('acp-stage').textContent).toContain('checking files')
+    expect(screen.getByTestId('acp-tool-entry').textContent).toContain('Reada.ts')
     expect(screen.getByTestId('acp-tool-entry').textContent).toContain('file content')
     expect(screen.getByTestId('acp-plan-entry').textContent).toContain('Step one')
 
@@ -575,7 +575,7 @@ describe('Coding Agents (ACP) screen', () => {
     await waitFor(() => expect(useAcpStore.getState().historyBuffers).toEqual({}))
     fireEvent.click(await screen.findByTestId('acp-changed-files'))
     const panel = await screen.findByTestId('acp-changes-panel')
-    expect(within(panel).getByText('src/a.ts')).toBeTruthy()
+    expect(within(panel).getByTitle('src/a.ts')).toBeTruthy()
     expect(within(panel).getByText('- old')).toBeTruthy()
     expect(within(panel).getByText('+ new')).toBeTruthy()
   })

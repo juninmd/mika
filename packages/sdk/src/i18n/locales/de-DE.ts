@@ -951,7 +951,7 @@ export const deDE: TranslationDict = {
     'Standardmäßig aus. Eingeschaltet kann Mika die Maus bewegen, klicken, tippen, die Lautstärke ändern und Fenster wechseln. Klicks und Tippen fragen nach deiner Freigabe.',
   'settings.computerUse.field.screenGuard.label': 'Nach dem Lesen des Bildschirms um Freigabe bitten',
   'settings.computerUse.field.screenGuard.description':
-    'Nachdem Mika den Bildschirm, eine Seite oder ein MCP-Ergebnis gelesen hat, fragen Aktionen mit Folgen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder dem Yolo-Modus: Senden, Kaufen, Löschen, Tippen von etwas, das du nicht gesagt hast, Einfügen, Öffnen einer App oder eines Links und Ausführen von Code. Scrollen, Lesen und Klicken auf das, worum du gebeten hast, laufen direkt.',
+    'Nachdem Mika den Bildschirm, eine Seite oder ein MCP-Ergebnis gelesen hat, fragen Aktionen mit Folgen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder dem Yolo-Modus: Senden, Kaufen, Löschen, Tippen von etwas, das du nicht gesagt hast, Einfügen, Öffnen eines Links und Ausführen von Code. Scrollen, Lesen und Klicken auf das, worum du gebeten hast, laufen direkt.',
   'settings.computerUse.panel.description':
     'Mika steuert Maus und Tastatur innerhalb dessen, was bereits geöffnet ist — immer erst nach deiner Freigabe.',
   'settings.computerUse.panel.statusOn': 'An',
@@ -4610,6 +4610,12 @@ export const deDE: TranslationDict = {
   'settings.acp.family.search': 'Suchen',
   'settings.acp.sessions.delegated': 'Von Mika delegiert',
   'settings.acp.timeline.jumpToEnd': 'Zum Ende springen',
+  'settings.acp.step.read': 'Lesen',
+  'settings.acp.step.edit': 'Bearbeiten',
+  'settings.acp.step.execute': 'Ausführen',
+  'settings.acp.step.search': 'Suchen',
+  'settings.acp.timeline.earlier': '{{count}} frühere Schritte anzeigen',
+  'settings.acp.timeline.earlier.one': '{{count}} früheren Schritt anzeigen',
   'settings.acp.timeline.steps': '{{count}} Schritte',
   'settings.acp.timeline.steps.one': '{{count}} Schritt',
   'settings.acp.timeline.working': 'Arbeitet seit {{time}}',

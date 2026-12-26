@@ -943,7 +943,7 @@ export const itIT: TranslationDict = {
     'Spento per impostazione predefinita. Acceso, Mika può muovere il mouse, cliccare, digitare, cambiare il volume e la finestra. Clic e digitazione chiedono la tua approvazione.',
   'settings.computerUse.field.screenGuard.label': 'Chiedere l’approvazione dopo aver letto lo schermo',
   'settings.computerUse.field.screenGuard.description':
-    'Dopo che Mika legge lo schermo, una pagina o un risultato MCP, le azioni con conseguenze chiedono la tua approvazione per 10 minuti, anche con "Consenti sempre" o la modalità yolo: inviare, comprare, eliminare, digitare ciò che non hai detto, incollare, aprire un’app o un link ed eseguire codice. Scorrere, leggere e cliccare su ciò che hai chiesto passano direttamente.',
+    'Dopo che Mika legge lo schermo, una pagina o un risultato MCP, le azioni con conseguenze chiedono la tua approvazione per 10 minuti, anche con "Consenti sempre" o la modalità yolo: inviare, comprare, eliminare, digitare ciò che non hai detto, incollare, aprire un link ed eseguire codice. Scorrere, leggere e cliccare su ciò che hai chiesto passano direttamente.',
   'settings.computerUse.panel.description':
     'Mika usa mouse e tastiera dentro ciò che è già aperto, sempre dopo la tua approvazione.',
   'settings.computerUse.panel.statusOn': 'Attivo',
@@ -4566,6 +4566,12 @@ export const itIT: TranslationDict = {
   'settings.acp.family.search': 'Ricerche',
   'settings.acp.sessions.delegated': 'Delegate da Mika',
   'settings.acp.timeline.jumpToEnd': 'Vai alla fine',
+  'settings.acp.step.read': 'Leggere',
+  'settings.acp.step.edit': 'Modificare',
+  'settings.acp.step.execute': 'Eseguire',
+  'settings.acp.step.search': 'Cercare',
+  'settings.acp.timeline.earlier': 'Mostra {{count}} fasi precedenti',
+  'settings.acp.timeline.earlier.one': 'Mostra {{count}} fase precedente',
   'settings.acp.timeline.steps': '{{count}} passaggi',
   'settings.acp.timeline.steps.one': '{{count}} passaggio',
   'settings.acp.timeline.working': 'Al lavoro da {{time}}',

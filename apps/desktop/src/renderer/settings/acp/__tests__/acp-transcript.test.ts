@@ -2,8 +2,9 @@ import type { AcpSessionUpdatePayload } from '@mika/sdk/contracts'
 import { describe, expect, it } from 'vitest'
 import { changeTotals, collapseUnchanged, fileChanges, lineDiff } from '../../../src/lib/acp-diff'
 import { type AcpTimelineEntry, applyAcpTimelineUpdate } from '../../../src/lib/acp-session-helpers'
+import { describeStep, relativePath, type ToolTimelineEntry } from '../../../src/lib/acp-step'
 import { useAcpStore } from '../../../src/store/useAcpStore'
-import { relativePath, toTurns } from '../acp-transcript'
+import { headline, toStages, toTurns, type WorkEntry } from '../acp-transcript'
 import { toolContentText } from '../acp-view'
 
 const EDIT = { type: 'diff', path: '/repo/a.ts', oldText: 'one\ntwo\nthree\n', newText: 'one\n2\nthree\nfour\n' }
@@ -94,6 +95,53 @@ describe('ACP transcript', () => {
   it('shortens a path only when it is inside the project folder', () => {
     expect(relativePath('/repo/src/a.ts', '/repo/')).toBe('src/a.ts')
     expect(relativePath('/repo-other/a.ts', '/repo')).toBe('/repo-other/a.ts')
+    expect(relativePath('c:\\Repo\\src\\a.ts', 'C:\\repo')).toBe('src\\a.ts')
+  })
+
+  // What OpenCode 1.19.6 really sends: a title that is just the tool's name, the data on the side.
+  it.each([
+    ['read', { title: 'read', locations: [{ path: '/repo/src/a.ts' }] }, ['a.ts', 'src']],
+    ['edit', { title: 'edit', rawInput: { filePath: '/repo/a.ts', oldString: 'x' } }, ['a.ts', '']],
+    ['search', { title: 'grep', rawInput: { pattern: 'rate', path: '/repo/src' } }, ['rate', 'src']],
+    ['search', { title: 'glob', locations: [{ path: '/repo' }], rawInput: { pattern: '*.ts' } }, ['*.ts', '']],
+    ['execute', { title: 'bash', rawInput: { command: ['pnpm', 'test'] } }, ['pnpm test', '']],
+    ['read', { title: 'Read `notes`' }, ['Read notes', '']],
+    ['other', { title: 'todowrite', rawInput: {} }, ['todowrite', '']],
+  ])('says what a %s call acts on', (kind, call, [subject, where]) => {
+    const tool: ToolTimelineEntry = {
+      id: 't',
+      type: 'tool',
+      toolCallId: 't',
+      status: 'pending',
+      kind,
+      timestamp: 1,
+      ...call,
+    }
+    expect(describeStep(tool, '/repo')).toEqual({ family: kind, subject, where })
+  })
+
+  it('puts each tool under the thought that led to it, titled by its first sentence', () => {
+    const tool = (id: string): WorkEntry => ({
+      id,
+      type: 'tool',
+      toolCallId: id,
+      title: id,
+      status: 'completed',
+      timestamp: 1,
+    })
+    const thought = (id: string, text: string): WorkEntry => ({ id, type: 'thought', text, timestamp: 1 })
+    const stages = toStages([
+      tool('t0'),
+      thought('a', '**Check vrm.ts.** Then run it.'),
+      tool('t1'),
+      tool('t2'),
+      thought('b', 'Done'),
+    ])
+    expect(stages.map((stage) => [headline(stage.thought), stage.tools.map((item) => item.id)])).toEqual([
+      ['', ['t0']],
+      ['Check vrm.ts.', ['t1', 't2']],
+      ['Done', []],
+    ])
   })
 
   // Opening the tab refreshed the list and dropped the delegate_code task the user came to watch.
