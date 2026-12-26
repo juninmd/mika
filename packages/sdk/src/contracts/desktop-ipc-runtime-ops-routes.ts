@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { DESKTOP_INVOKE_CHANNELS } from './desktop-ipc-channels'
 import { emptyPayloadSchema } from './desktop-ipc-core-schemas'
 import {
+  desktopFestiveSpeakRequestSchema,
+  desktopFestiveSpeakResponseSchema,
   desktopPluginUiCatalogResponseSchema,
   desktopRendererLogRequestSchema,
   desktopWizardPrepareAssetRequestSchema,
@@ -137,5 +139,11 @@ export const DESKTOP_RUNTIME_OPS_ROUTES = {
     namespace: 'runtime',
     requestSchema: desktopWizardReactRequestSchema,
     responseSchema: desktopWizardReactResponseSchema,
+  },
+  festiveSpeak: {
+    channel: DESKTOP_INVOKE_CHANNELS.FestiveSpeak,
+    namespace: 'runtime',
+    requestSchema: desktopFestiveSpeakRequestSchema,
+    responseSchema: desktopFestiveSpeakResponseSchema,
   },
 } as const

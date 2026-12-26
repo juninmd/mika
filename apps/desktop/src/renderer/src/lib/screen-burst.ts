@@ -31,6 +31,10 @@ export const SCREEN_BURSTS = [
   'bats',
   'boo',
   'die-roll',
+  'count',
+  'year',
+  'headline',
+  'finale',
 ] as const
 
 /** Scene objects for avatars that are a flat picture: on the 3D ones the prop itself is on stage. */
@@ -105,6 +109,10 @@ export interface ScreenBurst {
   y: number
   /** Decoration nobody asked for just now: it makes no sound. */
   silent?: boolean
+  /** Painted behind her, on the backdrop, instead of on the glass. */
+  behind?: boolean
+  /** What the numerals and the greeting say. */
+  text?: string
 }
 
 type Listener = (burst: ScreenBurst) => void

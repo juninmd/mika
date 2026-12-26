@@ -120,6 +120,25 @@ export const desktopWizardReactRequestSchema = z.object({ step: wizardReactStepS
 
 export const desktopWizardReactResponseSchema = z.object({ text: z.string() })
 
+// Same rule: a date and a moment from closed lists, never words for the prompt.
+export const desktopFestiveSpeakRequestSchema = z.object({
+  date: z.enum([
+    'christmas',
+    'new-year',
+    'carnival',
+    'easter',
+    'geek-pride',
+    'valentines',
+    'festa-junina',
+    'halloween',
+  ]),
+  moment: z.enum(['minute', 'midnight']),
+})
+
+export type FestiveSpeakRequest = z.infer<typeof desktopFestiveSpeakRequestSchema>
+
+export const desktopFestiveSpeakResponseSchema = z.object({ text: z.string() })
+
 export const desktopWizardPrepareAssetResponseSchema = z.object({
   success: z.boolean(),
   message: z.string().optional(),

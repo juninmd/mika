@@ -255,6 +255,7 @@
    * que já existia de fato.
    */
   --layer-ambient: -1;
+  --layer-backstage: 0;
   --layer-avatar: 1;
   --layer-hud: 10;
   --layer-dock: 20;

@@ -744,7 +744,7 @@ export const frFR: TranslationDict = {
   'settings.character.field.festiveLook.option.halloween': 'Halloween',
   'settings.character.field.festiveEffects.label': 'Ambiance de la fête à l’écran',
   'settings.character.field.festiveEffects.description':
-    'De temps en temps, elle joue avec un objet de la fête et il tombe de la neige, des confettis ou ce qui va avec. Sans son et quelques secondes seulement.',
+    'De temps en temps, elle joue avec un objet de la fête et il tombe de la neige, des confettis ou ce qui va avec. Sans son et quelques secondes seulement. Quand le grand jour va commencer, elle décompte la dernière minute et fait la fête avec du son et sa voix ; pour voir avant, choisissez Compte à rebours dans la roue (B).',
   'settings.character.field.windStrength.label': 'Force du vent',
   'settings.character.field.windStrength.description': "D'une légère brise à un jour de tempête.",
   'settings.character.field.formalityLevel.description':
@@ -3131,6 +3131,14 @@ export const frFR: TranslationDict = {
   'shell.emotes.ghost': 'Fantôme',
   'shell.emotes.d20': 'Lancer le d20',
   'shell.emotes.potion': 'Potion magique',
+  'shell.festive.greeting.christmas': 'Joyeux Noël !',
+  'shell.festive.greeting.newYear': 'Bonne année !',
+  'shell.festive.greeting.carnival': 'C’est le carnaval !',
+  'shell.festive.greeting.easter': 'Joyeuses Pâques !',
+  'shell.festive.greeting.geekPride': 'Bonne fête des geeks !',
+  'shell.festive.greeting.valentines': 'Joyeuse Saint-Valentin !',
+  'shell.festive.greeting.festaJunina': 'Vive la Saint-Jean !',
+  'shell.festive.greeting.halloween': 'Joyeux Halloween !',
   'shell.plugin.unknownError': 'Erreur inconnue',
   'shell.plugin.crashed': '{{name}} a planté.',
   'shell.plugin.showDetails': "Afficher les détails de l'erreur",

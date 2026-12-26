@@ -1,5 +1,6 @@
 import { HOLIDAY_EMOTES } from './emote-holidays'
 import { MAGIC_EMOTES } from './emote-magic'
+import { MIDNIGHT_EMOTE } from './emote-midnight'
 import { PARTY_EMOTES } from './emote-party'
 import { PLAY_EMOTES } from './emote-play'
 import { REVELRY_EMOTES } from './emote-revelry'
@@ -19,4 +20,5 @@ export const EMOTES = {
   ...HOLIDAY_EMOTES,
   ...REVELRY_EMOTES,
   ...SPOOKY_EMOTES,
+  ...MIDNIGHT_EMOTE,
 }

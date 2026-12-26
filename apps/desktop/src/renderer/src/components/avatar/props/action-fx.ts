@@ -3,6 +3,7 @@ import type { VrmBodyAction } from '@mika/sdk/contracts'
 import { CLASSIC_FX } from './action-fx-classics'
 import { HOLIDAY_FX } from './action-fx-holidays'
 import { MAGIC_FX } from './action-fx-magic'
+import { MIDNIGHT_FX } from './action-fx-midnight'
 import { PARTY_FX } from './action-fx-party'
 import { PLAY_FX } from './action-fx-play'
 import { REVELRY_FX } from './action-fx-revelry'
@@ -21,4 +22,5 @@ export const ACTION_FX: Partial<Record<VrmBodyAction, ActionFx>> = {
   ...STAGE_FX,
   ...HOLIDAY_FX,
   ...REVELRY_FX,
+  ...MIDNIGHT_FX,
 }

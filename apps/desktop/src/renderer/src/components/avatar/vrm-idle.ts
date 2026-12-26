@@ -58,9 +58,9 @@ export interface IdleGate {
   enabled: boolean
 }
 
-/** Quiet minutes between two festive emotes; the first of the day does not wait as long. */
-const FESTIVE_EVERY_SEC = 8 * 60
-const FESTIVE_FIRST_SEC = 45
+/** Between two festive emotes: a few minutes, never the same few. The first of the day does not wait as long. */
+const FESTIVE_WAITS_SEC = [150, 240, 180, 300, 210] as const
+const FESTIVE_FIRST_SEC = 20
 
 export class VrmIdleScheduler {
   private festive: readonly VrmBodyAction[] = []
@@ -86,7 +86,7 @@ export class VrmIdleScheduler {
 
   private festiveAction(): VrmBodyAction | null {
     if (this.festive.length === 0 || this.festiveWait > 0) return null
-    this.festiveWait = FESTIVE_EVERY_SEC
+    this.festiveWait = FESTIVE_WAITS_SEC[this.festiveTurn % FESTIVE_WAITS_SEC.length]
     return this.festive[this.festiveTurn++ % this.festive.length]
   }
 

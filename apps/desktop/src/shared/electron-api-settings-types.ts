@@ -5,6 +5,7 @@ import type {
   ExtensionsListResponse,
   ExtensionsRemoveResponse,
   FeatureSettingsDeclaration,
+  FestiveSpeakRequest,
   LLMModelCatalogItem,
   McpOAuthRequest,
   McpOpenConfigDirResponse,
@@ -68,6 +69,8 @@ export type SettingsRuntimeApi = {
     message?: string
     audio?: string
   }>
+  /** Asks her for a line of her own on a festive midnight; empty when she has no LLM or should stay quiet. */
+  festiveSpeak: (payload: FestiveSpeakRequest) => Promise<{ text: string }>
   wizardReact: (payload: { step: WizardReactStep }) => Promise<{ text: string }>
   prepareWizardAsset: (payload: {
     assetId: 'vad' | 'whisper' | 'nemotron' | 'parakeet' | 'local-embedding' | 'tts' | 'ollama-llm' | 'ollama-embedding'

@@ -4,6 +4,8 @@ import type { VowelWeights } from '../../lib/lip-sync-vowels'
 /** Pedido de ação do usuário (roda de animações). Cada pedido é um objeto novo: repetir o mesmo nome toca de novo. */
 export interface AvatarActionRequest {
   name: string
+  /** Seconds into the action to join it at (a countdown already running). */
+  from?: number
 }
 
 /** Props do canvas de avatar, em UM lugar — `Live2DCanvas` e `VrmCanvas` são intercambiáveis por `App.tsx`. */
