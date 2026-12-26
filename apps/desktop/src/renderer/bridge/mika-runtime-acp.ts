@@ -44,6 +44,8 @@ export function createAcpRuntimeApi(): AcpRuntimeApi {
       invokeTauriCommand<AcpSessionMetadata>(DESKTOP_ACP_COMMANDS.SessionRename, { request: { sessionId, title } }),
     deleteAcpSession: (sessionId: string) =>
       invokeTauriCommand<{ ok: true }>(DESKTOP_ACP_COMMANDS.SessionDelete, { request: { sessionId } }),
+    continueAcpTask: (sessionId: string, text: string) =>
+      invokeTauriCommand<{ ok: true }>(DESKTOP_ACP_COMMANDS.TaskContinue, { request: { sessionId, text } }),
     resolveAcpPermission: (request: AcpPermissionResponseRequest) =>
       invokeTauriCommand<{ resolved: boolean }>(DESKTOP_ACP_COMMANDS.PermissionResponse, { request }),
     onAcpFilesDragged: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpFilesDragged, callback),

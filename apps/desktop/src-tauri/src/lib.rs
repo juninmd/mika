@@ -146,7 +146,8 @@ pub fn run() {
             modules::integrations::acp::commands::acp_session_cancel,
             modules::integrations::acp::commands::acp_session_close,
             modules::integrations::acp::commands::acp_session_rename,
-            modules::integrations::acp::commands::acp_session_delete
+            modules::integrations::acp::commands::acp_session_delete,
+            modules::integrations::acp::commands::acp_task_continue
         ])
         .setup(|app| {
             let handle = app.handle().clone();

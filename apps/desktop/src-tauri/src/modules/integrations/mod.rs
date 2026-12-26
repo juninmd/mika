@@ -5,7 +5,7 @@
 pub mod acp;
 mod api_server;
 mod channels;
-mod delegate_tool;
+pub(crate) mod delegate_tool;
 mod discord;
 pub mod ongoing_code;
 pub mod plugin_test;

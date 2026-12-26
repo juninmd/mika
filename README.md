@@ -168,6 +168,7 @@ The Coding agents one comes from the pull request that redesigned that screen.
 | --- | --- |
 | **Emote wheel** — press <kbd>B</kbd> and pick a dance or a gesture for the avatar | <img src="docs/screenshots/readme/shell/roda-de-emotes.png" alt="Emote wheel open over the avatar" height="300" /> |
 | **Coding agents** — run Claude Code, Codex and other agents from Mika, with permission per action | <img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Tools › Coding agents: a finished session with its plan and changed files (Portuguese UI)" width="480" /> |
+| **Agent tasks next to her** — see which projects the agents are in, send another request or stop them; click her laptop to open | <img src="docs/evidence/acp-tarefas-perto/painel.png" alt="Main window: the panel with two projects, their current step, the stop buttons and the request field" height="300" /> |
 | **Routines** — tasks she runs on her own, on a schedule you set | <img src="docs/screenshots/readme/settings/04-ferramentas-rotinas.png" alt="Settings: Tools › Routines" width="480" /> |
 | **Map of your discoveries** — the places she saw you find in each game, without spoilers | <img src="docs/screenshots/readme/features/mapa-de-descobertas.png" alt="Map of places discovered in a game" width="480" /> |
 | **PC control by voice and mouse** — explicit permission, visible cursor, approval per action and an emergency stop | <img src="docs/screenshots/readme/features/controle-do-pc.png" alt="Computer control settings with the safeguards" width="480" /> |

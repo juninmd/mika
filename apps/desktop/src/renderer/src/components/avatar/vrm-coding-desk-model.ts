@@ -20,6 +20,8 @@ export interface CodingDeskModel {
   screen: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
   /** The light on the lid, the only part of the screen side the owner sees. */
   badge: THREE.MeshBasicMaterial
+  /** Never drawn: the space the open laptop takes up, easier to click than its thin parts. */
+  grab: THREE.Mesh
 }
 
 const middle = DEPTH / 2 - EDGE
@@ -60,5 +62,9 @@ export function buildCodingDesk(): CodingDeskModel {
   lid.position.set(0, 0.014, 0.03 + depth / 2)
   lid.rotation.x = LID_LEAN
   top.add(lid)
-  return { top, legs: buildLegs(), screen, badge }
+  const grab = new THREE.Mesh(new THREE.BoxGeometry(width + 0.05, LAPTOP.lid + 0.04, depth + 0.12))
+  grab.position.set(0, LAPTOP.lid / 2, 0.06)
+  grab.visible = false
+  top.add(grab)
+  return { top, legs: buildLegs(), screen, badge, grab }
 }
