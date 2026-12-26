@@ -24,6 +24,7 @@ pub(crate) mod protocol;
 mod selection;
 pub(crate) mod session;
 mod task;
+mod title;
 
 #[cfg(test)]
 mod tests;

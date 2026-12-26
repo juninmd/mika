@@ -7,6 +7,7 @@ vi.mock('../../../shared/tauri-renderer-runtime', () => ({
     invoke: (...args: unknown[]) => ipcRendererInvoke(...args),
     send: (...args: unknown[]) => ipcRendererSend(...args),
     on: (...args: unknown[]) => ipcRendererOn(...args),
+    onOwn: (...args: unknown[]) => ipcRendererOn(...args),
     off: (...args: unknown[]) => ipcRendererOff(...args),
     setMaxListeners: (...args: unknown[]) => setMaxListeners(...args),
   },

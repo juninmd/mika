@@ -14,3 +14,10 @@ export function onChannel<T>(channel: string, callback: (payload: T) => void): (
   ipcRenderer.on(channel, listener)
   return () => ipcRenderer.off(channel, listener)
 }
+
+/** Same as `onChannel`, for the channels `hud_bridge.rs` sends to every owner window (`OWNER_WIDE`). */
+export function onOwnChannel<T>(channel: string, callback: (payload: T) => void): () => void {
+  const listener = (_event: unknown, payload: T) => callback(payload)
+  ipcRenderer.onOwn(channel, listener)
+  return () => ipcRenderer.off(channel, listener)
+}

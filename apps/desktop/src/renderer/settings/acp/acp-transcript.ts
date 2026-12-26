@@ -1,28 +1,14 @@
 import type { AcpSessionMetadata } from '@mika/sdk/contracts'
 import type { AcpTimelineEntry } from '../../src/lib/acp-session-helpers'
+import { type ToolFamily, type ToolTimelineEntry, toolFamily } from '../../src/lib/acp-step'
 
-export type ToolTimelineEntry = Extract<AcpTimelineEntry, { type: 'tool' }>
 export type WorkEntry = Extract<AcpTimelineEntry, { type: 'tool' | 'thought' }>
 export type TranscriptBlock =
   | { type: 'work'; id: string; entries: WorkEntry[] }
   | { type: 'entry'; id: string; entry: Exclude<AcpTimelineEntry, WorkEntry> }
+/** What the agent thought and the tools it used right after: one step of its plan. */
+export type Stage = { id: string; thought: string; tools: ToolTimelineEntry[] }
 export type Turn = { id: string; entries: AcpTimelineEntry[]; blocks: TranscriptBlock[] }
-
-export type ToolFamily = 'read' | 'edit' | 'execute' | 'search' | 'other'
-
-const FAMILY_BY_KIND: Record<string, ToolFamily> = {
-  read: 'read',
-  edit: 'edit',
-  delete: 'edit',
-  move: 'edit',
-  execute: 'execute',
-  search: 'search',
-  fetch: 'search',
-}
-
-export function toolFamily(kind: string | null | undefined): ToolFamily {
-  return (kind && FAMILY_BY_KIND[kind]) || 'other'
-}
 
 function toBlocks(entries: AcpTimelineEntry[]): TranscriptBlock[] {
   const blocks: TranscriptBlock[] = []
@@ -49,11 +35,34 @@ export function toTurns(entries: AcpTimelineEntry[]): Turn[] {
   return groups.map((group) => ({ id: group[0]?.id ?? '', entries: group, blocks: toBlocks(group) }))
 }
 
-export function countFamilies(entries: WorkEntry[]): Array<{ family: ToolFamily; count: number }> {
-  const counts = new Map<ToolFamily, number>()
+export function toStages(entries: WorkEntry[]): Stage[] {
+  const stages: Stage[] = []
   for (const entry of entries) {
-    if (entry.type !== 'tool') continue
-    const family = toolFamily(entry.kind)
+    const last = stages[stages.length - 1]
+    if (entry.type === 'thought') stages.push({ id: entry.id, thought: entry.text, tools: [] })
+    else if (last) last.tools.push(entry)
+    else stages.push({ id: entry.id, thought: '', tools: [entry] })
+  }
+  return stages
+}
+
+/** First sentence of a thought, without the Markdown some models open it with. */
+export function headline(thought: string): string {
+  const line = thought.split('\n').find((item) => item.trim()) ?? ''
+  const plain = line.replace(/[*#`]+/g, '').trim()
+  return /^.+?[.!?](?=\s)/.exec(plain)?.[0] ?? plain
+}
+
+/** The call the agent is waiting on right now. */
+export function runningTool(entries: AcpTimelineEntry[]): ToolTimelineEntry | undefined {
+  const last = entries[entries.length - 1]
+  return last?.type === 'tool' && (last.status === 'pending' || last.status === 'in_progress') ? last : undefined
+}
+
+export function countFamilies(tools: ToolTimelineEntry[]): Array<{ family: ToolFamily; count: number }> {
+  const counts = new Map<ToolFamily, number>()
+  for (const tool of tools) {
+    const family = toolFamily(tool.kind)
     counts.set(family, (counts.get(family) ?? 0) + 1)
   }
   return [...counts].map(([family, count]) => ({ family, count }))
@@ -67,11 +76,4 @@ export function groupByProject(sessions: AcpSessionMetadata[]): Array<{ cwd: str
     groups.set(cwd, [...(groups.get(cwd) ?? []), session])
   }
   return [...groups].map(([cwd, items]) => ({ cwd, sessions: items }))
-}
-
-export function relativePath(path: string, cwd: string | undefined): string {
-  const root = cwd?.replace(/[\\/]+$/, '')
-  if (!root || !path.startsWith(root)) return path
-  const rest = path.slice(root.length)
-  return /^[\\/]/.test(rest) ? rest.slice(1) : path
 }
