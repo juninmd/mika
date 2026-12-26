@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { expect, test } from '../fixtures/tauri-app'
 
-// Yolo mode after Mika read the screen: opening the calculator is harmless and goes straight
-// through; erasing everything still stops at the dialog.
+// Yolo mode after Mika read the screen: erasing everything still stops at the dialog, and
+// opening the calculator is harmless and goes straight through.
 type Runtime = {
   executeTool(name: string, args: unknown): Promise<{ success?: boolean; error?: string }>
   onToolApprovalRequest(callback: () => void): () => void
@@ -43,22 +43,24 @@ test('yolo mode opens the calculator without asking after reading the screen, an
   })
   const approvals = () => page.evaluate(() => (window as unknown as { approvals: number }).approvals)
 
+  await api.evaluate((r) => void r.sendChatMessage('HOMOLOGA_APROVACAO: apaga tudo'))
+  await expect(dialog).toBeVisible({ timeout: 60_000 })
+  await page.screenshot({ path: artifactPath('yolo-destructive-still-asks.png') })
+  await dialog.getByRole('button', { name: 'Negar', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  const destructiveApprovals = await approvals()
+  expect(destructiveApprovals, 'erasing everything still asks').toBe(1)
+
   let answered = false
   const turn = api
     .evaluate((r) => r.sendChatMessage('HOMOLOGA_CALCULADORA_APELIDO: abre a calculadora'))
     .then(() => {
       answered = true
     })
-  await expect.poll(async () => answered || (await approvals()) > 0, { timeout: 60_000 }).toBe(true)
+  await expect.poll(async () => answered || (await approvals()) > destructiveApprovals, { timeout: 60_000 }).toBe(true)
   await page.screenshot({ path: artifactPath('yolo-calculator.png') })
-  expect(await approvals(), 'opening the calculator asks nothing').toBe(0)
+  expect(await approvals(), 'opening the calculator asks nothing').toBe(destructiveApprovals)
   await turn
 
-  await api.evaluate((r) => void r.sendChatMessage('HOMOLOGA_APROVACAO: apaga tudo'))
-  await expect(dialog).toBeVisible({ timeout: 60_000 })
-  await page.screenshot({ path: artifactPath('yolo-destructive-still-asks.png') })
-  await dialog.getByRole('button', { name: 'Negar', exact: true }).click()
-  await expect(dialog).toBeHidden()
-
-  writeArtifact('yolo-harmless', { calculatorApprovals: 0, destructiveApprovals: await approvals() })
+  writeArtifact('yolo-harmless', { calculatorApprovals: (await approvals()) - destructiveApprovals, destructiveApprovals })
 })
