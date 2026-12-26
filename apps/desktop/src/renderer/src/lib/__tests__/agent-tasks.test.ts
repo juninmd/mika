@@ -1,7 +1,7 @@
 import type { AcpSessionMetadata } from '@mika/sdk/contracts'
 import { describe, expect, it } from 'vitest'
 import type { AcpTimelineEntry } from '../acp-session-helpers'
-import { agentTasks, dropExpiredRuns, KEEP_FINISHED_MS, requestRoute, stepSubject, trackRuns } from '../agent-tasks'
+import { agentTasks, dropExpiredRuns, KEEP_FINISHED_MS, requestRoute, trackRuns } from '../agent-tasks'
 
 const session = (patch: Partial<AcpSessionMetadata>): AcpSessionMetadata => ({
   id: 'acp-1',
@@ -92,12 +92,13 @@ describe('agentTasks', () => {
 })
 
 describe('stepSubject', () => {
-  it('says which file or term a bare tool name is about, and nothing when the title already does', () => {
-    expect(stepSubject(tool({ locations: [{ path: 'C:\\mika\\src\\vrm-beat.ts' }] }))).toBe('vrm-beat.ts')
-    expect(stepSubject(tool({ title: 'grep', rawInput: { pattern: 'headDown' } }))).toBe('headDown')
-    expect(stepSubject(tool({ title: 'read', rawInput: { filePath: '/a/b.ts' } }))).toBe('b.ts')
-    expect(stepSubject(tool({ title: 'Read src/b.ts', locations: [{ path: '/a/src/b.ts' }] }))).toBe('')
-    expect(stepSubject(tool({ title: 'read', rawInput: 'x' }))).toBe('')
+  it('shows the latest request, not the one that named the conversation', () => {
+    const asked = (text: string): AcpTimelineEntry => ({ id: text, type: 'user', text, timestamp: 1 })
+    const request = (timeline: AcpTimelineEntry[]) =>
+      agentTasks([session({ title: 'rode os testes' })], { 'acp-1': timeline }, { 'acp-1': { startedAt: 0 } })[0]
+        ?.request
+    expect(request([asked('rode os testes'), asked('arrume o lint'), asked(' ')])).toBe('arrume o lint')
+    expect(request([])).toBe('rode os testes')
   })
 })
 

@@ -22,8 +22,8 @@ function Details({ task }: { task: AgentTask }) {
         <span title={session.agentName} className="shrink-0">
           <HarnessIcon id={session.agentId} name={session.agentName} size={11} />
         </span>
-        <span className="min-w-0 flex-1 truncate" title={task.title}>
-          {task.title}
+        <span className="min-w-0 flex-1 truncate" title={task.request}>
+          {task.request}
         </span>
         {plan && running && <span className="shrink-0 tabular-nums">{t('shell.agentTasks.plan', plan)}</span>}
       </p>

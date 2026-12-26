@@ -80,7 +80,7 @@ test('the tasks of the coding agents show next to her, and take requests and a s
   await panel.getByRole('button', { name: 'Interromper e enviar agora' }).click()
   await expect.poll(async () => (await requests(page)).map((asked) => asked.length).sort(), { timeout: 60_000 }).toEqual([1, 2])
   expect(await requests(page)).toContainEqual(['rode os testes', 'depois arrume o lint'])
-  await expect(panel).toContainText('Pensando', { timeout: 20_000 })
+  await expect(panel.getByRole('listitem').filter({ hasText: 'Pensando' })).toContainText('depois arrume o lint', { timeout: 20_000 })
 
   await panel.getByRole('button', { name: `Parar a tarefa em ${basename(first)}` }).click()
   await panel.getByRole('button', { name: 'Parar a tarefa em loja' }).click()

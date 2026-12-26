@@ -1,6 +1,7 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import type { Translate } from '../../hooks/useI18n'
-import { type AgentTask, type AgentTaskState, stepSubject } from '../../lib/agent-tasks'
+import { describeStep } from '../../lib/acp-step'
+import type { AgentTask, AgentTaskState } from '../../lib/agent-tasks'
 
 const STATE_KEYS: Record<Exclude<AgentTaskState, 'working'>, keyof TranslationDict> = {
   waiting: 'shell.agentTasks.waiting',
@@ -22,8 +23,11 @@ export const STATE_TONE: Record<AgentTaskState, string> = {
 export const isRunning = ({ run }: AgentTask) => run.endedAt === undefined
 
 /** What the agent is doing right now, in a few words. */
-export function stepText({ step }: AgentTask, t: Translate): string {
-  if (step?.type === 'tool') return [step.title, stepSubject(step)].filter(Boolean).join(' ')
+export function stepText({ step, session }: AgentTask, t: Translate): string {
+  if (step?.type === 'tool') {
+    const { family, subject } = describeStep(step, session.cwd)
+    return family === 'other' ? subject : `${t(`settings.acp.step.${family}`)} ${subject}`
+  }
   if (step?.type === 'message') return t('shell.agentTasks.writing')
   return t(step ? 'shell.agentTasks.thinking' : 'shell.agentTasks.starting')
 }

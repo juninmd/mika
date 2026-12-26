@@ -24,7 +24,8 @@ export type AgentTask = {
   session: AcpSessionMetadata
   /** Folder name of the project the agent works in. */
   project: string
-  title: string
+  /** What the owner asked for last. */
+  request: string
   state: AgentTaskState
   run: AgentRun
   step: AcpTimelineEntry | null
@@ -76,6 +77,12 @@ function planOf(timeline: readonly AcpTimelineEntry[]): AgentTask['plan'] {
   return { done: plan.entries.filter(({ status }) => status === 'completed').length, total: plan.entries.length }
 }
 
+/** The latest request, which is what the agent works on; the conversation is named after the first one. */
+function requestOf(session: AcpSessionMetadata, timeline: AcpTimelineEntry[]): string {
+  const last = timeline.findLast((entry) => entry.type === 'user' && entry.text.trim())
+  return last?.type === 'user' ? last.text.trim() : sessionTitle(session, timeline)
+}
+
 const RANK: Record<AgentTaskState, number> = { waiting: 0, stopping: 1, working: 1, done: 2, failed: 2, stopped: 2 }
 
 /** What the coding agents are doing now or just finished, whoever needs the owner first. */
@@ -94,7 +101,7 @@ export function agentTasks(
         session,
         run,
         project: basename(session.cwd ?? ''),
-        title: sessionTitle(session, timeline),
+        request: requestOf(session, timeline),
         state: stateOf(session, run),
         step: timeline.findLast((entry) => entry.type !== 'plan' && entry.type !== 'user') ?? null,
         plan: planOf(timeline),
@@ -102,24 +109,6 @@ export function agentTasks(
     ]
   })
   return tasks.sort((a, b) => RANK[a.state] - RANK[b.state] || b.run.startedAt - a.run.startedAt)
-}
-
-const PATH_FIELDS = ['filePath', 'file_path', 'path']
-const TERM_FIELDS = ['pattern', 'query', 'command', 'url']
-
-function field(source: unknown, keys: readonly string[]): string {
-  if (typeof source !== 'object' || source === null) return ''
-  const record = source as Record<string, unknown>
-  const key = keys.find((name) => typeof record[name] === 'string')
-  return key ? String(record[key]) : ''
-}
-
-/** File or term of a tool whose title is only its name ("read", "grep"); empty when the title already tells. */
-export function stepSubject(entry: AcpTimelineEntry): string {
-  if (entry.type !== 'tool' || /[\s/\\]/.test(entry.title.trim())) return ''
-  const [location] = Array.isArray(entry.locations) ? entry.locations : []
-  const path = field(location, PATH_FIELDS) || field(entry.rawInput, PATH_FIELDS)
-  return path ? basename(path) : field(entry.rawInput, TERM_FIELDS)
 }
 
 /** How a new request reaches this agent: `wait` for its turn to end, or `none` when nobody would read it. */
