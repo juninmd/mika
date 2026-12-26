@@ -1035,6 +1035,7 @@ export type TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': string
   'settings.gamerCompanion.panel.openHud': string
   'settings.gamerCompanion.panel.openSteamLibrary': string
+  'settings.gamerCompanion.panel.openMiniGames': string
   'settings.gamerCompanion.panel.openViewError': string
   'settings.gamerCompanion.panel.riskBannerTitle': string
   'settings.gamerCompanion.panel.riskBannerDetail': string

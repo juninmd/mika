@@ -98,7 +98,7 @@ export function GamerCompanionSteam({
         </button>
       </div>
       <SectionDivider label={t('settings.gamerCompanion.panel.sectionWindows')} />
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <button
           type="button"
           onClick={() => void openView('gamer-companion.hud', t('settings.gamerCompanion.panel.openViewError'))}
@@ -116,6 +116,14 @@ export function GamerCompanionSteam({
         >
           <ExternalLink className="h-3 w-3" aria-hidden="true" />
           {t('settings.gamerCompanion.panel.openSteamLibrary')}
+        </button>
+        <button
+          type="button"
+          onClick={() => void openView('gamer-companion.mini-games', t('settings.gamerCompanion.panel.openViewError'))}
+          className={OPEN_VIEW_CLS}
+        >
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          {t('settings.gamerCompanion.panel.openMiniGames')}
         </button>
       </div>
     </GlassCard>

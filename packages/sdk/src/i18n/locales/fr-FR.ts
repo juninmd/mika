@@ -1130,6 +1130,7 @@ export const frFR: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': 'Fenêtres',
   'settings.gamerCompanion.panel.openHud': 'Ouvrir le HUD du Jeu',
   'settings.gamerCompanion.panel.openSteamLibrary': 'Ouvrir la Bibliothèque Steam',
+  'settings.gamerCompanion.panel.openMiniGames': 'Ouvrir les mini-jeux',
   'settings.gamerCompanion.panel.openViewError': "Impossible d'ouvrir la fenêtre. Veuillez réessayer.",
   'settings.gamerCompanion.panel.riskBannerTitle': 'Surveillance locale',
   'settings.gamerCompanion.panel.riskBannerDetail':
