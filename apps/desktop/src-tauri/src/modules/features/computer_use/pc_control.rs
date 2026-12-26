@@ -83,20 +83,6 @@ fn media(args: &Value, backend: &dyn InputBackend) -> Value {
     }
 }
 
-/// Exact title (case-insensitive) beats a substring match; Mika's own windows never count.
-#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
-pub(super) fn pick_window(windows: &[(String, u32)], query: &str, own_pid: u32) -> Option<usize> {
-    let query = query.trim().to_lowercase();
-    if query.is_empty() {
-        return None;
-    }
-    let candidates = || windows.iter().enumerate().filter(|(_, (title, pid))| *pid != own_pid && !title.trim().is_empty());
-    candidates()
-        .find(|(_, (title, _))| title.to_lowercase() == query)
-        .or_else(|| candidates().find(|(_, (title, _))| title.to_lowercase().contains(&query)))
-        .map(|(index, _)| index)
-}
-
 fn focus_window(args: &Value) -> Value {
     let Some(title) = args.get("title").and_then(Value::as_str).filter(|t| !t.trim().is_empty()) else {
         return invalid_args("focus_window requires a non-empty 'title'");
@@ -203,19 +189,5 @@ mod tests {
         assert_eq!(media(&json!({ "command": "rewind" }), &backend)["errorCode"], json!("invalid_args"));
         let pressed = [Key::MediaPlayPause, Key::MediaNextTrack, Key::MediaPrevTrack].map(pressed_key);
         assert_eq!(backend.calls(), pressed);
-    }
-
-    #[test]
-    fn pick_window_prefers_exact_title_then_substring_and_skips_mika() {
-        let windows = vec![
-            ("Mika — Settings".to_string(), 7),
-            ("Discord Updater".to_string(), 1),
-            ("discord".to_string(), 2),
-            ("YouTube - Google Chrome".to_string(), 3),
-        ];
-        assert_eq!(pick_window(&windows, "Discord", 7), Some(2));
-        assert_eq!(pick_window(&windows, "chrome", 7), Some(3));
-        assert_eq!(pick_window(&windows, "settings", 7), None, "never focuses Mika's own window");
-        assert_eq!(pick_window(&windows, "  ", 7), None);
     }
 }

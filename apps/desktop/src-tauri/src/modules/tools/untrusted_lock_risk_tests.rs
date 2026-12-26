@@ -90,3 +90,9 @@ fn opening_a_site_or_app_goes_only_when_the_user_named_it() {
     assert!(launch_asks("https://example.com/login", "o que tem na tela?"));
     assert!(launch_asks("cmd", "o que tem na tela?"));
 }
+
+#[test]
+fn one_consequential_button_inside_a_list_asks_for_the_whole_list() {
+    assert!(!asks(json!({ "action": "click_element", "names": ["7", "+", "8", "="] }), "soma 7 com 8"));
+    assert!(asks(json!({ "action": "click_element", "name": "7", "names": ["7", "Comprar agora"] }), "o que tem na tela?"));
+}

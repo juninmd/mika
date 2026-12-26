@@ -15,6 +15,9 @@
 //! - [`ui_automation`]: `find`/`click_element` (Windows via the `uiautomation` crate; every other
 //!   OS gets a named `"unsupported on this platform"` result) plus the password-field refusal
 //!   (`UIA IsPassword`) `type_text` also consults.
+//! - [`element_match`]: which element "7", "mais" or "Salvar" means. Pure.
+//! - [`window_focus`]: which window an action lands on, and bringing it to the front.
+//! - [`click_sequence`]: `click_element` over one name or a list, stopping at the first miss.
 //! - [`tool`]: the `computer` tool itself — argument validation, action routing, the
 //!   `computerUse.enabled` config gate — wired to `ToolRegistry::register_destructive` so every
 //!   call goes through the approval broker (see `tool.rs`'s header for why that choice, not
@@ -34,7 +37,10 @@
 //! `register_tools()`/first-pass stub, the same shape `vision`/`user_profile`/`reminder` already
 //! use.
 
+mod click_sequence;
 mod cursor_overlay;
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+mod element_match;
 mod emergency_stop;
 mod foreground_guard;
 mod input_backend;

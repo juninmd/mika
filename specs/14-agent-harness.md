@@ -153,6 +153,14 @@ só lê título de janela e nome de processo". Não há dependência de automaç
   aprovação **por chamada**, não por sessão (a superfície de maior risco do catálogo justifica o
   nível de fricção mais alto, não o mais baixo).
 
+**Estado em 2026-12-26**: a tool existe (`computer`, `features/computer_use/`). Clique em algo que tem
+nome vai por `click_element`, nunca por coordenada: a visão descreve uma imagem reduzida, e posição tirada
+dela erra o alvo. O nome é resolvido em `element_match.rs`: nome exato, depois a mesma tecla dita de outro
+jeito ("7", "sete" e o id `num7Button`, que não muda com o idioma do Windows), depois parte do nome; dois
+nomes diferentes no mesmo nível devolvem `ambiguous` em vez de um palpite. `names` clica em vários em
+ordem e para na primeira falha. Sem `window`, vale a janela da frente ou, se a da frente for a Mika, a que
+está logo atrás. `type_text`/`key` nunca adivinham a janela: com a Mika na frente, exigem `window`.
+
 **MUST**: recusa campo de senha — nenhuma ação de digitação em um elemento cujo tipo/role de
 acessibilidade indique entrada de senha.
 

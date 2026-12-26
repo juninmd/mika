@@ -10,7 +10,9 @@
 //! platform handle across `.await` points and avoids a lock nobody else in this codebase needs for
 //! an occasional, human-approved action.
 
-use enigo::{Coordinate, Direction, Enigo, Settings};
+#[cfg(not(target_os = "windows"))]
+use enigo::Coordinate;
+use enigo::{Direction, Enigo, Settings};
 
 use super::key_combo::KeyCombo;
 
@@ -67,6 +69,14 @@ pub(super) fn pointer_location() -> Result<(i32, i32), String> {
 }
 
 impl InputBackend for EnigoBackend {
+    /// enigo scales absolute moves by the PRIMARY monitor only; `SetCursorPos` takes the same
+    /// physical pixels UI Automation reports, on any monitor.
+    #[cfg(target_os = "windows")]
+    fn move_to(&self, x: i32, y: i32) -> Result<(), String> {
+        unsafe { windows::Win32::UI::WindowsAndMessaging::SetCursorPos(x, y) }.map_err(|error| error.to_string())
+    }
+
+    #[cfg(not(target_os = "windows"))]
     fn move_to(&self, x: i32, y: i32) -> Result<(), String> {
         use enigo::Mouse;
         open()?.move_mouse(x, y, Coordinate::Abs).map_err(|error| error.to_string())
