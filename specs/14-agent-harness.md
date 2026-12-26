@@ -124,8 +124,8 @@ aprovação por 10 minutos — inclusive com "Permitir sempre" e o yolo mode —
 concessão permanente (`broker.rs`). Consequência (`tools/untrusted_lock_risk.rs`): botão que envia,
 paga, apaga ou confirma; clique por posição sem o usuário ter pedido um clique; digitar texto que não
 está no pedido do usuário; `enter` sem pedido de enviar/buscar; colar e atalhos que abrem programas;
-arrastar; `desktop launch` de site que o usuário não nomeou (app da lista conhecida e página inicial
-de site da lista não têm consequência: "abre a calculadora" chega como `calc`); qualquer outra tool destrutiva
+arrastar; `desktop launch` de link que o usuário não nomeou (abrir app não tem consequência: vai sem
+argumento); qualquer outra tool destrutiva
 (código, MCP, apagar histórico). Rolar, mover, listar e clicar num botão comum seguem direto. O pedido
 do usuário vem de `note_user_request` no início do turno (`brain/turn.rs::run_chat_turn`), nunca do modelo
 nem do prompt de uma tarefa de fundo. Pela

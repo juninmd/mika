@@ -5,7 +5,7 @@
 //! mover o mouse e listar elementos nunca perguntam. Clicar num botão comum também não. Enviar,
 //! comprar, apagar, confirmar, digitar texto que o usuário não disse, colar, abrir link e rodar
 //! código perguntam — a menos que o usuário tenha dito aquilo com as próprias palavras. Abrir um app
-//! conhecido (calculadora) ou a página inicial de um site conhecido não tem consequência.
+//! (sempre sem argumento) não tem consequência.
 //!
 //! O pedido do usuário vem de `note_user_request` (início do turno, `brain/turn.rs`), nunca do
 //! modelo: um texto injetado consegue mudar o que o modelo pede, mas não o que o usuário disse.
@@ -38,7 +38,7 @@ const SUBMIT_KEYS: &[&str] = &["enter", "return", "ctrl+enter", "shift+enter", "
 /// Palavras do usuário que pedem enviar, buscar ou confirmar (liberam `enter`).
 const SUBMIT_VERBS: &[&str] = &[
     "enter", "envia", "enviar", "manda", "mandar", "send", "submit", "pesquisa", "pesquisar", "busca", "buscar", "procura",
-    "procurar", "search", "confirma", "confirmar", "calcula", "calcule", "calcular", "calculadora", "calculator", "resultado", "igual",
+    "procurar", "search", "confirma", "confirmar", "calcula", "resultado", "igual",
 ];
 
 /// Palavras do usuário que pedem um clique (liberam clique por coordenada, cujo alvo é desconhecido).
@@ -58,15 +58,15 @@ pub(crate) fn computer_consequence(args: &Value, request: &str) -> Option<&'stat
     }
 }
 
-/// Abrir app ou link: um destino conhecido segue sempre ("calc" não aparece em "abre a calculadora");
-/// o resto, só quando o usuário disse o nome do site ("abre a BBC").
+/// Abrir app segue sempre: vai sem argumento e nada sai do PC. Link leva dados e abre conteúdo de
+/// terceiros, então segue só quando o usuário disse o nome do site ("abre o YouTube").
 pub(crate) fn launch_consequence(args: &Value, request: &str) -> Option<&'static str> {
     let target = args.get("target").and_then(Value::as_str).unwrap_or_default();
-    if crate::modules::features::desktop::opens_known_destination(target) {
+    if crate::modules::features::desktop::opens_only_an_app(target) {
         return None;
     }
     let name = launch_name(&normalize(target));
-    (name.len() < 3 || !contains_word(&normalize(request), &name)).then_some("abrir app ou link que você não pediu")
+    (name.len() < 3 || !contains_word(&normalize(request), &name)).then_some("abrir link que você não pediu")
 }
 
 /// "https://www.youtube.com/x" → "youtube"; "youtube.com.golpe.com" → "golpe"; "spotify" → "spotify".

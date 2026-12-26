@@ -252,14 +252,10 @@ pub(crate) fn launch_grant_target(raw: &str) -> Option<String> {
     }
 }
 
-/// The target is an allowlisted app, opened with no argument, or the exact home page of a listed
-/// site: nothing in it was chosen by whoever wrote the text the model read.
-pub(crate) fn opens_known_destination(raw: &str) -> bool {
-    match resolve_launch_target(raw, Platform::current()) {
-        Some(LaunchTarget::App(command)) => !is_blocked_executable(&command),
-        Some(LaunchTarget::Url(url)) => SITE_ALIASES.iter().any(|(_, home)| *home == url.trim_end_matches('/')),
-        None => false,
-    }
+/// The target is an app, not a link nor an interpreter. `launch` passes no argument, so opening it
+/// carries nothing chosen by whoever wrote the text the model read.
+pub(crate) fn opens_only_an_app(raw: &str) -> bool {
+    matches!(resolve_launch_target(raw, Platform::current()), Some(LaunchTarget::App(command)) if !is_blocked_executable(&command))
 }
 
 #[cfg(test)]
