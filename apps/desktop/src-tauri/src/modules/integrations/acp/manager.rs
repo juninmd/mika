@@ -26,6 +26,7 @@ use super::process::{effective_timeout, interactive_timeout, validate_cwd, valid
 use super::protocol::{translate_session_update, SessionCapabilities};
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
 use super::session::{open_resumed_session, open_session, send_cancel, send_prompt, AcpSession};
+use super::title::{announced_title, name_while_running};
 use crate::modules::integrations::settings::Settings;
 
 const MAX_PROMPT_TEXT_CHARS: usize = 20_000;
@@ -569,7 +570,11 @@ impl AcpState {
         status_event(&self.events, &current, "running", serde_json::json!({ "model": current.model, "mode": current.mode, "title": current.title }));
         let started = Instant::now();
         let blocks = [images::prompt_blocks(text, &req.images), files::links(&req.files)].concat();
-        let outcome = send_prompt(&client, &current.acp_session_id, blocks, &entry.shared.cancel, prompt_timeout).await;
+        let on_update = update_handler(Arc::clone(&entry.shared), self.events.clone());
+        let outcome = tokio::select! {
+            outcome = send_prompt(&client, &current.acp_session_id, blocks, &entry.shared.cancel, prompt_timeout) => outcome,
+            () = name_while_running(&client, &current, on_update.as_ref()) => unreachable!(),
+        };
         entry.active_prompt.store(false, Ordering::SeqCst);
         match outcome {
             Ok(outcome) => {
@@ -583,6 +588,9 @@ impl AcpState {
                     guard.clone()
                 };
                 status_event(&self.events, &updated, status, serde_json::json!({ "stopReason": outcome.stop_reason }));
+                if let Some(update) = announced_title(&client, &updated).await {
+                    on_update(&update);
+                }
                 self.persist(dir, Vec::new()).await?;
                 Ok(SessionPromptResponse {
                     session_id: updated.id,

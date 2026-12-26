@@ -48,6 +48,21 @@ function release(key: string): void {
   void pending.then((unlisten) => unlisten()).catch(() => {})
 }
 
+function subscribe(channel: string, listener: Listener, options?: { target: string }): void {
+  const key = unlistenKey(channel, listener)
+  release(key)
+  const pending = listen(channel, (event) => listener({}, event.payload), options)
+  // A rejected `listen` (event plugin not ready) must not become an unhandled rejection; `off` swallows it too.
+  pending.catch(() => {})
+  unlisteners.set(key, pending)
+}
+
+type TauriInternals = { metadata?: { currentWebview?: { label?: string } } }
+
+/** Absent outside the Tauri webview (E2E host), where there is a single window to hear for. */
+const ownLabel = (): string | undefined =>
+  (globalThis as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__?.metadata?.currentWebview?.label
+
 /**
  * `payload` fica FORA do objeto quando a rota não recebe argumento — nunca `payload: null`.
  *
@@ -180,12 +195,13 @@ export const ipcRenderer = {
   },
 
   on(channel: string, listener: Listener): void {
-    const key = unlistenKey(channel, listener)
-    release(key)
-    const pending = listen(channel, (event) => listener({}, event.payload))
-    // A rejected `listen` (event plugin not ready) must not become an unhandled rejection; `off` swallows it too.
-    pending.catch(() => {})
-    unlisteners.set(key, pending)
+    subscribe(channel, listener)
+  },
+
+  /** For channels Rust sends to each open window in turn: without a target, every window hears all the copies. */
+  onOwn(channel: string, listener: Listener): void {
+    const target = ownLabel()
+    subscribe(channel, listener, target ? { target } : undefined)
   },
 
   /**

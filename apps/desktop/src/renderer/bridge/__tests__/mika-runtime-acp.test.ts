@@ -8,7 +8,8 @@ vi.mock('../../../shared/tauri-renderer-runtime', () => ({
   ipcRenderer: {
     invoke: vi.fn(),
     send: vi.fn(),
-    on: (...args: unknown[]) => ipcRendererOn(...args),
+    // Not `on`: these go to every owner window, and `on` would hear the other window's copy too.
+    onOwn: (...args: unknown[]) => ipcRendererOn(...args),
     off: (...args: unknown[]) => ipcRendererOff(...args),
     setMaxListeners: vi.fn(),
   },
