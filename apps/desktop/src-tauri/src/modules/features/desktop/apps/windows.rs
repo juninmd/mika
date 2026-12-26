@@ -53,7 +53,9 @@ fn read_item(item: &IShellItem, uninstallers: &[String]) -> Option<InstalledApp>
     let shown = name_of(item, SIGDN_NORMALDISPLAY)?;
     let id = name_of(item, SIGDN_PARENTRELATIVEPARSING)?;
     let link: IShellItem2 = item.cast().ok()?;
-    let target = property(&link, &PKEY_Link_TargetParsingPath);
+    // File Explorer and the like point to a folder of the shell (`::{CLSID}`), which runs no program.
+    let target = property(&link, &PKEY_Link_TargetParsingPath).filter(|target| !target.starts_with("::"));
+    eprintln!("RAW {shown} | {id} | {:?}", property(&link, &PKEY_Link_TargetParsingPath));
     let arguments = property(&link, &PKEY_Link_Arguments);
     if let Some(target) = &target {
         let command = plain_command(&format!("{target} {}", arguments.as_deref().unwrap_or_default()));
