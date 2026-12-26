@@ -100,7 +100,8 @@ async fn describe_frame(store: &Arc<ConfigStore>) -> Option<String> {
     if frame.is_empty() {
         return None;
     }
-    match super::llm_client::analyze_with_usage(store, "vision:media-reaction", FRAME_PROMPT, &frame).await {
+    let prompt = super::self_view::screen_prompt(store, FRAME_PROMPT, frame.len());
+    match super::llm_client::analyze_with_usage(store, "vision:media-reaction", &prompt, &frame).await {
         Ok(outcome) => Some(outcome.text.trim().to_string()).filter(|t| !t.is_empty()),
         Err(error) => {
             log::warn!("reação a mídia sem descrição da cena: {error}");

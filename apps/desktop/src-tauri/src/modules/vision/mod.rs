@@ -163,6 +163,7 @@ mod screen_ask;
 mod screen_ask_channel;
 mod screen_capture;
 mod screenshot_thought;
+mod self_view;
 mod text_density;
 mod watch_status;
 mod watcher;
@@ -204,6 +205,9 @@ pub fn modules() -> Vec<Box<dyn NativeModule>> {
 /// Tauri real só para testar despacho de tool.
 pub fn register(store: Arc<ConfigStore>, app: Option<tauri::AppHandle>) {
     plugin_test::register(Arc::clone(&store), app.clone());
+    if let Some(app) = app.clone() {
+        self_view::arm(app);
+    }
     crate::modules::tools::registry().register(
         ToolDefinition {
             name: "vision_capture".into(),

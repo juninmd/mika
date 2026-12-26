@@ -667,6 +667,11 @@ impl PersonCatalogToolHandler {
         self.config.as_deref().map(crate::modules::memory::memory_recording_allowed).unwrap_or(true)
     }
 
+    fn is_about_mika(&self, args: &Value) -> bool {
+        let (Some(config), Some(name)) = (self.config.as_deref(), non_empty(args, "name")) else { return false };
+        crate::modules::features::character::self_image::is_self(config, &name)
+    }
+
     /// Lê `person-catalog.enabled` do `ConfigStore` REAL a cada chamada, mesma técnica de
     /// [`Self::recording_allowed`] — `SettingsTabHero` já desenha o toggle mestre da aba
     /// (`enabledConfigPath`), mas até esta rodada nada no backend o lia: desligar não fazia a tool
@@ -683,6 +688,9 @@ impl ToolHandler for PersonCatalogToolHandler {
             return Ok(catalog_disabled());
         }
         let action = args.get("action").and_then(Value::as_str).unwrap_or_default();
+        if action == "upsert" && self.is_about_mika(&args) {
+            return Ok(invalid_args("That is you, not someone to catalog: you never have a card about yourself."));
+        }
         let result = match action {
             "upsert" => handle_upsert(&self.store, &args),
             "get" => handle_get(&self.store, &args),
@@ -767,6 +775,13 @@ pub(crate) fn register_tools(app: &tauri::AppHandle) -> Result<(), String> {
             None
         }
     };
+
+    if let Some(config) = config.as_deref() {
+        let removed = super::own_card::remove_own_cards(store, config);
+        if removed > 0 {
+            log::info!("person_catalog: removed {removed} card(s) the vision had made about Mika herself");
+        }
+    }
 
     crate::modules::tools::registry().register(tool_definition(), Arc::new(PersonCatalogToolHandler { store, social_mem, config }));
     super::plugin_test::register(store);

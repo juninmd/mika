@@ -27,6 +27,7 @@ use super::llm_client;
 use super::responses::{label_screen_output, llm_error_result};
 use super::screen_capture::capture_screen_frames;
 use crate::config::store::ConfigStore;
+use crate::modules::features::character::self_image;
 use crate::modules::features::person_catalog::{
     self,
     types::{MentionSource, NewMention, PersonType, UpsertInput},
@@ -126,6 +127,12 @@ fn label_people(people_list: Vec<Value>) -> Vec<Value> {
         .collect()
 }
 
+/// Takes Mika out of who the model identified: she says "that's me" instead of being given a card.
+fn split_self(store: &ConfigStore, people_list: Vec<Value>) -> (bool, Vec<Value>) {
+    let (own, others): (Vec<Value>, Vec<Value>) = people_list.into_iter().partition(|p| non_empty(p, "name").is_some_and(|name| self_image::is_self(store, &name)));
+    (!own.is_empty(), others)
+}
+
 /// Parse puro, sem rede — testável sem tocar o cliente LLM. `Err` é sempre um texto nomeado,
 /// nunca um resultado de pessoas inventado: uma saída que não é o shape esperado é um defeito do
 /// modelo/prompt, reportado como tal.
@@ -150,7 +157,7 @@ pub(super) async fn people(store: &ConfigStore, app: Option<&tauri::AppHandle>, 
     };
 
     let focus = args["focus"].as_str().filter(|f| !f.trim().is_empty());
-    let prompt = people_prompt(focus);
+    let prompt = super::self_view::screen_prompt(store, &people_prompt(focus), images.len());
 
     let raw_text = match llm_client::analyze_with_usage(store, "vision:read:people", &prompt, &images).await {
         Ok(outcome) => {
@@ -162,7 +169,7 @@ pub(super) async fn people(store: &ConfigStore, app: Option<&tauri::AppHandle>, 
 
     match parse_people_response(&raw_text) {
         Ok(parsed) => {
-            let people_list = parsed["people"].as_array().cloned().unwrap_or_default();
+            let (sees_herself, people_list) = split_self(store, parsed["people"].as_array().cloned().unwrap_or_default());
             if let Some(catalog) = person_catalog::catalog_reader() {
                 upsert_detected_people(catalog, &people_list, focus, &images, now_ms());
             }
@@ -170,6 +177,7 @@ pub(super) async fn people(store: &ConfigStore, app: Option<&tauri::AppHandle>, 
                 "success": true,
                 "data": {
                     "found": people_list.len(),
+                    "youAreOnScreen": sees_herself,
                     "context": label_screen_output(parsed["context"].as_str().unwrap_or_default()),
                     "people": label_people(people_list),
                 }
@@ -264,6 +272,20 @@ mod tests {
 
         assert!(store.list(None, None, 100).is_empty());
         let _ = std::fs::remove_file(path);
+    }
+
+    /// She answered "I don't know who that is" about herself, and the catalog got a card named Mika.
+    #[test]
+    fn mika_is_told_apart_from_the_people_on_screen() {
+        let dir = std::env::temp_dir().join(format!("mika-people-self-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+        let seen = vec![json!({ "name": "Mika", "type": "vtuber" }), json!({ "name": "Misono Mika", "type": "fictional_character" })];
+        let (sees_herself, others) = split_self(&store, seen);
+        assert!(sees_herself);
+        assert_eq!(others, [json!({ "name": "Misono Mika", "type": "fictional_character" })]);
+        assert!(!split_self(&store, others).0);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     // -- untrusted-content labeling (SecOps parity with `BUSCA_WEB`) --------------------------------

@@ -1,0 +1,7 @@
+- original — "Mika Aurora": very long straight black hair fading to electric blue at the tips, side-swept bangs, a mint and lilac hair clip, teal eyes, white and mint headset; cropped pink jacket with pixel hearts, cats and stars, mint collar and cuffs, lilac sleeves, lilac shirt, dark navy pleated skirt.
+- suave — "Mika Suave": shoulder-length bright blue bob with flipped ends and one loose lock between the eyes, blue eyes, a mint and lilac hair clip, dark headset with a teal ring; the same cropped pink pixel-print jacket, lilac shirt and dark pleated skirt.
+- haikara — "Suave Haikara": the same bright blue bob, blue eyes, hair clip and headset, dressed in an ivory kimono with red, pink and blue flowers, wine collar, golden sash and a long wine hakama skirt with a bow.
+- mel — "Mika Mel": honey-orange hair in a low side ponytail, amber eyes; oversized cream knit cardigan, white ruffled blouse, wine ribbon tie and wine skirt.
+- maid — "Maid": the same honey-orange low ponytail and amber eyes, in a long-sleeved black maid dress with a white apron, white ruffled headband and black ribbon.
+- sprite-pixel — "Pixel Mika": pixel art, waist up and waving: long black hair fading to blue, teal headphones, pink jacket with pixel hearts, lilac sleeves, navy skirt.
+- sprite-anime — "Anime Mika": a flat anime drawing, waist up and waving: long black hair fading to blue, teal and white headphones, pink jacket with pixel hearts, lilac sleeves, navy skirt.
