@@ -7,6 +7,7 @@ export type PluralBase =
   | 'settings.gamerCompanion.discoveries.places'
   | 'settings.acp.changes.files'
   | 'settings.acp.changes.skipped'
+  | 'settings.acp.timeline.earlier'
   | 'settings.acp.timeline.steps'
   | 'settings.mcp.summary.tools'
   | 'settings.mcp.card.toolCount'
@@ -4146,6 +4147,11 @@ export type TranslationDict = {
   'settings.acp.family.search': string
   'settings.acp.sessions.delegated': string
   'settings.acp.timeline.jumpToEnd': string
+  'settings.acp.step.read': string
+  'settings.acp.step.edit': string
+  'settings.acp.step.execute': string
+  'settings.acp.step.search': string
+  'settings.acp.timeline.earlier': string
   'settings.acp.timeline.steps': string
   'settings.acp.timeline.working': string
   'settings.acp.composer.attachFiles': string

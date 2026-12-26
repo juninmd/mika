@@ -938,7 +938,7 @@ export const koKR: TranslationDict = {
     '기본값은 꺼짐. 켜면 Mika가 마우스 이동, 클릭, 입력, 볼륨 조절, 창 전환을 할 수 있어요. 클릭과 입력은 승인을 요청해요.',
   'settings.computerUse.field.screenGuard.label': '화면을 읽은 뒤에는 승인 요청',
   'settings.computerUse.field.screenGuard.description':
-    'Mika가 화면, 페이지 또는 MCP 결과를 읽은 뒤 10분 동안은 "항상 허용"이나 yolo 모드에서도 결과가 따르는 동작에 승인을 요청합니다: 보내기, 구매, 삭제, 말하지 않은 내용 입력, 붙여넣기, 앱이나 링크 열기, 코드 실행. 스크롤, 읽기, 요청한 곳 클릭은 바로 진행됩니다.',
+    'Mika가 화면, 페이지 또는 MCP 결과를 읽은 뒤 10분 동안은 "항상 허용"이나 yolo 모드에서도 결과가 따르는 동작에 승인을 요청합니다: 보내기, 구매, 삭제, 말하지 않은 내용 입력, 붙여넣기, 링크 열기, 코드 실행. 스크롤, 읽기, 요청한 곳 클릭은 바로 진행됩니다.',
   'settings.computerUse.panel.description':
     'Mika는 이미 열려 있는 것 안에서만 마우스와 키보드를 조작해요. 언제나 내 승인을 받은 뒤에요.',
   'settings.computerUse.panel.statusOn': '켜짐',
@@ -4444,6 +4444,11 @@ export const koKR: TranslationDict = {
   'settings.acp.family.search': '검색',
   'settings.acp.sessions.delegated': 'Mika가 맡긴 작업',
   'settings.acp.timeline.jumpToEnd': '맨 아래로 이동',
+  'settings.acp.step.read': '읽기',
+  'settings.acp.step.edit': '편집',
+  'settings.acp.step.execute': '실행',
+  'settings.acp.step.search': '검색',
+  'settings.acp.timeline.earlier': '이전 단계 {{count}}개 보기',
   'settings.acp.timeline.steps': '{{count}}단계',
   'settings.acp.timeline.working': '{{time}}째 작업 중',
   'settings.acp.composer.attachFiles': '파일 첨부',

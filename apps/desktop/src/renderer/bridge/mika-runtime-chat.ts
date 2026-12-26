@@ -9,7 +9,7 @@ import { DESKTOP_EVENT_CHANNELS, DESKTOP_INVOKE_CHANNELS, DESKTOP_SEND_CHANNELS 
 import type { ToolCallOrigin } from '@mika/sdk/svc/events'
 import type { ChatRuntimeApi, ToolCatalogItem } from '../../shared/electron-api-types'
 import { ipcRenderer } from '../../shared/tauri-renderer-runtime'
-import { onChannel } from './mika-runtime-channel'
+import { onChannel, onOwnChannel } from './mika-runtime-channel'
 
 export function createChatRuntimeApi(): ChatRuntimeApi {
   return {
@@ -96,6 +96,6 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
         at?: number
         reading?: { provider: string; model: string; durationMs: number }
       }) => void,
-    ) => onChannel(DESKTOP_EVENT_CHANNELS.VisionScreenObservation, callback),
+    ) => onOwnChannel(DESKTOP_EVENT_CHANNELS.VisionScreenObservation, callback),
   }
 }

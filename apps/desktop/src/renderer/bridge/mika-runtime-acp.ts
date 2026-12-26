@@ -14,7 +14,7 @@ import type {
 import { DESKTOP_ACP_COMMANDS, DESKTOP_EVENT_CHANNELS } from '@mika/sdk/contracts'
 import type { AcpRuntimeApi } from '../../shared/electron-api-integrations-types'
 import { invokeTauriCommand } from '../../shared/tauri-renderer-runtime'
-import { onChannel } from './mika-runtime-channel'
+import { onChannel, onOwnChannel } from './mika-runtime-channel'
 
 /** Direct Tauri commands for ACP (`src-tauri/src/modules/integrations/acp/commands.rs`). */
 export function createAcpRuntimeApi(): AcpRuntimeApi {
@@ -49,7 +49,7 @@ export function createAcpRuntimeApi(): AcpRuntimeApi {
     resolveAcpPermission: (request: AcpPermissionResponseRequest) =>
       invokeTauriCommand<{ resolved: boolean }>(DESKTOP_ACP_COMMANDS.PermissionResponse, { request }),
     onAcpFilesDragged: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpFilesDragged, callback),
-    onAcpSessionUpdate: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpSessionUpdate, callback),
-    onAcpPermissionRequest: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.AcpPermissionRequest, callback),
+    onAcpSessionUpdate: (callback) => onOwnChannel(DESKTOP_EVENT_CHANNELS.AcpSessionUpdate, callback),
+    onAcpPermissionRequest: (callback) => onOwnChannel(DESKTOP_EVENT_CHANNELS.AcpPermissionRequest, callback),
   }
 }
