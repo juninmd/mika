@@ -8,7 +8,7 @@ use windows::core::BOOL;
 use windows::Win32::Foundation::{HWND, LPARAM, POINT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetAncestor, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowTextW, GetWindowThreadProcessId,
+    EnumWindows, GetAncestor, GetForegroundWindow, GetShellWindow, GetWindowLongPtrW, GetWindowTextW, GetWindowThreadProcessId,
     IsIconic, IsWindowVisible, SetForegroundWindow, ShowWindow, WindowFromPoint, GA_ROOT, GWL_EXSTYLE, SW_RESTORE, WS_EX_NOACTIVATE,
     WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
 };
@@ -42,16 +42,10 @@ fn is_cloaked(hwnd: HWND) -> bool {
     unsafe { DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &mut cloaked as *mut u32 as *mut _, size) }.is_ok() && cloaked != 0
 }
 
-fn is_desktop(hwnd: HWND) -> bool {
-    let mut buffer = [0u16; 32];
-    let length = unsafe { GetClassNameW(hwnd, &mut buffer) }.max(0) as usize;
-    matches!(String::from_utf16_lossy(&buffer[..length]).as_str(), "Progman" | "WorkerW")
-}
-
 fn is_on_screen(hwnd: HWND) -> bool {
     let style = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) } as u32;
     let overlay = style & (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0 | WS_EX_TRANSPARENT.0) != 0;
-    !overlay && !unsafe { IsIconic(hwnd) }.as_bool() && !is_cloaked(hwnd) && !is_desktop(hwnd)
+    !overlay && !unsafe { IsIconic(hwnd) }.as_bool() && !is_cloaked(hwnd) && hwnd != unsafe { GetShellWindow() }
 }
 
 unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> BOOL {

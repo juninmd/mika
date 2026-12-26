@@ -1,135 +1,72 @@
 #![cfg(test)]
 use super::*;
 
-fn element(name: &str, id: &str, clickable: bool) -> Candidate {
-    Candidate { name: name.into(), automation_id: id.into(), clickable, visible: true }
+fn at(left: i32, top: i32, size: i32) -> Option<Bounds> {
+    Some(Bounds { left, top, right: left + size, bottom: top + size })
 }
 
-/// Names and ids of the Windows Calculator in pt-BR, in tree order: the display comes first.
-fn calculator() -> Vec<Candidate> {
-    let mut all = vec![
-        element("Calculadora", "", false),
-        element("A exibição é 7", "CalculatorResults", false),
-        element("Adicionar à memória", "MemPlus", true),
-        element("Porcentagem", "percentButton", true),
-        element("Limpar entrada", "clearEntryButton", true),
-        element("Limpar", "clearButton", true),
-        element("Backspace", "backSpaceButton", true),
-        element("Dividir por", "divideButton", true),
-        element("Multiplicar por", "multiplyButton", true),
-        element("Menos", "minusButton", true),
-        element("Mais", "plusButton", true),
-        element("Igual a", "equalButton", true),
-        element("Positivo negativo", "negateButton", true),
-        element("Separador decimal", "decimalSeparatorButton", true),
-    ];
-    for (digit, word) in ["Zero", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis", "Sete", "Oito", "Nove"].iter().enumerate() {
-        all.push(element(word, &format!("num{digit}Button"), true));
-    }
-    all
+fn button(name: &str, left: i32) -> Candidate {
+    Candidate { name: name.into(), clickable: true, bounds: at(left, 100, 50) }
 }
 
-fn chosen_id(query: &str, all: &[Candidate]) -> String {
-    match choose(query, all) {
-        Choice::One(index) => all[index].automation_id.clone(),
-        other => format!("{other:?}"),
-    }
+fn text(name: &str, left: i32, top: i32) -> Candidate {
+    Candidate { name: name.into(), clickable: false, bounds: at(left, top, 10) }
 }
 
 /// Antonio, 2026-12-25: "eu peço para clicar nos numeros da calculadora e ela tem muita
-/// dificuldade". "7" used to land on the display's own text.
+/// dificuldade". The click on "7" used to land on the display and count as done.
 #[test]
-fn every_digit_reaches_its_calculator_key_and_never_the_display() {
-    let all = calculator();
-    for digit in 0..=9 {
-        assert_eq!(chosen_id(&digit.to_string(), &all), format!("num{digit}Button"));
-    }
+fn a_display_that_shows_the_digit_is_never_clicked_as_if_it_were_the_key() {
+    let all = [text("7", 0, 0), text("A exibição é 7", 0, 0), button("Sete", 100)];
+    assert_eq!(choose("7", &all, false), Choice::OnlyText);
+    assert_eq!(choose("Sete", &all, false), Choice::One(2));
 }
 
-/// Seen on Windows, 2026-12-26: the big "7" drawn inside the key, and the display right after it is
-/// pressed, are texts named exactly "7". The key called "Sete" is still the one to press.
+/// Nothing here knows that "Sete" is 7: the key is found because the "7" is drawn on it.
 #[test]
-fn a_text_that_shows_the_digit_never_wins_over_the_key() {
-    let mut all = calculator();
-    all.insert(0, element("7", "", false));
-    assert_eq!(chosen_id("7", &all), "num7Button");
-}
-
-#[test]
-fn operators_reach_their_key_by_symbol_or_by_word() {
-    let all = calculator();
-    let cases = [
-        ("+", "plusButton"), ("mais", "plusButton"), ("plus", "plusButton"), ("-", "minusButton"), ("*", "multiplyButton"),
-        ("×", "multiplyButton"), ("vezes", "multiplyButton"), ("/", "divideButton"), ("÷", "divideButton"), ("=", "equalButton"),
-        ("igual", "equalButton"), ("C", "clearButton"), ("CE", "clearEntryButton"), (",", "decimalSeparatorButton"),
-        ("%", "percentButton"), ("backspace", "backSpaceButton"),
-    ];
-    for (query, id) in cases {
-        assert_eq!(chosen_id(query, &all), id, "{query}");
-    }
-}
-
-/// The id does not change with the Windows language, so a name in a language we never listed works.
-#[test]
-fn digits_work_when_windows_speaks_another_language() {
-    let all = [element("Sieben", "num7Button", true), element("Plus", "plusButton", true), element("Ist gleich", "equalButton", true)];
-    assert_eq!(chosen_id("7", &all), "num7Button");
-    assert_eq!(chosen_id("=", &all), "equalButton");
+fn a_digit_drawn_on_a_key_reaches_the_key_whatever_its_name() {
+    let window = Candidate { bounds: at(0, 0, 1000), ..button("Área", 0) };
+    let all = [window, text("7", 0, 0), button("Sieben", 100), text("7", 120, 120), button("Acht", 200), text("8", 220, 120)];
+    assert_eq!(choose("8", &all, false), Choice::One(4));
+    assert_eq!(choose("7", &all[1..], false), Choice::One(1));
 }
 
 #[test]
-fn a_calculator_that_shows_the_digit_itself_also_works_when_asked_in_words() {
-    let all = [element("7", "137", true), element("Add", "93", true)];
-    assert_eq!(chosen_id("sete", &all), "137");
-    assert_eq!(chosen_id("mais", &all), "93");
+fn a_plain_text_is_clicked_only_when_that_kind_was_asked_for() {
+    let all = [text("Termos de uso", 0, 0)];
+    assert_eq!(choose("termos de uso", &all, false), Choice::OnlyText);
+    assert_eq!(choose("termos de uso", &all, true), Choice::One(0));
 }
 
 #[test]
 fn an_exact_name_beats_an_earlier_element_that_only_contains_it() {
-    let all = [element("Salvar como", "a", true), element("Salvar", "b", true), element("Salvar", "label", false)];
-    assert_eq!(chosen_id("salvar", &all), "b");
+    let all = [button("Salvar como", 0), button("Salvar", 100), text("Salvar", 500, 0)];
+    assert_eq!(choose("salvar", &all, false), Choice::One(1));
 }
 
 #[test]
-fn the_button_beats_the_label_with_the_same_name() {
-    let all = [element("Pesquisar", "label", false), element("&Pesquisar\tCtrl+P", "button", true)];
-    assert_eq!(chosen_id("Pesquisar", &all), "button");
+fn win32_accelerator_marks_and_shortcut_hints_are_not_part_of_the_name() {
+    assert_eq!(choose("Pesquisar", &[button("&Pesquisar\tCtrl+P", 0)], false), Choice::One(0));
 }
 
 /// Two different partial matches: a wrong click costs more than asking again with the full name.
 #[test]
 fn different_partial_matches_are_ambiguous_instead_of_a_guess() {
-    let all = [element("Excluir conta", "a", true), element("Excluir filtro", "b", true)];
-    assert_eq!(choose("excluir", &all), Choice::Ambiguous(vec![0, 1]));
-    assert_eq!(chosen_id("excluir filtro", &all), "b");
+    let all = [button("Excluir conta", 0), button("Excluir filtro", 100)];
+    assert_eq!(choose("excluir", &all, false), Choice::Ambiguous(vec![0, 1]));
+    assert_eq!(choose("excluir filtro", &all, false), Choice::One(1));
 }
 
 #[test]
 fn a_short_query_never_matches_part_of_another_name() {
-    let all = [element("Página 7", "", true), element("Opções", "", true)];
-    assert_eq!(choose("7", &all), Choice::None);
-    assert_eq!(choose("OP", &all), Choice::None);
-    assert_eq!(choose("  ", &all), Choice::None);
-}
-
-/// The approval rule reads the name the model asked for; reaching "Enviar" through a hidden id
-/// would send something without that question.
-#[test]
-fn a_hidden_id_never_reaches_a_button_the_name_does_not() {
-    let all = [element("Enviar", "nextButton", true)];
-    assert_eq!(choose("next", &all), Choice::None);
-}
-
-/// "mais" is also the word for the "+" key; where there is no such key it is a normal name.
-#[test]
-fn a_key_word_still_finds_a_longer_name_outside_a_calculator() {
-    let all = [element("Mais opções", "", true), element("Página inicial", "", true)];
-    assert_eq!(choose("mais", &all), Choice::One(0));
+    let all = [button("Página 7", 0), button("Opções", 100)];
+    for query in ["7", "OP", "  "] {
+        assert_eq!(choose(query, &all, false), Choice::None, "{query}");
+    }
 }
 
 #[test]
 fn an_element_on_screen_beats_one_scrolled_away() {
-    let hidden = Candidate { visible: false, ..element("Abrir", "hidden", true) };
-    let all = [hidden, element("Abrir", "shown", true)];
-    assert_eq!(chosen_id("Abrir", &all), "shown");
+    let all = [Candidate { bounds: None, ..button("Abrir", 0) }, button("Abrir", 100)];
+    assert_eq!(choose("Abrir", &all, false), Choice::One(1));
 }

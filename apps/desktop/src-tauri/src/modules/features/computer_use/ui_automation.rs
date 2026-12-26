@@ -96,16 +96,6 @@ pub fn control_type_to_role(control_type: ControlType) -> Option<&'static str> {
     })
 }
 
-/// Roles that take a click by themselves, as opposed to labels and containers.
-#[cfg(target_os = "windows")]
-fn is_clickable_role(role: &str) -> bool {
-    const CLICKABLE: &[&str] = &[
-        "button", "checkbox", "combobox", "dataitem", "edit", "hyperlink", "listitem", "menuitem", "radiobutton", "splitbutton",
-        "tabitem", "treeitem",
-    ];
-    CLICKABLE.contains(&role)
-}
-
 /// Pure gate for `type_text`. `Some(true)` (positively confirmed password field) refuses;
 /// `Some(false)` or `None` (not a password field, or the platform/control couldn't tell us)
 /// allows — see the module header on why "can't verify" degrades to "allow", not "refuse", for a

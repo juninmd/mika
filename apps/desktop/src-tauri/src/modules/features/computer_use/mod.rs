@@ -15,7 +15,7 @@
 //! - [`ui_automation`]: `find`/`click_element` (Windows via the `uiautomation` crate; every other
 //!   OS gets a named `"unsupported on this platform"` result) plus the password-field refusal
 //!   (`UIA IsPassword`) `type_text` also consults.
-//! - [`element_match`]: which element "7", "mais" or "Salvar" means. Pure.
+//! - [`element_match`]: which of the listed elements a name means. Pure.
 //! - [`window_focus`]: which window an action lands on, and bringing it to the front.
 //! - [`click_sequence`]: `click_element` over one name or a list, stopping at the first miss.
 //! - [`tool`]: the `computer` tool itself — argument validation, action routing, the

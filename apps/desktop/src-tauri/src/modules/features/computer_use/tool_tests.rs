@@ -60,6 +60,7 @@ fn description_steers_clicks_to_element_names_and_never_to_guessed_coordinates()
     let definition = tool_definition();
     let description = definition.description.unwrap();
     assert!(description.contains("ALWAYS use click_element"), "{description}");
+    assert!(description.contains("call find on that window first"), "{description}");
     assert!(description.contains("only with x/y that find returned"), "{description}");
     assert_eq!(definition.input_schema["properties"]["names"]["type"], json!("array"));
 }
