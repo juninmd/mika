@@ -1118,6 +1118,7 @@ export const deDE: TranslationDict = {
   'settings.gamerCompanion.panel.sectionWindows': 'Fenster',
   'settings.gamerCompanion.panel.openHud': 'Spiel-HUD öffnen',
   'settings.gamerCompanion.panel.openSteamLibrary': 'Steam-Bibliothek öffnen',
+  'settings.gamerCompanion.panel.openMiniGames': 'Minispiele öffnen',
   'settings.gamerCompanion.panel.openViewError': 'Das Fenster konnte nicht geöffnet werden. Bitte versuche es erneut.',
   'settings.gamerCompanion.panel.riskBannerTitle': 'Lokale Überwachung',
   'settings.gamerCompanion.panel.riskBannerDetail':
