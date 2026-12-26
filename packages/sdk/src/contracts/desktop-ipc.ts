@@ -77,6 +77,7 @@ export {
   ACP_MAX_FILES,
   ACP_MAX_IMAGE_BYTES,
   ACP_MAX_IMAGES,
+  ACP_MAX_TASK_CHARS,
   DESKTOP_ACP_ROUTES,
 } from './desktop-ipc-integrations-schemas'
 export {

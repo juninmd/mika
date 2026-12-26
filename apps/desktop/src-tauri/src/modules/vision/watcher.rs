@@ -190,6 +190,13 @@ fn apply_game_awareness(mut signal: GameSignal, enabled: bool) -> GameSignal {
     signal
 }
 
+/// Mika's avatar is on the screen she watches: she is not someone the user is looking at, so no card,
+/// no photo and no "who is that?" about herself.
+fn without_self(store: &ConfigStore, mut signal: GameSignal) -> GameSignal {
+    signal.people.retain(|person| !crate::modules::features::character::self_image::is_self(store, &person.name));
+    signal
+}
+
 /// Diário visual (specs/06-vision.md, "Controles de percepção"): `counter` é o Nº de análises bem
 /// sucedidas desde que o processo subiu (1-indexado, incrementado pelo CHAMADOR antes de checar);
 /// uma entrada é gravada a cada `interval_cycles` análises. `interval_cycles == 0` nunca grava (o
@@ -531,7 +538,8 @@ async fn run_tick(
     *last_analyzed_ms = now_ms();
 
     let started = std::time::Instant::now();
-    match llm_client::analyze_with_usage(store, "vision:watcher:tick", DEFAULT_TICK_PROMPT, &llm_images).await {
+    let prompt = super::self_view::screen_prompt(store, DEFAULT_TICK_PROMPT, llm_images.len());
+    match llm_client::analyze_with_usage(store, "vision:watcher:tick", &prompt, &llm_images).await {
         Ok(outcome) => {
             let elapsed = started.elapsed();
             *last_hash = hash_after_tick(last_hash, &settled_hash, TickOutcome::Analyzed).to_string();
@@ -546,6 +554,7 @@ async fn run_tick(
                 }
             }
             let (comment, signal) = split_game_signal(&outcome.text);
+            let signal = without_self(store, signal);
             // `vision.gameAwareness`: descarta o sinal de jogo ANTES de qualquer efeito colateral
             // (fatos, `GameMoment`, tensão, payload) — ver o cabeçalho de [`apply_game_awareness`].
             let signal = apply_game_awareness(signal, cfg.game_awareness);
@@ -849,6 +858,7 @@ fn store_visual_diary_entry(memory: Option<&MemoryStore>, recording_allowed: boo
 #[cfg(any(test, feature = "e2e"))]
 pub fn ingest_analysis_for_e2e(app: &tauri::AppHandle, store: &ConfigStore, bus: &EventBus, raw: &str, images: &[String]) -> Value {
     let (comment, signal) = split_game_signal(raw);
+    let signal = without_self(store, signal);
     // `vision.gameAwareness` — mesma regra de [`run_tick`]: o gancho testa o pipeline real, então
     // aplica o MESMO toggle antes de upsert/publicação, não uma versão simplificada.
     let signal = apply_game_awareness(signal, get_bool(store, "vision.gameAwareness", true));

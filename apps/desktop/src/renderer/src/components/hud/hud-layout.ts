@@ -31,8 +31,14 @@ export type HudLayout = {
   presence: HudRect
   gameChip: HudRect
   toasts: HudRect
+  /** One line about the coding agents, over the dock and under her desk; the panel opens upward from it. */
+  agentTasks: HudRect
   /** Bottom strip reserved for the dock and the composer that opens above it. */
   dockZone: number
+  /** Height of the chat field above the dock strip. */
+  composerZone: number
+  /** Clearance between anchored elements. */
+  gap: number
 }
 
 const MARGIN = 12
@@ -43,6 +49,8 @@ const CHIP_MAX_WIDTH = 260
 const TOAST_WIDTH = 288
 const TOAST_MIN_HEIGHT = 96
 const DOCK_ZONE = 88
+const COMPOSER_ZONE = 72
+const AGENT_TASKS_WIDTH = 340
 const BUBBLE_MAX_WIDTH = 340
 const BUBBLE_MIN_SIDE_WIDTH = 220
 /** Where the tail sits on a side bubble: close to the top, so short replies still point at her. */
@@ -111,7 +119,12 @@ function presenceRect(g: Geometry, bubble: BubbleAnchor): HudRect {
   return { x, y, width: ORB, height: ORB }
 }
 
-export function computeHudLayout(viewport: HudViewport, projectedFace?: HudRect | null): HudLayout {
+/** `agentsShown`: the coding agents' line takes the end of the toast column. */
+export function computeHudLayout(
+  viewport: HudViewport,
+  projectedFace?: HudRect | null,
+  agentsShown = false,
+): HudLayout {
   const w = nonNegative(viewport.width)
   const h = nonNegative(viewport.height)
   const face = projectedFace ?? bandFace(w, h)
@@ -129,11 +142,29 @@ export function computeHudLayout(viewport: HudViewport, projectedFace?: HudRect 
   const presence = presenceRect(g, bubble)
   const toastTop = Math.max(bubbleRect.y + bubbleRect.height, face.y + face.height, presence.y + presence.height) + GAP
   const toastWidth = nonNegative(Math.min(TOAST_WIDTH, w - 2 * MARGIN))
+  const agentTasks = {
+    x: MARGIN,
+    y: nonNegative(h - DOCK_ZONE - CHIP_HEIGHT),
+    width: nonNegative(Math.min(AGENT_TASKS_WIDTH, w - 2 * MARGIN)),
+    height: CHIP_HEIGHT,
+  }
+  const toastBottom = agentsShown ? agentTasks.y - GAP : h - DOCK_ZONE
   const toasts = {
     x: w - MARGIN - toastWidth,
     y: toastTop,
     width: toastWidth,
-    height: nonNegative(h - DOCK_ZONE - toastTop),
+    height: nonNegative(toastBottom - toastTop),
   }
-  return { face, bubble, bubbleRect, presence, gameChip, toasts, dockZone: DOCK_ZONE }
+  return {
+    face,
+    bubble,
+    bubbleRect,
+    presence,
+    gameChip,
+    toasts,
+    agentTasks,
+    dockZone: DOCK_ZONE,
+    composerZone: COMPOSER_ZONE,
+    gap: GAP,
+  }
 }

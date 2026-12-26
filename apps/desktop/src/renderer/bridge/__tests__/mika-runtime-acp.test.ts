@@ -37,6 +37,7 @@ describe('ACP runtime bridge', () => {
     await api.closeAcpSession('s1')
     await api.renameAcpSession('s1', 'Frete')
     await api.deleteAcpSession('s1')
+    await api.continueAcpTask('s1', 'agora os testes')
     await api.resolveAcpPermission({ requestId: 'r1', optionId: 'allow_once' })
 
     expect(invokeTauriCommand.mock.calls).toEqual([
@@ -53,6 +54,7 @@ describe('ACP runtime bridge', () => {
       [DESKTOP_ACP_COMMANDS.SessionClose, { request: { sessionId: 's1' } }],
       [DESKTOP_ACP_COMMANDS.SessionRename, { request: { sessionId: 's1', title: 'Frete' } }],
       [DESKTOP_ACP_COMMANDS.SessionDelete, { request: { sessionId: 's1' } }],
+      [DESKTOP_ACP_COMMANDS.TaskContinue, { request: { sessionId: 's1', text: 'agora os testes' } }],
       [DESKTOP_ACP_COMMANDS.PermissionResponse, { request: { requestId: 'r1', optionId: 'allow_once' } }],
     ])
   })

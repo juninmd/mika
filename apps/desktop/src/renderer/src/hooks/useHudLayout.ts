@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { computeHudLayout, type HudLayout } from '../components/hud/hud-layout'
 import { getAvatarFace, subscribeAvatarFace } from '../lib/avatar-face-bus'
+import { useAgentTasksStore } from '../store/useAgentTasksStore'
 
 function readViewport() {
   return { width: window.innerWidth, height: window.innerHeight }
@@ -10,6 +11,8 @@ function readViewport() {
 export function useHudLayout(): HudLayout {
   const [viewport, setViewport] = useState(readViewport)
   const [face, setFace] = useState(getAvatarFace)
+
+  const agentsShown = useAgentTasksStore((state) => Object.keys(state.runs).length > 0)
 
   useEffect(() => subscribeAvatarFace(setFace), [])
 
@@ -32,5 +35,5 @@ export function useHudLayout(): HudLayout {
     }
   }, [])
 
-  return useMemo(() => computeHudLayout(viewport, face), [viewport, face])
+  return useMemo(() => computeHudLayout(viewport, face, agentsShown), [viewport, face, agentsShown])
 }

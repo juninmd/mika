@@ -52,6 +52,15 @@ describe('computeHudLayout', () => {
     }
   })
 
+  it.each(VIEWPORTS)(
+    '%i×%i: the line of the coding agents stays off her face, the toasts and the dock',
+    (width, height) => {
+      const l = computeHudLayout({ width, height }, null, true)
+      for (const rect of [l.face, l.bubbleRect, l.toasts, l.presence]) expect(overlap(l.agentTasks, rect)).toBe(false)
+      expect(l.agentTasks.y + l.agentTasks.height).toBeLessThanOrEqual(height - l.dockZone)
+    },
+  )
+
   // The real face comes from projecting the VRM head bone (`VrmCanvas` → `avatar-face-bus`); the
   // default model stands left of center, a moved/rescaled one can be anywhere.
   it('follows the projected face instead of assuming the window center', () => {

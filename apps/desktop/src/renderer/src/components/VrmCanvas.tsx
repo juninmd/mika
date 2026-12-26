@@ -18,10 +18,12 @@ import { watchRenderPixelRatio } from '../lib/render-pixel-ratio'
 import { rendererLog } from '../lib/renderer-logger'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import { useAcpStore } from '../store/useAcpStore'
+import { useAgentTasksStore } from '../store/useAgentTasksStore'
 import { useChatStore } from '../store/useChatStore'
 import type { AvatarCanvasProps } from './avatar/avatar-canvas.types'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
 import { attachHeadPatHover } from './avatar/head-pat-hover'
+import { attachLaptopHover } from './avatar/laptop-hover'
 import { VrmAvatar } from './avatar/vrm-adapter'
 import { installVrmDebugBridge } from './avatar/vrm-debug-bridge'
 import { frameDelta, gateFrame, nextLoopStep, vrmFramePolicy } from './avatar/vrm-frame-policy'
@@ -232,6 +234,8 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       // ficaria em branco até o próximo `visibilitychange`.
       avatar.render()
     }
+    const onLaptop = (xFrac: number, yFrac: number) => avatar.laptopAt(xFrac * 2 - 1, 1 - yFrac * 2)
+    const detachLaptopHover = attachLaptopHover(canvas, onLaptop)
     const handlePointerDown = (event: PointerEvent) => {
       handleWindowDragPointerDown(event, {
         onClick: (e) => {
@@ -239,6 +243,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
           if (!bounds.width || !bounds.height) return
           const xFrac = (e.clientX - bounds.left) / bounds.width
           const yFrac = (e.clientY - bounds.top) / bounds.height
+          if (onLaptop(xFrac, yFrac)) return useAgentTasksStore.getState().setOpen(true)
           avatar.setCursorTarget(xFrac * 2 - 1, yFrac * 2 - 1)
           // In the head shot the whole canvas is her head.
           if (headOnlyRef.current || isHeadHitArea({ xFrac, yFrac })) avatar.reactToHeadPat()
@@ -275,6 +280,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       document.removeEventListener('visibilitychange', syncQuality)
       canvas.removeEventListener('pointerdown', handlePointerDown)
       detachHeadPat()
+      detachLaptopHover()
       avatar.dispose()
       avatarRef.current = null
       publishAvatarFace(null)

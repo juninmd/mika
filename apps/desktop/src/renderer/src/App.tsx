@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useState } from 'react'
 import { AppAvatarLayer, AppDialogs } from './AppLayers'
 import { AcpPermissionGate } from './components/acp/AcpPermissionDialog'
+import { AgentTasksHud } from './components/agent-tasks/AgentTasksHud'
 import { BootOverlay } from './components/app/BootOverlay'
 import { ChatComposer } from './components/app/ChatComposer'
 import { HudLayer } from './components/app/HudLayer'
@@ -219,6 +220,8 @@ export const App = memo(function App() {
               onToggleMic={handleToggleMic}
               retryLastMessage={retryLastMessage}
             />
+
+            <AgentTasksHud layout={hudLayout} chatOpen={showInput} />
 
             <PanelLayer
               showHistory={showHistory}

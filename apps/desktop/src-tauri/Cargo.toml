@@ -238,8 +238,9 @@ windows-core = "0.62"
 # a árvore de dependências, só declara uma aresta que já existia. Crate oficial da Microsoft, dual
 # MIT/Apache-2.0, sem RUSTSEC aberto (checado em 2026-09-22 contra a advisory-db).
 # `Win32_Foundation`: tipo `HWND`. `Win32_UI_WindowsAndMessaging`: as três funções acima.
+# `Win32_Graphics_Dwm`: janela "visível" mas oculta (app da loja suspenso), ver `computer_use/window_focus_win.rs`.
 # `Win32_UI_Shell`: `SHQueryUserNotificationState`, o "app em tela cheia na frente" do dock discreto.
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Com", "Win32_Storage_EnhancedStorage"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Graphics_Dwm", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Com", "Win32_Storage_EnhancedStorage"] }
 # Lista de desinstaladores (`modules/features/desktop/apps/windows.rs`). JÁ resolvida em `Cargo.lock`.
 windows-registry = "0.101"
 # GPU para STT/TTS (`modules/inference/session.rs`). O binário do ONNX Runtime que o `ort` baixa para

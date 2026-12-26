@@ -18,6 +18,7 @@ use super::process::{start_limit, validate_cwd_path};
 use super::probe::probe_denied;
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
 use crate::modules::integrations::channels::merge_agent_secrets;
+use crate::modules::integrations::delegate_tool::continue_task;
 use crate::modules::integrations::settings::{self, AcpAgent, Settings};
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -50,6 +51,13 @@ pub struct PickRequest {
 pub struct RenameSessionRequest {
     pub session_id: String,
     pub title: String,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ContinueTaskRequest {
+    pub session_id: String,
+    pub text: String,
 }
 
 fn ensure_owner(webview: &Webview, command: &str) -> Result<(), String> {
@@ -269,6 +277,13 @@ pub async fn acp_session_cancel(webview: Webview, app: AppHandle, request: Sessi
     let state = app.state::<AcpState>();
     let meta = state.cancel_session(request.session_id.trim()).await?;
     serde_json::to_value(meta).map_err(|e| e.to_string())
+}
+
+/// Mais um pedido para uma conversa cujo agente já saiu; a Mika conta o resultado, como na primeira vez.
+#[tauri::command]
+pub async fn acp_task_continue(webview: Webview, app: AppHandle, request: ContinueTaskRequest) -> Result<Value, String> {
+    ensure_owner(&webview, "acp_task_continue")?;
+    continue_task(&app, request.session_id.trim(), &request.text).await
 }
 
 #[tauri::command]

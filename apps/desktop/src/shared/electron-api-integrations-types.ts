@@ -84,6 +84,8 @@ export type AcpRuntimeApi = {
   renameAcpSession: (sessionId: string, title: string) => Promise<AcpSessionMetadata>
   /** Tira a sessão da Mika; o histórico do próprio agente no disco não é tocado. */
   deleteAcpSession: (sessionId: string) => Promise<{ ok: true }>
+  /** Mais um pedido para uma conversa cujo agente já saiu; roda em segundo plano e a Mika conta o resultado. */
+  continueAcpTask: (sessionId: string, text: string) => Promise<{ ok: true }>
   /** Resposta a `session/request_permission`: opção exata do harness ou cancelamento. */
   resolveAcpPermission: (request: AcpPermissionResponseRequest) => Promise<{ resolved: boolean }>
   /** Arquivos arrastados sobre a janela de Configurações. */

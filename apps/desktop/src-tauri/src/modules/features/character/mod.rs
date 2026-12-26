@@ -52,6 +52,7 @@ pub(crate) mod model_inventory;
 mod plugin_test;
 pub mod slang_context;
 mod slang_dictionary;
+pub(crate) mod self_image;
 mod speak_action;
 mod tool;
 mod vrm_gltf;

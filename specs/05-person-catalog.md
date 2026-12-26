@@ -96,6 +96,11 @@ existente, **vincular perde** — duplicata é corrigível, fusão errada de dua
 
 **SHOULD**: pessoa criada automaticamente nasce com confiança baixa e sobe conforme reaparece.
 
+**MUST NOT**: a própria Mika ter ficha. O avatar dela está na mesma tela que a visão lê, então o nome
+dela e o das skins saem da lista de pessoas antes do catálogo (`character::self_image::is_self`), a tool
+`person_catalog` recusa o `upsert` sobre ela, e no boot `own_card.rs` apaga a ficha que avistamentos
+antigos criaram. Ficha com o mesmo nome criada à mão, importada ou com nota do usuário fica.
+
 ## Resolução de menção
 
 Ao processar um turno, o sistema identifica pessoas citadas e injeta o que sabe delas no contexto.

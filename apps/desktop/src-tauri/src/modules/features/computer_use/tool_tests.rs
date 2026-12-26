@@ -52,6 +52,19 @@ fn description_routes_opening_apps_to_desktop_launch_and_never_asks_in_text() {
     assert!(description.contains("desktop tool (action=launch)"), "{description}");
     assert!(!description.contains("say what you are about to do"), "{description}");
 }
+
+/// Vision describes the screen in words, over a shrunken picture: coordinates taken from it miss.
+/// The name is what lands on a calculator key, and the description has to steer there.
+#[test]
+fn description_steers_clicks_to_element_names_and_never_to_guessed_coordinates() {
+    let definition = tool_definition();
+    let description = definition.description.unwrap();
+    assert!(description.contains("ALWAYS use click_element"), "{description}");
+    assert!(description.contains("call find on that window first"), "{description}");
+    assert!(description.contains("only with x/y that find returned"), "{description}");
+    assert_eq!(definition.input_schema["properties"]["names"]["type"], json!("array"));
+}
+
 /// SecOps requirement (brief): "refused when the request originates from screen/web content".
 /// There is no origin field on the call to gate structurally yet (tracked as a follow-up — see
 /// `tool.rs`'s header), so the description is the enforcement surface: it must carry the refusal

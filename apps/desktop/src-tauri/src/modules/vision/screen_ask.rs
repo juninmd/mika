@@ -122,6 +122,7 @@ pub(crate) async fn read_crop(store: &ConfigStore, question: &str, crop: Option<
     let images = llm_client::prepare_frames(store, vec![shot], 90).await.map_err(|e| e.to_string())?;
     let vars = std::collections::HashMap::from([("question".to_string(), question.to_string())]);
     let prompt = crate::modules::chat::load_prompt_no_handle("brain", "screen-ask-vision", &vars)?;
+    let prompt = super::self_view::image_prompt(store, &prompt);
     llm_client::analyze(store, "vision:screen-ask", &prompt, &images).await.map_err(|e| e.to_string())
 }
 

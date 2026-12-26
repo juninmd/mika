@@ -10,6 +10,12 @@ pub(super) fn catalog_key(alias: &str) -> String {
     strip_diacritics(alias.to_lowercase().trim())
 }
 
+/// Same name, whatever the case and the accents. A blank name matches nothing.
+pub(crate) fn same_name(a: &str, b: &str) -> bool {
+    let key = catalog_key(a);
+    !key.is_empty() && key == catalog_key(b)
+}
+
 /// Porte de `normalize` — usado por fatos/relações órfãs. `[^\w\s]` no JS sem flag `/u` é ASCII-only
 /// (`\w` = `[A-Za-z0-9_]`): qualquer caractere fora disso (pontuação OU letra não-latina) é removido,
 /// não só pontuação. Replicado literal, mesma pegadinha do original.

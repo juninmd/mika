@@ -50,7 +50,7 @@ pub(crate) fn computer_consequence(args: &Value, request: &str) -> Option<&'stat
     let text = |key: &str| args.get(key).and_then(Value::as_str).unwrap_or_default();
     match args.get("action").and_then(Value::as_str).unwrap_or_default() {
         "find" | "move" | "scroll" => None,
-        "click_element" => element_consequence(text("name"), &request),
+        "click_element" => clicked_names(args).find_map(|name| element_consequence(name, &request)),
         "click" | "double_click" => (!has_any_word(&request, CLICK_VERBS)).then_some("clique sem alvo conhecido que você não pediu"),
         "type_text" => typed_consequence(text("text"), &request),
         "key" => key_consequence(text("combo"), &request),
@@ -82,6 +82,12 @@ fn launch_name(target: &str) -> String {
         _ => 1,
     };
     labels.len().checked_sub(skip).and_then(|i| labels.get(i)).unwrap_or(&host).to_string()
+}
+
+/// `name` and every item of `names`: a list must not hide a "Comprar" between two harmless buttons.
+fn clicked_names(args: &Value) -> impl Iterator<Item = &str> {
+    let listed = args.get("names").and_then(Value::as_array).into_iter().flatten();
+    args.get("name").into_iter().chain(listed).filter_map(Value::as_str)
 }
 
 fn element_consequence(name: &str, request: &str) -> Option<&'static str> {

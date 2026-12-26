@@ -64,6 +64,10 @@ impl TaskProgress {
         }
     }
 
+    pub fn waits_for_permission(&self) -> bool {
+        !self.awaiting_permission.is_empty()
+    }
+
     /// Texto do agente: quem mostra ao modelo rotula como conteúdo não confiável.
     pub fn describe(&self) -> String {
         let permission = (!self.awaiting_permission.is_empty()).then(|| format!("stopped, waiting for the user's permission on screen for: {}", self.awaiting_permission.join(", ")));

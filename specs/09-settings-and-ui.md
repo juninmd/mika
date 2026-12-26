@@ -193,6 +193,21 @@ navegador do usuário. Vale só com a janela do avatar em foco (`WINDOW_SHORTCUT
 nunca do último clique: o SO pode tirar a janela da tela cheia por fora (gesto no macOS), e
 `on_resized` desliga a preferência para os dois lados não divergirem.
 
+## Tarefas dos agentes ao lado da Mika
+
+**MUST**: enquanto um agente de código trabalha, a janela principal mostra ao lado da Mika em quais projetos
+e o passo atual (`components/agent-tasks/`). O indicador e o clique no notebook dela abrem o mesmo painel; o
+indicador existe porque o notebook não é alcançável pelo teclado nem existe no Live2D.
+
+**MUST**: o painel tem um campo de pedido e um botão de parar por tarefa. Pedido escrito com o agente ocupado
+espera na fila; a fila pode ser enviada na hora, o que interrompe o turno atual.
+
+**MUST**: parar é parar: o que estava na fila volta ao campo e nada é enviado sozinho depois.
+
+**MUST**: tarefa pedida pela conversa e já terminada continua por `acp_task_continue`, o mesmo caminho do
+`continueTaskId`, sem cartão de aprovação, porque quem escreveu o pedido foi o dono. A rota exige a janela
+do dono (`ensure_owner`).
+
 ## Modo mini da janela do avatar
 
 **MUST**: o modo mini é uma preferência (`app.miniMode`) com a mesma rota da tela cheia: o

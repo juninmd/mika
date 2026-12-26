@@ -239,12 +239,32 @@ export type TranslationDict = {
   'shell.presence.playing': string
   'shell.presence.muteAction': string
   'shell.presence.unmuteAction': string
+  'shell.agentTasks.title': string
+  'shell.agentTasks.open': string
+  'shell.agentTasks.openAll': string
+  'shell.agentTasks.thinking': string
+  'shell.agentTasks.writing': string
+  'shell.agentTasks.starting': string
+  'shell.agentTasks.waiting': string
+  'shell.agentTasks.stopping': string
+  'shell.agentTasks.done': string
+  'shell.agentTasks.failed': string
+  'shell.agentTasks.stopped': string
+  'shell.agentTasks.stop': string
+  'shell.agentTasks.stopIn': string
+  'shell.agentTasks.dismiss': string
+  'shell.agentTasks.plan': string
+  'shell.agentTasks.request': string
+  'shell.agentTasks.sendNow': string
+  'shell.agentTasks.noFollowUp': string
+  'shell.agentTasks.refused': string
   'shell.game.aria': string
   'shell.game.events': string
   'shell.bubble.pin': string
   'shell.bubble.unpin': string
   'shell.bubble.you': string
   'shell.bubble.mika': string
+  'shell.bubble.previous': string
   'shell.bubble.openHistory': string
   'shell.bubble.readAll': string
   'shell.bubble.timing.ask': string

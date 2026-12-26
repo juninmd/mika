@@ -32,6 +32,12 @@ impl LazyCatalog {
         Self { all: offered, loaded: BTreeSet::new(), lazy }
     }
 
+    /// Tools que este turno já traz carregadas porque o app sabe que a conversa pode precisar delas.
+    pub(crate) fn preload(mut self, names: &[&str]) -> Self {
+        self.load(names);
+        self
+    }
+
     /// O que vai ao provedor neste passo: núcleo + carregadas + o próprio catálogo.
     pub(crate) fn active(&self) -> Vec<ToolDefinition> {
         if !self.lazy {
@@ -146,6 +152,12 @@ mod tests {
         let result = lazy.handle(&json!({ "action": "load", "names": ["steam", "nao_existe"] }));
         assert_eq!(result["loaded"], json!(["steam"]));
         assert_eq!(result["unknown"], json!(["nao_existe"]));
+        assert_eq!(names(&lazy.active()), vec!["memory", "steam", CATALOG_TOOL]);
+    }
+
+    #[test]
+    fn a_preloaded_tool_is_callable_in_the_first_step() {
+        let lazy = LazyCatalog::new(with_catalog(catalog())).preload(&["steam", "nao_existe"]);
         assert_eq!(names(&lazy.active()), vec!["memory", "steam", CATALOG_TOOL]);
     }
 

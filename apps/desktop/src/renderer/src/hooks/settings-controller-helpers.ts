@@ -3,6 +3,7 @@ import { getLocale, subscribeLocale, type TranslationDict, t } from '@mika/sdk/i
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import { rendererLog } from '../lib/renderer-logger'
 import { readLocalStorage, writeLocalStorage } from '../lib/safe-local-storage'
+import { ACTIVE_TAB_STORAGE_KEY } from '../lib/settings-navigation'
 import type { ToolCatalogItem } from '../lib/shell-api'
 import { useTimeoutRef } from './useTransientFlag'
 
@@ -65,7 +66,6 @@ export type StatusMessage = { key: keyof TranslationDict; detail?: string }
 
 export const READY_STATUS: StatusMessage = { key: 'settings.status.ready' }
 
-export const ACTIVE_TAB_STORAGE_KEY = 'mika.settings.activeTabId'
 export const SIDEBAR_OPEN_STORAGE_KEY = 'mika.settings.sidebarOpen'
 
 export function readStoredActiveTabId(): string | null {

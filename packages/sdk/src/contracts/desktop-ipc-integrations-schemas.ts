@@ -399,6 +399,12 @@ export const acpSessionIdRequestSchema = z.object({ sessionId: z.string().min(1)
 /** An empty title gives the naming back to the agent. */
 export const acpSessionRenameRequestSchema = acpSessionIdRequestSchema.extend({ title: z.string().max(200) })
 
+/** Same size limit as `delegate_code`, which runs it (`delegate_tool.rs`). */
+export const ACP_MAX_TASK_CHARS = 4000
+export const acpTaskContinueRequestSchema = acpSessionIdRequestSchema.extend({
+  text: z.string().trim().min(1).max(ACP_MAX_TASK_CHARS),
+})
+
 /** CLI de agente achado no PC (`integrations/acp/detect.rs`) e como a Mika o executa. */
 export const acpDetectedAgentSchema = z.object({
   id: z.string(),
@@ -452,6 +458,11 @@ export const DESKTOP_ACP_ROUTES = {
   sessionDelete: {
     command: DESKTOP_ACP_COMMANDS.SessionDelete,
     requestSchema: acpSessionIdRequestSchema,
+    responseSchema: z.object({ ok: z.literal(true) }),
+  },
+  taskContinue: {
+    command: DESKTOP_ACP_COMMANDS.TaskContinue,
+    requestSchema: acpTaskContinueRequestSchema,
     responseSchema: z.object({ ok: z.literal(true) }),
   },
   sessionCreate: {

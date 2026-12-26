@@ -153,6 +153,14 @@ com escape quando não informa. Ver [02](02-providers.md).
 > **Por quê:** o campo era texto livre. Uma tag do Ollama foi salva com OpenRouter selecionado, e
 > nada — nem UI, nem schema, nem factory — reclamou até virar 400 em loop.
 
+## A Mika na própria tela
+
+**MUST**: a Mika se reconhece na imagem, em qualquer skin. `vision/self_view.rs` põe antes de cada
+prompt de visão (menos o OCR) a nota `prompts/character/self-recognition.md`: a skin em uso, as outras
+skins (`prompts/character/skins.md`) e onde a janela dela está no quadro, o que cobre modelo importado.
+
+**MUST**: skin nova no app entra em `skins.md`; `self_image_tests.rs` reprova a que faltar.
+
 ## Saída
 
 A análise produz uma observação **estruturada**, não um parágrafo solto:

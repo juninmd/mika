@@ -22,7 +22,7 @@ use super::images::{self, PromptImage};
 use super::metadata::{load_sessions, merge_sessions, save_sessions, AcpSessionMetadata};
 use super::negotiate::{apply_selection, set_config_option_value};
 use super::permissions::{InteractivePermissionHandler, PermissionContext};
-use super::process::{effective_timeout, interactive_timeout, validate_cwd, validate_cwd_path};
+use super::process::{effective_timeout, validate_cwd, validate_cwd_path, work_timeout};
 use super::protocol::{translate_session_update, SessionCapabilities};
 use super::selection::{resolve_selection_inner, CallSelection, ContextSelection};
 use super::session::{open_resumed_session, open_session, send_cancel, send_prompt, AcpSession};
@@ -252,7 +252,7 @@ pub struct AcpState {
 }
 
 /// Sessão sendo retomada: o processo demora a abrir e só então ela entra em `sessions`.
-struct Opening<'a> {
+pub(super) struct Opening<'a> {
     ids: &'a Mutex<HashSet<String>>,
     id: String,
 }
@@ -315,7 +315,7 @@ impl AcpState {
         self.opening.lock().unwrap_or_else(|e| e.into_inner()).contains(id) || self.get_entry(id).is_ok()
     }
 
-    fn reserve(&self, id: &str) -> Result<Opening<'_>, String> {
+    pub(super) fn reserve(&self, id: &str) -> Result<Opening<'_>, String> {
         if !self.opening.lock().unwrap_or_else(|e| e.into_inner()).insert(id.to_string()) {
             return Err("esta sessão já está sendo retomada".into());
         }
@@ -335,6 +335,10 @@ impl AcpState {
             return Err(format!("{} cannot pick up a finished conversation; delegate a new task with all the context", stored.agent_name));
         }
         Ok(stored)
+    }
+
+    pub fn history(&self) -> &HistoryLog {
+        &self.events.history
     }
 
     pub fn session_history(&self, session_id: &str) -> SessionHistory {
@@ -540,7 +544,7 @@ impl AcpState {
         let agent = settings.acp_agents.iter().find(|agent| agent.id == meta.agent_id);
         let preset = agent.and_then(|agent| agent.presets.iter().find(|p| Some(&p.id) == meta.preset.as_ref()).cloned());
         let selection_timeout = timeout_override(req.timeout_seconds, agent.map(effective_timeout).unwrap_or(Duration::from_secs(180)));
-        let prompt_timeout = timeout_override(req.timeout_seconds, interactive_timeout(agent));
+        let prompt_timeout = timeout_override(req.timeout_seconds, work_timeout(agent));
         if req.model.is_some() || req.mode.is_some() {
             let mut caps = super::protocol::SessionCapabilities { models: meta.models.clone(), modes: meta.modes.clone(), config_options: meta.config_options.clone() };
             let applied = match apply_selection(&client, &meta.acp_session_id, &mut caps, req.model.as_deref(), req.mode.as_deref(), preset.as_ref(), selection_timeout).await {

@@ -38,6 +38,10 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: 'composer de chat — texto livre da conversa, não um campo de configuração',
   },
+  'apps/desktop/src/renderer/src/components/agent-tasks/AgentTaskComposer.tsx': {
+    count: 1,
+    reason: 'composer do pedido ao agente — texto livre da conversa, não um campo de configuração',
+  },
   'apps/desktop/src/renderer/src/components/dock/EdgeDock.tsx': {
     count: 1,
     reason: 'composer do chat compacto do dock de borda — texto livre da conversa, não um campo de configuração',

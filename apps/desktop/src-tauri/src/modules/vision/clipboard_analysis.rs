@@ -48,7 +48,8 @@ async fn analyze_and_publish(store: &ConfigStore, payload: &Value) {
         return;
     };
 
-    match llm_client::analyze(store, "vision:clipboard-image", CLIPBOARD_ANALYSIS_PROMPT, &[image_base64.to_string()]).await {
+    let prompt = super::self_view::image_prompt(store, CLIPBOARD_ANALYSIS_PROMPT);
+    match llm_client::analyze(store, "vision:clipboard-image", &prompt, &[image_base64.to_string()]).await {
         Ok(analysis) => bus().publish(EventKey::BrainProactiveThought, thought_payload(&analysis)),
         // Mesmo tratamento de `ctx.logger.warn` no TS: falha de análise não propaga, e a mensagem
         // aqui nunca carrega o base64 (o `Display` de `VisionLlmError` não o inclui).

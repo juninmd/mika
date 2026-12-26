@@ -15,6 +15,7 @@ use super::manager::keep_known_options;
 use super::metadata::AcpSessionMetadata;
 use super::negotiate::apply_selection;
 use super::permissions::{PermissionContext, PermissionHandler};
+use super::process::effective_timeout;
 use super::protocol::{translate_session_update, InitializeInfo, SessionCapabilities};
 use super::session::{open_resumed_session, open_session, AcpSession};
 use crate::modules::integrations::settings::{AcpAgent, AcpPreset};
@@ -111,7 +112,9 @@ fn remaining(started: Instant, timeout: Duration) -> Result<Duration, String> {
 }
 
 fn final_report(raw: &str, stop_reason: &str) -> String {
-    let text: String = raw.trim().chars().take(MAX_REPORT_CHARS).collect();
+    // Fica o fim: o texto junta tudo o que o agente disse, e a conclusão (o link do PR) vem por último.
+    let raw = raw.trim();
+    let text: String = raw.chars().skip(raw.chars().count().saturating_sub(MAX_REPORT_CHARS)).collect();
     if stop_reason == "end_turn" {
         text
     } else {
@@ -177,7 +180,7 @@ pub async fn run_task(
         plan.model.as_deref(),
         plan.mode.as_deref(),
         preset,
-        remaining(started, timeout)?,
+        remaining(started, timeout)?.min(effective_timeout(agent)),
     )
     .await
     {
@@ -232,9 +235,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn final_report_truncates_and_marks_non_end_turn_stop_reasons() {
-        let long = "á".repeat(MAX_REPORT_CHARS + 10);
-        assert_eq!(final_report(&long, "end_turn").chars().count(), MAX_REPORT_CHARS);
+    fn final_report_keeps_the_conclusion_and_marks_non_end_turn_stop_reasons() {
+        let long = format!("{}PR aberto: pull/390", "á".repeat(MAX_REPORT_CHARS));
+        let report = final_report(&long, "end_turn");
+        assert_eq!(report.chars().count(), MAX_REPORT_CHARS);
+        assert!(report.ends_with("pull/390"), "o link vem no fim do que o agente escreveu");
         assert!(final_report("parcial", "max_tokens").ends_with("[o agente parou: max_tokens]"));
     }
 }

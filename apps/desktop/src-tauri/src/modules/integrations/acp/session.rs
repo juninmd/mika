@@ -208,13 +208,11 @@ pub async fn send_prompt(
         }
         _ = tokio::time::sleep(timeout) => {
             send_cancel(client, acp_session_id).await;
-            match tokio::time::timeout(CANCEL_GRACE, &mut request).await {
-                Ok(response) => response,
-                Err(_) => {
-                    client.kill().await;
-                    return Err(format!("sessão ACP passou do prazo de {}s", timeout.as_secs()));
-                }
+            if tokio::time::timeout(CANCEL_GRACE, &mut request).await.is_err() {
+                client.kill().await;
             }
+            // Há agente que responde `end_turn` ao cancelamento: cortado pelo prazo nunca é concluído.
+            return Err(format!("sessão ACP passou do prazo de {}s", timeout.as_secs()));
         }
     };
     let result = result?;

@@ -195,6 +195,21 @@ impl HistoryLog {
         self.lock().logs.get(session_id).map(SessionLog::snapshot).unwrap_or_default()
     }
 
+    pub fn has(&self, session_id: &str) -> bool {
+        self.lock().logs.contains_key(session_id)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.lock().logs.is_empty()
+    }
+
+    /// Lê os eventos do mais novo ao mais velho sem copiar a conversa, que pode ter megabytes.
+    pub fn newest_first<R>(&self, session_id: &str, read: impl FnOnce(&mut dyn Iterator<Item = &Value>) -> R) -> Option<R> {
+        let state = self.lock();
+        let log = state.logs.get(session_id)?;
+        Some(read(&mut log.events.iter().rev().map(|(event, _)| event)))
+    }
+
     pub fn forget(&self, session_id: &str) {
         self.lock().logs.remove(session_id);
     }
