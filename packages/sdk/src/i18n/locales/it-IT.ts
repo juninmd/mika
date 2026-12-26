@@ -233,7 +233,6 @@ export const itIT: TranslationDict = {
   'shell.agentTasks.dismiss': 'Togli {{project}} dalla lista',
   'shell.agentTasks.plan': '{{done}} passaggi su {{total}}',
   'shell.agentTasks.request': 'Chiedi qualcosa in {{project}}…',
-  'shell.agentTasks.queueHint': 'La richiesta resta in coda e parte quando ha finito.',
   'shell.agentTasks.sendNow': 'Interrompi e invia ora',
   'shell.agentTasks.noFollowUp': 'Questo agente non riprende una conversazione chiusa.',
   'shell.agentTasks.refused': 'Richiesta non inviata: {{reason}}',

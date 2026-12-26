@@ -65,9 +65,9 @@ function Panel({ tasks, now }: ViewProps) {
       data-testid="agent-tasks-panel"
       aria-label={t('shell.agentTasks.title')}
       onKeyDown={onKeyDown}
-      className="hud-glass-strong pointer-events-auto flex max-h-full w-full flex-col rounded-2xl p-3 shadow-2xl"
+      className="hud-glass-strong pointer-events-auto flex max-h-full w-full flex-col rounded-2xl p-2.5 shadow-2xl"
     >
-      <header className="mb-2 flex items-center gap-2">
+      <header className="mb-1 flex items-center gap-2">
         <Laptop size={15} aria-hidden="true" className="text-accent" />
         <h2 className="flex-1 truncate text-sm font-bold text-text-main">{t('shell.agentTasks.title')}</h2>
         <button
@@ -89,13 +89,13 @@ function Panel({ tasks, now }: ViewProps) {
           <X size={15} aria-hidden="true" />
         </button>
       </header>
-      <ul className="mb-2.5 min-h-0 flex-1 space-y-2 overflow-y-auto">
+      <ul className="mb-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
         {tasks.map((task) => (
           <AgentTaskCard
             key={task.id}
             task={task}
             now={now}
-            selected={tasks.length > 1 && task === selected}
+            selected={task === selected}
             onSelect={() => useAgentTasksStore.getState().select(task.id)}
           />
         ))}

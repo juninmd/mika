@@ -254,7 +254,6 @@ export type TranslationDict = {
   'shell.agentTasks.dismiss': string
   'shell.agentTasks.plan': string
   'shell.agentTasks.request': string
-  'shell.agentTasks.queueHint': string
   'shell.agentTasks.sendNow': string
   'shell.agentTasks.noFollowUp': string
   'shell.agentTasks.refused': string

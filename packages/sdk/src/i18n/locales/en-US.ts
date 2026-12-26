@@ -232,7 +232,6 @@ export const enUS: TranslationDict = {
   'shell.agentTasks.dismiss': 'Remove {{project}} from the list',
   'shell.agentTasks.plan': '{{done}} of {{total}} steps',
   'shell.agentTasks.request': 'Ask for something in {{project}}…',
-  'shell.agentTasks.queueHint': 'Your request waits in line and goes out when it finishes.',
   'shell.agentTasks.sendNow': 'Interrupt and send now',
   'shell.agentTasks.noFollowUp': 'This agent cannot pick up a finished conversation.',
   'shell.agentTasks.refused': 'Request not sent: {{reason}}',

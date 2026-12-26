@@ -20,7 +20,7 @@ function Queue({ task, queue }: { task: AgentTask; queue: AcpRequest[] }) {
   const { t } = useI18n()
   if (queue.length === 0) return null
   return (
-    <ul aria-label={t('settings.acp.composer.queue')} className="mb-2 max-h-24 space-y-1 overflow-y-auto">
+    <ul aria-label={t('settings.acp.composer.queue')} className="mb-1.5 max-h-16 space-y-1 overflow-y-auto">
       {withPositionalKeys(queue, ({ text }) => text).map(({ key, item }, index) => (
         <li key={key} className="flex items-center gap-1.5 rounded-lg bg-bg-surface pl-2 text-caption text-text-muted">
           <Clock size={12} aria-hidden="true" className="shrink-0" />
@@ -104,10 +104,9 @@ export function AgentTaskComposer({ task }: { task: AgentTask }) {
           onClick={send}
           className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-text-main text-bg-deep transition hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default disabled:opacity-40"
         >
-          <ArrowUp size={15} aria-hidden="true" />
+          {route === 'wait' ? <Clock size={14} aria-hidden="true" /> : <ArrowUp size={15} aria-hidden="true" />}
         </button>
       </div>
-      {route === 'wait' && <p className="mt-1.5 text-micro text-text-muted">{t('shell.agentTasks.queueHint')}</p>}
     </div>
   )
 }

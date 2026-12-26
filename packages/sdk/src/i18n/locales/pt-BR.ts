@@ -232,7 +232,6 @@ export const ptBR: TranslationDict = {
   'shell.agentTasks.dismiss': 'Tirar {{project}} da lista',
   'shell.agentTasks.plan': '{{done}} de {{total}} etapas',
   'shell.agentTasks.request': 'Peça algo em {{project}}…',
-  'shell.agentTasks.queueHint': 'O pedido entra na fila e vai quando ele terminar.',
   'shell.agentTasks.sendNow': 'Interromper e enviar agora',
   'shell.agentTasks.noFollowUp': 'Este agente não retoma uma conversa encerrada.',
   'shell.agentTasks.refused': 'Pedido não enviado: {{reason}}',

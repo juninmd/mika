@@ -237,7 +237,6 @@ export const ruRU: TranslationDict = {
   'shell.agentTasks.dismiss': 'Убрать {{project}} из списка',
   'shell.agentTasks.plan': 'Шаги: {{done}} из {{total}}',
   'shell.agentTasks.request': 'Попросите что-нибудь в {{project}}…',
-  'shell.agentTasks.queueHint': 'Запрос встанет в очередь и уйдёт, когда агент закончит.',
   'shell.agentTasks.sendNow': 'Прервать и отправить сейчас',
   'shell.agentTasks.noFollowUp': 'Этот агент не продолжает завершённый разговор.',
   'shell.agentTasks.refused': 'Запрос не отправлен: {{reason}}',

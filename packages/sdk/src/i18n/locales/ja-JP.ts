@@ -230,7 +230,6 @@ export const jaJP: TranslationDict = {
   'shell.agentTasks.dismiss': '{{project}} をリストから外す',
   'shell.agentTasks.plan': '{{total}} 件中 {{done}} 件完了',
   'shell.agentTasks.request': '{{project}} で頼みたいこと…',
-  'shell.agentTasks.queueHint': '依頼は順番待ちになり、作業が終わると送信されます。',
   'shell.agentTasks.sendNow': '中断して今すぐ送信',
   'shell.agentTasks.noFollowUp': 'このエージェントは終了した会話を再開できません。',
   'shell.agentTasks.refused': '依頼を送信できませんでした: {{reason}}',

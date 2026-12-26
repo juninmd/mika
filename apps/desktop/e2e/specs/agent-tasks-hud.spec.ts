@@ -16,15 +16,15 @@ async function delegate(page: Page, cwd: string): Promise<void> {
   await page.getByRole('button', { name: 'Permitir', exact: true }).click({ timeout: 30_000 })
 }
 
-/** The laptop has no DOM node: it is where the cursor turns into a hand. */
+/** The laptop has no DOM node: it is where, straight down the middle, the cursor turns into a hand. */
 async function findLaptop(page: Page): Promise<{ x: number; y: number } | null> {
   const canvas = page.locator('canvas.live2d-container')
-  const { width, height } = page.viewportSize() ?? (await canvas.boundingBox()) ?? { width: 0, height: 0 }
-  for (let y = height * 0.35; y < height * 0.85; y += 14) {
-    for (let x = width * 0.25; x < width * 0.75; x += 24) {
-      await page.mouse.move(x, y)
-      if ((await canvas.evaluate((node: HTMLElement) => node.style.cursor)) === 'pointer') return { x, y }
-    }
+  const box = await canvas.boundingBox()
+  if (!box) return null
+  const x = box.x + box.width / 2
+  for (let y = box.y + box.height * 0.45; y < box.y + box.height * 0.8; y += 16) {
+    await page.mouse.move(x, y)
+    if ((await canvas.evaluate((node: HTMLElement) => node.style.cursor)) === 'pointer') return { x, y }
   }
   return null
 }
@@ -71,7 +71,7 @@ test('the tasks of the coding agents show next to her, and take requests and a s
   await expect(panel.getByRole('listitem')).toHaveCount(2)
 
   const field = panel.getByRole('textbox')
-  await panel.getByRole('button', { name: /loja/, pressed: false }).or(panel.getByRole('button', { name: /loja/, pressed: true })).click()
+  await panel.locator('button[aria-pressed]', { hasText: 'loja' }).click()
   await field.fill('depois arrume o lint')
   await field.press('Enter')
   await expect(panel.getByRole('list', { name: 'Pedidos na fila' })).toContainText('depois arrume o lint')

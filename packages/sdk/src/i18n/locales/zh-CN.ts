@@ -229,7 +229,6 @@ export const zhCN: TranslationDict = {
   'shell.agentTasks.dismiss': '从列表中移除 {{project}}',
   'shell.agentTasks.plan': '已完成 {{done}}/{{total}} 步',
   'shell.agentTasks.request': '在 {{project}} 中提出请求…',
-  'shell.agentTasks.queueHint': '请求会排队，等它完成后发送。',
   'shell.agentTasks.sendNow': '中断并立即发送',
   'shell.agentTasks.noFollowUp': '该智能体无法继续已结束的对话。',
   'shell.agentTasks.refused': '请求未发送：{{reason}}',

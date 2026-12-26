@@ -230,7 +230,6 @@ export const koKR: TranslationDict = {
   'shell.agentTasks.dismiss': '{{project}} 목록에서 제거',
   'shell.agentTasks.plan': '{{total}}단계 중 {{done}}단계',
   'shell.agentTasks.request': '{{project}}에서 요청할 일…',
-  'shell.agentTasks.queueHint': '요청은 대기열에 들어가고 작업이 끝나면 전송됩니다.',
   'shell.agentTasks.sendNow': '중단하고 지금 보내기',
   'shell.agentTasks.noFollowUp': '이 에이전트는 끝난 대화를 이어갈 수 없습니다.',
   'shell.agentTasks.refused': '요청을 보내지 못했습니다: {{reason}}',
