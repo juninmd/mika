@@ -95,7 +95,7 @@ describe('VrmAvatar', () => {
     avatar.setExpression('thinking', 0.8)
     expect(play).not.toHaveBeenCalled()
     avatar.playAction('wave')
-    expect(play).toHaveBeenCalledExactlyOnceWith('wave')
+    expect(play).toHaveBeenCalledExactlyOnceWith('wave', 0)
     avatar.setCoding('off')
     play.mockRestore()
   })

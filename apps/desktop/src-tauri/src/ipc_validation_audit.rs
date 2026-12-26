@@ -68,6 +68,10 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
         "mika:wizard-react",
         RouteAudit::Validated("wizard_react::parse_step: owner-gated; step por match fechado, escolhas lidas da config, nunca do payload"),
     ),
+    (
+        "mika:festive-speak",
+        RouteAudit::Validated("festive_speak::parse: owner-gated; date e moment por match fechado, nenhum texto do payload chega ao prompt"),
+    ),
     // -- modules/health.rs --------------------------------------------------------------------------
     ("mika:get-health", RouteAudit::Allowlisted("sem payload; leitura de status de boot")),
     ("mika:prompts-list", RouteAudit::Allowlisted("owner-gated; sem payload de escrita")),

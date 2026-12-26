@@ -74,6 +74,8 @@ export function createSettingsRuntimeApi(): SettingsRuntimeApi {
         message?: string
         skipped?: boolean
       }>,
+    festiveSpeak: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.FestiveSpeak, payload) as Promise<{ text: string }>,
     wizardReact: (payload) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.WizardReact, payload) as Promise<{ text: string }>,
     onConfigChanged: (callback: (change: ConfigChangeEvent) => void) =>

@@ -158,6 +158,7 @@ export const ACTION_EXPRESSION: Record<string, string> = {
   ghost: 'surprised',
   d20: 'surprised',
   potion: 'happy',
+  midnight: 'happy',
 }
 
 // Peak weight of an action's face preset; `happy` above ~0.6 closes the eyes into the anime ^^ smile.
@@ -179,6 +180,8 @@ const ACTION_FACE_WEIGHT: Record<string, number> = {
   rage: 0.9,
   doze: 0.8,
   gasp: 0.6,
+  // Held for a whole minute: a smile, with her eyes open to see the clock.
+  midnight: 0.5,
 }
 
 export function actionFaceWeight(action: string): number {
