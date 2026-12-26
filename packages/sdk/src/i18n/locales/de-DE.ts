@@ -951,7 +951,7 @@ export const deDE: TranslationDict = {
     'Standardmäßig aus. Eingeschaltet kann Mika die Maus bewegen, klicken, tippen, die Lautstärke ändern und Fenster wechseln. Klicks und Tippen fragen nach deiner Freigabe.',
   'settings.computerUse.field.screenGuard.label': 'Nach dem Lesen des Bildschirms um Freigabe bitten',
   'settings.computerUse.field.screenGuard.description':
-    'Nachdem Mika den Bildschirm, eine Seite oder ein MCP-Ergebnis gelesen hat, fragen Aktionen mit Folgen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder dem Yolo-Modus: Senden, Kaufen, Löschen, Tippen von etwas, das du nicht gesagt hast, Einfügen, Öffnen einer App oder eines Links und Ausführen von Code. Scrollen, Lesen und Klicken auf das, worum du gebeten hast, laufen direkt.',
+    'Nachdem Mika den Bildschirm, eine Seite oder ein MCP-Ergebnis gelesen hat, fragen Aktionen mit Folgen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder dem Yolo-Modus: Senden, Kaufen, Löschen, Tippen von etwas, das du nicht gesagt hast, Einfügen, Öffnen eines Links und Ausführen von Code. Scrollen, Lesen und Klicken auf das, worum du gebeten hast, laufen direkt.',
   'settings.computerUse.panel.description':
     'Mika steuert Maus und Tastatur innerhalb dessen, was bereits geöffnet ist — immer erst nach deiner Freigabe.',
   'settings.computerUse.panel.statusOn': 'An',

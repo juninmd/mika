@@ -3,8 +3,9 @@
 //! A regra: depois de ler a tela, uma página ou um resultado de MCP, a Mika só age sem perguntar
 //! quando a ação não tem consequência ou quando o PRÓPRIO pedido do usuário pede aquilo. Rolar,
 //! mover o mouse e listar elementos nunca perguntam. Clicar num botão comum também não. Enviar,
-//! comprar, apagar, confirmar, digitar texto que o usuário não disse, colar, abrir app ou link e
-//! rodar código perguntam — a menos que o usuário tenha dito aquilo com as próprias palavras.
+//! comprar, apagar, confirmar, digitar texto que o usuário não disse, colar, abrir link e rodar
+//! código perguntam — a menos que o usuário tenha dito aquilo com as próprias palavras. Abrir um app
+//! conhecido (calculadora) ou a página inicial de um site conhecido não tem consequência.
 //!
 //! O pedido do usuário vem de `note_user_request` (início do turno, `brain/turn.rs`), nunca do
 //! modelo: um texto injetado consegue mudar o que o modelo pede, mas não o que o usuário disse.
@@ -37,7 +38,7 @@ const SUBMIT_KEYS: &[&str] = &["enter", "return", "ctrl+enter", "shift+enter", "
 /// Palavras do usuário que pedem enviar, buscar ou confirmar (liberam `enter`).
 const SUBMIT_VERBS: &[&str] = &[
     "enter", "envia", "enviar", "manda", "mandar", "send", "submit", "pesquisa", "pesquisar", "busca", "buscar", "procura",
-    "procurar", "search", "confirma", "confirmar", "calcula", "resultado", "igual",
+    "procurar", "search", "confirma", "confirmar", "calcula", "calcule", "calcular", "calculadora", "calculator", "resultado", "igual",
 ];
 
 /// Palavras do usuário que pedem um clique (liberam clique por coordenada, cujo alvo é desconhecido).
@@ -57,9 +58,13 @@ pub(crate) fn computer_consequence(args: &Value, request: &str) -> Option<&'stat
     }
 }
 
-/// Abrir app ou link: segue só quando o usuário disse o nome do site ou do app ("abre o YouTube").
+/// Abrir app ou link: um destino conhecido segue sempre ("calc" não aparece em "abre a calculadora");
+/// o resto, só quando o usuário disse o nome do site ("abre a BBC").
 pub(crate) fn launch_consequence(args: &Value, request: &str) -> Option<&'static str> {
     let target = args.get("target").and_then(Value::as_str).unwrap_or_default();
+    if crate::modules::features::desktop::opens_known_destination(target) {
+        return None;
+    }
     let name = launch_name(&normalize(target));
     (name.len() < 3 || !contains_word(&normalize(request), &name)).then_some("abrir app ou link que você não pediu")
 }
@@ -90,7 +95,14 @@ fn typed_consequence(typed: &str, request: &str) -> Option<&'static str> {
     if typed.is_empty() {
         return None;
     }
-    (typed.contains('\n') || !request.contains(typed)).then_some("texto que não veio do seu pedido")
+    (typed.contains('\n') || !(request.contains(typed) || is_requested_sum(typed, request))).then_some("texto que não veio do seu pedido")
+}
+
+/// "7*6=" para "faz 7 vezes 6": só números que o usuário disse, com sinais de conta entre eles.
+fn is_requested_sum(typed: &str, request: &str) -> bool {
+    let sign = |c: char| "+-*/x×÷=() ".contains(c);
+    let mut numbers = typed.split(sign).filter(|part| !part.is_empty()).peekable();
+    numbers.peek().is_some() && numbers.all(|number| number.starts_with(|c: char| c.is_ascii_digit()) && contains_word(request, number))
 }
 
 fn key_consequence(combo: &str, request: &str) -> Option<&'static str> {
