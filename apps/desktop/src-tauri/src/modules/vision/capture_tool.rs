@@ -17,7 +17,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
-use super::{capture_gate, llm_client, observation_events};
+use super::{capture_gate, llm_client, observation_events, self_view};
 use super::responses::{capture_unavailable_result, disabled_result, label_screen_output, llm_error_result};
 use super::screen_capture::{any_visible_window_blocked, capture_screen_frames, is_vision_enabled};
 use crate::config::store::ConfigStore;
@@ -105,6 +105,8 @@ async fn screenshot(store: &ConfigStore, app: Option<&tauri::AppHandle>, args: &
     let window = crate::modules::system_signals::active_window::last_known();
     let prompt = args["prompt"].as_str().filter(|p| !p.trim().is_empty()).map_or_else(|| observation_events::screenshot_prompt(window.as_ref()), str::to_string);
 
+    let prompt = self_view::screen_prompt(store, &prompt, images.len());
+
     let (provider, model) = llm_client::resolve_health_key(store);
     let started = std::time::Instant::now();
     match llm_client::analyze_with_usage(store, "vision:capture:screenshot", &prompt, &images).await {
@@ -141,6 +143,7 @@ async fn watch_now(store: &ConfigStore, app: Option<&tauri::AppHandle>, args: &V
         ),
         None => DEFAULT_WATCH_NOW_PROMPT.to_string(),
     };
+    let prompt = self_view::screen_prompt(store, &prompt, images.len());
 
     match llm_client::analyze_with_usage(store, "vision:capture:watch_now", &prompt, &images).await {
         Ok(outcome) => {

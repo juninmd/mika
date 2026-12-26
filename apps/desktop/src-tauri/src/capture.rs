@@ -95,16 +95,27 @@ pub fn get_sources(payload: &Value) -> Result<Value, String> {
 /// LLM (`vision::compression`). A monitor that fails to capture (protected content) is skipped.
 /// The monitor in use comes first: "focused" vision and "ask about the screen" read only that one.
 pub fn capture_monitor_frames() -> Result<Vec<DynamicImage>, String> {
-    let mut monitors = Monitor::all().map_err(|e| e.to_string())?;
-    let front = front_window_monitor(&monitors);
-    monitors.sort_by_key(|monitor| monitor_rank(monitor.id().ok(), monitor.is_primary().unwrap_or(false), front));
-    let frames = monitors
+    let frames = monitors_in_use_order()?
         .iter()
         .filter_map(|monitor| monitor.capture_image().ok())
         .filter(|image| image.width() > 0 && image.height() > 0)
         .map(DynamicImage::ImageRgba8)
         .collect();
     Ok(frames)
+}
+
+fn monitors_in_use_order() -> Result<Vec<Monitor>, String> {
+    let mut monitors = Monitor::all().map_err(|e| e.to_string())?;
+    let front = front_window_monitor(&monitors);
+    monitors.sort_by_key(|monitor| monitor_rank(monitor.id().ok(), monitor.is_primary().unwrap_or(false), front));
+    Ok(monitors)
+}
+
+/// Which frame of [`capture_monitor_frames`] is the monitor at this origin. Two spellings of it, because
+/// xcap gives physical pixels on Windows and logical ones on macOS.
+pub fn frame_of_monitor(physical: (i32, i32), logical: (i32, i32)) -> Option<usize> {
+    let origins: Vec<(i32, i32)> = monitors_in_use_order().ok()?.iter().map_while(|m| Some((m.x().ok()?, m.y().ok()?))).collect();
+    origins.iter().position(|origin| *origin == physical).or_else(|| origins.iter().position(|origin| *origin == logical))
 }
 
 /// Monitor of the window in use.

@@ -267,6 +267,20 @@ async fn a_tense_game_moment_suppresses_the_screen_observation_but_still_publish
     run_tick(&store, bus, None, None, &mut last_hash, Some(&tension), &mut suspended, &mut diary_counter, None, None, &mut 0, 0).await;
 }
 
+// -- without_self -----------------------------------------------------------------------------
+
+/// The catalog had a "Mika — character, seen 24 times" card, with a photo of her own avatar.
+#[test]
+fn mikas_own_avatar_is_not_a_person_on_the_screen() {
+    let dir = std::env::temp_dir().join(format!("mika-vision-watcher-self-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let store = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
+    let raw = "A game.\nGAME_SIGNAL: {\"people\":[{\"name\":\"Mika\",\"type\":\"fictional_character\",\"confidence\":\"high\"},{\"name\":\"Solid Snake\",\"type\":\"fictional_character\",\"confidence\":\"high\"}]}";
+    let signal = without_self(&store, split_game_signal(raw).1);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(signal.people.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Solid Snake"]);
+}
+
 // -- parse_people ---------------------------------------------------------------------------
 
 #[test]

@@ -28,6 +28,8 @@ use std::collections::HashMap;
 use crate::config::store::ConfigStore;
 use crate::modules::chat::{build_relationship_block, effective_relationship_level, load_prompt_no_handle, relationship_label};
 
+use crate::modules::features::character::self_image;
+
 use super::axes::build_axes_block;
 use super::personality::{build_profile_block, normalize_personality_profile};
 use super::user_clock::{format_user_date, format_user_date_time, user_now};
@@ -54,6 +56,8 @@ fn character_data(store: &ConfigStore) -> HashMap<String, String> {
         ("greetingStyle".to_string(), get_str(store, "character.greetingStyle", "casual, espirituosa, observadora")),
         ("responseStyle".to_string(), get_str(store, "character.responseStyle", "espontânea, curta, com impacto")),
         ("visualDescription".to_string(), get_str(store, "character.visualDescription", "Anime VTuber com presença marcante.")),
+        ("avatarLook".to_string(), self_image::current_look(store)),
+        ("skinNames".to_string(), self_image::skin_names()),
         ("personalityProfile".to_string(), build_profile_block(personality_profile_id)),
         ("personaAxes".to_string(), build_axes_block(store)),
         ("relationshipBlock".to_string(), build_relationship_block(relationship_level)),
@@ -224,6 +228,8 @@ mod tests {
             "{{name}}",
             "{{personality}}",
             "{{visualDescription}}",
+            "{{avatarLook}}",
+            "{{skinNames}}",
             "{{greetingStyle}}",
             "{{responseStyle}}",
             "{{hobbies}}",

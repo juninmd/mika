@@ -78,7 +78,9 @@ async fn describe(store: &ConfigStore, app: Option<&tauri::AppHandle>, args: &Va
 
     let prompt = args["prompt"].as_str().filter(|p| !p.trim().is_empty()).unwrap_or("Describe what you see in this image in detail.");
 
-    match llm_client::analyze_with_usage(store, "vision:read:describe", prompt, &images).await {
+    let prompt = super::self_view::image_prompt(store, prompt);
+
+    match llm_client::analyze_with_usage(store, "vision:read:describe", &prompt, &images).await {
         Ok(outcome) => {
             llm_client::record_usage(store, app, &outcome);
             json!({ "success": true, "data": { "analysis": label_screen_output(&outcome.text), "imageCount": image_count } })
