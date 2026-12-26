@@ -119,9 +119,7 @@ export function GamerCompanionSteam({
         </button>
         <button
           type="button"
-          onClick={() =>
-            void openView('gamer-companion.mini-games', t('settings.gamerCompanion.panel.openViewError'))
-          }
+          onClick={() => void openView('gamer-companion.mini-games', t('settings.gamerCompanion.panel.openViewError'))}
           className={OPEN_VIEW_CLS}
         >
           <ExternalLink className="h-3 w-3" aria-hidden="true" />
