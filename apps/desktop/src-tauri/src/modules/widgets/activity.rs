@@ -9,6 +9,8 @@ pub(super) const SURFACE_ID: &str = "activity";
 /// Long enough to read after the last step ended; a failure takes longer to take in.
 const LINGER: Duration = Duration::from_secs(6);
 const LINGER_AFTER_FAILURE: Duration = Duration::from_secs(12);
+/// Longer than any approval or tool deadline.
+const SILENT_LIMIT: Duration = Duration::from_secs(10 * 60);
 const MAX_STEPS: usize = 5;
 const TARGET_CHARS: usize = 60;
 
@@ -159,13 +161,14 @@ impl Activity {
         self.steps.clear();
     }
 
-    /// `None` while something is still going on.
-    pub(super) fn expires_at(&self, now: Instant) -> Option<Instant> {
+    /// While something is still going on, counted from its last news: a lost "finished" must not leave
+    /// the card there for ever.
+    pub(super) fn expires_at(&self, now: Instant) -> Instant {
         if self.steps.iter().any(|step| !step.state.is_over()) {
-            return None;
+            return now + SILENT_LIMIT;
         }
         let failed = self.steps.iter().any(|step| matches!(step.state, State::Failed | State::NoPermission));
-        Some(now + if failed { LINGER_AFTER_FAILURE } else { LINGER })
+        now + if failed { LINGER_AFTER_FAILURE } else { LINGER }
     }
 
     pub(super) fn data(&self, t: &dyn Fn(&str) -> String) -> Value {

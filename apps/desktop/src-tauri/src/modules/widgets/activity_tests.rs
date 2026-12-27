@@ -19,19 +19,20 @@ fn step(activity: &Activity) -> Value {
     activity.data(&t)["steps"][0].clone()
 }
 
-/// Antonio's own example: asking for the calculator shows that it is opening, then that it opened.
+/// Asking for the calculator shows that it is opening, then that it opened.
 #[test]
 fn opening_an_app_goes_from_opening_to_done_on_the_same_line() {
     let mut activity = Activity::default();
     assert!(activity.observe(&launch("running", Value::Null), &t));
     assert_eq!(step(&activity)["title"], "Abrindo Calculadora");
     assert_eq!(step(&activity)["state"], "running");
-    assert_eq!(activity.expires_at(Instant::now()), None, "the card stays while something is running");
+    let now = Instant::now();
+    let while_running = activity.expires_at(now);
 
     activity.observe(&launch("finished", json!({ "success": true })), &t);
     assert_eq!(step(&activity)["state"], "done");
     assert_eq!(activity.data(&t)["steps"].as_array().unwrap().len(), 1);
-    assert!(activity.expires_at(Instant::now()).is_some());
+    assert!(activity.expires_at(now) < while_running, "it leaves soon after the end, and only much later if the end is never heard");
 }
 
 #[test]

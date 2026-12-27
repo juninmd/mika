@@ -7,6 +7,7 @@ use tauri::Emitter;
 use super::board::Kind;
 use super::draft::{self, Channel};
 use super::Widgets;
+use crate::modules::tools::CARD_MARK;
 
 const REPLY_EVENT: &str = "mika:event:widgets:reply";
 const MAX_REPLY_CHARS: usize = 200;
@@ -40,10 +41,9 @@ impl Widgets {
     }
 
     /// Goes to the main window as something the owner said, so the whole conversation sees it. The
-    /// words are the model's (or came from an e-mail it read), hence `note_card_reply`.
+    /// words are the model's (or came from an e-mail it read), hence `CARD_MARK`.
     fn reply(&self, action: &Value) -> Result<(), String> {
         let text = reply_text(action, &self.translate("widgets.reply")).ok_or("the action has no name")?;
-        crate::modules::tools::note_card_reply(&text);
         self.app.emit_to(crate::windows::MAIN, REPLY_EVENT, json!({ "text": text })).map_err(|error| error.to_string())
     }
 
@@ -69,10 +69,10 @@ fn clip(text: &str, max: usize) -> String {
     text.chars().filter(|c| !c.is_control() || *c == '\n').take(max).collect()
 }
 
-/// "[card] Reply to Ana", and what the owner filled in on the next line.
+/// "▣ [card] Reply to Ana", and what the owner filled in on the next line.
 fn reply_text(action: &Value, template: &str) -> Option<String> {
     let label = action["userMessage"].as_str().or(action["name"].as_str()).map(str::trim).filter(|label| !label.is_empty())?;
-    let mut text = template.replace("{{action}}", &clip(label, MAX_REPLY_CHARS));
+    let mut text = format!("{CARD_MARK}{}", template.replace("{{action}}", &clip(label, MAX_REPLY_CHARS)));
     if let Some(context) = action["context"].as_object().filter(|context| !context.is_empty()) {
         text.push('\n');
         text.push_str(&clip(&Value::Object(context.clone()).to_string(), MAX_CONTEXT_CHARS));
@@ -87,8 +87,8 @@ mod tests {
     #[test]
     fn a_reply_says_what_was_clicked_and_what_was_filled_in() {
         let action = json!({ "name": "choose", "userMessage": "Reply to Ana", "context": { "tone": "formal" } });
-        assert_eq!(reply_text(&action, "[card] {{action}}").unwrap(), "[card] Reply to Ana\n{\"tone\":\"formal\"}");
-        assert_eq!(reply_text(&json!({ "name": "choose", "context": {} }), "[card] {{action}}").unwrap(), "[card] choose");
+        assert_eq!(reply_text(&action, "[card] {{action}}").unwrap(), "▣ [card] Reply to Ana\n{\"tone\":\"formal\"}");
+        assert_eq!(reply_text(&json!({ "name": "choose", "context": {} }), "[card] {{action}}").unwrap(), "▣ [card] choose");
         assert_eq!(reply_text(&json!({ "name": " " }), "[card] {{action}}"), None);
     }
 
@@ -96,6 +96,6 @@ mod tests {
     #[test]
     fn a_reply_is_short_whatever_the_card_carries() {
         let action = json!({ "name": "x", "userMessage": "a".repeat(5000), "context": { "mail": "b".repeat(5000) } });
-        assert!(reply_text(&action, "{{action}}").unwrap().chars().count() <= MAX_REPLY_CHARS + MAX_CONTEXT_CHARS + 1);
+        assert!(reply_text(&action, "{{action}}").unwrap().chars().count() <= MAX_REPLY_CHARS + MAX_CONTEXT_CHARS + 1 + CARD_MARK.chars().count());
     }
 }

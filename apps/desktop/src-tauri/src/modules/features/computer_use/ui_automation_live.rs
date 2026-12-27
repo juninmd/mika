@@ -200,6 +200,7 @@ fn press(target: &Target, item: &Item, bounds: Option<Bounds>, backend: &dyn Inp
     std::thread::sleep(SETTLE);
     let point = item.element.get_click_point().map_err(|error| fail(error.to_string(), "no_click_point"))?;
     let (x, y) = (point.get_x(), point.get_y());
+    crate::modules::widgets::clear_at(x, y);
     if !window_focus::belongs_to_window(x, y, target.hwnd) {
         return Err(fail("another window covers the element".into(), "covered"));
     }

@@ -106,16 +106,18 @@ pub(super) fn close(app: &AppHandle) {
     }
 }
 
-/// Gets the cards out of the way of a click Mika is about to make at a point of the screen: the
-/// owner's app is what she means, and her own window there would swallow (and refuse) the click.
-pub(crate) fn clear_at(x: i32, y: i32) {
-    let Some(window) = super::WIDGETS.get().and_then(|widgets| widgets.app.get_webview_window(WIDGETS)) else { return };
-    let (Ok(position), Ok(size)) = (window.outer_position(), window.outer_size()) else { return };
-    if window.is_visible().unwrap_or(false) && Rect::new(position, size).contains(x, y) {
+/// Hides the cards if they are over a point, and says whether they have to stay away for a moment: also
+/// when they are not on screen yet, since the card of that very click may be about to show.
+pub(super) fn step_aside(app: &AppHandle, x: i32, y: i32) -> bool {
+    let Some(window) = app.get_webview_window(WIDGETS).filter(|window| window.is_visible().unwrap_or(false)) else { return true };
+    let (Ok(position), Ok(size)) = (window.outer_position(), window.outer_size()) else { return true };
+    let covers = Rect::new(position, size).contains(x, y);
+    if covers {
         let _ = window.hide();
         // A getter waits for the main thread, and with it for the `hide` queued before.
         let _ = window.is_visible();
     }
+    covers
 }
 
 #[cfg(test)]

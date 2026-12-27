@@ -25,7 +25,6 @@ use tauri::{AppHandle, Emitter};
 use tokio::sync::Notify;
 
 pub use channel::modules;
-pub(crate) use window::clear_at;
 
 use crate::config::store::ConfigStore;
 use crate::events::{bus, EventKey};
@@ -36,6 +35,9 @@ const MESSAGES_EVENT: &str = "mika:event:widgets:messages";
 /// An empty window is a whole webview in memory; one that is needed again soon should not be rebuilt.
 const KEEP_EMPTY: Duration = Duration::from_secs(120);
 
+/// Enough for the click that asked for it; the cards come back by themselves.
+const STEP_ASIDE: Duration = Duration::from_millis(1500);
+
 #[derive(Default)]
 struct State {
     board: Board,
@@ -43,6 +45,17 @@ struct State {
     /// Numbers the batches, so a renderer that asked for a snapshot knows which ones it already has.
     seq: u64,
     empty_since: Option<Instant>,
+    /// Until when the window stays hidden for a click of hers ([`clear_at`]).
+    aside_until: Option<Instant>,
+}
+
+impl State {
+    /// The window as the board asks for, unless it is standing aside.
+    fn sync_window(&self, app: &AppHandle) {
+        if self.aside_until.is_none() {
+            window::sync(app, !self.board.is_empty(), self.board.takes_keyboard());
+        }
+    }
 }
 
 struct Widgets {
@@ -89,6 +102,17 @@ pub fn register(app: &AppHandle, store: Arc<ConfigStore>) {
     });
 }
 
+/// Gets the cards out of the way of a click Mika is about to make at a point of the screen: the
+/// owner's app is what she means, and her own window there would swallow (and refuse) the click.
+pub(crate) fn clear_at(x: i32, y: i32) {
+    let Some(widgets) = WIDGETS.get() else { return };
+    let mut state = widgets.lock();
+    if window::step_aside(&widgets.app, x, y) {
+        state.aside_until = Some(Instant::now() + STEP_ASIDE);
+        widgets.wake.notify_one();
+    }
+}
+
 impl Widgets {
     fn enabled(&self) -> bool {
         self.store.get(ENABLED_PATH).and_then(|value| value.as_bool()).unwrap_or(true)
@@ -112,7 +136,7 @@ impl Widgets {
         }
         state.seq += 1;
         state.empty_since = state.board.is_empty().then(Instant::now);
-        window::sync(&self.app, !state.board.is_empty(), state.board.takes_keyboard());
+        state.sync_window(&self.app);
         let batch = json!({ "seq": state.seq, "messages": messages });
         if let Err(error) = self.app.emit_to(crate::windows::WIDGETS, MESSAGES_EVENT, batch) {
             log::warn!("widgets: the window did not get a batch: {error}");
@@ -130,7 +154,7 @@ impl Widgets {
             if !state.activity.observe(event, &t) {
                 return Vec::new();
             }
-            let expires_at = state.activity.expires_at(Instant::now());
+            let expires_at = Some(state.activity.expires_at(Instant::now()));
             let data = state.activity.data(&t);
             if state.board.kind(activity::SURFACE_ID).is_some() {
                 return state.board.set_data(activity::SURFACE_ID, data, expires_at);
@@ -158,7 +182,7 @@ impl Widgets {
         let deadline = {
             let state = self.lock();
             let empty = state.empty_since.map(|since| since + KEEP_EMPTY);
-            state.board.next_expiry().into_iter().chain(empty).min()
+            state.board.next_expiry().into_iter().chain(empty).chain(state.aside_until).min()
         };
         let sleep = async {
             match deadline {
@@ -181,6 +205,9 @@ impl Widgets {
             messages
         });
         let mut state = self.lock();
+        if state.aside_until.take_if(|until| *until <= Instant::now()).is_some() {
+            state.sync_window(&self.app);
+        }
         if state.empty_since.is_some_and(|since| since.elapsed() >= KEEP_EMPTY) {
             state.empty_since = None;
             window::close(&self.app);

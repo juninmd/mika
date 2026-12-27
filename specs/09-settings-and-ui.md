@@ -276,7 +276,7 @@ A janela `widgets` (`modules/widgets/`, `WidgetsApp.tsx`) desenha superfícies
   para ele na mesma rodada. Link abre só por clique, por `http(s)`, `mailto` ou `tel`, e passa pelo
   modo offline.
 - **MUST**: o botão de um cartão vira mensagem do usuário no chat, mas o texto dele não libera ação
-  nenhuma (`untrusted_lock::note_card_reply`): quem escreveu o botão foi o modelo, talvez a partir de
+  nenhuma (`untrusted_lock::CARD_MARK`, no próprio texto, para valer também na fila e no "tentar de novo"): quem escreveu o botão foi o modelo, talvez a partir de
   um e-mail.
 - **MUST**: a janela não tira o teclado do app em uso ao aparecer, e sai da frente de um clique que a
   Mika vai dar naquele ponto (`widgets::clear_at`).
