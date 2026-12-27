@@ -3718,6 +3718,7 @@ export type TranslationDict = {
   'shell.quickCommand.volumeUp': string
   'shell.quickCommand.volumeDown': string
   'shell.quickCommand.volumeMute': string
+  'shell.quickCommand.volumeUnmute': string
   'shell.quickCommand.playPause': string
   'shell.quickCommand.nextTrack': string
   'shell.quickCommand.previousTrack': string

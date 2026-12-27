@@ -6,7 +6,15 @@
 
 type Unit = 'minutes' | 'hours'
 export type QuickCommandId =
-  'volumeUp' | 'volumeDown' | 'volumeMute' | 'playPause' | 'nextTrack' | 'previousTrack' | 'reminder' | 'timer'
+  | 'volumeUp'
+  | 'volumeDown'
+  | 'volumeMute'
+  | 'volumeUnmute'
+  | 'playPause'
+  | 'nextTrack'
+  | 'previousTrack'
+  | 'reminder'
+  | 'timer'
 
 export type QuickCommand = {
   id: QuickCommandId
@@ -68,10 +76,10 @@ const TIMERS: RegExp[] = [
 /** "todo dia", "every day": a repeating reminder has more to decide than a span, so it is hers to set up. */
 const REPEATS = /\b(?:todo dia|todos os dias|toda|every|cada|todos los d[ií]as)\b/iu
 
-const volume = (id: QuickCommandId, direction: string, steps?: number) => (): QuickCommand => ({
+const volume = (id: QuickCommandId, direction: string, amount?: number) => (): QuickCommand => ({
   id,
   tool: 'pc_control',
-  args: { action: 'volume', direction, ...(steps ? { steps } : {}) },
+  args: { action: 'volume', direction, ...(amount ? { amount } : {}) },
 })
 const media = (id: QuickCommandId, command: string) => (): QuickCommand => ({
   id,
@@ -87,17 +95,18 @@ const PC_ORDERS: Array<[RegExp, () => QuickCommand]> = (
   [
     [
       `(?:aumenta|aumente|sobe|suba|turn up|sube) ${SOUND} (?:um pouco|a little|a bit|un poco)`,
-      volume('volumeUp', 'up', 2),
+      volume('volumeUp', 'up', 5),
     ],
     [`(?:aumenta|aumente|sobe|suba|turn up|sube) ${SOUND}`, volume('volumeUp', 'up')],
     ['volume up', volume('volumeUp', 'up')],
     [
       `(?:abaixa|abaixe|baixa|baixe|diminui|diminua|turn down|baja) ${SOUND} (?:um pouco|a little|a bit|un poco)`,
-      volume('volumeDown', 'down', 2),
+      volume('volumeDown', 'down', 5),
     ],
     [`(?:abaixa|abaixe|baixa|baixe|diminui|diminua|turn down|baja) ${SOUND}`, volume('volumeDown', 'down')],
     ['volume down', volume('volumeDown', 'down')],
-    [`(?:muta|mute|tira|desmuta|unmute|silencia) ${SOUND}`, volume('volumeMute', 'mute')],
+    [`(?:muta|mute|tira|silencia) ${SOUND}`, volume('volumeMute', 'mute')],
+    [`(?:desmuta|unmute) ${SOUND}`, volume('volumeUnmute', 'unmute')],
     [`(?:pausa|pause|para|continua|continue|despausa|resume|reanuda) ${PLAYING}`, media('playPause', 'play_pause')],
     [
       `(?:pr[oó]xima|next|siguiente|pula (?:a|essa)|pular|passa (?:a|essa)|skip(?: this)?) ${TRACK}`,

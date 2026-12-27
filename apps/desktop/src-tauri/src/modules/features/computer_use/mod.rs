@@ -1,6 +1,6 @@
 //! Feature `computer_use` — WP5, "computer use" (agent-harness defect P0 in `defects.md`: no
-//! input-simulation tool existed). Tool `computer`: `find`/`click_element` (Windows, via UI
-//! Automation) and `click`/`type_text`/`key` (every OS, via `enigo`), so a chat request like
+//! input-simulation tool existed). Tool `computer`: `find`/`click_element` (through the
+//! accessibility service of each OS) and `click`/`type_text`/`key` (via `enigo`), so a chat request like
 //! "abre a calculadora e clica no 7" can actually move the mouse and type.
 //!
 //! One directory (not a single file) for the same reason `features::desktop` is one: each concern
@@ -10,11 +10,11 @@
 //!   recording fake (`#[cfg(test)] pub(crate) mod fake`) so nothing in this feature's tests ever
 //!   touches the real cursor.
 //! - [`foreground_guard`]: refuses `click`/`type_text`/`key` when the CURRENT foreground window is
-//!   this process (Mika clicking herself) — Windows-only probe, same cut as
-//!   `system_signals::active_window`.
-//! - [`ui_automation`]: `find`/`click_element` (Windows via the `uiautomation` crate; every other
-//!   OS gets a named `"unsupported on this platform"` result) plus the password-field refusal
-//!   (`UIA IsPassword`) `type_text` also consults.
+//!   this process (Mika clicking herself).
+//! - [`ui_automation`]: `find`/`click_element` over what the window declares (`ui_tree` is the flow;
+//!   `ui_windows`, `ui_macos` and `ui_linux` + `atspi` read each OS), plus the password-field refusal
+//!   `type_text` also consults.
+//! - [`system_volume`]: the volume of the default sound output, read and set.
 //! - [`element_match`]: which of the listed elements a name means. Pure.
 //! - [`window_focus`]: which window an action lands on, and bringing it to the front.
 //! - [`click_sequence`]: `click_element` over one name or a list, stopping at the first miss.
@@ -37,9 +37,12 @@
 //! `register_tools()`/first-pass stub, the same shape `vision`/`user_profile`/`reminder` already
 //! use.
 
+#[cfg(target_os = "linux")]
+mod atspi;
+#[cfg(target_os = "macos")]
+mod ax;
 mod click_sequence;
 mod cursor_overlay;
-#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod element_match;
 mod emergency_stop;
 mod foreground_guard;
@@ -49,6 +52,7 @@ mod pc_control;
 mod plugin_test;
 mod pointer;
 mod settings;
+mod system_volume;
 mod tool;
 mod ui_automation;
 mod window_focus;
