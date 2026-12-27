@@ -12,7 +12,7 @@ pub const DEFAULT_VOICE: &str = "vera";
 
 const REPO: &str = "kyutai/pocket-tts-without-voice-cloning";
 const REVISION: &str = "0fc18535ef60b43603130f82832a2b6dbbe6b04b";
-const TOKENIZER: Integrity = Integrity::GitBlobSha1("7c07317c6c617d98bfc412473a9b357f83717d76");
+const TOKENIZER: Integrity = Integrity::Sha256("b33e269f7f042a763080d71ba087d74d2f6759674b238a723c028e436b1a25ab");
 
 #[derive(Clone, Copy, Debug)]
 pub struct PocketVoice {
