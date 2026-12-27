@@ -51,7 +51,7 @@ export function AgentPluginAbout({ plugin, source }: { plugin: AgentPluginView; 
       </p>
       {plugin.description && <p className="mt-1.5 text-caption text-text-main">{plugin.description}</p>}
       {links.length > 0 && (
-        <div className="mt-1 flex flex-wrap gap-1">
+        <div className="-ml-2 mt-1 flex flex-wrap gap-1">
           {links.map(([url, label]) => (
             <button
               key={label}
@@ -105,7 +105,7 @@ function Issues({ issues }: { issues: AgentPluginIssue[] }) {
     <Part title={t('settings.agentPlugins.issues')}>
       {issues.map((issue) => (
         <li key={`${issue.component}/${issue.item}/${issue.message}`} className="break-words text-caption text-warn">
-          {[issue.item ?? issue.component, issue.message].join(': ')}
+          {[issue.item, issue.message].filter(Boolean).join(': ')}
         </li>
       ))}
     </Part>

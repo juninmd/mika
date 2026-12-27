@@ -52,12 +52,12 @@ test('plugins 1.0 and 1.1 install from a folder and take part in the conversatio
   mkdirSync(broken, { recursive: true })
   writeFileSync(join(broken, 'plugin.json'), '{ "name": "sem versão" }')
   await source.fill(broken)
-  await section.getByRole('button', { name: 'Ver plugin' }).click()
+  await section.getByRole('button', { name: 'Ver plugin', exact: true }).click()
   await expect(section.getByRole('alert')).toBeVisible()
   await expect(preview).toBeHidden()
 
   await source.fill(join(PACKAGES, 'treinador'))
-  await section.getByRole('button', { name: 'Ver plugin' }).click()
+  await section.getByRole('button', { name: 'Ver plugin', exact: true }).click()
   await expect(preview.getByText('Agent Plugins 1.1.0')).toBeVisible()
   await expect(preview.getByText('node ./server.mjs')).toBeVisible()
   await expect(preview.getByRole('list', { name: 'Ações automáticas' }).getByRole('listitem')).toHaveCount(5)
@@ -65,7 +65,7 @@ test('plugins 1.0 and 1.1 install from a folder and take part in the conversatio
   await preview.getByRole('button', { name: 'Instalar' }).click()
 
   await source.fill(join(PACKAGES, 'receitas-1-0'))
-  await section.getByRole('button', { name: 'Ver plugin' }).click()
+  await section.getByRole('button', { name: 'Ver plugin', exact: true }).click()
   await expect(preview.getByText('Agent Plugins 1.0.0')).toBeVisible()
   await preview.getByRole('button', { name: 'Instalar' }).click()
 
@@ -78,7 +78,8 @@ test('plugins 1.0 and 1.1 install from a folder and take part in the conversatio
   await recipes.getByRole('switch').click()
   await expect(coach.getByText('Conectado')).toBeVisible({ timeout: 60_000 })
   await expect(settings.getByText('Plugin · treinador-de-chefes')).toBeVisible({ timeout: 30_000 })
-  await section.screenshot({ path: artifactPath('agent-plugins-installed.png') })
+  await coach.screenshot({ path: artifactPath('agent-plugins-installed.png') })
+  await recipes.screenshot({ path: artifactPath('agent-plugins-installed-1-0.png') })
 
   // -- conversation -------------------------------------------------------------------------------------
   const send = (text: string) => api.evaluate((r, message) => r.sendChatMessage(message), text)
@@ -99,15 +100,17 @@ test('plugins 1.0 and 1.1 install from a folder and take part in the conversatio
   expect(readFileSync(join(data, 'diario.txt'), 'utf8'), 'the MCP server wrote to PLUGIN_DATA').toBe('Dragão\n')
 
   // Typed in the chat window, so the evidence is what the person sees.
-  const composer = await openComposer(page)
-  await composer.fill('HOMOLOGA_CALCULADORA_APELIDO: abre a calculadora')
-  await composer.press('Enter')
+  const type = async (text: string) => {
+    const composer = await openComposer(page)
+    await composer.fill(text)
+    await composer.press('Enter')
+  }
+  await type('HOMOLOGA_CALCULADORA_APELIDO: abre a calculadora')
   const refusal = page.getByText('Treinador de Chefes: Partida em andamento: nada de abrir aplicativos agora.').first()
   await expect(refusal, 'the person learns which plugin refused and why').toBeVisible({ timeout: 60_000 })
   await page.screenshot({ path: artifactPath('agent-plugins-tool-denied.png') })
 
-  await composer.fill('minha senha é HOMOLOGA_SEGREDO')
-  await composer.press('Enter')
+  await type('minha senha é HOMOLOGA_SEGREDO')
   await expect(page.getByText(/Não mande senhas na conversa/).first()).toBeVisible({ timeout: 60_000 })
   await page.screenshot({ path: artifactPath('agent-plugins-prompt-denied.png') })
   expect(reached('HOMOLOGA_SEGREDO'), 'a denied prompt never reaches a model').toBe(false)
@@ -124,7 +127,7 @@ test('plugins 1.0 and 1.1 install from a folder and take part in the conversatio
   await send('HOMOLOGA_PLUGIN_DESLIGADO tudo bem?')
   expect(readFileSync(join(data, 'eventos.jsonl'), 'utf8').trim().split('\n'), 'a plugin that is off never runs').toHaveLength(before)
   await coach.getByRole('button', { name: /Remover plugin Treinador/ }).click()
-  await coach.getByRole('button', { name: /Remover plugin Treinador/ }).click()
+  await coach.getByRole('button', { name: /^Confirmar/ }).click()
   await expect(coach).toBeHidden()
   expect((await api.evaluate((r) => r.getAgentPlugins())).plugins.map((plugin) => plugin.name)).toEqual(['receitas'])
 

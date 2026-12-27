@@ -86,8 +86,8 @@ export function useAgentPlugins() {
         // O bilhete vale uma vez: com erro ou não, esta prévia acabou.
         setInspected(null)
         await expectOk(runtime().installAgentPlugin({ ticket: inspected.ticket }))
-        setInstalledTitle(inspected.plugin.title)
         await reload()
+        setInstalledTitle(inspected.plugin.title)
       }),
     [inspected, reload, run],
   )

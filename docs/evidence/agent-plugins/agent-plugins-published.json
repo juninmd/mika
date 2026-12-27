@@ -1,0 +1,67 @@
+{
+  "files": [
+    "PostToolUse-fe5ffe34-e686-47d0-b73c-01083fa758c8.json",
+    "PreToolUse-fe5ffe34-e686-47d0-b73c-01083fa758c8.json",
+    "SessionStart-session.json",
+    "Stop-session.json",
+    "UserPromptSubmit-session.json"
+  ],
+  "inputs": [
+    {
+      "cwd": "/home/user/mika/apps/desktop",
+      "hook_event_name": "PostToolUse",
+      "session_id": "b54b475b-ff41-47a0-8935-e7cd6a61b7e3",
+      "tool_input": {},
+      "tool_name": "get_system_info",
+      "tool_result": {
+        "data": {
+          "arch": "x64",
+          "machine": {
+            "cpuUsagePercent": 7.9,
+            "memoryTotalMB": 16087,
+            "memoryUsedMB": 1765,
+            "uptimeSeconds": 3484
+          },
+          "mikaProcess": {
+            "memoryMB": 199,
+            "uptimeSeconds": 16
+          },
+          "platform": "linux"
+        },
+        "success": true
+      },
+      "tool_use_id": "fe5ffe34-e686-47d0-b73c-01083fa758c8"
+    },
+    {
+      "cwd": "/home/user/mika/apps/desktop",
+      "hook_event_name": "PreToolUse",
+      "session_id": "b54b475b-ff41-47a0-8935-e7cd6a61b7e3",
+      "tool_input": {},
+      "tool_name": "get_system_info",
+      "tool_use_id": "fe5ffe34-e686-47d0-b73c-01083fa758c8"
+    },
+    {
+      "cwd": "/home/user/mika/apps/desktop",
+      "hook_event_name": "SessionStart",
+      "session_id": "b54b475b-ff41-47a0-8935-e7cd6a61b7e3"
+    },
+    {
+      "continuation_active": false,
+      "cwd": "/home/user/mika/apps/desktop",
+      "hook_event_name": "Stop",
+      "session_id": "b54b475b-ff41-47a0-8935-e7cd6a61b7e3"
+    },
+    {
+      "cwd": "/home/user/mika/apps/desktop",
+      "hook_event_name": "UserPromptSubmit",
+      "prompt": "HOMOLOGA_TOOL_LOOP: que computador é este?",
+      "session_id": "b54b475b-ff41-47a0-8935-e7cd6a61b7e3"
+    }
+  ],
+  "modelGot": [
+    "PORTABLE_SESSION_CONTEXT",
+    "PORTABLE_PROMPT_CONTEXT",
+    "PORTABLE_POST_",
+    "plugin:gradle-skills/gradle-best-practices"
+  ]
+}

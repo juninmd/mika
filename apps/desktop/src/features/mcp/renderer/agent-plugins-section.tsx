@@ -81,7 +81,6 @@ function Installed({ item, busy, onToggle, onRemove }: InstalledProps) {
             ariaLabel={t('settings.agentPlugins.removeAria', { name: title })}
             disabled={busy}
             onConfirm={onRemove}
-            className={BTN.ghost}
           />
         </div>
       </GlassCard>
