@@ -52,7 +52,7 @@ const shows = (elements: Element[] | undefined, text: string) =>
   Boolean(elements?.some((element) => (element.value ?? element.name).replace(/[^\d]/g, '') === text))
 
 test('opens the calculator, clicks its keys by name and reads the result', async ({ app }) => {
-  test.setTimeout(180_000)
+  test.setTimeout(420_000)
   const { run, steps } = await toolRunner(await app.firstWindow())
   const window = 'Calc'
 
@@ -85,13 +85,15 @@ test('opens the calculator, clicks its keys by name and reads the result', async
 })
 
 test('opens a site in the browser, presses its button, types and scrolls', async ({ app }) => {
-  test.setTimeout(240_000)
+  test.setTimeout(420_000)
   const { run, steps } = await toolRunner(await app.firstWindow())
   const site = await startReportingPage()
   const window = 'Homologacao da Mika'
   try {
     expect(await run('desktop', { action: 'launch', target: site.url })).toMatchObject({ success: true })
     await expect.poll(() => site.events, { timeout: 60_000 }).toContain('opened')
+    // A browser opened for the first time runs the page before it shows the window.
+    await expect.poll(async () => (await run('computer', { action: 'find', window })).success, { timeout: 60_000 }).toBe(true)
 
     expect(
       await run('computer', { action: 'click_element', name: 'Confirmar pedido', role: 'button', window }),
@@ -117,6 +119,7 @@ test('opens a site in the browser, presses its button, types and scrolls', async
 })
 
 test('sets, lowers and mutes the volume of the system', async ({ app }) => {
+  test.setTimeout(420_000)
   const { run, steps } = await toolRunner(await app.firstWindow())
   const start = systemVolume()
   if (start === null) {

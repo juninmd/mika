@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a command inside a small but real Linux desktop: display, window manager, sound output and a
+# Runs a command inside a small but real Linux desktop: display, window manager, compositor, sound output and a
 # default browser. Call it under dbus-run-session (the accessibility bus hangs from the session bus).
 set -euo pipefail
 
@@ -16,6 +16,8 @@ Xvfb "$DISPLAY" -screen 0 1280x800x24 -nolisten tcp >/dev/null 2>&1 & pids+=($!)
 for _ in $(seq 50); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
 xsetroot -solid '#312e81' || true
 openbox >/dev/null 2>&1 & pids+=($!)
+# Without a compositor, as no real desktop is today, the transparent windows of Mika are black boxes.
+picom --backend xrender >/dev/null 2>&1 & pids+=($!)
 pulseaudio --daemonize=no --exit-idle-time=-1 -n -L module-native-protocol-unix \
   -L 'module-null-sink sink_name=speakers' >/dev/null 2>&1 & pids+=($!)
 for _ in $(seq 50); do pactl info >/dev/null 2>&1 && break; sleep 0.1; done

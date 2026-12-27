@@ -181,7 +181,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-15]
+        os: [ubuntu-24.04, windows-latest, macos-latest, macos-15-intel]
     defaults:
       run:
         shell: bash
@@ -209,7 +209,7 @@ jobs:
       - name: Área de trabalho do Linux
         if: runner.os == 'Linux'
         run: >-
-          ./.github/scripts/apt-install.sh $LINUX_DEPS xvfb dbus-x11 at-spi2-core openbox pulseaudio
+          ./.github/scripts/apt-install.sh $LINUX_DEPS xvfb dbus-x11 at-spi2-core openbox picom pulseaudio
           pulseaudio-utils gnome-calculator imagemagick x11-utils x11-xserver-utils xdg-utils
 
       - run: pnpm install --frozen-lockfile

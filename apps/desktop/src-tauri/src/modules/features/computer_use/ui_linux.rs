@@ -114,6 +114,17 @@ async fn read_element(bus: &Bus, element: Object, positions: Positions) -> (Node
     (Node { element, id, role, enabled, value }, candidate, children)
 }
 
+/// A window shows up on the screen a little before the app describes it.
+async fn frame_soon(bus: &Bus, target: &Target) -> Result<Object, String> {
+    for _ in 0..WAKE_TRIES {
+        if let Ok(frame) = frame_of(bus, target).await {
+            return Ok(frame);
+        }
+        std::thread::sleep(WAKE_PAUSE);
+    }
+    frame_of(bus, target).await
+}
+
 /// The app's own window for the one the user sees: same process, and the same title when it has several.
 async fn frame_of(bus: &Bus, target: &Target) -> Result<Object, String> {
     if let Handle::Accessible(frame) = &target.handle {
@@ -152,7 +163,7 @@ async fn top_level(bus: &Bus, frame: &Object) -> Result<Vec<Object>, String> {
 
 async fn read_window(target: &Target) -> Result<Vec<(Node, Candidate)>, String> {
     let bus = Bus::open().await?;
-    let frame = frame_of(&bus, target).await?;
+    let frame = frame_soon(&bus, target).await?;
     let positions = positions(&bus, &frame, target).await;
     let mut level = top_level(&bus, &frame).await?;
     let started = Instant::now();

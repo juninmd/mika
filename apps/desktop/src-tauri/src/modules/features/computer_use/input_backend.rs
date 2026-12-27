@@ -62,6 +62,14 @@ fn open() -> Result<Enigo, String> {
     Enigo::new(&Settings::default()).map_err(|error| format!("could not open input backend: {error}"))
 }
 
+/// On X11 a character with no key of its own (`*`, `ã`) borrows a free one, given back as soon as the
+/// connection closes: an app that has not read the key by then gets nothing ("9*9" became "99").
+fn close_after_read(enigo: Enigo) {
+    #[cfg(target_os = "linux")]
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    drop(enigo);
+}
+
 /// Where the pointer is, through the same backend that moves it.
 pub(super) fn pointer_location() -> Result<(i32, i32), String> {
     use enigo::Mouse;
@@ -107,7 +115,10 @@ impl InputBackend for EnigoBackend {
 
     fn type_text(&self, text: &str) -> Result<(), String> {
         use enigo::Keyboard;
-        open()?.text(text).map_err(|error| error.to_string())
+        let mut enigo = open()?;
+        let typed = enigo.text(text).map_err(|error| error.to_string());
+        close_after_read(enigo);
+        typed
     }
 
     /// Press every modifier, click the main key, release modifiers in reverse order — releasing
@@ -123,6 +134,7 @@ impl InputBackend for EnigoBackend {
         for modifier in combo.modifiers.iter().rev() {
             let _ = enigo.key(*modifier, Direction::Release);
         }
+        close_after_read(enigo);
         result
     }
 }

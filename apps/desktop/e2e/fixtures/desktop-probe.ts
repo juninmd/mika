@@ -8,8 +8,11 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { artifactPath } from './artifact'
 
+// The first PowerShell of a fresh Windows machine can take more than a minute to start.
+const START_LIMIT = 150_000
+
 const run = (command: string, args: string[]): string =>
-  execFileSync(command, args, { encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  execFileSync(command, args, { encoding: 'utf8', timeout: START_LIMIT, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
 const powershell = (script: string): string =>
   run('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')])

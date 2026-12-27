@@ -316,8 +316,7 @@ pub fn create_plugin_view(
 pub const AGENT_CURSOR: &str = "agent-cursor";
 
 /// Mika's own pointer: a small transparent, click-through, never-focused window that shows where
-/// the `computer` tool is acting (`cursor_overlay::show` is what lets the clicks through).
-/// Static page (`public/agent-cursor.html`), no script.
+/// the `computer` tool is acting. Static page (`public/agent-cursor.html`), no script.
 pub fn create_agent_cursor(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window = WebviewWindowBuilder::new(app, AGENT_CURSOR, page(AGENT_CURSOR, "agent-cursor.html"))
         .title(AGENT_CURSOR_TITLE)
@@ -334,8 +333,27 @@ pub fn create_agent_cursor(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .resizable(false)
         .visible(false)
         .build()?;
+    let_clicks_through(&window);
     crate::permissions::install(&window);
     Ok(window)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn let_clicks_through(window: &WebviewWindow) {
+    let _ = window.set_ignore_cursor_events(true);
+}
+
+/// `set_ignore_cursor_events` brings the whole app down on a window never shown; asked after the
+/// window shows, the window manager may miss it. GTK itself keeps the request until then.
+#[cfg(target_os = "linux")]
+fn let_clicks_through(window: &WebviewWindow) {
+    use gtk::cairo::{Region, RectangleInt};
+    use gtk::prelude::WidgetExt;
+    let overlay = window.clone();
+    let _ = window.run_on_main_thread(move || match overlay.gtk_window() {
+        Ok(native) => native.input_shape_combine_region(Some(&Region::create_rectangle(&RectangleInt::new(0, 0, 1, 1)))),
+        Err(error) => log::warn!("computer_use: o cursor da Mika não deixa passar cliques: {error}"),
+    });
 }
 
 fn fraction_of_work_area(app: &AppHandle, fraction: f64) -> Option<(f64, f64)> {

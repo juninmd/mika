@@ -4104,6 +4104,7 @@ dependencies = [
  "enigo",
  "fast_image_resize",
  "futures",
+ "gtk",
  "hex",
  "hound",
  "http-body-util",

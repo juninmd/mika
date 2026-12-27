@@ -58,8 +58,6 @@ pub fn show(x: i32, y: i32, action: CursorAction) {
     let at = tauri::PhysicalPosition::new(left, top);
     let _ = window.set_position(at);
     let _ = window.show();
-    // Only after `show`: on Linux, asking it of a window never shown brings the whole app down.
-    let _ = window.set_ignore_cursor_events(true);
     if action == CursorAction::Click {
         let _ = window.eval(PULSE);
     }

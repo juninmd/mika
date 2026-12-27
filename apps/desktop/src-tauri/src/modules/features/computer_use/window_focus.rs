@@ -7,8 +7,8 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
-/// "Abre a calculadora e clica no 7": an app takes a second or two to show its window.
-const WINDOW_TIMEOUT: Duration = Duration::from_millis(3000);
+/// "Abre a calculadora e clica no 7": an app takes a second or two to show its window, more on a slow PC.
+const WINDOW_TIMEOUT: Duration = Duration::from_millis(5000);
 const POLL: Duration = Duration::from_millis(150);
 /// The keys that follow go to whatever has the focus.
 const FOCUS_SETTLE: Duration = Duration::from_millis(120);
