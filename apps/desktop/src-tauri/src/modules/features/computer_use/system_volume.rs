@@ -4,9 +4,14 @@
 //! where nothing listens to them, and could never do "coloca em 30%". What Mika reports here is what
 //! the system says after the change.
 
-#[cfg_attr(target_os = "windows", path = "system_volume_windows.rs")]
-#[cfg_attr(target_os = "macos", path = "system_volume_macos.rs")]
-#[cfg_attr(target_os = "linux", path = "system_volume_linux.rs")]
+#[cfg(target_os = "windows")]
+#[path = "system_volume_windows.rs"]
+mod os;
+#[cfg(target_os = "macos")]
+#[path = "system_volume_macos.rs"]
+mod os;
+#[cfg(target_os = "linux")]
+#[path = "system_volume_linux.rs"]
 mod os;
 
 /// `level` goes from 0 to 100, the scale the system shows.

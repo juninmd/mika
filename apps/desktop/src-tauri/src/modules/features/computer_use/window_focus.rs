@@ -14,9 +14,14 @@ const POLL: Duration = Duration::from_millis(150);
 const FOCUS_SETTLE: Duration = Duration::from_millis(120);
 const MAX_LISTED_TITLES: usize = 12;
 
-#[cfg_attr(target_os = "windows", path = "window_focus_windows.rs")]
-#[cfg_attr(target_os = "macos", path = "window_focus_macos.rs")]
-#[cfg_attr(target_os = "linux", path = "window_focus_linux.rs")]
+#[cfg(target_os = "windows")]
+#[path = "window_focus_windows.rs"]
+mod os;
+#[cfg(target_os = "macos")]
+#[path = "window_focus_macos.rs"]
+mod os;
+#[cfg(target_os = "linux")]
+#[path = "window_focus_linux.rs"]
 mod os;
 #[cfg(target_os = "linux")]
 pub(super) use os::{origin, Handle};

@@ -49,9 +49,14 @@ fn error_result(message: impl std::fmt::Display, error_code: &str) -> Value {
     json!({ "success": false, "error": message.to_string(), "errorCode": error_code })
 }
 
-#[cfg_attr(target_os = "windows", path = "ui_windows.rs")]
-#[cfg_attr(target_os = "macos", path = "ui_macos.rs")]
-#[cfg_attr(target_os = "linux", path = "ui_linux.rs")]
+#[cfg(target_os = "windows")]
+#[path = "ui_windows.rs"]
+mod os;
+#[cfg(target_os = "macos")]
+#[path = "ui_macos.rs"]
+mod os;
+#[cfg(target_os = "linux")]
+#[path = "ui_linux.rs"]
 mod os;
 
 #[path = "ui_tree.rs"]
