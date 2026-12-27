@@ -181,7 +181,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-15]
     defaults:
       run:
         shell: bash
@@ -230,6 +230,9 @@ jobs:
 
       - name: Controle do computador (Windows e macOS)
         if: runner.os != 'Linux'
+        env:
+          # O WebView2 do runner não abre a porta de depuração; a UI roda no Chromium como nos outros.
+          MIKA_E2E_HOST: '1'
         run: >-
           pnpm --filter @mika/desktop exec
           playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts --trace off --retries 0

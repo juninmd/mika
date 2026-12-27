@@ -11,15 +11,11 @@ const OSES: { id: Os; labelKey: keyof TranslationDict }[] = [
   { id: 'linux', labelKey: 'settings.computerUse.os.linux' },
 ]
 
-/**
- * Mirrors `features/computer_use` (Rust): `click`/`type_text`/`key` go through `enigo` on every OS;
- * `find`/`click_element` need Windows UI Automation, and the "never click Mika herself" guard reads
- * the foreground window, which only has a Windows probe today.
- */
+/** Mirrors `features/computer_use` (Rust), proven per OS by `e2e/specs/computer-control.spec.ts`. */
 const CAPABILITIES: { labelKey: keyof TranslationDict; oses: Os[] }[] = [
   { labelKey: 'settings.computerUse.os.capInput', oses: ['win32', 'darwin', 'linux'] },
-  { labelKey: 'settings.computerUse.os.capFind', oses: ['win32'] },
-  { labelKey: 'settings.computerUse.os.capGuard', oses: ['win32'] },
+  { labelKey: 'settings.computerUse.os.capFind', oses: ['win32', 'darwin', 'linux'] },
+  { labelKey: 'settings.computerUse.os.capGuard', oses: ['win32', 'darwin', 'linux'] },
 ]
 
 export function ComputerUseOsSupport() {

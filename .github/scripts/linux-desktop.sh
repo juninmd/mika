@@ -3,6 +3,8 @@
 # default browser. Call it under dbus-run-session (the accessibility bus hangs from the session bus).
 set -euo pipefail
 
+# The E2E app then sees the real menu, not the one with a pretend calculator.
+export MIKA_E2E_REAL_DESKTOP=1
 export DISPLAY="${DISPLAY:-:97}" XDG_SESSION_TYPE=x11
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$(mktemp -d)}"
 unset WAYLAND_DISPLAY
