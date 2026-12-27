@@ -32,18 +32,13 @@
 //! | `tts-provider-dispatch.ts` (`generateWithProvider`) | `dispatch.rs` | portado — Supertonic + os 4 provedores remotos geram áudio de verdade; ElevenLabs sem o fallback automático para a voz local (ver o cabeçalho de `dispatch.rs`) |
 //! | `inference/supertonic.runtime.ts` (pipeline ONNX) | `providers/supertonic/` | portado: 3 sessões `ort` (`text_encoder`→`latent_denoiser`×N→`voice_decoder`), tokenizer via crate `tokenizers`, download de modelo+voz via `reqwest` |
 //! | `providers/{elevenlabs,openai,azure,google}.provider.ts` + `tts-provider-remote.ts`/`tts-utils.ts`/`registry.ts` | `providers/remote/` | portado: chokepoint de privacidade, timeout, cancelamento em voo e redação de segredo compartilhados em `remote/http.rs`; sem o cache `lastFailure`/`lastError()` de `registry.ts` (sem chamador Rust, ver o cabeçalho de `remote/mod.rs`) |
-//! | `inference/kokoro.runtime.ts` + `kokoro-phonemes.ts` | — | **cortado**, nomeado — ver abaixo |
+//! | `inference/kokoro.runtime.ts` + `kokoro-phonemes.ts` | `providers/kokoro/` | portado só para a voz Dora, com fonemização própria no lugar do eSpeak NG (GPL) |
 //! | `providers/piper.provider.ts` | — | **cortado**, nomeado — ver abaixo |
 //! | `preprocessor.ts::translateText` (DeepLX) | — | **cortado**, nomeado — ver `preprocessor.rs` |
 //! | `voice/audio/speech-mute.ts` (`isSpeechMuted`) | — | fora de `modules/voice/tts/` (vive em `audio/`, sem porte Rust ainda) — não lido aqui, ver `speaker.rs` |
 //!
 //! ### Cortes nomeados (por quê, não "faltou tempo")
 //!
-//! - **Kokoro**: fonemização depende de `espeak-ng` (pacote npm, WASM via Emscripten no lado TS).
-//!   `Cargo.toml` já registra a decisão de não trazer `espeakng` (a rota nativa): ela passa por
-//!   `bindgen`/`clang-sys`, e sem LLVM no ambiente de build a árvore INTEIRA para de compilar — não
-//!   só esta frente, todas as oito rodando em paralelo. Nenhuma alternativa Rust para IPA fiel ao
-//!   espeak-ng foi verificada nesta rodada.
 //! - **Piper**: processo externo (binário `piper` + download de voz `.onnx`), não uma chamada HTTP
 //!   como os 4 provedores de nuvem que já têm gerador — fora do escopo desta frente.
 //! - **`translateText` (DeepLX)**: depende de um servidor HTTP de terceiros em `localhost:1188`,

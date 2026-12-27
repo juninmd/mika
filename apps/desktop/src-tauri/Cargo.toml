@@ -154,6 +154,10 @@ tokenizers = { version = "1.0.0", features = ["regex"] }
 # fixa e com SHA-256/SHA-1 conferidos no streaming, como todo asset de modelo do app. O crate já
 # traz `tokenizers 0.23` (separado do 1.0.0-rc.4 acima; convivem no grafo). MIT OR Apache-2.0.
 ptts = { version = "0.9", default-features = false, features = ["hf"] }
+# Já no grafo pelo `ptts`: o Pocket TTS (`providers/pocket/`) monta os tensores da voz com o mesmo `xn`
+# que o modelo usa e lê o `.safetensors` da voz com o mesmo `safetensors`.
+xn = "0.2"
+safetensors = "0.7"
 rusqlite = { version = "0.44", features = ["bundled"] }
 sysinfo = "0.40"
 # Idioma do SO no primeiro boot (`config/locale.rs`): Windows (GetUserPreferredUILanguages), macOS
@@ -174,9 +178,8 @@ hound = "3.5"
 boa_engine = "0.22"
 boa_runtime = { version = "0.22", default-features = false }
 boa_gc = "0.22"
-# `espeakng` NÃO entra ainda: ele passa por `espeakng-sys` → `bindgen` → `clang-sys`, e sem LLVM
-# instalado o build da árvore INTEIRA quebra — o que trava todas as frentes, não só a de voz.
-# Quem for portar o TTS local decide entre exigir LLVM no ambiente de build ou outro caminho.
+# `espeakng` NÃO entra: o eSpeak NG é GPL e o binding exige LLVM no build. O português do Kokoro tem
+# fonemização própria (`voice/tts/providers/kokoro/phonemes/`).
 zip = "9.9"
 futures = "0.3"
 async-stream = "0.3"

@@ -1,9 +1,11 @@
 import type { TranslationDict } from '@mika/sdk/i18n'
 import { renderAzureFields, renderElevenLabsFields, renderGoogleFields } from './tts-cloud-provider-fields'
 import {
+  renderKokoroFields,
   renderOpenAiFields,
   renderPhononFields,
   renderPiperFields,
+  renderPocketFields,
   renderSupertonicFields,
   renderSystemFields,
 } from './tts-local-provider-fields'
@@ -49,6 +51,8 @@ export function ProviderSpecificFields(props: ProviderSpecificFieldsProps) {
   if (ttsProvider === 'elevenlabs') return renderElevenLabsFields(props)
   if (ttsProvider === 'azure-tts') return renderAzureFields(props)
   if (ttsProvider === 'piper') return renderPiperFields(props)
+  if (ttsProvider === 'pocket') return renderPocketFields(props)
+  if (ttsProvider === 'kokoro') return renderKokoroFields(props)
   if (ttsProvider === 'phonon') return renderPhononFields(props)
   if (ttsProvider === 'supertonic') return renderSupertonicFields(props)
   if (ttsProvider === 'google-tts') return renderGoogleFields(props)

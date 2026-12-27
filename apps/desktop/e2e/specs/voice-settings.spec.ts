@@ -133,3 +133,29 @@ test('ElevenLabs: a chave salva lista as vozes, toca a prévia e a escolhida vir
     selectedVoiceId: 'voz-bento',
   })
 })
+
+// As vozes locais em português: o card escolhido vira o provedor, a voz e o tamanho do modelo ficam
+// salvos, e o topo diz quem está falando.
+test('Pocket TTS e Kokoro: escolher a voz na tela muda a voz da Mika', async ({ app }) => {
+  const page = await app.firstWindow()
+  await page.waitForLoadState('domcontentloaded')
+  const settings = await openSettings(page)
+  await navigateToTab(settings, 'Fala', /Fala|TTS/)
+  const speaking = settings.getByTestId('tts-active-voice')
+
+  await settings.getByRole('button', { name: /Pocket TTS/ }).first().click()
+  await expect.poll(() => readConfigPath(settings, 'voice.ttsProvider')).toBe('pocket')
+  await expect(speaking).toContainText('Vera')
+  await settings.getByRole('radio', { name: /Anna/ }).click()
+  await expect.poll(() => readConfigPath(settings, 'voice.pocketVoice')).toBe('anna')
+  await expect(speaking).toContainText('Anna')
+  await settings.getByRole('radio', { name: /Completa/ }).click()
+  await expect.poll(() => readConfigPath(settings, 'voice.pocketModel')).toBe('portuguese_24l')
+  await settings.screenshot({ path: artifactPath('voice-settings-pocket.png') })
+
+  await settings.getByRole('button', { name: /Kokoro \(/ }).first().click()
+  await expect.poll(() => readConfigPath(settings, 'voice.ttsProvider')).toBe('kokoro')
+  await expect(speaking).toContainText('Dora')
+  await settings.screenshot({ path: artifactPath('voice-settings-kokoro.png') })
+  writeArtifact('voice-settings-local-portuguese', { pocketVoice: 'anna', pocketModel: 'portuguese_24l', provider: 'kokoro' })
+})

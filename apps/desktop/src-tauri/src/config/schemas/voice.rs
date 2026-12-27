@@ -17,10 +17,6 @@ use super::voice_voices::{AZURE_VOICES, GOOGLE_VOICES};
 /// `voice-runtime-config.schema.ts`
 fn runtime_fields() -> Vec<FieldSchema> {
     vec![
-        // `kokoro` FICA DE FORA das opções (o provedor está cortado, `dispatch.rs::CUT_PROVIDERS`)
-        // mas continua um valor ACEITO pelo enum: um `ttsProvider` salvo antes deste corte não pode
-        // virar erro de validação ao reabrir o app — `ConfigStore::open` nunca chama `validate` na
-        // carga (só em `set`), então o valor antigo só fica sem opção destacada na UI, nunca crasha.
         choice(
             "ttsProvider",
             "supertonic",
@@ -32,6 +28,7 @@ fn runtime_fields() -> Vec<FieldSchema> {
                 "google-tts",
                 "piper",
                 "phonon",
+                "pocket",
                 "kokoro",
                 "supertonic",
             ],
@@ -48,6 +45,14 @@ fn runtime_fields() -> Vec<FieldSchema> {
                     UiOption {
                         label: "settings.voiceTts.field.ttsProvider.option.piper",
                         value: "piper",
+                    },
+                    UiOption {
+                        label: "settings.voiceTts.field.ttsProvider.option.pocket",
+                        value: "pocket",
+                    },
+                    UiOption {
+                        label: "settings.voiceTts.field.ttsProvider.option.kokoro",
+                        value: "kokoro",
                     },
                     UiOption {
                         label: "settings.voiceTts.field.ttsProvider.option.phonon",
@@ -332,6 +337,29 @@ fn phonon_fields() -> Vec<FieldSchema> {
     ]
 }
 
+/// Pocket TTS (`providers/pocket/`): tamanho do modelo e voz, só em português.
+fn pocket_fields() -> Vec<FieldSchema> {
+    use crate::modules::voice::tts::providers::pocket::catalog;
+    vec![
+        choice("pocketModel", catalog::DEFAULT_MODEL, &["portuguese", "portuguese_24l"]).with_ui(
+            FieldUi::new("settings.voiceTts.field.pocketModel.label")
+                .control("select")
+                .helper("settings.voiceTts.field.pocketModel.helperText")
+                .options(&[
+                    UiOption { label: "settings.voiceTts.field.pocketModel.option.light", value: "portuguese" },
+                    UiOption { label: "settings.voiceTts.field.pocketModel.option.full", value: "portuguese_24l" },
+                ]),
+        ),
+        choice("pocketVoice", catalog::DEFAULT_VOICE, &["vera", "anna", "eve"]).with_ui(
+            FieldUi::new("settings.voiceTts.field.pocketVoice.label").control("select").options(&[
+                UiOption { label: "settings.voiceTts.field.pocketVoice.option.vera", value: "vera" },
+                UiOption { label: "settings.voiceTts.field.pocketVoice.option.anna", value: "anna" },
+                UiOption { label: "settings.voiceTts.field.pocketVoice.option.eve", value: "eve" },
+            ]),
+        ),
+    ]
+}
+
 /// `voice-local-tts-config.schema.ts` (Supertonic)
 fn supertonic_fields() -> Vec<FieldSchema> {
     vec![
@@ -589,6 +617,7 @@ pub fn namespaces() -> Vec<Namespace> {
     fields.extend(openai_fields());
     fields.extend(piper_fields());
     fields.extend(phonon_fields());
+    fields.extend(pocket_fields());
     fields.extend(supertonic_fields());
     fields.extend(stt_fields());
 
@@ -610,18 +639,17 @@ mod tests {
         assert_eq!(ns.name, "voice");
         // 63 - 8: `emotionDrivenTts`, `ttsTranslateAudio`, `ttsTranslationProvider`,
         // `ttsTranslationTargetLang`, `ttsDeeplxEndpoint` e `vadSpeechRms` sem leitor Rust nenhum
-        // (dead config), mais `kokoroVoice`/`kokoroRate` do provedor cortado — a UI que os gravava
-        // saiu junto (`renderer/settings/voice/**`); `ttsProvider` continua aceitando `"kokoro"`
-        // como valor salvo (ver `runtime_fields`), só sem opção nem grupo de campos na UI.
+        // (dead config), mais `kokoroVoice`/`kokoroRate` (o Kokoro voltou com uma voz só, sem campos).
         // + 6 parâmetros de provedor que eram fixos no código (velocidade/tom de TTS, modelo de STT),
         // + `vadEngine` (energia vs. Silero), que entrou sem subir este número nem entrar em `STT_GROUP`.
         // + `vadIgnoreTyping` (rejeição de digitação no VAD, `voice/speech_gate.rs`).
         // + `phononModel`/`phononVoice` (TTS local Phonon, `providers/phonon/`).
+        // + `pocketModel`/`pocketVoice` (Pocket TTS, `providers/pocket/`).
         // + `smartTurnEnabled` (classificador de fim de turno opt-in, `voice/smart_turn.rs`).
         // + `wakeWordEnabled`/`wakeWord`/`wakeWordWindowSeconds` (palavra de ativação, renderer `lib/wake-word.ts`).
         // + `musicFilter` (portão de música antes do STT, `voice/music_gate.rs`).
         // + `adaptiveEndpointing` (fim de fala adaptativo, renderer `hooks/speech-sentence-end.ts`).
-        assert_eq!(ns.fields.len(), 72);
+        assert_eq!(ns.fields.len(), 74);
     }
 
     /// A credencial do ElevenLabs é de `apiKeys.elevenLabs` (o `m({ configPath })` do Zod aponta
@@ -690,6 +718,25 @@ mod tests {
         let line = source.lines().find(|line| line.contains("PHONON_MODELS:")).expect("PHONON_MODELS no renderer");
         let renderer: std::collections::BTreeSet<&str> = line.split('\'').skip(1).step_by(2).collect();
         assert_eq!(renderer, catalog);
+    }
+
+    /// O enum do schema, o catálogo Rust e o seletor do renderer são a MESMA lista de modelos e
+    /// vozes, e todo modelo tem todas as vozes: trocar um não pode invalidar a outra.
+    #[test]
+    fn pocket_choices_match_the_rust_catalog_and_the_renderer() {
+        use crate::modules::voice::tts::providers::pocket::catalog::MODELS;
+        let source = include_str!("../../../../src/renderer/settings/voice/tts-pocket-options.ts");
+        let options = |key: &str| -> Vec<&str> {
+            let field = namespace().fields.into_iter().find(|f| f.key == key).unwrap_or_else(|| panic!("{key}"));
+            field.ui.expect("ui").options.iter().map(|option| option.value).collect()
+        };
+        assert_eq!(options("pocketModel"), MODELS.each_ref().map(|model| model.key));
+        for model in &MODELS {
+            assert_eq!(options("pocketVoice"), model.voices.each_ref().map(|voice| voice.key), "{}", model.key);
+        }
+        for value in options("pocketModel").iter().chain(&options("pocketVoice")) {
+            assert!(source.contains(&format!("value: '{value}'")), "{value} fora do seletor");
+        }
     }
 
     #[test]

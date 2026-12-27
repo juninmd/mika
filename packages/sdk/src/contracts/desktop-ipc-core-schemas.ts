@@ -50,6 +50,7 @@ export const inferenceModelIdSchema = z.enum([
   'nemotron',
   'parakeet',
   'supertonic',
+  'kokoro',
   'silero',
   'smartTurn',
   'yamnet',

@@ -12,6 +12,8 @@
 //! verificável sem baixar o arquivo (repositório com gate não entrega nem o tamanho sem token).
 //! Os valores abaixo foram medidos na API `?blobs=true` na revisão fixada (2026-11-26).
 
+pub use crate::modules::voice::tts::providers::pinned_file::Integrity;
+
 /// Modelo de fábrica: pt-BR, o idioma do produto.
 pub const DEFAULT_MODEL: &str = "phonon-40m-pt";
 
@@ -27,22 +29,6 @@ impl License {
         match self {
             Self::CcByNc40 => "CC BY-NC 4.0",
             Self::Apache20 => "Apache-2.0",
-        }
-    }
-}
-
-/// Como o arquivo baixado prova que é o arquivo medido.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Integrity {
-    Sha256(&'static str),
-    GitBlobSha1(&'static str),
-}
-
-impl Integrity {
-    /// Nome do arquivo no repo do Hugging Face (`config.json`, `model.q8.gguf`, ...).
-    pub fn digest(self) -> &'static str {
-        match self {
-            Self::Sha256(value) | Self::GitBlobSha1(value) => value,
         }
     }
 }

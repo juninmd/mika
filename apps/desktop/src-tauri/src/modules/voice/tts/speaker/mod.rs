@@ -185,11 +185,11 @@ mod tests {
         }
     }
 
-    fn cut_provider_state() -> TtsState {
-        // "kokoro" está no dispatch como corte nomeado — exercita o caminho de erro sem tocar
-        // rede/ONNX real (Supertonic exigiria os pesos baixados, ver `providers/supertonic`).
+    fn failing_provider_state() -> TtsState {
+        // Provedor desconhecido: exercita o caminho de erro sem tocar rede/ONNX real (Supertonic
+        // exigiria os pesos baixados, ver `providers/supertonic`).
         let mut state = TtsState::default();
-        state.provider = "kokoro".into();
+        state.provider = "provedor-inexistente".into();
         state
     }
 
@@ -226,7 +226,7 @@ mod tests {
     async fn empty_text_never_touches_the_provider_or_the_observer() {
         let (store, _dir) = store();
         let observer = CountingObserver { started: AtomicUsize::new(0), finished: AtomicUsize::new(0) };
-        let result = speak("   ", &cut_provider_state(), &Mutex::new(TtsCache::new()), Path::new("."), &store, &observer, &NoopSink)
+        let result = speak("   ", &failing_provider_state(), &Mutex::new(TtsCache::new()), Path::new("."), &store, &observer, &NoopSink)
             .await;
 
         assert!(!result.success);
@@ -238,13 +238,13 @@ mod tests {
     async fn punctuation_only_text_is_rejected_as_not_speakable() {
         let (store, _dir) = store();
         let result =
-            speak("... !!", &cut_provider_state(), &Mutex::new(TtsCache::new()), Path::new("."), &store, &NoopObserver, &NoopSink)
+            speak("... !!", &failing_provider_state(), &Mutex::new(TtsCache::new()), Path::new("."), &store, &NoopObserver, &NoopSink)
                 .await;
         assert!(!result.success);
         assert_eq!(result.error.as_deref(), Some("Text has no speakable content"));
     }
 
-    /// A prova central: mesmo com o provedor cortado (erro garantido), `on_speech_started` E
+    /// A prova central: mesmo com um provedor inexistente (erro garantido), `on_speech_started` E
     /// `on_speech_finished` disparam — é exatamente esse par que destrava `voice:vad-audio` (ver o
     /// cabeçalho do arquivo). Um teste que só passasse com Supertonic gerando de verdade não
     /// provaria isto isoladamente da rede.
@@ -254,7 +254,7 @@ mod tests {
         let observer = CountingObserver { started: AtomicUsize::new(0), finished: AtomicUsize::new(0) };
         let result = speak(
             "Oi, tudo bem?",
-            &cut_provider_state(),
+            &failing_provider_state(),
             &Mutex::new(TtsCache::new()),
             Path::new("."),
             &store,
@@ -263,7 +263,7 @@ mod tests {
         )
         .await;
 
-        assert!(!result.success, "kokoro é um corte nomeado — a chamada tem de falhar");
+        assert!(!result.success, "provedor inexistente: a chamada tem de falhar");
         assert_eq!(observer.started.load(Ordering::SeqCst), 1);
         assert_eq!(observer.finished.load(Ordering::SeqCst), 1, "finished tem de disparar mesmo em erro (mesmo `finally` do TS)");
     }
@@ -292,7 +292,7 @@ mod tests {
         let (store, _dir) = store();
         let result = speak(
             "Oi, tudo bem?",
-            &cut_provider_state(),
+            &failing_provider_state(),
             &Mutex::new(TtsCache::new()),
             Path::new("."),
             &store,

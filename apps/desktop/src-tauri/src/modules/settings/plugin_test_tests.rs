@@ -159,23 +159,24 @@ async fn tts_supertonic_with_offline_mode_degrades_named_without_touching_the_ne
     assert!(message.to_lowercase().contains("offline"), "deveria nomear o bloqueio de rede: {message}");
 }
 
-/// Cobrava `elevenlabs`, depois `piper` — os dois quebraram quando viraram provedor real, um de
-/// cada vez, e o teste documentava o corte, não o defeito. Agora cobra `kokoro`, o único que
-/// **ainda** está em `CUT_PROVIDERS` (ver `voice/tts/dispatch.rs`); a lista de quem está cortado é
-/// responsabilidade de `plugins/mod.rs`, que a lê por valor.
+/// O botão Testar fala com o que está na tela, não com o que está salvo: a voz escolhida e ainda não
+/// gravada tem de chegar ao gerador.
 #[tokio::test]
-async fn tts_cut_provider_degrades_named_without_touching_the_network() {
+async fn the_test_button_uses_the_pocket_voice_on_screen() {
     let (store, dir) = store();
-    let result = test_tts_connection(&store, &dir.0, &json!({ "voice.ttsProvider": "kokoro" })).await;
+    let on_screen = json!({ "voice.ttsProvider": "pocket", "voice.pocketVoice": "voz-da-tela" });
+    let result = test_tts_connection(&store, &dir.0, &on_screen).await;
     assert_eq!(result["ok"], json!(false));
-    assert!(result["message"].as_str().unwrap().contains("kokoro"), "mensagem deveria nomear o provedor cortado");
+    assert!(result["message"].as_str().unwrap().contains("voz-da-tela"), "{result}");
 }
 
 /// The voice heard after an ElevenLabs refusal is the local fallback: calling that a pass hid a bad
 /// key, and calling a cloud voice "tudo rodando na sua máquina" was false.
 #[test]
 fn the_verdict_says_who_really_spoke() {
-    assert!(tts_verdict("supertonic", "audio/wav").1.contains("na sua máquina"));
+    for local in ["supertonic", "pocket", "kokoro"] {
+        assert!(tts_verdict(local, "audio/wav").1.contains("na sua máquina"), "{local}");
+    }
     let (ok, cloud) = tts_verdict("openai", "audio/mpeg");
     assert!(ok && cloud.contains("nuvem") && !cloud.contains("na sua máquina"), "{cloud}");
     assert!(tts_verdict("elevenlabs", "audio/mpeg").0);

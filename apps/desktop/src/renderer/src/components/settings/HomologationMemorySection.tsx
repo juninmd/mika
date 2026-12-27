@@ -24,6 +24,8 @@ const MODEL_KEYS = {
   nemotron: 'settings.memoryUsage.modelNemotron',
   parakeet: 'settings.memoryUsage.modelParakeet',
   supertonic: 'settings.memoryUsage.modelSupertonic',
+  pocket: 'settings.memoryUsage.modelPocket',
+  kokoro: 'settings.memoryUsage.modelKokoro',
   embedder: 'settings.memoryUsage.modelEmbedder',
   vad: 'settings.memoryUsage.modelVad',
   'smart-turn': 'settings.memoryUsage.modelSmartTurn',

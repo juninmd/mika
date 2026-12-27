@@ -1,5 +1,5 @@
 //! Porte de `apps/desktop/src/main/services/voice/tts/tts-cache.ts`. Só a chave do Supertonic é
-//! montada aqui — as chaves dos outros provedores (ElevenLabs/OpenAI/Azure/Google/Piper/Kokoro)
+//! montada aqui — as chaves dos outros provedores (ElevenLabs/OpenAI/Azure/Google/Piper)
 //! ficam de fora junto com o resto do provedor (ver `dispatch.rs`); adicionar a chave sem o gerador
 //! seria cache para um resultado que nunca existe.
 

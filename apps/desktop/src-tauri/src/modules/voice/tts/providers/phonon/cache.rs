@@ -15,6 +15,7 @@ use ptts::synth::{DeviceKind, Quant, Synth};
 use tokio::sync::Mutex;
 
 use crate::modules::settings::tf;
+use crate::modules::voice::tts::providers::ptts_threads;
 
 type Cache = HashMap<String, Arc<Synth>>;
 
@@ -34,6 +35,7 @@ fn load_error(locale: &str, detail: &str) -> String {
 /// O `ptts` quer um `Lang` na CARGA (a normalização de números/datas faz parte do builder), então
 /// o idioma entra na chave do cache: o mesmo checkpoint em `fr` e `de` são duas instâncias.
 fn load_synth(dir: &Path, lang: Lang, locale: &str) -> Result<Synth, String> {
+    ptts_threads::start();
     let checkpoint = Checkpoint::resolve(dir, ResolveOptions { quant: Quant::Q80, weights: None })
         .map_err(|e| load_error(locale, &e.to_string()))?;
     let mut synth = checkpoint.builder(lang).device(DeviceKind::Cpu).build().map_err(|e| load_error(locale, &e.to_string()))?;

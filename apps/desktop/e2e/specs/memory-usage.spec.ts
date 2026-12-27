@@ -41,7 +41,7 @@ test('memória por processo: o backend aparece com RAM real e os modelos listado
   expect(usage.totalMB).toBeGreaterThanOrEqual(backend[0].memoryMB)
   // Linux lists each thread as a task sharing the process RSS: counting them inflated the total past the PC's own usage.
   expect(usage.totalMB).toBeLessThanOrEqual(usage.machine.usedMB)
-  expect(usage.models.map((m) => m.id)).toEqual(['whisper', 'nemotron', 'parakeet', 'embedder', 'supertonic', 'vad', 'smart-turn'])
+  expect(usage.models.map((m) => m.id)).toEqual(['whisper', 'nemotron', 'parakeet', 'embedder', 'supertonic', 'pocket', 'kokoro', 'vad', 'smart-turn'])
 
   mkdirSync(SCREENSHOTS_DIR, { recursive: true })
   await table.scrollIntoViewIfNeeded()

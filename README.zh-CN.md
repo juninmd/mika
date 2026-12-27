@@ -42,7 +42,7 @@
 
 |     | 功能                                  | 亮点                                                                                                      |
 | --- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 🎙️  | **双向语音**                          | Rust 中的本地语音识别（Nemotron、Parakeet 或 Whisper）；用 Supertonic、Piper 或 Phonon 离线发声，另有四种云端语音               |
+| 🎙️  | **双向语音**                          | Rust 中的本地语音识别（Nemotron、Parakeet 或 Whisper）；用 Supertonic、Pocket TTS、Kokoro、Piper 或 Phonon 离线发声，另有四种云端语音               |
 | ⚡  | **还没想完就先开口**                   | LLM 流式增量一形成完整句子就被读出；第一句最快在 12 个字符后开始                                           |
 | ✋  | **可以打断她**                        | Silero VAD 在她说话时持续监听：5 ms 淡出、中止生成、300 ms 预缓冲                                            |
 | 👀  | **看你的屏幕**                        | 捕获与 OCR 带指示灯，**每个**周期都会亮起，而不只是产生评论的周期                                            |
@@ -56,7 +56,7 @@
 
 <br/>
 
-你的话语由应用内 Rust（`ort`，ONNX Runtime）运行的 Nemotron（默认）、Parakeet 或 Whisper 转写，也可选用 Groq/OpenAI。回复由本地的 Supertonic（默认）、Piper 或 Phonon 发声，或由其他已配置的 TTS 提供商朗读。
+你的话语由应用内 Rust（`ort`，ONNX Runtime）运行的 Nemotron（默认）、Parakeet 或 Whisper 转写，也可选用 Groq/OpenAI。回复由本地的 Supertonic（默认）、Pocket TTS、Kokoro、Piper 或 Phonon 发声，或由其他已配置的 TTS 提供商朗读。
 
 **你可以在一句话中间打断她。** 专用的 VAD（Silero，ONNX）在她说话时持续监听；当检测到持续语音时，音频以 5 ms 淡出停止，LLM 生成被中止，你在打断期间说的话会从 300 ms 预缓冲中转写出来。
 

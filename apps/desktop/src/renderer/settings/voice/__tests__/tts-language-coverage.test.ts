@@ -41,6 +41,13 @@ describe('ttsCoverageNotice', () => {
     }
   })
 
+  it('Pocket TTS and Kokoro speak only Portuguese, and the notice says so in any other language', () => {
+    for (const provider of ['pocket', 'kokoro'] as const) {
+      expect(ttsCoverageNotice(provider, 'pt-BR', 'x')).toBeNull()
+      expect(ttsCoverageNotice(provider, 'en-US', 'x')).toBe('settings.voiceTts.coverage.portugueseOnly')
+    }
+  })
+
   it('Phonon warns only when the selected checkpoint does not speak the interface language', () => {
     expect(ttsCoverageNotice('phonon', 'pt-BR', 'x', 'phonon-40m-pt')).toBeNull()
     expect(ttsCoverageNotice('phonon', 'fr-FR', 'x', 'phonon-40m-multilingual')).toBeNull()
