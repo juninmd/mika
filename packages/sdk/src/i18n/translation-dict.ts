@@ -4046,6 +4046,40 @@ export type TranslationDict = {
   'settings.gamerCompanion.discoveries.goTo': string
   'settings.gamerCompanion.helpCeiling.remove': string
   'settings.routines.run.quiet': string
+  'settings.skills.sourcePlugin': string
+  'settings.agentPlugins.title': string
+  'settings.agentPlugins.description': string
+  'settings.agentPlugins.spec': string
+  'settings.agentPlugins.sourceLabel': string
+  'settings.agentPlugins.sourceHelp': string
+  'settings.agentPlugins.pickFolder': string
+  'settings.agentPlugins.read': string
+  'settings.agentPlugins.reading': string
+  'settings.agentPlugins.install': string
+  'settings.agentPlugins.update': string
+  'settings.agentPlugins.installsOff': string
+  'settings.agentPlugins.installed': string
+  'settings.agentPlugins.installedList': string
+  'settings.agentPlugins.enable': string
+  'settings.agentPlugins.remove': string
+  'settings.agentPlugins.removeAria': string
+  'settings.agentPlugins.emptyTitle': string
+  'settings.agentPlugins.emptyHint': string
+  'settings.agentPlugins.homepage': string
+  'settings.agentPlugins.privacy': string
+  'settings.agentPlugins.terms': string
+  'settings.agentPlugins.skills': string
+  'settings.agentPlugins.servers': string
+  'settings.agentPlugins.hooks': string
+  'settings.agentPlugins.issues': string
+  'settings.agentPlugins.lastFailure': string
+  'settings.agentPlugins.mcpOff': string
+  'settings.agentPlugins.offline': string
+  'settings.agentPlugins.event.sessionStart': string
+  'settings.agentPlugins.event.userPromptSubmit': string
+  'settings.agentPlugins.event.preToolUse': string
+  'settings.agentPlugins.event.postToolUse': string
+  'settings.agentPlugins.event.stop': string
   'settings.skills.sourceShared': string
   'settings.skills.sharedHint': string
   'settings.character.userThemes.title': string

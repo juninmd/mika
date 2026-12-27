@@ -3,7 +3,7 @@
 
 mod channels;
 mod manifest;
-mod source;
+pub(crate) mod source;
 mod store;
 
 pub use channels::modules;

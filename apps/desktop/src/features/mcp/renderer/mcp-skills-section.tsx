@@ -10,6 +10,8 @@ function SourcePill({ source }: { source: SkillEntry['source'] }) {
   const { t } = useI18n()
   if (source.kind === 'mcp')
     return <StatusPill variant="accent" label={t('settings.skills.sourceMcp', { server: source.server })} />
+  if (source.kind === 'plugin')
+    return <StatusPill variant="accent" label={t('settings.skills.sourcePlugin', { plugin: source.plugin })} />
   if (source.kind === 'shared') return <StatusPill variant="info" label={t('settings.skills.sourceShared')} />
   return <StatusPill variant="inactive" label={t('settings.skills.sourceLocal')} />
 }

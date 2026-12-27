@@ -2,15 +2,16 @@ import { z } from 'zod'
 import { DESKTOP_INVOKE_CHANNELS } from './desktop-ipc-channels'
 import { emptyPayloadSchema } from './desktop-ipc-core-schemas'
 
-/** Origem de uma skill: pasta da Mika (`<app_data>/skills`), a pasta compartilhada `~/.agents/skills` ou prompt MCP. */
+/** Origem de uma skill: pasta da Mika (`<app_data>/skills`), a pasta compartilhada `~/.agents/skills`, um Agent Plugin ligado ou prompt MCP. */
 export const skillSourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('local') }),
   z.object({ kind: z.literal('shared') }),
+  z.object({ kind: z.literal('plugin'), plugin: z.string() }),
   z.object({ kind: z.literal('mcp'), server: z.string() }),
 ])
 
 export const skillEntrySchema = z.object({
-  /** O que a tool `skill` recebe: o nome da pasta ou `mcp:<servidor>/<prompt>`. */
+  /** O que a tool `skill` recebe: o nome da pasta, `plugin:<plugin>/<skill>` ou `mcp:<servidor>/<prompt>`. */
   id: z.string(),
   name: z.string(),
   description: z.string(),

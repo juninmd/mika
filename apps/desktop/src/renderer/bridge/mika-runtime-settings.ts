@@ -1,4 +1,8 @@
 import type {
+  AgentPluginsDoneResponse,
+  AgentPluginsInspectResponse,
+  AgentPluginsInstallResponse,
+  AgentPluginsListResponse,
   ConfigChangeEvent,
   ExtensionsInspectResponse,
   ExtensionsInstallResponse,
@@ -102,5 +106,15 @@ export function createSettingsRuntimeApi(): SettingsRuntimeApi {
     getExtensions: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsList) as Promise<ExtensionsListResponse>,
     removeExtension: (payload) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ExtensionsRemove, payload) as Promise<ExtensionsRemoveResponse>,
+    inspectAgentPlugin: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.AgentPluginsInspect, payload) as Promise<AgentPluginsInspectResponse>,
+    installAgentPlugin: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.AgentPluginsInstall, payload) as Promise<AgentPluginsInstallResponse>,
+    getAgentPlugins: () =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.AgentPluginsList) as Promise<AgentPluginsListResponse>,
+    toggleAgentPlugin: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.AgentPluginsToggle, payload) as Promise<AgentPluginsDoneResponse>,
+    removeAgentPlugin: (payload) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.AgentPluginsRemove, payload) as Promise<AgentPluginsDoneResponse>,
   }
 }

@@ -1,0 +1,53 @@
+{
+  "platform": "linux",
+  "events": [
+    "SessionStart",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PostToolUse",
+    "PreToolUse",
+    "PostToolUse",
+    "Stop",
+    "Stop",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PostToolUse",
+    "Stop",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "Stop",
+    "UserPromptSubmit"
+  ],
+  "toolInputs": [
+    {
+      "tool_name": "skill",
+      "tool_input": {
+        "action": "load",
+        "name": "plugin:treinador-de-chefes/plano-de-luta"
+      }
+    },
+    {
+      "tool_name": "skill",
+      "tool_input": {
+        "action": "read",
+        "name": "plugin:treinador-de-chefes/plano-de-luta",
+        "path": "references/fases.md"
+      }
+    },
+    {
+      "tool_name": "mcp_plugin_treinador_de_chefes_cronometro_marcar_tentativa",
+      "tool_input": {
+        "chefe": "Dragão"
+      }
+    },
+    {
+      "tool_name": "desktop",
+      "tool_input": {
+        "action": "launch",
+        "target": "calculator"
+      }
+    }
+  ],
+  "answer": "Observe o padrão, ataque depois do terceiro golpe e guarde a cura para o fim.\n\nE leve três poções e o escudo de gelo.",
+  "deniedPromptReachedTheModel": false
+}

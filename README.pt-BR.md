@@ -58,6 +58,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 | 🛠️  | **Usa ferramentas**                  | Loop real em Rust (`rig-core`), teto de custo por turno, aprovação humana **por ação**        |
 | 🔌  | **MCP**                              | Servidores stdio e HTTP entram no mesmo registro de ferramentas; não sobem no modo offline    |
 | 📚  | **Skills**                           | Pastas `SKILL.md` e prompts de servidores MCP, carregadas sob demanda: o prompt lista só nome e descrição |
+| 🧩  | **Agent Plugins**                    | Pacotes do padrão aberto, 1.0 e 1.1: skills, servidores MCP e hooks, com prévia antes de instalar |
 | 🎭  | **VRM, Live2D e sprites**            | Três motores sob o mesmo contrato `AvatarEngine`, lip-sync pelo áudio real do TTS             |
 | 🎮  | **Gamer companion**                  | Reage ao jogo em foco e puxa assunto sozinha, com cooldown                                    |
 
@@ -105,6 +106,8 @@ O `mcp.json` lido em runtime é o de `<userData>/Mika/plugins/mika.mcp/mcp.json`
 funil onde a chave é aplicada.
 
 **Skills** ficam em `<userData>/Mika/skills/<nome>/SKILL.md` (cabeçalho com `name`, igual à pasta, e `description`; corpo em markdown, até 64 KB). Os prompts de cada servidor MCP conectado também viram skills (`mcp:<servidor>/<prompt>`). O LLM vê só a lista e chama a tool `skill` para carregar uma; o texto vindo de MCP é marcado como de terceiros e as tools que ele pedir continuam exigindo sua aprovação. Gerencie tudo em Configurações › Ferramentas › MCP › Skills.
+
+**Agent Plugins** ([agent-plugins.org](https://agent-plugins.org), 1.0.0 e 1.1.0) são instalados de uma pasta ou de um repositório do GitHub em Configurações › Ferramentas › MCP › Agent Plugins. A prévia mostra cada comando antes de instalar, e o plugin começa desligado. As skills, os servidores MCP e os hooks (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`) funcionam no Windows, no macOS e no Linux. Um hook pode barrar uma ferramenta, mas nunca pula a sua aprovação. Detalhes em [specs/15](specs/15-agent-plugins.md).
 
 </details>
 
@@ -368,7 +371,7 @@ scripts/checks/                       gates de invariante (rodados por `pnpm gat
 ```
 
 **Núcleo** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
-`vision`, `voice`, além de contextos de apoio como `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
+`vision`, `voice`, além de contextos de apoio como `agent_plugins`, `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
 `settings`, `skills`, `system`, `themes`, `tools` e `update`. **Features** (`modules/features/`): `calculator`,
 `character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
 `unit_converter`, `user`. `gamer` fica em `modules/gamer/`; as UIs de feature ficam em `apps/desktop/src/features/`.
@@ -519,7 +522,7 @@ cabeçalho do próprio script, em [`scripts/checks/`](scripts/checks).
 
 ## 📚 Especificações
 
-O contrato do produto vive em [`specs/`](specs/README.md) — 16 documentos (00–14 e 12a), cada invariante com a
+O contrato do produto vive em [`specs/`](specs/README.md) — 17 documentos (00–15 e 12a), cada invariante com a
 história do incidente que o originou.
 
 <div align="center">

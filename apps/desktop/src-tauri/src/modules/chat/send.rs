@@ -13,6 +13,7 @@ use super::history::ChatMessage;
 use super::history_store::HistoryStore;
 use super::turns;
 use crate::config::store::ConfigStore;
+use crate::modules::agent_plugins;
 use crate::modules::brain::turn;
 use crate::modules::llm::external_provider;
 use crate::modules::llm::provider_health::{self, credential_fingerprint};
@@ -249,6 +250,11 @@ fn blocked_by_health_response(tool_count: usize, entry: &provider_health::Health
     })
 }
 
+/// Um plugin instalado recusou a mensagem antes de qualquer modelo vê-la: nada roda nem é gravado.
+fn denied_by_plugin_response(tool_count: usize, reason: String) -> Value {
+    json!({ "id": message_id("blocked"), "content": reason, "toolCount": tool_count, "role": "system" })
+}
+
 /// Sinal de crise na fala do usuário (`brain::crisis`): a resposta carrega a região dos recursos e o
 /// renderer mostra o cartão. Vai na resposta do próprio `chat-send` (voz e texto convergem nele), sem
 /// canal de evento novo; nada do texto do usuário é gravado.
@@ -346,6 +352,16 @@ async fn run_chat_turn(
 
     let (handle, signal) = turn::TurnAbortHandle::new();
     let turn_guard = turns::register_guarded(turn_registry, &ctx.window_label, handle)?;
+    let mut stopped = signal.clone();
+    let submission = tokio::select! {
+        submission = agent_plugins::submit(&message) => submission,
+        // Parado durante os hooks: o turno abaixo já nasce abortado e responde como tal.
+        _ = stopped.wait_aborted() => agent_plugins::Submission::Proceed(vec![]),
+    };
+    let contexts = match submission {
+        agent_plugins::Submission::Proceed(contexts) => contexts,
+        agent_plugins::Submission::Denied(reason) => return Ok(denied_by_plugin_response(tool_count, reason)),
+    };
     // `run_turn_llm` resolve QUALQUER provider configurado (`llm.provider`), não mais só Ollama —
     // ver `brain/llm_provider.rs`. Isso vira a asserção oposta em
     // `modules/plugins/mod.rs::plugin_test_llm_branch_needs_multi_provider_but_rust_chat_is_ollama_only`
@@ -356,12 +372,12 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        async {
+        agent_plugins::with_contexts(contexts, async {
             match &blocked {
                 Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
                 None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
             }
-        },
+        }),
     )
     .await;
     let turn_took = turn_started.elapsed();

@@ -95,6 +95,14 @@ pub(crate) fn live_peers() -> Vec<(String, rmcp::service::Peer<rmcp::RoleClient>
     live.iter().map(|server| (server.name.clone(), server.service.peer().clone())).collect()
 }
 
+/// Nome que o servidor dá à tool registrada como `key` (`mcp_<servidor>_<tool>`); `None` se não é de MCP.
+pub(crate) fn upstream_tool_name(key: &str) -> Option<String> {
+    let normalize = crate::modules::tools::ToolRegistry::normalize_name;
+    let wanted = normalize(key);
+    let live = connections().lock().unwrap_or_else(|e| e.into_inner());
+    live.iter().flat_map(|server| &server.tools).find(|tool| normalize(&tool.key) == wanted).map(|tool| tool.upstream_name.clone())
+}
+
 /// Port de `activationGeneration` (`mcp/index.ts`): avança a cada `connect_and_register`/
 /// `disconnect_all`. Uma rodada de conexão que termina depois de o contador ter avançado (porque um
 /// `disconnect_all` ou outra rodada rodou NO MEIO do `await`) descarta o próprio resultado — ver
