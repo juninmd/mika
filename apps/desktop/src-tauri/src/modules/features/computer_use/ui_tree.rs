@@ -177,6 +177,7 @@ fn press(target: &Target, node: &Node, bounds: Option<Bounds>, backend: &dyn Inp
     os::focus(&node.element);
     std::thread::sleep(SETTLE);
     let (x, y) = os::click_point(target, &node.element, bounds).ok_or_else(|| fail("the element accepts no press and its place on the screen is unknown".into(), "no_click_point"))?;
+    crate::modules::widgets::clear_at(x, y);
     if !window_focus::belongs_to_window(x, y, target) {
         return Err(fail("another window covers the element".into(), "covered"));
     }

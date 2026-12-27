@@ -169,6 +169,7 @@ The Coding agents one comes from the pull request that redesigned that screen.
 
 | Feature | Screen |
 | --- | --- |
+| **Desktop cards (A2UI)** — see each action she takes on the PC, review a message before you send it, and answer from the card | <img src="docs/evidence/a2ui-widgets/desktop-actions.png" alt="Card beside Mika with three finished steps: opening the calculator, lowering the volume and opening a site" width="480" /> |
 | **Emote wheel** — press <kbd>B</kbd> and pick a dance or a gesture for the avatar | <img src="docs/screenshots/readme/shell/roda-de-emotes.png" alt="Emote wheel open over the avatar" height="300" /> |
 | **Coding agents** — run Claude Code, Codex and other agents from Mika, with permission per action | <img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Tools › Coding agents: a finished session with its plan and changed files (Portuguese UI)" width="480" /> |
 | **Agent tasks next to her** — see which projects the agents are in, send another request or stop them; click her laptop to open | <img src="docs/evidence/acp-tarefas-perto/painel.png" alt="Main window: the panel with two projects, their current step, the stop buttons and the request field" height="300" /> |

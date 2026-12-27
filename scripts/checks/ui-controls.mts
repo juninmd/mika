@@ -50,6 +50,10 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: 'seletor de arquivo .json para importar configurações — não é campo de configuração',
   },
+  'apps/desktop/src/renderer/src/components/widgets/basic-controls.tsx': {
+    count: 1,
+    reason: 'DateTimeInput do catálogo A2UI — o design system não tem campo de data e hora',
+  },
 }
 
 type Rule = { pattern: RegExp; message: string }

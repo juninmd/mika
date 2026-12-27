@@ -190,6 +190,9 @@ fn app() -> Namespace {
             // Balões da conversa ao lado da Mika (`hud/bubble-visibility.ts`): o botão do dock, o menu de
             // contexto e Configurações gravam esta chave. Desligado, a voz e o histórico seguem iguais.
             boolean("chatBubbles", true),
+            // Cards beside Mika (`modules/widgets`): what she is doing, drafts and results. Off, the
+            // window closes and the `widget` tool tells the model to answer in the chat.
+            boolean("desktopWidgets", true),
             // Atualização automática (`modules/update/auto.rs`): só avisa, ou baixa e instala sozinha
             // quando o PC fica ocioso. Padrão `notify`: quem decide instalar é o dono do PC, e o
             // aviso chega no mesmo boot em que a versão nova é encontrada. Controle em

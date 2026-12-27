@@ -74,9 +74,19 @@ fn with_request<R>(f: impl FnOnce(&mut String) -> R) -> R {
     REQUEST.with(|cell| f(&mut cell.borrow_mut()))
 }
 
+/// Starts every message that a button of a desktop card sends for the user (`modules/widgets`). It is
+/// in the text, not in a note on the side, so it survives the queue of a busy turn, a retry and a restart.
+pub(crate) const CARD_MARK: &str = "▣ ";
+
 /// Guarda o que o usuário pediu neste turno: só as palavras dele liberam uma ação com consequência.
+/// The words of a card button are the model's, maybe copied from an e-mail it read a while ago: they
+/// start the turn as content from outside.
 pub(crate) fn note_user_request(text: &str) {
-    with_request(|slot| *slot = text.to_string());
+    let from_card = text.trim_start().starts_with(CARD_MARK.trim_end());
+    if from_card {
+        observe("CARTAO", text);
+    }
+    with_request(|slot| *slot = if from_card { String::new() } else { text.to_string() });
 }
 
 #[cfg(test)]

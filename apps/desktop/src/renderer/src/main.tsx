@@ -25,12 +25,14 @@ import { startLongTaskProbe } from './lib/long-task-probe'
 const DesktopApp = lazy(() => import('./App').then((m) => ({ default: m.App })))
 const SettingsApp = lazy(() => import('./SettingsApp').then((m) => ({ default: m.SettingsApp })))
 const PluginViewApp = lazy(() => import('./PluginViewApp').then((m) => ({ default: m.PluginViewApp })))
+const WidgetsApp = lazy(() => import('./WidgetsApp').then((m) => ({ default: m.WidgetsApp })))
 const WizardApp = lazy(() => import('./WizardApp').then((m) => ({ default: m.WizardApp })))
 
 startLongTaskProbe()
 
 const isSettings = window.location.hash.startsWith('#/settings')
 const isWizard = window.location.hash.startsWith('#/wizard')
+const isWidgets = window.location.hash.startsWith('#/widgets')
 const isPluginView = new URLSearchParams(window.location.search).get('type') === 'plugin-view'
 const hasElectronBridge = Boolean((window as unknown as { electronAPI?: unknown }).electronAPI)
 
@@ -40,7 +42,9 @@ document.documentElement.dataset.surface = isPluginView
     ? 'settings'
     : isWizard
       ? 'wizard'
-      : 'overlay'
+      : isWidgets
+        ? 'widgets'
+        : 'overlay'
 
 function Root() {
   const { t } = useI18n()
@@ -52,6 +56,13 @@ function Root() {
       />
     )
   }
+  // Nothing to say while it loads: a splash would flash over the owner's screen.
+  if (isWidgets)
+    return (
+      <Suspense fallback={null}>
+        <WidgetsApp />
+      </Suspense>
+    )
   if (isPluginView)
     return (
       <Suspense fallback={<BootSplash />}>

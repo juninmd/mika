@@ -76,6 +76,10 @@ const EXEMPT: ReadonlyMap<string, string> = new Map([
     'renderizado por WindowModeCard.tsx (aba Resumo, GlassToggle do dock); fora do dicionário de HANDLED_FIELDS',
   ],
   [
+    'app.desktopWidgets',
+    'renderizado por WindowModeCard.tsx (aba Resumo, GlassToggle dos cartões A2UI); fora do dicionário de HANDLED_FIELDS',
+  ],
+  [
     'app.chatBubbles',
     'renderizado por WindowModeCard.tsx (aba Resumo), pelo botão do dock e pelo menu de contexto (useChatBubbles); fora do dicionário de HANDLED_FIELDS',
   ],

@@ -134,7 +134,6 @@ export default defineConfig({
     fs: { allow: [resolve(__dirname, '..', '..')] },
   },
   resolve: {
-    dedupe: ['zod'],
     alias: [
       // `react-dom` antes de `react`: alias em array casa por prefixo na ORDEM da lista, e
       // `react` primeiro sequestraria `react-dom` para node_modules/react + "-dom".

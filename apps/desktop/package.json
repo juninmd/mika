@@ -29,6 +29,8 @@
     "build:linux": "tauri build --config src-tauri/tauri.conf.json --bundles deb,appimage"
   },
   "dependencies": {
+    "@a2ui/react": "^0.17.3",
+    "@a2ui/web_core": "^0.19.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/space-grotesk": "^5.3.1",

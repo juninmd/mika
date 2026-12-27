@@ -90,6 +90,7 @@
 //! | `AcpSessionUpdate` | Sim | É progresso de UI (`agent_message_chunk`, `tool_call`, `plan`); o relatório final da tarefa/sessão volta pela resposta da tool/prompt, não por este stream. |
 //! | `AcpPermissionRequest` | **Não** (risco aceito, baixa frequência) | É a única apresentação do pedido de permissão do harness; perder significa esperar até o timeout/cancelamento. Baixa frequência (só quando o harness pede permissão). |
 //! | `ActionSummary` | Sim | É só a explicação em linguagem simples ao lado de um pedido de permissão; a ação exata continua na tela e a resposta do usuário não depende dela. |
+//! | `ActionProgress` | Sim | O widget de andamento sai da tela sozinho por prazo; o resultado da tool volta ao modelo por outro caminho. |
 
 /// Chave tipada de evento — ver o cabeçalho deste arquivo para o critério de quando uma variante
 /// nova entra e a tabela de tolerância a perda.
@@ -250,6 +251,9 @@ pub enum EventKey {
     /// apresentado; sem ele o harness fica esperando até o timeout/cancelamento.
     AcpPermissionRequest,
     ActionSummary,
+    /// Phase of a tool call the MODEL made (`running`, `waiting`, `finished`), with its arguments and
+    /// result. Publisher: `modules/tools/action_progress.rs`. Consumer: `modules/widgets`.
+    ActionProgress,
 }
 
 impl EventKey {
@@ -303,6 +307,7 @@ impl EventKey {
         Self::AcpSessionUpdate,
         Self::AcpPermissionRequest,
         Self::ActionSummary,
+        Self::ActionProgress,
     ];
 
     /// O literal exato do lado TypeScript (`packages/sdk/src/svc/events.ts`). O consumidor real
@@ -356,6 +361,7 @@ impl EventKey {
             Self::AcpSessionUpdate => "acp:session-update",
             Self::AcpPermissionRequest => "acp:permission-request",
             Self::ActionSummary => "permission:action-summary",
+            Self::ActionProgress => "tools:action-progress",
         }
     }
 }
