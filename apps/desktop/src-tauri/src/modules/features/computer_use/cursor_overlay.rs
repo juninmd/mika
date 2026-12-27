@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use tauri::{AppHandle, Manager, PhysicalPosition};
+use tauri::{AppHandle, Manager};
 
 const IDLE: Duration = Duration::from_millis(2500);
 const OFFSET: i32 = 2;
@@ -51,8 +51,15 @@ pub fn show(x: i32, y: i32, action: CursorAction) {
         return;
     };
     let (left, top) = position_for(x, y);
-    let _ = window.set_position(PhysicalPosition::new(left, top));
+    // macOS counts the screen in points, also on a Retina display; the others in real pixels.
+    #[cfg(target_os = "macos")]
+    let at = tauri::LogicalPosition::new(left, top);
+    #[cfg(not(target_os = "macos"))]
+    let at = tauri::PhysicalPosition::new(left, top);
+    let _ = window.set_position(at);
     let _ = window.show();
+    // Only after `show`: on Linux, asking it of a window never shown brings the whole app down.
+    let _ = window.set_ignore_cursor_events(true);
     if action == CursorAction::Click {
         let _ = window.eval(PULSE);
     }

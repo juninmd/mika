@@ -316,7 +316,8 @@ pub fn create_plugin_view(
 pub const AGENT_CURSOR: &str = "agent-cursor";
 
 /// Mika's own pointer: a small transparent, click-through, never-focused window that shows where
-/// the `computer` tool is acting. Static page (`public/agent-cursor.html`), no script.
+/// the `computer` tool is acting (`cursor_overlay::show` is what lets the clicks through).
+/// Static page (`public/agent-cursor.html`), no script.
 pub fn create_agent_cursor(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window = WebviewWindowBuilder::new(app, AGENT_CURSOR, page(AGENT_CURSOR, "agent-cursor.html"))
         .title(AGENT_CURSOR_TITLE)
@@ -333,7 +334,6 @@ pub fn create_agent_cursor(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .resizable(false)
         .visible(false)
         .build()?;
-    let _ = window.set_ignore_cursor_events(true);
     crate::permissions::install(&window);
     Ok(window)
 }
