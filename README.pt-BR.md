@@ -51,7 +51,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 
 |     | Capacidade                           | Destaque                                                                                      |
 | --- | ------------------------------------ | --------------------------------------------------------------------------------------------- |
-| 🎙️  | **Voz nos dois sentidos**            | Reconhecimento de fala local em Rust (Nemotron, Parakeet ou Whisper); Supertonic, Piper ou Phonon para falar offline, e mais quatro vozes em nuvem |
+| 🎙️  | **Voz nos dois sentidos**            | Reconhecimento de fala local em Rust (Nemotron, Parakeet ou Whisper); Supertonic, Pocket TTS, Kokoro, Piper ou Phonon para falar offline, e mais quatro vozes em nuvem |
 | ⚡  | **Fala antes de terminar de pensar** | Os deltas do stream do LLM viram frases assim que fecham; a primeira sai com 12 caracteres    |
 | ✋  | **Dá para interromper**              | VAD Silero escuta enquanto ela fala: fade de 5 ms, geração abortada, pre-roll de 300 ms       |
 | 👀  | **Olha a tela**                      | Captura e OCR com indicador que acende em **todo** ciclo, não só nos que geram comentário     |
@@ -67,7 +67,7 @@ ou voz sai do seu PC a menos que você escolha um provedor remoto.
 
 <br/>
 
-A fala do usuário é transcrita dentro do próprio app, em Rust (`ort`, ONNX Runtime), por Nemotron (o padrão), Parakeet ou Whisper, ou por Groq/OpenAI se você escolher. A resposta é falada localmente por Supertonic (o padrão), Piper ou Phonon, ou por ElevenLabs, Azure, Google ou OpenAI com a sua chave.
+A fala do usuário é transcrita dentro do próprio app, em Rust (`ort`, ONNX Runtime), por Nemotron (o padrão), Parakeet ou Whisper, ou por Groq/OpenAI se você escolher. A resposta é falada localmente por Supertonic (o padrão), Pocket TTS, Kokoro, Piper ou Phonon, ou por ElevenLabs, Azure, Google ou OpenAI com a sua chave.
 
 **Dá para cortar ela no meio.** Um VAD dedicado (Silero, ONNX) escuta enquanto ela fala; ao detectar
 voz sustentada, o áudio para com fade de 5 ms, a geração do LLM é abortada, e o que você disse

@@ -113,6 +113,8 @@ pub fn model_statuses() -> Vec<ModelStatus> {
         parakeet::status(now),
         embedder::status(now),
         crate::modules::voice::tts::providers::supertonic::status(now),
+        crate::modules::voice::tts::providers::pocket::status(now),
+        crate::modules::voice::tts::providers::kokoro::status(now),
         vad::status(),
         smart_turn::status(),
     ]
@@ -128,6 +130,8 @@ pub fn evict_idle(max_idle: Duration) {
         ("Parakeet", parakeet::evict_if_idle(max_idle, now)),
         ("e5", embedder::evict_if_idle(max_idle, now)),
         ("Supertonic", crate::modules::voice::tts::providers::supertonic::evict_if_idle(max_idle, now)),
+        ("Pocket TTS", crate::modules::voice::tts::providers::pocket::evict_if_idle(max_idle, now)),
+        ("Kokoro", crate::modules::voice::tts::providers::kokoro::evict_if_idle(max_idle, now)),
     ] {
         if evicted {
             log::info!("modelo {name} descarregado após {} min sem uso", max_idle.as_secs() / 60);

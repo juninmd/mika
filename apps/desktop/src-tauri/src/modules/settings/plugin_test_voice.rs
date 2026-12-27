@@ -70,7 +70,7 @@ pub(super) async fn test_stt_provider(store: &ConfigStore, cache_dir: &Path, com
 /// plays either way, but the provider under test did not pass.
 pub(super) fn tts_verdict(provider: &str, mime_type: &str) -> (bool, String) {
     match provider {
-        "supertonic" | "phonon" | "piper" => (true, format!("Voz local ({provider}) gerada com sucesso, tudo rodando na sua máquina!")),
+        "supertonic" | "phonon" | "piper" | "pocket" | "kokoro" => (true, format!("Voz local ({provider}) gerada com sucesso, tudo rodando na sua máquina!")),
         "elevenlabs" if mime_type != "audio/mpeg" => (
             false,
             "O ElevenLabs não gerou a voz (chave, cota ou voz do plano). O que você ouviu foi a voz local reserva.".to_string(),
@@ -100,6 +100,12 @@ pub(super) async fn test_tts_connection(store: &ConfigStore, cache_dir: &Path, c
     if let Some(voice) = cfg_str(combined, store, "voice.phononVoice") {
         state.phonon_voice = voice;
     }
+    if let Some(model) = cfg_str(combined, store, "voice.pocketModel") {
+        state.pocket_model = model;
+    }
+    if let Some(voice) = cfg_str(combined, store, "voice.pocketVoice") {
+        state.pocket_voice = voice;
+    }
 
     let guard = abort_registry::global().register_active();
     let cancel = guard.handle();
@@ -116,7 +122,7 @@ pub(super) async fn test_tts_connection(store: &ConfigStore, cache_dir: &Path, c
             json!({ "ok": ok, "message": message, "audio": base64::engine::general_purpose::STANDARD.encode(&audio.audio) })
         }
         Err(err) if provider == "supertonic" => named_fail(format!("A síntese local (Supertonic) falhou: {err}")),
-        // Provedores cortados/desconhecidos: `generate_with_provider` já nomeia a causa.
+        // Provedor desconhecido ou falha do motor: `generate_with_provider` já nomeia a causa.
         Err(err) => named_fail(err),
     }
 }

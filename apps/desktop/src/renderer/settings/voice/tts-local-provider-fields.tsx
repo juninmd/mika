@@ -1,6 +1,7 @@
 import { AuroraField, GlassSelect, GlassSlider } from '@mika/sdk-ui/settings'
 import { openExternalLink } from '../../src/lib/shell-links'
 import type { ProviderSpecificFieldsProps } from './TtsProviderSpecificFields'
+import { pocketModels, pocketVoices } from './tts-pocket-options'
 import {
   OPENAI_TTS_VOICE_HINT,
   phononIsNonCommercial,
@@ -101,6 +102,41 @@ export function renderSupertonicFields(props: ProviderSpecificFieldsProps) {
           {t('settings.voiceTts.panel.supertonicHint')}
         </p>
       </div>
+    </TtsSettingsCard>
+  )
+}
+
+export function renderPocketFields(props: ProviderSpecificFieldsProps) {
+  const { t, cfg, strSave } = props
+  return (
+    <TtsSettingsCard>
+      <div className="grid gap-4">
+        <GlassSelect
+          label={t('settings.voiceTts.field.pocketVoice.label')}
+          configPath="voice.pocketVoice"
+          options={pocketVoices(t)}
+          config={cfg}
+          onSave={strSave}
+        />
+        <GlassSelect
+          label={t('settings.voiceTts.field.pocketModel.label')}
+          configPath="voice.pocketModel"
+          options={pocketModels(t)}
+          config={cfg}
+          onSave={strSave}
+        />
+        <p className="text-caption leading-snug text-text-muted">
+          {t('settings.voiceTts.field.pocketModel.helperText')} {t('settings.voiceTts.panel.pocketHint')}
+        </p>
+      </div>
+    </TtsSettingsCard>
+  )
+}
+
+export function renderKokoroFields({ t }: ProviderSpecificFieldsProps) {
+  return (
+    <TtsSettingsCard>
+      <p className="text-caption leading-snug text-text-muted">{t('settings.voiceTts.panel.kokoroHint')}</p>
     </TtsSettingsCard>
   )
 }

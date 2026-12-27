@@ -9,7 +9,8 @@
 //! - `CpuMeasured` (Nemotron int4, Parakeet int8): Nemotron medido numa RTX 4060 Ti com DirectML — o
 //!   encoder int4 nem inicializa e decoder/joiner ficam mais lentos. O Parakeet int8 segue a mesma
 //!   decisão (kernels quantizados de CPU; sem medição de GPU para este export). Automático = CPU;
-//!   "GPU" explícito tenta, com queda.
+//!   "GPU" explícito tenta, com queda. O Kokoro também fica aqui: em 4 núcleos ele já fala 3 vezes
+//!   mais rápido que o tempo real, e a GPU ainda não foi medida.
 //! - `Interactive` (encoder do Whisper 453 → 89 ms, Supertonic): a pessoa está esperando a
 //!   resposta. GPU em TODO estado do governador, inclusive jogando: a rajada na GPU é curta (dezenas
 //!   de ms por fala) e a alternativa — o mesmo cálculo na CPU com as threads já cortadas pela metade
@@ -78,6 +79,7 @@ pub enum Model {
     Nemotron,
     Parakeet,
     Supertonic,
+    Kokoro,
     Silero,
     SmartTurn,
     Yamnet,
@@ -93,6 +95,7 @@ impl Model {
             Self::Nemotron => "nemotron",
             Self::Parakeet => "parakeet",
             Self::Supertonic => "supertonic",
+            Self::Kokoro => "kokoro",
             Self::Silero => "silero",
             Self::SmartTurn => "smartTurn",
             Self::Yamnet => "yamnet",
@@ -108,6 +111,7 @@ impl Model {
             Self::WhisperDecoder => Workload::PerToken,
             Self::Nemotron => Workload::CpuMeasured,
             Self::Parakeet => Workload::CpuMeasured,
+            Self::Kokoro => Workload::CpuMeasured,
             Self::WhisperEncoder | Self::Supertonic => Workload::Interactive,
             Self::E5 => Workload::Background,
         }
@@ -363,6 +367,7 @@ mod tests {
             Model::Nemotron,
             Model::Parakeet,
             Model::Supertonic,
+            Model::Kokoro,
             Model::Silero,
             Model::SmartTurn,
             Model::Yamnet,

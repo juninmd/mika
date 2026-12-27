@@ -255,41 +255,7 @@ mod tests {
     // `native_tests::FROZEN_TS_METHODS`/`every_frozen_ts_method_is_registered_in_rust`, que inclui
     // os 4 e lê o mesmo `features/mood/rpc.rs` — duplicar aqui não prova nada a mais.
 
-    /// `mika.voice` em `mika:plugin-test` precisa de STT E de qualquer um dos 7 provedores de TTS.
-    /// Supertonic, os 4 remotos e Piper chegaram em Rust; só Kokoro segue corte NOMEADO
-    /// (`CUT_PROVIDERS`, ver o cabeçalho de `dispatch.rs`), e o branch STT não tem nenhum
-    /// equivalente. Se `CUT_PROVIDERS` encolher/crescer de novo ou um teste de STT aparecer em
-    /// `voice/`, a premissa mudou — releia antes de reivindicar.
-    #[test]
-    fn plugin_test_voice_branch_still_cuts_exactly_the_one_unported_tts_provider() {
-        let dispatch_source = include_str!("../voice/tts/dispatch.rs");
-
-        // Do `=` em diante, NÃO do primeiro `[`: a ANOTAÇÃO DE TIPO é `&[&str]`, e cortar no
-        // primeiro colchete leria `&str` como se fosse um provedor cortado. Quarta vez que esta
-        // armadilha aparece nesta árvore — a anotação quase sempre tem colchete antes do literal.
-        let start = dispatch_source.find("const CUT_PROVIDERS").expect("CUT_PROVIDERS sumiu de dispatch.rs");
-        let list = &dispatch_source[start..];
-        let list = &list[list.find('=').expect("atribuição de CUT_PROVIDERS")..];
-        let list = &list[list.find('[').expect("abertura da lista")..list.find(']').expect("fim da lista")];
-        let cut: Vec<&str> =
-            list.split(',').map(|item| item.trim().trim_matches(['[', '"', ' '])).filter(|item| !item.is_empty()).collect();
-
-        assert_eq!(
-            cut,
-            vec!["kokoro"],
-            "CUT_PROVIDERS mudou — se ENCOLHEU, um provedor de TTS virou real e o branch mika.voice \
-             de mika:plugin-test melhorou; se CRESCEU, uma feature regrediu. Os dois casos pedem releitura"
-        );
-
-        // A versão anterior deste teste perguntava se cada literal aparecia EM ALGUM LUGAR do
-        // arquivo, e continuou VERDE quando os quatro provedores remotos foram portados: os braços
-        // novos do `match` contêm os mesmos literais. Gate de substring mede o texto, não a decisão.
-        for ported in ["elevenlabs", "openai-tts", "azure-tts", "google-tts", "piper", "phonon", "system"] {
-            assert!(!cut.contains(&ported), "`{ported}` voltou para CUT_PROVIDERS — o provedor regrediu");
-        }
-    }
-
-    /// O outro lado do mesmo par: o branch STT do `mika.voice`. Era uma asserção NEGATIVA em
+    /// O branch STT do `mika.voice`. Era uma asserção NEGATIVA em
     /// `voice/mod.rs` ("não existe nada parecido com teste de STT"), e ela também ficou verde
     /// depois do porte — `pub(crate) mod stt_cloud;` não contém nenhuma das substrings que ela
     /// procurava. Duas premissas falsas, dois gates verdes, pelo mesmo motivo.

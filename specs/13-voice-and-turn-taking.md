@@ -45,9 +45,9 @@ de áudio é responsabilidade do renderer, nunca do Rust.
 
 ## Vozes locais de TTS
 
-**MUST**: a voz local padrão é o Supertonic 3, com Piper como alternativa por subprocesso e Phonon
-(`ptts`, Rust puro, in-process) como alternativa neural adicional. Os três são locais de verdade:
-nada do texto falado sai da máquina quando um deles está ativo.
+**MUST**: a voz local padrão é o Supertonic 3, com Piper como alternativa por subprocesso e Phonon,
+Pocket TTS (`ptts`, Rust puro, in-process) e Kokoro (`ort`) como alternativas neurais. Todos são
+locais de verdade: nada do texto falado sai da máquina quando um deles está ativo.
 
 **MUST**: peso de modelo local é baixado SOB DEMANDA, de revisão fixa e com integridade conferida —
 nunca embarcado no instalador nem no build Steam. O check de licença e o `LICENSE-ASSETS.md` registram
@@ -59,6 +59,11 @@ modelo é baixado sob demanda e nunca distribuído, e pede um token em `apiKeys.
 como qualquer credencial). 401/403 viram erro nomeado que manda aceitar os termos na página do
 modelo — silêncio, áudio falso ou queda para outro provedor sem aviso são proibidos.
 `phonon-31m-en` é Apache-2.0 e não pede token.
+
+**MUST** (Pocket TTS e Kokoro): os dois só falam português na Mika. Com outro idioma de fala, a
+síntese devolve um erro nomeado antes de baixar o modelo. O Pocket TTS usa o repositório público, sem
+o codificador que clona voz, e credita Kyutai e VCTK no card do provedor (CC BY 4.0). Os fonemas do
+Kokoro são gerados no próprio app: o eSpeak NG é GPL e não entra.
 
 **MUST**: o seletor de modelo/voz de um provedor local só oferece o que o catálogo Rust daquele
 provedor realmente baixa e consegue falar. O aviso de idioma da aba de voz acompanha o modelo

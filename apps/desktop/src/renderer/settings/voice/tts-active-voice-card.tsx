@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import type { Translate } from '../../src/hooks/useI18n'
 import { getElectronApi } from '../../src/lib/shell-api'
 import type { ElevenVoice } from './eleven-labs-voice'
+import { pocketVoices } from './tts-pocket-options'
 import {
   azureVoices,
   googleVoices,
@@ -28,6 +29,10 @@ export function activeVoiceName(t: Translate, f: Fields): string {
       return named(supertonicVoices(t), f.supertonicVoice)
     case 'phonon':
       return named(phononVoices(t), f.phononVoice)
+    case 'pocket':
+      return named(pocketVoices(t), f.pocketVoice)
+    case 'kokoro':
+      return 'Dora'
     case 'azure-tts':
       return named(azureVoices(t, getLocale(), f.azureTtsVoice), f.azureTtsVoice)
     case 'google-tts':

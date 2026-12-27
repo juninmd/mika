@@ -1653,6 +1653,29 @@ export type TranslationDict = {
   'settings.voiceTts.panel.phononApache': string
   'settings.voiceTts.panel.phononModelPage': string
   'settings.voiceTts.panel.phononOpenPageError': string
+  'settings.voiceTts.group.pocket': string
+  'settings.voiceTts.field.ttsProvider.option.pocket': string
+  'settings.voiceTts.field.ttsProvider.option.kokoro': string
+  'settings.voiceTts.field.pocketModel.label': string
+  'settings.voiceTts.field.pocketModel.helperText': string
+  'settings.voiceTts.field.pocketModel.option.light': string
+  'settings.voiceTts.field.pocketModel.option.full': string
+  'settings.voiceTts.field.pocketVoice.label': string
+  'settings.voiceTts.field.pocketVoice.option.vera': string
+  'settings.voiceTts.field.pocketVoice.option.anna': string
+  'settings.voiceTts.field.pocketVoice.option.eve': string
+  'settings.voiceTts.panel.pocketHint': string
+  'settings.voiceTts.panel.kokoroHint': string
+  'settings.voiceTts.coverage.portugueseOnly': string
+  'voice.tts.localModel.downloadFailed': string
+  'voice.tts.localModel.digestMismatch': string
+  'voice.tts.localModel.writeFailed': string
+  'voice.tts.localModel.loadFailed': string
+  'voice.tts.localModel.synthesisFailed': string
+  'voice.tts.localModel.emptyText': string
+  'voice.tts.localModel.emptyAudio': string
+  'voice.tts.localModel.portugueseOnly': string
+  'voice.tts.localModel.notInCatalog': string
   'settings.voiceTts.field.supertonicLanguage.label': string
   'settings.voiceTts.language.ko': string
   'settings.voiceTts.language.fr': string
@@ -2705,6 +2728,7 @@ export type TranslationDict = {
   'settings.performance.accel.model.nemotron': string
   'settings.performance.accel.model.parakeet': string
   'settings.performance.accel.model.supertonic': string
+  'settings.performance.accel.model.kokoro': string
   'settings.performance.accel.model.silero': string
   'settings.performance.accel.model.smartTurn': string
   'settings.performance.accel.model.yamnet': string
@@ -3050,6 +3074,8 @@ export type TranslationDict = {
   'settings.memoryUsage.modelParakeet': string
   'settings.memoryUsage.modelEmbedder': string
   'settings.memoryUsage.modelSupertonic': string
+  'settings.memoryUsage.modelPocket': string
+  'settings.memoryUsage.modelKokoro': string
   'settings.memoryUsage.modelVad': string
   'settings.memoryUsage.modelSmartTurn': string
   'settings.homologation.embedding.title': string

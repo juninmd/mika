@@ -8,10 +8,12 @@ import {
   Feather,
   Gauge,
   Gem,
+  Heart,
   Mars,
   Mic2,
   Rocket,
   Sparkles,
+  Speech,
   Venus,
   VolumeX,
 } from 'lucide-react'
@@ -19,7 +21,16 @@ import { type BadgeKind, providerBadges } from '../../src/components/settings/pr
 import type { Translate } from '../../src/hooks/useI18n'
 
 export type TTSProvider =
-  'elevenlabs' | 'azure-tts' | 'google-tts' | 'openai-tts' | 'piper' | 'phonon' | 'supertonic' | 'system'
+  | 'elevenlabs'
+  | 'azure-tts'
+  | 'google-tts'
+  | 'openai-tts'
+  | 'piper'
+  | 'phonon'
+  | 'pocket'
+  | 'kokoro'
+  | 'supertonic'
+  | 'system'
 
 type TKey = keyof TranslationDict
 
@@ -56,6 +67,13 @@ export const PROVIDERS: { id: TTSProvider; name: string; tagKey?: TKey; desc: st
     tagKey: 'settings.voiceTts.voiceTag.embedded',
     desc: 'Local, 44 kHz, o mais natural em pt-BR',
   },
+  {
+    id: 'pocket',
+    name: 'Pocket TTS',
+    tagKey: 'settings.voiceTts.voiceTag.local',
+    desc: 'Vera, Anna e Eve, em português',
+  },
+  { id: 'kokoro', name: 'Kokoro', tagKey: 'settings.voiceTts.voiceTag.local', desc: 'Dora, voz brasileira' },
   { id: 'piper', name: 'Piper', tagKey: 'settings.voiceTts.voiceTag.local', desc: 'Offline, sem enviar nada' },
   {
     id: 'phonon',
@@ -72,6 +90,8 @@ export const PROVIDERS: { id: TTSProvider; name: string; tagKey?: TKey; desc: st
 
 const LOOK: Record<TTSProvider, { icon: ProviderChoice['icon']; badges: BadgeKind[] }> = {
   supertonic: { icon: Sparkles, badges: ['recommended', 'local', 'gpu'] },
+  pocket: { icon: Speech, badges: ['local'] },
+  kokoro: { icon: Heart, badges: ['local'] },
   piper: { icon: Feather, badges: ['local'] },
   phonon: { icon: AudioLines, badges: ['local'] },
   elevenlabs: { icon: AudioWaveform, badges: ['cloud', 'apiKey'] },

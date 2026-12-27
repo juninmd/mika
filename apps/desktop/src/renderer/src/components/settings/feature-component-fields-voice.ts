@@ -43,6 +43,8 @@ export const VOICE_COMPONENT_HANDLED_FIELDS = {
     'voice.piperRate',
     'voice.phononModel',
     'voice.phononVoice',
+    'voice.pocketModel',
+    'voice.pocketVoice',
     'apiKeys.huggingFace',
     'voice.supertonicVoice',
     'voice.supertonicRate',

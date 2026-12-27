@@ -43,6 +43,8 @@ type Props = {
   piperRate: number
   phononModel: string
   phononVoice: string
+  pocketModel: string
+  pocketVoice: string
   huggingFaceToken: string
   supertonicVoice: string
   supertonicRate: number
@@ -131,6 +133,8 @@ export function resolveTtsFields(props: TTSProviderPanelProps, rawCfg: Record<st
     piperRate: pick(props.piperRate, () => configNum(rawCfg, 'voice.piperRate', 1.0)),
     phononModel: pick(props.phononModel, () => configStr(rawCfg, 'voice.phononModel', 'phonon-40m-pt')),
     phononVoice: pick(props.phononVoice, () => configStr(rawCfg, 'voice.phononVoice', 'default')),
+    pocketModel: pick(props.pocketModel, () => configStr(rawCfg, 'voice.pocketModel', 'portuguese')),
+    pocketVoice: pick(props.pocketVoice, () => configStr(rawCfg, 'voice.pocketVoice', 'vera')),
     // Credencial mascarada (`[REDACTED]`) quando salva — o backend usa a real.
     huggingFaceToken: pick(props.huggingFaceToken, () => configStr(rawCfg, 'apiKeys.huggingFace')),
     supertonicVoice: pick(props.supertonicVoice, () => configStr(rawCfg, 'voice.supertonicVoice', 'F3')),
@@ -169,6 +173,8 @@ export function buildTtsCfg(fields: TtsFields): Record<string, unknown> {
     'voice.piperBinaryPath': fields.piperBinaryPath,
     'voice.phononModel': fields.phononModel,
     'voice.phononVoice': fields.phononVoice,
+    'voice.pocketModel': fields.pocketModel,
+    'voice.pocketVoice': fields.pocketVoice,
     'voice.supertonicVoice': fields.supertonicVoice,
     'voice.supertonicRate': fields.supertonicRate,
     'voice.supertonicSteps': fields.supertonicSteps,

@@ -1,9 +1,7 @@
 //! Porte de `apps/desktop/src/main/services/voice/tts/tts-state.ts` — só os campos que algum
-//! caminho Rust de fato lê hoje (Supertonic, Piper, os 4 provedores remotos e os campos de
-//! pré-processamento de texto). Os campos do Kokoro (AINDA cortado — ver `dispatch.rs`) não foram
-//! portados: um campo de config sem leitor é o mesmo defeito que
-//! `project_homologacao_config_ui_criterio` já catalogou do outro lado (schema sem UI), aqui
-//! invertido (schema sem leitor Rust).
+//! caminho Rust de fato lê hoje (os provedores locais, os 4 remotos e o pré-processamento de texto).
+//! Um campo de config sem leitor é o mesmo defeito que `project_homologacao_config_ui_criterio` já
+//! catalogou do outro lado (schema sem UI), aqui invertido (schema sem leitor Rust).
 
 use crate::config::store::ConfigStore;
 use crate::modules::features::mood::{current_mood_label, speech_rate};
@@ -27,6 +25,8 @@ pub struct TtsState {
     pub piper_rate: f32,
     pub phonon_model: String,
     pub phonon_voice: String,
+    pub pocket_model: String,
+    pub pocket_voice: String,
     pub eleven_labs: ElevenLabsOptions,
     pub openai_tts: OpenAiTtsOptions,
     pub azure_tts: AzureTtsOptions,
@@ -49,6 +49,8 @@ impl Default for TtsState {
             piper_rate: 1.0,
             phonon_model: super::providers::phonon::DEFAULT_MODEL.into(),
             phonon_voice: "default".into(),
+            pocket_model: super::providers::pocket::DEFAULT_MODEL.into(),
+            pocket_voice: super::providers::pocket::DEFAULT_VOICE.into(),
             eleven_labs: ElevenLabsOptions::default(),
             openai_tts: OpenAiTtsOptions::default(),
             azure_tts: AzureTtsOptions::default(),
@@ -98,6 +100,8 @@ impl TtsState {
             piper_rate: get_f32(store, "voice.piperRate", defaults.piper_rate),
             phonon_model: get_str(store, "voice.phononModel", &defaults.phonon_model),
             phonon_voice: get_str(store, "voice.phononVoice", &defaults.phonon_voice),
+            pocket_model: get_str(store, "voice.pocketModel", &defaults.pocket_model),
+            pocket_voice: get_str(store, "voice.pocketVoice", &defaults.pocket_voice),
             eleven_labs: ElevenLabsOptions::from_config(store),
             openai_tts: OpenAiTtsOptions::from_config(store),
             azure_tts: AzureTtsOptions::from_config(store),

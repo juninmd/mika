@@ -1,16 +1,15 @@
-//! Porte de `apps/desktop/src/main/services/voice/tts/tts-provider-dispatch.ts`. Supertonic, Piper,
-//! Phonon e os 4 provedores remotos (ElevenLabs, OpenAI, Azure, Google) têm gerador real; Kokoro e
-//! `system` são casos especiais, cada um por um motivo verificado, não por falta de tempo:
+//! Porte de `apps/desktop/src/main/services/voice/tts/tts-provider-dispatch.ts`. Todo provedor do
+//! seletor tem gerador real; os que não são porte direto do TS:
 //!
 //! | Provedor | Tratamento | Por quê |
 //! |---|---|---|
 //! | `phonon` | gerador real — `providers/phonon/` | TTS neural LOCAL em Rust puro (`ptts` 0.7.1, sem Python/PyTorch). Checkpoint do Hugging Face sob demanda, revisão fixa e hash conferido; os 40m são CC BY-NC (token + aceite dos termos), o 31m-en é Apache-2.0. |
-//! | Kokoro | CORTE NOMEADO — `Err` | fonemização depende de `espeak-ng` (pacote npm `espeak-ng`, WASM via Emscripten). `Cargo.toml` já documenta a decisão: `espeakng` (a única rota nativa) passa por `bindgen`/`clang-sys` e quebra o build da árvore inteira sem LLVM no ambiente — "quem for portar o TTS local decide entre exigir LLVM ou outro caminho" (comentário no `[dependencies]`). Nenhuma outra rota Rust verificada para IPA fiel ao espeak-ng nesta rodada. |
+//! | `pocket` | gerador real — `providers/pocket/` | Pocket TTS (Kyutai) em português, vozes Vera, Anna e Eve, no mesmo runtime Rust do Phonon. |
+//! | `kokoro` | gerador real — `providers/kokoro/` | voz Dora em português no `ort`. A fonemização é própria (`kokoro/phonemes/`): o eSpeak NG, usado pelo TS, é GPL e exigia LLVM no build. |
 //! | `system` | sucesso silencioso — `Ok(None)` | porte fiel do TS (`factory.ts`: `// 'system' or unknown: no runtime audio generation`, devolve `null`). Não é um corte: é a escolha do usuário de não ter voz nenhuma (`TTSProviderPanel.tsx`: "Sistema — Não gera áudio"). `Err` aqui faria `speak_chunk` (`speaker/chunk.rs`) logar um erro por FRASE para um usuário que pediu exatamente isto. |
 //!
-//! Selecionar Kokoro devolve `Err` NOMEADO — nunca silêncio nem áudio inventado (regra dura do
-//! repositório, "zero mock em produção"). Selecionar `system` devolve `Ok(None)` — nunca um erro
-//! disfarçado de corte.
+//! Provedor desconhecido devolve `Err` NOMEADO, nunca silêncio nem áudio inventado. Selecionar
+//! `system` devolve `Ok(None)`, nunca um erro.
 //!
 //! **ElevenLabs com o fallback automático para Supertonic.** Porte de `generateElevenLabs`/
 //! `fallbackToLocal` (`tts-provider-dispatch.ts`) + `processSingleChunk` (`tts-speaker.ts`): sem
@@ -25,8 +24,10 @@
 use crate::config::store::ConfigStore;
 use crate::events::{bus, EventKey};
 use crate::modules::voice::tts::abort_registry::CancelHandle;
+use crate::modules::voice::tts::providers::kokoro::{self, KokoroOptions};
 use crate::modules::voice::tts::providers::phonon::{self, PhononOptions};
 use crate::modules::voice::tts::providers::piper::{self, PiperOptions};
+use crate::modules::voice::tts::providers::pocket::{self, PocketOptions};
 use crate::modules::voice::tts::providers::remote::{generate_azure, generate_elevenlabs, generate_google, generate_openai};
 use crate::modules::voice::tts::providers::supertonic::{self, SupertonicOptions};
 use crate::modules::voice::tts::state::TtsState;
@@ -43,8 +44,6 @@ impl std::fmt::Debug for GeneratedAudio {
         f.debug_struct("GeneratedAudio").field("audio_bytes", &self.audio.len()).field("mime_type", &self.mime_type).finish()
     }
 }
-
-const CUT_PROVIDERS: &[&str] = &["kokoro"];
 
 /// Mime-type dos 4 provedores remotos: todos devolvem mp3 hoje (`output_format`/`response_format`/
 /// `audioEncoding` de cada request), igual ao fallback `'audio/mpeg'` que `tts-speaker.ts` aplica
@@ -160,6 +159,19 @@ fn phonon_options(state: &TtsState, cache_dir: &std::path::Path) -> PhononOption
     }
 }
 
+fn pocket_options(state: &TtsState, cache_dir: &std::path::Path) -> PocketOptions {
+    PocketOptions {
+        model: state.pocket_model.clone(),
+        voice: state.pocket_voice.clone(),
+        language: state.supertonic_language.clone(),
+        cache_dir: cache_dir.to_path_buf(),
+    }
+}
+
+fn kokoro_options(state: &TtsState, cache_dir: &std::path::Path) -> KokoroOptions {
+    KokoroOptions { speed: state.mood_rate, language: state.supertonic_language.clone(), cache_dir: cache_dir.to_path_buf() }
+}
+
 /// Porte de `generateWithProvider`. `store` alcança o chokepoint de privacidade de rede
 /// (`crate::modules::privacy::assert_network_allowed`, mesmo ponto único que `createLoggedFetch`
 /// é do lado TS) antes de qualquer download de modelo/voz — ver `providers/supertonic/assets.rs`
@@ -190,14 +202,18 @@ pub async fn generate_with_provider(
             let audio = phonon::generate(text, &phonon_options(state, cache_dir), store, cancel).await?;
             Ok(Some(GeneratedAudio { audio, mime_type: "audio/wav" }))
         }
+        "pocket" => {
+            let audio = pocket::generate(text, &pocket_options(state, cache_dir), store, cancel).await?;
+            Ok(Some(GeneratedAudio { audio, mime_type: "audio/wav" }))
+        }
+        "kokoro" => {
+            let audio = kokoro::generate(text, &kokoro_options(state, cache_dir), store, cancel).await?;
+            Ok(Some(GeneratedAudio { audio, mime_type: "audio/wav" }))
+        }
         "elevenlabs" => generate_elevenlabs_with_fallback(state, text, cache_dir, store, cancel).await,
         "openai-tts" => Ok(Some(remote_audio("openai-tts", text, generate_openai(text, &state.openai_tts, store, cancel).await?))),
         "azure-tts" => Ok(Some(remote_audio("azure-tts", text, generate_azure(text, &state.azure_tts, store, cancel).await?))),
         "google-tts" => Ok(Some(remote_audio("google-tts", text, generate_google(text, &state.google_tts, store, cancel).await?))),
-        other if CUT_PROVIDERS.contains(&other) => Err(format!(
-            "provedor de TTS '{other}' ainda não foi portado para Rust — ver o cabeçalho de dispatch.rs \
-             para o porquê do corte. Selecione 'supertonic' para voz local."
-        )),
         other => Err(format!("provedor de TTS desconhecido: '{other}'")),
     }
 }
@@ -250,19 +266,6 @@ mod tests {
         (ConfigStore::open(&dir.0, schema).unwrap(), dir)
     }
 
-    #[tokio::test]
-    async fn cut_providers_fail_named_instead_of_silently_falling_back() {
-        let (store, _dir) = store();
-        for provider in CUT_PROVIDERS {
-            let mut state = TtsState::default();
-            state.provider = provider.to_string();
-            let err = generate_with_provider(&state, "oi", std::path::Path::new("."), &store, &cancel())
-                .await
-                .expect_err(&format!("'{provider}' devia falhar nomeado, não gerar áudio"));
-            assert!(err.contains(provider), "erro não nomeia o provedor cortado: {err}");
-        }
-    }
-
     /// A prova central do item 1: `system` NÃO é um corte. Porte fiel de `factory.ts` ("'system' or
     /// unknown: no runtime audio generation" -> `null`) — `Ok(None)`, nunca `Err`, para que
     /// `speak_chunk` (`speaker/chunk.rs`) não logue um erro por frase para quem escolheu esta opção
@@ -286,9 +289,8 @@ mod tests {
     }
 
     /// Prova de wiring, não de HTTP: os 3 provedores remotos SEM fallback automático (OpenAI, Azure,
-    /// Google) não caem mais no branch de `CUT_PROVIDERS` — cada um chega ao gerador de verdade e
-    /// falha pela credencial ausente (checada antes de qualquer rede), não pela mensagem genérica
-    /// "ainda não foi portado". ElevenLabs sai desta lista porque credencial ausente não é mais
+    /// Google) chegam ao gerador de verdade e falham pela credencial ausente (checada antes de
+    /// qualquer rede). ElevenLabs sai desta lista porque credencial ausente não é mais
     /// falha — é o gatilho do fallback (ver os testes de `generate_elevenlabs_with_fallback`).
     ///
     /// `openaiTtsBaseUrl` default é `localhost:8880` — um Kokoro-FastAPI de verdade pode estar no
@@ -296,7 +298,7 @@ mod tests {
     /// para uma porta morta aqui, o teste ficaria flaky por vizinho, a mesma classe que
     /// `gamer/llm_dead_port.rs` já documenta.
     #[tokio::test]
-    async fn the_three_provider_only_remotes_reach_their_real_generator_instead_of_the_cut_branch() {
+    async fn the_three_provider_only_remotes_reach_their_real_generator() {
         let (store, _dir) = store();
         for provider in ["openai-tts", "azure-tts", "google-tts"] {
             let mut state = TtsState::default();
@@ -307,38 +309,52 @@ mod tests {
             let err = generate_with_provider(&state, "oi", std::path::Path::new("."), &store, &cancel())
                 .await
                 .expect_err(&format!("'{provider}' sem credencial devia falhar"));
-            assert!(
-                !err.contains("ainda não foi portado"),
-                "'{provider}' ainda cai no branch de corte nomeado: {err}"
-            );
+            assert!(!err.contains("desconhecido"), "'{provider}' caiu no branch de provedor desconhecido: {err}");
         }
     }
 
-    /// `piper` também saiu de `CUT_PROVIDERS` — chega ao gerador real e falha pelo binário ausente
-    /// (`providers/piper.rs::resolve_binary`), não pela mensagem genérica de corte.
+    /// `piper` chega ao gerador real e falha pelo binário ausente (`providers/piper.rs::resolve_binary`).
     #[tokio::test]
-    async fn piper_reaches_its_real_generator_instead_of_the_cut_branch() {
+    async fn piper_reaches_its_real_generator() {
         let (store, _dir) = store();
         let mut state = TtsState::default();
         state.provider = "piper".into();
         state.piper_binary_path = "/does/not/exist/piper".into();
         let err = generate_with_provider(&state, "oi", std::path::Path::new("."), &store, &cancel()).await.unwrap_err();
-        assert!(!err.contains("ainda não foi portado"), "piper ainda cai no branch de corte nomeado: {err}");
         assert!(err.contains("caminho configurado não existe"), "erro não é o do piper de verdade: {err}");
     }
 
-    /// `phonon` é roteado ao gerador REAL (não ao branch de provedor desconhecido/cortado). Modelo
+    /// `phonon` é roteado ao gerador REAL (não ao branch de provedor desconhecido). Modelo
     /// fora do catálogo falha no catálogo, antes de qualquer rede ou download.
     #[tokio::test]
-    async fn phonon_reaches_its_real_generator_instead_of_the_cut_branch() {
+    async fn phonon_reaches_its_real_generator() {
         let (store, _dir) = store();
         let mut state = TtsState::default();
         state.provider = "phonon".into();
         state.phonon_model = "phonon-inventado".into();
         let err = generate_with_provider(&state, "oi", std::path::Path::new("."), &store, &cancel()).await.unwrap_err();
         assert!(!err.contains("desconhecido"), "phonon caiu no branch de provedor desconhecido: {err}");
-        assert!(!err.contains("ainda não foi portado"), "phonon caiu no branch de corte: {err}");
         assert!(err.contains("phonon-inventado") && err.contains("Phonon"), "erro não é o do catálogo Phonon: {err}");
+    }
+
+    /// A voz e o modelo salvos chegam ao gerador do Pocket TTS, e o idioma efetivo chega aos dois:
+    /// Pocket TTS e Kokoro só falam português e recusam o resto antes de baixar.
+    #[tokio::test]
+    async fn the_portuguese_local_voices_receive_the_saved_choices() {
+        let (store, dir) = offline_store();
+        let speak = |state: TtsState| {
+            let (store, dir) = (&store, &dir.0);
+            async move { generate_with_provider(&state, "oi", dir, store, &cancel()).await.unwrap_err() }
+        };
+        let state = |provider: &str| TtsState { provider: provider.into(), ..TtsState::default() };
+        let unknown_voice = speak(TtsState { pocket_voice: "voz-inventada".into(), ..state("pocket") }).await;
+        assert!(unknown_voice.contains("voz-inventada"), "{unknown_voice}");
+        let unknown_model = speak(TtsState { pocket_model: "modelo-inventado".into(), ..state("pocket") }).await;
+        assert!(unknown_model.contains("modelo-inventado"), "{unknown_model}");
+        for (provider, name) in [("pocket", "Pocket TTS"), ("kokoro", "Kokoro")] {
+            let error = speak(TtsState { supertonic_language: "en".into(), ..state(provider) }).await;
+            assert!(error.contains(name) && error.contains("português"), "{error}");
+        }
     }
 
     // --- idioma que o Supertonic não fala -------------------------------------------------------

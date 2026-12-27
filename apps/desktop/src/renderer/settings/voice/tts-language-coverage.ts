@@ -4,10 +4,18 @@ import { PIPER_LANGUAGES, phononModelLanguages, SUPERTONIC_LANGUAGES, type TTSPr
 export type CoverageNoticeKey = Extract<keyof TranslationDict, `settings.voiceTts.coverage.${string}`>
 
 /** Cloud providers are multilingual; `system` makes no audio — neither can fail to cover the UI language. */
-const LOCAL_PROVIDERS: readonly TTSProvider[] = ['supertonic', 'piper', 'phonon']
+const LOCAL_PROVIDERS: readonly TTSProvider[] = ['supertonic', 'piper', 'phonon', 'pocket', 'kokoro']
 
 /** Voice keys are `<language>_<REGION>-<speaker>-<quality>` (`de_DE-thorsten-medium`). */
 const piperVoiceLanguage = (voice: string): string => voice.slice(0, 2)
+
+/** Phonon, Pocket TTS e Kokoro não caem para o Piper: o modelo fala um conjunto fechado de idiomas. */
+function fixedLanguageNotice(provider: TTSProvider, language: string, phononModel: string): CoverageNoticeKey | null {
+  if (provider === 'phonon') {
+    return phononModelLanguages(phononModel).includes(language) ? null : 'settings.voiceTts.coverage.unsupported'
+  }
+  return language === 'pt' ? null : 'settings.voiceTts.coverage.portugueseOnly'
+}
 
 /**
  * Which notice (if any) the voice tab owes the user: the active local provider cannot speak the
@@ -27,10 +35,7 @@ export function ttsCoverageNotice(
     if ((SUPERTONIC_LANGUAGES as readonly string[]).includes(language)) return null
     return hasPiperVoice ? 'settings.voiceTts.coverage.piperFallback' : 'settings.voiceTts.coverage.unsupported'
   }
-  // Phonon não cai para o Piper: o checkpoint escolhido fala um conjunto fechado de idiomas.
-  if (provider === 'phonon') {
-    return phononModelLanguages(phononModel).includes(language) ? null : 'settings.voiceTts.coverage.unsupported'
-  }
+  if (provider !== 'piper') return fixedLanguageNotice(provider, language, phononModel)
   if (piperVoiceLanguage(piperVoice) === language) return null
   return hasPiperVoice ? 'settings.voiceTts.coverage.piperVoice' : 'settings.voiceTts.coverage.unsupported'
 }

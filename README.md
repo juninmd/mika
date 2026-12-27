@@ -51,7 +51,7 @@ or voice leaves your PC unless you choose a remote provider.
 
 |     | Capability                          | Highlight                                                                                              |
 | --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 🎙️  | **Voice both ways**                 | Local speech recognition in Rust (Nemotron, Parakeet or Whisper); Supertonic, Piper or Phonon to speak offline, plus four cloud voices |
+| 🎙️  | **Voice both ways**                 | Local speech recognition in Rust (Nemotron, Parakeet or Whisper); Supertonic, Pocket TTS, Kokoro, Piper or Phonon to speak offline, plus four cloud voices |
 | ⚡  | **Speaks before she finishes thinking** | LLM stream deltas become spoken sentences as soon as they close; the first can start after 12 characters |
 | ✋  | **You can interrupt her**           | Silero VAD listens while she speaks: 5 ms fade, generation aborted, 300 ms pre-roll                     |
 | 👀  | **Watches your screen**             | Capture and OCR with an indicator that lights on **every** cycle, not only on cycles that produce a comment |
@@ -68,8 +68,8 @@ or voice leaves your PC unless you choose a remote provider.
 <br/>
 
 The user's speech is transcribed inside the app, in Rust (`ort`, ONNX Runtime), by Nemotron (the default), Parakeet
-or Whisper, or by Groq/OpenAI if you choose them. The reply is spoken locally by Supertonic (the default), Piper or
-Phonon, or by ElevenLabs, Azure, Google or OpenAI with your key.
+or Whisper, or by Groq/OpenAI if you choose them. The reply is spoken locally by Supertonic (the default), Pocket TTS,
+Kokoro, Piper or Phonon, or by ElevenLabs, Azure, Google or OpenAI with your key.
 
 **You can cut her off mid-sentence.** A dedicated VAD (Silero, ONNX) listens while she speaks; when it detects
 sustained voice, audio stops with a 5 ms fade, LLM generation is aborted, and what you said during the
