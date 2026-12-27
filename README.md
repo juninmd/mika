@@ -58,6 +58,7 @@ or voice leaves your PC unless you choose a remote provider.
 | 🛠️  | **Uses tools**                      | Real loop in Rust (`rig-core`), cost ceiling per turn, human approval **per action**                    |
 | 🔌  | **MCP**                             | Stdio and HTTP servers join the same tool registry; they do not start in offline mode                   |
 | 📚  | **Skills**                          | `SKILL.md` folders and MCP server prompts, loaded on demand: the prompt lists only name and description |
+| 🧩  | **Agent Plugins**                   | Open-standard packages, 1.0 and 1.1: skills, MCP servers and hooks, previewed before install            |
 | 🎭  | **VRM, Live2D and sprites**         | Three engines under the same `AvatarEngine` contract, lip-sync from the real TTS audio                  |
 | 🎮  | **Gamer companion**                 | Reacts to the focused game and starts a topic on her own, with a cooldown                               |
 
@@ -107,6 +108,8 @@ The `mcp.json` read at runtime is `<userData>/Mika/plugins/mika.mcp/mcp.json` �
 do not start: they are external processes with their own network, outside the funnel where the key is applied.
 
 **Skills** live in `<userData>/Mika/skills/<name>/SKILL.md` (front matter with `name`, equal to the folder, and `description`; body in markdown, up to 64 KB). Each connected MCP server's prompts also show up as skills (`mcp:<server>/<prompt>`). The LLM sees only the list and calls the `skill` tool to load one; MCP text is marked as third-party and its tool calls still need your approval. Manage both under Settings › Tools › MCP › Skills.
+
+**Agent Plugins** ([agent-plugins.org](https://agent-plugins.org), 1.0.0 and 1.1.0) install from a local folder or a GitHub repository under Settings › Tools › MCP › Agent Plugins. The preview lists every command before anything is installed, and a plugin starts turned off. Its skills, MCP servers and hooks (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`) work on Windows, macOS and Linux. A hook can block a tool call, but never skips your approval. Details in [specs/15](specs/15-agent-plugins.md).
 
 </details>
 
@@ -373,7 +376,7 @@ scripts/checks/                       invariant gates (run by `pnpm gates`)
 ```
 
 **Core** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
-`vision`, `voice`, plus supporting contexts such as `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
+`vision`, `voice`, plus supporting contexts such as `agent_plugins`, `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
 `settings`, `skills`, `system`, `themes`, `tools` and `update`. **Features** (`modules/features/`): `calculator`,
 `character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
 `unit_converter`, `user`. `gamer`
@@ -547,7 +550,7 @@ script, in [`scripts/checks/`](scripts/checks).
 
 ## 📚 Specifications
 
-The product contract lives in [`specs/`](specs/README.md) — 16 documents (00–14 and 12a), each invariant
+The product contract lives in [`specs/`](specs/README.md) — 17 documents (00–15 and 12a), each invariant
 carrying the story of the incident that originated it.
 
 ## 🔗 Links

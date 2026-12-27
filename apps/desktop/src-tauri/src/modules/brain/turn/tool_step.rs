@@ -8,7 +8,7 @@ use rig_core::message::{AssistantContent, ToolCall, ToolResultContent, UserConte
 use serde_json::Value;
 
 use super::tool_catalog::{LazyCatalog, CATALOG_TOOL};
-use super::{failure_tracker, llm_gate, TurnAbortSignal, TurnError, TurnEvent, TurnObserver};
+use super::{failure_tracker, llm_gate, plugin_tools, TurnAbortSignal, TurnError, TurnEvent, TurnObserver};
 
 /// Teto de UMA tool call: o mesmo de [`llm_gate::BACKGROUND_TIMEOUT`], porque tools como `content`
 /// pedem texto ao LLM no meio do turno. Sem teto, uma tool travada (rede, processo filho, MCP) deixava
@@ -23,6 +23,8 @@ pub(super) struct ToolStep {
     pub(super) calls: Vec<AssistantContent>,
     pub(super) results: Vec<UserContent>,
     pub(super) executed: Vec<String>,
+    /// O que os plugins juntaram aos resultados (`PostToolUse`), na ordem das chamadas.
+    pub(super) contexts: Vec<String>,
 }
 
 /// `succeeded` guarda, por turno, o resultado de cada chamada idêntica que já deu certo: o modelo
@@ -37,7 +39,7 @@ pub(super) async fn run(
     succeeded: &mut HashMap<String, Value>,
     limit: Duration,
 ) -> Result<ToolStep, TurnError> {
-    let mut step = ToolStep { calls: Vec::new(), results: Vec::new(), executed: Vec::new() };
+    let mut step = ToolStep { calls: Vec::new(), results: Vec::new(), executed: Vec::new(), contexts: Vec::new() };
     if tool_calls.len() > MAX_CALLS_PER_STEP {
         log::warn!("turno: o modelo pediu {} tools numa rodada, só as {MAX_CALLS_PER_STEP} primeiras rodam", tool_calls.len());
     }
@@ -71,8 +73,11 @@ pub(super) async fn run(
             // sem tools) nunca recebeu, e o nome vem do modelo.
             None if !was_offered(offered, &name) => Err("this tool is not available in this turn; nothing was run".to_string()),
             None if tool_call.function.invalid_arguments.is_some() => Err("tool arguments were not valid JSON (the call was cut off); nothing was run".to_string()),
-            None => match execute_observing_abort(&name, arguments, abort, limit).await {
-                Ok(outcome) => outcome,
+            None => match plugin_tools::execute(&name, arguments, abort, limit).await {
+                Ok(ran) => {
+                    step.contexts.extend(ran.contexts);
+                    ran.outcome
+                }
                 Err(Stopped { still_running }) => {
                     let result = if still_running {
                         serde_json::json!({ "success": false, "stillRunning": true })
@@ -107,8 +112,8 @@ fn was_offered(offered: &[String], name: &str) -> bool {
 
 /// O usuário parou o turno durante a chamada. `still_running`: ela não foi interrompida, e dizer
 /// "cancelado" seria mentira.
-struct Stopped {
-    still_running: bool,
+pub(super) struct Stopped {
+    pub(super) still_running: bool,
 }
 
 /// Executa a tool numa task própria e espera por ela, pelo abort e pelo teto.
@@ -121,7 +126,7 @@ struct Stopped {
 /// meio de um `delete`/`launch` deixaria o efeito pela metade, e o turno só deixa de esperar o
 /// resultado (que o modelo não vai mais ler). Custo aceito: uma aprovação concedida DEPOIS do abort
 /// ainda executa a ação que o próprio usuário aprovou.
-async fn execute_observing_abort(name: &str, args: Value, abort: &TurnAbortSignal, limit: Duration) -> Result<Result<Value, String>, Stopped> {
+pub(super) async fn execute_observing_abort(name: &str, args: Value, abort: &TurnAbortSignal, limit: Duration) -> Result<Result<Value, String>, Stopped> {
     let registry = crate::modules::tools::registry();
     let destructive = registry.must_finish_once_started(name, &args);
     let owned_name = name.to_string();
@@ -140,11 +145,11 @@ async fn execute_observing_abort(name: &str, args: Value, abort: &TurnAbortSigna
 
 /// Port de `recordOutcome` (`tool-call-tracker.ts`) — toda falha aqui conta como "strike" (sem
 /// `errorCode` estruturado para separar soft failure, ver o cabeçalho de `failure_tracker.rs`),
-/// menos a recusa do usuário no diálogo de aprovação: a tool nem rodou, não está quebrada. A
+/// menos a recusa (do usuário no diálogo de aprovação ou de um plugin): a tool nem rodou, não está quebrada. A
 /// dica de `record_failure` só é logada, nunca reinjetada por chamada individual — só o bloco
 /// agregado (`self_healing_context`) entra no prompt.
 fn record_outcome(name: &str, ok: bool, outcome: &Result<Value, String>, call_key: String, succeeded: &mut HashMap<String, Value>) {
-    if crate::modules::tools::outcome::is_user_denial(outcome) {
+    if crate::modules::tools::outcome::is_refusal(outcome) {
         return;
     }
     if ok {

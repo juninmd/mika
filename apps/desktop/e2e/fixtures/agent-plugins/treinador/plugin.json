@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "treinador-de-chefes",
+  "displayName": "Treinador de Chefes",
+  "version": "1.2.0",
+  "description": "Planeja a luta contra chefes difíceis e cuida do que a Mika faz no meio da partida.",
+  "author": { "name": "Equipe de testes da Mika" },
+  "license": "MIT",
+  "homepage": "https://agent-plugins.org"
+}

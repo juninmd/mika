@@ -6,6 +6,7 @@ import { useState } from 'react'
 import type { FeatureComponentProps } from '../../../renderer/src/components/settings/feature-components'
 import { configBool, configNum } from '../../../renderer/src/components/settings/settings-utils'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
+import { AgentPluginsSection } from './agent-plugins-section'
 import { McpExtensionsSection } from './mcp-extensions-section'
 import { ConfigPathRow, McpBanners, McpEmptyState, McpLoadFailed, McpSkeleton } from './mcp-panel-parts'
 import { McpServerCard } from './mcp-server-card'
@@ -145,6 +146,7 @@ export function McpPanel({ config, onSave }: FeatureComponentProps) {
       </GlassSection>
 
       <McpSkillsSection />
+      <AgentPluginsSection />
       <McpExtensionsSection />
 
       <GlassSection

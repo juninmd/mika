@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DESKTOP_AGENT_PLUGINS_ROUTES } from './desktop-ipc-agent-plugins-schemas'
 import { DESKTOP_SEND_CHANNELS, DESKTOP_SHELL_CHANNELS } from './desktop-ipc-channels'
 import { desktopPluginViewRequestSchema, emptyPayloadSchema, voidResponseSchema } from './desktop-ipc-core-schemas'
 import { DESKTOP_EXTENSIONS_ROUTES } from './desktop-ipc-extensions-schemas'
@@ -8,6 +9,15 @@ import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
 import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
 import { DESKTOP_SKILLS_ROUTES } from './desktop-ipc-skills-schemas'
 
+export type {
+  AgentPluginIssue,
+  AgentPluginsDoneResponse,
+  AgentPluginsInspectResponse,
+  AgentPluginsInstallResponse,
+  AgentPluginsListResponse,
+  AgentPluginView,
+  InstalledAgentPlugin,
+} from './desktop-ipc-agent-plugins-schemas'
 export {
   DESKTOP_ACP_COMMANDS,
   DESKTOP_BRIDGED_EVENT_CHANNELS,
@@ -122,6 +132,7 @@ export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_SKILLS_ROUTES,
   ...DESKTOP_INTEGRATIONS_ROUTES,
   ...DESKTOP_EXTENSIONS_ROUTES,
+  ...DESKTOP_AGENT_PLUGINS_ROUTES,
 } as const
 
 export const DESKTOP_SHELL_INVOKE_ROUTES = {

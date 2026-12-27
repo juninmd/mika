@@ -93,9 +93,12 @@ pub async fn fetch_file(store: &ConfigStore, source: &Source, sha: &str, path: &
     get(store, &source.raw_url(sha, path), "*/*").await
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct TreeEntry {
     pub path: String,
+    /// Modo do git: `100755` = executável, `120000` = link simbólico.
+    #[serde(default)]
+    pub mode: String,
     #[serde(rename = "type")]
     pub kind: String,
     #[serde(default)]
@@ -109,8 +112,8 @@ pub struct Tree {
     pub truncated: bool,
 }
 
-/// Arquivos da pasta da extensão, com caminho relativo a ela; recusa pacote grande demais.
-pub fn extension_files(source: &Source, tree: &Tree) -> Result<Vec<String>, String> {
+/// Entradas da pasta do pacote, com caminho relativo a ela; recusa pacote grande demais.
+pub fn package_entries(source: &Source, tree: &Tree) -> Result<Vec<TreeEntry>, String> {
     if tree.truncated {
         return Err("repositório grande demais para listar; publique a extensão numa pasta menor".into());
     }
@@ -120,13 +123,14 @@ pub fn extension_files(source: &Source, tree: &Tree) -> Result<Vec<String>, Stri
     if files.len() > MAX_FILES || total > MAX_TOTAL_BYTES {
         return Err(format!("a extensão passa do limite de {MAX_FILES} arquivos ou {} MB", MAX_TOTAL_BYTES / 1024 / 1024));
     }
-    Ok(files.iter().map(|e| e.path[prefix.len()..].to_string()).filter(|p| super::manifest::is_safe_relative(p)).collect())
+    let relative = |entry: &TreeEntry| TreeEntry { path: entry.path[prefix.len()..].to_string(), ..entry.clone() };
+    Ok(files.into_iter().map(relative).filter(|e| super::manifest::is_safe_relative(&e.path)).collect())
 }
 
-pub async fn list_files(store: &ConfigStore, source: &Source, sha: &str) -> Result<Vec<String>, String> {
+pub async fn list_entries(store: &ConfigStore, source: &Source, sha: &str) -> Result<Vec<TreeEntry>, String> {
     let url = format!("https://api.github.com/repos/{}/{}/git/trees/{sha}?recursive=1", source.owner, source.repo);
     let tree: Tree = serde_json::from_slice(&get(store, &url, "application/vnd.github+json").await?).map_err(|e| format!("árvore do GitHub ilegível: {e}"))?;
-    extension_files(source, &tree)
+    package_entries(source, &tree)
 }
 
 #[cfg(test)]

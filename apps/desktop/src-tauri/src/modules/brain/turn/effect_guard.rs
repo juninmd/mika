@@ -37,6 +37,8 @@ fn is_effect_call(name: &str, action: Option<&str>) -> bool {
 struct State {
     effect_calls: usize,
     effect_successes: usize,
+    /// Motivo do plugin que barrou a última tool de efeito: diz mais que o aviso genérico.
+    refusal: Option<String>,
     held: Vec<TurnEvent>,
 }
 
@@ -77,11 +79,12 @@ impl<'a> EffectGuard<'a> {
             if let Ok(turn) = result.as_mut() {
                 let stop = state.held.iter().any(|event| matches!(event, TurnEvent::ThinkingStop));
                 state.held.clear();
-                self.inner.emit(TurnEvent::TextChunk(self.notice.clone()));
+                let notice = state.refusal.clone().unwrap_or_else(|| self.notice.clone());
+                self.inner.emit(TurnEvent::TextChunk(notice.clone()));
                 if stop {
                     self.inner.emit(TurnEvent::ThinkingStop);
                 }
-                turn.text = self.notice.clone();
+                turn.text = notice;
                 return result;
             }
         }
@@ -94,9 +97,10 @@ impl TurnObserver for EffectGuard<'_> {
     fn emit(&self, event: TurnEvent) {
         let mut state = self.lock();
         match &event {
-            TurnEvent::ToolCallFinished { name, action, ok, .. } if is_effect_call(name, action.as_deref()) => {
+            TurnEvent::ToolCallFinished { name, action, ok, result, .. } if is_effect_call(name, action.as_deref()) => {
                 state.effect_calls += 1;
                 state.effect_successes += usize::from(*ok);
+                state.refusal = crate::modules::tools::outcome::plugin_reason(result).map(str::to_owned);
             }
             TurnEvent::TextChunk(_) | TurnEvent::ThinkingStop if state.only_failures() => {
                 state.held.push(event);
@@ -205,6 +209,17 @@ mod tests {
             let (_, text) = run(events, "Pronto, feito!");
             assert_eq!(text, "NÃO CONSEGUI", "{tool} {action:?}");
         }
+    }
+
+    /// Um plugin barrou a ação: a pessoa precisa saber qual e por quê, não só que não deu.
+    #[test]
+    fn a_plugin_refusal_is_told_with_its_reason() {
+        let result = json!({ "success": false, "error": "blocked_by_plugin", "reason": "Guarda: nada de apps hoje" });
+        let blocked = TurnEvent::ToolCallFinished { name: "desktop".into(), action: Some("launch".into()), ok: false, result, duration_ms: 1 };
+        let (_, text) = run(vec![blocked.clone(), chunk("Abri!"), TurnEvent::ThinkingStop], "Abri!");
+        assert_eq!(text, "Guarda: nada de apps hoje");
+        let (_, text) = run(vec![blocked, finished("desktop", false), chunk("Abri!")], "Abri!");
+        assert_eq!(text, "NÃO CONSEGUI", "a última falha foi outra");
     }
 
     #[test]

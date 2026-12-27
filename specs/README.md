@@ -27,6 +27,7 @@ errada e deve ser corrigida no mesmo commit.
 | 12  | [Avatar: Live2D e VRM](12-avatar-render.md)                | Como ela se move: ações geradas, máscara, captura                            |
 | 13  | [Voz e turno de fala](13-voice-and-turn-taking.md)         | Ouvir e falar como um só laço: STT, barge-in, o que nunca é falado           |
 | 14  | [Harness de agente](14-agent-harness.md)                   | Tool loop, aprovação, o que ela nunca pode reportar como feito sem ter feito |
+| 15  | [Agent Plugins](15-agent-plugins.md)                       | Pacotes de terceiros (1.0 e 1.1): o que entra, quando roda e o que nunca pula|
 
 ## Convenções
 
