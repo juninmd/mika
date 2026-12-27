@@ -86,10 +86,11 @@ fn track(app: &AppHandle, window: &WebviewWindow) {
 }
 
 /// O que a janela `label` carrega. Com o host HTTP do E2E (`e2e_host.rs`, só na feature `e2e`) a UI
-/// roda no Chromium do Playwright e a janela nativa fica em `about:blank`.
+/// roda no Chromium do Playwright e a janela nativa fica em `about:blank`. O cursor da Mika não: ele só
+/// serve na tela de verdade, e é lá que os prints o procuram.
 fn page(label: &str, path: &str) -> WebviewUrl {
     #[cfg(feature = "e2e")]
-    if crate::e2e_host::active() {
+    if crate::e2e_host::active() && label != AGENT_CURSOR {
         return crate::e2e_host::page(label, path);
     }
     let _ = label;
@@ -334,7 +335,7 @@ pub fn create_agent_cursor(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .resizable(false)
         .visible(false)
         .build()?;
-    let _ = window.set_ignore_cursor_events(true);
+    let_clicks_through(&window);
     crate::permissions::install(&window);
     Ok(window)
 }
@@ -366,6 +367,28 @@ pub fn create_widgets(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .build()?;
     track(app, &window);
     Ok(window)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn let_clicks_through(window: &WebviewWindow) {
+    let _ = window.set_ignore_cursor_events(true);
+}
+
+/// `set_ignore_cursor_events` brings the whole app down on a window never shown. And some window
+/// managers put a frame of their own around it, which would still catch the clicks: this one takes none.
+#[cfg(target_os = "linux")]
+fn let_clicks_through(window: &WebviewWindow) {
+    use gtk::cairo::{Region, RectangleInt};
+    use gtk::prelude::WidgetExt;
+    let overlay = window.clone();
+    let _ = window.run_on_main_thread(move || {
+        let Ok(native) = overlay.gtk_window() else { return };
+        native.realize();
+        if let Some(surface) = native.window() {
+            surface.set_override_redirect(true);
+        }
+        native.input_shape_combine_region(Some(&Region::create_rectangle(&RectangleInt::new(0, 0, 1, 1))));
+    });
 }
 
 fn fraction_of_work_area(app: &AppHandle, fraction: f64) -> Option<(f64, f64)> {

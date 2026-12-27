@@ -48,6 +48,10 @@ impl MouseButton {
 pub trait InputBackend: Send + Sync {
     fn move_to(&self, x: i32, y: i32) -> Result<(), String>;
     fn click(&self, button: MouseButton) -> Result<(), String>;
+    fn double_click(&self, button: MouseButton) -> Result<(), String> {
+        self.click(button)?;
+        self.click(button)
+    }
     /// Holds (`down = true`) or releases a button — `drag` is press, move, release.
     fn button(&self, button: MouseButton, down: bool) -> Result<(), String>;
     /// Wheel notches; positive `dy` scrolls down, positive `dx` scrolls right (enigo's convention).
@@ -60,6 +64,29 @@ pub struct EnigoBackend;
 
 fn open() -> Result<Enigo, String> {
     Enigo::new(&Settings::default()).map_err(|error| format!("could not open input backend: {error}"))
+}
+
+/// On X11 a character with no key of its own (`*`, `ã`) borrows a free one, given back as soon as the
+/// connection closes: an app that has not read the key by then gets nothing ("9*9" became "99").
+fn close_after_read(enigo: Enigo) {
+    #[cfg(target_os = "linux")]
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    drop(enigo);
+}
+
+/// On macOS enigo sends up to 20 characters in one key press: a text field takes them all, but an app
+/// that reads keys one by one, like the Calculator, keeps only one.
+#[cfg(target_os = "macos")]
+fn write(enigo: &mut Enigo, text: &str) -> enigo::InputResult<()> {
+    use enigo::Keyboard;
+    let mut one = [0u8; 4];
+    text.chars().try_for_each(|character| enigo.text(character.encode_utf8(&mut one)))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn write(enigo: &mut Enigo, text: &str) -> enigo::InputResult<()> {
+    use enigo::Keyboard;
+    enigo.text(text)
 }
 
 /// Where the pointer is, through the same backend that moves it.
@@ -87,6 +114,15 @@ impl InputBackend for EnigoBackend {
         open()?.button(button.to_enigo(), Direction::Click).map_err(|error| error.to_string())
     }
 
+    /// One connection for both: on macOS it is what counts the second click as part of the first.
+    fn double_click(&self, button: MouseButton) -> Result<(), String> {
+        use enigo::Mouse;
+        let mut enigo = open()?;
+        let mut click = || enigo.button(button.to_enigo(), Direction::Click).map_err(|error| error.to_string());
+        click()?;
+        click()
+    }
+
     fn button(&self, button: MouseButton, down: bool) -> Result<(), String> {
         use enigo::Mouse;
         let direction = if down { Direction::Press } else { Direction::Release };
@@ -106,8 +142,10 @@ impl InputBackend for EnigoBackend {
     }
 
     fn type_text(&self, text: &str) -> Result<(), String> {
-        use enigo::Keyboard;
-        open()?.text(text).map_err(|error| error.to_string())
+        let mut enigo = open()?;
+        let typed = write(&mut enigo, text).map_err(|error| error.to_string());
+        close_after_read(enigo);
+        typed
     }
 
     /// Press every modifier, click the main key, release modifiers in reverse order — releasing
@@ -123,6 +161,7 @@ impl InputBackend for EnigoBackend {
         for modifier in combo.modifiers.iter().rev() {
             let _ = enigo.key(*modifier, Direction::Release);
         }
+        close_after_read(enigo);
         result
     }
 }

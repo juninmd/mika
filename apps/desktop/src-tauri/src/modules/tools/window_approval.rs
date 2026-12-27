@@ -217,7 +217,10 @@ fn approval_request_payload(request: &ApprovalRequest) -> Value {
 /// Recebe labels, não `AppHandle`: é a metade testável sem um app Tauri de verdade.
 fn pick_approval_window_label<'a>(labels: impl Iterator<Item = &'a str>) -> Option<&'a str> {
     let labels: Vec<&str> = labels.collect();
-    let is_askable = |label: &&str| !matches!(WindowType::from_label(label), WindowType::Settings | WindowType::PluginView | WindowType::Widgets);
+    // The pointer and the cards only draw: a request sent there is seen by nobody and ends up denied.
+    let is_askable = |label: &&str| {
+        *label != crate::windows::AGENT_CURSOR && !matches!(WindowType::from_label(label), WindowType::Settings | WindowType::PluginView | WindowType::Widgets)
+    };
 
     labels
         .iter()
@@ -242,6 +245,14 @@ mod tests {
         assert_eq!(pick_approval_window_label(["widgets", "main"].into_iter()), Some("main"));
         assert_eq!(pick_approval_window_label(["widgets", "settings"].into_iter()), Some("settings"));
         assert_eq!(pick_approval_window_label(["widgets"].into_iter()), None);
+    }
+
+    /// After the first click the pointer stays open, and the next request could go to it.
+    #[test]
+    fn never_asks_on_the_window_that_only_draws_the_pointer() {
+        assert_eq!(pick_approval_window_label([crate::windows::AGENT_CURSOR, "main"].into_iter()), Some("main"));
+        assert_eq!(pick_approval_window_label([crate::windows::AGENT_CURSOR, "settings"].into_iter()), Some("settings"));
+        assert_eq!(pick_approval_window_label([crate::windows::AGENT_CURSOR].into_iter()), None);
     }
 
     #[test]

@@ -58,11 +58,7 @@ pub(super) fn double_click(args: &Value, backend: &dyn InputBackend) -> Value {
     if targets_own_window((x, y)) {
         return own_window();
     }
-    let result = backend
-        .move_to(x, y)
-        .and_then(|()| backend.click(MouseButton::Left))
-        .and_then(|()| backend.click(MouseButton::Left));
-    match result {
+    match backend.move_to(x, y).and_then(|()| backend.double_click(MouseButton::Left)) {
         Ok(()) => json!({ "success": true, "action": "double_click", "x": x, "y": y }),
         Err(error) => input_failed(error),
     }

@@ -6,7 +6,9 @@ const parse = (text: string) => parseQuickCommand(text, 'Timer')
 describe('parseQuickCommand', () => {
   it.each([
     ['aumenta o volume', { action: 'volume', direction: 'up' }],
-    ['Mika, abaixa o som um pouco, por favor.', { action: 'volume', direction: 'down', steps: 2 }],
+    ['Mika, abaixa o som um pouco, por favor.', { action: 'volume', direction: 'down', amount: 5 }],
+    ['silencia o som', { action: 'volume', direction: 'mute' }],
+    ['desmuta o som', { action: 'volume', direction: 'unmute' }],
     ['Pausa a música!', { action: 'media', command: 'play_pause' }],
     ['próxima música', { action: 'media', command: 'next' }],
     ['skip this song', { action: 'media', command: 'next' }],

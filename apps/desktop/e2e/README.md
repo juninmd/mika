@@ -22,6 +22,11 @@ força o host também no Windows. Em Linux precisa de display e de um barramento
 `xvfb-run -a dbus-run-session -- pnpm test`. Limites do host: o esquema `mika-live2d:` (modelos
 importados) não existe no Chromium; o host os serve em `/__e2e/live2d/`.
 
+`computer-control.spec.ts` controla a área de trabalho de verdade (calculadora, navegador e volume). No Linux,
+rode-o dentro de uma: `dbus-run-session -- .github/scripts/linux-desktop.sh pnpm --filter @mika/desktop exec
+playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts`. No Windows e no macOS ele
+usa a sua sessão: abre janelas e mexe no volume.
+
 ### Estado da suíte no host (medido em Linux/xvfb)
 
 Rodada completa no host (2026-11-15): **100 de 118 specs passam, 3 pulados** (`MIKA_E2E_CHROMIUM=/opt/pw-browsers/chromium` no contêiner da nuvem). O que sobra não é do host — a CI

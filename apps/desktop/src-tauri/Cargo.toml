@@ -229,8 +229,7 @@ whatlang = "0.18"
 [target.'cfg(target_os = "windows")'.dependencies]
 webview2-com = "0.39"
 # WP5: localização de elemento de UI por nome/role (`action=find`/`click_element`) e a checagem
-# `IsPassword` que barra digitar em campo de senha. Só Windows tem UI Automation; outro SO devolve
-# "unsupported on this platform" nomeado (ver `modules/features/computer_use/ui_automation.rs`).
+# `IsPassword` que barra digitar em campo de senha (`modules/features/computer_use/ui_windows.rs`).
 # Versão/licença conferidas em crates.io em 2026-09-26: 0.25.1, Apache-2.0.
 uiautomation = "0.25.1"
 # A MESMA série que `webview2-com` usa (0.39 usa windows-core 0.62).
@@ -241,9 +240,9 @@ windows-core = "0.62"
 # a árvore de dependências, só declara uma aresta que já existia. Crate oficial da Microsoft, dual
 # MIT/Apache-2.0, sem RUSTSEC aberto (checado em 2026-09-22 contra a advisory-db).
 # `Win32_Foundation`: tipo `HWND`. `Win32_UI_WindowsAndMessaging`: as três funções acima.
-# `Win32_Graphics_Dwm`: janela "visível" mas oculta (app da loja suspenso), ver `computer_use/window_focus_win.rs`.
+# `Win32_Graphics_Dwm`: janela "visível" mas oculta (app da loja suspenso), ver `computer_use/window_focus_windows.rs`.
 # `Win32_UI_Shell`: `SHQueryUserNotificationState`, o "app em tela cheia na frente" do dock discreto.
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Graphics_Dwm", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Com", "Win32_Storage_EnhancedStorage"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Graphics_Dwm", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Com", "Win32_Storage_EnhancedStorage", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
 # Lista de desinstaladores (`modules/features/desktop/apps/windows.rs`). JÁ resolvida em `Cargo.lock`.
 windows-registry = "0.101"
 # GPU para STT/TTS (`modules/inference/session.rs`). O binário do ONNX Runtime que o `ort` baixa para
@@ -260,14 +259,26 @@ ort = { version = "2.0.0-rc.15", features = ["coreml"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "libc", "NSWorkspace", "NSRunningApplication"] }
 # Apps instalados (`modules/features/desktop/apps/macos.rs`): nome no idioma do sistema e `Info.plist`.
 # As duas JÁ resolvidas em `Cargo.lock`.
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSFileManager", "NSString"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSFileManager", "NSString"] }
 plist = "1.10"
+# Achar e apertar elementos de outros apps pela API de Acessibilidade (`computer_use/ui_macos.rs`). Mesma
+# família e versão das `objc2-*` acima; Zlib/Apache-2.0/MIT, conferida em crates.io em 2026-12-27.
+objc2-application-services = { version = "0.3.2", default-features = false, features = ["std", "libc", "HIServices", "AXUIElement", "AXError", "AXValue"] }
+# Volume do sistema (`computer_use/system_volume_macos.rs`) e os tipos de base. As três JÁ em `Cargo.lock`.
+objc2-core-audio = { version = "0.3.2", default-features = false, features = ["std", "AudioHardware", "objc2"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFArray", "CFBase", "CFCGTypes", "CFDictionary", "CFNumber", "CFString"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGWindow"] }
 
 # Janela ativa no X11 (`_NET_ACTIVE_WINDOW` + `_NET_WM_PID`, ver
 # `modules/system_signals/active_window.rs`). JÁ resolvida em `Cargo.lock` (0.13.2) — dependência
 # transitiva de `enigo` e `global-hotkey` — então esta linha não amplia a árvore de dependências, só a nomeia.
 [target.'cfg(target_os = "linux")'.dependencies]
 x11rb = "0.14"
+# A MESMA do Tauri: o cursor da Mika deixa passar cliques antes de aparecer (`windows.rs`).
+gtk = "0.19"
+# Barramento de acessibilidade do desktop (`computer_use/atspi.rs`). JÁ resolvida em `Cargo.lock` (via
+# `tauri-plugin-single-instance`).
+zbus = "5"
 
 # Só afeta `cargo test`/`cargo bench` — `[dev-dependencies]` nunca entra na árvore de
 # `cargo build --release`/`tauri build`, então isto não muda o binário de produção. `tauri/test`

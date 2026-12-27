@@ -172,3 +172,83 @@ jobs:
           name: e2e-screenshots-ubuntu-24.04
           path: apps/desktop/e2e/screenshots/
           if-no-files-found: ignore
+
+  # Mika acting on a real desktop: opens the calculator and a site, clicks, types, changes the volume.
+  desktop-control:
+    name: Desktop control (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Mac com Intel fica fora: o ONNX Runtime (ort) não publica binário para x86_64-apple-darwin.
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Rust stable atualizado
+        run: rustup update stable --no-self-update && rustup default stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: desktop-control-${{ matrix.os }}
+          workspaces: ". -> target/e2e"
+          cache-on-failure: true
+
+      - name: Área de trabalho do Linux
+        if: runner.os == 'Linux'
+        run: >-
+          ./.github/scripts/apt-install.sh $LINUX_DEPS xvfb dbus-x11 at-spi2-core openbox picom pulseaudio
+          pulseaudio-utils gnome-calculator imagemagick x11-utils x11-xserver-utils xdg-utils
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Chromium do Playwright
+        run: pnpm --filter @mika/desktop exec playwright install chromium
+
+      - name: Build do binário E2E
+        run: pnpm --filter @mika/desktop build:e2e
+
+      - name: Controle do computador (Linux)
+        if: runner.os == 'Linux'
+        env:
+          DESKTOP_BROWSER: google-chrome --no-first-run --no-default-browser-check
+        run: >-
+          dbus-run-session -- ./.github/scripts/linux-desktop.sh pnpm --filter @mika/desktop exec
+          playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts --trace off --retries 0
+
+      - name: Edge sem a tela de boas-vindas
+        if: runner.os == 'Windows'
+        shell: pwsh
+        # No primeiro uso o Edge abre o site numa janela escondida atrás das boas-vindas.
+        run: |
+          New-Item -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null
+          Set-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Name HideFirstRunExperience -Value 1 -Type DWord
+
+      - name: Controle do computador (Windows e macOS)
+        if: runner.os != 'Linux'
+        env:
+          # O WebView2 do runner não abre a porta de depuração; a UI roda no Chromium como nos outros.
+          MIKA_E2E_HOST: '1'
+        run: >-
+          pnpm --filter @mika/desktop exec
+          playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts --trace off --retries 0
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: desktop-control-${{ matrix.os }}
+          path: apps/desktop/e2e/screenshots/
+          if-no-files-found: ignore
