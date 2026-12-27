@@ -228,6 +228,14 @@ jobs:
           dbus-run-session -- ./.github/scripts/linux-desktop.sh pnpm --filter @mika/desktop exec
           playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts --trace off --retries 0
 
+      - name: Edge sem a tela de boas-vindas
+        if: runner.os == 'Windows'
+        shell: pwsh
+        # No primeiro uso o Edge abre o site numa janela escondida atrás das boas-vindas.
+        run: |
+          New-Item -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null
+          Set-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Name HideFirstRunExperience -Value 1 -Type DWord
+
       - name: Controle do computador (Windows e macOS)
         if: runner.os != 'Linux'
         env:
