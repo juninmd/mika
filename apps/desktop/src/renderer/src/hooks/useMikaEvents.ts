@@ -1,20 +1,14 @@
 import { t } from '@mika/sdk/i18n'
 import { useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { sanitizeStreamBatch, stripActionTags } from '../lib/avatar-tags'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { isForegroundToolEvent } from '../lib/tool-call-origin'
 import { isTopic } from '../lib/topic-timing'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
-import {
-  accumulateSessionUsage,
-  aggregateChunks,
-  leadingAvatarTag,
-  sanitizeStreamBatch,
-  stripActionTags,
-  type UseMikaEventsProps,
-} from './mika-events-helpers'
+import { accumulateSessionUsage, aggregateChunks, type UseMikaEventsProps } from './mika-events-helpers'
 import {
   subscribeNotices,
   subscribeThinkingEvents,
@@ -23,10 +17,16 @@ import {
 } from './mika-events-subscriptions'
 import { useTimeoutRef } from './useTransientFlag'
 
-export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }: UseMikaEventsProps) {
+export function useMikaEvents({
+  enqueueTTS,
+  setExpression,
+  reply,
+  onSentence,
+  onTTSError,
+  stopTTS,
+}: UseMikaEventsProps) {
   const { set: setToolClearTimer, clear: clearToolClearTimer } = useTimeoutRef()
   const { set: setNeutralTimer, clear: clearNeutralTimer } = useTimeoutRef()
-  const isReceivingRef = useRef(false)
   const streamUiActiveRef = useRef(false)
   const onTTSErrorRef = useRef(onTTSError)
   const stopTTSRef = useRef(stopTTS)
@@ -63,16 +63,12 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
     // Raw, untouched — a tag can split across two flushes (`<|SM` + `UG|>`), so sanitizing has to
     // re-run over the whole accumulation, never just the newest batch.
     let rawAccumulated = ''
-    // The reply's opening tag (`<|WAVE|>`) is the pose she strikes; read once per turn.
-    let tagRead = false
-    const applyOpeningTag = (text: string) => {
-      if (tagRead) return
-      const tag = leadingAvatarTag(text)
-      if (tag === 'pending') return
-      tagRead = true
-      if (!tag) return
-      clearNeutralTimer()
-      setExpression(tag.expression, tag.intensity)
+    // A turn ends without an `onAssistantMessage`, so each one has to start from a clean slate: the
+    // second reply used to be glued to the first, and its pose was never read.
+    const resetStream = () => {
+      aggregator.flush()
+      rawAccumulated = ''
+      streamUiActiveRef.current = false
     }
     aggregator.onFlush((batch: string) => {
       if (chunkCount > 30) {
@@ -80,14 +76,11 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       }
       chunkCount = 0
       rawAccumulated += batch
-      applyOpeningTag(rawAccumulated)
-      if (!isReceivingRef.current) {
-        isReceivingRef.current = true
-      }
+      reply.read(rawAccumulated)
       useChatStore.setState({ bubbleText: sanitizeStreamBatch(rawAccumulated) })
     })
 
-    const unsubTTS = subscribeTTSAudio(eAPI, setAppStatus, enqueueTTSRef, onTTSErrorRef)
+    const unsubTTS = subscribeTTSAudio(eAPI, setAppStatus, enqueueTTSRef, onSentence, onTTSErrorRef)
 
     const unsubChunk = eAPI.runtime.onChatStreamChunk(({ text, origin }) => {
       chunkCount++
@@ -105,6 +98,16 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       setAppStatus,
       setActiveTool,
       setBubbleVisible,
+      onTurnStart: () => {
+        resetStream()
+        clearNeutralTimer()
+        reply.begin(true)
+        setExpression('thinking')
+      },
+      onTurnEnd: () => {
+        aggregator.flush()
+        reply.end()
+      },
     })
 
     const unsubExpr = eAPI.runtime.onAvatarExpression((data) => {
@@ -117,13 +120,11 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
     )
 
     const unsubMsg = eAPI.runtime.onAssistantMessage(({ content, timestamp, usage, topic }) => {
-      aggregator.flush()
-      // Replies that never streamed (or streamed only a partial tag) still get their pose.
-      if (content) applyOpeningTag(content)
-      tagRead = false
-      rawAccumulated = ''
-      isReceivingRef.current = false
-      streamUiActiveRef.current = false
+      resetStream()
+      if (content) {
+        reply.begin()
+        reply.replied(content)
+      }
       if (usage) {
         setSessionUsage((prev) => accumulateSessionUsage(prev, usage))
       }
@@ -142,7 +143,6 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       setAppStatus((s) => (s === 'thinking' ? 'idle' : s))
       setActiveTool(null)
       useChatStore.getState().resetTurnSteps()
-      setNeutralTimer(() => setExpression('neutral'), 4000)
     })
 
     const { unsubToolCall, unsubToolResult } = subscribeToolEvents(eAPI, {
@@ -154,11 +154,8 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
     })
 
     const unsubChatError = eAPI.runtime.onChatError?.(({ message }) => {
-      aggregator.flush()
-      tagRead = false
-      rawAccumulated = ''
-      isReceivingRef.current = false
-      streamUiActiveRef.current = false
+      resetStream()
+      reply.drop()
       setAppStatus('error')
       setExpression('sad')
       setActiveTool(null)
@@ -177,12 +174,10 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
       stopTTSRef.current?.()
       // Only a barge-in ends the turn on screen. A stop button or a mute silences the voice; the text goes on.
       if (reason) return
-      aggregator.flush()
-      tagRead = false
-      rawAccumulated = ''
-      isReceivingRef.current = false
-      streamUiActiveRef.current = false
+      resetStream()
+      reply.drop()
       setAppStatus('idle')
+      setExpression('neutral')
     })
 
     const { unsubNotification } = subscribeNotices(eAPI, addNotification)
@@ -220,5 +215,7 @@ export function useMikaEvents({ enqueueTTS, setExpression, onTTSError, stopTTS }
     clearNeutralTimer,
     setToolClearTimer,
     clearToolClearTimer,
+    reply,
+    onSentence,
   ])
 }

@@ -16,6 +16,9 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   expression,
   intensity = 1.0,
   modelPath,
+  cue = 0,
+  phase = 'idle',
+  tone = 'statement',
   action = null,
   volumeRef,
   mouseRef,
@@ -89,6 +92,16 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
       engineRef.current?.playAction(action.name)
     }
   }, [action])
+
+  const prevCueRef = useRef(cue)
+  useEffect(() => {
+    if (cue === prevCueRef.current) return
+    prevCueRef.current = cue
+    engineRef.current?.setExpression(expression, intensity, true)
+  }, [cue, expression, intensity])
+  useEffect(() => {
+    engineRef.current?.setConversation(phase, tone)
+  }, [phase, tone])
 
   const pixelated = modelPath.includes('pixel')
   return (

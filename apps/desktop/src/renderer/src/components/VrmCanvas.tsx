@@ -45,6 +45,9 @@ function publishFaceEvery(avatar: VrmAvatar, now: number, lastAt: number): numbe
 export const VrmCanvas = React.memo(function VrmCanvas({
   expression,
   intensity = 1,
+  cue = 0,
+  phase = 'idle',
+  tone = 'statement',
   modelPath,
   action = null,
   volumeRef,
@@ -74,6 +77,9 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   const idleOverrideRef = useRef<boolean | null>(null)
   const expressionRef = useRef(expression)
   expressionRef.current = expression
+  const prevCueRef = useRef(cue)
+  const floorRef = useRef({ phase, tone })
+  floorRef.current = { phase, tone }
   const intensityRef = useRef(intensity)
   intensityRef.current = intensity
   // Read per frame, not a dep of the mount effect: `mouseRef` flips between the ref and `undefined`
@@ -194,6 +200,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       .then(() => {
         if (!mounted) return
         setLoading(false)
+        avatar.setConversation(floorRef.current.phase, floorRef.current.tone)
         avatar.setExpression(expressionRef.current, intensityRef.current)
         avatar.setCoding(deskStateRef.current)
         // Um frame imediato, como o Live2D faz depois de carregar. O laço de RAF fica pausado com a
@@ -287,9 +294,15 @@ export const VrmCanvas = React.memo(function VrmCanvas({
     }
   }, [modelPath, volumeRef, vowelsRef])
 
+  // Before the expression: the thinking face knows whether the posture already holds the pose.
   useEffect(() => {
-    avatarRef.current?.setExpression(expression, intensity)
-  }, [expression, intensity])
+    avatarRef.current?.setConversation(phase, tone)
+  }, [phase, tone])
+  useEffect(() => {
+    const cued = cue !== prevCueRef.current
+    prevCueRef.current = cue
+    avatarRef.current?.setExpression(expression, intensity, cued)
+  }, [expression, intensity, cue])
 
   useEffect(() => {
     avatarRef.current?.setHeadOnly(headOnly)

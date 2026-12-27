@@ -36,6 +36,9 @@ export function AppAvatarLayer({ shell, headOnly, action }: AvatarLayerProps) {
     ttsIsPlaying,
     handleAvatarInteract,
     expressionIntensity,
+    cue,
+    phase,
+    tone,
   } = shell
   const isSpeaking = appStatus === 'speaking' || ttsIsPlaying
   useEmoteSounds(isSpeaking)
@@ -57,6 +60,9 @@ export function AppAvatarLayer({ shell, headOnly, action }: AvatarLayerProps) {
             <AvatarCanvas
               expression={expression}
               intensity={expressionIntensity}
+              cue={cue}
+              phase={phase}
+              tone={tone}
               modelPath={live2dModelPath}
               isSpeaking={isSpeaking}
               volumeRef={volumeRef}

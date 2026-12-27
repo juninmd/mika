@@ -18,9 +18,10 @@ export function subscribeTTSAudio(
   eAPI: ElectronApi,
   setAppStatus: SetAppStatus,
   enqueueTTSRef: { current: UseMikaEventsProps['enqueueTTS'] },
+  onSentence: UseMikaEventsProps['onSentence'],
   onTTSErrorRef: { current: UseMikaEventsProps['onTTSError'] },
 ) {
-  return eAPI.runtime.onTTSAudio(({ audio, mimeType, words, delivery }) => {
+  return eAPI.runtime.onTTSAudio(({ audio, mimeType, words, delivery, text, cue }) => {
     const sanitizedAudio = typeof audio === 'string' ? audio.trim() : ''
     if (!sanitizedAudio) {
       rendererLog.warn('[TTS] Ignoring empty audio payload from desktop event bridge')
@@ -33,7 +34,7 @@ export function subscribeTTSAudio(
       words: words?.length ?? 0,
     })
     setAppStatus('speaking')
-    enqueueTTSRef.current(sanitizedAudio, mimeType ?? 'audio/mpeg', words, delivery)
+    enqueueTTSRef.current(sanitizedAudio, mimeType ?? 'audio/mpeg', words, delivery, () => onSentence({ text, cue }))
   })
 }
 
@@ -41,17 +42,20 @@ type ThinkingDeps = {
   setAppStatus: SetAppStatus
   setActiveTool: (tool: ActiveToolState) => void
   setBubbleVisible: (visible: boolean) => void
+  onTurnStart: () => void
+  onTurnEnd: () => void
 }
 
 export function subscribeThinkingEvents(
   eAPI: ElectronApi,
-  { setAppStatus, setActiveTool, setBubbleVisible }: ThinkingDeps,
+  { setAppStatus, setActiveTool, setBubbleVisible, onTurnStart, onTurnEnd }: ThinkingDeps,
 ) {
   const unsubThinkingStart = eAPI.runtime.onChatThinkingStart?.(({ origin }) => {
     // Proactive ('background') speech isn't a response to a question, so it doesn't light the thinking HUD.
     if (!isForegroundToolEvent(origin)) return
     useChatStore.getState().resetTurnSteps()
     setAppStatus('thinking')
+    onTurnStart()
     // Previous reply could still be in its read time when a new turn starts; new turn always wins.
     setBubbleVisible(false)
   })
@@ -59,6 +63,7 @@ export function subscribeThinkingEvents(
   const unsubThinkingStop = eAPI.runtime.onChatThinkingStop?.(() => {
     // The only unconditional "turn ended" signal — emitted from chat.service.ts's finally, even for
     // tool-only turns that never fire onAssistantMessage.
+    onTurnEnd()
     setAppStatus((s) => (s === 'thinking' || s === 'acting' ? 'idle' : s))
     setActiveTool(null)
     useChatStore.getState().resetTurnSteps()

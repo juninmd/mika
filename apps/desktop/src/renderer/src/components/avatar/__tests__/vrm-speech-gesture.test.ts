@@ -49,4 +49,20 @@ describe('mãos que falam', () => {
     for (let t = 0; t < 1.5; t += FRAME) layer.advance(FRAME, true, voice(t), true)
     for (const key of ARMS) expect(Math.abs(layer.offsets[key]), key).toBeLessThan(0.05)
   })
+
+  it('oferece a palma e inclina a cabeça na pergunta, e baixa as mãos quando está triste', () => {
+    const asking = new VrmSpeechGesture(seeded())
+    asking.setManner('question', 1)
+    const stated = talk(6).poses
+    const asked = talk(6, asking).poses
+    const tilt = (poses: ArmPose[]) => poses.slice(120).reduce((sum, p) => sum + p.headZ, 0) / (poses.length - 120)
+    expect(tilt(asked) - tilt(stated)).toBeGreaterThan(0.08)
+    // Uma palma de cada vez: nunca as duas mãos erguidas juntas.
+    expect(Math.max(...asked.slice(120).map((p) => Math.min(-p.leftLowerArmY, p.rightLowerArmY)))).toBeLessThan(0.75)
+
+    const sad = new VrmSpeechGesture(seeded())
+    sad.setManner('statement', 0.55)
+    const reach = (poses: ArmPose[]) => Math.max(...poses.map((p) => -p.leftLowerArmY))
+    expect(reach(talk(20, sad).poses)).toBeLessThan(reach(talk(20).poses))
+  })
 })

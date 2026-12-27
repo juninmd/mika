@@ -1,3 +1,4 @@
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
 import type { BeatSample } from '../../lib/music-beat'
 import { rendererLog } from '../../lib/renderer-logger'
@@ -13,6 +14,7 @@ import {
   type Mood,
   randomBetween,
 } from './live2d-animator-config'
+import { enterPhase, updateConversation } from './live2d-animator-conversation'
 import * as gestures from './live2d-animator-gestures'
 import { type IdleHooks, updateIdleMotions } from './live2d-animator-idle'
 import { probeParameters, updateLipSync } from './live2d-animator-lip-sync'
@@ -89,6 +91,7 @@ export class Live2DAnimator {
     updateBreathing(this.s, dt)
     updateSaccades(this.s, dt)
     updateFocus(this.s, dt)
+    updateConversation(this.s, dt)
     updatePhysics(this.s, dt)
     updateBlink(this.s, dt)
     updateLipSync(this.s, this.model, dt)
@@ -116,6 +119,10 @@ export class Live2DAnimator {
 
   public setSpeaking(speaking: boolean) {
     this.s.isSpeaking = speaking
+  }
+
+  public setConversation(phase: ConversationPhase, tone: SpeechTone) {
+    enterPhase(this.s, phase, tone)
   }
 
   public setWind(strength: number) {

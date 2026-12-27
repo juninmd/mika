@@ -72,6 +72,7 @@ pub(super) async fn speak_chunk(
                 chunk_index: index,
                 total_chunks: total,
                 provider: state.provider.clone(),
+                text: chunk.to_string(),
             });
             return ChunkOutcome { success: true, error: None, cancelled: false };
         }
@@ -93,6 +94,7 @@ pub(super) async fn speak_chunk(
                 chunk_index: index,
                 total_chunks: total,
                 provider: state.provider.clone(),
+                text: chunk.to_string(),
             });
             ChunkOutcome { success: true, error: None, cancelled: false }
         }

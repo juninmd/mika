@@ -10,6 +10,8 @@ export type QueuedAudio = {
   mimeType: string
   words?: WordBoundary[]
   delivery?: SpeechDelivery
+  /** Her voice reaches the speakers now, not when the audio was queued. */
+  onStart?: () => void
   decoded?: Promise<AudioBuffer | null>
 }
 

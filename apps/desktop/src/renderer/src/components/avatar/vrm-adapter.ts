@@ -4,6 +4,7 @@ import { type VRM, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ActivityObject } from '../../lib/activity-object'
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { EffectQuality } from '../../lib/effect-quality'
 import { FESTIVE_PLAY, type FestiveDate, festiveDateOfEmote } from '../../lib/festive-calendar'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
@@ -29,7 +30,7 @@ import { VrmGamingChair } from './vrm-gaming-chair'
 import { CameraHeadroom } from './vrm-headroom'
 import { IDLE_STATES, type IdleState } from './vrm-idle-states'
 import { VrmKatana } from './vrm-katana'
-import { bodyActionForExpression, expressionPreset, lapOf, ORIGINAL_LOOK, type VrmLook } from './vrm-look'
+import { bodyActionForExpression, expressionPreset, lapOf, ORIGINAL_LOOK, speechEnergy, type VrmLook } from './vrm-look'
 import { applyOutlineInk, sharpenTextures, tuneAnimeMaterials, worldPerPixel } from './vrm-materials'
 import { VisemeSmoother, type VowelWeightsLike, visemeTargets } from './vrm-mouth'
 import { AnimePostFx } from './vrm-postfx'
@@ -63,6 +64,8 @@ const headNow = new THREE.Vector3()
 const NO_EMOTES = [] as const
 /** Slow frames hold the action back; under this much (s), catching up would show more than it fixes. */
 const IN_STEP_SEC = 0.3
+/** Above ~0.5 the happy preset closes her eyes (^^): fine for a laugh, not for the ten seconds she goes on talking. */
+const HELD_FACE = 0.42
 /** Floor for the measured head height (m): a model with an odd head bone still gets a frame, not a camera inside her head. */
 const MIN_HEAD_HEIGHT = 0.12
 
@@ -83,7 +86,11 @@ export class VrmAvatar implements AvatarEngine {
   /** Raw name: `shy` and `love` both collapse to the `happy` preset, but only they blush. */
   private expressionName = 'neutral'
   private expressionIntensity = 0
+  /** The face opens a sentence of hers: once the pose is over, it stays on, softer, until she is done. */
+  private cuedFace = false
   private speaking = false
+  private phase: ConversationPhase = 'idle'
+  private tone: SpeechTone = 'statement'
   private readonly action = new VrmActionClock()
   private readonly body: VrmBodyDriver
   private readonly props: VrmActionProps
@@ -312,16 +319,20 @@ export class VrmAvatar implements AvatarEngine {
     this.setExpression('shy', 1)
   }
 
-  setExpression(name: string, intensity = 1): void {
+  setExpression(name: string, intensity = 1, cued = false): void {
     this.expression = expressionPreset(name)
     this.expressionName = name
+    this.cuedFace = cued
     this.expressionIntensity = clamp01(intensity, 1)
-    if (intensity < 0.5) return
+    this.body.setManner(this.tone, speechEnergy(this.expression))
+    // While she thinks, the posture holds the hand at the chin for as long as it takes.
+    if (intensity < 0.5 || (name === 'thinking' && this.phase === 'thinking')) return
     const action = bodyActionForExpression(name)
     // At the desk only her face reacts: the agent's progress cues would pull her off the chair every few seconds.
     if (!action || this.coding !== 'off') return
-    if (this.action.remaining <= 0 || this.action.spontaneous) {
+    if (this.action.yieldsTo(cued)) {
       this.playAction(action)
+      this.action.cued = cued
     } else {
       // Tool already told the LLM it succeeded; without this the miss looks like a flaky no-op.
       rendererLog.debug('[VrmAvatar] pose descartada, ação em andamento', {
@@ -329,6 +340,13 @@ export class VrmAvatar implements AvatarEngine {
         remaining: this.action.remaining,
       })
     }
+  }
+
+  setConversation(phase: ConversationPhase, tone: SpeechTone): void {
+    this.phase = phase
+    this.tone = tone
+    this.body.setConversation(phase)
+    this.body.setManner(tone, speechEnergy(this.expression))
   }
 
   setSpeaking(speaking: boolean): void {
@@ -475,7 +493,7 @@ export class VrmAvatar implements AvatarEngine {
     blendPresets(
       em,
       this.expression,
-      this.expressionIntensity,
+      this.cuedFace && action.remaining <= 0 ? Math.min(this.expressionIntensity, HELD_FACE) : this.expressionIntensity,
       action.preset,
       action.name,
       pulse,

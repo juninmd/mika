@@ -1,5 +1,5 @@
-import { stripActionTags } from '../hooks/mika-events-helpers'
 import type { useI18n } from '../hooks/useI18n'
+import { stripActionTags } from '../lib/avatar-tags'
 import { downloadBlobAs } from '../lib/download-blob'
 import type { Message } from './chat-history-components'
 import type { ChatToolTrace } from './chat-history-utils'

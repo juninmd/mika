@@ -1,4 +1,5 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from '../avatar/avatar-engine'
 import type { Live2DAnimator } from './live2d-animator'
 import type { Live2DModelInstance } from './live2d-loader'
@@ -28,6 +29,10 @@ export class Live2DEngine implements AvatarEngine {
       // Not every model declares every expression; the reaction motion below still applies.
     }
     this.animator.triggerReactionMotion(expression, intensity)
+  }
+
+  setConversation(phase: ConversationPhase, tone: SpeechTone): void {
+    this.animator.setConversation(phase, tone)
   }
 
   setSpeaking(speaking: boolean): void {

@@ -115,6 +115,10 @@ export type ChatRuntimeApi = {
       mimeType: string
       words?: Array<{ word: string; offset_ms: number; duration_ms: number }>
       delivery?: 'normal' | 'shout'
+      /** What this audio says. */
+      text?: string
+      /** The pose tags that open the sentence, on its first chunk only. */
+      cue?: string | null
     }) => void,
   ) => () => void
   onChatStreamChunk: (callback: (payload: { text: string; origin?: ToolCallOrigin }) => void) => () => void

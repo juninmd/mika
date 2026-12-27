@@ -94,4 +94,25 @@ describe('backend sprite (pixel/anime)', () => {
     engine.dispose()
     expect(engine.frame(1234)).toEqual({ x: 0, y: 0, rotate: 0, scaleX: 1, scaleY: 1 })
   })
+
+  it('inclina-se para ouvir e para o outro lado ao pensar, e volta ao fim da conversa', () => {
+    const lean = (phase: 'listening' | 'thinking' | 'idle') => {
+      const [talking, quiet] = [new SpriteEngine(), new SpriteEngine()]
+      talking.setConversation(phase, 'statement')
+      let tilt = 0
+      for (let now = 0; now < 3000; now += 16) tilt = talking.frame(now).rotate - quiet.frame(now).rotate
+      return tilt
+    }
+    expect(lean('listening')).toBeGreaterThan(2)
+    expect(lean('thinking')).toBeLessThan(-1.5)
+    expect(lean('idle')).toBeCloseTo(0)
+  })
+
+  it('a pose que abre a frase dela vira gesto, não só humor', () => {
+    const [cued, plain] = [new SpriteEngine(), new SpriteEngine()]
+    cued.setExpression('wave', 1, true)
+    plain.setExpression('wave', 1)
+    const now = performance.now() + 500
+    expect(cued.frame(now).rotate).not.toBeCloseTo(plain.frame(now).rotate, 2)
+  })
 })

@@ -47,6 +47,8 @@ pub struct TtsChunkAudio {
     pub chunk_index: usize,
     pub total_chunks: usize,
     pub provider: String,
+    /// O que este trecho diz: a mão da fala acompanha a pergunta e a exclamação.
+    pub text: String,
 }
 
 /// Ponto de injeção para o áudio pronto — equivalente a `Events.TTS_AUDIO_READY`. Ver o cabeçalho

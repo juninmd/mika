@@ -2,6 +2,7 @@ import { t } from '@mika/sdk/i18n'
 import { useCallback, useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useEmojiReactions } from '../components/EmojiReaction'
+import { conversationPhase } from '../lib/conversation'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useChatStore } from '../store/useChatStore'
@@ -15,6 +16,7 @@ import { useDesktopShellBootstrap } from './useDesktopShellBootstrap'
 import { useGlobalShortcuts } from './useGlobalShortcuts'
 import { useMikaEvents } from './useMikaEvents'
 import { useMouseTracking } from './useMouseTracking'
+import { useReplyPerformance } from './useReplyPerformance'
 import { useShellEvents } from './useShellEvents'
 import { useShellMessaging } from './useShellMessaging'
 import { useShellMic } from './useShellMic'
@@ -24,6 +26,7 @@ import { useShellUiState } from './useShellUiState'
 import { useShellVoice } from './useShellVoice'
 import { useShellVoiceConfig } from './useShellVoiceConfig'
 import { useTimeoutRef } from './useTransientFlag'
+import { useTypingNow } from './useTypingNow'
 
 export function useAppShell() {
   const eAPIRef = useRef<ReturnType<typeof getElectronApi> | null>(null)
@@ -59,7 +62,7 @@ export function useAppShell() {
   const mouseTracking = useTrackingStore((s) => s.mouseTrackingEnabled)
 
   const uiState = useShellUiState()
-  const { input, setInput, expression, expressionIntensity, setExpression, mousePosRef } = uiState
+  const { input, setInput, expression, expressionIntensity, cue, mousePosRef } = uiState
   const { live2dModelPath, setLive2dModelPath, backgroundMode, setBackgroundMode } = uiState
   const { backgroundSolidColor, setBackgroundSolidColor, capabilities, setCapabilities } = uiState
   const { mikaReady, setMikaReady, volumeRef, ttsVolumeRef } = uiState
@@ -108,6 +111,12 @@ export function useAppShell() {
     inputDeviceId,
   )
 
+  const { reply, setExpression, onSentence, tone } = useReplyPerformance({
+    setFace: uiState.setExpression,
+    poseCue: uiState.poseCue,
+    voicePlaying: ttsIsPlaying,
+  })
+
   const { sendMessage, cancelTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech } = useShellMessaging({
     eAPI,
     messages,
@@ -118,6 +127,7 @@ export function useAppShell() {
     addNotification,
     setExpression,
     scheduleExpressionReset,
+    reply,
   })
 
   // Emptying the local audio queue is not enough: the backend still has sentences to synthesize, and she
@@ -200,6 +210,8 @@ export function useAppShell() {
   useMikaEvents({
     enqueueTTS,
     setExpression,
+    reply,
+    onSentence,
     stopTTS,
 
     onTTSError: (message) => addNotification('error', message, t('shell.neuralWheel.notice.audio')),
@@ -220,11 +232,19 @@ export function useAppShell() {
 
   useMouseTracking(mouseTracking, handleMouseTrack)
 
+  const typing = useTypingNow(input)
+  const phase = conversationPhase({
+    appStatus,
+    speaking: appStatus === 'speaking' || ttsIsPlaying,
+    pondering: expression === 'thinking',
+    addressed: vadIsSpeaking || typing,
+  })
+
   // Grouped so the final return stays a single spread instead of one 40-line property list.
   const composerApi = { input, setInput, sendMessage, handleSend }
   const voiceApi = { micEnabled, sttEnabled, inputMode, inputDeviceId, vadIsSpeaking, speechHeld, voiceLang }
   const voiceHandlers = { handleToggleMic, handleSetMic, ttsIsPlaying, stopSpeaking, stopTurn }
-  const chatApi = { appStatus, expression, expressionIntensity, messages, activeTool, sessionUsage }
+  const chatApi = { appStatus, expression, expressionIntensity, cue, phase, tone, messages, activeTool, sessionUsage }
   const overlayApi = { mouseTracking, pinned, showInput, setShowInput, showHistory, setShowHistory, toggleOverlay }
   const avatarApi = { mikaReady, live2dModelPath, backgroundMode, backgroundSolidColor, capabilities, live2dReady }
   const avatarRefs = { volumeRef, vowelsRef, mousePosRef, reactions, handleAvatarInteract }

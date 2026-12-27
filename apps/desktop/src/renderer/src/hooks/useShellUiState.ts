@@ -9,11 +9,20 @@ export function useShellUiState() {
   const [input, setInput] = useState('')
   const [expression, setExpressionState] = useState<VTuberExpression>('neutral')
   const [expressionIntensity, setExpressionIntensity] = useState(1.0)
+  // A new number per pose her own reply asks for: two sentences with the same tag are two poses.
+  const [cue, setCue] = useState(0)
 
   const setExpression = useCallback((expr: VTuberExpression, intensity = 1.0) => {
     setExpressionState(expr)
     setExpressionIntensity(intensity)
   }, [])
+  const poseCue = useCallback(
+    (expr: VTuberExpression, intensity: number) => {
+      setExpression(expr, intensity)
+      setCue((n) => n + 1)
+    },
+    [setExpression],
+  )
 
   const [live2dModelPath, setLive2dModelPath] = useState(DEFAULT_MODEL_PATH)
   const [backgroundMode, setBackgroundMode] = useState<'transparent' | 'semi-transparent' | 'solid'>('transparent')
@@ -31,6 +40,8 @@ export function useShellUiState() {
     expression,
     expressionIntensity,
     setExpression,
+    cue,
+    poseCue,
     live2dModelPath,
     setLive2dModelPath,
     backgroundMode,

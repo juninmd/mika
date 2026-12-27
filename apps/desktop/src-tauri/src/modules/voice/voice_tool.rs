@@ -103,7 +103,7 @@ impl ToolHandler for VoiceToolHandler {
                 if text.is_empty() {
                     return Ok(json!({ "success": false, "error": "Text cannot be empty", "errorCode": "invalid_args" }));
                 }
-                Ok(speak_tool::run_speak(&self.store, &self.cache_dir, self.bus, text, Delivery::Normal).await)
+                Ok(speak_tool::run_speak(&self.store, &self.cache_dir, self.bus, text, Delivery::Normal, None).await)
             }
             "transcribe" => {
                 let audio_base64 = args.get("audioBase64").and_then(Value::as_str).filter(|s| !s.is_empty());

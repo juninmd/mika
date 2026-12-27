@@ -183,7 +183,7 @@ fn enqueue_speak_never_blocks_even_without_a_worker_draining_the_channel() {
     let (tx, generation) = speak_queue();
     let started = std::time::Instant::now();
     for i in 0..50 {
-        enqueue_speak(&tx, &generation, format!("frase {i}"), now_millis(), Delivery::Normal);
+        enqueue_speak(&tx, &generation, format!("frase {i}"), now_millis(), Delivery::Normal, None);
     }
     assert!(started.elapsed() < std::time::Duration::from_millis(50), "enfileirar 50 frases não pode demorar (fila sem limite, sem I/O)");
 }
@@ -196,11 +196,11 @@ fn enqueue_speak_never_blocks_even_without_a_worker_draining_the_channel() {
 fn a_barge_in_separates_queued_jobs_into_a_stale_and_a_fresh_generation() {
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<SpeakJob>();
     let generation = AtomicU64::new(0);
-    enqueue_speak(&tx, &generation, "frase antes do barge-in".to_string(), now_millis(), Delivery::Normal);
+    enqueue_speak(&tx, &generation, "frase antes do barge-in".to_string(), now_millis(), Delivery::Normal, None);
 
     generation.fetch_add(1, Ordering::SeqCst); // mesmo efeito de `ForceStopTts`/`Interruption` em mod.rs
 
-    enqueue_speak(&tx, &generation, "frase depois do barge-in".to_string(), now_millis(), Delivery::Normal);
+    enqueue_speak(&tx, &generation, "frase depois do barge-in".to_string(), now_millis(), Delivery::Normal, None);
 
     let stale = rx.try_recv().expect("primeiro job devia estar na fila");
     let fresh = rx.try_recv().expect("segundo job devia estar na fila");
@@ -268,4 +268,26 @@ fn only_a_real_interruption_or_a_force_stop_counts_as_a_barge_in() {
     assert!(is_barge_in(EventKey::Interruption, &real));
     assert!(!is_barge_in(EventKey::Interruption, &endpoint));
     assert!(!is_barge_in(EventKey::StreamChunk, &real));
+}
+
+/// A pose sai junto da frase que ela abre; antes a resposta inteira tinha uma pose só, no começo do texto.
+#[tokio::test]
+async fn each_queued_sentence_carries_the_pose_that_opens_it() {
+    let _serial = GLOBAL_STATE_LOCK.lock().await;
+    let (store, _dir) = store();
+    let (tx, mut jobs) = tokio::sync::mpsc::unbounded_channel::<SpeakJob>();
+    let generation = AtomicU64::new(0);
+    let mut turn = TurnState::new();
+    handle_thinking_start(&mut turn);
+
+    for delta in ["<|SURPR", "ISED|> Você passou do chefe sozinho? <|LAU", "GH|> Eu não acredito nisso! Conta tudo. <|TADA|>"] {
+        handle_stream_chunk(&mut turn, &store, &tx, &generation, delta);
+    }
+    handle_thinking_stop(&mut turn, &tx, &generation);
+
+    let queued: Vec<_> = std::iter::from_fn(|| jobs.try_recv().ok()).map(|job| (job.cue, job.text)).collect();
+    let cues: Vec<_> = queued.iter().filter_map(|(cue, _)| cue.as_deref()).collect();
+    assert_eq!(cues, ["<|SURPRISED|>", "<|LAUGH|>"], "{queued:?}");
+    assert_eq!(queued[0].1, "Você passou do chefe sozinho?");
+    assert!(queued.iter().all(|(_, text)| !text.contains('|')), "{queued:?}");
 }
