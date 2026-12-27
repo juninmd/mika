@@ -262,7 +262,9 @@ janela; a geometria devolvida ao sair continua a de antes do mini.
 A janela `widgets` (`modules/widgets/`, `WidgetsApp.tsx`) desenha superfícies
 [A2UI 1.0](https://a2ui.org) ao lado da Mika, sempre no topo. O backend fala o protocolo
 (`createSurface`, `updateComponents`, `updateDataModel`, `deleteSurface`); o renderer usa
-`@a2ui/web_core` e `@a2ui/react` com os componentes da própria Mika para o catálogo básico.
+`@a2ui/web_core` e `@a2ui/react` com os componentes da própria Mika para o catálogo básico, mais doze
+que um cartão pequeno pede: `Badge`, `Callout`, `Chart`, `CodeBlock`, `Countdown`, `Details`, `ListItem`,
+`Progress`, `Rating`, `Stat`, `Table` e `Timeline` (`desktop-*.tsx`).
 `app.desktopWidgets` (Resumo, padrão ligado) apaga tudo.
 
 - **MUST**: cada ação no computador ou num conector vira um passo com o estado verdadeiro
@@ -275,6 +277,11 @@ A janela `widgets` (`modules/widgets/`, `WidgetsApp.tsx`) desenha superfícies
 - **MUST**: o que o modelo compõe é validado antes de chegar à janela (`compose.rs`), e o erro volta
   para ele na mesma rodada. Link abre só por clique, por `http(s)`, `mailto` ou `tel`, e passa pelo
   modo offline.
+- **MUST**: `ActionStep` não está ao alcance do modelo: só quem viu a ação rodar (`activity.rs`) desenha
+  um passo, senão um cartão poderia dizer que fez o que não fez.
+- **MUST**: lista de formato errado (`rows`, `points`, `items`) é recusada pelo nome (`records.rs`), nunca
+  desenhada vazia, e valor que não é número não vira zero no gráfico.
+- **MUST**: o cartão novo aparece inteiro ou pelo topo quando a pilha passa da altura da janela, que rola.
 - **MUST**: o botão de um cartão vira mensagem do usuário no chat, mas o texto dele não libera ação
   nenhuma (`untrusted_lock::CARD_MARK`, no próprio texto, para valer também na fila e no "tentar de
   novo"): quem escreveu o botão foi o modelo, talvez a partir de um e-mail.

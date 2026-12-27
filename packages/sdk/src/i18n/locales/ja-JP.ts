@@ -4671,6 +4671,7 @@ export const jaJP: TranslationDict = {
   'widgets.reply': '[カード] {{action}}',
   'widgets.linkRefused': 'このリンクは開けません。',
   'widgets.imageBlocked': '画像は読み込まれていません',
+  'widgets.countdown.over': '時間になりました',
   'widgets.step.openApp': '{{target}}を開いています',
   'widgets.step.openSite': 'ブラウザーで{{target}}を開いています',
   'widgets.step.volumeSet': '音量を{{target}}%に',

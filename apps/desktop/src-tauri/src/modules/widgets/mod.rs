@@ -13,6 +13,7 @@ mod channel;
 mod compose;
 mod draft;
 mod protocol;
+mod records;
 mod replies;
 mod tool;
 mod window;

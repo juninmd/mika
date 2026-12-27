@@ -54,6 +54,11 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: 'DateTimeInput do catálogo A2UI — o design system não tem campo de data e hora',
   },
+  'apps/desktop/src/renderer/src/components/widgets/desktop-chart.tsx': {
+    count: 1,
+    reason:
+      'range invisível sobre a linha do gráfico, para ler ponto a ponto pelo teclado — não é campo de configuração',
+  },
 }
 
 type Rule = { pattern: RegExp; message: string }

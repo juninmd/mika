@@ -4745,6 +4745,7 @@ export const ptBR: TranslationDict = {
   'widgets.reply': '[Cartão] {{action}}',
   'widgets.linkRefused': 'Este link não pode ser aberto.',
   'widgets.imageBlocked': 'Imagem não carregada',
+  'widgets.countdown.over': 'O tempo acabou',
   'widgets.step.openApp': 'Abrindo {{target}}',
   'widgets.step.openSite': 'Abrindo {{target}} no navegador',
   'widgets.step.volumeSet': 'Volume em {{target}}%',

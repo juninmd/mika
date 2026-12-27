@@ -2,9 +2,10 @@ import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { artifactPath, writeArtifact } from '../fixtures/artifact'
+import { writeArtifact } from '../fixtures/artifact'
 import { systemVolume } from '../fixtures/desktop-probe'
 import { expect, test } from '../fixtures/tauri-app'
+import { shootWidgets, widgetsWindow } from '../fixtures/widgets-window'
 
 // The cards on the desktop follow the conversation: what she is doing step by step, a message to
 // review, a list with a button that answers for the user. On Linux links go to a fake `xdg-open` that
@@ -40,17 +41,6 @@ const opened = () => (catchesLinks ? readFileSync(openedLog, 'utf8').trim().spli
 const runtime = (page: Page) =>
   page.evaluateHandle(() => (window as unknown as { electronAPI: { runtime: Runtime } }).electronAPI.runtime)
 
-async function widgetsWindow(main: Page): Promise<Page> {
-  const find = () => main.context().pages().find((page) => page.url().endsWith('#/widgets'))
-  await expect.poll(() => Boolean(find()), { timeout: 60_000, message: 'the window of the cards opened' }).toBe(true)
-  const widgets = find() as Page
-  // The host only knows the size the window was born with; the app grows it with its cards.
-  await widgets.setViewportSize({ width: 360, height: 640 })
-  return widgets
-}
-
-const shoot = (widgets: Page, name: string) => widgets.getByRole('main').screenshot({ path: artifactPath(`${name}.png`) })
-
 test('the cards show each action, a message to review and an inbox that answers for the user', async ({ app, llm }) => {
   test.setTimeout(300_000)
   const page = await app.firstWindow()
@@ -72,7 +62,7 @@ test('the cards show each action, a message to review and an inbox that answers 
   const activity = widgets.locator('[data-widget="activity"]')
   await expect(activity).toContainText('Abrindo calculadora')
   await expect(activity).toContainText('Esperando sua permissão')
-  await shoot(widgets, 'desktop-widgets-1-waiting')
+  await shootWidgets(widgets, 'desktop-widgets-1-waiting')
   await allow()
   await expect(activity).toContainText('Baixando o volume')
   await expect(activity).toContainText('example.com')
@@ -81,7 +71,7 @@ test('the cards show each action, a message to review and an inbox that answers 
   const hasSound = systemVolume() !== null
   await expect(activity.getByText('Pronto', { exact: true })).toHaveCount(hasSound ? 3 : 2, { timeout: 30_000 })
   await expect(activity.getByText('Não deu certo')).toHaveCount(hasSound ? 0 : 1)
-  await shoot(widgets, 'desktop-widgets-2-done')
+  await shootWidgets(widgets, 'desktop-widgets-2-done')
   const steps = await activity.innerText()
   if (catchesLinks) expect(opened(), 'the site went to the browser once').toEqual(['https://example.com/'])
 
@@ -102,7 +92,7 @@ test('the cards show each action, a message to review and an inbox that answers 
     expect(whatsapp.origin + whatsapp.pathname).toBe('https://wa.me/5511900000000')
     expect(whatsapp.searchParams.get('text')).toBe('Chego em 20 minutos & levo o café')
   }
-  await shoot(widgets, 'desktop-widgets-3-whatsapp')
+  await shootWidgets(widgets, 'desktop-widgets-3-whatsapp')
   await draft.getByRole('button', { name: 'Fechar cartão' }).click()
   await expect(draft).toBeHidden()
 
@@ -114,7 +104,7 @@ test('the cards show each action, a message to review and an inbox that answers 
   await expect(inbox).toContainText('Reunião amanhã às 10h', { timeout: 60_000 })
   await expect(inbox).toContainText('contas@example.com')
   await inbox.getByText('Leve', { exact: true }).click()
-  await shoot(widgets, 'desktop-widgets-4-inbox')
+  await shootWidgets(widgets, 'desktop-widgets-4-inbox')
   const sent = llm.requests.length
   await inbox.getByRole('button', { name: 'Responder Ana' }).click()
   const answer = () => JSON.stringify(llm.requests.slice(sent))

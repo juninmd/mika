@@ -1,0 +1,55 @@
+import { formatLocalDuration } from '@mika/sdk-ui/settings'
+
+/** What the model wrote in a card reaches the components as plain JSON: these read it without trusting it. */
+export const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
+
+export function textOf(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
+const field = (item: unknown, key: string): unknown =>
+  item !== null && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined
+
+export const fieldText = (item: unknown, key: string): string => textOf(field(item, key))
+
+export type ChartPoint = { label: string; value: number }
+
+/** A point without a number is left out: drawn as zero it would be a false reading. */
+export function chartPoints(value: unknown): ChartPoint[] {
+  return listOf(value).flatMap((item) => {
+    const number = field(item, 'value')
+    return typeof number === 'number' && Number.isFinite(number)
+      ? [{ label: fieldText(item, 'label'), value: number }]
+      : []
+  })
+}
+
+/** Where a value sits in its range, 0 to 100. */
+export function percentOf(value: number, min: number, max: number): number {
+  return max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0
+}
+
+export type BarShape = { left: number; width: number }
+
+/** Bars grow from zero, to the left when negative, so their lengths can be compared. */
+export function barShapes(points: ChartPoint[]): BarShape[] {
+  const min = Math.min(0, ...points.map((point) => point.value))
+  const max = Math.max(0, ...points.map((point) => point.value))
+  const zero = percentOf(0, min, max)
+  return points.map(({ value }) => {
+    const end = percentOf(value, min, max)
+    return { left: Math.min(zero, end), width: Math.abs(end - zero) }
+  })
+}
+
+const DAY = 86_400
+const two = (value: number) => String(value).padStart(2, '0')
+
+/** A clock while it is a matter of hours; days and hours before that. */
+export function countdownText(seconds: number, locale: string): string {
+  if (seconds >= DAY) return formatLocalDuration(seconds, locale)
+  const hours = Math.floor(seconds / 3600)
+  const clock = `${two(Math.floor((seconds % 3600) / 60))}:${two(seconds % 60)}`
+  return hours > 0 ? `${hours}:${clock}` : clock
+}

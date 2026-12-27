@@ -4787,6 +4787,7 @@ export const itIT: TranslationDict = {
   'widgets.reply': '[Scheda] {{action}}',
   'widgets.linkRefused': 'Questo link non può essere aperto.',
   'widgets.imageBlocked': 'Immagine non caricata',
+  'widgets.countdown.over': 'Tempo scaduto',
   'widgets.step.openApp': 'Apro {{target}}',
   'widgets.step.openSite': 'Apro {{target}} nel browser',
   'widgets.step.volumeSet': 'Volume al {{target}}%',

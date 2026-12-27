@@ -4806,6 +4806,7 @@ export const ruRU: TranslationDict = {
   'widgets.reply': '[Карточка] {{action}}',
   'widgets.linkRefused': 'Эту ссылку нельзя открыть.',
   'widgets.imageBlocked': 'Изображение не загружено',
+  'widgets.countdown.over': 'Время вышло',
   'widgets.step.openApp': 'Открываю {{target}}',
   'widgets.step.openSite': 'Открываю {{target}} в браузере',
   'widgets.step.volumeSet': 'Громкость {{target}}%',

@@ -27,7 +27,7 @@ fn each_mistake_is_named() {
         (json!([text("title")]), "\"root\""),
         (json!([text("root"), text("root")]), "twice"),
         (json!([text("a-b")]), "`id`"),
-        (json!([{ "id": "root", "component": "Table" }]), "unknown component \"Table\""),
+        (json!([{ "id": "root", "component": "Carousel" }]), "unknown component \"Carousel\""),
         (json!([{ "id": "root", "component": "Text" }]), "needs `text`"),
         (json!([{ "id": "root", "component": "Card", "child": "gone" }]), "\"gone\""),
         (json!([{ "id": "root", "component": "Column", "children": ["card"] }, { "id": "card", "component": "Card", "child": "root" }]), "contains itself"),
@@ -35,6 +35,49 @@ fn each_mistake_is_named() {
         let reason = refused(components);
         assert!(reason.contains(hint), "{reason:?} does not mention {hint:?}");
     }
+}
+
+/// A card may not claim that something was done: only `activity.rs`, which saw it run, draws the step.
+#[test]
+fn the_step_of_an_action_is_not_for_the_model() {
+    let step = json!([{ "id": "root", "component": "ActionStep", "icon": "app", "title": "Sent", "state": "done", "stateLabel": "Done", "level": -1 }]);
+    assert!(refused(step).contains("unknown component \"ActionStep\""));
+}
+
+/// The renderer would draw these as nothing at all, and the owner would hear about a card that is empty.
+#[test]
+fn a_list_of_the_wrong_shape_is_named() {
+    let root = |component: &str, properties: Value| {
+        let mut component = json!({ "id": "root", "component": component });
+        component.as_object_mut().unwrap().extend(properties.as_object().unwrap().clone());
+        json!([component])
+    };
+    for (components, hint) in [
+        (root("Chart", json!({ "points": [{ "label": "mon", "value": "3" }] })), "a number in `value`"),
+        (root("Chart", json!({ "points": { "path": "/gone" } })), "/gone"),
+        (root("Table", json!({ "columns": ["a"], "rows": [{ "a": 1 }] })), "list of cells"),
+        (root("Details", json!({ "items": [{ "label": "Total" }] })), "`value`"),
+        (root("Timeline", json!({ "items": "later" })), "non-empty list"),
+        (root("Countdown", json!({ "until": "in 5 minutes" })), "2026-12-31T23:59:00"),
+    ] {
+        let reason = refused(components);
+        assert!(reason.contains(hint), "{reason:?} does not mention {hint:?}");
+    }
+}
+
+#[test]
+fn the_lists_that_can_be_drawn_pass() {
+    let components = json!([
+        { "id": "root", "component": "Column", "children": ["chart", "table", "each", "day", "hour"] },
+        { "id": "chart", "component": "Chart", "kind": "line", "points": { "@path": "/week" } },
+        { "id": "table", "component": "Table", "columns": ["Game", "Hours"], "rows": [["Hades", 12]] },
+        { "id": "each", "component": "List", "children": { "path": "/orders", "componentId": "order" } },
+        { "id": "order", "component": "Details", "items": { "@path": "facts" } },
+        { "id": "day", "component": "Countdown", "until": "2026-12-31T23:59" },
+        { "id": "hour", "component": "Countdown", "until": "2026-12-31T23:59:00-03:00" },
+    ]);
+    let data = json!({ "week": [{ "label": "mon", "value": 3 }], "orders": [] });
+    assert_eq!(check(&components, &data).unwrap(), components);
 }
 
 /// The same component in two places is a graph, not a loop.

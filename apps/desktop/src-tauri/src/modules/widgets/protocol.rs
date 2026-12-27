@@ -4,15 +4,13 @@
 use serde_json::{json, Value};
 
 pub(super) const VERSION: &str = "1.0";
-/// What the model composes with: the catalog of the specification, nothing of our own.
-pub(super) const BASIC_CATALOG: &str = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
-/// The basic catalog plus what the action cards need (`catalog.tsx`).
-pub(super) const DESKTOP_CATALOG: &str = "https://github.com/juninmd/mika/a2ui/catalogs/desktop/v1";
+/// The catalog of the specification plus our own components (`widget-catalog.ts`).
+const CATALOG: &str = "https://github.com/juninmd/mika/a2ui/catalogs/desktop/v1";
 
-pub(super) fn create_surface(id: &str, catalog: &str, components: &Value, data: &Value) -> Value {
+pub(super) fn create_surface(id: &str, components: &Value, data: &Value) -> Value {
     json!({
         "version": VERSION,
-        "createSurface": { "surfaceId": id, "catalogId": catalog, "components": components, "dataModel": data },
+        "createSurface": { "surfaceId": id, "catalogId": CATALOG, "components": components, "dataModel": data },
     })
 }
 

@@ -4791,6 +4791,7 @@ export const esES: TranslationDict = {
   'widgets.reply': '[Tarjeta] {{action}}',
   'widgets.linkRefused': 'Este enlace no se puede abrir.',
   'widgets.imageBlocked': 'Imagen no cargada',
+  'widgets.countdown.over': 'Se acabó el tiempo',
   'widgets.step.openApp': 'Abriendo {{target}}',
   'widgets.step.openSite': 'Abriendo {{target}} en el navegador',
   'widgets.step.volumeSet': 'Volumen al {{target}}%',

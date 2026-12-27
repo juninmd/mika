@@ -1,0 +1,43 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { basicCatalog } from '@a2ui/web_core/catalogs/basic/v1'
+import { describe, expect, it } from 'vitest'
+import { createWidgetCatalog } from '../widget-catalog'
+
+const rust = (file: string) =>
+  readFileSync(join(__dirname, '../../../../../../src-tauri/src/modules/widgets', file), 'utf8')
+
+const catalog = createWidgetCatalog('pt-BR', () => {})
+const drawn = [...catalog.components.keys()]
+/** Name of each component the backend takes from the model, and the properties it asks for. */
+const accepted = new Map(
+  [...rust('compose.rs').matchAll(/^ {4}\("(\w+)", &\[(.*)\]\),$/gm)].map(([, name, props]) => [
+    name,
+    [...props.matchAll(/"(\w+)"/g)].map((match) => match[1]),
+  ]),
+)
+
+describe('widget catalog', () => {
+  it('draws every component of the basic catalog', () => {
+    expect(drawn).toEqual(expect.arrayContaining([...basicCatalog.components.keys()]))
+  })
+
+  // The backend refuses what is not on its list and the renderer drops what it cannot draw: a name on
+  // one side only is a card that silently never appears.
+  it('takes from the model everything it draws, but not the step of an action', () => {
+    expect([...accepted.keys(), 'ActionStep'].sort()).toEqual([...drawn].sort())
+  })
+
+  it('refuses in the backend what the component would refuse to draw', () => {
+    const own = [...catalog.components].filter(([name]) => !basicCatalog.components.has(name) && name !== 'ActionStep')
+    for (const [name, { schema }] of own) {
+      const { shape } = schema as unknown as { shape: Record<string, { isOptional(): boolean }> }
+      const required = Object.keys(shape).filter((key) => !shape[key].isOptional())
+      expect(accepted.get(name)?.sort(), name).toEqual(required.sort())
+    }
+  })
+
+  it('answers to the catalog id the backend writes', () => {
+    expect(rust('protocol.rs')).toContain(`"${catalog.id}"`)
+  })
+})

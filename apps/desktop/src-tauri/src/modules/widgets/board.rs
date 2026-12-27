@@ -31,8 +31,7 @@ pub(super) struct Surface {
 
 impl Surface {
     fn create(&self) -> Value {
-        let catalog = if self.kind == Kind::Activity { protocol::DESKTOP_CATALOG } else { protocol::BASIC_CATALOG };
-        protocol::create_surface(&self.id, catalog, &self.components, &self.data)
+        protocol::create_surface(&self.id, &self.components, &self.data)
     }
 }
 
