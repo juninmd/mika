@@ -181,7 +181,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest, macos-15-intel]
+        # Mac com Intel fica fora: o ONNX Runtime (ort) não publica binário para x86_64-apple-darwin.
+        os: [ubuntu-24.04, windows-latest, macos-latest]
     defaults:
       run:
         shell: bash

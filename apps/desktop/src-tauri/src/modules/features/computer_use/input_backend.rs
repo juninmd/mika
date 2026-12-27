@@ -70,6 +70,21 @@ fn close_after_read(enigo: Enigo) {
     drop(enigo);
 }
 
+/// On macOS enigo sends up to 20 characters in one key press: a text field takes them all, but an app
+/// that reads keys one by one, like the Calculator, keeps only one.
+#[cfg(target_os = "macos")]
+fn write(enigo: &mut Enigo, text: &str) -> enigo::InputResult<()> {
+    use enigo::Keyboard;
+    let mut one = [0u8; 4];
+    text.chars().try_for_each(|character| enigo.text(character.encode_utf8(&mut one)))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn write(enigo: &mut Enigo, text: &str) -> enigo::InputResult<()> {
+    use enigo::Keyboard;
+    enigo.text(text)
+}
+
 /// Where the pointer is, through the same backend that moves it.
 pub(super) fn pointer_location() -> Result<(i32, i32), String> {
     use enigo::Mouse;
@@ -114,9 +129,8 @@ impl InputBackend for EnigoBackend {
     }
 
     fn type_text(&self, text: &str) -> Result<(), String> {
-        use enigo::Keyboard;
         let mut enigo = open()?;
-        let typed = enigo.text(text).map_err(|error| error.to_string());
+        let typed = write(&mut enigo, text).map_err(|error| error.to_string());
         close_after_read(enigo);
         typed
     }
