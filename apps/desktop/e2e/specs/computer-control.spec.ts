@@ -1,0 +1,145 @@
+import type { Page } from '@playwright/test'
+import { writeArtifact } from '../fixtures/artifact'
+import { captureDesktop, startReportingPage, systemVolume } from '../fixtures/desktop-probe'
+import { expect, test } from '../fixtures/tauri-app'
+
+// What Mika does on the computer, against the real desktop of each system: no fake app, no fake input.
+type Element = { name: string; value?: string; role?: string; x?: number; y?: number }
+type Result = {
+  success: boolean
+  error?: string
+  errorCode?: string
+  elements?: Element[]
+  before?: number
+  after?: number
+  muted?: boolean
+}
+
+/** Runs a tool as the app does, answering the approval dialog the way the user would. */
+async function toolRunner(page: Page) {
+  await page.evaluate(() => {
+    const { runtime } = (window as never as { electronAPI: { runtime: Record<string, (...args: unknown[]) => unknown> } })
+      .electronAPI
+    runtime.onToolApprovalRequest((request: { toolCallId: string }) =>
+      runtime.sendToolApprovalResponse(request.toolCallId, true, 'once'),
+    )
+    return runtime.saveSetting('computer-use.enabled', true)
+  })
+  const steps: Array<{ tool: string; args: unknown; success: boolean; errorCode?: string; error?: string }> = []
+  const run = async (tool: string, args: Record<string, unknown>): Promise<Result> => {
+    const result = await page.evaluate(
+      ([name, input]) =>
+        (
+          window as never as { electronAPI: { runtime: { executeTool: (n: unknown, a: unknown) => Promise<unknown> } } }
+        ).electronAPI.runtime.executeTool(name, input),
+      [tool, args] as const,
+    ) as Result
+    steps.push({ tool, args, success: result.success, errorCode: result.errorCode, error: result.error })
+    console.log(`${process.platform} ${tool} ${JSON.stringify(args)} -> ${JSON.stringify(result).slice(0, 1500)}`)
+    return result
+  }
+  return { run, steps }
+}
+
+/** The part the model does: the user says "7", the window calls it "Seven". */
+function named(elements: Element[], ...names: string[]): string {
+  const found = names.find((name) => elements.some((element) => element.name.toLowerCase() === name.toLowerCase()))
+  if (!found) throw new Error(`none of ${names.join('/')} in ${elements.map((element) => element.name).join(' | ')}`)
+  return found
+}
+
+const shows = (elements: Element[] | undefined, text: string) =>
+  Boolean(elements?.some((element) => (element.value ?? element.name).replace(/[^\d]/g, '') === text))
+
+test('opens the calculator, clicks its keys by name and reads the result', async ({ app }) => {
+  test.setTimeout(180_000)
+  const { run, steps } = await toolRunner(await app.firstWindow())
+  const window = 'Calc'
+
+  expect(await run('desktop', { action: 'launch', target: 'calculator' })).toMatchObject({ success: true })
+  const listed = await run('computer', { action: 'find', window })
+  expect(listed.success, JSON.stringify(listed)).toBe(true)
+  const keys = listed.elements ?? []
+  const names = [
+    named(keys, '7', 'Seven'),
+    named(keys, '×', 'Multiply', 'Multiplication'),
+    named(keys, '6', 'Six'),
+    named(keys, '=', 'Equals', 'Equal', 'Solve'),
+  ]
+  expect(await run('computer', { action: 'click_element', names, window })).toMatchObject({ success: true })
+  await expect
+    .poll(async () => shows((await run('computer', { action: 'find', window })).elements, '42'), { timeout: 20_000 })
+    .toBe(true)
+  captureDesktop(`computer-control-calculator-${process.platform}.png`)
+
+  // Same sum by keyboard: the window has to come to the front first, or the digits land somewhere else.
+  expect(await run('pc_control', { action: 'focus_window', title: window })).toMatchObject({ success: true })
+  expect(await run('computer', { action: 'key', combo: 'escape', window })).toMatchObject({ success: true })
+  expect(await run('computer', { action: 'type_text', text: '9*9', window })).toMatchObject({ success: true })
+  expect(await run('computer', { action: 'key', combo: 'enter', window })).toMatchObject({ success: true })
+  await expect
+    .poll(async () => shows((await run('computer', { action: 'find', window })).elements, '81'), { timeout: 20_000 })
+    .toBe(true)
+  captureDesktop(`computer-control-keyboard-${process.platform}.png`)
+  writeArtifact(`computer-control-calculator-${process.platform}`, { steps })
+})
+
+test('opens a site in the browser, presses its button, types and scrolls', async ({ app }) => {
+  test.setTimeout(240_000)
+  const { run, steps } = await toolRunner(await app.firstWindow())
+  const site = await startReportingPage()
+  const window = 'Homologacao da Mika'
+  try {
+    expect(await run('desktop', { action: 'launch', target: site.url })).toMatchObject({ success: true })
+    await expect.poll(() => site.events, { timeout: 60_000 }).toContain('opened')
+
+    expect(
+      await run('computer', { action: 'click_element', name: 'Confirmar pedido', role: 'button', window }),
+    ).toMatchObject({ success: true })
+    await expect.poll(() => site.events).toContain('clicked')
+    captureDesktop(`computer-control-browser-${process.platform}.png`)
+
+    const field = (await run('computer', { action: 'find', name: 'Recado', role: 'edit', window })).elements?.[0]
+    expect(field?.x, JSON.stringify(field)).toBeDefined()
+    expect(await run('computer', { action: 'click', x: field?.x, y: field?.y })).toMatchObject({ success: true })
+    expect(await run('computer', { action: 'type_text', text: 'Olá, ação!', window })).toMatchObject({ success: true })
+    await expect.poll(() => site.events).toContain('typed:Olá, ação!')
+
+    expect(
+      await run('computer', { action: 'scroll', direction: 'down', amount: 5, x: field?.x, y: (field?.y ?? 0) + 120 }),
+    ).toMatchObject({ success: true })
+    await expect.poll(() => site.events).toContain('scrolled')
+    captureDesktop(`computer-control-typed-${process.platform}.png`)
+  } finally {
+    await site.close()
+  }
+  writeArtifact(`computer-control-browser-${process.platform}`, { steps, events: site.events })
+})
+
+test('sets, lowers and mutes the volume of the system', async ({ app }) => {
+  const { run, steps } = await toolRunner(await app.firstWindow())
+  const start = systemVolume()
+  if (start === null) {
+    // Never a success the user cannot hear.
+    expect(await run('pc_control', { action: 'volume', direction: 'down' })).toMatchObject({ success: false })
+    writeArtifact(`computer-control-volume-${process.platform}`, { steps, start })
+    test.info().annotations.push({ type: 'no-audio', description: 'this machine has no sound output' })
+    return
+  }
+
+  const readings = [start]
+  const reading = () => {
+    const now = systemVolume()
+    if (now) readings.push(now)
+    return now
+  }
+  expect(await run('pc_control', { action: 'volume', level: 60 })).toMatchObject({ success: true, after: 60 })
+  expect(reading()?.level).toBe(60)
+  expect(await run('pc_control', { action: 'volume', direction: 'down' })).toMatchObject({ success: true, before: 60, after: 50 })
+  expect(reading()?.level).toBe(50)
+  expect(await run('pc_control', { action: 'volume', direction: 'mute' })).toMatchObject({ success: true, muted: true })
+  expect(reading()?.muted).toBe(true)
+  expect(await run('pc_control', { action: 'volume', direction: 'unmute' })).toMatchObject({ success: true, muted: false })
+  expect(reading()).toEqual({ level: 50, muted: false })
+  writeArtifact(`computer-control-volume-${process.platform}`, { steps, readings })
+})
