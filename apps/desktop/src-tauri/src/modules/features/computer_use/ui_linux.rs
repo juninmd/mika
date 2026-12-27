@@ -18,6 +18,7 @@ const MAX_ELEMENTS: usize = 4000;
 const READ_TIMEOUT: Duration = Duration::from_millis(2500);
 /// Questions in flight at once, so reading a window is not one round trip per element.
 const IN_FLIGHT: usize = 64;
+const FRAME_TIMEOUT: Duration = Duration::from_secs(8);
 const WAKE_TRIES: u32 = 5;
 const WAKE_PAUSE: Duration = Duration::from_millis(400);
 
@@ -123,15 +124,16 @@ async fn read_element(bus: &Bus, element: Object, positions: Positions) -> (Node
     (Node { element, id, role, enabled, value }, candidate, children)
 }
 
-/// A window shows up on the screen a little before the app describes it.
+/// A window shows up on the screen before the app describes it: seconds before, on a busy PC.
 async fn frame_soon(bus: &Bus, target: &Target) -> Result<Object, String> {
-    for _ in 0..WAKE_TRIES {
-        if let Ok(frame) = frame_of(bus, target).await {
-            return Ok(frame);
+    let started = Instant::now();
+    loop {
+        let frame = frame_of(bus, target).await;
+        if frame.is_ok() || started.elapsed() >= FRAME_TIMEOUT {
+            return frame;
         }
         std::thread::sleep(WAKE_PAUSE);
     }
-    frame_of(bus, target).await
 }
 
 /// The app's own window for the one the user sees: same process, and the same title when it has several.
