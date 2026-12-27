@@ -16,6 +16,7 @@ use ptts::Tokenizer;
 use xn::{CpuDevice, Tensor, Unquantized};
 
 use crate::modules::voice::tts::abort_registry::CancelHandle;
+use crate::modules::voice::tts::providers::ptts_threads;
 
 use super::voice_state::{VoiceState, HEADS, HEAD_DIM};
 
@@ -84,6 +85,7 @@ fn frame_budget(tokens: usize) -> usize {
 
 impl Engine {
     pub fn load(weights: &Path, tokenizer: &Path, layers: usize) -> Result<Self, String> {
+        ptts_threads::start();
         let load = || -> xn::Result<Self> {
             let tokenizer = Arc::new(Tok::open(tokenizer)?);
             let vb = ptts::loader::load_weights::<Weights>(weights, &CpuDevice)?;

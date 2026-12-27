@@ -8,6 +8,7 @@ pub mod phonon;
 mod pinned_file;
 pub mod piper;
 pub mod pocket;
+mod ptts_threads;
 pub mod remote;
 pub mod supertonic;
 #[cfg(test)]
