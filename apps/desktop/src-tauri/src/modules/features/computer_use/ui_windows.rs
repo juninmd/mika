@@ -9,9 +9,11 @@ use uiautomation::{UIAutomation, UIElement};
 
 use super::super::element_match::{Bounds, Candidate};
 use super::super::window_focus::Target;
-use super::tree::Node;
+use super::tree::{Node, Press};
 
 pub(super) type Element = UIElement;
+
+const UIA_E_TIMEOUT: i32 = 0x8013_1505_u32 as i32;
 
 const CACHED: [UIProperty; 8] = [
     UIProperty::Name, UIProperty::AutomationId, UIProperty::ControlType, UIProperty::IsEnabled, UIProperty::IsOffscreen,
@@ -105,15 +107,20 @@ pub(super) fn read(target: &Target) -> Result<Vec<(Node, Candidate)>, Value> {
     Ok(elements.into_iter().map(read_element).collect())
 }
 
-pub(super) fn activate(element: &Element) -> bool {
-    element.get_pattern::<UIInvokePattern>().and_then(|pattern| pattern.invoke()).is_ok()
+pub(super) fn activate(element: &Element) -> Press {
+    let Ok(pattern) = element.get_pattern::<UIInvokePattern>() else { return Press::NotOffered };
+    match pattern.invoke() {
+        Ok(()) => Press::Done,
+        Err(error) if error.code() == UIA_E_TIMEOUT => Press::Unconfirmed,
+        Err(_) => Press::NotOffered,
+    }
 }
 
 pub(super) fn focus(element: &Element) {
     let _ = element.set_focus();
 }
 
-pub(super) fn click_point(element: &Element, _bounds: Option<Bounds>) -> Option<(i32, i32)> {
+pub(super) fn click_point(_target: &Target, element: &Element, _bounds: Option<Bounds>) -> Option<(i32, i32)> {
     element.get_click_point().ok().map(|point| (point.get_x(), point.get_y()))
 }
 

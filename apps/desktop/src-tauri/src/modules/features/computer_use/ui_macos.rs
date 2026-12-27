@@ -6,10 +6,10 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-use super::super::ax::{self, Element as AxElement};
+use super::super::ax::{self, Element as AxElement, Reply};
 use super::super::element_match::{Bounds, Candidate};
-use super::super::window_focus::Target;
-use super::tree::Node;
+use super::super::window_focus::{self, Target};
+use super::tree::{Node, Press};
 
 pub(super) type Element = AxElement;
 
@@ -54,17 +54,22 @@ fn role_of(role: &str) -> &'static str {
     }
 }
 
+fn bounds_of(read: &ax::Attributes, position: usize, size: usize) -> Option<Bounds> {
+    let (at, size) = read.point(position).zip(read.size(size)).filter(|(_, size)| size.width > 0.0 && size.height > 0.0)?;
+    Some(Bounds {
+        left: at.x.round() as i32,
+        top: at.y.round() as i32,
+        right: (at.x + size.width).round() as i32,
+        bottom: (at.y + size.height).round() as i32,
+    })
+}
+
 fn read_element(element: AxElement, names: &objc2_core_foundation::CFArray) -> (Node, Candidate, Vec<AxElement>) {
     let read = element.attributes(names);
     let role = role_of(&read.text(0));
     let value = if read.text(1) == SECURE_FIELD { String::new() } else { read.text(4) };
     let name = [read.text(2), read.text(3), read.text(10)].into_iter().find(|name| !name.trim().is_empty()).unwrap_or_default();
-    let bounds = read.point(7).zip(read.size(8)).filter(|(_, size)| size.width > 0.0 && size.height > 0.0).map(|(at, size)| Bounds {
-        left: at.x.round() as i32,
-        top: at.y.round() as i32,
-        right: (at.x + size.width).round() as i32,
-        bottom: (at.y + size.height).round() as i32,
-    });
+    let bounds = bounds_of(&read, 7, 8);
     let clickable = role == "edit" || (!matches!(role, "text" | "window" | "pane" | "") && element.actions().iter().any(|action| is_press(action)));
     let node = Node { id: read.text(5), role, enabled: read.flag(6).unwrap_or(true), value, element };
     (node, Candidate { name, clickable, bounds }, read.elements(9))
@@ -110,20 +115,28 @@ pub(super) fn read(target: &Target) -> Result<Vec<(Node, Candidate)>, Value> {
     Ok(read)
 }
 
-pub(super) fn activate(element: &Element) -> bool {
-    element.actions().iter().find(|action| is_press(action)).is_some_and(|action| element.perform(action))
+pub(super) fn activate(element: &Element) -> Press {
+    match element.actions().iter().find(|action| is_press(action)).map(|action| element.perform(action)) {
+        Some(Reply::Done) => Press::Done,
+        Some(Reply::Silent) => Press::Unconfirmed,
+        Some(Reply::Refused) | None => Press::NotOffered,
+    }
 }
 
 pub(super) fn focus(element: &Element) {
     element.set_flag("AXFocused", true);
 }
 
-pub(super) fn click_point(_element: &Element, bounds: Option<Bounds>) -> Option<(i32, i32)> {
-    bounds.map(|bounds| bounds.center())
+/// Asked again: coming to the front and taking the focus may have moved or scrolled it.
+pub(super) fn click_point(_target: &Target, element: &Element, bounds: Option<Bounds>) -> Option<(i32, i32)> {
+    let now = element.attributes(&ax::attribute_names(&["AXPosition", "AXSize"]));
+    bounds_of(&now, 0, 1).or(bounds).map(|bounds| bounds.center())
 }
 
 /// `None` without the permission: then nothing can be typed either, and `enigo` says why.
 pub fn focused_element_is_password() -> Option<bool> {
+    // A browser that was never read answers with the page, not with the field inside it.
+    window_focus::foreground_pid().filter(|pid| *pid != std::process::id()).inspect(|pid| wake_up(*pid));
     AxElement::focused().map(|element| element.text("AXSubrole") == SECURE_FIELD)
 }
 

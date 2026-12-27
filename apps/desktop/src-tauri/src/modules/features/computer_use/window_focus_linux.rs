@@ -11,6 +11,7 @@ use x11rb::protocol::xproto::{Atom, AtomEnum, ClientMessageEvent, ConnectionExt 
 use x11rb::rust_connection::RustConnection;
 
 use super::super::atspi;
+use super::super::element_match::Bounds;
 use super::{OpenWindow, Target};
 
 const FOCUS_TIMEOUT: Duration = Duration::from_millis(800);
@@ -78,8 +79,20 @@ impl X11 {
             title: self.title(window)?,
             app: class.split('\0').filter(|part| !part.is_empty()).last().unwrap_or_default().to_string(),
             pid: self.pid(window)?,
-            on_screen: !self.numbers(window, "_NET_WM_STATE")?.contains(&hidden),
+            on_screen: !self.numbers(window, "_NET_WM_STATE")?.contains(&hidden) && self.is_app_window(window)? && self.is_on_this_desktop(window)?,
         })
+    }
+
+    /// Panels and the desktop are windows too, stacked with the others and often above them.
+    fn is_app_window(&self, window: Window) -> Probe<bool> {
+        let furniture = [self.atom("_NET_WM_WINDOW_TYPE_DOCK")?, self.atom("_NET_WM_WINDOW_TYPE_DESKTOP")?];
+        Ok(!self.numbers(window, "_NET_WM_WINDOW_TYPE")?.iter().any(|kind| furniture.contains(kind)))
+    }
+
+    fn is_on_this_desktop(&self, window: Window) -> Probe<bool> {
+        const EVERY_DESKTOP: u32 = u32::MAX;
+        let (own, current) = (self.numbers(window, "_NET_WM_DESKTOP")?, self.numbers(self.root, "_NET_CURRENT_DESKTOP")?);
+        Ok(own.is_empty() || current.is_empty() || own[0] == EVERY_DESKTOP || own[0] == current[0])
     }
 
     /// The child of the root that holds `window`: itself, or the frame the window manager put around it.
@@ -161,15 +174,22 @@ pub fn belongs_to_window(x: i32, y: i32, target: &Target) -> bool {
     x11(|x11| Ok(x11.top_level_at(x, y)? == x11.top_level(window)?)).unwrap_or(false)
 }
 
-/// Where the window's content starts on the screen.
-pub fn origin(target: &Target) -> Option<(i32, i32)> {
+/// The window's content on the screen, in pixels.
+pub fn content(target: &Target) -> Option<Bounds> {
     let Handle::X11(window) = target.handle else { return None };
     x11(|x11| {
         let at = x11.conn.translate_coordinates(window, x11.root, 0, 0)?.reply()?;
         // An app that draws its own shadow counts from inside it.
         let shadow = x11.numbers(window, "_GTK_FRAME_EXTENTS")?;
         let side = |index: usize| shadow.get(index).copied().unwrap_or(0) as i32;
-        Ok((i32::from(at.dst_x) + side(0), i32::from(at.dst_y) + side(2)))
+        let size = x11.conn.get_geometry(window)?.reply()?;
+        let (left, top) = (i32::from(at.dst_x), i32::from(at.dst_y));
+        Ok(Bounds {
+            left: left + side(0),
+            top: top + side(2),
+            right: left + i32::from(size.width) - side(1),
+            bottom: top + i32::from(size.height) - side(3),
+        })
     })
 }
 

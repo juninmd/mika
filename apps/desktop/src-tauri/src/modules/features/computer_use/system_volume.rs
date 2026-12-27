@@ -14,7 +14,7 @@ mod os;
 #[path = "system_volume_linux.rs"]
 mod os;
 
-/// `level` goes from 0 to 100, the scale the system shows.
+/// `level` goes from 0 to 100, the scale the system shows. Linux may have amplified it past that.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Volume {
     pub level: u8,

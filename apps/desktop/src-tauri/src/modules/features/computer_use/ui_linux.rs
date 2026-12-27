@@ -1,14 +1,15 @@
 //! AT-SPI: GTK, Qt, Firefox, Chromium and Electron describe their windows there.
 
+use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
-use futures::stream::{self, StreamExt};
+use futures::future::join_all;
 use serde_json::Value;
 
 use super::super::atspi::{Bus, Object, Rect, States};
 use super::super::element_match::{Bounds, Candidate};
 use super::super::window_focus::{self, Handle, Target};
-use super::tree::Node;
+use super::tree::{Node, Press};
 
 pub(super) type Element = Object;
 
@@ -65,28 +66,36 @@ fn role_of(role: u32) -> &'static str {
 /// How the app counts positions: from the corner of the screen, or only from its own window.
 #[derive(Clone, Copy)]
 enum Positions {
-    Screen,
-    Window(i32, i32),
+    Screen { scale: i32 },
+    Window { left: i32, top: i32, scale: i32 },
     Unknown,
 }
 
 async fn positions(bus: &Bus, frame: &Object, target: &Target) -> Positions {
     let on_screen = bus.rect_on_screen(frame).await.map(|rect| (rect.x, rect.y));
-    match window_focus::origin(target) {
+    let Some(content) = window_focus::content(target) else { return Positions::Unknown };
+    let told = bus.rect_in_window(frame).await.map_or(0, |rect| rect.width);
+    let scale = scale_of(content.right - content.left, told);
+    if on_screen.is_none_or(|at| at == (0, 0)) {
         // GTK 4 answers (0, 0) whatever the place of the window.
-        Some((x, y)) if on_screen.is_none_or(|at| at == (0, 0)) => Positions::Window(x, y),
-        Some(_) => Positions::Screen,
-        None => Positions::Unknown,
+        return Positions::Window { left: content.left, top: content.top, scale };
     }
+    Positions::Screen { scale }
+}
+
+/// On a high-density screen GTK counts in points of 2 or 3 pixels, and the mouse in pixels.
+fn scale_of(pixels: i32, told: i32) -> i32 {
+    if told <= 0 { 1 } else { (f64::from(pixels) / f64::from(told)).round().max(1.0) as i32 }
 }
 
 async fn bounds(bus: &Bus, object: &Object, positions: Positions) -> Option<Bounds> {
-    let (Rect { x, y, width, height }, (left, top)) = match positions {
-        Positions::Screen => (bus.rect_on_screen(object).await?, (0, 0)),
-        Positions::Window(left, top) => (bus.rect_in_window(object).await?, (left, top)),
+    let (rect, left, top, scale) = match positions {
+        Positions::Screen { scale } => (bus.rect_on_screen(object).await?, 0, 0, scale),
+        Positions::Window { left, top, scale } => (bus.rect_in_window(object).await?, left, top, scale),
         // Pressing by action needs no position, only to know that it is on screen.
-        Positions::Unknown => (bus.rect_in_window(object).await?, (0, 0)),
+        Positions::Unknown => (bus.rect_in_window(object).await?, 0, 0, 1),
     };
+    let Rect { x, y, width, height } = Rect { x: rect.x * scale, y: rect.y * scale, width: rect.width * scale, height: rect.height * scale };
     Some(Bounds { left: left + x, top: top + y, right: left + x + width, bottom: top + y + height })
 }
 
@@ -161,20 +170,23 @@ async fn top_level(bus: &Bus, frame: &Object) -> Result<Vec<Object>, String> {
     Err("the app does not describe what is inside this window, so its buttons can't be found by name".into())
 }
 
+/// Small batches, so the time limit is looked at between them even in a very wide window.
+fn next_batch(waiting: &mut VecDeque<Object>) -> impl Iterator<Item = Object> + '_ {
+    let size = waiting.len().min(IN_FLIGHT);
+    waiting.drain(..size)
+}
+
 async fn read_window(target: &Target) -> Result<Vec<(Node, Candidate)>, String> {
     let bus = Bus::open().await?;
     let frame = frame_soon(&bus, target).await?;
     let positions = positions(&bus, &frame, target).await;
-    let mut level = top_level(&bus, &frame).await?;
+    let mut waiting = VecDeque::from(top_level(&bus, &frame).await?);
     let started = Instant::now();
     let mut read = Vec::new();
-    while !level.is_empty() && read.len() < MAX_ELEMENTS && started.elapsed() < READ_TIMEOUT {
-        level.truncate(MAX_ELEMENTS - read.len());
-        let elements: Vec<_> = stream::iter(level).map(|element| read_element(&bus, element, positions)).buffered(IN_FLIGHT).collect().await;
-        level = Vec::new();
-        for (node, candidate, children) in elements {
+    while !waiting.is_empty() && read.len() < MAX_ELEMENTS && started.elapsed() < READ_TIMEOUT {
+        for (node, candidate, children) in join_all(next_batch(&mut waiting).map(|element| read_element(&bus, element, positions))).await {
             read.push((node, candidate));
-            level.extend(children);
+            waiting.extend(children);
         }
     }
     Ok(read)
@@ -185,26 +197,36 @@ pub(super) fn read(target: &Target) -> Result<Vec<(Node, Candidate)>, Value> {
 }
 
 /// The action of a text field is "send it" (Enter), never what a click there means.
-pub(super) fn activate(element: &Element) -> bool {
+pub(super) fn activate(element: &Element) -> Press {
     zbus::block_on(async {
         let bus = Bus::open().await?;
         if bus.states(element).await.has(States::EDITABLE) {
-            return Ok(false);
+            return Ok(Press::NotOffered);
         }
         match main_action(&bus.actions(element).await) {
-            Some(index) => Ok(bus.do_action(element, index as i32).await),
-            None => Ok::<bool, String>(false),
+            Some(index) => Ok(match bus.do_action(element, index as i32).await {
+                Ok(true) => Press::Done,
+                Ok(false) => Press::NotOffered,
+                Err(_) => Press::Unconfirmed,
+            }),
+            None => Ok::<Press, String>(Press::NotOffered),
         }
     })
-    .unwrap_or(false)
+    .unwrap_or(Press::NotOffered)
 }
 
 pub(super) fn focus(element: &Element) {
     let _ = zbus::block_on(async { Ok::<bool, String>(Bus::open().await?.grab_focus(element).await) });
 }
 
-pub(super) fn click_point(_element: &Element, bounds: Option<Bounds>) -> Option<(i32, i32)> {
-    bounds.map(|bounds| bounds.center())
+/// Asked again: coming to the front and taking the focus may have moved or scrolled it.
+pub(super) fn click_point(target: &Target, element: &Element, known: Option<Bounds>) -> Option<(i32, i32)> {
+    let now = zbus::block_on(async {
+        let bus = Bus::open().await.ok()?;
+        let positions = positions(&bus, &frame_of(&bus, target).await.ok()?, target).await;
+        if matches!(positions, Positions::Unknown) { None } else { bounds(&bus, element, positions).await }
+    });
+    now.or(known).map(|bounds| bounds.center())
 }
 
 /// `None` when the app in front does not say which of its fields has the focus.
@@ -212,21 +234,24 @@ pub fn focused_element_is_password() -> Option<bool> {
     let front = window_focus::foreground_target().ok()?;
     zbus::block_on(async {
         let bus = &Bus::open().await.ok()?;
+        let mut waiting = VecDeque::from(top_level(bus, &frame_of(bus, &front).await.ok()?).await.ok()?);
         let started = Instant::now();
-        let mut level = vec![frame_of(bus, &front).await.ok()?];
-        while !level.is_empty() && started.elapsed() < READ_TIMEOUT {
-            let asked = stream::iter(level).map(|element| async move {
+        while !waiting.is_empty() {
+            if started.elapsed() >= READ_TIMEOUT {
+                return None;
+            }
+            let asked = next_batch(&mut waiting).map(|element| async move {
                 let states = bus.states(&element).await;
                 let password = if states.has(States::FOCUSED) { Some(bus.role(&element).await == PASSWORD_TEXT) } else { None };
-                let children = if states.has(States::SHOWING) { bus.children(&element).await.unwrap_or_default() } else { Vec::new() };
+                let children = if states.has(States::SHOWING) || states.has(States::VISIBLE) { bus.children(&element).await.unwrap_or_default() } else { Vec::new() };
                 (password, children)
             });
-            let answers: Vec<_> = asked.buffered(IN_FLIGHT).collect().await;
+            let answers: Vec<_> = join_all(asked).await;
             // A focused document holds the focused field: the deepest one wins, so only a password ends it.
             if answers.iter().any(|(password, _)| *password == Some(true)) {
                 return Some(true);
             }
-            level = answers.into_iter().flat_map(|(_, children)| children).collect();
+            waiting.extend(answers.into_iter().flat_map(|(_, children)| children));
         }
         Some(false)
     })
@@ -242,6 +267,16 @@ mod tests {
             let role = role_of(number);
             assert!(role.is_empty() || super::super::canonical_role(role) == Some(role), "{number}");
         }
+    }
+
+    #[test]
+    fn only_a_high_density_screen_multiplies_positions() {
+        assert_eq!(scale_of(800, 400), 2);
+        // The app may count its own shadow, or leave out a border.
+        assert_eq!(scale_of(800, 452), 2);
+        assert_eq!(scale_of(400, 398), 1);
+        assert_eq!(scale_of(400, 452), 1);
+        assert_eq!(scale_of(400, 0), 1);
     }
 
     #[test]

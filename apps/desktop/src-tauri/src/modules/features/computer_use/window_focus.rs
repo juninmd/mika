@@ -24,7 +24,7 @@ mod os;
 #[path = "window_focus_linux.rs"]
 mod os;
 #[cfg(target_os = "linux")]
-pub(super) use os::{origin, Handle};
+pub(super) use os::{content, Handle};
 
 /// A top-level window, in front-to-back order.
 #[derive(Debug, Clone)]

@@ -19,6 +19,8 @@ const ACCESSIBLE: &str = "org.a11y.atspi.Accessible";
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 /// An app that does not answer (stopped, busy) must not hold the others back.
 const CALL_TIMEOUT: Duration = Duration::from_millis(1500);
+/// The first question may have to start the accessibility service.
+const START_TIMEOUT: Duration = Duration::from_secs(5);
 const COORDS_SCREEN: u32 = 0;
 const COORDS_WINDOW: u32 = 1;
 
@@ -79,7 +81,7 @@ impl Bus {
         const SERVICE: &str = "org.a11y.Bus";
         const PATH: &str = "/org/a11y/bus";
         const STATUS: &str = "org.a11y.Status";
-        let session = Connection::session().await?;
+        let session = zbus::connection::Builder::session()?.method_timeout(START_TIMEOUT).build().await?;
         // Qt and the browsers only describe their windows while this is on. Never `ScreenReaderEnabled`:
         // GNOME answers that one by starting Orca, which reads the screen aloud.
         let on = zbus::zvariant::Value::from(true);
@@ -137,8 +139,8 @@ impl Bus {
         actions.into_iter().map(|(name, _, _)| name).collect()
     }
 
-    pub async fn do_action(&self, object: &Object, index: i32) -> bool {
-        self.call(object, "org.a11y.atspi.Action", "DoAction", &index).await.unwrap_or(false)
+    pub async fn do_action(&self, object: &Object, index: i32) -> Result<bool, Error> {
+        self.call(object, "org.a11y.atspi.Action", "DoAction", &index).await
     }
 
     pub async fn grab_focus(&self, object: &Object) -> bool {

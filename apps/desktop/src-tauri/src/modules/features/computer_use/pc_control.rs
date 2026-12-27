@@ -50,7 +50,8 @@ fn invalid_args(message: &str) -> Value {
 }
 
 fn moved(level: u8, points: i32) -> Option<u8> {
-    Some((i32::from(level) + points).clamp(0, 100) as u8)
+    // An output already amplified past 100% must not drop when asked to go up.
+    Some((i32::from(level) + points).clamp(0, i32::from(level).max(100)) as u8)
 }
 
 /// What the call asks for, given the volume now. Turning it up is also asking to hear it.
@@ -209,6 +210,15 @@ mod tests {
             assert_eq!((&result["success"], &result["before"], &result["after"]), (&json!(true), &json!(50), &json!(expected)), "{args}");
             assert_eq!(heard(&mixer).0, expected, "{args}");
         }
+    }
+
+    #[test]
+    fn an_amplified_output_does_not_drop_when_asked_to_go_up() {
+        let mixer = mixer(150, false);
+        volume(&json!({ "direction": "up" }), &mixer);
+        assert_eq!(heard(&mixer).0, 150);
+        volume(&json!({ "direction": "down" }), &mixer);
+        assert_eq!(heard(&mixer).0, 140);
     }
 
     /// The mute key is a toggle: "silencia" on a muted PC used to turn the sound back on.

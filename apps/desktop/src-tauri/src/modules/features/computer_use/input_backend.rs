@@ -48,6 +48,10 @@ impl MouseButton {
 pub trait InputBackend: Send + Sync {
     fn move_to(&self, x: i32, y: i32) -> Result<(), String>;
     fn click(&self, button: MouseButton) -> Result<(), String>;
+    fn double_click(&self, button: MouseButton) -> Result<(), String> {
+        self.click(button)?;
+        self.click(button)
+    }
     /// Holds (`down = true`) or releases a button — `drag` is press, move, release.
     fn button(&self, button: MouseButton, down: bool) -> Result<(), String>;
     /// Wheel notches; positive `dy` scrolls down, positive `dx` scrolls right (enigo's convention).
@@ -108,6 +112,15 @@ impl InputBackend for EnigoBackend {
     fn click(&self, button: MouseButton) -> Result<(), String> {
         use enigo::Mouse;
         open()?.button(button.to_enigo(), Direction::Click).map_err(|error| error.to_string())
+    }
+
+    /// One connection for both: on macOS it is what counts the second click as part of the first.
+    fn double_click(&self, button: MouseButton) -> Result<(), String> {
+        use enigo::Mouse;
+        let mut enigo = open()?;
+        let mut click = || enigo.button(button.to_enigo(), Direction::Click).map_err(|error| error.to_string());
+        click()?;
+        click()
     }
 
     fn button(&self, button: MouseButton, down: bool) -> Result<(), String> {

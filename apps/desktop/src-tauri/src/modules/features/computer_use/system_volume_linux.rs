@@ -1,15 +1,29 @@
 //! `pactl` (PulseAudio, and PipeWire through its Pulse server) or `wpctl` (PipeWire alone), whichever
 //! the desktop has. Fixed commands: the only thing that varies is a number from 0 to 100.
 
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 use super::{Change, Volume};
 
+const ANSWER_TIMEOUT: Duration = Duration::from_secs(3);
+const ANSWER_POLL: Duration = Duration::from_millis(10);
 const PULSE_SINK: &str = "@DEFAULT_SINK@";
 const PIPEWIRE_SINK: &str = "@DEFAULT_AUDIO_SINK@";
 
 fn run(program: &str, args: &[&str]) -> Result<String, String> {
-    let output = Command::new(program).args(args).env("LC_ALL", "C").output().map_err(|error| format!("{program}: {error}"))?;
+    let failed = |error: std::io::Error| format!("{program}: {error}");
+    let mut child = Command::new(program).args(args).env("LC_ALL", "C").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(failed)?;
+    let started = Instant::now();
+    while child.try_wait().map_err(failed)?.is_none() {
+        if started.elapsed() >= ANSWER_TIMEOUT {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(format!("{program}: the sound server did not answer"));
+        }
+        std::thread::sleep(ANSWER_POLL);
+    }
+    let output = child.wait_with_output().map_err(failed)?;
     if !output.status.success() {
         return Err(format!("{program}: {}", String::from_utf8_lossy(&output.stderr).trim()));
     }
@@ -19,13 +33,13 @@ fn run(program: &str, args: &[&str]) -> Result<String, String> {
 /// "Volume: front-left: 39322 /  60% / -13.31 dB,   front-right: ..."
 fn pulse_level(text: &str) -> Option<u8> {
     let digits = text.split('%').next()?.rsplit(|c: char| !c.is_ascii_digit()).next()?;
-    digits.parse::<u32>().ok().map(|level| level.min(100) as u8)
+    digits.parse::<u32>().ok().map(|level| level.min(255) as u8)
 }
 
 /// "Volume: 0.60 [MUTED]"
 fn pipewire_volume(text: &str) -> Option<Volume> {
     let level: f32 = text.split_whitespace().nth(1)?.parse().ok()?;
-    Some(Volume { level: (level * 100.0).round().clamp(0.0, 100.0) as u8, muted: text.contains("[MUTED]") })
+    Some(Volume { level: (level * 100.0).round().clamp(0.0, 255.0) as u8, muted: text.contains("[MUTED]") })
 }
 
 fn read_pulse() -> Result<Volume, String> {
@@ -71,9 +85,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn reads_the_level_pactl_prints_and_caps_an_amplified_one() {
+    fn reads_the_level_pactl_prints_and_an_amplified_one() {
         assert_eq!(pulse_level("Volume: front-left: 39322 /  60% / -13.31 dB,   front-right: 39322 /  60% / -13.31 dB"), Some(60));
-        assert_eq!(pulse_level("Volume: mono: 98304 / 150% / 10.57 dB"), Some(100));
+        assert_eq!(pulse_level("Volume: mono: 98304 / 150% / 10.57 dB"), Some(150));
         assert_eq!(pulse_level("Connection refused"), None);
     }
 

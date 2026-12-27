@@ -79,16 +79,24 @@ pub fn cannot_focus() -> Option<&'static str> {
     None
 }
 
+/// The app may have another window in front, and the keys would go there. A dialog attached to the
+/// window counts as the window.
+fn has_the_keys(app: &Element, window: &Element) -> bool {
+    let focused = app.element("AXFocusedWindow");
+    app.flag("AXFrontmost") && focused.is_none_or(|focused| focused == *window || focused.element("AXParent").as_ref() == Some(window))
+}
+
 pub fn bring_to_front(target: &Target) -> bool {
     let app = Element::app(target.pid);
     if target.handle.flag("AXMinimized") {
         target.handle.set_flag("AXMinimized", false);
     }
     target.handle.perform("AXRaise");
+    target.handle.set_flag("AXMain", true);
     app.set_flag("AXFrontmost", true);
     let started = Instant::now();
     while started.elapsed() < FOCUS_TIMEOUT {
-        if app.flag("AXFrontmost") {
+        if has_the_keys(&app, &target.handle) {
             return true;
         }
         std::thread::sleep(FOCUS_POLL);

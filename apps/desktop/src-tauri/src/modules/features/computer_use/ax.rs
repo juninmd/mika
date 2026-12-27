@@ -32,7 +32,16 @@ pub fn allowed() -> Result<(), Value> {
     }))
 }
 
-#[derive(Clone, Debug)]
+/// What the app said to a request to act.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Reply {
+    Done,
+    /// It did not answer in time, which is what a button that runs a dialog does.
+    Silent,
+    Refused,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct Element(CFRetained<AXUIElement>);
 
 /// Attributes read together, in one request to the app.
@@ -86,26 +95,35 @@ fn owned<T: objc2_core_foundation::Type>(error: AXError, value: *const T) -> Opt
     Some(unsafe { CFRetained::from_raw(value) })
 }
 
+/// Set here, the time limit holds for every element this process asks about.
+fn system_wide() -> CFRetained<AXUIElement> {
+    // SAFETY: no arguments.
+    let element = unsafe { AXUIElement::new_system_wide() };
+    static LIMITED: Once = Once::new();
+    // SAFETY: plain setter.
+    LIMITED.call_once(|| unsafe {
+        element.set_messaging_timeout(ANSWER_TIMEOUT_SECONDS);
+    });
+    element
+}
+
 impl Element {
     pub fn app(pid: u32) -> Self {
+        system_wide();
         // SAFETY: any pid is accepted; one that is gone only makes the questions fail.
-        let element = unsafe { AXUIElement::new_application(pid as i32) };
-        // SAFETY: plain setter.
-        unsafe { element.set_messaging_timeout(ANSWER_TIMEOUT_SECONDS) };
-        Self(element)
+        Self(unsafe { AXUIElement::new_application(pid as i32) })
     }
 
     /// The element drawn at a point, whatever the app.
     pub fn at_point(x: i32, y: i32) -> Option<Self> {
         let mut found: *const AXUIElement = std::ptr::null();
         // SAFETY: `found` outlives the call.
-        let error = unsafe { AXUIElement::new_system_wide().copy_element_at_position(x as f32, y as f32, NonNull::from(&mut found)) };
+        let error = unsafe { system_wide().copy_element_at_position(x as f32, y as f32, NonNull::from(&mut found)) };
         owned(error, found).map(Self)
     }
 
     pub fn focused() -> Option<Self> {
-        // SAFETY: no arguments.
-        Self(unsafe { AXUIElement::new_system_wide() }).element("AXFocusedUIElement")
+        Self(system_wide()).element("AXFocusedUIElement")
     }
 
     fn attribute<T: ConcreteType>(&self, name: &str) -> Option<CFRetained<T>> {
@@ -149,9 +167,13 @@ impl Element {
         unsafe { names.cast_unchecked::<CFType>() }.iter().filter_map(|name| name.downcast::<CFString>().ok()).map(|name| name.to_string()).collect()
     }
 
-    pub fn perform(&self, action: &str) -> bool {
+    pub fn perform(&self, action: &str) -> Reply {
         // SAFETY: a plain request to the app.
-        unsafe { self.0.perform_action(&CFString::from_str(action)) == AXError::Success }
+        match unsafe { self.0.perform_action(&CFString::from_str(action)) } {
+            AXError::Success => Reply::Done,
+            AXError::CannotComplete => Reply::Silent,
+            _ => Reply::Refused,
+        }
     }
 
     pub fn set_flag(&self, name: &str, value: bool) -> bool {

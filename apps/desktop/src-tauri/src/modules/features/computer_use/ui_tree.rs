@@ -28,6 +28,14 @@ pub(super) struct Node {
     pub value: String,
 }
 
+/// What came of asking a control to act.
+pub(super) enum Press {
+    Done,
+    /// The request went out and the app gave no answer: a button that opens a dialog often holds it back.
+    Unconfirmed,
+    NotOffered,
+}
+
 struct Snapshot {
     nodes: Vec<Node>,
     candidates: Vec<Candidate>,
@@ -154,24 +162,26 @@ fn locate(target: &Target, name: &str, role: Option<&str>) -> Result<(Snapshot, 
 
 /// Activating the control is exact at any size, scale or monitor; the real mouse is only for the
 /// controls that offer no such action.
-fn press(target: &Target, node: &Node, bounds: Option<Bounds>, backend: &dyn InputBackend) -> Result<bool, Value> {
+fn press(target: &Target, node: &Node, bounds: Option<Bounds>, backend: &dyn InputBackend) -> Result<Press, Value> {
     let bounds = bounds.filter(|_| window_focus::knows_screen_positions());
     if let Some((x, y)) = bounds.map(|bounds| bounds.center()) {
         cursor_overlay::show(x, y, CursorAction::Click);
     }
-    if os::activate(&node.element) {
-        return Ok(true);
+    match os::activate(&node.element) {
+        Press::NotOffered => {}
+        // Never the mouse on top of a press that may have worked: it would hit the dialog it opened.
+        pressed => return Ok(pressed),
     }
     let fail = |message: String, code: &str| json!({ "success": false, "found": true, "error": message, "errorCode": code });
     // Scrolls it into view where the app supports that; a control without focus is still clickable.
     os::focus(&node.element);
     std::thread::sleep(SETTLE);
-    let (x, y) = os::click_point(&node.element, bounds).ok_or_else(|| fail("the element accepts no press and its place on the screen is unknown".into(), "no_click_point"))?;
+    let (x, y) = os::click_point(target, &node.element, bounds).ok_or_else(|| fail("the element accepts no press and its place on the screen is unknown".into(), "no_click_point"))?;
     if !window_focus::belongs_to_window(x, y, target) {
         return Err(fail("another window covers the element".into(), "covered"));
     }
     backend.move_to(x, y).and_then(|()| backend.click(MouseButton::Left)).map_err(|error| fail(error, "input_failed"))?;
-    Ok(false)
+    Ok(Press::NotOffered)
 }
 
 pub fn click_element(name: &str, role: Option<&str>, window: Option<&str>, backend: &dyn InputBackend) -> Value {
@@ -187,9 +197,14 @@ pub fn click_element(name: &str, role: Option<&str>, window: Option<&str>, backe
             }));
         }
         target.bring_to_front();
-        let invoked = press(&target, node, candidate.bounds, backend)?;
+        let press = press(&target, node, candidate.bounds, backend)?;
         std::thread::sleep(SETTLE);
-        Ok(json!({ "success": true, "found": true, "invoked": invoked, "name": candidate.name, "role": node.role, "window": target.title }))
+        let invoked = !matches!(press, Press::NotOffered);
+        let mut out = json!({ "success": true, "found": true, "invoked": invoked, "name": candidate.name, "role": node.role, "window": target.title });
+        if matches!(press, Press::Unconfirmed) {
+            out["note"] = json!("the press was sent and the app has not answered yet, maybe because it opened a dialog: look at its windows before pressing again");
+        }
+        Ok(out)
     };
     click().unwrap_or_else(|error| error)
 }
