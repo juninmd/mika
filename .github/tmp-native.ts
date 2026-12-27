@@ -73,13 +73,15 @@ async function say(text: string, after = '') {
 ${after}`)
   } else {
     osa('tell application "System Events" to set frontmost of (first process whose name contains "mika") to true')
-    osa('tell application "System Events" to key code 49 using control down')
+    await wait(800)
+    osa('tell application "System Events" to key code 40 using {command down, shift down}')
     await wait(3000)
     shot('composer')
     execFileSync('pbcopy', { input: text, env: { ...process.env, LC_ALL: 'en_US.UTF-8' } })
     osa('tell application "System Events" to keystroke "v" using command down')
     await wait(1200)
     osa('tell application "System Events" to key code 36')
+    osa('tell application "TextEdit" to activate')
   }
 }
 
@@ -95,6 +97,7 @@ const main = async () => {
     telemetry: { optInShown: true },
     llm: { provider: 'ollama', model: 'fake-model' },
     apiKeys: { ollamaBaseUrl: llm.baseUrl },
+    ...(win ? {} : { shortcuts: { toggleInput: 'CommandOrControl+Shift+K' } }),
     voice: { ttsEnabled: false },
     brain: { enabled: true, yoloMode: true },
     'computer-use': { enabled: true },

@@ -36,6 +36,15 @@ jobs:
       - name: Drive the real windows with keyboard and mouse
         timeout-minutes: 8
         run: node_modules/.bin/tsx .github/tmp-native.ts "$RUNNER_TEMP/screen"
+      - run: pnpm --filter @mika/desktop exec playwright install chromium
+        if: always()
+      - name: The E2E spec against the real backend
+        if: always()
+        env:
+          MIKA_E2E_HOST: '1'
+        run: pnpm --filter @mika/desktop exec playwright test -c e2e/playwright.config.ts e2e/specs/desktop-widgets.spec.ts --trace off
+      - run: mkdir -p "$RUNNER_TEMP/screen/e2e" && cp apps/desktop/e2e/screenshots/desktop-widgets* "$RUNNER_TEMP/screen/e2e/"
+        if: always()
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
