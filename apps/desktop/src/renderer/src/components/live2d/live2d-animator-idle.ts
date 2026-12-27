@@ -105,7 +105,7 @@ function playRandomIdleMotion(s: AnimatorState, hooks: IdleHooks, rand: number):
 }
 
 export function updateIdleMotions(s: AnimatorState, hooks: IdleHooks, dt: number) {
-  if (s.isSpeaking || s.currentExpression === 'sleep') return
+  if (s.isSpeaking || s.phase !== 'idle' || s.currentExpression === 'sleep') return
 
   s.idleTimer += dt
   if (s.idleTimer > s.nextIdleTime) {

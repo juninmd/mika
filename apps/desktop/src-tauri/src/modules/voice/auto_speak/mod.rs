@@ -43,7 +43,7 @@ use crate::events::{EventBus, EventKey};
 use crate::modules::voice::delivery::Delivery;
 use crate::modules::voice::speak_guard;
 
-use speech_text::strip_emotion_tags;
+use speech_text::spoken_segments;
 use stream_sentences::{flush_speakable, take_complete_sentences, take_first_clause};
 use turn::TurnState;
 use turn_timing::TurnTiming;
@@ -64,14 +64,38 @@ struct SpeakJob {
     /// tiver avançado (barge-in) antes de chegar a vez dele.
     generation: u64,
     delivery: Delivery,
+    /// Tags que abrem a frase, para o avatar fazer a pose junto com a voz.
+    cue: Option<String>,
 }
 
 /// Marca a frase no tracker GLOBAL agora (mesmo instante de sempre — nada muda para quem lê
 /// `speak_guard`) e empilha para o worker sintetizar, SEM esperar a vez dela: enfileirar nunca
 /// bloqueia o laço do assinante.
-fn enqueue_speak(tx: &UnboundedSender<SpeakJob>, generation: &AtomicU64, text: String, timestamp_ms: u64, delivery: Delivery) {
+fn enqueue_speak(
+    tx: &UnboundedSender<SpeakJob>,
+    generation: &AtomicU64,
+    text: String,
+    timestamp_ms: u64,
+    delivery: Delivery,
+    cue: Option<String>,
+) {
     speak_guard::mark_spoken(timestamp_ms, &text, now_millis());
-    let _ = tx.send(SpeakJob { text, timestamp_ms, generation: generation.load(Ordering::SeqCst), delivery });
+    let _ = tx.send(SpeakJob { text, timestamp_ms, generation: generation.load(Ordering::SeqCst), delivery, cue });
+}
+
+/// Enfileira as frases prontas do turno, uma por mudança de humor.
+fn enqueue_sentences(turn: &mut TurnState, tx: &UnboundedSender<SpeakJob>, generation: &AtomicU64, sentences: Vec<String>) {
+    for segment in sentences.iter().flat_map(|sentence| spoken_segments(sentence)) {
+        if let Some(cue) = segment.cue {
+            turn.pending_cue = Some(cue);
+        }
+        if segment.text.is_empty() {
+            continue;
+        }
+        if let Some(text) = turn.record_streamed_sentence(&segment.text) {
+            enqueue_speak(tx, generation, text, now_millis(), Delivery::Normal, turn.pending_cue.take());
+        }
+    }
 }
 
 /// Consome a fila de fala em SÉRIE, uma frase de cada vez — a mesma serialização que o laço único
@@ -92,7 +116,7 @@ async fn spawn_speak_worker(
             continue;
         }
         speak_guard::refresh_echo(job.timestamp_ms, &job.text, now_millis());
-        let result = crate::modules::voice::speak_tool::run_speak(&store, &cache_dir, bus, &job.text, job.delivery).await;
+        let result = crate::modules::voice::speak_tool::run_speak(&store, &cache_dir, bus, &job.text, job.delivery, job.cue).await;
         if result.get("success").and_then(Value::as_bool) == Some(true) {
             // Observabilidade (specs/10-observability.md): só a PRIMEIRA síntese do turno vira
             // linha — `note_audio_ready` já garante isso (ver o cabeçalho de `turn_timing.rs`).
@@ -151,15 +175,7 @@ fn handle_stream_chunk(
     }
     turn.stream_buffer = cut.rest;
 
-    for sentence in cut.ready {
-        let clean = strip_emotion_tags(&sentence);
-        if clean.is_empty() {
-            continue;
-        }
-        if let Some(text) = turn.record_streamed_sentence(&clean) {
-            enqueue_speak(tx, generation, text, now_millis(), Delivery::Normal);
-        }
-    }
+    enqueue_sentences(turn, tx, generation, cut.ready);
 }
 
 /// Descarrega o que sobrou no buffer sem esperar pontuação seguida de espaço — mesma mecânica de
@@ -172,15 +188,7 @@ fn flush_pending_buffer(turn: &mut TurnState, tx: &UnboundedSender<SpeakJob>, ge
     let cut = flush_speakable(&turn.stream_buffer);
     turn.stream_buffer = cut.rest;
 
-    for sentence in cut.ready {
-        let clean = strip_emotion_tags(&sentence);
-        if clean.is_empty() {
-            continue;
-        }
-        if let Some(text) = turn.record_streamed_sentence(&clean) {
-            enqueue_speak(tx, generation, text, now_millis(), Delivery::Normal);
-        }
-    }
+    enqueue_sentences(turn, tx, generation, cut.ready);
 }
 
 /// `chat:thinking-stop`: fim do turno. `chat::send` NÃO publica `AssistantMessage` para um turno
@@ -261,7 +269,8 @@ pub fn spawn_auto_speak(store: Arc<ConfigStore>, cache_dir: PathBuf, bus: &'stat
                 EventKey::ListeningStopped => turn.on_listening_stopped(),
                 EventKey::SpeechRequest => {
                     if let Some(text) = assistant_message::speech_request_text(envelope.key, &envelope.payload) {
-                        enqueue_speak(&tx, &generation, text, now_millis(), Delivery::from_payload(&envelope.payload));
+                        let cue = speech_text::opening_cue(&text);
+                        enqueue_speak(&tx, &generation, text, now_millis(), Delivery::from_payload(&envelope.payload), cue);
                     }
                 }
                 _ => {}

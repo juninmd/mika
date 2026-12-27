@@ -314,6 +314,9 @@ export function armPoseFor(action: VrmBodyAction, progress: number, cursorX = 0,
   return armPoseInto({ ...ARM_REST }, action, progress, cursorX, cursorY)
 }
 
+/** Long enough for an arm overhead to come down without a jerk. */
+const RELEASE_SEC = 0.9
+
 /** Toca uma ação por vez; os três buffers são reusados — nenhum objeto novo por quadro. */
 export class VrmArmDriver {
   private action: VrmBodyAction | null = null
@@ -322,6 +325,8 @@ export class VrmArmDriver {
   private from = 0
   /** Sorteia o miudinho de cada execução: dois acenos seguidos não são o mesmo filme. */
   private take = 0
+  /** Seconds since `release`; `null` while the action runs its course. */
+  private leaving: number | null = null
   private readonly current: ArmPose = { ...ARM_REST }
   private readonly target: ArmPose = { ...ARM_REST }
   private readonly transitionFrom: ArmPose = { ...ARM_REST }
@@ -331,9 +336,17 @@ export class VrmArmDriver {
     if (!isVrmBodyAction(name)) return false
     Object.assign(this.transitionFrom, this.current)
     this.action = name
+    this.leaving = null
     this.elapsed = this.from = from
     this.take += 1
     return true
+  }
+
+  /** Cuts the action short: the arms come down from where they are. */
+  release(): void {
+    if (!this.action || this.leaving !== null) return
+    Object.assign(this.transitionFrom, this.current)
+    this.leaving = 0
   }
 
   get playing(): boolean {
@@ -348,7 +361,9 @@ export class VrmArmDriver {
   advance(dt: number, cursorX = 0, cursorY = 0): Readonly<ArmPose> | null {
     const action = this.action
     if (!action) return null
-    this.elapsed += Number.isFinite(dt) ? Math.max(0, dt) : 0
+    const step = Number.isFinite(dt) ? Math.max(0, dt) : 0
+    this.elapsed += step
+    if (this.leaving !== null) return this.comeDown(this.leaving + step)
     const progress = this.elapsed / BODY_ACTION_SECONDS[action]
     if (progress >= 1) {
       this.action = null
@@ -363,6 +378,13 @@ export class VrmArmDriver {
       this.target,
       easePose((this.elapsed - this.from) / (this.from > 0 ? 1.2 : 0.4)),
     )
+    return this.current
+  }
+
+  private comeDown(elapsed: number): Readonly<ArmPose> {
+    this.leaving = elapsed
+    blendInto(this.current, this.transitionFrom, ARM_REST, easePose(elapsed / RELEASE_SEC))
+    if (elapsed >= RELEASE_SEC) this.action = null
     return this.current
   }
 }

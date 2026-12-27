@@ -103,6 +103,7 @@ export function useAudioPlayback(
       words?: WordBoundary[],
       preDecoded?: Promise<AudioBuffer | null>,
       delivery?: SpeechDelivery,
+      onStart?: () => void,
     ): Promise<void> => {
       const { ctx } = getCtx()
       const lipSync = getLipSync()
@@ -123,7 +124,10 @@ export function useAudioPlayback(
           playbackTokenRef,
           playbackResolveRef,
           stopPlaybackRef,
-          setIsPlaying,
+          setIsPlaying: (playing) => {
+            setIsPlaying(playing)
+            if (playing) onStart?.()
+          },
           finishPlayback,
         }
         await runPlayback(
@@ -158,7 +162,7 @@ export function useAudioPlayback(
         const item = audioQueueRef.current.shift()
         if (item) {
           try {
-            await play(item.audio, item.mimeType, item.words, item.decoded, item.delivery)
+            await play(item.audio, item.mimeType, item.words, item.decoded, item.delivery, item.onStart)
           } catch (playbackErr) {
             rendererLog.warn('[AudioPlayback] Queued item playback failed, continuing queue:', playbackErr)
             resetPlaybackState()
@@ -171,8 +175,14 @@ export function useAudioPlayback(
   }, [play, resetPlaybackState])
 
   const enqueue = useCallback(
-    (audio: string, mimeType = 'audio/mpeg', words?: WordBoundary[], delivery?: SpeechDelivery) => {
-      const item: QueuedAudio = { audio, mimeType, words, delivery }
+    (
+      audio: string,
+      mimeType = 'audio/mpeg',
+      words?: WordBoundary[],
+      delivery?: SpeechDelivery,
+      onStart?: () => void,
+    ) => {
+      const item: QueuedAudio = { audio, mimeType, words, delivery, onStart }
       if (admitToTtsQueue(audioQueueRef.current, item) === 'dropped') {
         rendererLog.warn('[AudioPlayback] TTS queue full, dropping newest chunk', {
           pending: audioQueueRef.current.length,

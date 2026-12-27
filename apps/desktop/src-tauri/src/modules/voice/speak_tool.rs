@@ -83,7 +83,14 @@ pub(crate) fn cache() -> &'static Mutex<TtsCache> {
 /// Corpo de `SpeakToolHandler::call`, extraído para ser reusado por `voice::voice_tool` (ação
 /// `speak`) sem duplicar a checagem de `voice.ttsEnabled` nem a chamada a `speaker::speak` — as
 /// duas tools falam com a MESMA voz, pelo MESMO cache, atrás do MESMO toggle.
-pub(crate) async fn run_speak(store: &ConfigStore, cache_dir: &PathBuf, bus: &'static EventBus, text: &str, delivery: Delivery) -> Value {
+pub(crate) async fn run_speak(
+    store: &ConfigStore,
+    cache_dir: &PathBuf,
+    bus: &'static EventBus,
+    text: &str,
+    delivery: Delivery,
+    cue: Option<String>,
+) -> Value {
     // Mesma ordem de `runSpeak.ts`: o toggle `voice.ttsEnabled` tem de calar a fala de verdade,
     // não só existir na UI.
     let tts_enabled = store.get("voice.ttsEnabled").and_then(|v| v.as_bool()).unwrap_or(true);
@@ -107,7 +114,7 @@ pub(crate) async fn run_speak(store: &ConfigStore, cache_dir: &PathBuf, bus: &'s
 
     let state = TtsState::from_config(store);
     let observer = EventBusObserver::new(bus);
-    let sink = EventBusSink::new(bus, delivery);
+    let sink = EventBusSink::new(bus, delivery, cue);
 
     let result = speaker::speak(text, &state, cache(), cache_dir, store, &observer, &sink).await;
 
@@ -139,7 +146,7 @@ struct SpeakToolHandler {
 impl ToolHandler for SpeakToolHandler {
     async fn call(&self, args: Value) -> Result<Value, String> {
         let text = args.get("text").and_then(Value::as_str).unwrap_or("");
-        Ok(run_speak(&self.store, &self.cache_dir, self.bus, text, Delivery::Normal).await)
+        Ok(run_speak(&self.store, &self.cache_dir, self.bus, text, Delivery::Normal, None).await)
     }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leadingAvatarTag, sanitizeStreamBatch, stripActionTags } from '../mika-events-helpers'
+import { avatarBeats, leadingAvatarTag, sanitizeStreamBatch, stripActionTags } from '../avatar-tags'
 
 // The model prefixes replies with emotion/action tags (`<|SMUG|>`, `<|TAG:0.5|>`). The Rust side
 // only ever strips them for TTS (speech_text.rs); the avatar reads the opening tag separately
@@ -96,5 +96,15 @@ describe('leadingAvatarTag', () => {
     expect(leadingAvatarTag('Oi <|WAVE|>')).toBeNull()
     expect(leadingAvatarTag('[i] = 0')).toBeNull()
     expect(leadingAvatarTag('<|JOY|> oi')).toBeNull()
+  })
+})
+
+describe('avatarBeats', () => {
+  it('splits the reply at each mood change and ignores links and unknown tags', () => {
+    const beats = avatarBeats('<|WAVE|> Oi! Veja [DOCS](https://x.y). <|LAUGH:0.6|> Boa essa! <|JOY|> fim')
+    expect(beats).toEqual([
+      { tag: { expression: 'wave', intensity: 1 }, text: 'Oi! Veja [DOCS](https://x.y).' },
+      { tag: { expression: 'laugh', intensity: 0.6 }, text: 'Boa essa!' },
+    ])
   })
 })

@@ -54,6 +54,8 @@ pub struct TurnState {
     pub stream_spoken: String,
     pub stream_spoken_literal: String,
     pub stream_aborted: bool,
+    /// Tag que veio sem texto depois: abre a próxima frase.
+    pub pending_cue: Option<String>,
     pub listen_state: ListenState,
 }
 
@@ -67,6 +69,7 @@ impl TurnState {
         self.stream_buffer.clear();
         self.stream_spoken.clear();
         self.stream_spoken_literal.clear();
+        self.pending_cue = None;
         self.stream_aborted = false;
     }
 

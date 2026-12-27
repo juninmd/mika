@@ -13,7 +13,7 @@ use crate::modules::voice::speak_guard;
 use crate::modules::voice::delivery::Delivery;
 
 use super::turn::gate_open;
-use super::{enqueue_speak, now_millis, speech_text, strip_emotion_tags, SpeakJob};
+use super::{enqueue_speak, now_millis, speech_text, SpeakJob};
 
 /// `was_spoken_in_turn` não tem free function em `speak_guard` (só `mark_spoken`/`reset_turn`/
 /// `spoken_prefix`/`looks_like_self_echo` — ver o cabeçalho daquele arquivo); lê o tracker global
@@ -31,7 +31,7 @@ pub(super) fn was_already_spoken(timestamp_ms: u64, text: &str, now_ms: u64) -> 
 /// zerar o turno perdia a frase que ainda estava no buffer dele.
 pub(super) fn handle_assistant_message(store: &ConfigStore, tx: &UnboundedSender<SpeakJob>, generation: &AtomicU64, payload: &Value) {
     let raw = payload.get("content").and_then(Value::as_str).unwrap_or("");
-    let clean = strip_emotion_tags(raw);
+    let clean = speech_text::strip_emotion_tags(raw);
     if clean.is_empty() || !speech_text::has_speakable_text(&clean) || !gate_open(store) {
         return;
     }
@@ -40,7 +40,8 @@ pub(super) fn handle_assistant_message(store: &ConfigStore, tx: &UnboundedSender
     if was_already_spoken(timestamp, &clean, now_millis()) {
         return;
     }
-    enqueue_speak(tx, generation, clean, timestamp, Delivery::Normal);
+    // Uma fala só, mesmo com várias tags: o dedup acima compara a mensagem inteira.
+    enqueue_speak(tx, generation, clean, timestamp, Delivery::Normal, speech_text::opening_cue(raw));
 }
 
 /// O texto de um `EventKey::SpeechRequest`, ou `None` quando não há o que falar — mesmo filtro que

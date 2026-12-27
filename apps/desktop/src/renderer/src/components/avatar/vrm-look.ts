@@ -192,6 +192,19 @@ export function expressionPreset(name: string): string {
   return EXPRESSION_PRESET[name] ?? ACTION_EXPRESSION[name] ?? 'neutral'
 }
 
+const PRESET_ENERGY: Readonly<Record<string, number>> = {
+  sad: 0.55,
+  relaxed: 0.6,
+  happy: 1.15,
+  surprised: 1.2,
+  angry: 1.25,
+}
+
+/** How lively her hands are while she talks in this mood (a face preset); 1 is neutral. */
+export function speechEnergy(preset: string): number {
+  return PRESET_ENERGY[preset] ?? 1
+}
+
 export const VRM_EXPRESSION_ACTIONS: Record<string, readonly string[]> = {
   thinking: ['thinking'],
   laugh: ['laugh'],

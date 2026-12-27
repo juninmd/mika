@@ -130,7 +130,8 @@ Vale para todas as skins VRM. As camadas, na ordem em que `vrm-body-driver.ts` a
 | --- | --- | --- |
 | Clipe capturado | `vrm-clip-layer.ts`, `vrm-clip-build.ts` | corpo inteiro no repouso e nas ações com captura |
 | Gesto procedural | `vrm-body-rig.ts`, `vrm-poses-*.ts`, `vrm-gesture-life.ts` | braços da pose; tronco e cabeça somados ao clipe |
-| Fala | `vrm-speech-gesture.ts` | uma forma de mão por frase, batida na sílaba forte |
+| Conversa | `vrm-conversation.ts` | postura de quem ouve (mãos juntas, acena com a cabeça) e de quem pensa (mão no queixo) |
+| Fala | `vrm-speech-gesture.ts` | uma forma de mão por frase, conforme o tom e o humor, batida na sílaba forte |
 | Vida ambiente | `vrm-idle-motion.ts`, `vrm-organic.ts` | respiração, troca de peso, dedos |
 | Pés | `vrm-foot-plant.ts` | pé apoiado não escorrega; base nova pede um passo |
 | Olhar | `vrm-gaze.ts`, `vrm-glance.ts` | olha a pessoa, e desvia para ler, pensar ou achar a palavra |
@@ -151,6 +152,32 @@ escrito antes do clipe e sumia: ela falava com as mãos paradas.
 > **Por quê:** o que parecia robô era medível. Mãos falando a 0,05 m/s, tronco imóvel sob o gesto, pés
 > escorregando até 24 cm e a mão saltando num quadro quando um clipe acabava (o `stop()` do three
 > devolve cada osso ao valor de quando o clipe começou).
+
+## O corpo acompanha a conversa
+
+Vale para os três backends, por `AvatarEngine.setConversation(phase, tone)`. A fase vem de
+`conversationPhase` (`apps/desktop/src/renderer/src/lib/conversation.ts`): `listening` (a pessoa fala ou digita), `thinking`,
+`speaking` ou `idle`.
+
+**MUST** — a pose de uma frase começa quando o **áudio** dela começa. O Rust manda em `tts:audio-ready`
+a tag que abre a frase (`cue`, só no primeiro pedaço) e o texto; `ReplyPerformance` a toca no `onStart`
+da reprodução. Sem voz, ou com a voz atrasada mais de 2,5 s, a pose segue o texto no ritmo da leitura.
+
+**MUST** — só `ReplyPerformance` decide quando o rosto volta ao neutro depois de uma resposta, e isso é
+depois da última palavra. Reação passageira (clique, agente, ferramenta) que pede `neutral` no meio
+da resposta volta para o rosto da frase.
+
+**MUST** — fora da fase `idle` não começa animação parada sorteada, e a que estava em curso sai de cena
+(menos a que tem objeto na mão).
+
+**MUST** — a pose da próxima frase substitui a da anterior, nunca uma ação pedida pela pessoa ou por
+ferramenta.
+
+**MUST** — o tom sai da pontuação (`?`, `!`), igual em todo idioma. Nada de lista de palavras.
+
+> **Por quê:** a pose só era lida na primeira resposta depois de abrir o app (o turno termina sem
+> `assistant-message`, e só ele zerava o texto), caía 4 s depois do texto com ela ainda falando, e
+> gestos sorteados apareciam enquanto a pessoa falava.
 
 ## A Mika tem corpo, não só cabeça
 

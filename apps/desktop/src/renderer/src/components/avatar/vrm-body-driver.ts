@@ -1,12 +1,14 @@
 import type { VrmBodyAction } from '@mika/sdk/contracts'
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import { type SpringState, springTo } from './damped-spring'
 import { ACTION_FX } from './props/action-fx'
 import type { VrmActionClock } from './vrm-action-clock'
 import { ARM_REST, type ArmPose, BODY_ACTION_SECONDS, isVrmBodyAction, VrmArmDriver } from './vrm-body-rig'
 import { VrmClipLayer } from './vrm-clip-layer'
 import { ARMLESS_FADE_SEC, CLIPS_WITHOUT_ARMS, IDLE_CLIP, VRM_ACTION_CLIPS, VRM_CLIP_URLS } from './vrm-clips'
+import { VrmConversationLayer } from './vrm-conversation'
 import { VrmDeskWork } from './vrm-desk-work'
 import { VrmFidgetLayer } from './vrm-fidget'
 import { FootPlant } from './vrm-foot-plant'
@@ -69,6 +71,9 @@ export class VrmBodyDriver {
   private sceneBaseTurn = 0
   private readonly ambient: SpringState = { value: 1, velocity: 0 }
   private readonly speech = new VrmSpeechGesture()
+  private readonly conversation = new VrmConversationLayer()
+  /** The action on stage is an idle whim with nothing in her hands: it gives way to a conversation. */
+  private whim = false
   readonly desk = new VrmDeskWork()
 
   constructor(scene: THREE.Scene) {
@@ -103,6 +108,7 @@ export class VrmBodyDriver {
   }
 
   play(name: string, from = 0): void {
+    this.whim = false
     const clip = VRM_ACTION_CLIPS[name as keyof typeof VRM_ACTION_CLIPS] ?? name
     // The capture ends with the action (peaceSign runs 11.7 s for a 3 s gesture), then idle crossfades in.
     const hold = isVrmBodyAction(name) ? BODY_ACTION_SECONDS[name] : undefined
@@ -110,6 +116,20 @@ export class VrmBodyDriver {
     if (this.clips.play(clip, { fade: armless ? ARMLESS_FADE_SEC : 0.35, hold }) && !armless) return
     if (name === 'nod') this.nod()
     this.arms.play(name, from)
+  }
+
+  /** Who has the floor. A conversation that starts sends the idle whim away, so the posture can come in. */
+  setConversation(phase: ConversationPhase): void {
+    this.conversation.set(phase)
+    if (phase === 'idle' || !this.whim) return
+    this.whim = false
+    this.arms.release()
+    if (this.clips.playing !== IDLE_CLIP) this.clips.stop(0.8)
+  }
+
+  /** How the sentence on her lips is said (`VrmSpeechGesture.setManner`). */
+  setManner(tone: SpeechTone, energy: number): void {
+    this.speech.setManner(tone, energy)
   }
 
   /** Velocidade angular da cabeça (rad/s) — a piscada acompanha giros largos. */
@@ -182,10 +202,11 @@ export class VrmBodyDriver {
     const actionPose = this.arms.advance(dt, this.cursorX, this.cursorY) ?? ARM_REST
     this.desk.advance(dt, elapsed)
     const gesturing = this.gesturing
-    this.quietGate.busy = gesturing || speaking
+    this.quietGate.busy = gesturing || speaking || this.conversation.phase !== 'idle'
     this.quietGate.enabled = idleEnabled && !this.handsBusy
     const talk = this.speech.advance(dt, speaking, volume, gesturing)
-    this.applyArmPose(vrm, this.layered(this.desk.pose(actionPose), talk, dt, elapsed))
+    const stance = this.conversation.advance(dt, gesturing, this.handsBusy)
+    this.applyArmPose(vrm, this.layered(this.desk.pose(actionPose), talk, stance, dt, elapsed))
     // A held idle state is the idle pose for now: no random full-pose action on top of it.
     this.poseGate.busy = this.quietGate.busy || this.states.current !== null
     this.poseGate.enabled = idleEnabled && !this.handsBusy
@@ -194,6 +215,7 @@ export class VrmBodyDriver {
       // What she holds and what flies around her follow the clock, not the arms.
       if (idleAction in ACTION_FX) action.start(idleAction, true)
       this.play(idleAction)
+      this.whim = !(idleAction in ACTION_FX)
     }
     addBodyPoseOffsets(humanoid, ARM_REST)
     this.driveIdleClip(idleEnabled)
@@ -235,7 +257,8 @@ export class VrmBodyDriver {
       head.rotation.x += extra.x
       head.rotation.y += extra.y
     }
-    const onScreen = action.remaining > 0 ? action.name : (this.desk.reading ?? this.states.current)
+    const onScreen =
+      action.remaining > 0 ? action.name : (this.desk.reading ?? this.states.current ?? this.conversation.subject)
     this.glance.aim(onScreen, speaking, dt)
     // Nod and headshake actions own the bone while playing; gaze yields.
     const busy = this.nodImpulse > 0 || action.isPlaying('shakehead')
@@ -243,16 +266,21 @@ export class VrmBodyDriver {
     if (head) head.rotation.x = Math.max(head.rotation.x, -HEAD_BACK_LIMIT)
   }
 
-  /** Adds the idle state and the talking hands (each blended by its own springs) over the rest or action pose. */
-  private layered(pose: Readonly<ArmPose>, talk: Readonly<ArmPose>, dt: number, elapsed: number): Readonly<ArmPose> {
+  /** Adds the idle state, the talking hands and the conversation posture (each on its own springs) over the rest or action pose. */
+  private layered(
+    pose: Readonly<ArmPose>,
+    talk: Readonly<ArmPose>,
+    stance: Readonly<ArmPose>,
+    dt: number,
+    elapsed: number,
+  ): Readonly<ArmPose> {
     if (elapsed - this.hourAt > 60) {
       this.hour = new Date().getHours()
       this.hourAt = elapsed
     }
     const offsets = this.states.advance(dt, this.quietGate, this.hour)
-    if (!this.states.current && !this.speech.active) return pose
     const out = this.statePose
-    for (const key of POSE_KEYS) out[key] = pose[key] + offsets[key] + talk[key]
+    for (const key of POSE_KEYS) out[key] = pose[key] + offsets[key] + talk[key] + stance[key]
     return out
   }
 
@@ -263,7 +291,12 @@ export class VrmBodyDriver {
    */
   private driveIdleClip(idleEnabled: boolean): void {
     const playing = this.clips.playing
-    const borrowed = this.arms.playing || this.states.current !== null || this.speech.active || this.desk.busy
+    const borrowed =
+      this.arms.playing ||
+      this.states.current !== null ||
+      this.speech.active ||
+      this.conversation.active ||
+      this.desk.busy
     const captured = playing !== undefined && playing !== IDLE_CLIP && !CLIPS_WITHOUT_ARMS.has(playing)
     this.clips.setArms(!borrowed || captured, 0.5)
     if (!idleEnabled) {

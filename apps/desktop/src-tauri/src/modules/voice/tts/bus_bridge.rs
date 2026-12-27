@@ -72,11 +72,13 @@ impl SpeechObserver for EventBusObserver {
 pub struct EventBusSink {
     bus: &'static EventBus,
     delivery: Delivery,
+    cue: Option<String>,
 }
 
 impl EventBusSink {
-    pub fn new(bus: &'static EventBus, delivery: Delivery) -> Self {
-        Self { bus, delivery }
+    /// `cue`: as tags de pose que abrem a fala.
+    pub fn new(bus: &'static EventBus, delivery: Delivery, cue: Option<String>) -> Self {
+        Self { bus, delivery, cue }
     }
 }
 
@@ -92,6 +94,9 @@ impl SpeechSink for EventBusSink {
                 "chunkIndex": chunk.chunk_index,
                 "totalChunks": chunk.total_chunks,
                 "delivery": self.delivery.as_str(),
+                "text": chunk.text,
+                // Só o primeiro trecho abre a pose; os outros seguem nela.
+                "cue": self.cue.as_deref().filter(|_| chunk.chunk_index == 0),
             }),
         );
     }
@@ -182,7 +187,7 @@ mod tests {
     #[tokio::test]
     async fn sink_encodes_audio_as_base64_with_mime_and_chunk_metadata() {
         let bus = Box::leak(Box::new(EventBus::new()));
-        let sink = EventBusSink::new(bus, Delivery::Shout);
+        let sink = EventBusSink::new(bus, Delivery::Shout, Some("<|TADA|>".into()));
         let mut sub = bus.subscribe();
 
         sink.on_chunk_ready(TtsChunkAudio {
@@ -191,6 +196,7 @@ mod tests {
             chunk_index: 0,
             total_chunks: 2,
             provider: "supertonic".into(),
+            text: "Truco!".into(),
         });
 
         let received = sub.recv().await.expect("devia publicar");
@@ -199,6 +205,8 @@ mod tests {
         assert_eq!(received.payload["chunkIndex"], 0);
         assert_eq!(received.payload["totalChunks"], 2);
         assert_eq!(received.payload["delivery"], "shout", "sem isto o renderer toca o grito como fala comum");
+        assert_eq!(received.payload["text"], "Truco!");
+        assert_eq!(received.payload["cue"], "<|TADA|>", "sem isto a pose não sabe em que frase entrar");
         assert_eq!(
             received.payload["audio"],
             base64::engine::general_purpose::STANDARD.encode([1u8, 2, 3, 4])

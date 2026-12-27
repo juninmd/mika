@@ -1,3 +1,4 @@
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { DEFAULT_WIND_STRENGTH, type Vec3 } from '../avatar/vrm-wind'
@@ -39,6 +40,10 @@ export interface AnimatorState {
   readonly tear: Spring
   currentMood: Mood
   isSpeaking: boolean
+  phase: ConversationPhase
+  tone: SpeechTone
+  /** Seconds left until the next nod of who listens. */
+  nextNod: number
   mouthOpenness: number
   volumeRef: { current: number } | null
   vowelsRef: { current: VowelWeights } | null
@@ -110,6 +115,9 @@ export function createAnimatorState(): AnimatorState {
     tear: new Spring(0, 20, 8, 2),
     currentMood: 'neutral',
     isSpeaking: false,
+    phase: 'idle',
+    tone: 'statement',
+    nextNod: 0,
     mouthOpenness: 0,
     volumeRef: null,
     vowelsRef: null,

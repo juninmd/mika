@@ -1,5 +1,7 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
+import { SpriteStance } from './sprite-stance'
 
 /**
  * Backend sprite: uma imagem só (pixel art ou anime 2D) animada por transform.
@@ -287,6 +289,7 @@ export class SpriteEngine implements AvatarEngine {
   private expression: VTuberExpression = 'neutral'
   private intensity = 1
   private speaking = false
+  private readonly stance = new SpriteStance()
   private volume?: NumberRef
   private cursorX = 0
   private wind = 0
@@ -299,13 +302,18 @@ export class SpriteEngine implements AvatarEngine {
     this.volume = volume
   }
 
-  setExpression(expression: VTuberExpression, intensity = 1): void {
+  setExpression(expression: VTuberExpression, intensity = 1, cued = false): void {
     this.expression = expression
     this.intensity = clamp01(intensity)
+    if (cued) this.playAction(expression)
   }
 
   setSpeaking(speaking: boolean): void {
     this.speaking = speaking
+  }
+
+  setConversation(phase: ConversationPhase, tone: SpeechTone): void {
+    this.stance.set(phase, tone)
   }
 
   playAction(name: string, nowMs = performance.now()): void {
@@ -342,6 +350,7 @@ export class SpriteEngine implements AvatarEngine {
     f.x += Math.sin(t * 0.7) * (2 + this.wind * 7) + this.cursorX * 6
     f.rotate += Math.sin(t * 0.9) * (0.6 + this.wind * 1.8) + this.cursorX * 1.6
     this.applyMood(f, t)
+    this.stance.apply(f, nowMs)
     // Fala: o RMS real do TTS vira bounce (sem boca desenhada, o corpo inteiro acompanha).
     if (this.speaking) {
       const volume = clamp01(this.volume?.current ?? 0)

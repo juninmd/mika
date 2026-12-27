@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { ReplyPerformance } from '../../lib/reply-performance'
 import { useShellMessaging } from '../useShellMessaging'
 
 type Turn = { text: string; finish: () => void }
@@ -24,6 +25,7 @@ function mountShell() {
       addNotification: noop,
       setExpression: noop,
       scheduleExpressionReset: noop,
+      reply: new ReplyPerformance({ pose: noop, relax: noop }, () => false),
     }),
   )
   return { turns, shell: result }

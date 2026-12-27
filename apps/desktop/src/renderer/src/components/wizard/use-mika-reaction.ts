@@ -1,6 +1,6 @@
 import type { WizardReactStep } from '@mika/sdk/contracts'
 import { useCallback, useRef, useState } from 'react'
-import { stripActionTags } from '../../hooks/mika-events-helpers'
+import { stripActionTags } from '../../lib/avatar-tags'
 import { rendererLog } from '../../lib/renderer-logger'
 import { runtimeApi } from '../../wizard-app-saves'
 import type { Step } from './wizard-data'

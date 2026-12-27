@@ -3,13 +3,14 @@ import { t } from '@mika/sdk/i18n'
 import { isNetworkError, toDisplayError } from '@mika/sdk-ui'
 import { useCallback, useRef, useState } from 'react'
 import type { AppMessage, AppStatus, MessageSource } from '../components/app/app-shell.types'
+import { stripActionTags } from '../lib/avatar-tags'
 import { rendererLog } from '../lib/renderer-logger'
+import type { ReplyPerformance } from '../lib/reply-performance'
 import type { getElectronApi } from '../lib/shell-api'
 import { isHeldSpeechStale } from '../lib/speech-turn'
 import { useChatStore } from '../store/useChatStore'
 import { useEffectsStore } from '../store/useEffectsStore'
 import { useScreenAskStore } from '../store/useScreenAskStore'
-import { stripActionTags } from './mika-events-helpers'
 import { type ClearGuard, handleSlashCommand } from './shell-commands'
 import { appendAssistantMessage, isFailedTurn, toShortErrorMessage } from './shell-message-utils'
 import { quickCommandIn, useQuickCommand } from './useQuickCommand'
@@ -35,6 +36,7 @@ type Params = {
   addNotification: NotifyFn
   setExpression: (expr: VTuberExpression, intensity?: number) => void
   scheduleExpressionReset: (fn: () => void, ms: number) => void
+  reply: ReplyPerformance
 }
 
 /** Owns a chat turn end-to-end: dispatch, response/error handling, slash commands, and held speech. */
@@ -48,6 +50,7 @@ export function useShellMessaging({
   addNotification,
   setExpression,
   scheduleExpressionReset,
+  reply,
 }: Params) {
   const pendingMessageRef = useRef<string | null>(null)
   const sendMessageSeqRef = useRef(0)
@@ -77,14 +80,15 @@ export function useShellMessaging({
       } else {
         setAppStatus('idle')
       }
-      scheduleExpressionReset(() => setExpression('neutral'), 4000)
+      reply.replied(response.content ?? '')
     },
-    [setBubble, setMessages, setAppStatus, setExpression, scheduleExpressionReset, addNotification],
+    [setBubble, setMessages, setAppStatus, reply, addNotification],
   )
 
   const handleSendError = useCallback(
     (error: unknown) => {
       setAppStatus('error')
+      reply.drop()
       setExpression('sad')
       const msg = toDisplayError(error, t('shell.error.sendMessage'))
       const shortMsg = toShortErrorMessage(msg)
@@ -96,7 +100,7 @@ export function useShellMessaging({
         setAppStatus('idle')
       }, 4000)
     },
-    [setAppStatus, setBubbleVisible, addNotification, setExpression, scheduleExpressionReset],
+    [setAppStatus, setBubbleVisible, addNotification, setExpression, scheduleExpressionReset, reply],
   )
 
   const doClearHistory = useCallback(async (): Promise<boolean> => {
@@ -182,6 +186,7 @@ export function useShellMessaging({
       }
       setMessages((prev) => [...prev, userMsg])
       setAppStatus('thinking')
+      reply.begin(true)
       setExpression('thinking')
       setBubble('...', true)
       await runTurn(normalizedText, source, seq)
@@ -196,6 +201,7 @@ export function useShellMessaging({
       setBubble,
       setExpression,
       addNotification,
+      reply,
     ],
   )
 
@@ -209,8 +215,10 @@ export function useShellMessaging({
       setBubbleVisible(false) // the "..." placeholder; a reply already on screen (stop while speaking) stays
     }
     setAppStatus((s) => (s === 'thinking' || s === 'acting' ? 'idle' : s))
+    reply.drop()
+    setExpression('neutral')
     eAPI.runtime.cancelChatMessage().catch(() => rendererLog.warn('[useShellMessaging] chat cancel failed'))
-  }, [eAPI.runtime, endTurn, setAppStatus, setBubbleVisible])
+  }, [eAPI.runtime, endTurn, setAppStatus, setBubbleVisible, setExpression, reply])
 
   // Releases only the LAST held utterance; past HELD_SPEECH_TTL_MS it's dropped with a log instead.
   flushHeldSpeechRef.current = () => {

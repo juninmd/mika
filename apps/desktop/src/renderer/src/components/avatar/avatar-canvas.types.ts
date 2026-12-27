@@ -1,4 +1,5 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
 
 /** Pedido de ação do usuário (roda de animações). Cada pedido é um objeto novo: repetir o mesmo nome toca de novo. */
@@ -12,6 +13,12 @@ export interface AvatarActionRequest {
 export interface AvatarCanvasProps {
   expression: VTuberExpression
   intensity?: number
+  /** Counts the poses her own sentences asked for; a new number plays `expression` again even if it did not change. */
+  cue?: number
+  /** Who has the floor in the conversation. */
+  phase?: ConversationPhase
+  /** How the sentence being said ends. */
+  tone?: SpeechTone
   modelPath: string
   /** Ação nomeada a tocar a cada pedido novo. `null` significa "nenhuma ação pendente". */
   action?: AvatarActionRequest | null

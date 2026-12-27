@@ -1,4 +1,5 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
 
 // Shared contract between the Live2D and VRM render backends, picked by model extension in App.tsx.
@@ -20,8 +21,11 @@ export interface AvatarEngine {
   // Same signal for both backends (RMS volume + vowel weights from real TTS audio); each maps it to its own params.
   setLipSyncSources(volume?: NumberRef, vowels?: VowelsRef): void
 
-  setExpression(expression: VTuberExpression, intensity?: number): void
+  // `cued`: the pose opens the sentence she is saying, so it may replace the previous sentence's.
+  setExpression(expression: VTuberExpression, intensity?: number, cued?: boolean): void
   setSpeaking(speaking: boolean): void
+  // Who has the floor and how her sentence ends: the posture between gestures, and the talking hands.
+  setConversation(phase: ConversationPhase, tone: SpeechTone): void
   playAction(name: string): void
   setCursorTarget(x: number, y: number): void
 
@@ -41,6 +45,7 @@ export const AVATAR_ENGINE_METHODS = [
   'setLipSyncSources',
   'setExpression',
   'setSpeaking',
+  'setConversation',
   'playAction',
   'setCursorTarget',
   'reactToPoke',

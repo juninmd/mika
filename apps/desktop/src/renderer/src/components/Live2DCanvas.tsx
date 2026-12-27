@@ -15,6 +15,9 @@ import { mountLive2DStage } from './live2d-stage'
 export const Live2DCanvas = React.memo(function Live2DCanvas({
   expression,
   intensity = 1.0,
+  cue = 0,
+  phase = 'idle',
+  tone = 'statement',
   modelPath,
   action = null,
   volumeRef,
@@ -28,6 +31,7 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   const modelRef = useRef<Live2DModelInstance | null>(null)
   const engineRef = useRef<Live2DEngine | null>(null)
   const prevExpressionRef = useRef<string>('neutral')
+  const prevCueRef = useRef(cue)
   // Starts at the current request: a skin switch remounts the canvas and must not replay the last emote.
   const prevActionRef = useRef(action)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -101,15 +105,20 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   useEffect(() => {
     const engine = engineRef.current
     if (!engine) return
-    if (expression !== prevExpressionRef.current) {
+    if (expression !== prevExpressionRef.current || cue !== prevCueRef.current) {
       prevExpressionRef.current = expression
+      prevCueRef.current = cue
       engine.setExpression(expression, intensity)
     }
     if (action !== null && action !== prevActionRef.current) {
       prevActionRef.current = action
       engine.playAction(action.name)
     }
-  }, [expression, intensity, action])
+  }, [expression, intensity, cue, action])
+
+  useEffect(() => {
+    if (!isModelLoading) engineRef.current?.setConversation(phase, tone)
+  }, [phase, tone, isModelLoading])
 
   // Re-applied once the model is up: each model path mounts a fresh engine.
   const wind = useAvatarWind()
