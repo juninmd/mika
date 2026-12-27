@@ -63,7 +63,7 @@ static LIVE: LazyLock<RwLock<Arc<Live>>> = LazyLock::new(|| RwLock::new(Arc::new
 
 fn live() -> Arc<Live> {
     #[cfg(test)]
-    if let Some(live) = testing::installed() {
+    if let Some(live) = testing_tests::installed() {
         return live;
     }
     LIVE.read().unwrap_or_else(|e| e.into_inner()).clone()
@@ -205,5 +205,4 @@ pub async fn stop(continuing: bool) -> Vec<String> {
 }
 
 #[cfg(test)]
-#[path = "testing_tests.rs"]
-pub(crate) mod testing;
+pub(crate) mod testing_tests;

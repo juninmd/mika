@@ -1,7 +1,7 @@
 //! Os hooks de um plugin de verdade (processos) mudando um turno do laço real.
 
 use super::*;
-use crate::modules::agent_plugins::testing::with_hooks;
+use crate::modules::agent_plugins::testing_tests::with_hooks;
 
 const CONTINUE: &str = r#"{"decision":"continue","reason":"falta testar"}"#;
 
