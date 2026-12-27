@@ -85,10 +85,11 @@ fn track(app: &AppHandle, window: &WebviewWindow) {
 }
 
 /// O que a janela `label` carrega. Com o host HTTP do E2E (`e2e_host.rs`, só na feature `e2e`) a UI
-/// roda no Chromium do Playwright e a janela nativa fica em `about:blank`.
+/// roda no Chromium do Playwright e a janela nativa fica em `about:blank`. O cursor da Mika não: ele só
+/// serve na tela de verdade, e é lá que os prints o procuram.
 fn page(label: &str, path: &str) -> WebviewUrl {
     #[cfg(feature = "e2e")]
-    if crate::e2e_host::active() {
+    if crate::e2e_host::active() && label != AGENT_CURSOR {
         return crate::e2e_host::page(label, path);
     }
     let _ = label;
