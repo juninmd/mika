@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
+import { systemVolume } from '../fixtures/desktop-probe'
 import { expect, test } from '../fixtures/tauri-app'
 
 // The cards on the desktop follow the conversation: what she is doing step by step, a message to
@@ -76,7 +77,10 @@ test('the cards show each action, a message to review and an inbox that answers 
   await expect(activity).toContainText('Baixando o volume')
   await expect(activity).toContainText('example.com')
   if (await dialog.isVisible()) await allow()
-  await expect(activity.getByText('Pronto', { exact: true })).toHaveCount(3, { timeout: 30_000 })
+  // Without a sound output the volume cannot change, and the card has to say so.
+  const hasSound = systemVolume() !== null
+  await expect(activity.getByText('Pronto', { exact: true })).toHaveCount(hasSound ? 3 : 2, { timeout: 30_000 })
+  await expect(activity.getByText('Não deu certo')).toHaveCount(hasSound ? 0 : 1)
   await shoot(widgets, 'desktop-widgets-2-done')
   const steps = await activity.innerText()
   if (catchesLinks) expect(opened(), 'the site went to the browser once').toEqual(['https://example.com/'])
