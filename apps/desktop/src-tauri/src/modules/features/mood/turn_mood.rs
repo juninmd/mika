@@ -277,6 +277,12 @@ mod tests {
         assert_eq!(super::super::math::label_for(once.0, once.1), "neutral");
         let twice = blend_toward(once, (0.7, 0.6));
         assert_eq!(super::super::math::label_for(twice.0, twice.1), "excited");
+        let mut mood = (0.0, 0.0);
+        for _ in 0..6 {
+            mood = blend_toward(mood, emotion_target("RELAXED").unwrap());
+            assert_ne!(super::super::math::label_for(mood.0, mood.1), "bored", "relaxed is not boredom: {mood:?}");
+        }
+        assert_eq!(super::super::math::label_for(mood.0, mood.1), "content");
         let tense = (0..4).fold((0.0, 0.0), |mood, _| blend_toward(mood, (-0.5, 0.8)));
         assert_eq!(super::super::math::label_for(tense.0, tense.1), "tense");
     }

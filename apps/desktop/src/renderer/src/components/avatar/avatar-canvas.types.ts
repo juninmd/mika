@@ -1,4 +1,5 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { AvatarMood } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
 
@@ -19,6 +20,8 @@ export interface AvatarCanvasProps {
   phase?: ConversationPhase
   /** How the sentence being said ends. */
   tone?: SpeechTone
+  /** The mood she is in, under whatever her sentences express. */
+  mood?: AvatarMood
   modelPath: string
   /** Ação nomeada a tocar a cada pedido novo. `null` significa "nenhuma ação pendente". */
   action?: AvatarActionRequest | null

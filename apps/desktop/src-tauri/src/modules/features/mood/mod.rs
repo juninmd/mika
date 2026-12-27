@@ -111,6 +111,19 @@ pub(crate) fn current_mood_label() -> String {
     .to_string()
 }
 
+/// How fast she talks in this mood, over the rate the user chose: a few percent, felt more than noticed.
+pub(crate) fn speech_rate(label: &str) -> f32 {
+    match label {
+        "animada" => 1.07,
+        "irritada" => 1.05,
+        "feliz" => 1.03,
+        "satisfeita" => 0.97,
+        "entediada" => 0.94,
+        "triste" => 0.92,
+        _ => 1.0,
+    }
+}
+
 /// Serializa os testes que registram a tool `mood` no catálogo de processo.
 ///
 /// `tools::registry()` é um `OnceLock` compartilhado e o `cargo test` roda em paralelo: um teste que

@@ -17,6 +17,8 @@ export interface IdleHooks {
   react: ReactFn
   shrug: () => void
   playAnyAction: () => void
+  /** What her mood would have her do; null for the everyday table. */
+  moodReaction?: (rand: number) => string | null
 }
 
 function idleShrugOrStretch(s: AnimatorState, hooks: IdleHooks): void {
@@ -111,6 +113,8 @@ export function updateIdleMotions(s: AnimatorState, hooks: IdleHooks, dt: number
   if (s.idleTimer > s.nextIdleTime) {
     s.idleTimer = 0
     s.nextIdleTime = randomBetween(IDLE_MOTION_MIN_INTERVAL / 1000, IDLE_MOTION_MAX_INTERVAL / 1000)
-    playRandomIdleMotion(s, hooks, Math.random())
+    const moody = hooks.moodReaction?.(Math.random())
+    if (moody) hooks.react(moody)
+    else playRandomIdleMotion(s, hooks, Math.random())
   }
 }

@@ -116,3 +116,24 @@ describe('backend sprite (pixel/anime)', () => {
     expect(cued.frame(now).rotate).not.toBeCloseTo(plain.frame(now).rotate, 2)
   })
 })
+
+describe('mood at rest', () => {
+  const meanY = (mood: 'sad' | 'excited' | 'neutral', expression: 'neutral' | 'happy') => {
+    const engine = new SpriteEngine()
+    engine.setExpression(expression)
+    engine.setMood(mood)
+    let sum = 0
+    // Past the gesture that marks the turn.
+    for (let ms = 0; ms < 40_000; ms += 50) {
+      const { y } = engine.frame(ms)
+      if (ms >= 10_000) sum += y
+    }
+    return sum / 600
+  }
+
+  it('sad she sinks, excited she lifts, and the face of a sentence wins over both', () => {
+    expect(meanY('sad', 'neutral')).toBeGreaterThan(meanY('neutral', 'neutral') + 2)
+    expect(meanY('excited', 'neutral')).toBeLessThan(meanY('neutral', 'neutral') - 1)
+    expect(meanY('sad', 'happy')).toBeCloseTo(meanY('excited', 'happy'), 5)
+  })
+})

@@ -183,7 +183,7 @@ export function readVrmLife(
   vrm: VRM | null,
   renderer: THREE.WebGLRenderer,
   postFx: boolean,
-): Omit<VrmLifeSnapshot, 'expression' | 'beat' | 'coding'> {
+): Omit<VrmLifeSnapshot, 'expression' | 'mood' | 'beat' | 'coding'> {
   const humanoid = vrm?.humanoid
   const em = vrm?.expressionManager
   let springPose = 0

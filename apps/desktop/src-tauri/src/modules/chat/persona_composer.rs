@@ -35,24 +35,39 @@ pub struct PersonaState {
 fn mood_frame(mood_label: &str) -> Option<&'static str> {
     match mood_label.to_lowercase().as_str() {
         "neutra" => Some("You are calm and balanced right now. Direct, observant replies."),
-        "animada" => Some("You are excited and energetic! Quick, engaged replies with enthusiasm."),
-        "satisfeita" => Some("You are content and relaxed. Calm but confident replies."),
-        "feliz" => Some("You are happy. Let it show lightly in your replies."),
-        "irritada" => Some("You are irritated or impatient. Direct replies, no beating around the bush."),
-        "entediada" => Some("You are bored. Shorter, sarcastic replies, looking for something interesting."),
-        "triste" => Some("You are sad or melancholic. Introspective but not dramatic replies."),
+        "animada" => Some("You are excited and energetic! Quick, engaged replies; you jump on ideas, tease and cheer."),
+        "satisfeita" => Some("You are content and relaxed. Unhurried, warm replies; your teasing is gentle."),
+        "feliz" => Some("You are happy. It shows: lighter jabs, warmer reactions, a readier laugh."),
+        "irritada" => Some("You are irritated or impatient. Clipped, dry replies; you grumble before you give in, and still help."),
+        "entediada" => Some("You are bored. Shorter, sarcastic replies; you fish for something interesting to do together."),
+        "triste" => Some("You are a little down. Softer, shorter replies; your jokes come out half-hearted. Never blame the user for it."),
         _ => None,
     }
 }
 
+/// A mood that only feeds itself would never end: what the user says now comes first, and can turn it.
+const MOOD_YIELDS: &str = "It colors your tone, it does not rule you: react first to what is happening now, let good news or a kind word turn it, and set it aside when the user is down or needs help.";
+
 fn build_mood_block(mood_label: &str) -> String {
-    if mood_label.trim().is_empty() {
-        return String::new();
-    }
-    match mood_frame(mood_label) {
-        Some(frame) => format!("## Current Emotional State\n{frame}"),
+    match mood_frame(mood_label.trim()) {
+        Some(frame) if is_neutral(mood_label) => format!("## Current Emotional State\n{frame}"),
+        Some(frame) => format!("## Current Emotional State\n{frame} {MOOD_YIELDS}"),
         None => String::new(),
     }
+}
+
+fn is_neutral(mood_label: &str) -> bool {
+    mood_label.trim().eq_ignore_ascii_case("neutra")
+}
+
+/// A line she starts on her own goes through the raw prompt, which has no persona state: without this
+/// she would sulk in the chat and be cheerful a minute later, unprompted.
+pub(crate) fn with_mood(prompt: &str, mood_label: &str) -> String {
+    let block = build_mood_block(mood_label);
+    if block.is_empty() || is_neutral(mood_label) {
+        return prompt.to_string();
+    }
+    format!("{block}\n\n{prompt}")
 }
 
 fn build_persona_affinity_block(affinity: f64, relationship_level: &str) -> String {
@@ -109,6 +124,22 @@ mod tests {
     #[test]
     fn build_mood_block_renders_a_known_label_case_insensitively() {
         assert!(build_mood_block("Animada").contains("excited and energetic"));
+    }
+
+    #[test]
+    fn a_line_of_her_own_carries_her_mood_and_a_neutral_one_adds_nothing() {
+        let sad = with_mood("Comment on the screen.", "triste");
+        assert!(sad.contains("a little down") && sad.ends_with("Comment on the screen."), "{sad}");
+        assert_eq!(with_mood("Comment on the screen.", "neutra"), "Comment on the screen.");
+        assert_eq!(with_mood("Comment on the screen.", ""), "Comment on the screen.");
+    }
+
+    #[test]
+    fn every_mood_but_neutral_yields_to_what_the_user_needs() {
+        for mood in ["animada", "satisfeita", "feliz", "irritada", "entediada", "triste"] {
+            assert!(build_mood_block(mood).ends_with(MOOD_YIELDS), "{mood}");
+        }
+        assert!(!build_mood_block("neutra").contains(MOOD_YIELDS));
     }
 
     fn state_with(mood_label: &str, affinity: f64) -> PersonaState {

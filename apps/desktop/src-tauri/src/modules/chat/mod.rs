@@ -97,7 +97,7 @@ use crate::protocol::InvokeContext;
 pub use history::ChatMessage;
 // `brain::persona::compose_system_prompt` injeta humor/vínculo no `system.md` rico — ver o
 // cabeçalho de `persona_composer.rs`.
-pub(crate) use persona_composer::{gather_persona_state, inject_persona_state};
+pub(crate) use persona_composer::{gather_persona_state, inject_persona_state, with_mood};
 
 // Sem chamador FORA deste módulo ainda pela rota de produção normal (só
 // `modules/mod.rs::register_config_bound_tools`, o único ponto com `AppHandle`) — mesma categoria

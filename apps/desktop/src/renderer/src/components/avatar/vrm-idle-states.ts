@@ -5,10 +5,12 @@
  * of `vrm-idle.ts` and the micro-fidgets of `vrm-fidget.ts`, this is what keeps a quiet minute from
  * reading as a loop. Pure (no three.js); the offsets buffer is reused every frame.
  */
+import type { AvatarMood } from '../../lib/avatar-mood'
 import { type SpringState, springTo } from './damped-spring'
 import { ARM_REST, type ArmPose } from './vrm-body-rig'
 import type { IdleGate } from './vrm-idle'
 import { IDLE_STATES, type IdleState, SPECS } from './vrm-idle-state-poses'
+import { MOOD_MANNERS } from './vrm-mood'
 
 export { IDLE_STATES, type IdleState }
 
@@ -75,6 +77,7 @@ export class VrmIdleStateLayer {
   private clock = 0
   private gap: number
   private showcase = false
+  private mood: AvatarMood = 'neutral'
   private recent: [IdleState | null, IdleState | null] = [null, null]
   private readonly weight: SpringState = { value: 0, velocity: 0 }
   private readonly startedAt = Object.fromEntries(IDLE_STATES.map((s) => [s, Number.NEGATIVE_INFINITY])) as Record<
@@ -95,6 +98,12 @@ export class VrmIdleStateLayer {
   play(state: IdleState): void {
     this.clear()
     this.start(state)
+  }
+
+  /** The mood picks the next pose; `makeRoom` also lets go of the one held now. */
+  setMood(mood: AvatarMood, makeRoom: boolean): void {
+    this.mood = mood
+    if (makeRoom && this.holding) this.release(true)
   }
 
   setShowcase(showcase: boolean): void {
@@ -155,7 +164,7 @@ export class VrmIdleStateLayer {
   private eligible(state: IdleState, hour: number): number {
     if (state === this.recent[0] || state === this.recent[1]) return 0
     if (this.clock - this.startedAt[state] < IDLE_STATE_COOLDOWN_SEC) return 0
-    return hourOdds(state, hour)
+    return hourOdds(state, hour) * (MOOD_MANNERS[this.mood].states[state] ?? 1)
   }
 
   /** Weighted over the states off cooldown and not among the last two; walked twice, no filtered copy. */

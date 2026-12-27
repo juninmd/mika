@@ -1,4 +1,5 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { AvatarMood } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from '../avatar/avatar-engine'
 import type { Live2DAnimator } from './live2d-animator'
@@ -33,6 +34,10 @@ export class Live2DEngine implements AvatarEngine {
 
   setConversation(phase: ConversationPhase, tone: SpeechTone): void {
     this.animator.setConversation(phase, tone)
+  }
+
+  setMood(mood: AvatarMood): void {
+    this.animator.setTemper(mood)
   }
 
   setSpeaking(speaking: boolean): void {
