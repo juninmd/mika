@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 use super::fetch::Origin;
-use super::manifest::{is_valid_name, Issue};
+use super::manifest::is_valid_name;
 use super::mcp_config::{Server, Transport};
 use super::package::{self, Package};
 use crate::modules::mcp::editor::{self, ServerInput};
@@ -27,6 +27,8 @@ pub struct Record {
     pub installed_at: String,
     /// Nome do servidor no plugin → nome no `mcp.json` da Mika.
     pub servers: BTreeMap<String, String>,
+    /// Servidor que não entrou no `mcp.json` → motivo, para a tela mostrar.
+    pub rejected: BTreeMap<String, String>,
 }
 
 pub type Records = BTreeMap<String, Record>;
@@ -122,30 +124,35 @@ impl Store {
         Ok(())
     }
 
-    /// Instala ou atualiza, sempre DESLIGADO: código novo só roda depois que o usuário liga. Devolve os
-    /// servidores que não couberam no `mcp.json` (nome já usado), sem derrubar o resto.
-    pub fn install(&self, staged: &Path, name: &str, origin: &Origin, mcp_doc: &mut Value) -> Result<Vec<Issue>, String> {
+    /// Instala ou atualiza, sempre DESLIGADO: código novo só roda depois que o usuário liga. Por isso a versão
+    /// anterior já chega aqui desligada em disco: uma queda no meio não deixa a nova ligada. Servidor que não
+    /// cabe no `mcp.json` (nome já usado) fica em `rejected`, sem derrubar o resto.
+    pub fn install(&self, staged: &Path, name: &str, origin: &Origin, mcp_doc: &mut Value) -> Result<(), String> {
         if !is_valid_name(name) {
             return Err("nome de plugin inválido".into());
         }
         let mut records = self.records()?;
+        if records.get(name).is_some_and(|record| record.enabled) {
+            return Err(format!("desligue '{name}' antes de atualizar"));
+        }
         self.promote(name, staged)?;
         let package = self.load(name)?;
         forget_servers(records.get(name), mcp_doc);
-        let (mut servers, mut issues) = (BTreeMap::new(), Vec::new());
+        let (mut servers, mut rejected) = (BTreeMap::new(), BTreeMap::new());
         for server in &package.servers {
             let entry = mcp_name(name, &server.name);
             match editor::upsert(mcp_doc, &entry, server_input(server, false), None) {
                 Ok(_) => {
                     servers.insert(server.name.clone(), entry);
                 }
-                Err(error) => issues.push(Issue::new("mcp", server.name.clone(), error)),
+                Err(error) => {
+                    rejected.insert(server.name.clone(), error);
+                }
             }
         }
-        let record = Record { enabled: false, source: origin.label.clone(), sha: origin.sha.clone(), installed_at: chrono::Utc::now().to_rfc3339(), servers };
+        let record = Record { enabled: false, source: origin.label.clone(), sha: origin.sha.clone(), installed_at: chrono::Utc::now().to_rfc3339(), servers, rejected };
         records.insert(name.to_string(), record);
-        self.save(&records)?;
-        Ok(issues)
+        self.save(&records)
     }
 
     /// Liga ou desliga o plugin e os servidores dele. Devolve os nomes no `mcp.json`.

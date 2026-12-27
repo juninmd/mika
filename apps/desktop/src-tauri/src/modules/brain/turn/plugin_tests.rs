@@ -67,6 +67,27 @@ async fn a_failed_continuation_keeps_the_answer_already_given() {
     }
 }
 
+struct StopAt(&'static str, TurnAbortHandle);
+
+impl TurnObserver for StopAt {
+    fn emit(&self, event: TurnEvent) {
+        if matches!(event, TurnEvent::TextChunk(text) if text.contains(self.0)) {
+            self.1.abort();
+        }
+    }
+}
+
+/// Parar durante a continuação: o que o usuário já tinha recebido continua sendo a resposta do turno.
+#[tokio::test]
+async fn stopping_the_continuation_keeps_the_answer_already_given() {
+    let model = FakeModel::new(vec![vec![FakeChunk::Text("pronto")], vec![FakeChunk::Text("e mais"), FakeChunk::Text(" isto")]]);
+    let (handle, signal) = TurnAbortHandle::new();
+    let observer = StopAt("mais", handle);
+    let turn = run_turn(model.model(), "system".into(), vec![], "olá", vec![], 8, None, None, None, signal, &observer);
+    let result = with_hooks(&[("Stop", CONTINUE)], plugin_stop::allow(turn)).await;
+    assert_eq!((result.unwrap().text.as_str(), model.call_count()), ("pronto", 2));
+}
+
 /// Subagentes e tarefas de fundo rodam o mesmo laço: `Stop` é só da conversa.
 #[tokio::test]
 async fn stop_does_not_reach_a_turn_outside_the_chat() {

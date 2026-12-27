@@ -9,8 +9,8 @@ use futures::{StreamExt, TryStreamExt};
 use crate::config::store::ConfigStore;
 use crate::modules::extensions::source::{self, TreeEntry};
 
-const MAX_LOCAL_FILES: usize = 2000;
-const MAX_LOCAL_BYTES: u64 = 100 * 1024 * 1024;
+const MAX_FILES: usize = 2000;
+const MAX_BYTES: u64 = 100 * 1024 * 1024;
 const MAX_DEPTH: usize = 32;
 const PARALLEL_DOWNLOADS: usize = 8;
 const GIT_EXECUTABLE: &str = "100755";
@@ -67,23 +67,28 @@ fn link_target(link: &str, target: &str) -> Option<String> {
 }
 
 /// Link do git vira cópia do alvo: criar link no Windows pede privilégio, e um que sai do pacote não entra.
-fn resolve_links(files: Vec<(TreeEntry, Vec<u8>)>) -> BTreeMap<String, (bool, Vec<u8>)> {
+/// O teto vale para o pacote já expandido: muitos links para um arquivo grande encheriam a memória.
+fn resolve_links(files: Vec<(TreeEntry, Vec<u8>)>) -> Result<BTreeMap<String, (bool, Vec<u8>)>, String> {
     let (links, plain): (Vec<_>, Vec<_>) = files.into_iter().partition(|(entry, _)| entry.mode == GIT_SYMLINK);
     let mut out: BTreeMap<String, (bool, Vec<u8>)> = plain.into_iter().map(|(entry, bytes)| (entry.path, (entry.mode == GIT_EXECUTABLE, bytes))).collect();
     let mut copies = Vec::new();
+    let mut total = Total { files: out.len(), bytes: out.values().map(|(_, bytes)| bytes.len() as u64).sum() };
     for (entry, bytes) in &links {
         let Some(target) = std::str::from_utf8(bytes).ok().and_then(|text| link_target(&entry.path, text)) else { continue };
         for (path, file) in &out {
             let inside = path.strip_prefix(&target).filter(|rest| rest.is_empty() || rest.starts_with('/'));
-            copies.extend(inside.map(|rest| (format!("{}{rest}", entry.path), file.clone())));
+            if let Some(rest) = inside {
+                total.add(file.1.len() as u64)?;
+                copies.push((format!("{}{rest}", entry.path), file.clone()));
+            }
         }
     }
     out.extend(copies);
-    out
+    Ok(out)
 }
 
 fn write_tree(files: Vec<(TreeEntry, Vec<u8>)>, target: &Path) -> Result<(), String> {
-    for (path, (executable, bytes)) in resolve_links(files) {
+    for (path, (executable, bytes)) in resolve_links(files)? {
         let file = target.join(&path);
         std::fs::create_dir_all(file.parent().unwrap_or(target)).map_err(|e| e.to_string())?;
         std::fs::write(&file, bytes).map_err(|e| format!("não gravou {path}: {e}"))?;
@@ -105,10 +110,26 @@ fn set_executable(_file: &Path) -> Result<(), String> {
     Ok(())
 }
 
-struct Copy<'a> {
-    root: &'a Path,
+#[derive(Default)]
+struct Total {
     files: usize,
     bytes: u64,
+}
+
+impl Total {
+    fn add(&mut self, bytes: u64) -> Result<(), String> {
+        self.files += 1;
+        self.bytes += bytes;
+        if self.files > MAX_FILES || self.bytes > MAX_BYTES {
+            return Err(format!("o plugin passa de {MAX_FILES} arquivos ou {} MB", MAX_BYTES / 1024 / 1024));
+        }
+        Ok(())
+    }
+}
+
+struct Copy<'a> {
+    root: &'a Path,
+    total: Total,
 }
 
 impl Copy<'_> {
@@ -134,11 +155,7 @@ impl Copy<'_> {
         if !size.is_file() {
             return Ok(());
         }
-        self.files += 1;
-        self.bytes += size.len();
-        if self.files > MAX_LOCAL_FILES || self.bytes > MAX_LOCAL_BYTES {
-            return Err(format!("a pasta passa de {MAX_LOCAL_FILES} arquivos ou {} MB", MAX_LOCAL_BYTES / 1024 / 1024));
-        }
+        self.total.add(size.len())?;
         std::fs::copy(from, to).map(|_| ()).map_err(|e| format!("não copiou {}: {e}", from.display()))
     }
 }
@@ -148,7 +165,7 @@ pub(super) fn copy_local(from: &Path, to: &Path) -> Result<Origin, String> {
     if !root.join(super::manifest::MANIFEST_FILE).is_file() {
         return Err("esta pasta não é um Agent Plugin: falta o plugin.json".into());
     }
-    Copy { root: &root, files: 0, bytes: 0 }.dir(&root, to, 0)?;
+    Copy { root: &root, total: Total::default() }.dir(&root, to, 0)?;
     Ok(Origin { label: root.to_string_lossy().into_owned(), sha: None })
 }
 

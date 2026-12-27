@@ -30,6 +30,16 @@ fn git_links_become_copies_and_escaping_ones_are_dropped() {
 }
 
 #[test]
+fn links_cannot_multiply_a_big_file_past_the_limit() {
+    let temp = Temp::new();
+    let target = temp.0.join("staged");
+    let mut files = vec![(blob("big", "100644", "").0, vec![0; 1024 * 1024])];
+    files.extend((0..101).map(|i| blob(&format!("link-{i}"), GIT_SYMLINK, "big")));
+    assert!(write_tree(files, &target).is_err());
+    assert!(!target.exists());
+}
+
+#[test]
 fn a_local_folder_is_copied_without_git_history_or_outside_links() {
     let temp = Temp::new();
     temp.manifest("1.1.0");

@@ -26,6 +26,7 @@ fn files_are_downloaded_from_the_pinned_commit_not_the_branch() {
     let sha = "0123456789abcdef0123456789abcdef01234567";
     let url = src("o", "r", "main", "ext/a").raw_url(sha, "server.py");
     assert_eq!(url, format!("https://raw.githubusercontent.com/o/r/{sha}/ext/a/server.py"));
+    assert!(src("o", "r", "main", "").raw_url(sha, "100%/C#?.md").ends_with("/100%25/C%23%3F.md"), "nome de arquivo não vira fragmento nem query");
     assert!(is_commit_sha(sha) && !is_commit_sha("main"));
 }
 

@@ -58,7 +58,9 @@ impl Source {
     }
 
     pub fn raw_url(&self, sha: &str, path: &str) -> String {
-        format!("https://raw.githubusercontent.com/{}/{}/{sha}/{}", self.owner, self.repo, self.in_extension(path))
+        // Só o que mudaria o sentido da URL: o resto o cliente HTTP já codifica.
+        let path = self.in_extension(path).replace('%', "%25").replace('#', "%23").replace('?', "%3F");
+        format!("https://raw.githubusercontent.com/{}/{}/{sha}/{path}", self.owner, self.repo)
     }
 }
 

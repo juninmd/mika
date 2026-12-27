@@ -60,7 +60,7 @@ export const agentPluginsInspectResponseSchema = z.union([
 
 export const agentPluginsInstallRequestSchema = z.object({ ticket: z.string().min(1).max(64) })
 export const agentPluginsInstallResponseSchema = z.union([
-  z.object({ ok: z.literal(true), name: z.string(), issues: z.array(agentPluginIssueSchema) }),
+  z.object({ ok: z.literal(true), name: z.string() }),
   failureSchema,
 ])
 

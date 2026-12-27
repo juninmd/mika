@@ -106,12 +106,23 @@ async fn inspect(app: &AppHandle, store: &Store, payload: &Value) -> Result<Valu
     Ok(response)
 }
 
-/// Para os servidores antes de mexer na pasta: no Windows um arquivo em uso não pode ser trocado.
-async fn stop_servers(store: &Store, name: &str) -> Result<(), String> {
-    for server in store.records()?.get(name).map(|record| record.servers.values().cloned().collect::<Vec<_>>()).unwrap_or_default() {
-        mcp::invalidate_server(&server);
-        lifecycle::stop_server(&server).await;
+async fn stop_servers(servers: &[String]) {
+    for server in servers {
+        mcp::invalidate_server(server);
+        lifecycle::stop_server(server).await;
     }
+}
+
+/// Deixa o plugin parado antes de mexer na pasta dele. Primeiro grava o desligado: assim nada volta a ligá-lo
+/// no meio, nem uma conexão que já ia começar, nem o próximo início do app. No Windows, um arquivo em uso
+/// também não pode ser trocado.
+async fn disarm(app: &AppHandle, store: &Store, name: &str) -> Result<(), String> {
+    if !store.records()?.contains_key(name) {
+        return Ok(());
+    }
+    let (servers, _) = edit(app, |doc| store.set_enabled(name, false, doc))?;
+    super::reload(store);
+    stop_servers(&servers).await;
     Ok(())
 }
 
@@ -129,13 +140,13 @@ async fn install(app: &AppHandle, store: &Store, payload: &Value) -> Result<Valu
     let wanted = text(payload, "ticket")?;
     let pending = take_pending().filter(|pending| pending.ticket == wanted).ok_or("esta prévia expirou; veja o plugin de novo")?;
     let _edit = mcp::servers::edit_lock().lock().await;
-    stop_servers(store, &pending.name).await?;
+    disarm(app, store, &pending.name).await?;
     let staged = store.staging().join(&pending.ticket);
-    let (issues, _) = edit(app, |doc| store.install(&staged, &pending.name, &pending.origin, doc))?;
+    edit(app, |doc| store.install(&staged, &pending.name, &pending.origin, doc))?;
     super::reload(store);
     log::info!("agent-plugins: instalado (nome={}, origem={})", pending.name, pending.origin.label);
     lifecycle::notify_changed(app);
-    Ok(json!({ "ok": true, "name": pending.name, "issues": issues }))
+    Ok(json!({ "ok": true, "name": pending.name }))
 }
 
 async fn toggle(app: &AppHandle, store: &Store, payload: &Value) -> Result<Value, String> {
@@ -147,7 +158,7 @@ async fn toggle(app: &AppHandle, store: &Store, payload: &Value) -> Result<Value
     }
     let (servers, doc) = edit(app, |doc| store.set_enabled(name, enabled, doc))?;
     super::reload(store);
-    stop_servers(store, name).await?;
+    stop_servers(&servers).await;
     log::info!("agent-plugins: {} (nome={name})", if enabled { "ligado" } else { "desligado" });
     lifecycle::notify_changed(app);
     // Servidor que não sobe não prende a tela: o estado dele aparece na lista quando a conexão termina.
@@ -165,7 +176,7 @@ async fn toggle(app: &AppHandle, store: &Store, payload: &Value) -> Result<Value
 async fn remove(app: &AppHandle, store: &Store, payload: &Value) -> Result<Value, String> {
     let name = plugin_name(payload)?;
     let _edit = mcp::servers::edit_lock().lock().await;
-    stop_servers(store, name).await?;
+    disarm(app, store, name).await?;
     edit(app, |doc| store.uninstall(name, doc))?;
     super::reload(store);
     log::info!("agent-plugins: removido (nome={name})");
@@ -181,8 +192,11 @@ fn row(store: &Store, name: &str, record: &super::store::Record, failure: Option
     };
     let mut plugin = describe(&package);
     for server in plugin["servers"].as_array_mut().into_iter().flatten() {
-        let entry = server["name"].as_str().and_then(|name| record.servers.get(name)).cloned().unwrap_or_default();
-        let live = lifecycle::live_status(&entry);
+        let server_name = server["name"].as_str().unwrap_or_default().to_string();
+        let live = match record.rejected.get(&server_name) {
+            Some(reason) => json!({ "status": "error", "error": reason }),
+            None => lifecycle::live_status(record.servers.get(&server_name).map_or("", String::as_str)),
+        };
         *server = merge(server.take(), json!({ "status": live["status"], "error": live["error"] }));
     }
     merge(base, json!({ "plugin": plugin }))

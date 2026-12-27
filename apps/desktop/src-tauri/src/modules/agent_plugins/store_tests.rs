@@ -45,11 +45,27 @@ fn an_update_keeps_the_data_replaces_the_files_and_asks_to_be_enabled_again() {
     store.set_enabled("demo", true, &mut doc).unwrap();
     std::fs::write(store.data_dir("demo").join("state"), "keep").unwrap();
 
+    // Ainda ligada, a troca é recusada: uma queda no meio deixaria código novo rodando sem o usuário ligar.
+    assert!(store.install(&staged(&temp, &store, "2"), "demo", &origin(), &mut doc).is_err());
+    assert_eq!(std::fs::read_to_string(store.package_dir("demo").join("version.txt")).unwrap(), "1");
+    store.set_enabled("demo", false, &mut doc).unwrap();
     store.install(&staged(&temp, &store, "2"), "demo", &origin(), &mut doc).unwrap();
     assert_eq!(std::fs::read_to_string(store.package_dir("demo").join("version.txt")).unwrap(), "2");
     assert_eq!(std::fs::read_to_string(store.data_dir("demo").join("state")).unwrap(), "keep");
     assert!(!store.records().unwrap()["demo"].enabled);
     assert_eq!(doc["mcpServers"]["plugin.demo.db"]["disabled"], json!(true));
+}
+
+/// O usuário já tem um servidor com esse nome: o dele fica, e a tela sabe por que o do plugin não entrou.
+#[test]
+fn a_server_that_does_not_fit_keeps_its_reason() {
+    let temp = Temp::new();
+    let store = Store::new(&temp.0);
+    let mut doc = json!({ "mcpServers": { "plugin.demo.db": { "command": "mine" } } });
+    store.install(&staged(&temp, &store, "1"), "demo", &origin(), &mut doc).unwrap();
+    let record = &store.records().unwrap()["demo"];
+    assert!(record.servers.is_empty() && !record.rejected["db"].is_empty());
+    assert_eq!(doc["mcpServers"]["plugin.demo.db"]["command"], json!("mine"));
 }
 
 #[test]

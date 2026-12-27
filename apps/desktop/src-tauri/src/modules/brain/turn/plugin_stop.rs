@@ -30,9 +30,9 @@ impl Gate {
             return result;
         }
         let last = match result {
-            Err(TurnError::Aborted) => return Err(TurnError::Aborted),
+            // Parar também cai aqui: descartar o turno apagaria do histórico uma resposta que o usuário já leu.
             Err(error) => {
-                log::warn!("turno: a continuação pedida por um plugin falhou ({error}); fica a resposta que já tinha saído");
+                log::warn!("turno: a continuação pedida por um plugin não terminou ({error}); fica a resposta que já tinha saído");
                 TurnResult { text: String::new(), usage: Default::default(), served_by_failover: false, failover_paid: false }
             }
             Ok(turn) => turn,

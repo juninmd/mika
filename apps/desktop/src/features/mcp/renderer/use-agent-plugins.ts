@@ -85,8 +85,8 @@ export function useAgentPlugins() {
         if (!inspected) return
         // O bilhete vale uma vez: com erro ou não, esta prévia acabou.
         setInspected(null)
-        await expectOk(runtime().installAgentPlugin({ ticket: inspected.ticket }))
-        await reload()
+        // Uma atualização que falha deixa a versão anterior desligada: a lista precisa mostrar isso.
+        await expectOk(runtime().installAgentPlugin({ ticket: inspected.ticket })).finally(reload)
         setInstalledTitle(inspected.plugin.title)
       }),
     [inspected, reload, run],
