@@ -188,7 +188,8 @@ funcionam no Windows (UI Automation), no macOS (Accessibility API) e no Linux (A
 de elemento (`ui_tree.rs` + `element_match.rs`); cada sistema só entrega a árvore (`ui_<os>.rs`) e as janelas
 (`window_focus_<os>.rs`). O que o sistema não permite vira erro que diz o motivo, nunca sucesso: macOS sem a
 permissão de Acessibilidade devolve `permission_denied`; app que não descreve a janela, `no_accessibility`;
-trocar de janela no Wayland, `unsupported`. No Linux só `IsEnabled` é ligado no barramento, nunca
+trocar de janela no Wayland, `unsupported`. O Wayland também não conta de quem é a janela num ponto, então
+lá a guarda das próprias janelas fica só com o pedido de aprovação. No Linux só `IsEnabled` é ligado no barramento, nunca
 `ScreenReaderEnabled`, que faz o GNOME abrir o leitor de tela.
 
 **MUST**: volume (`pc_control`) lê e grava o nível da saída de som do sistema e responde com `before`,
