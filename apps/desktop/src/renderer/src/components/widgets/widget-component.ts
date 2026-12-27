@@ -1,5 +1,5 @@
 import { createComponentImplementation, type ReactA2uiComponentProps, type ReactCatalogComponent } from '@a2ui/react'
-import type { ComponentApi, ResolveA2uiProps } from '@a2ui/web_core'
+import type * as A2ui from '@a2ui/web_core'
 import type { InferredComponentApiSchemaType } from '@a2ui/web_core/catalog'
 import type { FC } from 'react'
 
@@ -8,11 +8,11 @@ import type { FC } from 'react'
  * (3), so the two do not fit on paper. At run time the renderer never touches the schema: it only passes
  * on the object web_core made.
  */
-export type WidgetComponent = ComponentApi & Pick<Extract<ReactCatalogComponent, { render: unknown }>, 'render'>
+export type WidgetComponent = A2ui.ComponentApi & Pick<Extract<ReactCatalogComponent, { render: unknown }>, 'render'>
 
-export function widgetComponent<Api extends ComponentApi>(
+export function widgetComponent<Api extends A2ui.ComponentApi>(
   api: Api,
-  Component: FC<ReactA2uiComponentProps<ResolveA2uiProps<InferredComponentApiSchemaType<Api>>>>,
+  Component: FC<ReactA2uiComponentProps<A2ui.ResolveA2uiProps<InferredComponentApiSchemaType<Api>>>>,
 ): WidgetComponent {
   return createComponentImplementation(api, Component) as unknown as WidgetComponent
 }
