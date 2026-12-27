@@ -11,6 +11,9 @@ use std::time::Duration;
 
 // -- ConfigStore de teste ---------------------------------------------------------------------
 
+#[path = "plugin_tests.rs"]
+mod plugins;
+
 struct TempDir(PathBuf);
 
 impl TempDir {
@@ -63,11 +66,13 @@ struct FakeModel {
     tool_choices: Arc<Mutex<Vec<Option<rig_core::message::ToolChoice>>>>,
     /// Quantas tools o pedido de cada chamada a `.stream()` anunciou, na ordem.
     tool_counts: Arc<Mutex<Vec<usize>>>,
+    /// O pedido inteiro de cada chamada, em texto: o que o modelo de fato leu.
+    requests: Arc<Mutex<Vec<String>>>,
 }
 
 impl FakeModel {
     fn new(script: Vec<Vec<FakeChunk>>) -> Self {
-        Self { script: Arc::new(Mutex::new(script.into())), delay: None, calls: Arc::new(AtomicUsize::new(0)), fail_stream_at: None, tool_choices: Arc::default(), tool_counts: Arc::default() }
+        Self { script: Arc::new(Mutex::new(script.into())), delay: None, calls: Arc::new(AtomicUsize::new(0)), fail_stream_at: None, tool_choices: Arc::default(), tool_counts: Arc::default(), requests: Arc::default() }
     }
 
     fn with_delay(mut self, delay: Duration) -> Self {
@@ -97,6 +102,7 @@ impl Transport<MockScript> for FakeModel {
         assert_eq!(exchange.mode, rig_core::wire::Mode::Streaming, "run_turn só usa stream()");
         self.tool_choices.lock().unwrap().push(request.tool_choice.clone());
         self.tool_counts.lock().unwrap().push(request.tools.len());
+        self.requests.lock().unwrap().push(format!("{request:?}"));
         let call_index = self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail_stream_at == Some(call_index) {
             return Opening::failed(ProviderError::Provider("erro simulado de teste".to_string()));

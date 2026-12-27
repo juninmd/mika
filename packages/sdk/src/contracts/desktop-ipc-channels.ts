@@ -57,6 +57,11 @@ export const DESKTOP_INVOKE_CHANNELS = {
   ExtensionsList: 'mika:extensions-list',
   ExtensionsRemove: 'mika:extensions-remove',
   Widgets: 'mika:widgets',
+  AgentPluginsInspect: 'mika:agent-plugins-inspect',
+  AgentPluginsInstall: 'mika:agent-plugins-install',
+  AgentPluginsList: 'mika:agent-plugins-list',
+  AgentPluginsToggle: 'mika:agent-plugins-toggle',
+  AgentPluginsRemove: 'mika:agent-plugins-remove',
 } as const
 
 /** Direct Tauri commands (`#[tauri::command]` in `modules/integrations/acp/commands.rs`). */

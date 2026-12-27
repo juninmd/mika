@@ -1,4 +1,8 @@
 import type {
+  AgentPluginsDoneResponse,
+  AgentPluginsInspectResponse,
+  AgentPluginsInstallResponse,
+  AgentPluginsListResponse,
   ConfigChangeEvent,
   ExtensionsInspectResponse,
   ExtensionsInstallResponse,
@@ -110,4 +114,11 @@ export type SettingsRuntimeApi = {
   }) => Promise<ExtensionsInstallResponse>
   getExtensions: () => Promise<ExtensionsListResponse>
   removeExtension: (payload: { id: string }) => Promise<ExtensionsRemoveResponse>
+  /** Lê um Agent Plugin de uma pasta ou do GitHub e guarda a cópia mostrada; nada dele roda. */
+  inspectAgentPlugin: (payload: { source: string }) => Promise<AgentPluginsInspectResponse>
+  /** Instala a cópia da última prévia (`ticket`), sempre desligada. */
+  installAgentPlugin: (payload: { ticket: string }) => Promise<AgentPluginsInstallResponse>
+  getAgentPlugins: () => Promise<AgentPluginsListResponse>
+  toggleAgentPlugin: (payload: { name: string; enabled: boolean }) => Promise<AgentPluginsDoneResponse>
+  removeAgentPlugin: (payload: { name: string }) => Promise<AgentPluginsDoneResponse>
 }

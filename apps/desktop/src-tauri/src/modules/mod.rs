@@ -5,6 +5,7 @@
 //! reivindica; `native::registry()` junta tudo e `bridge.rs` encaminha ao sidecar só o que
 //! ninguém reclamou.
 
+pub mod agent_plugins;
 pub mod brain;
 pub mod browser;
 pub mod chat;
@@ -51,6 +52,7 @@ use crate::native::NativeModule;
 pub fn all() -> Vec<Box<dyn NativeModule>> {
     let mut modules: Vec<Box<dyn NativeModule>> = vec![];
 
+    modules.extend(agent_plugins::modules());
     modules.extend(brain::modules());
     modules.extend(browser::modules());
     modules.extend(chat::modules());
@@ -135,6 +137,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     };
     brain::arm(app);
     skills::arm(app);
+    agent_plugins::arm(app);
     themes::arm(app);
     integrations::arm(app);
     brain::register(Arc::clone(&store), chat_db_path);

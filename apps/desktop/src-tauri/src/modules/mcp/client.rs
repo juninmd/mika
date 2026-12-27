@@ -2,7 +2,7 @@
 //! `apps/desktop/src/features/mcp/mcp-client.ts` (`connect`/`connectAll`/`closeAll`), sobre a crate
 //! `rmcp` (papel de cliente + transporte stdio por processo filho, ou Streamable HTTP para `url`).
 //!
-//! `rmcp::transport::which_command` substitui `isRunnable` (`where`/`which` via `execFile`):
+//! `locate::find_command` substitui `isRunnable` (`where`/`which` via `execFile`):
 //! resolve o executável pelo PATH do SO e falha ANTES de qualquer spawn se ele não existir — mesmo
 //! efeito da checagem do TS, sem abrir um processo cujo destino já se sabe que vai falhar, e
 //! resolve shims `.cmd` do Windows (`npx.cmd`) que `tokio::process::Command` sozinho não acha.
@@ -16,12 +16,13 @@ use rmcp::model::Tool;
 use rmcp::service::RunningService;
 use reqwest::header::{HeaderName, HeaderValue};
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
-use rmcp::transport::{ConfigureCommandExt, IntoTransport, StreamableHttpClientTransport, TokioChildProcess, which_command};
+use rmcp::transport::{ConfigureCommandExt, IntoTransport, StreamableHttpClientTransport, TokioChildProcess};
 use rmcp::{RoleClient, ServiceExt};
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 use tokio::process::ChildStderr;
 
 use super::config::{ServerSpec, sanitize};
+use crate::modules::integrations::acp::locate;
 
 /// Um servidor MCP conectado: a conexão viva (segurar `service` mantém o processo filho de pé —
 /// dropá-lo o mata, ver `TokioChildProcess`/`ChildWithCleanup` na própria crate) mais o catálogo de
@@ -111,7 +112,7 @@ fn inherits(name: &str) -> bool {
 
 /// O ambiente do filho: a allowlist acima do ambiente do app, e POR CIMA o `env` que o usuário
 /// declarou para o servidor (esse sim pode ser segredo — é o que ele escolheu entregar).
-fn child_env(parent: impl IntoIterator<Item = (String, String)>, declared: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+pub(crate) fn child_env(parent: impl IntoIterator<Item = (String, String)>, declared: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     let mut env: BTreeMap<String, String> = parent
         .into_iter()
         // `Path` herdado (Windows) não pode coexistir com um `PATH` declarado: `Command` compara os
@@ -124,7 +125,7 @@ fn child_env(parent: impl IntoIterator<Item = (String, String)>, declared: &BTre
 
 /// `std::env::vars()` panica com nome ou valor não UTF-8 (possível no Linux); o filho só herda o que
 /// é texto válido, o resto é descartado em vez de derrubar a conexão do servidor.
-fn utf8_vars(vars: impl IntoIterator<Item = (std::ffi::OsString, std::ffi::OsString)>) -> impl Iterator<Item = (String, String)> {
+pub(crate) fn utf8_vars(vars: impl IntoIterator<Item = (std::ffi::OsString, std::ffi::OsString)>) -> impl Iterator<Item = (String, String)> {
     vars.into_iter().filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
 }
 
@@ -146,14 +147,18 @@ fn hide_window_flags() -> Option<u32> {
     None
 }
 
-/// Resolve o comando pelo PATH (equivalente a `isRunnable`, ver o cabeçalho do arquivo) e aplica
+/// Resolve o comando pelo PATH (equivalente a `isRunnable`, ver o cabeçalho do arquivo), ampliado como o dos
+/// agentes ACP: aberto pelo Dock ou pelo menu, o app não vê o Node do Homebrew ou do nvm. Aplica
 /// args/env/cwd. NUNCA loga `spec` inteiro: `env` pode carregar segredo (chave de API repassada por
 /// variável de ambiente ao servidor). `env_clear` + [`child_env`]: o filho não herda o ambiente do app.
 fn build_command(spec: &ServerSpec) -> std::io::Result<tokio::process::Command> {
     let args = spec.args.clone();
-    let env = child_env(utf8_vars(std::env::vars_os()), &spec.env);
+    let path = locate::search_path();
+    let inherited = utf8_vars(std::env::vars_os()).filter(|(name, _)| !name.eq_ignore_ascii_case("PATH"));
+    let env = child_env(inherited.chain([("PATH".into(), path.to_string_lossy().into_owned())]), &spec.env);
     let cwd = spec.cwd.clone();
-    Ok(which_command(&spec.command)?.configure(|cmd| {
+    let program = locate::find_command(&spec.command, &path).map_err(std::io::Error::other)?;
+    Ok(tokio::process::Command::new(program).configure(|cmd| {
         cmd.args(&args);
         cmd.env_clear();
         cmd.envs(&env);
@@ -525,7 +530,7 @@ mod tests {
     // --- connect_one: falha sem spawnar nada ---------------------------------------------------------
 
     /// Portável: o nome do binário simplesmente não existe em PATH nenhum. Prova que
-    /// `which_command` barra ANTES do spawn, com um erro nomeado — nunca panic.
+    /// `find_command` barra ANTES do spawn, com um erro nomeado — nunca panic.
     #[tokio::test]
     async fn command_not_on_path_is_a_named_error_not_a_panic() {
         let spec = ServerSpec { command: "this-binary-does-not-exist-mika-mcp-test".into(), ..Default::default() };
@@ -539,7 +544,7 @@ mod tests {
     /// argumentos como `structured_content`. Prova o handshake, a descoberta e o `call_tool` de
     /// ponta a ponta sem depender de nenhum binário externo — o que o spawn de verdade faz depois é
     /// coberto pelos próprios testes da crate `rmcp` (`TokioChildProcess`) e pelo teste acima
-    /// (`which_command`).
+    /// (`find_command`).
     #[derive(Clone)]
     pub(super) struct FakeMcpServer;
 

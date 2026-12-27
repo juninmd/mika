@@ -18,5 +18,5 @@ export const PreloadModule = defineModule({
   consumes: [],
   emits: [],
   config: [],
-  frozen: { at: '2026-12-27', hash: 'fc33513161ea96e3' },
+  frozen: { at: '2026-12-27', hash: '51b8c6bd5b776373' },
 })

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/hook.mjs"
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/hook.mjs"
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/hook.mjs"
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/hook.mjs"
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "command": "node",
+        "args": [
+          "${PLUGIN_ROOT}/hooks/hook.mjs"
+        ]
+      }
+    ]
+  }
+}

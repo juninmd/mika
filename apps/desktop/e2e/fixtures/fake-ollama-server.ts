@@ -230,6 +230,29 @@ function foundLinkReplyFor(body: Record<string, unknown>): string | null {
   return link ? `Achei! O PR é esse: ${link}` : null
 }
 
+/**
+ * `agent-plugins.spec.ts`: what the plugin's hooks add changes the last user message, so each step looks
+ * at that message and at the tool results, like a model would.
+ */
+function agentPluginStep(body: Record<string, unknown>): { call?: { name: string; args: unknown }; reply?: string } {
+  const chat = Array.isArray(body.messages) ? (body.messages as { role?: string }[]) : []
+  const last = chat.findLastIndex((message) => message.role === 'user')
+  const asked = textOf(chat[last] ?? {})
+  const seen = JSON.stringify(chat.filter((message) => message.role === 'tool'))
+  const names = (Array.isArray(body.tools) ? body.tools : []).map((entry) => String(entry?.function?.name ?? ''))
+  const skill = 'plugin:treinador-de-chefes/plano-de-luta'
+  if (asked.includes('PLUGIN_PARADA')) return { reply: 'E leve três poções e o escudo de gelo.' }
+  if (asked.includes('PLUGIN_DEPOIS: skill')) {
+    if (seen.includes('PLANO_COM_FASES')) return { reply: 'Observe o padrão, ataque depois do terceiro golpe e guarde a cura para o fim.' }
+    return { call: { name: 'skill', args: { action: 'read', name: skill, path: 'references/fases.md' } } }
+  }
+  if (asked.includes('PLUGIN_DEPOIS: mcp')) return { reply: 'Anotei a tentativa contra o Dragão.' }
+  if (/^\s*HOMOLOGA_PLUGIN /.test(asked)) return { call: { name: 'skill', args: { action: 'load', name: skill } } }
+  const mark = names.find((name) => name.endsWith('marcar_tentativa'))
+  if (/^\s*HOMOLOGA_PLUGIN_MCP /.test(asked) && mark) return { call: { name: mark, args: { chefe: 'Dragão' } } }
+  return {}
+}
+
 function collectPrompt(body: Record<string, unknown>): { all: string; turn: string } {
   const messages = Array.isArray(body.messages) ? body.messages : []
   const system = typeof body.system === 'string' ? body.system : ''
@@ -250,6 +273,10 @@ function toolCallFor(
   const available = new Set(
     tools.map((entry) => String((entry as { function?: { name?: string } })?.function?.name ?? '')),
   )
+
+  const plugin = agentPluginStep(body)
+  if (plugin.call) return plugin.call
+  if (plugin.reply) return null
 
   if (turn.includes('HOMOLOGA_TOOL_LOOP') && available.has('get_system_info')) {
     const messages = Array.isArray(body.messages) ? body.messages : []
@@ -620,7 +647,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

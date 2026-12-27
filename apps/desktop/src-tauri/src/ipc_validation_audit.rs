@@ -132,6 +132,12 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:extensions-install", RouteAudit::Validated("owner-gated; parse_source + sha de 40 hex + manifesto revalidado no commit + teto de arquivos/bytes + sha256 dos checksums; servidor entra desligado")),
     ("mika:extensions-list", RouteAudit::Allowlisted("owner-gated; sem payload; só lê a pasta fixa <app_data>/extensions")),
     ("mika:extensions-remove", RouteAudit::Validated("owner-gated; manifest::is_valid_id (sem / nem ..) + registro de instalação obrigatório antes de apagar")),
+    // -- modules/agent_plugins/channels.rs ---------------------------------------------------------------
+    ("mika:agent-plugins-inspect", RouteAudit::Validated("owner-gated; fetch::stage (pasta absoluta local ou GitHub no charset do GitHub, tetos de arquivos/bytes) + package::load (manifesto, nomes e caminhos contidos na pasta); nada é executado")),
+    ("mika:agent-plugins-install", RouteAudit::Validated("owner-gated; ticket tem de ser o da última prévia; instala a cópia já mostrada, sempre desligada")),
+    ("mika:agent-plugins-list", RouteAudit::Allowlisted("owner-gated; sem payload; só lê a pasta fixa <app_data>/agent-plugins")),
+    ("mika:agent-plugins-toggle", RouteAudit::Validated("owner-gated; is_valid_name + enabled booleano + registro de instalação obrigatório; pacote revalidado antes de ligar")),
+    ("mika:agent-plugins-remove", RouteAudit::Validated("owner-gated; is_valid_name (sem / nem ..) + registro de instalação obrigatório antes de apagar")),
     // -- modules/plugins/native.rs --------------------------------------------------------------------
     ("mika:plugin-rpc", RouteAudit::Validated("rpc::dispatch: assert_caller_allowed + pluginId/method contra o regex de pluginRpcRequestSchema")),
     // -- modules/settings/mod.rs ------------------------------------------------------------------------

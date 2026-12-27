@@ -197,7 +197,9 @@ pub(crate) fn short_term_view() -> (usize, Option<String>) {
 pub fn clear_all_history(app: &AppHandle) -> Result<(), String> {
     let history = history_store();
     history.ensure_persistence(app)?;
-    history.clear_all()
+    history.clear_all()?;
+    crate::modules::agent_plugins::restart_session();
+    Ok(())
 }
 
 /// Espelhado em `DESKTOP_EVENT_CHANNELS.ChatExternalMessage`: a fala do usuário que chegou por fora
@@ -250,7 +252,9 @@ impl NativeModule for ChatModule {
             }
             "mika:chat-clear" => {
                 self.history.ensure_persistence(app)?;
-                history::handle_chat_clear(ctx, &self.history)
+                let cleared = history::handle_chat_clear(ctx, &self.history)?;
+                crate::modules::agent_plugins::restart_session();
+                Ok(cleared)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
             wizard_react::CHANNEL => wizard_react::handle(app, ctx, payload).await,

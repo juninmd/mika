@@ -216,6 +216,9 @@ url = "2"
 # WP5 (computer-use tool, `modules/features/computer_use/`): mouse/teclado sintéticos, os três SOs.
 # Versão/licença conferidas em crates.io em 2026-09-26: 0.6.1, MIT, mantida ativamente.
 enigo = "0.6.1"
+# Caminho real sem o prefixo `\\?\` do Windows, que `cmd.exe`, Node e Python não aceitam (Agent Plugins,
+# arquivos de skill). Já estava no grafo via tauri. CC0/MIT-0/Apache-2.0.
+dunce = "1"
 # Idioma da mensagem do usuário (`brain::reply_language`): trigramas offline, sem modelo nem rede.
 # MIT, cobre os 10 idiomas da interface.
 whatlang = "0.18"

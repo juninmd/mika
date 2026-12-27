@@ -97,9 +97,9 @@ async fn install(app: &AppHandle, root: &std::path::Path, payload: &Value) -> Re
 
 async fn download(store: &ConfigStore, src: &source::Source, sha: &str) -> Result<BTreeMap<String, Vec<u8>>, String> {
     let mut files = BTreeMap::new();
-    for path in source::list_files(store, src, sha).await? {
-        let bytes = source::fetch_file(store, src, sha, &path).await?;
-        files.insert(path, bytes);
+    for entry in source::list_entries(store, src, sha).await? {
+        let bytes = source::fetch_file(store, src, sha, &entry.path).await?;
+        files.insert(entry.path, bytes);
     }
     Ok(files)
 }

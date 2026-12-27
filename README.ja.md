@@ -463,7 +463,7 @@ pnpm lint && pnpm gates && pnpm typecheck && pnpm test:unit && pnpm build && pnp
 
 ## 📚 仕様
 
-製品コントラクトは [`specs/`](specs/README.md) にあります——16 件のドキュメント（00–14 および 12a）で、各不変条件に、それを生んだインシデントの物語が添えられています。
+製品コントラクトは [`specs/`](specs/README.md) にあります——17 件のドキュメント（00–15 および 12a）で、各不変条件に、それを生んだインシデントの物語が添えられています。
 
 ## 🔗 リンク
 

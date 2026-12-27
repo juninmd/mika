@@ -24,7 +24,7 @@ impl ToolRegistry {
         *self.config.write().unwrap_or_else(|e| e.into_inner()) = Some(store);
     }
 
-    fn coerced_args(&self, name: &str, args: &Value) -> Value {
+    pub(crate) fn coerced_args(&self, name: &str, args: &Value) -> Value {
         let tools = self.tools.read().unwrap_or_else(|e| e.into_inner());
         match tools.get(&Self::normalize_name(name)) {
             Some(entry) => super::super::validation::coerce_args(&entry.definition.input_schema, args.clone()),

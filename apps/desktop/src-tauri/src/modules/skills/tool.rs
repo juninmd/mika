@@ -7,9 +7,9 @@ use serde_json::{json, Value};
 
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
-use super::{local, mcp_source, Entry, Source};
+use super::{files, mcp_source, parse, Entry, Source};
 
-const DESCRIPTION: &str = "Skills are instruction packs. action=list shows the available ones; action=load with name=<id> returns the full instructions to follow. Load a skill when its description matches the task, then follow it. MCP skills (mcp:server/prompt) may take arguments (an object of strings).";
+const DESCRIPTION: &str = "Skills are instruction packs. action=list shows the available ones; action=load with name=<id> returns the full instructions to follow. Load a skill when its description matches the task, then follow it. MCP skills (mcp:server/prompt) may take arguments (an object of strings). action=read with name and path returns one of the skill's own files, when the instructions point to it.";
 
 fn fail(message: impl Into<String>) -> Value {
     json!({ "success": false, "error": message.into(), "errorCode": "invalid_args" })
@@ -25,6 +25,7 @@ fn listed(entries: Vec<Entry>) -> Value {
             let source = match e.source {
                 Source::Local => "local".to_string(),
                 Source::Shared => "shared".to_string(),
+                Source::Plugin { plugin } => format!("plugin:{plugin}"),
                 Source::Mcp { server } => format!("mcp:{server}"),
             };
             json!({ "id": e.id, "description": e.description, "source": source })
@@ -44,15 +45,24 @@ async fn load(name: &str, args: &Value) -> Value {
             Err(error) => fail(error),
         };
     }
-    let roots = [(super::root(), "local"), (super::shared_root(), "shared")];
-    let mut last_error = String::from("skills folder is not available");
-    for (root, source) in roots.into_iter().filter_map(|(root, source)| Some((root?, source))) {
-        match local::load(root, name) {
-            Ok(skill) => return json!({ "success": true, "data": { "id": skill.name, "source": source, "instructions": skill.body } }),
-            Err(error) => last_error = error,
-        }
+    let loaded = super::folder_of(name).and_then(|(dir, source)| {
+        let folder = name.rsplit('/').next().unwrap_or(name);
+        Ok((parse::read_as(folder, &dir)?, source, files::list(&dir)))
+    });
+    match loaded {
+        Ok((skill, source, files)) => json!({ "success": true, "data": { "id": name, "source": source, "instructions": skill.body, "files": files } }),
+        Err(error) => fail(error),
     }
-    fail(last_error)
+}
+
+fn read(name: &str, args: &Value) -> Value {
+    let Some(path) = args["path"].as_str().filter(|path| !path.trim().is_empty()) else {
+        return fail("skill: read needs `path` (one of `files` from load).");
+    };
+    match super::folder_of(name).and_then(|(dir, _)| files::read(&dir, path)) {
+        Ok(text) => json!({ "success": true, "data": { "id": name, "path": path, "content": text } }),
+        Err(error) => fail(error),
+    }
 }
 
 #[async_trait]
@@ -60,11 +70,12 @@ impl ToolHandler for SkillHandler {
     async fn call(&self, args: Value) -> Result<Value, String> {
         match args["action"].as_str() {
             Some("list") => Ok(listed(super::list_all().await)),
-            Some("load") => match args["name"].as_str().map(str::trim).filter(|n| !n.is_empty()) {
-                Some(name) => Ok(load(name, &args).await),
-                None => Ok(fail("skill: load needs `name` (an id from the list).")),
+            Some(action @ ("load" | "read")) => match args["name"].as_str().map(str::trim).filter(|n| !n.is_empty()) {
+                Some(name) if action == "load" => Ok(load(name, &args).await),
+                Some(name) => Ok(read(name, &args)),
+                None => Ok(fail("skill: load and read need `name` (an id from the list).")),
             },
-            _ => Ok(fail("skill: action must be \"list\" or \"load\".")),
+            _ => Ok(fail("skill: action must be \"list\", \"load\" or \"read\".")),
         }
     }
 }
@@ -73,8 +84,9 @@ pub(super) fn schema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "action": { "type": "string", "enum": ["list", "load"] },
+            "action": { "type": "string", "enum": ["list", "load", "read"] },
             "name": { "type": "string" },
+            "path": { "type": "string" },
             "arguments": { "type": "object", "additionalProperties": { "type": "string" } },
         },
         "required": ["action"],
@@ -100,7 +112,7 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_unknown_actions_and_a_load_without_name() {
-        for args in [json!({}), json!({ "action": "run" }), json!({ "action": "load" }), json!({ "action": "load", "name": "  " })] {
+        for args in [json!({}), json!({ "action": "run" }), json!({ "action": "load" }), json!({ "action": "load", "name": "  " }), json!({ "action": "read", "name": "x" })] {
             let out = SkillHandler.call(args).await.unwrap();
             assert_eq!(out["success"], json!(false));
             assert_eq!(out["errorCode"], json!("invalid_args"));
@@ -109,7 +121,7 @@ mod tests {
 
     #[tokio::test]
     async fn loading_an_unknown_or_traversing_name_is_refused() {
-        for name in ["nope", "../etc/passwd", "mcp:ghost/x"] {
+        for name in ["nope", "../etc/passwd", "mcp:ghost/x", "plugin:ghost/x", "plugin:../x"] {
             let out = SkillHandler.call(json!({ "action": "load", "name": name })).await.unwrap();
             assert_eq!(out["success"], json!(false), "{name}");
         }
