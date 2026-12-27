@@ -37,6 +37,7 @@ pub fn foreground_is_own_window() -> Option<bool> {
 /// `None` when we cannot verify — same "capability gap degrades to allow, not refuse" rule as
 /// [`foreground_is_own_window`].
 pub fn point_is_own_window(x: i32, y: i32) -> Option<bool> {
+    crate::modules::widgets::clear_at(x, y);
     window_focus::pid_at(x, y).map(|pid| is_own_window(Some(pid), std::process::id()))
 }
 

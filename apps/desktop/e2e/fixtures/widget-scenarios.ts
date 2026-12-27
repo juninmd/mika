@@ -1,0 +1,91 @@
+// What a real model would call for the requests of `desktop-widgets.spec.ts`, one step per round trip.
+// Every address and number here is a reserved test one: nobody is on the other side.
+export const TEST_PHONE = '+55 11 90000-0000'
+
+type Call = { name: string; args: unknown }
+
+const INBOX_CARD = {
+  action: 'show',
+  surfaceId: 'inbox',
+  components: [
+    { id: 'root', component: 'Column', children: ['title', 'list', 'tone', 'reply'] },
+    { id: 'title', component: 'Text', text: '### 2 e-mails novos' },
+    { id: 'list', component: 'List', children: { path: '/mails', componentId: 'mail' } },
+    { id: 'mail', component: 'Card', child: 'mailBody' },
+    { id: 'mailBody', component: 'Column', children: ['subject', 'from'] },
+    { id: 'subject', component: 'Text', text: { '@path': 'subject' } },
+    { id: 'from', component: 'Text', text: { '@path': 'from' }, variant: 'caption' },
+    {
+      id: 'tone',
+      component: 'ChoicePicker',
+      label: 'Tom da resposta',
+      variant: 'mutuallyExclusive',
+      options: [
+        { label: 'Formal', value: 'formal' },
+        { label: 'Leve', value: 'leve' },
+      ],
+      value: { '@path': '/tone' },
+    },
+    { id: 'replyLabel', component: 'Text', text: 'Responder Ana' },
+    {
+      id: 'reply',
+      component: 'Button',
+      child: 'replyLabel',
+      variant: 'primary',
+      action: { event: { name: 'reply', userMessage: 'Responde a Ana', context: { tone: { '@path': '/tone' } } } },
+    },
+  ],
+  data: {
+    tone: ['formal'],
+    mails: [
+      { subject: 'Reunião amanhã às 10h', from: 'ana@example.com' },
+      { subject: 'Fatura de dezembro', from: 'contas@example.com' },
+    ],
+  },
+}
+
+const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
+  {
+    asked: 'abre a calculadora, abaixa o volume e abre o example.com',
+    calls: [
+      { name: 'desktop', args: { action: 'launch', target: 'calculadora' } },
+      { name: 'pc_control', args: { action: 'volume', direction: 'down' } },
+      { name: 'desktop', args: { action: 'launch', target: 'https://example.com/' } },
+    ],
+    reply: 'Prontinho! Calculadora aberta, volume mais baixo e o site no navegador.',
+  },
+  {
+    asked: 'manda um WhatsApp pro número de teste dizendo que chego em 10 minutos',
+    calls: [{ name: 'widget', args: { action: 'message', channel: 'whatsapp', to: TEST_PHONE, body: 'Chego em 10 minutos!' } }],
+    reply: 'Deixei a mensagem pronta aqui do lado. Confere e aperta para abrir no WhatsApp!',
+  },
+  {
+    asked: 'veja meus e-mails',
+    calls: [
+      { name: 'mcp_e2e_inbox_list_emails', args: {} },
+      { name: 'widget', args: INBOX_CARD },
+    ],
+    reply: 'Chegaram dois e-mails. O da Ana é sobre a reunião de amanhã.',
+  },
+]
+
+const role = (message: unknown) => (message as { role?: string } | undefined)?.role
+
+function scenarioOf(messages: unknown[], textOf: (message: unknown) => string) {
+  const last = messages.findLastIndex((message) => role(message) === 'user')
+  if (last < 0) return null
+  const asked = textOf(messages[last]).trimStart()
+  const scenario = SCENARIOS.find((entry) => asked.startsWith(entry.asked))
+  return scenario ? { ...scenario, done: messages.slice(last).filter((message) => role(message) === 'tool').length } : null
+}
+
+/** The next call of the scenario the last user message asks for; null when it is over (or not one of these). */
+export function widgetCallFor(messages: unknown[], textOf: (message: unknown) => string): Call | null {
+  const scenario = scenarioOf(messages, textOf)
+  return scenario?.calls[scenario.done] ?? null
+}
+
+/** What she says once the calls are over. */
+export function widgetReplyFor(messages: unknown[], textOf: (message: unknown) => string): string | null {
+  return scenarioOf(messages, textOf)?.reply ?? null
+}

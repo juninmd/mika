@@ -2,7 +2,7 @@
  * check:i18n-orphans — chave do dicionário que nenhum código cita. Cada tela enxugada deixava suas
  * chaves para trás (133 numa só varredura), e cada uma custa 10 traduções mantidas para nada.
  * "Cita" = o literal da chave entre aspas em TS/TSX/Rust/JSON, ou um prefixo montado em runtime
- * (`t(\`a.b.${x}\`)`, `'a.b.' + x`), que cobre toda chave que começa por ele.
+ * (`t(\`a.b.${x}\`)`, `'a.b.' + x`, `format!("a.b.{x}")` no Rust), que cobre toda chave que começa por ele.
  */
 import { lineOf, read, report, type Violation, walk } from './lib.mts'
 
@@ -15,7 +15,9 @@ const dict = read(DICT)
 const keys = [...dict.matchAll(/^\s*'([^']+)':\s*string/gm)].map((m) => ({ key: m[1] ?? '', at: m.index ?? 0 }))
 const files = ROOTS.flatMap((root) => walk(root, keep))
 const corpus = files.map(read).join('\n')
-const prefixes = [...corpus.matchAll(/[`'"]([a-zA-Z][\w-]*(?:\.[\w-]+)*\.)(?:\$\{|['"`]\s*\+)/g)].map((m) => m[1] ?? '')
+const prefixes = [...corpus.matchAll(/[`'"]([a-zA-Z][\w-]*(?:\.[\w-]+)*\.)(?:\$?\{|['"`]\s*\+)/g)].map(
+  (m) => m[1] ?? '',
+)
 const quoted = (key: string): boolean => [`'${key}'`, `"${key}"`, `\`${key}\``].some((q) => corpus.includes(q))
 
 const violations: Violation[] = keys

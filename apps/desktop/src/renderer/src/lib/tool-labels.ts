@@ -23,6 +23,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   desktop: 'shell.toolLabel.desktop',
   reminder: 'shell.toolLabel.reminder',
   web: 'shell.toolLabel.web',
+  widget: 'shell.toolLabel.widget',
   code: 'shell.toolLabel.code',
   computer: 'shell.toolLabel.computer',
   pc_control: 'shell.toolLabel.pc_control',

@@ -1,0 +1,108 @@
+//! `mika:widgets`: what the widgets window may ask for. Only that window: it is not an owner surface,
+//! so nothing else of the app answers it beyond theme and language.
+
+use async_trait::async_trait;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use tauri::AppHandle;
+
+use crate::native::NativeModule;
+use crate::protocol::{InvokeContext, WindowType};
+
+const CH_WIDGETS: &str = "mika:widgets";
+const CHANNELS: &[&str] = &[CH_WIDGETS];
+const MAX_URL: usize = 4096;
+
+#[derive(Debug, Deserialize, PartialEq)]
+#[serde(tag = "op", rename_all = "kebab-case", rename_all_fields = "camelCase", deny_unknown_fields)]
+enum Op {
+    Snapshot,
+    Resize { height: f64 },
+    Dismiss { surface_id: String },
+    /// An A2UI renderer-to-agent message.
+    Send { message: Value },
+    OpenUrl { url: String },
+}
+
+fn parse(payload: Value) -> Result<Op, String> {
+    let op: Op = serde_json::from_value(payload).map_err(|error| format!("{CH_WIDGETS}: {error}"))?;
+    match &op {
+        Op::Resize { height } if !(0.0..=20_000.0).contains(height) => Err(format!("{CH_WIDGETS}: height out of range")),
+        Op::OpenUrl { url } if url.len() > MAX_URL => Err(format!("{CH_WIDGETS}: url too long")),
+        _ => Ok(op),
+    }
+}
+
+struct WidgetsModule;
+
+#[async_trait]
+impl NativeModule for WidgetsModule {
+    fn name(&self) -> &'static str {
+        "widgets"
+    }
+
+    fn channels(&self) -> &'static [&'static str] {
+        CHANNELS
+    }
+
+    async fn invoke(&self, app: &AppHandle, ctx: &InvokeContext, channel: &str, payload: Value) -> Result<Value, String> {
+        if ctx.window_type != WindowType::Widgets {
+            return Err(format!("{channel} refused for {:?}", ctx.window_type));
+        }
+        let widgets = super::widgets()?;
+        match parse(payload)? {
+            Op::Snapshot => return Ok(widgets.snapshot()),
+            Op::Resize { height } => super::window::resize(app, height),
+            Op::Dismiss { surface_id } => widgets.dismiss(&surface_id),
+            Op::OpenUrl { url } => widgets.open_url(&url)?,
+            Op::Send { message } => on_message(widgets, &message)?,
+        }
+        Ok(json!({ "ok": true }))
+    }
+}
+
+fn on_message(widgets: &super::Widgets, message: &Value) -> Result<(), String> {
+    if message["action"].is_object() {
+        return widgets.on_action(&message["action"]);
+    }
+    if let Some(surface) = message["error"]["surfaceId"].as_str() {
+        // Drawn wrong or not at all: an empty card on the desktop is worse than none.
+        log::warn!("widgets: the renderer refused \"{surface}\": {}", message["error"]["code"]);
+        widgets.dismiss(surface);
+        return Ok(());
+    }
+    Err(format!("{CH_WIDGETS}: message not supported"))
+}
+
+pub fn modules() -> Vec<Box<dyn NativeModule>> {
+    vec![Box::new(WidgetsModule)]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_names_are_the_ones_of_the_typescript_contract() {
+        let contract = include_str!("../../../../../../packages/sdk/src/contracts/desktop-ipc-channels.ts");
+        for name in [CH_WIDGETS, super::super::MESSAGES_EVENT, "mika:event:widgets:reply"] {
+            assert!(contract.contains(&format!("'{name}'")), "{name} is not in desktop-ipc-channels.ts");
+        }
+    }
+
+    #[test]
+    fn only_known_operations_with_sane_values_get_through() {
+        assert_eq!(parse(json!({ "op": "dismiss", "surfaceId": "inbox" })), Ok(Op::Dismiss { surface_id: "inbox".into() }));
+        for payload in [
+            Value::Null,
+            json!({ "op": "eval" }),
+            json!({ "op": "dismiss" }),
+            json!({ "op": "resize", "height": -1 }),
+            json!({ "op": "resize", "height": 1e9 }),
+            json!({ "op": "resize", "height": 10, "width": 10 }),
+            json!({ "op": "open-url", "url": "x".repeat(MAX_URL + 1) }),
+        ] {
+            assert!(parse(payload.clone()).is_err(), "{payload}");
+        }
+    }
+}

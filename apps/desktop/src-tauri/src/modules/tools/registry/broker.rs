@@ -124,6 +124,7 @@ impl ToolRegistry {
     ) -> Option<Value> {
         let suggest_always = remembered.as_deref().is_some_and(|key| grants::should_suggest_always(store, key));
         let can_deny_always = remembered.is_some() && from_llm && store.is_some();
+        crate::modules::tools::action_progress::waiting_for_owner();
         let decision = self
             .request_approval(ApprovalRequest {
                 tool_call_id: call_id.to_string(),

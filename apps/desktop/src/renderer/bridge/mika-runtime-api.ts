@@ -6,6 +6,7 @@ import { createEventsRuntimeApi } from './mika-runtime-events'
 import { createIntegrationsRuntimeApi } from './mika-runtime-integrations'
 import { createSettingsRuntimeApi } from './mika-runtime-settings'
 import { createSystemRuntimeApi } from './mika-runtime-system'
+import { createWidgetsRuntimeApi } from './mika-runtime-widgets'
 
 export { sendRendererLog } from './mika-runtime-channel'
 
@@ -19,5 +20,6 @@ export function createMikaRuntimeApi(): MikaRuntimeApi {
     ...createSystemRuntimeApi(),
     ...createIntegrationsRuntimeApi(),
     ...createAcpRuntimeApi(),
+    ...createWidgetsRuntimeApi(),
   }
 }

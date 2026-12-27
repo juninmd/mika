@@ -44,6 +44,16 @@ impl InstalledApp {
     }
 }
 
+/// Reading the menu can take seconds. A task woken by the turn just before (the card that says the app is
+/// opening) waits in this very worker, where no other can take it, so the worker is handed over first.
+fn off_the_worker<T>(read: impl FnOnce() -> T) -> T {
+    use tokio::runtime::{Handle, RuntimeFlavor};
+    match Handle::try_current() {
+        Ok(runtime) if runtime.runtime_flavor() == RuntimeFlavor::MultiThread => tokio::task::block_in_place(read),
+        _ => read(),
+    }
+}
+
 /// Reading the menu again on every question of the same turn would be waste; a minute is short enough
 /// to see an app the user has just installed.
 #[cfg(not(test))]
@@ -57,8 +67,9 @@ pub(super) fn installed() -> std::sync::Arc<Vec<InstalledApp>> {
     if let Some((_, apps)) = cache.as_ref().filter(|(read_at, _)| read_at.elapsed() < FRESH) {
         return Arc::clone(apps);
     }
-    let apps = Arc::new(keep_openable(system_apps()));
-    log::debug!("desktop: {} apps instalados", apps.len());
+    let started = Instant::now();
+    let apps = Arc::new(keep_openable(off_the_worker(system_apps)));
+    log::info!("desktop: {} apps instalados, lidos em {} ms", apps.len(), started.elapsed().as_millis());
     *cache = Some((Instant::now(), Arc::clone(&apps)));
     apps
 }
@@ -101,4 +112,25 @@ pub(super) fn installed() -> std::sync::Arc<Vec<InstalledApp>> {
         app(&["Git Bash"], "git-bash.exe"),
         app(&["PowerShell"], "launcher"),
     ]))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn who_was_woken_before_the_menu_is_read_does_not_wait_for_it() {
+        let (wake, woken) = tokio::sync::oneshot::channel::<()>();
+        let (done, seen) = std::sync::mpsc::channel();
+        let turn = tokio::spawn(async move {
+            tokio::spawn(async move {
+                let _ = woken.await;
+                let _ = done.send(());
+            });
+            tokio::task::yield_now().await;
+            let _ = wake.send(());
+            super::off_the_worker(|| seen.recv_timeout(Duration::from_secs(5)).is_ok())
+        });
+        assert!(turn.await.unwrap(), "the card only showed after the menu was read");
+    }
 }

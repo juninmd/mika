@@ -12,10 +12,11 @@ export const PreloadModule = defineModule({
     'apps/desktop/src/renderer/bridge/mika-runtime-integrations.ts',
     'apps/desktop/src/renderer/bridge/mika-runtime-settings.ts',
     'apps/desktop/src/renderer/bridge/mika-runtime-system.ts',
+    'apps/desktop/src/renderer/bridge/mika-runtime-widgets.ts',
   ],
   deps: [],
   consumes: [],
   emits: [],
   config: [],
-  frozen: { at: '2026-12-27', hash: '66fa14bd8fae176d' },
+  frozen: { at: '2026-12-27', hash: '51b8c6bd5b776373' },
 })

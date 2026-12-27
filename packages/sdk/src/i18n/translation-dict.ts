@@ -2690,6 +2690,8 @@ export type TranslationDict = {
   'shell.edgeDock.card.level.solution': string
   'settings.window.bubbles.label': string
   'settings.window.bubbles.hint': string
+  'settings.window.widgets.label': string
+  'settings.window.widgets.hint': string
   'settings.window.dockAutoHide.label': string
   'settings.window.dockAutoHide.hint': string
   'settings.window.dockDiscreet.label': string
@@ -3686,6 +3688,7 @@ export type TranslationDict = {
   'shell.toolLabel.desktop': string
   'shell.toolLabel.reminder': string
   'shell.toolLabel.web': string
+  'shell.toolLabel.widget': string
   'shell.toolLabel.code': string
   'shell.toolLabel.computer': string
   'shell.toolLabel.pc_control': string
@@ -4353,4 +4356,50 @@ export type TranslationDict = {
   'settings.integrations.agents.choicesHint': string
   'settings.integrations.agents.agentDefault': string
   'settings.integrations.agents.probe.installing': string
+  'widgets.region': string
+  'widgets.dismiss': string
+  'widgets.reply': string
+  'widgets.linkRefused': string
+  'widgets.imageBlocked': string
+  'widgets.step.openApp': string
+  'widgets.step.openSite': string
+  'widgets.step.volumeSet': string
+  'widgets.step.volumeUp': string
+  'widgets.step.volumeDown': string
+  'widgets.step.volumeMute': string
+  'widgets.step.volumeUnmute': string
+  'widgets.step.media': string
+  'widgets.step.focusWindow': string
+  'widgets.step.click': string
+  'widgets.step.clickPoint': string
+  'widgets.step.scroll': string
+  'widgets.step.typeText': string
+  'widgets.step.pressKey': string
+  'widgets.step.search': string
+  'widgets.step.readPage': string
+  'widgets.step.lookScreen': string
+  'widgets.step.reminder': string
+  'widgets.step.routine': string
+  'widgets.step.connector': string
+  'widgets.state.running': string
+  'widgets.state.waiting': string
+  'widgets.state.done': string
+  'widgets.state.denied': string
+  'widgets.state.cancelled': string
+  'widgets.state.noPermission': string
+  'widgets.state.failed': string
+  'widgets.message.body': string
+  'widgets.message.subject': string
+  'widgets.message.tooLong': string
+  'widgets.message.badAddress': string
+  'widgets.message.whatsapp.title': string
+  'widgets.message.whatsapp.to': string
+  'widgets.message.whatsapp.hint': string
+  'widgets.message.whatsapp.open': string
+  'widgets.message.whatsapp.opened': string
+  'widgets.message.email.title': string
+  'widgets.message.email.to': string
+  'widgets.message.email.hint': string
+  'widgets.message.email.open': string
+  'widgets.message.email.opened': string
 } & PluralVariants
