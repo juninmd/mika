@@ -367,7 +367,8 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
       writeFileSync(join(profile.userDataDir, 'config.json'), JSON.stringify(config, null, 2))
       // The CI host has no calculator in its menu; Windows and macOS always have one.
       const dataHome = join(profile.userDataDir, 'xdg-data')
-      if (process.platform === 'linux') {
+      const fakeMenu = process.platform === 'linux' && !process.env.MIKA_E2E_REAL_DESKTOP
+      if (fakeMenu) {
         mkdirSync(join(dataHome, 'applications'), { recursive: true })
         writeFileSync(join(dataHome, 'applications', 'e2e-calculator.desktop'), CALCULATOR_ENTRY)
       }
@@ -380,7 +381,7 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
           ...process.env,
           MIKA_E2E: '1',
           MIKA_PROFILE_DIR: profile.userDataDir,
-          ...(process.platform === 'linux' ? { XDG_DATA_HOME: dataHome } : {}),
+          ...(fakeMenu ? { XDG_DATA_HOME: dataHome } : {}),
           // Redireciona `en.wikipedia.org`/`upload.wikimedia.org` pro stub local (`wiki` fixture) —
           // ver `guarded_fetch::e2e_wiki_override` (dupla trava com `MIKA_E2E=1`, nunca uma chave
           // de config; sem esta env var o backend bate na Wikipedia real como sempre).

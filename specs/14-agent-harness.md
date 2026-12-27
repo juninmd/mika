@@ -158,8 +158,8 @@ só lê título de janela e nome de processo". Não há dependência de automaç
 **SHOULD (meta)**: uma tool nova (`computer_use` ou similar) com ações `find`/`click_element`/
 `click`/`type_text`/`key`, no padrão:
 
-- **`find`** — resolve um elemento nomeado via árvore de acessibilidade (Windows: UI Automation),
-  nunca por coordenada adivinhada por regex de texto.
+- **`find`** — resolve um elemento nomeado via árvore de acessibilidade (Windows: UI Automation,
+  macOS: Accessibility API, Linux: AT-SPI), nunca por coordenada adivinhada por regex de texto.
 - **`click_element`**/**`click`**/**`type_text`**/**`key`** — ação real, gated pelo broker de
   aprovação **por chamada**, não por sessão (a superfície de maior risco do catálogo justifica o
   nível de fricção mais alto, não o mais baixo).
@@ -183,10 +183,20 @@ própria UI (superfície de auto-manipulação, sem valor de produto e com risco
 de tela via OCR, página web) em vez da fala direta do usuário — a mesma guarda de injeção da seção
 anterior, aplicada à ação física, não só à leitura.
 
-**MUST**: hoje Windows (UI Automation) é a única plataforma com caminho de implementação
-identificado; Linux (AT-SPI) e macOS (AX API) ficam **explicitamente não suportados** até terem
-paridade — nunca um "funciona diferente e ninguém avisa" ([08](08-gamer-companion.md) já documenta
-o mesmo corte para `system_signals::active_window`).
+**MUST**: `find`, `click_element`, a troca de janela, a recusa de senha e a guarda das próprias janelas
+funcionam no Windows (UI Automation), no macOS (Accessibility API) e no Linux (AT-SPI), com a mesma escolha
+de elemento (`ui_tree.rs` + `element_match.rs`); cada sistema só entrega a árvore (`ui_<os>.rs`) e as janelas
+(`window_focus_<os>.rs`). O que o sistema não permite vira erro que diz o motivo, nunca sucesso: macOS sem a
+permissão de Acessibilidade devolve `permission_denied`; app que não descreve a janela, `no_accessibility`;
+trocar de janela no Wayland, `unsupported`. O Wayland também não conta de quem é a janela num ponto, então
+lá a guarda das próprias janelas fica só com o pedido de aprovação. No Linux só `IsEnabled` é ligado no barramento, nunca
+`ScreenReaderEnabled`, que faz o GNOME abrir o leitor de tela.
+
+**MUST**: volume (`pc_control`) lê e grava o nível da saída de som do sistema e responde com `before`,
+`after` e `muted` relidos dele. Sem saída de som, `no_audio_device`.
+
+**Prova**: `e2e/specs/computer-control.spec.ts` numa área de trabalho real de cada sistema
+(`cross-platform.yml`, job `desktop-control`), com o resultado conferido por fora da Mika.
 
 ## Runner de código JavaScript (SHOULD, visão de futuro)
 
