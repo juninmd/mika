@@ -3,6 +3,7 @@
 
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
+use super::window_show::{hide, show};
 use crate::windows::{MAIN, WIDGETS, WIDGETS_WIDTH};
 
 const GAP: i32 = 8;
@@ -74,7 +75,7 @@ pub(super) fn sync(app: &AppHandle, wanted: bool, keyboard: bool) {
     let existing = app.get_webview_window(WIDGETS);
     if !wanted {
         if let Some(window) = existing {
-            let _ = window.hide();
+            hide(&window);
         }
         return;
     }
@@ -82,12 +83,7 @@ pub(super) fn sync(app: &AppHandle, wanted: bool, keyboard: bool) {
         Ok(window) => window,
         Err(error) => return log::warn!("widgets: the window did not open: {error}"),
     };
-    if !window.is_visible().unwrap_or(false) {
-        let _ = window.set_focusable(false);
-        arrange(app, &window);
-        let _ = window.show();
-    }
-    let _ = window.set_focusable(keyboard);
+    show(&window, keyboard, || arrange(app, &window));
 }
 
 /// The renderer measured its cards (logical pixels).
@@ -113,7 +109,7 @@ pub(super) fn step_aside(app: &AppHandle, x: i32, y: i32) -> bool {
     let (Ok(position), Ok(size)) = (window.outer_position(), window.outer_size()) else { return true };
     let covers = Rect::new(position, size).contains(x, y);
     if covers {
-        let _ = window.hide();
+        hide(&window);
         // A getter waits for the main thread, and with it for the `hide` queued before.
         let _ = window.is_visible();
     }

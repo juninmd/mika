@@ -45,24 +45,32 @@ const osa = (script: string) => run('osascript', ['-e', script])
 let shots = 0
 const shot = (name: string) => {
   const file = join(out, `${String(++shots).padStart(2, '0')}-${name}.png`)
-  if (win) ps(`$b=[Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save('${file}')`)
+  if (win)
+    ps(
+      `$b=[Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save('${file}')`,
+    )
   else run('screencapture', ['-x', file])
 }
 const state = (when: string) =>
   console.log(
     when,
     win
-      ? ps(`$s=New-Object Text.StringBuilder 200; [void][U]::GetWindowText([U]::GetForegroundWindow(), $s, 200); "widgets visible=$([U]::IsWindowVisible($w)) rect=$($r.L),$($r.T),$($r.Rt),$($r.B) foreground=$s"`)
-      : osa('tell application "System Events" to get {name, position, size} of every window of (every process whose visible is true)') +
+      ? ps(
+          `$s=New-Object Text.StringBuilder 200; [void][U]::GetWindowText([U]::GetForegroundWindow(), $s, 200); "widgets visible=$([U]::IsWindowVisible($w)) rect=$($r.L),$($r.T),$($r.Rt),$($r.B) foreground=$s"`,
+        )
+      : osa(
+          'tell application "System Events" to get {name, position, size} of every window of (every process whose visible is true)',
+        ) +
           ' front=' +
           osa('tell application "System Events" to get name of first process whose frontmost is true'),
   )
-async function say(text: string) {
+async function say(text: string, after = '') {
   if (win) {
     ps(`[void][U]::SetForegroundWindow($m); Start-Sleep -Milliseconds 500; [Windows.Forms.SendKeys]::SendWait('^ ')`)
     await wait(3000)
     shot('composer')
-    ps(`Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(text).toString('base64')}'))); [Windows.Forms.SendKeys]::SendWait('^v'); Start-Sleep -Milliseconds 1200; [Windows.Forms.SendKeys]::SendWait('{ENTER}')`)
+    ps(`Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(text).toString('base64')}'))); [Windows.Forms.SendKeys]::SendWait('^v'); Start-Sleep -Milliseconds 1200; [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+${after}`)
   } else {
     osa('tell application "System Events" to set frontmost of (first process whose name contains "mika") to true')
     osa('tell application "System Events" to key code 49 using control down')
@@ -95,26 +103,37 @@ const main = async () => {
   writeFileSync(join(profile, 'config.json'), JSON.stringify(config))
   if (win) run('powershell', ['-NoProfile', '-Command', 'Set-DisplayResolution -Width 1600 -Height 900 -Force'])
   const app = spawn(appBinaryPath, [`--user-data-dir=${profile}`], {
-    env: { ...process.env, MIKA_PROFILE_DIR: profile, HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9', NO_PROXY: '127.0.0.1,localhost,.localhost' },
+    env: {
+      ...process.env,
+      MIKA_PROFILE_DIR: profile,
+      HTTP_PROXY: 'http://127.0.0.1:9',
+      HTTPS_PROXY: 'http://127.0.0.1:9',
+      NO_PROXY: '127.0.0.1,localhost,.localhost',
+    },
     stdio: 'inherit',
   })
   await wait(30_000)
   shot('start')
-  await say('abre a calculadora, abaixa o volume e abre o example.com')
-  for (let i = 0; i < 5; i++) {
-    shot('actions')
-    state('actions')
-  }
-  await wait(9000)
-  await say('manda um WhatsApp pro número de teste dizendo que chego em 10 minutos')
-  await wait(3500)
-  shot('draft')
-  state('draft')
   if (win) {
-    ps(`Click (($r.L + $r.Rt) / 2) ($r.T + 175); Start-Sleep -Milliseconds 800; [Windows.Forms.SendKeys]::SendWait('{END} ok')`)
+    spawn('notepad.exe', [], { stdio: 'ignore' })
+    await wait(4000)
+  }
+  const front = `[void][U]::SetForegroundWindow([U]::FindWindow('Notepad', [NullString]::Value))`
+  await say('manda um WhatsApp pro número de teste dizendo que chego em 10 minutos', front)
+  for (let i = 0; i < 4; i++) state('draft, notepad must stay in front')
+  shot('draft')
+  if (win) {
+    ps(
+      `Click (($r.L + $r.Rt) / 2) ($r.T + 175); Start-Sleep -Milliseconds 800; [Windows.Forms.SendKeys]::SendWait('{END} ok')`,
+    )
     await wait(1000)
     shot('typed')
     state('typed')
+  }
+  await say('abre a calculadora, abaixa o volume e abre o example.com', front)
+  for (let i = 0; i < 14; i++) {
+    state('actions')
+    shot('actions')
   }
   const asked = llm.requests.filter((r) => JSON.stringify(r.body).includes('manda um WhatsApp')).length
   console.log('requests that carried the second sentence:', asked, 'app alive:', app.exitCode === null)

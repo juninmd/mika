@@ -16,6 +16,7 @@ mod protocol;
 mod replies;
 mod tool;
 mod window;
+mod window_show;
 
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
