@@ -4642,6 +4642,7 @@ export const koKR: TranslationDict = {
   'widgets.reply': '[카드] {{action}}',
   'widgets.linkRefused': '이 링크는 열 수 없습니다.',
   'widgets.imageBlocked': '이미지를 불러오지 않음',
+  'widgets.countdown.over': '시간이 다 됐어요',
   'widgets.step.openApp': '{{target}} 여는 중',
   'widgets.step.openSite': '브라우저에서 {{target}} 여는 중',
   'widgets.step.volumeSet': '볼륨 {{target}}%로',

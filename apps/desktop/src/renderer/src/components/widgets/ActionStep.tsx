@@ -1,7 +1,5 @@
-import type { ComponentApi } from '@a2ui/web_core'
-import { DynamicNumberSchema, DynamicStringSchema } from '@a2ui/web_core/v1_0'
 import { Check, CircleAlert, LoaderCircle, type LucideIcon, Minus, ShieldQuestionMark } from 'lucide-react'
-import { z } from 'zod/v3'
+import { desktopApi, PROP } from './desktop-schema'
 import { widgetComponent } from './widget-component'
 import { widgetIcon } from './widget-icons'
 
@@ -15,23 +13,17 @@ const STATE: Record<string, { icon: LucideIcon; tone: string }> = {
   failed: { icon: CircleAlert, tone: 'text-danger' },
 }
 
-// The `zod/v3` of the app and the zod 3 of web_core are one library in two copies; comparing their types
-// member by member is what the compiler gives up on.
-const dynamicString = DynamicStringSchema as unknown as z.ZodTypeAny
-const dynamicNumber = DynamicNumberSchema as unknown as z.ZodTypeAny
-
-/** One thing Mika is doing: `activity.rs` writes it, this is the only component outside the basic catalog. */
-const ActionStepApi: ComponentApi = {
-  name: 'ActionStep',
-  schema: z.object({
-    icon: dynamicString,
-    title: dynamicString,
-    state: dynamicString,
-    stateLabel: dynamicString,
-    /** Level the action left behind (volume), 0 to 100; negative when there is none. */
-    level: dynamicNumber,
-  }) as unknown as ComponentApi['schema'],
-}
+/**
+ * One thing Mika is doing. Only `activity.rs` writes it: the model is refused if it tries, or a card could
+ * claim an action that never ran. `level` is what the action left behind (volume), negative when nothing.
+ */
+const ActionStepApi = desktopApi('ActionStep', {
+  icon: PROP.text,
+  title: PROP.text,
+  state: PROP.text,
+  stateLabel: PROP.text,
+  level: PROP.number,
+})
 
 type StepProps = { icon?: string; title?: string; state?: string; stateLabel?: string; level?: number }
 

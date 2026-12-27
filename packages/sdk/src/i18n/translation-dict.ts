@@ -4335,6 +4335,7 @@ export type TranslationDict = {
   'widgets.reply': string
   'widgets.linkRefused': string
   'widgets.imageBlocked': string
+  'widgets.countdown.over': string
   'widgets.step.openApp': string
   'widgets.step.openSite': string
   'widgets.step.volumeSet': string

@@ -4833,6 +4833,7 @@ export const deDE: TranslationDict = {
   'widgets.reply': '[Karte] {{action}}',
   'widgets.linkRefused': 'Dieser Link kann nicht geöffnet werden.',
   'widgets.imageBlocked': 'Bild nicht geladen',
+  'widgets.countdown.over': 'Die Zeit ist um',
   'widgets.step.openApp': '{{target}} wird geöffnet',
   'widgets.step.openSite': '{{target}} wird im Browser geöffnet',
   'widgets.step.volumeSet': 'Lautstärke auf {{target}} %',

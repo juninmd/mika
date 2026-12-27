@@ -4840,6 +4840,7 @@ export const frFR: TranslationDict = {
   'widgets.reply': '[Carte] {{action}}',
   'widgets.linkRefused': 'Ce lien ne peut pas être ouvert.',
   'widgets.imageBlocked': 'Image non chargée',
+  'widgets.countdown.over': 'Temps écoulé',
   'widgets.step.openApp': 'Ouverture de {{target}}',
   'widgets.step.openSite': 'Ouverture de {{target}} dans le navigateur',
   'widgets.step.volumeSet': 'Volume à {{target}} %',

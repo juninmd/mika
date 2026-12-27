@@ -1,5 +1,7 @@
-// What a real model would call for the requests of `desktop-widgets.spec.ts`, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets` and `widget-components` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
+import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
+
 export const TEST_PHONE = '+55 11 90000-0000'
 
 type Call = { name: string; args: unknown }
@@ -66,6 +68,21 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
       { name: 'widget', args: INBOX_CARD },
     ],
     reply: 'Chegaram dois e-mails. O da Ana é sobre a reunião de amanhã.',
+  },
+  {
+    asked: 'como foi minha semana de jogo?',
+    calls: [{ name: 'widget', args: WEEK_CARD }],
+    reply: 'Foram 14 horas e meia, quase tudo no sábado. Deixei o resumo aqui do lado!',
+  },
+  {
+    asked: 'cadê meu teclado novo?',
+    calls: [{ name: 'widget', args: ORDER_CARD }],
+    reply: 'Está em rota de entrega e chega hoje!',
+  },
+  {
+    asked: 'Celeste ou Hades, qual eu jogo?',
+    calls: [{ name: 'widget', args: GAMES_CARD }],
+    reply: 'Celeste, se você quer algo curto. Escolhe aí do lado!',
   },
 ]
 

@@ -6,9 +6,12 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
+use super::records;
+
 const MAX_COMPONENTS: usize = 60;
 const MAX_BYTES: usize = 32 * 1024;
-/// Component name and the properties the basic catalog requires of it.
+/// Component name and the properties it requires: the basic catalog, then our own. `ActionStep` is not
+/// here on purpose: only what really ran may say so (`activity.rs`).
 const COMPONENTS: &[(&str, &[&str])] = &[
     ("Text", &["text"]),
     ("Image", &["url"]),
@@ -28,6 +31,18 @@ const COMPONENTS: &[(&str, &[&str])] = &[
     ("ChoicePicker", &["options", "value"]),
     ("Slider", &["value", "max"]),
     ("DateTimeInput", &["value"]),
+    ("Badge", &["text"]),
+    ("Callout", &["text"]),
+    ("ListItem", &["title"]),
+    ("Details", &["items"]),
+    ("Table", &["columns", "rows"]),
+    ("CodeBlock", &["code"]),
+    ("Stat", &["label", "value"]),
+    ("Progress", &["label", "value"]),
+    ("Rating", &["value"]),
+    ("Timeline", &["items"]),
+    ("Countdown", &["until"]),
+    ("Chart", &["points"]),
 ];
 
 /// The components ready to publish, or what is wrong with them.
@@ -46,6 +61,7 @@ pub(super) fn check(components: &Value, data: &Value) -> Result<Value, String> {
     let mut children = HashMap::new();
     for component in &list {
         let id = check_one(component)?;
+        records::check(component, data).map_err(|reason| format!("\"{id}\": {reason}"))?;
         if children.insert(id, references(component)).is_some() {
             return Err(format!("id \"{id}\" is used twice"));
         }

@@ -4462,6 +4462,7 @@ export const zhCN: TranslationDict = {
   'widgets.reply': '[卡片] {{action}}',
   'widgets.linkRefused': '无法打开此链接。',
   'widgets.imageBlocked': '图片未加载',
+  'widgets.countdown.over': '时间到',
   'widgets.step.openApp': '正在打开 {{target}}',
   'widgets.step.openSite': '正在浏览器中打开 {{target}}',
   'widgets.step.volumeSet': '音量调至 {{target}}%',

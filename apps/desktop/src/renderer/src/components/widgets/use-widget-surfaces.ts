@@ -5,7 +5,7 @@ import { getLocale } from '@mika/sdk/i18n'
 import { useEffect, useState } from 'react'
 import { rendererLog } from '../../lib/renderer-logger'
 import { getElectronApi } from '../../lib/shell-api'
-import { createWidgetCatalogs } from './widget-catalogs'
+import { createWidgetCatalog } from './widget-catalog'
 import type { WidgetComponent } from './widget-component'
 
 export type WidgetSurface = SurfaceModel<WidgetComponent>
@@ -18,7 +18,7 @@ export function useWidgetSurfaces(): WidgetSurface[] {
     const { runtime } = getElectronApi()
     const failed = (what: string) => (error: unknown) => rendererLog.warn(`[widgets] ${what}`, error)
     const processor = new MessageProcessor<WidgetComponent>(
-      createWidgetCatalogs(getLocale(), (url) => void runtime.openWidgetUrl(url).catch(failed('link refused'))),
+      [createWidgetCatalog(getLocale(), (url) => void runtime.openWidgetUrl(url).catch(failed('link refused')))],
       undefined,
       {
         version: '1.0',

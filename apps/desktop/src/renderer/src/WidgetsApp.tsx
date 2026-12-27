@@ -1,6 +1,6 @@
 import { A2uiSurface } from '@a2ui/react'
 import { X } from 'lucide-react'
-import { useLayoutEffect, useRef } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { useWidgetSurfaces, type WidgetSurface } from './components/widgets/use-widget-surfaces'
 import { useI18n } from './hooks/useI18n'
 import { useTheme } from './hooks/useTheme'
@@ -32,10 +32,36 @@ export function WidgetsApp() {
   )
 }
 
+const TOUCHED = ['pointermove', 'wheel', 'keydown'] as const
+
+/**
+ * A new card is the last one, out of sight when they do not all fit. Its content arrives in parts, so it
+ * is followed as it grows, until the owner does something in the window.
+ */
+function useSeenWhenNew(cardRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+    const observer = new ResizeObserver(() => {
+      card.scrollIntoView({ block: 'nearest' })
+    })
+    const leave = () => observer.disconnect()
+    observer.observe(card)
+    for (const event of TOUCHED) window.addEventListener(event, leave, { once: true })
+    return () => {
+      leave()
+      for (const event of TOUCHED) window.removeEventListener(event, leave)
+    }
+  }, [cardRef])
+}
+
 function WidgetCard({ surface }: { surface: WidgetSurface }) {
   const { t } = useI18n()
+  const cardRef = useRef<HTMLElement>(null)
+  useSeenWhenNew(cardRef)
   return (
     <section
+      ref={cardRef}
       data-widget={surface.id}
       aria-live="polite"
       className="relative rounded-2xl border border-border-subtle bg-popover p-4 shadow-lg animate-in fade-in motion-reduce:animate-none"

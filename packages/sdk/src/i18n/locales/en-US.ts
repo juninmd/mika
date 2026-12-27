@@ -4730,6 +4730,7 @@ export const enUS: TranslationDict = {
   'widgets.reply': '[Card] {{action}}',
   'widgets.linkRefused': 'This link cannot be opened.',
   'widgets.imageBlocked': 'Image not loaded',
+  'widgets.countdown.over': "Time's up",
   'widgets.step.openApp': 'Opening {{target}}',
   'widgets.step.openSite': 'Opening {{target}} in the browser',
   'widgets.step.volumeSet': 'Volume to {{target}}%',
