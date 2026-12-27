@@ -12,7 +12,7 @@ mod emit;
 pub(crate) mod files;
 mod history;
 mod images;
-mod locate;
+pub(crate) mod locate;
 mod manager;
 pub(crate) mod metadata;
 pub(crate) mod negotiate;

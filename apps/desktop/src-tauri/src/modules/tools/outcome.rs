@@ -11,11 +11,22 @@ pub fn succeeded(outcome: &Result<Value, String>) -> bool {
     }
 }
 
-/// The user said no (approval dialog, timeout, no handler): the tool never ran, so it is no evidence
-/// the tool is broken. Counting it as a failure blocked a perfectly healthy tool for 5 minutes after
-/// three refusals.
-pub fn is_user_denial(outcome: &Result<Value, String>) -> bool {
-    matches!(outcome, Ok(value) if value.get("error").and_then(Value::as_str) == Some("user_denied"))
+/// An installed plugin refused the call before it ran (`modules/agent_plugins`); `reason` says why.
+pub const BLOCKED_BY_PLUGIN: &str = "blocked_by_plugin";
+
+fn error_code(value: &Value) -> Option<&str> {
+    value.get("error").and_then(Value::as_str)
+}
+
+/// Someone said no — the user (approval dialog, timeout, no handler) or a plugin: the tool never ran, so
+/// it is no evidence the tool is broken. Counting it as a failure blocked a perfectly healthy tool for 5
+/// minutes after three refusals.
+pub fn is_refusal(outcome: &Result<Value, String>) -> bool {
+    matches!(outcome, Ok(value) if matches!(error_code(value), Some("user_denied" | BLOCKED_BY_PLUGIN)))
+}
+
+pub fn plugin_reason(result: &Value) -> Option<&str> {
+    (error_code(result) == Some(BLOCKED_BY_PLUGIN)).then(|| result.get("reason").and_then(Value::as_str)).flatten()
 }
 
 #[cfg(test)]
@@ -37,9 +48,10 @@ mod tests {
     }
 
     #[test]
-    fn only_the_approval_refusal_is_a_user_denial() {
-        assert!(is_user_denial(&Ok(json!({ "success": false, "error": "user_denied" }))));
-        assert!(!is_user_denial(&Ok(json!({ "success": false, "error": "boom" }))));
-        assert!(!is_user_denial(&Err("user_denied".into())));
+    fn a_refusal_is_told_apart_from_a_broken_tool() {
+        assert!(is_refusal(&Ok(json!({ "success": false, "error": "user_denied" }))));
+        assert!(is_refusal(&Ok(json!({ "success": false, "error": "blocked_by_plugin", "reason": "x" }))));
+        assert!(!is_refusal(&Ok(json!({ "success": false, "error": "boom" }))));
+        assert!(!is_refusal(&Err("user_denied".into())));
     }
 }

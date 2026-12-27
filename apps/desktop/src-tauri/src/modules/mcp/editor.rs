@@ -280,6 +280,13 @@ pub fn remove(doc: &mut Value, name: &str) -> Result<(), String> {
     servers_mut(doc)?.remove(name).map(|_| ()).ok_or_else(|| format!("servidor '{name}' não existe no mcp.json"))
 }
 
+/// Liga/desliga uma entrada sem tocar no resto dela; entrada que não existe mais fica como está.
+pub fn set_enabled(doc: &mut Value, name: &str, enabled: bool) {
+    if let Some(entry) = servers_mut(doc).ok().and_then(|servers| servers.get_mut(name)).and_then(Value::as_object_mut) {
+        set_or_remove(entry, "disabled", (!enabled).then(|| json!(true)));
+    }
+}
+
 /// Cada entrada desserializada sozinha: uma malformada vira erro só dela.
 pub fn entries(doc: &Value) -> Vec<(String, Result<ServerSpec, String>)> {
     let Some(root) = doc.as_object() else { return Vec::new() };

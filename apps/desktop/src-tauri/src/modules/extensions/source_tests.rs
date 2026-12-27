@@ -26,11 +26,12 @@ fn files_are_downloaded_from_the_pinned_commit_not_the_branch() {
     let sha = "0123456789abcdef0123456789abcdef01234567";
     let url = src("o", "r", "main", "ext/a").raw_url(sha, "server.py");
     assert_eq!(url, format!("https://raw.githubusercontent.com/o/r/{sha}/ext/a/server.py"));
+    assert!(src("o", "r", "main", "").raw_url(sha, "100%/C#?.md").ends_with("/100%25/C%23%3F.md"), "nome de arquivo não vira fragmento nem query");
     assert!(is_commit_sha(sha) && !is_commit_sha("main"));
 }
 
 fn entry(path: &str, kind: &str, size: u64) -> TreeEntry {
-    TreeEntry { path: path.into(), kind: kind.into(), size }
+    TreeEntry { path: path.into(), mode: "100644".into(), kind: kind.into(), size }
 }
 
 #[test]
@@ -39,13 +40,14 @@ fn only_files_inside_the_extension_folder_are_taken() {
         tree: vec![entry("ext/a/server.py", "blob", 10), entry("ext/a/lib", "tree", 0), entry("ext/a/lib/x.py", "blob", 5), entry("ext/ab/other.py", "blob", 1), entry("README.md", "blob", 1)],
         truncated: false,
     };
-    assert_eq!(extension_files(&src("o", "r", "HEAD", "ext/a"), &tree).unwrap(), vec!["server.py", "lib/x.py"]);
+    let paths: Vec<String> = package_entries(&src("o", "r", "HEAD", "ext/a"), &tree).unwrap().into_iter().map(|e| e.path).collect();
+    assert_eq!(paths, vec!["server.py", "lib/x.py"]);
 }
 
 #[test]
 fn a_huge_or_truncated_package_is_refused_before_any_download() {
     let huge = Tree { tree: vec![entry("big.bin", "blob", 30 * 1024 * 1024)], truncated: false };
-    assert!(extension_files(&src("o", "r", "HEAD", ""), &huge).is_err());
+    assert!(package_entries(&src("o", "r", "HEAD", ""), &huge).is_err());
     let truncated = Tree { tree: vec![], truncated: true };
-    assert!(extension_files(&src("o", "r", "HEAD", ""), &truncated).is_err());
+    assert!(package_entries(&src("o", "r", "HEAD", ""), &truncated).is_err());
 }

@@ -71,6 +71,8 @@ mod failure_tracker;
 mod llm_gate;
 mod monologue;
 mod narration_filter;
+mod plugin_stop;
+mod plugin_tools;
 mod tag_loop;
 mod tool_catalog;
 mod tool_step;
@@ -187,7 +189,7 @@ impl TurnAbortSignal {
     }
 
     /// Resolve só quando abortado. Handle descartado sem abortar = nunca resolve (não é abort).
-    async fn wait_aborted(&mut self) {
+    pub(crate) async fn wait_aborted(&mut self) {
         if self.aborted.wait_for(|aborted| *aborted).await.is_err() {
             std::future::pending::<()>().await;
         }
@@ -410,6 +412,10 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         prompt.push_str("\n\n");
         prompt.push_str(&block);
     }
+    if let Some(block) = crate::modules::agent_plugins::prompt_block() {
+        prompt.push_str("\n\n");
+        prompt.push_str(&block);
+    }
     if let Some(block) = crate::modules::integrations::ongoing_code::prompt_block() {
         prompt.push_str("\n\n");
         prompt.push_str(&block);
@@ -554,6 +560,10 @@ pub async fn run_turn(
         observer,
     )
     .await;
+    // Já respondeu e só a continuação de um plugin ficou vazia: `plugin_stop::allow` entrega a resposta.
+    if plugin_stop::has_answer() {
+        return first;
+    }
     // A turn that ran tools already had its in-context retry; rerunning it would repeat them.
     let first = match first {
         Err(TurnError::EmptyOutput(tool_names)) if !tool_names.is_empty() => return Ok(empty_output_fallback(tool_names)),
@@ -789,6 +799,14 @@ async fn run_turn_once(
                 observer.emit(TurnEvent::TextChunk(step_text.clone()));
             }
             steps.push(TurnStep::default());
+            if !wrap_up_started && !is_unspeakable(&step_text) {
+                if let Some(notice) = plugin_stop::continuation(&step_text, &abort).await {
+                    observer.emit(TurnEvent::TextChunk("\n\n".into()));
+                    messages.push(Message::from(vec![AssistantContent::text(step_text)]));
+                    messages.push(Message::user(notice));
+                    continue;
+                }
+            }
             break step_text;
         }
 
@@ -816,6 +834,10 @@ async fn run_turn_once(
         assistant_content.extend(executed.calls);
         messages.push(Message::from(assistant_content));
         messages.push(Message::from(executed.results));
+        if !executed.contexts.is_empty() {
+            let notice = crate::modules::agent_plugins::context_notice(&executed.contexts);
+            messages.push(Message::user(format!("[INTERNAL SYSTEM NOTICE: this is not from the user]\n{notice}")));
+        }
         steps.push(TurnStep { tool_calls: executed.executed });
     };
 
@@ -904,7 +926,7 @@ pub async fn run_turn_ollama(
 
     let tools = chat_tool_definitions(store);
 
-    run_turn(
+    plugin_stop::allow(run_turn(
         model,
         system_prompt,
         history,
@@ -916,7 +938,7 @@ pub async fn run_turn_ollama(
         additional_params,
         abort,
         observer,
-    )
+    ))
     .await
 }
 
@@ -1081,7 +1103,7 @@ async fn run_turn_remote(
 
     let tools = chat_tool_definitions(store);
 
-    run_turn(
+    plugin_stop::allow(run_turn(
         model,
         system_prompt,
         history,
@@ -1093,7 +1115,7 @@ async fn run_turn_remote(
         build_remote_additional_params(provider, store, PromptFamily::Chat, &config.model, &profile),
         abort,
         observer,
-    )
+    ))
     .await
 }
 

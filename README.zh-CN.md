@@ -465,7 +465,7 @@ pnpm lint && pnpm gates && pnpm typecheck && pnpm test:unit && pnpm build && pnp
 
 ## 📚 规格说明
 
-产品契约位于 [`specs/`](specs/README.md)——16 份文档（00–14 及 12a），每条不变式都附有其源头事件的故事。
+产品契约位于 [`specs/`](specs/README.md)——17 份文档（00–15 及 12a），每条不变式都附有其源头事件的故事。
 
 ## 🔗 链接
 

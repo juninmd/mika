@@ -4100,6 +4100,7 @@ dependencies = [
  "boa_runtime",
  "bytes",
  "chrono",
+ "dunce",
  "encoding_rs",
  "enigo",
  "fast_image_resize",

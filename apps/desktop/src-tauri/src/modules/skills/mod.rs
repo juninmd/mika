@@ -5,6 +5,8 @@
 //!   markdown) — [`local`], [`parse`].
 //! - **Compartilhadas**: `~/.agents/skills/<nome>/SKILL.md`, a pasta do padrão Agent Skills que
 //!   outras ferramentas também leem. Só leitura; uma local de mesmo nome vence — [`local`].
+//! - **Plugins**: as skills dos Agent Plugins ligados, como `plugin:<plugin>/<skill>`
+//!   (`modules/agent_plugins`).
 //! - **MCP**: os `prompts` que servidores MCP conectados anunciam, como `mcp:<servidor>/<prompt>` —
 //!   [`mcp_source`].
 //!
@@ -13,10 +15,11 @@
 //! (`action=load`) — [`tool`]. A tela de Skills usa os canais de [`channels`].
 
 mod channels;
+mod files;
 pub mod learning;
 mod local;
 mod mcp_source;
-mod parse;
+pub(crate) mod parse;
 mod tool;
 
 use std::path::PathBuf;
@@ -33,12 +36,13 @@ pub use channels::modules;
 pub enum Source {
     Local,
     Shared,
+    Plugin { plugin: String },
     Mcp { server: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Entry {
-    /// O que `skill load` recebe: o nome (local) ou `mcp:<servidor>/<prompt>`.
+    /// O que `skill load` recebe: o nome (local), `plugin:<plugin>/<skill>` ou `mcp:<servidor>/<prompt>`.
     pub id: String,
     pub name: String,
     pub description: String,
@@ -94,6 +98,30 @@ fn scan_all() -> Vec<Entry> {
     scan_folders(root().map(PathBuf::as_path), shared_root().map(PathBuf::as_path))
 }
 
+const PLUGIN_PREFIX: &str = "plugin:";
+
+/// Skills dos plugins ligados. O pacote já foi validado ao carregar, então nenhuma chega com `error`.
+fn plugin_entries() -> impl Iterator<Item = Entry> {
+    crate::modules::agent_plugins::skills().into_iter().map(|skill| Entry {
+        id: format!("{PLUGIN_PREFIX}{}/{}", skill.plugin, skill.name),
+        name: skill.name,
+        description: skill.description,
+        source: Source::Plugin { plugin: skill.plugin },
+        error: None,
+    })
+}
+
+/// Pasta da skill `id` e a origem dela, para quem lê o corpo ou os arquivos de apoio.
+fn folder_of(id: &str) -> Result<(PathBuf, &'static str), String> {
+    let unknown = || format!("unknown skill '{id}'");
+    if let Some((plugin, name)) = id.strip_prefix(PLUGIN_PREFIX).and_then(|rest| rest.split_once('/')) {
+        let found = crate::modules::agent_plugins::skills().into_iter().find(|skill| skill.plugin == plugin && skill.name == name);
+        return found.map(|skill| (skill.dir, "plugin")).ok_or_else(unknown);
+    }
+    let roots = [(root(), "local"), (shared_root(), "shared")];
+    roots.into_iter().find_map(|(root, source)| Some((local::folder(root?, id)?, source))).ok_or_else(unknown)
+}
+
 /// Atualiza o catálogo de prompts MCP (chamado quando a lista de servidores muda).
 pub async fn refresh_mcp() {
     mcp_source::refresh().await;
@@ -127,7 +155,7 @@ fn line(entry: &Entry) -> String {
 
 /// Bloco "Skills" do prompt do turno, ou `None` quando não há nenhuma skill utilizável.
 pub fn prompt_block() -> Option<String> {
-    let entries: Vec<Entry> = usable(local_entries()).chain(usable(mcp_source::cached())).take(MAX_LISTED).collect();
+    let entries: Vec<Entry> = usable(local_entries()).chain(plugin_entries()).chain(usable(mcp_source::cached())).take(MAX_LISTED).collect();
     if entries.is_empty() {
         return None;
     }
@@ -144,8 +172,7 @@ pub fn prompt_block() -> Option<String> {
 
 /// Lista completa para a tela: locais (inclusive os inválidos) e MCP.
 pub(crate) async fn list_all() -> Vec<Entry> {
-    scan_all().into_iter().chain(mcp_source::refresh().await)
-        .collect()
+    scan_all().into_iter().chain(plugin_entries()).chain(mcp_source::refresh().await).collect()
 }
 
 

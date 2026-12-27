@@ -3,7 +3,7 @@
 //! Pasta que é link simbólico é ignorada: a Mika entrega o conteúdo ao LLM, e um link apontando
 //! para fora da pasta de skills vazaria um arquivo qualquer do disco.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::parse;
 use super::{Entry, Source};
@@ -35,16 +35,9 @@ pub fn scan(root: &Path, source: Source) -> Vec<Entry> {
     folders.into_iter().take(MAX_SKILLS).map(|(folder, path)| entry(&path, folder, source.clone())).collect()
 }
 
-/// Corpo da skill `name`. O nome é validado antes de virar caminho: nunca sai da pasta de skills.
-pub fn load(root: &Path, name: &str) -> Result<parse::Skill, String> {
-    if !parse::valid_name(name) {
-        return Err(format!("unknown skill '{name}'"));
-    }
-    let dir = root.join(name);
-    if !is_real_dir(&dir) {
-        return Err(format!("unknown skill '{name}'"));
-    }
-    parse::read(&dir)
+/// Pasta da skill `name`. O nome é validado antes de virar caminho: nunca sai da pasta de skills.
+pub fn folder(root: &Path, name: &str) -> Option<PathBuf> {
+    parse::valid_name(name).then(|| root.join(name)).filter(|dir| is_real_dir(dir))
 }
 
 #[cfg(test)]
@@ -78,14 +71,14 @@ mod tests {
     }
 
     #[test]
-    fn load_returns_the_body_and_refuses_traversal() {
+    fn a_skill_name_never_leaves_the_folder() {
         let root = temp("load");
         write(&root, "alpha", "---\nname: alpha\ndescription: first\n---\nDo A");
         std::fs::write(root.join("secret.txt"), "top secret").unwrap();
 
-        assert_eq!(load(&root, "alpha").unwrap().body, "Do A");
+        assert_eq!(parse::read(&folder(&root, "alpha").unwrap()).unwrap().body, "Do A");
         for evil in ["../secret", "..", "alpha/../alpha", "/etc/passwd", "missing"] {
-            assert!(load(&root, evil).unwrap_err().contains("unknown skill"), "{evil}");
+            assert!(folder(&root, evil).is_none(), "{evil}");
         }
         std::fs::remove_dir_all(&root).unwrap();
     }
@@ -99,7 +92,7 @@ mod tests {
         std::os::unix::fs::symlink(outside.join("evil"), root.join("evil")).unwrap();
 
         assert!(scan(&root, Source::Local).is_empty());
-        assert!(load(&root, "evil").is_err());
+        assert!(folder(&root, "evil").is_none());
         std::fs::remove_dir_all(&root).unwrap();
         std::fs::remove_dir_all(&outside).unwrap();
     }

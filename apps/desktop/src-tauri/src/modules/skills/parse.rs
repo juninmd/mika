@@ -49,11 +49,17 @@ fn split_front_matter(text: &str) -> Option<(&str, &str)> {
     None
 }
 
-fn field<'a>(front: &'a str, key: &str) -> Option<&'a str> {
-    front.lines().find_map(|line| {
-        let (k, v) = line.split_once(':')?;
-        (k.trim() == key).then(|| unquote(v))
-    })
+/// Valor escalar de uma chave do TOPO (sem recuo): numa linha, em bloco (`>`, `|`) ou continuado nas
+/// linhas recuadas seguintes. É como as skills publicadas escrevem descrições longas.
+fn field(front: &str, key: &str) -> Option<String> {
+    let mut lines = front.lines();
+    let value = lines.find_map(|line| line.strip_prefix(key)?.trim_start().strip_prefix(':').map(str::trim))?;
+    let more: Vec<&str> = lines.take_while(|line| line.trim().is_empty() || line.starts_with([' ', '\t'])).map(str::trim).collect();
+    let block = value.starts_with(['>', '|']);
+    let first = if block { "" } else { value };
+    let separator = if value.starts_with('|') { "\n" } else { " " };
+    let joined = std::iter::once(first).chain(more).filter(|part| !part.is_empty()).collect::<Vec<_>>().join(separator);
+    Some(if block { joined } else { unquote(&joined).to_string() })
 }
 
 /// Lê um `SKILL.md`. `folder` é o nome da pasta: o `name` do arquivo tem de bater com ela, senão a
@@ -61,7 +67,7 @@ fn field<'a>(front: &'a str, key: &str) -> Option<&'a str> {
 pub fn parse(folder: &str, text: &str) -> Result<Skill, String> {
     let (front, body) = split_front_matter(text).ok_or("SKILL.md must start with a --- front matter block")?;
     let name = field(front, "name").ok_or("front matter needs `name`")?;
-    if !valid_name(name) {
+    if !valid_name(&name) {
         return Err(format!("invalid name '{name}': use a-z, 0-9 and hyphens, up to {MAX_NAME_CHARS} characters"));
     }
     if name != folder {
@@ -75,18 +81,22 @@ pub fn parse(folder: &str, text: &str) -> Result<Skill, String> {
     if body.is_empty() {
         return Err("SKILL.md has no instructions after the front matter".into());
     }
-    Ok(Skill { name: name.into(), description: description.into(), body: body.into() })
+    Ok(Skill { name, description, body: body.into() })
 }
 
 /// Lê e valida `<dir>/SKILL.md` respeitando o teto de tamanho.
 pub fn read(dir: &Path) -> Result<Skill, String> {
+    read_as(dir.file_name().and_then(|n| n.to_str()).unwrap_or_default(), dir)
+}
+
+/// [`read`] quando a pasta foi alcançada por um link: `folder` é o nome que o pacote mostra.
+pub fn read_as(folder: &str, dir: &Path) -> Result<Skill, String> {
     let file = dir.join("SKILL.md");
     let size = std::fs::metadata(&file).map_err(|e| format!("cannot read SKILL.md: {e}"))?.len();
     if size > MAX_FILE_BYTES {
         return Err(format!("SKILL.md is {size} bytes; the limit is {MAX_FILE_BYTES}"));
     }
     let text = std::fs::read_to_string(&file).map_err(|e| format!("cannot read SKILL.md: {e}"))?;
-    let folder = dir.file_name().and_then(|n| n.to_str()).unwrap_or_default();
     parse(folder, &text)
 }
 
@@ -107,6 +117,19 @@ mod tests {
     fn accepts_crlf_and_bom() {
         let text = format!("\u{feff}{}", OK.replace('\n', "\r\n"));
         assert_eq!(parse("git-helper", &text).unwrap().name, "git-helper");
+    }
+
+    /// Skills publicadas usam bloco YAML; antes a descrição virava só ">" e o modelo não sabia quando usar.
+    #[test]
+    fn reads_block_and_continued_descriptions_and_ignores_nested_keys() {
+        for (written, expected) in [
+            (">-\n  Uma linha\n  e outra.", "Uma linha e outra."),
+            ("|\n  Uma\n  Duas", "Uma\nDuas"),
+            ("\"começa aqui\n  e termina: aqui\"", "começa aqui e termina: aqui"),
+        ] {
+            let text = format!("---\nmetadata:\n  description: errada\nname: a\ndescription: {written}\nlicense: MIT\n---\ncorpo");
+            assert_eq!(parse("a", &text).unwrap().description, expected);
+        }
     }
 
     /// Nome diferente da pasta faria `load` não achar a skill que a lista mostrou.
