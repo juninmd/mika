@@ -56,6 +56,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   ExtensionsInstall: 'mika:extensions-install',
   ExtensionsList: 'mika:extensions-list',
   ExtensionsRemove: 'mika:extensions-remove',
+  Widgets: 'mika:widgets',
 } as const
 
 /** Direct Tauri commands (`#[tauri::command]` in `modules/integrations/acp/commands.rs`). */
@@ -103,6 +104,9 @@ export const DESKTOP_EVENT_CHANNELS = {
   AcpSessionUpdate: 'mika:event:acp:session-update',
   AcpPermissionRequest: 'mika:event:acp:permission-request',
   ActionSummary: 'mika:event:permission:action-summary',
+  /** Batches of A2UI messages for the desktop cards window (`modules/widgets`). */
+  WidgetsMessages: 'mika:event:widgets:messages',
+  WidgetsReply: 'mika:event:widgets:reply',
   /** Files dragged over the settings window, and the ones dropped (`acp/files.rs`). */
   AcpFilesDragged: 'mika:event:acp:files-dragged',
 } as const

@@ -85,6 +85,7 @@ pub fn window_at_point_pid(_x: i32, _y: i32) -> Option<u32> {
 /// `None` when we cannot verify — same "capability gap degrades to allow, not refuse" rule as
 /// [`foreground_is_own_window`].
 pub fn point_is_own_window(x: i32, y: i32) -> Option<bool> {
+    crate::modules::widgets::clear_at(x, y);
     window_at_point_pid(x, y).map(|pid| is_own_window(Some(pid), std::process::id()))
 }
 

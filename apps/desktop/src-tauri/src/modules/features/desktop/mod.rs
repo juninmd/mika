@@ -60,6 +60,7 @@
 mod apps;
 pub(crate) mod habits;
 mod launch;
+pub(crate) use launch::open_url;
 mod launch_target;
 pub(crate) use launch_target::{launch_grant_target, launch_was_asked_for};
 mod process;

@@ -62,6 +62,20 @@ fn with_flag<R>(f: impl FnOnce(&mut Option<Flag>) -> R) -> R {
 thread_local! {
     static FLAG: std::cell::RefCell<Option<Flag>> = const { std::cell::RefCell::new(None) };
     static REQUEST: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static CARD_REPLY: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(not(test))]
+static CARD_REPLY: Mutex<Option<String>> = Mutex::new(None);
+
+#[cfg(not(test))]
+fn with_card_reply<R>(f: impl FnOnce(&mut Option<String>) -> R) -> R {
+    f(&mut CARD_REPLY.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+#[cfg(test)]
+fn with_card_reply<R>(f: impl FnOnce(&mut Option<String>) -> R) -> R {
+    CARD_REPLY.with(|cell| f(&mut cell.borrow_mut()))
 }
 
 #[cfg(not(test))]
@@ -76,7 +90,14 @@ fn with_request<R>(f: impl FnOnce(&mut String) -> R) -> R {
 
 /// Guarda o que o usuário pediu neste turno: só as palavras dele liberam uma ação com consequência.
 pub(crate) fn note_user_request(text: &str) {
-    with_request(|slot| *slot = text.to_string());
+    let from_card = with_card_reply(|slot| slot.take_if(|reply| reply.as_str() == text.trim()).is_some());
+    with_request(|slot| *slot = if from_card { String::new() } else { text.to_string() });
+}
+
+/// A button of a desktop card is about to speak for the user (`modules/widgets`). Its words are the
+/// model's, maybe copied from an e-mail it read: they start a turn, but free no action.
+pub(crate) fn note_card_reply(text: &str) {
+    with_card_reply(|slot| *slot = Some(text.trim().to_string()));
 }
 
 #[cfg(test)]

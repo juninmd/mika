@@ -224,7 +224,8 @@ async fn exit_within(child: &mut std::process::Child, limit: Duration) -> std::i
 /// Windows, `open` no macOS, `xdg-open` no Linux. Depreciada desde tauri-plugin-shell 2.1 em favor
 /// de `tauri-plugin-opener` — que NÃO está em `Cargo.toml` (fora do que posso adicionar nesta
 /// frente) — então uso o que já está disponível em vez de um shell-out manual.
-fn open_url(url: &str) -> Value {
+/// Only for a target already checked (scheme, offline mode).
+pub(crate) fn open_url(url: &str) -> Value {
     #[allow(deprecated)]
     let result = tauri_plugin_shell::open::open(None, url, None);
     match result {

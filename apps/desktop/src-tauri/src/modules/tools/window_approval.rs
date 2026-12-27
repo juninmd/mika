@@ -208,7 +208,7 @@ fn approval_request_payload(request: &ApprovalRequest) -> Value {
     json!({ "toolCallId": request.tool_call_id, "toolName": request.tool_name, "args": request.args, "suggestAlways": request.suggest_always, "canDenyAlways": request.can_deny_always })
 }
 
-/// Porte puro de `pickApprovalWindow` (`ipc/tool-approval.ts`): nunca `settings`/`plugin-view` se
+/// Porte puro de `pickApprovalWindow` (`ipc/tool-approval.ts`): nunca `settings`/`plugin-view`/`widgets` se
 /// houver uma janela "normal" viva (`main`, `wizard`, ou qualquer label desconhecido); cai para
 /// `settings` só se for a única aberta; sem janela nenhuma, `None`. TS filtra por
 /// `!isDestroyed()` sobre `BrowserWindow.getAllWindows()`; aqui `AppHandle::webview_windows()` já
@@ -217,7 +217,7 @@ fn approval_request_payload(request: &ApprovalRequest) -> Value {
 /// Recebe labels, não `AppHandle`: é a metade testável sem um app Tauri de verdade.
 fn pick_approval_window_label<'a>(labels: impl Iterator<Item = &'a str>) -> Option<&'a str> {
     let labels: Vec<&str> = labels.collect();
-    let is_askable = |label: &&str| !matches!(WindowType::from_label(label), WindowType::Settings | WindowType::PluginView);
+    let is_askable = |label: &&str| !matches!(WindowType::from_label(label), WindowType::Settings | WindowType::PluginView | WindowType::Widgets);
 
     labels
         .iter()
@@ -234,6 +234,14 @@ mod tests {
     fn prefers_a_normal_window_over_settings_and_plugin_view() {
         let picked = pick_approval_window_label(["settings", "plugin-view::foo::bar", "main"].into_iter());
         assert_eq!(picked, Some("main"));
+    }
+
+    /// The question would open in a window with no dialog, and the turn would wait for nobody.
+    #[test]
+    fn the_cards_window_is_never_asked() {
+        assert_eq!(pick_approval_window_label(["widgets", "main"].into_iter()), Some("main"));
+        assert_eq!(pick_approval_window_label(["widgets", "settings"].into_iter()), Some("settings"));
+        assert_eq!(pick_approval_window_label(["widgets"].into_iter()), None);
     }
 
     #[test]

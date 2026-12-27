@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "widgets",
+  "description": "A2UI cards window: draws what the model composed, so it only listens to events; everything else goes through its own channel (modules/widgets/channel.rs).",
+  "windows": ["widgets"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

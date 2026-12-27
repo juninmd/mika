@@ -17,6 +17,8 @@ pub enum WindowType {
     Settings,
     Wizard,
     PluginView,
+    /// The A2UI cards (`modules/widgets`): not an owner surface, answers only its own channel.
+    Widgets,
     Unknown,
 }
 
@@ -29,6 +31,7 @@ impl WindowType {
             "settings" => Self::Settings,
             "wizard" => Self::Wizard,
             "plugin-view" => Self::PluginView,
+            "widgets" => Self::Widgets,
             _ => Self::Unknown,
         }
     }
@@ -36,7 +39,7 @@ impl WindowType {
 
 /// Para quem vai um evento de renderer que NÃO está em `ALL_WINDOW_EVENTS` (o TS
 /// `sendRendererEvent`, em `main/infrastructure/renderer-event-bridge.ts`): a janela `main` quando
-/// ela existe; senão, toda janela que não seja `plugin-view`.
+/// ela existe; senão, toda janela que não seja `plugin-view` nem a dos cartões (`widgets`).
 ///
 /// **Mora aqui, e não em cada ponte, porque isto é regra de SUPERFÍCIE, não de módulo.** É a mesma
 /// fronteira de confiança de [`WindowType::from_label`] logo acima: `plugin-view` é a superfície
@@ -57,7 +60,10 @@ pub fn renderer_event_targets(labels: Vec<String>) -> Vec<String> {
         return vec![main.clone()];
     }
 
-    labels.into_iter().filter(|label| WindowType::from_label(label) != WindowType::PluginView).collect()
+    labels
+        .into_iter()
+        .filter(|label| !matches!(WindowType::from_label(label), WindowType::PluginView | WindowType::Widgets))
+        .collect()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -90,6 +96,14 @@ mod tests {
     fn the_fallback_reaches_every_window_except_a_plugin_view() {
         let targets = renderer_event_targets(labels(&["settings", "plugin-view::mika.gamer", "wizard"]));
         assert_eq!(targets, vec!["settings".to_string(), "wizard".to_string()]);
+    }
+
+    /// The cards window sits on top of everything: a line of the conversation has no business there.
+    #[test]
+    fn the_widgets_window_never_stands_in_for_the_main_one() {
+        assert_eq!(WindowType::from_label(crate::windows::WIDGETS), WindowType::Widgets);
+        assert!(renderer_event_targets(labels(&["widgets"])).is_empty());
+        assert!(!crate::shell_actions::is_owner_surface(WindowType::Widgets));
     }
 
     /// Fail-closed: uma `plugin-view` sozinha não vira alvo por falta de alternativa.

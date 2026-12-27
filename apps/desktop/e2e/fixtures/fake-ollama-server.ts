@@ -2,6 +2,7 @@ import { appendFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { handleElevenLabs } from './fake-elevenlabs'
+import { widgetCallFor, widgetReplyFor } from './widget-scenarios'
 
 export interface FakeOllama {
   baseUrl: string
@@ -285,6 +286,9 @@ function toolCallFor(
   // user message counts, from its start (the app appends context with earlier turns): the marker stays in the history and a chat turn after it must not delegate again.
   const chat = Array.isArray(body.messages) ? body.messages : []
   const asked = textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
+  const widgetCall = widgetCallFor(chat, textOf)
+  if (widgetCall) return available.has(widgetCall.name) ? widgetCall : null
+
   const code = /^\s*HOMOLOGA_DELEGAR_CODIGO (\S+)/.exec(asked)
   if (code && available.has('delegate_code')) {
     if ((chat.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
@@ -616,7 +620,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? foundLinkReplyFor(body) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

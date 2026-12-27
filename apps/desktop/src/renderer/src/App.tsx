@@ -40,6 +40,7 @@ import { useScreenAskSync } from './hooks/useScreenAskSync'
 import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
+import { useWidgetReplies } from './hooks/useWidgetReplies'
 import type { EmoteId } from './lib/emote-catalog'
 import { layerStyle } from './lib/layer-styles'
 import { isDockStyle, miniOverlayOpen } from './lib/mini-mode'
@@ -100,6 +101,7 @@ export const App = memo(function App() {
     expression,
     volumeRef,
   } = shell
+  useWidgetReplies(sendMessage)
   const hudLayout = useHudLayout()
 
   const retryLastMessage = useCallback(() => {

@@ -15,6 +15,9 @@ catalog:
   zod: ^4.6.7
 overrides:
   zod: "catalog:"
+  # A2UI is written for zod 3: with 4 forced on it the widgets chunk nearly doubles (237 vs 145 KB gzip).
+  "@a2ui/web_core>zod": ^3.25.76
+  "@a2ui/react>zod": ^3.25.76
   gh-pages: ^6.0.0
   qs: ^6.16.0
   lodash-es: ^4.18.1

@@ -77,6 +77,8 @@ export const Events = {
   ACP_PERMISSION_REQUEST: 'acp:permission-request',
 
   ACTION_SUMMARY: 'permission:action-summary',
+
+  ACTION_PROGRESS: 'tools:action-progress',
 } as const
 
 export type EventKey = (typeof Events)[keyof typeof Events]

@@ -19,6 +19,7 @@ pub const WIZARD_TITLE: &str = "Mika — Onboarding";
 /// Alt+Tab mostram — vale até para a janela sem moldura do avatar.
 const APP_TITLE: &str = "Mika";
 const AGENT_CURSOR_TITLE: &str = "Mika cursor";
+const WIDGETS_TITLE: &str = "Mika widgets";
 
 /// `true` só para os títulos exatos acima — nome de processo (`owner`) não serve para esta checagem
 /// porque o executável muda de nome entre dev (`mika-desktop.exe`, `Cargo.toml`) e release
@@ -338,6 +339,35 @@ pub fn create_agent_cursor(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     Ok(window)
 }
 
+/// Label of the A2UI cards window (`modules::widgets`), `WindowType::Widgets`.
+pub const WIDGETS: &str = "widgets";
+pub const WIDGETS_WIDTH: f64 = 360.0;
+
+/// Cards beside Mika. Opens without the keyboard: `modules::widgets::window` gives it back when a card
+/// has a field, and decides place, height and when to show it.
+pub fn create_widgets(app: &AppHandle) -> tauri::Result<WebviewWindow> {
+    let window = WebviewWindowBuilder::new(app, WIDGETS, page(WIDGETS, "index.html#/widgets"))
+        .title(WIDGETS_TITLE)
+        .initialization_script(&runtime_shim())
+        .on_navigation(navigation_guard())
+        .on_new_window(deny_new_window)
+        .inner_size(WIDGETS_WIDTH, 120.0)
+        .decorations(false)
+        .transparent(true)
+        .shadow(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        // The first click presses the button instead of only waking the window (macOS).
+        .accept_first_mouse(true)
+        .resizable(false)
+        .visible(false)
+        .build()?;
+    track(app, &window);
+    Ok(window)
+}
+
 fn fraction_of_work_area(app: &AppHandle, fraction: f64) -> Option<(f64, f64)> {
     let monitor = app.primary_monitor().ok()??;
     let scale = monitor.scale_factor();
@@ -482,7 +512,7 @@ mod tests {
         let source = include_str!("windows.rs");
         let production = source.split("#[cfg(test)]").next().unwrap();
         let builders = production.matches("WebviewWindowBuilder::new(").count();
-        assert_eq!(builders, 5, "o número de janelas mudou — confira cada uma");
+        assert_eq!(builders, 6, "o número de janelas mudou — confira cada uma");
         assert_eq!(production.matches(".on_navigation(navigation_guard())").count(), builders);
         assert_eq!(production.matches(".on_new_window(deny_new_window)").count(), builders);
         // Sem título a janela aparece como "Tauri App" na barra de tarefas e no Alt+Tab.

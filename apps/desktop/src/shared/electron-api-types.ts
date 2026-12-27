@@ -3,6 +3,7 @@ import type { EventsRuntimeApi } from './electron-api-events-types'
 import type { AcpRuntimeApi, IntegrationsRuntimeApi } from './electron-api-integrations-types'
 import type { SettingsRuntimeApi } from './electron-api-settings-types'
 import type { SystemRuntimeApi } from './electron-api-system-types'
+import type { WidgetsRuntimeApi } from './electron-api-widgets-types'
 import type { PluginRpcRequest, PluginRpcResponse } from './plugin-rpc-contract'
 
 /** Prévia de um card de personagem importado; nada é gravado até o usuário aplicar. */
@@ -26,6 +27,7 @@ export type MikaRuntimeApi = ChatRuntimeApi &
   EventsRuntimeApi &
   SystemRuntimeApi &
   IntegrationsRuntimeApi &
+  WidgetsRuntimeApi &
   AcpRuntimeApi
 
 export type ElectronShellNamespace = {

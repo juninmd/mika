@@ -56,6 +56,7 @@ use std::collections::{HashMap, HashSet};
 use std::panic::AssertUnwindSafe;
 use std::sync::{Arc, OnceLock, RwLock};
 
+use super::action_progress::{self, ActionProgress};
 use super::approval::{ApprovalGateService, ApprovalHandler, ApprovalRequest};
 use super::validation::{coerce_args, validate_args};
 
@@ -304,41 +305,51 @@ impl ToolRegistry {
     /// `is_llm_gated_call` — ver `broker.rs` — antes de despachar; sem aprovação o handler nunca roda.
     pub async fn execute_as(&self, origin: ToolOrigin, name: &str, args: Value) -> Result<Value, String> {
         let clean_name = Self::normalize_name(name);
-        let (schema, handler) = {
+        let (schema, plugin_id, handler) = {
             let tools = self.tools.read().unwrap_or_else(|e| e.into_inner());
             let Some(entry) = tools.get(&clean_name) else {
                 let mut known: Vec<&str> = tools.keys().map(String::as_str).collect();
                 known.sort_unstable();
                 return Err(format!("Tool not found: {clean_name}. Available tools: {}", known.join(", ")));
             };
-            (entry.definition.input_schema.clone(), entry.handler.clone())
+            (entry.definition.input_schema.clone(), entry.definition.plugin_id.clone(), entry.handler.clone())
         };
 
         let args = coerce_args(&schema, args);
         validate_args(&schema, &args)?;
 
-        if let Some(denial) = self.gate_llm_call(origin, &clean_name, &args).await {
-            return Ok(denial);
+        let progress = ActionProgress::begin(origin, &clean_name, &plugin_id, &args);
+        let outcome = match action_progress::gated(progress.as_ref(), self.denied(origin, &clean_name, &args)).await {
+            Some(denial) => Ok(denial),
+            None => run_handler(&clean_name, handler, args).await,
+        };
+        if let Some(progress) = progress {
+            progress.finish(&outcome);
         }
-
-        if self.is_destructive(&clean_name) {
-            if let Some(denial) = self.gate_destructive(origin, &clean_name, &args).await {
-                log::warn!("tool execution denied by approval gate: {clean_name}");
-                return Ok(denial);
-            }
-        }
-
-        // O "nunca panic" acima inclui o handler: um panic numa tool vira `Err` (o modelo recebe a
-        // falha e o turno continua) em vez de derrubar a task do turno e deixar o HUD "pensando".
-        match AssertUnwindSafe(handler.call(args)).catch_unwind().await {
-            Ok(outcome) => outcome,
-            Err(payload) => {
-                let message = panic_message(payload.as_ref());
-                log::error!("tool {clean_name} deu panic: {message}");
-                Err(format!("tool panicked: {message}"))
-            }
-        }
+        outcome
     }
+
+    async fn denied(&self, origin: ToolOrigin, name: &str, args: &Value) -> Option<Value> {
+        if let Some(denial) = self.gate_llm_call(origin, name, args).await {
+            return Some(denial);
+        }
+        if !self.is_destructive(name) {
+            return None;
+        }
+        let denial = self.gate_destructive(origin, name, args).await?;
+        log::warn!("tool execution denied by approval gate: {name}");
+        Some(denial)
+    }
+}
+
+/// O "nunca panic" de `execute` inclui o handler: um panic numa tool vira `Err` (o modelo recebe a
+/// falha e o turno continua) em vez de derrubar a task do turno e deixar o HUD "pensando".
+async fn run_handler(name: &str, handler: Arc<dyn ToolHandler>, args: Value) -> Result<Value, String> {
+    AssertUnwindSafe(handler.call(args)).catch_unwind().await.unwrap_or_else(|payload| {
+        let message = panic_message(payload.as_ref());
+        log::error!("tool {name} deu panic: {message}");
+        Err(format!("tool panicked: {message}"))
+    })
 }
 
 fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
@@ -371,6 +382,9 @@ impl ToolRegistry {
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod progress_tests;
 
 /// **check:tool-coverage (Rust; o script TS foi aposentado em 2026-09-23).** O script TS media 22 tools no
 /// catálogo do LLM até a migração para Tauri esvaziar o TS: caiu para 3 (mood/scheduler/system-info,

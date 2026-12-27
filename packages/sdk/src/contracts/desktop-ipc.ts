@@ -7,6 +7,7 @@ import { DESKTOP_MCP_ROUTES } from './desktop-ipc-mcp-schemas'
 import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
 import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
 import { DESKTOP_SKILLS_ROUTES } from './desktop-ipc-skills-schemas'
+import { DESKTOP_WIDGETS_ROUTES } from './desktop-ipc-widgets-schemas'
 
 export {
   DESKTOP_ACP_COMMANDS,
@@ -114,12 +115,14 @@ export type {
   SkillsListResponse,
   SkillsOpenDirResponse,
 } from './desktop-ipc-skills-schemas'
+export type { WidgetsBatch, WidgetsRequest } from './desktop-ipc-widgets-schemas'
 
 export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_RUNTIME_CORE_ROUTES,
   ...DESKTOP_RUNTIME_OPS_ROUTES,
   ...DESKTOP_MCP_ROUTES,
   ...DESKTOP_SKILLS_ROUTES,
+  ...DESKTOP_WIDGETS_ROUTES,
   ...DESKTOP_INTEGRATIONS_ROUTES,
   ...DESKTOP_EXTENSIONS_ROUTES,
 } as const

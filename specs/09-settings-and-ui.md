@@ -257,6 +257,30 @@ janela; a geometria devolvida ao sair continua a de antes do mini.
 - **Resumo do dia** (`gamer::daily_summary`): com o modo passageiro ligado, só estatísticas do jogo;
   os resumos narrados das sessões (lembrança) ficam de fora, e os momentos da visão não são gravados.
 
+## Cartões na área de trabalho (A2UI)
+
+A janela `widgets` (`modules/widgets/`, `WidgetsApp.tsx`) desenha superfícies
+[A2UI 1.0](https://a2ui.org) ao lado da Mika, sempre no topo. O backend fala o protocolo
+(`createSurface`, `updateComponents`, `updateDataModel`, `deleteSurface`); o renderer usa
+`@a2ui/web_core` e `@a2ui/react` com os componentes da própria Mika para o catálogo básico.
+`app.desktopWidgets` (Resumo, padrão ligado) apaga tudo.
+
+- **MUST**: cada ação no computador ou num conector vira um passo com o estado verdadeiro
+  (em andamento, esperando permissão, pronto, falhou). O estado sai de um ponto só,
+  `ToolRegistry::execute_as` (`EventKey::ActionProgress`), nunca de um texto do modelo.
+- **MUST**: o passo nunca mostra o texto digitado por `computer type_text`: pode ser uma senha, e o
+  cartão fica por cima de tudo.
+- **MUST**: a tool `widget` nunca envia mensagem. `action=message` abre um rascunho; o clique do
+  usuário abre o WhatsApp ou o programa de e-mail, e quem envia é o usuário. O resultado leva `sent: false`.
+- **MUST**: o que o modelo compõe é validado antes de chegar à janela (`compose.rs`), e o erro volta
+  para ele na mesma rodada. Link abre só por clique, por `http(s)`, `mailto` ou `tel`, e passa pelo
+  modo offline.
+- **MUST**: o botão de um cartão vira mensagem do usuário no chat, mas o texto dele não libera ação
+  nenhuma (`untrusted_lock::note_card_reply`): quem escreveu o botão foi o modelo, talvez a partir de
+  um e-mail.
+- **MUST**: a janela não tira o teclado do app em uso ao aparecer, e sai da frente de um clique que a
+  Mika vai dar naquele ponto (`widgets::clear_at`).
+
 ## Balões da conversa
 
 **MUST**: resposta maior que o balão abre na primeira linha e a rolagem fica onde o leitor deixou, também

@@ -299,10 +299,13 @@
     acima serve ao overlay transparente do avatar (`data-surface="overlay"`), onde a barra de rolagem
     apareceria por cima do desktop. `settings` fica travada de propósito — tem scroller interno.
   */
+  /* The cards: the window follows their height up to a limit, past it they scroll. */
+  html[data-surface='widgets'],
   html[data-surface='plugin-view'] {
     overflow-y: auto;
   }
 
+  html[data-surface='widgets'] body,
   html[data-surface='plugin-view'] body {
     overflow: visible;
   }

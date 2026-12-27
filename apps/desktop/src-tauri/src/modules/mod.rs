@@ -42,6 +42,7 @@ pub mod update;
 pub mod update_backup;
 pub mod vision;
 pub mod voice;
+pub mod widgets;
 
 use std::sync::Arc;
 
@@ -80,6 +81,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     modules.extend(update::modules());
     modules.extend(vision::modules());
     modules.extend(voice::modules());
+    modules.extend(widgets::modules());
 
     modules
 }
@@ -149,6 +151,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // sempre, com a tool listada e o código pronto — a mesma classe de defeito que esta função
     // inteira veio consertar.
     features::desktop::register(Arc::clone(&store));
+    widgets::register(app, Arc::clone(&store));
     desktop::ensure_local_embedding(app, Arc::clone(&store));
 
     // WP5: a tool `computer` (mouse/teclado sintéticos + UI Automation). Sem primeira passada —
