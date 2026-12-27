@@ -48,6 +48,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   cue = 0,
   phase = 'idle',
   tone = 'statement',
+  mood = 'neutral',
   modelPath,
   action = null,
   volumeRef,
@@ -80,6 +81,8 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   const prevCueRef = useRef(cue)
   const floorRef = useRef({ phase, tone })
   floorRef.current = { phase, tone }
+  const moodRef = useRef(mood)
+  moodRef.current = mood
   const intensityRef = useRef(intensity)
   intensityRef.current = intensity
   // Read per frame, not a dep of the mount effect: `mouseRef` flips between the ref and `undefined`
@@ -201,6 +204,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
         if (!mounted) return
         setLoading(false)
         avatar.setConversation(floorRef.current.phase, floorRef.current.tone)
+        avatar.setMood(moodRef.current)
         avatar.setExpression(expressionRef.current, intensityRef.current)
         avatar.setCoding(deskStateRef.current)
         // Um frame imediato, como o Live2D faz depois de carregar. O laço de RAF fica pausado com a
@@ -298,6 +302,9 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   useEffect(() => {
     avatarRef.current?.setConversation(phase, tone)
   }, [phase, tone])
+  useEffect(() => {
+    avatarRef.current?.setMood(mood)
+  }, [mood])
   useEffect(() => {
     const cued = cue !== prevCueRef.current
     prevCueRef.current = cue

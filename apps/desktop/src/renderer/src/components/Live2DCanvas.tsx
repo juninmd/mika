@@ -18,6 +18,7 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   cue = 0,
   phase = 'idle',
   tone = 'statement',
+  mood = 'neutral',
   modelPath,
   action = null,
   volumeRef,
@@ -119,6 +120,9 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
   useEffect(() => {
     if (!isModelLoading) engineRef.current?.setConversation(phase, tone)
   }, [phase, tone, isModelLoading])
+  useEffect(() => {
+    if (!isModelLoading) engineRef.current?.setMood(mood)
+  }, [mood, isModelLoading])
 
   // Re-applied once the model is up: each model path mounts a fresh engine.
   const wind = useAvatarWind()

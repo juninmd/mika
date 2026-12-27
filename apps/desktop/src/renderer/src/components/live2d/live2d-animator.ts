@@ -1,3 +1,4 @@
+import type { AvatarMood } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
 import type { BeatSample } from '../../lib/music-beat'
@@ -18,6 +19,7 @@ import { enterPhase, updateConversation } from './live2d-animator-conversation'
 import * as gestures from './live2d-animator-gestures'
 import { type IdleHooks, updateIdleMotions } from './live2d-animator-idle'
 import { probeParameters, updateLipSync } from './live2d-animator-lip-sync'
+import { Live2DMood } from './live2d-animator-mood'
 import { updateBreathing, updateFocus, updatePhysics, updateSaccades } from './live2d-animator-motion'
 import { applyMoodSprings, prepareFreeze, releaseFreeze } from './live2d-animator-pose'
 import { applyReactionPose } from './live2d-animator-reactions'
@@ -33,12 +35,14 @@ export type { Mood }
 export class Live2DAnimator {
   private model: Live2DModelInstance
   private readonly s = createAnimatorState()
+  private readonly temper = new Live2DMood()
   private readonly actions: ActionTable
   private readonly react = (expression: string) => this.triggerReactionMotion(expression)
   private readonly idleHooks: IdleHooks = {
     react: this.react,
     shrug: () => this.triggerGesture('shrug'),
     playAnyAction: () => this.playFirstAvailableAction(this.listActions(), 1),
+    moodReaction: (rand) => this.temper.idleReaction(rand),
   }
 
   constructor(model: Live2DModelInstance, modelStem?: string) {
@@ -92,6 +96,7 @@ export class Live2DAnimator {
     updateSaccades(this.s, dt)
     updateFocus(this.s, dt)
     updateConversation(this.s, dt)
+    this.temper.update(this.s, this.react, dt)
     updatePhysics(this.s, dt)
     updateBlink(this.s, dt)
     updateLipSync(this.s, this.model, dt)
@@ -123,6 +128,11 @@ export class Live2DAnimator {
 
   public setConversation(phase: ConversationPhase, tone: SpeechTone) {
     enterPhase(this.s, phase, tone)
+  }
+
+  /** Her mood from the backend; `setMood` below is only the stiffness of the springs. */
+  public setTemper(mood: AvatarMood) {
+    this.temper.set(this.s, mood)
   }
 
   public setWind(strength: number) {

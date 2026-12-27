@@ -1,6 +1,7 @@
 import type { VrmBodyAction } from '@mika/sdk/contracts'
 import type { VRM } from '@pixiv/three-vrm'
 import * as THREE from 'three'
+import { type AvatarMood, MoodShift } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import { type SpringState, springTo } from './damped-spring'
 import { ACTION_FX } from './props/action-fx'
@@ -19,6 +20,7 @@ import { type IdleGate, VrmIdleScheduler } from './vrm-idle'
 import { applyFidget, applyFingerLife, applyIdleMotion, idleMotion } from './vrm-idle-motion'
 import { type IdleState, VrmIdleStateLayer } from './vrm-idle-states'
 import { BARE_LAP, type LapHeight } from './vrm-look'
+import { MOOD_MANNERS, VrmMoodLayer } from './vrm-mood'
 import { standingLeg } from './vrm-organic'
 import {
   addBodyPoseOffsets,
@@ -72,6 +74,8 @@ export class VrmBodyDriver {
   private readonly ambient: SpringState = { value: 1, velocity: 0 }
   private readonly speech = new VrmSpeechGesture()
   private readonly conversation = new VrmConversationLayer()
+  private readonly mood = new VrmMoodLayer()
+  private readonly moodShift = new MoodShift()
   /** The action on stage is an idle whim with nothing in her hands: it gives way to a conversation. */
   private whim = false
   readonly desk = new VrmDeskWork()
@@ -130,6 +134,14 @@ export class VrmBodyDriver {
   /** How the sentence on her lips is said (`VrmSpeechGesture.setManner`). */
   setManner(tone: SpeechTone, energy: number): void {
     this.speech.setManner(tone, energy)
+  }
+
+  /** The mood she is in: how she stands, what she does by herself, and one gesture on the turn into it. */
+  setMood(mood: AvatarMood): void {
+    if (!this.moodShift.set(mood)) return
+    this.mood.set(mood)
+    this.idle.setMood(mood)
+    this.states.setMood(mood, mood !== 'neutral')
   }
 
   /** Velocidade angular da cabeça (rad/s) — a piscada acompanha giros largos. */
@@ -206,17 +218,12 @@ export class VrmBodyDriver {
     this.quietGate.enabled = idleEnabled && !this.handsBusy
     const talk = this.speech.advance(dt, speaking, volume, gesturing)
     const stance = this.conversation.advance(dt, gesturing, this.handsBusy)
-    this.applyArmPose(vrm, this.layered(this.desk.pose(actionPose), talk, stance, dt, elapsed))
+    const mood = this.mood.advance(dt, gesturing)
+    this.applyArmPose(vrm, this.layered(this.desk.pose(actionPose), talk, stance, mood, dt, elapsed))
     // A held idle state is the idle pose for now: no random full-pose action on top of it.
     this.poseGate.busy = this.quietGate.busy || this.states.current !== null
     this.poseGate.enabled = idleEnabled && !this.handsBusy
-    const idleAction = this.idle.tick(dt, this.poseGate)
-    if (idleAction) {
-      // What she holds and what flies around her follow the clock, not the arms.
-      if (idleAction in ACTION_FX) action.start(idleAction, true)
-      this.play(idleAction)
-      this.whim = !(idleAction in ACTION_FX)
-    }
+    this.actOnHerOwn(dt, action)
     addBodyPoseOffsets(humanoid, ARM_REST)
     this.driveIdleClip(idleEnabled)
     this.clips.blend(dt)
@@ -226,6 +233,18 @@ export class VrmBodyDriver {
     this.addAmbient(vrm, dt, elapsed, speaking)
     this.moveHead(vrm, dt, action, speaking)
     this.hands.apply(vrm.scene, this.seated, dt, this.desk)
+  }
+
+  /** The turn into a new mood first, then the everyday whims. */
+  private actOnHerOwn(dt: number, action: VrmActionClock): void {
+    const turned = this.moodShift.tick(dt, this.poseGate.enabled && !this.poseGate.busy)
+    const shift = turned && MOOD_MANNERS[turned].shift
+    const chosen = shift ?? (this.moodShift.waiting ? null : this.idle.tick(dt, this.poseGate))
+    if (!chosen) return
+    // What she holds, what flies around her and the face of a new mood follow the clock, not the arms.
+    if (shift || chosen in ACTION_FX) action.start(chosen, true)
+    this.play(chosen)
+    this.whim = !(chosen in ACTION_FX)
   }
 
   /** Everything alive underneath the pose: breath, weight, fidgets, and the feet that hold the floor. */
@@ -266,11 +285,12 @@ export class VrmBodyDriver {
     if (head) head.rotation.x = Math.max(head.rotation.x, -HEAD_BACK_LIMIT)
   }
 
-  /** Adds the idle state, the talking hands and the conversation posture (each on its own springs) over the rest or action pose. */
+  /** Adds the idle state, the talking hands, the conversation posture and the mood (each on its own springs) over the rest or action pose. */
   private layered(
     pose: Readonly<ArmPose>,
     talk: Readonly<ArmPose>,
     stance: Readonly<ArmPose>,
+    mood: Readonly<ArmPose>,
     dt: number,
     elapsed: number,
   ): Readonly<ArmPose> {
@@ -280,7 +300,7 @@ export class VrmBodyDriver {
     }
     const offsets = this.states.advance(dt, this.quietGate, this.hour)
     const out = this.statePose
-    for (const key of POSE_KEYS) out[key] = pose[key] + offsets[key] + talk[key] + stance[key]
+    for (const key of POSE_KEYS) out[key] = pose[key] + offsets[key] + talk[key] + stance[key] + mood[key]
     return out
   }
 

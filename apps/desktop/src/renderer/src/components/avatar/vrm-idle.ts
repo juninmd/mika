@@ -1,5 +1,7 @@
 /** Ambient idle motion for VRM, mirroring Live2D's `updateIdleMotions`: without it the avatar only ever moves on explicit triggers. */
+import type { AvatarMood } from '../../lib/avatar-mood'
 import type { VrmBodyAction } from './vrm-body-rig'
+import { MOOD_MANNERS } from './vrm-mood'
 
 export const IDLE_MOTION_MIN_INTERVAL_SEC = 3
 export const IDLE_MOTION_MAX_INTERVAL_SEC = 8
@@ -32,8 +34,9 @@ function pick(pool: readonly VrmBodyAction[], rand: number, previous?: VrmBodyAc
   return choices[index]
 }
 
-export function randomIdleAction(rand: number, previous?: VrmBodyAction): VrmBodyAction {
-  return pick(IDLE_ACTIONS, rand, previous)
+export function randomIdleAction(rand: number, previous?: VrmBodyAction, mood: AvatarMood = 'neutral'): VrmBodyAction {
+  const { whims } = MOOD_MANNERS[mood]
+  return pick(whims.length > 0 ? whims : IDLE_ACTIONS, rand, previous)
 }
 
 function randomInterval(rand: () => number): number {
@@ -69,6 +72,7 @@ export class VrmIdleScheduler {
   private timer = 0
   private nextInterval: number
   private previous?: VrmBodyAction
+  private mood: AvatarMood = 'neutral'
 
   constructor(
     private readonly rand: () => number = Math.random,
@@ -82,6 +86,11 @@ export class VrmIdleScheduler {
     if (emotes === this.festive) return
     this.festive = emotes
     this.festiveWait = FESTIVE_FIRST_SEC
+  }
+
+  /** Her own ideas follow her mood, from the next one on. */
+  setMood(mood: AvatarMood): void {
+    this.mood = mood
   }
 
   private festiveAction(): VrmBodyAction | null {
@@ -98,7 +107,7 @@ export class VrmIdleScheduler {
       return null
     }
     this.timer += Number.isFinite(dt) ? Math.max(0, dt) : 0
-    if (this.timer < this.nextInterval) return null
+    if (this.timer < this.nextInterval * MOOD_MANNERS[this.mood].pace) return null
     this.timer = 0
     this.nextInterval = randomInterval(this.rand)
     const festive = this.festiveAction()
@@ -106,7 +115,7 @@ export class VrmIdleScheduler {
     this.previous =
       isSleepyHour(this.hour()) && this.rand() < SLEEPY_SHARE
         ? pick(SLEEPY_ACTIONS, this.rand(), this.previous)
-        : randomIdleAction(this.rand(), this.previous)
+        : randomIdleAction(this.rand(), this.previous, this.mood)
     return this.previous
   }
 }

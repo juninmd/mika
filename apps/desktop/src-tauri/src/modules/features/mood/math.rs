@@ -7,7 +7,9 @@ pub(super) fn label_for(valence: f64, arousal: f64) -> &'static str {
     if valence > 0.3 && arousal > 0.3 {
         return "excited";
     }
-    if valence > 0.3 && arousal < -0.3 {
+    // Pleasant and calm is content from early on: a streak of `<|RELAXED|>` replies used to pass
+    // through "bored" on its way here, because arousal drops faster than valence rises.
+    if valence > 0.1 && arousal < -0.3 {
         return "content";
     }
     if valence > 0.3 {
@@ -95,6 +97,7 @@ mod tests {
     fn label_thresholds_match_the_typescript_order() {
         assert_eq!(label_for(0.5, 0.5), "excited");
         assert_eq!(label_for(0.5, -0.5), "content");
+        assert_eq!(label_for(0.2, -0.35), "content");
         assert_eq!(label_for(0.5, 0.0), "happy");
         assert_eq!(label_for(-0.5, 0.5), "tense");
         assert_eq!(label_for(0.0, -0.5), "bored");

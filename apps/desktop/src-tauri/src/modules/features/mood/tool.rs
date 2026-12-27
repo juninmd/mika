@@ -82,7 +82,9 @@ impl ToolHandler for MoodToolHandler {
             }
             "decay" => {
                 let factor = args.get("factor").and_then(Value::as_f64).unwrap_or(0.5).clamp(0.1, 1.0);
-                Ok(engine().decay(factor))
+                let result = engine().decay(factor);
+                bus().publish(EventKey::MoodChanged, result["data"]["mood"].clone());
+                Ok(result)
             }
             other => Err(format!("mood: ação desconhecida \"{other}\"")),
         }

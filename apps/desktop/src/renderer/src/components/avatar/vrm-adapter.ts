@@ -4,6 +4,7 @@ import { type VRM, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ActivityObject } from '../../lib/activity-object'
+import type { AvatarMood } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { EffectQuality } from '../../lib/effect-quality'
 import { FESTIVE_PLAY, type FestiveDate, festiveDateOfEmote } from '../../lib/festive-calendar'
@@ -14,6 +15,7 @@ import { useEffectsStore } from '../../store/useEffectsStore'
 import { MusicCheer } from './activity/music-cheer'
 import { VrmActivityHand } from './activity/vrm-activity-hand'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
+import { type SpringState, springTo } from './damped-spring'
 import { mountHaruLighting } from './haru-lighting'
 import { VrmHeadwear } from './headwear/vrm-headwear'
 import { VrmActionClock } from './vrm-action-clock'
@@ -32,6 +34,7 @@ import { IDLE_STATES, type IdleState } from './vrm-idle-states'
 import { VrmKatana } from './vrm-katana'
 import { bodyActionForExpression, expressionPreset, lapOf, ORIGINAL_LOOK, speechEnergy, type VrmLook } from './vrm-look'
 import { applyOutlineInk, sharpenTextures, tuneAnimeMaterials, worldPerPixel } from './vrm-materials'
+import { MOOD_MANNERS } from './vrm-mood'
 import { VisemeSmoother, type VowelWeightsLike, visemeTargets } from './vrm-mouth'
 import { AnimePostFx } from './vrm-postfx'
 import { VrmActionProps } from './vrm-props'
@@ -66,6 +69,8 @@ const NO_EMOTES = [] as const
 const IN_STEP_SEC = 0.3
 /** Above ~0.5 the happy preset closes her eyes (^^): fine for a laugh, not for the ten seconds she goes on talking. */
 const HELD_FACE = 0.42
+/** Her eyelids settle in ~1 s: quicker would read as a blink that got stuck. */
+const LIDS_OMEGA = 5
 /** Floor for the measured head height (m): a model with an odd head bone still gets a frame, not a camera inside her head. */
 const MIN_HEAD_HEIGHT = 0.12
 
@@ -91,6 +96,8 @@ export class VrmAvatar implements AvatarEngine {
   private speaking = false
   private phase: ConversationPhase = 'idle'
   private tone: SpeechTone = 'statement'
+  private mood: AvatarMood = 'neutral'
+  private readonly lids: SpringState = { value: 0, velocity: 0 }
   private readonly action = new VrmActionClock()
   private readonly body: VrmBodyDriver
   private readonly props: VrmActionProps
@@ -324,7 +331,7 @@ export class VrmAvatar implements AvatarEngine {
     this.expressionName = name
     this.cuedFace = cued
     this.expressionIntensity = clamp01(intensity, 1)
-    this.body.setManner(this.tone, speechEnergy(this.expression))
+    this.body.setManner(this.tone, this.energy)
     // While she thinks, the posture holds the hand at the chin for as long as it takes.
     if (intensity < 0.5 || (name === 'thinking' && this.phase === 'thinking')) return
     const action = bodyActionForExpression(name)
@@ -346,7 +353,22 @@ export class VrmAvatar implements AvatarEngine {
     this.phase = phase
     this.tone = tone
     this.body.setConversation(phase)
-    this.body.setManner(tone, speechEnergy(this.expression))
+    this.body.setManner(tone, this.energy)
+  }
+
+  setMood(mood: AvatarMood): void {
+    this.mood = mood
+    this.body.setMood(mood)
+    this.body.setManner(this.tone, this.energy)
+  }
+
+  /** No emotion on her face but the one of her mood. Thinking keeps its own blank look. */
+  private get atRest(): boolean {
+    return this.expression === 'neutral' && this.expressionName !== 'thinking'
+  }
+
+  private get energy(): number {
+    return this.atRest ? MOOD_MANNERS[this.mood].energy : speechEnergy(this.expression)
   }
 
   setSpeaking(speaking: boolean): void {
@@ -490,19 +512,30 @@ export class VrmAvatar implements AvatarEngine {
     const action = this.action
     action.tick(dt)
     const pulse = action.pulse
-    blendPresets(
-      em,
-      this.expression,
-      this.cuedFace && action.remaining <= 0 ? Math.min(this.expressionIntensity, HELD_FACE) : this.expressionIntensity,
-      action.preset,
-      action.name,
-      pulse,
-      dt,
-      this.presetVelocity,
-    )
+    const [face, weight] = this.restingFace(pulse) ?? [this.expression, this.heldIntensity]
+    blendPresets(em, face, weight, action.preset, action.name, pulse, dt, this.presetVelocity)
     writeVisemes(em, this.mouth.advance(visemeTargets(this.vowels, this.mouthOpen, this.speaking), dt))
     writeBlink(em, this.blink, action.isPlaying('wink'), dt, this.body.gazeSpeed, this.speaking)
+    em.setValue('blink', Math.max(em.getValue('blink') ?? 0, this.restingLids(pulse, dt)))
     em.setValue('blinkLeft', action.name === 'wink' ? pulse : 0)
+  }
+
+  private get heldIntensity(): number {
+    return this.cuedFace && this.action.remaining <= 0
+      ? Math.min(this.expressionIntensity, HELD_FACE)
+      : this.expressionIntensity
+  }
+
+  /** The face of her mood; it steps back while an action shows another one. */
+  private restingFace(pulse: number): readonly [string, number] | null {
+    const face = this.atRest ? MOOD_MANNERS[this.mood].face : null
+    if (!face || pulse === 0 || this.action.preset === face[0]) return face
+    return [face[0], face[1] * (1 - pulse)]
+  }
+
+  private restingLids(pulse: number, dt: number): number {
+    const lids = this.atRest ? (MOOD_MANNERS[this.mood].lids ?? 0) : 0
+    return springTo(this.lids, lids * (1 - pulse), LIDS_OMEGA, dt)
   }
 
   readArmRotations(): ArmPose {
@@ -514,6 +547,7 @@ export class VrmAvatar implements AvatarEngine {
     return {
       ...readVrmLife(this.vrm, this.renderer, this.postFxEnabled),
       expression: this.expressionName,
+      mood: this.mood,
       beat: this.beat.pulse,
       coding: this.coding !== 'off' && !this.headOnly,
     }

@@ -39,6 +39,8 @@ export interface VrmLifeSnapshot {
   textures: number
   geometries: number
   canvasWidth: number
+  /** Mood she is in now (`setMood`). */
+  mood: string
   /** Expression on her face now (`setExpression`). */
   expression: string
   /** This frame's music beat pulse, 0 without music (`music-beat.ts`). */

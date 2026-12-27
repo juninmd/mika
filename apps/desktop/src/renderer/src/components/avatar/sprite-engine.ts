@@ -1,4 +1,5 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import { type AvatarMood, MoodShift } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
 import { SpriteStance } from './sprite-stance'
@@ -278,6 +279,18 @@ const MOOD: Record<string, Mood> = {
   stretch: 'calm',
 }
 
+/** At rest, a softer version of the same motions says what mood she is in, and one gesture marks the turn into it. */
+const RESTING: Readonly<Record<AvatarMood, { motion: Mood; amount: number; shift: string | null }>> = {
+  neutral: { motion: 'calm', amount: 0, shift: null },
+  excited: { motion: 'bright', amount: 0.7, shift: 'groove' },
+  happy: { motion: 'bright', amount: 0.4, shift: 'bounce' },
+  content: { motion: 'sleepy', amount: 0.4, shift: 'nod' },
+  // Not `tense`: its shake is fine for one line, not for minutes.
+  tense: { motion: 'tilt', amount: -0.6, shift: 'shakehead' },
+  bored: { motion: 'sleepy', amount: 0.9, shift: 'sigh' },
+  sad: { motion: 'droop', amount: 0.8, shift: 'sigh' },
+}
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 /** Pulso 0→1→0 com decaimento, para poke/head-pat/ação. */
 const pulse = (ageMs: number, lifeMs: number) =>
@@ -290,6 +303,10 @@ export class SpriteEngine implements AvatarEngine {
   private intensity = 1
   private speaking = false
   private readonly stance = new SpriteStance()
+  private readonly shift = new MoodShift()
+  private phase: ConversationPhase = 'idle'
+  private mood: AvatarMood = 'neutral'
+  private lastMs: number | null = null
   private volume?: NumberRef
   private cursorX = 0
   private wind = 0
@@ -313,7 +330,13 @@ export class SpriteEngine implements AvatarEngine {
   }
 
   setConversation(phase: ConversationPhase, tone: SpeechTone): void {
+    this.phase = phase
     this.stance.set(phase, tone)
+  }
+
+  setMood(mood: AvatarMood): void {
+    this.mood = mood
+    this.shift.set(mood)
   }
 
   playAction(name: string, nowMs = performance.now()): void {
@@ -349,6 +372,7 @@ export class SpriteEngine implements AvatarEngine {
     f.y += Math.sin(t * 1.6) * 3
     f.x += Math.sin(t * 0.7) * (2 + this.wind * 7) + this.cursorX * 6
     f.rotate += Math.sin(t * 0.9) * (0.6 + this.wind * 1.8) + this.cursorX * 1.6
+    this.turnMood(nowMs)
     this.applyMood(f, t)
     this.stance.apply(f, nowMs)
     // Fala: o RMS real do TTS vira bounce (sem boca desenhada, o corpo inteiro acompanha).
@@ -367,9 +391,18 @@ export class SpriteEngine implements AvatarEngine {
     return f
   }
 
+  private turnMood(nowMs: number): void {
+    const dt = this.lastMs === null ? 0 : (nowMs - this.lastMs) / 1000
+    this.lastMs = nowMs
+    const turned = this.shift.tick(dt, this.phase === 'idle' && !this.speaking && !this.action)
+    const shift = turned && RESTING[turned].shift
+    if (shift) this.playAction(shift, nowMs)
+  }
+
   private applyMood(f: SpriteFrame, t: number): void {
-    const mood = MOOD[this.expression] ?? 'calm'
-    const amp = 0.4 + 0.6 * this.intensity
+    const resting = this.expression === 'neutral' ? RESTING[this.mood] : null
+    const mood = resting?.motion ?? MOOD[this.expression] ?? 'calm'
+    const amp = resting?.amount ?? 0.4 + 0.6 * this.intensity
     if (mood === 'bright') f.y -= (2 + Math.abs(Math.sin(t * 3.2)) * 4) * amp
     else if (mood === 'droop') {
       f.y += 5 * amp

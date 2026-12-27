@@ -132,6 +132,7 @@ Vale para todas as skins VRM. As camadas, na ordem em que `vrm-body-driver.ts` a
 | Gesto procedural | `vrm-body-rig.ts`, `vrm-poses-*.ts`, `vrm-gesture-life.ts` | braços da pose; tronco e cabeça somados ao clipe |
 | Conversa | `vrm-conversation.ts` | postura de quem ouve (mãos juntas, acena com a cabeça) e de quem pensa (mão no queixo) |
 | Fala | `vrm-speech-gesture.ts` | uma forma de mão por frase, conforme o tom e o humor, batida na sílaba forte |
+| Humor | `vrm-mood.ts` | tronco, cabeça e ombros de repouso, e o que ela faz sozinha em cada humor |
 | Vida ambiente | `vrm-idle-motion.ts`, `vrm-organic.ts` | respiração, troca de peso, dedos |
 | Pés | `vrm-foot-plant.ts` | pé apoiado não escorrega; base nova pede um passo |
 | Olhar | `vrm-gaze.ts`, `vrm-glance.ts` | olha a pessoa, e desvia para ler, pensar ou achar a palavra |
@@ -152,6 +153,23 @@ escrito antes do clipe e sumia: ela falava com as mãos paradas.
 > **Por quê:** o que parecia robô era medível. Mãos falando a 0,05 m/s, tronco imóvel sob o gesto, pés
 > escorregando até 24 cm e a mão saltando num quadro quando um clipe acabava (o `stop()` do three
 > devolve cada osso ao valor de quando o clipe começou).
+
+## O humor aparece no corpo
+
+Vale para os três backends, por `AvatarEngine.setMood(mood)`. O rótulo vem do motor de humor em Rust
+(`hud:mood-changed`); com `mood.enabled` desligado o avatar recebe `neutral`.
+
+**MUST** — a expressão da frase vence sempre. O humor só aparece por baixo: rosto e pálpebras de
+repouso, postura, gestos espontâneos e o ritmo deles.
+
+**MUST** — a virada de humor rende **um** gesto (`MoodShift` em
+`apps/desktop/src/renderer/src/lib/avatar-mood.ts`), só quando ela fica quieta. Virada que ninguém
+viu em 45 s não é encenada depois.
+
+**MUST** — nenhum rosto de repouso fecha os olhos: `happy` e `relaxed` abaixo de 0,5.
+
+> **Por quê:** o humor existia no HUD e em uma frase do prompt, e o corpo era igual em todos eles.
+> Ela podia estar triste e dançar sozinha no minuto seguinte.
 
 ## O corpo acompanha a conversa
 

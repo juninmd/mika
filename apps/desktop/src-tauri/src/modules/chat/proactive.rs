@@ -233,7 +233,8 @@ async fn run_proactive_turn(
     let turns_before = turn::chat_turns_started();
     // `PromptFamily::Chat`: jogada proativa é a mesma família de prompt do chat principal (persona)
     // — mesmo slot de KV-cache, ver `turn::kv_cache_id_slot` (item 6).
-    let outcome = turn::run_turn_llm_raw_family(turn::PromptFamily::Chat, store, None, prompt, signal, &observer).await;
+    let prompt = super::with_mood(prompt, &crate::modules::features::mood::current_mood_label());
+    let outcome = turn::run_turn_llm_raw_family(turn::PromptFamily::Chat, store, None, &prompt, signal, &observer).await;
     let already_answered = barge_in_at_ms.is_some_and(turn::chat_turn_completed_since);
     // A fila de fundo espera o chat: se o usuário falou enquanto esta fala esperava, ela nasceu
     // velha (um "pode falar" DEPOIS da resposta ao que ele disse) — ou o turno real já tinha

@@ -146,7 +146,7 @@ fn piper_options(state: &TtsState, cache_dir: &std::path::Path) -> PiperOptions 
     PiperOptions {
         voice: state.piper_voice.clone(),
         binary_path: state.piper_binary_path.clone(),
-        rate: state.piper_rate,
+        rate: state.piper_rate * state.mood_rate,
         cache_dir: cache_dir.join("piper-voices"),
     }
 }

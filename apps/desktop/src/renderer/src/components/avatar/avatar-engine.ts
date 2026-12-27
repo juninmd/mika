@@ -1,4 +1,5 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { AvatarMood } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { VowelWeights } from '../../lib/lip-sync-vowels'
 
@@ -26,6 +27,8 @@ export interface AvatarEngine {
   setSpeaking(speaking: boolean): void
   // Who has the floor and how her sentence ends: the posture between gestures, and the talking hands.
   setConversation(phase: ConversationPhase, tone: SpeechTone): void
+  // Her mood: the resting face and posture, her own idle ideas, and one gesture when it turns.
+  setMood(mood: AvatarMood): void
   playAction(name: string): void
   setCursorTarget(x: number, y: number): void
 
@@ -46,6 +49,7 @@ export const AVATAR_ENGINE_METHODS = [
   'setExpression',
   'setSpeaking',
   'setConversation',
+  'setMood',
   'playAction',
   'setCursorTarget',
   'reactToPoke',

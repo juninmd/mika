@@ -19,6 +19,7 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   cue = 0,
   phase = 'idle',
   tone = 'statement',
+  mood = 'neutral',
   action = null,
   volumeRef,
   mouseRef,
@@ -102,6 +103,9 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   useEffect(() => {
     engineRef.current?.setConversation(phase, tone)
   }, [phase, tone])
+  useEffect(() => {
+    engineRef.current?.setMood(mood)
+  }, [mood])
 
   const pixelated = modelPath.includes('pixel')
   return (

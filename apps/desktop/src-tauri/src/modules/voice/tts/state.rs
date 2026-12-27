@@ -6,6 +6,7 @@
 //! invertido (schema sem leitor Rust).
 
 use crate::config::store::ConfigStore;
+use crate::modules::features::mood::{current_mood_label, speech_rate};
 use crate::modules::voice::tts::preprocessor::TextPreprocessorOptions;
 use crate::modules::voice::tts::providers::remote::{AzureTtsOptions, ElevenLabsOptions, GoogleTtsOptions, OpenAiTtsOptions};
 
@@ -16,6 +17,8 @@ pub struct TtsState {
     pub provider: String,
     pub supertonic_voice: String,
     pub supertonic_rate: f32,
+    /// Pace of her current mood (`mood::speech_rate`), over the user's rate. Local voices only.
+    pub mood_rate: f32,
     pub supertonic_steps: u32,
     pub supertonic_language: String,
     pub supertonic_text_limit: usize,
@@ -37,6 +40,7 @@ impl Default for TtsState {
             provider: "supertonic".into(),
             supertonic_voice: "F3".into(),
             supertonic_rate: 1.0,
+            mood_rate: 1.0,
             supertonic_steps: DEFAULT_SUPERTONIC_STEPS,
             supertonic_language: "pt".into(),
             supertonic_text_limit: 3000,
@@ -80,6 +84,7 @@ impl TtsState {
             provider: get_str(store, "voice.ttsProvider", &defaults.provider),
             supertonic_voice: get_str(store, "voice.supertonicVoice", &defaults.supertonic_voice),
             supertonic_rate: get_f32(store, "voice.supertonicRate", defaults.supertonic_rate),
+            mood_rate: speech_rate(&current_mood_label()),
             supertonic_steps: get_u32(store, "voice.supertonicSteps", defaults.supertonic_steps),
             supertonic_language: crate::config::locale::follow_locale(
                 get_str(store, "voice.supertonicLanguage", &defaults.supertonic_language),
@@ -117,7 +122,7 @@ impl TtsState {
             Some(p) if (p - 1.0).abs() > f32::EPSILON => self.supertonic_rate * p,
             _ => self.supertonic_rate,
         };
-        rate.clamp(0.5, 2.0)
+        (rate * self.mood_rate).clamp(0.5, 2.0)
     }
 }
 
@@ -229,6 +234,14 @@ mod tests {
         assert_eq!(state.effective_speed(None), 2.0);
         state.supertonic_rate = 0.1;
         assert_eq!(state.effective_speed(None), 0.5);
+    }
+
+    #[test]
+    fn her_mood_changes_the_pace_over_the_users_own_rate() {
+        let speed = |mood: &str| TtsState { supertonic_rate: 1.2, mood_rate: speech_rate(mood), ..TtsState::default() }.effective_speed(None);
+        assert_eq!(speed("neutra"), 1.2);
+        assert!(speed("triste") < 1.2 && speed("animada") > 1.2);
+        assert!((speed("triste") / 1.2 - 1.0).abs() < 0.1, "a hint of mood, not another voice");
     }
 
     #[test]
