@@ -74,13 +74,15 @@ export function systemVolume(): Volume | null {
 }
 
 const PAGE = `<!doctype html><meta charset="utf-8"><title>Homologacao da Mika</title>
-<style>body{font:28px sans-serif;margin:24px;height:4000px;background:#fdf2f8;color:#3b0764}button,input{font:inherit;padding:16px 28px;margin:12px 0;display:block}</style>
+<style>body{font:28px sans-serif;margin:24px;height:4000px;background:#fdf2f8;color:#3b0764}button,input{font:inherit;padding:16px 28px;margin:12px 0;display:block}#log{position:fixed;top:24px;right:24px}</style>
 <h1>Homologação da Mika</h1>
 <button onclick="tell('clicked')">Confirmar pedido</button>
 <label>Recado <input aria-label="Recado" oninput="tell('typed:'+this.value)"></label>
 <p id="log">Nada aconteceu ainda</p>
 <script>
-const tell = (what) => { document.getElementById('log').textContent = what; fetch('/event', { method: 'POST', body: what }) }
+// Two frames later the text is on screen: what is reported is what a picture shows.
+const painted = (then) => requestAnimationFrame(() => requestAnimationFrame(then))
+const tell = (what) => { document.getElementById('log').textContent = what; painted(() => fetch('/event', { method: 'POST', body: what })) }
 let scrolled = false
 addEventListener('scroll', () => { if (!scrolled) { scrolled = true; tell('scrolled') } })
 tell('opened')

@@ -106,12 +106,13 @@ test('opens a site in the browser, presses its button, types and scrolls', async
     expect(await run('computer', { action: 'click', x: field?.x, y: field?.y })).toMatchObject({ success: true })
     expect(await run('computer', { action: 'type_text', text: 'Olá, ação!', window })).toMatchObject({ success: true })
     await expect.poll(() => site.events).toContain('typed:Olá, ação!')
+    captureDesktop(`computer-control-typed-${process.platform}.png`)
 
     expect(
       await run('computer', { action: 'scroll', direction: 'down', amount: 5, x: field?.x, y: (field?.y ?? 0) + 120 }),
     ).toMatchObject({ success: true })
     await expect.poll(() => site.events).toContain('scrolled')
-    captureDesktop(`computer-control-typed-${process.platform}.png`)
+    captureDesktop(`computer-control-scrolled-${process.platform}.png`)
   } finally {
     await site.close()
   }
