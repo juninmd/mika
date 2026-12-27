@@ -120,7 +120,7 @@ const main = async () => {
   }
   const front = `[void][U]::SetForegroundWindow([U]::FindWindow('Notepad', [NullString]::Value))`
   await say('manda um WhatsApp pro número de teste dizendo que chego em 10 minutos', front)
-  for (let i = 0; i < 4; i++) state('draft, notepad must stay in front')
+  for (let i = 0; i < 12; i++) state('draft, notepad must stay in front')
   shot('draft')
   if (win) {
     ps(
@@ -131,7 +131,7 @@ const main = async () => {
     state('typed')
   }
   await say('abre a calculadora, abaixa o volume e abre o example.com', front)
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 22; i++) {
     state('actions')
     shot('actions')
   }
