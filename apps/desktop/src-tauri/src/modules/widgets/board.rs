@@ -148,6 +148,10 @@ impl Board {
         vec![protocol::update_data(id, "/", &surface.data)]
     }
 
+    pub(super) fn data(&self, id: &str) -> Option<&Value> {
+        self.surfaces.iter().find(|s| s.id == id).map(|s| &s.data)
+    }
+
     /// A card that was waiting for news gets no more of them. One already on its way out keeps its time.
     pub(super) fn let_go(&mut self, id: &str, stay: Stay) -> Vec<Value> {
         let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id && matches!(s.stay, Stay::Silent(_))) else { return Vec::new() };

@@ -115,6 +115,7 @@ pub fn register(app: &AppHandle, store: Arc<ConfigStore>) {
                 event = events.recv() => match event {
                     Some(event) if event.key == EventKey::ActionProgress => widgets.on_progress(&event.payload),
                     Some(event) if event.key == EventKey::ThinkingStop && !crate::modules::brain::post_turn::is_background_turn(&event.payload) => widgets.end_steps(),
+                    Some(event) if event.key == EventKey::GoalReviewed => widgets.show_goal(&event.payload),
                     Some(_) => {}
                     None => return,
                 },

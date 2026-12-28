@@ -136,6 +136,11 @@ continua interrompendo. Clique em outro cartão não responde à pergunta.
 
 **MUST**: `task_steps` mostra o plano de uma tarefa de 3 passos ou mais. Cada chamada manda a lista inteira.
 
+**MUST**: com `until` ("não para até…"), cada vez que a Mika quer terminar uma chamada separada, no modelo do papel
+de fundo, decide só pelo que as tools devolveram: pronto, continuar ou travado (`brain/turn/goal.rs`). A palavra dela
+não é prova. O limite é de 5 revisões, ou antes se uma rodada não usou tool nenhuma; aí ela diz o que faltou. Sem
+`until` não há chamada extra. O estado no cartão vem da revisão, nunca do modelo que fez o trabalho.
+
 **MUST**: as duas só são oferecidas ao modelo numa conversa com o usuário; rotina, subagente, fala proativa e
 mensagem que chegou de fora (Telegram, Discord, API local) não as veem.
 
