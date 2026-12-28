@@ -246,6 +246,7 @@ pub(super) const STT_GROUP: GroupSpec = GroupSpec {
         "vadEngine",
         "vadIgnoreTyping",
         "musicFilter",
+        "computerAudio",
         "inputMode",
         "asrProvider",
         "asrLanguage",

@@ -142,7 +142,7 @@ mod bitmap;
 mod capture_gate;
 /// Também lido pelo contador de uso de programas (`features::desktop::usage`): app sensível na
 /// blocklist nunca entra nas estatísticas.
-pub(crate) use capture_gate::is_foreground_blocked;
+pub(crate) use capture_gate::{is_foreground_blocked, is_private_app};
 mod capture_tool;
 mod clipboard_analysis;
 mod clipboard_watch;

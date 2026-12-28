@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const store = new Map<string, string>()
 vi.mock('../../lib/safe-local-storage', () => ({ readLocalStorage: (key: string) => store.get(key) ?? null }))
 vi.mock('../../lib/renderer-logger', () => ({ rendererLog: { warn: vi.fn() } }))
+const sendPlaybackState = vi.hoisted(() => vi.fn())
+vi.mock('../../lib/shell-api', () => ({ getElectronApi: () => ({ runtime: { sendPlaybackState } }) }))
 
 import { AUDIO_OUTPUT_DEVICE_KEY } from '../../lib/audio-storage-keys'
 import { createPreviewPlayer, type PreviewAudioState } from '../preview-audio'
@@ -50,6 +52,13 @@ describe('createPreviewPlayer', () => {
     store.set(AUDIO_OUTPUT_DEVICE_KEY, 'headset')
     await setup().player.play('a', 'a.mp3')
     expect(FakeAudio.made[0].calls).toEqual(['sink:headset', 'play'])
+  })
+
+  it('tells the recorder of the computer when her sample starts and ends', async () => {
+    await setup().player.play('a', 'a.mp3')
+    expect(sendPlaybackState).toHaveBeenLastCalledWith('preview', true)
+    FakeAudio.made[0].onended?.()
+    expect(sendPlaybackState).toHaveBeenLastCalledWith('preview', false)
   })
 
   // Regression: a blocked or missing sample just flipped the button back, with no reason on screen.

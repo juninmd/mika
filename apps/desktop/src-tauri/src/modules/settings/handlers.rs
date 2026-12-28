@@ -94,7 +94,11 @@ pub(super) fn handle_set(store: &ConfigStore, payload: &Value) -> Value {
 
     let previous_value = store.get(&path).unwrap_or(Value::Null);
 
-    match store.set(&path, value.clone()) {
+    let saved = store.set(&path, value.clone());
+    if path == crate::modules::voice::computer_audio::CFG_ENABLED && saved.is_ok() {
+        crate::modules::voice::computer_audio::forget();
+    }
+    match saved {
         Ok(()) => json!({
             "success": true,
             "change": {

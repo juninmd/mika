@@ -261,7 +261,10 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // Mesmo `cache_dir` de `speak_tool::register` (`<app_data_dir>/supertonic`): outra pasta faria
     // a voz já baixada ser baixada de novo.
     match crate::state::app_data_dir(app) {
-        Ok(data_dir) => voice::spawn_auto_speak(Arc::clone(&store), data_dir.join("supertonic"), crate::events::bus()),
+        Ok(data_dir) => {
+            voice::spawn_auto_speak(Arc::clone(&store), data_dir.join("supertonic"), crate::events::bus());
+            voice::computer_audio::register(Arc::clone(&store), data_dir);
+        }
         Err(error) => log::error!("fala da Mika desligada: não resolveu app_data_dir ({error})"),
     }
     // Port de `ExpressionSyncService`: publica `EventKey::ActivityChanged` a cada transição de voz

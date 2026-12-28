@@ -55,6 +55,7 @@ or voice leaves your PC unless you choose a remote provider.
 | ⚡  | **Speaks before she finishes thinking** | LLM stream deltas become spoken sentences as soon as they close; the first can start after 12 characters |
 | ✋  | **You can interrupt her**           | Silero VAD listens while she speaks: 5 ms fade, generation aborted, 300 ms pre-roll                     |
 | 👀  | **Watches your screen**             | Capture and OCR with an indicator that lights on **every** cycle, not only on cycles that produce a comment |
+| 👂  | **Hears the computer**              | Opt-in: answers about the video, call or song that just played; only the last minute, only in memory     |
 | 🛠️  | **Uses tools**                      | Real loop in Rust (`rig-core`), cost ceiling per turn, human approval **per action**                    |
 | 🔌  | **MCP**                             | Stdio and HTTP servers join the same tool registry; they do not start in offline mode                   |
 | 📚  | **Skills**                          | `SKILL.md` folders and MCP server prompts, loaded on demand: the prompt lists only name and description |

@@ -147,12 +147,12 @@ export const MANUAL_ASSETS: readonly ManualAsset[] = [
   },
   {
     name: 'YAMNet (yamnet.onnx)',
-    role: 'Local sound classifier: drops music before speech recognition',
+    role: 'Local sound classifier: drops music before speech recognition and names what the computer is playing',
     license: 'Apache-2.0',
     holder: 'Google',
     source: 'https://huggingface.co/zeropointnine/yamnet-onnx',
     delivery: 'bundled',
-    note: 'ONNX conversion of Google YAMNet (revision ac2ca3bd45d12ec1f19f1144205ea529b4e9dedf). Model included in the binary and verified by SHA-256 before filling the local cache.',
+    note: 'ONNX conversion of Google YAMNet (revision ac2ca3bd45d12ec1f19f1144205ea529b4e9dedf). Model included in the binary and verified by SHA-256 before filling the local cache. The class names (yamnet_classes.txt) come from yamnet_class_map.csv of tensorflow/models.',
     textFile: 'apache-2.0.txt',
   },
   {

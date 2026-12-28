@@ -79,6 +79,16 @@ pub fn last_known() -> Option<ActiveWindowSnapshot> {
     snapshot_slot().lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
+/// Asks the system now, whatever the watcher's pace and `brain.enabled`. Blocking. `None` with no window in focus
+/// or no probe ([`is_supported`]).
+pub(crate) fn look_now() -> Option<ActiveWindowSnapshot> {
+    if !is_supported() {
+        return None;
+    }
+    let probe = foreground::to_probe(&super::probe::probe_foreground()?);
+    Some(ActiveWindowSnapshot { title: probe.title, owner: probe.owner })
+}
+
 /// `true` where a foreground probe exists (Windows, Linux on X11, macOS) — see `probe.rs`.
 pub fn is_supported() -> bool {
     super::probe::unsupported_here().is_none()

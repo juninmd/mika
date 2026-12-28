@@ -99,6 +99,7 @@ export enum ConfigKey {
   VoiceVadEndpointingEnabled = 'voice.vadEndpointingEnabled',
   VoiceVadIgnoreTyping = 'voice.vadIgnoreTyping',
   VoiceMusicFilter = 'voice.musicFilter',
+  VoiceComputerAudio = 'voice.computerAudio',
   VoiceSmartTurnEnabled = 'voice.smartTurnEnabled',
   VoiceTtsIgnoreBrackets = 'voice.ttsIgnoreBrackets',
   VoiceTtsIgnoreParentheses = 'voice.ttsIgnoreParentheses',

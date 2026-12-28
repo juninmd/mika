@@ -3961,6 +3961,7 @@ export const jaJP: TranslationDict = {
   'shell.toolLabel.weather': '天気を確認しています...',
   'shell.toolLabel.day_briefing': '今日の予定をまとめています...',
   'shell.toolLabel.now_playing': '再生中の曲を確認しています...',
+  'shell.toolLabel.computer_audio': 'パソコンの音を聞いています...',
   'shell.theme.saveFailed': 'テーマを保存できませんでした。変更は元に戻しました。',
   'shell.theme.title': 'テーマ',
   'shell.approval.sendFailed': '承認の応答を送信できませんでした。リクエストはキューに戻しました。',
@@ -4388,6 +4389,28 @@ export const jaJP: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': '呼ばれた後も聞き続ける時間',
   'settings.voiceStt.wakeWord.cloudWarning':
     'クラウド認識では、呼びかけかどうかを判断する前にマイクの音声がすべて文字起こしのために送信されます。ローカルのエンジンをおすすめします。',
+  'settings.voiceStt.computerAudio.title': 'パソコンの音',
+  'settings.voiceStt.computerAudio.description':
+    'ミカはパソコンで再生中の音（動画、ゲーム、通話、音楽）を聞いて、答えたりコメントしたりできます。メモリに残るのは直近1分だけで、ファイルには保存されません。プライバシーリストのアプリが前面にある間は聞きません。',
+  'settings.voiceStt.computerAudio.enabled.label': 'パソコンの音を聞く',
+  'settings.voiceStt.computerAudio.cloudWarning':
+    'クラウドの音声認識を使う場合、ミカが聞くとき、パソコンで流れる声はそのプロバイダーに送信されます。',
+  'settings.voiceStt.computerAudio.browserWarning':
+    'ブラウザの音声認識はマイクしか聞けません。ミカにはどんな音が鳴っているかは分かりますが、話の内容は分かりません。上で別のプロバイダーを選んでください。',
+  'settings.voiceStt.computerAudio.test.label': '今すぐ聞く',
+  'settings.voiceStt.computerAudio.test.running': '直近30秒を聞いています...',
+  'settings.voiceStt.computerAudio.test.words': '聞こえた内容：「{{words}}」',
+  'settings.voiceStt.computerAudio.test.noWords': '音は聞こえましたが、誰も話していません。',
+  'settings.voiceStt.computerAudio.test.silence': '直近30秒は何も再生されていません。',
+  'settings.voiceStt.computerAudio.macPermission':
+    '初回は、Mikaがシステム音声を録音してよいかmacOSが確認します。何も聞こえない場合は、システム設定の「プライバシーとセキュリティ」にある「画面収録とシステムオーディオ録音」を確認してください。',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'Wayland環境のLinuxでは、どのアプリが前面にあるか分からないため、プライバシーリストがあってもMikaは音を聞きます。',
+  'settings.voiceStt.computerAudio.test.opening':
+    'パソコンの音声はまだ開いていません。システムが許可を求めている場合は、応答してからもう一度お試しください。',
+  'settings.voiceStt.computerAudio.test.paused': 'ミカの感覚は一時停止中です。',
+  'settings.voiceStt.computerAudio.test.privateApp': 'プライバシーリストのアプリが前面にあります。',
+  'settings.voiceStt.computerAudio.test.failed': '聞けませんでした：{{error}}',
   'settings.voiceStt.wakeWord.listening': '聞いています：{{word}} が聞いています。',
   'settings.gamerCompanion.field.helpCeiling.label': 'ヒントの上限',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -4948,6 +4971,7 @@ export const jaJP: TranslationDict = {
   'widgets.step.quote': '相場を確認しています',
   'widgets.step.readPage': '{{target}}を読んでいます',
   'widgets.step.lookScreen': '画面を見ています',
+  'widgets.step.listenComputer': 'パソコンの音を聞いています',
   'widgets.step.reminder': 'リマインダーを設定しています',
   'widgets.step.routine': 'ルーティンを作成しています',
   'widgets.step.connector': '{{target}}を使用しています',

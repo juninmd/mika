@@ -4067,6 +4067,7 @@ export const esES: TranslationDict = {
   'shell.toolLabel.weather': 'Mirando el tiempo...',
   'shell.toolLabel.day_briefing': 'Preparando tu día...',
   'shell.toolLabel.now_playing': 'Mirando qué está sonando...',
+  'shell.toolLabel.computer_audio': 'Escuchando el ordenador...',
   'shell.theme.saveFailed': 'No se pudo guardar el tema. Cambio revertido.',
   'shell.theme.title': 'Tema',
   'shell.approval.sendFailed': 'No se pudo enviar la respuesta de aprobación. La solicitud volvió a la cola.',
@@ -4508,6 +4509,28 @@ export const esES: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': 'Seguir escuchando tras la llamada',
   'settings.voiceStt.wakeWord.cloudWarning':
     'Con reconocimiento en la nube, todo el audio del micrófono se envía para transcribir antes de saber si la llamaste. Prefiere un motor local.',
+  'settings.voiceStt.computerAudio.title': 'Sonido del ordenador',
+  'settings.voiceStt.computerAudio.description':
+    'Mika oye lo que suena en el ordenador (vídeo, juego, llamada, música) y puede responder o comentarlo. Solo el último minuto queda en memoria y nada se guarda en un archivo. Con una app de tu lista de privacidad en primer plano, no escucha.',
+  'settings.voiceStt.computerAudio.enabled.label': 'Oír el ordenador',
+  'settings.voiceStt.computerAudio.cloudWarning':
+    'Con el reconocimiento de voz en la nube, las voces que suenen en el ordenador van a ese proveedor cuando Mika escucha.',
+  'settings.voiceStt.computerAudio.browserWarning':
+    'El reconocimiento del navegador solo oye el micrófono: Mika sabrá qué sonidos suenan, pero no lo que se dijo. Elige otro proveedor arriba.',
+  'settings.voiceStt.computerAudio.test.label': 'Escuchar ahora',
+  'settings.voiceStt.computerAudio.test.running': 'Escuchando los últimos 30 segundos...',
+  'settings.voiceStt.computerAudio.test.words': 'He oído: «{{words}}»',
+  'settings.voiceStt.computerAudio.test.noWords': 'He oído sonido, pero nadie hablando.',
+  'settings.voiceStt.computerAudio.test.silence': 'No ha sonado nada en los últimos 30 segundos.',
+  'settings.voiceStt.computerAudio.macPermission':
+    'La primera vez, macOS pregunta si Mika puede grabar el sonido del sistema. Si no oye nada, revisa Ajustes del Sistema, Privacidad y seguridad, Grabación de pantalla y audio del sistema.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'En Linux con Wayland, el sistema no dice qué app está en primer plano: ahí la lista de privacidad no impide que Mika oiga.',
+  'settings.voiceStt.computerAudio.test.opening':
+    'El sonido del ordenador aún no está abierto. Si el sistema pidió permiso, responde y vuelve a intentarlo.',
+  'settings.voiceStt.computerAudio.test.paused': 'Los sentidos de Mika están en pausa.',
+  'settings.voiceStt.computerAudio.test.privateApp': 'Una app de tu lista de privacidad está en primer plano.',
+  'settings.voiceStt.computerAudio.test.failed': 'No he podido escuchar: {{error}}',
   'settings.voiceStt.wakeWord.listening': 'Escuchando: {{word}} te escucha.',
   'settings.gamerCompanion.field.helpCeiling.label': 'Tope de ayuda',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -5071,6 +5094,7 @@ export const esES: TranslationDict = {
   'widgets.step.quote': 'Consultando la cotización',
   'widgets.step.readPage': 'Leyendo {{target}}',
   'widgets.step.lookScreen': 'Mirando la pantalla',
+  'widgets.step.listenComputer': 'Escuchando el ordenador',
   'widgets.step.reminder': 'Creando un recordatorio',
   'widgets.step.routine': 'Creando una rutina',
   'widgets.step.connector': 'Usando {{target}}',
