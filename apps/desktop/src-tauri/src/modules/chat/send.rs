@@ -380,12 +380,12 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
+        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
             match &blocked {
                 Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
                 None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
             }
-        })),
+        }))),
     )
     .await;
     let turn_took = turn_started.elapsed();

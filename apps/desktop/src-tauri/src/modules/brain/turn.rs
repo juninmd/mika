@@ -69,6 +69,7 @@ pub(crate) mod action_claim;
 mod assistant_step;
 mod effect_guard;
 mod failure_tracker;
+pub(crate) mod goal;
 pub(crate) mod interjection;
 mod llm_gate;
 mod monologue;
@@ -661,6 +662,8 @@ async fn run_turn_once(
     let mut action_claim_nudge_used = false;
     let mut empty_after_tools_nudge_used = false;
     let mut wrap_up_started = false;
+    // Being sent back to a goal starts a new round of work, with a budget of its own.
+    let mut step_limit = max_tool_steps;
     let mut force_tool_call = false;
     let mut succeeded_calls: std::collections::HashMap<String, Value> = std::collections::HashMap::new();
     // Revisão (blocker): `steps` deixa de estar vazio assim que o nudge empilha o
@@ -676,8 +679,8 @@ async fn run_turn_once(
     let action_requested = action_claim::user_requested_an_action(user_content);
 
     let final_text = loop {
-        if steps.len() as u32 >= max_tool_steps {
-            if !any_tool_ran || wrap_up_started {
+        if !wrap_up_started && steps.len() as u32 >= step_limit {
+            if !any_tool_ran {
                 observer.emit(TurnEvent::ThinkingStop);
                 return Err(TurnError::MaxToolStepsExceeded);
             }
@@ -847,6 +850,16 @@ async fn run_turn_once(
                     messages.push(Message::user(notice));
                     continue;
                 }
+                let next = goal::review(&step_text, &messages[history_len..], &abort).await;
+                if let goal::Next::Continue(notice) | goal::Next::GiveUp(notice) = &next {
+                    wrap_up_started = matches!(next, goal::Next::GiveUp(_));
+                    step_limit = steps.len() as u32 + max_tool_steps;
+                    plugin_stop::delivered(&step_text);
+                    observer.emit(TurnEvent::TextChunk("\n\n".into()));
+                    messages.push(Message::from(vec![AssistantContent::text(step_text)]));
+                    messages.push(Message::user(notice.clone()));
+                    continue;
+                }
             }
             break step_text;
         }
@@ -876,7 +889,7 @@ async fn run_turn_once(
             messages.push(Message::user(format!("[INTERNAL SYSTEM NOTICE: this is not from the user]\n{notice}")));
         }
         // Read only while there is a round left to act on it; otherwise the turn ends and hands it back.
-        let acts_again = steps.len() as u32 + 1 < max_tool_steps;
+        let acts_again = steps.len() as u32 + 1 < step_limit;
         if let Some(said) = acts_again.then(interjection::read).flatten() {
             messages.push(Message::user(said));
             // A new request may well be "again": only a call the model repeats by itself is a repetition.

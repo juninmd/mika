@@ -146,6 +146,8 @@ pub enum EventKey {
     /// The user said something else while the turn was running and it became part of it: the memory of the
     /// conversation has to know both messages.
     UserJoinedTurn,
+    /// Someone checked whether what the user asked her not to stop before is true (`brain::turn::goal`).
+    GoalReviewed,
     /// O turno de chat terminou (sucesso, erro ou cancelamento) — descarrega o resto da fala.
     ThinkingStop,
     /// Um pedaço de texto do stream do turno — a fala automática recorta frases completas dele.
@@ -283,6 +285,7 @@ impl EventKey {
         Self::AssistantMessage,
         Self::ThinkingStart,
         Self::UserJoinedTurn,
+        Self::GoalReviewed,
         Self::ThinkingStop,
         Self::StreamChunk,
         Self::ToolCall,
@@ -338,6 +341,7 @@ impl EventKey {
             Self::AssistantMessage => "chat:assistant-message",
             Self::ThinkingStart => "chat:thinking-start",
             Self::UserJoinedTurn => "chat:user-joined-turn",
+            Self::GoalReviewed => "chat:goal-reviewed",
             Self::ThinkingStop => "chat:thinking-stop",
             Self::StreamChunk => "chat:stream-chunk",
             Self::ToolCall => "chat:tool-call",

@@ -29,6 +29,7 @@ export const Events = {
   THINKING_START: 'chat:thinking-start',
   THINKING_STOP: 'chat:thinking-stop',
   USER_JOINED_TURN: 'chat:user-joined-turn',
+  GOAL_REVIEWED: 'chat:goal-reviewed',
   ASSISTANT_MESSAGE: 'chat:assistant-message',
   ERROR: 'chat:error',
 

@@ -4390,6 +4390,13 @@ export type TranslationDict = {
   'widgets.region': string
   'widgets.dismiss': string
   'widgets.ask.hint': string
+  'widgets.goal.open': string
+  'widgets.goal.checking': string
+  'widgets.goal.continue': string
+  'widgets.goal.done': string
+  'widgets.goal.blocked': string
+  'widgets.goal.unmet': string
+  'widgets.goal.unconfirmed': string
   'widgets.reply': string
   'widgets.linkRefused': string
   'widgets.imageBlocked': string

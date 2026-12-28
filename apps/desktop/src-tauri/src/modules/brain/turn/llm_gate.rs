@@ -202,7 +202,7 @@ where
 {
     let in_chat_turn = IN_CHAT_TURN.try_with(|_| ()).is_ok();
     let trace_id = crate::modules::system::log_trace::current();
-    let work = super::interjection::carried(work);
+    let work = super::goal::carried(super::interjection::carried(work));
     async move {
         let work = async move {
             if in_chat_turn {
