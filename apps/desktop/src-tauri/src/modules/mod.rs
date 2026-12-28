@@ -116,9 +116,10 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
         }
     };
 
-    // O gate de aprovação do LLM (`ToolRegistry::execute_as`) honra `brain.approveRiskyTools`.
+    // O gate de aprovação do LLM (`ToolRegistry::execute_as`) honra `brain.permissionMode`.
     tools::registry().bind_config(Arc::clone(&store));
     brain::action_summary::arm(Arc::clone(&store));
+    tools::registry().set_risk_judge(Arc::new(brain::action_risk::ModelJudge::new(Arc::clone(&store))));
     vision::register(Arc::clone(&store), Some(app.clone()));
     browser::plugin_test::register(Arc::clone(&store));
 

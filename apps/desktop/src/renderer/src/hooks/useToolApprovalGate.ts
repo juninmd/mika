@@ -16,6 +16,8 @@ export interface PendingApproval {
   suggestAlways?: boolean
   /** The backend can store a permanent denial for this call; without it the control is not offered. */
   canDenyAlways?: boolean
+  /** Dangerous or impossible to undo. */
+  critical?: boolean
   /** Epoch ms when the backend stops waiting; it counts from the request, not from when the dialog shows. */
   expiresAt: number
 }
@@ -67,6 +69,7 @@ export function useToolApprovalGate(): {
             args: payload.args,
             suggestAlways: payload.suggestAlways === true,
             canDenyAlways: payload.canDenyAlways === true,
+            critical: payload.critical === true,
             expiresAt: Date.now() + TOOL_APPROVAL_COUNTDOWN_SECONDS * 1000,
           })
         })

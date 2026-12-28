@@ -3,8 +3,7 @@ import { VOICE_COMPONENT_HANDLED_FIELDS } from './feature-component-fields-voice
 
 export const FEATURE_COMPONENT_HANDLED_FIELDS = {
   ToolPermissionsPanel: [
-    'brain.approveRiskyTools',
-    'brain.yoloMode',
+    'brain.permissionMode',
     'brain.autoApproveTools',
     'brain.autoDenyTools',
     'brain.toolGrantTimes',

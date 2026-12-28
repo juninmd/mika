@@ -41,6 +41,8 @@ pub struct ApprovalRequest {
     pub suggest_always: bool,
     /// "Negar sempre" tem onde ser gravado para esta chamada; sem isso o diálogo não o oferece.
     pub can_deny_always: bool,
+    /// The action cannot be undone or is dangerous: the dialog says so.
+    pub critical: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -190,7 +192,7 @@ mod tests {
     use std::sync::Arc;
 
     fn req(id: &str) -> ApprovalRequest {
-        ApprovalRequest { tool_call_id: id.into(), tool_name: "steam".into(), args: Value::Null, suggest_always: false, can_deny_always: false }
+        ApprovalRequest { tool_call_id: id.into(), tool_name: "steam".into(), args: Value::Null, suggest_always: false, can_deny_always: false, critical: false }
     }
 
     struct Approves;

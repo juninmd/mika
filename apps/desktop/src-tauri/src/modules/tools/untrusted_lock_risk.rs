@@ -12,14 +12,20 @@
 
 use serde_json::Value;
 
+use super::risk::{Risk, RiskFacts};
 use super::untrusted_instructions::normalize;
 
-/// Nome de botão que, clicado, envia, paga, apaga, instala ou concede algo.
+/// Button that spends money or erases something: there is no way back after the click.
+const IRREVERSIBLE_WORDS: &[&str] = &[
+    "comprar", "compre", "buy", "purchase", "pagar", "pague", "pay", "checkout", "doar", "donate",
+    "transferir", "transfer", "pix", "sacar", "withdraw", "depositar", "deposit",
+    "excluir", "delete", "apagar", "deletar", "desinstalar", "uninstall",
+];
+
+/// Button that sends, installs or grants something. Whether that is a problem depends on what the user wants.
 const CONSEQUENTIAL_WORDS: &[&str] = &[
     "enviar", "envie", "send", "submit", "post", "postar", "publicar", "publish", "responder", "reply", "compartilhar", "share",
-    "comprar", "compre", "buy", "purchase", "pagar", "pague", "pay", "checkout", "finalizar", "assinar", "subscribe", "doar", "donate",
-    "transferir", "transfer", "pix", "sacar", "withdraw", "depositar", "deposit",
-    "excluir", "delete", "apagar", "remover", "remove", "deletar", "lixeira", "trash", "desinstalar", "uninstall", "formatar", "format",
+    "finalizar", "remover", "remove", "lixeira", "trash", "assinar", "subscribe", "formatar", "format",
     "instalar", "install", "baixar", "download", "executar", "run", "rodar", "abrir arquivo",
     "confirmar", "confirm", "aceitar", "accept", "aprovar", "approve", "permitir", "allow", "autorizar", "authorize", "concordo", "agree",
     "entrar", "login", "log in", "sign in", "conectar", "connect", "senha", "password",
@@ -44,6 +50,50 @@ const SUBMIT_VERBS: &[&str] = &[
 /// Palavras do usuário que pedem um clique (liberam clique por coordenada, cujo alvo é desconhecido).
 const CLICK_VERBS: &[&str] = &["clica", "clique", "clicar", "click", "aperta", "apertar", "toca", "tocar", "seleciona", "selecionar", "press", "tap", "select"];
 
+/// What is under the pointer or in front, read from the window itself (`computer_use::screen_facts`).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Screen {
+    pub element: Option<String>,
+    pub window: Option<String>,
+}
+
+/// How dangerous this `computer` call is, or `None` when only its meaning can tell.
+pub(crate) fn computer_risk(args: &Value, facts: &RiskFacts) -> Option<Risk> {
+    let request = normalize(&facts.request);
+    let text = |key: &str| args.get(key).and_then(Value::as_str).unwrap_or_default();
+    let clear = |consequence: Option<&str>| (consequence.is_none() || !facts.after_outside_content).then_some(Risk::Harmless);
+    match args.get("action").and_then(Value::as_str).unwrap_or_default() {
+        "find" | "move" | "scroll" => Some(Risk::Harmless),
+        "click_element" => names_risk(clicked_names(args), &request),
+        "click" | "double_click" => match &facts.screen.element {
+            Some(name) => names_risk(std::iter::once(name.as_str()), &request),
+            None => clear((!has_any_word(&request, CLICK_VERBS)).then_some("unknown target")),
+        },
+        "type_text" => clear(typed_consequence(text("text"), &request)),
+        "key" if is_submit_key(text("combo")) => clear(key_consequence(text("combo"), &request)),
+        // Closing, pasting and erasing shortcuts depend on the app in front.
+        "key" => key_consequence(text("combo"), &request).is_none().then_some(Risk::Harmless),
+        _ => clear(Some("drag")),
+    }
+}
+
+/// The worst of the list: one "Comprar" between harmless buttons decides for all.
+fn names_risk<'a>(names: impl Iterator<Item = &'a str>, request: &str) -> Option<Risk> {
+    let risks: Vec<Option<Risk>> = names.map(|name| element_risk(name, request)).collect();
+    if risks.contains(&Some(Risk::Critical)) {
+        return Some(Risk::Critical);
+    }
+    risks.iter().all(Option::is_some).then_some(Risk::Harmless)
+}
+
+/// Paying and erasing are critical even when the user named the button: that is where a mistake has no undo.
+fn element_risk(name: &str, request: &str) -> Option<Risk> {
+    if has_any_word(&normalize(name), IRREVERSIBLE_WORDS) {
+        return Some(Risk::Critical);
+    }
+    element_consequence(name, request).is_none().then_some(Risk::Harmless)
+}
+
 /// Por que esta ação do `computer` precisa de aprovação agora, ou `None` se pode seguir.
 pub(crate) fn computer_consequence(args: &Value, request: &str) -> Option<&'static str> {
     let request = normalize(request);
@@ -66,8 +116,13 @@ pub(crate) fn launch_consequence(args: &Value, request: &str) -> Option<&'static
     if crate::modules::features::desktop::launch_was_asked_for(target, request) {
         return None;
     }
+    (!link_was_asked_for(target, request)).then_some("abrir app ou link que você não pediu")
+}
+
+/// The user said the name of the site ("abre o YouTube").
+pub(crate) fn link_was_asked_for(target: &str, request: &str) -> bool {
     let name = launch_name(&normalize(target));
-    (name.len() < 3 || !contains_word(&normalize(request), &name)).then_some("abrir app ou link que você não pediu")
+    name.len() >= 3 && contains_word(&normalize(request), &name)
 }
 
 /// "https://www.youtube.com/x" → "youtube"; "youtube.com.golpe.com" → "golpe"; "spotify" → "spotify".
@@ -92,7 +147,7 @@ fn clicked_names(args: &Value) -> impl Iterator<Item = &str> {
 
 fn element_consequence(name: &str, request: &str) -> Option<&'static str> {
     let name = normalize(name);
-    let consequential = CONSEQUENTIAL_WORDS.iter().any(|word| contains_word(&name, word));
+    let consequential = has_any_word(&name, IRREVERSIBLE_WORDS) || has_any_word(&name, CONSEQUENTIAL_WORDS);
     (consequential && !request.contains(name.trim())).then_some("botão que envia, paga, apaga ou confirma")
 }
 
@@ -113,14 +168,22 @@ fn is_requested_sum(typed: &str, request: &str) -> bool {
 }
 
 fn key_consequence(combo: &str, request: &str) -> Option<&'static str> {
-    let combo = combo.trim().to_lowercase().replace(' ', "");
+    let combo = plain_combo(combo);
     if SAFE_KEYS.contains(&combo.as_str()) || is_plain_character(&combo) {
         return None;
     }
-    if SUBMIT_KEYS.contains(&combo.as_str()) {
+    if is_submit_key(&combo) {
         return (!has_any_word(request, SUBMIT_VERBS)).then_some("enter que você não pediu");
     }
     Some("atalho que cola, apaga, fecha ou abre programas")
+}
+
+fn plain_combo(combo: &str) -> String {
+    combo.trim().to_lowercase().replace(' ', "")
+}
+
+fn is_submit_key(combo: &str) -> bool {
+    SUBMIT_KEYS.contains(&plain_combo(combo).as_str())
 }
 
 /// Uma tecla só de letra, número ou operador ("7", "+", "=") não sai da caixa em que está.

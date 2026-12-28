@@ -329,7 +329,7 @@ export const jaJP: TranslationDict = {
   'shell.thinking.steps': '思考のステップ',
   'shell.fallback.errorDetails': 'エラーの詳細',
   'shell.approval.title': '確認が必要です',
-  'shell.approval.irreversible': '取り消せない操作です。後から元に戻せません。',
+  'shell.approval.irreversible': '危険、または取り消せない操作です。許可する前に確認してください。',
   'shell.approval.autoDenyIn': '応答がない場合、次の秒数で自動的に拒否されます:',
   'shell.approval.alwaysHint': '設定 → 権限で取り消せます',
   'shell.approval.summary': 'この操作の内容',
@@ -940,9 +940,9 @@ export const jaJP: TranslationDict = {
     '既定ではオフ。オンにすると、Mikaはマウス操作・クリック・入力・音量変更・ウィンドウ切り替えができます。クリックと入力はあなたの承認が必要です。',
   'settings.computerUse.field.screenGuard.label': '画面を読んだ後は承認を求める',
   'settings.computerUse.field.screenGuard.description':
-    'Mika が画面、ページ、MCP の結果を読んだ後 10 分間は、「常に許可」や yolo モードでも、影響のある操作に承認が必要です: 送信、購入、削除、あなたが言っていない文字の入力、貼り付け、アプリやリンクを開く、コードの実行。スクロール、読み取り、頼んだものへのクリックはそのまま進みます。',
+    'Mika が画面、ページ、MCP の結果を読んだ後 10 分間は、頼んでいない操作を「常に許可」でも改めて評価します。「確認する」モードでは必ず確認します。スクロール、読み取り、頼んだものへのクリックはそのまま進みます。',
   'settings.computerUse.panel.description':
-    'Mikaは開いているアプリ内でマウスとキーボードを操作します。必ずあなたの承認後に。',
+    'Mika は「権限」で選んだモードに従い、すでに開いているものの中でマウスとキーボードを操作します。',
   'settings.computerUse.panel.statusOn': 'オン',
   'settings.computerUse.panel.statusOff': 'オフ',
   'settings.computerUse.panel.safeguardsTitle': 'セーフガード',
@@ -951,7 +951,7 @@ export const jaJP: TranslationDict = {
   'settings.computerUse.panel.guardSwitchText': 'オフの間は画面上の検索も含め何も実行しません。',
   'settings.computerUse.panel.guardApprovalTitle': 'アクションごとの承認',
   'settings.computerUse.panel.guardApprovalText':
-    'クリック・入力・ショートカットは毎回承認が必要です。音量とウィンドウ切り替えは不要です。',
+    'クリック・入力・ショートカットは「権限」で選んだモードに従います。音量とウィンドウ切り替えは確認しません。',
   'settings.computerUse.panel.guardWindowTitle': '拒否される対象',
   'settings.computerUse.panel.guardWindowText':
     '承認後でも、Mika自身のウィンドウ操作やパスワード欄への入力は拒否します。',
@@ -970,7 +970,7 @@ export const jaJP: TranslationDict = {
     'Ctrl+Alt+End でどこからでも即座に操作をオフにします。再開はここでオンに。',
   'settings.computerUse.panel.guardScreenTitle': '画面を読んだ後の承認',
   'settings.computerUse.panel.guardScreenText':
-    '外部の内容を読んだ後は、yolo モードでも、送信・購入・削除・貼り付け・リンクを開く・言っていない文字の入力だけに承認が必要です。',
+    '外部の内容を読んだ後は、頼まれていない操作を、「常に許可」済みでももう一度確認します。',
   'settings.computerUse.panel.guardCursorTitle': 'Mikaのカーソル',
   'settings.computerUse.panel.guardCursorText': 'クリックの前に、操作する場所にピンクのポインターが表示されます。',
   'settings.computerUse.panel.actionMouse': 'マウス',
@@ -1944,8 +1944,6 @@ export const jaJP: TranslationDict = {
   'settings.brain.field.minSimilarity.label': '記憶がコンテキストに入るための最小類似度',
   'settings.brain.field.lexicalRerankWeight.label':
     '語彙リランクの重み（キーワード一致をセマンティックランキングに混合）',
-  'settings.brain.field.approveRiskyTools':
-    'リスクのある操作(アプリを開く、閲覧する、ネイティブプロセス)の前に確認を求める',
   'settings.brain.field.autoApproveTools': '正確な名前で恒久的に許可されたツール',
   'settings.embeddings.tab.label': 'エンベディング',
   'settings.embeddings.tab.group': 'AI',
@@ -3435,8 +3433,6 @@ export const jaJP: TranslationDict = {
   'settings.memory.config.lexicalRerankWeight.label': 'リランキングにおける語彙の重み',
   'settings.memory.config.lexicalRerankWeight.description':
     'キーワード一致を意味的類似度スコアに混ぜます。0で無効になり、リランキングが有効な時のみ機能します。',
-  'settings.memory.config.approveRiskyTools.label': 'リスクのあるツールの確認',
-  'settings.memory.config.approveRiskyTools.description': 'リスクのある操作の前に承認を求める',
   'settings.memory.panel.dataTitle': 'メモリデータ',
   'settings.memory.panel.recordsActive': 'グラフ内のアクティブなレコード {{count}} 件',
   'settings.memory.panel.recordsEmpty': '現在レコードはありません',
@@ -4159,17 +4155,16 @@ export const jaJP: TranslationDict = {
   'settings.permissions.title': '権限',
   'settings.permissions.description':
     'Mikaが確認なしで実行できること、決して実行できないこと。すべてのセッションに適用されます。',
-  'settings.permissions.hero.asking': '確認あり',
-  'settings.permissions.hero.notAsking': '確認なし',
-  'settings.brain.field.yoloMode': 'Yolo モード: すべてのツールを確認なしで実行',
-  'settings.permissions.yolo.title': 'Yolo モード',
-  'settings.permissions.yolo.description': 'Mika は破壊的なものを含むすべてのツールを、事前に確認せず実行します。',
-  'settings.permissions.yolo.warning':
-    'リスク: Mika は確認なしでアプリを開き、データを変更・削除し、コマンドを実行できます。「常に拒否」の設定は引き続き有効で、不審な URL も引き続き検査されます。',
-  'settings.permissions.yolo.enable': 'Yolo モードを有効にする',
-  'settings.permissions.yolo.confirm': 'はい、確認しない',
-  'settings.permissions.yolo.disable': 'オフにする',
-  'settings.permissions.yolo.active': 'Yolo モード有効',
+  'settings.brain.field.permissionMode': '許可モード',
+  'settings.permissions.mode.ask.label': '確認する',
+  'settings.permissions.mode.ask.description':
+    'アプリを開く、クリック、入力、ツールの使用など、影響のあるすべての操作の前に確認します。',
+  'settings.permissions.mode.auto.label': '自動',
+  'settings.permissions.mode.auto.description': 'Mika が操作ごとに判断し、危険かもしれないものの前だけ確認します。',
+  'settings.permissions.mode.yolo.label': 'YOLO',
+  'settings.permissions.mode.yolo.description': '支払いや削除など、重大・危険・取り消せない操作の前だけ確認します。',
+  'settings.permissions.mode.note':
+    '支払い、削除など取り消せない操作は、どのモードでも確認します。自動と YOLO では、判断が難しい場合を AI モデルが評価し、間違えることもあります。応答がなければ Mika が確認します。「常に拒否」はすべてのモードで有効です。',
   'settings.permissions.hero.allowed': '許可',
   'settings.permissions.hero.denied': 'ブロック',
   'settings.permissions.anyTarget': 'すべての対象',

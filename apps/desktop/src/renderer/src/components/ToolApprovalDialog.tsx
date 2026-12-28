@@ -5,6 +5,7 @@ import { TOOL_APPROVAL_COUNTDOWN_SECONDS } from '../../../shared/tool-approval-c
 import { useI18n } from '../hooks/useI18n'
 import { ActionSummary } from './ActionSummary'
 import { DelegateSummary } from './DelegateSummary'
+import { LongerAnswers } from './ToolApprovalAnswers'
 import { AlertTriangleIcon, ApprovalCountdownRing, ExactAction } from './ToolApprovalParts'
 import { trapTab } from './tool-approval-focus'
 
@@ -16,23 +17,25 @@ interface ToolApprovalDialogProps {
   suggestAlways?: boolean
   /** A permanent denial can be stored for this call. */
   canDenyAlways?: boolean
+  /** Dangerous or impossible to undo: only then the red warning shows. */
+  critical?: boolean
   /** Epoch ms when the request stops being answerable. */
   expiresAt: number
   onApprove: (scope: 'once' | 'session' | 'always') => void
   onDeny: (always?: boolean) => void
-  /** Card position from the HUD layout: the bubble slot (under her chin / beside her head), never her face. */
+  /** Preferred position from the HUD layout: the bubble slot (under her chin / beside her head). */
   anchor?: { centerX: number; top: number }
 }
 
-const CARD_MAX = 384
+const CARD_MAX = 448
 const EDGE = 12
 
-/** Anchored: absolute at the bubble slot, clamped inside the window. Unanchored: centered. */
-function cardPlacement(anchor?: { centerX: number; top: number }): React.CSSProperties {
-  if (!anchor) return { position: 'relative', maxHeight: `calc(100vh - ${EDGE * 2}px)` }
+/** The column the card lives in: under the bubble slot when there is one, inside the window always. */
+function columnPlacement(anchor?: { centerX: number }): React.CSSProperties {
   const width = Math.min(CARD_MAX, window.innerWidth - EDGE * 2)
-  const left = Math.min(Math.max(anchor.centerX - width / 2, EDGE), window.innerWidth - width - EDGE)
-  return { position: 'absolute', left, top: anchor.top, maxHeight: `calc(100vh - ${anchor.top + EDGE}px)` }
+  const center = anchor?.centerX ?? window.innerWidth / 2
+  const left = Math.min(Math.max(center - width / 2, EDGE), window.innerWidth - width - EDGE)
+  return { left, width, top: EDGE, bottom: EDGE }
 }
 
 function secondsUntil(epochMs: number): number {
@@ -45,6 +48,7 @@ export function ToolApprovalDialog({
   args,
   suggestAlways,
   canDenyAlways,
+  critical,
   expiresAt,
   onApprove,
   onDeny,
@@ -101,7 +105,7 @@ export function ToolApprovalDialog({
       return
     }
 
-    // High-risk (destructive/irreversible) dialog: deny stays one key, approve needs Ctrl/Cmd+Enter to avoid accidental release.
+    // Deny stays one key, approve needs Ctrl/Cmd+Enter to avoid accidental release.
     if (e.key === 'n' || e.key === 'N' || e.key === 'd' || e.key === 'D') {
       e.preventDefault()
       onDeny()
@@ -120,7 +124,7 @@ export function ToolApprovalDialog({
     <AnimatePresence mode="wait">
       <motion.div
         key={`approval-${toolCallId}`}
-        className={`fixed inset-0 pointer-events-auto ${anchor ? '' : 'flex items-center justify-center'}`}
+        className="fixed inset-0 pointer-events-auto"
         style={{ zIndex: 'var(--layer-modal, 80)' }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -137,126 +141,81 @@ export function ToolApprovalDialog({
           aria-hidden="true"
         />
 
-        <motion.div
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="approval-title"
-          className="rounded-2xl border border-border-subtle p-6 w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto shadow-2xl bg-bg-deep backdrop-blur-2xl"
-          style={cardPlacement(anchor)}
-          {...MOTION.dialog}
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={handleCardKeyDown}
-          tabIndex={-1}
+        <div
+          className={`pointer-events-none absolute flex flex-col ${anchor ? '' : 'justify-center'}`}
+          style={columnPlacement(anchor)}
         >
-          <div className="flex items-start gap-3 mb-3">
-            <div className="text-warn mt-0.5" aria-hidden="true">
-              <AlertTriangleIcon />
-            </div>
-            <div className="flex-1">
+          {/* Keeps the card under her chin while it fits, and gives the room up before any of its text is cut. */}
+          {anchor && <div aria-hidden="true" style={{ flex: `0 9999 ${Math.max(0, anchor.top - EDGE)}px` }} />}
+          <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="approval-title"
+            className="pointer-events-auto flex min-h-0 flex-col rounded-2xl border border-border-subtle bg-bg-deep p-4 shadow-2xl"
+            {...MOTION.dialog}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={handleCardKeyDown}
+            tabIndex={-1}
+          >
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="text-warn" aria-hidden="true">
+                <AlertTriangleIcon />
+              </span>
               <h2 id="approval-title" className="font-semibold text-text-main text-sm">
                 {t('shell.approval.title')}
               </h2>
             </div>
-          </div>
 
-          <div
-            role="alert"
-            className="mb-2 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-xs font-semibold text-danger"
-          >
-            {t('shell.approval.irreversible')}
-          </div>
-
-          <div className="space-y-2">
-            {/* A delegated task already reads as plain words: it and the folder come first in a small window. */}
-            {delegating && <DelegateSummary args={args} />}
-            <ActionSummary requestId={toolCallId} />
-            {!delegating && <ExactAction toolName={toolName} args={args} />}
-          </div>
-
-          {suggestAlways && (
-            <div
-              data-testid="approval-suggest-always"
-              className="mt-4 flex items-center gap-3 rounded-lg border border-accent-rim bg-accent-soft px-3 py-2"
-            >
-              <p className="flex-1 text-caption text-text-main">{t('shell.approval.suggestAlways')}</p>
-              <button
-                type="button"
-                onClick={() => onApprove('always')}
-                className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-caption font-semibold text-bg-surface transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              >
-                {t('shell.approval.always')}
-              </button>
-            </div>
-          )}
-
-          {/* Stays in view when a long task makes the card scroll: the clock denies on its own. */}
-          <div className="sticky -bottom-6 z-10 mt-4 bg-bg-deep py-2">
-            <div className="flex items-center justify-center gap-2 text-caption text-text-muted">
-              <ApprovalCountdownRing remaining={countdown} total={TOOL_APPROVAL_COUNTDOWN_SECONDS} />
-              <p role="timer" aria-live="polite" className="tabular-nums">
-                {t('shell.approval.autoDenyIn')} {countdown}s.
-              </p>
+            <div data-testid="approval-body" className="mt-3 min-h-0 space-y-2 overflow-y-auto">
+              {critical && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-xs font-semibold text-danger"
+                >
+                  {t('shell.approval.irreversible')}
+                </p>
+              )}
+              {/* A delegated task already reads as plain words: it and the folder come first in a small window. */}
+              {delegating && <DelegateSummary args={args} />}
+              <ActionSummary requestId={toolCallId} />
+              {!delegating && <ExactAction toolName={toolName} args={args} />}
             </div>
 
-            <div className="mt-2 flex gap-3">
-              <button
-                ref={denyButtonRef}
-                type="button"
-                onClick={() => onDeny()}
-                className="flex-1 px-3 py-2 rounded-lg bg-danger text-white text-sm font-bold transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus shadow-sm shadow-danger/25"
-              >
-                {t('shell.approval.deny')}
-              </button>
-              <button
-                type="button"
-                onClick={() => onApprove('once')}
-                className="flex-1 px-3 py-2 rounded-lg border border-accent-rim text-accent text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent-soft active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              >
-                {t('shell.approval.once')}
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onApprove('session')}
-            className="w-full mt-2 px-3 py-1.5 rounded-lg border border-border-subtle text-text-muted text-xs font-medium transition-[background-color,border-color,color,transform] duration-150 hover:border-border-strong hover:bg-surface-raise hover:text-text-main active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          >
-            {t('shell.approval.session')}
-          </button>
-
-          <div className="mt-3 text-center">
-            {!suggestAlways && (
-              <>
+            <div className="mt-3 shrink-0">
+              <div className="flex items-center justify-center gap-2 text-caption text-text-muted">
+                <ApprovalCountdownRing remaining={countdown} total={TOOL_APPROVAL_COUNTDOWN_SECONDS} />
+                <p role="timer" aria-live="polite" className="tabular-nums">
+                  {t('shell.approval.autoDenyIn')} {countdown}s.
+                </p>
+              </div>
+              <div className="mt-2 flex gap-3">
+                <button
+                  ref={denyButtonRef}
+                  type="button"
+                  onClick={() => onDeny()}
+                  className="flex-1 px-3 py-2 rounded-lg bg-danger text-white text-sm font-bold transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus shadow-sm shadow-danger/25"
+                >
+                  {t('shell.approval.deny')}
+                </button>
                 <button
                   type="button"
-                  onClick={() => onApprove('always')}
-                  className="rounded text-caption text-text-muted font-medium underline underline-offset-2 transition-colors duration-200 hover:text-text-main focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                  title={t('shell.approval.alwaysHint')}
+                  onClick={() => onApprove('once')}
+                  className="flex-1 px-3 py-2 rounded-lg border border-accent-rim text-accent text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent-soft active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                  {t('shell.approval.always')}
+                  {t('shell.approval.once')}
                 </button>
-                {canDenyAlways && (
-                  <span aria-hidden="true" className="mx-2 text-caption text-text-subtle">
-                    ·
-                  </span>
-                )}
-              </>
-            )}
-            {canDenyAlways && (
-              <button
-                type="button"
-                onClick={() => onDeny(true)}
-                className="rounded text-caption text-text-muted font-medium underline underline-offset-2 transition-colors duration-200 hover:text-text-main focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              >
-                {t('shell.approval.denyAlways')}
-              </button>
-            )}
-          </div>
-
-          <p className="mt-3 text-center text-caption text-text-subtle">{t('shell.approval.keys')}</p>
-        </motion.div>
+              </div>
+              <LongerAnswers
+                suggestAlways={suggestAlways}
+                canDenyAlways={canDenyAlways}
+                onApprove={onApprove}
+                onDeny={onDeny}
+              />
+              <p className="mt-2 text-center text-caption text-text-subtle">{t('shell.approval.keys')}</p>
+            </div>
+          </motion.div>
+        </div>
       </motion.div>
     </AnimatePresence>
   )

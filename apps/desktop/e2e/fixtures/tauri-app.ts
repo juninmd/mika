@@ -344,7 +344,8 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
         llm: { provider: 'ollama', model: process.env.MIKA_E2E_REAL_OLLAMA ?? 'fake-model' },
         apiKeys: { ollamaBaseUrl: process.env.MIKA_E2E_REAL_OLLAMA ? 'http://127.0.0.1:11434' : llm.baseUrl },
         voice: { ttsEnabled: false },
-        brain: { enabled: true },
+        // A new profile starts in 'auto'; most specs are about the dialog itself, so here it always opens.
+        brain: { enabled: true, permissionMode: 'ask' },
         // `webEnrichment` é opt-in (default false em perfil novo): este perfil já o ligou, como o usuário
         // que consentiu — `memory-reaction` prova o lookup na Wikipédia (stub local).
         'person-catalog': { enabled: true, webEnrichment: true },

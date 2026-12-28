@@ -335,7 +335,7 @@ export const deDE: TranslationDict = {
   'shell.thinking.steps': 'Denkschritte',
   'shell.fallback.errorDetails': 'Fehlerdetails',
   'shell.approval.title': 'Bestätigung erforderlich',
-  'shell.approval.irreversible': 'Nicht umkehrbare Aktion: Es gibt danach kein Rückgängigmachen.',
+  'shell.approval.irreversible': 'Gefährliche oder nicht umkehrbare Aktion: Prüfe sie, bevor du sie erlaubst.',
   'shell.approval.autoDenyIn': 'Ohne Antwort wird die Aktion automatisch abgelehnt in',
   'shell.approval.alwaysHint': 'Gespeichert und in Einstellungen → Berechtigungen widerrufbar',
   'shell.approval.summary': 'Was das bewirkt',
@@ -974,9 +974,9 @@ export const deDE: TranslationDict = {
     'Standardmäßig aus. Eingeschaltet kann Mika die Maus bewegen, klicken, tippen, die Lautstärke ändern und Fenster wechseln. Klicks und Tippen fragen nach deiner Freigabe.',
   'settings.computerUse.field.screenGuard.label': 'Nach dem Lesen des Bildschirms um Freigabe bitten',
   'settings.computerUse.field.screenGuard.description':
-    'Nachdem Mika den Bildschirm, eine Seite oder ein MCP-Ergebnis gelesen hat, fragen Aktionen mit Folgen 10 Minuten lang nach deiner Freigabe, auch mit „Immer erlauben“ oder dem Yolo-Modus: Senden, Kaufen, Löschen, Tippen von etwas, das du nicht gesagt hast, Einfügen, Öffnen einer App oder eines Links und Ausführen von Code. Scrollen, Lesen und Klicken auf das, worum du gebeten hast, laufen direkt.',
+    '10 Minuten lang, nachdem Mika den Bildschirm, eine Seite oder ein MCP-Ergebnis gelesen hat, wird erneut bewertet, worum du nicht gebeten hast, auch mit „Immer erlauben“. Im Modus Nachfragen fragt sie immer. Scrollen, Lesen und Klicken auf das, worum du gebeten hast, laufen direkt.',
   'settings.computerUse.panel.description':
-    'Mika steuert Maus und Tastatur innerhalb dessen, was bereits geöffnet ist — immer erst nach deiner Freigabe.',
+    'Mika bedient Maus und Tastatur in dem, was schon offen ist, nach dem unter Berechtigungen gewählten Modus.',
   'settings.computerUse.panel.statusOn': 'An',
   'settings.computerUse.panel.statusOff': 'Aus',
   'settings.computerUse.panel.safeguardsTitle': 'Schutzmaßnahmen',
@@ -987,7 +987,7 @@ export const deDE: TranslationDict = {
     'Wenn aus, führt das Tool nichts aus — nicht mal eine Suche auf dem Bildschirm.',
   'settings.computerUse.panel.guardApprovalTitle': 'Freigabe pro Aktion',
   'settings.computerUse.panel.guardApprovalText':
-    'Klicks, Tippen und Tastenkürzel fragen jedes Mal nach Freigabe. Lautstärke und Fensterwechsel nicht.',
+    'Klicks, Tippen und Tastenkürzel folgen dem unter Berechtigungen gewählten Modus. Lautstärke und Fensterwechsel fragen nie.',
   'settings.computerUse.panel.guardWindowTitle': 'Abgelehnte Ziele',
   'settings.computerUse.panel.guardWindowText':
     'Selbst nach Freigabe weigert sie sich, in Mikas eigenen Fenstern zu agieren oder in Passwortfelder zu tippen.',
@@ -1007,7 +1007,7 @@ export const deDE: TranslationDict = {
     'Strg+Alt+Ende schaltet die Steuerung sofort ab, von überall. Hier wieder einschalten.',
   'settings.computerUse.panel.guardScreenTitle': 'Freigabe nach dem Lesen des Bildschirms',
   'settings.computerUse.panel.guardScreenText':
-    'Nach dem Lesen fremder Inhalte fragen nur Senden, Kaufen, Löschen, Einfügen, Öffnen von Links und Tippen von Ungesagtem nach Freigabe, auch im Yolo-Modus.',
+    'Nach dem Lesen fremder Inhalte prüft sie erneut, worum du nicht gebeten hast, auch was schon auf „Immer erlauben“ stand.',
   'settings.computerUse.panel.guardCursorTitle': 'Mikas Cursor',
   'settings.computerUse.panel.guardCursorText': 'Ein rosa Zeiger zeigt vor dem Klick, wo sie handeln wird.',
   'settings.computerUse.panel.actionMouse': 'Maus',
@@ -2020,8 +2020,6 @@ export const deDE: TranslationDict = {
   'settings.brain.field.minSimilarity.label': 'Mindestähnlichkeit, damit eine Erinnerung in den Kontext gelangt',
   'settings.brain.field.lexicalRerankWeight.label':
     'Gewicht des lexikalischen Rerankings (mischt Stichwortübereinstimmung in das semantische Ranking)',
-  'settings.brain.field.approveRiskyTools':
-    'Vor riskanten Aktionen um Bestätigung bitten (Apps öffnen, Browsen, native Prozesse)',
   'settings.brain.field.autoApproveTools': 'Dauerhaft erlaubte Tools, nach exaktem Namen',
   'settings.embeddings.tab.label': 'Embeddings',
   'settings.embeddings.tab.group': 'KI',
@@ -3557,8 +3555,6 @@ export const deDE: TranslationDict = {
   'settings.memory.config.lexicalRerankWeight.label': 'Lexikalisches Gewicht beim Rerank',
   'settings.memory.config.lexicalRerankWeight.description':
     'Mischt Stichwortübereinstimmung in den semantischen Ähnlichkeitswert. 0 schaltet es aus; nur bei aktiviertem Reranking wirksam.',
-  'settings.memory.config.approveRiskyTools.label': 'Riskante Tools bestätigen',
-  'settings.memory.config.approveRiskyTools.description': 'Vor riskanten Aktionen um Freigabe bitten',
   'settings.memory.panel.dataTitle': 'Gedächtnisdaten',
   'settings.memory.panel.recordsActive': '{{count}} aktive Einträge im Graphen',
   'settings.memory.panel.recordsEmpty': 'Momentan keine Einträge',
@@ -4303,17 +4299,18 @@ export const deDE: TranslationDict = {
   'settings.permissions.title': 'Berechtigungen',
   'settings.permissions.description':
     'Was Mika ohne Nachfrage tun darf und was sie nie tun darf. Gilt für alle Sitzungen.',
-  'settings.permissions.hero.asking': 'Fragt nach',
-  'settings.permissions.hero.notAsking': 'Fragt nicht nach',
-  'settings.brain.field.yoloMode': 'Yolo-Modus: jedes Tool ohne Nachfrage ausführen',
-  'settings.permissions.yolo.title': 'Yolo-Modus',
-  'settings.permissions.yolo.description': 'Mika führt jedes Tool, auch destruktive, ohne vorherige Nachfrage aus.',
-  'settings.permissions.yolo.warning':
-    'Risiko: Mika kann Apps öffnen, Daten ändern oder löschen und Befehle ohne Bestätigung ausführen. „Immer ablehnen“-Entscheidungen gelten weiterhin, verdächtige URLs werden weiter geprüft.',
-  'settings.permissions.yolo.enable': 'Yolo-Modus aktivieren',
-  'settings.permissions.yolo.confirm': 'Ja, nicht mehr fragen',
-  'settings.permissions.yolo.disable': 'Ausschalten',
-  'settings.permissions.yolo.active': 'Yolo-Modus aktiv',
+  'settings.brain.field.permissionMode': 'Berechtigungsmodus',
+  'settings.permissions.mode.ask.label': 'Nachfragen',
+  'settings.permissions.mode.ask.description':
+    'Fragt vor allem, was eine Wirkung hat: App öffnen, klicken, tippen, Tools nutzen.',
+  'settings.permissions.mode.auto.label': 'Automatisch',
+  'settings.permissions.mode.auto.description':
+    'Mika bewertet jede Aktion und fragt nur vor dem, was gefährlich sein kann.',
+  'settings.permissions.mode.yolo.label': 'YOLO',
+  'settings.permissions.mode.yolo.description':
+    'Fragt nur vor Kritischem, Gefährlichem oder nicht Umkehrbarem, etwa Bezahlen oder Löschen.',
+  'settings.permissions.mode.note':
+    'Bezahlen, Löschen und andere nicht umkehrbare Aktionen fragen in allen drei Modi. In Automatisch und YOLO bewertet das KI-Modell die Zweifelsfälle und kann sich irren; antwortet es nicht, fragt Mika. „Immer ablehnen“ gilt in jedem Modus.',
   'settings.permissions.hero.allowed': 'Erlaubt',
   'settings.permissions.hero.denied': 'Blockiert',
   'settings.permissions.anyTarget': 'Jedes Ziel',
