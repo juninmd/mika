@@ -12,6 +12,7 @@ mod computer;
 mod dice;
 mod draw;
 mod game;
+mod giveaways;
 mod memory;
 mod play;
 mod recommendations;
@@ -20,6 +21,7 @@ mod screen;
 mod search;
 mod steam;
 mod store;
+mod speedrun;
 mod sums;
 mod weather;
 
@@ -89,6 +91,8 @@ fn after_a_tool(progress: &Value, t: Translate) -> Option<OwnCard> {
         ("unit_converter", Some("convert")) => sums::conversion(data, t),
         ("web", Some("search")) => search::card(data, t),
         ("game_knowledge", Some("ask" | "map" | "pictures")) => game::card(data, t),
+        ("game_knowledge", Some("free")) => giveaways::card(data, t),
+        ("game_knowledge", Some("records")) => speedrun::card(data, t),
         ("steam", Some("achievements")) => steam::card(data, t),
         ("steam", Some("library")) => play::library(args, data, t),
         ("steam", Some("store")) => store::card(data, t),

@@ -65,6 +65,8 @@ fn describe(tool: &str, plugin_id: &str, args: &Value) -> Option<Label> {
         ("anime", _) => label("anime", "calendar", text("title")),
         ("web", "search") => label("search", "search", text("query")),
         ("game_knowledge", "ask" | "map" | "pictures") => label("search", "search", if text("query").is_empty() { text("game") } else { text("query") }),
+        ("game_knowledge", "free") => label("freeGames", "search", ""),
+        ("game_knowledge", "records") => label("search", "search", format!("speedrun {}", text("game")).trim_end()),
         ("web", "fetch") => label("readPage", "globe", host_of(&text("url")).unwrap_or_default()),
         ("vision_capture" | "vision_read", _) => label("lookScreen", "eye", ""),
         ("reminder", "schedule") => label("reminder", "bell", ""),

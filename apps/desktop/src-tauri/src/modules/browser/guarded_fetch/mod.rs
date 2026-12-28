@@ -198,7 +198,7 @@ async fn read_capped_body(response: reqwest::Response) -> Result<Vec<u8>, String
 /// Só os hosts fixos que o app chama: a Wikipedia de `person_catalog::enrichment.rs` (resumo e
 /// thumbnail), as cotações de `market_quote::feed`, a wiki de um jogo inventado — nunca um allowlist genérico.
 #[cfg(any(test, feature = "e2e"))]
-const E2E_STUBBED_HOSTS: [&str; 11] = [
+const E2E_STUBBED_HOSTS: [&str; 13] = [
     "en.wikipedia.org",
     "upload.wikimedia.org",
     "query1.finance.yahoo.com",
@@ -210,6 +210,8 @@ const E2E_STUBBED_HOSTS: [&str; 11] = [
     "graphql.anilist.co",
     "store.steampowered.com",
     "api.steampowered.com",
+    "www.gamerpower.com",
+    "www.speedrun.com",
 ];
 
 /// **Teste-only, dupla trava — nunca uma chave de `ConfigStore`.** Quando `MIKA_E2E=1` (o MESMO

@@ -299,6 +299,20 @@ fn the_store_says_free_or_soon_where_there_is_no_price() {
 }
 
 #[test]
+fn a_free_game_and_a_record_open_their_page_and_the_day_is_said_only_when_known() {
+    let games = json!([{ "name": "Torre", "store": "Steam", "usualPrice": "US$9.99", "lastDay": "2026-12-31T23:59:00-03:00", "page": "https://a/1" }, { "name": "Ilha", "store": null, "usualPrice": null, "lastDay": null, "page": "https://a/2" }]);
+    let free = |games: Value| card("game_knowledge", json!({ "action": "free" }), json!({ "games": games, "page": "https://a/", "source": "GamerPower" }));
+    let both = free(games.clone());
+    assert_eq!(component(&both, "game0")["subtitle"], "Steam · US$9.99");
+    assert_eq!(component(&both, "game1")["action"]["functionCall"]["args"]["url"], "https://a/2");
+    assert!(component(&both, "days").is_object() && component(&free(json!([games[1]])), "days").is_null());
+    assert_eq!(component(&both, "all")["title"], "Fonte: GamerPower", "the site asks to be named");
+    let records = json!([{ "category": "Any%", "time": "24:44", "by": "ana", "page": "https://b/run" }]);
+    let best = card("game_knowledge", json!({ "action": "records" }), json!({ "name": "Torre", "records": records, "page": "https://b/", "source": "speedrun.com" }));
+    assert_eq!((component(&best, "record0")["detail"].as_str(), component(&best, "page")["title"].as_str()), (Some("24:44"), Some("Fonte: speedrun.com")));
+}
+
+#[test]
 fn a_headline_loses_the_label_meant_for_the_model() {
     let title = crate::modules::browser::label_untrusted_content("steam", "Atualização 2.0");
     let news = json!([{ "title": title, "url": "https://exemplo.com/n", "date": "2026-12-27T10:00:00-03:00", "from": "Anúncios" }]);

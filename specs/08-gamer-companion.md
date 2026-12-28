@@ -163,6 +163,10 @@ wikis dele (`modules/gamer/guide/`), lidas pela API pública do MediaWiki, com U
 reescreve no idioma do dono; número, imagem e marcador de mapa vêm da wiki, e o cartão cita as páginas. Sem
 wiki, sem resposta nela, ou com o acesso à web desligado, `ask` responde de memória, sem cartão de fontes.
 
+**MUST**: a wiki que a comunidade ou o estúdio mantém vem antes da cópia que ficou no Fandom ("Minecraft Wiki" em
+minecraft.wiki). A lista delas é a do Indie Wiki Buddy (MIT), baixada inteira uma vez por dia, sem dizer qual é o
+jogo. Sem a lista, vale a busca. De páginas com o mesmo nome, ganha a do jogo pedido ("Harlequin Crest (Diablo IV)").
+
 **MUST**: a wiki de uma série atende todos os jogos dela ("Counter-Strike Wiki" para o CS2, "Half-Life Wiki" para o
 Half-Life 2). Um número que mudou entre os jogos mostra só o do jogo pedido, quando a wiki diz de qual é cada um.
 Capítulo com página no StrategyWiki entra como detonado, e só se a página é daquele jogo.
@@ -185,6 +189,10 @@ o cartão diz isso, em vez de dar o lugar por certo.
 `action=news` o que o estúdio publicou. São endereços públicos da loja, sem chave: só sai do PC o nome do jogo,
 e a moeda é a que a Steam escolhe pela conexão. Quando nenhum jogo tem exatamente o nome pedido, a resposta
 avisa o modelo para dizer qual mostrou. Jogo adulto não mostra imagem na área de trabalho.
+
+**MUST:** `game_knowledge` com `action=free` lista os jogos de PC que estão de graça agora (GamerPower), as lojas
+conhecidas primeiro, sem o que já acabou e sem mandar nada do dono. Com `action=records`, os melhores tempos do
+jogo no speedrun.com (CC BY-NC 4.0). Os dois cartões citam a fonte com link para ela.
 
 ## Sessão
 
