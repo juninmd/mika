@@ -35,6 +35,7 @@ pub(super) const SUBAGENT: &str = include_str!("../../../../../prompts/brain/sub
 pub(super) const DELEGATE_DONE: &str = include_str!("../../../../../prompts/brain/delegate-done.md");
 pub(crate) const CODE_AGENT_DONE: &str = include_str!("../../../../../prompts/brain/code-agent-done.md");
 pub(crate) const ACTION_RISK: &str = include_str!("../../../../../prompts/brain/action-risk.md");
+pub(crate) const GOAL_REVIEW: &str = include_str!("../../../../../prompts/brain/goal-review.md");
 pub(crate) const ACTION_SUMMARY: &str = include_str!("../../../../../prompts/brain/action-summary.md");
 pub(crate) const CODE_AGENTS_ONGOING: &str = include_str!("../../../../../prompts/brain/code-agents-ongoing.md");
 pub(crate) const RECENT_TOOL_RESULTS: &str = include_str!("../../../../../prompts/brain/recent-tool-results.md");

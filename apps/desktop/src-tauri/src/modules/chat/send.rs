@@ -380,12 +380,12 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
+        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
             match &blocked {
                 Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
                 None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
             }
-        })),
+        }))),
     )
     .await;
     let turn_took = turn_started.elapsed();
@@ -517,6 +517,18 @@ mod tests {
     use super::*;
 
     // -- crisis ---------------------------------------------------------------------------------
+
+    /// Defect: `chat-send` is built on the stack of a worker thread (2 MiB) before it moves to the heap, and
+    /// each wrapper around the turn copies it; past that size the whole app aborts on the first message.
+    #[test]
+    #[allow(unreachable_code, clippy::diverging_sub_expression)]
+    fn a_chat_turn_fits_on_the_stack_of_a_worker() {
+        fn size<F>(_: impl FnOnce() -> F) -> usize {
+            std::mem::size_of::<F>()
+        }
+        let bytes = size(|| run_chat_turn(unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!()));
+        assert!(bytes < 64 * 1024, "{bytes} bytes");
+    }
 
     /// A stopped "erase everything" left as an open request would be carried out again by the next turn.
     #[test]
