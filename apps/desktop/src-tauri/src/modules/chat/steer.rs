@@ -14,7 +14,7 @@ use crate::modules::brain::{crisis, turn::interjection::Interjections};
 use crate::protocol::InvokeContext;
 use crate::shell_actions::is_owner_surface;
 
-pub(super) const CHANNEL: &str = "mika:chat-steer";
+const CHANNEL: &str = "mika:chat-steer";
 const MAX_CHARS: usize = 20_000;
 
 type Listening = Mutex<HashMap<String, Vec<Arc<Interjections>>>>;

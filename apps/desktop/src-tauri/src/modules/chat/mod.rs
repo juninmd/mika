@@ -165,7 +165,7 @@ const CHANNELS: [&str; 8] = [
     "mika:chat-history",
     "mika:chat-clear",
     "mika:chat-cancel",
-    steer::CHANNEL,
+    "mika:chat-steer",
     "mika:wizard-react",
     "mika:festive-speak",
     "mika:chat-report",
@@ -270,7 +270,7 @@ impl NativeModule for ChatModule {
                 Ok(cleared)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
-            steer::CHANNEL => steer::handle(app, ctx, payload).await,
+            "mika:chat-steer" => steer::handle(app, ctx, payload).await,
             wizard_react::CHANNEL => wizard_react::handle(app, ctx, payload).await,
             festive_speak::CHANNEL => festive_speak::handle(app, ctx, payload).await,
             report::CHANNEL => report::handle(app, ctx, payload).await,
