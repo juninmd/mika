@@ -287,6 +287,9 @@ que um cartão pequeno pede (`desktop-*.tsx`):
   modo offline.
 - **MUST**: `ActionStep` não está ao alcance do modelo: só quem viu a ação rodar (`activity.rs`) desenha
   um passo, senão um cartão poderia dizer que fez o que não fez.
+- **MUST**: a pergunta da tool `ask` e o plano da `task_steps` ([14](14-agent-harness.md)) têm cartão próprio, que
+  nenhum outro empurra para fora. `AnswerOption`, como `ActionStep`, não está ao alcance do modelo.
+- **MUST**: a barra da pergunta não para com o ponteiro em cima: no fim dela a Mika deixa de esperar.
 - **MUST**: lista de formato errado (`rows`, `points`, `items`) é recusada pelo nome (`records.rs`), nunca
   desenhada vazia, e valor que não é número não vira zero no gráfico.
 - **MUST**: o que o usuário marca num `Checklist` fica nos dados do cartão, e um botão pode mandar de volta.

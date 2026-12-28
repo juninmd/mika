@@ -69,6 +69,7 @@ pub(crate) mod action_claim;
 mod assistant_step;
 mod effect_guard;
 mod failure_tracker;
+pub(crate) mod interjection;
 mod llm_gate;
 mod monologue;
 mod narration_filter;
@@ -873,6 +874,13 @@ async fn run_turn_once(
         if !executed.contexts.is_empty() {
             let notice = crate::modules::agent_plugins::context_notice(&executed.contexts);
             messages.push(Message::user(format!("[INTERNAL SYSTEM NOTICE: this is not from the user]\n{notice}")));
+        }
+        // Read only while there is a round left to act on it; otherwise the turn ends and hands it back.
+        let acts_again = steps.len() as u32 + 1 < max_tool_steps;
+        if let Some(said) = acts_again.then(interjection::read).flatten() {
+            messages.push(Message::user(said));
+            // A new request may well be "again": only a call the model repeats by itself is a repetition.
+            succeeded_calls.clear();
         }
         steps.push(TurnStep { tool_calls: executed.executed });
     };

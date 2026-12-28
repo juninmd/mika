@@ -1,6 +1,8 @@
 //! What the owner did on a card. The kind of the card comes from the board, never from the message:
 //! a card the model composed cannot pass for a message draft.
 
+use std::sync::atomic::Ordering;
+
 use serde_json::{json, Value};
 use tauri::Emitter;
 
@@ -22,7 +24,8 @@ impl Widgets {
                 self.open_draft(id, &action["context"]);
                 Ok(())
             }
-            Some(Kind::Widget) => self.reply(action),
+            Some(Kind::Question) if !self.question_open.swap(false, Ordering::SeqCst) => Ok(()),
+            Some(Kind::Widget | Kind::Question) => self.reply(action),
             _ => Err(format!("no card takes this action: {id}")),
         }
     }
@@ -45,6 +48,11 @@ impl Widgets {
     fn reply(&self, action: &Value) -> Result<(), String> {
         let text = reply_text(action, &self.translate("widgets.reply")).ok_or("the action has no name")?;
         self.app.emit_to(crate::windows::MAIN, REPLY_EVENT, json!({ "text": text })).map_err(|error| error.to_string())
+    }
+
+    /// The message a button with this label sends.
+    pub(super) fn click_on(&self, label: &str) -> String {
+        reply_text(&json!({ "userMessage": label }), &self.translate("widgets.reply")).unwrap_or_default()
     }
 
     /// Only after a click of the owner on a card.

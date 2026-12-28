@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::board::{Kind, Stay, Surface};
 use super::draft::{self, Channel};
-use super::{activity, compose, Widgets};
+use super::{activity, ask, compose, steps, Widgets};
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
 const DESCRIPTION: &str = concat!(
@@ -73,7 +73,7 @@ impl WidgetTool {
 
     fn show(&self, id: &str, args: &Value) -> Value {
         let (components, data) = (&args["components"], &args["data"]);
-        if id.is_empty() || id.len() > 64 || id == activity::SURFACE_ID || Channel::parse(id).is_some() {
+        if id.is_empty() || id.len() > 64 || [activity::SURFACE_ID, ask::SURFACE_ID, steps::SURFACE_ID].contains(&id) || Channel::parse(id).is_some() {
             return fail("invalid_args", "surfaceId must be a short name of your own, such as \"inbox\"");
         }
         let components = &compose::written_as_text(components);

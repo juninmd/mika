@@ -1,6 +1,7 @@
 import { Catalog, createFunctionImplementation } from '@a2ui/web_core/catalog'
 import { createBasicCatalogFunctions, OpenUrlApi } from '@a2ui/web_core/catalogs/basic/v1'
 import { ActionStep } from './ActionStep'
+import { AnswerOption } from './AnswerOption'
 import { CONTROL_COMPONENTS } from './basic-controls'
 import { LAYOUT_COMPONENTS } from './basic-layout'
 import { Chart } from './desktop-chart'
@@ -25,6 +26,7 @@ const COMPONENTS = [
   ...PLAY_COMPONENTS,
   Chart,
   ActionStep,
+  AnswerOption,
 ]
 
 /**

@@ -18,6 +18,9 @@ const accepted = new Map(
   ]),
 )
 
+/** Drawn for the backend alone (`activity.rs`, `ask.rs`). */
+const BACKEND_ONLY = ['ActionStep', 'AnswerOption']
+
 describe('widget catalog', () => {
   it('draws every component of the basic catalog', () => {
     expect(drawn).toEqual(expect.arrayContaining([...basicCatalog.components.keys()]))
@@ -25,12 +28,14 @@ describe('widget catalog', () => {
 
   // The backend refuses what is not on its list and the renderer drops what it cannot draw: a name on
   // one side only is a card that silently never appears.
-  it('takes from the model everything it draws, but not the step of an action', () => {
-    expect([...accepted.keys(), 'ActionStep'].sort()).toEqual([...drawn].sort())
+  it('takes from the model everything it draws, but not what only the backend may claim', () => {
+    expect([...accepted.keys(), ...BACKEND_ONLY].sort()).toEqual([...drawn].sort())
   })
 
   it('refuses in the backend what the component would refuse to draw', () => {
-    const own = [...catalog.components].filter(([name]) => !basicCatalog.components.has(name) && name !== 'ActionStep')
+    const own = [...catalog.components].filter(
+      ([name]) => !basicCatalog.components.has(name) && !BACKEND_ONLY.includes(name),
+    )
     for (const [name, { schema }] of own) {
       const { shape } = schema as unknown as { shape: Record<string, { isOptional(): boolean }> }
       const required = Object.keys(shape).filter((key) => !shape[key].isOptional())

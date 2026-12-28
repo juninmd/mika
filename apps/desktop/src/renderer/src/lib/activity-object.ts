@@ -48,6 +48,7 @@ const TOOL_OBJECTS: Readonly<Record<string, ActivityObject>> = {
   recommend_media: 'popcorn',
   content: 'notepad',
   habits: 'notepad',
+  task_steps: 'notepad',
   desktop: 'remote',
   computer: 'remote',
   pc_control: 'remote',

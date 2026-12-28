@@ -180,6 +180,16 @@ export const desktopChatCancelResponseSchema = z.object({
   success: z.boolean(),
 })
 
+export const desktopChatSteerRequestSchema = z.object({
+  message: z.string().trim().min(1).max(20000),
+})
+
+export const desktopChatSteerResponseSchema = z.object({
+  /** `true`: she read it in the turn that was running. `false`: that turn ended first, so send it as its own. */
+  taken: z.boolean(),
+  crisisRegion: z.enum(CRISIS_REGIONS).optional(),
+})
+
 export const desktopChatClearResponseSchema = z.object({
   success: z.boolean(),
 })

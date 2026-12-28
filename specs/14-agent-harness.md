@@ -118,6 +118,27 @@ tool de MCP continua passando pela aprovação, e ler essas instruções conta c
 (`tools/untrusted_lock.rs`). Com `llm.lazyTools` desligado elas vão em todo turno, então a trava também
 vale em todo turno. A tela de MCP mostra o texto.
 
+## O usuário durante o turno
+
+**MUST**: o que o usuário escreve ou fala enquanto a Mika trabalha entra no turno em curso, na próxima rodada do
+laço (`brain/turn/interjection.rs`, canal `mika:chat-steer`), e fica no histórico como fala dele. Se o turno acaba
+sem ler a mensagem, ela vira um turno próprio: nunca se perde e nunca é respondida duas vezes. Comando com `/`
+espera o fim do turno. Fala guardada segue a regra de sempre: só a última, por até 45 s.
+
+**MUST**: o texto digitado conta como pedido do usuário na trava de conteúdo não confiável; o texto de um cartão, não.
+
+**MUST**: `ask` pergunta com 2 a 4 opções e espera a resposta no mesmo turno, por clique, texto ou voz. Sem
+resposta em 170 s, ou com o cartão fechado, o modelo recebe isso e segue pela opção mais segura, dizendo qual foi.
+Não serve para confirmar ação: isso é da aprovação.
+
+**MUST**: falar por cima da pergunta responde a ela: cala a voz da Mika sem abortar o turno. Fora disso, falar por cima
+continua interrompendo. Clique em outro cartão não responde à pergunta.
+
+**MUST**: `task_steps` mostra o plano de uma tarefa de 3 passos ou mais. Cada chamada manda a lista inteira.
+
+**MUST**: as duas só são oferecidas ao modelo numa conversa com o usuário; rotina, subagente, fala proativa e
+mensagem que chegou de fora (Telegram, Discord, API local) não as veem.
+
 ## Guarda contra ação alucinada em memória
 
 **MUST**: texto que **afirma** uma ação ("Abrindo a calculadora agora") sem uma tool call

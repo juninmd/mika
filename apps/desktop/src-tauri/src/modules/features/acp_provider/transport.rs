@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 
 use super::chat_request::ChatRequest;
 use super::connection::{connect, PromptEnd, PromptRequest};
-use super::round::{resume, Round, Step};
+use super::round::{forget, resume, Round, Step};
 use crate::modules::integrations::settings::AcpAgent;
 
 /// O bastante para falar com o agente sem voltar à config: vale do começo ao fim de um turno.
@@ -56,6 +56,7 @@ async fn open_round(target: &Target, request: ChatRequest) -> Result<Round, Stri
     if let Some(round) = resume(results, &tools) {
         return Ok(round);
     }
+    forget(&request.answered_calls());
     let connection = connect(&target.agent, &target.cwd).await?;
     let blocks = request.blocks();
     if !connection.accepts_images() && blocks.iter().any(|block| block["type"] == "image") {

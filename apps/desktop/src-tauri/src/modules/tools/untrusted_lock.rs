@@ -78,15 +78,29 @@ fn with_request<R>(f: impl FnOnce(&mut String) -> R) -> R {
 /// in the text, not in a note on the side, so it survives the queue of a busy turn, a retry and a restart.
 pub(crate) const CARD_MARK: &str = "▣ ";
 
+pub(crate) fn is_from_card(text: &str) -> bool {
+    text.trim_start().starts_with(CARD_MARK.trim_end())
+}
+
 /// Guarda o que o usuário pediu neste turno: só as palavras dele liberam uma ação com consequência.
 /// The words of a card button are the model's, maybe copied from an e-mail it read a while ago: they
 /// start the turn as content from outside.
 pub(crate) fn note_user_request(text: &str) {
-    let from_card = text.trim_start().starts_with(CARD_MARK.trim_end());
+    let from_card = is_from_card(text);
     if from_card {
         observe("CARTAO", text);
     }
     with_request(|slot| *slot = if from_card { String::new() } else { text.to_string() });
+}
+
+/// More words of the user in the turn that is running (`brain::turn::interjection`). `free`: not the answer
+/// to a question of hers, whose buttons say what she wrote a moment ago in this same turn.
+pub(crate) fn add_to_user_request(text: &str, free: bool) {
+    if !is_from_card(text) {
+        with_request(|slot| *slot = format!("{slot}\n{text}"));
+    } else if free {
+        observe("CARTAO", text);
+    }
 }
 
 #[cfg(test)]

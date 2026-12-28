@@ -1,13 +1,16 @@
 //! Desktop widgets: cards beside Mika, in a window of their own, speaking A2UI 1.0 (Agent to UI).
 //!
-//! Three things put a card there: the model's own actions ([`activity`], fed by
-//! `EventKey::ActionProgress`), a message it drafted for the owner ([`draft`]) and whatever it composes
-//! with the `widget` tool ([`tool`], checked by [`compose`]). [`board`] holds what is up; the window
+//! Five things put a card there: the model's own actions ([`activity`], fed by
+//! `EventKey::ActionProgress`), the plan of a longer task ([`steps`]), a question it needs answered to go on
+//! ([`ask`]), a message it drafted for the owner ([`draft`]) and whatever it composes with the `widget`
+//! tool ([`tool`], checked by [`compose`]). [`board`] holds what is up; the window
 //! ([`window`]) only draws it, and what the owner does there comes back through [`channel`].
 //!
-//! The rest of the app talks to this module only through the bus and the tool registry.
+//! The rest of the app talks to this module only through the bus and the tool registry. The one thing it
+//! asks for is the answer to a question (`brain::turn::interjection`).
 
 mod activity;
+mod ask;
 mod board;
 mod channel;
 mod compose;
@@ -15,10 +18,12 @@ mod draft;
 mod protocol;
 mod records;
 mod replies;
+mod steps;
 mod tool;
 mod window;
 mod window_show;
 
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -69,6 +74,10 @@ struct Widgets {
     store: Arc<ConfigStore>,
     state: Mutex<State>,
     wake: Notify,
+    /// The question left the desktop, by whatever way (`ask`).
+    question_closed: Notify,
+    /// Its card takes one click: the second of a double click would be a message of its own.
+    question_open: AtomicBool,
 }
 
 static WIDGETS: OnceLock<Arc<Widgets>> = OnceLock::new();
@@ -80,11 +89,13 @@ fn widgets() -> Result<&'static Arc<Widgets>, String> {
 /// Second boot pass: registers the tool and starts listening. Subscribes before spawning, because the
 /// bus does not replay what was published earlier.
 pub fn register(app: &AppHandle, store: Arc<ConfigStore>) {
-    let widgets = Arc::new(Widgets { app: app.clone(), store: Arc::clone(&store), state: Mutex::default(), wake: Notify::new() });
+    let widgets = Arc::new(Widgets { app: app.clone(), store: Arc::clone(&store), state: Mutex::default(), wake: Notify::new(), question_closed: Notify::new(), question_open: AtomicBool::new(false) });
     if WIDGETS.set(Arc::clone(&widgets)).is_err() {
         return;
     }
     tool::register(Arc::clone(&widgets));
+    ask::register(Arc::clone(&widgets));
+    steps::register(Arc::clone(&widgets));
     let on_change = Arc::downgrade(&widgets);
     store.watch(Box::new(move |path, _| {
         if let Some(widgets) = on_change.upgrade().filter(|widgets| path == ENABLED_PATH && !widgets.enabled()) {
@@ -99,6 +110,7 @@ pub fn register(app: &AppHandle, store: Arc<ConfigStore>) {
                 () = crate::shutdown::until_triggered(&mut shutdown) => return,
                 event = events.recv() => match event {
                     Some(event) if event.key == EventKey::ActionProgress => widgets.on_progress(&event.payload),
+                    Some(event) if event.key == EventKey::ThinkingStop && !crate::modules::brain::post_turn::is_background_turn(&event.payload) => widgets.end_steps(),
                     Some(_) => {}
                     None => return,
                 },
@@ -139,6 +151,9 @@ impl Widgets {
         let messages = update(&mut state);
         if messages.is_empty() {
             return;
+        }
+        if state.board.kind(ask::SURFACE_ID).is_none() {
+            self.question_closed.notify_waiters();
         }
         state.empty_since = state.board.is_empty().then(Instant::now);
         state.sync_window(&self.app);

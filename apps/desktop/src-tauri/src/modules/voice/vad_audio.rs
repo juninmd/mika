@@ -291,8 +291,12 @@ fn should_emit_sample(last_emit_ms: Option<u64>, now_ms: u64) -> bool {
 /// inicia a captura pós-barge-in (`BargeInRecorder`, para transcrever depois); as outras duas
 /// chamadas são o que faz o sinal detectado virar efeito real em vez de só um valor calculado.
 fn react_to_barge_in(pipeline: &mut VadPipeline, bus: &EventBus, window_label: &str, now_ms: u64) {
-    pipeline.on_force_stop_tts(now_ms);
     bus.publish(EventKey::ForceStopTts, json!({}));
+    // Talking over a question is answering it: the window delivers the words to the turn that waits.
+    if crate::modules::chat::steer::has_open_question(window_label) {
+        return;
+    }
+    pipeline.on_force_stop_tts(now_ms);
     if let Err(e) = chat_turns::abort_turn(window_label) {
         log::error!("VAD audio handler error: falha ao abortar o turno em curso: {e}");
     }
@@ -755,6 +759,28 @@ mod tests {
         process_payload(&mut session, bus, "test-window", vec![0.0_f32; FRAME_SAMPLES], 0.1, now_ms()).await;
         let verdict = user_speech_activity::global().heard_voice_within(2_000, wall_epoch_ms());
         assert!(verdict.is_some(), "a live VAD must answer the epoch-clock readers");
+    }
+
+    /// Talking over a question answers it: aborting would throw away the task that waits for the answer.
+    #[tokio::test]
+    async fn talking_over_a_question_stops_her_voice_and_not_her_work() {
+        use crate::modules::chat::steer::Ear;
+        let mut owner = real_session().await;
+        let bus = EventBus::new();
+        let mut sub = bus.subscribe();
+        let window = "vad-audio-test::question";
+        let (handle, signal) = turn::TurnAbortHandle::new();
+        chat_turns::register_turn(chat_turns::registry(), window, handle).unwrap();
+        let ear = Ear::open(window);
+        let answer = ear.heard.ask(vec![]).unwrap();
+
+        react_to_barge_in(&mut owner.pipeline, &bus, window, 1_000);
+        assert_eq!(sub.recv().await.unwrap().key, EventKey::ForceStopTts);
+        assert!(!signal.is_aborted());
+
+        drop(answer);
+        react_to_barge_in(&mut owner.pipeline, &bus, window, 2_000);
+        assert!(signal.is_aborted(), "with no question open it is an interruption again");
     }
 
     /// Prova 2: barge-in publica `ForceStopTts` E chama `chat::turns::abort_turn` — as DUAS ações,

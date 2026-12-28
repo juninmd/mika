@@ -33,6 +33,14 @@ impl TurnAssembler {
         self.used_tools = false;
     }
 
+    /// `UserJoinedTurn{text}`: they said something else while she was working on the first message.
+    pub fn on_user_joined(&mut self, text: &str) {
+        if let Some(user) = &mut self.user_content {
+            user.push('\n');
+            user.push_str(text);
+        }
+    }
+
     /// `StreamChunk{text}` — um pedaço do texto da Mika, na ordem de chegada.
     pub fn on_stream_chunk(&mut self, text: &str) {
         self.assistant_buffer.push_str(text);
