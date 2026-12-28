@@ -1,12 +1,13 @@
 import { toDisplayError } from '@mika/sdk-ui'
 import { AuroraField, choiceOption, GlassCard, GlassSelect, SectionHeader } from '@mika/sdk-ui/settings'
-import { CalendarCheck, Clock, Pencil, Plus, Repeat, Timer, X } from 'lucide-react'
+import { AppWindow, CalendarCheck, Clock, FolderDown, Pencil, Plus, Repeat, Timer, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { useUIStore } from '../../../../renderer/src/store/useUIStore'
 import { routineApi } from './routine-api'
 import { draftError, EMPTY_DRAFT, triggerArgs, triggerChanged } from './routine-draft'
-import type { Routine, RoutineDraft, TimeUnit, TriggerMode } from './routine-types'
+import { RoutineTriggerFields } from './routine-trigger-fields'
+import type { Routine, RoutineDraft, TriggerMode } from './routine-types'
 
 type Props = {
   /** A preset chip or the routine being edited; changing it reloads the form. */
@@ -54,7 +55,6 @@ export function RoutineForm({ preset, editing, disabled, onSaved, onCancelEdit }
   }
 
   const busy = saving || disabled
-  const needsTime = draft.mode === 'onceAt' || draft.mode === 'daily'
   return (
     <GlassCard accent={Boolean(editing)}>
       <SectionHeader
@@ -96,38 +96,11 @@ export function RoutineForm({ preset, editing, disabled, onSaved, onCancelEdit }
         <GlassSelect
           label={t('settings.routines.form.modeLabel')}
           value={draft.mode}
-          onChange={(v) => set({ mode: v as TriggerMode })}
+          onChange={(v) => set({ mode: v as TriggerMode, target: '' })}
           disabled={busy}
           options={modeOptions(t)}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
-          {needsTime ? (
-            <AuroraField
-              label={t('settings.routines.form.timeLabel')}
-              type="time"
-              value={draft.time}
-              onChange={(time) => set({ time })}
-              disabled={busy}
-            />
-          ) : (
-            <>
-              <AuroraField
-                label={t('settings.routines.form.amountLabel')}
-                type="number"
-                value={draft.amount}
-                onChange={(amount) => set({ amount })}
-                disabled={busy}
-              />
-              <GlassSelect
-                label={t('settings.routines.form.unitLabel')}
-                value={draft.unit}
-                onChange={(v) => set({ unit: v as TimeUnit })}
-                disabled={busy}
-                options={unitOptions(t)}
-              />
-            </>
-          )}
-        </div>
+        <RoutineTriggerFields draft={draft} set={set} disabled={busy} />
         <p className="text-caption text-text-subtle">{t('settings.routines.form.actionHint')}</p>
         <button type="submit" disabled={busy} className={SUBMIT_CLS}>
           {editing ? <Pencil size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
@@ -168,11 +141,9 @@ function modeOptions(t: T) {
   return [
     choiceOption(t('settings.routines.mode.interval'), 'interval', t('settings.routines.mode.intervalHint'), Repeat),
     choiceOption(t('settings.routines.mode.daily'), 'daily', t('settings.routines.mode.dailyHint'), CalendarCheck),
+    choiceOption(t('settings.routines.mode.app'), 'app', t('settings.routines.mode.appHint'), AppWindow),
+    choiceOption(t('settings.routines.mode.folder'), 'folder', t('settings.routines.mode.folderHint'), FolderDown),
     choiceOption(t('settings.routines.mode.onceIn'), 'onceIn', t('settings.routines.mode.onceInHint'), Timer),
     choiceOption(t('settings.routines.mode.onceAt'), 'onceAt', t('settings.routines.mode.onceAtHint'), Clock),
   ]
-}
-
-function unitOptions(t: T) {
-  return (['minutes', 'hours', 'days'] as const).map((unit) => choiceOption(t(`settings.routines.unit.${unit}`), unit))
 }

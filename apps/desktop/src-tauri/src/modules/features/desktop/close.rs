@@ -65,6 +65,12 @@ pub(crate) fn first_closable(names: &[String]) -> Option<String> {
     names.iter().find(|name| programs.iter().any(|program| program.is_called(name))).cloned()
 }
 
+/// Which of `targets` are open now, by the names [`close`] takes. Reads the windows: not for the async threads.
+pub(crate) fn which_are_open(targets: &[String]) -> Result<Vec<bool>, String> {
+    let programs = open_programs()?;
+    Ok(targets.iter().map(|target| !matching(programs.clone(), target).is_empty()).collect())
+}
+
 pub(super) fn close(target: &str) -> Value {
     if target.trim().is_empty() {
         return json!({ "success": false, "error": "target is required for action=close: the name of an open program", "errorCode": "invalid_args" });
