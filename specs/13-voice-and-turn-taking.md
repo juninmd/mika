@@ -59,7 +59,7 @@ não dá ordens.
 | Sistema | Captura | Exige |
 |---|---|---|
 | Windows | WASAPI process loopback | Windows 10 2004 |
-| macOS | Core Audio process tap | macOS 14.2 e a permissão que o sistema pede uma vez |
+| macOS | Core Audio process tap | macOS 14.2 e a permissão que o sistema pede uma vez (recusada, ele entrega silêncio) |
 | Linux | monitor da saída padrão pelo PipeWire | PipeWire com gerenciador de sessão |
 
 ## Contrato de áudio
