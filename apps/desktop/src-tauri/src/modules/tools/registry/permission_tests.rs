@@ -22,14 +22,18 @@ impl ToolHandler for Nothing {
     }
 }
 
-/// Denies everything and keeps whether each dialog was marked critical.
+/// Denies everything and keeps how each dialog was marked.
 #[derive(Default)]
-struct Dialogs(Mutex<Vec<bool>>);
+struct Dialogs {
+    critical: Mutex<Vec<bool>>,
+    can_be_undone: Mutex<Vec<bool>>,
+}
 
 #[async_trait]
 impl ApprovalHandler for Dialogs {
     async fn decide(&self, request: ApprovalRequest) -> Result<ApprovalDecision, String> {
-        self.0.lock().unwrap().push(request.critical);
+        self.critical.lock().unwrap().push(request.critical);
+        self.can_be_undone.lock().unwrap().push(request.can_be_undone);
         Ok(ApprovalDecision { approved: false, scope: ApprovalScope::Once })
     }
 }
@@ -83,9 +87,9 @@ impl Bench {
 
     /// The dialogs that this call opened, each with its "critical" mark.
     async fn dialogs(&self, origin: ToolOrigin, tool: &str, args: Value) -> Vec<bool> {
-        self.dialogs.0.lock().unwrap().clear();
+        self.dialogs.critical.lock().unwrap().clear();
         self.registry.execute_as(origin, tool, args).await.unwrap();
-        self.dialogs.0.lock().unwrap().clone()
+        self.dialogs.critical.lock().unwrap().clone()
     }
 
     fn judged(&self) -> usize {
@@ -177,6 +181,25 @@ async fn ask_mode_asks_for_the_ordinary_click_without_calling_it_critical() {
     assert_eq!(bench.dialogs(ToolOrigin::Llm, "computer", click_at()).await, [false]);
     assert_eq!(bench.dialogs(ToolOrigin::Llm, "clear_history", json!({})).await, [true]);
     assert_eq!(bench.judged(), 0);
+}
+
+/// The phone shows "allow" only on what is known to have a way back, in every mode.
+#[tokio::test]
+async fn the_phone_is_told_what_has_a_way_back() {
+    let cases = [
+        ("ask", Some(Risk::Caution), "mcp_mail_send", true),
+        ("ask", Some(Risk::Critical), "mcp_mail_send", false),
+        ("ask", None, "mcp_mail_send", false),
+        ("auto", Some(Risk::Caution), "mcp_mail_send", true),
+        ("auto", None, "mcp_mail_send", false),
+        ("yolo", None, "mcp_mail_send", false),
+        ("yolo", Some(Risk::Harmless), "clear_history", false),
+    ];
+    for (mode, judged, tool, expected) in cases {
+        let bench = Bench::new(Some(mode), judged);
+        crate::modules::integrations::telegram_approval::answering_someone(bench.registry.execute_as(ToolOrigin::Llm, tool, json!({}))).await.unwrap();
+        assert_eq!(*bench.dialogs.can_be_undone.lock().unwrap(), [expected], "{mode} {judged:?} {tool}");
+    }
 }
 
 /// "Apagar todos os dados locais" in Settings is the user's click: yolo trusts it, automatic confirms.

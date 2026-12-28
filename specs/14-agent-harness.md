@@ -144,6 +144,24 @@ não é prova. O limite é de 5 revisões, ou antes se uma rodada não usou tool
 **MUST**: as duas só são oferecidas ao modelo numa conversa com o usuário; rotina, subagente, fala proativa e
 mensagem que chegou de fora (Telegram, Discord, API local) não as veem.
 
+## Autorizar pelo Telegram
+
+**MUST**: mensagem que espera a vez não se perde quando as pontes reiniciam (o dono mudou um ajuste); a da vez é
+respondida de novo.
+
+**MUST**: com "Autorizar ações por aqui" ligado (vem **desligado**), o pedido de permissão de um turno que começou no
+Telegram também chega lá, com o resumo, os argumentos de verdade e os botões (`integrations/telegram_approval.rs`). O
+diálogo do PC continua valendo: quem responder primeiro decide, e o outro lado fecha. Limites:
+
+- só responde a pessoa daquela mensagem, em conversa privada e ainda na lista de liberados; o toque de outra pessoa, ou
+  num pedido que já acabou, não faz nada;
+- de longe só existe "desta vez", nunca "sempre";
+- botão só no que se sabe que tem volta e que coube inteiro na mensagem; o resto (sem volta, risco que ninguém soube
+  avaliar, comando cortado) chega sem botão e só se confirma no PC. No modo "perguntar", que no PC não gasta modelo
+  avaliando risco, o pedido que vai para o celular é avaliado;
+- pedido de outro turno (o dono no PC, um agente de código, uma rotina) não vai para o celular;
+- os servidores do Telegram leem a mensagem, então segredo nos argumentos é apagado antes de sair.
+
 ## Rotinas: hora, programa e arquivo
 
 Uma rotina roda por intervalo, por horário (todo dia ou só em alguns dias da semana), quando um programa abre ou quando

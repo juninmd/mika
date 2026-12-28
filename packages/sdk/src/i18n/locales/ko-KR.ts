@@ -4538,6 +4538,17 @@ export const koKR: TranslationDict = {
   'settings.integrations.discord.description':
     '허용된 채널에서 봇 토큰으로 답합니다 (Discord 포털에서 Message Content Intent 활성화).',
   'settings.integrations.discord.allowed': '허용된 채널 ID',
+  'settings.integrations.telegram.approvals': '여기서 작업 허용',
+  'settings.integrations.telegram.approvalsHint':
+    '목록에 있는 사람은 비공개 채팅에서 이번 한 번만 권한 요청을 허용할 수 있습니다. 되돌릴 수 없는 작업이나 Mika가 판단할 수 없는 작업은 계속 PC에서 확인합니다. 요청은 실행될 내용과 함께 Telegram 서버를 거칩니다.',
+  'telegram.approval.title': '🔐 {{tool}}을(를) 사용해도 될까요?',
+  'telegram.approval.expires': '1분 동안 유효합니다.',
+  'telegram.approval.onlyOnThePc': '이 요청은 PC에서만 응답할 수 있습니다.',
+  'telegram.approval.allow': '✅ 이번만 허용',
+  'telegram.approval.deny': '❌ 거부',
+  'telegram.approval.allowed': '✅ 허용했습니다.',
+  'telegram.approval.denied': '❌ 거부했습니다.',
+  'telegram.approval.over': '이 요청은 끝났습니다. PC에서 응답했거나 시간이 지났습니다.',
   'settings.integrations.bridge.token': '봇 토큰',
   'settings.integrations.bridge.tokenKept': '저장됨. 유지하려면 비워 두세요',
   'settings.integrations.bridge.enable': '브리지 켜기',

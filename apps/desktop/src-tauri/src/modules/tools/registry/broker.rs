@@ -17,6 +17,7 @@ use super::{ToolRegistry, ToolOrigin};
 use crate::config::store::ConfigStore;
 use crate::modules::tools::{access, grants};
 use crate::modules::tools::approval::{ApprovalRequest, ApprovalScope};
+use crate::modules::tools::risk::Risk;
 
 impl ToolRegistry {
     /// Guarda o `ConfigStore` para o gate honrar `brain.permissionMode`/`brain.autoApproveTools`
@@ -84,7 +85,7 @@ impl ToolRegistry {
             return None;
         }
         let remembered = remembered.filter(|_| ruling.can_remember);
-        self.ask_and_remember(store, name, args, call_id, remembered, from_llm, ruling.critical).await
+        self.ask_and_remember(store, name, args, call_id, remembered, from_llm, ruling.risk).await
     }
 
     /// Gate das tools `destructive` (todas as de servidor MCP), chamado por `execute_as`. Mesmas
@@ -104,7 +105,7 @@ impl ToolRegistry {
             return None;
         }
         let remembered = keys.exact.filter(|_| ruling.can_remember);
-        self.ask_and_remember(store, name, args, &call_id, remembered, from_llm, ruling.critical).await
+        self.ask_and_remember(store, name, args, &call_id, remembered, from_llm, ruling.risk).await
     }
 
     /// The owner clicked a button that a server drew on a desktop card (`mcp/cards.rs`). The label may
@@ -123,7 +124,7 @@ impl ToolRegistry {
         call_id: &str,
         remembered: Option<String>,
         from_llm: bool,
-        critical: bool,
+        risk: Option<Risk>,
     ) -> Option<Value> {
         let suggest_always = remembered.as_deref().is_some_and(|key| grants::should_suggest_always(store, key));
         let can_deny_always = remembered.is_some() && from_llm && store.is_some();
@@ -135,7 +136,8 @@ impl ToolRegistry {
                 args: args.clone(),
                 suggest_always,
                 can_deny_always,
-                critical,
+                critical: risk == Some(Risk::Critical),
+                can_be_undone: matches!(risk, Some(Risk::Harmless | Risk::Caution)),
             })
             .await;
 

@@ -43,6 +43,8 @@ pub struct ApprovalRequest {
     pub can_deny_always: bool,
     /// The action cannot be undone or is dangerous: the dialog says so.
     pub critical: bool,
+    /// Known to have a way back. `false` with `critical: false`: nobody could tell.
+    pub can_be_undone: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -192,7 +194,7 @@ mod tests {
     use std::sync::Arc;
 
     fn req(id: &str) -> ApprovalRequest {
-        ApprovalRequest { tool_call_id: id.into(), tool_name: "steam".into(), args: Value::Null, suggest_always: false, can_deny_always: false, critical: false }
+        ApprovalRequest { tool_call_id: id.into(), tool_name: "steam".into(), args: Value::Null, suggest_always: false, can_deny_always: false, critical: false, can_be_undone: false }
     }
 
     struct Approves;

@@ -55,8 +55,17 @@ export function useToolApprovalGate(): {
     [showNext],
   )
 
+  const settle = useCallback(
+    (toolCallId: string) => {
+      queueRef.current = queueRef.current.filter((entry) => entry.toolCallId !== toolCallId)
+      if (currentRef.current?.toolCallId === toolCallId) showNext()
+    },
+    [showNext],
+  )
+
   useEffect(() => {
     let unsubscribe: (() => void) | null = null
+    let unsubscribeSettled: (() => void) | null = null
 
     try {
       const api = getElectronApi()
@@ -74,14 +83,18 @@ export function useToolApprovalGate(): {
           })
         })
       }
+      if (api?.runtime?.onToolApprovalSettled) {
+        unsubscribeSettled = api.runtime.onToolApprovalSettled(({ toolCallId }) => settle(toolCallId))
+      }
     } catch (err) {
       rendererLog.error('Failed to set up tool approval gate:', toDisplayError(err, String(err)))
     }
 
     return () => {
       if (unsubscribe) unsubscribe()
+      if (unsubscribeSettled) unsubscribeSettled()
     }
-  }, [enqueue])
+  }, [enqueue, settle])
 
   const sendResponse = useCallback(
     (approved: boolean, scope: ApprovalScope = 'once') => {
