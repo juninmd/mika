@@ -10,6 +10,7 @@
 //! `foreground.rs` já precisou fazer entre si pelo limite de 300 linhas.
 
 pub mod active_window;
+mod commit;
 mod foreground;
 mod memory;
 mod power;

@@ -12,6 +12,8 @@ export interface ConfirmButtonProps {
   onConfirm: () => void
   disabled?: boolean
   className?: string
+  /** Classes for the trigger button itself (idle state); Sonido replaces it with its own markup when asking. */
+  triggerClassName?: string
 }
 
 /**
@@ -30,6 +32,7 @@ export function ConfirmButton({
   onConfirm,
   disabled = false,
   className = '',
+  triggerClassName,
 }: ConfirmButtonProps) {
   const [cycle, setCycle] = useState(0)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -56,6 +59,7 @@ export function ConfirmButton({
       size="sm"
       aria-label={ariaLabel}
       iconStart={Icon ? <Icon size={11} aria-hidden="true" /> : undefined}
+      className={triggerClassName}
     >
       {label || undefined}
     </SonidoConfirmButton>

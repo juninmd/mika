@@ -81,7 +81,7 @@ export function ChatHistoryPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="chat-history-title"
-        className="fixed right-0 top-0 z-50 flex h-full w-[min(92vw,400px)] flex-col border-l border-border-subtle bg-bg-surface/90 backdrop-blur-xl rounded-l-[2rem] text-text-main shadow-[0_8px_32px_rgba(0,0,0,0.15)] transition-transform animate-in slide-in-from-right duration-300 ease-out"
+        className="fixed right-0 top-0 z-50 flex h-full w-[min(100vw,420px)] flex-col rounded-l-[1.75rem] border-l border-border-subtle bg-bg-surface/90 text-text-main shadow-card backdrop-blur-xl transition-transform animate-in slide-in-from-right duration-300 ease-out sm:w-[min(92vw,440px)] lg:w-[min(60vw,480px)]"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
         onKeyDown={(e) => {
           // Swallowed here (React stops the native event at the root) so the shell's Escape binding does not
@@ -94,16 +94,16 @@ export function ChatHistoryPanel({
           handleDialogTab(e)
         }}
       >
-        <div className="flex items-center justify-between border-b border-border-subtle px-6 py-5">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-accent-rim/40 bg-accent-soft px-2.5 py-1 text-micro font-semibold text-accent shadow-xs">
+        <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="shrink-0 rounded-md border border-accent-rim/35 bg-accent-soft px-2 py-0.5 text-micro font-semibold text-accent">
               {t('shell.history.badge')}
-            </div>
-            <div id="chat-history-title" className="mt-2 text-xl font-bold tracking-[-0.03em]">
+            </span>
+            <h2 id="chat-history-title" className="truncate text-base font-semibold tracking-[-0.02em] text-text-main">
               {t('shell.history.title')}
-            </div>
+            </h2>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             {history.length > 0 && (
               <ChatHistoryExportMenu onExportJSON={exportJSON} onExportMarkdown={exportMarkdown} />
             )}
@@ -113,6 +113,7 @@ export function ChatHistoryPanel({
                 confirmLabel=""
                 ariaLabel={t('shell.history.clearAria')}
                 icon={Trash2}
+                triggerClassName="h-8 min-h-8 w-8 rounded-lg border-0 bg-transparent p-0 text-text-muted hover:bg-danger-soft hover:text-danger focus-visible:bg-danger-soft focus-visible:text-danger"
                 onConfirm={async () => {
                   // Uma única chamada ao backend, pela dona (`doClearHistory`): ela só limpa a store
                   // com `{ success: true }` e resolve `false` na recusa/erro. Limpar o painel local e
@@ -134,7 +135,7 @@ export function ChatHistoryPanel({
           </div>
         </div>
 
-        <HistorySearchBar inputRef={searchRef} value={search} onChange={setSearch} />
+        <HistorySearchBar inputRef={searchRef} value={search} resultCount={filtered.length} onChange={setSearch} />
 
         <HistoryScrollContent
           scrollRef={scrollRef}
@@ -149,19 +150,19 @@ export function ChatHistoryPanel({
           onRegenerateLast={search.trim() ? undefined : onRegenerateLast}
         />
 
-        <div className="border-t border-border-subtle px-6 py-4 flex items-center justify-between">
-          <div role="status" aria-live="polite" className="text-micro text-text-muted font-medium ">
-            {search
-              ? t('shell.history.resultsCount', { count: filtered.length })
-              : t('shell.history.interactionsCount', { count: history.length })}
+        <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-4 py-2">
+          <div role="status" aria-live="polite" className="truncate text-micro text-text-muted">
+            {t('shell.history.interactionsCount', { count: history.length })}
           </div>
-          {!search && history.length > 0 && (
-            <div className="flex gap-2 text-caption text-text-muted">
-              <span className="rounded-full border border-border-subtle bg-surface-raise/50 px-2 py-0.5 font-medium">
-                {t('shell.history.roleUser')}: {said.user}
+          {history.length > 0 && (
+            <div className="flex shrink-0 items-center gap-2.5 text-micro text-text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-info" aria-hidden="true" />
+                {t('shell.history.roleUser')}:<span className="tabular-nums text-text-main/80">{said.user}</span>
               </span>
-              <span className="rounded-full border border-border-subtle bg-surface-raise/50 px-2 py-0.5 font-medium">
-                {t('shell.history.roleMika')}: {said.mika}
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                {t('shell.history.roleMika')}:<span className="tabular-nums text-text-main/80">{said.mika}</span>
               </span>
             </div>
           )}

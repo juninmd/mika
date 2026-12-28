@@ -250,7 +250,8 @@ windows-core-101 = { package = "windows-core", version = "0.101" }
 # `Win32_Foundation`: tipo `HWND`. `Win32_UI_WindowsAndMessaging`: as três funções acima.
 # `Win32_Graphics_Dwm`: janela "visível" mas oculta (app da loja suspenso), ver `computer_use/window_focus_windows.rs`.
 # `Win32_UI_Shell`: `SHQueryUserNotificationState`, o "app em tela cheia na frente" do dock discreto.
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Graphics_Dwm", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Com", "Win32_Storage_EnhancedStorage", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Media_Control", "Foundation_Collections"] }
+# `Win32_System_ProcessStatus`: a memória confirmada do sistema (`modules/system_signals/commit.rs`).
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Graphics_Dwm", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Com", "Win32_Storage_EnhancedStorage", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Media_Control", "Foundation_Collections", "Win32_System_ProcessStatus"] }
 # Lista de desinstaladores (`modules/features/desktop/apps/windows.rs`). JÁ resolvida em `Cargo.lock`.
 windows-registry = "0.101"
 # GPU para STT/TTS (`modules/inference/session.rs`). O binário do ONNX Runtime que o `ort` baixa para

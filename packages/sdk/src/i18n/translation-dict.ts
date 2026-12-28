@@ -215,6 +215,7 @@ export type TranslationDict = {
   'shell.history.emptyHistory': string
   'shell.history.roleMika': string
   'shell.history.resultsCount': string
+  'shell.history.resultsCountZero': string
   'shell.history.interactionsCount': string
   'shell.dock.unseenReply': string
   'shell.dock.label': string
@@ -4616,6 +4617,7 @@ export type TranslationDict = {
   'widgets.reminder.snooze': string
   'widgets.memory.title': string
   'widgets.memory.used': string
+  'widgets.memory.free': string
   'widgets.memory.close': string
   'widgets.memory.later': string
   'widgets.agent.starting': string
