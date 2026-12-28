@@ -1,8 +1,19 @@
 import type { McpServerSummary } from '@mika/sdk/contracts'
 import { Collapsible, ConfirmButton, GlassToggle, MOTION, type PillVariant, StatusPill } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
-import { ChevronDown, FolderOpen, KeyRound, Pencil, Server, Trash2, TriangleAlert, Wrench } from 'lucide-react'
-import { useId, useState } from 'react'
+import {
+  BookOpen,
+  ChevronDown,
+  FolderOpen,
+  KeyRound,
+  type LucideIcon,
+  Pencil,
+  Server,
+  Trash2,
+  TriangleAlert,
+  Wrench,
+} from 'lucide-react'
+import { type ReactNode, useId, useState } from 'react'
 import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { McpOAuthButton } from './mcp-oauth-button'
 import { commandPreview, errorHint } from './mcp-server-form'
@@ -86,10 +97,11 @@ function UnreadableEnv({ server, t }: { server: McpServerSummary; t: T }) {
   )
 }
 
-function ToolList({ server, t }: { server: McpServerSummary; t: T }) {
+type CardSectionProps = { icon: LucideIcon; showLabel: string; hideLabel: string; children: ReactNode }
+
+function CardSection({ icon: Icon, showLabel, hideLabel, children }: CardSectionProps) {
   const [open, setOpen] = useState(false)
   const regionId = useId()
-  if (server.tools.length === 0) return null
   return (
     <div className="border-t border-border-subtle">
       <button
@@ -99,8 +111,8 @@ function ToolList({ server, t }: { server: McpServerSummary; t: T }) {
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-2 px-4 py-2.5 text-caption font-semibold text-text-muted transition-colors hover:bg-surface-raise/40 hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
       >
-        <Wrench size={13} aria-hidden="true" />
-        {t(open ? 'settings.mcp.card.hideTools' : 'settings.mcp.card.showTools', { count: server.tools.length })}
+        <Icon size={13} aria-hidden="true" />
+        {open ? hideLabel : showLabel}
         <ChevronDown
           size={14}
           aria-hidden="true"
@@ -108,20 +120,52 @@ function ToolList({ server, t }: { server: McpServerSummary; t: T }) {
         />
       </button>
       <Collapsible open={open} id={regionId}>
-        <ul className="grid gap-2 px-4 pb-4 sm:grid-cols-2">
-          {server.tools.map((tool) => (
-            <li key={tool.key ?? tool.name} className="rounded-lg border border-border-subtle bg-bg-deep/40 px-3 py-2">
-              <code className="font-mono text-caption font-semibold text-accent">{tool.name}</code>
-              {tool.description && (
-                <p className="mt-0.5 line-clamp-2 text-caption leading-snug text-text-muted" title={tool.description}>
-                  {tool.description}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
+        {children}
       </Collapsible>
     </div>
+  )
+}
+
+function ServerInstructions({ server, t }: { server: McpServerSummary; t: T }) {
+  if (!server.instructions) return null
+  return (
+    <CardSection
+      icon={BookOpen}
+      showLabel={t('settings.mcp.card.showInstructions')}
+      hideLabel={t('settings.mcp.card.hideInstructions')}
+    >
+      <div className="space-y-2 px-4 pb-4">
+        <p className="text-caption leading-relaxed text-text-subtle">{t('settings.mcp.card.instructionsHint')}</p>
+        <p className="whitespace-pre-wrap break-words rounded-lg border border-border-subtle bg-bg-deep/40 px-3 py-2 text-caption leading-relaxed text-text-muted">
+          {server.instructions}
+        </p>
+      </div>
+    </CardSection>
+  )
+}
+
+function ToolList({ server, t }: { server: McpServerSummary; t: T }) {
+  if (server.tools.length === 0) return null
+  const count = server.tools.length
+  return (
+    <CardSection
+      icon={Wrench}
+      showLabel={t('settings.mcp.card.showTools', { count })}
+      hideLabel={t('settings.mcp.card.hideTools', { count })}
+    >
+      <ul className="grid gap-2 px-4 pb-4 sm:grid-cols-2">
+        {server.tools.map((tool) => (
+          <li key={tool.key ?? tool.name} className="rounded-lg border border-border-subtle bg-bg-deep/40 px-3 py-2">
+            <code className="font-mono text-caption font-semibold text-accent">{tool.name}</code>
+            {tool.description && (
+              <p className="mt-0.5 line-clamp-2 text-caption leading-snug text-text-muted" title={tool.description}>
+                {tool.description}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </CardSection>
   )
 }
 
@@ -209,6 +253,7 @@ export function McpServerCard({ server, busy, actionError, onToggle, onEdit, onR
       )}
       <UnreadableEnv server={server} t={t} />
       <ServerError server={server} t={t} />
+      <ServerInstructions server={server} t={t} />
       <ToolList server={server} t={t} />
     </motion.li>
   )

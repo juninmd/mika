@@ -1,6 +1,6 @@
 //! Turns a `CallToolResult` from an MCP server into what the model reads: the same `{ success, ... }`
-//! envelope as the native tools, cut to a limit and labeled as untrusted content (a third-party
-//! server can hide an instruction inside data — see `register.rs`).
+//! envelope as the native tools, cut to a limit (the rest waits for `read_more`) and labeled as
+//! untrusted content (a third-party server can hide an instruction inside data — see `register.rs`).
 //!
 //! Nothing is lost in silence. Text used to be the only block read, so a server that answers with an
 //! embedded resource (file contents) or an image came back as an empty success; a long answer was
@@ -10,22 +10,31 @@
 use rmcp::model::{CallToolResult, ContentBlock, ResourceContents};
 use serde_json::{json, Value};
 
-use crate::modules::browser::label_untrusted_content;
+use crate::modules::tools::long_text::first_piece;
 
-/// Same value as `browser::page::MAX_TEXT_CHARS`, the convention for outside text in one tool result.
+/// The convention for outside text in one tool result.
 pub(super) const MAX_RESULT_CHARS: usize = 20_000;
 
 pub(super) fn shape_result(server_name: &str, result: CallToolResult) -> Value {
     let blocks: Vec<String> = result.content.iter().map(block_text).filter(|text| !text.is_empty()).collect();
-    let labeled = label_untrusted_content(&untrusted_origin(server_name), &clip(&blocks.join("\n")));
+    let text = first_piece(&untrusted_origin(server_name), &blocks.join("\n"), MAX_RESULT_CHARS);
 
     if result.is_error == Some(true) {
-        return json!({ "success": false, "error": labeled });
+        return json!({ "success": false, "error": text.content, "more": text.more, "again": text.again });
     }
 
-    let mut data = json!({ "content": labeled });
+    let mut data = json!({ "content": text.content });
+    if text.again.is_some() {
+        data["more"] = json!(text.more);
+        data["again"] = json!(text.again);
+    }
     if let Some(structured) = result.structured_content.filter(|value| !already_in_text(&result.content, value)) {
-        data["structuredContent"] = json!(label_untrusted_content(&untrusted_origin(server_name), &clip(&structured.to_string())));
+        let structured = first_piece(&untrusted_origin(server_name), &structured.to_string(), MAX_RESULT_CHARS);
+        data["structuredContent"] = json!(structured.content);
+        if structured.again.is_some() {
+            data["structuredMore"] = json!(structured.more);
+            data["structuredAgain"] = json!(structured.again);
+        }
     }
     json!({ "success": true, "data": data })
 }
@@ -52,15 +61,6 @@ fn block_text(block: &ContentBlock) -> String {
 /// The spec has servers repeat `structuredContent` as a JSON text block for older clients.
 fn already_in_text(content: &[ContentBlock], structured: &Value) -> bool {
     content.iter().filter_map(ContentBlock::as_text).any(|text| serde_json::from_str::<Value>(&text.text).is_ok_and(|parsed| parsed == *structured))
-}
-
-fn clip(text: &str) -> String {
-    let total = text.chars().count();
-    if total <= MAX_RESULT_CHARS {
-        return text.to_string();
-    }
-    let kept: String = text.chars().take(MAX_RESULT_CHARS).collect();
-    format!("{kept}\n[cut here: first {MAX_RESULT_CHARS} of {total} characters]")
 }
 
 /// Origin of an MCP server's content, in the marker format of `label_untrusted_content`.
@@ -97,9 +97,17 @@ mod tests {
 
     #[test]
     fn a_cut_answer_says_so_and_a_short_one_does_not() {
-        let text = content(CallToolResult::success(vec![ContentBlock::text("x".repeat(MAX_RESULT_CHARS + 5))]));
-        assert!(text.ends_with("[cut here: first 20000 of 20005 characters]"), "{}", &text[text.len() - 80..]);
-        assert!(!content(CallToolResult::success(vec![ContentBlock::text("ok")])).contains("cut here"));
+        let shaped = |text: String| shape_result("fs", CallToolResult::success(vec![ContentBlock::text(text)]))["data"]["more"].clone();
+        let more = shaped("x".repeat(MAX_RESULT_CHARS + 5));
+        assert_eq!((&more["from"], &more["total"]), (&json!(20_000), &json!(20_005)), "the model needs to know there is more and where: {more}");
+        assert_eq!(shaped("ok".into()), Value::Null);
+    }
+
+    /// A build log has the reason at the end: a cut error must say that there is more to read.
+    #[test]
+    fn a_cut_error_says_so_too() {
+        let shaped = shape_result("build", CallToolResult::error(vec![ContentBlock::text("x".repeat(MAX_RESULT_CHARS + 5))]));
+        assert_eq!((&shaped["success"], &shaped["more"]["from"]), (&json!(false), &json!(20_000)), "{}", shaped["more"]);
     }
 
     #[test]

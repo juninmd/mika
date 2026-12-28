@@ -228,6 +228,23 @@ async fn narration_filter_is_wired_so_leaked_reasoning_never_reaches_text_chunk_
     assert_eq!(spoken, "<|SMUG|> São 10h!", "nenhum TextChunk (UI/TTS) pode carregar a narração vazada");
 }
 
+/// A reasoning model that called a tool goes on from its own thought; without it DeepSeek refuses the
+/// request and the others think it all over again.
+#[tokio::test]
+async fn the_reasoning_before_a_tool_call_goes_back_with_its_result() {
+    let model = FakeModel::new(vec![
+        vec![FakeChunk::Reasoning("Preciso ver as horas."), FakeChunk::Text("Deixa eu ver."), FakeChunk::ToolCall { id: "1", name: "get_time_test_turn", args: json!({}) }],
+        vec![FakeChunk::Text("São 10h!")],
+    ]);
+    let (result, _, _handle) = run(model.clone(), 6).await;
+    assert_eq!(result.unwrap().text, "São 10h!");
+
+    let second = model.requests.lock().unwrap()[1].clone();
+    let at = |part: &str| second.find(part).unwrap_or_else(|| panic!("{part:?} is missing: {second}"));
+    assert!(at("Preciso ver as horas.") < at("Deixa eu ver."), "the order the model wrote in");
+    assert!(at("Deixa eu ver.") < at("get_time_test_turn"), "the order the model wrote in");
+}
+
 /// The Memory screen shows what she thought before each reply: provider reasoning and the paragraph a
 /// model leaks into the text, in the order they happened, and never inside the reply itself.
 #[tokio::test]

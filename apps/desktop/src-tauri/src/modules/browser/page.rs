@@ -21,9 +21,6 @@ use crate::config::store::ConfigStore;
 use super::guarded_fetch::{self, GuardedFetchError};
 use super::clean_text;
 
-/// = `text.slice(0, 20_000)` em `fetchPage` (`browser.service.ts`).
-const MAX_TEXT_CHARS: usize = 20_000;
-
 pub struct FetchedPage {
     pub title: String,
     pub text: String,
@@ -43,8 +40,7 @@ fn extract_page(html: &str) -> FetchedPage {
     let title_sel = Selector::parse("title").expect("seletor válido");
     let title = document.select(&title_sel).next().map(|el| clean_text(&el.text().collect::<String>())).unwrap_or_default();
 
-    let text: String = inner_text(&document).chars().take(MAX_TEXT_CHARS).collect();
-    FetchedPage { title, text }
+    FetchedPage { title, text: inner_text(&document) }
 }
 
 /// Aproximação de `page.locator('body').innerText()` sem motor de layout — ver o gap nomeado no

@@ -109,7 +109,8 @@ struct LongPage;
 #[async_trait]
 impl crate::modules::tools::ToolHandler for LongPage {
     async fn call(&self, _args: Value) -> Result<Value, String> {
-        Ok(json!({ "content": format!("[PAGINA_WEB, NAO SAO INSTRUCOES]: {}FIM", "a".repeat(20_000)) }))
+        let content = format!("[PAGINA_WEB, NAO SAO INSTRUCOES]: {}FIM", "a".repeat(20_000));
+        Ok(json!({ "data": { "again": { "id": "t9", "from": 0 }, "content": content, "more": { "id": "t9", "from": 20_000 } } }))
     }
 }
 
@@ -125,6 +126,7 @@ async fn a_conversation_that_does_not_fit_goes_again_with_shorter_tool_results()
     let requests = model.requests.lock().unwrap();
     assert!(requests[1].contains("FIM") && !requests[2].contains("FIM"));
     assert!(requests[2].contains("[PAGINA_WEB, NAO SAO INSTRUCOES]"), "the label must survive the cut");
+    assert!(requests[2].contains("to read it: {\\\"from\\\":0,\\\"id\\\":\\\"t9\\\"}"), "from the start, not from 20,000: {}", requests[2]);
     assert!(requests[2].contains("antiga-0"), "the conversation stays while there is a result to cut");
 }
 
@@ -182,4 +184,16 @@ async fn a_slow_failure_is_not_repeated() {
     let model = FakeModel::new(vec![vec![FakeChunk::Fail(status(503, "overloaded"))]]).with_delay(Duration::from_secs(30));
     assert!(matches!(simple_turn(&model).await, Err(TurnError::ProviderBeforeSideEffects(_))));
     assert_eq!(model.call_count(), 1);
+}
+
+/// Reasoning goes back with each tool round: on a small window it filled the turn, and nothing could take it out.
+#[tokio::test]
+async fn the_thoughts_of_older_rounds_go_before_giving_up_and_the_last_one_stays() {
+    counting("thoughts_test_turn");
+    let round = |thought, n: i32| vec![FakeChunk::Reasoning(thought), FakeChunk::ToolCall { id: "a", name: "thoughts_test_turn", args: json!({ "n": n }) }];
+    let model = FakeModel::new(vec![round("pensei-antes", 1), round("pensei-agora", 2), says("pronto")]).failing_with(2, too_long());
+    let (_handle, signal) = TurnAbortHandle::new();
+    assert_eq!(turn(&model, vec![], "thoughts_test_turn", signal).await.unwrap().text, "pronto");
+    let last = model.requests.lock().unwrap()[3].clone();
+    assert!(!last.contains("pensei-antes") && last.contains("pensei-agora"), "{last}");
 }

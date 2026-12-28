@@ -52,7 +52,7 @@
 //! `mika_invoke`, não o processo inteiro.
 
 mod auto_speak;
-pub(crate) use auto_speak::speech_text::strip_emotion_tags;
+pub(crate) use auto_speak::speech_text::{strip_emotion_tags, strip_emotion_tags_by_line};
 mod barge_in_recorder;
 mod delivery;
 mod end_of_turn;

@@ -25,7 +25,7 @@ pub(super) const DESCRIPTION: &str = "Hand 1-3 self-contained tasks to helper ag
 
 /// Tudo que um subagente pode chamar. Só leitura: um efeito disparado por um modelo que o usuário
 /// não está ouvindo seria invisível.
-pub(crate) const SUBAGENT_TOOLS: &[&str] = &["web"];
+pub(crate) const SUBAGENT_TOOLS: &[&str] = &["web", crate::modules::tools::long_text::READ_MORE_TOOL];
 const MAX_TASKS: usize = 3;
 const MAX_TASK_CHARS: usize = 2_000;
 const MAX_RESULT_CHARS: usize = 4_000;

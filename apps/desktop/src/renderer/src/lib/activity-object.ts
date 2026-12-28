@@ -28,6 +28,7 @@ export type ActivityObject =
  */
 const TOOL_OBJECTS: Readonly<Record<string, ActivityObject>> = {
   web: 'magnifier',
+  read_more: 'magnifier',
   game_knowledge: 'magnifier',
   memory_console: 'album',
   list_memories: 'album',

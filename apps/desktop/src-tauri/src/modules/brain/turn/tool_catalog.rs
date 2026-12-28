@@ -12,6 +12,8 @@ use rig_core::completion::ToolDefinition;
 use rig_core::message::ToolName;
 use serde_json::{json, Value};
 
+use crate::modules::tools::long_text::{self, READ_MORE_TOOL};
+
 pub(crate) const CATALOG_TOOL: &str = "tool_catalog";
 
 /// Sempre oferecidas: as que a conversa comum usa (memória, humor, avatar, lembrete, olhar a tela).
@@ -51,7 +53,7 @@ impl LazyCatalog {
     }
 
     fn is_active(&self, name: &str) -> bool {
-        name == CATALOG_TOOL || CORE_TOOLS.contains(&name) || self.loaded.contains(name)
+        name == CATALOG_TOOL || (name == READ_MORE_TOOL && long_text::any()) || CORE_TOOLS.contains(&name) || self.loaded.contains(name)
     }
 
     /// Resposta de `tool_catalog`: `load` ativa as tools pedidas que existem; `search` filtra o índice.
@@ -68,9 +70,12 @@ impl LazyCatalog {
         let known: Vec<String> = names.iter().filter(|name| self.deferred().any(|tool| tool.name.as_str() == **name)).map(|name| name.to_string()).collect();
         let unknown: Vec<&str> = names.iter().filter(|name| !known.iter().any(|k| k == *name) && !self.is_active(name)).copied().collect();
         self.loaded.extend(known.iter().cloned());
-        let mut answer = json!({ "success": !known.is_empty() || unknown.is_empty(), "loaded": known, "unknown": unknown });
+        let mut answer = json!({ "success": !known.is_empty() || unknown.is_empty(), "loaded": &known, "unknown": unknown });
         if unknown.len() < names.len() {
             answer["note"] = json!(LOADED_NOTE);
+        }
+        if let Some(notes) = crate::modules::mcp::instructions::for_tools(&known) {
+            answer["serverNotes"] = json!(notes);
         }
         answer
     }
@@ -169,6 +174,14 @@ mod tests {
     fn a_preloaded_tool_is_callable_in_the_first_step() {
         let lazy = LazyCatalog::new(with_catalog(catalog())).preload(&["steam", "nao_existe"]);
         assert_eq!(names(&lazy.active()), vec!["memory", "steam", CATALOG_TOOL]);
+    }
+
+    /// The cut result names `read_more`: loading it first would cost a round the model has no way to know about.
+    #[test]
+    fn read_more_is_callable_as_soon_as_a_result_was_cut() {
+        let lazy = LazyCatalog::new(with_catalog(vec![tool("memory", "Search memories."), tool("read_more", "Reads on.")]));
+        long_text::first_piece("PAGINA_WEB", "um texto longo", 2);
+        assert_eq!(names(&lazy.active()), vec!["memory", "read_more", CATALOG_TOOL]);
     }
 
     #[test]

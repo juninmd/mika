@@ -10,8 +10,14 @@
 //! sem resumo desta vez; a próxima chamada de `overflow_for_summary` tenta de novo com o mesmo
 //! ponto de partida (`summarized_through` só avança quando `set_rolling_summary` roda com sucesso).
 //!
+//! **Em seções, não num parágrafo** (`rolling-summary.md`: `## Facts`, `## Agreements`, `## Pending`). Num
+//! parágrafo só, cada nova rodada de resumo apagava primeiro o que foi combinado e o que ficou por fazer.
+//! A tela de memória traduz esses três títulos (`summary-sections.ts`).
+//!
 //! **Incremental, não do zero.** O resumo anterior (se houver) entra no prompt como contexto —
 //! resumir 4 mensagens novas ignorando o resumo já guardado perderia tudo que ele cobria antes.
+
+use std::collections::HashMap;
 
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn::{self, NullObserver, TurnAbortSignal};
@@ -26,19 +32,15 @@ pub(super) const MAX_MESSAGES: usize = 40;
 /// Tags de emoção da Mika (`<|THINKING|>`, `<|HAPPY|>`) são do avatar, não da conversa: o modelo as
 /// copiava do histórico para o resumo, que aparecia assim no painel de memória e no prompt.
 pub(super) fn clean_summary(text: &str) -> String {
-    crate::modules::voice::strip_emotion_tags(text)
+    crate::modules::voice::strip_emotion_tags_by_line(text)
 }
 
-fn summary_prompt(existing_summary: Option<&str>, overflow: &[ChatMessage]) -> String {
+fn summary_prompt(existing_summary: Option<&str>, overflow: &[ChatMessage]) -> Result<String, String> {
     let start = overflow.len().saturating_sub(MAX_MESSAGES);
-    let lines: Vec<String> = overflow[start..].iter().map(|m| format!("{}: {}", m.role, clean_summary(&m.content))).collect();
-    let previous = existing_summary.map(|s| format!("Previous summary: {}\n", clean_summary(s))).unwrap_or_default();
-    format!(
-        "Update the rolling summary of this conversation with the new turns below, same language as \
-         the turns, one short paragraph (max ~500 characters), keeping facts from the previous summary \
-         that still matter.\n{previous}New turns:\n{}",
-        lines.join("\n")
-    )
+    let turns: Vec<String> = overflow[start..].iter().map(|m| format!("{}: {}", m.role, crate::modules::voice::strip_emotion_tags(&m.content))).collect();
+    let previous = existing_summary.map(clean_summary).filter(|text| !text.is_empty()).unwrap_or_else(|| "(none)".into());
+    let vars = HashMap::from([("previous".to_string(), previous), ("turns".to_string(), turns.join("\n"))]);
+    super::load_prompt_no_handle("brain", "rolling-summary", &vars)
 }
 
 /// `llm.enableSummarization` — a chave da aba LLM que desliga o resumo rolante. Até 2026-09-27 ela
@@ -56,7 +58,7 @@ pub async fn summarize_overflow_with_llm(
     overflow: &[ChatMessage],
     abort: TurnAbortSignal,
 ) -> Result<String, String> {
-    let prompt = summary_prompt(existing_summary, overflow);
+    let prompt = summary_prompt(existing_summary, overflow)?;
     turn::run_turn_llm_raw(store, None, &prompt, abort, &NullObserver).await.map(|r| clean_summary(&r.text)).map_err(|e| e.to_string())
 }
 
@@ -71,17 +73,17 @@ mod tests {
     #[test]
     fn summary_prompt_includes_the_new_turns() {
         let overflow = vec![message("user", "joga Valorant"), message("assistant", "que rank?")];
-        let prompt = summary_prompt(None, &overflow);
+        let prompt = summary_prompt(None, &overflow).unwrap();
         assert!(prompt.contains("user: joga Valorant"), "{prompt}");
         assert!(prompt.contains("assistant: que rank?"), "{prompt}");
-        assert!(!prompt.contains("Previous summary"), "{prompt}");
+        assert!(prompt.contains("Previous notes:\n(none)"), "{prompt}");
     }
 
     #[test]
     fn summary_prompt_carries_the_previous_summary_forward() {
         let overflow = vec![message("user", "parou de jogar Valorant")];
-        let prompt = summary_prompt(Some("Jogava Valorant."), &overflow);
-        assert!(prompt.contains("Previous summary: Jogava Valorant."), "{prompt}");
+        let prompt = summary_prompt(Some("Jogava Valorant."), &overflow).unwrap();
+        assert!(prompt.contains("Previous notes:\nJogava Valorant."), "{prompt}");
     }
 
     /// Uma tag de emoção da Mika no histórico era copiada pelo modelo para o resumo (print
@@ -89,16 +91,25 @@ mod tests {
     #[test]
     fn summary_prompt_drops_emotion_tags_from_turns_and_previous_summary() {
         let overflow = vec![message("assistant", "<|THINKING|> <|HAPPY|> que rank?")];
-        let prompt = summary_prompt(Some("<|THINKING|> Jogava Valorant."), &overflow);
+        let prompt = summary_prompt(Some("<|THINKING|> Jogava Valorant."), &overflow).unwrap();
         assert!(!prompt.contains("<|"), "{prompt}");
         assert!(prompt.contains("assistant: que rank?"), "{prompt}");
-        assert!(prompt.contains("Previous summary: Jogava Valorant."), "{prompt}");
+        assert!(prompt.contains("Previous notes:\nJogava Valorant."), "{prompt}");
+    }
+
+    /// The sections only survive from one summary to the next if the line breaks do.
+    #[test]
+    fn the_sections_of_the_previous_summary_keep_their_lines() {
+        let notes = "## Facts\n- <|HAPPY|> joga no Linux\n## Pending\n- mandar o link";
+        assert_eq!(clean_summary(notes), "## Facts\n- joga no Linux\n## Pending\n- mandar o link");
+        let prompt = summary_prompt(Some(notes), &[message("user", "oi")]).unwrap();
+        assert!(prompt.contains("## Pending\n- mandar o link\n"), "{prompt}");
     }
 
     #[test]
     fn summary_prompt_caps_at_the_message_ceiling() {
         let overflow: Vec<ChatMessage> = (0..50).map(|i| message("user", &format!("msg{i}"))).collect();
-        let prompt = summary_prompt(None, &overflow);
+        let prompt = summary_prompt(None, &overflow).unwrap();
         assert!(!prompt.contains("msg0\n"), "mensagem mais antiga não deveria caber no teto: {prompt}");
         assert!(prompt.contains("msg49"), "{prompt}");
     }

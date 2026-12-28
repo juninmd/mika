@@ -100,6 +100,24 @@ depois de um "zero resultados" genuíno, que não é motivo para trocar de motor
 **MUST (meta)**: quando **todos** os elos falham, o erro devolvido ao modelo é explícito
 ("busca indisponível — todas as fontes falharam"), nunca uma lista vazia.
 
+## O que volta ao modelo entre as rodadas
+
+**MUST**: o raciocínio que o modelo escreveu antes de chamar uma tool volta com a chamada, na ordem em que
+veio e com o item do provedor (assinatura, id) quando ele não mudou (`brain/turn/assistant_step.rs`). Sem
+isso o DeepSeek recusa o pedido e os outros pensam tudo de novo.
+
+**MUST**: um resultado cortado diz que foi cortado e como continuar: `more` traz o `id`, a posição e o total, e
+a tool `read_more` devolve o próximo pedaço sem baixar a página nem chamar o servidor outra vez
+(`tools/long_text.rs`, só em memória, some com a conversa). Cada pedaço leva o rótulo da origem. Quando o
+próprio pedaço é encurtado depois (conversa grande demais, próxima resposta), o que fica aponta para o
+começo dele (`again`), não para `more`, que pularia o que foi cortado.
+
+**MUST**: o que um servidor MCP escreve sobre as próprias tools (`instructions`) chega ao modelo junto com
+elas, com limite de tamanho e marcado como texto de terceiro (`mcp/instructions.rs`). Não libera nada: toda
+tool de MCP continua passando pela aprovação, e ler essas instruções conta como ler conteúdo de fora
+(`tools/untrusted_lock.rs`). Com `llm.lazyTools` desligado elas vão em todo turno, então a trava também
+vale em todo turno. A tela de MCP mostra o texto.
+
 ## Guarda contra ação alucinada em memória
 
 **MUST**: texto que **afirma** uma ação ("Abrindo a calculadora agora") sem uma tool call
