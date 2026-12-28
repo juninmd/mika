@@ -221,6 +221,16 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     reply: 'Saiu atualização nova!',
   },
   {
+    asked: 'que jogo tá de graça agora?',
+    calls: [{ name: 'game_knowledge', args: { action: 'free' } }],
+    reply: 'Tem dois para pegar!',
+  },
+  {
+    asked: 'qual o recorde mundial de Torre do Eco?',
+    calls: [{ name: 'game_knowledge', args: { action: 'records', game: 'Torre do Eco' } }],
+    reply: 'Menos de 25 minutos!',
+  },
+  {
     asked: 'quando sai o próximo episódio de Sinos da Ilha?',
     calls: [{ name: 'anime', args: { action: 'about', title: 'Sinos da Ilha' } }],
     reply: 'Falta pouco para o episódio 5!',

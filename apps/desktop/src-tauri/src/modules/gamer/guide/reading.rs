@@ -5,6 +5,7 @@ use futures::future::join_all;
 use super::article::{self, Article};
 use super::atlas::{self, Map};
 use super::names::plain_words;
+use super::titles;
 use super::web::Web;
 use super::wiki::{Page, Wiki};
 use super::Want;
@@ -26,7 +27,15 @@ impl Reading {
     pub(super) fn is_exact(&self, words: &str) -> bool {
         let title = self.pages[0].title.as_str();
         let title = if self.is_chapter { title.split_once('/').map_or(title, |(_, chapter)| chapter) } else { title };
-        plain_words(title) == plain_words(words)
+        titles::is_of(title, words)
+    }
+
+    /// The very thing before what the players' own wiki calls by a longer name, and that before anything else.
+    pub(super) fn nearness(&self, words: &str) -> u8 {
+        match self.is_exact(words) {
+            true => 2,
+            false => u8::from(self.wiki.is_own && titles::has_all_words_of(&self.pages[0].title, words)),
+        }
     }
 
     /// Named after it, or saying at once that it is another name of the same thing. The pictures of a page that
@@ -52,6 +61,10 @@ async fn read_pages(web: &dyn Web, wiki: &Wiki, pages: Vec<Page>, game: &str) ->
 /// than the best match: the achievement "Lambda Locator" is in the list of them, not on "Lambda logo".
 fn with_the_answer_first(mut pages: Vec<Page>, mut articles: Vec<Article>, words: &str) -> (Vec<Page>, Vec<Article>) {
     let asked = words.to_lowercase();
+    // The search already put the page with the very name first.
+    if pages.first().is_some_and(|page| titles::is_of(&page.title, words)) {
+        return (pages, articles);
+    }
     let says_it = |(page, article): (&Page, &Article)| page.title.to_lowercase().contains(&asked) || article.lines.iter().any(|line| line.to_lowercase().contains(&asked));
     if let Some(at) = pages.iter().zip(&articles).position(says_it) {
         pages[..=at].rotate_right(1);

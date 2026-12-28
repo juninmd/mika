@@ -35,6 +35,19 @@ test('a price, an episode with its reminder, dice, the PC and the library show u
   await expect(card('news'), 'the label is for the model').not.toContainText('INSTRUCOES')
   await shootWidgets(widgets, 'play-cards-2-news')
 
+  await say('que jogo tá de graça agora?')
+  await expect(card('free-games')).toContainText('Epic Games Store · US$39.99', { timeout: 60_000 })
+  await expect(card('free-games')).toContainText('IndieGala')
+  await expect(card('free-games'), 'what ended is not offered').not.toContainText('acabou')
+  await expect(card('free-games')).toContainText('Fonte: GamerPower')
+  await shootWidgets(widgets, 'play-cards-10-free-games')
+
+  await say('qual o recorde mundial de Torre do Eco?')
+  await expect(card('records')).toContainText('24:44.083', { timeout: 60_000 })
+  await expect(card('records')).toContainText('1:37:16.372')
+  await expect(card('records')).toContainText('ana_corre')
+  await shootWidgets(widgets, 'play-cards-11-records')
+
   await say('quando sai o próximo episódio de Sinos da Ilha?')
   await expect(card('anime'), 'the season that is on').toContainText('Sinos da Ilha 2', { timeout: 60_000 })
   await expect(card('anime')).toContainText('Canal Teste')

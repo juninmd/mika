@@ -4524,6 +4524,7 @@ export type TranslationDict = {
   'widgets.step.anime': string
   'widgets.step.weather': string
   'widgets.step.dayBriefing': string
+  'widgets.step.freeGames': string
   'widgets.step.nowPlaying': string
   'widgets.own.failed': string
   'widgets.search.note': string
@@ -4580,6 +4581,9 @@ export type TranslationDict = {
   'widgets.store.askNews': string
   'widgets.store.news': string
   'widgets.store.page': string
+  'widgets.freeGames.title': string
+  'widgets.freeGames.lastDay': string
+  'widgets.records.title': string
   'widgets.play.library': string
   'widgets.play.recent': string
   'widgets.play.clickToOpen': string
