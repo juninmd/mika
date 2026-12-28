@@ -3735,6 +3735,7 @@ export type TranslationDict = {
   'shell.toolLabel.unit_converter': string
   'shell.toolLabel.read_more': string
   'shell.toolLabel.market_quote': string
+  'shell.toolLabel.anime': string
   'shell.toolLabel.weather': string
   'shell.toolLabel.day_briefing': string
   'shell.toolLabel.now_playing': string
@@ -3989,6 +3990,22 @@ export type TranslationDict = {
   'settings.routines.mode.onceInHint': string
   'settings.routines.mode.onceAt': string
   'settings.routines.mode.onceAtHint': string
+  'settings.routines.mode.app': string
+  'settings.routines.mode.appHint': string
+  'settings.routines.mode.folder': string
+  'settings.routines.mode.folderHint': string
+  'settings.routines.form.appLabel': string
+  'settings.routines.form.appPlaceholder': string
+  'settings.routines.form.folderLabel': string
+  'settings.routines.form.folderPlaceholder': string
+  'settings.routines.form.pickFolder': string
+  'settings.routines.form.daysLabel': string
+  'settings.routines.error.appRequired': string
+  'settings.routines.error.folderRequired': string
+  'settings.routines.trigger.days': string
+  'settings.routines.trigger.app': string
+  'settings.routines.trigger.folder': string
+  'settings.routines.origin.event': string
   'settings.routines.unit.minutes': string
   'settings.routines.unit.hours': string
   'settings.routines.unit.days': string
@@ -4439,14 +4456,80 @@ export type TranslationDict = {
   'widgets.day.afternoon': string
   'widgets.day.evening': string
   'widgets.day.free': string
+  'widgets.step.anime': string
   'widgets.step.weather': string
   'widgets.step.dayBriefing': string
   'widgets.step.nowPlaying': string
   'widgets.own.failed': string
   'widgets.search.note': string
+  'widgets.picture.loading': string
+  'widgets.picture.previous': string
+  'widgets.picture.next': string
+  'widgets.map.region': string
+  'widgets.map.closer': string
+  'widgets.map.farther': string
+  'widgets.map.whole': string
+  'widgets.spoiler.label': string
+  'widgets.spoiler.show': string
+  'widgets.spoiler.hide': string
+  'widgets.walkthrough.step': string
+  'widgets.walkthrough.previous': string
+  'widgets.walkthrough.next': string
+  'widgets.matchup.weak': string
+  'widgets.matchup.resists': string
+  'widgets.game.answer': string
+  'widgets.game.map': string
+  'widgets.game.pictures': string
+  'widgets.game.details': string
+  'widgets.game.placesNamed': string
+  'widgets.game.moreHelp': string
+  'widgets.game.onMap': string
   'widgets.steam.achievements': string
   'widgets.steam.missing': string
   'widgets.steam.played': string
+  'widgets.source': string
+  'widgets.anime.next': string
+  'widgets.anime.remind': string
+  'widgets.anime.reminder': string
+  'widgets.anime.today': string
+  'widgets.anime.tomorrow': string
+  'widgets.anime.thatDay': string
+  'widgets.anime.episode': string
+  'widgets.anime.episodes': string
+  'widgets.anime.releasing': string
+  'widgets.anime.finished': string
+  'widgets.anime.soon': string
+  'widgets.anime.hiatus': string
+  'widgets.anime.cancelled': string
+  'widgets.anime.mostPopular': string
+  'widgets.anime.announced': string
+  'widgets.store.free': string
+  'widgets.store.soon': string
+  'widgets.store.noPrice': string
+  'widgets.store.off': string
+  'widgets.store.genres': string
+  'widgets.store.released': string
+  'widgets.store.playing': string
+  'widgets.store.askNews': string
+  'widgets.store.news': string
+  'widgets.store.page': string
+  'widgets.play.library': string
+  'widgets.play.recent': string
+  'widgets.play.clickToOpen': string
+  'widgets.play.hours': string
+  'widgets.play.day': string
+  'widgets.play.today': string
+  'widgets.play.week': string
+  'widgets.play.streak': string
+  'widgets.dice.again': string
+  'widgets.dice.dropped': string
+  'widgets.pc.title': string
+  'widgets.pc.memory': string
+  'widgets.pc.cpu': string
+  'widgets.pc.uptime': string
+  'widgets.routines.title': string
+  'widgets.routines.paused': string
+  'widgets.routines.done': string
   'widgets.steam.open': string
   'widgets.suggestions.title': string
   'widgets.suggestions.others': string

@@ -101,7 +101,7 @@ zeroize = "1"
 # Imagem do clipboard chega em RGBA cru; a visão espera um data URL de PNG.
 png = "0.18"
 base64 = "0.23"
-image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
 # Redimensionamento da captura de tela e dos bitmaps de hash/densidade (`images.rs`, `capture.rs`)
 # com SIMD (SSE4.1/AVX2 no x86, NEON no ARM, escolhido em runtime) — o `image` é escalar.
 # MIT/Apache-2.0, conferido em crates.io em 2026-09-28 (6.1.0). `image`: conversões para/de

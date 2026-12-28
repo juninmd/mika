@@ -2,7 +2,7 @@ import { appendFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { handleElevenLabs } from './fake-elevenlabs'
-import type { ModelCassette } from './model-cassette'
+import { gameGuideReplyFor } from './fake-game-wiki'
 import { type ScriptStep, ScriptedTurns } from './scripted-turn'
 import { widgetCallFor, widgetReplyFor } from './widget-scenarios'
 
@@ -22,8 +22,6 @@ export interface FakeOllama {
   scriptTurn: (asked: string, steps: ScriptStep[]) => void
   /** Verdicts for the reviews of a goal, in order. The returned list fills up with what each was shown. */
   scriptReviews: (verdicts: object[]) => string[]
-  /** Turns of this recording are answered by what a real model wrote. */
-  playCassette: (cassette: ModelCassette) => void
   /** The next `times` replies to the chat turn whose last message starts with `asked` fail with this status. */
   failChat: (asked: string, times: number, status: number, error: string) => void
   close: () => Promise<void>
@@ -574,7 +572,6 @@ export const CLOUD_REPLY = 'Oi! Aqui é a Mika, respondendo pelo provedor de nuv
 
 export async function startFakeOllama(): Promise<FakeOllama> {
   const requests: { path: string; body: unknown }[] = []
-  let cassette: ModelCassette | null = null
   // A new observation takes the next template, a repeated one keeps its own: hashing collided
   // often enough that three distinct replies shared a verb and tripped the topic-saturation guard.
   let chatDelayMs = 0
@@ -726,7 +723,6 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        if (cassette?.answer(body, res)) return
         if (scripted.answer(body, res)) return
 
         const names = extractNames(turn).filter((name) => !IGNORED_NAMES.has(name))
@@ -746,7 +742,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? rollingSummaryReplyFor(all) ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? gameGuideReplyFor(all) ?? rollingSummaryReplyFor(all) ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(
@@ -799,9 +795,6 @@ export async function startFakeOllama(): Promise<FakeOllama> {
     },
     scriptTurn: (asked, steps) => scripted.add(asked, steps),
     scriptReviews: (verdicts) => scripted.review(verdicts),
-    playCassette: (next) => {
-      cassette = next
-    },
     failChat: (asked, times, status, error) => {
       failing = { asked, times, status, error }
     },

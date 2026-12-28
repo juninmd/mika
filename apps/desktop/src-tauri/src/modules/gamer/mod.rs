@@ -98,6 +98,7 @@ pub mod game_detection;
 #[cfg(test)]
 mod game_detection_live_tests;
 pub mod game_knowledge_tool;
+mod game_research;
 pub mod game_learning;
 pub mod game_locations;
 pub mod game_moment_commentary;
@@ -106,6 +107,8 @@ pub mod gaming_state;
 pub mod game_session_tool;
 pub mod game_watcher;
 mod game_watcher_decision;
+mod guide;
+pub(crate) use guide::forget_all as forget_wikis;
 pub mod iso_time;
 pub mod known_games;
 /// Fixture compartilhado dos testes que alcançam o LLM — ver o cabeçalho do arquivo para o defeito
@@ -140,6 +143,7 @@ pub mod steam_art;
 pub mod steam_library;
 pub mod steam_local_stats;
 mod steam_owned_games;
+mod steam_store;
 pub mod steam_tool;
 pub mod steam_top_games;
 pub mod test_support;

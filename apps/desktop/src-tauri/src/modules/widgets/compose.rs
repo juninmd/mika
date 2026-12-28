@@ -62,6 +62,12 @@ const COMPONENTS: &[(&str, &[&str])] = &[
     ("Timer", &["seconds"]),
     ("Quiz", &["question", "options", "answer"]),
     ("Flashcards", &["cards"]),
+    ("Gallery", &["images"]),
+    ("GameMap", &["image", "markers"]),
+    ("ItemCard", &["name"]),
+    ("Spoiler", &["text"]),
+    ("Walkthrough", &["steps"]),
+    ("Matchup", &[]),
 ];
 
 /// Small models send the list as a text with JSON in it. One that does not read is left for [`check`] to name.

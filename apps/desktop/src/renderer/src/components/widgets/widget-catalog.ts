@@ -10,6 +10,7 @@ import { CONTENT_COMPONENTS } from './desktop-content'
 import { DATA_COMPONENTS } from './desktop-data'
 import { FACT_COMPONENTS } from './desktop-facts'
 import { FIGURE_COMPONENTS } from './desktop-figures'
+import { GAME_COMPONENTS } from './desktop-game'
 import { LIST_COMPONENTS } from './desktop-lists'
 import { PLAY_COMPONENTS } from './desktop-play'
 
@@ -25,6 +26,7 @@ const COMPONENTS = [
   ...FIGURE_COMPONENTS,
   ...FACT_COMPONENTS,
   ...PLAY_COMPONENTS,
+  ...GAME_COMPONENTS,
   Chart,
   ActionStep,
   AnswerOption,

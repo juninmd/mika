@@ -23,7 +23,7 @@ pub(super) fn card(data: &Value, t: Translate) -> Option<OwnCard> {
     Some(OwnCard { id: "search".into(), components, data: json!({}), stays: Stays::For(SECONDS_ON_SCREEN), presses: Vec::new() })
 }
 
-fn source(result: &Value) -> Option<Value> {
+pub(super) fn source(result: &Value) -> Option<Value> {
     let address = result["url"].as_str()?;
     let url = url::Url::parse(address).ok().filter(|url| matches!(url.scheme(), "http" | "https"))?;
     let host = url.host_str()?.trim_start_matches("www.").to_string();

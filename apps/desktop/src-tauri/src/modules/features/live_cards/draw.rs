@@ -18,7 +18,8 @@ impl Rows {
         self.row(id, json!({ "component": "Text", "text": text }))
     }
 
-    pub(super) fn caption(self, id: &str, text: &str) -> Self {
+    /// `text`: words, or what the window works out in the language of the owner.
+    pub(super) fn caption<T: serde::Serialize + ?Sized>(self, id: &str, text: &T) -> Self {
         self.row(id, json!({ "component": "Text", "variant": "caption", "text": text }))
     }
 
@@ -37,6 +38,21 @@ impl Rows {
             component
         }));
         self.row(id, json!({ "component": "Row", "children": ids }))
+    }
+
+    /// Rows of their own inside the card. Their ids share the card's: no two may be the same.
+    pub(super) fn group(mut self, id: &str, inside: Rows) -> Self {
+        self.components.extend(inside.components);
+        self.row(id, json!({ "component": "Column", "children": inside.order }))
+    }
+
+    pub(super) fn tabs(mut self, id: &str, tabs: Vec<(String, Rows)>) -> Self {
+        let heads: Vec<Value> = tabs.iter().enumerate().map(|(index, (title, _))| json!({ "title": title, "child": format!("{id}{index}") })).collect();
+        for (index, (_, inside)) in tabs.into_iter().enumerate() {
+            self.components.extend(inside.components);
+            self.components.push(json!({ "id": format!("{id}{index}"), "component": "Column", "children": inside.order }));
+        }
+        self.row(id, json!({ "component": "Tabs", "tabs": heads }))
     }
 
     /// Side by side at the end of the card, the first one as the main one.
@@ -82,4 +98,9 @@ pub(super) fn plain(text: &str) -> String {
 /// A number the way the language of the owner writes it.
 pub(super) fn number(value: f64, decimals: usize) -> Value {
     json!({ "@call": "formatNumber", "args": { "value": value, "decimals": decimals } })
+}
+
+/// The day and the hour, the way the language of the owner writes them.
+pub(super) fn moment(at: &chrono::DateTime<chrono::Local>) -> Value {
+    json!({ "@call": "formatDate", "args": { "value": at.to_rfc3339(), "format": "EEEE, d MMM, HH:mm" } })
 }

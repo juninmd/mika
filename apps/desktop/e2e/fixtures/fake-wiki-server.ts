@@ -8,7 +8,8 @@
  * dupla trava com `MIKA_E2E=1`, nunca uma chave de config).
  *
  * As cotações de `market_quote` (`query1.finance.yahoo.com`) chegam aqui pelo mesmo desvio: ver `fake-quotes.ts`.
- * A busca do DuckDuckGo (`fake-search.ts`) e a previsão do Open-Meteo (`fake-weather.ts`) também.
+ * A busca do DuckDuckGo (`fake-search.ts`), a previsão do Open-Meteo (`fake-weather.ts`) e a wiki de um jogo
+ * inventado (`fake-game-wiki.ts`) também, e a loja da Steam e o AniList (`fake-store.ts`).
  *
  * Da Wikipedia serve só `/api/rest_v1/page/summary/<slug>` (o único endpoint que `enrichment.rs` chama —
  * confirmado lendo o arquivo: `WIKI_SUMMARY_API` é a única constante de URL lá). `Wiki404Entity`/
@@ -17,8 +18,10 @@
  */
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { gameWikiAnswer, gameWikiPicture } from './fake-game-wiki'
 import { fakeQuote, fakeQuoteSearch } from './fake-quotes'
 import { FAKE_SEARCH_PAGE } from './fake-search'
+import { fakeAnime, fakeStore } from './fake-store'
 import { fakeForecast, fakePlaces } from './fake-weather'
 
 export interface FakeWiki {
@@ -39,13 +42,14 @@ const EXTRACTS: Record<string, string> = {
   'lady gaga': 'Lady Gaga is a pop singer and actress.',
 }
 
-/** Null for what is neither a quote nor the weather, and for a symbol that does not exist: both end in the 404 below. */
+/** Null for what is not a quote, the weather or the wiki of a game, and for a symbol that does not exist: both end in the 404 below. */
 function dataAnswer(path: string, url: string): string | null {
   if (path.startsWith('/v8/finance/chart/')) return fakeQuote(path)
   if (path === '/v1/finance/search') return fakeQuoteSearch(new URL(url, 'http://localhost').searchParams.get('q') ?? '')
   if (path === '/v1/search') return fakePlaces(new URL(url, 'http://localhost').searchParams.get('name') ?? '')
   if (path === '/v1/forecast') return fakeForecast()
-  return null
+  if (path === '/api.php') return gameWikiAnswer(url)
+  return fakeStore(path)
 }
 
 export async function startFakeWiki(): Promise<FakeWiki> {
@@ -67,10 +71,29 @@ export async function startFakeWiki(): Promise<FakeWiki> {
       return
     }
 
+    if (path === '/' && req.method === 'POST') {
+      let question = ''
+      req.on('data', (chunk) => {
+        question += chunk
+      })
+      req.on('end', () => {
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(fakeAnime(question))
+      })
+      return
+    }
+
     const data = dataAnswer(path, req.url ?? '')
     if (data) {
       res.writeHead(200, { 'Content-Type': 'application/json' })
       res.end(data)
+      return
+    }
+
+    const picture = gameWikiPicture(decodeURIComponent(path))
+    if (picture) {
+      res.writeHead(200, { 'Content-Type': 'image/png' })
+      res.end(picture)
       return
     }
 

@@ -35,6 +35,11 @@ pub(super) fn check(component: &Value, data: &Value) -> Result<(), String> {
         "Palette" => list("colors", &|color| (!color["hex"].as_str().is_some_and(is_hex)).then(|| "`hex` such as \"#1E90FF\"".into())),
         "Timer" => check_seconds(&component["seconds"]),
         "Quiz" => list("options", &not_text).and_then(|()| check_unique(&component["options"], "options")).and_then(|()| check_answer(component)),
+        "Gallery" => list("images", &has(&["url"])),
+        "GameMap" => list("markers", &|marker| if ["x", "y"].iter().all(|axis| marker[*axis].as_f64().is_some_and(|at| (0.0..=100.0).contains(&at))) { has(&["title"])(marker) } else { Some("`x` and `y`, from 0 to 100, in percent of the picture from its top left".into()) }),
+        "ItemCard" if !component["facts"].is_null() => list("facts", &has(&["label", "value"])),
+        "Walkthrough" => list("steps", &|step| (!step.is_string() && step["text"].is_null()).then(|| "to be a text or have `text`".into())),
+        "Matchup" => check_matchup(component, &list),
         _ => Ok(()),
     }
 }
@@ -78,6 +83,14 @@ fn check_calendar(component: &Value, list: &CheckList) -> Result<(), String> {
         let day = mark["day"].as_u64().is_some_and(|day| (1..=31).contains(&day));
         (!day || mark["label"].is_null()).then(|| "`day`, a number from 1 to 31, and `label`".into())
     })
+}
+
+fn check_matchup(component: &Value, list: &CheckList) -> Result<(), String> {
+    let sides: Vec<&str> = ["weak", "resists"].into_iter().filter(|side| !component[*side].is_null()).collect();
+    if sides.is_empty() {
+        return Err("needs `weak` or `resists`, a list of texts".into());
+    }
+    sides.into_iter().try_for_each(|side| list(side, &not_text).and_then(|()| check_unique(&component[side], side)))
 }
 
 fn check_weather(component: &Value, list: &CheckList) -> Result<(), String> {

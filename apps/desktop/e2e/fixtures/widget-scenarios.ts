@@ -1,4 +1,4 @@
-// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards` and `data-cards` specs, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards`, `data-cards` and `game-cards` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
 import { CODE_CARD, GAMING_CARD, SHOPPING_CARD, STUDY_CARD, TRIP_CARD } from './widget-cards-everyday'
@@ -169,6 +169,61 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     asked: 'que música é essa?',
     calls: [{ name: 'now_playing', args: {} }],
     reply: 'É Música de Teste, da Banda de Teste!',
+  },
+  {
+    asked: 'onde pego a Espada do Eco?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco', topic: 'onde pegar a Espada do Eco', query: 'Echo Sword' } }],
+    reply: 'Deixei uma pista ali do lado, sem entregar tudo.',
+  },
+  {
+    asked: '▣ [Cartão] Quero mais ajuda',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco', topic: 'onde pegar a Espada do Eco', query: 'Echo Sword', helpLevel: 'solution' } }],
+    reply: 'Agora vai o caminho todo, com o lugar no mapa!',
+  },
+  {
+    asked: 'quero ver imagens da Espada do Eco',
+    calls: [{ name: 'game_knowledge', args: { action: 'pictures', game: 'Torre do Eco', query: 'Echo Sword' } }],
+    reply: 'Olha que linda!',
+  },
+  {
+    asked: 'mostra o mapa do Torre do Eco',
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco' } }],
+    reply: 'Aí está a ilha inteira.',
+  },
+  {
+    asked: 'quanto tá o Torre do Eco na Steam?',
+    calls: [{ name: 'steam', args: { action: 'store', query: 'Torre do Eco' } }],
+    reply: 'Tá com 40% de desconto!',
+  },
+  {
+    asked: '▣ [Cartão] O que há de novo?',
+    calls: [{ name: 'steam', args: { action: 'news', query: 'Torre do Eco' } }],
+    reply: 'Saiu atualização nova!',
+  },
+  {
+    asked: 'quando sai o próximo episódio de Sinos da Ilha?',
+    calls: [{ name: 'anime', args: { action: 'about', title: 'Sinos da Ilha' } }],
+    reply: 'Falta pouco para o episódio 5!',
+  },
+  {
+    asked: 'que anime sai hoje?',
+    calls: [{ name: 'anime', args: { action: 'schedule', day: 0 } }],
+    reply: 'Hoje tem dois.',
+  },
+  {
+    asked: 'rola 4d6 e tira o menor',
+    calls: [{ name: 'dice', args: { action: 'roll', notation: '4d6dl1' } }],
+    reply: 'Rolei!',
+  },
+  {
+    asked: 'como está meu PC?',
+    calls: [{ name: 'get_system_info', args: {} }],
+    reply: 'Tá tranquilo.',
+  },
+  {
+    asked: 'quais são as minhas rotinas?',
+    calls: [{ name: 'routine', args: { action: 'list' } }],
+    reply: 'São essas.',
   },
 ]
 

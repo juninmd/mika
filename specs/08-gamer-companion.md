@@ -158,6 +158,24 @@ explicitamente durante uma partida competitiva não passa por gate nenhum. A fra
 MUST já cobre esse caso à parte (pergunta direta é pedido, por definição), mas o texto original da
 spec estava ambíguo sobre se a regra também deveria valer aqui — respondido: não, por design.
 
+**MUST**: pergunta sobre um jogo (`game_knowledge`, `ask`/`map`/`pictures`) é respondida com o que dizem as
+wikis dele (`modules/gamer/guide/`), lidas pela API pública do MediaWiki, com User-Agent honesto. O modelo só
+reescreve no idioma do dono; número, imagem e marcador de mapa vêm da wiki, e o cartão cita as páginas. Sem
+wiki, sem resposta nela, ou com o acesso à web desligado, `ask` responde de memória, sem cartão de fontes.
+
+**MUST**: só saem do PC o nome do jogo e o do que foi perguntado. As imagens são baixadas e recodificadas pelo
+backend (`widgets/pictures.rs`, só em memória); a janela nunca busca um endereço de fora.
+
+**MUST**: no degrau de pista só sai o texto: mapa, imagens, números e passos podem ser a resposta. O cartão diz
+que o mapa existe ("Ver no mapa"). Com o teto do jogo em pista, `map` é recusado. Sem spoiler liberado, `ask`
+mostra só a imagem principal e as linhas da tabela que o modelo deixou passar. Quando a wiki não marca o item, o mapa mostra os lugares que a página cita e
+o cartão diz isso, em vez de dar o lugar por certo.
+
+**MUST:** `steam` com `action=store` responde preço, desconto, nota da crítica e quantos jogam agora, e com
+`action=news` o que o estúdio publicou. São endereços públicos da loja, sem chave: só sai do PC o nome do jogo,
+e a moeda é a que a Steam escolhe pela conexão. Quando nenhum jogo tem exatamente o nome pedido, a resposta
+avisa o modelo para dizer qual mostrou. Jogo adulto não mostra imagem na área de trabalho.
+
 ## Sessão
 
 **MUST**: sessão de jogo tem início, fim e resumo —

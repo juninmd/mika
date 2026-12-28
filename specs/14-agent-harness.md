@@ -144,6 +144,27 @@ não é prova. O limite é de 5 revisões, ou antes se uma rodada não usou tool
 **MUST**: as duas só são oferecidas ao modelo numa conversa com o usuário; rotina, subagente, fala proativa e
 mensagem que chegou de fora (Telegram, Discord, API local) não as veem.
 
+## Rotinas: hora, programa e arquivo
+
+Uma rotina roda por intervalo, por horário (todo dia ou só em alguns dias da semana), quando um programa abre ou quando
+um arquivo novo chega numa pasta (`features/scheduler/routines/`).
+
+**MUST**: evento é a diferença entre duas olhadas, de 20 em 20 segundos. A primeira só aprende: programa que já estava
+aberto e arquivo que já estava lá não são novidade, nem quando o app acabou de abrir ou a rotina foi editada.
+
+**MUST**: arquivo só conta quando parou de crescer; download pela metade e arquivo oculto não contam. A mesma
+rotina por evento não dispara de novo em menos de 5 minutos, e os arquivos que chegarem nesse tempo são contados juntos.
+
+**MUST**: rotina com dias da semana que perdeu o dia dela (PC desligado na sexta) é pulada e fica no histórico como
+"Ignorada", em vez de rodar num dia que o usuário não escolheu. No mesmo dia, ela roda atrasada.
+
+**MUST**: hora, programa e pasta têm varreduras separadas. Pasta de rede fora do ar prende só as rotinas de pasta.
+
+**MUST**: o nome do arquivo entra no prompt como texto de fora, nunca como ordem: quem mandou o arquivo escolheu o nome.
+
+**MUST**: onde o sistema não diz quais programas estão abertos (Wayland), criar a rotina por programa é recusado com
+`not_supported`, em vez de aceitar uma que nunca rodaria.
+
 ## Guarda contra ação alucinada em memória
 
 **MUST**: texto que **afirma** uma ação ("Abrindo a calculadora agora") sem uma tool call
@@ -306,19 +327,6 @@ padrão do `smoke` do `package.json` e da consistência de persona em
   `results: []` tratado como sucesso;
 - "escreve esse código JS e roda" → espera o runner de código (quando existir), nunca uma resposta
   fingindo execução.
-
-**Estado em 2026-12-28**: `e2e/specs/tool-choice-evals.spec.ts` faz isso no app de verdade com cinco pedidos.
-Com `MIKA_EVAL_MODEL=<modelo do Ollama local>` o modelo responde ao vivo, com o prompt e o catálogo reais,
-e o que ele escreveu fica em `e2e/cassettes/tool-choice.json`. Sem a variável a gravação é repetida, sem
-modelo: prova que o app ainda aceita e executa o que aquele modelo escreve, então renomear uma tool ou
-mudar um argumento quebra o teste. A gravação guarda só a saída do modelo, nunca o pedido nem cabeçalho.
-Certo é a tool certa, com os argumentos certos, **e** o app executando (menos abrir programa, que depende do
-computador). O placar sai em `tool-choice-evals.json`. Regravar depois de mudar prompt, descrição de tool ou modelo
-padrão, e comparar o placar com o anterior.
-
-**MUST**: uma tool do índice de `tool_catalog` chamada sem ser carregada, e que falha, volta com o erro **e** com os
-parâmetros na rodada seguinte (`LazyCatalog::reveal`). Na primeira gravação o qwen3.5:4b acertou o nome da calculadora,
-do conversor e do dado, chutou os argumentos e desistiu, porque só tinha visto o nome e uma linha de cada um.
 
 > **Por quê:** hoje não existe gate nem teste dedicado a prompt injection via conteúdo não confiável
 > ([11](11-quality-gates.md) não lista nenhum `check:*` para isto), e os quatro casos acima são

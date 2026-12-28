@@ -121,24 +121,55 @@ pub(super) struct ReqwestFetcher<'a> {
     pub(super) client: &'a Client,
 }
 
+/// Same transport, saying who asks. Public APIs want that, and some refuse a program that poses as a browser.
+pub(super) struct ApiFetcher<'a> {
+    pub(super) client: &'a Client,
+}
+
+const API_USER_AGENT: &str = concat!("Mika/", env!("CARGO_PKG_VERSION"), " (+https://github.com/juninmd/mika)");
+
 #[async_trait]
 impl HopFetcher for ReqwestFetcher<'_> {
     async fn fetch(&self, url: &str) -> Result<HopResponse, String> {
-        let response = self.client.get(url).timeout(HOP_TIMEOUT).send().await.map_err(|error| error.to_string())?;
-        let status = response.status();
-        if status.is_redirection() {
-            let location = response
-                .headers()
-                .get(reqwest::header::LOCATION)
-                .and_then(|value| value.to_str().ok())
-                .map(str::to_string);
-            return Ok(HopResponse { status: status.as_u16(), location, body: Vec::new(), content_type: None });
-        }
-        let content_type =
-            response.headers().get(reqwest::header::CONTENT_TYPE).and_then(|value| value.to_str().ok()).map(str::to_string);
-        let body = read_capped_body(response).await?;
-        Ok(HopResponse { status: status.as_u16(), location: None, body, content_type })
+        hop(self.client.get(url)).await
     }
+}
+
+#[async_trait]
+impl HopFetcher for ApiFetcher<'_> {
+    async fn fetch(&self, url: &str) -> Result<HopResponse, String> {
+        hop(self.client.get(url).header(reqwest::header::USER_AGENT, API_USER_AGENT)).await
+    }
+}
+
+/// A question to a public API that only takes it as a JSON body (GraphQL). Reads too: nothing is changed there.
+pub(super) struct ApiAsker<'a> {
+    pub(super) client: &'a Client,
+    pub(super) question: &'a serde_json::Value,
+}
+
+#[async_trait]
+impl HopFetcher for ApiAsker<'_> {
+    async fn fetch(&self, url: &str) -> Result<HopResponse, String> {
+        hop(self.client.post(url).header(reqwest::header::USER_AGENT, API_USER_AGENT).json(self.question)).await
+    }
+}
+
+async fn hop(request: reqwest::RequestBuilder) -> Result<HopResponse, String> {
+    let response = request.timeout(HOP_TIMEOUT).send().await.map_err(|error| error.to_string())?;
+    let status = response.status();
+    if status.is_redirection() {
+        let location = response
+            .headers()
+            .get(reqwest::header::LOCATION)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_string);
+        return Ok(HopResponse { status: status.as_u16(), location, body: Vec::new(), content_type: None });
+    }
+    let content_type =
+        response.headers().get(reqwest::header::CONTENT_TYPE).and_then(|value| value.to_str().ok()).map(str::to_string);
+    let body = read_capped_body(response).await?;
+    Ok(HopResponse { status: status.as_u16(), location: None, body, content_type })
 }
 
 /// Acumula o corpo em streaming e TRUNCA em [`MAX_BODY_BYTES`] em vez de crescer sem limite — o
@@ -165,15 +196,19 @@ async fn read_capped_body(response: reqwest::Response) -> Result<Vec<u8>, String
 /// pergunta se o ENDEREÇO é confiável (SSRF), `assert_network_allowed` pergunta se o USUÁRIO
 /// permite sair. Roda pra CADA hop, não só pro primeiro.
 /// Só os hosts fixos que o app chama: a Wikipedia de `person_catalog::enrichment.rs` (resumo e
-/// thumbnail) e as cotações de `market_quote::feed` — nunca um allowlist genérico.
+/// thumbnail), as cotações de `market_quote::feed`, a wiki de um jogo inventado — nunca um allowlist genérico.
 #[cfg(any(test, feature = "e2e"))]
-const E2E_STUBBED_HOSTS: [&str; 6] = [
+const E2E_STUBBED_HOSTS: [&str; 10] = [
     "en.wikipedia.org",
     "upload.wikimedia.org",
     "query1.finance.yahoo.com",
     "html.duckduckgo.com",
     "api.open-meteo.com",
     "geocoding-api.open-meteo.com",
+    "torredoeco.wiki.gg",
+    "graphql.anilist.co",
+    "store.steampowered.com",
+    "api.steampowered.com",
 ];
 
 /// **Teste-only, dupla trava — nunca uma chave de `ConfigStore`.** Quando `MIKA_E2E=1` (o MESMO

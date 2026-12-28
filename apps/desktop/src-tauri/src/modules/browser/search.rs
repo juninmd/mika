@@ -309,7 +309,7 @@ fn unwrap_yahoo_redirect(href: &str) -> Option<String> {
 /// Percent-decode manual (não form-decode: `%2f` é `/` literal aqui, não espaço-por-`+`). Contraparte
 /// de [`super::encode_uri_component`] — mesma razão pra ser escrito à mão: sem depender de mais uma
 /// crate pra uma operação de poucas linhas.
-fn percent_decode(input: &str) -> String {
+pub(crate) fn percent_decode(input: &str) -> String {
     let bytes = input.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;

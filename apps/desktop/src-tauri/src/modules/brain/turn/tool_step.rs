@@ -148,7 +148,7 @@ async fn run_batch(
     for call in batch {
         let Some((ran, duration_ms)) = finished.next().await else { break };
         stopped |= ran.is_err();
-        settle(call, ran, duration_ms, state, observer, step);
+        settle(call, ran, duration_ms, state.succeeded, observer, step);
     }
     if stopped {
         observer.emit(TurnEvent::ThinkingStop);
@@ -158,7 +158,7 @@ async fn run_batch(
 }
 
 /// Reports one call to the screen and to the model.
-fn settle(call: &ToolCall, ran: Result<Ran, Stopped>, duration_ms: u64, state: &mut TurnState<'_>, observer: &dyn TurnObserver, step: &mut ToolStep) {
+fn settle(call: &ToolCall, ran: Result<Ran, Stopped>, duration_ms: u64, succeeded: &mut HashMap<String, Value>, observer: &dyn TurnObserver, step: &mut ToolStep) {
     let name = call.function.name.to_string();
     let action = call.function.arguments.get("action").and_then(Value::as_str).map(str::to_owned);
     let Ran { outcome, contexts } = match ran {
@@ -170,23 +170,14 @@ fn settle(call: &ToolCall, ran: Result<Ran, Stopped>, duration_ms: u64, state: &
     };
     step.contexts.extend(contexts);
     let ok = crate::modules::tools::outcome::succeeded(&outcome);
-    record_outcome(&name, ok, &outcome, call_key(call), state.succeeded);
-    let missed = !ok && !crate::modules::tools::outcome::is_refusal(&outcome);
-    let note = missed.then(|| state.catalog.reveal(&name)).flatten();
+    record_outcome(&name, ok, &outcome, call_key(call), succeeded);
     let (content, result) = match outcome {
-        Ok(value) => (ToolResultContent::json(with_note(value.clone(), note)), value),
-        Err(err) => (ToolResultContent::text(format!("Tool execution failed: {err}{}", note.map(|note| format!("\n{note}")).unwrap_or_default())), serde_json::json!({ "success": false, "error": err })),
+        Ok(value) => (ToolResultContent::json(value.clone()), value),
+        Err(err) => (ToolResultContent::text(format!("Tool execution failed: {err}")), serde_json::json!({ "success": false, "error": err })),
     };
     observer.emit(TurnEvent::ToolCallFinished { name: name.clone(), action, ok, result, duration_ms });
     step.answer(call, content);
     step.executed.push(name);
-}
-
-fn with_note(mut answer: Value, note: Option<&str>) -> Value {
-    if let (Some(fields), Some(note)) = (answer.as_object_mut(), note) {
-        fields.insert("note".into(), note.into());
-    }
-    answer
 }
 
 fn was_offered(offered: &[String], name: &str) -> bool {

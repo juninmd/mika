@@ -6,14 +6,20 @@
 //! file one subject, and `widgets::own` puts the card up and runs its buttons.
 
 mod agent;
+mod anime;
 mod briefing;
+mod computer;
+mod dice;
 mod draw;
+mod game;
 mod memory;
+mod play;
 mod recommendations;
 mod reminder;
 mod screen;
 mod search;
 mod steam;
+mod store;
 mod sums;
 mod weather;
 
@@ -54,7 +60,9 @@ pub fn register(store: Arc<ConfigStore>) {
                 agents.not_drawn();
             }
             let locale = crate::config::locale::app_locale(&store);
-            if let Some(change) = react(&event, &mut agents, &|key| crate::modules::settings::t(key, &locale)) {
+            // The art of the games is decoded here, which takes a while: the other tasks of this thread go on.
+            let change = tokio::task::block_in_place(|| react(&event, &mut agents, &|key| crate::modules::settings::t(key, &locale)));
+            if let Some(change) = change {
                 carry_out(change);
             }
         }
@@ -80,7 +88,18 @@ fn after_a_tool(progress: &Value, t: Translate) -> Option<OwnCard> {
         ("calculator", _) => sums::calculation(data, t),
         ("unit_converter", Some("convert")) => sums::conversion(data, t),
         ("web", Some("search")) => search::card(data, t),
+        ("game_knowledge", Some("ask" | "map" | "pictures")) => game::card(data, t),
         ("steam", Some("achievements")) => steam::card(data, t),
+        ("steam", Some("library")) => play::library(args, data, t),
+        ("steam", Some("store")) => store::card(data, t),
+        ("steam", Some("news")) => store::news(data, t),
+        ("game_session", Some("playtime")) => play::hours(data, t),
+        ("game_session", Some("today")) => play::day(data, t),
+        ("anime", Some("about")) => anime::card(data, t),
+        ("anime", Some("schedule")) => anime::schedule(data, t),
+        ("dice", _) => dice::card(data, t),
+        ("get_system_info", _) => computer::health(data, t),
+        ("routine", Some("list")) => computer::routines(data, t),
         ("market_quote", _) => sums::currency(data, t),
         ("weather", _) => weather::card(data, t),
         ("day_briefing", _) => briefing::card(data, t),

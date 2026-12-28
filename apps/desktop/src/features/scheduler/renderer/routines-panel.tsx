@@ -7,7 +7,7 @@ import { useI18n } from '../../../renderer/src/hooks/useI18n'
 import { routineApi } from './routines/routine-api'
 import { draftFromRoutine } from './routines/routine-draft'
 import { RoutineForm } from './routines/routine-form'
-import { formatMoment } from './routines/routine-format'
+import { formatMoment, routineState } from './routines/routine-format'
 import { RoutineList } from './routines/routine-list'
 import type { Routine, RoutineDraft } from './routines/routine-types'
 
@@ -115,6 +115,6 @@ export function RoutinesPanel({ config }: Props) {
 function summarize(routines: Routine[]): { active: number; paused: number; next: number | null } {
   const active = routines.filter((r) => r.enabled)
   const times = active.flatMap((r) => (r.nextRunAt ? [r.nextRunAt] : []))
-  const paused = routines.filter((r) => !r.enabled && r.nextRunAt !== null).length
+  const paused = routines.filter((r) => routineState(r) === 'paused').length
   return { active: active.length, paused, next: times.length ? Math.min(...times) : null }
 }
