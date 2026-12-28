@@ -9,7 +9,9 @@ use std::sync::Mutex;
 use base64::Engine as _;
 use image::{DynamicImage, ImageFormat, ImageReader, Limits};
 
+use crate::config::store::ConfigStore;
 use crate::images::{fit_longest_side, jpeg_data_url};
+use crate::modules::browser;
 
 const SCHEME: &str = "mika-picture:";
 /// Enough for the cards on the desktop and the ones just replaced.
@@ -54,6 +56,13 @@ pub(crate) fn keep(bytes: &[u8]) -> Result<String, String> {
         redrawn(bytes)?
     };
     Ok(SHELF.lock().unwrap_or_else(|e| e.into_inner()).put(picture))
+}
+
+/// [`keep`] for a picture of the internet. `None`: the card goes without it.
+pub(crate) async fn fetch(store: &ConfigStore, address: &str) -> Option<String> {
+    let bytes = browser::fetch_api_bytes(store, address).await.inspect_err(|error| log::debug!("widgets: a picture did not come: {error:?}")).ok()?;
+    let kept = tokio::task::spawn_blocking(move || keep(&bytes)).await.ok()?;
+    kept.inspect_err(|error| log::debug!("widgets: a picture could not be read: {error}")).ok()
 }
 
 /// `None`: never was, or already made room for others.

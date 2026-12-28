@@ -97,12 +97,15 @@ fn schedule(store: &SchedulerStore, args: &Value) -> Value {
     }
 
     let now = now_ms();
+    // A card knows the instant itself, days ahead. It is not in the schema, and never wins over what the model
+    // is asked for: one that counted the epoch by itself would be wrong.
+    let exact = args.get("dueAt").and_then(Value::as_i64).filter(|_| args.get("amount").is_none());
     let (due_at, at_minutes) = match args.get("atTime").and_then(Value::as_str) {
         Some(text) => match parse_hh_mm(text) {
             Some((hour, minute)) => (next_local_time_at(&Local::now(), hour, minute), Some(hour * 60 + minute)),
             None => return invalid_args("atTime must use the 24h format \"HH:mm\" (e.g. \"18:30\")."),
         },
-        None => match relative_due_at(args, now) {
+        None => match exact.map_or_else(|| relative_due_at(args, now), Ok) {
             Ok(due_at) => (due_at, local_minutes(due_at)),
             Err(error) => return error,
         },
