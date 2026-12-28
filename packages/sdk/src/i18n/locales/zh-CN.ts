@@ -189,6 +189,7 @@ export const zhCN: TranslationDict = {
   'shell.history.emptyHistory': '历史记录为空。',
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}}条结果',
+  'shell.history.resultsCountZero': '0条结果',
   'shell.history.interactionsCount': '{{count}}次互动',
   'shell.dock.unseenReply': '新回复',
   'shell.dock.label': 'Mika控制面板',

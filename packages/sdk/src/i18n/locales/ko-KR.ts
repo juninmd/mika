@@ -190,6 +190,7 @@ export const koKR: TranslationDict = {
   'shell.history.emptyHistory': '기록에 메시지가 없어요.',
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '결과 {{count}}개',
+  'shell.history.resultsCountZero': '결과 0개',
   'shell.history.interactionsCount': '상호작용 {{count}}회',
   'shell.dock.unseenReply': '새 답장',
   'shell.dock.label': 'Mika 제어 패널',

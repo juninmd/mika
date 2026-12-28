@@ -192,6 +192,7 @@ export const itIT: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}} risultati',
   'shell.history.resultsCount.one': '{{count}} risultato',
+  'shell.history.resultsCountZero': '0 risultati',
   'shell.history.interactionsCount': '{{count}} interazioni',
   'shell.history.interactionsCount.one': '{{count}} interazione',
   'shell.dock.unseenReply': 'nuova risposta',

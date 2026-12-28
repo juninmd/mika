@@ -193,6 +193,7 @@ export const frFR: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}} résultats',
   'shell.history.resultsCount.one': '{{count}} résultat',
+  'shell.history.resultsCountZero': '0 résultat',
   'shell.history.interactionsCount': '{{count}} interactions',
   'shell.history.interactionsCount.one': '{{count}} interaction',
   'shell.dock.unseenReply': 'nouvelle réponse',
