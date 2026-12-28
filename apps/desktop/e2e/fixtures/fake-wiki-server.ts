@@ -18,7 +18,7 @@
  */
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { gameWikiAnswer, gameWikiPicture } from './fake-game-wiki'
+import { gameWikiAnswer, gameWikiPicture, walkthroughAnswer } from './fake-game-wiki'
 import { fakeQuote, fakeQuoteSearch } from './fake-quotes'
 import { FAKE_SEARCH_PAGE } from './fake-search'
 import { fakeAnime, fakeStore } from './fake-store'
@@ -49,6 +49,7 @@ function dataAnswer(path: string, url: string): string | null {
   if (path === '/v1/search') return fakePlaces(new URL(url, 'http://localhost').searchParams.get('name') ?? '')
   if (path === '/v1/forecast') return fakeForecast()
   if (path === '/api.php') return gameWikiAnswer(url)
+  if (path === '/w/api.php') return walkthroughAnswer(url)
   return fakeStore(path)
 }
 

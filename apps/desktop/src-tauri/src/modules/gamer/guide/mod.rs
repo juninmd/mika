@@ -1,11 +1,16 @@
 //! Help with a game from what its players wrote: the pages of its wikis, their pictures and the places
-//! marked on their maps. [`wiki`] asks, [`article`] and [`atlas`] read, [`gallery`] fetches the pictures and
+//! marked on their maps. [`wiki`] asks through
+//! [`web`], [`reading`] puts it together, [`article`] and [`atlas`] read, [`gallery`] fetches the pictures and
 //! [`written`] is what the model makes of it. Everything here comes from outside, and whoever shows it says
 //! where from.
 
 mod article;
 mod atlas;
+mod facts;
 mod gallery;
+mod names;
+mod reading;
+mod web;
 mod wiki;
 mod written;
 
@@ -17,10 +22,13 @@ use serde_json::{json, Value};
 
 use crate::config::store::ConfigStore;
 use crate::modules::browser;
-use article::{Article, Fact};
+use facts::Fact;
 use atlas::Map;
-use wiki::{LiveWeb, Page, Web, Wiki};
+use reading::{read_chapter, read_wiki, Reading};
+use web::{LiveWeb, Web};
+use wiki::Page;
 pub(crate) use wiki::forget_all;
+pub(super) use names::without_one;
 use written::Written;
 
 /// For the pages. What was read is an answer already: the pictures have a time of their own, after it.
@@ -29,6 +37,8 @@ const PICTURES_TIME: Duration = Duration::from_secs(12);
 /// Of the page that answers, and of the ones beside it.
 const MAIN_PAGE_CHARS: usize = 6000;
 const SIDE_PAGE_CHARS: usize = 1500;
+/// Of a chapter: the way through it is long, and half of it leaves the owner in the middle.
+const CHAPTER_CHARS: usize = 10_000;
 const ORIGIN: &str = "WIKI_DO_JOGO";
 
 /// What part of it is wanted: the map alone does not read the pages, nor the pictures the maps.
@@ -55,30 +65,42 @@ pub(super) struct Research {
     map_held_back: bool,
 }
 
-/// `None`: no wiki, or nothing in it about this. The web has to be on; who calls checks it.
-pub(super) async fn research(store: &ConfigStore, game: &str, words: &str, want: Want) -> Option<Research> {
-    research_on(&LiveWeb(store), game, words, want).await
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Miss {
+    /// No wiki, or nothing in it about this.
+    Nothing,
+    /// They turned the requests down for now: it says nothing about what they have.
+    Busy,
 }
 
-struct Reading {
-    wiki: Wiki,
-    pages: Vec<Page>,
-    articles: Vec<Article>,
-    maps: Vec<Map>,
+/// The web has to be on; who calls checks it.
+pub(super) async fn research(store: &ConfigStore, game: &str, words: &str, want: Want) -> Result<Research, Miss> {
+    let web = LiveWeb::new(store);
+    research_on(&web, game, words, want).await.ok_or_else(|| miss(&web))
+}
+
+fn miss(web: &dyn Web) -> Miss {
+    if web.was_turned_down() { Miss::Busy } else { Miss::Nothing }
 }
 
 async fn research_on(web: &dyn Web, game: &str, words: &str, want: Want) -> Option<Research> {
     let read = async {
         let wikis = wiki::of_game(web, game).await;
-        join_all(wikis.into_iter().map(|wiki| read_wiki(web, wiki, words, want))).await
+        let of_wikis = join_all(wikis.into_iter().map(|wiki| read_wiki(web, wiki, game, words, want)));
+        let (mut readings, chapter) = tokio::join!(of_wikis, read_chapter(web, game, words, want));
+        readings.extend(chapter);
+        readings
     };
     let Ok(readings) = tokio::time::timeout(READING_TIME, read).await else {
         log::warn!("game guide: the wikis took too long");
         return None;
     };
     let main = most_useful(&readings, words).map(|index| &readings[index]);
-    let mut found = main.map(|reading| text_of(reading, words)).unwrap_or_default();
-    let page = main.map(|reading| reading.articles[0].lines.join("\n")).unwrap_or_default();
+    let chapter = readings.iter().find(|reading| reading.is_chapter && !reading.articles.is_empty());
+    let mut found = main.map(|reading| text_of(reading, chapter.filter(|_| !reading.is_chapter), words)).unwrap_or_default();
+    // A page about something else, or about a whole chapter, names places where the thing is not.
+    let is_the_thing = |reading: &&Reading| !reading.is_chapter && reading.is_exact(words);
+    let page = main.filter(is_the_thing).map(|reading| reading.articles[0].lines.join("\n")).unwrap_or_default();
     let wants_map = matches!(want, Want::Answer | Want::Map);
     if want == Want::Nudge {
         found.map_held_back = readings.iter().any(|reading| atlas::about(&reading.maps, words, &page).is_some());
@@ -87,7 +109,9 @@ async fn research_on(web: &dyn Web, game: &str, words: &str, want: Want) -> Opti
     }
     let map = async { if wants_map { in_time(gallery::map_of(web, &readings, words, &page)).await } else { None } };
     let pictures = async {
-        match main.filter(|_| want != Want::Map) {
+        // Asked only for pictures, the ones of the pages beside it are welcome too.
+        let is_of_it = |reading: &&Reading| want == Want::Pictures || reading.is_about(words);
+        match main.filter(is_of_it).or(chapter).filter(|_| want != Want::Map) {
             Some(reading) => gallery::of_pages(web, reading, want).await,
             None => Vec::new(),
         }
@@ -112,43 +136,38 @@ async fn in_time<T: Default>(work: impl Future<Output = T>) -> T {
 /// The wiki to answer from: one with a page of that very name, then one with a table of facts, then the
 /// order of the search.
 fn most_useful(readings: &[Reading], words: &str) -> Option<usize> {
-    let worth = |reading: &Reading| (reading.pages[0].title.eq_ignore_ascii_case(words), !reading.articles[0].facts.is_empty());
+    let worth = |reading: &Reading| (reading.is_exact(words), !reading.articles[0].facts.is_empty());
     let with_pages = readings.iter().enumerate().filter(|(_, reading)| !reading.articles.is_empty());
     with_pages.max_by_key(|(index, reading)| (worth(reading), std::cmp::Reverse(*index))).map(|(index, _)| index)
 }
 
-async fn read_wiki(web: &dyn Web, wiki: Wiki, words: &str, want: Want) -> Reading {
-    let pages_and_articles = async {
-        let pages = if words.is_empty() { Vec::new() } else { wiki.find(web, words).await };
-        let read = join_all(pages.iter().map(|page| async {
-            let (html, base) = (wiki.html(web, page).await?, wiki.api.clone());
-            tokio::task::spawn_blocking(move || article::read(&html, &base)).await.ok()
-        }));
-        pages.iter().cloned().zip(read.await).filter_map(|(page, read)| Some((page, read?))).unzip()
-    };
-    let maps = async { if want == Want::Pictures { Vec::new() } else { atlas::of_wiki(web, &wiki).await } };
-    let ((pages, articles), maps) = tokio::join!(pages_and_articles, maps);
-    Reading { wiki, pages, articles, maps }
-}
-
-/// All there is to answer with, before any picture.
-fn text_of(reading: &Reading, words: &str) -> Research {
+/// All there is to answer with, before any picture: of the wiki, and of the chapter with the same name.
+fn text_of(reading: &Reading, chapter: Option<&Reading>, words: &str) -> Research {
     let wanted = atlas::words_of(words);
-    let texts = reading.pages.iter().zip(&reading.articles).enumerate().map(|(index, (page, article))| {
-        let limit = if index == 0 { MAIN_PAGE_CHARS } else { SIDE_PAGE_CHARS };
+    let of_wiki = reading.pages.iter().zip(&reading.articles).enumerate().map(|(index, one)| (one, if index == 0 { MAIN_PAGE_CHARS } else { SIDE_PAGE_CHARS }));
+    let of_chapter = chapter.into_iter().flat_map(|chapter| chapter.pages.iter().zip(&chapter.articles)).map(|one| (one, CHAPTER_CHARS));
+    let texts = of_wiki.chain(of_chapter).map(|((page, article), limit)| {
+        let limit = if reading.is_chapter { CHAPTER_CHARS } else { limit };
         let facts: String = article.facts.iter().map(|fact| format!("{}: {}\n", fact.label, fact.value)).collect();
         format!("# {}\nTable of facts:\n{facts}Text:\n{}", page.title, article::excerpt(&article.lines, &wanted, limit))
     });
+    // The card has room for a few: the chapter that gave the steps comes before the pages beside the first.
+    let (first, beside) = reading.pages.split_at(1);
+    let of_chapter = chapter.into_iter().flat_map(|chapter| &chapter.pages);
     Research {
         text: browser::label_untrusted_content(ORIGIN, &texts.collect::<Vec<_>>().join("\n\n")),
         facts: reading.articles[0].facts.clone(),
-        sources: addresses_of(&reading.pages),
+        sources: first.iter().chain(of_chapter).chain(beside).map(address_of).collect(),
         ..Research::default()
     }
 }
 
 fn addresses_of(pages: &[Page]) -> Vec<(String, String)> {
-    pages.iter().map(|page| (page.title.clone(), page.url.clone())).collect()
+    pages.iter().map(address_of).collect()
+}
+
+fn address_of(page: &Page) -> (String, String) {
+    (page.title.clone(), page.url.clone())
 }
 
 impl Research {

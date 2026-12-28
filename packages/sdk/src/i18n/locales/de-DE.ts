@@ -4982,6 +4982,8 @@ export const deDE: TranslationDict = {
   'widgets.map.closer': 'Vergrößern',
   'widgets.map.farther': 'Verkleinern',
   'widgets.map.whole': 'Ganze Karte zeigen',
+  'widgets.map.all': 'Alles',
+  'widgets.map.show': 'Auf der Karte zeigen',
   'widgets.spoiler.label': 'Enthält Spoiler',
   'widgets.spoiler.show': 'Zeigen',
   'widgets.spoiler.hide': 'Verbergen',

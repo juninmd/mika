@@ -4876,6 +4876,8 @@ export const enUS: TranslationDict = {
   'widgets.map.closer': 'Zoom in',
   'widgets.map.farther': 'Zoom out',
   'widgets.map.whole': 'Show the whole map',
+  'widgets.map.all': 'Everything',
+  'widgets.map.show': 'Show on the map',
   'widgets.spoiler.label': 'Contains a spoiler',
   'widgets.spoiler.show': 'Show',
   'widgets.spoiler.hide': 'Hide',

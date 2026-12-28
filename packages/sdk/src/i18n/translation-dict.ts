@@ -4469,6 +4469,8 @@ export type TranslationDict = {
   'widgets.map.closer': string
   'widgets.map.farther': string
   'widgets.map.whole': string
+  'widgets.map.all': string
+  'widgets.map.show': string
   'widgets.spoiler.label': string
   'widgets.spoiler.show': string
   'widgets.spoiler.hide': string

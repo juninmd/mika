@@ -4816,6 +4816,8 @@ export const jaJP: TranslationDict = {
   'widgets.map.closer': '拡大',
   'widgets.map.farther': '縮小',
   'widgets.map.whole': '地図全体を表示',
+  'widgets.map.all': 'すべて',
+  'widgets.map.show': 'マップに表示',
   'widgets.spoiler.label': 'ネタバレあり',
   'widgets.spoiler.show': '表示',
   'widgets.spoiler.hide': '隠す',

@@ -4936,6 +4936,8 @@ export const itIT: TranslationDict = {
   'widgets.map.closer': 'Ingrandisci',
   'widgets.map.farther': 'Riduci',
   'widgets.map.whole': 'Mostra tutta la mappa',
+  'widgets.map.all': 'Tutto',
+  'widgets.map.show': 'Mostra sulla mappa',
   'widgets.spoiler.label': 'Contiene spoiler',
   'widgets.spoiler.show': 'Mostra',
   'widgets.spoiler.hide': 'Nascondi',

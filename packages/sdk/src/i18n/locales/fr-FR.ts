@@ -4988,6 +4988,8 @@ export const frFR: TranslationDict = {
   'widgets.map.closer': 'Zoomer',
   'widgets.map.farther': 'Dézoomer',
   'widgets.map.whole': 'Voir toute la carte',
+  'widgets.map.all': 'Tout',
+  'widgets.map.show': 'Afficher sur la carte',
   'widgets.spoiler.label': 'Contient un spoiler',
   'widgets.spoiler.show': 'Afficher',
   'widgets.spoiler.hide': 'Masquer',

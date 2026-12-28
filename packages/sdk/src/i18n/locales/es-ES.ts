@@ -4939,6 +4939,8 @@ export const esES: TranslationDict = {
   'widgets.map.closer': 'Acercar',
   'widgets.map.farther': 'Alejar',
   'widgets.map.whole': 'Ver todo el mapa',
+  'widgets.map.all': 'Todo',
+  'widgets.map.show': 'Mostrar en el mapa',
   'widgets.spoiler.label': 'Contiene spoiler',
   'widgets.spoiler.show': 'Mostrar',
   'widgets.spoiler.hide': 'Ocultar',

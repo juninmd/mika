@@ -4951,6 +4951,8 @@ export const ruRU: TranslationDict = {
   'widgets.map.closer': 'Приблизить',
   'widgets.map.farther': 'Отдалить',
   'widgets.map.whole': 'Показать всю карту',
+  'widgets.map.all': 'Всё',
+  'widgets.map.show': 'Показать на карте',
   'widgets.spoiler.label': 'Есть спойлер',
   'widgets.spoiler.show': 'Показать',
   'widgets.spoiler.hide': 'Скрыть',
