@@ -144,6 +144,7 @@ fn consequence(name: &str, args: &Value, destructive: bool) -> Option<&'static s
         "computer" => with_request(|request| super::untrusted_lock_risk::computer_consequence(args, request)),
         "desktop" if action == Some("launch") => with_request(|request| super::untrusted_lock_risk::launch_consequence(args, request)),
         "desktop" if action == Some("close") => with_request(|request| super::untrusted_lock_risk::close_consequence(args, request)),
+        _ if super::access::leaves_a_standing_order(name, args) => with_request(|request| super::untrusted_lock_risk::lasting_order_consequence(args, request)),
         _ => destructive.then_some("tool com efeito fora da conversa"),
     }
 }

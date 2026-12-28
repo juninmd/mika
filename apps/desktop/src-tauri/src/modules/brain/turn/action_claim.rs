@@ -39,9 +39,45 @@ fn idiomatic_abri_re() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"(?i)abri\s+(o\s+|a\s+|meu\s+|minha\s+|os\s+|as\s+)?(cora[çc][ãa]o|mente|bra[çc]os|m[ãa]o)\b").unwrap())
 }
 
+/// "Usa a calculadora", "me lembra de…", "joga um dado": an order that a tool carries out, at the start of a
+/// clause. In the middle of one ("ele joga e usa o Discord") it is a description, and "me lembra o que a gente
+/// falou" is a question for her memory.
+fn use_request_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"(?i)(?:^|[.!?;:,\n]|\bmas\b|por favor)\s*(?:(?:usa|use|utiliza|utilize)\s+(?:o|a|os|as|um|uma|seu|sua)|me\s+(?:lembra|lembre|avisa|avise)\s+(?:de|daqui|às|as|em|amanhã|quando)\b|(?:joga|jogue|rola|role|lan[çc]a|lance)\s+(?:um|uma|o|a|os|dois|\d+)\s+(?:dados?|moedas?))\b").unwrap())
+}
+
 /// O usuário pediu uma ação de PC nesta mensagem (heurística por verbo imperativo).
 pub fn user_requested_an_action(user_content: &str) -> bool {
     action_request_re().is_match(user_content)
+}
+
+/// Whether the answer has to be held until it is known that a tool was called.
+pub fn may_need_a_tool(user_content: &str, has_tools: bool) -> bool {
+    action_request_re().is_match(user_content) || (has_tools && use_request_re().is_match(user_content))
+}
+
+/// She asked something back ("Que horas?"): that is the right answer when the request leaves it open.
+fn is_question(assistant_text: &str) -> bool {
+    crate::modules::voice::strip_emotion_tags(assistant_text).trim_end().ends_with('?')
+}
+
+/// What to tell the model after a round without a single tool call.
+#[derive(Debug, PartialEq)]
+pub enum Untooled {
+    /// It said that it did, or will do, what only a tool does.
+    Claimed,
+    /// The user named what to use and the answer came without it. It may be no tool at all ("usa a imaginação"),
+    /// so this never forces a call.
+    NotUsed,
+}
+
+/// `has_tools`: the background jobs have none, and a transcript in place of the user's message.
+pub fn untooled(user_content: &str, assistant_text: &str, has_tools: bool) -> Option<Untooled> {
+    if claims_untooled_action(user_content, assistant_text) {
+        return Some(Untooled::Claimed);
+    }
+    (has_tools && use_request_re().is_match(user_content) && !is_question(assistant_text)).then_some(Untooled::NotUsed)
 }
 
 /// O texto da Mika afirma ter executado a ação agora — descontado o idioma "abri meu coração".
@@ -101,6 +137,24 @@ mod tests {
         assert!(claims_untooled_action("roda um código JS", "Tá bom, vou rodar esse desafio aqui agora."));
         assert!(!claims_untooled_action("abre a calculadora", "Vou te explicar como abrir a calculadora."));
         assert!(!claims_untooled_action("oi", "Vou abrir o jogo contigo: tô cansada."));
+    }
+
+    /// qwen3.5:4b, 2026-12-28: "vamos lá na calculadinha: 391", with no call at all.
+    #[test]
+    fn asking_to_use_something_and_getting_an_answer_without_it_is_noticed() {
+        let answer = "Vamos lá na calculadinha: 391 é o resultado certo.";
+        for asked in ["Quanto é 17 vezes 23? Usa a calculadora, não faz de cabeça.", "usa o conversor: 42 km em milhas", "Soma isso, mas usa a calculadora"] {
+            assert_eq!(untooled(asked, answer, true), Some(Untooled::NotUsed), "{asked}");
+        }
+        // The same model, the same day: "já te lembrei da água em 20 minutinhos!" and a made-up 17 on the die.
+        for asked in ["Me lembra de beber água daqui a 20 minutos.", "Joga um dado de 20 lados pra mim."] {
+            assert_eq!(untooled(asked, "Prontinho!", true), Some(Untooled::NotUsed), "{asked}");
+        }
+        assert_eq!(untooled("Me lembra de ligar pra minha mãe", "<|WAVE|> Claro! Que horas?", true), None);
+        for told in ["isso me lembra de você", "Me lembra o que a gente falou ontem?", "me lembra muito o Naruto esse cara", "Ela joga no PC e usa o Discord", "joga um jogo comigo?", "meu irmão usa a calculadora pra tudo", "quem usa o Linux aqui?", "quanto é 17 vezes 23?"] {
+            assert_eq!(untooled(told, answer, true), None, "{told}");
+        }
+        assert_eq!(untooled("abre a calculadora", "Abrindo a calculadora agora!", true), Some(Untooled::Claimed));
     }
 
     #[test]
