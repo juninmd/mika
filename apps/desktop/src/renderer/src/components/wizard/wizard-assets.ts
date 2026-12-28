@@ -20,6 +20,7 @@ export function buildInitialTasks(
   tts: TtsSelection,
   listening: boolean,
   stt: SttSelection,
+  localEmbedding: boolean,
 ): AssetTask[] {
   const ttsDetail = tts === 'supertonic' ? copy.ttsSupertonic : copy.ttsCloud
 
@@ -53,12 +54,15 @@ export function buildInitialTasks(
     })
   }
 
-  list.push({
-    id: 'local-embedding',
-    label: copy.embeddingLabel,
-    detail: copy.embeddingDetail,
-    status: 'pending',
-  })
+  // Quem escolheu a memória por um provedor (Google, Ollama…) não usa o modelo local de 125 MB.
+  if (localEmbedding) {
+    list.push({
+      id: 'local-embedding',
+      label: copy.embeddingLabel,
+      detail: copy.embeddingDetail,
+      status: 'pending',
+    })
+  }
 
   if (isOllama && llmConfigured) {
     list.push({

@@ -1,6 +1,7 @@
 import { MOTION } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
+import { configStr } from './components/settings/settings-utils'
 import { AvatarStep } from './components/wizard/AvatarStep'
 import { DoneStep } from './components/wizard/DoneStep'
 import { EmbeddingStep } from './components/wizard/EmbeddingStep'
@@ -231,6 +232,7 @@ export function WizardApp({ onComplete }: { onComplete: () => void }) {
                 tts={tts}
                 listening={privacyChoices.microphone}
                 stt={stt}
+                localEmbedding={configStr(config, 'llm.embeddingProvider', 'local') === 'local'}
                 onBack={backTo('identity')}
                 onComplete={onComplete}
               />
