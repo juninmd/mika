@@ -268,7 +268,11 @@ async fn run_proactive_turn(
             } else {
                 crate::modules::token_usage::cost_for(app, &provider, &model, &result.usage)
             };
-            crate::modules::token_usage::record(app, "chat", &provider, &model, &result.usage, cost);
+            if result.served_by_failover {
+                crate::modules::token_usage::record_backup(app, "chat", &provider, &model, &result.usage, cost, None);
+            } else {
+                crate::modules::token_usage::record(app, "chat", &provider, &model, &result.usage, cost);
+            }
             let context_window = crate::modules::llm::model_profile::effective_context_window(store, &provider, &model).await;
             let mut payload = super::assistant_bridge::turn_payload(&result.text, super::send::now_millis(), &result.usage, cost, context_window);
             if let Some(topic) = topic {

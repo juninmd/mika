@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { handleElevenLabs } from './fake-elevenlabs'
 import { gameGuideReplyFor } from './fake-game-wiki'
 import { FakeTelegram } from './fake-telegram'
+import type { ModelCassette } from './model-cassette'
 import { type ScriptStep, ScriptedTurns } from './scripted-turn'
 import { widgetCallFor, widgetReplyFor } from './widget-scenarios'
 
@@ -23,6 +24,8 @@ export interface FakeOllama {
   scriptTurn: (asked: string, steps: ScriptStep[]) => void
   /** Verdicts for the reviews of a goal, in order. The returned list fills up with what each was shown. */
   scriptReviews: (verdicts: object[]) => string[]
+  /** Turns of this recording are answered by what a real model wrote. */
+  playCassette: (cassette: ModelCassette) => void
   /** The next `times` replies to the chat turn whose last message starts with `asked` fail with this status. */
   failChat: (asked: string, times: number, status: number, error: string) => void
   telegram: FakeTelegram
@@ -446,38 +449,49 @@ const CATALOG_TOOL = 'tool_catalog'
 
 const toolNameOf = (entry: unknown) => String((entry as { function?: { name?: string } })?.function?.name ?? '')
 
-function isCatalogCall(message: unknown): boolean {
-  const calls = (message as { tool_calls?: unknown[] }).tool_calls
-  return Array.isArray(calls) && calls.length > 0 && calls.every((call) => toolNameOf(call) === CATALOG_TOOL)
-}
+type WireCall = { function?: { name?: string; arguments?: Record<string, unknown> } }
+type WireMessage = { role?: string; tool_calls?: WireCall[] }
 
-/** The conversation as if the `tool_catalog` round trip never happened: the scenarios read the last message. */
+const catalogAction = (call?: WireCall) => (call?.function?.name === CATALOG_TOOL ? call.function.arguments?.action : undefined)
+const loadedNames = (messages: unknown[]) =>
+  (messages as WireMessage[]).flatMap(({ tool_calls = [] }) => tool_calls.flatMap((call) => (catalogAction(call) === 'load' ? (call.function?.arguments?.names as string[]) : [])))
+
+/** The conversation as if every tool had been called directly: the scenarios read the last message. */
 function withoutCatalogSteps(messages: unknown[]): unknown[] {
   const kept: unknown[] = []
   let skippingResults = false
-  for (const message of messages) {
-    if (isCatalogCall(message)) skippingResults = true
-    else if (skippingResults && (message as { role?: string }).role === 'tool') continue
-    else skippingResults = false
-    if (!isCatalogCall(message)) kept.push(message)
+  for (const message of messages as WireMessage[]) {
+    if (message.role === 'tool' && skippingResults) continue
+    skippingResults = catalogAction(message.tool_calls?.[0]) === 'load'
+    if (!skippingResults) kept.push(message.tool_calls ? { ...message, tool_calls: message.tool_calls.map(asDirectCall) } : message)
   }
   return kept
 }
 
+function asDirectCall(call: WireCall): WireCall {
+  const { name, arguments: args } = call.function?.arguments ?? {}
+  return catalogAction(call) === 'call' ? { function: { name: String(name), arguments: JSON.parse(String(args)) } } : call
+}
+
 /**
  * Lazy tools (`llm.lazyTools`): a tool the scenario wants but that is only listed in the
- * `tool_catalog` index gets loaded first, the way a real model does; the next request then calls it.
+ * `tool_catalog` index gets loaded first and is then called through it, the way a real model does.
  */
 function toolCallWithCatalog(body: Record<string, unknown>, names: string[], turn: string) {
   const tools = Array.isArray(body.tools) ? body.tools : []
-  const messages = withoutCatalogSteps(Array.isArray(body.messages) ? body.messages : [])
+  const raw = Array.isArray(body.messages) ? body.messages : []
+  const messages = withoutCatalogSteps(raw)
   const catalog = tools.find((entry) => toolNameOf(entry) === CATALOG_TOOL) as { function?: { description?: string } } | undefined
   if (!catalog) return toolCallFor({ ...body, messages }, names, turn)
   const listed = [...(catalog.function?.description ?? '').matchAll(/^- ([a-z0-9_]+):/gm)].map((m) => ({ function: { name: m[1] } }))
   const call = toolCallFor({ ...body, messages, tools: [...tools, ...listed] }, names, turn)
-  if (!call || tools.some((entry) => toolNameOf(entry) === call.name)) return call
-  const wanted = [call.name, call.beside?.name].filter(Boolean)
-  return { name: CATALOG_TOOL, args: { action: 'load', names: wanted } }
+  const isDeferred = (name = '') => name !== '' && !tools.some((entry) => toolNameOf(entry) === name)
+  if (!call) return call
+  const missing = [call.name, call.beside?.name ?? ''].filter((name) => isDeferred(name) && !loadedNames(raw).includes(name))
+  if (missing.length > 0) return { name: CATALOG_TOOL, args: { action: 'load', names: missing } }
+  const through = ({ name, args }: { name: string; args: unknown }) =>
+    isDeferred(name) ? { name: CATALOG_TOOL, args: { action: 'call', name, arguments: JSON.stringify(args) } } : { name, args }
+  return { ...through(call), ...(call.beside ? { beside: through(call.beside) } : {}) }
 }
 
 function toolCallChunk(call: ToolCallReply, model: string): string {
@@ -539,6 +553,16 @@ export const OPENROUTER_KEY_STATUS = {
   is_free_tier: false,
 }
 
+/** What OpenRouter reports in every answer: the prompt it had cached and what it really charged. The charge is
+ * far from the list price on purpose, so a panel that computes it from the table is caught. */
+export const OPENROUTER_USAGE = {
+  prompt_tokens: 42,
+  completion_tokens: 12,
+  total_tokens: 54,
+  prompt_tokens_details: { cached_tokens: 21 },
+  cost: 0.0375,
+}
+
 const CHAT_ENDPOINTS = ['/api/v1/chat/completions', '/api/v1/messages']
 const OPTIONAL_THINKING = { mandatory: false, default_enabled: true, supported_efforts: ['max', 'high', 'low', 'none'] }
 const FORCED_THINKING = { mandatory: true, default_enabled: true, supported_efforts: ['high', 'medium', 'low'] }
@@ -586,6 +610,7 @@ export const CLOUD_REPLY = 'Oi! Aqui é a Mika, respondendo pelo provedor de nuv
 
 export async function startFakeOllama(): Promise<FakeOllama> {
   const requests: { path: string; body: unknown }[] = []
+  let cassette: ModelCassette | null = null
   // A new observation takes the next template, a repeated one keeps its own: hashing collided
   // often enough that three distinct replies shared a verb and tripped the topic-saturation guard.
   let chatDelayMs = 0
@@ -723,7 +748,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
         res.writeHead(200, { 'Content-Type': 'text/event-stream' })
         res.write(chunk({ role: 'assistant', content: CLOUD_REPLY.slice(0, 30) }, null))
         res.write(chunk({ content: CLOUD_REPLY.slice(30) }, null))
-        res.write(chunk({}, 'stop', { prompt_tokens: 42, completion_tokens: 12, total_tokens: 54 }))
+        res.write(chunk({}, 'stop', OPENROUTER_USAGE))
         res.write('data: [DONE]\n\n')
         res.end()
         return
@@ -739,6 +764,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
+        if (cassette?.answer(body, res)) return
         if (scripted.answer(body, res)) return
 
         const names = extractNames(turn).filter((name) => !IGNORED_NAMES.has(name))
@@ -812,6 +838,9 @@ export async function startFakeOllama(): Promise<FakeOllama> {
     },
     scriptTurn: (asked, steps) => scripted.add(asked, steps),
     scriptReviews: (verdicts) => scripted.review(verdicts),
+    playCassette: (next) => {
+      cassette = next
+    },
     failChat: (asked, times, status, error) => {
       failing = { asked, times, status, error }
     },

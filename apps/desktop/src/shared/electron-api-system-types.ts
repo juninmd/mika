@@ -144,6 +144,8 @@ export type SystemRuntimeApi = {
     totalTokens: number
     totalPromptTokens: number
     totalCompletionTokens: number
+    totalCachedPromptTokens?: number
+    cacheKnownPromptTokens?: number
     totalCostUsd: number
     totalInteractions: number
     firstUsedAt: number
