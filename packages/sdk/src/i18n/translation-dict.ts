@@ -2093,6 +2093,7 @@ export type TranslationDict = {
   'settings.llm.panel.tokenUsage.unknownCostSingular': string
   'settings.llm.panel.tokenUsage.unknownCostPlural': string
   'settings.llm.panel.tokenUsage.noDataYet': string
+  'settings.llm.panel.tokenUsage.listPrice': string
   'settings.llm.panel.tokenUsage.sessionActive': string
   'settings.llm.panel.tokenUsage.resetAriaLabel': string
   'settings.llm.panel.tokenUsage.resetLabel': string

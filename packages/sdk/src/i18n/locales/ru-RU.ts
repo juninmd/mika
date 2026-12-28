@@ -2274,6 +2274,8 @@ export const ruRU: TranslationDict = {
   'settings.llm.panel.tokenUsage.unknownCostPlural':
     'взаимодействий использовали модель вне каталога цен, поэтому они не входят в стоимость выше.',
   'settings.llm.panel.tokenUsage.noDataYet': 'Данных об использовании пока нет. Отправь сообщение, чтобы начать.',
+  'settings.llm.panel.tokenUsage.listPrice':
+    'Google не сообщает цены: стоимость Gemini считается по публичному списку models.dev от {{date}} и может отличаться от твоего счёта.',
   'settings.llm.panel.tokenUsage.sessionActive': 'Сессия активна — цифры обновляются в реальном времени.',
   'settings.llm.panel.tokenUsage.resetAriaLabel': 'Сбросить статистику расхода токенов',
   'settings.llm.panel.tokenUsage.resetLabel': 'Сбросить статистику',

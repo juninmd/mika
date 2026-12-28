@@ -59,9 +59,9 @@ fn ollama_num_ctx(requested: Option<u64>, model_window: Option<u64>) -> u64 {
 /// Gemma 4 atrás de `--mmproj` gastava ~300 tokens de "thinking" por chamada), qualquer que seja o
 /// `llm.enableThinking` do chat; `topP` e o dialeto de cada provedor vêm de
 /// `brain::provider_params`. `id_slot`: análise de visão é `PromptFamily::Background`.
-pub(super) fn remote_vision_params(provider: &str, model: &str, top_p: Option<f64>, profile: &ModelProfile) -> Option<serde_json::Value> {
+pub(super) fn remote_vision_params(provider: &str, top_p: Option<f64>, profile: &ModelProfile) -> Option<serde_json::Value> {
     let settings = SamplingSettings { top_p, enable_thinking: false, thinking_max_tokens: 0 };
-    let mut params = remote_params(provider, model, &settings, profile);
+    let mut params = remote_params(provider, &settings, profile);
     if let Some(slot) = crate::modules::brain::turn::kv_cache_id_slot(provider, crate::modules::brain::turn::PromptFamily::Background) {
         params.insert("id_slot".to_string(), serde_json::json!(slot));
     }
@@ -259,7 +259,7 @@ async fn analyze_remote(store: &ConfigStore, provider: &str, prompt_text: &str, 
     let top_p = store.get("llm.topP").and_then(|v| v.as_f64());
     let request = CompletionRequest::new(message)
         .max_tokens(max_output_tokens(store, &profile))
-        .additional_params(remote_vision_params(provider, &remote_config.model, top_p, &profile));
+        .additional_params(remote_vision_params(provider, top_p, &profile));
     let response = model.call(request).await.map_err(|err| VisionLlmError::Provider(err.to_string()))?;
 
     outcome_from_response(response)

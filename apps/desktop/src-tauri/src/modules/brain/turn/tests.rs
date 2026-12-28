@@ -1023,9 +1023,9 @@ fn unknown() -> crate::modules::llm::model_profile::ModelProfile {
 fn remote_params_speak_each_provider_dialect_and_keep_llama_fields_out_of_the_others() {
     let (store, _dir) = store();
     let off = json!({ "top_p": 0.95, "chat_template_kwargs": { "enable_thinking": false }, "id_slot": 0 });
-    assert_eq!(build_remote_additional_params("openaiCompatible", &store, PromptFamily::Chat, "gemma", &unknown()), Some(off));
-    assert_eq!(build_remote_additional_params("google", &store, PromptFamily::Chat, "gemini-2.5-flash", &unknown()), Some(json!({ "generationConfig": { "topP": 0.95 } })));
-    assert_eq!(build_remote_additional_params("openrouter", &store, PromptFamily::Chat, "x/y", &unknown()), Some(json!({ "provider": { "zdr": true, "data_collection": "deny" }, "top_p": 0.95 })));
+    assert_eq!(build_remote_additional_params("openaiCompatible", &store, PromptFamily::Chat, &unknown()), Some(off));
+    assert_eq!(build_remote_additional_params("google", &store, PromptFamily::Chat, &unknown()), Some(json!({ "generationConfig": { "topP": 0.95 } })));
+    assert_eq!(build_remote_additional_params("openrouter", &store, PromptFamily::Chat, &unknown()), Some(json!({ "provider": { "zdr": true, "data_collection": "deny" }, "top_p": 0.95 })));
 }
 
 /// Política ZDR do OpenRouter (PRIVACY.md §3): o catálogo já filtra `zdr=true`, mas a
@@ -1055,7 +1055,7 @@ async fn openrouter_chat_request_body_carries_the_zdr_and_no_data_collection_pol
     });
 
     let (store, _dir) = store();
-    let params = build_remote_additional_params("openrouter", &store, PromptFamily::Chat, "x/y", &unknown());
+    let params = build_remote_additional_params("openrouter", &store, PromptFamily::Chat, &unknown());
     // O MESMO wire que `build_remote_model` monta para `openrouter` (dialeto OpenRouter, Chat
     // Completions), só com a base apontada para o loopback.
     let model = rig_core::providers::openai::OpenAIConfig::with_key(&rig_core::providers::openai::wire::OPENROUTER, "chave-de-teste")
@@ -1074,7 +1074,7 @@ async fn openrouter_chat_request_body_carries_the_zdr_and_no_data_collection_pol
 fn remote_params_still_carry_id_slot_when_thinking_is_left_enabled() {
     let (store, _dir) = store();
     store.set("llm.enableThinking", json!(true)).unwrap();
-    assert_eq!(build_remote_additional_params("openaiCompatible", &store, PromptFamily::Chat, "gemma", &unknown()), Some(json!({ "top_p": 0.95, "id_slot": 0 })));
+    assert_eq!(build_remote_additional_params("openaiCompatible", &store, PromptFamily::Chat, &unknown()), Some(json!({ "top_p": 0.95, "id_slot": 0 })));
 }
 
 /// A família de prompt escolhe o slot — chat e background nunca disputam o mesmo `id_slot`.
@@ -1082,7 +1082,7 @@ fn remote_params_still_carry_id_slot_when_thinking_is_left_enabled() {
 fn remote_params_use_the_slot_of_the_given_prompt_family() {
     let (store, _dir) = store();
     store.set("llm.enableThinking", json!(true)).unwrap();
-    assert_eq!(build_remote_additional_params("openaiCompatible", &store, PromptFamily::Background, "gemma", &unknown()), Some(json!({ "top_p": 0.95, "id_slot": 1 })));
+    assert_eq!(build_remote_additional_params("openaiCompatible", &store, PromptFamily::Background, &unknown()), Some(json!({ "top_p": 0.95, "id_slot": 1 })));
 }
 
 // -- build_ollama_additional_params ---------------------------------------------------------

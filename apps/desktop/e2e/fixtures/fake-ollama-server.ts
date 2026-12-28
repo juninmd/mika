@@ -549,6 +549,24 @@ export const OPENROUTER_MODELS = [
   endpoints: endpoints ?? CHAT_ENDPOINTS,
 }))
 
+/** Released after this build: only the list fetched while the app runs has it. */
+export const NEW_GEMINI = 'gemini-teste-novo'
+const PUBLIC_MODEL_LIST = {
+  google: {
+    models: {
+      [NEW_GEMINI]: {
+        name: 'Gemini de teste',
+        reasoning: true,
+        reasoning_options: [{ type: 'effort', values: ['low', 'high'] }],
+        tool_call: true,
+        modalities: { input: ['text', 'image'], output: ['text'] },
+        limit: { context: 100_000, output: 8_000 },
+        cost: { input: 1_000, output: 1_000 },
+      },
+    },
+  },
+}
+
 export const CLOUD_REPLY = 'Oi! Aqui é a Mika, respondendo pelo provedor de nuvem de mentirinha do teste.'
 
 export async function startFakeOllama(): Promise<FakeOllama> {
@@ -632,6 +650,13 @@ export async function startFakeOllama(): Promise<FakeOllama> {
         return
       }
 
+      // models.dev, with a Gemini that the copy inside the app cannot know.
+      if (path === '/api.json') {
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify(PUBLIC_MODEL_LIST))
+        return
+      }
+
       if (path === '/api/v1/models') {
         res.writeHead(200, { 'Content-Type': 'application/json' })
         res.end(JSON.stringify({ data: OPENROUTER_MODELS }))
@@ -643,6 +668,13 @@ export async function startFakeOllama(): Promise<FakeOllama> {
       if (cloudKeyRefused && (path.includes(':streamGenerateContent') || path === '/api/v1/chat/completions')) {
         res.writeHead(401, { 'Content-Type': 'application/json' })
         res.end(JSON.stringify({ error: { code: 401, message: 'API key not valid. Please pass a valid API key.', status: 'UNAUTHENTICATED' } }))
+        return
+      }
+
+      // What Google itself declares: the limits and that it thinks, never the price nor how it thinks.
+      if (/^\/v1beta\/models\/[^:/]+$/.test(path)) {
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ inputTokenLimit: 100_000, outputTokenLimit: 8_000, thinking: true }))
         return
       }
 

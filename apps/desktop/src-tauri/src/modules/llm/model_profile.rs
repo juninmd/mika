@@ -8,7 +8,7 @@
 //!
 //! Fontes: OpenRouter `GET /api/v1/models` (`context_length`, `top_provider.max_completion_tokens`,
 //! `supported_parameters`); Google `GET v1beta/models/{id}` (`inputTokenLimit`, `outputTokenLimit`,
-//! `thinking`); Ollama `POST /api/show` (`model_info.*.context_length`, `capabilities`); llama-server
+//! `thinking`), completado por [`super::public_catalog`]; Ollama `POST /api/show` (`model_info.*.context_length`, `capabilities`); llama-server
 //! `GET /props` na RAIZ (`default_generation_settings.n_ctx` — o contexto CARREGADO, não o de treino).
 
 use crate::config::schemas::provider_endpoints as endpoints;
@@ -40,8 +40,12 @@ pub struct ReasoningControl {
     pub mandatory: bool,
     /// Níveis aceitos, do maior para o menor. Vazio = o provedor não listou.
     pub efforts: Vec<String>,
+    /// O nível a pedir para ele pensar, quando sem pedido ele não pensa.
+    pub level_to_think: Option<String>,
     /// Aceita orçamento em tokens (`reasoning.max_tokens`).
     pub budget: bool,
+    /// Menor e maior orçamento aceitos. `None` = o provedor não disse.
+    pub budget_range: Option<(u64, u64)>,
 }
 
 impl ReasoningControl {
@@ -53,6 +57,8 @@ impl ReasoningControl {
             mandatory: flag("mandatory"),
             efforts: efforts.map(|list| list.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default(),
             budget: flag("supports_max_tokens"),
+            budget_range: None,
+            level_to_think: None,
         })
     }
 
@@ -177,8 +183,10 @@ async fn fetch(store: &ConfigStore, provider: &str, model: &str) -> Result<Model
             if key.is_empty() || !is_safe_google_id(model) {
                 return Err("sem chave ou id inválido".to_string());
             }
-            let url = format!("{GOOGLE_MODEL_BASE}{model}");
-            privacy::assert_network_allowed(store, &url, "llm:model-profile")?;
+            privacy::assert_network_allowed(store, GOOGLE_MODEL_BASE, "llm:model-profile")?;
+            // Only in the `e2e` binary: the double describes the model too.
+            let url = crate::modules::brain::llm_provider::e2e_cloud_base()
+                .map_or_else(|| format!("{GOOGLE_MODEL_BASE}{model}"), |base| format!("{base}/v1beta/models/{model}"));
             Ok(parse_google(&json_of(http().get(&url).header("x-goog-api-key", key)).await?))
         }
         "ollama" => {
@@ -239,9 +247,17 @@ fn endpoint_of(store: &ConfigStore, provider: &str) -> String {
     }
 }
 
+/// O que o provedor declara e, no que ele cala, a lista pública de modelos.
+pub async fn resolve(store: &ConfigStore, provider: &str, model: &str) -> ModelProfile {
+    if provider == "google" && !stored(store, "apiKeys.googleAI").is_empty() {
+        super::public_catalog::keep_current(store).await;
+    }
+    super::public_catalog::fill(provider, model, declared(store, provider, model).await)
+}
+
 /// Perfil do modelo, com cache por (provedor, modelo, endpoint). Falha vira perfil vazio — o turno segue com
 /// o comportamento de antes (nenhum parâmetro condicional enviado), e a falha fica no log.
-pub async fn resolve(store: &ConfigStore, provider: &str, model: &str) -> ModelProfile {
+async fn declared(store: &ConfigStore, provider: &str, model: &str) -> ModelProfile {
     let key = cache_key(provider, model, endpoint_of(store, provider).trim());
     if let Some((at, ttl, profile)) = cache().lock().ok().and_then(|c| c.get(&key).cloned()) {
         if at.elapsed() < ttl {

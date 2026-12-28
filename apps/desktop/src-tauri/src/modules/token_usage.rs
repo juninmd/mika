@@ -11,8 +11,8 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 /// Preço por token (USD) de entrada e saída de cada modelo do OpenRouter, alimentado pelo catálogo
-/// vivo (`llm::fetch_openrouter_models`). Google e endpoint OpenAI-compatível não publicam preço por
-/// API: ficam desconhecidos, nunca chutados (tabela estática de preço já apodreceu aqui uma vez).
+/// vivo (`llm::fetch_openrouter_models`). O Google não publica preço por API: o dele vem da lista pública
+/// (`llm::public_catalog`). O de um endpoint OpenAI-compatível fica desconhecido, nunca chutado.
 static OPENROUTER_PRICES: LazyLock<Mutex<HashMap<String, (f64, f64)>>> = LazyLock::new(Mutex::default);
 static LAST_PRICE_REFRESH_MS: AtomicI64 = AtomicI64::new(0);
 /// Para quem gasta token sem `AppHandle` no ponto de chamada (embedding, ver [`record_embedding`]).
@@ -112,15 +112,15 @@ fn priced(provider: &str, model: &str, input_tokens: u64, output_tokens: u64) ->
     }
 }
 
-/// Custo em USD de um turno. Modelo do OpenRouter ainda sem preço conhecido conta como
-/// desconhecido NESTE turno e dispara (no máximo a cada 10 min) a busca do catálogo em segundo
+/// Custo em USD de um turno. Modelo do OpenRouter ainda sem preço ao vivo usa o da lista pública
+/// NESTE turno e dispara (no máximo a cada 10 min) a busca do catálogo em segundo
 /// plano, para os próximos saírem com valor — nunca atrasa a resposta esperando a rede.
 pub fn cost_for(app: &AppHandle, provider: &str, model: &str, usage: &rig_core::completion::Usage) -> Option<f64> {
     let cost = priced(provider, model, usage.input_tokens.unwrap_or(0), usage.output_tokens.unwrap_or(0));
     if cost.is_none() && provider == "openrouter" {
         refresh_openrouter_prices(app);
     }
-    cost
+    cost.or_else(|| super::llm::public_catalog::price(provider, model, usage))
 }
 
 fn refresh_openrouter_prices(app: &AppHandle) {
@@ -251,7 +251,7 @@ mod tests {
         let cost = priced("openrouter", "test/priced-model", 1_000, 500).unwrap();
         assert!((cost - 0.003).abs() < 1e-12, "{cost}");
         assert_eq!(priced("openrouter", "test/no-price", 1, 1), None);
-        assert_eq!(priced("google", "gemini-3.8-flash", 1, 1), None, "Google não publica preço por API");
+        assert_eq!(priced("google", "gemini-3.8-flash", 1, 1), None, "só a lista pública tem o preço do Google");
     }
 
     fn provider_row_unknown(conn: &Connection, surface: &str, provider: &str, model: &str) -> i64 {

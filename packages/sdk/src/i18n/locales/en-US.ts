@@ -2236,6 +2236,8 @@ export const enUS: TranslationDict = {
   'settings.llm.panel.tokenUsage.unknownCostPlural':
     "interactions used a model outside the pricing catalog, so they aren't included in the cost above.",
   'settings.llm.panel.tokenUsage.noDataYet': 'No usage data recorded yet. Send a message to get started.',
+  'settings.llm.panel.tokenUsage.listPrice':
+    'Google does not report prices: Gemini costs use the public models.dev list from {{date}} and may differ from your bill.',
   'settings.llm.panel.tokenUsage.sessionActive': 'Active session — numbers update in real time.',
   'settings.llm.panel.tokenUsage.resetAriaLabel': 'Reset token usage statistics',
   'settings.llm.panel.tokenUsage.resetLabel': 'Reset Statistics',

@@ -82,7 +82,11 @@ impl NativeModule for TelemetryModule {
                 let store = crate::state::config_store(app)?;
                 telemetry_opt_in_with(&store, payload)
             }
-            TOKEN_USAGE_GET => with_token_usage_db(app, token_usage_get_with).await,
+            TOKEN_USAGE_GET => {
+                let mut stats = with_token_usage_db(app, token_usage_get_with).await?;
+                stats["pricesListedAt"] = json!(super::llm::public_catalog::listed_at());
+                Ok(stats)
+            }
             TOKEN_USAGE_RESET => with_token_usage_db(app, token_usage_reset_with).await,
             // `channels()` é a fonte da verdade: um canal declarado e não tratado aqui vira erro
             // explícito, nunca some em silêncio rumo ao sidecar.

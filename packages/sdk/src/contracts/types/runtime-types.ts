@@ -38,6 +38,9 @@ export interface TokenUsageStats {
   lastUsedAt: number
 
   byRole?: TokenUsageRoleRow[]
+
+  /** When the public price list in use was made (epoch ms). */
+  pricesListedAt?: number
 }
 
 export interface TokenUsageRoleRow {

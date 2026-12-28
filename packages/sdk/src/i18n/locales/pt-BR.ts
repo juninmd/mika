@@ -2252,6 +2252,8 @@ export const ptBR: TranslationDict = {
   'settings.llm.panel.tokenUsage.unknownCostPlural':
     'interações usaram um modelo fora do catálogo de preços, então elas não entraram no custo acima.',
   'settings.llm.panel.tokenUsage.noDataYet': 'Nenhum dado de uso registrado ainda. Envie uma mensagem para começar.',
+  'settings.llm.panel.tokenUsage.listPrice':
+    'O Google não informa preço: o valor do Gemini usa a lista pública models.dev de {{date}} e pode diferir da sua fatura.',
   'settings.llm.panel.tokenUsage.sessionActive': 'Sessão ativa, os números são atualizados em tempo real.',
   'settings.llm.panel.tokenUsage.resetAriaLabel': 'Zerar estatísticas de uso de tokens',
   'settings.llm.panel.tokenUsage.resetLabel': 'Zerar Estatísticas',

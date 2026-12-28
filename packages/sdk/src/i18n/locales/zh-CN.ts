@@ -2113,6 +2113,8 @@ export const zhCN: TranslationDict = {
   'settings.llm.panel.tokenUsage.unknownCostSingular': '次互动使用了定价目录之外的模型，因此未计入上方费用。',
   'settings.llm.panel.tokenUsage.unknownCostPlural': '次互动使用了定价目录之外的模型，因此未计入上方费用。',
   'settings.llm.panel.tokenUsage.noDataYet': '暂无使用数据记录。发送一条消息即可开始。',
+  'settings.llm.panel.tokenUsage.listPrice':
+    'Google 不提供价格：Gemini 的费用按 {{date}} 的公开列表 models.dev 计算，可能与您的账单不同。',
   'settings.llm.panel.tokenUsage.sessionActive': '会话进行中——数字实时更新。',
   'settings.llm.panel.tokenUsage.resetAriaLabel': '重置 Token 使用统计',
   'settings.llm.panel.tokenUsage.resetLabel': '重置统计',

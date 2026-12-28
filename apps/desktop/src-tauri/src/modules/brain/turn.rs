@@ -1185,7 +1185,7 @@ async fn run_turn_remote(
         config.max_tool_steps,
         config.temperature,
         config.max_tokens,
-        build_remote_additional_params(provider, store, PromptFamily::Chat, &config.model, &profile),
+        build_remote_additional_params(provider, store, PromptFamily::Chat, &profile),
         abort,
         observer,
     ))
@@ -1447,7 +1447,7 @@ async fn run_raw_on(
     let profile = crate::modules::llm::model_profile::resolve(store, provider, &config.model).await;
     fit_to_model(&mut 0, &mut config.max_tokens, &profile);
     let system_prompt = prompt.system_prompt(store)?.into();
-    let additional_params = build_remote_additional_params(provider, store, prompt_family, &config.model, &profile);
+    let additional_params = build_remote_additional_params(provider, store, prompt_family, &profile);
 
     run_turn(model, system_prompt, vec![], user_content, raw_tools.tools, raw_tools.max_steps, config.temperature, config.max_tokens, additional_params, abort, observer).await
 }
@@ -1517,11 +1517,10 @@ fn build_remote_additional_params(
     provider: &str,
     store: &ConfigStore,
     prompt_family: PromptFamily,
-    model: &str,
     profile: &crate::modules::llm::model_profile::ModelProfile,
 ) -> Option<Value> {
     let settings = super::provider_params::SamplingSettings::from_store(store);
-    let mut params = super::provider_params::remote_params(provider, model, &settings, profile);
+    let mut params = super::provider_params::remote_params(provider, &settings, profile);
     if let Some(slot) = kv_cache_id_slot(provider, prompt_family) {
         params.insert("id_slot".to_string(), json!(slot));
     }
