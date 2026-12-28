@@ -24,6 +24,8 @@ pub(super) enum Kind {
     Draft,
     /// Composed by the model.
     Widget,
+    /// Sent by an MCP server; `Surface::source` says which.
+    Connector,
 }
 
 impl Kind {
@@ -50,6 +52,29 @@ impl Stay {
     }
 }
 
+/// Whose card it is, when it came from an MCP server.
+#[derive(Debug, Clone)]
+pub(super) struct Source {
+    pub(super) server: String,
+    /// The id the server knows it by; the one on the board has the server in it.
+    pub(super) id: String,
+    /// The template messages last applied: the same ones again must not reset the card.
+    pub(super) template: Vec<Value>,
+    /// The server asked to receive what is filled in on the card with each call.
+    pub(super) sends_data: bool,
+    pub(super) state: SourceState,
+}
+
+/// How the last thing the owner asked the server on this card is going.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum SourceState {
+    Idle,
+    /// With the number of the request, so its answer cannot land on a card that took the place of this one.
+    Busy(u64),
+    Said(String),
+    Failed(String),
+}
+
 #[derive(Debug, Clone)]
 pub(super) struct Surface {
     pub(super) id: String,
@@ -59,6 +84,7 @@ pub(super) struct Surface {
     pub(super) stay: Stay,
     /// The owner is reading it (pointer or focus on it): it does not leave meanwhile.
     pub(super) held_until: Option<Instant>,
+    pub(super) source: Option<Source>,
 }
 
 impl Surface {
@@ -96,10 +122,22 @@ impl Board {
         messages.push(surface.create());
         self.surfaces.push(surface);
         while self.surfaces.iter().filter(|s| !s.kind.is_of_the_task()).count() > MAX_WIDGETS {
-            let Some(oldest) = self.surfaces.iter().find(|s| !s.kind.is_of_the_task()).map(|s| s.id.clone()) else { break };
+            let Some(oldest) = self.oldest_to_leave() else { break };
             messages.extend(self.remove(&oldest));
         }
         messages
+    }
+
+    /// A server may send as many cards as it wants: they leave first, and never take a message draft away.
+    fn oldest_to_leave(&self) -> Option<String> {
+        let (newest, others) = self.surfaces.split_last()?;
+        let oldest = |kind: Kind| others.iter().find(|s| s.kind == kind);
+        let leaving = match oldest(Kind::Connector) {
+            Some(card) => card,
+            None if newest.kind == Kind::Connector => oldest(Kind::Widget).unwrap_or(newest),
+            None => others.iter().find(|s| !s.kind.is_of_the_task())?,
+        };
+        Some(leaving.id.clone())
     }
 
     /// Replaces the whole data model of a live surface.
@@ -122,6 +160,45 @@ impl Board {
         let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return Vec::new() };
         surface.data[key] = value;
         vec![protocol::update_data(id, &format!("/{key}"), &surface.data[key])]
+    }
+
+    /// Passes on the messages of a server that change a card, whose result is already here. The card is not
+    /// drawn again: the owner may be typing in it.
+    pub(super) fn update(&mut self, id: &str, components: Value, data: Value, messages: Vec<Value>) -> Vec<Value> {
+        let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return Vec::new() };
+        surface.components = components;
+        self.write(id, data, messages)
+    }
+
+    pub(super) fn write(&mut self, id: &str, data: Value, messages: Vec<Value>) -> Vec<Value> {
+        let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return Vec::new() };
+        surface.data = data;
+        messages
+    }
+
+    pub(super) fn get(&self, id: &str) -> Option<&Surface> {
+        self.surfaces.iter().find(|s| s.id == id)
+    }
+
+    pub(super) fn source_mut(&mut self, id: &str) -> Option<&mut Source> {
+        self.surfaces.iter_mut().find(|s| s.id == id)?.source.as_mut()
+    }
+
+    /// What is filled in on the cards of a server that asked for it, by the ids it knows.
+    pub(super) fn shared_with(&self, server: &str) -> serde_json::Map<String, Value> {
+        let cards = self.surfaces.iter().filter_map(|s| Some((s, s.source.as_ref()?)));
+        cards.filter(|(_, source)| source.server == server && source.sends_data).map(|(s, source)| (source.id.clone(), s.data.clone())).collect()
+    }
+
+    /// The server behind each card that has one, and how its last answer went.
+    pub(super) fn origins(&self) -> Value {
+        let origin = |source: &Source| match &source.state {
+            SourceState::Idle => json!({ "server": source.server, "state": "idle" }),
+            SourceState::Busy(_) => json!({ "server": source.server, "state": "busy" }),
+            SourceState::Said(text) => json!({ "server": source.server, "state": "done", "text": text }),
+            SourceState::Failed(text) => json!({ "server": source.server, "state": "failed", "text": text }),
+        };
+        self.surfaces.iter().filter_map(|s| Some((s.id.clone(), origin(s.source.as_ref()?)))).collect::<serde_json::Map<_, _>>().into()
     }
 
     pub(super) fn remove(&mut self, id: &str) -> Option<Value> {
@@ -184,7 +261,7 @@ mod tests {
     use super::*;
 
     fn surface(id: &str, kind: Kind) -> Surface {
-        Surface { id: id.into(), kind, components: json!([{ "id": "root", "component": "Text", "text": id }]), data: json!({}), stay: Stay::Open, held_until: None }
+        Surface { id: id.into(), kind, components: json!([{ "id": "root", "component": "Text", "text": id }]), data: json!({}), stay: Stay::Open, held_until: None, source: None }
     }
 
     fn deleted(messages: &[Value]) -> Vec<&str> {
@@ -214,6 +291,20 @@ mod tests {
         }
         assert_eq!(deleted(&board.put(surface("d", Kind::Draft))), ["a"]);
         assert!(board.kind("activity").is_some());
+    }
+
+    /// By age alone, a server that sends card after card would take away a message the owner is writing.
+    #[test]
+    fn cards_of_a_server_leave_first_and_never_take_a_draft_away() {
+        let mut board = Board::default();
+        board.put(surface("draft", Kind::Draft));
+        board.put(surface("inbox", Kind::Widget));
+        board.put(surface("a", Kind::Connector));
+        assert_eq!(deleted(&board.put(surface("b", Kind::Connector))), ["a"]);
+        assert_eq!(deleted(&board.put(surface("email", Kind::Draft))), ["b"]);
+        assert_eq!(deleted(&board.put(surface("c", Kind::Connector))), ["inbox"]);
+        board.put(surface("whatsapp", Kind::Draft));
+        assert_eq!(deleted(&board.put(surface("d", Kind::Connector))), ["d"], "three drafts leave no room for it");
     }
 
     #[test]

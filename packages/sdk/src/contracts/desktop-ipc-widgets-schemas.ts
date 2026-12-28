@@ -7,15 +7,27 @@ const a2uiMessageSchema = z.record(z.string(), z.unknown())
 /** Milliseconds of a card that leaves by itself; `held` while the owner reads it, when time does not run. */
 const widgetLeavingSchema = z.object({ left: z.number(), total: z.number(), held: z.boolean() })
 
+/** The MCP server that sent a card, and how the last thing asked of it there went. */
+const widgetOriginSchema = z.object({
+  server: z.string(),
+  state: z.enum(['idle', 'busy', 'done', 'failed']),
+  text: z.string().optional(),
+})
+
 /**
  * A numbered batch: after a snapshot the window drops the ones it already contains. `leaving` has every
- * card about to leave, by surface: A2UI has no message for that, the board decides it.
+ * card about to leave and `origins` every card of a server, by surface: A2UI has no message for either,
+ * and a server must not be able to say whose card it is.
  */
 export const widgetsBatchSchema = z.object({
   seq: z.number(),
   messages: z.array(a2uiMessageSchema),
   leaving: z.record(z.string(), widgetLeavingSchema),
+  origins: z.record(z.string(), widgetOriginSchema),
 })
+
+/** What is filled in on a card of an MCP server. */
+const filledSchema = z.record(z.string(), z.unknown()).optional()
 
 /** Mirrored by `Op` in `modules/widgets/channel.rs`; answers only the widgets window. */
 export const widgetsRequestSchema = z.discriminatedUnion('op', [
@@ -23,13 +35,23 @@ export const widgetsRequestSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('resize'), height: z.number().min(0).max(20_000) }),
   z.object({ op: z.literal('dismiss'), surfaceId: z.string() }),
   z.object({ op: z.literal('hold'), surfaceId: z.string(), held: z.boolean() }),
-  z.object({ op: z.literal('send'), message: a2uiMessageSchema }),
+  z.object({ op: z.literal('send'), message: a2uiMessageSchema, data: filledSchema }),
+  z.object({ op: z.literal('filled'), surfaceId: z.string(), data: z.record(z.string(), z.unknown()) }),
+  z.object({
+    op: z.literal('call-tool'),
+    surfaceId: z.string(),
+    name: z.string(),
+    arguments: z.record(z.string(), z.unknown()),
+    target: z.string().optional(),
+    data: filledSchema,
+  }),
   z.object({ op: z.literal('open-url'), url: z.string().max(4096) }),
 ])
 
 export const widgetsResponseSchema = z.union([widgetsBatchSchema, z.object({ ok: z.literal(true) })])
 
 export type WidgetLeaving = z.infer<typeof widgetLeavingSchema>
+export type WidgetOrigin = z.infer<typeof widgetOriginSchema>
 export type WidgetsBatch = z.infer<typeof widgetsBatchSchema>
 export type WidgetsRequest = z.infer<typeof widgetsRequestSchema>
 

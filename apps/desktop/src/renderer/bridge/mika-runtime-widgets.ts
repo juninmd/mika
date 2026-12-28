@@ -13,7 +13,9 @@ export function createWidgetsRuntimeApi(): WidgetsRuntimeApi {
     resizeWidgets: async (height) => void (await request({ op: 'resize', height })),
     dismissWidget: async (surfaceId) => void (await request({ op: 'dismiss', surfaceId })),
     holdWidget: async (surfaceId, held) => void (await request({ op: 'hold', surfaceId, held })),
-    sendWidgetMessage: async (message) => void (await request({ op: 'send', message })),
+    sendWidgetMessage: async (message, data) => void (await request({ op: 'send', message, data })),
+    keepWidgetData: async (surfaceId, data) => void (await request({ op: 'filled', surfaceId, data })),
+    callWidgetTool: async (call) => void (await request({ op: 'call-tool', ...call })),
     openWidgetUrl: async (url) => void (await request({ op: 'open-url', url })),
     onWidgetReply: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.WidgetsReply, callback),
   }

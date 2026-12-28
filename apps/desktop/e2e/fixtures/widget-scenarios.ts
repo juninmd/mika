@@ -71,6 +71,11 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     reply: 'Chegaram dois e-mails. O da Ana é sobre a reunião de amanhã.',
   },
   {
+    asked: 'tem sessão de cinema hoje?',
+    calls: [{ name: 'mcp_e2e_cinema_find_sessions', args: {} }],
+    reply: 'Tem duas sessões hoje, às 19h e às 21h30. Escolhe aí do lado!',
+  },
+  {
     asked: 'como foi minha semana de jogo?',
     calls: [{ name: 'widget', args: WEEK_CARD }],
     reply: 'Foram 14 horas e meia, quase tudo no sábado. Deixei o resumo aqui do lado!',

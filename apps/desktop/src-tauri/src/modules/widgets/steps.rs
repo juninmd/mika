@@ -86,7 +86,7 @@ impl Widgets {
             if state.board.kind(SURFACE_ID).is_some() {
                 return state.board.set_data(SURFACE_ID, data, stay);
             }
-            state.board.put(Surface { id: SURFACE_ID.into(), kind: Kind::Steps, components: components(), data, stay, held_until: None })
+            state.board.put(Surface { id: SURFACE_ID.into(), kind: Kind::Steps, components: components(), data, stay, held_until: None, source: None })
         });
     }
 

@@ -25,6 +25,9 @@
 //!   com o handler real (`tools::install_approval_handler`, `modules/mod.rs`), aprovado despacha de
 //!   verdade contra o servidor MCP.
 //!
+//! - [`ui`] e [`cards`] — cartões A2UI que um servidor manda junto do resultado: a leitura do que ele
+//!   mandou e as chamadas que os botões do cartão fazem de volta a ele. Quem desenha é `modules/widgets`.
+//!
 //! ## Canais `mika:mcp-*` — gestão de servidores pela UI
 //!
 //! [`servers`] reivindica `mika:mcp-servers-list`/`-server-save`/`-server-remove`/`-server-test`/
@@ -57,6 +60,7 @@
 //! resolve corrida contra [`disconnect_all`] por geração (mesmo `activationGeneration` do TS), então
 //! as duas funções podem ser chamadas sem coordenação adicional.
 
+pub(crate) mod cards;
 pub mod client;
 pub mod config;
 pub mod editor;
@@ -70,6 +74,7 @@ pub mod register;
 mod result;
 pub mod servers;
 mod supervisor;
+mod ui;
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};

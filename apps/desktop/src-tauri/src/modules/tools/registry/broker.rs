@@ -79,7 +79,7 @@ impl ToolRegistry {
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
         // The rule comes before the mode: a URL that may carry data out has no level to weigh.
-        let ruling = if trusted { self.rule(origin, store, name, args, &keys, false).await } else { Ruling::dangerous() };
+        let ruling = if trusted { self.rule(origin, store, name, args, &keys, false, None).await } else { Ruling::dangerous() };
         if !ruling.ask {
             return None;
         }
@@ -90,7 +90,7 @@ impl ToolRegistry {
     /// Gate das tools `destructive` (todas as de servidor MCP), chamado por `execute_as`. Mesmas
     /// listas e escopos do gate por risco: sem isto o "Sempre" do diálogo era descartado e a tool
     /// nunca chegava à tela de Permissões.
-    pub(super) async fn gate_destructive(&self, origin: ToolOrigin, name: &str, args: &Value) -> Option<Value> {
+    pub(super) async fn gate_destructive(&self, origin: ToolOrigin, name: &str, args: &Value, purpose: Option<String>) -> Option<Value> {
         let bound = self.bound_config();
         let store = bound.as_deref();
         let keys = grants::grant_keys(name, args);
@@ -99,12 +99,18 @@ impl ToolRegistry {
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
         let call_id = format!("tool-{name}-{}", uuid::Uuid::new_v4());
-        let ruling = self.rule(origin, store, name, args, &keys, true).await;
+        let ruling = self.rule(origin, store, name, args, &keys, true, purpose).await;
         if !ruling.ask {
             return None;
         }
         let remembered = keys.exact.filter(|_| ruling.can_remember);
         self.ask_and_remember(store, name, args, &call_id, remembered, from_llm, ruling.critical).await
+    }
+
+    /// The owner clicked a button that a server drew on a desktop card (`mcp/cards.rs`). The label may
+    /// not say what it calls: it is judged as a call of the model, not as a click that already decided.
+    pub(crate) async fn denies_card_call(&self, name: &str, args: &Value, purpose: Option<String>) -> bool {
+        self.gate_destructive(ToolOrigin::Llm, name, args, purpose).await.is_some()
     }
 
     /// Pergunta ao usuário e grava a decisão ("sempre"/"sessão"/"negar sempre") sob `remembered`.

@@ -16,7 +16,7 @@ const MAX_REPLY_CHARS: usize = 200;
 const MAX_CONTEXT_CHARS: usize = 1000;
 
 impl Widgets {
-    pub(super) fn on_action(&self, action: &Value) -> Result<(), String> {
+    pub(super) fn on_action(&'static self, action: &Value, filled: Option<Value>) -> Result<(), String> {
         let id = action["surfaceId"].as_str().unwrap_or_default();
         let kind = self.lock().board.kind(id);
         match kind {
@@ -25,7 +25,8 @@ impl Widgets {
                 Ok(())
             }
             Some(Kind::Question) if !self.question_open.swap(false, Ordering::SeqCst) => Ok(()),
-            Some(Kind::Widget | Kind::Question) => self.reply(action),
+            Some(Kind::Widget | Kind::Question) => self.reply(action, &self.translate("widgets.reply")),
+            Some(Kind::Connector) => self.send_event(id, action, filled),
             _ => Err(format!("no card takes this action: {id}")),
         }
     }
@@ -45,8 +46,8 @@ impl Widgets {
 
     /// Goes to the main window as something the owner said, so the whole conversation sees it. The
     /// words are the model's (or came from an e-mail it read), hence `CARD_MARK`.
-    fn reply(&self, action: &Value) -> Result<(), String> {
-        let text = reply_text(action, &self.translate("widgets.reply")).ok_or("the action has no name")?;
+    pub(super) fn reply(&self, action: &Value, template: &str) -> Result<(), String> {
+        let text = reply_text(action, template).ok_or("the action has no name")?;
         self.app.emit_to(crate::windows::MAIN, REPLY_EVENT, json!({ "text": text })).map_err(|error| error.to_string())
     }
 

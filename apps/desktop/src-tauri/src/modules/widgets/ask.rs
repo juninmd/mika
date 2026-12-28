@@ -165,6 +165,7 @@ impl AskTool {
             data: question.data(),
             stay: Stay::leaving(Instant::now(), ON_DESKTOP),
             held_until: None,
+            source: None,
         };
         let mut closed = None;
         self.0.change(|state| {

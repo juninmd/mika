@@ -1,9 +1,10 @@
 //! Desktop widgets: cards beside Mika, in a window of their own, speaking A2UI 1.0 (Agent to UI).
 //!
-//! Five things put a card there: the model's own actions ([`activity`], fed by
+//! Six things put a card there: the model's own actions ([`activity`], fed by
 //! `EventKey::ActionProgress`), the plan of a longer task ([`steps`]), a question it needs answered to go on
-//! ([`ask`]), a message it drafted for the owner ([`draft`]) and whatever it composes with the `widget`
-//! tool ([`tool`], checked by [`compose`]). [`board`] holds what is up; the window
+//! ([`ask`]), a message it drafted for the owner ([`draft`]), whatever it composes with the `widget`
+//! tool ([`tool`], checked by [`compose`]) and what an MCP server sends with a result ([`connector`],
+//! answered by [`connector_actions`]). [`board`] holds what is up; the window
 //! ([`window`]) only draws it, and what the owner does there comes back through [`channel`].
 //!
 //! The rest of the app talks to this module only through the bus and the tool registry. The one thing it
@@ -14,8 +15,11 @@ mod ask;
 mod board;
 mod channel;
 mod compose;
+pub(crate) mod connector;
+mod connector_actions;
 mod draft;
-mod protocol;
+mod pointer;
+pub(crate) mod protocol;
 mod records;
 mod replies;
 mod steps;
@@ -65,7 +69,7 @@ impl State {
     }
 
     fn batch(&self, messages: Vec<Value>) -> Value {
-        json!({ "seq": self.seq, "messages": messages, "leaving": self.board.leaving(Instant::now()) })
+        json!({ "seq": self.seq, "messages": messages, "leaving": self.board.leaving(Instant::now()), "origins": self.board.origins() })
     }
 }
 
@@ -192,6 +196,7 @@ impl Widgets {
                 data,
                 stay,
                 held_until: None,
+                source: None,
             })
         });
     }
