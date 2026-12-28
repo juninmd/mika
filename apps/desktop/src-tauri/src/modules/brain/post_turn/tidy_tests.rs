@@ -12,10 +12,6 @@ fn eight() -> Vec<LearnedFact> {
     facts(&["tem um gato", "mora com o gato Pixel", "tem prova na sexta", "gosta de rust", "joga xadrez", "mora em Recife", "toma café", "estuda física"])
 }
 
-fn ids(leaving: &[Leaving]) -> Vec<&str> {
-    leaving.iter().map(|left| left.id.as_str()).collect()
-}
-
 #[test]
 fn the_answer_becomes_the_facts_that_leave() {
     let reply = r#"Claro: {"leave":[{"fact":1,"why":"repeated","keep":2},{"fact":3,"why":"outdated"}]}"#;
@@ -54,8 +50,14 @@ fn an_answer_that_empties_the_list_is_refused_whole() {
     let all: Vec<String> = (1..=8).map(|n| format!(r#"{{"fact":{n},"why":"outdated"}}"#)).collect();
     assert!(chosen(&eight(), &format!(r#"{{"leave":[{}]}}"#, all.join(","))).is_err());
     assert!(chosen(&eight(), "não sei").is_err());
-    let one = chosen(&eight()[..1], r#"{"leave":[{"fact":1,"why":"outdated"}]}"#).unwrap();
-    assert_eq!(ids(&one), ["f1"]);
+}
+
+/// `tidy` never asks with so few, but the share holds on its own: one of three is already more than one in four.
+#[test]
+fn a_short_list_loses_nothing() {
+    for few in [&eight()[..1], &eight()[..3]] {
+        assert!(chosen(few, r#"{"leave":[{"fact":1,"why":"outdated"}]}"#).is_err());
+    }
 }
 
 #[test]

@@ -62,7 +62,7 @@ fn chosen(facts: &[LearnedFact], reply: &str) -> Result<Vec<Leaving>, String> {
             (makes_sense && seen.insert(fact.id.clone())).then(|| Leaving { id: fact.id.clone(), why: pick.why, keep: keep.filter(|_| pick.why == TidyReason::Repeated) })
         })
         .collect();
-    if leaving.len() > (facts.len() / MAX_SHARE).max(1) {
+    if leaving.len() > facts.len() / MAX_SHARE {
         return Err(format!("{} of {} facts would leave", leaving.len(), facts.len()));
     }
     // "3 repeats 5" and "5 repeats 3" would lose both.
