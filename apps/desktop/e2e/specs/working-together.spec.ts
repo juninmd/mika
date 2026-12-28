@@ -1,6 +1,7 @@
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { openComposer } from '../fixtures/composer'
 import type { ChatBody, Step } from '../fixtures/scripted-turn'
+import { clickDockButton } from '../fixtures/dock'
 import { waitForUiIdle } from '../fixtures/settled'
 import { expect, test } from '../fixtures/tauri-app'
 import { shootWidgets, widgetsWindow } from '../fixtures/widgets-window'
@@ -41,8 +42,8 @@ test('she shows the plan, asks with buttons, and takes a correction in the middl
     seen(plan('done', 'done', 'done')),
     seen({ reply: 'Fechado: sábado em Paraty, dormindo na casa da sua tia.' }),
   ])
-  const composer = await openComposer(page)
   const type = async (text: string) => {
+    const composer = await openComposer(page)
     await composer.fill(text)
     await composer.press('Enter')
   }
@@ -72,8 +73,11 @@ test('she shows the plan, asks with buttons, and takes a correction in the middl
   await type(OWN_WORDS)
   await expect(page.getByText('dormindo na casa da sua tia').first()).toBeVisible({ timeout: 30_000 })
   expect(lastResult(bodies[5] as ChatBody)).toContain(OWN_WORDS)
+  await clickDockButton(page, 'Histórico (Ctrl+Shift+H)')
+  const history = page.locator('[role="dialog"][aria-labelledby="chat-history-title"]')
+  for (const text of [ASKED, 'Paraty', CORRECTION, OWN_WORDS]) await expect(history.getByText(text).first(), 'what was said on the way is kept').toBeVisible()
   await waitForUiIdle(page)
-  await page.screenshot({ path: artifactPath('working-together-4-answer.png') })
+  await page.screenshot({ path: artifactPath('working-together-4-history.png') })
   await expect(steps, 'a finished plan leaves by itself').toBeHidden({ timeout: 20_000 })
   expect(bodies.length, 'nothing that was said got a second turn').toBe(7)
 
