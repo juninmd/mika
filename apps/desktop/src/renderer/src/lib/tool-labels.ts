@@ -46,6 +46,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   unit_converter: 'shell.toolLabel.unit_converter',
   read_more: 'shell.toolLabel.read_more',
   market_quote: 'shell.toolLabel.market_quote',
+  anime: 'shell.toolLabel.anime',
   weather: 'shell.toolLabel.weather',
   day_briefing: 'shell.toolLabel.day_briefing',
   now_playing: 'shell.toolLabel.now_playing',

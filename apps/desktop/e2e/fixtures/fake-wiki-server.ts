@@ -9,7 +9,7 @@
  *
  * As cotações de `market_quote` (`query1.finance.yahoo.com`) chegam aqui pelo mesmo desvio: ver `fake-quotes.ts`.
  * A busca do DuckDuckGo (`fake-search.ts`), a previsão do Open-Meteo (`fake-weather.ts`) e a wiki de um jogo
- * inventado (`fake-game-wiki.ts`) também.
+ * inventado (`fake-game-wiki.ts`) também, e a loja da Steam e o AniList (`fake-store.ts`).
  *
  * Da Wikipedia serve só `/api/rest_v1/page/summary/<slug>` (o único endpoint que `enrichment.rs` chama —
  * confirmado lendo o arquivo: `WIKI_SUMMARY_API` é a única constante de URL lá). `Wiki404Entity`/
@@ -21,6 +21,7 @@ import type { AddressInfo } from 'node:net'
 import { gameWikiAnswer, gameWikiPicture } from './fake-game-wiki'
 import { fakeQuote, fakeQuoteSearch } from './fake-quotes'
 import { FAKE_SEARCH_PAGE } from './fake-search'
+import { fakeAnime, fakeStore } from './fake-store'
 import { fakeForecast, fakePlaces } from './fake-weather'
 
 export interface FakeWiki {
@@ -48,7 +49,7 @@ function dataAnswer(path: string, url: string): string | null {
   if (path === '/v1/search') return fakePlaces(new URL(url, 'http://localhost').searchParams.get('name') ?? '')
   if (path === '/v1/forecast') return fakeForecast()
   if (path === '/api.php') return gameWikiAnswer(url)
-  return null
+  return fakeStore(path)
 }
 
 export async function startFakeWiki(): Promise<FakeWiki> {
@@ -67,6 +68,18 @@ export async function startFakeWiki(): Promise<FakeWiki> {
     if (path === '/html/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
       res.end(FAKE_SEARCH_PAGE)
+      return
+    }
+
+    if (path === '/' && req.method === 'POST') {
+      let question = ''
+      req.on('data', (chunk) => {
+        question += chunk
+      })
+      req.on('end', () => {
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(fakeAnime(question))
+      })
       return
     }
 

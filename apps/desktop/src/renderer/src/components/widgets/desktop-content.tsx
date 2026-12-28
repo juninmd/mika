@@ -4,6 +4,7 @@ import { CodeBlock as CopyableCode } from '../CodeBlock'
 import { weightStyle } from './basic-layout'
 import { desktopApi, PROP } from './desktop-schema'
 import { FactList } from './FactList'
+import { Picture } from './Picture'
 import { widgetComponent } from './widget-component'
 import { listOf, textOf } from './widget-data'
 import { widgetIcon } from './widget-icons'
@@ -54,6 +55,7 @@ type ListItemProps = {
   subtitle?: string
   detail?: string
   icon?: string
+  image?: string
   action?: () => unknown
   weight?: number
 }
@@ -63,13 +65,18 @@ const ListItem = widgetComponent(
   desktopApi(
     'ListItem',
     { title: PROP.text },
-    { subtitle: PROP.text, detail: PROP.text, icon: PROP.text, action: PROP.action },
+    { subtitle: PROP.text, detail: PROP.text, icon: PROP.text, image: PROP.text, action: PROP.action },
   ),
   ({ props }: { props: ListItemProps }) => {
     const Glyph = props.icon ? widgetIcon(props.icon) : null
     const row = (
       <>
-        {Glyph && (
+        {props.image && (
+          <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-raise">
+            <Picture address={props.image} description="" className="size-full object-cover" />
+          </span>
+        )}
+        {Glyph && !props.image && (
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
             <Glyph size={16} aria-hidden="true" />
           </span>

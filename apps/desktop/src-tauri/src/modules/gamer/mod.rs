@@ -143,6 +143,7 @@ pub mod steam_art;
 pub mod steam_library;
 pub mod steam_local_stats;
 mod steam_owned_games;
+mod steam_store;
 pub mod steam_tool;
 pub mod steam_top_games;
 pub mod test_support;

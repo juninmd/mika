@@ -24,3 +24,10 @@ pub async fn fetch_api_bytes(store: &ConfigStore, url: &str) -> Result<Vec<u8>, 
     let fetcher = guarded_fetch::ApiFetcher { client: &client };
     Ok(guarded_fetch::guarded_get(store, &fetcher, url).await?.body)
 }
+
+/// The answer of a public API to a question in JSON, through the same guards.
+pub async fn ask_api_bytes(store: &ConfigStore, url: &str, question: &serde_json::Value) -> Result<Vec<u8>, GuardedFetchError> {
+    let client = guarded_fetch::guarded_http_client();
+    let asker = guarded_fetch::ApiAsker { client: &client, question };
+    Ok(guarded_fetch::guarded_get(store, &asker, url).await?.body)
+}

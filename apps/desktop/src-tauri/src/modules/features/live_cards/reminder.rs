@@ -34,7 +34,10 @@ fn card_id(id: &str) -> String {
 
 fn countdown(id: &str, reminder: &Value, now: DateTime<Local>, t: Translate) -> Option<OwnCard> {
     let due = Local.timestamp_millis_opt(reminder["dueAt"].as_i64()?).earliest()?;
-    let at = t(if reminder["recurrence"] == "daily" { "widgets.reminder.daily" } else { "widgets.reminder.at" }).replace("{{time}}", &due.format("%H:%M").to_string());
+    let hour = t(if reminder["recurrence"] == "daily" { "widgets.reminder.daily" } else { "widgets.reminder.at" }).replace("{{time}}", &due.format("%H:%M").to_string());
+    // The hour alone reads as today's.
+    let is_near = reminder["recurrence"] == "daily" || due.date_naive() == now.date_naive();
+    let at = if is_near { json!(hour) } else { super::draw::moment(&due) };
     let components = Rows::titled(reminder["subject"].as_str()?)
         .row("left", json!({ "component": "Countdown", "until": due.format("%Y-%m-%dT%H:%M:%S").to_string() }))
         .caption("at", &at)
