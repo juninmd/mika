@@ -177,6 +177,8 @@ mod tests {
             source_turn_id: None,
             created_at: Some(1),
             updated_at: 1,
+            tidied: None,
+            kept: false,
         };
         store::upsert(&mem, SOCIAL_TABLE_FACTS, &fact.id, 1.0, &fact).unwrap();
 

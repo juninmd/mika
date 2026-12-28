@@ -4348,6 +4348,21 @@ export const itIT: TranslationDict = {
   'settings.memory.review.description':
     'Cosa ho imparato su di te negli ultimi 7 giorni. Correggi o elimina ciò che è sbagliato.',
   'settings.memory.review.accept': 'Tutto corretto',
+  'settings.memory.tidy.title': 'Pulizia della memoria',
+  'settings.memory.tidy.description':
+    'Una volta al giorno, quando sei lontano dal PC, tolgo dalla lista i fatti ripetuti e quelli ormai passati. Niente viene cancellato: tutto può tornare.',
+  'settings.memory.tidy.enabled': 'Ogni giorno',
+  'settings.memory.tidy.now': 'Riordina ora',
+  'settings.memory.tidy.running': 'Riordino…',
+  'settings.memory.tidy.last': 'Ultima: {{date}}',
+  'settings.memory.tidy.never': 'Non ancora eseguita',
+  'settings.memory.tidy.result.left': 'Fatti rimossi: {{count}}',
+  'settings.memory.tidy.result.nothing': 'Niente da riordinare',
+  'settings.memory.tidy.result.tooFew': 'Ancora troppo pochi fatti da riordinare',
+  'settings.memory.tidy.why.repeated': 'Ripeteva un altro fatto',
+  'settings.memory.tidy.why.outdated': 'Ormai passato',
+  'settings.memory.tidy.restore': 'Ripristina',
+  'settings.memory.tidy.restoreAria': 'Ripristina: {{fact}}',
   'settings.memory.map.title': 'Mappa mentale',
   'settings.memory.map.description':
     'Guarda come si collega ciò che ricordo. Fai clic su un nodo per aprirlo o chiuderlo, trascina per spostare e usa la rotellina per lo zoom.',

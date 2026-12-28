@@ -4292,6 +4292,21 @@ export const enUS: TranslationDict = {
   'settings.memory.review.description':
     'What I learned about you in the last 7 days. Fix or delete anything that is wrong.',
   'settings.memory.review.accept': 'Looks right',
+  'settings.memory.tidy.title': 'Memory tidy-up',
+  'settings.memory.tidy.description':
+    'Once a day, while you are away from the PC, I take repeated and expired facts off the list. Nothing is erased: everything can come back.',
+  'settings.memory.tidy.enabled': 'Every day',
+  'settings.memory.tidy.now': 'Tidy now',
+  'settings.memory.tidy.running': 'Tidying…',
+  'settings.memory.tidy.last': 'Last: {{date}}',
+  'settings.memory.tidy.never': 'Has not run yet',
+  'settings.memory.tidy.result.left': 'Facts taken off: {{count}}',
+  'settings.memory.tidy.result.nothing': 'Nothing to tidy',
+  'settings.memory.tidy.result.tooFew': 'Too few facts to tidy yet',
+  'settings.memory.tidy.why.repeated': 'Repeated another fact',
+  'settings.memory.tidy.why.outdated': 'Already over',
+  'settings.memory.tidy.restore': 'Bring back',
+  'settings.memory.tidy.restoreAria': 'Bring back: {{fact}}',
   'settings.memory.map.title': 'Mind map',
   'settings.memory.map.description':
     'See how what I remember connects. Click a node to open or close it, drag to move and use the mouse wheel to zoom.',

@@ -4390,6 +4390,21 @@ export const deDE: TranslationDict = {
   'settings.memory.review.description':
     'Was ich in den letzten 7 Tagen über dich gelernt habe. Korrigiere oder lösche, was nicht stimmt.',
   'settings.memory.review.accept': 'Stimmt alles',
+  'settings.memory.tidy.title': 'Gedächtnis aufräumen',
+  'settings.memory.tidy.description':
+    'Einmal am Tag, wenn du nicht am PC bist, nehme ich doppelte und abgelaufene Fakten von der Liste. Nichts wird gelöscht: Alles kann zurückkommen.',
+  'settings.memory.tidy.enabled': 'Jeden Tag',
+  'settings.memory.tidy.now': 'Jetzt aufräumen',
+  'settings.memory.tidy.running': 'Räume auf…',
+  'settings.memory.tidy.last': 'Zuletzt: {{date}}',
+  'settings.memory.tidy.never': 'Noch nicht gelaufen',
+  'settings.memory.tidy.result.left': 'Entfernte Fakten: {{count}}',
+  'settings.memory.tidy.result.nothing': 'Nichts aufzuräumen',
+  'settings.memory.tidy.result.tooFew': 'Noch zu wenige Fakten zum Aufräumen',
+  'settings.memory.tidy.why.repeated': 'Wiederholte einen anderen Fakt',
+  'settings.memory.tidy.why.outdated': 'Schon vorbei',
+  'settings.memory.tidy.restore': 'Zurückholen',
+  'settings.memory.tidy.restoreAria': 'Zurückholen: {{fact}}',
   'settings.memory.map.title': 'Mindmap',
   'settings.memory.map.description':
     'Sieh, wie das, woran ich mich erinnere, zusammenhängt. Klicke auf einen Knoten zum Öffnen oder Schließen, ziehe zum Verschieben und zoome mit dem Mausrad.',

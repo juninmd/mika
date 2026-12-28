@@ -7,8 +7,14 @@ import type { LearnedFact } from './memory-types'
 export function replacedFacts(facts: LearnedFact[]): Map<string, LearnedFact[]> {
   const replaced = new Map<string, LearnedFact[]>()
   for (const fact of facts) {
-    if (fact.active !== false || !fact.supersededBy) continue
+    if (fact.active !== false || !fact.supersededBy || fact.tidied) continue
     replaced.set(fact.supersededBy, [...(replaced.get(fact.supersededBy) ?? []), fact])
   }
   return replaced
+}
+
+/** What the daily tidy took off the list, newest first. */
+export function tidiedFacts(facts: LearnedFact[]): LearnedFact[] {
+  const gone = facts.filter((fact) => fact.active === false && fact.tidied)
+  return gone.sort((a, b) => (b.tidied?.at ?? 0) - (a.tidied?.at ?? 0))
 }

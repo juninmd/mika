@@ -22,6 +22,7 @@ import { MemoryConfigSection, PromptTraceSection } from './memory-panel-sections
 import { factsToReview } from './memory-review'
 import { MemoryReviewCard } from './memory-review-card'
 import { MemoryThoughtsCard } from './memory-thoughts-card'
+import { MemoryTidyCard } from './memory-tidy-card'
 import { useMemoryConsole } from './use-memory-console'
 
 type MemoryPanelProps = Pick<FeatureComponentProps, 'config' | 'onSave'>
@@ -66,6 +67,11 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
     facts,
     supersededFacts,
     replaced,
+    tidied,
+    busyTidy,
+    tidyResult,
+    restoreFact,
+    tidyNow,
     hasData,
   } = useMemoryConsole()
   const passenger = useConfigFlag(PASSENGER_PATH, false)
@@ -166,6 +172,18 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
               onUpdate={updateFact}
               onAccept={() => void onSave('memory.reviewedAt', Date.now())}
               writeBlocked={writeBlocked}
+            />
+
+            <MemoryTidyCard
+              facts={tidied}
+              enabled={configBool(config, 'memory.tidyEnabled', true)}
+              lastAt={configNum(config, 'memory.tidiedAt', 0)}
+              busy={busyTidy}
+              result={tidyResult}
+              writeBlocked={writeBlocked}
+              onToggle={(on) => void onSave('memory.tidyEnabled', on)}
+              onRestore={(id) => void restoreFact(id)}
+              onTidy={() => void tidyNow()}
             />
 
             <MemoryOpenLoopsCard />
