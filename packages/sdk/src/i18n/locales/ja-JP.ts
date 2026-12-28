@@ -4586,6 +4586,17 @@ export const jaJP: TranslationDict = {
   'settings.integrations.discord.description':
     '許可したチャンネルでボットのトークンを使って返信します（DiscordポータルでMessage Content Intentを有効化）。',
   'settings.integrations.discord.allowed': '許可するチャンネルID',
+  'settings.integrations.telegram.approvals': 'ここから操作を許可',
+  'settings.integrations.telegram.approvalsHint':
+    'リストの人は、プライベートチャットで、その回限り許可のリクエストに応じられます。元に戻せない操作や、Mika が判断できない操作は引き続き PC で確認します。リクエストは実行内容とともに Telegram のサーバーを経由します。',
+  'telegram.approval.title': '🔐 {{tool}} を使ってもいい？',
+  'telegram.approval.expires': '有効時間は 1 分です。',
+  'telegram.approval.onlyOnThePc': 'このリクエストには PC でのみ応答できます。',
+  'telegram.approval.allow': '✅ 今回だけ許可',
+  'telegram.approval.deny': '❌ 拒否',
+  'telegram.approval.allowed': '✅ 許可しました。',
+  'telegram.approval.denied': '❌ 拒否しました。',
+  'telegram.approval.over': 'このリクエストは終了しました。PC で回答済みか、時間切れです。',
   'settings.integrations.bridge.token': 'ボットトークン',
   'settings.integrations.bridge.tokenKept': '保存済み。変更しない場合は空欄のまま',
   'settings.integrations.bridge.enable': 'ブリッジを有効化',

@@ -4712,6 +4712,17 @@ export const ruRU: TranslationDict = {
   'settings.integrations.discord.description':
     'Mika отвечает в разрешённых каналах через токен вашего бота (включите Message Content Intent на портале Discord).',
   'settings.integrations.discord.allowed': 'Разрешённые ID каналов',
+  'settings.integrations.telegram.approvals': 'Разрешать действия отсюда',
+  'settings.integrations.telegram.approvalsHint':
+    'Люди из списка смогут соглашаться на запросы разрешений, только на один раз и в личном чате. То, что нельзя отменить или что Мика не может оценить, по-прежнему подтверждается на ПК. Запрос вместе с тем, что будет выполнено, проходит через серверы Telegram.',
+  'telegram.approval.title': '🔐 Можно использовать {{tool}}?',
+  'telegram.approval.expires': 'Действует 1 минуту.',
+  'telegram.approval.onlyOnThePc': 'На этот запрос можно ответить только на ПК.',
+  'telegram.approval.allow': '✅ Разрешить сейчас',
+  'telegram.approval.deny': '❌ Отклонить',
+  'telegram.approval.allowed': '✅ Вы разрешили.',
+  'telegram.approval.denied': '❌ Вы отклонили.',
+  'telegram.approval.over': 'Запрос завершён: ответ дан на ПК или время вышло.',
   'settings.integrations.bridge.token': 'Токен бота',
   'settings.integrations.bridge.tokenKept': 'Токен сохранён; оставьте пустым, чтобы не менять',
   'settings.integrations.bridge.enable': 'Включить мост',

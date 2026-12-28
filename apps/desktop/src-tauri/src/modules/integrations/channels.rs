@@ -153,6 +153,7 @@ pub(crate) fn apply_bridge(s: &mut Settings, payload: &Value) -> Result<(), Stri
     }
     let allowed = payload["allowed"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::trim);
     bridge.allowed = allowed.filter(|id| !id.is_empty() && id.len() <= 32 && id.chars().all(|c| c.is_ascii_digit() || c == '-')).map(String::from).collect();
+    bridge.approvals = payload.get("approvals").and_then(Value::as_bool).unwrap_or(false);
     bridge.enabled = payload.get("enabled").and_then(Value::as_bool).unwrap_or(false) && !bridge.token.is_empty();
     Ok(())
 }
@@ -263,6 +264,7 @@ mod tests {
         assert_eq!(s.telegram.allowed, vec!["42"]);
         apply_bridge(&mut s, &json!({ "kind": "discord", "enabled": true, "allowed": [] })).unwrap();
         assert!(!s.discord.enabled, "no token, no bridge");
+        assert!(!s.telegram.approvals, "whoever may talk to her does not approve anything until the owner says so");
         assert!(apply_bridge(&mut s, &json!({ "kind": "irc" })).is_err());
     }
 

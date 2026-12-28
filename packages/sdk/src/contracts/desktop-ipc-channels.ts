@@ -150,6 +150,7 @@ export const DESKTOP_RENDERER_EVENT_CHANNELS = {
   HudMicState: 'hud:mic-state',
   SystemLogBatch: 'system:log:batch',
   ToolApprovalRequest: 'tool-approval-request',
+  ToolApprovalSettled: 'tool-approval-settled',
   LlmProviderHealth: 'llm:provider-health',
   LlmStatus: 'llm:status',
   LlmPullProgress: 'llm:pull-progress',
