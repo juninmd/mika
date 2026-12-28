@@ -13,6 +13,8 @@ export type LearnedFact = {
   confidence: number
   active?: boolean
   supersededBy?: string
+  sourceTurnId?: string
+  createdAt?: number
   updatedAt: number
 }
 
