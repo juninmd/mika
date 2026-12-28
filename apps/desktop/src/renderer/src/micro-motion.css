@@ -1,0 +1,191 @@
+/*
+  MICRO-MOTION: the small movements that answer a touch or show that something changed.
+
+  Rules (same as `packages/sdk-ui/src/motion.ts`):
+  - only `transform`/`translate`/`scale`/`rotate`/`opacity` move, so it stays on the compositor;
+  - everything plays once, on a gesture or when the element is born. Loops are for real activity
+    (a running download), never for decoration;
+  - opt-in: the whole file lives inside `prefers-reduced-motion: no-preference`, so with motion
+    reduced the elements are simply there, in their final state.
+
+  `__tests__/micro-motion.test.ts` fails when a class used in the UI has no rule here.
+*/
+
+@property --mm-in-opacity { syntax: '*'; inherits: false; }
+@property --mm-in-x { syntax: '*'; inherits: false; }
+@property --mm-in-y { syntax: '*'; inherits: false; }
+@property --mm-in-scale { syntax: '*'; inherits: false; }
+
+@keyframes mm-enter {
+  from {
+    opacity: var(--mm-in-opacity, 1);
+    translate: var(--mm-in-x, 0) var(--mm-in-y, 0);
+    scale: var(--mm-in-scale, 1);
+  }
+}
+
+/* `animate-in` and friends were written in the UI without the plugin that defines them: they did nothing. */
+@utility animate-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mm-enter var(--tw-duration, 180ms) var(--default-transition-timing-function) backwards;
+  }
+}
+@utility fade-in { --mm-in-opacity: 0; }
+@utility zoom-in-* { --mm-in-scale: calc(--value(integer) * 1%); }
+@utility slide-in-from-right { --mm-in-x: 100%; }
+@utility slide-in-from-bottom-* { --mm-in-y: calc(0.25rem * --value(number)); }
+@utility slide-in-from-top-* { --mm-in-y: calc(-0.25rem * --value(number)); }
+
+@keyframes mm-rise { from { opacity: 0; translate: 0 8px; } }
+@keyframes mm-pop { from { opacity: 0; scale: 0.4; } 60% { opacity: 1; scale: 1.15; } }
+@keyframes mm-tick { from { opacity: 0; translate: 0 0.35em; } }
+@keyframes mm-swap { from { opacity: 0; scale: 0.5; rotate: -45deg; } }
+@keyframes mm-grow-y { from { scale: 1 0; } }
+@keyframes mm-shake {
+  0%, 100% { translate: 0 0; }
+  20%, 60% { translate: -4px 0; }
+  40%, 80% { translate: 4px 0; }
+}
+@keyframes mm-shine { from { translate: -100% 0; } to { translate: 300% 0; } }
+@keyframes mm-draw { from { stroke-dasharray: 32; stroke-dashoffset: 32; } to { stroke-dasharray: 32; stroke-dashoffset: 0; } }
+
+@keyframes mm-icon-turn { 50% { transform: rotate(90deg); } }
+@keyframes mm-icon-quarter { to { transform: rotate(90deg); } }
+@keyframes mm-icon-spin { to { transform: rotate(360deg); } }
+@keyframes mm-icon-unspin { to { transform: rotate(-360deg); } }
+@keyframes mm-icon-down { 45% { transform: translateY(15%); } }
+@keyframes mm-icon-up { 45% { transform: translateY(-15%); } }
+@keyframes mm-icon-right { 45% { transform: translateX(18%); } }
+@keyframes mm-icon-left { 45% { transform: translateX(-18%); } }
+@keyframes mm-icon-out { 45% { transform: translate(12%, -12%); } }
+@keyframes mm-icon-beat { 30% { transform: scale(1.22); } 60% { transform: scale(0.94); } }
+@keyframes mm-icon-blink { 45%, 55% { transform: scaleY(0.12); } }
+@keyframes mm-icon-ring {
+  20% { transform: rotate(16deg); }
+  40% { transform: rotate(-13deg); }
+  60% { transform: rotate(9deg); }
+  80% { transform: rotate(-5deg); }
+}
+@keyframes mm-icon-write {
+  25% { transform: translate(-6%, 6%) rotate(-10deg); }
+  50% { transform: translate(8%, 4%) rotate(4deg); }
+  75% { transform: translate(-2%, 6%) rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @layer base {
+    :where(button, a[href], summary, [role='button']) {
+      transition: color, background-color, border-color, box-shadow, opacity, scale, translate;
+      transition-duration: var(--default-transition-duration);
+      transition-timing-function: var(--default-transition-timing-function);
+    }
+
+    :where(input:not([type='range']), textarea) {
+      transition: border-color 180ms, background-color 180ms, box-shadow 180ms;
+    }
+  }
+
+  @layer components {
+    /* Press. Backdrops are buttons too, and a whole-window veil must not shrink under the pointer. */
+    :where(button, summary):where(:not(:disabled, [aria-disabled='true'], .fixed, .inset-0)):active {
+      scale: 0.97;
+    }
+
+    /* Icons act out what the button does, once per hover. */
+    :where(button:not(:disabled), a, summary):is(:hover, :focus-visible) {
+      :where(.lucide-settings, .lucide-settings-2, .lucide-sliders, .lucide-sliders-horizontal, .lucide-wrench) {
+        animation: mm-icon-turn 520ms var(--default-transition-timing-function);
+      }
+      :where(.lucide-x, .lucide-plus) {
+        animation: mm-icon-quarter 260ms var(--default-transition-timing-function);
+      }
+      :where(.lucide-refresh-cw, .lucide-rotate-cw, .lucide-repeat) {
+        animation: mm-icon-spin 560ms var(--default-transition-timing-function);
+      }
+      :where(.lucide-rotate-ccw, .lucide-history, .lucide-undo-2) {
+        animation: mm-icon-unspin 560ms var(--default-transition-timing-function);
+      }
+      :where(.lucide-download, .lucide-cloud-download, .lucide-folder-down, .lucide-save, .lucide-archive, .lucide-chevron-down, .lucide-arrow-down) {
+        animation: mm-icon-down 380ms ease-in-out;
+      }
+      :where(.lucide-upload, .lucide-arrow-up) {
+        animation: mm-icon-up 380ms ease-in-out;
+      }
+      :where(.lucide-chevron-right, .lucide-arrow-right, .lucide-play, .lucide-circle-play, .lucide-log-in, .lucide-log-out, .lucide-fast-forward) {
+        animation: mm-icon-right 380ms ease-in-out;
+      }
+      :where(.lucide-chevron-left) {
+        animation: mm-icon-left 380ms ease-in-out;
+      }
+      :where(.lucide-external-link, .lucide-arrow-up-right, .lucide-send, .lucide-rocket) {
+        animation: mm-icon-out 380ms ease-in-out;
+      }
+      :where(.lucide-trash, .lucide-eraser, .lucide-bell, .lucide-bell-ring, .lucide-alarm-clock, .lucide-hand, .lucide-flag, .lucide-gamepad-2, .lucide-key-round, .lucide-flask-conical) {
+        animation: mm-icon-ring 520ms ease-in-out;
+      }
+      :where(.lucide-pencil, .lucide-pen-line, .lucide-square-pen, .lucide-wand-sparkles, .lucide-palette) {
+        animation: mm-icon-write 520ms ease-in-out;
+      }
+      :where(.lucide-eye, .lucide-eye-off, .lucide-scan-eye) {
+        animation: mm-icon-blink 420ms ease-in-out;
+      }
+      :where(.lucide-heart, .lucide-heart-handshake, .lucide-star, .lucide-sparkles, .lucide-zap, .lucide-lightbulb, .lucide-mic, .lucide-mic-off, .lucide-volume-2, .lucide-copy, .lucide-search, .lucide-brain, .lucide-brain-circuit, .lucide-cpu, .lucide-message-circle, .lucide-message-square-text, .lucide-message-square-off, .lucide-messages-square, .lucide-smile, .lucide-thumbs-up, .lucide-thumbs-down, .lucide-square, .lucide-pin, .lucide-pin-off, .lucide-folder-open, .lucide-plug, .lucide-shield, .lucide-shield-check, .lucide-stethoscope) {
+        animation: mm-icon-beat 420ms ease-in-out;
+      }
+    }
+
+    /* A check is born by being drawn. */
+    :where(.lucide-check, .lucide-circle-check) > path {
+      animation: mm-draw 380ms var(--default-transition-timing-function);
+    }
+
+    .mm-rise { animation: mm-rise 240ms var(--default-transition-timing-function) backwards; }
+    .mm-pop { animation: mm-pop 320ms var(--default-transition-timing-function) backwards; }
+    /* Key the element by its value: each new value slides into place. */
+    .mm-tick { animation: mm-tick 220ms var(--default-transition-timing-function) backwards; }
+    .mm-swap { animation: mm-swap 220ms var(--default-transition-timing-function) backwards; }
+    .mm-grow-y { animation: mm-grow-y 320ms var(--default-transition-timing-function) backwards; }
+    .mm-shake { animation: mm-shake 360ms ease-in-out; }
+
+    /* Children enter in a short cascade. The delay stops growing at the 8th: a long list must not trickle in. */
+    .mm-stagger > * { animation: mm-rise 240ms var(--default-transition-timing-function) 240ms backwards; }
+    .mm-stagger > :nth-child(1) { animation-delay: 0ms; }
+    .mm-stagger > :nth-child(2) { animation-delay: 30ms; }
+    .mm-stagger > :nth-child(3) { animation-delay: 60ms; }
+    .mm-stagger > :nth-child(4) { animation-delay: 90ms; }
+    .mm-stagger > :nth-child(5) { animation-delay: 120ms; }
+    .mm-stagger > :nth-child(6) { animation-delay: 150ms; }
+    .mm-stagger > :nth-child(7) { animation-delay: 180ms; }
+    .mm-stagger > :nth-child(8) { animation-delay: 210ms; }
+
+    /* Light running over a bar that is filling right now. */
+    .mm-shine { position: relative; overflow: hidden; }
+    .mm-shine::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 33%;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+      animation: mm-shine 1.6s ease-in-out infinite;
+    }
+
+    /* The knob stretches while it is held, before it slides. */
+    .mm-knob { transition: scale 160ms, background-color 180ms, box-shadow 180ms; }
+    button:active > .mm-knob { scale: 1.18 0.88; }
+  }
+
+  /* Unlayered on purpose: `transition-colors` lists its properties and would leave the press without a glide. */
+  :is(button, a, summary).transition-colors {
+    transition-property: color, background-color, border-color, outline-color, fill, stroke, box-shadow, scale, translate;
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    transition: transform 120ms, scale 120ms, box-shadow 180ms;
+  }
+  input[type='range']:enabled:hover::-webkit-slider-thumb {
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+  input[type='range']:enabled:active::-webkit-slider-thumb {
+    box-shadow: 0 0 0 9px var(--accent-soft);
+  }
+}

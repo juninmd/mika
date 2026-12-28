@@ -75,7 +75,7 @@ export function McpSkillsSection() {
         <EmptyState icon={BookOpen} title={t('settings.skills.emptyTitle')} hint={t('settings.skills.emptyHint')} />
       )}
       {skills.length > 0 && (
-        <ul className="space-y-3" aria-label={t('settings.skills.title')}>
+        <ul className="mm-stagger space-y-3" aria-label={t('settings.skills.title')}>
           {skills.map((skill) => (
             <SkillRow key={skill.id} skill={skill} />
           ))}

@@ -31,7 +31,7 @@ export function TopicTimingCard({ config, onSave }: Pick<FeatureComponentProps, 
       {taught.length === 0 && (
         <p className="mt-3 text-caption text-text-muted">{t('settings.character.topicTiming.empty')}</p>
       )}
-      <ul className="mt-3 flex flex-wrap gap-2" data-testid="topic-timing">
+      <ul className="mm-stagger mt-3 flex flex-wrap gap-2" data-testid="topic-timing">
         {taught.map(({ topic, level }) => (
           <li
             key={topic}

@@ -43,7 +43,7 @@ export function MemoryOpenLoopsCard() {
         {t('settings.memory.openLoops.title')}
       </SectionLabel>
       <p className="text-caption text-text-muted">{t('settings.memory.openLoops.description')}</p>
-      <ul className="mt-3 space-y-1.5" data-testid="memory-open-loops">
+      <ul className="mm-stagger mt-3 space-y-1.5" data-testid="memory-open-loops">
         {items.length === 0 && <li className="text-xs text-text-muted">{t('settings.memory.openLoops.empty')}</li>}
         {items.map((item) => (
           <li

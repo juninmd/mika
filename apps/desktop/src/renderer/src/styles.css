@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./micro-motion.css";
 
 /*
   TIPOGRAFIA AUTO-HOSPEDADA — não voltar para o CDN.

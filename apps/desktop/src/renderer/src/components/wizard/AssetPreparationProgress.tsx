@@ -8,7 +8,7 @@ import type { TtsSelection } from './wizard-tts'
 function TaskStatusBadge({ copy, status }: { copy: WizardCopy['assets']; status: AssetTask['status'] }) {
   if (status === 'running') {
     return (
-      <span className="flex items-center gap-1.5 text-caption font-medium text-accent">
+      <span className="mm-rise flex items-center gap-1.5 text-caption font-medium text-accent">
         <span className="inline-block size-3 animate-spin rounded-full border-2 border-accent border-t-transparent" />
         {copy.statusRunning}
       </span>
@@ -16,7 +16,7 @@ function TaskStatusBadge({ copy, status }: { copy: WizardCopy['assets']; status:
   }
   if (status === 'done') {
     return (
-      <span className="flex items-center gap-1 text-caption font-medium text-ok">
+      <span className="mm-rise flex items-center gap-1 text-caption font-medium text-ok">
         <CheckIcon className="size-3.5" />
         {copy.statusDone}
       </span>
@@ -24,7 +24,7 @@ function TaskStatusBadge({ copy, status }: { copy: WizardCopy['assets']; status:
   }
   if (status === 'skipped') {
     return (
-      <span className="flex items-center gap-1 text-caption font-medium text-text-muted">
+      <span className="mm-rise flex items-center gap-1 text-caption font-medium text-text-muted">
         <CloudIcon className="size-3.5" />
         {copy.statusSkipped}
       </span>
@@ -32,7 +32,7 @@ function TaskStatusBadge({ copy, status }: { copy: WizardCopy['assets']; status:
   }
   if (status === 'error') {
     return (
-      <span className="flex items-center gap-1 text-caption font-medium text-danger">
+      <span className="mm-rise flex items-center gap-1 text-caption font-medium text-danger">
         <CloseIcon className="size-3.5" />
         {copy.statusError}
       </span>
@@ -122,10 +122,12 @@ export function AssetPreparationProgress({
             {isAllFinished ? copy.readyTitle : copy.preparingTitle}
           </div>
         </div>
-        <div className="text-xs font-semibold text-primary">{progressPercent}%</div>
+        <div key={progressPercent} className="mm-tick text-xs font-semibold text-primary">
+          {progressPercent}%
+        </div>
       </div>
 
-      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-bg-deep">
+      <div className={`mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-bg-deep ${isRunning ? 'mm-shine' : ''}`}>
         <div
           className="h-full w-full origin-left bg-primary transition-transform duration-300 ease-out"
           style={{ transform: `scaleX(${progressPercent / 100})` }}

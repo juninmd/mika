@@ -54,8 +54,10 @@ function ProviderIcon({ provider, active }: { provider: ProviderChoice; active: 
     <span
       aria-hidden="true"
       className={cn(
-        'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors',
-        active ? 'border-accent-rim bg-accent-soft text-accent' : 'border-border-subtle bg-bg-surface text-text-muted',
+        'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-[background-color,border-color,color,scale] duration-200',
+        active
+          ? 'scale-105 border-accent-rim bg-accent-soft text-accent'
+          : 'border-border-subtle bg-bg-surface text-text-muted',
       )}
     >
       <Icon size={18} strokeWidth={2} />
@@ -75,7 +77,7 @@ function ActiveMark({ active, indicator }: { active: boolean; indicator?: () => 
         active ? 'border-accent bg-accent text-bg-deep' : 'border-border-subtle text-transparent',
       )}
     >
-      <Check size={11} strokeWidth={3} />
+      {active && <Check size={11} strokeWidth={3} />}
     </span>
   )
 }
@@ -134,7 +136,7 @@ export function ProviderChoiceGrid<T extends ProviderChoice>({
   const details = active && renderDetails ? renderDetails(active) : null
   return (
     <div className="@container">
-      <div className={cn('grid gap-2', columnsClassName ?? defaultColumns(providers.length))}>
+      <div className={cn('mm-stagger grid gap-2', columnsClassName ?? defaultColumns(providers.length))}>
         {providers.map((provider) => {
           const isActive = activeId === provider.id
           return (

@@ -26,9 +26,9 @@ function ChoiceMark({ option, active, dense }: { option: GlassSelectOption; acti
     <span
       aria-hidden="true"
       className={cn(
-        'flex shrink-0 items-center justify-center transition-colors duration-200',
+        'flex shrink-0 items-center justify-center transition-[color,scale] duration-200',
         dense ? 'h-5 w-5' : 'h-6 w-6',
-        active ? 'text-accent' : 'text-text-muted group-enabled:group-hover:text-text-main',
+        active ? 'scale-110 text-accent' : 'text-text-muted group-enabled:group-hover:text-text-main',
       )}
     >
       {option.icon}
@@ -41,12 +41,12 @@ function RadioDot({ active, dense }: { active: boolean; dense: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2',
+        'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
         dense ? 'self-center' : 'mt-0.5',
         active ? 'border-accent' : 'border-border-strong',
       )}
     >
-      {active && <span className="h-2 w-2 rounded-full bg-accent" />}
+      {active && <span className="mm-pop h-2 w-2 rounded-full bg-accent" />}
     </span>
   )
 }

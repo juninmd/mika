@@ -17,7 +17,7 @@ function Details({ task }: { task: AgentTask }) {
   const running = isRunning(task)
   const result = running ? '' : resultText(task)
   return (
-    <div className="px-1 pb-0.5 text-micro text-text-muted">
+    <div className="mm-rise px-1 pb-0.5 text-micro text-text-muted">
       <p className="flex items-center gap-1.5">
         <span title={session.agentName} className="shrink-0">
           <HarnessIcon id={session.agentId} name={session.agentName} size={11} />
@@ -82,7 +82,7 @@ export function AgentTaskCard({ task, now, selected, onSelect }: Props) {
   const { t } = useI18n()
   return (
     <li
-      className={`rounded-xl border p-1 ${selected ? 'border-accent-rim bg-accent-soft' : 'border-border-subtle bg-bg-surface'}`}
+      className={`rounded-xl border p-1 transition-colors ${selected ? 'border-accent-rim bg-accent-soft' : 'border-border-subtle bg-bg-surface'}`}
     >
       <div className="flex items-center gap-1.5">
         <button
@@ -95,7 +95,9 @@ export function AgentTaskCard({ task, now, selected, onSelect }: Props) {
           <span className="max-w-[55%] shrink-0 truncate font-bold text-text-main" title={task.session.cwd}>
             {projectNames([task])}
           </span>
-          <span className="min-w-0 flex-1 truncate text-text-muted">{stateText(task, t)}</span>
+          <span key={task.state} className="mm-tick min-w-0 flex-1 truncate text-text-muted">
+            {stateText(task, t)}
+          </span>
           <span className="shrink-0 tabular-nums text-text-muted">{clockText(task, now)}</span>
         </button>
         <CardAction task={task} />

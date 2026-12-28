@@ -47,6 +47,29 @@ function clampToViewport(anchor: ContextMenuAnchor, width: number, height: numbe
   }
 }
 
+function MenuSwitch({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative h-[18px] w-8 shrink-0 rounded-full border transition-colors ${
+        on ? 'border-accent-rim bg-accent' : 'border-border-strong bg-surface-raise-strong'
+      }`}
+    >
+      <span
+        className={`absolute left-0.5 top-0.5 size-3 rounded-full bg-text-main transition-[translate] duration-200 ${
+          on ? 'translate-x-3.5' : ''
+        }`}
+      />
+    </span>
+  )
+}
+
+/** The label swaps for the question when the item is armed: the slide tells it is a new text. */
+function MenuLabel({ item, armed }: { item: ContextMenuItem; armed: boolean }) {
+  if (!armed) return <span className="flex-1 truncate">{item.label}</span>
+  return <span className="mm-tick flex-1 truncate">{item.confirmLabel}</span>
+}
+
 export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, onClose }: Props) {
   const { t } = useI18n()
   const menuRef = useRef<HTMLDivElement>(null)
@@ -174,22 +197,9 @@ export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, on
               >
                 {item.icon}
               </span>
-              <span className="flex-1 truncate">{armedId === item.id ? item.confirmLabel : item.label}</span>
+              <MenuLabel item={item} armed={armedId === item.id} />
               {item.hint && <span className="shrink-0 text-micro font-bold text-accent">{item.hint}</span>}
-              {item.checked !== undefined && (
-                <span
-                  aria-hidden="true"
-                  className={`relative h-[18px] w-8 shrink-0 rounded-full border transition-colors ${
-                    item.checked ? 'border-accent-rim bg-accent' : 'border-border-strong bg-surface-raise-strong'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 size-3 rounded-full bg-text-main transition-[left] ${
-                      item.checked ? 'left-4' : 'left-0.5'
-                    }`}
-                  />
-                </span>
-              )}
+              {item.checked !== undefined && <MenuSwitch on={item.checked} />}
             </button>
           </div>
         ))}

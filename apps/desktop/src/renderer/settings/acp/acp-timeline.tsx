@@ -18,10 +18,10 @@ import { AcpWorkLog, StepText } from './acp-work-log'
 const PINNED_PX = 80
 
 function PlanIcon({ status }: { status: string }) {
-  if (status === 'completed') return <CheckCircle2 size={14} className="text-ok" aria-hidden="true" />
+  if (status === 'completed') return <CheckCircle2 size={14} className="mm-pop text-ok" aria-hidden="true" />
   if (status === 'in_progress') return <Loader2 size={14} className="animate-spin text-accent" aria-hidden="true" />
   if (status === 'failed' || status === 'blocked')
-    return <XCircle size={14} className="text-danger" aria-hidden="true" />
+    return <XCircle size={14} className="mm-pop text-danger" aria-hidden="true" />
   return <Circle size={14} className="text-text-subtle" aria-hidden="true" />
 }
 
@@ -29,7 +29,10 @@ function PlanEntry({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'plan' 
   const { t } = useI18n()
   const done = entry.entries.filter((step) => step.status === 'completed').length
   return (
-    <section data-testid="acp-plan-entry" className="rounded-xl border border-border-subtle bg-bg-surface px-4 py-3">
+    <section
+      data-testid="acp-plan-entry"
+      className="mm-rise rounded-xl border border-border-subtle bg-bg-surface px-4 py-3"
+    >
       <p className="flex items-center justify-between text-caption font-medium text-text-main">
         {t('settings.acp.timeline.plan')}
         <span className="tabular-nums text-text-muted">
@@ -55,7 +58,7 @@ function PlanEntry({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'plan' 
 function Answer({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'message' }> }) {
   const { t } = useI18n()
   return (
-    <div data-testid="acp-message-entry" className="group">
+    <div data-testid="acp-message-entry" className="mm-rise group">
       <AcpMarkdown text={entry.text} />
       {!entry.streaming && (
         <div className="-ml-1.5 mt-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
@@ -69,7 +72,7 @@ function Answer({ entry }: { entry: Extract<AcpTimelineEntry, { type: 'message' 
 function EntryBlock({ entry }: { entry: Extract<TranscriptBlock, { type: 'entry' }>['entry'] }) {
   if (entry.type === 'user') {
     return (
-      <div data-testid="acp-user-entry" className="flex flex-col items-end gap-2">
+      <div data-testid="acp-user-entry" className="mm-rise flex flex-col items-end gap-2">
         <SentAttachments previews={entry.images} files={entry.files} />
         <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-surface-raise-strong px-4 py-2.5 text-sm leading-relaxed text-text-main">
           {entry.text}
@@ -80,7 +83,10 @@ function EntryBlock({ entry }: { entry: Extract<TranscriptBlock, { type: 'entry'
   if (entry.type === 'message') return <Answer entry={entry} />
   if (entry.type === 'plan') return <PlanEntry entry={entry} />
   return (
-    <p role="alert" className="rounded-xl border border-danger-rim bg-danger-soft px-4 py-2.5 text-caption text-danger">
+    <p
+      role="alert"
+      className="mm-shake rounded-xl border border-danger-rim bg-danger-soft px-4 py-2.5 text-caption text-danger"
+    >
       {entry.message}
     </p>
   )
@@ -95,7 +101,7 @@ function ChangedFiles({ turn, cwd, onOpen }: { turn: Turn; cwd?: string; onOpen:
       type="button"
       data-testid="acp-changed-files"
       onClick={onOpen}
-      className="block w-full rounded-xl border border-border-subtle bg-bg-surface px-4 py-3 text-left transition hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      className="mm-rise block w-full rounded-xl border border-border-subtle bg-bg-surface px-4 py-3 text-left transition hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
       <span className="block text-caption font-medium text-text-main">
         {t('settings.acp.changes.files', { count: changes.length })}
@@ -213,7 +219,7 @@ export function AcpTimeline({ entries, status, cwd, onOpenChanges }: TimelinePro
           onClick={scroll.toEnd}
           title={t('settings.acp.timeline.jumpToEnd')}
           aria-label={t('settings.acp.timeline.jumpToEnd')}
-          className="absolute bottom-3 left-1/2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-border-strong bg-popover text-text-main shadow-soft transition hover:bg-surface-raise-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="mm-pop absolute bottom-3 left-1/2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-border-strong bg-popover text-text-main shadow-soft transition hover:bg-surface-raise-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <ArrowDown size={16} aria-hidden="true" />
         </button>

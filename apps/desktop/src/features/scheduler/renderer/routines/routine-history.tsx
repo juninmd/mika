@@ -28,7 +28,7 @@ export function RoutineHistory({ routineId, refreshKey }: { routineId: string; r
   if (!runs) return <p className="text-caption text-text-muted animate-pulse">{t('settings.routines.loading')}</p>
   if (runs.length === 0) return <p className="text-caption text-text-muted">{t('settings.routines.history.empty')}</p>
   return (
-    <ul aria-label={t('settings.routines.history.title')} className="space-y-1.5">
+    <ul aria-label={t('settings.routines.history.title')} className="mm-stagger space-y-1.5">
       {runs.map((run) => (
         <li key={run.id} className="rounded-lg border border-border-subtle bg-surface-raise/30 px-2.5 py-1.5">
           <div className="flex flex-wrap items-center gap-2 text-caption text-text-muted">

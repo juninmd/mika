@@ -14,6 +14,6 @@ const ICONS: Record<AgentTaskState, LucideIcon> = {
 /** Decorative: the state is always written next to it. */
 export function AgentTaskStateIcon({ state }: { state: AgentTaskState }) {
   const Icon = ICONS[state]
-  const spin = state === 'working' || state === 'stopping' ? 'motion-safe:animate-spin' : ''
-  return <Icon size={13} aria-hidden="true" className={`shrink-0 ${STATE_TONE[state]} ${spin}`} />
+  const spin = state === 'working' || state === 'stopping' ? 'motion-safe:animate-spin' : 'mm-pop'
+  return <Icon key={state} size={13} aria-hidden="true" className={`shrink-0 ${STATE_TONE[state]} ${spin}`} />
 }

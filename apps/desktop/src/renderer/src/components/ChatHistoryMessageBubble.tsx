@@ -49,7 +49,7 @@ function CopyMessageBtn({ content }: { content: string }) {
       aria-label={label}
     >
       {copied ? (
-        <Check className="h-3 w-3 text-ok" aria-hidden="true" />
+        <Check className="mm-swap h-3 w-3 text-ok" aria-hidden="true" />
       ) : (
         <Copy className="h-3 w-3" aria-hidden="true" />
       )}
@@ -157,7 +157,7 @@ export const MessageBubble = memo(function MessageBubble({
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 100px' }}
     >
       <div
-        className={`group relative px-4 py-3 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none ${meta.style}`}
+        className={`group relative px-4 py-3 transition-[translate,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none ${meta.style}`}
       >
         <div className="mb-1.5 flex items-center gap-2 text-micro font-bold text-text-muted">
           {!isUser && !isSystem && <SparkIcon className="h-3 w-3 text-accent" aria-hidden="true" />}

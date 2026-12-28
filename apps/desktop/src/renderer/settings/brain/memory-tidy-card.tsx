@@ -70,7 +70,7 @@ export function MemoryTidyCard({
         </span>
       </div>
       {facts.length > 0 && (
-        <ul className="mt-3 max-h-72 space-y-1.5 overflow-y-auto" data-testid="memory-tidied">
+        <ul className="mm-stagger mt-3 max-h-72 space-y-1.5 overflow-y-auto" data-testid="memory-tidied">
           {facts.map((fact) => (
             <li
               key={fact.id}

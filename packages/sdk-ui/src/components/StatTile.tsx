@@ -29,7 +29,12 @@ export function StatTile({ label, value, hint, tone = 'neutral', onClick, classN
   const body = (
     <>
       <span className="block text-caption text-text-muted">{label}</span>
-      <span className={`mt-0.5 block truncate text-lg font-semibold tabular-nums ${VALUE_TONE[tone]}`}>{value}</span>
+      <span
+        key={plain ? value : undefined}
+        className={`mm-tick mt-0.5 block truncate text-lg font-semibold tabular-nums ${VALUE_TONE[tone]}`}
+      >
+        {value}
+      </span>
       {hint && <span className="mt-0.5 block truncate text-caption text-text-subtle">{hint}</span>}
     </>
   )

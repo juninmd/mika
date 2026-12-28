@@ -51,7 +51,7 @@ export function UserThemesSection({ activeId, savingId, busy, onPick }: UserThem
         </p>
       )}
       {themes.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-5">
+        <div className="mm-stagger grid gap-3 sm:grid-cols-5">
           {themes.map((theme) => (
             <ThemeCard
               key={theme.id}

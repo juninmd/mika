@@ -28,7 +28,7 @@ export function PersonEmptyState() {
       <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-text-muted">
         {t('settings.personCatalog.empty.hint')}
       </p>
-      <div className="mx-auto mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
+      <div className="mm-stagger mx-auto mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
         {steps.map((step) => (
           <div key={step.title} className="rounded-xl border border-border-subtle bg-surface-raise/40 p-3 text-left">
             <step.icon aria-hidden="true" className="size-5 text-text-muted" />

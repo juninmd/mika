@@ -44,7 +44,7 @@ export function GlassCard({
         MOTION_CLASS.interactive,
         spanClass,
         accent && 'bg-accent-soft',
-        hover && 'hover:bg-surface-raise-strong',
+        hover && 'hover:bg-surface-raise-strong hover:shadow-card',
         className,
       )}
       data-accent-hue={accentHue}

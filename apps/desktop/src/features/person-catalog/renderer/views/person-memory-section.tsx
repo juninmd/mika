@@ -30,7 +30,7 @@ function AliasChips({ person, rpc, onChanged }: { person: FullPerson; rpc: Rpc; 
   return (
     <div>
       <p className="mb-1.5 text-micro font-bold text-text-muted">{t('settings.personCatalog.memory.aliasesTitle')}</p>
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="mm-stagger flex flex-wrap gap-1.5">
         {person.aliases.map((alias) => (
           <li
             key={alias}
@@ -205,7 +205,7 @@ export function PersonMemorySection({
         {person.unnamed && <StatusPill variant="pending" label={t('settings.personCatalog.memory.unnamedBadge')} />}
         <AliasChips person={person} rpc={rpc} onChanged={onChanged} />
         {facts.length ? (
-          <ul className="space-y-1.5">
+          <ul className="mm-stagger space-y-1.5">
             {facts.map((fact) => (
               <FactRow
                 key={`${fact.id}:${fact.text}`}

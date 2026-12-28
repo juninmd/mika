@@ -63,7 +63,7 @@ export function PerGameChoices({
   return (
     <>
       {Object.keys(entries).length > 0 && (
-        <ul className="mb-3 grid gap-2 md:grid-cols-2">
+        <ul className="mm-stagger mb-3 grid gap-2 md:grid-cols-2">
           {Object.entries(entries).map(([name, value]) => (
             <li
               key={name}

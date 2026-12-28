@@ -127,7 +127,7 @@ export function ReminderList({
           </div>
         </div>
       ) : (
-        <ul className="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
+        <ul className="mm-stagger space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
           {reminders.map((reminder) => (
             <li
               key={reminder.id}
