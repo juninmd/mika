@@ -4,8 +4,11 @@ import {
   ArrowRight,
   Bell,
   BellOff,
+  Bike,
+  Bus,
   Calendar,
   Camera,
+  Car,
   ChartLine,
   Check,
   ChevronsLeft,
@@ -14,6 +17,11 @@ import {
   CirclePlay,
   CircleQuestionMark,
   CircleUser,
+  Cloud,
+  CloudFog,
+  CloudLightning,
+  CloudRain,
+  CloudSun,
   CreditCard,
   Download,
   Ellipsis,
@@ -21,6 +29,7 @@ import {
   Eye,
   EyeOff,
   Folder,
+  Footprints,
   Globe,
   Heart,
   HeartOff,
@@ -34,12 +43,14 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
   MousePointerClick,
   Music,
   Paperclip,
   Pause,
   Pencil,
   Phone,
+  Plane,
   Plug,
   Plus,
   Printer,
@@ -52,10 +63,13 @@ import {
   ShoppingCart,
   SkipBack,
   SkipForward,
+  Snowflake,
   Square,
   Star,
   StarHalf,
   StarOff,
+  Sun,
+  TrainFront,
   Trash2,
   TriangleAlert,
   Upload,
@@ -64,6 +78,7 @@ import {
   Volume1,
   Volume2,
   VolumeX,
+  Wind,
   X,
 } from 'lucide-react'
 
@@ -143,6 +158,28 @@ const ACTIONS: Record<string, LucideIcon> = {
   eye: Eye,
   bell: Bell,
   plug: Plug,
+}
+
+/** The same list as `CONDITIONS` in `records.rs`. */
+export const SKY = {
+  sun: Sun,
+  partly: CloudSun,
+  cloud: Cloud,
+  rain: CloudRain,
+  storm: CloudLightning,
+  snow: Snowflake,
+  fog: CloudFog,
+  wind: Wind,
+  night: Moon,
+} satisfies Record<string, LucideIcon>
+
+export const RIDE: Record<string, LucideIcon> = {
+  plane: Plane,
+  car: Car,
+  train: TrainFront,
+  bus: Bus,
+  bike: Bike,
+  walk: Footprints,
 }
 
 export function widgetIcon(name: string): LucideIcon {

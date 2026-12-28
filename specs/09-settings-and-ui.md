@@ -265,9 +265,14 @@ janela; a geometria devolvida ao sair continua a de antes do mini.
 A janela `widgets` (`modules/widgets/`, `WidgetsApp.tsx`) desenha superfícies
 [A2UI 1.0](https://a2ui.org) ao lado da Mika, sempre no topo. O backend fala o protocolo
 (`createSurface`, `updateComponents`, `updateDataModel`, `deleteSurface`); o renderer usa
-`@a2ui/web_core` e `@a2ui/react` com os componentes da própria Mika para o catálogo básico, mais doze
-que um cartão pequeno pede: `Badge`, `Callout`, `Chart`, `CodeBlock`, `Countdown`, `Details`, `ListItem`,
-`Progress`, `Rating`, `Stat`, `Table` e `Timeline` (`desktop-*.tsx`).
+`@a2ui/web_core` e `@a2ui/react` com os componentes da própria Mika para o catálogo básico, mais trinta
+que um cartão pequeno pede (`desktop-*.tsx`):
+- texto e listas: `Badge`, `Callout`, `Checklist`, `CodeBlock`, `Details`, `Diff`, `FileTree`, `ListItem`,
+  `ProsCons`, `Ranking`, `Shortcuts`, `Table`, `Timeline`;
+- números e datas: `Calendar`, `Chart`, `Countdown`, `Donut`, `Gauge`, `Heatmap`, `Price`, `Progress`,
+  `Rating`, `Scoreboard`, `Stat`;
+- dia a dia: `Flashcards`, `Palette`, `Quiz`, `Timer`, `Trip`, `Weather`.
+
 `app.desktopWidgets` (Resumo, padrão ligado) apaga tudo.
 
 - **MUST**: cada ação no computador ou num conector vira um passo com o estado verdadeiro
@@ -284,6 +289,8 @@ que um cartão pequeno pede: `Badge`, `Callout`, `Chart`, `CodeBlock`, `Countdow
   um passo, senão um cartão poderia dizer que fez o que não fez.
 - **MUST**: lista de formato errado (`rows`, `points`, `items`) é recusada pelo nome (`records.rs`), nunca
   desenhada vazia, e valor que não é número não vira zero no gráfico.
+- **MUST**: o que o usuário marca num `Checklist` fica nos dados do cartão, e um botão pode mandar de volta.
+- **MUST**: a cor de uma `Palette` só chega ao estilo como `#RRGGBB`, no backend e na janela.
 - **MUST**: o cartão novo aparece inteiro ou pelo topo quando a pilha passa da altura da janela, que rola.
 - **MUST**: o botão de um cartão vira mensagem do usuário no chat, mas o texto dele não libera ação
   nenhuma (`untrusted_lock::CARD_MARK`, no próprio texto, para valer também na fila e no "tentar de

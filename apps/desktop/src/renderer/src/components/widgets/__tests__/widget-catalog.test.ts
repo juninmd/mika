@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { basicCatalog } from '@a2ui/web_core/catalogs/basic/v1'
 import { describe, expect, it } from 'vitest'
 import { createWidgetCatalog } from '../widget-catalog'
+import { SKY } from '../widget-icons'
 
 const rust = (file: string) =>
   readFileSync(join(__dirname, '../../../../../../src-tauri/src/modules/widgets', file), 'utf8')
@@ -35,6 +36,12 @@ describe('widget catalog', () => {
       const required = Object.keys(shape).filter((key) => !shape[key].isOptional())
       expect(accepted.get(name)?.sort(), name).toEqual(required.sort())
     }
+  })
+
+  // One the backend takes and the window does not know would be drawn as a cloud: a wrong forecast.
+  it('has a drawing for every kind of weather', () => {
+    const list = /CONDITIONS: &\[&str\] = &\[(.*)\]/.exec(rust('records.rs'))?.[1] ?? ''
+    expect([...list.matchAll(/"(\w+)"/g)].map((match) => match[1])).toEqual(Object.keys(SKY))
   })
 
   it('answers to the catalog id the backend writes', () => {
