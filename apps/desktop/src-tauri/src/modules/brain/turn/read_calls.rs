@@ -6,7 +6,7 @@
 
 use serde_json::Value;
 
-const READ_ACTIONS: [(&str, &[&str]); 16] = [
+const READ_ACTIONS: [(&str, &[&str]); 17] = [
     ("web", &["search", "fetch"]),
     ("reminder", &["list"]),
     ("routine", &["list", "history"]),
@@ -19,6 +19,7 @@ const READ_ACTIONS: [(&str, &[&str]); 16] = [
     ("desktop", &["window", "process"]),
     ("computer", &["find"]),
     ("steam", &["library", "achievements"]),
+    ("game_knowledge", &["ask", "map", "pictures", "get_location_guide"]),
     ("game_session", &["today", "stats", "playtime", "streak", "events"]),
     ("skill", &["list", "read"]),
     ("unit_converter", &["convert", "list"]),

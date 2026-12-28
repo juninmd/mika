@@ -3,8 +3,9 @@ import { ChevronRight, CircleAlert, CircleCheck, Info, type LucideIcon, Triangle
 import { CodeBlock as CopyableCode } from '../CodeBlock'
 import { weightStyle } from './basic-layout'
 import { desktopApi, PROP } from './desktop-schema'
+import { FactList } from './FactList'
 import { widgetComponent } from './widget-component'
-import { fieldText, listOf, textOf } from './widget-data'
+import { listOf, textOf } from './widget-data'
 import { widgetIcon } from './widget-icons'
 
 type Tone = 'ok' | 'warn' | 'danger' | 'info'
@@ -106,15 +107,9 @@ const ListItem = widgetComponent(
 const Details = widgetComponent(
   desktopApi('Details', { items: PROP.list }),
   ({ props }: { props: { items?: unknown; weight?: number } }) => (
-    <dl style={weightStyle(props.weight)} className="min-w-0 divide-y divide-border-subtle">
-      {listOf(props.items).map((item, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the position is the identity, two facts may read the same
-        <div key={index} className="flex items-baseline justify-between gap-4 py-1.5">
-          <dt className="shrink-0 text-caption text-text-muted">{fieldText(item, 'label')}</dt>
-          <dd className="min-w-0 break-words text-right text-[13px] text-text-main">{fieldText(item, 'value')}</dd>
-        </div>
-      ))}
-    </dl>
+    <div style={weightStyle(props.weight)} className="min-w-0">
+      <FactList items={props.items} />
+    </div>
   ),
 )
 

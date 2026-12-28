@@ -13,6 +13,7 @@ import {
 import type { CSSProperties, ReactNode } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { FencedText } from '../FencedText'
+import { Picture } from './Picture'
 import { widgetComponent } from './widget-component'
 import { widgetIcon } from './widget-icons'
 
@@ -77,20 +78,17 @@ const Icon = widgetComponent(IconApi, ({ props }) => {
   return <Glyph size={16} aria-hidden="true" className="shrink-0 text-accent-text" />
 })
 
-/**
- * Only images that came inside the message. The address of a remote one was chosen by the model, maybe
- * out of an e-mail: loading it would tell its sender the message was read (the app's CSP blocks it too).
- */
-const Image = widgetComponent(ImageApi, ({ props }) => {
-  const { t } = useI18n()
-  const url = String(props.url ?? '')
-  if (!url.startsWith('data:image/'))
-    return <p className="text-caption text-text-muted">{props.description || t('widgets.imageBlocked')}</p>
-  const round = props.variant === 'avatar' ? 'size-9 rounded-full object-cover' : 'max-h-48 rounded-lg'
-  return <img src={url} alt={props.description ?? ''} className={round} style={weightStyle(props.weight)} />
-})
+const Image = widgetComponent(ImageApi, ({ props }) => (
+  <div style={weightStyle(props.weight)} className="min-w-0">
+    <Picture
+      address={String(props.url ?? '')}
+      description={props.description ?? ''}
+      className={props.variant === 'avatar' ? 'size-9 rounded-full object-cover' : 'max-h-48 rounded-lg'}
+    />
+  </div>
+))
 
-/** Same rule as images: the media stays out, its description stays in. */
+/** Same rule as pictures (`use-picture.ts`): the media stays out, its description stays in. */
 const Video = widgetComponent(VideoApi, () => {
   const { t } = useI18n()
   return <p className="text-caption text-text-muted">{t('widgets.imageBlocked')}</p>

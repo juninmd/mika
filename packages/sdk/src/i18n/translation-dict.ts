@@ -4444,6 +4444,28 @@ export type TranslationDict = {
   'widgets.step.nowPlaying': string
   'widgets.own.failed': string
   'widgets.search.note': string
+  'widgets.picture.loading': string
+  'widgets.picture.previous': string
+  'widgets.picture.next': string
+  'widgets.map.region': string
+  'widgets.map.closer': string
+  'widgets.map.farther': string
+  'widgets.map.whole': string
+  'widgets.spoiler.label': string
+  'widgets.spoiler.show': string
+  'widgets.spoiler.hide': string
+  'widgets.walkthrough.step': string
+  'widgets.walkthrough.previous': string
+  'widgets.walkthrough.next': string
+  'widgets.matchup.weak': string
+  'widgets.matchup.resists': string
+  'widgets.game.answer': string
+  'widgets.game.map': string
+  'widgets.game.pictures': string
+  'widgets.game.details': string
+  'widgets.game.placesNamed': string
+  'widgets.game.moreHelp': string
+  'widgets.game.onMap': string
   'widgets.steam.achievements': string
   'widgets.steam.missing': string
   'widgets.steam.played': string

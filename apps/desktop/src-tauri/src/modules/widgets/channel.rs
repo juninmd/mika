@@ -28,6 +28,8 @@ enum Op {
     /// `callMcpTool` of a card of an MCP server.
     CallTool { surface_id: String, name: String, arguments: Map<String, Value>, target: Option<String>, data: Option<Value> },
     OpenUrl { url: String },
+    /// The pixels behind a `mika-picture:` address.
+    Picture { address: String },
 }
 
 fn parse(payload: Value) -> Result<Op, String> {
@@ -58,6 +60,7 @@ impl NativeModule for WidgetsModule {
         let widgets = super::widgets()?;
         match parse(payload)? {
             Op::Snapshot => return Ok(widgets.snapshot()),
+            Op::Picture { address } => return Ok(json!({ "picture": super::pictures::data_url(&address) })),
             Op::Resize { height } => super::window::resize(app, height),
             Op::Dismiss { surface_id } => widgets.dismiss(&surface_id),
             Op::Hold { surface_id, held } => widgets.hold(&surface_id, held),

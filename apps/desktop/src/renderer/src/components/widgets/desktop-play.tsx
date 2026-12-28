@@ -1,27 +1,11 @@
 import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
 import { weightStyle } from './basic-layout'
 import { desktopApi, PROP } from './desktop-schema'
+import { IconButton } from './IconButton'
 import { widgetComponent } from './widget-component'
 import { countdownText, fieldText, listOf, textOf } from './widget-data'
-
-type IconButtonProps = { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }
-
-function IconButton({ label, onClick, disabled, children }: IconButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-raise text-text-main transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-40"
-    >
-      {children}
-    </button>
-  )
-}
 
 /** Runs against the clock of the computer: a window the system slowed down does not lose time. */
 function useTimer(total: number) {

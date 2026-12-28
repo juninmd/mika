@@ -15,6 +15,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
+use super::game_research::{self, Question};
+use super::guide::Want;
 use super::session_memory::SessionMemory;
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn::{self, NullObserver, TurnAbortHandle};
@@ -108,6 +110,11 @@ fn help_ceiling(store: &ConfigStore, game: &str) -> &'static str {
         .unwrap_or("solution")
 }
 
+/// The next step of the ladder, for the button that asks for it. `None` at the top or at the user's limit.
+fn next_help(level: &str, ceiling: &str) -> Option<&'static str> {
+    HELP_LEVELS.get(help_rank(level) + 1).copied().filter(|next| help_rank(next) <= help_rank(ceiling))
+}
+
 /// Escada de ajuda sem spoiler (`gamer-companion.helpLadderEnabled`): o mesmo jogo+tópico pedido de
 /// novo sobe um degrau — pista, depois dica, depois solução. Em memória de processo: é o
 /// travamento de agora, não preferência para gravar.
@@ -136,6 +143,15 @@ impl HelpLadder {
         asked.insert(key, (step + 1, now_ms));
         HELP_LEVELS[step.min(HELP_LEVELS.len() - 1)]
     }
+}
+
+/// "Onde acho a chave?" in the middle of a game does not say which one.
+fn with_the_game_being_played(memory: &SessionMemory, mut args: Value) -> Value {
+    let named = args["game"].as_str().is_some_and(|game| !game.trim().is_empty());
+    if let Some(session) = memory.current_session().filter(|_| !named && args.is_object()) {
+        args["game"] = json!(session.game_name);
+    }
+    args
 }
 
 fn string_array(value: Option<&Value>) -> Vec<String> {
@@ -204,13 +220,13 @@ pub fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "game_knowledge".into(),
         description: Some(
-            "Game knowledge and map notes. action=ask: practical guide to a `game` or a `topic` in it (build, boss, mechanic). action=memorize_location: save a place they found (`locationName`, `description`, `connections`, `importantItems`, `notes`). action=get_location_guide: recall saved places, optional `query`. For \"how do I beat X\", \"remember the key is here\"."
+            "Game help from its wikis, on a card: tips, item details, maps with the place marked, pictures. `query` is always the name in English as the wiki titles it (\"Rivers of Blood\"), `game` can be left out for the one being played. action=ask {topic, query}: a question about an item, boss, build or mechanic. action=map {query?}: where something is, or the map of the game. action=pictures {query}: what something looks like. action=memorize_location: save a place they found (`locationName`, `description`, `connections`, `importantItems`, `notes`). action=get_location_guide: recall saved places, optional `query`. For \"how do I beat X\", \"where is Y\", \"remember the key is here\"."
                 .into(),
         ),
         input_schema: json!({
             "type": "object",
             "properties": {
-                "action": { "type": "string", "enum": ["ask", "memorize_location", "get_location_guide"] },
+                "action": { "type": "string", "enum": ["ask", "map", "pictures", "memorize_location", "get_location_guide"] },
                 "game": { "type": "string" },
                 "topic": { "type": "string" },
                 "spoilerLevel": { "type": "string", "enum": ["none", "light", "full"], "description": "none = no plot reveals; light = early game only; full = anything." },
@@ -222,7 +238,7 @@ pub fn definition() -> ToolDefinition {
                 "importantItems": { "type": "array", "items": { "type": "string" } },
                 "notes": { "type": "string" },
             },
-            "required": ["action", "game"],
+            "required": ["action"],
         }),
         plugin_id: super::feature::GAMER_COMPANION_PLUGIN_ID.into(),
         requires_window: false,
@@ -250,16 +266,40 @@ impl ToolHandler for GameKnowledgeHandler {
             return Ok(super::feature::master_disabled_response());
         }
         let action = args.get("action").and_then(Value::as_str).unwrap_or("");
+        let args = with_the_game_being_played(&self.memory, args.clone());
+        let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
+        let Some(game) = text("game") else {
+            return Ok(json!({ "success": false, "error": "no game is running: ask the user which `game` it is", "errorCode": "invalid_args" }));
+        };
         Ok(match action {
             "memorize_location" => memorize_location(&self.memory, &args),
             "get_location_guide" => get_location_guide(&self.memory, &args),
             "ask" => {
-                let game = args.get("game").and_then(Value::as_str).map(str::trim).unwrap_or("");
-                let topic = args.get("topic").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
-                let spoiler_level = args.get("spoilerLevel").and_then(Value::as_str).unwrap_or("none");
-                let help_level = self.ladder.level(&self.store, game, topic, args.get("helpLevel").and_then(Value::as_str), super::iso_time::now_ms());
-                ask_response(&self.store, game, topic, spoiler_level, help_level).await
+                let topic = text("topic");
+                let spoiler_level = text("spoilerLevel").unwrap_or("none");
+                let help_level = self.ladder.level(&self.store, game, topic.or(text("query")), text("helpLevel"), super::iso_time::now_ms());
+                let nickname = nickname(&self.store);
+                let question = Question { game, topic, query: text("query").or(topic).unwrap_or_default(), spoiler_level, help_level, nickname: &nickname };
+                match game_research::answer(&self.store, &question).await {
+                    Some(mut researched) => {
+                        let ceiling = help_ceiling(&self.store, game);
+                        researched["data"]["moreHelp"] = json!(next_help(help_level, ceiling));
+                        // Nothing to offer: `map` is refused at this limit.
+                        researched["data"]["mapHidden"] = json!(researched["data"]["mapHidden"] == true && ceiling != "hint");
+                        researched
+                    }
+                    None => ask_response(&self.store, game, topic, spoiler_level, help_level).await,
+                }
             }
+            // The place itself is the whole answer: who set the limit at a nudge did not want it.
+            "map" if help_ceiling(&self.store, game) == "hint" => {
+                json!({ "success": false, "error": "the user limited help in this game to hints: give a nudge with action=ask instead", "errorCode": "denied" })
+            }
+            "map" => game_research::look(&self.store, game, text("query").unwrap_or_default(), Want::Map, text("spoilerLevel") == Some("full")).await,
+            "pictures" => match text("query") {
+                Some(query) => game_research::look(&self.store, game, query, Want::Pictures, help_ceiling(&self.store, game) != "hint").await,
+                None => json!({ "success": false, "error": "action=pictures needs `query`, what to look at", "errorCode": "invalid_args" }),
+            },
             other => json!({ "success": false, "error": format!("unknown action: {other}"), "errorCode": "invalid_args" }),
         })
     }
@@ -350,6 +390,26 @@ mod tests {
 
         let found = handler.call(json!({ "action": "get_location_guide", "game": "Hades" })).await.unwrap();
         assert_eq!(found["data"]["locations"][0]["locationName"], "Tartarus");
+    }
+
+    #[tokio::test]
+    async fn a_question_in_the_middle_of_a_game_is_about_that_game() {
+        let (handler, _dir) = handler();
+        let place = json!({ "action": "memorize_location", "locationName": "Greenpath", "description": "a leste" });
+        assert_eq!(handler.call(place.clone()).await.unwrap()["errorCode"], "invalid_args", "nothing running");
+        handler.memory.start_session("367520", "Hollow Knight").unwrap();
+        handler.call(place).await.unwrap();
+        let found = handler.call(json!({ "action": "get_location_guide", "game": "Hollow Knight" })).await.unwrap();
+        assert_eq!(found["data"]["locations"][0]["locationName"], "Greenpath");
+    }
+
+    #[tokio::test]
+    async fn who_limited_help_to_hints_is_not_shown_the_place() {
+        let (handler, _dir) = handler();
+        handler.store.set("gamer-companion.helpCeilingByGame", json!({ "Hades": "hint" })).unwrap();
+        let map = |game: &str| handler.call(json!({ "action": "map", "game": game, "query": "Tartarus" }));
+        assert_eq!(map("Hades").await.unwrap()["errorCode"], "denied");
+        assert_eq!(map("Celeste").await.unwrap()["errorCode"], "not_configured", "the web is off until the owner turns it on");
     }
 
     #[tokio::test]

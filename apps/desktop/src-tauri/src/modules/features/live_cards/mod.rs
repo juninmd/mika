@@ -8,6 +8,7 @@
 mod agent;
 mod briefing;
 mod draw;
+mod game;
 mod memory;
 mod recommendations;
 mod reminder;
@@ -80,6 +81,7 @@ fn after_a_tool(progress: &Value, t: Translate) -> Option<OwnCard> {
         ("calculator", _) => sums::calculation(data, t),
         ("unit_converter", Some("convert")) => sums::conversion(data, t),
         ("web", Some("search")) => search::card(data, t),
+        ("game_knowledge", Some("ask" | "map" | "pictures")) => game::card(data, t),
         ("steam", Some("achievements")) => steam::card(data, t),
         ("market_quote", _) => sums::currency(data, t),
         ("weather", _) => weather::card(data, t),
