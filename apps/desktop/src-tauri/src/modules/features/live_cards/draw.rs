@@ -18,7 +18,8 @@ impl Rows {
         self.row(id, json!({ "component": "Text", "text": text }))
     }
 
-    pub(super) fn caption(self, id: &str, text: &str) -> Self {
+    /// `text`: words, or what the window works out in the language of the owner.
+    pub(super) fn caption<T: serde::Serialize + ?Sized>(self, id: &str, text: &T) -> Self {
         self.row(id, json!({ "component": "Text", "variant": "caption", "text": text }))
     }
 
@@ -97,4 +98,9 @@ pub(super) fn plain(text: &str) -> String {
 /// A number the way the language of the owner writes it.
 pub(super) fn number(value: f64, decimals: usize) -> Value {
     json!({ "@call": "formatNumber", "args": { "value": value, "decimals": decimals } })
+}
+
+/// The day and the hour, the way the language of the owner writes them.
+pub(super) fn moment(at: &chrono::DateTime<chrono::Local>) -> Value {
+    json!({ "@call": "formatDate", "args": { "value": at.to_rfc3339(), "format": "EEEE, d MMM, HH:mm" } })
 }

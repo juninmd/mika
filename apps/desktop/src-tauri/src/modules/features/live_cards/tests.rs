@@ -267,3 +267,92 @@ fn the_longest_answer_in_the_widest_letters_still_fits_on_a_card() {
     full["map"]["markers"] = json!(details.map(|detail| json!({ "x": 12.345678901234, "y": 98.765432109876, "title": text(30), "detail": detail, "kind": text(10) })).collect::<Vec<_>>());
     card("game_knowledge", json!({ "action": "ask" }), full);
 }
+
+#[test]
+fn an_episode_to_come_has_a_button_that_schedules_the_reminder_for_its_very_minute() {
+    let at = chrono::Utc::now().timestamp_millis() + 3 * 86_400_000;
+    let about = |epoch: i64| json!({ "title": "Anime Teste", "status": "RELEASING", "score": 87, "next": { "episode": 5, "airsAt": "2027-01-02T10:00:00", "epochMs": epoch }, "canRemind": true, "watch": [{ "title": "Site", "url": "https://exemplo.com/a" }, { "title": "x", "url": "javascript:alert(1)" }], "source": "AniList" });
+    let args = json!({ "action": "about" });
+    let open = card("anime", args.clone(), about(at));
+    assert_eq!(open.presses, [("remind", Press::Run { tool: "reminder", args: json!({ "action": "schedule", "subject": "Episódio 5 de Anime Teste", "dueAt": at }) })]);
+    assert!(component(&open, "watch1").is_null(), "only pages are a place to watch");
+    assert!(card("anime", args.clone(), about(1_000)).presses.is_empty(), "it aired already: there is nothing to be reminded of");
+    let mut off = about(at);
+    off["canRemind"] = json!(false);
+    assert!(card("anime", args.clone(), off).presses.is_empty(), "with the reminders off the click would do nothing");
+    let over = card("anime", args, json!({ "title": "Fim", "status": "FINISHED", "next": null, "watch": [], "source": "AniList" }));
+    assert!(component(&over, "left").is_null() && over.presses.is_empty());
+}
+
+#[test]
+fn the_store_says_free_or_soon_where_there_is_no_price() {
+    let price = |extra: Value| {
+        let mut data = json!({ "name": "Jogo", "appId": 1, "page": "https://store.steampowered.com/app/1/", "pictures": [], "about": "" });
+        data.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        component(&card("steam", json!({ "action": "store" }), data), "price").clone()
+    };
+    let sale = price(json!({ "price": "R$ 10,00", "was": "R$ 20,00", "discountPercent": 50 }));
+    assert_eq!((sale["value"].as_str(), sale["was"].as_str(), sale["hint"].as_str()), (Some("R$ 10,00"), Some("R$ 20,00"), Some("50% de desconto")));
+    assert_eq!(price(json!({ "free": true }))["value"], "Grátis");
+    assert_eq!(price(json!({ "free": false, "comingSoon": true }))["value"], "Em breve");
+    assert_eq!(price(json!({}))["value"], "Sem preço na loja");
+}
+
+#[test]
+fn a_headline_loses_the_label_meant_for_the_model() {
+    let title = crate::modules::browser::label_untrusted_content("steam", "Atualização 2.0");
+    let news = json!([{ "title": title, "url": "https://exemplo.com/n", "date": "2026-12-27T10:00:00-03:00", "from": "Anúncios" }]);
+    let card = card("steam", json!({ "action": "news" }), json!({ "name": "Jogo", "news": news, "page": "https://store.steampowered.com/app/1/" }));
+    assert_eq!(component(&card, "news0")["title"], "Atualização 2.0");
+}
+
+#[test]
+fn only_an_installed_game_of_the_library_opens_and_each_opens_itself() {
+    let games = json!([{ "appId": "1", "name": "A", "installed": false, "playtime": "3h" }, { "appId": "2", "name": "B", "installed": true, "playtime": "2h" }]);
+    let library = card("steam", json!({ "action": "library" }), json!({ "games": games }));
+    assert_eq!(library.presses, [("open1", Press::Run { tool: "steam", args: json!({ "action": "library", "mode": "open", "query": "2" }) })]);
+    assert!(component(&library, "game0")["action"].is_null());
+    assert!(after_a_tool(&finished("steam", json!({ "action": "library", "mode": "open" }), json!({ "launched": "B" })), &t).is_none());
+}
+
+#[test]
+fn the_day_of_play_is_not_shown_to_a_passenger() {
+    let day = |passenger: bool| finished("game_session", json!({ "action": "today" }), json!({ "totalDuration": "2h", "currentStreakDays": 3, "byGame": [{ "game": "A", "duration": "2h" }], "achievements": [], "passengerMode": passenger }));
+    assert!(after_a_tool(&day(false), &t).is_some() && after_a_tool(&day(true), &t).is_none());
+    let hours = |passenger: bool| json!({ "passengerMode": passenger, "today": { "totalDuration": "0min", "byGame": [] }, "last7Days": { "totalDuration": "2h", "byGame": [{ "game": "A", "duration": "2h" }] } });
+    assert_eq!(component(&card("game_session", json!({ "action": "playtime" }), hours(false)), "games")["items"][0]["title"], "A");
+    assert!(after_a_tool(&finished("game_session", json!({ "action": "playtime" }), hours(true)), &t).is_none());
+}
+
+#[tokio::test]
+async fn the_dice_on_the_card_are_the_ones_that_count() {
+    crate::modules::features::dice::register_tools();
+    let answer = crate::modules::tools::registry().execute("dice", json!({ "action": "roll", "notation": "4d6dl1", "seed": 7 })).await.unwrap();
+    let card = card("dice", json!({ "action": "roll" }), answer["data"].clone());
+    let shown: u64 = (0..3).map(|n| component(&card, &format!("dice{n}"))["text"].as_str().unwrap().parse::<u64>().unwrap()).sum();
+    assert_eq!(component(&card, "total")["value"], shown.to_string());
+    assert!(component(&card, "dice3").is_null(), "the dropped one is told apart");
+}
+
+#[tokio::test]
+async fn the_computer_and_the_routines_show_what_the_tools_answer() {
+    let pc = json!({ "machine": { "memoryUsedMB": 14_336, "memoryTotalMB": 16_384, "cpuUsagePercent": 12.4, "uptimeSeconds": 93_784 } });
+    let pc = card("get_system_info", json!({}), pc);
+    assert_eq!((component(&pc, "gauges0")["value"].as_f64(), component(&pc, "gauges0")["tone"].as_str()), (Some(88.0), Some("warn")));
+    assert_eq!(component(&pc, "facts")["items"][1]["value"], "1d 2h");
+    let routines = json!([{ "name": "Água", "prompt": "beba água", "enabled": true, "nextRunAt": 1_830_000_000_000_i64 }, { "name": "Café", "prompt": "pausa", "enabled": false, "nextRunAt": 1_830_000_000_000_i64 }, { "name": "Uma vez", "prompt": "x", "kind": "once", "enabled": false, "nextRunAt": null }]);
+    let routines = card("routine", json!({ "action": "list" }), json!({ "routines": routines }));
+    assert_eq!(component(&routines, "routine1")["detail"], "Pausada", "one that will not run has no time");
+    assert_eq!(component(&routines, "routine2")["detail"], "Concluída", "it ran, and will not again");
+}
+
+#[test]
+fn a_reminder_for_another_day_says_which() {
+    let caption = |days: i64| {
+        let due = chrono::Local::now() + chrono::TimeDelta::days(days);
+        let change = json!({ "phase": "scheduled", "id": "r", "subject": "x", "dueAt": due.timestamp_millis() + 1_000, "recurrence": "once" });
+        component(&shown(reminder::react(&change, &t)), "at")["text"].clone()
+    };
+    assert_eq!(caption(3)["@call"], "formatDate");
+    assert!(caption(0).is_string());
+}

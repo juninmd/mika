@@ -87,6 +87,8 @@ pub mod market_quote;
 pub mod media;
 /// Tool `weather`. Second pass only, like `market_quote`.
 pub mod weather;
+/// Tool `anime`: when episodes air. Second pass only, like `market_quote`.
+pub mod anime;
 /// Tool `day_briefing`: "bom dia", put together from the other tools.
 pub mod day_briefing;
 /// `pub` pela mesma razão de [`mood`]: `modules::register_config_bound_tools` precisa chamar

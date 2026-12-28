@@ -171,6 +171,11 @@ que o mapa existe ("Ver no mapa"). Com o teto do jogo em pista, `map` é recusad
 mostra só a imagem principal e as linhas da tabela que o modelo deixou passar. Quando a wiki não marca o item, o mapa mostra os lugares que a página cita e
 o cartão diz isso, em vez de dar o lugar por certo.
 
+**MUST:** `steam` com `action=store` responde preço, desconto, nota da crítica e quantos jogam agora, e com
+`action=news` o que o estúdio publicou. São endereços públicos da loja, sem chave: só sai do PC o nome do jogo,
+e a moeda é a que a Steam escolhe pela conexão. Quando nenhum jogo tem exatamente o nome pedido, a resposta
+avisa o modelo para dizer qual mostrou. Jogo adulto não mostra imagem na área de trabalho.
+
 ## Sessão
 
 **MUST**: sessão de jogo tem início, fim e resumo —

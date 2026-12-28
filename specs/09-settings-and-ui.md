@@ -315,8 +315,9 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 
 Estes assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade ou moeda, fontes de uma
 pesquisa, lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
-plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela, o que está tocando
-e a ajuda num jogo ([08](08-gamer-companion.md)).
+plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela, o que está tocando,
+a ajuda num jogo, a loja, as novidades, a biblioteca e o tempo de jogo ([08](08-gamer-companion.md)), animes,
+dados rolados, uso do PC e rotinas.
 
 - **MUST**: o módulo só escuta o barramento (`ActionProgress`, `ReminderChanged`, `CodeTaskChanged`,
   `HardwareAlert`). A tool não sabe que tem cartão, e nenhum número dele vem do texto do modelo.
@@ -330,11 +331,16 @@ e a ajuda num jogo ([08](08-gamer-companion.md)).
 - **MUST**: cartão de passagem (com barra) nunca tira da tela um rascunho nem um cartão que espera o dono.
 - **MUST**: a previsão (`features/weather/`) vem do Open-Meteo, citado no cartão. Só sai do PC o nome da
   cidade, a pedida ou a de Configurações. Sem chave, e gratuito só para uso não comercial.
+- **MUST**: os animes (`features/anime/`) vêm do AniList, citado no cartão, sem chave. Só sai do PC o título
+  pedido, ou o dia. O cartão mostra a temporada no ar, e diz quando a próxima já foi anunciada. Nome que não
+  bate avisa o modelo. "Me lembre" só aparece com os lembretes ligados.
 - **MUST**: cotação acompanhada (`market_quote/watch.rs`) olha o preço a cada 5 minutos, no máximo 5 delas
   num cartão só, e avisa uma vez por limite. Com o acesso à web desligado não olha, e parar continua valendo. Fica em `followed-quotes.json`, que "apagar tudo" também apaga. Cartão fechado
   pelo dono só volta quando um limite passa ou o app reabre.
 - **MUST**: `day_briefing` junta lembretes, previsão e cotações acompanhadas. O que falhar fica de fora, sem
   número inventado. Agenda só entra se um conector de calendário estiver ligado.
+- **MUST**: o tempo de jogo não vira cartão no modo passageiro.
+- **MUST**: `ListItem` aceita `image`, só de figura guardada pelo app (`mika-picture:`), nunca um endereço da rede.
 - **MUST**: texto que vem de fora (faixa, tela lida) vai para a Mika com o rótulo de conteúdo não confiável. O
   botão do tocador não é uma tool: o modelo só comanda a música por `pc_control`, com a chave ligada.
 - **MUST**: `now_playing` pergunta ao próprio tocador (MPRIS no Linux, sessão de mídia no Windows, Música e

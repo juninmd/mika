@@ -3735,6 +3735,7 @@ export type TranslationDict = {
   'shell.toolLabel.unit_converter': string
   'shell.toolLabel.read_more': string
   'shell.toolLabel.market_quote': string
+  'shell.toolLabel.anime': string
   'shell.toolLabel.weather': string
   'shell.toolLabel.day_briefing': string
   'shell.toolLabel.now_playing': string
@@ -4439,6 +4440,7 @@ export type TranslationDict = {
   'widgets.day.afternoon': string
   'widgets.day.evening': string
   'widgets.day.free': string
+  'widgets.step.anime': string
   'widgets.step.weather': string
   'widgets.step.dayBriefing': string
   'widgets.step.nowPlaying': string
@@ -4469,6 +4471,49 @@ export type TranslationDict = {
   'widgets.steam.achievements': string
   'widgets.steam.missing': string
   'widgets.steam.played': string
+  'widgets.source': string
+  'widgets.anime.next': string
+  'widgets.anime.remind': string
+  'widgets.anime.reminder': string
+  'widgets.anime.today': string
+  'widgets.anime.tomorrow': string
+  'widgets.anime.thatDay': string
+  'widgets.anime.episode': string
+  'widgets.anime.episodes': string
+  'widgets.anime.releasing': string
+  'widgets.anime.finished': string
+  'widgets.anime.soon': string
+  'widgets.anime.hiatus': string
+  'widgets.anime.cancelled': string
+  'widgets.anime.mostPopular': string
+  'widgets.anime.announced': string
+  'widgets.store.free': string
+  'widgets.store.soon': string
+  'widgets.store.noPrice': string
+  'widgets.store.off': string
+  'widgets.store.genres': string
+  'widgets.store.released': string
+  'widgets.store.playing': string
+  'widgets.store.askNews': string
+  'widgets.store.news': string
+  'widgets.store.page': string
+  'widgets.play.library': string
+  'widgets.play.recent': string
+  'widgets.play.clickToOpen': string
+  'widgets.play.hours': string
+  'widgets.play.day': string
+  'widgets.play.today': string
+  'widgets.play.week': string
+  'widgets.play.streak': string
+  'widgets.dice.again': string
+  'widgets.dice.dropped': string
+  'widgets.pc.title': string
+  'widgets.pc.memory': string
+  'widgets.pc.cpu': string
+  'widgets.pc.uptime': string
+  'widgets.routines.title': string
+  'widgets.routines.paused': string
+  'widgets.routines.done': string
   'widgets.steam.open': string
   'widgets.suggestions.title': string
   'widgets.suggestions.others': string

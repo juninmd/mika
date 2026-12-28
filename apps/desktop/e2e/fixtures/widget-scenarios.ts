@@ -190,6 +190,41 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco' } }],
     reply: 'Aí está a ilha inteira.',
   },
+  {
+    asked: 'quanto tá o Torre do Eco na Steam?',
+    calls: [{ name: 'steam', args: { action: 'store', query: 'Torre do Eco' } }],
+    reply: 'Tá com 40% de desconto!',
+  },
+  {
+    asked: '▣ [Cartão] O que há de novo?',
+    calls: [{ name: 'steam', args: { action: 'news', query: 'Torre do Eco' } }],
+    reply: 'Saiu atualização nova!',
+  },
+  {
+    asked: 'quando sai o próximo episódio de Sinos da Ilha?',
+    calls: [{ name: 'anime', args: { action: 'about', title: 'Sinos da Ilha' } }],
+    reply: 'Falta pouco para o episódio 5!',
+  },
+  {
+    asked: 'que anime sai hoje?',
+    calls: [{ name: 'anime', args: { action: 'schedule', day: 0 } }],
+    reply: 'Hoje tem dois.',
+  },
+  {
+    asked: 'rola 4d6 e tira o menor',
+    calls: [{ name: 'dice', args: { action: 'roll', notation: '4d6dl1' } }],
+    reply: 'Rolei!',
+  },
+  {
+    asked: 'como está meu PC?',
+    calls: [{ name: 'get_system_info', args: {} }],
+    reply: 'Tá tranquilo.',
+  },
+  {
+    asked: 'quais são as minhas rotinas?',
+    calls: [{ name: 'routine', args: { action: 'list' } }],
+    reply: 'São essas.',
+  },
 ]
 
 const role = (message: unknown) => (message as { role?: string } | undefined)?.role

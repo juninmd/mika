@@ -70,7 +70,7 @@ mod search;
 
 pub(crate) use guarded_fetch::forget_cookies;
 pub use guarded_fetch::GuardedFetchError as BrowserError;
-pub use json_fetch::{fetch_api_bytes, fetch_bytes};
+pub use json_fetch::{ask_api_bytes, fetch_api_bytes, fetch_bytes};
 pub(crate) use net_guard::is_blocked_ip;
 pub use page::fetch_page;
 pub(crate) use search::percent_decode;

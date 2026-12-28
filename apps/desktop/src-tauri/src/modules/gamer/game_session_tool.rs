@@ -125,7 +125,7 @@ fn stats_response(memory: &SessionMemory) -> Value {
     json!({ "success": true, "data": { "session": payload, "hasActiveSession": true } })
 }
 
-fn playtime_response(memory: &SessionMemory) -> Value {
+fn playtime_response(memory: &SessionMemory, passenger: bool) -> Value {
     let history = match memory.history(200) {
         Ok(h) => h,
         Err(error) => return json!({ "success": false, "error": error, "errorCode": "internal" }),
@@ -147,6 +147,7 @@ fn playtime_response(memory: &SessionMemory) -> Value {
     json!({
         "success": true,
         "data": {
+            "passengerMode": passenger,
             "today": { "totalDuration": format_duration_ms(Some(sum_ms(&today_totals))), "byGame": to_breakdown(&today_totals) },
             "last7Days": { "totalDuration": format_duration_ms(Some(sum_ms(&week_totals))), "byGame": to_breakdown(&week_totals) },
         }
@@ -248,7 +249,7 @@ impl ToolHandler for GameSessionHandler {
         Ok(match action {
             "today" => today_response(&self.store, &self.memory),
             "stats" => stats_response(&self.memory),
-            "playtime" => playtime_response(&self.memory),
+            "playtime" => playtime_response(&self.memory, crate::modules::privacy::passenger::is_passenger_mode(&self.store)),
             "streak" => streak_response(&self.memory),
             "events" => match session_id {
                 Some(id) => events_response(&self.memory, id),
