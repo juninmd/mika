@@ -12,6 +12,7 @@ export function createWidgetsRuntimeApi(): WidgetsRuntimeApi {
     onWidgets: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.WidgetsMessages, callback),
     resizeWidgets: async (height) => void (await request({ op: 'resize', height })),
     dismissWidget: async (surfaceId) => void (await request({ op: 'dismiss', surfaceId })),
+    holdWidget: async (surfaceId, held) => void (await request({ op: 'hold', surfaceId, held })),
     sendWidgetMessage: async (message) => void (await request({ op: 'send', message })),
     openWidgetUrl: async (url) => void (await request({ op: 'open-url', url })),
     onWidgetReply: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.WidgetsReply, callback),

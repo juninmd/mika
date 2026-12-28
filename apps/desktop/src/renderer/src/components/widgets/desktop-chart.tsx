@@ -3,7 +3,7 @@ import { useI18n } from '../../hooks/useI18n'
 import { weightStyle } from './basic-layout'
 import { desktopApi, PROP } from './desktop-schema'
 import { widgetComponent } from './widget-component'
-import { barShapes, type ChartPoint, chartPoints, percentOf, textOf } from './widget-data'
+import { barShapes, type ChartPoint, chartPoints, dayLabel, percentOf, textOf } from './widget-data'
 
 type ChartProps = { points?: unknown; kind?: string; label?: string; unit?: string; weight?: number }
 type Drawing = { points: ChartPoint[]; label: string; write: (value: number) => string }
@@ -13,7 +13,7 @@ export const Chart = widgetComponent(
   desktopApi('Chart', { points: PROP.list }, { kind: PROP.text, label: PROP.text, unit: PROP.text }),
   ({ props }: { props: ChartProps }) => {
     const { locale } = useI18n()
-    const points = chartPoints(props.points)
+    const points = chartPoints(props.points).map((point) => ({ ...point, label: dayLabel(point.label, locale) }))
     if (points.length === 0) return null
     const unit = textOf(props.unit)
     const write = (value: number) =>

@@ -327,7 +327,7 @@ scripts/checks/                       不变式门禁（由 `pnpm gates` 运行�
 **核心**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
 `vision`、`voice`，以及 `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
 `system`、`themes`、`tools`、`update` 等支撑上下文。**功能**（`modules/features/`）：`calculator`、`character`、
-`code_runner`、`computer_use`、`desktop`、`dice`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。
+`code_runner`、`computer_use`、`desktop`、`dice`、`market_quote`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。
 `gamer` 位于 `modules/gamer/`，各功能的界面位于 `apps/desktop/src/features/`。
 
 > [!IMPORTANT]

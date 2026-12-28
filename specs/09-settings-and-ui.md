@@ -288,6 +288,12 @@ que um cartão pequeno pede: `Badge`, `Callout`, `Chart`, `CodeBlock`, `Countdow
 - **MUST**: o botão de um cartão vira mensagem do usuário no chat, mas o texto dele não libera ação
   nenhuma (`untrusted_lock::CARD_MARK`, no próprio texto, para valer também na fila e no "tentar de
   novo"): quem escreveu o botão foi o modelo, talvez a partir de um e-mail.
+- **MUST**: cartão que some sozinho mostra embaixo quanto falta, numa barra. Enquanto a ação roda não há
+  barra. Com o ponteiro ou o foco do teclado no cartão o tempo para, e recomeça inteiro quando saem.
+  O modelo pede isso com `seconds` em `action=show`; sem ele o cartão fica até ser fechado.
+- **MUST**: `market_quote` (`features/market_quote/`) desenha o cartão da cotação por conta própria, com o
+  que a fonte respondeu (Yahoo Finance, sem chave) e o horário do preço: não depende de o modelo lembrar
+  da tool `widget`, e número nenhum do cartão vem do texto dele.
 - **MUST**: a janela não tira o teclado do app em uso ao aparecer, e sai da frente de um clique que a
   Mika vai dar naquele ponto (`widgets::clear_at`).
 

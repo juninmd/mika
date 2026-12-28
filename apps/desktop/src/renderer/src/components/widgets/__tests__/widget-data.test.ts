@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barShapes, chartPoints, countdownText } from '../widget-data'
+import { barShapes, chartPoints, countdownText, dayLabel } from '../widget-data'
 
 const points = (...values: number[]) => values.map((value) => ({ label: '', value }))
 
@@ -40,5 +40,16 @@ describe('countdownText', () => {
 
   it('counts days when there are days', () => {
     expect(countdownText(2 * 86_400 + 3600, 'en-US')).toBe('2d 1h')
+  })
+})
+
+describe('dayLabel', () => {
+  it('writes a day in the order of the language, without moving it to another one', () => {
+    expect(dayLabel('2026-12-01', 'pt-BR')).toBe('01/12')
+    expect(dayLabel('2026-12-01', 'en-US')).toBe('12/01')
+  })
+
+  it.each(['seg', '2026', '2026-13-45', ''])('leaves %j as it was written', (label) => {
+    expect(dayLabel(label, 'pt-BR')).toBe(label)
   })
 })

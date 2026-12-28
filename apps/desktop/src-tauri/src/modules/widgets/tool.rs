@@ -1,11 +1,12 @@
 //! Tool `widget`: the model puts a card on the desktop.
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
-use super::board::{Kind, Surface};
+use super::board::{Kind, Stay, Surface};
 use super::draft::{self, Channel};
 use super::{activity, compose, Widgets};
 use crate::modules::tools::{ToolDefinition, ToolHandler};
@@ -14,7 +15,8 @@ const DESCRIPTION: &str = concat!(
     "Cards on the desktop: draft a WhatsApp or e-mail message, or show a list, summary or choice. ",
     "action=message {channel: whatsapp|email, to?, subject?, body} opens a draft the user edits and sends themselves: use it whenever they ask to send a WhatsApp message or an e-mail and no connected tool does it. ",
     "`to` is a phone number with country code or an e-mail address, only if the user gave it; never guess one. The result always has sent=false: say it is ready to review, never that it was sent. ",
-    "action=show {surfaceId, components, data?} draws an A2UI 1.0 surface, for results worth keeping in sight (e-mails, events, search results, a comparison, a choice). ",
+    "action=show {surfaceId, components, data?, seconds?} draws an A2UI 1.0 surface, for results worth keeping in sight (e-mails, events, search results, a comparison, a choice). ",
+    "It stays until the user closes it; for something only worth a glance pass `seconds` (5 to 600) and it leaves by itself, with a bar of the time left. ",
     "`components` is a flat list, each {id, component, ...props}; one has id \"root\"; children are ids. ",
     "Components: Text{text,variant:body|caption}, Icon{name}, Row|Column|List{children}, Card{child}, Divider, Button{child,action,variant}, TextField{label,value}, CheckBox{label,value}, ChoicePicker{options,value}, Slider{value,max}, Tabs{tabs}, DateTimeInput{value}. ",
     "Prefer these where they fit: ListItem{title,subtitle?,detail?,icon?,action?} one e-mail, file or result; Details{items:[{label,value}]} facts of one thing; Table{columns:[text],rows:[[cell]]} up to 3 columns; ",
@@ -41,7 +43,7 @@ impl ToolHandler for WidgetTool {
         let text = |key: &str| args[key].as_str().unwrap_or_default().trim().to_string();
         Ok(match args["action"].as_str() {
             Some("message") => self.message(&text("channel"), &text("to"), &text("subject"), &text("body")),
-            Some("show") => self.show(&text("surfaceId"), &args["components"], &args["data"]),
+            Some("show") => self.show(&text("surfaceId"), &args),
             Some("close") => {
                 self.0.dismiss(&text("surfaceId"));
                 json!({ "success": true })
@@ -61,11 +63,12 @@ impl WidgetTool {
         }
         let components = draft::components(channel, &|key| self.0.translate(key));
         // The channel is the id: asking again replaces the draft instead of piling up.
-        self.put(channel.name(), Kind::Draft, components, draft::data(channel, to, subject, body));
+        self.put(channel.name(), Kind::Draft, components, draft::data(channel, to, subject, body), Stay::Open);
         json!({ "success": true, "data": { "surfaceId": channel.name(), "sent": false, "note": "Draft on the desktop. The user reviews it, opens the app and sends it themselves." } })
     }
 
-    fn show(&self, id: &str, components: &Value, data: &Value) -> Value {
+    fn show(&self, id: &str, args: &Value) -> Value {
+        let (components, data) = (&args["components"], &args["data"]);
         if id.is_empty() || id.len() > 64 || id == activity::SURFACE_ID || Channel::parse(id).is_some() {
             return fail("invalid_args", "surfaceId must be a short name of your own, such as \"inbox\"");
         }
@@ -73,14 +76,22 @@ impl WidgetTool {
             Err(reason) => fail("invalid_args", reason),
             Ok(components) => {
                 let data = if data.is_object() { data.clone() } else { json!({}) };
-                self.put(id, Kind::Widget, components, data);
+                self.put(id, Kind::Widget, components, data, stay(&args["seconds"]));
                 json!({ "success": true, "data": { "surfaceId": id } })
             }
         }
     }
 
-    fn put(&self, id: &str, kind: Kind, components: Value, data: Value) {
-        self.0.change(|state| state.board.put(Surface { id: id.into(), kind, components, data, expires_at: None }));
+    fn put(&self, id: &str, kind: Kind, components: Value, data: Value, stay: Stay) {
+        self.0.change(|state| state.board.put(Surface { id: id.into(), kind, components, data, stay, held_until: None }));
+    }
+}
+
+/// Too short to read or long enough to look stuck: both are brought back to something sane.
+fn stay(seconds: &Value) -> Stay {
+    match seconds.as_f64() {
+        Some(seconds) => Stay::leaving(Instant::now(), Duration::from_secs_f64(seconds.clamp(5.0, 600.0))),
+        None => Stay::Open,
     }
 }
 
@@ -99,6 +110,7 @@ fn definition() -> ToolDefinition {
                 "surfaceId": { "type": "string" },
                 "components": { "type": "array", "items": { "type": "object" } },
                 "data": { "type": "object" },
+                "seconds": { "type": "number" },
             },
             "required": ["action"],
         }),

@@ -40,6 +40,7 @@ const TOOL_OBJECTS: Readonly<Record<string, ActivityObject>> = {
   routine: 'clock',
   calculator: 'calculator',
   unit_converter: 'calculator',
+  market_quote: 'calculator',
   dice: 'die',
   steam: 'gamepad',
   game_session: 'gamepad',

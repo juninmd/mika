@@ -4143,6 +4143,7 @@ export const deDE: TranslationDict = {
   'shell.toolLabel.calculator': 'Rechne nach...',
   'shell.toolLabel.dice': 'Würfle...',
   'shell.toolLabel.unit_converter': 'Rechne Einheiten um...',
+  'shell.toolLabel.market_quote': 'Sehe mir die Kurse an...',
   'shell.theme.saveFailed': 'Das Design konnte nicht gespeichert werden. Änderung rückgängig gemacht.',
   'shell.theme.title': 'Design',
   'shell.approval.sendFailed':
@@ -4905,6 +4906,7 @@ export const deDE: TranslationDict = {
   'widgets.step.typeText': 'Text wird eingegeben',
   'widgets.step.pressKey': '{{target}} wird gedrückt',
   'widgets.step.search': 'Suche nach „{{target}}“',
+  'widgets.step.quote': 'Kurs wird abgerufen',
   'widgets.step.readPage': '{{target}} wird gelesen',
   'widgets.step.lookScreen': 'Bildschirm wird angesehen',
   'widgets.step.reminder': 'Erinnerung wird erstellt',
@@ -4932,4 +4934,8 @@ export const deDE: TranslationDict = {
   'widgets.message.email.hint': 'Öffnet dein Mailprogramm. Gesendet wird erst, wenn du dort auf Senden drückst.',
   'widgets.message.email.open': 'Im Mailprogramm öffnen',
   'widgets.message.email.opened': 'Im Mailprogramm geöffnet. Du musst noch auf Senden drücken.',
+  'quote.lastMonth': 'Letzte 30 Tage',
+  'quote.change': '{{change}} am Tag',
+  'quote.asOf': 'Stand {{date}} · {{source}}',
+  'quote.dateFormat': 'dd.MM. HH:mm',
 }

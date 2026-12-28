@@ -373,7 +373,7 @@ scripts/checks/                       gates de invariante (rodados por `pnpm gat
 **Núcleo** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
 `vision`, `voice`, além de contextos de apoio como `agent_plugins`, `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
 `settings`, `skills`, `system`, `themes`, `tools` e `update`. **Features** (`modules/features/`): `calculator`,
-`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
+`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `market_quote`, `mood`, `person_catalog`, `privacy`, `scheduler`,
 `unit_converter`, `user`. `gamer` fica em `modules/gamer/`; as UIs de feature ficam em `apps/desktop/src/features/`.
 
 > [!IMPORTANT]

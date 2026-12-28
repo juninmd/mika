@@ -42,6 +42,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   calculator: 'shell.toolLabel.calculator',
   dice: 'shell.toolLabel.dice',
   unit_converter: 'shell.toolLabel.unit_converter',
+  market_quote: 'shell.toolLabel.market_quote',
 }
 
 /** Localized "what she is doing" line for a tool; an unmapped tool keeps its raw name. */

@@ -25,6 +25,15 @@ export function chartPoints(value: unknown): ChartPoint[] {
   })
 }
 
+/** A day written as `2026-12-24` reads as people of the language write it; any other label is left alone. */
+export function dayLabel(label: string, locale: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(label)) return label
+  // The day itself, not an instant: read as UTC and written as UTC, or it would change with the time zone.
+  const day = new Date(`${label}T00:00:00Z`)
+  if (Number.isNaN(day.getTime())) return label
+  return day.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+}
+
 /** Where a value sits in its range, 0 to 100. */
 export function percentOf(value: number, min: number, max: number): number {
   return max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0

@@ -4093,6 +4093,7 @@ export const frFR: TranslationDict = {
   'shell.toolLabel.calculator': 'Je fais le calcul...',
   'shell.toolLabel.dice': 'Je lance les dés...',
   'shell.toolLabel.unit_converter': 'Je convertis les unités...',
+  'shell.toolLabel.market_quote': 'Je regarde les cours...',
   'shell.theme.saveFailed': "Impossible d'enregistrer le thème. Modification annulée.",
   'shell.theme.title': 'Thème',
   'shell.approval.sendFailed':
@@ -4911,6 +4912,7 @@ export const frFR: TranslationDict = {
   'widgets.step.typeText': 'Saisie du texte',
   'widgets.step.pressKey': 'Touche {{target}}',
   'widgets.step.search': 'Recherche de « {{target}} »',
+  'widgets.step.quote': 'Consultation du cours',
   'widgets.step.readPage': 'Lecture de {{target}}',
   'widgets.step.lookScreen': "Je regarde l'écran",
   'widgets.step.reminder': "Création d'un rappel",
@@ -4939,4 +4941,8 @@ export const frFR: TranslationDict = {
     "S'ouvre dans votre messagerie. Rien n'est envoyé avant que vous n'appuyiez sur envoyer.",
   'widgets.message.email.open': 'Ouvrir dans la messagerie',
   'widgets.message.email.opened': 'Ouvert dans votre messagerie. Il vous reste à appuyer sur envoyer.',
+  'quote.lastMonth': '30 derniers jours',
+  'quote.change': '{{change}} sur la journée',
+  'quote.asOf': 'Cours du {{date}} · {{source}}',
+  'quote.dateFormat': 'dd/MM HH:mm',
 }

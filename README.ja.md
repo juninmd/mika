@@ -326,7 +326,7 @@ scripts/checks/                       不変条件ゲート（`pnpm gates` が�
 
 **コア**（`modules/`）：`brain`、`browser`、`chat`、`credentials`、`inference`、`llm`、`memory`、`telemetry`、
 `vision`、`voice`。さらに `extensions`、`integrations`、`mcp`、`plugins`、`privacy`、`settings`、`skills`、
-`system`、`themes`、`tools`、`update` などの支援コンテキストがあります。**フィーチャー**（`modules/features/`）：`calculator`、`character`、`code_runner`、`computer_use`、`desktop`、`dice`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。`gamer` は `modules/gamer/` にあり、レンダラーの各フィーチャーは `apps/desktop/src/features/` にあります。
+`system`、`themes`、`tools`、`update` などの支援コンテキストがあります。**フィーチャー**（`modules/features/`）：`calculator`、`character`、`code_runner`、`computer_use`、`desktop`、`dice`、`market_quote`、`mood`、`person_catalog`、`privacy`、`scheduler`、`unit_converter`、`user`。`gamer` は `modules/gamer/` にあり、レンダラーの各フィーチャーは `apps/desktop/src/features/` にあります。
 
 > [!IMPORTANT]
 > **名簿が統治です。** 自動発見による読み込みはありません。Rust バックエンドでは、誰かが

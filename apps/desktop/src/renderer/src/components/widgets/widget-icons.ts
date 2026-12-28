@@ -6,6 +6,7 @@ import {
   BellOff,
   Calendar,
   Camera,
+  ChartLine,
   Check,
   ChevronsLeft,
   ChevronsRight,
@@ -132,6 +133,7 @@ const BASIC: Record<string, LucideIcon> = {
 /** What `modules/widgets/activity.rs` names on top of those. */
 const ACTIONS: Record<string, LucideIcon> = {
   app: AppWindow,
+  chart: ChartLine,
   window: AppWindow,
   globe: Globe,
   music: Music,

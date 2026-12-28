@@ -80,6 +80,9 @@ pub mod desktop;
 /// `pub` (não `mod` privado): `modules::register_config_bound_tools` (`modules/mod.rs`, fora do
 /// meu escopo) precisa chamar `mood::register(store)` — ver o cabeçalho de `mood/mod.rs`.
 pub mod mood;
+/// Tool `market_quote`: dollar, indices, stocks and crypto, with the card. Second pass only: it goes to
+/// the network, so it needs the `ConfigStore` (offline mode, browsing switch).
+pub mod market_quote;
 /// `pub` pela mesma razão de [`mood`]: `modules::register_config_bound_tools` precisa chamar
 /// `person_catalog::register_tools(app)` — ver o cabeçalho de `person_catalog/mod.rs`.
 pub mod person_catalog;
