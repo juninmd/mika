@@ -4,7 +4,7 @@ use crate::modules::memory::MemoryStore;
 
 use super::fact_rules::{contradicts, fact_content_hash, fact_similarity, fact_tokens, functional_conflict};
 use super::rules::{normalize_text, USER_SUBJECT};
-use super::store;
+use super::{store, tidy};
 use super::types::{LearnedFact, SOCIAL_TABLE_FACTS};
 
 use crate::modules::memory::redact::redact_for_storage;
@@ -50,6 +50,8 @@ pub fn add_fact(mem: &MemoryStore, input: AddFactInput, now: i64) -> Result<Lear
         source_turn_id: input.source_turn_id.clone(),
         created_at: Some(now),
         updated_at: now,
+        tidied: None,
+        kept: false,
     };
 
     let superseded: Vec<&LearnedFact> = candidates
@@ -64,8 +66,9 @@ pub fn add_fact(mem: &MemoryStore, input: AddFactInput, now: i64) -> Result<Lear
     if !superseded.is_empty() {
         store::upsert(mem, SOCIAL_TABLE_FACTS, &fact.id, now as f64, &fact)?;
         for old in superseded {
-            let retired = LearnedFact { active: Some(false), superseded_by: Some(fact.id.clone()), updated_at: now, ..old.clone() };
+            let retired = LearnedFact { active: Some(false), superseded_by: Some(fact.id.clone()), updated_at: now, tidied: None, ..old.clone() };
             store::upsert(mem, SOCIAL_TABLE_FACTS, &retired.id, now as f64, &retired)?;
+            tidy::stand_alone(mem, &old.id, Some(&fact))?;
         }
         return Ok(fact);
     }
@@ -115,11 +118,13 @@ pub fn update_fact(mem: &MemoryStore, id: &str, text: &str, confidence: Option<f
         active: Some(true),
         superseded_by: None,
         updated_at: now,
+        tidied: None,
         ..existing.clone()
     };
     store::upsert(mem, SOCIAL_TABLE_FACTS, &updated.id, now as f64, &updated)?;
     if new_id != id {
         store::delete(mem, SOCIAL_TABLE_FACTS, id)?;
+        tidy::stand_alone(mem, id, Some(&updated))?;
     }
     Ok(Some(updated))
 }

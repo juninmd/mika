@@ -3,10 +3,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { rendererLog } from '../../src/lib/renderer-logger'
 import { getElectronApi } from '../../src/lib/shell-api'
 import { useUIStore } from '../../src/store/useUIStore'
-import { replacedFacts } from './fact-history'
+import { replacedFacts, tidiedFacts } from './fact-history'
 import { downloadSocialGraph } from './memory-export'
 import type { EpisodicMemory } from './memory-panel-cards'
 import type { SnapshotData } from './memory-panel-sections'
+
+export type TidyResult = { left: number; tooFew: boolean }
 
 type ToolResult<T = unknown> = { success: boolean; data?: T; error?: string }
 
@@ -26,6 +28,8 @@ export function useMemoryConsole() {
   const [newName, setNewName] = useState('')
   const [busyFact, setBusyFact] = useState(false)
   const [busyName, setBusyName] = useState(false)
+  const [busyTidy, setBusyTidy] = useState(false)
+  const [tidyResult, setTidyResult] = useState<TidyResult | null>(null)
   const [busyExport, setBusyExport] = useState(false)
 
   const runTool = async (name: string, args: Record<string, unknown>): Promise<boolean> => {
@@ -122,6 +126,26 @@ export function useMemoryConsole() {
     if (ok) await load()
   }
 
+  const restoreFact = async (id: string) => {
+    const ok = await runTool('memory_console', { action: 'restore_fact', id })
+    if (ok) await load()
+  }
+
+  const tidyNow = async () => {
+    if (busyTidy) return
+    setBusyTidy(true)
+    setTidyResult(null)
+    const result = await callTool<TidyResult>('memory_console', { action: 'tidy_now' }).catch(() => null)
+    if (result?.success && result.data) {
+      await load()
+      setTidyResult(result.data)
+    } else {
+      rendererLog.error('memory tidy failed', result?.error)
+      setError(t('settings.memoryConsole.error.run', { name: 'memory_console' }))
+    }
+    setBusyTidy(false)
+  }
+
   const saveName = async () => {
     const name = newName.trim()
     if (!name || busyName) return
@@ -172,6 +196,7 @@ export function useMemoryConsole() {
   // Superseded facts stay on disk for undo-on-delete but are no longer what she remembers.
   const facts = (graph?.facts ?? []).filter((f) => f.active !== false)
   const replaced = replacedFacts(graph?.facts ?? [])
+  const tidied = tidiedFacts(graph?.facts ?? [])
   const hasData = episodic.length > 0 || people.length > 0 || relationships.length > 0 || facts.length > 0
 
   return {
@@ -207,6 +232,11 @@ export function useMemoryConsole() {
     relationships,
     facts,
     replaced,
+    tidied,
+    busyTidy,
+    tidyResult,
+    restoreFact,
+    tidyNow,
     hasData,
   }
 }

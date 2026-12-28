@@ -5,11 +5,10 @@ use std::collections::HashSet;
 
 use scraper::{ElementRef, Html, Selector};
 
+use super::facts::{facts, Fact};
 use super::wiki::file_key;
 use crate::modules::browser::clean_text;
 
-const MAX_FACTS: usize = 14;
-const MAX_FACT_CHARS: usize = 80;
 const MAX_PICTURES: usize = 8;
 /// Smaller ones in the text are icons beside a word.
 const MIN_PICTURE_WIDTH: u32 = 100;
@@ -22,16 +21,8 @@ const MAX_DEPTH: usize = 80;
 const MAX_TEXT_CHARS: usize = 120_000;
 const BLOCKS: &str = "h2, h3, h4, p, li, dd, tr";
 /// Menus, notes and what only the editors read.
-const NOISE: &str = "style, script, noscript, sup.reference, .references, .navbox, .toc, .mw-editsection, .noprint, .hatnote, .ambox, .gallery, [class*=\"infobox\"], #infoboxtable";
-const INFOBOX: &str = "[class*=\"infobox\"], #infoboxtable";
-const INFOBOX_ROWS: &str = ".pi-data, [class*=\"infobox\"] tr, #infoboxtable tr";
-
-#[derive(Debug, Clone, PartialEq)]
-pub(super) struct Fact {
-    pub(super) label: String,
-    pub(super) value: String,
-}
-
+const NOISE: &str = "style, script, noscript, sup.reference, .references, .navbox, .toc, .mw-editsection, .noprint, .hatnote, .ambox, .article-icons, .gallery, [class*=\"infobox\"], #infoboxtable";
+pub(super) const INFOBOX: &str = "[class*=\"infobox\"], #infoboxtable";
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Picture {
     pub(super) address: String,
@@ -47,11 +38,11 @@ pub(super) struct Article {
     pub(super) lines: Vec<String>,
 }
 
-fn selector(css: &str) -> Selector {
+pub(super) fn selector(css: &str) -> Selector {
     Selector::parse(css).expect("written here")
 }
 
-pub(super) fn read(html: &str, base: &url::Url) -> Article {
+pub(super) fn read(html: &str, base: &url::Url, game: &str) -> Article {
     if html.len() > MAX_HTML_BYTES {
         return Article::default();
     }
@@ -59,47 +50,21 @@ pub(super) fn read(html: &str, base: &url::Url) -> Article {
     if page.tree.nodes().any(|node| !node.has_children() && node.ancestors().nth(MAX_DEPTH).is_some()) {
         return Article::default();
     }
-    Article { facts: facts(&page), pictures: pictures(&page, base), lines: lines(&page) }
+    Article { facts: facts(&page, game), pictures: pictures(&page, base), lines: lines(&page) }
 }
 
 /// The text of an element without what is inside `<style>`, which some wikis put in the middle of a cell.
-fn text_of(element: ElementRef) -> String {
+pub(super) fn text_of(element: ElementRef) -> String {
     let hidden: HashSet<_> = element.select(&selector("style, script, sup.reference")).flat_map(|found| found.descendants().map(|node| node.id())).collect();
     let words: Vec<&str> = element.descendants().filter(|node| !hidden.contains(&node.id())).filter_map(|node| node.value().as_text().map(|text| &**text)).collect();
     clean_text(&words.join(" ")).replace(" ,", ",").replace(" .", ".").replace("( ", "(").replace(" )", ")")
 }
 
-fn facts(page: &Html) -> Vec<Fact> {
-    let (label, value, cell) = (selector(".pi-data-label"), selector(".pi-data-value"), selector("th, td"));
-    // The first table is of the thing itself; the ones after it are of what the page goes on to mention.
-    let table = page.select(&selector(INFOBOX)).next().map(|element| element.id());
-    let mut seen = HashSet::new();
-    page.select(&selector(INFOBOX_ROWS))
-        .filter(|row| row.ancestors().any(|node| Some(node.id()) == table))
-        .filter_map(|row| {
-            let (label, value) = match (row.select(&label).next(), row.select(&value).next()) {
-                (Some(label), Some(value)) => (label, value),
-                _ => {
-                    let cells: Vec<ElementRef> = row.select(&cell).collect();
-                    // Two names side by side are the titles of the columns below them.
-                    let [label, value] = cells[..] else { return None };
-                    if value.value().name() == "th" {
-                        return None;
-                    }
-                    (label, value)
-                }
-            };
-            Some(Fact { label: text_of(label).trim_end_matches(':').to_string(), value: text_of(value) })
-        })
-        .filter(|fact| [&fact.label, &fact.value].iter().all(|text| !text.is_empty() && text.chars().count() <= MAX_FACT_CHARS))
-        // A table inside another gives the same row twice.
-        .filter(|fact| seen.insert(fact.label.to_lowercase()))
-        .take(MAX_FACTS)
-        .collect()
-}
-
 fn lines(page: &Html) -> Vec<String> {
-    let noise: HashSet<_> = page.select(&selector(NOISE)).map(|element| element.id()).collect();
+    // A table that links to a template is one: "this article needs a clean-up", or the menu of the wiki.
+    let (table, template) = (selector("table"), selector("a[href*=\"Template:\"]"));
+    let of_editors = page.select(&table).filter(|table| table.select(&template).next().is_some());
+    let noise: HashSet<_> = page.select(&selector(NOISE)).chain(of_editors).map(|element| element.id()).collect();
     let mut left = MAX_TEXT_CHARS;
     page.select(&selector(BLOCKS))
         .filter(|element| !element.ancestors().any(|node| noise.contains(&node.id())) && !noise.contains(&element.id()))
@@ -129,7 +94,8 @@ fn lines(page: &Html) -> Vec<String> {
         .collect()
 }
 
-/// A page cut to `limit` characters: its beginning, then the parts that name what was asked.
+/// A page cut to `limit` characters: its beginning and the lines with the whole name of what was asked, then the
+/// parts that touch on it. In a list of every achievement, the part alone would fill the space before its line.
 pub(super) fn excerpt(lines: &[String], words: &[String], limit: usize) -> String {
     const OPENING: usize = 4;
     let is_wanted = |line: &str| {
@@ -137,19 +103,23 @@ pub(super) fn excerpt(lines: &[String], words: &[String], limit: usize) -> Strin
         words.iter().any(|word| line.contains(word))
     };
     // A part is wanted by its heading as much as by its text: "Acquisition" may never repeat the name.
-    let mut wanted = vec![false; lines.len()];
+    const FIRST: u8 = 0;
+    const SECOND: u8 = 1;
+    const LAST: u8 = 2;
+    let has_the_name = |line: &str| !words.is_empty() && words.iter().all(|word| line.to_lowercase().contains(word));
+    let mut turn: Vec<u8> = lines.iter().map(|line| if has_the_name(line) { FIRST } else { LAST }).collect();
     let starts: Vec<usize> = (0..lines.len()).filter(|index| lines[*index].starts_with("## ")).chain([lines.len()]).collect();
-    wanted.iter_mut().take(OPENING).for_each(|line| *line = true);
+    turn.iter_mut().take(OPENING).for_each(|line| *line = FIRST);
     for part in starts.windows(2) {
         if lines[part[0]..part[1]].iter().any(|line| is_wanted(line)) {
-            wanted[part[0]..part[1]].fill(true);
+            turn[part[0]..part[1]].iter_mut().for_each(|line| *line = SECOND.min(*line));
         }
     }
     let mut left = limit;
     let mut kept = Vec::new();
     // Then the rest, while it fits: nothing says the wiki used the owner's words.
-    for pass in [true, false] {
-        for (index, line) in lines.iter().enumerate().filter(|(index, _)| wanted[*index] == pass) {
+    for pass in [FIRST, SECOND, LAST] {
+        for (index, line) in lines.iter().enumerate().filter(|(index, _)| turn[*index] == pass) {
             let size = line.chars().count() + 1;
             if size > left {
                 continue;
@@ -225,29 +195,18 @@ mod tests {
         url::Url::parse("https://game.example/api.php").unwrap()
     }
 
-    fn fact(label: &str, value: &str) -> Fact {
-        Fact { label: label.into(), value: value.into() }
-    }
-
     #[test]
     fn a_page_made_to_take_for_ever_is_not_read() {
         let deep = format!("{}{}", "<dl><dd>".repeat(2000), "a ".repeat(200_000));
-        assert_eq!(read(&deep, &"https://a.example".parse().unwrap()), Article::default());
+        assert_eq!(read(&deep, &"https://a.example".parse().unwrap(), ""), Article::default());
         let long = format!("<p>{}</p>", "word ".repeat(200)).repeat(500);
-        assert!(read(&long, &"https://a.example".parse().unwrap()).lines.iter().map(String::len).sum::<usize>() <= MAX_TEXT_CHARS);
+        assert!(read(&long, &"https://a.example".parse().unwrap(), "").lines.iter().map(String::len).sum::<usize>() <= MAX_TEXT_CHARS);
     }
 
     #[test]
-    fn facts_are_read_from_the_tables_of_the_wikis_there_are() {
-        let portable = r#"<aside class="portable-infobox"><div class="pi-item pi-data"><h3 class="pi-data-label">Weight:</h3><div class="pi-data-value">6.5</div></div></aside>"#;
-        let table = r#"<div class="infobox item"><table class="stat"><tr><th>Damage</th><td>85 <small>(Melee)</small></td></tr><tr><td colspan="2">Statistics</td></tr><tr><th>Attack Power</th><th>Damage Negation</th></tr></table></div>"#;
-        let by_id = r#"<table id="infoboxtable"><tr><td id="infoboxsection">Season</td><td><style>.a{color:red}</style>Spring</td></tr></table>"#;
-        let read = |html: &str| read(html, &base()).facts;
-        assert_eq!(read(portable), [fact("Weight", "6.5")]);
-        let another = r#"<aside class="portable-infobox"><div class="pi-data"><h3 class="pi-data-label">Source</h3><div class="pi-data-value">Elsewhere</div></div></aside>"#;
-        assert_eq!(read(&format!("{portable}{another}")), [fact("Weight", "6.5")], "of another thing");
-        assert_eq!(read(table), [fact("Damage", "85 (Melee)")]);
-        assert_eq!(read(by_id), [fact("Season", "Spring")]);
+    fn what_the_wiki_says_to_its_editors_is_not_of_the_game() {
+        let html = r#"<table><tr><td>This article needs a clean-up. <a href="/wiki/Template:Cleanup">x</a></td></tr></table><p>A boss.</p>"#;
+        assert_eq!(read(html, &base(), "").lines, ["A boss."]);
     }
 
     #[test]
@@ -256,7 +215,7 @@ mod tests {
             <p>costs <img src="/images/Coin.png" width="14" height="14"></p>
             <aside class="portable-infobox"><img src="/images/Blade.png" alt="Blade"><img src="/images/Fire.png" width="18" height="18"></aside>
             <img src="/images/Line.png" width="600" height="20"><img src="/images/Old_Ruins.jpg" width="640" height="400">"#;
-        let pictures = read(html, &base()).pictures;
+        let pictures = read(html, &base(), "").pictures;
         let found: Vec<(&str, &str)> = pictures.iter().map(|one| (one.file.as_str(), one.caption.as_str())).collect();
         assert_eq!(found, [("Blade.png", "Blade"), ("Old_Ruins.jpg", "Where it lies")]);
         assert_eq!(pictures[0].address, "https://game.example/images/Blade.png");
@@ -265,8 +224,10 @@ mod tests {
     #[test]
     fn the_part_that_was_asked_survives_the_cut() {
         let html = format!("<p>A katana.</p><h2>Lore</h2><p>{}</p><h2>Location</h2><ul><li>Dropped by <b>Okina</b>, at the church.</li></ul><table class=\"navbox\"><tr><td>Swords</td></tr></table>", "long tale ".repeat(40));
-        let lines = read(&html, &base()).lines;
+        let lines = read(&html, &base(), "").lines;
         let text = excerpt(&lines, &["location".into()], 120);
         assert_eq!(text, "A katana.\n## Lore\n## Location\n- Dropped by Okina, at the church.");
+        let list: Vec<String> = (0..50).map(|n| format!("- Lambda number {n} of the wall")).chain(["- Lambda Locator: find every cache".into()]).collect();
+        assert!(excerpt(&list, &["lambda".into(), "locator".into()], 300).ends_with("- Lambda Locator: find every cache"), "at the end of a long list");
     }
 }

@@ -3936,6 +3936,20 @@ export type TranslationDict = {
   'settings.memory.review.title': string
   'settings.memory.review.description': string
   'settings.memory.review.accept': string
+  'settings.memory.tidy.title': string
+  'settings.memory.tidy.description': string
+  'settings.memory.tidy.enabled': string
+  'settings.memory.tidy.now': string
+  'settings.memory.tidy.running': string
+  'settings.memory.tidy.last': string
+  'settings.memory.tidy.never': string
+  'settings.memory.tidy.result.left': string
+  'settings.memory.tidy.result.nothing': string
+  'settings.memory.tidy.result.tooFew': string
+  'settings.memory.tidy.why.repeated': string
+  'settings.memory.tidy.why.outdated': string
+  'settings.memory.tidy.restore': string
+  'settings.memory.tidy.restoreAria': string
   'settings.memory.map.title': string
   'settings.memory.map.description': string
   'settings.memory.map.root': string
@@ -4496,6 +4510,8 @@ export type TranslationDict = {
   'widgets.map.closer': string
   'widgets.map.farther': string
   'widgets.map.whole': string
+  'widgets.map.all': string
+  'widgets.map.show': string
   'widgets.spoiler.label': string
   'widgets.spoiler.show': string
   'widgets.spoiler.hide': string

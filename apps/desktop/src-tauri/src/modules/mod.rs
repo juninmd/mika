@@ -352,6 +352,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // memória "da semana passada" expira pelo TTL de 7 dias antes de qualquer consolidação rodar.
     // Timer próprio (boot + a cada poucas horas), independente do gatilho por turno acima.
     brain::post_turn::spawn_aging_sweep(app.clone(), Arc::clone(&store));
+    brain::post_turn::spawn_memory_tidy(app.clone(), Arc::clone(&store));
 
     // Mesma lacuna, agora para a pose do avatar: `avatar` tool (`features::character::register`
     // acima) publica `EventKey::Expression` no barramento de processo desde que ela existe, mas

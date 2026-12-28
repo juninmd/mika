@@ -5,6 +5,7 @@
 use futures::future::join_all;
 use serde_json::{json, Value};
 
+use super::guide::without_one;
 use crate::config::store::ConfigStore;
 use crate::modules::browser::{self, encode_uri_component, label_untrusted_content, BrowserError};
 use crate::modules::memory::text::strip_diacritics;
@@ -107,11 +108,6 @@ fn words_of(name: &str) -> Vec<String> {
 
 fn initials(name: &str) -> String {
     words_of(name).iter().filter_map(|word| word.chars().next()).collect()
-}
-
-/// "Half-Life 1" is what people call the game whose name is only "Half-Life".
-fn without_one(name: &str) -> &str {
-    name.trim().strip_suffix(" 1").unwrap_or(name.trim())
 }
 
 /// Steam has its own names for languages. One it does not have comes in English.

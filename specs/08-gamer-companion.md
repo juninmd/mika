@@ -163,6 +163,16 @@ wikis dele (`modules/gamer/guide/`), lidas pela API pública do MediaWiki, com U
 reescreve no idioma do dono; número, imagem e marcador de mapa vêm da wiki, e o cartão cita as páginas. Sem
 wiki, sem resposta nela, ou com o acesso à web desligado, `ask` responde de memória, sem cartão de fontes.
 
+**MUST**: a wiki de uma série atende todos os jogos dela ("Counter-Strike Wiki" para o CS2, "Half-Life Wiki" para o
+Half-Life 2). Um número que mudou entre os jogos mostra só o do jogo pedido, quando a wiki diz de qual é cada um.
+Capítulo com página no StrategyWiki entra como detonado, e só se a página é daquele jogo.
+
+**MUST**: um lugar pode vir com o nome do mapa ("Palace Mirage"): marca só ele. Nome que está em vários mapas
+("T Spawn") não conta como lugar citado na página. Mapa com muitos marcadores filtra por tipo.
+
+**MUST**: wiki que recusa pedidos por excesso (HTTP 429 ou 5xx) é avisada como ocupada, nunca como se o item não
+existisse. A foto da resposta vem de uma página sobre a coisa perguntada, não de uma que só a cita.
+
 **MUST**: só saem do PC o nome do jogo e o do que foi perguntado. As imagens são baixadas e recodificadas pelo
 backend (`widgets/pictures.rs`, só em memória); a janela nunca busca um endereço de fora.
 

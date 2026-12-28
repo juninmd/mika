@@ -49,6 +49,9 @@ fn memory() -> Namespace {
             // Quando o usuário aceitou a última revisão semanal de fatos (epoch ms); 0 = nunca.
             // Teto no ano 2100: um relógio maluco não grava uma data que esconderia toda revisão futura.
             int_range("reviewedAt", 0, 0, 4_102_444_800_000).with_ui(FieldUi::new("settings.memory.review.title")),
+            boolean("tidyEnabled", true).with_ui(FieldUi::new("settings.memory.tidy.enabled").described("settings.memory.tidy.description")),
+            // When the last tidy ran (epoch ms); same ceiling as `reviewedAt`.
+            int_range("tidiedAt", 0, 0, 4_102_444_800_000).with_ui(FieldUi::new("settings.memory.tidy.title")),
         ],
     }
 }
