@@ -217,6 +217,7 @@ export const enUS: TranslationDict = {
   'shell.presence.unmuteAction': 'Click to open the microphone',
   'shell.agentTasks.title': 'Agents at work',
   'shell.agentTasks.open': 'Open agent tasks in {{projects}}',
+  'shell.agentTasks.minimize': 'Minimize',
   'shell.agentTasks.openAll': 'See the full conversation',
   'shell.agentTasks.thinking': 'Thinking',
   'shell.agentTasks.writing': 'Writing the answer',

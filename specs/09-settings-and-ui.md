@@ -199,6 +199,9 @@ nunca do último clique: o SO pode tirar a janela da tela cheia por fora (gesto 
 e o passo atual (`components/agent-tasks/`). O indicador e o clique no notebook dela abrem o mesmo painel; o
 indicador existe porque o notebook não é alcançável pelo teclado nem existe no Live2D.
 
+**MUST**: o painel minimiza para o indicador de uma linha pelo botão "Minimizar" ou por Esc, e continua minimizado
+até o dono abrir de novo. Rascunho e fila não se perdem.
+
 **MUST**: o painel tem um campo de pedido e um botão de parar por tarefa. Pedido escrito com o agente ocupado
 espera na fila; a fila pode ser enviada na hora, o que interrompe o turno atual.
 

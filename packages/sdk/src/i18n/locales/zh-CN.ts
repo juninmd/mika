@@ -214,6 +214,7 @@ export const zhCN: TranslationDict = {
   'shell.presence.unmuteAction': '点击打开麦克风',
   'shell.agentTasks.title': '正在工作的智能体',
   'shell.agentTasks.open': '打开 {{projects}} 中的智能体任务',
+  'shell.agentTasks.minimize': '最小化',
   'shell.agentTasks.openAll': '查看完整对话',
   'shell.agentTasks.thinking': '思考中',
   'shell.agentTasks.writing': '正在撰写回答',
