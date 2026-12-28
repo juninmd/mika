@@ -64,6 +64,7 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
     people,
     relationships,
     facts,
+    supersededFacts,
     replaced,
     hasData,
   } = useMemoryConsole()
@@ -97,7 +98,13 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
       </BentoGrid>
 
       <BentoGrid cols="auto">
-        <MemoryMapCard source={{ facts, people, relationships, episodic }} />
+        <MemoryMapCard
+          source={{ facts, people, relationships, episodic }}
+          superseded={supersededFacts}
+          onDeleteFact={(id) => void deleteFact(id)}
+          onDeleteEpisode={(id) => void deleteEpisodic(id)}
+          onForgetPerson={(name) => void forgetPerson(name)}
+        />
       </BentoGrid>
 
       <BentoGrid cols="auto">

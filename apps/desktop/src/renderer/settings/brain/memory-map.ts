@@ -5,7 +5,7 @@ export type MapNodeData =
   | { kind: 'root' }
   | { kind: 'branch'; branch: MapBranch; shown: number; total: number }
   | { kind: 'fact'; fact: LearnedFact }
-  | { kind: 'person'; name: string; aliases: string[]; notes: string[]; facts: number }
+  | { kind: 'person'; name: string; aliases: string[]; notes: string[]; facts: number; personRecordId?: string }
   | { kind: 'episode'; memory: EpisodicMemory }
 
 export type MapNode = {
@@ -18,8 +18,9 @@ export type MapNode = {
   open: boolean
   data: MapNodeData
 }
-export type MapEdge = { id: string; from: string; to: string; label?: string }
+export type MapEdge = { id: string; from: string; to: string; label?: string; kind?: 'tree' | 'replacement' }
 export type MemoryMap = { nodes: MapNode[]; edges: MapEdge[] }
+export type MapLabels = Record<MapBranch, string> & { root: string; replacedBy?: string }
 
 export type MapSource = {
   facts: LearnedFact[]
@@ -77,6 +78,7 @@ function fan(center: number, count: number, perItem: number, maxSpan: number): n
 
 type PersonGroup = {
   key: string
+  personRecordId?: string
   name: string
   aliases: string[]
   notes: string[]
@@ -92,6 +94,7 @@ function groupPeople(src: MapSource): PersonGroup[] {
   for (const p of src.people) {
     const g: PersonGroup = {
       key: `person:${p.id}`,
+      personRecordId: p.id,
       name: p.primaryName,
       aliases: p.aliases,
       notes: p.notes,
@@ -166,7 +169,14 @@ function addPeople(ctx: Ctx, groups: PersonGroup[], center: number) {
         ...pos,
         parentId: branchId('people'),
         expandable: facts.length > 0,
-        data: { kind: 'person', name: g.name, aliases: g.aliases, notes: g.notes, facts: facts.length },
+        data: {
+          kind: 'person',
+          name: g.name,
+          aliases: g.aliases,
+          notes: g.notes,
+          facts: facts.length,
+          personRecordId: g.personRecordId,
+        },
       },
       g.edges.join(' · ') || undefined,
     )
@@ -195,12 +205,20 @@ function addEpisodes(ctx: Ctx, episodes: EpisodicMemory[], center: number) {
   })
 }
 
+/** Replacement links join a retired fact to the newer one that superseded it, when both are shown. */
+function addReplacementEdges(ctx: Ctx, facts: LearnedFact[], label?: string) {
+  const visible = new Set(ctx.nodes.map((n) => n.id))
+  for (const fact of facts) {
+    if (!fact.supersededBy) continue
+    const from = `fact:${fact.id}`
+    const to = `fact:${fact.supersededBy}`
+    if (from === to || !visible.has(from) || !visible.has(to)) continue
+    ctx.edges.push({ id: `replaces:${from}>${to}`, from, to, label, kind: 'replacement' })
+  }
+}
+
 /** Deterministic radial mind map: root → three branches → leaves; a person's own facts open one ring further out. */
-export function buildMemoryMap(
-  src: MapSource,
-  open: ReadonlySet<string>,
-  labels: Record<MapBranch, string> & { root: string },
-): MemoryMap {
+export function buildMemoryMap(src: MapSource, open: ReadonlySet<string>, labels: MapLabels): MemoryMap {
   const ctx: Ctx = { nodes: [], edges: [], open }
   addNode(ctx, {
     id: ROOT_ID,
@@ -227,6 +245,7 @@ export function buildMemoryMap(
     if (b === 'people') addPeople(ctx, groups.slice(0, shown.people), BRANCH_ANGLE.people)
     if (b === 'moments') addEpisodes(ctx, episodes.slice(0, shown.moments), BRANCH_ANGLE.moments)
   }
+  addReplacementEdges(ctx, src.facts, labels.replacedBy)
   return { nodes: ctx.nodes, edges: ctx.edges }
 }
 
