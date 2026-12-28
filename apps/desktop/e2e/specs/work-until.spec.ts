@@ -1,5 +1,6 @@
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { openComposer } from '../fixtures/composer'
+import { clickDockButton } from '../fixtures/dock'
 import type { ChatBody, Step } from '../fixtures/scripted-turn'
 import { waitForUiIdle } from '../fixtures/settled'
 import { expect, test } from '../fixtures/tauri-app'
@@ -32,6 +33,7 @@ test('a turn with a goal ends when a tool proves it, not when she says so', asyn
   }
   llm.scriptTurn(ASKED, [seen(plan('doing', GOAL)), seen({ reply: 'Pronto, já calculei!' })])
   llm.scriptTurn(MISSING, [
+    seen({ call: { name: 'tool_catalog', args: { action: 'load', names: ['calculator'] } } }),
     seen({ call: { name: 'calculator', args: { action: 'evaluate', expression: '17*23' } }, delayMs: 4_000 }),
     seen(plan('done')),
     seen({ reply: 'Agora sim: 17 vezes 23 é 391.' }),
@@ -52,7 +54,10 @@ test('a turn with a goal ends when a tool proves it, not when she says so', asyn
   await expect(card).toContainText('Conferido. A calculadora devolveu 391.', { timeout: 30_000 })
   await waitForUiIdle(widgets)
   await shootWidgets(widgets, 'work-until-2-proven')
-  await expect(page.getByText('17 vezes 23 é 391').first()).toBeVisible({ timeout: 30_000 })
+  await clickDockButton(page, 'Histórico (Ctrl+Shift+H)')
+  const history = page.locator('[role="dialog"][aria-labelledby="chat-history-title"]')
+  await expect(history.getByText('17 vezes 23 é 391').first()).toBeVisible({ timeout: 30_000 })
+  await waitForUiIdle(page)
   await page.screenshot({ path: artifactPath('work-until-3-chat.png') })
 
   expect(lastUser(bodies[2] as ChatBody), 'she is told what is missing').toContain('Usar a calculadora.')
