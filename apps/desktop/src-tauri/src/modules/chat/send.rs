@@ -196,11 +196,16 @@ async fn persist_turn(history: &Arc<HistoryStore>, epoch: u64, messages: Vec<Cha
 
 /// O que fica no histórico de um turno que agiu e não respondeu (parado ou com erro): o pedido, as
 /// tools e, como `system`, por que não há resposta. Nenhuma dessas linhas volta ao modelo.
-fn unanswered_turn(message: String, tools: super::turn_tools::TurnTools, ending: String) -> Vec<ChatMessage> {
-    let mut messages = vec![ChatMessage { id: message_id("user"), role: super::turn_tools::UNANSWERED_ROLE.to_string(), content: message, timestamp_ms: now_millis() }];
+fn unanswered_turn(message: String, joined: Vec<String>, tools: super::turn_tools::TurnTools, ending: String) -> Vec<ChatMessage> {
+    let mut messages = said(super::turn_tools::UNANSWERED_ROLE, message, joined);
     messages.extend(tools.into_messages(|| message_id("tool"), now_millis()));
     messages.push(ChatMessage { id: message_id("stopped"), role: "system".to_string(), content: ending, timestamp_ms: now_millis() });
     messages
+}
+
+/// What the user said in one turn: the message that started it and those that joined it on the way.
+fn said(role: &str, message: String, joined: Vec<String>) -> Vec<ChatMessage> {
+    std::iter::once(message).chain(joined).map(|content| ChatMessage { id: message_id("user"), role: role.to_string(), content, timestamp_ms: now_millis() }).collect()
 }
 
 pub(super) fn now_millis() -> u64 {
@@ -384,6 +389,7 @@ async fn run_chat_turn(
     )
     .await;
     let turn_took = turn_started.elapsed();
+    let joined = turn::interjection::joined_so_far();
     drop(turn_guard); // desregistra aqui; em panic/future descartada, o `Drop` faz o mesmo
 
     let response = match outcome {
@@ -420,7 +426,7 @@ async fn run_chat_turn(
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
             let id = message_id("turn");
-            let mut turn_messages = vec![ChatMessage { id: message_id("user"), role: "user".to_string(), content: message, timestamp_ms: now_millis() }];
+            let mut turn_messages = said("user", message, joined);
             turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
             turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
             persist_turn(history, turn_epoch, turn_messages).await?;
@@ -457,7 +463,7 @@ async fn run_chat_turn(
             let failed_provider = if backup_failed_midway { &window_provider } else { &health_provider };
             let error_text = super::turn_error::user_message(&err, failed_provider, &locale);
             if observer.tools.left_a_mark() {
-                persist_turn(history, turn_epoch, unanswered_turn(message, observer.tools, error_text.clone())).await?;
+                persist_turn(history, turn_epoch, unanswered_turn(message, joined, observer.tools, error_text.clone())).await?;
             }
             // Nenhuma reserva começou: o par configurado segue bloqueado, sem strike novo (ele não foi chamado).
             if let (Some(entry), false) = (&blocked, backup_failed_midway) {
@@ -518,10 +524,10 @@ mod tests {
         let tools = super::super::turn_tools::TurnTools::default();
         tools.observe(&turn::TurnEvent::ToolCallFinished { name: "memory_console".into(), action: None, ok: true, result: json!({}), duration_ms: 1 });
         let history = HistoryStore::new();
-        for message in unanswered_turn("apaga tudo".into(), tools, "Resposta interrompida.".into()) {
+        for message in unanswered_turn("apaga tudo".into(), vec!["e rápido".into()], tools, "Resposta interrompida.".into()) {
             history.push(message).unwrap();
         }
-        assert_eq!(history.all().unwrap().len(), 3);
+        assert_eq!(history.all().unwrap().len(), 4);
         assert!(history.to_turn_history(20).unwrap().is_empty());
     }
 

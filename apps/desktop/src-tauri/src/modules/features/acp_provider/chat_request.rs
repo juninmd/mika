@@ -111,6 +111,10 @@ impl ChatRequest {
         results
     }
 
+    pub fn answered_calls(&self) -> Vec<String> {
+        self.messages.iter().filter_map(tool_result).map(|(id, _)| id).collect()
+    }
+
     fn system(&self) -> String {
         let texts = self.messages.iter().filter(|m| m["role"] == "system").flat_map(|m| parts(&m["content"]));
         texts.filter_map(|part| if let Part::Text(text) = part { Some(text) } else { None }).collect::<Vec<_>>().join("\n\n")

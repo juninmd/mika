@@ -71,6 +71,8 @@ export type ChatRuntimeApi = {
   }>
   clearChatHistory: () => Promise<{ success: boolean }>
   cancelChatMessage: () => Promise<{ success: boolean }>
+  /** Gives the message to the turn that is running. Resolves when she read it, or with `taken: false` when that turn ended first. */
+  steerChatMessage: (message: string) => Promise<{ taken: boolean; crisisRegion?: CrisisRegion }>
   /** "Report this response": saves `reports/<ts>.json` on this computer (response text, model, persona) and returns its path. Nothing is sent. */
   reportChatResponse: (content: string) => Promise<{ file: string }>
   transcribeAudio: (payload: {

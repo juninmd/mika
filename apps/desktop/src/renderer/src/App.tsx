@@ -42,6 +42,7 @@ import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
 import { useWidgetReplies } from './hooks/useWidgetReplies'
 import type { EmoteId } from './lib/emote-catalog'
+import { lastRequest } from './lib/last-request'
 import { layerStyle } from './lib/layer-styles'
 import { isDockStyle, miniOverlayOpen } from './lib/mini-mode'
 import { handleWindowDragPointerDown } from './lib/window-drag'
@@ -105,8 +106,8 @@ export const App = memo(function App() {
   const hudLayout = useHudLayout()
 
   const retryLastMessage = useCallback(() => {
-    const lastUserMsg = [...useChatStore.getState().messages].reverse().find((m) => m.role === 'user')
-    if (lastUserMsg) sendMessage(lastUserMsg.content)
+    const request = lastRequest(useChatStore.getState().messages)
+    if (request) sendMessage(request)
   }, [sendMessage])
 
   const handleOpenInput = useCallback(() => toggleOverlay('input'), [toggleOverlay])

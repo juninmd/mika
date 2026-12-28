@@ -8,6 +8,8 @@ import {
   desktopChatReportResponseSchema,
   desktopChatSendRequestSchema,
   desktopChatSendResponseSchema,
+  desktopChatSteerRequestSchema,
+  desktopChatSteerResponseSchema,
   desktopHealthSchema,
   desktopMemoryUsageSchema,
   desktopPowerStateSchema,
@@ -80,6 +82,12 @@ export const DESKTOP_RUNTIME_CORE_ROUTES = {
     namespace: 'runtime',
     requestSchema: emptyPayloadSchema,
     responseSchema: desktopChatCancelResponseSchema,
+  },
+  chatSteer: {
+    channel: DESKTOP_INVOKE_CHANNELS.ChatSteer,
+    namespace: 'runtime',
+    requestSchema: desktopChatSteerRequestSchema,
+    responseSchema: desktopChatSteerResponseSchema,
   },
   chatReport: {
     channel: DESKTOP_INVOKE_CHANNELS.ChatReport,

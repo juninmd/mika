@@ -25,6 +25,8 @@ export type AppMessage = {
   content: string
   timestamp: number
   source?: MessageSource
+  /** Said while she was working: it belongs to the turn of the message before it. */
+  joined?: true
 }
 
 export type HealthCapabilities = {

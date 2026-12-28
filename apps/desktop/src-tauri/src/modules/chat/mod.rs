@@ -77,6 +77,7 @@ mod retention;
 mod rolling_summary;
 mod send;
 mod session_adoption;
+pub(crate) mod steer;
 mod tool_recall;
 pub(crate) mod turn_error;
 mod turn_tools;
@@ -159,11 +160,12 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 7] = [
+const CHANNELS: [&str; 8] = [
     "mika:chat-send",
     "mika:chat-history",
     "mika:chat-clear",
     "mika:chat-cancel",
+    "mika:chat-steer",
     "mika:wizard-react",
     "mika:festive-speak",
     "mika:chat-report",
@@ -253,7 +255,9 @@ impl NativeModule for ChatModule {
         match channel {
             "mika:chat-send" => {
                 self.history.ensure_persistence(app)?;
-                send::handle_chat_send(app, ctx, payload, &self.history, turns::registry()).await
+                let ear = steer::Ear::open(&ctx.window_label);
+                // Only here: whoever writes from Telegram sees no card and hears no question.
+                crate::modules::brain::turn::interjection::listening(Arc::clone(&ear.heard), send::handle_chat_send(app, ctx, payload, &self.history, turns::registry())).await
             }
             "mika:chat-history" => {
                 self.history.ensure_persistence(app)?;
@@ -266,6 +270,7 @@ impl NativeModule for ChatModule {
                 Ok(cleared)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
+            "mika:chat-steer" => steer::handle(app, ctx, payload).await,
             wizard_react::CHANNEL => wizard_react::handle(app, ctx, payload).await,
             festive_speak::CHANNEL => festive_speak::handle(app, ctx, payload).await,
             report::CHANNEL => report::handle(app, ctx, payload).await,

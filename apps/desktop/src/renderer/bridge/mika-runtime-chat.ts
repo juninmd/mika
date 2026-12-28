@@ -19,6 +19,7 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
     getChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatHistory),
     clearChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatClear),
     cancelChatMessage: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatCancel),
+    steerChatMessage: (message: string) => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSteer, { message }),
     reportChatResponse: (content: string) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatReport, { content }) as Promise<{ file: string }>,
     transcribeAudio: (payload: { audio: Uint8Array; mimeType?: string; language?: string }) =>

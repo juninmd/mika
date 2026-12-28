@@ -143,6 +143,9 @@ pub enum EventKey {
     /// O turno de chat começou (`chat::send` antes do primeiro token) — a fala automática abre a
     /// sessão de frases e o motor proativo marca `userTurnInFlight`.
     ThinkingStart,
+    /// The user said something else while the turn was running and it became part of it: the memory of the
+    /// conversation has to know both messages.
+    UserJoinedTurn,
     /// O turno de chat terminou (sucesso, erro ou cancelamento) — descarrega o resto da fala.
     ThinkingStop,
     /// Um pedaço de texto do stream do turno — a fala automática recorta frases completas dele.
@@ -279,6 +282,7 @@ impl EventKey {
         Self::Notification,
         Self::AssistantMessage,
         Self::ThinkingStart,
+        Self::UserJoinedTurn,
         Self::ThinkingStop,
         Self::StreamChunk,
         Self::ToolCall,
@@ -333,6 +337,7 @@ impl EventKey {
             Self::Notification => "notification",
             Self::AssistantMessage => "chat:assistant-message",
             Self::ThinkingStart => "chat:thinking-start",
+            Self::UserJoinedTurn => "chat:user-joined-turn",
             Self::ThinkingStop => "chat:thinking-stop",
             Self::StreamChunk => "chat:stream-chunk",
             Self::ToolCall => "chat:tool-call",

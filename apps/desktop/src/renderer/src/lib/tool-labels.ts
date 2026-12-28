@@ -24,6 +24,8 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   reminder: 'shell.toolLabel.reminder',
   web: 'shell.toolLabel.web',
   widget: 'shell.toolLabel.widget',
+  ask: 'shell.toolLabel.ask',
+  task_steps: 'shell.toolLabel.task_steps',
   code: 'shell.toolLabel.code',
   computer: 'shell.toolLabel.computer',
   pc_control: 'shell.toolLabel.pc_control',

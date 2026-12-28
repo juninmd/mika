@@ -12,12 +12,16 @@ use rig_core::completion::ToolDefinition;
 use rig_core::message::ToolName;
 use serde_json::{json, Value};
 
+use super::interjection;
 use crate::modules::tools::long_text::{self, READ_MORE_TOOL};
 
 pub(crate) const CATALOG_TOOL: &str = "tool_catalog";
 
 /// Sempre oferecidas: as que a conversa comum usa (memória, humor, avatar, lembrete, olhar a tela).
 const CORE_TOOLS: [&str; 10] = ["avatar", "match_effect", "memory", "memory_console", "mood", "reminder", "skill", "user_profile", "vision_capture", "voice"];
+
+/// Only worth offering to someone who is there to answer and to watch.
+const WITH_THE_USER: [&str; 2] = ["ask", "task_steps"];
 
 const SUMMARY_MAX_CHARS: usize = 90;
 
@@ -53,7 +57,7 @@ impl LazyCatalog {
     }
 
     fn is_active(&self, name: &str) -> bool {
-        name == CATALOG_TOOL || (name == READ_MORE_TOOL && long_text::any()) || CORE_TOOLS.contains(&name) || self.loaded.contains(name)
+        name == CATALOG_TOOL || (name == READ_MORE_TOOL && long_text::any()) || CORE_TOOLS.contains(&name) || (WITH_THE_USER.contains(&name) && interjection::someone_is_there()) || self.loaded.contains(name)
     }
 
     /// Resposta de `tool_catalog`: `load` ativa as tools pedidas que existem; `search` filtra o índice.
@@ -96,7 +100,7 @@ impl LazyCatalog {
 /// O catálogo completo vira núcleo + `tool_catalog` com o índice do resto. Sem nada a adiar
 /// (todas no núcleo), devolve a lista como está: a tool extra só custaria tokens.
 pub(crate) fn with_catalog(all: Vec<ToolDefinition>) -> Vec<ToolDefinition> {
-    let index: Vec<String> = all.iter().filter(|tool| !CORE_TOOLS.contains(&tool.name.as_str())).map(|tool| format!("- {}: {}", tool.name.as_str(), summary(&tool.description))).collect();
+    let index: Vec<String> = all.iter().filter(|tool| !CORE_TOOLS.contains(&tool.name.as_str()) && !WITH_THE_USER.contains(&tool.name.as_str())).map(|tool| format!("- {}: {}", tool.name.as_str(), summary(&tool.description))).collect();
     if index.is_empty() {
         return all;
     }
@@ -182,6 +186,16 @@ mod tests {
         let lazy = LazyCatalog::new(with_catalog(vec![tool("memory", "Search memories."), tool("read_more", "Reads on.")]));
         long_text::first_piece("PAGINA_WEB", "um texto longo", 2);
         assert_eq!(names(&lazy.active()), vec!["memory", "read_more", CATALOG_TOOL]);
+    }
+
+    /// A background task has nobody to ask, and its index should not spend a line on it.
+    #[tokio::test]
+    async fn asking_is_offered_in_a_conversation_and_nowhere_else() {
+        let offered = with_catalog(vec![tool("memory", "Search memories."), tool("steam", "Library."), tool("ask", "Asks.")]);
+        assert!(!offered[3].description.contains("- ask"), "{}", offered[3].description);
+        let lazy = LazyCatalog::new(offered);
+        assert_eq!(names(&lazy.active()), vec!["memory", CATALOG_TOOL]);
+        interjection::listening(Default::default(), async { assert_eq!(names(&lazy.active()), vec!["memory", "ask", CATALOG_TOOL]) }).await;
     }
 
     #[test]

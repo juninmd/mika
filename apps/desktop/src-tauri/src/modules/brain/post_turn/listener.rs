@@ -126,6 +126,7 @@ pub fn spawn_post_turn_listener(app: AppHandle, store: Arc<ConfigStore>) {
             }
             match envelope.key {
                 EventKey::ThinkingStart => assembler.on_thinking_start(text_field(&envelope.payload, "userContent")),
+                EventKey::UserJoinedTurn => assembler.on_user_joined(text_field(&envelope.payload, "text")),
                 EventKey::StreamChunk => assembler.on_stream_chunk(text_field(&envelope.payload, "text")),
                 EventKey::ToolCall => assembler.on_tool_call(),
                 EventKey::ThinkingStop => {

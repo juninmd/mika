@@ -115,6 +115,12 @@ fn take(ids: &HashSet<&str>) -> Option<Round> {
     Some(rounds.swap_remove(index))
 }
 
+/// The turn went on without these answers (something else was said after them): nobody comes back for the
+/// round, so its request is cancelled now and not when [`PARKED_LIMIT`] ends.
+pub fn forget(answered: &[String]) {
+    drop(take(&answered.iter().map(String::as_str).collect()));
+}
+
 /// Continua o pedido suspenso com `results`. `None` quando não há continuação fiel (resultado
 /// faltando, catálogo de tools mudou): quem chama recomeça com a conversa por escrito, e o pedido
 /// suspenso é cancelado.

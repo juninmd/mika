@@ -16,10 +16,21 @@ const LONGEST_HOLD: Duration = Duration::from_secs(10 * 60);
 pub(super) enum Kind {
     /// What she is doing; built here, leaves by itself.
     Activity,
+    /// The plan of the task she is on; built here, leaves by itself.
+    Steps,
+    /// A question that holds the task until it is answered; built here.
+    Question,
     /// A message waiting for the owner to review and send; built here.
     Draft,
     /// Composed by the model.
     Widget,
+}
+
+impl Kind {
+    /// Part of the task that is running: it never makes room for another card.
+    fn is_of_the_task(self) -> bool {
+        matches!(self, Self::Activity | Self::Steps | Self::Question)
+    }
 }
 
 /// When a card leaves.
@@ -84,8 +95,8 @@ impl Board {
         let mut messages: Vec<Value> = self.remove(&surface.id).into_iter().collect();
         messages.push(surface.create());
         self.surfaces.push(surface);
-        while self.surfaces.iter().filter(|s| s.kind != Kind::Activity).count() > MAX_WIDGETS {
-            let Some(oldest) = self.surfaces.iter().find(|s| s.kind != Kind::Activity).map(|s| s.id.clone()) else { break };
+        while self.surfaces.iter().filter(|s| !s.kind.is_of_the_task()).count() > MAX_WIDGETS {
+            let Some(oldest) = self.surfaces.iter().find(|s| !s.kind.is_of_the_task()).map(|s| s.id.clone()) else { break };
             messages.extend(self.remove(&oldest));
         }
         messages
@@ -95,6 +106,13 @@ impl Board {
     pub(super) fn set_data(&mut self, id: &str, data: Value, stay: Stay) -> Vec<Value> {
         let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return Vec::new() };
         surface.data = data;
+        surface.stay = stay;
+        vec![protocol::update_data(id, "/", &surface.data)]
+    }
+
+    /// A card that was waiting for news gets no more of them. One already on its way out keeps its time.
+    pub(super) fn let_go(&mut self, id: &str, stay: Stay) -> Vec<Value> {
+        let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id && matches!(s.stay, Stay::Silent(_))) else { return Vec::new() };
         surface.stay = stay;
         vec![protocol::update_data(id, "/", &surface.data)]
     }
@@ -128,6 +146,10 @@ impl Board {
     /// The owner started or stopped reading a card. Letting go gives it its whole time again.
     pub(super) fn hold(&mut self, id: &str, held: bool, now: Instant) {
         let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return };
+        // Her wait for the answer ends when it ends, also under the pointer.
+        if surface.kind == Kind::Question {
+            return;
+        }
         surface.held_until = held.then(|| now + LONGEST_HOLD);
         if let Stay::Leaving { total, .. } = surface.stay {
             surface.stay = Stay::leaving(now, total);
@@ -149,7 +171,7 @@ impl Board {
 
     /// Someone may have to type in it, so its window has to accept the keyboard.
     pub(super) fn takes_keyboard(&self) -> bool {
-        self.surfaces.iter().any(|s| s.kind != Kind::Activity)
+        self.surfaces.iter().any(|s| !matches!(s.kind, Kind::Activity | Kind::Steps))
     }
 
     pub(super) fn is_empty(&self) -> bool {
@@ -186,6 +208,9 @@ mod tests {
         board.put(surface("activity", Kind::Activity));
         for id in ["a", "b", "c"] {
             assert!(deleted(&board.put(surface(id, Kind::Widget))).is_empty());
+        }
+        for (id, kind) in [("steps", Kind::Steps), ("question", Kind::Question)] {
+            assert!(deleted(&board.put(surface(id, kind))).is_empty(), "{id} pushed a card of the owner out");
         }
         assert_eq!(deleted(&board.put(surface("d", Kind::Draft))), ["a"]);
         assert!(board.kind("activity").is_some());
@@ -232,6 +257,27 @@ mod tests {
         assert!(board.expire(now + Duration::from_secs(60)).is_empty());
         // The window may have gone away under the pointer without a word.
         assert_eq!(deleted(&board.expire(now + LONGEST_HOLD)), ["activity"]);
+    }
+
+    #[test]
+    fn a_plan_left_open_leaves_when_the_turn_ends_and_a_finished_one_keeps_its_time() {
+        let now = Instant::now();
+        let after = |seconds| now + Duration::from_secs(seconds);
+        let mut board = Board::default();
+        board.put(Surface { stay: Stay::Silent(after(600)), ..surface("steps", Kind::Steps) });
+        assert_eq!(board.let_go("steps", Stay::leaving(now, Duration::from_secs(8))).len(), 1);
+        assert!(board.let_go("steps", Stay::leaving(after(5), Duration::from_secs(8))).is_empty());
+        assert_eq!(deleted(&board.expire(after(8))), ["steps"]);
+    }
+
+    /// She stops waiting at the end of the bar: a card held under the pointer would take an answer nobody reads.
+    #[test]
+    fn a_question_leaves_on_time_even_under_the_pointer() {
+        let now = Instant::now();
+        let mut board = Board::default();
+        board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(9)), ..surface("question", Kind::Question) });
+        board.hold("question", true, now);
+        assert_eq!(deleted(&board.expire(now + Duration::from_secs(9))), ["question"]);
     }
 
     /// A bar on a card that stays, or whose action is still running, would announce something false.

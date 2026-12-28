@@ -3712,6 +3712,8 @@ export type TranslationDict = {
   'shell.toolLabel.reminder': string
   'shell.toolLabel.web': string
   'shell.toolLabel.widget': string
+  'shell.toolLabel.ask': string
+  'shell.toolLabel.task_steps': string
   'shell.toolLabel.code': string
   'shell.toolLabel.computer': string
   'shell.toolLabel.pc_control': string
@@ -4387,6 +4389,7 @@ export type TranslationDict = {
   'settings.integrations.agents.probe.installing': string
   'widgets.region': string
   'widgets.dismiss': string
+  'widgets.ask.hint': string
   'widgets.reply': string
   'widgets.linkRefused': string
   'widgets.imageBlocked': string

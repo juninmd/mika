@@ -1622,3 +1622,47 @@ async fn a_background_turn_neither_erases_nor_forges_what_the_user_asked() {
     assert!(!buying_asks(), "o pedido do usuário continua valendo");
     crate::modules::tools::untrusted_lock::test_serial();
 }
+
+struct SpokenTo(Arc<interjection::Interjections>);
+#[async_trait]
+impl crate::modules::tools::ToolHandler for SpokenTo {
+    async fn call(&self, _args: Value) -> Result<Value, String> {
+        let heard = Arc::clone(&self.0);
+        tokio::spawn(async move { heard.say("não, no Chrome".into(), String::new()).await });
+        tokio::task::yield_now().await;
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        Ok(json!({ "success": true }))
+    }
+}
+
+/// "abre a calculadora" ... "não, o bloco de notas": the correction waited for the wrong thing to be done.
+#[tokio::test]
+async fn a_message_sent_while_a_tool_runs_is_in_the_very_next_request() {
+    let heard = Arc::new(interjection::Interjections::default());
+    register_test_tool("spoken_to_test_turn", Arc::new(SpokenTo(Arc::clone(&heard))));
+    let model = FakeModel::new(vec![
+        vec![FakeChunk::ToolCall { id: "1", name: "spoken_to_test_turn", args: json!({}) }],
+        vec![FakeChunk::Text("Abri no Chrome!")],
+    ]);
+    let tools = vec![ToolDefinition::new(ToolName::new("spoken_to_test_turn").unwrap(), "", json!({ "type": "object" }))];
+    let (_handle, signal) = TurnAbortHandle::new();
+    let turn = run_turn(model.model(), "system".into(), vec![], "abre o site", tools, 6, None, None, None, signal, &NullObserver);
+    assert_eq!(interjection::listening(Arc::clone(&heard), turn).await.unwrap().text, "Abri no Chrome!");
+    assert!(model.requests.lock().unwrap()[1].contains("não, no Chrome"));
+    assert_eq!(heard.joined(), ["não, no Chrome"]);
+}
+
+#[tokio::test]
+async fn a_message_that_came_too_late_to_act_on_is_left_for_a_turn_of_its_own() {
+    let heard = Arc::new(interjection::Interjections::default());
+    register_test_tool("spoken_to_late_test_turn", Arc::new(SpokenTo(Arc::clone(&heard))));
+    let model = FakeModel::new(vec![
+        vec![FakeChunk::ToolCall { id: "1", name: "spoken_to_late_test_turn", args: json!({}) }],
+        vec![FakeChunk::Text("Abri no Firefox.")],
+    ]);
+    let tools = vec![ToolDefinition::new(ToolName::new("spoken_to_late_test_turn").unwrap(), "", json!({ "type": "object" }))];
+    let (_handle, signal) = TurnAbortHandle::new();
+    let turn = run_turn(model.model(), "system".into(), vec![], "abre o site", tools, 1, None, None, None, signal, &NullObserver);
+    assert_eq!(interjection::listening(Arc::clone(&heard), turn).await.unwrap().text, "Abri no Firefox.");
+    assert!(heard.joined().is_empty(), "the last round has no tools: reading it would only be polite");
+}

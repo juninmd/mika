@@ -39,6 +39,10 @@ type Params = {
   reply: ReplyPerformance
 }
 
+function userMessage(content: string, source: MessageSource): AppMessage {
+  return { id: crypto.randomUUID(), role: 'user', content, timestamp: Date.now(), source }
+}
+
 /** Owns a chat turn end-to-end: dispatch, response/error handling, slash commands, and held speech. */
 export function useShellMessaging({
   eAPI,
@@ -52,7 +56,6 @@ export function useShellMessaging({
   scheduleExpressionReset,
   reply,
 }: Params) {
-  const pendingMessageRef = useRef<string | null>(null)
   const sendMessageSeqRef = useRef(0)
   // Sync mutex: appStatus only reflects 'thinking' after the next render, so two closures could race on 'idle'.
   const isSendingRef = useRef(false)
@@ -133,7 +136,6 @@ export function useShellMessaging({
   )
 
   const endTurn = useCallback(() => {
-    pendingMessageRef.current = null
     isSendingRef.current = false
     queueMicrotask(() => flushHeldSpeechRef.current?.())
   }, [])
@@ -154,21 +156,41 @@ export function useShellMessaging({
     [eAPI.runtime, endTurn, handleSendResponse, handleSendError],
   )
 
+  /** Hands the words to the turn that is running. `false`: it ended without reading them, so they still need a turn. */
+  const joinTurn = useCallback(
+    async (text: string, source: MessageSource): Promise<boolean> => {
+      const answer = await eAPI.runtime.steerChatMessage(text).catch(() => null)
+      if (!answer?.taken) return false
+      setMessages((prev) => [...prev, { ...userMessage(text, source), joined: true }])
+      if (answer.crisisRegion) useChatStore.getState().setCrisisRegion(answer.crisisRegion)
+      return true
+    },
+    [eAPI.runtime, setMessages],
+  )
+
+  const sendWhileBusy = useCallback(
+    async (text: string, source: MessageSource) => {
+      // The composer already cleared its input: returning here lost what was typed, without a word.
+      addNotification('info', text, t('shell.presence.held'))
+      if (!text.startsWith('/') && (await joinTurn(text, source))) return
+      queuedRef.current.push({ text, source })
+      if (!isSendingRef.current) flushHeldSpeechRef.current?.()
+    },
+    [addNotification, joinTurn],
+  )
+
   const runQuickCommand = useQuickCommand(eAPI, addNotification)
   const sendMessage = useCallback(
     async (text: string, source: MessageSource = 'text') => {
       const normalizedText = text.trim()
       const quick = quickCommandIn(normalizedText)
       if (quick && (await runQuickCommand(quick))) return
-      if (!normalizedText || pendingMessageRef.current === normalizedText) return
+      if (!normalizedText) return
       if (isSendingRef.current) {
-        // The composer already cleared its input: returning here lost what was typed, without a word.
-        queuedRef.current.push({ text: normalizedText, source })
-        addNotification('info', normalizedText, t('shell.presence.held'))
+        await sendWhileBusy(normalizedText, source)
         return
       }
       isSendingRef.current = true
-      pendingMessageRef.current = normalizedText
 
       if (normalizedText.startsWith('/') && handleCommand(normalizedText)) {
         endTurn()
@@ -177,14 +199,7 @@ export function useShellMessaging({
 
       const seq = ++sendMessageSeqRef.current
 
-      const userMsg: AppMessage = {
-        id: crypto.randomUUID(),
-        role: 'user',
-        content: normalizedText,
-        timestamp: Date.now(),
-        source,
-      }
-      setMessages((prev) => [...prev, userMsg])
+      setMessages((prev) => [...prev, userMessage(normalizedText, source)])
       setAppStatus('thinking')
       reply.begin(true)
       setExpression('thinking')
@@ -194,13 +209,13 @@ export function useShellMessaging({
     [
       runQuickCommand,
       runTurn,
+      sendWhileBusy,
       endTurn,
       handleCommand,
       setMessages,
       setAppStatus,
       setBubble,
       setExpression,
-      addNotification,
       reply,
     ],
   )
@@ -249,11 +264,16 @@ export function useShellMessaging({
       // An order does not wait for her to finish: "abaixa o som" is often said about the answer itself.
       const quick = quickCommandIn(text)
       if (quick && (await runQuickCommand(quick))) return
-      heldSpeechRef.current = { text, at: Date.now() }
+      const at = Date.now()
       setSpeechHeld(true)
+      if (isSendingRef.current && (await joinTurn(text, 'voice'))) {
+        setSpeechHeld(heldSpeechRef.current !== null)
+        return
+      }
+      heldSpeechRef.current = { text, at }
       if (!isSendingRef.current) flushHeldSpeechRef.current?.()
     },
-    [runQuickCommand],
+    [runQuickCommand, joinTurn],
   )
 
   return { sendMessage, cancelTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech }

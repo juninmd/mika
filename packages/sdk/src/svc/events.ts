@@ -28,6 +28,7 @@ export const Events = {
   STREAM_CHUNK: 'chat:stream-chunk',
   THINKING_START: 'chat:thinking-start',
   THINKING_STOP: 'chat:thinking-stop',
+  USER_JOINED_TURN: 'chat:user-joined-turn',
   ASSISTANT_MESSAGE: 'chat:assistant-message',
   ERROR: 'chat:error',
 
