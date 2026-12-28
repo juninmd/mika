@@ -5137,6 +5137,7 @@ export const deDE: TranslationDict = {
   'widgets.reminder.snooze': 'In 10 Min. erneut',
   'widgets.memory.title': 'Wenig Speicher auf dem Computer',
   'widgets.memory.used': 'Belegt',
+  'widgets.memory.free': '{{free}} von {{total}} frei, virtueller Speicher eingerechnet',
   'widgets.memory.close': '{{app}} schließen',
   'widgets.memory.later': 'Jetzt nicht',
   'widgets.agent.starting': 'Startet',

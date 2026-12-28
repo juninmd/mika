@@ -5091,6 +5091,7 @@ export const itIT: TranslationDict = {
   'widgets.reminder.snooze': 'Rimanda di 10 min',
   'widgets.memory.title': 'Poca memoria sul computer',
   'widgets.memory.used': 'In uso',
+  'widgets.memory.free': '{{free}} liberi su {{total}}, memoria virtuale inclusa',
   'widgets.memory.close': 'Chiudi {{app}}',
   'widgets.memory.later': 'Non ora',
   'widgets.agent.starting': 'In avvio',

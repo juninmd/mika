@@ -4971,6 +4971,7 @@ export const jaJP: TranslationDict = {
   'widgets.reminder.snooze': '10分後にもう一度',
   'widgets.memory.title': 'パソコンのメモリが残りわずかです',
   'widgets.memory.used': '使用中',
+  'widgets.memory.free': '{{total}}中{{free}}が空き（仮想メモリを含む）',
   'widgets.memory.close': '{{app}} を閉じる',
   'widgets.memory.later': '今はしない',
   'widgets.agent.starting': '開始中',

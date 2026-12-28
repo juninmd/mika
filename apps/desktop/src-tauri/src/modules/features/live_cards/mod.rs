@@ -76,6 +76,7 @@ fn react(event: &EventEnvelope, agents: &mut agent::Agents, t: Translate) -> Opt
         EventKey::ActionProgress => after_a_tool(&event.payload, t).map(Change::Show),
         EventKey::ReminderChanged => reminder::react(&event.payload, t),
         EventKey::CodeTaskChanged => agents.react(&event.payload, t),
+        EventKey::HardwareAlert if event.payload["level"] == "ok" => Some(Change::Close(memory::ID.into())),
         EventKey::HardwareAlert => Some(Change::Show(memory::card(&event.payload, t))),
         _ => None,
     }

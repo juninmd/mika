@@ -5094,6 +5094,7 @@ export const esES: TranslationDict = {
   'widgets.reminder.snooze': 'Posponer 10 min',
   'widgets.memory.title': 'Queda poca memoria en el equipo',
   'widgets.memory.used': 'En uso',
+  'widgets.memory.free': '{{free}} libres de {{total}}, sumando la memoria virtual',
   'widgets.memory.close': 'Cerrar {{app}}',
   'widgets.memory.later': 'Ahora no',
   'widgets.agent.starting': 'Empezando',

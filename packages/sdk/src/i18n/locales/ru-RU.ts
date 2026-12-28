@@ -5106,6 +5106,7 @@ export const ruRU: TranslationDict = {
   'widgets.reminder.snooze': 'Отложить на 10 мин',
   'widgets.memory.title': 'На компьютере мало памяти',
   'widgets.memory.used': 'Занято',
+  'widgets.memory.free': 'Свободно {{free}} из {{total}}, включая виртуальную память',
   'widgets.memory.close': 'Закрыть {{app}}',
   'widgets.memory.later': 'Не сейчас',
   'widgets.agent.starting': 'Начинаю',

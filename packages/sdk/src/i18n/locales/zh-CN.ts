@@ -4756,6 +4756,7 @@ export const zhCN: TranslationDict = {
   'widgets.reminder.snooze': '10 分钟后再提醒',
   'widgets.memory.title': '电脑内存不足',
   'widgets.memory.used': '已使用',
+  'widgets.memory.free': '{{total}} 中剩余 {{free}}（含虚拟内存）',
   'widgets.memory.close': '关闭 {{app}}',
   'widgets.memory.later': '暂时不用',
   'widgets.agent.starting': '正在开始',
