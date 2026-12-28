@@ -39,6 +39,12 @@ export function percentOf(value: number, min: number, max: number): number {
   return max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0
 }
 
+/** Decimals a set of values needs to be told apart: 0.0347 and 0.0351 with two of them are the same line. */
+export function chartDecimals(points: ChartPoint[]): number {
+  const largest = Math.max(...points.map(({ value }) => Math.abs(value)))
+  return largest > 0 && largest < 1 ? Math.min(15, Math.ceil(-Math.log10(largest)) + 2) : 2
+}
+
 export type BarShape = { left: number; width: number }
 
 /** Bars grow from zero, to the left when negative, so their lengths can be compared. */

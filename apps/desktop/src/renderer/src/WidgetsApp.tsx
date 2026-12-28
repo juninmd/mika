@@ -66,7 +66,14 @@ function useHeldWhileRead(cardRef: RefObject<HTMLElement | null>, id: string) {
   useEffect(() => {
     const card = cardRef.current
     if (!card) return
-    const tell = () => void getElectronApi().runtime.holdWidget(id, card.matches(':hover, :has(:focus-visible)'))
+    // One at a time, each with what is true when it goes: a "left" that overtook its "entered" would hold
+    // the card with nobody on it. The first one is for a window that reloaded under the pointer.
+    let last: Promise<unknown> = Promise.resolve()
+    const tell = () => {
+      const send = () => getElectronApi().runtime.holdWidget(id, card.matches(':hover, :has(:focus-visible)'))
+      last = last.then(send, send)
+    }
+    tell()
     for (const event of READING) card.addEventListener(event, tell)
     return () => {
       for (const event of READING) card.removeEventListener(event, tell)

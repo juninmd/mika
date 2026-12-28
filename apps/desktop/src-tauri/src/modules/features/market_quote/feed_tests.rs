@@ -15,7 +15,37 @@ fn dollar() -> serde_json::Value {
 }
 
 fn read(body: serde_json::Value) -> Result<Quote, FeedError> {
-    parse(body.to_string().as_bytes())
+    Ok(parse(body.to_string().as_bytes())?.expect("a price"))
+}
+
+/// `SOL` alone is listed and never traded: an error there would stop the search before `SOL-USD`.
+#[test]
+fn a_symbol_without_a_price_is_not_an_error() {
+    let mut body = dollar();
+    let meta = &mut body["chart"]["result"][0]["meta"];
+    meta["regularMarketTime"] = json!(null);
+    meta.as_object_mut().unwrap().remove("regularMarketPrice");
+    assert_eq!(parse(body.to_string().as_bytes()), Ok(None));
+}
+
+#[test]
+fn a_share_quoted_in_pence_is_in_pounds() {
+    let mut body = dollar();
+    let series = &mut body["chart"]["result"][0];
+    series["meta"]["currency"] = json!("GBp");
+    series["meta"]["regularMarketPrice"] = json!(561.5);
+    series["indicators"]["quote"][0]["close"] = json!([550.0, null, 561.5]);
+    let quote = read(body).unwrap();
+    assert_eq!((quote.price, quote.currency.as_deref()), (5.615, Some("GBP")));
+    assert_eq!(quote.history[0].price, 5.5);
+}
+
+#[test]
+fn a_very_cheap_coin_does_not_read_as_zero() {
+    let mut body = dollar();
+    body["chart"]["result"][0]["meta"]["regularMarketPrice"] = json!(0.00000308);
+    assert_eq!(read(body).unwrap().decimals, 8);
+    assert_eq!(read(dollar()).unwrap().decimals, 4);
 }
 
 #[test]
@@ -47,7 +77,7 @@ fn a_day_is_the_day_of_the_exchange() {
 
 #[test]
 fn an_answer_in_another_shape_is_an_error_and_never_a_number() {
-    for body in [json!({}), json!({ "chart": { "result": null } }), json!({ "chart": { "result": [{ "meta": { "symbol": "X" } }] } })] {
+    for body in [json!({}), json!({ "chart": { "result": null } }), json!({ "chart": { "result": [{ "meta": {}, "indicators": {} }] } })] {
         assert!(matches!(read(body.clone()), Err(FeedError::Unavailable(_))), "{body}");
     }
     assert!(matches!(parse(b"<html>blocked</html>"), Err(FeedError::Unavailable(_))));

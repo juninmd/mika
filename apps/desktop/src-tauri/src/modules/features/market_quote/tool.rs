@@ -16,7 +16,7 @@ use crate::modules::tools::{registry, ToolDefinition, ToolHandler};
 const DESCRIPTION: &str = concat!(
     "Live quotes: dollar, euro and exchange rates, Ibovespa and indices, stocks, crypto. ",
     "Use it for every question about a price or rate of the market, instead of a web search. It also puts a card on the desktop with the value, the change and the last month, so just say the figure and how it moved, in one or two sentences. ",
-    "`symbols` are Yahoo Finance symbols, up to 4: a currency pair is USDBRL=X (dollar in reais), EURBRL=X; an index ^BVSP (Ibovespa), ^GSPC (S&P 500), ^IXIC (Nasdaq); a stock PETR4.SA (Brazil), AAPL (US); crypto BTC-USD, BTC-BRL. ",
+    "`symbols` are Yahoo Finance symbols, up to 4: a currency pair is USDBRL=X (dollar in reais), EURBRL=X; an index ^BVSP (Ibovespa), ^GSPC (S&P 500), ^IXIC (Nasdaq); a stock PETR4.SA (Brazil), AAPL (US); crypto always as a pair, BTC-USD, BTC-BRL: alone, LTC is a company. ",
     "An unknown symbol or a company name comes back with suggestions: call again with the right one. `title` is a short name for the card in the user's language, such as \"Dólar hoje\". ",
     "`asOf` is when the price is from: if the market is closed, say it is the last close. If it fails, search the web."
 );
@@ -83,7 +83,8 @@ fn sort(symbols: &[&str], answers: Vec<Result<Quote, FeedError>>) -> (Vec<Quote>
                 problems.push(problem);
             }
             Err(FeedError::LoneCurrency(code)) => {
-                problems.push(fail("invalid_args", format!("{code} is a currency: a rate needs two, such as \"{code}BRL=X\" ({code} in reais)")));
+                let pair = if code == "BRL" { "USDBRL=X\" (dollar in reais)".into() } else { format!("{code}BRL=X\" ({code} in reais)") };
+                problems.push(fail("invalid_args", format!("{code} is a currency: a rate needs two, such as \"{pair}")));
             }
             Err(FeedError::Offline(message)) => problems.push(fail("not_configured", message)),
             Err(FeedError::Unavailable(message)) => problems.push(fail("unavailable", message)),
@@ -97,6 +98,7 @@ fn figures(quote: &Quote) -> Value {
     json!({
         "symbol": quote.symbol,
         "name": quote.name,
+        "isCompanyShare": quote.is_share,
         "price": quote.price,
         "unit": quote.currency.as_deref().unwrap_or("points"),
         "changePercent": quote.change_percent,
@@ -148,9 +150,17 @@ mod tests {
         let body = json!({ "chart": { "result": [{
             "meta": { "symbol": "USDBRL=X", "regularMarketPrice": 5.0, "regularMarketTime": 0 }, "indicators": {}
         }] } });
-        let quote = feed::parse(body.to_string().as_bytes()).unwrap();
+        let quote = feed::parse(body.to_string().as_bytes()).unwrap().unwrap();
         let (quotes, problems) = sort(&["USDBRL=X", "Petrobras"], vec![Ok(quote), Err(FeedError::Unknown(vec!["PETR4.SA: PETROBRAS PN".into()]))]);
         assert_eq!(quotes.len(), 1);
         assert_eq!(problems[0]["suggestions"], json!(["PETR4.SA: PETROBRAS PN"]));
+    }
+
+    #[test]
+    fn a_lone_currency_is_answered_with_a_pair_that_exists() {
+        for (code, pair) in [("EUR", "\"EURBRL=X\""), ("BRL", "\"USDBRL=X\"")] {
+            let (_, problems) = sort(&[code], vec![Err(FeedError::LoneCurrency(code.into()))]);
+            assert!(problems[0]["error"].as_str().unwrap().contains(pair), "{problems:?}");
+        }
     }
 }

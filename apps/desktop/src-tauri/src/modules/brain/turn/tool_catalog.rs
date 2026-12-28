@@ -68,7 +68,11 @@ impl LazyCatalog {
         let known: Vec<String> = names.iter().filter(|name| self.deferred().any(|tool| tool.name.as_str() == **name)).map(|name| name.to_string()).collect();
         let unknown: Vec<&str> = names.iter().filter(|name| !known.iter().any(|k| k == *name) && !self.is_active(name)).copied().collect();
         self.loaded.extend(known.iter().cloned());
-        json!({ "success": !known.is_empty() || unknown.is_empty(), "loaded": known, "unknown": unknown, "note": LOADED_NOTE })
+        let mut answer = json!({ "success": !known.is_empty() || unknown.is_empty(), "loaded": known, "unknown": unknown });
+        if unknown.len() < names.len() {
+            answer["note"] = json!(LOADED_NOTE);
+        }
+        answer
     }
 
     fn search(&self, query: &str) -> Vec<Value> {
@@ -156,6 +160,8 @@ mod tests {
         let result = lazy.handle(&json!({ "action": "load", "names": ["steam", "nao_existe"] }));
         assert_eq!(result["loaded"], json!(["steam"]));
         assert_eq!(result["unknown"], json!(["nao_existe"]));
+        let nothing = LazyCatalog::new(with_catalog(catalog())).handle(&json!({ "action": "load", "names": ["nao_existe"] }));
+        assert!(nothing["note"].is_null(), "there is nothing to call: {nothing}");
         assert_eq!(names(&lazy.active()), vec!["memory", "steam", CATALOG_TOOL]);
     }
 

@@ -28,7 +28,7 @@ pub(super) struct Quote {
     /// ISO 4217; `None` for an index, which is in points whatever the currency of its stocks.
     pub(super) currency: Option<String>,
     pub(super) decimals: u8,
-    is_share: bool,
+    pub(super) is_share: bool,
     pub(super) change_percent: Option<f64>,
     /// Unix seconds of the price: hours old when the market is closed.
     pub(super) at: i64,
@@ -71,8 +71,9 @@ struct Meta {
     instrument_type: Option<String>,
     long_name: Option<String>,
     short_name: Option<String>,
-    regular_market_price: f64,
-    regular_market_time: i64,
+    /// Absent, like the time, for a symbol that is listed and never traded.
+    regular_market_price: Option<f64>,
+    regular_market_time: Option<i64>,
     regular_market_change_percent: Option<f64>,
     price_hint: Option<u8>,
     #[serde(default)]
@@ -160,11 +161,11 @@ async fn lone_code(store: &ConfigStore, code: &str) -> Result<Option<Quote>, Fee
     chart(store, &format!("{code}-USD")).await
 }
 
-/// `None` when there is no such symbol.
+/// `None` when there is no such symbol, or no price for it.
 async fn chart(store: &ConfigStore, symbol: &str) -> Result<Option<Quote>, FeedError> {
     let url = format!("{BASE}/v8/finance/chart/{}?range=1mo&interval=1d", browser::encode_uri_component(symbol));
     match browser::fetch_bytes(store, &url).await {
-        Ok(body) => parse(&body).map(Some),
+        Ok(body) => parse(&body),
         Err(BrowserError::BadStatus(404)) => Ok(None),
         Err(error) => Err(failed(error)),
     }
@@ -190,24 +191,47 @@ fn failed(error: BrowserError) -> FeedError {
     }
 }
 
-pub(super) fn parse(body: &[u8]) -> Result<Quote, FeedError> {
+pub(super) fn parse(body: &[u8]) -> Result<Option<Quote>, FeedError> {
     let unreadable = |why: &str| FeedError::Unavailable(format!("the quote source changed its answer: {why}"));
     let body: ChartBody = serde_json::from_slice(body).map_err(|error| unreadable(&error.to_string()))?;
     let series = body.chart.result.into_iter().flatten().next().ok_or_else(|| unreadable("no result"))?;
     let meta = series.meta;
-    let history = history(&series.timestamp, series.indicators.quote.first(), meta.gmtoffset);
+    let (Some(price), Some(at)) = (meta.regular_market_price, meta.regular_market_time) else { return Ok(None) };
+    let (currency, per_unit) = main_unit(meta.currency.as_deref().unwrap_or_default());
+    let price = price / per_unit;
+    let mut history = history(&series.timestamp, series.indicators.quote.first(), meta.gmtoffset);
+    history.iter_mut().for_each(|close| close.price /= per_unit);
     let is_index = meta.instrument_type.as_deref() == Some("INDEX");
-    Ok(Quote {
+    Ok(Some(Quote {
         name: plain(&meta.long_name.or(meta.short_name).unwrap_or_else(|| meta.symbol.clone())),
         symbol: meta.symbol,
-        price: meta.regular_market_price,
-        currency: meta.currency.filter(|code| !is_index && is_currency(code)),
+        price,
+        currency: (!is_index && is_currency(currency)).then(|| currency.to_string()),
         is_share: meta.instrument_type.as_deref() == Some("EQUITY"),
-        decimals: meta.price_hint.unwrap_or(2).min(6),
+        decimals: digits(price).max(meta.price_hint.unwrap_or(2).min(6)),
         change_percent: meta.regular_market_change_percent.filter(|change| change.is_finite()),
-        at: meta.regular_market_time,
+        at,
         history,
-    })
+    }))
+}
+
+/// London, Johannesburg and Tel Aviv quote shares in hundredths: 561.7 there is 5.617 pounds.
+fn main_unit(currency: &str) -> (&str, f64) {
+    match currency {
+        "GBp" | "GBX" => ("GBP", 100.0),
+        "ZAc" => ("ZAR", 100.0),
+        "ILA" => ("ILS", 100.0),
+        other => (other, 1.0),
+    }
+}
+
+/// Decimals that leave three digits to read: the hint of the source writes some coins as 0.00000.
+fn digits(price: f64) -> u8 {
+    if price > 0.0 && price < 1.0 {
+        (-price.log10()).ceil().min(15.0) as u8 + 2
+    } else {
+        0
+    }
 }
 
 /// A day without a close is left out: as zero it would draw a crash that never happened.

@@ -61,7 +61,7 @@ impl Surface {
     /// What the bar at the end of the card draws, in milliseconds.
     fn countdown(&self, now: Instant) -> Option<Value> {
         let Stay::Leaving { at, total } = self.stay else { return None };
-        let held = self.held_until.is_some();
+        let held = self.held_until.is_some_and(|until| until > now);
         let left = if held { total } else { at.saturating_duration_since(now) };
         Some(json!({ "left": left.as_millis() as u64, "total": total.as_millis() as u64, "held": held }))
     }
@@ -213,6 +213,7 @@ mod tests {
         board.hold("quote", true, after(5));
         assert!(board.expire(after(60)).is_empty());
         assert_eq!(board.leaving(after(60))["quote"]["held"], true);
+        assert_eq!(board.leaving(after(3600))["quote"]["held"], false, "past the longest hold it is on its way out");
 
         board.hold("quote", false, after(60));
         assert!(board.expire(after(65)).is_empty());

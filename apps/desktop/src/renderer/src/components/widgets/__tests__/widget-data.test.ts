@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barShapes, chartPoints, countdownText, dayLabel } from '../widget-data'
+import { barShapes, chartDecimals, chartPoints, countdownText, dayLabel } from '../widget-data'
 
 const points = (...values: number[]) => values.map((value) => ({ label: '', value }))
 
@@ -8,6 +8,14 @@ describe('chartPoints', () => {
     const written = [{ label: 'seg', value: 3 }, { label: 'ter', value: null }, { label: 'qua', value: '4' }, 'qui']
     expect(chartPoints(written)).toEqual([{ label: 'seg', value: 3 }])
     expect(chartPoints({ path: '/gone' })).toEqual([])
+  })
+})
+
+describe('chartDecimals', () => {
+  it('shows the price of a cheap coin, and money as money', () => {
+    expect(chartDecimals(points(0.00000308, 0.0000029))).toBe(8)
+    expect(chartDecimals(points(0.5, 5.6487))).toBe(2)
+    expect(chartDecimals(points(0, 0))).toBe(2)
   })
 })
 
