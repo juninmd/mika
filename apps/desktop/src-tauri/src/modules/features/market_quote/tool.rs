@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 
 use super::card;
 use super::feed::{self, FeedError, Quote};
+use super::watch::{self, Watch};
 use crate::config::store::ConfigStore;
 use crate::modules::browser;
 use crate::modules::tools::{registry, ToolDefinition, ToolHandler};
@@ -18,6 +19,8 @@ const DESCRIPTION: &str = concat!(
     "Use it for every question about a price or rate of the market, instead of a web search. It also puts a card on the desktop with the value, the change and the last month, so just say the figure and how it moved, in one or two sentences. ",
     "`symbols` are Yahoo Finance symbols, up to 4: a currency pair is USDBRL=X (dollar in reais), EURBRL=X; an index ^BVSP (Ibovespa), ^GSPC (S&P 500), ^IXIC (Nasdaq); a stock PETR4.SA (Brazil), AAPL (US); crypto always as a pair, BTC-USD, BTC-BRL: alone, LTC is a company. ",
     "An unknown symbol or a company name comes back with suggestions: call again with the right one. `title` is a short name for the card in the user's language, such as \"Dólar hoje\". ",
+    "`amount` converts from the first currency to the second: 100 reais in dollars is BRLUSD=X with amount 100, and the answer comes in `converted`. ",
+    "`follow`: \"start\" when the user asks to keep an eye on a quote: a card stays up with fresh numbers, and passing `above` or `below` (only if they gave a limit) warns them (one symbol per call); \"stop\" ends it; \"list\" tells which ones. ",
     "`asOf` is when the price is from: if the market is closed, say it is the last close. If it fails, search the web."
 );
 const MAX_SYMBOLS: usize = 4;
@@ -35,10 +38,17 @@ fn fail(code: &str, message: impl Into<String>) -> Value {
 #[async_trait]
 impl ToolHandler for MarketQuote {
     async fn call(&self, args: Value) -> Result<Value, String> {
+        let symbols: Vec<&str> = args["symbols"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+        // Before the switch: with the web turned off is when one wants to stop them.
+        if args["follow"] == "stop" {
+            return Ok(self.stop(&symbols));
+        }
         if !browser::web_enabled(&self.0) {
             return Ok(fail("not_configured", "web access is off in Settings, Browser: the user has to turn it on"));
         }
-        let symbols: Vec<&str> = args["symbols"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+        if args["follow"] == "list" {
+            return Ok(self.followed().await);
+        }
         if symbols.is_empty() || symbols.len() > MAX_SYMBOLS {
             return Ok(fail("invalid_args", format!("`symbols` needs 1 to {MAX_SYMBOLS} symbols")));
         }
@@ -48,13 +58,62 @@ impl ToolHandler for MarketQuote {
             return Ok(problems.into_iter().next().unwrap_or_else(|| fail("unavailable", "no quote")));
         }
         let title: String = args["title"].as_str().unwrap_or_default().trim().chars().take(MAX_TITLE).collect();
-        let shown = self.show(&quotes, &title).await;
+        if args["follow"] == "start" {
+            return Ok(self.follow(quotes, problems, &title, &args));
+        }
+        let converted = args["amount"].as_f64().and_then(|amount| converted(&quotes, amount));
+        // A conversion has its own card, drawn from this answer.
+        let shown = converted.is_none() && self.show(&quotes, &title).await;
         let quotes: Vec<Value> = quotes.iter().map(figures).collect();
-        Ok(json!({ "success": true, "data": { "quotes": quotes, "problems": problems, "cardOnDesktop": shown, "source": "Yahoo Finance" } }))
+        Ok(json!({ "success": true, "data": { "quotes": quotes, "converted": converted, "problems": problems, "cardOnDesktop": shown, "source": "Yahoo Finance" } }))
     }
 }
 
 impl MarketQuote {
+    fn follow(&self, quotes: Vec<Quote>, problems: Vec<Value>, title: &str, args: &Value) -> Value {
+        let Some(watches) = watch::watches() else { return fail("unavailable", "quotes cannot be followed yet") };
+        let (above, below) = (args["above"].as_f64(), args["below"].as_f64());
+        // Six reais for the dollar is nothing for a bitcoin; a title names one quote too.
+        if quotes.len() > 1 && (above.is_some() || below.is_some()) {
+            return fail("invalid_args", "`above` and `below` go with one symbol: call once for each");
+        }
+        let title = if quotes.len() == 1 { title } else { "" };
+        let list = quotes.iter().map(|quote| Watch { symbol: quote.symbol.clone(), title: title.into(), above, below }).collect();
+        if let Err(error) = watches.follow(list) {
+            return fail("invalid_args", error);
+        }
+        let following: Vec<Value> = quotes.iter().map(figures).collect();
+        watch::tell(&self.0, quotes, true);
+        json!({ "success": true, "data": { "following": following, "problems": problems, "note": "The card stays on the desktop and its numbers change every five minutes." } })
+    }
+
+    fn stop(&self, symbols: &[&str]) -> Value {
+        match watch::watches().map(|watches| watches.stop(symbols)) {
+            Some(Ok(stopped)) if stopped.is_empty() => fail("not_found", "that quote is not followed: use follow=list for the ones that are"),
+            Some(Ok(stopped)) => {
+                watch::redraw(&self.0);
+                json!({ "success": true, "data": { "stopped": stopped } })
+            }
+            Some(Err(error)) => fail("internal", error),
+            None => fail("unavailable", "quotes cannot be followed yet"),
+        }
+    }
+
+    async fn followed(&self) -> Value {
+        let watches = watch::watches().map(watch::Watches::all).unwrap_or_default();
+        let answers = join_all(watches.iter().map(|watch| feed::quote(&self.0, &watch.symbol))).await;
+        let quotes: Vec<Value> = watches
+            .iter()
+            .zip(answers)
+            .filter_map(|(watch, quote)| {
+                let mut quote = figures(&quote.ok()?);
+                quote["limits"] = watch::limits(watch);
+                Some(quote)
+            })
+            .collect();
+        json!({ "success": true, "data": { "quotes": quotes } })
+    }
+
     /// Through the registry, like any other card: this module does not know the widgets one. With the
     /// cards turned off in Settings it is refused, and the answer is only spoken.
     async fn show(&self, quotes: &[Quote], title: &str) -> bool {
@@ -69,6 +128,16 @@ impl MarketQuote {
             }
         }
     }
+}
+
+/// `amount` of the first currency of the pair in the second one.
+fn converted(quotes: &[Quote], amount: f64) -> Option<Value> {
+    let [quote] = quotes else { return None };
+    let to = quote.currency.as_deref()?;
+    let pair = quote.symbol.trim_end_matches("=X").replace('-', "");
+    let from = pair.strip_suffix(to).filter(|from| !from.is_empty())?;
+    let result = amount * quote.price;
+    result.is_finite().then(|| json!({ "amount": amount, "from": from, "to": to, "result": result, "rate": quote.price, "rateDecimals": quote.decimals }))
 }
 
 fn sort(symbols: &[&str], answers: Vec<Result<Quote, FeedError>>) -> (Vec<Quote>, Vec<Value>) {
@@ -118,8 +187,11 @@ fn definition() -> ToolDefinition {
                     "description": "Yahoo Finance symbols: [\"USDBRL=X\"] dollar in reais, [\"^BVSP\"] Ibovespa, [\"PETR4.SA\"], [\"BTC-USD\"]",
                 },
                 "title": { "type": "string" },
+                "amount": { "type": "number" },
+                "follow": { "type": "string", "enum": ["start", "stop", "list"] },
+                "above": { "type": "number", "description": "follow=start: warn when the price reaches this or more" },
+                "below": { "type": "number", "description": "follow=start: warn when the price reaches this or less" },
             },
-            "required": ["symbols"],
         }),
         plugin_id: "core".into(),
         requires_window: false,
@@ -127,6 +199,7 @@ fn definition() -> ToolDefinition {
 }
 
 pub(crate) fn register(store: Arc<ConfigStore>) {
+    watch::spawn(Arc::clone(&store));
     registry().register(definition(), Arc::new(MarketQuote(store)));
 }
 
@@ -154,6 +227,15 @@ mod tests {
         let (quotes, problems) = sort(&["USDBRL=X", "Petrobras"], vec![Ok(quote), Err(FeedError::Unknown(vec!["PETR4.SA: PETROBRAS PN".into()]))]);
         assert_eq!(quotes.len(), 1);
         assert_eq!(problems[0]["suggestions"], json!(["PETR4.SA: PETROBRAS PN"]));
+    }
+
+    #[test]
+    fn an_amount_is_converted_from_the_first_currency_of_the_pair_to_the_second() {
+        let quote = |symbol: &str, currency: &str| Quote { symbol: symbol.into(), name: String::new(), price: 5.0, currency: Some(currency.into()), decimals: 2, is_share: false, change_percent: None, at: 0, history: Vec::new() };
+        let answer = converted(&[quote("USDBRL=X", "BRL")], 349.0).unwrap();
+        assert_eq!((answer["from"].as_str(), answer["to"].as_str(), answer["result"].as_f64()), (Some("USD"), Some("BRL"), Some(1745.0)));
+        assert_eq!(converted(&[quote("BTC-USD", "USD")], 2.0).unwrap()["from"], "BTC");
+        assert_eq!(converted(&[quote("PETR4.SA", "BRL")], 2.0), None, "a share is not a currency");
     }
 
     #[test]

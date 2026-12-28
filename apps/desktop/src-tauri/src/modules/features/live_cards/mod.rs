@@ -6,13 +6,16 @@
 //! file one subject, and `widgets::own` puts the card up and runs its buttons.
 
 mod agent;
+mod briefing;
 mod draw;
 mod memory;
 mod recommendations;
 mod reminder;
+mod screen;
 mod search;
 mod steam;
 mod sums;
+mod weather;
 
 use std::sync::Arc;
 
@@ -78,6 +81,10 @@ fn after_a_tool(progress: &Value, t: Translate) -> Option<OwnCard> {
         ("unit_converter", Some("convert")) => sums::conversion(data, t),
         ("web", Some("search")) => search::card(data, t),
         ("steam", Some("achievements")) => steam::card(data, t),
+        ("market_quote", _) => sums::currency(data, t),
+        ("weather", _) => weather::card(data, t),
+        ("day_briefing", _) => briefing::card(data, t),
+        ("vision_read", Some("ocr")) => screen::card(data, t),
         ("recommend_media", _) => recommendations::card(data, t),
         _ => None,
     }

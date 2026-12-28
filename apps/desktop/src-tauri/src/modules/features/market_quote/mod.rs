@@ -3,9 +3,13 @@
 //! card is what the source answered, never what the model wrote.
 //!
 //! [`feed`] is the only one that knows the shape of the source, [`card`] draws, [`tool`] joins them.
+//! [`watch`] keeps an eye on the ones the owner follows.
 
 mod card;
 mod feed;
 mod tool;
+mod watch;
+mod watch_card;
 
 pub(crate) use tool::register;
+pub(crate) use watch::clear_all;

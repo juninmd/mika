@@ -3,7 +3,7 @@ import { CopyCodeBtn } from '../CodeBlock'
 import { weightStyle } from './basic-layout'
 import { desktopApi, PROP } from './desktop-schema'
 import { widgetComponent } from './widget-component'
-import { fieldText, listOf, textOf } from './widget-data'
+import { fieldText, listOf, textOf, weekdayLabel } from './widget-data'
 import { RIDE, SKY } from './widget-icons'
 
 const skyOf = (name: string): keyof typeof SKY => (name in SKY ? (name as keyof typeof SKY) : 'cloud')
@@ -51,7 +51,7 @@ const Weather = widgetComponent(
               return (
                 // biome-ignore lint/suspicious/noArrayIndexKey: a day is its position
                 <li key={index} className="min-w-0 flex-1">
-                  <p className="truncate text-text-muted">{fieldText(day, 'label')}</p>
+                  <p className="truncate text-text-muted">{weekdayLabel(fieldText(day, 'label'), locale)}</p>
                   <Glyph
                     size={16}
                     role="img"

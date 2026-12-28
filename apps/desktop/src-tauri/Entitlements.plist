@@ -8,5 +8,8 @@
 	<!-- O ONNX Runtime (STT/TTS/VAD) é uma dylib que o app carrega e que não leva a nossa assinatura. -->
 	<key>com.apple.security.cs.disable-library-validation</key>
 	<true/>
+	<!-- Perguntar ao Música e ao Spotify o que está tocando (`media/player_macos.rs`); o dono autoriza na primeira vez. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
 </dict>
 </plist>

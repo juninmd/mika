@@ -45,7 +45,7 @@ impl Agents {
 }
 
 fn card_id(id: &str) -> String {
-    format!("agent:{id}")
+    format!("{}{id}", crate::modules::widgets::own::AGENT_PREFIX)
 }
 
 fn data(task: &Value, steps: &[String], t: Translate) -> Value {

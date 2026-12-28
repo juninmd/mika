@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barShapes, chartDecimals, chartPoints, countdownText, dayLabel } from '../widget-data'
+import { barShapes, chartDecimals, chartPoints, countdownText, dayLabel, weekdayLabel } from '../widget-data'
 
 const points = (...values: number[]) => values.map((value) => ({ label: '', value }))
 
@@ -48,6 +48,14 @@ describe('countdownText', () => {
 
   it('counts days when there are days', () => {
     expect(countdownText(2 * 86_400 + 3600, 'en-US')).toBe('2d 1h')
+  })
+})
+
+describe('weekdayLabel', () => {
+  it('names the day in the language of the reader, whatever the time zone', () => {
+    expect(weekdayLabel('2026-12-28', 'pt-BR')).toBe('seg.')
+    expect(weekdayLabel('2026-12-28', 'en-US')).toBe('Mon')
+    expect(weekdayLabel('amanhã', 'pt-BR')).toBe('amanhã')
   })
 })
 

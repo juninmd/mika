@@ -131,14 +131,19 @@ impl ToolHandler for PcControlHandler {
             }));
         }
         let (backend, mixer) = (self.backend.clone(), self.mixer.clone());
-        tokio::task::spawn_blocking(move || match args.get("action").and_then(Value::as_str) {
+        let is_media = args["action"] == "media";
+        let result = tokio::task::spawn_blocking(move || match args.get("action").and_then(Value::as_str) {
             Some("volume") => volume(&args, mixer.as_ref()),
             Some("media") => media(&args, backend.as_ref()),
             Some("focus_window") => focus_window(&args),
             _ => invalid_args("action must be volume, media or focus_window"),
         })
         .await
-        .map_err(|error| format!("pc_control: blocking task panicked: {error}"))
+        .map_err(|error| format!("pc_control: blocking task panicked: {error}"))?;
+        if is_media && result["success"] == json!(true) {
+            crate::modules::features::media::after_a_media_key(&self.config);
+        }
+        Ok(result)
     }
 }
 

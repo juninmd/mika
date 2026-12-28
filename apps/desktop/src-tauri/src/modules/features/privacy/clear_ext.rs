@@ -145,6 +145,10 @@ impl ExtraStores {
             Ok(()) => cleared.push("usage habits"),
             Err(error) => failed.push(("usage habits", error)),
         }
+        match crate::modules::features::market_quote::clear_all(&self.data_dir) {
+            Ok(()) => cleared.push("followed quotes"),
+            Err(error) => failed.push(("followed quotes", error)),
+        }
         record("update backups", wipe_files::clear_prefixed_dirs(&self.backups_dir, "pre-"), cleared, failed);
         record("response reports", wipe_files::clear_dir_all(&self.reports_dir), cleared, failed);
     }
@@ -217,6 +221,7 @@ mod tests {
         std::fs::write(extra.exports_dir.join("1700000000000.zip"), b"zip fabricado").unwrap();
         std::fs::write(&extra.safe_secrets_path, r#"{"svc:acc":"cifrado"}"#).unwrap();
         std::fs::write(extra.data_dir.join("usage-habits.json"), b"{}").unwrap();
+        std::fs::write(extra.data_dir.join("followed-quotes.json"), b"[]").unwrap();
         std::fs::create_dir_all(extra.backups_dir.join("pre-1.0.0")).unwrap();
         std::fs::write(extra.backups_dir.join("pre-1.0.0").join("chat.db"), b"copia do chat").unwrap();
         std::fs::create_dir_all(&extra.reports_dir).unwrap();
@@ -242,6 +247,7 @@ mod tests {
             "log files",
             "exported data archives",
             "usage habits",
+            "followed quotes",
             "update backups",
             "response reports",
         ] {
@@ -249,6 +255,7 @@ mod tests {
         }
         assert!(!stale_backup.exists(), "backup .bak do catálogo corrompido (nomes de pessoas) sobreviveu ao wipe");
         assert!(!extra.data_dir.join("usage-habits.json").exists(), "hábitos de uso sobreviveram ao wipe");
+        assert!(!extra.data_dir.join("followed-quotes.json").exists(), "cotações acompanhadas sobreviveram ao wipe");
         assert!(!extra.backups_dir.join("pre-1.0.0").exists(), "backup pré-update (cópia do chat) sobreviveu ao wipe");
         assert!(std::fs::read_dir(&extra.reports_dir).unwrap().next().is_none(), "relatório sobreviveu ao wipe");
 
@@ -340,6 +347,6 @@ mod tests {
         extra.wipe(&mem, &mut cleared, &mut failed);
 
         assert!(failed.is_empty(), "diretório ausente não pode virar falha: {failed:?}");
-        assert_eq!(cleared.len(), 10);
+        assert_eq!(cleared.len(), 11);
     }
 }

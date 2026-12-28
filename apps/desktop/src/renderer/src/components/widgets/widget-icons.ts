@@ -158,6 +158,8 @@ const ACTIONS: Record<string, LucideIcon> = {
   eye: Eye,
   bell: Bell,
   plug: Plug,
+  sun: Sun,
+  calendar: Calendar,
 }
 
 /** The same list as `CONDITIONS` in `records.rs`. */

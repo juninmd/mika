@@ -1,4 +1,4 @@
-// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote` and `live-cards` specs, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards` and `data-cards` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
 import { CODE_CARD, GAMING_CARD, SHOPPING_CARD, STUDY_CARD, TRIP_CARD } from './widget-cards-everyday'
@@ -139,6 +139,36 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     asked: 'pesquisa sobre auroras boreais',
     calls: [{ name: 'web', args: { action: 'search', query: 'auroras boreais' } }],
     reply: 'É a luz que aparece quando o vento solar encontra a atmosfera. Deixei as fontes aí do lado.',
+  },
+  {
+    asked: 'vai chover amanhã em Cidade Teste?',
+    calls: [{ name: 'weather', args: { place: 'Cidade Teste', day: 1 } }],
+    reply: 'Vai sim! 80% de chance, principalmente à tarde. Leva guarda-chuva.',
+  },
+  {
+    asked: 'quanto é 349 dólares em reais?',
+    calls: [{ name: 'market_quote', args: { symbols: ['USDBRL=X'], amount: 349 } }],
+    reply: 'Dá uns R$ 1.895,80.',
+  },
+  {
+    asked: 'fica de olho no dólar e me avisa se cair de 5,50 ou passar de 6',
+    calls: [{ name: 'market_quote', args: { symbols: ['USDBRL=X'], title: 'Dólar', follow: 'start', below: 5.5, above: 6 } }],
+    reply: 'Já está abaixo de 5,50! Continuo de olho nos 6 reais.',
+  },
+  {
+    asked: 'acompanha o euro também',
+    calls: [{ name: 'market_quote', args: { symbols: ['EURBRL=X'], follow: 'start' } }],
+    reply: 'De olho no euro também!',
+  },
+  {
+    asked: 'bom dia, Mika!',
+    calls: [{ name: 'day_briefing', args: { agenda: [{ time: '10:00', title: 'Reunião de teste' }] } }],
+    reply: 'Bom dia! Hoje tem reunião às 10h e deve fazer calor.',
+  },
+  {
+    asked: 'que música é essa?',
+    calls: [{ name: 'now_playing', args: {} }],
+    reply: 'É Música de Teste, da Banda de Teste!',
   },
 ]
 

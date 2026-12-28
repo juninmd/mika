@@ -309,8 +309,9 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 
 ### Cartões que o app desenha (`features/live_cards/`)
 
-Sete assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade, fontes de uma pesquisa,
-lembrete, conquistas da Steam, indicações, memória do PC no limite e agente de código em segundo plano.
+Estes assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade ou moeda, fontes de uma
+pesquisa, lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
+plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela e o que está tocando.
 
 - **MUST**: o módulo só escuta o barramento (`ActionProgress`, `ReminderChanged`, `CodeTaskChanged`,
   `HardwareAlert`). A tool não sabe que tem cartão, e nenhum número dele vem do texto do modelo.
@@ -322,6 +323,17 @@ lembrete, conquistas da Steam, indicações, memória do PC no limite e agente d
   não foi salvo. Só fecha programa com janela, nunca a própria Mika nem a área de trabalho. "Sempre permitir"
   vale só para aquele programa. No Wayland o sistema não deixa, e ela diz isso.
 - **MUST**: cartão de passagem (com barra) nunca tira da tela um rascunho nem um cartão que espera o dono.
+- **MUST**: a previsão (`features/weather/`) vem do Open-Meteo, citado no cartão. Só sai do PC o nome da
+  cidade, a pedida ou a de Configurações. Sem chave, e gratuito só para uso não comercial.
+- **MUST**: cotação acompanhada (`market_quote/watch.rs`) olha o preço a cada 5 minutos, no máximo 5 delas
+  num cartão só, e avisa uma vez por limite. Com o acesso à web desligado não olha, e parar continua valendo. Fica em `followed-quotes.json`, que "apagar tudo" também apaga. Cartão fechado
+  pelo dono só volta quando um limite passa ou o app reabre.
+- **MUST**: `day_briefing` junta lembretes, previsão e cotações acompanhadas. O que falhar fica de fora, sem
+  número inventado. Agenda só entra se um conector de calendário estiver ligado.
+- **MUST**: texto que vem de fora (faixa, tela lida) vai para a Mika com o rótulo de conteúdo não confiável. O
+  botão do tocador não é uma tool: o modelo só comanda a música por `pc_control`, com a chave ligada.
+- **MUST**: `now_playing` pergunta ao próprio tocador (MPRIS no Linux, sessão de mídia no Windows, Música e
+  Spotify no macOS, onde o sistema não conta aos outros programas o que o navegador toca).
 
 ### Cartões de conectores (A2UI por MCP)
 

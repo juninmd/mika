@@ -29,6 +29,16 @@ impl Rows {
         self
     }
 
+    /// In one line, sharing its width.
+    pub(super) fn beside(mut self, id: &str, components: Vec<Value>) -> Self {
+        let ids: Vec<String> = (0..components.len()).map(|index| format!("{id}{index}")).collect();
+        self.components.extend(ids.iter().zip(components).map(|(id, mut component)| {
+            component["id"] = json!(id);
+            component
+        }));
+        self.row(id, json!({ "component": "Row", "children": ids }))
+    }
+
     /// Side by side at the end of the card, the first one as the main one.
     pub(super) fn buttons(mut self, buttons: &[Button]) -> Self {
         let ids: Vec<&str> = buttons.iter().map(|button| button.name).collect();

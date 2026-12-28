@@ -4,6 +4,8 @@
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Mika usa o microfone para ouvir e conversar com você por voz. O áudio é processado no seu computador.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Mika pergunta ao Música e ao Spotify o que está tocando e muda de faixa quando você pede.</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>Mika observa a sua tela, quando você ativa a visão, para comentar jogos e o que você está fazendo.</string>
 </dict>
