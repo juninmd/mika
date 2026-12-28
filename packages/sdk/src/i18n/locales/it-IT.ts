@@ -218,6 +218,7 @@ export const itIT: TranslationDict = {
   'shell.presence.unmuteAction': 'Clicca per aprire il microfono',
   'shell.agentTasks.title': 'Agenti al lavoro',
   'shell.agentTasks.open': 'Apri le attività degli agenti in {{projects}}',
+  'shell.agentTasks.minimize': 'Riduci a icona',
   'shell.agentTasks.openAll': 'Vedi la conversazione completa',
   'shell.agentTasks.thinking': 'Sta pensando',
   'shell.agentTasks.writing': 'Scrive la risposta',
