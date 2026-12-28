@@ -1,0 +1,102 @@
+//! What the last seconds of the computer's sound are: which sounds, and which words.
+
+use std::path::PathBuf;
+use std::sync::OnceLock;
+use std::time::Duration;
+
+use super::super::transcribe::{transcribe_as_asked, TranscribeRequest};
+use super::{enabled, recorder, SAMPLE_RATE};
+use crate::config::store::ConfigStore;
+use crate::modules::inference::sound_class;
+use crate::modules::privacy::senses;
+
+/// A sound that the classifier is less sure of than this is a guess.
+const SURE: f32 = 0.3;
+const MAX_SOUNDS: usize = 6;
+/// Below this nobody hears it either: a player that is paused still sends a noise floor.
+const SILENCE_PEAK: f32 = 0.003;
+
+static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+pub(super) fn arm(data_dir: PathBuf) {
+    DATA_DIR.get_or_init(|| data_dir);
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Heard {
+    pub(crate) seconds: usize,
+    /// The clearest first, in English, as the classifier names them ("Speech", "Gunshot, gunfire").
+    pub(crate) sounds: Vec<&'static str>,
+    /// What was said or sung. `None`: no voice in it.
+    pub(crate) words: Option<Result<String, String>>,
+}
+
+/// Why there is nothing to tell.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Deaf {
+    Off,
+    Paused,
+    PrivateApp,
+    Broken(String),
+    Silence,
+}
+
+fn deaf(store: &ConfigStore) -> Option<Deaf> {
+    if !enabled(store) {
+        return Some(Deaf::Off);
+    }
+    if senses::paused() {
+        return Some(Deaf::Paused);
+    }
+    if recorder::is_private() {
+        return Some(Deaf::PrivateApp);
+    }
+    recorder::problem().map(Deaf::Broken)
+}
+
+fn is_silence(samples: &[f32]) -> bool {
+    samples.iter().all(|s| s.abs() < SILENCE_PEAK)
+}
+
+fn has_voice(sounds: &[(&str, f32)]) -> bool {
+    const VOICES: [&str; 9] =
+        ["Speech", "Child speech, kid speaking", "Conversation", "Narration, monologue", "Speech synthesizer", "Singing", "Rapping", "Vocal music", "Shout"];
+    sounds.iter().any(|(name, _)| VOICES.contains(name))
+}
+
+/// Listens to the last `window` that the recorder kept.
+pub(crate) async fn heard(store: &ConfigStore, window: Duration) -> Result<Heard, Deaf> {
+    if let Some(reason) = deaf(store) {
+        return Err(reason);
+    }
+    let data_dir = DATA_DIR.get().cloned().ok_or_else(|| Deaf::Broken("the app has no data folder".into()))?;
+    understand(store, data_dir, recorder::last(window)).await
+}
+
+async fn understand(store: &ConfigStore, data_dir: PathBuf, samples: Vec<f32>) -> Result<Heard, Deaf> {
+    if is_silence(&samples) {
+        return Err(Deaf::Silence);
+    }
+    let (classifier_dir, samples) = (data_dir.clone(), samples);
+    let named = tokio::task::spawn_blocking(move || sound_class::name_sounds(&classifier_dir, &samples, SURE).map(|sounds| (sounds, samples))).await;
+    let (sounds, samples) = named.map_err(|e| Deaf::Broken(e.to_string()))?.map_err(Deaf::Broken)?;
+    let words = if has_voice(&sounds) { Some(transcribe(store, data_dir, &samples).await) } else { None };
+    Ok(Heard {
+        seconds: samples.len().div_ceil(SAMPLE_RATE),
+        sounds: sounds.into_iter().take(MAX_SOUNDS).map(|(name, _)| name).collect(),
+        words: words.filter(|words| words.as_ref().map_or(true, |text| !text.is_empty())),
+    })
+}
+
+async fn transcribe(store: &ConfigStore, data_dir: PathBuf, samples: &[f32]) -> Result<String, String> {
+    let audio = samples.iter().flat_map(|s| ((s.clamp(-1.0, 1.0) * f32::from(i16::MAX)) as i16).to_le_bytes()).collect();
+    let request = TranscribeRequest { audio, mime_type: Some(format!("audio/pcm;rate={SAMPLE_RATE}")), language: None };
+    let answer = transcribe_as_asked(store, data_dir, request).await;
+    match answer["data"]["text"].as_str() {
+        Some(text) => Ok(text.trim().to_string()),
+        None => Err(answer["error"].as_str().unwrap_or("the speech-to-text did not answer").to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests;
