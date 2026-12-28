@@ -2,6 +2,8 @@
 //! Their buttons may do something at once: what each one runs is kept here, never on the card, so neither
 //! the model nor a page it read can write one.
 
+use std::future::Future;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
@@ -18,8 +20,33 @@ pub(crate) enum Press {
     Close,
     /// Calls a tool as a click of the owner in the app does. The card leaves when it worked.
     Run { tool: &'static str, args: Value },
+    /// Does something no tool offers, so the model has no way to ask for it.
+    Act(Act),
     /// Clicked, and what it runs has not ended.
     Running,
+}
+
+type Doing = std::pin::Pin<Box<dyn Future<Output = Result<(), String>> + Send>>;
+
+#[derive(Clone)]
+pub(crate) struct Act(Arc<dyn Fn() -> Doing + Send + Sync>);
+
+impl std::fmt::Debug for Act {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Act")
+    }
+}
+
+impl PartialEq for Act {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl Press {
+    pub(crate) fn act<F: Future<Output = Result<(), String>> + Send + 'static>(run: impl Fn() -> F + Send + Sync + 'static) -> Self {
+        Self::Act(Act(Arc::new(move || Box::pin(run()))))
+    }
 }
 
 /// How long a card is up.
@@ -57,6 +84,8 @@ fn board_id(id: &str) -> String {
 
 /// Reserved like the one of the servers: the model cannot replace a card of the app.
 pub(super) const OWN_PREFIX: &str = "own:";
+/// Of the cards of code agents.
+pub(crate) const AGENT_PREFIX: &str = "agent:";
 
 pub(super) fn is_reserved(id: &str) -> bool {
     [OWN_PREFIX, BOARD_PREFIX].iter().any(|prefix| id.starts_with(prefix))
@@ -84,6 +113,12 @@ pub(crate) fn show(card: OwnCard) -> Result<(), String> {
     Ok(())
 }
 
+/// Draws a card that is up again. One the owner closed does not come back.
+pub(crate) fn refresh(card: OwnCard) -> Result<(), String> {
+    let is_up = super::widgets()?.lock().board.get(&board_id(&card.id)).is_some();
+    if is_up { show(card) } else { Ok(()) }
+}
+
 /// New data for a card that is up, which is not drawn again. `false`: it is not there.
 pub(crate) fn update(id: &str, data: Value) -> bool {
     let Ok(widgets) = super::widgets() else { return false };
@@ -102,6 +137,14 @@ pub(crate) fn close(id: &str) {
     }
 }
 
+/// Everything the owner asked to erase. An agent at work keeps its card: it is where one stops it.
+pub(crate) fn close_personal() {
+    let Ok(widgets) = super::widgets() else { return };
+    let agents = board_id(AGENT_PREFIX);
+    let ids = widgets.lock().board.ids(OWN_PREFIX);
+    ids.iter().filter(|id| !id.starts_with(&agents)).for_each(|id| widgets.dismiss(id));
+}
+
 /// Every card whose id starts with `prefix`.
 pub(crate) fn close_all(prefix: &str) {
     let Ok(widgets) = super::widgets() else { return };
@@ -113,7 +156,7 @@ pub(crate) fn close_all(prefix: &str) {
 /// would do it twice; `None` is a button that only talks to Mika.
 fn take_press(presses: &mut [(&'static str, Press)], name: &str) -> Option<Press> {
     let press = presses.iter().find(|(known, _)| *known == name).map(|(_, press)| press.clone())?;
-    if matches!(press, Press::Run { .. }) {
+    if matches!(press, Press::Run { .. } | Press::Act(_)) {
         presses.iter_mut().for_each(|(_, press)| *press = Press::Running);
     }
     Some(press)
@@ -131,10 +174,14 @@ impl Widgets {
             None => return self.reply(action, &self.translate("widgets.reply")),
             Some(Press::Running) => {}
             Some(Press::Close) => self.dismiss(id),
-            Some(Press::Run { tool, args }) => {
+            Some(press) => {
                 let id = id.to_string();
                 tauri::async_runtime::spawn(async move {
-                    let worked = self.run(tool, args).await;
+                    let worked = match press {
+                        Press::Run { tool, args } => self.run(tool, args).await,
+                        Press::Act(act) => self.told("a card", act.0().await),
+                        Press::Close | Press::Running => return,
+                    };
                     // What ran may have put another card in its place already, which stays.
                     let replaced = self.lock().board.presses(&id).is_none_or(|presses| !presses.iter().any(|(_, press)| *press == Press::Running));
                     match worked {
@@ -158,12 +205,17 @@ impl Widgets {
         if registry().ensure_call_approval(ToolOrigin::User, Some(&self.store), tool, &args, &call_id).await.is_some() {
             return false;
         }
-        let error = match registry().execute_as(ToolOrigin::User, tool, args).await {
-            Ok(result) if result["success"] != json!(false) => return true,
-            Ok(result) => result["error"].as_str().unwrap_or("it failed").to_string(),
-            Err(error) => error,
-        };
-        log::warn!("widgets: a button that runs \"{tool}\" did not work: {error}");
+        let result = registry().execute_as(ToolOrigin::User, tool, args).await;
+        self.told(tool, result.and_then(|result| match result["success"] == json!(false) {
+            true => Err(result["error"].as_str().unwrap_or("it failed").to_string()),
+            false => Ok(()),
+        }))
+    }
+
+    /// Whether it worked; a failure is told to the owner.
+    fn told(&self, what: &str, result: Result<(), String>) -> bool {
+        let Err(error) = result else { return true };
+        log::warn!("widgets: a button of \"{what}\" did not work: {error}");
         bus().publish(EventKey::Notification, json!({ "type": "error", "source": self.translate("widgets.region"), "message": self.translate("widgets.own.failed") }));
         false
     }

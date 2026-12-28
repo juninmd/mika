@@ -8,7 +8,7 @@
  * dupla trava com `MIKA_E2E=1`, nunca uma chave de config).
  *
  * As cotações de `market_quote` (`query1.finance.yahoo.com`) chegam aqui pelo mesmo desvio: ver `fake-quotes.ts`.
- * A busca do DuckDuckGo também (`fake-search.ts`).
+ * A busca do DuckDuckGo (`fake-search.ts`) e a previsão do Open-Meteo (`fake-weather.ts`) também.
  *
  * Da Wikipedia serve só `/api/rest_v1/page/summary/<slug>` (o único endpoint que `enrichment.rs` chama —
  * confirmado lendo o arquivo: `WIKI_SUMMARY_API` é a única constante de URL lá). `Wiki404Entity`/
@@ -19,6 +19,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { fakeQuote, fakeQuoteSearch } from './fake-quotes'
 import { FAKE_SEARCH_PAGE } from './fake-search'
+import { fakeForecast, fakePlaces } from './fake-weather'
 
 export interface FakeWiki {
   baseUrl: string
@@ -38,10 +39,12 @@ const EXTRACTS: Record<string, string> = {
   'lady gaga': 'Lady Gaga is a pop singer and actress.',
 }
 
-/** Null for what is not a quote, and for a symbol that does not exist: both end in the 404 below. */
-function quoteAnswer(path: string, url: string): string | null {
+/** Null for what is neither a quote nor the weather, and for a symbol that does not exist: both end in the 404 below. */
+function dataAnswer(path: string, url: string): string | null {
   if (path.startsWith('/v8/finance/chart/')) return fakeQuote(path)
   if (path === '/v1/finance/search') return fakeQuoteSearch(new URL(url, 'http://localhost').searchParams.get('q') ?? '')
+  if (path === '/v1/search') return fakePlaces(new URL(url, 'http://localhost').searchParams.get('name') ?? '')
+  if (path === '/v1/forecast') return fakeForecast()
   return null
 }
 
@@ -64,10 +67,10 @@ export async function startFakeWiki(): Promise<FakeWiki> {
       return
     }
 
-    const quote = quoteAnswer(path, req.url ?? '')
-    if (quote) {
+    const data = dataAnswer(path, req.url ?? '')
+    if (data) {
       res.writeHead(200, { 'Content-Type': 'application/json' })
-      res.end(quote)
+      res.end(data)
       return
     }
 

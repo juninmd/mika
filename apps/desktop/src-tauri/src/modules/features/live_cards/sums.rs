@@ -21,6 +21,18 @@ pub(super) fn conversion(data: &Value, _t: Translate) -> Option<OwnCard> {
     Some(card(&format!("{value} {}", data["from"].as_str()?), written(result), data["to"].as_str()))
 }
 
+/// "349 dólares em reais": at the rate of the source, which is on the card too.
+pub(super) fn currency(data: &Value, t: Translate) -> Option<OwnCard> {
+    let one = &data["converted"];
+    let (amount, from, to) = (one["amount"].as_f64()?, one["from"].as_str()?, one["to"].as_str()?);
+    let call = |text: String| json!({ "@call": "formatString", "args": { "value": text } });
+    let rate = format!("1 {from} = ${{formatNumber(value:{}, decimals:{})}} {to} · {}", one["rate"].as_f64()?, one["rateDecimals"].as_u64()?, data["source"].as_str()?);
+    let result = json!({ "@call": "formatCurrency", "args": { "value": one["result"], "currency": to, "decimals": 2 } });
+    let stat = json!({ "component": "Stat", "label": call(format!("${{formatNumber(value:{amount}, decimals:{})}} {from}", if amount.fract() == 0.0 { 0 } else { 2 })), "value": result, "hint": call(rate) });
+    let components = Rows::default().row("result", stat).caption("when", &t("widgets.sum.rate")).done();
+    Some(OwnCard { id: "sum".into(), components, data: json!({}), stays: Stays::For(2 * SECONDS_ON_SCREEN), presses: Vec::new() })
+}
+
 fn card(label: &str, value: Value, hint: Option<&str>) -> OwnCard {
     let stat = json!({ "component": "Stat", "label": label, "value": value, "hint": hint.unwrap_or_default() });
     OwnCard { id: "sum".into(), components: Rows::default().row("result", stat).done(), data: json!({}), stays: Stays::For(SECONDS_ON_SCREEN), presses: Vec::new() }

@@ -3735,6 +3735,9 @@ export type TranslationDict = {
   'shell.toolLabel.unit_converter': string
   'shell.toolLabel.read_more': string
   'shell.toolLabel.market_quote': string
+  'shell.toolLabel.weather': string
+  'shell.toolLabel.day_briefing': string
+  'shell.toolLabel.now_playing': string
   'shell.theme.saveFailed': string
   'shell.theme.title': string
   'shell.approval.sendFailed': string
@@ -4408,6 +4411,37 @@ export type TranslationDict = {
   'widgets.linkRefused': string
   'widgets.imageBlocked': string
   'widgets.countdown.over': string
+  'widgets.sum.rate': string
+  'widgets.screen.title': string
+  'widgets.screen.translate': string
+  'widgets.screen.summarize': string
+  'widgets.weather.source': string
+  'widgets.weather.rainToday': string
+  'widgets.weather.rainTomorrow': string
+  'widgets.weather.rainThatDay': string
+  'widgets.weather.byHour': string
+  'widgets.quote.title': string
+  'widgets.quote.above': string
+  'widgets.quote.below': string
+  'widgets.quote.crossedAbove': string
+  'widgets.quote.crossedBelow': string
+  'widgets.quote.stop': string
+  'widgets.quote.stopOne': string
+  'widgets.quote.several': string
+  'widgets.quote.decimalPoint': string
+  'widgets.media.playing': string
+  'widgets.media.paused': string
+  'widgets.media.previous': string
+  'widgets.media.next': string
+  'widgets.media.play': string
+  'widgets.media.pause': string
+  'widgets.day.morning': string
+  'widgets.day.afternoon': string
+  'widgets.day.evening': string
+  'widgets.day.free': string
+  'widgets.step.weather': string
+  'widgets.step.dayBriefing': string
+  'widgets.step.nowPlaying': string
   'widgets.own.failed': string
   'widgets.search.note': string
   'widgets.steam.achievements': string

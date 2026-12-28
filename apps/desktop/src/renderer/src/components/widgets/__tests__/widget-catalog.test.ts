@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { basicCatalog } from '@a2ui/web_core/catalogs/basic/v1'
 import { describe, expect, it } from 'vitest'
 import { createWidgetCatalog } from '../widget-catalog'
-import { SKY } from '../widget-icons'
+import { SKY, widgetIcon } from '../widget-icons'
 
 const rust = (file: string) =>
   readFileSync(join(__dirname, '../../../../../../src-tauri/src/modules/widgets', file), 'utf8')
@@ -52,4 +52,11 @@ describe('widget catalog', () => {
   it('answers to the catalog id the backend writes', () => {
     expect(rust('protocol.rs')).toContain(`"${catalog.id}"`)
   })
+})
+
+// The Rust side names the icon of each step; one the window does not know becomes the "i" of information.
+it('knows every icon the steps of the backend name', () => {
+  const named = [...rust('activity.rs').matchAll(/label\("\w+", "(\w+)"/g)].map((match) => match[1])
+  expect(named.length).toBeGreaterThan(10)
+  expect(named.filter((name) => widgetIcon(name) === widgetIcon('?'))).toEqual([])
 })

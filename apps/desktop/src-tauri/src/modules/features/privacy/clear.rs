@@ -10,7 +10,7 @@
 //! | `user profile` | **apagado** | cada `user.<campo>` de [`crate::modules::features::user::USER_PROFILE_KEYS`] volta ao default do `SchemaRegistry` |
 //! | `reminders` | **apagado** | `SchedulerStore::clear_all` |
 //! | `tts cache` | **apagado** | `crate::modules::voice::tts_cache().clear()` — o MESMO cache que as tools `speak`/`voice` usam |
-//! | `person catalog`, `social memory`, `game sessions`, `screen captures`, `safe secrets`, `log files`, `exported data archives`, `usage habits`, `update backups`, `response reports` | **apagado** | ver [`super::clear_ext::ExtraStores`] — a tabela completa (função TS × mecanismo Rust) mora no cabeçalho de `clear_ext.rs` |
+//! | `person catalog`, `social memory`, `game sessions`, `screen captures`, `safe secrets`, `log files`, `exported data archives`, `usage habits`, `followed quotes`, `update backups`, `response reports` | **apagado** | ver [`super::clear_ext::ExtraStores`] — a tabela completa (função TS × mecanismo Rust) mora no cabeçalho de `clear_ext.rs` |
 //! | `conversation history` | **apagado** (2026-09-25) | `crate::modules::chat::clear_all_history` — a sessão corrente (como `mika:chat-clear`) E as demais sessões de `chat.db` |
 //! | `chat session memory` | **apagado** | `SessionMemoryAccumulator::clear` — sem isto o acumulador seguia no prompt e era regravado no episódico na ociosidade, ressuscitando o que foi apagado |
 //! | `goals` (metade de `goals and mood`) | **apagado** (2026-09-25) | ver [`super::clear_more`] — `brain::reflection::goals::clear_goals` |
@@ -38,7 +38,7 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 use super::clear_ext::ExtraStores;
 use super::clear_more;
 
-const DESCRIPTION: &str = "Permanently delete the user's data this build can reach: conversation history, episodic memory, user profile, reminders, goals, TTS audio cache, person catalog (and photos), social memory, game sessions, stored screen captures, saved secrets, log files, previous export .zip files, usage habits (foreground-program counter), pre-update backups, saved response reports, affinity with Mika, web search cookies and token/cost usage counters. Cannot be undone. Only when the user explicitly asks to wipe or clear their data/history.";
+const DESCRIPTION: &str = "Permanently delete the user's data this build can reach: conversation history, episodic memory, user profile, reminders, goals, TTS audio cache, person catalog (and photos), social memory, game sessions, stored screen captures, saved secrets, log files, previous export .zip files, usage habits (foreground-program counter), followed quotes, pre-update backups, saved response reports, affinity with Mika, web search cookies and token/cost usage counters. Cannot be undone. Only when the user explicitly asks to wipe or clear their data/history.";
 
 fn tool_definition() -> ToolDefinition {
     ToolDefinition {
@@ -125,6 +125,8 @@ fn wipe_everything(handler: &ClearHistoryHandler) -> Value {
         }
         Err(error) => failed.push(("reminders", error)),
     }
+
+    crate::modules::widgets::own::close_personal();
 
     match crate::modules::voice::tts_cache().lock() {
         Ok(mut cache) => {
@@ -301,6 +303,7 @@ mod tests {
             "log files",
             "exported data archives",
             "usage habits",
+            "followed quotes",
             "update backups",
             "response reports",
             "chat session memory",

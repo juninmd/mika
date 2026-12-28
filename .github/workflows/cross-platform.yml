@@ -227,7 +227,8 @@ jobs:
           DESKTOP_BROWSER: google-chrome --no-first-run --no-default-browser-check
         run: >-
           dbus-run-session -- ./.github/scripts/linux-desktop.sh pnpm --filter @mika/desktop exec
-          playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts --trace off --retries 0
+          playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts
+          e2e/specs/now-playing.spec.ts --trace off --retries 0
 
       - name: Edge sem a tela de boas-vindas
         if: runner.os == 'Windows'
@@ -244,7 +245,8 @@ jobs:
           MIKA_E2E_HOST: '1'
         run: >-
           pnpm --filter @mika/desktop exec
-          playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts --trace off --retries 0
+          playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts
+          e2e/specs/now-playing.spec.ts --trace off --retries 0
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

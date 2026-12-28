@@ -83,6 +83,12 @@ pub mod mood;
 /// Tool `market_quote`: dollar, indices, stocks and crypto, with the card. Second pass only: it goes to
 /// the network, so it needs the `ConfigStore` (offline mode, browsing switch).
 pub mod market_quote;
+/// Tool `now_playing`: the track of the player that is running, with its card.
+pub mod media;
+/// Tool `weather`. Second pass only, like `market_quote`.
+pub mod weather;
+/// Tool `day_briefing`: "bom dia", put together from the other tools.
+pub mod day_briefing;
 /// `pub` pela mesma razão de [`mood`]: `modules::register_config_bound_tools` precisa chamar
 /// `person_catalog::register_tools(app)` — ver o cabeçalho de `person_catalog/mod.rs`.
 pub mod person_catalog;
