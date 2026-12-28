@@ -24,8 +24,9 @@ export function WidgetsApp() {
     return () => observer.disconnect()
   }, [])
 
+  // More room on the right: on Linux the scroll bar floats over the page, and over the close buttons.
   return (
-    <main ref={listRef} aria-label={t('widgets.region')} className="flex flex-col gap-2 p-2">
+    <main ref={listRef} aria-label={t('widgets.region')} className="flex flex-col gap-2 py-2 pl-2 pr-5">
       {cards.map((card) => (
         <WidgetCard key={card.surface.id} {...card} />
       ))}

@@ -6,6 +6,10 @@ import { LAYOUT_COMPONENTS } from './basic-layout'
 import { Chart } from './desktop-chart'
 import { CONTENT_COMPONENTS } from './desktop-content'
 import { DATA_COMPONENTS } from './desktop-data'
+import { FACT_COMPONENTS } from './desktop-facts'
+import { FIGURE_COMPONENTS } from './desktop-figures'
+import { LIST_COMPONENTS } from './desktop-lists'
+import { PLAY_COMPONENTS } from './desktop-play'
 
 /** Mirrored by `CATALOG` in `modules/widgets/protocol.rs`. */
 const CATALOG_ID = 'https://github.com/juninmd/mika/a2ui/catalogs/desktop/v1'
@@ -15,6 +19,10 @@ const COMPONENTS = [
   ...CONTROL_COMPONENTS,
   ...CONTENT_COMPONENTS,
   ...DATA_COMPONENTS,
+  ...LIST_COMPONENTS,
+  ...FIGURE_COMPONENTS,
+  ...FACT_COMPONENTS,
+  ...PLAY_COMPONENTS,
   Chart,
   ActionStep,
 ]

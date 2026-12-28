@@ -4384,6 +4384,26 @@ export type TranslationDict = {
   'widgets.linkRefused': string
   'widgets.imageBlocked': string
   'widgets.countdown.over': string
+  'widgets.donut.others': string
+  'widgets.prosCons.pros': string
+  'widgets.prosCons.cons': string
+  'widgets.timer.start': string
+  'widgets.timer.pause': string
+  'widgets.timer.reset': string
+  'widgets.quiz.right': string
+  'widgets.quiz.wrong': string
+  'widgets.cards.flip': string
+  'widgets.cards.previous': string
+  'widgets.cards.next': string
+  'widgets.weather.sun': string
+  'widgets.weather.partly': string
+  'widgets.weather.cloud': string
+  'widgets.weather.rain': string
+  'widgets.weather.storm': string
+  'widgets.weather.snow': string
+  'widgets.weather.fog': string
+  'widgets.weather.wind': string
+  'widgets.weather.night': string
   'widgets.step.openApp': string
   'widgets.step.openSite': string
   'widgets.step.volumeSet': string

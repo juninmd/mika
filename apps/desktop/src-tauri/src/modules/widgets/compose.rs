@@ -4,7 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
 use super::records;
 
@@ -43,7 +43,30 @@ const COMPONENTS: &[(&str, &[&str])] = &[
     ("Timeline", &["items"]),
     ("Countdown", &["until"]),
     ("Chart", &["points"]),
+    ("Checklist", &["items", "value"]),
+    ("Ranking", &["items"]),
+    ("ProsCons", &["pros", "cons"]),
+    ("FileTree", &["paths"]),
+    ("Diff", &["code"]),
+    ("Donut", &["points"]),
+    ("Gauge", &["label", "value"]),
+    ("Heatmap", &["columns", "rows"]),
+    ("Calendar", &["month"]),
+    ("Weather", &["place", "temperature", "condition"]),
+    ("Trip", &["from", "to"]),
+    ("Scoreboard", &["home", "away", "homeScore", "awayScore"]),
+    ("Price", &["value"]),
+    ("Shortcuts", &["items"]),
+    ("Palette", &["colors"]),
+    ("Timer", &["seconds"]),
+    ("Quiz", &["question", "options", "answer"]),
+    ("Flashcards", &["cards"]),
 ];
+
+/// Small models send the list as a text with JSON in it. One that does not read is left for [`check`] to name.
+pub(super) fn written_as_text(components: &Value) -> Value {
+    components.as_str().and_then(|text| serde_json::from_str(text).ok()).unwrap_or_else(|| components.clone())
+}
 
 /// The components ready to publish, or what is wrong with them.
 pub(super) fn check(components: &Value, data: &Value) -> Result<Value, String> {
@@ -53,11 +76,14 @@ pub(super) fn check(components: &Value, data: &Value) -> Result<Value, String> {
     if !(data.is_object() || data.is_null()) {
         return Err("`data` must be an object".into());
     }
+    if components.is_string() {
+        return Err("`components` came as a text that is not valid JSON: send the list itself, not a text".into());
+    }
     let list = components.as_array().filter(|list| !list.is_empty()).ok_or("`components` must be a non-empty flat list")?;
     if list.len() > MAX_COMPONENTS {
         return Err(format!("{} components, the limit is {MAX_COMPONENTS}; use a template with `data` for lists", list.len()));
     }
-    let list: Vec<Value> = list.iter().map(modern_bindings).collect();
+    let list: Vec<Value> = list.iter().map(|component| kept_ticks(modern_bindings(component))).collect();
     let mut children = HashMap::new();
     for component in &list {
         let id = check_one(component)?;
@@ -127,6 +153,14 @@ fn loops(id: &str, children: &HashMap<&str, Vec<String>>, open: &mut HashSet<Str
     open.remove(id);
     done.insert(id.to_string());
     found
+}
+
+/// What is ticked needs a place in the data; a model that names none gets one, by the id of the list.
+fn kept_ticks(mut component: Value) -> Value {
+    if component["component"] == "Checklist" && component["value"].is_null() {
+        component["value"] = json!({ "@path": format!("/{}", component["id"].as_str().unwrap_or_default()) });
+    }
+    component
 }
 
 /// Models trained on A2UI 0.9 write `{"path": …}` and `{"call": …}`; 1.0 spells both with an `@`.

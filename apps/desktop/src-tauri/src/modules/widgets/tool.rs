@@ -17,11 +17,15 @@ const DESCRIPTION: &str = concat!(
     "`to` is a phone number with country code or an e-mail address, only if the user gave it; never guess one. The result always has sent=false: say it is ready to review, never that it was sent. ",
     "action=show {surfaceId, components, data?, seconds?} draws an A2UI 1.0 surface, for results worth keeping in sight (e-mails, events, search results, a comparison, a choice). ",
     "It stays until the user closes it; for something only worth a glance pass `seconds` (5 to 600) and it leaves by itself, with a bar of the time left. ",
-    "`components` is a flat list, each {id, component, ...props}; one has id \"root\"; children are ids. ",
+    "`components` is a flat list, each {id, component, ...props}; one has id \"root\"; children are ids. A card with one thing is that thing as the root: [{\"id\":\"root\",\"component\":\"Timer\",\"seconds\":1500,\"label\":\"Foco\"}]. ",
     "Components: Text{text,variant:body|caption}, Icon{name}, Row|Column|List{children}, Card{child}, Divider, Button{child,action,variant}, TextField{label,value}, CheckBox{label,value}, ChoicePicker{options,value}, Slider{value,max}, Tabs{tabs}, DateTimeInput{value}. ",
     "Prefer these where they fit: ListItem{title,subtitle?,detail?,icon?,action?} one e-mail, file or result; Details{items:[{label,value}]} facts of one thing; Table{columns:[text],rows:[[cell]]} up to 3 columns; ",
     "Chart{points:[{label,value:number}],kind:bar|line,label?,unit?} line only for change over time; Stat{label,value,hint?,tone?}, two or three in a Row with weight:1; Progress{label,value,max?}; Rating{value 0-5,label?}; ",
-    "Timeline{items:[{title,detail?,time?,state?:done|current|pending|failed}]} steps or an agenda; Countdown{until:\"2026-12-31T23:59:00\",label?} local time, it does not ring: also create a reminder if they want to be called; ",
+    "Timeline{items:[{title,detail?,time?,state?:done|current|pending|failed}]} steps or an agenda; Countdown{until:\"2026-12-31T23:59:00\",label?} to a date and time they named, for a number of minutes use Timer; it does not ring: also create a reminder if they want to be called; ",
+    "Weather{place,temperature,condition,hint?,days?:[{label,condition,max,min}]}, condition: sun|partly|cloud|rain|storm|snow|fog|wind|night; Trip{from,to,departs?,arrives?,mode?:plane|car|train|bus|bike|walk,detail?}; Scoreboard{home,away,homeScore,awayScore,status?}; Price{value,was?,label?,hint?}; ",
+    "Donut{points:[{label,value}],label?,unit?} shares of a whole; Gauge{label,value,min?,max?,unit?,tone?}; Heatmap{columns:[text],rows:[{label,values:[number]}],label?} up to 7 columns; Calendar{month:\"2026-12\",marks?:[{day,label}]}; ",
+    "Checklist{items:[text],value?:{\"@path\":\"/done\"}} to tick; Ranking{items:[{title,detail?,value?}]}; ProsCons{pros:[text],cons:[text]}; Shortcuts{items:[{keys:[\"Ctrl\",\"S\"],label}]}; Palette{colors:[{hex,name?}]}; FileTree{paths:[text]}; Diff{code,file?} unified diff; ",
+    "Timer{seconds,label?} for a number of minutes, started by the user, silent at the end; Quiz{question,options:[text],answer:text of the right option,why?}; Flashcards{cards:[{front,back}]}. ",
     "Callout{text,title?,tone?} a warning or tip; Badge{text,tone?}; CodeBlock{code,language?}. tone: ok|warn|danger|info. ",
     "Bind to `data` with {\"@path\":\"/x\"}; repeat over a list with children {\"path\":\"/items\",\"componentId\":\"item\"}, where paths without / are of the item. ",
     "Button action: {\"event\":{\"name\":\"id\",\"userMessage\":\"what the user is asking\",\"context\":{...}}} comes back as a user message; {\"functionCall\":{\"@call\":\"openUrl\",\"args\":{\"url\":\"https://...\"}}} opens a link. ",
@@ -72,6 +76,7 @@ impl WidgetTool {
         if id.is_empty() || id.len() > 64 || id == activity::SURFACE_ID || Channel::parse(id).is_some() {
             return fail("invalid_args", "surfaceId must be a short name of your own, such as \"inbox\"");
         }
+        let components = &compose::written_as_text(components);
         match compose::check(components, data) {
             Err(reason) => fail("invalid_args", reason),
             Ok(components) => {

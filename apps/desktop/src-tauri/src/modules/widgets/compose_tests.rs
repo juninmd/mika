@@ -59,6 +59,20 @@ fn a_list_of_the_wrong_shape_is_named() {
         (root("Details", json!({ "items": [{ "label": "Total" }] })), "`value`"),
         (root("Timeline", json!({ "items": "later" })), "non-empty list"),
         (root("Countdown", json!({ "until": "in 5 minutes" })), "2026-12-31T23:59:00"),
+        (root("Checklist", json!({ "items": ["Milk"], "value": [] })), "must be a binding"),
+        (root("Checklist", json!({ "items": ["Milk", "Milk"], "value": { "@path": "/done" } })), "\"Milk\" is twice"),
+        (root("Donut", json!({ "points": [{ "label": "a", "value": -1 }] })), "above zero"),
+        (root("Heatmap", json!({ "columns": ["mon", "tue"], "rows": [{ "label": "am", "values": [1] }] })), "one number for each column"),
+        (root("Heatmap", json!({ "columns": ["a", "b", "c", "d", "e", "f", "g", "h"], "rows": [] })), "limit of 7"),
+        (root("Calendar", json!({ "month": "2026-13" })), "such as 2026-12"),
+        (root("Calendar", json!({ "month": "2026-12", "marks": [{ "day": 32, "label": "x" }] })), "from 1 to 31"),
+        (root("Weather", json!({ "place": "Rio", "temperature": 30, "condition": "hot" })), "one of sun"),
+        (root("Weather", json!({ "place": "Rio", "temperature": 30, "condition": "sun", "days": [{ "label": "mon", "condition": "sun" }] })), "`max`"),
+        (root("Shortcuts", json!({ "items": [{ "keys": "Ctrl+S", "label": "Save" }] })), "a list such as"),
+        (root("Palette", json!({ "colors": [{ "hex": "url(https://x.test)" }] })), "#1E90FF"),
+        (root("Timer", json!({ "seconds": 0 })), "from 1"),
+        (root("Quiz", json!({ "question": "?", "options": ["a", "b"], "answer": "c" })), "text of one of"),
+        (root("Flashcards", json!({ "cards": [{ "front": "neko" }] })), "`back`"),
     ] {
         let reason = refused(components);
         assert!(reason.contains(hint), "{reason:?} does not mention {hint:?}");
@@ -110,4 +124,18 @@ fn the_bindings_of_a2ui_0_9_become_the_ones_of_1_0() {
     assert_eq!(new[0]["children"], json!({ "path": "/mails", "componentId": "open" }), "a template keeps `path`");
     assert_eq!(new[1]["action"]["functionCall"], json!({ "@call": "openUrl", "args": { "url": { "@path": "/url" } } }));
     assert_eq!(new[2]["text"], json!({ "@path": "subject" }));
+}
+
+#[test]
+fn a_list_sent_as_a_text_is_read_or_named() {
+    assert_eq!(written_as_text(&json!(inbox().to_string())), inbox());
+    assert_eq!(written_as_text(&inbox()), inbox());
+    let broken = json!("[{\"id\": \"root\"");
+    assert!(refused(written_as_text(&broken)).contains("not a text"));
+}
+
+#[test]
+fn a_checklist_always_has_where_to_keep_what_is_ticked() {
+    let list = check(&json!([{ "id": "root", "component": "Checklist", "items": ["Milk"] }]), &json!({})).unwrap();
+    assert_eq!(list[0]["value"], json!({ "@path": "/root" }));
 }

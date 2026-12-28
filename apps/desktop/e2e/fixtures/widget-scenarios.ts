@@ -1,6 +1,7 @@
 // What a real model would call for the requests of the `desktop-widgets`, `widget-components` and `market-quote` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
+import { CODE_CARD, GAMING_CARD, SHOPPING_CARD, STUDY_CARD, TRIP_CARD } from './widget-cards-everyday'
 
 export const TEST_PHONE = '+55 11 90000-0000'
 
@@ -83,6 +84,31 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     asked: 'Celeste ou Hades, qual eu jogo?',
     calls: [{ name: 'widget', args: GAMES_CARD }],
     reply: 'Celeste, se você quer algo curto. Escolhe aí do lado!',
+  },
+  {
+    asked: 'me ajuda com a viagem de teste',
+    calls: [{ name: 'widget', args: TRIP_CARD }],
+    reply: 'Vai fazer sol! Marca o que já está na mala.',
+  },
+  {
+    asked: 'bora estudar japonês?',
+    calls: [{ name: 'widget', args: STUDY_CARD }],
+    reply: 'Bora! Começa pelos cartões e depois responde a pergunta.',
+  },
+  {
+    asked: 'como está o meu ano nos jogos?',
+    calls: [{ name: 'widget', args: GAMING_CARD }],
+    reply: 'Você jogou mais RPG do que tudo!',
+  },
+  {
+    asked: 'o que mudou no meu projeto de teste?',
+    calls: [{ name: 'widget', args: CODE_CARD }],
+    reply: 'Só uma linha, mas ela conserta o bug.',
+  },
+  {
+    asked: 'vale a pena esse fone de teste?',
+    calls: [{ name: 'widget', args: SHOPPING_CARD }],
+    reply: 'Pelo preço de hoje, vale!',
   },
   {
     asked: 'quanto tá o dólar?',
