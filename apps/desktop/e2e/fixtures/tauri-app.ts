@@ -383,10 +383,10 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
           MIKA_E2E: '1',
           MIKA_PROFILE_DIR: profile.userDataDir,
           ...(fakeMenu ? { XDG_DATA_HOME: dataHome } : {}),
-          // Redireciona `en.wikipedia.org`/`upload.wikimedia.org` pro stub local (`wiki` fixture) —
-          // ver `guarded_fetch::e2e_wiki_override` (dupla trava com `MIKA_E2E=1`, nunca uma chave
+          // Redireciona a Wikipedia e as cotações do Yahoo pro stub local (`wiki` fixture) —
+          // ver `guarded_fetch::e2e_stub_override` (dupla trava com `MIKA_E2E=1`, nunca uma chave
           // de config; sem esta env var o backend bate na Wikipedia real como sempre).
-          MIKA_E2E_WIKI_BASE_URL: wiki.baseUrl,
+          MIKA_E2E_STUB_BASE_URL: wiki.baseUrl,
           // Xvfb não captura tela: "pergunte sobre a tela" recorta esta imagem (`screen_ask::e2e_screen`).
           MIKA_E2E_SCREEN_PNG: join(__dirname, 'screen', 'desktop.png'),
           // Google e OpenRouter têm URL fixa: com esta env var (dupla trava com `MIKA_E2E=1`, só no

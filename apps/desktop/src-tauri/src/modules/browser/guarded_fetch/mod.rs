@@ -164,35 +164,35 @@ async fn read_capped_body(response: reqwest::Response) -> Result<Vec<u8>, String
 /// As DUAS guardas, nesta ordem — respondem a perguntas diferentes: `validate_navigable_url`
 /// pergunta se o ENDEREÇO é confiável (SSRF), `assert_network_allowed` pergunta se o USUÁRIO
 /// permite sair. Roda pra CADA hop, não só pro primeiro.
-/// Só os hosts da Wikipedia que `person_catalog::enrichment.rs` chama (`en.wikipedia.org` para o
-/// resumo, `upload.wikimedia.org` para a thumbnail) — nunca um allowlist genérico.
+/// Só os hosts fixos que o app chama: a Wikipedia de `person_catalog::enrichment.rs` (resumo e
+/// thumbnail) e as cotações de `market_quote::feed` — nunca um allowlist genérico.
 #[cfg(any(test, feature = "e2e"))]
-const E2E_WIKI_HOSTS: [&str; 2] = ["en.wikipedia.org", "upload.wikimedia.org"];
+const E2E_STUBBED_HOSTS: [&str; 3] = ["en.wikipedia.org", "upload.wikimedia.org", "query1.finance.yahoo.com"];
 
 /// **Teste-only, dupla trava — nunca uma chave de `ConfigStore`.** Quando `MIKA_E2E=1` (o MESMO
 /// gate de `e2e_hooks.rs`, já auditado como escape hatch de teste) E a env var
-/// `MIKA_E2E_WIKI_BASE_URL` estão as DUAS setadas, uma URL cujo host é exatamente um dos
-/// [`E2E_WIKI_HOSTS`] é reescrita para essa base local ANTES da validação SSRF — sem isto,
+/// `MIKA_E2E_STUB_BASE_URL` estão as DUAS setadas, uma URL cujo host é exatamente um dos
+/// [`E2E_STUBBED_HOSTS`] é reescrita para essa base local ANTES da validação SSRF — sem isto,
 /// `memory-reaction.spec.ts` bateria na Wikipedia real toda vez que um E2E cataloga uma pessoa.
 /// Existe porque `WIKI_SUMMARY_API`/o host de thumbnail em `enrichment.rs` são constantes fixas,
 /// não configuráveis (de propósito: usuário não deve poder redirecionar a chamada "Wikipedia" pra
 /// outro host via config). Path e query são preservados; só o esquema+host trocam.
 #[cfg(any(test, feature = "e2e"))]
-fn e2e_wiki_override(raw_url: &str) -> Option<String> {
-    e2e_wiki_override_with(std::env::var("MIKA_E2E").ok().as_deref(), std::env::var("MIKA_E2E_WIKI_BASE_URL").ok().as_deref(), raw_url)
+fn e2e_stub_override(raw_url: &str) -> Option<String> {
+    e2e_stub_override_with(std::env::var("MIKA_E2E").ok().as_deref(), std::env::var("MIKA_E2E_STUB_BASE_URL").ok().as_deref(), raw_url)
 }
 
-/// Núcleo puro de [`e2e_wiki_override`] — env lido pelo CHAMADOR, nunca aqui dentro, mesmo motivo
+/// Núcleo puro de [`e2e_stub_override`] — env lido pelo CHAMADOR, nunca aqui dentro, mesmo motivo
 /// de `e2e_hooks.rs::e2e_env_says_enabled`: `cargo test` roda os testes de um binário no MESMO
 /// processo, e mutar `std::env` de um teste vazaria pros outros rodando em paralelo.
 #[cfg(any(test, feature = "e2e"))]
-fn e2e_wiki_override_with(mika_e2e: Option<&str>, wiki_base: Option<&str>, raw_url: &str) -> Option<String> {
+fn e2e_stub_override_with(mika_e2e: Option<&str>, wiki_base: Option<&str>, raw_url: &str) -> Option<String> {
     if mika_e2e != Some("1") {
         return None;
     }
     let base = wiki_base.filter(|s| !s.trim().is_empty())?;
     let url = url::Url::parse(raw_url).ok()?;
-    if !E2E_WIKI_HOSTS.contains(&url.host_str().unwrap_or_default()) {
+    if !E2E_STUBBED_HOSTS.contains(&url.host_str().unwrap_or_default()) {
         return None;
     }
     let base_url = url::Url::parse(base.trim_end_matches('/')).ok()?;
@@ -202,20 +202,20 @@ fn e2e_wiki_override_with(mika_e2e: Option<&str>, wiki_base: Option<&str>, raw_u
     Some(rewritten.to_string())
 }
 
-/// Binário distribuído (sem a feature `e2e`): o override nem existe — `MIKA_E2E`/`MIKA_E2E_WIKI_BASE_URL`
+/// Binário distribuído (sem a feature `e2e`): o override nem existe — `MIKA_E2E`/`MIKA_E2E_STUB_BASE_URL`
 /// no ambiente do usuário não redirecionam a Wikipedia para um host local.
 #[cfg(not(any(test, feature = "e2e")))]
-fn e2e_wiki_override(_raw_url: &str) -> Option<String> {
+fn e2e_stub_override(_raw_url: &str) -> Option<String> {
     None
 }
 
 fn authorize(store: &ConfigStore, raw_url: &str) -> Result<String, GuardedFetchError> {
-    // O override troca o URL ANTES da validação — o alvo reescrito (`MIKA_E2E_WIKI_BASE_URL`,
+    // O override troca o URL ANTES da validação — o alvo reescrito (`MIKA_E2E_STUB_BASE_URL`,
     // tipicamente `http://127.0.0.1:<porta>`) passa pela MESMA `validate_navigable_url` normal.
     // Loopback só é aceito aqui quando as DUAS env vars acima estão setadas — fora de teste, esta
     // função nunca troca a URL, e `validate_navigable_url` continua rejeitando loopback como
     // sempre (ver `rejects_loopback_and_private_ipv4_literals`).
-    let target = e2e_wiki_override(raw_url);
+    let target = e2e_stub_override(raw_url);
     let effective_url = target.as_deref().unwrap_or(raw_url);
     let url = if target.is_some() {
         url::Url::parse(effective_url).map_err(|e| GuardedFetchError::Ssrf(e.to_string()))?

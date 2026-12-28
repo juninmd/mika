@@ -19,6 +19,8 @@ enum Op {
     Snapshot,
     Resize { height: f64 },
     Dismiss { surface_id: String },
+    /// The owner started (or stopped) reading a card.
+    Hold { surface_id: String, held: bool },
     /// An A2UI renderer-to-agent message.
     Send { message: Value },
     OpenUrl { url: String },
@@ -54,6 +56,7 @@ impl NativeModule for WidgetsModule {
             Op::Snapshot => return Ok(widgets.snapshot()),
             Op::Resize { height } => super::window::resize(app, height),
             Op::Dismiss { surface_id } => widgets.dismiss(&surface_id),
+            Op::Hold { surface_id, held } => widgets.hold(&surface_id, held),
             Op::OpenUrl { url } => widgets.open_url(&url)?,
             Op::Send { message } => on_message(widgets, &message)?,
         }

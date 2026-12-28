@@ -19,6 +19,10 @@ const CORE_TOOLS: [&str; 10] = ["avatar", "match_effect", "memory", "memory_cons
 
 const SUMMARY_MAX_CHARS: usize = 90;
 
+/// A small model took "loaded" for "done" and made the answer up: 5 of 16 tries with qwen3.5:4b asked for
+/// a quote, none of 8 with this wording.
+const LOADED_NOTE: &str = "Loaded, not called: nothing has run and you have no result yet. Call the tool now, before you answer.";
+
 /// O catálogo de UM turno. Sem a tool `tool_catalog` na oferta, tudo fica ativo (modo antigo).
 pub(crate) struct LazyCatalog {
     all: Vec<ToolDefinition>,
@@ -64,7 +68,11 @@ impl LazyCatalog {
         let known: Vec<String> = names.iter().filter(|name| self.deferred().any(|tool| tool.name.as_str() == **name)).map(|name| name.to_string()).collect();
         let unknown: Vec<&str> = names.iter().filter(|name| !known.iter().any(|k| k == *name) && !self.is_active(name)).copied().collect();
         self.loaded.extend(known.iter().cloned());
-        json!({ "success": !known.is_empty() || unknown.is_empty(), "loaded": known, "unknown": unknown, "note": "loaded tools are callable from your next step" })
+        let mut answer = json!({ "success": !known.is_empty() || unknown.is_empty(), "loaded": known, "unknown": unknown });
+        if unknown.len() < names.len() {
+            answer["note"] = json!(LOADED_NOTE);
+        }
+        answer
     }
 
     fn search(&self, query: &str) -> Vec<Value> {
@@ -152,6 +160,8 @@ mod tests {
         let result = lazy.handle(&json!({ "action": "load", "names": ["steam", "nao_existe"] }));
         assert_eq!(result["loaded"], json!(["steam"]));
         assert_eq!(result["unknown"], json!(["nao_existe"]));
+        let nothing = LazyCatalog::new(with_catalog(catalog())).handle(&json!({ "action": "load", "names": ["nao_existe"] }));
+        assert!(nothing["note"].is_null(), "there is nothing to call: {nothing}");
         assert_eq!(names(&lazy.active()), vec!["memory", "steam", CATALOG_TOOL]);
     }
 

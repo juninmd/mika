@@ -25,8 +25,8 @@ import { clickDockButton } from '../fixtures/dock'
 // 3. Wikipedia: `person_catalog::enrichment.rs`'s `WIKI_SUMMARY_API` const can't be pointed at a
 //    stub via config (deliberately not configurable). The `wiki` fixture (`fake-wiki-server.ts`)
 //    starts a local HTTP stub, and `tauri-app.ts` passes its base URL to the backend as
-//    `MIKA_E2E_WIKI_BASE_URL` — honored only when `MIKA_E2E=1` too
-//    (`guarded_fetch::e2e_wiki_override`, double-locked exactly like `e2e_hooks.rs`, never a
+//    `MIKA_E2E_STUB_BASE_URL` — honored only when `MIKA_E2E=1` too
+//    (`guarded_fetch::e2e_stub_override`, double-locked exactly like `e2e_hooks.rs`, never a
 //    production config key). `getWikiFetchCount` reads the stub's own request log instead of a
 //    `globalThis.fetch` shim.
 //

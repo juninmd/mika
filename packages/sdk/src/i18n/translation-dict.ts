@@ -3724,6 +3724,7 @@ export type TranslationDict = {
   'shell.toolLabel.calculator': string
   'shell.toolLabel.dice': string
   'shell.toolLabel.unit_converter': string
+  'shell.toolLabel.market_quote': string
   'shell.theme.saveFailed': string
   'shell.theme.title': string
   'shell.approval.sendFailed': string
@@ -4398,6 +4399,7 @@ export type TranslationDict = {
   'widgets.step.typeText': string
   'widgets.step.pressKey': string
   'widgets.step.search': string
+  'widgets.step.quote': string
   'widgets.step.readPage': string
   'widgets.step.lookScreen': string
   'widgets.step.reminder': string
@@ -4424,4 +4426,8 @@ export type TranslationDict = {
   'widgets.message.email.hint': string
   'widgets.message.email.open': string
   'widgets.message.email.opened': string
+  'quote.lastMonth': string
+  'quote.change': string
+  'quote.asOf': string
+  'quote.dateFormat': string
 } & PluralVariants

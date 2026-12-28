@@ -1,14 +1,16 @@
 //! Which surfaces are on the desktop. Pure state: every change returns the A2UI messages that take the
 //! renderer to it, and [`Board::snapshot`] rebuilds a window that opened (or reloaded) late.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::protocol;
 
 /// Cards the model or a message draft put up. More than this covers the desktop: the oldest leaves.
 const MAX_WIDGETS: usize = 3;
+/// A window hidden under the pointer never says it left: no card is held for longer than this.
+const LONGEST_HOLD: Duration = Duration::from_secs(10 * 60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Kind {
@@ -20,16 +22,50 @@ pub(super) enum Kind {
     Widget,
 }
 
+/// When a card leaves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Stay {
+    /// Until the owner closes it.
+    Open,
+    /// A safety net for a card that is still going on: nothing on it says so.
+    Silent(Instant),
+    /// By itself, with a bar that shows how much of `total` is left.
+    Leaving { at: Instant, total: Duration },
+}
+
+impl Stay {
+    pub(super) fn leaving(now: Instant, total: Duration) -> Self {
+        Self::Leaving { at: now + total, total }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub(super) struct Surface {
     pub(super) id: String,
     pub(super) kind: Kind,
     pub(super) components: Value,
     pub(super) data: Value,
-    pub(super) expires_at: Option<Instant>,
+    pub(super) stay: Stay,
+    /// The owner is reading it (pointer or focus on it): it does not leave meanwhile.
+    pub(super) held_until: Option<Instant>,
 }
 
 impl Surface {
+    fn leaves_at(&self) -> Option<Instant> {
+        match self.stay {
+            Stay::Open => None,
+            Stay::Silent(at) | Stay::Leaving { at, .. } => Some(self.held_until.map_or(at, |held| held.max(at))),
+        }
+    }
+
+    /// What the bar at the end of the card draws, in milliseconds.
+    fn countdown(&self, now: Instant) -> Option<Value> {
+        let Stay::Leaving { at, total } = self.stay else { return None };
+        let held = self.held_until.is_some_and(|until| until > now);
+        let left = if held { total } else { at.saturating_duration_since(now) };
+        Some(json!({ "left": left.as_millis() as u64, "total": total.as_millis() as u64, "held": held }))
+    }
+
     fn create(&self) -> Value {
         protocol::create_surface(&self.id, &self.components, &self.data)
     }
@@ -41,7 +77,9 @@ pub(super) struct Board {
 }
 
 impl Board {
-    pub(super) fn put(&mut self, surface: Surface) -> Vec<Value> {
+    pub(super) fn put(&mut self, mut surface: Surface) -> Vec<Value> {
+        // Replaced under the pointer: the renderer keeps the element, so it will not say it entered again.
+        surface.held_until = self.surfaces.iter().find(|s| s.id == surface.id).and_then(|s| s.held_until);
         // A new surface under a live id is an error in the protocol; it has to be deleted first.
         let mut messages: Vec<Value> = self.remove(&surface.id).into_iter().collect();
         messages.push(surface.create());
@@ -54,10 +92,10 @@ impl Board {
     }
 
     /// Replaces the whole data model of a live surface.
-    pub(super) fn set_data(&mut self, id: &str, data: Value, expires_at: Option<Instant>) -> Vec<Value> {
+    pub(super) fn set_data(&mut self, id: &str, data: Value, stay: Stay) -> Vec<Value> {
         let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return Vec::new() };
         surface.data = data;
-        surface.expires_at = expires_at;
+        surface.stay = stay;
         vec![protocol::update_data(id, "/", &surface.data)]
     }
 
@@ -79,12 +117,26 @@ impl Board {
     }
 
     pub(super) fn expire(&mut self, now: Instant) -> Vec<Value> {
-        let due: Vec<String> = self.surfaces.iter().filter(|s| s.expires_at.is_some_and(|at| at <= now)).map(|s| s.id.clone()).collect();
+        let due: Vec<String> = self.surfaces.iter().filter(|s| s.leaves_at().is_some_and(|at| at <= now)).map(|s| s.id.clone()).collect();
         due.iter().filter_map(|id| self.remove(id)).collect()
     }
 
     pub(super) fn next_expiry(&self) -> Option<Instant> {
-        self.surfaces.iter().filter_map(|s| s.expires_at).min()
+        self.surfaces.iter().filter_map(Surface::leaves_at).min()
+    }
+
+    /// The owner started or stopped reading a card. Letting go gives it its whole time again.
+    pub(super) fn hold(&mut self, id: &str, held: bool, now: Instant) {
+        let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return };
+        surface.held_until = held.then(|| now + LONGEST_HOLD);
+        if let Stay::Leaving { total, .. } = surface.stay {
+            surface.stay = Stay::leaving(now, total);
+        }
+    }
+
+    /// Time left of each card that is about to leave, by surface.
+    pub(super) fn leaving(&self, now: Instant) -> Value {
+        self.surfaces.iter().filter_map(|s| Some((s.id.clone(), s.countdown(now)?))).collect::<serde_json::Map<_, _>>().into()
     }
 
     pub(super) fn snapshot(&self) -> Vec<Value> {
@@ -108,11 +160,9 @@ impl Board {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
-    use std::time::Duration;
 
     fn surface(id: &str, kind: Kind) -> Surface {
-        Surface { id: id.into(), kind, components: json!([{ "id": "root", "component": "Text", "text": id }]), data: json!({}), expires_at: None }
+        Surface { id: id.into(), kind, components: json!([{ "id": "root", "component": "Text", "text": id }]), data: json!({}), stay: Stay::Open, held_until: None }
     }
 
     fn deleted(messages: &[Value]) -> Vec<&str> {
@@ -145,11 +195,53 @@ mod tests {
     fn only_what_is_due_expires() {
         let now = Instant::now();
         let mut board = Board::default();
-        board.put(Surface { expires_at: Some(now + Duration::from_secs(5)), ..surface("activity", Kind::Activity) });
+        board.put(Surface { stay: Stay::Silent(now + Duration::from_secs(5)), ..surface("activity", Kind::Activity) });
         board.put(surface("inbox", Kind::Widget));
         assert!(board.expire(now).is_empty());
         assert_eq!(deleted(&board.expire(now + Duration::from_secs(5))), ["activity"]);
         assert!(!board.is_empty());
+    }
+
+    #[test]
+    fn a_card_being_read_waits_and_then_gets_its_whole_time_again() {
+        let now = Instant::now();
+        let after = |seconds| now + Duration::from_secs(seconds);
+        let mut board = Board::default();
+        board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(6)), ..surface("quote", Kind::Widget) });
+        assert_eq!(board.leaving(after(4)), json!({ "quote": { "left": 2000, "total": 6000, "held": false } }));
+
+        board.hold("quote", true, after(5));
+        assert!(board.expire(after(60)).is_empty());
+        assert_eq!(board.leaving(after(60))["quote"]["held"], true);
+        assert_eq!(board.leaving(after(3600))["quote"]["held"], false, "past the longest hold it is on its way out");
+
+        board.hold("quote", false, after(60));
+        assert!(board.expire(after(65)).is_empty());
+        assert_eq!(deleted(&board.expire(after(66))), ["quote"]);
+    }
+
+    /// The pointer rests on "what she is doing" while the steps change and the last one ends.
+    #[test]
+    fn news_on_a_card_being_read_do_not_let_go_of_it() {
+        let now = Instant::now();
+        let mut board = Board::default();
+        board.put(Surface { stay: Stay::Silent(now), ..surface("activity", Kind::Activity) });
+        board.hold("activity", true, now);
+        board.set_data("activity", json!({}), Stay::leaving(now, Duration::from_secs(6)));
+        board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(6)), ..surface("activity", Kind::Activity) });
+        assert!(board.expire(now + Duration::from_secs(60)).is_empty());
+        // The window may have gone away under the pointer without a word.
+        assert_eq!(deleted(&board.expire(now + LONGEST_HOLD)), ["activity"]);
+    }
+
+    /// A bar on a card that stays, or whose action is still running, would announce something false.
+    #[test]
+    fn only_a_card_that_leaves_by_itself_counts_down() {
+        let now = Instant::now();
+        let mut board = Board::default();
+        board.put(surface("inbox", Kind::Widget));
+        board.put(Surface { stay: Stay::Silent(now), ..surface("activity", Kind::Activity) });
+        assert_eq!(board.leaving(now), json!({}));
     }
 
     /// The status of a draft changes while the owner may have edited the text in it.

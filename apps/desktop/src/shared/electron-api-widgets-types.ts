@@ -8,6 +8,8 @@ export type WidgetsRuntimeApi = {
   /** Height of the cards in CSS pixels. */
   resizeWidgets: (height: number) => Promise<void>
   dismissWidget: (surfaceId: string) => Promise<void>
+  /** While the user reads a card (pointer or keyboard focus on it) it does not leave by itself. */
+  holdWidget: (surfaceId: string, held: boolean) => Promise<void>
   /** An A2UI renderer-to-agent message (`action` or `error`). */
   sendWidgetMessage: (message: Record<string, unknown>) => Promise<void>
   openWidgetUrl: (url: string) => Promise<void>

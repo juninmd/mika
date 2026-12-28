@@ -58,6 +58,10 @@ impl State {
             window::sync(app, !self.board.is_empty(), self.board.takes_keyboard());
         }
     }
+
+    fn batch(&self, messages: Vec<Value>) -> Value {
+        json!({ "seq": self.seq, "messages": messages, "leaving": self.board.leaving(Instant::now()) })
+    }
 }
 
 struct Widgets {
@@ -136,10 +140,15 @@ impl Widgets {
         if messages.is_empty() {
             return;
         }
-        state.seq += 1;
         state.empty_since = state.board.is_empty().then(Instant::now);
         state.sync_window(&self.app);
-        let batch = json!({ "seq": state.seq, "messages": messages });
+        self.publish(state, messages);
+    }
+
+    /// Takes the lock with it: whatever waits for the next deadline has to be able to read the board.
+    fn publish(&self, mut state: MutexGuard<'_, State>, messages: Vec<Value>) {
+        state.seq += 1;
+        let batch = state.batch(messages);
         if let Err(error) = self.app.emit_to(crate::windows::WIDGETS, MESSAGES_EVENT, batch) {
             log::warn!("widgets: the window did not get a batch: {error}");
         }
@@ -156,19 +165,26 @@ impl Widgets {
             if !state.activity.observe(event, &t) {
                 return Vec::new();
             }
-            let expires_at = Some(state.activity.expires_at(Instant::now()));
+            let stay = state.activity.stay(Instant::now());
             let data = state.activity.data(&t);
             if state.board.kind(activity::SURFACE_ID).is_some() {
-                return state.board.set_data(activity::SURFACE_ID, data, expires_at);
+                return state.board.set_data(activity::SURFACE_ID, data, stay);
             }
             state.board.put(Surface {
                 id: activity::SURFACE_ID.into(),
                 kind: Kind::Activity,
                 components: activity::components(),
                 data,
-                expires_at,
+                stay,
+                held_until: None,
             })
         });
+    }
+
+    fn hold(&self, id: &str, held: bool) {
+        let mut state = self.lock();
+        state.board.hold(id, held, Instant::now());
+        self.publish(state, Vec::new());
     }
 
     fn dismiss(&self, id: &str) {
@@ -218,6 +234,6 @@ impl Widgets {
 
     fn snapshot(&self) -> Value {
         let state = self.lock();
-        json!({ "seq": state.seq, "messages": state.board.snapshot() })
+        state.batch(state.board.snapshot())
     }
 }

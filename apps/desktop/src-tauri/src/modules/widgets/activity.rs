@@ -5,6 +5,8 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
+use super::board::Stay;
+
 pub(super) const SURFACE_ID: &str = "activity";
 /// Long enough to read after the last step ended; a failure takes longer to take in.
 const LINGER: Duration = Duration::from_secs(6);
@@ -54,6 +56,7 @@ fn describe(tool: &str, plugin_id: &str, args: &Value) -> Option<Label> {
         // Never the text itself: it may be a password, and the card sits on top of everything.
         ("computer", "type_text") => label("typeText", "keyboard", ""),
         ("computer", "key") => label("pressKey", "keyboard", text("combo")),
+        ("market_quote", _) => label("quote", "chart", ""),
         ("web", "search") => label("search", "search", text("query")),
         ("web", "fetch") => label("readPage", "globe", host_of(&text("url")).unwrap_or_default()),
         ("vision_capture" | "vision_read", _) => label("lookScreen", "eye", ""),
@@ -163,12 +166,12 @@ impl Activity {
 
     /// While something is still going on, counted from its last news: a lost "finished" must not leave
     /// the card there for ever.
-    pub(super) fn expires_at(&self, now: Instant) -> Instant {
+    pub(super) fn stay(&self, now: Instant) -> Stay {
         if self.steps.iter().any(|step| !step.state.is_over()) {
-            return now + SILENT_LIMIT;
+            return Stay::Silent(now + SILENT_LIMIT);
         }
         let failed = self.steps.iter().any(|step| matches!(step.state, State::Failed | State::NoPermission));
-        now + if failed { LINGER_AFTER_FAILURE } else { LINGER }
+        Stay::leaving(now, if failed { LINGER_AFTER_FAILURE } else { LINGER })
     }
 
     pub(super) fn data(&self, t: &dyn Fn(&str) -> String) -> Value {

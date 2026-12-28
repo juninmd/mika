@@ -167,11 +167,11 @@ fn constants_are_pinned_against_the_expected_limits() {
     assert_eq!(HOP_TIMEOUT, Duration::from_secs(15));
 }
 
-// -- e2e_wiki_override_with -----------------------------------------------------------------------
+// -- e2e_stub_override_with -----------------------------------------------------------------------
 
 #[test]
-fn e2e_wiki_override_rewrites_a_wikipedia_summary_url_to_the_test_base() {
-    let rewritten = e2e_wiki_override_with(
+fn e2e_stub_override_rewrites_a_wikipedia_summary_url_to_the_test_base() {
+    let rewritten = e2e_stub_override_with(
         Some("1"),
         Some("http://127.0.0.1:4321"),
         "https://en.wikipedia.org/api/rest_v1/page/summary/Elden_Ring",
@@ -180,26 +180,26 @@ fn e2e_wiki_override_rewrites_a_wikipedia_summary_url_to_the_test_base() {
 }
 
 #[test]
-fn e2e_wiki_override_preserves_the_query_string() {
-    let rewritten = e2e_wiki_override_with(Some("1"), Some("http://127.0.0.1:4321"), "https://upload.wikimedia.org/thumb.jpg?width=100");
+fn e2e_stub_override_preserves_the_query_string() {
+    let rewritten = e2e_stub_override_with(Some("1"), Some("http://127.0.0.1:4321"), "https://upload.wikimedia.org/thumb.jpg?width=100");
     assert_eq!(rewritten.as_deref(), Some("http://127.0.0.1:4321/thumb.jpg?width=100"));
 }
 
 #[test]
-fn e2e_wiki_override_is_none_without_mika_e2e() {
-    assert!(e2e_wiki_override_with(None, Some("http://127.0.0.1:4321"), "https://en.wikipedia.org/x").is_none());
-    assert!(e2e_wiki_override_with(Some("0"), Some("http://127.0.0.1:4321"), "https://en.wikipedia.org/x").is_none());
+fn e2e_stub_override_is_none_without_mika_e2e() {
+    assert!(e2e_stub_override_with(None, Some("http://127.0.0.1:4321"), "https://en.wikipedia.org/x").is_none());
+    assert!(e2e_stub_override_with(Some("0"), Some("http://127.0.0.1:4321"), "https://en.wikipedia.org/x").is_none());
 }
 
 #[test]
-fn e2e_wiki_override_is_none_without_the_base_url() {
-    assert!(e2e_wiki_override_with(Some("1"), None, "https://en.wikipedia.org/x").is_none());
-    assert!(e2e_wiki_override_with(Some("1"), Some(""), "https://en.wikipedia.org/x").is_none());
+fn e2e_stub_override_is_none_without_the_base_url() {
+    assert!(e2e_stub_override_with(Some("1"), None, "https://en.wikipedia.org/x").is_none());
+    assert!(e2e_stub_override_with(Some("1"), Some(""), "https://en.wikipedia.org/x").is_none());
 }
 
 #[test]
-fn e2e_wiki_override_never_touches_a_non_wikipedia_host_even_when_both_env_vars_are_set() {
-    assert!(e2e_wiki_override_with(Some("1"), Some("http://127.0.0.1:4321"), "https://example.com/x").is_none());
+fn e2e_stub_override_never_touches_a_non_wikipedia_host_even_when_both_env_vars_are_set() {
+    assert!(e2e_stub_override_with(Some("1"), Some("http://127.0.0.1:4321"), "https://example.com/x").is_none());
 }
 
 // -- authorize: o override só troca a URL, a validação continua rodando por cima --------------------

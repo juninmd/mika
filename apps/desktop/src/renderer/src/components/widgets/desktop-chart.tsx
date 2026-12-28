@@ -3,7 +3,7 @@ import { useI18n } from '../../hooks/useI18n'
 import { weightStyle } from './basic-layout'
 import { desktopApi, PROP } from './desktop-schema'
 import { widgetComponent } from './widget-component'
-import { barShapes, type ChartPoint, chartPoints, percentOf, textOf } from './widget-data'
+import { barShapes, type ChartPoint, chartDecimals, chartPoints, dayLabel, percentOf, textOf } from './widget-data'
 
 type ChartProps = { points?: unknown; kind?: string; label?: string; unit?: string; weight?: number }
 type Drawing = { points: ChartPoint[]; label: string; write: (value: number) => string }
@@ -13,11 +13,11 @@ export const Chart = widgetComponent(
   desktopApi('Chart', { points: PROP.list }, { kind: PROP.text, label: PROP.text, unit: PROP.text }),
   ({ props }: { props: ChartProps }) => {
     const { locale } = useI18n()
-    const points = chartPoints(props.points)
+    const points = chartPoints(props.points).map((point) => ({ ...point, label: dayLabel(point.label, locale) }))
     if (points.length === 0) return null
     const unit = textOf(props.unit)
-    const write = (value: number) =>
-      `${value.toLocaleString(locale, { maximumFractionDigits: 2 })}${unit && ` ${unit}`}`
+    const maximumFractionDigits = chartDecimals(points)
+    const write = (value: number) => `${value.toLocaleString(locale, { maximumFractionDigits })}${unit && ` ${unit}`}`
     const Drawing = props.kind === 'line' && points.length > 1 ? Line : Bars
     return (
       <figure style={weightStyle(props.weight)} className="min-w-0">

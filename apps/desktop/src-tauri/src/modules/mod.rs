@@ -156,6 +156,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // inteira veio consertar.
     features::desktop::register(Arc::clone(&store));
     widgets::register(app, Arc::clone(&store));
+    features::market_quote::register(Arc::clone(&store));
     desktop::ensure_local_embedding(app, Arc::clone(&store));
 
     // WP5: a tool `computer` (mouse/teclado sintéticos + UI Automation). Sem primeira passada —
@@ -419,7 +420,7 @@ mod tests {
             "o registro do canal `mika:e2e-hook` perdeu o cfg da feature e2e"
         );
         let wiki = include_str!("browser/guarded_fetch/mod.rs");
-        assert!(wiki.contains(&format!("{gate}\nfn e2e_wiki_override(raw_url: &str)")), "`e2e_wiki_override` perdeu o cfg da feature e2e");
+        assert!(wiki.contains(&format!("{gate}\nfn e2e_stub_override(raw_url: &str)")), "`e2e_stub_override` perdeu o cfg da feature e2e");
     }
 
     /// O host HTTP do E2E (`e2e_host.rs`) abre o IPC inteiro por TCP em loopback. Falha de OMISSÃO:

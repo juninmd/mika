@@ -169,7 +169,7 @@ The Coding agents one comes from the pull request that redesigned that screen.
 
 | Feature | Screen |
 | --- | --- |
-| **Desktop cards (A2UI)** — see each action she takes on the PC, review a message before you send it, answer from the card, and get charts, tables, steps and countdowns in place of long answers | <img src="docs/evidence/a2ui-widgets/desktop-actions.png" alt="Card beside Mika with three finished steps: opening the calculator, lowering the volume and opening a site" width="480" /> |
+| **Desktop cards (A2UI)** — see each action she takes on the PC, review a message before you send it, answer from the card, and get charts, tables, steps and countdowns in place of long answers. Ask for the dollar, an index or a stock and the quote comes on a card | <img src="docs/evidence/a2ui-widgets/desktop-actions.png" alt="Card beside Mika with three finished steps: opening the calculator, lowering the volume and opening a site" width="480" /> |
 | **Emote wheel** — press <kbd>B</kbd> and pick a dance or a gesture for the avatar | <img src="docs/screenshots/readme/shell/roda-de-emotes.png" alt="Emote wheel open over the avatar" height="300" /> |
 | **Coding agents** — run Claude Code, Codex and other agents from Mika, with permission per action | <img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Tools › Coding agents: a finished session with its plan and changed files (Portuguese UI)" width="480" /> |
 | **Agent tasks next to her** — see which projects the agents are in, send another request or stop them; click her laptop to open | <img src="docs/evidence/acp-tarefas-perto/painel.png" alt="Main window: the panel with two projects, their current step, the stop buttons and the request field" height="300" /> |
@@ -379,7 +379,7 @@ scripts/checks/                       invariant gates (run by `pnpm gates`)
 **Core** (`modules/`): `brain`, `browser`, `chat`, `credentials`, `inference`, `llm`, `memory`, `telemetry`,
 `vision`, `voice`, plus supporting contexts such as `agent_plugins`, `extensions`, `integrations`, `mcp`, `plugins`, `privacy`,
 `settings`, `skills`, `system`, `themes`, `tools` and `update`. **Features** (`modules/features/`): `calculator`,
-`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `mood`, `person_catalog`, `privacy`, `scheduler`,
+`character`, `code_runner`, `computer_use`, `desktop`, `dice`, `market_quote`, `mood`, `person_catalog`, `privacy`, `scheduler`,
 `unit_converter`, `user`. `gamer`
 lives in `modules/gamer/`; renderer features live in `apps/desktop/src/features/`.
 

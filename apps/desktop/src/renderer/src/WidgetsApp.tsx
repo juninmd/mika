@@ -1,7 +1,8 @@
 import { A2uiSurface } from '@a2ui/react'
 import { X } from 'lucide-react'
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
-import { useWidgetSurfaces, type WidgetSurface } from './components/widgets/use-widget-surfaces'
+import { LeavingBar } from './components/widgets/LeavingBar'
+import { useWidgetSurfaces, type WidgetCard as WidgetCardProps } from './components/widgets/use-widget-surfaces'
 import { useI18n } from './hooks/useI18n'
 import { useTheme } from './hooks/useTheme'
 import { getElectronApi } from './lib/shell-api'
@@ -10,7 +11,7 @@ import { getElectronApi } from './lib/shell-api'
 export function WidgetsApp() {
   useTheme()
   const { t } = useI18n()
-  const surfaces = useWidgetSurfaces()
+  const cards = useWidgetSurfaces()
   const listRef = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -25,8 +26,8 @@ export function WidgetsApp() {
 
   return (
     <main ref={listRef} aria-label={t('widgets.region')} className="flex flex-col gap-2 p-2">
-      {surfaces.map((surface) => (
-        <WidgetCard key={surface.id} surface={surface} />
+      {cards.map((card) => (
+        <WidgetCard key={card.surface.id} {...card} />
       ))}
     </main>
   )
@@ -55,10 +56,36 @@ function useSeenWhenNew(cardRef: RefObject<HTMLElement | null>) {
   }, [cardRef])
 }
 
-function WidgetCard({ surface }: { surface: WidgetSurface }) {
+const READING = ['pointerenter', 'pointerleave', 'focusin', 'focusout'] as const
+
+/**
+ * A card does not leave under the pointer or with the keyboard on it. A button keeps the focus after a
+ * click, so focus counts only while it shows.
+ */
+function useHeldWhileRead(cardRef: RefObject<HTMLElement | null>, id: string) {
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+    // One at a time, each with what is true when it goes: a "left" that overtook its "entered" would hold
+    // the card with nobody on it. The first one is for a window that reloaded under the pointer.
+    let last: Promise<unknown> = Promise.resolve()
+    const tell = () => {
+      const send = () => getElectronApi().runtime.holdWidget(id, card.matches(':hover, :has(:focus-visible)'))
+      last = last.then(send, send)
+    }
+    tell()
+    for (const event of READING) card.addEventListener(event, tell)
+    return () => {
+      for (const event of READING) card.removeEventListener(event, tell)
+    }
+  }, [cardRef, id])
+}
+
+function WidgetCard({ surface, leaving }: WidgetCardProps) {
   const { t } = useI18n()
   const cardRef = useRef<HTMLElement>(null)
   useSeenWhenNew(cardRef)
+  useHeldWhileRead(cardRef, surface.id)
   return (
     <section
       ref={cardRef}
@@ -77,6 +104,7 @@ function WidgetCard({ surface }: { surface: WidgetSurface }) {
       </button>
       {/* Same object, two zod majors on paper: see `widget-component.ts`. */}
       <A2uiSurface surface={surface as unknown as Parameters<typeof A2uiSurface>[0]['surface']} />
+      {leaving && <LeavingBar {...leaving} />}
     </section>
   )
 }

@@ -27,12 +27,12 @@ fn opening_an_app_goes_from_opening_to_done_on_the_same_line() {
     assert_eq!(step(&activity)["title"], "Abrindo Calculadora");
     assert_eq!(step(&activity)["state"], "running");
     let now = Instant::now();
-    let while_running = activity.expires_at(now);
+    assert_eq!(activity.stay(now), Stay::Silent(now + SILENT_LIMIT), "no bar while it runs");
 
     activity.observe(&launch("finished", json!({ "success": true })), &t);
     assert_eq!(step(&activity)["state"], "done");
     assert_eq!(activity.data(&t)["steps"].as_array().unwrap().len(), 1);
-    assert!(activity.expires_at(now) < while_running, "it leaves soon after the end, and only much later if the end is never heard");
+    assert_eq!(activity.stay(now), Stay::leaving(now, LINGER));
 }
 
 #[test]

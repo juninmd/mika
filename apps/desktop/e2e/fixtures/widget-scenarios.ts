@@ -1,4 +1,4 @@
-// What a real model would call for the requests of the `desktop-widgets` and `widget-components` specs, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets`, `widget-components` and `market-quote` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
 
@@ -83,6 +83,16 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     asked: 'Celeste ou Hades, qual eu jogo?',
     calls: [{ name: 'widget', args: GAMES_CARD }],
     reply: 'Celeste, se você quer algo curto. Escolhe aí do lado!',
+  },
+  {
+    asked: 'quanto tá o dólar?',
+    calls: [{ name: 'market_quote', args: { symbols: ['USD/BRL'], title: 'Dólar hoje' } }],
+    reply: 'O dólar está em R$ 5,43, com queda de 0,42% no dia.',
+  },
+  {
+    asked: 'e o euro e o Ibovespa?',
+    calls: [{ name: 'market_quote', args: { symbols: ['EUR=BRL', 'Ibovespa'], title: 'Mercado hoje' } }],
+    reply: 'Os dois subiram: euro a R$ 6,12 e Ibovespa em 123.456 pontos.',
   },
 ]
 

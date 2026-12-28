@@ -1,6 +1,6 @@
 import type { SurfaceModel } from '@a2ui/web_core'
 import { MessageProcessor } from '@a2ui/web_core/processing'
-import type { WidgetsBatch } from '@mika/sdk/contracts'
+import type { WidgetLeaving, WidgetsBatch } from '@mika/sdk/contracts'
 import { getLocale } from '@mika/sdk/i18n'
 import { useEffect, useState } from 'react'
 import { rendererLog } from '../../lib/renderer-logger'
@@ -10,9 +10,11 @@ import type { WidgetComponent } from './widget-component'
 
 export type WidgetSurface = SurfaceModel<WidgetComponent>
 
+export type WidgetCard = { surface: WidgetSurface; leaving?: WidgetLeaving }
+
 /** The cards on the desktop, oldest first, kept in step with the backend's board. */
-export function useWidgetSurfaces(): WidgetSurface[] {
-  const [surfaces, setSurfaces] = useState<WidgetSurface[]>([])
+export function useWidgetSurfaces(): WidgetCard[] {
+  const [cards, setCards] = useState<WidgetCard[]>([])
 
   useEffect(() => {
     const { runtime } = getElectronApi()
@@ -27,9 +29,9 @@ export function useWidgetSurfaces(): WidgetSurface[] {
         outboundListener: (message) => runtime.sendWidgetMessage({ ...message }).catch(failed('message refused')),
       },
     )
-    const draw = ({ messages }: WidgetsBatch) => {
+    const draw = ({ messages, leaving }: WidgetsBatch) => {
       processor.processMessagesWithErrors(messages)
-      setSurfaces([...processor.getSurfaces().values()])
+      setCards([...processor.getSurfaces().values()].map((surface) => ({ surface, leaving: leaving[surface.id] })))
     }
 
     // Listens first and asks after: what arrives in between waits, and the snapshot already has part of it.
@@ -60,5 +62,5 @@ export function useWidgetSurfaces(): WidgetSurface[] {
     }
   }, [])
 
-  return surfaces
+  return cards
 }
