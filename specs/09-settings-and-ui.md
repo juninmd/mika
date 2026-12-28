@@ -307,6 +307,25 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 - **MUST**: a janela não tira o teclado do app em uso ao aparecer, e sai da frente de um clique que a
   Mika vai dar naquele ponto (`widgets::clear_at`).
 
+### Cartões de conectores (A2UI por MCP)
+
+Um servidor MCP pode mandar o próprio cartão pela extensão
+[`org.a2ui/ui`](https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/extensions/mcp/docs/a2ui_extension_specification.md)
+(`mcp/ui.rs`, `widgets/connector.rs`). O layout é um recurso `a2ui://` do servidor, citado no `_meta` da tool
+ou do resultado, ou vem no resultado; os dados vêm em cada resposta. A Mika anuncia o catálogo básico e o
+dela. Servidor sem a extensão segue como antes.
+
+- **MUST**: o layout do servidor passa pela mesma validação do que o modelo compõe, e campo de senha é recusado.
+- **MUST**: a janela escreve embaixo do cartão de qual conector ele é. O servidor não assina por outro, e só
+  mexe nos próprios cartões.
+- **MUST**: o clique vai só ao servidor dono do cartão, pela tool `a2ui_action`. Sem ela, vira mensagem no
+  chat, com a mesma trava de permissão dos outros botões.
+- **MUST**: `callMcpTool` só roda por clique e passa pela mesma permissão de quando o modelo chama a tool.
+- **MUST**: as tools `a2ui_*` e as que o servidor marca só para o app nunca chegam ao modelo, nem o desenho
+  do cartão: ele recebe o texto da resposta.
+- **MUST**: conector desligado ou que falha é dito no cartão, que continua na tela.
+- Fora: mini-apps em HTML (MCP Apps), que pedem uma área isolada própria.
+
 ## Balões da conversa
 
 **MUST**: resposta maior que o balão abre na primeira linha e a rolagem fica onde o leitor deixou, também

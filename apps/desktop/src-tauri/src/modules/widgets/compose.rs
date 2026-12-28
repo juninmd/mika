@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 
 use super::records;
 
-const MAX_COMPONENTS: usize = 60;
+pub(super) const MAX_COMPONENTS: usize = 60;
 const MAX_BYTES: usize = 32 * 1024;
 /// Component name and the properties it requires: the basic catalog, then our own. `ActionStep` is not
 /// here on purpose: only what really ran may say so (`activity.rs`).
@@ -68,6 +68,11 @@ pub(super) fn written_as_text(components: &Value) -> Value {
     components.as_str().and_then(|text| serde_json::from_str(text).ok()).unwrap_or_else(|| components.clone())
 }
 
+/// The components of an update to a card that [`check`] accepts, written the same way it writes them.
+pub(super) fn modernized(components: &Value) -> Vec<Value> {
+    components.as_array().into_iter().flatten().map(|component| kept_ticks(modern_bindings(component))).collect()
+}
+
 /// The components ready to publish, or what is wrong with them.
 pub(super) fn check(components: &Value, data: &Value) -> Result<Value, String> {
     if components.to_string().len() + data.to_string().len() > MAX_BYTES {
@@ -83,7 +88,7 @@ pub(super) fn check(components: &Value, data: &Value) -> Result<Value, String> {
     if list.len() > MAX_COMPONENTS {
         return Err(format!("{} components, the limit is {MAX_COMPONENTS}; use a template with `data` for lists", list.len()));
     }
-    let list: Vec<Value> = list.iter().map(|component| kept_ticks(modern_bindings(component))).collect();
+    let list = modernized(components);
     let mut children = HashMap::new();
     for component in &list {
         let id = check_one(component)?;

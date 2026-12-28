@@ -3,7 +3,7 @@
 
 use async_trait::async_trait;
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use tauri::AppHandle;
 
 use crate::native::NativeModule;
@@ -21,8 +21,12 @@ enum Op {
     Dismiss { surface_id: String },
     /// The owner started (or stopped) reading a card.
     Hold { surface_id: String, held: bool },
-    /// An A2UI renderer-to-agent message.
-    Send { message: Value },
+    /// An A2UI renderer-to-agent message. `data`: what is filled in on a card of an MCP server.
+    Send { message: Value, data: Option<Value> },
+    /// The owner changed something on a card of an MCP server.
+    Filled { surface_id: String, data: Value },
+    /// `callMcpTool` of a card of an MCP server.
+    CallTool { surface_id: String, name: String, arguments: Map<String, Value>, target: Option<String>, data: Option<Value> },
     OpenUrl { url: String },
 }
 
@@ -57,16 +61,18 @@ impl NativeModule for WidgetsModule {
             Op::Resize { height } => super::window::resize(app, height),
             Op::Dismiss { surface_id } => widgets.dismiss(&surface_id),
             Op::Hold { surface_id, held } => widgets.hold(&surface_id, held),
+            Op::Filled { surface_id, data } => widgets.keep_filled(&surface_id, data)?,
             Op::OpenUrl { url } => widgets.open_url(&url)?,
-            Op::Send { message } => on_message(widgets, &message)?,
+            Op::Send { message, data } => on_message(widgets, &message, data)?,
+            Op::CallTool { surface_id, name, arguments, target, data } => widgets.call_tool(&surface_id, name, Value::Object(arguments), target, data)?,
         }
         Ok(json!({ "ok": true }))
     }
 }
 
-fn on_message(widgets: &super::Widgets, message: &Value) -> Result<(), String> {
+fn on_message(widgets: &'static super::Widgets, message: &Value, data: Option<Value>) -> Result<(), String> {
     if message["action"].is_object() {
-        return widgets.on_action(&message["action"]);
+        return widgets.on_action(&message["action"], data);
     }
     if let Some(surface) = message["error"]["surfaceId"].as_str() {
         // Drawn wrong or not at all: an empty card on the desktop is worse than none.

@@ -26,7 +26,7 @@
 //!
 //! ## Despacho, prazo, forma do resultado e defesa contra injeção de prompt
 //!
-//! [`McpToolHandler::call`] chama `Peer::call_tool_once` — a mesma API que os testes de `client.rs`
+//! [`McpToolHandler::call`] chama `Peer::call_tool_once` (por [`super::cards::dispatch`]) — a mesma API que os testes de `client.rs`
 //! já validam contra um servidor fake — sob o MESMO prazo (`call_timeout`, o
 //! `mcp.timeoutSeconds` que `mod.rs::connect_and_register` também usa para conectar). O TS não tinha
 //! deadline PRÓPRIO para `tools/call` (checado: `mcp-client.ts`, `tool-registry.ts` e
@@ -47,15 +47,17 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use rmcp::model::{CallToolRequestParams, CallToolResponse};
+use rmcp::model::MetaObject;
 use rmcp::service::Peer;
 use rmcp::RoleClient;
 use serde_json::Value;
 
 use crate::modules::tools::{ToolDefinition, ToolHandler, registry};
 
-use super::client::{ConnectedServer, with_deadline};
+use super::cards::dispatch;
+use super::client::ConnectedServer;
 use super::result::shape_result;
+use super::ui;
 
 /// Plugin ID sob o qual toda tool MCP é registrada — mesmo `manifest.id` do plugin TS
 /// (`mika/index.ts`). Metadado de catálogo/observabilidade (quem é dono da tool em
@@ -68,6 +70,8 @@ struct McpToolHandler {
     upstream_name: String,
     peer: Peer<RoleClient>,
     call_timeout: Duration,
+    /// `_meta` da tool: aponta o layout do cartão, quando ela tem um.
+    meta: Option<MetaObject>,
 }
 
 impl McpToolHandler {
@@ -79,30 +83,21 @@ impl McpToolHandler {
 #[async_trait]
 impl ToolHandler for McpToolHandler {
     /// Despacha contra o servidor MCP de verdade — só chega aqui depois de `ToolRegistry::execute`
-    /// já ter aprovado a chamada (`register_destructive`, ver cabeçalho do arquivo). `args` vazio
-    /// não manda `arguments` nenhum (mesmo formato que um `tools/call` sem parâmetros espera).
+    /// já ter aprovado a chamada (`register_destructive`, ver cabeçalho do arquivo). Um cartão que vier
+    /// junto do resultado vai para a área de trabalho ([`super::ui`]).
     async fn call(&self, args: Value) -> Result<Value, String> {
-        let mut params = CallToolRequestParams::new(self.upstream_name.clone());
-        if let Value::Object(map) = args {
-            if !map.is_empty() {
-                params = params.with_arguments(map);
+        let mut result = dispatch(&self.peer, &self.server_name, &self.upstream_name, args, self.call_timeout)
+            .await
+            .map_err(|error| self.transport_error(error))?;
+        match ui::take(&mut result, self.meta.as_ref()) {
+            Ok(None) => {}
+            Ok(Some(card)) => {
+                let shown = ui::show(&self.peer, &self.server_name, &card, self.call_timeout).await;
+                ui::tell_model(&mut result, Some(card), &shown);
             }
+            Err(error) => ui::tell_model(&mut result, None, &Err(error)),
         }
-
-        let peer = &self.peer;
-        let response = with_deadline(
-            async move { peer.call_tool_once(params).await.map_err(|error| error.to_string()) },
-            self.call_timeout,
-        )
-        .await
-        .map_err(|error| self.transport_error(error))?;
-
-        match response {
-            CallToolResponse::Complete(result) => Ok(shape_result(&self.server_name, result)),
-            other => Err(self.transport_error(format!(
-                "servidor pediu interação do cliente no meio da chamada (MRTR), não suportado: {other:?}"
-            ))),
-        }
+        Ok(shape_result(&self.server_name, result))
     }
 }
 
@@ -116,7 +111,7 @@ pub fn register_tools(servers: &[ConnectedServer], call_timeout: Duration) -> us
     let mut registered = 0;
     for server in servers {
         let peer = server.service.peer().clone();
-        for discovered in &server.tools {
+        for discovered in server.tools.iter().filter(|discovered| ui::visible_to(ui::Caller::Model, &discovered.tool)) {
             registry().register_destructive(
                 ToolDefinition {
                     name: discovered.key.clone(),
@@ -130,6 +125,7 @@ pub fn register_tools(servers: &[ConnectedServer], call_timeout: Duration) -> us
                     upstream_name: discovered.upstream_name.clone(),
                     peer: peer.clone(),
                     call_timeout,
+                    meta: discovered.tool.meta.clone(),
                 }),
             );
             registered += 1;
@@ -152,7 +148,7 @@ mod tests {
     use super::*;
     use crate::modules::mcp::client::DiscoveredTool;
     use rmcp::ServiceExt;
-    use rmcp::model::{CallToolResult, ContentBlock, ListToolsResult, PaginatedRequestParams, Tool};
+    use rmcp::model::{CallToolRequestParams, CallToolResult, ContentBlock, ListToolsResult, PaginatedRequestParams, Tool};
     use rmcp::service::{RequestContext, RoleServer};
     use serde_json::json;
 
@@ -204,7 +200,7 @@ mod tests {
         tokio::spawn(async move {
             let _ = FakeMcpServer.serve(server_io).await.expect("fake server handshake").waiting().await;
         });
-        let service = ().serve(client_io).await.expect("fake client handshake");
+        let service = ui::client_config().serve(client_io).await.expect("fake client handshake");
         ConnectedServer { name: name.into(), service, tools }
     }
 
@@ -214,6 +210,7 @@ mod tests {
             upstream_name: upstream_name.into(),
             peer,
             call_timeout: Duration::from_secs(5),
+            meta: None,
         }
     }
 

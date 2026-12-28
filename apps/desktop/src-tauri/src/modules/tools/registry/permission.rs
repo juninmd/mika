@@ -32,10 +32,11 @@ impl ToolRegistry {
 
     /// "Always allow" counts in every mode. After Mika read outside content the call may be somebody
     /// else's idea: it is checked anyway, and the answer is not kept.
-    pub(super) async fn rule(&self, origin: ToolOrigin, store: Option<&ConfigStore>, name: &str, args: &Value, keys: &grants::GrantKeys, destructive: bool) -> Ruling {
+    #[allow(clippy::too_many_arguments)]
+    pub(super) async fn rule(&self, origin: ToolOrigin, store: Option<&ConfigStore>, name: &str, args: &Value, keys: &grants::GrantKeys, destructive: bool, purpose: Option<String>) -> Ruling {
         let mode = PermissionMode::from_config(store.and_then(|store| store.get(PermissionMode::PATH)).as_ref());
         let granted = self.is_granted(store, keys);
-        let facts = self.risk_facts(store, name, args);
+        let facts = self.risk_facts(store, name, args, purpose);
         if origin != ToolOrigin::Llm {
             return Self::rule_for_the_users_click(mode, granted, risk::known_risk(name, args, &facts));
         }
@@ -82,10 +83,10 @@ impl ToolRegistry {
         judge.judge(&facts).await
     }
 
-    fn risk_facts(&self, store: Option<&ConfigStore>, name: &str, args: &Value) -> RiskFacts {
+    fn risk_facts(&self, store: Option<&ConfigStore>, name: &str, args: &Value, purpose: Option<String>) -> RiskFacts {
         RiskFacts {
             action: name.to_string(),
-            purpose: self.get(name).and_then(|tool| tool.description),
+            purpose: purpose.or_else(|| self.get(name).and_then(|tool| tool.description)),
             arguments: args.clone(),
             request: untrusted_lock::user_request(),
             screen: Screen::default(),

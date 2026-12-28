@@ -12,7 +12,7 @@ use std::future::Future;
 use std::process::Stdio;
 use std::time::Duration;
 
-use rmcp::model::Tool;
+use rmcp::model::{ClientConfig, Tool};
 use rmcp::service::RunningService;
 use reqwest::header::{HeaderName, HeaderValue};
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
@@ -30,7 +30,7 @@ use crate::modules::integrations::acp::locate;
 #[derive(Debug)]
 pub struct ConnectedServer {
     pub name: String,
-    pub service: RunningService<RoleClient, ()>,
+    pub service: RunningService<RoleClient, ClientConfig>,
     pub tools: Vec<DiscoveredTool>,
 }
 
@@ -61,14 +61,14 @@ pub(super) async fn with_deadline<T>(fut: impl Future<Output = Result<T, String>
 async fn handshake_and_discover<T, E, A>(
     transport: T,
     timeout: Duration,
-) -> Result<(RunningService<RoleClient, ()>, Vec<Tool>), String>
+) -> Result<(RunningService<RoleClient, ClientConfig>, Vec<Tool>), String>
 where
     T: IntoTransport<RoleClient, E, A>,
     E: std::error::Error + Send + Sync + 'static,
 {
     with_deadline(
         async move {
-            let service = ().serve(transport).await.map_err(|error| error.to_string())?;
+            let service = super::ui::client_config().serve(transport).await.map_err(|error| error.to_string())?;
             let tools = service.peer().list_all_tools().await.map_err(|error| error.to_string())?;
             Ok((service, tools))
         },
@@ -568,7 +568,7 @@ mod tests {
         }
     }
 
-    async fn connected_fake_pair() -> (RunningService<RoleClient, ()>, Vec<Tool>) {
+    async fn connected_fake_pair() -> (RunningService<RoleClient, ClientConfig>, Vec<Tool>) {
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
         tokio::spawn(async move {
             let _ = FakeMcpServer.serve(server_io).await.expect("fake server handshake").waiting().await;

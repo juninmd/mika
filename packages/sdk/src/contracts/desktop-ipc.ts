@@ -125,7 +125,7 @@ export type {
   SkillsListResponse,
   SkillsOpenDirResponse,
 } from './desktop-ipc-skills-schemas'
-export type { WidgetLeaving, WidgetsBatch, WidgetsRequest } from './desktop-ipc-widgets-schemas'
+export type { WidgetLeaving, WidgetOrigin, WidgetsBatch, WidgetsRequest } from './desktop-ipc-widgets-schemas'
 
 export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_RUNTIME_CORE_ROUTES,

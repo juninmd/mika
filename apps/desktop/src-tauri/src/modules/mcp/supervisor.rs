@@ -118,7 +118,7 @@ mod tests {
         let running = tokio::spawn(async move {
             let _ = Server.serve(server_io).await.expect("server handshake").waiting().await;
         });
-        let service = ().serve(client_io).await.expect("client handshake");
+        let service = crate::modules::mcp::ui::client_config().serve(client_io).await.expect("client handshake");
         (ConnectedServer { name: name.into(), service, tools: Vec::new() }, running)
     }
 

@@ -340,7 +340,7 @@ impl ToolRegistry {
         if !self.is_destructive(name) {
             return None;
         }
-        let denial = self.gate_destructive(origin, name, args).await?;
+        let denial = self.gate_destructive(origin, name, args, None).await?;
         log::warn!("tool execution denied by approval gate: {name}");
         Some(denial)
     }

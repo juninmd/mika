@@ -2,6 +2,7 @@ import { A2uiSurface } from '@a2ui/react'
 import { X } from 'lucide-react'
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { LeavingBar } from './components/widgets/LeavingBar'
+import { OriginLine } from './components/widgets/OriginLine'
 import { useWidgetSurfaces, type WidgetCard as WidgetCardProps } from './components/widgets/use-widget-surfaces'
 import { useI18n } from './hooks/useI18n'
 import { useTheme } from './hooks/useTheme'
@@ -82,7 +83,7 @@ function useHeldWhileRead(cardRef: RefObject<HTMLElement | null>, id: string) {
   }, [cardRef, id])
 }
 
-function WidgetCard({ surface, leaving }: WidgetCardProps) {
+function WidgetCard({ surface, leaving, origin }: WidgetCardProps) {
   const { t } = useI18n()
   const cardRef = useRef<HTMLElement>(null)
   useSeenWhenNew(cardRef)
@@ -105,6 +106,7 @@ function WidgetCard({ surface, leaving }: WidgetCardProps) {
       </button>
       {/* Same object, two zod majors on paper: see `widget-component.ts`. */}
       <A2uiSurface surface={surface as unknown as Parameters<typeof A2uiSurface>[0]['surface']} />
+      {origin && <OriginLine {...origin} />}
       {leaving && <LeavingBar {...leaving} />}
     </section>
   )

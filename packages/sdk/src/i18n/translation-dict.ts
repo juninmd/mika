@@ -4399,6 +4399,12 @@ export type TranslationDict = {
   'widgets.goal.unmet': string
   'widgets.goal.unconfirmed': string
   'widgets.reply': string
+  'widgets.connector.from': string
+  'widgets.connector.busy': string
+  'widgets.connector.failed': string
+  'widgets.connector.tooBig': string
+  'widgets.connector.offline': string
+  'widgets.connector.reply': string
   'widgets.linkRefused': string
   'widgets.imageBlocked': string
   'widgets.countdown.over': string
