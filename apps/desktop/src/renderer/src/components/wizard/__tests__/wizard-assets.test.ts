@@ -48,6 +48,7 @@ describe('buildInitialTasks — escuta condicionada', () => {
       'supertonic',
       false,
       'nemotron',
+      true,
     )
     expect(taskIds(tasks)).toEqual(['tts', 'local-embedding'])
   })
@@ -61,6 +62,7 @@ describe('buildInitialTasks — escuta condicionada', () => {
       'supertonic',
       true,
       'nemotron',
+      true,
     )
     expect(taskIds(tasks)).toEqual(['vad', 'nemotron', 'tts', 'local-embedding'])
   })
@@ -74,6 +76,7 @@ describe('buildInitialTasks — escuta condicionada', () => {
       'supertonic',
       true,
       'parakeet',
+      true,
     )
     expect(taskIds(tasks)).toEqual(['vad', 'parakeet', 'tts', 'local-embedding'])
     expect(tasks.find((task) => task.id === 'parakeet')?.detail).toBe(copy.sttParakeetDetail)
@@ -88,17 +91,41 @@ describe('buildInitialTasks — escuta condicionada', () => {
       'supertonic',
       true,
       'groq-whisper',
+      true,
     )
     expect(taskIds(tasks)).toEqual(['vad', 'tts', 'local-embedding'])
   })
 
   it('voz off: tarefa de TTS sai da fila', () => {
-    const tasks = buildInitialTasks(copy as unknown as AssetsCopy, false, true, 'qwen3.5:4b', null, true, 'nemotron')
+    const tasks = buildInitialTasks(
+      copy as unknown as AssetsCopy,
+      false,
+      true,
+      'qwen3.5:4b',
+      null,
+      true,
+      'nemotron',
+      true,
+    )
     expect(taskIds(tasks)).toEqual(['vad', 'nemotron', 'local-embedding'])
   })
 
   it('"Sem voz" escolhido no passo de voz: nenhuma tarefa de TTS', () => {
-    const tasks = buildInitialTasks(copy as unknown as AssetsCopy, false, true, 'qwen3.5:4b', 'none', true, 'nemotron')
+    const tasks = buildInitialTasks(
+      copy as unknown as AssetsCopy,
+      false,
+      true,
+      'qwen3.5:4b',
+      'none',
+      true,
+      'nemotron',
+      true,
+    )
     expect(taskIds(tasks)).toEqual(['vad', 'nemotron', 'local-embedding'])
+  })
+
+  it('memória por um provedor: o modelo local de embedding não é baixado', () => {
+    const tasks = buildInitialTasks(copy as unknown as AssetsCopy, false, true, 'x', 'none', true, 'nemotron', false)
+    expect(taskIds(tasks)).toEqual(['vad', 'nemotron'])
   })
 })
