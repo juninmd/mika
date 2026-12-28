@@ -5141,6 +5141,7 @@ export const frFR: TranslationDict = {
   'widgets.reminder.snooze': 'Reporter de 10 min',
   'widgets.memory.title': "Mémoire presque pleine sur l'ordinateur",
   'widgets.memory.used': 'Utilisée',
+  'widgets.memory.free': '{{free}} libres sur {{total}}, mémoire virtuelle comprise',
   'widgets.memory.close': 'Fermer {{app}}',
   'widgets.memory.later': 'Pas maintenant',
   'widgets.agent.starting': 'Démarrage',

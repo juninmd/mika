@@ -328,6 +328,8 @@ dados rolados, uso do PC e rotinas.
 - **MUST**: `desktop` com `action=close` faz o que o X da janela faz: o programa ainda pergunta sobre o que
   não foi salvo. Só fecha programa com janela, nunca a própria Mika nem a área de trabalho. "Sempre permitir"
   vale só para aquele programa. No Wayland o sistema não deixa, e ela diz isso.
+- **MUST**: a memória do PC conta tudo o que ainda pode ser alocado (RAM e memória virtual). No Windows é o "Confirmado"
+  do Gerenciador de Tarefas, lido do sistema, nunca o tamanho do pagefile. O cartão some quando a memória volta.
 - **MUST**: cartão de passagem (com barra) nunca tira da tela um rascunho nem um cartão que espera o dono.
 - **MUST**: a previsão (`features/weather/`) vem do Open-Meteo, citado no cartão. Só sai do PC o nome da
   cidade, a pedida ou a de Configurações. Sem chave, e gratuito só para uso não comercial.

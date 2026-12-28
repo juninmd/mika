@@ -4940,6 +4940,7 @@ export const koKR: TranslationDict = {
   'widgets.reminder.snooze': '10분 뒤에 다시',
   'widgets.memory.title': '컴퓨터 메모리가 부족해요',
   'widgets.memory.used': '사용 중',
+  'widgets.memory.free': '{{total}} 중 {{free}} 사용 가능 (가상 메모리 포함)',
   'widgets.memory.close': '{{app}} 닫기',
   'widgets.memory.later': '나중에',
   'widgets.agent.starting': '시작하는 중',

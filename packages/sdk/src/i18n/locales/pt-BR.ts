@@ -5044,6 +5044,7 @@ export const ptBR: TranslationDict = {
   'widgets.reminder.snooze': 'Adiar 10 min',
   'widgets.memory.title': 'Pouca memória no computador',
   'widgets.memory.used': 'Em uso',
+  'widgets.memory.free': '{{free}} livres de {{total}}, somando a memória virtual',
   'widgets.memory.close': 'Fechar {{app}}',
   'widgets.memory.later': 'Agora não',
   'widgets.agent.starting': 'Começando',

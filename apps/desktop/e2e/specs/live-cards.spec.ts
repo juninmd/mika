@@ -96,10 +96,16 @@ test('what she did shows up as a card, with buttons that act at once', async ({ 
   const memory = widgets.locator('[data-widget="own:memory"]')
   await expect(memory).toContainText('96')
   await expect(memory).toContainText('9.8 GB')
+  await expect(memory).toContainText('1.1 GB livres de 32.0 GB, somando a memória virtual')
   await expect(memory.getByRole('button', { name: /^Fechar navegador/ })).toHaveCount(0)
   await shootWidgets(widgets, 'live-cards-7-memory')
   await memory.getByRole('button', { name: 'Agora não' }).click()
   await expect(memory).toBeHidden()
+
+  await callE2eHook(page, 'publish-event', { eventKey: 'hardware:alert', payload: { level: 'warning', free: '3.0 GB', total: '32.0 GB', usedPercent: 91, top: [], closable: null } })
+  await expect(memory).toContainText('91')
+  await callE2eHook(page, 'publish-event', { eventKey: 'hardware:alert', payload: { level: 'ok' } })
+  await expect(memory, 'the memory is back').toBeHidden()
 
   writeArtifact('live-cards', { sum: '52,35', snoozedWithoutTheModel: true, left: await cards.count() })
 })

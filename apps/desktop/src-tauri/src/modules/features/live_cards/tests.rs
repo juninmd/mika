@@ -154,6 +154,9 @@ fn low_memory_only_offers_to_close_what_can_be_closed() {
     assert!(with.presses.contains(&("close", Press::Run { tool: "desktop", args: json!({ "action": "close", "target": "jogo.exe" }) })));
     let without = shown(react(&event(EventKey::HardwareAlert, alert(Value::Null)), agents, &t));
     assert_eq!(without.presses, [("later", Press::Close)]);
+    assert_eq!(component(&without, "free")["text"], "1.0 GB livres de 16.0 GB, somando a memória virtual");
+    let over = react(&event(EventKey::HardwareAlert, json!({ "level": "ok" })), agents, &t);
+    assert!(matches!(over, Some(Change::Close(id)) if id == without.id), "the memory is back: the card would lie");
 }
 
 fn forecast(asked: u64, date: &str, rain: u64) -> Value {

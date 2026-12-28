@@ -6,9 +6,8 @@
 //! paralelo). Quem morre é quem aloca na hora, não quem gasta; avisar antes é a única defesa.
 //!
 //! **Folga por SO.** No Windows o limite é o commit (RAM + pagefile): com ele cheio, `HeapAlloc`
-//! falha mesmo com RAM física livre. `sysinfo` no Windows deriva swap de `CommitLimit`/`CommitTotal`
-//! (`K32GetPerformanceInfo`), então `free_swap` JÁ é a folga de commit sempre que o commit passou da
-//! RAM física — o único regime em que o alerta importa. Linux/macOS fazem overcommit e o risco é o
+//! falha mesmo com RAM física livre. Lido direto do SO (`commit.rs`): o `free_swap` do `sysinfo` só conta o
+//! que passa da RAM física, e num PC de 32 GB com pagefile de 3,4 GB dava 91% em uso com metade livre. Linux/macOS fazem overcommit e o risco é o
 //! OOM killer: folga = disponível + swap livre.
 //!
 //! Processos (caro de enumerar) só são lidos na escalada, para nomear quem está gastando.
@@ -20,6 +19,7 @@ use std::time::Duration;
 use serde_json::{json, Value};
 use sysinfo::{MemoryRefreshKind, ProcessRefreshKind, ProcessesToUpdate, RefreshKind, System};
 
+use super::commit::Commit;
 use crate::config::store::ConfigStore;
 use crate::events::{EventBus, EventKey};
 
@@ -44,12 +44,11 @@ impl Level {
     }
 }
 
-/// Puro: bytes que ainda podem ser alocados antes de o SO recusar/matar alguém.
-fn headroom_bytes(windows: bool, available: u64, free_swap: u64) -> u64 {
-    if windows {
-        free_swap
-    } else {
-        available.saturating_add(free_swap)
+/// Puro: bytes que ainda podem ser alocados antes de o SO recusar/matar alguém, e de quantos ao todo.
+fn headroom_and_capacity(commit: Option<Commit>, available: u64, free_swap: u64, total: u64) -> (u64, u64) {
+    match commit {
+        Some(commit) => (commit.limit.saturating_sub(commit.used), commit.limit),
+        None => (available.saturating_add(free_swap), total),
     }
 }
 
@@ -145,8 +144,7 @@ fn notice_from(payload: &Value, locale: &str) -> Value {
 fn read_headroom(system: &mut System) -> (u64, u64) {
     system.refresh_memory_specifics(MemoryRefreshKind::nothing().with_ram().with_swap());
     let capacity = system.total_memory().saturating_add(system.total_swap());
-    let headroom = headroom_bytes(cfg!(windows), system.available_memory(), system.free_swap());
-    (headroom, capacity)
+    headroom_and_capacity(super::commit::read(), system.available_memory(), system.free_swap(), capacity)
 }
 
 /// Commit privado no Windows (o que consome o limite); RSS nos demais.
@@ -190,6 +188,10 @@ pub fn spawn_memory_pressure_watcher(bus: &'static EventBus, store: Arc<ConfigSt
             };
             system = Some(sys);
             level = next;
+            // The card on the desktop stays until someone closes it: with the memory back, what it says is no longer true.
+            if next == Level::Ok && prev > Level::Ok {
+                bus.publish(EventKey::HardwareAlert, json!({ "level": next.as_str() }));
+            }
             if let Some(payload) = payload {
                 log::warn!("memória do PC em nível {}: {payload}", next.as_str());
                 bus.publish(EventKey::Notification, notice_from(&payload, &locale(&store)));
@@ -208,8 +210,18 @@ mod tests {
     #[test]
     fn windows_headroom_is_the_commit_left_not_free_ram() {
         // O crash real: 7,6 GB de RAM livre e só 5,5 GB de commit — a RAM livre não salva ninguém.
-        assert_eq!(headroom_bytes(true, 7 * GIB, 5 * GIB), 5 * GIB);
-        assert_eq!(headroom_bytes(false, 7 * GIB, 5 * GIB), 12 * GIB);
+        let commit = Commit { limit: 55 * GIB, used: 50 * GIB };
+        assert_eq!(headroom_and_capacity(Some(commit), 7 * GIB, 5 * GIB, 60 * GIB), (5 * GIB, 55 * GIB));
+        assert_eq!(headroom_and_capacity(None, 7 * GIB, 5 * GIB, 60 * GIB), (12 * GIB, 60 * GIB));
+    }
+
+    /// The Task Manager of the owner: 18.5 of 35.3 GB committed, 14.5 GB of RAM available. The card said 91%.
+    #[test]
+    fn a_small_pagefile_does_not_make_a_half_empty_computer_look_full() {
+        let gb = |tenths: u64| tenths * GIB / 10;
+        let (headroom, capacity) = headroom_and_capacity(Some(Commit { limit: gb(353), used: gb(185) }), gb(145), gb(34), gb(353));
+        assert_eq!(level_for(headroom, capacity, 100), Level::Ok);
+        assert_eq!(alert_payload(Level::Ok, headroom, capacity, &[])["usedPercent"], 53);
     }
 
     #[test]
