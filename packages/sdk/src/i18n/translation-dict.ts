@@ -601,6 +601,9 @@ export type TranslationDict = {
   'settings.memory.layers.messages': string
   'settings.memory.layers.summary': string
   'settings.memory.layers.noSummary': string
+  'settings.memory.layers.summaryFacts': string
+  'settings.memory.layers.summaryAgreements': string
+  'settings.memory.layers.summaryPending': string
   'settings.memory.layers.sessionFacts': string
   'settings.memory.layers.noSessionFacts': string
   'settings.memory.layers.longTitle': string
@@ -2380,6 +2383,9 @@ export type TranslationDict = {
   'settings.mcp.card.unreadableEnv': string
   'settings.mcp.card.showTools': string
   'settings.mcp.card.hideTools': string
+  'settings.mcp.card.showInstructions': string
+  'settings.mcp.card.hideInstructions': string
+  'settings.mcp.card.instructionsHint': string
   'settings.mcp.card.toggle': string
   'settings.mcp.card.edit': string
   'settings.mcp.card.remove': string
@@ -3724,6 +3730,7 @@ export type TranslationDict = {
   'shell.toolLabel.calculator': string
   'shell.toolLabel.dice': string
   'shell.toolLabel.unit_converter': string
+  'shell.toolLabel.read_more': string
   'shell.toolLabel.market_quote': string
   'shell.theme.saveFailed': string
   'shell.theme.title': string

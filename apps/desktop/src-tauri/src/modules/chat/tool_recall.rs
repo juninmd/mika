@@ -16,6 +16,7 @@ use crate::modules::brain::turn::{TurnEvent, CATALOG_TOOL};
 use crate::modules::browser::{has_untrusted_label, label_untrusted_content};
 use crate::modules::memory::redact::redact_secrets;
 use crate::modules::system::log_redact::redact;
+use crate::modules::tools::long_text;
 
 /// Replies remembered, with or without tools: past that, what she said about the result is enough.
 const TURNS: usize = 3;
@@ -56,7 +57,9 @@ fn entry(name: &str, action: Option<&str>, ok: bool, result: &Value) -> Entry {
     let text = without_secrets(result).to_string();
     let call = [Some(name), action].into_iter().flatten().collect::<Vec<_>>().join(" ");
     let outcome = if ok { "" } else { " (failed)" };
-    Entry { from_outside: UNLABELLED_FROM_OUTSIDE.contains(&name) || has_untrusted_label(&text), line: format!("- {call}{outcome}: {}", clip(&text)) }
+    // Outside the clipped text, and from its start: the pointer in the result begins after what is clipped here.
+    let more = long_text::again(result).map(|again| format!(" (cut here; the whole text: {again})")).unwrap_or_default();
+    Entry { from_outside: UNLABELLED_FROM_OUTSIDE.contains(&name) || has_untrusted_label(&text), line: format!("- {call}{outcome}{more}: {}", clip(&text)) }
 }
 
 /// Field by field: in JSON text the name and the value are apart, and the text patterns miss the pair.

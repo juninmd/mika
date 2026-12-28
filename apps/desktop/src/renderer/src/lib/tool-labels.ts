@@ -42,6 +42,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   calculator: 'shell.toolLabel.calculator',
   dice: 'shell.toolLabel.dice',
   unit_converter: 'shell.toolLabel.unit_converter',
+  read_more: 'shell.toolLabel.read_more',
   market_quote: 'shell.toolLabel.market_quote',
 }
 

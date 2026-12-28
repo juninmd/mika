@@ -63,6 +63,8 @@ export const mcpServerSummarySchema = z.object({
   status: mcpServerStatusSchema,
   error: z.string().optional(),
   tools: z.array(mcpServerToolSchema),
+  /** What the server says about using its tools; only while connected, and only if it says something. */
+  instructions: z.string().nullable().optional(),
 })
 
 export const mcpServersListResponseSchema = z.object({

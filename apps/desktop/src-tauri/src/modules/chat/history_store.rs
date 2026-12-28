@@ -235,7 +235,7 @@ impl HistoryStore {
         // O resumo rolante entra ANTES da janela recente crua, como mensagem `system` — contexto
         // de memória, não algo que o usuário ou a assistente disseram de fato.
         if let Some(summary) = inner.rolling_summary.as_deref().filter(|s| !s.is_empty()) {
-            history.push(RigMessage::system(format!("Automatic summary of the conversation before this window: {summary}")));
+            history.push(RigMessage::system(format!("Automatic summary of the conversation before this window:\n{summary}")));
         }
         history.extend(all.into_iter().skip(skip));
         Ok(history)

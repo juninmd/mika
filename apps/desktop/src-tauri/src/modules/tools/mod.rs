@@ -185,6 +185,7 @@ mod action_progress;
 mod approval;
 mod catalog;
 mod grants;
+pub(crate) mod long_text;
 mod native;
 pub mod outcome;
 mod registry;

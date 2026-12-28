@@ -82,6 +82,13 @@ pub fn strip_emotion_tags(text: &str) -> String {
     MULTI_SPACE.replace_all(&without_tags, " ").trim().to_string()
 }
 
+/// The same cleaning for a text to be READ: lists and headings keep their lines.
+pub fn strip_emotion_tags_by_line(text: &str) -> String {
+    let without_reasoning = strip_reasoning_spans(text);
+    let lines = without_reasoning.lines().map(strip_emotion_tags).filter(|line| !line.is_empty());
+    lines.collect::<Vec<_>>().join("\n")
+}
+
 pub fn normalize_for_compare(text: &str) -> String {
     let clean = strip_emotion_tags(text);
     ALL_WHITESPACE.replace_all(&clean, " ").trim().to_string()

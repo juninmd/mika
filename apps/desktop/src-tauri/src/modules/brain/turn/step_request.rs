@@ -20,6 +20,7 @@ use tokio::time::Instant;
 
 use super::{provider_error_text, recall, ChatModel, TurnAbortSignal};
 use crate::modules::llm::provider_health::is_context_overflow;
+use crate::modules::tools::long_text;
 
 const MAX_RETRIES: u32 = 2;
 const FIRST_WAIT: Duration = Duration::from_millis(500);
@@ -27,7 +28,7 @@ const FIRST_WAIT: Duration = Duration::from_millis(500);
 const MAX_WAIT: Duration = Duration::from_secs(3);
 /// What stays of each tool result when the conversation does not fit.
 const SHORT_RESULT_CHARS: usize = 1_250;
-const CUT_MARK: &str = "\n[cut: the rest did not fit the conversation]";
+const CUT_MARK: &str = "\n[cut: the rest did not fit the conversation";
 /// Counting the failed tries too: a model can think for a minute before the connection drops.
 const MAX_ELAPSED: Duration = Duration::from_secs(20);
 /// Previous messages kept when shortening results is not enough.
@@ -138,11 +139,11 @@ fn is_unreachable(error: &ProviderError) -> bool {
 }
 
 /// Makes the conversation smaller without another model call, a step per try: the long tool results, the
-/// older messages, what the tools of past replies returned, and at last the whole previous conversation.
+/// older messages, what the tools of past replies returned, what she thought before her last call, and at last the whole previous conversation.
 /// `false` when nothing is left to cut. A failed turn is not stored, so stopping halfway would make every
 /// next message fail the same way.
 fn shorten(messages: &mut Vec<Message>, history: &mut usize) -> bool {
-    shorten_results(messages) || drop_older(messages, history, SHORT_HISTORY) || drop_recall(messages, *history) || drop_older(messages, history, 0)
+    shorten_results(messages) || drop_older(messages, history, SHORT_HISTORY) || drop_recall(messages, *history) || drop_old_thoughts(messages, *history) || drop_older(messages, history, 0)
 }
 
 fn drop_recall(messages: &mut [Message], history: usize) -> bool {
@@ -155,6 +156,19 @@ fn drop_recall(messages: &mut [Message], history: usize) -> bool {
             text.text = text.text.replace(&block, "");
             changed = true;
         }
+    }
+    changed
+}
+
+/// Only the last round of this turn is still a thought in progress; the others already led somewhere.
+fn drop_old_thoughts(messages: &mut [Message], history: usize) -> bool {
+    let mut rounds: Vec<_> = messages.iter_mut().skip(history).filter_map(|message| if let Message::Assistant(round) = message { Some(round) } else { None }).collect();
+    rounds.pop();
+    let mut changed = false;
+    for round in rounds {
+        let before = round.content.len();
+        round.content.retain(|block| !matches!(block, AssistantContent::Reasoning(_)));
+        changed |= round.content.len() < before;
     }
     changed
 }
@@ -183,11 +197,15 @@ fn shortened(content: &ToolResultContent) -> Option<ToolResultContent> {
         ToolResultContent::Json { value } => value.to_string(),
         _ => return None,
     };
-    if text.ends_with(CUT_MARK) {
+    if text.contains(CUT_MARK) {
         return None;
     }
     let (cut, _) = text.char_indices().nth(SHORT_RESULT_CHARS)?;
-    Some(ToolResultContent::text(format!("{}{CUT_MARK}", &text[..cut])))
+    let again = match content {
+        ToolResultContent::Json { value } => long_text::again(value).map(|again| format!("; to read it: {again}")).unwrap_or_default(),
+        _ => String::new(),
+    };
+    Some(ToolResultContent::text(format!("{}{CUT_MARK}{again}]", &text[..cut])))
 }
 
 fn drop_older(messages: &mut Vec<Message>, history: &mut usize, keep: usize) -> bool {

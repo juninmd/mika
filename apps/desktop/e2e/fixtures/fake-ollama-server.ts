@@ -2,6 +2,7 @@ import { appendFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { handleElevenLabs } from './fake-elevenlabs'
+import { type ScriptStep, ScriptedTurns } from './scripted-turn'
 import { widgetCallFor, widgetReplyFor } from './widget-scenarios'
 
 export interface FakeOllama {
@@ -16,6 +17,8 @@ export interface FakeOllama {
   setThinking: (text: string | null) => void
   /** `true`: the pretend cloud (Google/OpenRouter) refuses the key with a 401, like an expired credential. */
   refuseCloudKey: (refuse: boolean) => void
+  /** Answers the turn whose message has `asked`, one step per request of its tool loop. */
+  scriptTurn: (asked: string, steps: ScriptStep[]) => void
   /** The next `times` replies to the chat turn whose last message starts with `asked` fail with this status. */
   failChat: (asked: string, times: number, status: number, error: string) => void
   close: () => Promise<void>
@@ -225,6 +228,14 @@ function actionSummaryReplyFor(all: string, turn: string): string | null {
 function actionRiskReplyFor(all: string, turn: string): string | null {
   if (!all.includes('You decide how dangerous one action is')) return null
   return /"names?":\s*"Enviar"/.test(turn) ? 'caution' : 'safe'
+}
+
+/** Plays the LLM for `brain/rolling-summary.md`: what the turns of `long-answer.spec.ts` left behind. */
+function rollingSummaryReplyFor(all: string): string | null {
+  if (!all.includes('Update the notes that will replace the older part')) return null
+  const facts = all.includes('ORION-7391') ? '## Facts\n- O código da comporta é ORION-7391.\n' : ''
+  const agreed = all.includes('capitão') ? '## Agreements\n- Chamar o usuário de capitão.\n## Pending\n- Mandar o mapa da estação.' : ''
+  return facts + agreed || '## Facts\n- Conversaram um pouco.'
 }
 
 /** "How is it going?": the reply repeats the step that `list_code_agents` reported. */
@@ -547,6 +558,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
   let thinking: string | null = null
   let cloudKeyRefused = false
   let failing: { asked: string; times: number; status: number; error: string } | null = null
+  const scripted = new ScriptedTurns()
   const variants = new Map<string, number>()
   const variantFor = (turn: string): number => {
     const key = `${observedContent(turn) ?? turn}|${bioLine(turn) ?? ''}`
@@ -676,6 +688,8 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
+        if (scripted.answer(body, res)) return
+
         const names = extractNames(turn).filter((name) => !IGNORED_NAMES.has(name))
         const funny = isFunnyTurn(turn)
 
@@ -693,7 +707,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? rollingSummaryReplyFor(all) ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(
@@ -744,6 +758,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
     setThinking: (text) => {
       thinking = text
     },
+    scriptTurn: (asked, steps) => scripted.add(asked, steps),
     failChat: (asked, times, status, error) => {
       failing = { asked, times, status, error }
     },

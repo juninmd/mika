@@ -110,7 +110,7 @@ pub fn live_status(name: &str) -> Value {
             .iter()
             .map(|t| json!({ "name": t.upstream_name, "key": t.key, "description": t.tool.description }))
             .collect();
-        return json!({ "status": "connected", "tools": tools });
+        return json!({ "status": "connected", "tools": tools, "instructions": super::instructions::of(server) });
     }
     match failures().lock().unwrap_or_else(|e| e.into_inner()).get(name) {
         Some(error) => json!({ "status": "error", "error": error, "tools": [] }),

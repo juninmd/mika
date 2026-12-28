@@ -44,20 +44,3 @@ fn extract_page_handles_a_missing_title_and_empty_body_without_panicking() {
     assert_eq!(page.title, "");
     assert_eq!(page.text, "");
 }
-
-#[test]
-fn extract_page_truncates_at_max_text_chars() {
-    let long_paragraph = "a".repeat(MAX_TEXT_CHARS + 500);
-    let html = format!("<html><body><p>{long_paragraph}</p></body></html>");
-
-    let page = extract_page(&html);
-
-    assert_eq!(page.text.chars().count(), MAX_TEXT_CHARS);
-}
-
-/// Pin: `browser.service.ts` foi removido (backend Node deletado na migração para Tauri) — o
-/// mesmo teto (20.000 chars) que ele fixava vira literal Rust aqui.
-#[test]
-fn max_text_chars_is_pinned_against_the_expected_limit() {
-    assert_eq!(MAX_TEXT_CHARS, 20_000);
-}

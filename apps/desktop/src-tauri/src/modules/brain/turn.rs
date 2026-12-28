@@ -66,6 +66,7 @@ use crate::modules::brain::persona::system_prompt::TurnPrompt;
 // `pub(crate)`: `post_turn::pipeline` reuses the same pure detector to decide whether a turn is
 // memory-poisoned (an unresolved action claim) before storing it — see the wiring there.
 pub(crate) mod action_claim;
+mod assistant_step;
 mod effect_guard;
 mod failure_tracker;
 mod llm_gate;
@@ -424,6 +425,12 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         prompt.push_str(&note);
     }
     if let Some(block) = crate::modules::skills::prompt_block() {
+        prompt.push_str("\n\n");
+        prompt.push_str(&block);
+    }
+    // With the tool catalog on, a server's notes come when its tools are loaded (`tool_catalog`).
+    let notes = if lazy_tools_enabled(store) { None } else { crate::modules::mcp::instructions::for_tools(&registered_tools()) };
+    if let Some(block) = notes {
         prompt.push_str("\n\n");
         prompt.push_str(&block);
     }
@@ -794,8 +801,9 @@ async fn run_turn_once(
         // O uso fecha com o fim do provedor (`Finish`); num stream cortado acima (`tag_loop`) esse fim
         // nunca chegou e o uso fica zerado, como a `StreamFinal` ausente já ficava. Depois disto o
         // stream é largado, o que fecha a conexão se o corte deixou resposta pendente.
-        total_usage += stream.partial().usage;
-        thoughts::note(&stream.partial().reasoning());
+        let response = stream.partial();
+        total_usage += response.usage;
+        thoughts::note(&response.reasoning());
         drop(stream);
 
         let trailing = narration.finish();
@@ -858,14 +866,9 @@ async fn run_turn_once(
             observer.emit(TurnEvent::TextChunk(step_text.clone()));
         }
 
-        let mut assistant_content = Vec::new();
-        if !step_text.trim().is_empty() {
-            assistant_content.push(AssistantContent::text(step_text));
-        }
         let state = tool_step::TurnState { catalog: &mut catalog, succeeded: &mut succeeded_calls };
         let executed = tool_step::run(&step_tool_calls, &offered_tools, state, &abort, observer, tool_step::TOOL_CALL_TIMEOUT).await?;
-        assistant_content.extend(executed.calls);
-        messages.push(Message::from(assistant_content));
+        messages.push(assistant_step::message(&response, step_text, executed.calls));
         messages.push(Message::from(executed.results));
         if !executed.contexts.is_empty() {
             let notice = crate::modules::agent_plugins::context_notice(&executed.contexts);
@@ -906,6 +909,10 @@ fn chat_tool_definitions(store: &ConfigStore) -> Vec<ToolDefinition> {
 /// `llm.lazyTools` (padrão ligado): núcleo + índice em vez do catálogo inteiro em todo request.
 fn lazy_tools_enabled(store: &ConfigStore) -> bool {
     store.get("llm.lazyTools").and_then(|v| v.as_bool()).unwrap_or(true)
+}
+
+fn registered_tools() -> Vec<String> {
+    crate::modules::tools::registry().get_all().into_iter().map(|tool| tool.name).collect()
 }
 
 /// As tools do registro que `allowed` aceita, em ordem estável de nome.

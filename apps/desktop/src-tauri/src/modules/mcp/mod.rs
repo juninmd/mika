@@ -62,6 +62,7 @@ pub mod config;
 pub mod editor;
 pub mod env_secrets;
 pub mod feature;
+pub(crate) mod instructions;
 pub mod lifecycle;
 pub mod oauth;
 mod plugin_test;

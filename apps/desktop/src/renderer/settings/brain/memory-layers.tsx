@@ -2,6 +2,13 @@ import { GlassCard, StatTile, StatusPill } from '@mika/sdk-ui/settings'
 import { Archive, CircleHelp, History, Lightbulb, MessagesSquare, Timer, Users } from 'lucide-react'
 import { useI18n } from '../../src/hooks/useI18n'
 import type { SnapshotData } from './memory-panel-sections'
+import { type SummaryTitle, summarySections } from './summary-sections'
+
+const SUMMARY_TITLE_KEYS = {
+  facts: 'settings.memory.layers.summaryFacts',
+  agreements: 'settings.memory.layers.summaryAgreements',
+  pending: 'settings.memory.layers.summaryPending',
+} as const satisfies Record<SummaryTitle, string>
 
 type LayersProps = {
   snapshot: SnapshotData | null
@@ -18,6 +25,28 @@ function LayerHeader({ icon: Icon, title, description }: { icon: typeof Timer; t
         <h3 className="text-xs font-bold text-text-main">{title}</h3>
         <p className="mt-1 text-caption leading-relaxed text-text-muted">{description}</p>
       </div>
+    </div>
+  )
+}
+
+function RollingSummary({ text }: { text: string }) {
+  const { t } = useI18n()
+  const sections = summarySections(text)
+  if (sections.length === 0) {
+    return <p className="text-caption text-text-subtle">{t('settings.memory.layers.noSummary')}</p>
+  }
+  return (
+    <div className="space-y-2" data-testid="rolling-summary">
+      {sections.map(({ title, lines }) => (
+        <section key={title ?? 'plain'}>
+          {title && <h4 className="text-micro font-bold text-accent">{t(SUMMARY_TITLE_KEYS[title])}</h4>}
+          <ul className="space-y-0.5 text-caption leading-relaxed text-text-main">
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }
@@ -39,9 +68,7 @@ function ShortTermLayer({ shortTerm }: { shortTerm: SnapshotData['shortTerm'] })
         className="min-h-0 p-3"
       />
       <p className="mb-1 mt-4 text-micro font-bold text-text-muted">{t('settings.memory.layers.summary')}</p>
-      <p className="text-caption leading-relaxed text-text-main">
-        {shortTerm?.rollingSummary || <span className="text-text-subtle">{t('settings.memory.layers.noSummary')}</span>}
-      </p>
+      <RollingSummary text={shortTerm?.rollingSummary ?? ''} />
       <p className="mb-1 mt-4 text-micro font-bold text-text-muted">{t('settings.memory.layers.sessionFacts')}</p>
       {facts.length ? (
         <ul className="flex flex-wrap gap-1.5">

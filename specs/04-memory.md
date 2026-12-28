@@ -31,6 +31,10 @@ sem avisar faz a Mika parecer desatenta.
 
 **MUST**: o resumo rolante é gerado por LLM e guardado, não recalculado a cada turno.
 
+**MUST**: o resumo é dividido em `Facts`, `Agreements` e `Pending` (`prompts/brain/rolling-summary.md`), e o
+que não couber sai dos fatos primeiro. Num parágrafo só, cada nova rodada apagava justamente o que foi
+combinado e o que ficou por fazer. A tela de Memória mostra as três partes com título traduzido.
+
 **Portado em 2026-09-24 (corte e resumo)**: no backend Rust, `mika:chat-send` manda o histórico REAL
 de turnos anteriores para o modelo — resolvendo a regressão anterior de sempre mandar
 `history: vec![]` (ver o cabeçalho de `apps/desktop/src-tauri/src/modules/chat/mod.rs`).

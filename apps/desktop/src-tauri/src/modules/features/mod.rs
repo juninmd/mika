@@ -99,6 +99,7 @@ use crate::native::NativeModule;
 
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
     acp_provider::register();
+    crate::modules::tools::long_text::register_tools();
     calculator::register_tools();
     dice::register_tools();
     unit_converter::register_tools();

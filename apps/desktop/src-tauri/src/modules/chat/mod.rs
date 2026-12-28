@@ -199,10 +199,16 @@ pub fn clear_all_history(app: &AppHandle) -> Result<(), String> {
     let history = history_store();
     history.ensure_persistence(app)?;
     history.clear_all()?;
+    forget_turns();
+    Ok(())
+}
+
+/// What lives in RAM beside the history and dies with the conversation.
+fn forget_turns() {
     crate::modules::agent_plugins::restart_session();
     crate::modules::brain::turn::thoughts::clear();
     crate::modules::brain::turn::clear_prompt_trace();
-    Ok(())
+    crate::modules::tools::long_text::clear();
 }
 
 /// Espelhado em `DESKTOP_EVENT_CHANNELS.ChatExternalMessage`: a fala do usuário que chegou por fora
@@ -256,9 +262,7 @@ impl NativeModule for ChatModule {
             "mika:chat-clear" => {
                 self.history.ensure_persistence(app)?;
                 let cleared = history::handle_chat_clear(ctx, &self.history)?;
-                crate::modules::agent_plugins::restart_session();
-                crate::modules::brain::turn::thoughts::clear();
-                crate::modules::brain::turn::clear_prompt_trace();
+                forget_turns();
                 Ok(cleared)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
