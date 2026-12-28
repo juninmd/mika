@@ -9,6 +9,7 @@ pub(crate) mod delegate_tool;
 mod discord;
 pub mod ongoing_code;
 pub mod plugin_test;
+mod project_memory;
 pub mod settings;
 mod session_search_tool;
 mod telegram;
@@ -111,6 +112,12 @@ pub fn arm(app: &AppHandle) {
     session_search_tool::register(app.clone());
     webhooks::spawn_dispatcher(app.clone());
     let app = app.clone();
+    let boot = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Err(error) = project_memory::remember_past(&boot) {
+            log::warn!("pastas de projeto já usadas não entraram na memória: {error}");
+        }
+    });
     tauri::async_runtime::spawn(async move {
         if let Err(error) = detect_agents(&app).await {
             log::warn!("detecção de agentes ACP: {error}");

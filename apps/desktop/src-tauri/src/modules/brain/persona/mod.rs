@@ -39,6 +39,7 @@ pub mod gaming_context;
 mod people_block;
 pub mod personality;
 mod profile_block;
+mod projects_block;
 mod routine_context;
 pub mod screen_context;
 pub mod system_prompt;
@@ -85,6 +86,7 @@ pub async fn compose_system_prompt(store: &ConfigStore, user_content: &str) -> R
     dynamic_context.push_str(&profile_block::build_social_profile_block(store));
     // After recall: the message's embedding is now cached, so ranking facts by it costs no wait.
     dynamic_context.push_str(&facts_block::build_long_term_facts_block(user_content));
+    dynamic_context.push_str(&projects_block::build_projects_block(user_content));
     dynamic_context.push_str(&people_block::build_mentioned_people_block(user_content));
     dynamic_context.push_str(&episodic);
     let mut prompt = system_prompt::build_split_system_prompt(store, &dynamic_context)?;

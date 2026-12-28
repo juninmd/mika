@@ -35,7 +35,7 @@ pub fn add_fact(mem: &MemoryStore, input: AddFactInput, now: i64) -> Result<Lear
     let new_conf = input.confidence.unwrap_or(0.8);
 
     let existing: Vec<LearnedFact> = store::get_recent_by_subject(mem, SOCIAL_TABLE_FACTS, &subject, SOCIAL_SCAN_LIMIT)?;
-    let candidates: Vec<&LearnedFact> = existing.iter().filter(|f| f.active != Some(false)).collect();
+    let candidates: Vec<&LearnedFact> = existing.iter().filter(|f| f.active != Some(false) && !super::projects::is_project_folder(f)).collect();
 
     let id = format!("{}:{}", normalize_text(&subject), fact_content_hash(&normalize_text(&clean)));
     let fact = LearnedFact {

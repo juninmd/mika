@@ -163,7 +163,12 @@ pub async fn run(app: &AppHandle, store: &ConfigStore, user: &str, assistant: &s
     let now_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
 
     let social_text = user.to_string();
-    let _ = tauri::async_runtime::spawn_blocking(move || ingest_social_message(mem_store, recording_allowed, &social_text, now_ms)).await;
+    let locale = crate::config::locale::app_locale(store);
+    let _ = tauri::async_runtime::spawn_blocking(move || {
+        ingest_social_message(mem_store, recording_allowed, &social_text, now_ms);
+        remember_projects(mem_store, recording_allowed, &social_text, &locale, now_ms);
+    })
+    .await;
 
     let facts = extract_facts(user, assistant, |system_prompt, user_prompt| async move {
         let (_handle, signal) = turn::TurnAbortHandle::new();
@@ -179,6 +184,14 @@ pub async fn run(app: &AppHandle, store: &ConfigStore, user: &str, assistant: &s
     let stored = tauri::async_runtime::spawn_blocking(move || persist_facts(mem_store, recording_allowed, facts, turn_id, now_ms)).await.unwrap_or(0);
     if stored > 0 {
         log::debug!("post_turn::facts: {stored} fato(s) persistido(s)");
+    }
+}
+
+fn remember_projects(mem_store: &MemoryStore, recording_allowed: bool, text: &str, locale: &str, now_ms: i64) {
+    for repository in super::project_ingest::repositories_in(text) {
+        if let Err(error) = SocialMemoryService::new(mem_store).remember_project(recording_allowed, &repository, locale, now_ms) {
+            log::warn!("post_turn::facts: pasta de projeto não guardada: {error}");
+        }
     }
 }
 

@@ -156,7 +156,7 @@ impl ToolHandler for DelegateHandler {
             Ok(plan) => plan,
             Err(error) => return Ok(json!({ "success": false, "error": error })),
         };
-        let agent = planned.agent.name.clone();
+        let (agent, folder) = (planned.agent.name.clone(), planned.cwd.clone());
         let app = self.app.clone();
         let on_waiting = waiting_notice(&self.app, &store, &planned);
         let started = acp::spawn_task(&self.app.state::<AcpState>(), planned, on_waiting, move |plan, outcome, session| async move {
@@ -168,6 +168,9 @@ impl ToolHandler for DelegateHandler {
                 app.state::<AcpState>().background().mark_untold(&id);
             }
         });
+        if started.is_ok() {
+            super::project_memory::remember(&self.app, folder).await;
+        }
         Ok(match started {
             Ok(task_id) => json!({ "success": true, "data": { "status": "running", "taskId": task_id, "agent": agent, "message": STARTED } }),
             Err(error) => json!({ "success": false, "error": error }),

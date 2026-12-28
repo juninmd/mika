@@ -2247,6 +2247,7 @@ export const deDE: TranslationDict = {
   'settings.memory.panel.factsEmptyFiltered': 'Kein aufgelisteter Fakt enthält',
   'settings.memory.panel.factsEmptyDefault': 'Noch keine Fakten gelernt.',
   'settings.memory.panel.factChanged': 'Vorher: „{{fact}}“ · geändert am {{date}}',
+  'memory.projectFolder.fact': 'Projekt {{name}}: {{path}}',
   'settings.memory.panel.factDeleteRestores': 'Wenn du diesen löschst, kommt der vorherige zurück.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Fakt löschen:',
   'settings.memory.panel.editFactAriaPrefix': 'Fakt bearbeiten:',

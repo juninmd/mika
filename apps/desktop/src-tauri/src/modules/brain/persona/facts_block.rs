@@ -42,10 +42,11 @@ pub(super) fn build_long_term_facts_block(message: &str) -> String {
     format_facts_block(graph.facts, message, &similarity)
 }
 
-/// Only the user's own active facts: people facts live on their person card (`people_block`).
+/// Only the user's own active facts: people facts live on their person card (`people_block`) and project
+/// folders in `projects_block`.
 fn user_facts(mut facts: Vec<LearnedFact>) -> Vec<LearnedFact> {
     let user = crate::modules::memory::social::USER_SUBJECT;
-    facts.retain(|f| f.active != Some(false) && crate::modules::memory::social::resolve_self_subject(&f.subject) == user);
+    facts.retain(|f| f.active != Some(false) && !crate::modules::memory::social::is_project_folder(f) && crate::modules::memory::social::resolve_self_subject(&f.subject) == user);
     facts
 }
 

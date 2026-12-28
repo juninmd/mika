@@ -33,6 +33,7 @@
 mod fact_rules;
 mod fact_store;
 mod person_graph;
+mod projects;
 mod query;
 mod relationship_graph;
 mod rpc;
@@ -48,6 +49,7 @@ use crate::modules::memory::MemoryStore;
 pub(crate) use fact_rules::{has_negation, negates};
 pub use fact_store::AddFactInput;
 pub use person_graph::UpsertPersonInput;
+pub use projects::{is_project_folder, project_name};
 pub use rules::{is_relation_label, resolve_self_subject, USER_SUBJECT};
 pub use relationship_graph::PathHop;
 /// = `mika:plugin-rpc` de `mika.brain` (ver `rpc.rs`). Falta a linha em
@@ -207,6 +209,19 @@ impl<'a> SocialMemoryService<'a> {
     /// para não estourar o limite de 300 linhas deste arquivo).
     pub fn query_facts(&self, subject: Option<&str>, predicate: Option<&str>, limit: usize) -> Result<Vec<LearnedFact>, String> {
         query::query_facts(self.mem, subject, predicate, limit)
+    }
+
+    /// Guarda a pasta de um projeto do usuário. `Ok(None)`: já conhecida, sem nome ou memória desligada.
+    pub fn remember_project(&self, recording_allowed: bool, folder: &std::path::Path, locale: &str, now_ms: i64) -> Result<Option<LearnedFact>, String> {
+        if !recording_allowed {
+            return Ok(None);
+        }
+        projects::remember(self.mem, folder, locale, now_ms)
+    }
+
+    /// As pastas de projeto conhecidas, a mais nova primeiro; o caminho está em `object`.
+    pub fn project_folders(&self) -> Result<Vec<LearnedFact>, String> {
+        projects::known(self.mem)
     }
 
     /// = `social-context.ts::getGraph`.

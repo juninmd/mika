@@ -36,6 +36,7 @@ mod consolidation;
 mod facts;
 mod listener;
 mod pipeline;
+mod project_ingest;
 pub mod session_accumulator;
 mod session_extract;
 mod social_ingest;

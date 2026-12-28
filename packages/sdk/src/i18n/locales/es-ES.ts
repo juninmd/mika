@@ -2239,6 +2239,7 @@ export const esES: TranslationDict = {
   'settings.memory.panel.factsEmptyFiltered': 'Ningún dato listado contiene',
   'settings.memory.panel.factsEmptyDefault': 'Aún no se ha aprendido ningún dato.',
   'settings.memory.panel.factChanged': 'Antes: «{{fact}}» · cambió el {{date}}',
+  'memory.projectFolder.fact': 'Proyecto {{name}}: {{path}}',
   'settings.memory.panel.factDeleteRestores': 'Si borras este, vuelve el anterior.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Eliminar dato:',
   'settings.memory.panel.editFactAriaPrefix': 'Editar dato:',
