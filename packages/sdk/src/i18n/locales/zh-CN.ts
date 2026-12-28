@@ -4624,6 +4624,8 @@ export const zhCN: TranslationDict = {
   'widgets.map.closer': '放大',
   'widgets.map.farther': '缩小',
   'widgets.map.whole': '查看整张地图',
+  'widgets.map.all': '全部',
+  'widgets.map.show': '在地图上显示',
   'widgets.spoiler.label': '含剧透',
   'widgets.spoiler.show': '显示',
   'widgets.spoiler.hide': '隐藏',

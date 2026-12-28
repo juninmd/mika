@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 
-use super::guide::{self, Want};
+use super::guide::{self, Miss, Want};
 use crate::config::store::ConfigStore;
 use crate::modules::brain::turn::{self, TurnAbortHandle};
 
@@ -34,7 +34,7 @@ pub(super) async fn answer(store: &ConfigStore, question: &Question<'_>) -> Opti
     }
     // A nudge with the place marked below it, or in the table of facts, would not be a nudge.
     let want = if question.help_level == "hint" { Want::Nudge } else { Want::Answer };
-    let found = guide::research(store, question.game, question.query, want).await.filter(guide::Research::has_text)?;
+    let found = guide::research(store, question.game, question.query, want).await.ok().filter(guide::Research::has_text)?;
     let (_handle, signal) = TurnAbortHandle::new();
     let text = match turn::run_plain_task(store, &asked(store, question), found.text(), signal).await {
         Ok(result) => result.text,
@@ -69,8 +69,9 @@ pub(super) async fn look(store: &ConfigStore, game: &str, query: &str, want: Wan
     if !crate::modules::browser::web_enabled(store) {
         return fail("The user has the web turned off in Settings → Browser, and this comes from the wikis of the game.", "not_configured");
     }
-    let Some(found) = guide::research(store, game, query, want).await else {
-        return fail(format!("The wikis of {game} have nothing under \"{query}\". Try the name in English, as the game writes it."), "unavailable");
+    let found = match guide::research(store, game, query, want).await {
+        Ok(found) => found,
+        Err(miss) => return fail(why(miss, game, query), "unavailable"),
     };
     let mut data = found.into_look(game, query, spoilers);
     let has = |name: &str| data[name].as_array().is_some_and(|list| !list.is_empty());
@@ -79,6 +80,14 @@ pub(super) async fn look(store: &ConfigStore, game: &str, query: &str, want: Wan
     }
     data["note"] = json!(note());
     json!({ "success": true, "data": data })
+}
+
+/// Told that there is nothing, the model says to the user that the item does not exist.
+fn why(miss: Miss, game: &str, query: &str) -> String {
+    match miss {
+        Miss::Nothing => format!("The wikis of {game} have nothing under \"{query}\". Try the name in English, as the game writes it."),
+        Miss::Busy => format!("The wikis of {game} are not taking requests right now. It says nothing about \"{query}\": tell the user to ask again in a minute."),
+    }
 }
 
 fn fail(message: impl Into<String>, code: &str) -> Value {

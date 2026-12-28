@@ -4915,6 +4915,8 @@ export const ptBR: TranslationDict = {
   'widgets.map.closer': 'Aproximar',
   'widgets.map.farther': 'Afastar',
   'widgets.map.whole': 'Ver o mapa todo',
+  'widgets.map.all': 'Tudo',
+  'widgets.map.show': 'Mostrar no mapa',
   'widgets.spoiler.label': 'Tem spoiler',
   'widgets.spoiler.show': 'Mostrar',
   'widgets.spoiler.hide': 'Esconder',

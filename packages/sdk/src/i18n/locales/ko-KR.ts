@@ -4811,6 +4811,8 @@ export const koKR: TranslationDict = {
   'widgets.map.closer': '확대',
   'widgets.map.farther': '축소',
   'widgets.map.whole': '전체 지도 보기',
+  'widgets.map.all': '전체',
+  'widgets.map.show': '지도에 표시',
   'widgets.spoiler.label': '스포일러 있음',
   'widgets.spoiler.show': '보기',
   'widgets.spoiler.hide': '숨기기',

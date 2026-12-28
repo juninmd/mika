@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use super::article::Fact;
+use super::facts::Fact;
 
 /// The texts end up on a small card, which refuses to be drawn when they are too long.
 const MAX_ANSWER_CHARS: usize = 600;
@@ -66,6 +66,11 @@ fn from_object(object: &Value) -> Written {
     }
 }
 
+/// "$2700", "77.5%", "600 rounds per minute".
+fn is_a_number(value: &str) -> bool {
+    value.trim_start_matches(['$', '+', '-', '×']).starts_with(|c: char| c.is_ascii_digit())
+}
+
 fn short(text: &str, most: usize) -> String {
     match text.char_indices().nth(most) {
         Some((end, _)) => format!("{}…", text[..end].trim_end()),
@@ -86,11 +91,11 @@ impl Written {
     }
 
     /// The model leaves out of `labels` the rows that give the story away: without spoilers only the ones it
-    /// let through are shown.
+    /// let through are shown. Except the numbers: a small model forgets the whole list, and a price is no story.
     pub(super) fn named(&self, facts: Vec<Fact>, spoilers: bool) -> Vec<Fact> {
         let name = |fact: Fact| match self.labels.get(&fact.label.to_lowercase()) {
             Some(label) => Some(Fact { label: label.clone(), value: fact.value }),
-            None => spoilers.then_some(fact),
+            None => (spoilers || is_a_number(&fact.value)).then_some(fact),
         };
         facts.into_iter().filter_map(name).collect()
     }
@@ -120,9 +125,11 @@ mod tests {
     fn an_answer_is_read_with_what_came_around_it_and_a_field_gone_wrong() {
         let written = read("```json\n{\"answer\":\"Fica na igreja.\",\"steps\":\"nenhum\",\"tips\":[\"Leve fogo\",3,\" \"],\"labels\":{\"Weight\":\"Peso\"}}\n```").unwrap();
         assert_eq!((written.answer.as_str(), written.steps.len(), &written.tips[..]), ("Fica na igreja.", 0, &["Leve fogo".to_string()][..]));
-        let fact = |label: &str| Fact { label: label.into(), value: "6.5".into() };
+        let fact = |label: &str| Fact { label: label.into(), value: "The smith".into() };
         assert_eq!(written.named(vec![fact("weight"), fact("Skill")], true), [fact("Peso"), fact("Skill")], "the value is never the model's");
         assert_eq!(written.named(vec![fact("weight"), fact("Father")], false), [fact("Peso")], "a row the model did not let through");
+        let price = Fact { label: "Price".into(), value: "$2700".into() };
+        assert_eq!(written.named(vec![price.clone(), fact("Father")], false), [price], "a number tells no story");
         assert!(written.found && !read("{\"answer\":\"A wiki não diz.\",\"found\":false}").unwrap().found);
     }
 

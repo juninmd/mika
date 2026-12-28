@@ -186,8 +186,28 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     reply: 'Olha que linda!',
   },
   {
+    asked: 'quanto custa a Espada do Eco no Torre do Eco 2?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco 2', topic: 'preço da Espada do Eco', query: 'Echo Sword', helpLevel: 'solution' } }],
+    reply: 'Custa 2700.',
+  },
+  {
+    asked: 'mostra a Arena de Vidro do Torre do Eco 2',
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco 2', query: 'Glass Arena' } }],
+    reply: 'Aqui, com o nome de cada canto.',
+  },
+  {
+    asked: 'onde fica o Palace na Arena de Vidro?',
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco 2', query: 'Palace Glass Arena' } }],
+    reply: 'Marquei no mapa.',
+  },
+  {
+    asked: 'como passo da Escada dos Sinos no Torre do Eco 2?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco 2', topic: 'passar da Escada dos Sinos', query: 'The Bell Stairs', helpLevel: 'solution' } }],
+    reply: 'Passo a passo no cartão.',
+  },
+  {
     asked: 'mostra o mapa do Torre do Eco',
-    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco' } }],
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco', query: 'Ilha do Eco' } }],
     reply: 'Aí está a ilha inteira.',
   },
   {
