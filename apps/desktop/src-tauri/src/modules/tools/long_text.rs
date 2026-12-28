@@ -41,8 +41,9 @@ pub(crate) struct Piece {
     pub(crate) content: String,
     /// How to get the next piece; `None` when this one reaches the end.
     pub(crate) more: Option<Value>,
-    /// How to get this same piece back; `None` for a text that was never cut.
-    pub(crate) again: Option<Value>,
+    /// Which piece this is, `t7@3000`; `None` for a text that was never cut. A place written like `more`
+    /// next to it was taken for it: the model read the same piece again.
+    pub(crate) part: Option<String>,
 }
 
 static SHELF: Mutex<Shelf> = Mutex::new(Shelf { texts: VecDeque::new(), last_id: 0 });
@@ -65,7 +66,12 @@ pub(crate) fn any() -> bool {
 /// Where to read again the pieces that `result` (what a tool returned) carries, for whoever drops their
 /// text: `more` starts after it and would skip what was dropped.
 pub(crate) fn again(result: &Value) -> Option<String> {
-    let pieces: Vec<String> = [&result["again"], &result["data"]["again"], &result["data"]["structuredAgain"]].into_iter().filter(|place| place.is_object()).map(Value::to_string).collect();
+    let parts = [&result["part"], &result["data"]["part"], &result["data"]["structuredPart"]];
+    let pieces: Vec<String> = parts
+        .into_iter()
+        .filter_map(|part| part.as_str()?.split_once('@'))
+        .filter_map(|(id, from)| Some(json!({ "tool": READ_MORE_TOOL, "id": id, "from": from.parse::<usize>().ok()? }).to_string()))
+        .collect();
     (!pieces.is_empty()).then(|| pieces.join(" and "))
 }
 
@@ -77,7 +83,7 @@ impl Shelf {
     fn first_piece(&mut self, origin: &str, text: &str, limit: usize) -> RawPiece {
         let total = text.chars().count();
         if total <= limit {
-            return RawPiece { text: text.to_string(), more: None, again: None };
+            return RawPiece { text: text.to_string(), more: None, part: None };
         }
         let kept: String = text.chars().take(MAX_KEPT_CHARS).collect();
         let id = self.take_known(origin, &kept).unwrap_or_else(|| {
@@ -109,12 +115,12 @@ impl Shelf {
 struct RawPiece {
     text: String,
     more: Option<Value>,
-    again: Option<Value>,
+    part: Option<String>,
 }
 
 impl RawPiece {
     fn labeled(self, origin: &str) -> Piece {
-        Piece { content: label_untrusted_content(origin, &self.text), more: self.more, again: self.again }
+        Piece { content: label_untrusted_content(origin, &self.text), more: self.more, part: self.part }
     }
 }
 
@@ -125,11 +131,11 @@ fn text_id(id: u64) -> String {
 fn cut(kept: &Kept, from: usize, length: usize) -> RawPiece {
     let mut text: String = kept.text.chars().skip(from).take(length).collect();
     let next = from + text.chars().count();
-    let place = |from: usize| json!({ "tool": READ_MORE_TOOL, "id": text_id(kept.id), "from": from, "total": kept.total });
-    if next == kept.kept && kept.kept < kept.total {
+    let more = (next < kept.kept).then(|| json!({ "tool": READ_MORE_TOOL, "id": text_id(kept.id), "from": next, "total": kept.total }));
+    if more.is_none() && kept.kept < kept.total {
         text.push_str(&format!("\n[cut here: only the first {} of {} characters are kept]", kept.kept, kept.total));
     }
-    RawPiece { text, more: (next < kept.kept).then(|| place(next)), again: Some(place(from)) }
+    RawPiece { text, more, part: Some(format!("{}@{from}", text_id(kept.id))) }
 }
 
 fn definition() -> ToolDefinition {
@@ -162,7 +168,7 @@ impl ToolHandler for ReadMoreHandler {
         Ok(match read {
             Ok((origin, piece)) => {
                 let piece = piece.labeled(&origin);
-                json!({ "success": true, "data": { "more": piece.more, "again": piece.again, "content": piece.content } })
+                json!({ "success": true, "data": { "more": piece.more, "part": piece.part, "content": piece.content } })
             }
             Err(error) => json!({ "success": false, "error": error, "errorCode": "not_found" }),
         })
@@ -218,10 +224,10 @@ mod tests {
 
     #[test]
     fn again_points_at_the_start_of_every_piece_a_result_carries() {
-        let place = |from: u64| json!({ "id": "t1", "from": from });
-        assert_eq!(again(&json!({ "data": { "again": place(0), "structuredAgain": place(5) } })), Some(r#"{"from":0,"id":"t1"} and {"from":5,"id":"t1"}"#.into()));
-        assert_eq!(again(&json!({ "success": false, "again": place(0) })), Some(r#"{"from":0,"id":"t1"}"#.into()));
-        assert_eq!(again(&json!({ "data": { "content": "curto", "again": null } })), None);
+        let place = |from: u64| json!({ "tool": "read_more", "id": "t1", "from": from }).to_string();
+        assert_eq!(again(&json!({ "data": { "part": "t1@0", "structuredPart": "t1@5" } })), Some(format!("{} and {}", place(0), place(5))));
+        assert_eq!(again(&json!({ "success": false, "part": "t1@0" })), Some(place(0)));
+        assert_eq!(again(&json!({ "data": { "content": "curto", "part": null } })), None);
     }
 
     #[test]

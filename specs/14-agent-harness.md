@@ -110,7 +110,7 @@ isso o DeepSeek recusa o pedido e os outros pensam tudo de novo.
 a tool `read_more` devolve o próximo pedaço sem baixar a página nem chamar o servidor outra vez
 (`tools/long_text.rs`, só em memória, some com a conversa). Cada pedaço leva o rótulo da origem. Quando o
 próprio pedaço é encurtado depois (conversa grande demais, próxima resposta), o que fica aponta para o
-começo dele (`again`), não para `more`, que pularia o que foi cortado.
+começo dele (`part`), não para `more`, que pularia o que foi cortado.
 
 **MUST**: o que um servidor MCP escreve sobre as próprias tools (`instructions`) chega ao modelo junto com
 elas, com limite de tamanho e marcado como texto de terceiro (`mcp/instructions.rs`). Não libera nada: toda

@@ -20,20 +20,20 @@ pub(super) fn shape_result(server_name: &str, result: CallToolResult) -> Value {
     let text = first_piece(&untrusted_origin(server_name), &blocks.join("\n"), MAX_RESULT_CHARS);
 
     if result.is_error == Some(true) {
-        return json!({ "success": false, "error": text.content, "more": text.more, "again": text.again });
+        return json!({ "success": false, "error": text.content, "more": text.more, "part": text.part });
     }
 
     let mut data = json!({ "content": text.content });
-    if text.again.is_some() {
+    if text.part.is_some() {
         data["more"] = json!(text.more);
-        data["again"] = json!(text.again);
+        data["part"] = json!(text.part);
     }
     if let Some(structured) = result.structured_content.filter(|value| !already_in_text(&result.content, value)) {
         let structured = first_piece(&untrusted_origin(server_name), &structured.to_string(), MAX_RESULT_CHARS);
         data["structuredContent"] = json!(structured.content);
-        if structured.again.is_some() {
+        if structured.part.is_some() {
             data["structuredMore"] = json!(structured.more);
-            data["structuredAgain"] = json!(structured.again);
+            data["structuredPart"] = json!(structured.part);
         }
     }
     json!({ "success": true, "data": data })

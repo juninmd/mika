@@ -77,7 +77,7 @@ fn label_title(origin: &str, title: &str) -> String {
 /// `[PAGINA_WEB, ...]` consumiria o teto e `truncated` dispararia sem corte real.
 fn fetch_data(url: &str, title: &str, raw: &str, max_length: usize) -> Value {
     let piece = first_piece("PAGINA_WEB", raw, max_length);
-    json!({ "url": url, "title": label_title("PAGINA_WEB", title), "truncated": piece.more.is_some(), "more": piece.more, "again": piece.again, "length": piece.content.chars().count(), "content": piece.content })
+    json!({ "url": url, "title": label_title("PAGINA_WEB", title), "truncated": piece.more.is_some(), "more": piece.more, "part": piece.part, "length": piece.content.chars().count(), "content": piece.content })
 }
 
 /// Porte de `normalizeResults`: dedupe pela URL CRUA (não aparada), depois apara

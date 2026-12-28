@@ -107,8 +107,8 @@ fn what_she_read_from_her_memory_is_not_repeated() {
 #[test]
 fn a_cut_result_still_says_how_to_read_on_in_the_next_reply() {
     let history = HistoryStore::new();
-    let place = |from: u64| json!({ "tool": "read_more", "id": "t7", "from": from, "total": 9000 });
-    remember(&history, &[finished("web", json!({ "data": { "content": "a".repeat(3_000), "more": place(3_000), "again": place(0) } }))]);
+    let more = json!({ "tool": "read_more", "id": "t7", "from": 3000, "total": 9000 });
+    remember(&history, &[finished("web", json!({ "data": { "content": "a".repeat(3_000), "more": more, "part": "t7@0" } }))]);
     let text = history.tool_recall().unwrap().unwrap();
-    assert!(text.contains(&place(0).to_string()), "from the start: characters 1,250 to 3,000 are not in the next prompt. {text}");
+    assert!(text.contains(r#"{"from":0,"id":"t7","tool":"read_more"}"#), "from the start: characters 1,250 to 3,000 are not in the next prompt. {text}");
 }
