@@ -25,6 +25,8 @@ export type WidgetsRuntimeApi = {
   keepWidgetData: (surfaceId: string, data: Record<string, unknown>) => Promise<void>
   callWidgetTool: (call: WidgetToolCall) => Promise<void>
   openWidgetUrl: (url: string) => Promise<void>
+  /** A picture the app fetched for a card, as a data URL; `null` when it is no longer kept. */
+  getWidgetPicture: (address: string) => Promise<string | null>
   /** Main window: the user answered on a card Mika composed. */
   onWidgetReply: (callback: (payload: { text: string }) => void) => () => void
 }

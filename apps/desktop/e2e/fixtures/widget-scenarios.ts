@@ -1,4 +1,4 @@
-// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards` and `data-cards` specs, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards`, `data-cards` and `game-cards` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
 import { CODE_CARD, GAMING_CARD, SHOPPING_CARD, STUDY_CARD, TRIP_CARD } from './widget-cards-everyday'
@@ -169,6 +169,26 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     asked: 'que música é essa?',
     calls: [{ name: 'now_playing', args: {} }],
     reply: 'É Música de Teste, da Banda de Teste!',
+  },
+  {
+    asked: 'onde pego a Espada do Eco?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco', topic: 'onde pegar a Espada do Eco', query: 'Echo Sword' } }],
+    reply: 'Deixei uma pista ali do lado, sem entregar tudo.',
+  },
+  {
+    asked: '▣ [Cartão] Quero mais ajuda',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco', topic: 'onde pegar a Espada do Eco', query: 'Echo Sword', helpLevel: 'solution' } }],
+    reply: 'Agora vai o caminho todo, com o lugar no mapa!',
+  },
+  {
+    asked: 'quero ver imagens da Espada do Eco',
+    calls: [{ name: 'game_knowledge', args: { action: 'pictures', game: 'Torre do Eco', query: 'Echo Sword' } }],
+    reply: 'Olha que linda!',
+  },
+  {
+    asked: 'mostra o mapa do Torre do Eco',
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco' } }],
+    reply: 'Aí está a ilha inteira.',
   },
 ]
 

@@ -139,6 +139,7 @@ pub(crate) fn close(id: &str) {
 
 /// Everything the owner asked to erase. An agent at work keeps its card: it is where one stops it.
 pub(crate) fn close_personal() {
+    super::pictures::forget_all();
     let Ok(widgets) = super::widgets() else { return };
     let agents = board_id(AGENT_PREFIX);
     let ids = widgets.lock().board.ids(OWN_PREFIX);

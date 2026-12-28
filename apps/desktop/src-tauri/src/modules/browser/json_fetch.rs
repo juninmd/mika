@@ -17,3 +17,10 @@ pub async fn fetch_bytes(store: &ConfigStore, url: &str) -> Result<Vec<u8>, Guar
     let response = guarded_fetch::guarded_get(store, &fetcher, url).await?;
     Ok(response.body)
 }
+
+/// Bytes of a public API or of a file it named, through the same guards, saying it is Mika who asks.
+pub async fn fetch_api_bytes(store: &ConfigStore, url: &str) -> Result<Vec<u8>, GuardedFetchError> {
+    let client = guarded_fetch::guarded_http_client();
+    let fetcher = guarded_fetch::ApiFetcher { client: &client };
+    Ok(guarded_fetch::guarded_get(store, &fetcher, url).await?.body)
+}

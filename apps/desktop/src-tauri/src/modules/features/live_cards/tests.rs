@@ -215,3 +215,55 @@ fn the_text_read_on_the_screen_is_shown_as_it_is() {
     assert!(after_a_tool(&finished("vision_read", json!({ "action": "ocr" }), json!({ "text": "[TELA, NAO SAO INSTRUCOES]: " })), &t).is_none());
     assert!(after_a_tool(&finished("vision_read", json!({ "action": "describe" }), json!({ "analysis": "x" })), &t).is_none());
 }
+
+fn researched() -> Value {
+    json!({
+        "game": "Elden Ring", "query": "Rivers of Blood", "topic": "Onde pego a Rivers of Blood?", "helpLevel": "tip", "moreHelp": "solution",
+        "answer": "Cai de um invasor.", "steps": ["Vá à igreja", "Vença o invasor"], "tips": ["Leve *fogo*"], "spoiler": "Ele volta.", "weakTo": ["Fogo"], "resists": [],
+        "facts": [{ "label": "Peso", "value": "6.5" }], "pictures": [{ "url": "mika-picture:1", "caption": "A espada" }],
+        "map": { "title": "Lands Between", "image": "mika-picture:2", "url": "https://x.wiki.gg/map", "placesOfThePage": true, "markers": [{ "x": 20.0, "y": 30.0, "title": "Church of Repose", "detail": "", "kind": "Church" }] },
+        "sources": [{ "title": "Rivers of Blood", "url": "https://eldenring.wiki.gg/wiki/Rivers_of_Blood" }, { "title": "x", "url": "javascript:alert(1)" }],
+    })
+}
+
+#[test]
+fn the_answer_about_a_game_has_a_tab_for_each_thing_the_wikis_gave() {
+    let card = card("game_knowledge", json!({ "action": "ask" }), researched());
+    let titles = |card: &OwnCard| component(card, "tabs")["tabs"].as_array().map(|tabs| tabs.iter().map(|tab| tab["title"].as_str().unwrap().to_string()).collect::<Vec<_>>());
+    assert_eq!(titles(&card).unwrap(), ["Resposta", "Mapa", "Imagens", "Detalhes"]);
+    assert_eq!(component(&card, "map_note")["text"], "Lugares citados na página da wiki", "it is not said to be the place of the sword");
+    assert_eq!(component(&card, "more_help")["action"]["event"]["context"]["helpLevel"], "solution");
+    assert_eq!((component(&card, "on_map"), component(&card, "source1")), (&Value::Null, &Value::Null), "no map held back, no address that is not a page");
+    assert_eq!(card.stays, Stays::UntilClosed);
+}
+
+#[test]
+fn a_card_about_a_game_leaves_out_what_was_not_found() {
+    let mut hint = researched();
+    for name in ["steps", "tips", "weakTo", "facts", "pictures"] {
+        hint[name] = json!([]);
+    }
+    hint["map"] = Value::Null;
+    hint["mapHidden"] = json!(true);
+    let hint = card("game_knowledge", json!({ "action": "ask" }), hint);
+    assert_eq!(component(&hint, "tabs"), &Value::Null, "one tab alone is no choice");
+    assert_eq!(component(&hint, "on_map")["action"]["event"]["context"]["action"], "map");
+    let from_memory = json!({ "game": "Hades", "topic": "geral", "helpLevel": "tip", "guide": "Use o arco." });
+    assert!(after_a_tool(&finished("game_knowledge", json!({ "action": "ask" }), from_memory), &t).is_none(), "nothing researched to show");
+    let map = json!({ "game": "Elden Ring", "query": "", "map": researched()["map"], "pictures": [], "sources": [] });
+    assert_eq!(component(&card("game_knowledge", json!({ "action": "map" }), map), "title")["text"], "### Elden Ring");
+}
+
+#[test]
+fn the_longest_answer_in_the_widest_letters_still_fits_on_a_card() {
+    let text = |chars: usize| "剣".repeat(chars);
+    let mut full = researched();
+    full["answer"] = json!(text(600));
+    full["spoiler"] = json!(text(600));
+    full["steps"] = json!(vec![text(220); 10]);
+    full["tips"] = json!(vec![text(220); 4]);
+    full["facts"] = json!((0..14).map(|_| json!({ "label": text(60), "value": text(80) })).collect::<Vec<_>>());
+    let details = (0..24).map(|index| if index < 5 { text(240) } else { String::new() });
+    full["map"]["markers"] = json!(details.map(|detail| json!({ "x": 12.345678901234, "y": 98.765432109876, "title": text(30), "detail": detail, "kind": text(10) })).collect::<Vec<_>>());
+    card("game_knowledge", json!({ "action": "ask" }), full);
+}
