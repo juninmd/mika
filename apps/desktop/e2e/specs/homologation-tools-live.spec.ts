@@ -131,7 +131,7 @@ test('homologação: as tools respondem com o núcleo de pé', async ({ app }) =
   await page.evaluate(() =>
     (
       window as unknown as { electronAPI: { runtime: { saveSetting: (k: string, v: unknown) => Promise<unknown> } } }
-    ).electronAPI.runtime.saveSetting('brain.approveRiskyTools', false),
+    ).electronAPI.runtime.saveSetting('brain.permissionMode', 'yolo'),
   )
   const registered = await page.evaluate(async () => {
     const api = (

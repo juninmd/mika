@@ -284,7 +284,17 @@ impl ConfigStore {
 /// v0 é o arquivo gravado antes do campo `schemaVersion` existir; v1 é só o carimbo (a forma do
 /// arquivo não mudou). Mudança incompatível de chave/forma = um passo novo aqui, nunca editar um
 /// passo já distribuído.
-const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default, drop_english_only_capture_blocklist];
+const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default, drop_english_only_capture_blocklist, join_permission_mode];
+
+/// v6→v7: `yoloMode` and `approveRiskyTools` became one `permissionMode`. Yolo stays yolo; every
+/// other profile gets the new default, the automatic mode.
+fn join_permission_mode(root: &mut Map<String, Value>) {
+    let Some(brain) = root.get_mut("brain").and_then(Value::as_object_mut) else { return };
+    brain.remove("approveRiskyTools");
+    if brain.remove("yoloMode") == Some(Value::Bool(true)) {
+        brain.insert("permissionMode".into(), Value::from("yolo"));
+    }
+}
 
 /// v4→v5: o default do Supertonic caiu de 8 para 5 passos. O snapshot gravado não separa "nunca
 /// mexeu" de "escolheu 8", então o 8 antigo perde a chave e ganha o default novo; outro valor fica.
@@ -794,6 +804,22 @@ mod tests {
             fs::write(dir.path().join("config.json"), body.to_string()).unwrap();
             let store = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
             assert_eq!(store.get("voice.piperVoice"), Some(json!(expected)), "{saved}");
+        }
+    }
+
+    /// Who turned yolo on keeps it. Everybody else, even who had answered "do not ask", gets the automatic mode.
+    #[test]
+    fn the_old_permission_switches_become_one_mode() {
+        for (saved, mode) in [
+            (json!({ "yoloMode": true, "approveRiskyTools": true }), "yolo"),
+            (json!({ "yoloMode": false, "approveRiskyTools": true }), "auto"),
+            (json!({ "approveRiskyTools": false }), "auto"),
+        ] {
+            let dir = tempdir::Dir::new();
+            fs::write(dir.path().join("config.json"), json!({ "schemaVersion": 6, "brain": saved }).to_string()).unwrap();
+            let store = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
+            assert_eq!(store.get("brain.permissionMode"), Some(json!(mode)), "{saved}");
+            assert_eq!(store.get("brain.yoloMode"), None, "{saved}");
         }
     }
 

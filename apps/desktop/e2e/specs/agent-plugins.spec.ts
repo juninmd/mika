@@ -38,7 +38,7 @@ test('plugins 1.0 and 1.1 install from a folder and take part in the conversatio
   await page.waitForLoadState('domcontentloaded')
   const api = await runtime(page)
   await api.evaluate((r) => r.saveSetting('mcp.enabled', true))
-  await api.evaluate((r) => r.saveSetting('brain.yoloMode', true))
+  await api.evaluate((r) => r.saveSetting('brain.permissionMode', 'yolo'))
   await api.evaluate((r) => r.saveSetting('llm.lazyTools', false))
 
   // -- install: the screen shows every command before anything is copied into place ------------------

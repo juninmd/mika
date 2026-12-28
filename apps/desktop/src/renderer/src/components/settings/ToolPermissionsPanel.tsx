@@ -1,18 +1,9 @@
 import { Ban, Repeat2, ShieldCheck, Trash2, Undo2 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
-import {
-  AuroraField,
-  ConfirmButton,
-  EmptyState,
-  GlassCard,
-  GlassSection,
-  GlassToggle,
-  PageHero,
-  StatTile,
-  StatusPill,
-} from './ds'
-import { configBool, configStrArray } from './settings-utils'
+import { AuroraField, ConfirmButton, EmptyState, GlassSection, PageHero, StatTile, StatusPill } from './ds'
+import { PermissionModeCard, permissionMode } from './PermissionModeCard'
+import { configStrArray } from './settings-utils'
 import {
   ALLOW_PATH,
   DENY_PATH,
@@ -26,7 +17,6 @@ import {
   timesWith,
   timesWithout,
 } from './tool-permissions'
-import { YoloModeCard } from './YoloModeCard'
 
 type PanelProps = {
   config: Record<string, unknown>
@@ -101,8 +91,7 @@ function FrequentRow({ entry, onAllow }: { entry: FrequentApproval; onAllow: () 
 export function ToolPermissionsPanel({ config, onSave }: PanelProps) {
   const { t } = useI18n()
   const [manualKey, setManualKey] = useState('')
-  const yolo = configBool(config, 'brain.yoloMode', false)
-  const asking = configBool(config, 'brain.approveRiskyTools', true)
+  const mode = permissionMode(config)
   const allowed = readPermissions(config, ALLOW_PATH)
   const denied = readPermissions(config, DENY_PATH)
   const frequent = frequentApprovals(config)
@@ -141,14 +130,8 @@ export function ToolPermissionsPanel({ config, onSave }: PanelProps) {
         description={t('settings.permissions.description')}
         pills={
           <StatusPill
-            variant={yolo ? 'error' : asking ? 'ok' : 'warn'}
-            label={t(
-              yolo
-                ? 'settings.permissions.yolo.active'
-                : asking
-                  ? 'settings.permissions.hero.asking'
-                  : 'settings.permissions.hero.notAsking',
-            )}
+            variant={mode === 'yolo' ? 'warn' : 'ok'}
+            label={t(`settings.permissions.mode.${mode}.label`)}
             dot
           />
         }
@@ -160,17 +143,7 @@ export function ToolPermissionsPanel({ config, onSave }: PanelProps) {
         }
       />
 
-      <YoloModeCard active={yolo} onSave={onSave} />
-
-      <GlassCard>
-        <GlassToggle
-          label={t('settings.memory.config.approveRiskyTools.label')}
-          description={t('settings.memory.config.approveRiskyTools.description')}
-          configPath="brain.approveRiskyTools"
-          value={asking}
-          onSave={onSave}
-        />
-      </GlassCard>
+      <PermissionModeCard config={config} onSave={onSave} />
 
       {frequent.length > 0 && (
         <GlassSection

@@ -72,6 +72,7 @@ pub enum ToolOrigin {
 }
 
 mod broker;
+mod permission;
 
 /// Handler de uma tool nativa. Um módulo por trás de cada implementação; ver o ponto de extensão
 /// no comentário do módulo.
@@ -139,13 +140,15 @@ pub struct ToolRegistry {
     /// `register_stub`→`register` no mesmo nome nunca entra aqui.
     unexpected_collisions: RwLock<Vec<String>>,
     approval_gate: ApprovalGateService,
-    /// Política do usuário (`brain.approveRiskyTools`/`autoApproveTools`) para o gate do LLM — ver
+    /// Política do usuário (`brain.permissionMode`/`autoApproveTools`) para o gate do LLM — ver
     /// `broker.rs`. `None` até o boot ligar ([`Self::bind_config`]): o gate então PERGUNTA.
     config: RwLock<Option<Arc<crate::config::store::ConfigStore>>>,
     /// Chaves (`grants::grant_keys`) que o usuário liberou com "Permitir nesta sessão".
     /// Só em memória, de propósito: gravar em `brain.autoApproveTools` (persistido) tornava o
     /// "só desta sessão" permanente. Só `ApprovalScope::Always` vai para o store.
     session_grants: RwLock<HashSet<String>>,
+    /// Tells how dangerous a call is when the call alone does not (`risk.rs`).
+    risk_judge: RwLock<Option<Arc<dyn crate::modules::tools::risk::RiskJudge>>>,
 }
 
 impl ToolRegistry {
@@ -158,6 +161,7 @@ impl ToolRegistry {
             approval_gate: ApprovalGateService::new(),
             config: RwLock::new(None),
             session_grants: RwLock::new(HashSet::new()),
+            risk_judge: RwLock::new(None),
         }
     }
 

@@ -70,3 +70,13 @@ fn an_element_on_screen_beats_one_scrolled_away() {
     let all = [Candidate { bounds: None, ..button("Abrir", 0) }, button("Abrir", 100)];
     assert_eq!(choose("Abrir", &all, false), Choice::One(1));
 }
+
+/// The button inside the card inside the page: a "Comprar" must not hide behind the card around it.
+#[test]
+fn the_smallest_control_under_the_point_is_the_one_a_click_would_hit() {
+    let named = |name: &str, size: i32| Candidate { name: name.into(), clickable: true, bounds: at(0, 0, size) };
+    let all = [named("Produto", 400), named("Comprar", 40), text("Preço", 0, 0)];
+    assert_eq!(at_point((20, 20), &all).map(|found| found.name.as_str()), Some("Comprar"));
+    assert_eq!(at_point((200, 200), &all).map(|found| found.name.as_str()), Some("Produto"));
+    assert!(at_point((900, 900), &all).is_none());
+}

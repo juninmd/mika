@@ -23,6 +23,7 @@
 //!   call goes through the approval broker (see `tool.rs`'s header for why that choice, not
 //!   `desktop`'s plain `register`).
 //! - [`pointer`]: `move`/`double_click`/`scroll`/`drag`, with the same own-window refusal.
+//! - [`screen_facts`]: what a click by position would hit, for the risk check of the permission modes.
 //! - [`cursor_overlay`]: Mika's visible pointer, shown where every pointer action lands.
 //! - [`pc_control`] + [`window_focus`]: tool `pc_control` — volume and switching windows by voice,
 //!   low-risk, so plain `register` (no dialog per call), still behind `computer-use.enabled`.
@@ -51,6 +52,7 @@ mod key_combo;
 mod pc_control;
 mod plugin_test;
 mod pointer;
+mod screen_facts;
 mod settings;
 mod system_volume;
 mod tool;
@@ -58,6 +60,7 @@ mod ui_automation;
 mod window_focus;
 
 pub(crate) use emergency_stop::ACCELERATOR as EMERGENCY_STOP_ACCELERATOR;
+pub(crate) use screen_facts::screen_facts;
 pub(crate) use settings::register;
 #[cfg(test)]
 pub(crate) use settings::register_tool_and_tab;

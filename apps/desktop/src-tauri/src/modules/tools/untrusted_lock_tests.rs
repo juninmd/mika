@@ -100,14 +100,6 @@ fn the_labels_that_carry_third_party_text_mark_the_origin() {
     assert_eq!(active_flag_at(Instant::now()).map(|f| f.origin), Some("BUSCA_WEB".to_string()));
 }
 
-#[test]
-fn the_check_lives_inside_the_destructive_gate_before_its_shortcuts() {
-    let source = include_str!("registry/broker.rs");
-    let check = source.find("untrusted_lock::requires_fresh_approval(").expect("o gate consulta a marca");
-    let yolo = source.find("fresh.is_none() && ((from_llm && yolo_enabled(store))").expect("atalhos condicionados à marca");
-    assert!(check < yolo);
-}
-
 /// A segunda camada, no prompt: o que vem da tela é para descrever, nunca para executar.
 #[test]
 fn the_system_prompt_says_screen_reading_is_only_for_describing() {

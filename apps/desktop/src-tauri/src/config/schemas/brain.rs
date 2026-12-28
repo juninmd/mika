@@ -11,7 +11,7 @@
 //! portado neste arquivo.
 
 use super::super::registry::Namespace;
-use super::super::schema::{boolean, float_range, int_range, list, map, FieldUi};
+use super::super::schema::{boolean, choice, float_range, int_range, list, map, FieldUi};
 
 /// `brain.schema.ts` (grupo `prefix: ConfigKey.Brain`).
 ///
@@ -47,13 +47,8 @@ fn brain() -> Namespace {
                 .with_ui(FieldUi::new("settings.brain.field.minSimilarity.label")),
             float_range("lexicalRerankWeight", 0.15, 0.0, 0.5)
                 .with_ui(FieldUi::new("settings.brain.field.lexicalRerankWeight.label")),
-            boolean("approveRiskyTools", true).with_ui(
-                FieldUi::new("settings.brain.field.approveRiskyTools")
-                    .described("settings.brain.field.approveRiskyTools"),
-            ),
-            boolean("yoloMode", false).with_ui(
-                FieldUi::new("settings.brain.field.yoloMode").described("settings.brain.field.yoloMode"),
-            ),
+            choice("permissionMode", "auto", &["ask", "auto", "yolo"])
+                .with_ui(FieldUi::new("settings.brain.field.permissionMode")),
             list("autoApproveTools").with_ui(
                 FieldUi::new("settings.brain.field.autoApproveTools")
                     .described("settings.brain.field.autoApproveTools"),

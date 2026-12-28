@@ -3,9 +3,9 @@
 //! Todo texto de fora (tela, página, busca, MCP, relatório de agente) entra no prompt pelo rótulo
 //! `NAO SAO INSTRUCOES` (`browser::label_untrusted_content`, `brain::awareness::prompts`). Ali ele
 //! também passa por [`observe`], que marca a ORIGEM: "a Mika leu conteúdo de fora agora". Enquanto
-//! essa marca vale ([`TAINT_WINDOW`]), uma ação com consequência pedida pelo MODELO sempre abre a
-//! janela de aprovação — mesmo com "Permitir sempre" ou o yolo mode —, e essa aprovação não oferece
-//! "sempre" (`broker.rs`). O que é consequência está em [`super::untrusted_lock_risk`]: rolar,
+//! essa marca vale ([`TAINT_WINDOW`]), uma ação com consequência pedida pelo MODELO abre a janela de
+//! aprovação no modo Perguntar, mesmo com "Permitir sempre", e essa aprovação não oferece "sempre"
+//! (`broker.rs`). Nos modos Automático e YOLO a mesma ação vai para a avaliação de risco (`risk.rs`). O que é consequência está em [`super::untrusted_lock_risk`]: rolar,
 //! listar e clicar num botão comum seguem direto; enviar, comprar, apagar, digitar o que o usuário
 //! não disse, colar, abrir app ou link, rodar código e qualquer outra tool destrutiva perguntam.
 //!
@@ -133,8 +133,18 @@ fn consequence(name: &str, args: &Value, destructive: bool) -> Option<&'static s
     }
 }
 
+/// The user's own words in this turn.
+pub(crate) fn user_request() -> String {
+    with_request(|request| request.clone())
+}
+
+/// Mika read something from outside a moment ago and the guard is on.
+pub(crate) fn read_outside_content(store: Option<&ConfigStore>, now: Instant) -> bool {
+    guard_enabled(store) && active_flag_at(now).is_some()
+}
+
 /// `Some` quando esta chamada tem de passar pela janela de aprovação agora, sem atalho de
-/// "Permitir sempre" nem yolo mode: a Mika leu conteúdo de fora há menos de [`TAINT_WINDOW`] e a
+/// "Permitir sempre": a Mika leu conteúdo de fora há menos de [`TAINT_WINDOW`] e a
 /// ação tem consequência que o usuário não pediu.
 pub(crate) fn requires_fresh_approval(store: Option<&ConfigStore>, origin: ToolOrigin, name: &str, args: &Value, destructive: bool, now: Instant) -> Option<Flag> {
     if origin != ToolOrigin::Llm || !guard_enabled(store) {

@@ -332,7 +332,7 @@ export const ptBR: TranslationDict = {
   'shell.thinking.steps': 'Passos do raciocínio',
   'shell.fallback.errorDetails': 'Detalhes do erro',
   'shell.approval.title': 'Confirme antes de continuar',
-  'shell.approval.irreversible': 'Ação irreversível: não há como desfazer depois.',
+  'shell.approval.irreversible': 'Ação perigosa ou sem volta: confira antes de permitir.',
   'shell.approval.autoDenyIn': 'Sem resposta, a ação é negada automaticamente em',
   'shell.approval.alwaysHint': 'Fica salvo e pode ser revogado em Configurações → Permissões',
   'shell.approval.summary': 'O que isso faz',
@@ -955,9 +955,9 @@ export const ptBR: TranslationDict = {
     'Desligado por padrão. Ligado, a Mika pode mover o mouse, clicar, digitar, mudar o volume e trocar de janela. Cliques e digitação pedem sua aprovação.',
   'settings.computerUse.field.screenGuard.label': 'Pedir aprovação depois de ler a tela',
   'settings.computerUse.field.screenGuard.description':
-    'Depois que a Mika lê a tela, uma página ou um resultado de MCP, ações com consequência pedem sua aprovação por 10 minutos, mesmo com "Permitir sempre" ou o yolo mode: enviar, comprar, apagar, digitar o que você não disse, colar, abrir app ou link e rodar código. Rolar, ler e clicar no que você pediu seguem direto.',
+    'Por 10 minutos depois que a Mika lê a tela, uma página ou um resultado de MCP, o que você não pediu passa por nova avaliação, mesmo com "Permitir sempre". No modo Perguntar, ela sempre pergunta. Rolar, ler e clicar no que você pediu seguem direto.',
   'settings.computerUse.panel.description':
-    'A Mika opera mouse e teclado dentro do que já está aberto, sempre depois da sua aprovação.',
+    'A Mika opera mouse e teclado dentro do que já está aberto, seguindo o modo escolhido em Permissões.',
   'settings.computerUse.panel.statusOn': 'Ativo',
   'settings.computerUse.panel.statusOff': 'Desligado',
   'settings.computerUse.panel.safeguardsTitle': 'Proteções',
@@ -967,7 +967,7 @@ export const ptBR: TranslationDict = {
   'settings.computerUse.panel.guardSwitchText': 'Desligada, a ferramenta não roda nada, nem busca elementos na tela.',
   'settings.computerUse.panel.guardApprovalTitle': 'Aprovação por ação',
   'settings.computerUse.panel.guardApprovalText':
-    'Cliques, digitação e atalhos pedem aprovação a cada vez. Volume e troca de janela não pedem.',
+    'Cliques, digitação e atalhos seguem o modo escolhido em Permissões. Volume e troca de janela nunca perguntam.',
   'settings.computerUse.panel.guardWindowTitle': 'Alvos recusados',
   'settings.computerUse.panel.guardWindowText':
     'Mesmo aprovada, recusa agir nas janelas da própria Mika e digitar em campos de senha.',
@@ -987,7 +987,7 @@ export const ptBR: TranslationDict = {
     'Ctrl+Alt+End desliga o controle na hora, de qualquer lugar. Para voltar, ligue aqui de novo.',
   'settings.computerUse.panel.guardScreenTitle': 'Aprovação depois de ler a tela',
   'settings.computerUse.panel.guardScreenText':
-    'Depois de ler conteúdo de fora, só enviar, comprar, apagar, colar, abrir links e digitar o que você não disse pedem aprovação, mesmo no yolo mode.',
+    'Depois de ler conteúdo de fora, ela confere de novo o que você não pediu, mesmo o que já estava em "Permitir sempre".',
   'settings.computerUse.panel.guardCursorTitle': 'Cursor da Mika',
   'settings.computerUse.panel.guardCursorText': 'Um ponteiro rosa aparece onde ela vai agir, antes do clique.',
   'settings.computerUse.panel.actionMouse': 'Mouse',
@@ -1980,8 +1980,6 @@ export const ptBR: TranslationDict = {
   'settings.brain.field.minSimilarity.label': 'Similaridade mínima para uma memória entrar no contexto',
   'settings.brain.field.lexicalRerankWeight.label':
     'Peso do rerank léxico (mistura casamento de palavra-chave ao ranking semântico)',
-  'settings.brain.field.approveRiskyTools':
-    'Pedir confirmação antes de ações de risco (abrir app, navegar, processo nativo)',
   'settings.brain.field.autoApproveTools': 'Ferramentas liberadas permanentemente, por nome exato',
   'settings.embeddings.tab.label': 'Embeddings',
   'settings.embeddings.tab.group': 'IA',
@@ -3475,8 +3473,6 @@ export const ptBR: TranslationDict = {
   'settings.memory.config.lexicalRerankWeight.label': 'Peso léxico no rerank',
   'settings.memory.config.lexicalRerankWeight.description':
     'Mistura casamento de palavra-chave ao score de similaridade semântica. 0 desliga; só atua com reranking ligado.',
-  'settings.memory.config.approveRiskyTools.label': 'Confirmar tools de risco',
-  'settings.memory.config.approveRiskyTools.description': 'Pedir aprovação antes de ações de risco',
   'settings.memory.panel.dataTitle': 'Dados da Memória',
   'settings.memory.panel.recordsActive': '{{count}} registros ativos no grafo',
   'settings.memory.panel.recordsEmpty': 'Nenhum registro no momento',
@@ -4203,18 +4199,17 @@ export const ptBR: TranslationDict = {
   'settings.permissions.title': 'Permissões',
   'settings.permissions.description':
     'O que a Mika pode fazer sem perguntar e o que ela nunca pode fazer. Vale para todas as sessões.',
-  'settings.permissions.hero.asking': 'Pede confirmação',
-  'settings.permissions.hero.notAsking': 'Não pede confirmação',
-  'settings.brain.field.yoloMode': 'Yolo mode: executar toda tool sem pedir aprovação',
-  'settings.permissions.yolo.title': 'Yolo mode',
-  'settings.permissions.yolo.description':
-    'A Mika executa qualquer tool, inclusive as destrutivas, sem perguntar antes.',
-  'settings.permissions.yolo.warning':
-    'Risco: a Mika pode abrir apps, alterar ou apagar dados e rodar comandos sem confirmação. As decisões "Negar sempre" continuam valendo e URLs suspeitas ainda são verificadas.',
-  'settings.permissions.yolo.enable': 'Ativar yolo mode',
-  'settings.permissions.yolo.confirm': 'Sim, parar de perguntar',
-  'settings.permissions.yolo.disable': 'Desativar',
-  'settings.permissions.yolo.active': 'Yolo mode ativo',
+  'settings.brain.field.permissionMode': 'Modo de permissão',
+  'settings.permissions.mode.ask.label': 'Perguntar',
+  'settings.permissions.mode.ask.description':
+    'Pergunta antes de tudo que tem efeito: abrir app, clicar, digitar, usar ferramentas.',
+  'settings.permissions.mode.auto.label': 'Automático',
+  'settings.permissions.mode.auto.description': 'A Mika avalia cada ação e só pergunta antes do que pode ser perigoso.',
+  'settings.permissions.mode.yolo.label': 'YOLO',
+  'settings.permissions.mode.yolo.description':
+    'Só pergunta antes do que é crítico, perigoso ou não tem volta, como pagar ou apagar.',
+  'settings.permissions.mode.note':
+    'Pagar, apagar e outras ações sem volta perguntam nos três modos. Nos modos Automático e YOLO, quem avalia os casos duvidosos é o modelo de IA, e ele pode errar; se ele não responder, a Mika pergunta. "Negar sempre" vale em todos.',
   'settings.permissions.hero.allowed': 'Liberadas',
   'settings.permissions.hero.denied': 'Bloqueadas',
   'settings.permissions.anyTarget': 'Qualquer alvo',

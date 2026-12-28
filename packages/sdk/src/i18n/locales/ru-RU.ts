@@ -339,7 +339,7 @@ export const ruRU: TranslationDict = {
   'shell.thinking.steps': 'Шаги размышления',
   'shell.fallback.errorDetails': 'Подробности ошибки',
   'shell.approval.title': 'Нужно подтверждение',
-  'shell.approval.irreversible': 'Необратимое действие: потом отменить его не получится.',
+  'shell.approval.irreversible': 'Опасное или необратимое действие: проверь, прежде чем разрешить.',
   'shell.approval.autoDenyIn': 'Если не ответить, действие будет автоматически отклонено через',
   'shell.approval.alwaysHint': 'Сохраняется и отзывается в Настройки → Разрешения',
   'shell.approval.summary': 'Что это сделает',
@@ -963,9 +963,9 @@ export const ruRU: TranslationDict = {
     'По умолчанию выключено. Включив, Мика может двигать мышь, кликать, печатать, менять громкость и окна. Клики и ввод требуют твоего одобрения.',
   'settings.computerUse.field.screenGuard.label': 'Спрашивать одобрение после чтения экрана',
   'settings.computerUse.field.screenGuard.description':
-    'После того как Mika прочитала экран, страницу или результат MCP, действия с последствиями 10 минут требуют твоего одобрения, даже с «Всегда разрешать» или в режиме yolo: отправка, покупка, удаление, ввод того, чего ты не говорил, вставка, открытие приложения или ссылки и запуск кода. Прокрутка, чтение и клики по тому, о чём ты просил, проходят сразу.',
+    '10 минут после того, как Mika прочитала экран, страницу или результат MCP, то, о чём ты не просил, оценивается заново, даже с «Всегда разрешать». В режиме «Спрашивать» она спрашивает всегда. Прокрутка, чтение и клики по тому, о чём ты просил, проходят сразу.',
   'settings.computerUse.panel.description':
-    'Mika управляет мышью и клавиатурой внутри уже открытого — и всегда только после твоего одобрения.',
+    'Mika управляет мышью и клавиатурой в том, что уже открыто, по режиму, выбранному в «Разрешениях».',
   'settings.computerUse.panel.statusOn': 'Вкл.',
   'settings.computerUse.panel.statusOff': 'Выкл.',
   'settings.computerUse.panel.safeguardsTitle': 'Защита',
@@ -976,7 +976,7 @@ export const ruRU: TranslationDict = {
     'Когда выключен, инструмент ничего не выполняет — даже поиск на экране.',
   'settings.computerUse.panel.guardApprovalTitle': 'Одобрение каждого действия',
   'settings.computerUse.panel.guardApprovalText':
-    'Клики, ввод и сочетания клавиш каждый раз требуют одобрения. Громкость и смена окна — нет.',
+    'Клики, ввод и сочетания клавиш следуют режиму, выбранному в «Разрешениях». Громкость и смена окна никогда не спрашивают.',
   'settings.computerUse.panel.guardWindowTitle': 'Запрещённые цели',
   'settings.computerUse.panel.guardWindowText':
     'Даже при одобрении она отказывается действовать в собственных окнах Mika и вводить текст в поля паролей.',
@@ -996,7 +996,7 @@ export const ruRU: TranslationDict = {
     'Ctrl+Alt+End сразу отключает управление откуда угодно. Включить снова можно здесь.',
   'settings.computerUse.panel.guardScreenTitle': 'Одобрение после чтения экрана',
   'settings.computerUse.panel.guardScreenText':
-    'После чтения внешнего содержимого одобрения требуют только отправка, покупка, удаление, вставка, открытие ссылок и ввод того, чего ты не говорил, даже в режиме yolo.',
+    'После чтения внешнего содержимого она заново проверяет то, о чём ты не просил, даже если это было в «Всегда разрешать».',
   'settings.computerUse.panel.guardCursorTitle': 'Курсор Мики',
   'settings.computerUse.panel.guardCursorText': 'Розовый указатель показывает, где она будет действовать, до клика.',
   'settings.computerUse.panel.actionMouse': 'Мышь',
@@ -2002,8 +2002,6 @@ export const ruRU: TranslationDict = {
   'settings.brain.field.minSimilarity.label': 'Минимальное сходство, чтобы воспоминание попало в контекст',
   'settings.brain.field.lexicalRerankWeight.label':
     'Вес лексического переранжирования (подмешивает совпадение ключевых слов в семантический рейтинг)',
-  'settings.brain.field.approveRiskyTools':
-    'Спрашивать подтверждение перед рискованными действиями (открытие приложений, веб-серфинг, нативные процессы)',
   'settings.brain.field.autoApproveTools': 'Инструменты, разрешённые навсегда, по точному имени',
   'settings.embeddings.tab.label': 'Эмбеддинги',
   'settings.embeddings.tab.group': 'ИИ',
@@ -3518,8 +3516,6 @@ export const ruRU: TranslationDict = {
   'settings.memory.config.lexicalRerankWeight.label': 'Лексический вес в переранжировании',
   'settings.memory.config.lexicalRerankWeight.description':
     'Подмешивает совпадение ключевых слов в оценку семантического сходства. 0 отключает; работает только при включённом переранжировании.',
-  'settings.memory.config.approveRiskyTools.label': 'Подтверждать рискованные инструменты',
-  'settings.memory.config.approveRiskyTools.description': 'Запрашивать одобрение перед рискованными действиями',
   'settings.memory.panel.dataTitle': 'Данные памяти',
   'settings.memory.panel.recordsActive': 'Активных записей в графе: {{count}}',
   'settings.memory.panel.recordsEmpty': 'Сейчас записей нет',
@@ -4254,18 +4250,18 @@ export const ruRU: TranslationDict = {
   'settings.permissions.title': 'Разрешения',
   'settings.permissions.description':
     'Что Mika может делать без вопроса и чего не может никогда. Действует во всех сеансах.',
-  'settings.permissions.hero.asking': 'Спрашивает подтверждение',
-  'settings.permissions.hero.notAsking': 'Не спрашивает',
-  'settings.brain.field.yoloMode': 'Yolo-режим: выполнять любой инструмент без запроса',
-  'settings.permissions.yolo.title': 'Yolo-режим',
-  'settings.permissions.yolo.description':
-    'Mika выполняет любые инструменты, включая разрушительные, без предварительного вопроса.',
-  'settings.permissions.yolo.warning':
-    'Риск: Mika может открывать приложения, изменять и удалять данные и запускать команды без подтверждения. Решения «Всегда запрещать» продолжают действовать, подозрительные URL по-прежнему проверяются.',
-  'settings.permissions.yolo.enable': 'Включить yolo-режим',
-  'settings.permissions.yolo.confirm': 'Да, не спрашивать',
-  'settings.permissions.yolo.disable': 'Выключить',
-  'settings.permissions.yolo.active': 'Yolo-режим включён',
+  'settings.brain.field.permissionMode': 'Режим разрешений',
+  'settings.permissions.mode.ask.label': 'Спрашивать',
+  'settings.permissions.mode.ask.description':
+    'Спрашивает перед всем, что имеет последствия: открыть приложение, кликнуть, ввести текст, использовать инструмент.',
+  'settings.permissions.mode.auto.label': 'Автоматический',
+  'settings.permissions.mode.auto.description':
+    'Mika оценивает каждое действие и спрашивает только перед тем, что может быть опасным.',
+  'settings.permissions.mode.yolo.label': 'YOLO',
+  'settings.permissions.mode.yolo.description':
+    'Спрашивает только перед критичным, опасным или необратимым, например оплатой или удалением.',
+  'settings.permissions.mode.note':
+    'Оплата, удаление и другие необратимые действия требуют ответа во всех трёх режимах. В автоматическом режиме и YOLO сомнительные случаи оценивает модель ИИ, и она может ошибаться; если она не отвечает, Mika спрашивает. «Всегда запрещать» действует везде.',
   'settings.permissions.hero.allowed': 'Разрешено',
   'settings.permissions.hero.denied': 'Заблокировано',
   'settings.permissions.anyTarget': 'Любая цель',

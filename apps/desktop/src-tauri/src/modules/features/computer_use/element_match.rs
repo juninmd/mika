@@ -41,6 +41,12 @@ pub struct Candidate {
     pub bounds: Option<Bounds>,
 }
 
+/// The smallest named control that covers the point: a card inside a list inside a page.
+pub fn at_point(point: (i32, i32), candidates: &[Candidate]) -> Option<&Candidate> {
+    let covers = |candidate: &&Candidate| candidate.clickable && !candidate.name.trim().is_empty() && candidate.bounds.is_some_and(|bounds| bounds.contains(point));
+    candidates.iter().filter(covers).min_by_key(|candidate| candidate.bounds.map(|bounds| bounds.area()))
+}
+
 #[derive(Debug, PartialEq)]
 pub enum Choice {
     One(usize),

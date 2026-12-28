@@ -139,6 +139,7 @@ pub fn trigger_e2e_approval_request(app: &AppHandle) -> Result<(), String> {
         args: json!({ "source": "e2e_hooks" }),
         suggest_always: false,
         can_deny_always: false,
+        critical: false,
     };
     tauri::async_runtime::spawn(async move {
         // O timeout do `ApprovalGateService` é do CHAMADOR real; aqui não há chamador —
@@ -205,7 +206,7 @@ impl ApprovalHandler for WindowApprovalHandler {
 /// Núcleo puro do payload — mesmos nomes de campo que `ApprovalRequest` do lado TS
 /// (`packages/sdk/src/tools/approval-gate.ts`): `toolCallId`, `toolName`, `args`.
 fn approval_request_payload(request: &ApprovalRequest) -> Value {
-    json!({ "toolCallId": request.tool_call_id, "toolName": request.tool_name, "args": request.args, "suggestAlways": request.suggest_always, "canDenyAlways": request.can_deny_always })
+    json!({ "toolCallId": request.tool_call_id, "toolName": request.tool_name, "args": request.args, "suggestAlways": request.suggest_always, "canDenyAlways": request.can_deny_always, "critical": request.critical })
 }
 
 /// Porte puro de `pickApprovalWindow` (`ipc/tool-approval.ts`): nunca `settings`/`plugin-view`/`widgets` se
@@ -290,6 +291,7 @@ mod tests {
             args: json!({ "action": "list" }),
             suggest_always: false,
             can_deny_always: false,
+        critical: false,
         };
         let payload = approval_request_payload(&request);
         assert_eq!(payload["toolCallId"], json!("tool-steam-1"));

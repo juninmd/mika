@@ -211,9 +211,16 @@ function agentWaitingReplyFor(all: string): string | null {
 function actionSummaryReplyFor(all: string, turn: string): string | null {
   if (!all.includes('before they allow or deny it')) return null
   if (turn.includes('pnpm test')) return 'Roda os testes automáticos do projeto no terminal e mostra quais passaram.'
+  if (turn.includes('"click"')) return 'Vai dar um clique com o mouse na posição (1130, 779) da tela, na janela do navegador, para marcar a palavra "thanks" no exercício de combinar os pares. Nada é enviado, comprado nem apagado.'
   if (turn.includes('"delegate_code"')) return 'Entrega a tarefa a um agente de código, que pode mudar arquivos na pasta do projeto.'
   const target = /"target":"([^"]+)"/.exec(turn)?.[1]
   return target ? `Abre o aplicativo "${target}" no seu computador. Nada é apagado nem enviado: só uma janela nova aparece na tela.` : 'Faz uma ação no seu computador.'
+}
+
+/** Plays the LLM for `brain/action-risk.md`: sending something is the only thing it frowns at. */
+function actionRiskReplyFor(all: string, turn: string): string | null {
+  if (!all.includes('You decide how dangerous one action is')) return null
+  return /"names?":\s*"Enviar"/.test(turn) ? 'caution' : 'safe'
 }
 
 /** "How is it going?": the reply repeats the step that `list_code_agents` reported. */
@@ -299,20 +306,28 @@ function toolCallFor(
     return { name: 'app_update', args: {} }
   }
 
+  // The last user message from its start: earlier markers stay in the history.
+  const chat = Array.isArray(body.messages) ? body.messages : []
+  const asked = textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
+  // One mouse action after reading the screen (`permission-modes.spec.ts`).
+  if (/^\s*HOMOLOGA_PARES/.test(asked) && available.has('computer')) {
+    if ((chat.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
+    const send = /^\s*HOMOLOGA_PARES_BOTAO/.test(asked)
+    return { name: 'computer', args: send ? { action: 'click_element', name: 'Enviar' } : { action: 'click', x: 1130, y: 779 } }
+  }
+
   // "Open the calculator" (`tool-permissions.spec.ts`): the per-target permission key.
-  if (turn.includes('HOMOLOGA_CALCULADORA') && available.has('desktop')) {
+  if (/^\s*HOMOLOGA_CALCULADORA/.test(asked) && available.has('desktop')) {
     const messages = Array.isArray(body.messages) ? body.messages : []
     if ((messages.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
-    // `_APELIDO`: the model's own name for it, which is not a word the user said (`yolo-harmless.spec.ts`).
-    const target = turn.includes('HOMOLOGA_CALCULADORA_APELIDO') ? 'calculator' : 'calculadora'
+    // `_APELIDO`: the model's own name for it, which is not a word the user said (`permission-modes.spec.ts`).
+    const target = /^\s*HOMOLOGA_CALCULADORA_APELIDO/.test(asked) ? 'calculator' : 'calculadora'
     return { name: 'desktop', args: { action: 'launch', target } }
   }
 
   // A coding task for the ACP agent (`puppet-ideas.spec.ts`, `delegate-code-parallel.spec.ts`); the
   // folder rides in the message. Before `HOMOLOGA_DELEGAR`, which this marker contains. Only the last
   // user message counts, from its start (the app appends context with earlier turns): the marker stays in the history and a chat turn after it must not delegate again.
-  const chat = Array.isArray(body.messages) ? body.messages : []
-  const asked = textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
   const widgetCall = widgetCallFor(chat, textOf)
   if (widgetCall) return available.has(widgetCall.name) ? widgetCall : null
 
@@ -647,7 +662,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

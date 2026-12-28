@@ -6,6 +6,7 @@ use super::super::cursor_overlay::{self, CursorAction};
 use super::super::element_match::{self, Bounds, Candidate, Choice};
 use super::super::input_backend::{InputBackend, MouseButton};
 use super::super::window_focus::{self, Target};
+use crate::modules::tools::untrusted_lock_risk::Screen;
 use super::*;
 
 /// How long an element may take to show up (the app is still drawing its window).
@@ -183,6 +184,17 @@ fn press(target: &Target, node: &Node, bounds: Option<Bounds>, backend: &dyn Inp
     }
     backend.move_to(x, y).and_then(|()| backend.click(MouseButton::Left)).map_err(|error| fail(error, "input_failed"))?;
     Ok(Press::NotOffered)
+}
+
+/// The button or link under a point of the window the user is in, and that window's title.
+pub fn under_point(point: Option<(i32, i32)>) -> Screen {
+    let Ok(target) = window_focus::foreground_target() else { return Screen::default() };
+    let on_target = |(x, y): &(i32, i32)| window_focus::knows_screen_positions() && window_focus::belongs_to_window(*x, *y, &target);
+    let element = point.filter(on_target).and_then(|point| {
+        let snapshot = snapshot(&target, None).ok()?;
+        element_match::at_point(point, &snapshot.candidates).map(|candidate| candidate.name.trim().to_string())
+    });
+    Screen { element, window: Some(target.title) }
 }
 
 pub fn click_element(name: &str, role: Option<&str>, window: Option<&str>, backend: &dyn InputBackend) -> Value {

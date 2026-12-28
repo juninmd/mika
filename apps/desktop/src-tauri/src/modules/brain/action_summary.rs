@@ -78,13 +78,16 @@ async fn summarize(store: &ConfigStore, facts: &ActionFacts) -> Result<Option<St
     Ok(clean(&turn::run_plain_task(store, &system, &details(facts), signal).await?.text))
 }
 
-/// What the model reads: secrets masked and long values cut, with the cut in plain sight.
 fn details(facts: &ActionFacts) -> String {
-    let described = json!({ "action": facts.action, "purpose": facts.purpose, "arguments": shorten(&facts.arguments) });
+    for_the_model(json!({ "action": facts.action, "purpose": facts.purpose, "arguments": shorten(&facts.arguments) }))
+}
+
+/// What the model reads: secrets masked and long values cut, with the cut in plain sight.
+pub(super) fn for_the_model(described: Value) -> String {
     cut(&crate::modules::memory::redact::redact_secrets(&described.to_string()), DETAILS_CHARS)
 }
 
-fn shorten(value: &Value) -> Value {
+pub(super) fn shorten(value: &Value) -> Value {
     match value {
         Value::String(text) => Value::String(cut(text, VALUE_CHARS)),
         Value::Array(items) => items.iter().map(shorten).collect(),

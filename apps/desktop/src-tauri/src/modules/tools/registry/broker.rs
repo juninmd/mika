@@ -12,13 +12,14 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 
+use super::permission::Ruling;
 use super::{ToolRegistry, ToolOrigin};
 use crate::config::store::ConfigStore;
 use crate::modules::tools::{access, grants};
 use crate::modules::tools::approval::{ApprovalRequest, ApprovalScope};
 
 impl ToolRegistry {
-    /// Guarda o `ConfigStore` para o gate honrar `brain.approveRiskyTools`/`brain.autoApproveTools`
+    /// Guarda o `ConfigStore` para o gate honrar `brain.permissionMode`/`brain.autoApproveTools`
     /// nas chamadas do LLM. Sem store (boot incompleto) o gate PERGUNTA — nunca libera.
     pub fn bind_config(&self, store: Arc<ConfigStore>) {
         *self.config.write().unwrap_or_else(|e| e.into_inner()) = Some(store);
@@ -48,9 +49,9 @@ impl ToolRegistry {
     ///
     /// Tool marcada `destructive` fica de fora: [`ToolRegistry::execute_as`] a gateia logo depois, e
     /// dois diálogos para uma decisão só significam que o segundo chega depois de o primeiro já ter
-    /// liberado. `brain.approveRiskyTools` desligado dispensa a pergunta (política do usuário) —
-    /// exceto para URL suspeita de exfiltração, que pergunta sempre e nunca grava concessão
-    /// permanente (um "sempre" aqui liberaria o canal de saída para toda URL futura).
+    /// liberado. `brain.permissionMode` decide quando perguntar — exceto para URL suspeita de
+    /// exfiltração, que pergunta sempre e nunca grava concessão permanente (um "sempre" aqui
+    /// liberaria o canal de saída para toda URL futura).
     pub(crate) async fn ensure_call_approval(
         &self,
         origin: ToolOrigin,
@@ -77,22 +78,18 @@ impl ToolRegistry {
             log::info!("tool call blocked by a permanent denial: {name}");
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
-        let enabled = store
-            .and_then(|store| store.get("brain.approveRiskyTools"))
-            .and_then(|value| value.as_bool())
-            .unwrap_or(true);
-        // Abrir app ou link depois de ler conteúdo de fora pergunta mesmo no yolo (`untrusted_lock.rs`).
-        let fresh = super::super::untrusted_lock::requires_fresh_approval(store, origin, name, args, false, std::time::Instant::now());
-        if fresh.is_none() && trusted && (!enabled || yolo_enabled(store) || self.is_granted(store, &keys)) {
+        // The rule comes before the mode: a URL that may carry data out has no level to weigh.
+        let ruling = if trusted { self.rule(origin, store, name, args, &keys, false).await } else { Ruling::dangerous() };
+        if !ruling.ask {
             return None;
         }
-        let remembered = remembered.filter(|_| fresh.is_none());
-        self.ask_and_remember(store, name, args, call_id, remembered, from_llm).await
+        let remembered = remembered.filter(|_| ruling.can_remember);
+        self.ask_and_remember(store, name, args, call_id, remembered, from_llm, ruling.critical).await
     }
 
     /// Gate das tools `destructive` (todas as de servidor MCP), chamado por `execute_as`. Mesmas
     /// listas e escopos do gate por risco: sem isto o "Sempre" do diálogo era descartado e a tool
-    /// nunca chegava à tela de Permissões. Ignora `brain.approveRiskyTools`, como antes.
+    /// nunca chegava à tela de Permissões.
     pub(super) async fn gate_destructive(&self, origin: ToolOrigin, name: &str, args: &Value) -> Option<Value> {
         let bound = self.bound_config();
         let store = bound.as_deref();
@@ -101,18 +98,17 @@ impl ToolRegistry {
         if from_llm && grants::is_listed(store, grants::DENY_PATH, &keys) {
             return Some(json!({ "success": false, "error": "user_denied" }));
         }
-        // Depois de ler conteúdo de fora, uma ação com consequência não pula a janela por yolo nem por
-        // "Permitir sempre", e a resposta não vira concessão permanente (`untrusted_lock.rs`).
-        let fresh = super::super::untrusted_lock::requires_fresh_approval(store, origin, name, args, true, std::time::Instant::now());
-        if fresh.is_none() && ((from_llm && yolo_enabled(store)) || self.is_granted(store, &keys)) {
+        let call_id = format!("tool-{name}-{}", uuid::Uuid::new_v4());
+        let ruling = self.rule(origin, store, name, args, &keys, true).await;
+        if !ruling.ask {
             return None;
         }
-        let remembered = if fresh.is_some() { None } else { keys.exact };
-        let call_id = format!("tool-{name}-{}", uuid::Uuid::new_v4());
-        self.ask_and_remember(store, name, args, &call_id, remembered, from_llm).await
+        let remembered = keys.exact.filter(|_| ruling.can_remember);
+        self.ask_and_remember(store, name, args, &call_id, remembered, from_llm, ruling.critical).await
     }
 
     /// Pergunta ao usuário e grava a decisão ("sempre"/"sessão"/"negar sempre") sob `remembered`.
+    #[allow(clippy::too_many_arguments)]
     async fn ask_and_remember(
         &self,
         store: Option<&ConfigStore>,
@@ -121,6 +117,7 @@ impl ToolRegistry {
         call_id: &str,
         remembered: Option<String>,
         from_llm: bool,
+        critical: bool,
     ) -> Option<Value> {
         let suggest_always = remembered.as_deref().is_some_and(|key| grants::should_suggest_always(store, key));
         let can_deny_always = remembered.is_some() && from_llm && store.is_some();
@@ -132,6 +129,7 @@ impl ToolRegistry {
                 args: args.clone(),
                 suggest_always,
                 can_deny_always,
+                critical,
             })
             .await;
 
@@ -151,7 +149,7 @@ impl ToolRegistry {
         None
     }
 
-    fn is_granted(&self, store: Option<&ConfigStore>, keys: &grants::GrantKeys) -> bool {
+    pub(super) fn is_granted(&self, store: Option<&ConfigStore>, keys: &grants::GrantKeys) -> bool {
         let in_session = keys.exact.as_ref().is_some_and(|key| self.session_grants.read().unwrap_or_else(|e| e.into_inner()).contains(key));
         in_session || grants::is_listed(store, grants::ALLOW_PATH, keys)
     }
@@ -192,11 +190,6 @@ impl ToolRegistry {
         let store = self.bound_config();
         self.ensure_call_approval(origin, store.as_deref(), name, args, &call_id).await
     }
-}
-
-/// `brain.yoloMode`: o usuário optou por não aprovar nada. Sem store (boot incompleto) é falso.
-fn yolo_enabled(store: Option<&ConfigStore>) -> bool {
-    store.and_then(|store| store.get("brain.yoloMode")).and_then(|value| value.as_bool()).unwrap_or(false)
 }
 
 #[cfg(test)]

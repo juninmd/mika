@@ -158,6 +158,7 @@ export type SystemRuntimeApi = {
       args: Record<string, unknown>
       suggestAlways?: boolean
       canDenyAlways?: boolean
+      critical?: boolean
     }) => void,
   ) => () => void
   sendToolApprovalResponse: (toolCallId: string, approved: boolean, scope?: 'once' | 'session' | 'always') => void

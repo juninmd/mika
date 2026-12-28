@@ -78,6 +78,7 @@ export function createSystemRuntimeApi(): SystemRuntimeApi {
         args: Record<string, unknown>
         suggestAlways?: boolean
         canDenyAlways?: boolean
+        critical?: boolean
       }) => void,
     ) => onChannel(DESKTOP_RENDERER_EVENT_CHANNELS.ToolApprovalRequest, callback),
     sendToolApprovalResponse: (toolCallId: string, approved: boolean, scope?: 'once' | 'session' | 'always') => {

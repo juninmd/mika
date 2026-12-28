@@ -63,7 +63,7 @@ mod os;
 mod tree;
 
 pub use os::focused_element_is_password;
-pub use tree::{click_element, find};
+pub use tree::{click_element, find, under_point};
 
 // Suíte em arquivo separado só pela regra de 300 linhas do AGENTS.md — mesmo padrão de
 // `tool.rs`/`tool_tests.rs`. Continua sendo o mesmo módulo `ui_automation::tests`.

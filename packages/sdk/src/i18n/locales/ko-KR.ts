@@ -329,7 +329,7 @@ export const koKR: TranslationDict = {
   'shell.thinking.steps': '생각 단계',
   'shell.fallback.errorDetails': '오류 세부 정보',
   'shell.approval.title': '확인이 필요해요',
-  'shell.approval.irreversible': '되돌릴 수 없는 작업이에요: 실행 후에는 취소할 수 없어요.',
+  'shell.approval.irreversible': '위험하거나 되돌릴 수 없는 작업이에요. 허용하기 전에 확인하세요.',
   'shell.approval.autoDenyIn': '응답이 없으면 이 작업은 자동으로 거부돼요:',
   'shell.approval.alwaysHint': '저장되며 설정 → 권한에서 취소할 수 있어요',
   'shell.approval.summary': '이 작업이 하는 일',
@@ -941,9 +941,9 @@ export const koKR: TranslationDict = {
     '기본값은 꺼짐. 켜면 Mika가 마우스 이동, 클릭, 입력, 볼륨 조절, 창 전환을 할 수 있어요. 클릭과 입력은 승인을 요청해요.',
   'settings.computerUse.field.screenGuard.label': '화면을 읽은 뒤에는 승인 요청',
   'settings.computerUse.field.screenGuard.description':
-    'Mika가 화면, 페이지 또는 MCP 결과를 읽은 뒤 10분 동안은 "항상 허용"이나 yolo 모드에서도 결과가 따르는 동작에 승인을 요청합니다: 보내기, 구매, 삭제, 말하지 않은 내용 입력, 붙여넣기, 앱이나 링크 열기, 코드 실행. 스크롤, 읽기, 요청한 곳 클릭은 바로 진행됩니다.',
+    'Mika가 화면, 페이지 또는 MCP 결과를 읽은 뒤 10분 동안은 요청하지 않은 작업을 "항상 허용"이어도 다시 판단해요. 묻기 모드에서는 항상 물어봐요. 스크롤, 읽기, 요청한 곳 클릭은 바로 진행돼요.',
   'settings.computerUse.panel.description':
-    'Mika는 이미 열려 있는 것 안에서만 마우스와 키보드를 조작해요. 언제나 내 승인을 받은 뒤에요.',
+    'Mika는 권한에서 선택한 모드에 따라 이미 열려 있는 것 안에서 마우스와 키보드를 조작해요.',
   'settings.computerUse.panel.statusOn': '켜짐',
   'settings.computerUse.panel.statusOff': '꺼짐',
   'settings.computerUse.panel.safeguardsTitle': '안전장치',
@@ -952,7 +952,7 @@ export const koKR: TranslationDict = {
   'settings.computerUse.panel.guardSwitchText': '꺼져 있으면 도구는 아무것도 실행하지 않아요. 화면 검색조차도요.',
   'settings.computerUse.panel.guardApprovalTitle': '동작별 승인',
   'settings.computerUse.panel.guardApprovalText':
-    '클릭, 입력, 단축키는 매번 승인을 요청해요. 볼륨과 창 전환은 요청하지 않아요.',
+    '클릭, 입력, 단축키는 권한에서 선택한 모드를 따라요. 볼륨과 창 전환은 묻지 않아요.',
   'settings.computerUse.panel.guardWindowTitle': '거부되는 대상',
   'settings.computerUse.panel.guardWindowText':
     '승인된 경우에도 Mika 자신의 창에는 동작하지 않고 비밀번호 입력란에도 입력하지 않아요.',
@@ -970,7 +970,7 @@ export const koKR: TranslationDict = {
   'settings.computerUse.panel.guardStopText': 'Ctrl+Alt+End로 어디서든 즉시 제어를 꺼요. 다시 켜려면 여기서 켜세요.',
   'settings.computerUse.panel.guardScreenTitle': '화면을 읽은 뒤 승인',
   'settings.computerUse.panel.guardScreenText':
-    '외부 내용을 읽은 뒤에는 yolo 모드에서도 보내기, 구매, 삭제, 붙여넣기, 링크 열기, 말하지 않은 내용 입력만 승인을 요청합니다.',
+    '외부 내용을 읽은 뒤에는 요청하지 않은 작업을 "항상 허용"이었더라도 다시 확인해요.',
   'settings.computerUse.panel.guardCursorTitle': 'Mika의 커서',
   'settings.computerUse.panel.guardCursorText': '클릭 전에 행동할 위치에 분홍색 포인터가 나타나요.',
   'settings.computerUse.panel.actionMouse': '마우스',
@@ -1932,7 +1932,6 @@ export const koKR: TranslationDict = {
   'settings.brain.field.ragTopK.label': '검색 깊이 (Top K)',
   'settings.brain.field.minSimilarity.label': '기억이 맥락에 들어가기 위한 최소 유사도',
   'settings.brain.field.lexicalRerankWeight.label': '어휘 재정렬 가중치 (키워드 겹침을 의미 순위에 섞어요)',
-  'settings.brain.field.approveRiskyTools': '위험한 작업(앱 열기, 브라우징, 네이티브 프로세스) 전에 확인 요청',
   'settings.brain.field.autoApproveTools': '정확한 이름으로 영구 허용된 도구',
   'settings.embeddings.tab.label': '임베딩',
   'settings.embeddings.tab.group': 'AI',
@@ -3397,8 +3396,6 @@ export const koKR: TranslationDict = {
   'settings.memory.config.lexicalRerankWeight.label': '재정렬의 어휘 가중치',
   'settings.memory.config.lexicalRerankWeight.description':
     '키워드 일치를 의미 유사도 점수에 섞어요. 0이면 꺼지고, 재정렬이 켜져 있을 때만 작동해요.',
-  'settings.memory.config.approveRiskyTools.label': '위험한 도구 확인',
-  'settings.memory.config.approveRiskyTools.description': '위험한 작업 전에 승인을 요청해요',
   'settings.memory.panel.dataTitle': '기억 데이터',
   'settings.memory.panel.recordsActive': '그래프에 활성 기록 {{count}}개',
   'settings.memory.panel.recordsEmpty': '지금은 기록이 없어요',
@@ -4113,17 +4110,16 @@ export const koKR: TranslationDict = {
   'settings.permissions.title': '권한',
   'settings.permissions.description':
     'Mika가 묻지 않고 할 수 있는 일과 절대 할 수 없는 일입니다. 모든 세션에 적용됩니다.',
-  'settings.permissions.hero.asking': '확인 요청',
-  'settings.permissions.hero.notAsking': '확인 안 함',
-  'settings.brain.field.yoloMode': 'Yolo 모드: 모든 도구를 묻지 않고 실행',
-  'settings.permissions.yolo.title': 'Yolo 모드',
-  'settings.permissions.yolo.description': 'Mika가 파괴적인 도구를 포함한 모든 도구를 먼저 묻지 않고 실행합니다.',
-  'settings.permissions.yolo.warning':
-    '위험: Mika가 확인 없이 앱을 열고, 데이터를 변경·삭제하고, 명령을 실행할 수 있습니다. "항상 거부" 결정은 계속 적용되며 의심스러운 URL도 계속 검사됩니다.',
-  'settings.permissions.yolo.enable': 'Yolo 모드 켜기',
-  'settings.permissions.yolo.confirm': '예, 더 이상 묻지 않기',
-  'settings.permissions.yolo.disable': '끄기',
-  'settings.permissions.yolo.active': 'Yolo 모드 켜짐',
+  'settings.brain.field.permissionMode': '권한 모드',
+  'settings.permissions.mode.ask.label': '묻기',
+  'settings.permissions.mode.ask.description': '앱 열기, 클릭, 입력, 도구 사용 등 영향이 있는 모든 작업 전에 물어봐요.',
+  'settings.permissions.mode.auto.label': '자동',
+  'settings.permissions.mode.auto.description': 'Mika가 작업마다 판단해서 위험할 수 있는 것만 먼저 물어봐요.',
+  'settings.permissions.mode.yolo.label': 'YOLO',
+  'settings.permissions.mode.yolo.description':
+    '결제나 삭제처럼 중대하거나 위험하거나 되돌릴 수 없는 것만 먼저 물어봐요.',
+  'settings.permissions.mode.note':
+    '결제, 삭제 등 되돌릴 수 없는 작업은 세 모드 모두에서 물어봐요. 자동과 YOLO에서는 애매한 경우를 AI 모델이 판단하며 틀릴 수도 있어요. 모델이 답하지 않으면 Mika가 물어봐요. "항상 거부"는 모든 모드에 적용돼요.',
   'settings.permissions.hero.allowed': '허용',
   'settings.permissions.hero.denied': '차단',
   'settings.permissions.anyTarget': '모든 대상',

@@ -31,7 +31,6 @@ pub(super) fn declaration() -> Value {
                     { "configPath": "brain.ragTopK", "type": "number", "label": "settings.brain.field.ragTopK.label", "min": 1.0, "max": 20.0, "inputMode": "decimal" },
                     { "configPath": "brain.minSimilarity", "type": "number", "label": "settings.brain.field.minSimilarity.label", "min": 0.0, "max": 1.0, "inputMode": "decimal" },
                     { "configPath": "brain.lexicalRerankWeight", "type": "number", "label": "settings.brain.field.lexicalRerankWeight.label", "min": 0.0, "max": 0.5, "inputMode": "decimal" },
-                    { "configPath": "brain.approveRiskyTools", "type": "boolean", "label": "settings.brain.field.approveRiskyTools", "description": "settings.brain.field.approveRiskyTools" },
                     { "configPath": "brain.autoApproveTools", "type": "text", "label": "settings.brain.field.autoApproveTools" },
                 ],
             },

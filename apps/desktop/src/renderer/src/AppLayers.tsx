@@ -89,7 +89,7 @@ type AppDialogsProps = {
   setShowTelemetryOptIn: (show: boolean) => void
 } & Pick<ReturnType<typeof useToolApprovalGate>, 'approve' | 'deny'> & {
     approvalPending: ReturnType<typeof useToolApprovalGate>['pending']
-    /** The bubble slot: the approval card opens where her reply would, not over her face. */
+    /** The bubble slot: the approval card opens where her reply would, and grows up from there when it needs the room. */
     approvalAnchor: { centerX: number; top: number }
   }
 
@@ -115,6 +115,7 @@ export function AppDialogs({
             args={approvalPending.args}
             suggestAlways={approvalPending.suggestAlways}
             canDenyAlways={approvalPending.canDenyAlways}
+            critical={approvalPending.critical}
             expiresAt={approvalPending.expiresAt}
             onApprove={approve}
             onDeny={deny}

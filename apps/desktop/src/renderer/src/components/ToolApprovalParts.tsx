@@ -27,7 +27,7 @@ export function ExactAction({ toolName, args }: { toolName: string; args: Record
   return (
     <div
       data-testid="exact-action"
-      className="max-h-40 overflow-y-auto rounded-lg border border-border-subtle bg-surface-sunken px-3 py-1.5 text-caption leading-snug text-text-main"
+      className="rounded-lg border border-border-subtle bg-surface-sunken px-3 py-1.5 text-caption leading-snug text-text-main"
     >
       <p className="text-text-muted">
         {t('shell.approval.wants')} <span className="font-semibold text-accent">{toolName}</span>

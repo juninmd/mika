@@ -332,7 +332,7 @@ export const enUS: TranslationDict = {
   'shell.thinking.steps': 'Thinking steps',
   'shell.fallback.errorDetails': 'Error details',
   'shell.approval.title': 'Confirmation required',
-  'shell.approval.irreversible': 'Irreversible action: there is no undo afterwards.',
+  'shell.approval.irreversible': 'Dangerous action or one with no undo: check it before you allow it.',
   'shell.approval.autoDenyIn': 'Without an answer, the action is denied automatically in',
   'shell.approval.alwaysHint': 'Saved and revocable in Settings → Permissions',
   'shell.approval.summary': 'What this does',
@@ -950,9 +950,9 @@ export const enUS: TranslationDict = {
     'Off by default. When on, Mika can move the mouse, click, type, change the volume and switch windows. Clicks and typing ask for your approval.',
   'settings.computerUse.field.screenGuard.label': 'Ask for approval after reading the screen',
   'settings.computerUse.field.screenGuard.description':
-    'After Mika reads the screen, a page or an MCP result, actions with consequences ask for your approval for 10 minutes, even with "Always allow" or yolo mode: sending, buying, deleting, typing what you didn\'t say, pasting, opening an app or link and running code. Scrolling, reading and clicking what you asked for go straight through.',
+    'For 10 minutes after Mika reads the screen, a page or an MCP result, whatever you did not ask for is weighed again, even with "Always allow". In Ask mode she always asks. Scrolling, reading and clicking what you asked for go straight through.',
   'settings.computerUse.panel.description':
-    'Mika drives the mouse and keyboard inside what is already open — always after your approval.',
+    'Mika uses the mouse and keyboard inside what is already open, following the mode chosen in Permissions.',
   'settings.computerUse.panel.statusOn': 'On',
   'settings.computerUse.panel.statusOff': 'Off',
   'settings.computerUse.panel.safeguardsTitle': 'Safeguards',
@@ -961,7 +961,7 @@ export const enUS: TranslationDict = {
   'settings.computerUse.panel.guardSwitchText': 'When off, the tool runs nothing — not even an on-screen search.',
   'settings.computerUse.panel.guardApprovalTitle': 'Per-action approval',
   'settings.computerUse.panel.guardApprovalText':
-    'Clicks, typing and shortcuts ask for approval every time. Volume and window switching do not.',
+    'Clicks, typing and shortcuts follow the mode chosen in Permissions. Volume and window switching never ask.',
   'settings.computerUse.panel.guardWindowTitle': 'Refused targets',
   'settings.computerUse.panel.guardWindowText':
     "Even when approved, it refuses to act on Mika's own windows or type into password fields.",
@@ -981,7 +981,7 @@ export const enUS: TranslationDict = {
     'Ctrl+Alt+End turns control off at once, from anywhere. Turn it back on here.',
   'settings.computerUse.panel.guardScreenTitle': 'Approval after reading the screen',
   'settings.computerUse.panel.guardScreenText':
-    "After reading outside content, only sending, buying, deleting, pasting, opening links and typing what you didn't say ask for approval, even in yolo mode.",
+    'After reading outside content, she checks again whatever you did not ask for, even what was already on "Always allow".',
   'settings.computerUse.panel.guardCursorTitle': "Mika's cursor",
   'settings.computerUse.panel.guardCursorText': 'A pink pointer shows where she is about to act, before the click.',
   'settings.computerUse.panel.actionMouse': 'Mouse',
@@ -1968,8 +1968,6 @@ export const enUS: TranslationDict = {
   'settings.brain.field.minSimilarity.label': 'Minimum similarity for a memory to enter the context',
   'settings.brain.field.lexicalRerankWeight.label':
     'Lexical rerank weight (blends keyword overlap into semantic ranking)',
-  'settings.brain.field.approveRiskyTools':
-    'Ask for confirmation before risky actions (opening apps, browsing, native processes)',
   'settings.brain.field.autoApproveTools': 'Tools permanently allowed, by exact name',
   'settings.embeddings.tab.label': 'Embeddings',
   'settings.embeddings.tab.group': 'AI',
@@ -3459,8 +3457,6 @@ export const enUS: TranslationDict = {
   'settings.memory.config.lexicalRerankWeight.label': 'Lexical weight in rerank',
   'settings.memory.config.lexicalRerankWeight.description':
     'Blends keyword matching into the semantic similarity score. 0 disables it; only active with reranking on.',
-  'settings.memory.config.approveRiskyTools.label': 'Confirm risky tools',
-  'settings.memory.config.approveRiskyTools.description': 'Ask for approval before risky actions',
   'settings.memory.panel.dataTitle': 'Memory Data',
   'settings.memory.panel.recordsActive': '{{count}} active records in the graph',
   'settings.memory.panel.recordsEmpty': 'No records at the moment',
@@ -4186,18 +4182,17 @@ export const enUS: TranslationDict = {
   'settings.permissions.title': 'Permissions',
   'settings.permissions.description':
     'What Mika may do without asking and what she may never do. Applies to every session.',
-  'settings.permissions.hero.asking': 'Asks before acting',
-  'settings.permissions.hero.notAsking': 'Does not ask',
-  'settings.brain.field.yoloMode': 'Yolo mode: run every tool without asking',
-  'settings.permissions.yolo.title': 'Yolo mode',
-  'settings.permissions.yolo.description':
-    'Mika runs every tool, including destructive ones, without asking you first.',
-  'settings.permissions.yolo.warning':
-    'Risk: Mika can open apps, change or delete data and run commands with no confirmation. "Always deny" decisions still apply, and suspicious URLs are still checked.',
-  'settings.permissions.yolo.enable': 'Enable yolo mode',
-  'settings.permissions.yolo.confirm': 'Yes, stop asking',
-  'settings.permissions.yolo.disable': 'Turn off',
-  'settings.permissions.yolo.active': 'Yolo mode on',
+  'settings.brain.field.permissionMode': 'Permission mode',
+  'settings.permissions.mode.ask.label': 'Ask',
+  'settings.permissions.mode.ask.description':
+    'Asks before anything with an effect: opening an app, clicking, typing, using tools.',
+  'settings.permissions.mode.auto.label': 'Automatic',
+  'settings.permissions.mode.auto.description': 'Mika weighs each action and asks only before what may be dangerous.',
+  'settings.permissions.mode.yolo.label': 'YOLO',
+  'settings.permissions.mode.yolo.description':
+    'Asks only before what is critical, dangerous or has no undo, such as paying or deleting.',
+  'settings.permissions.mode.note':
+    'Paying, deleting and other actions with no undo ask in all three modes. In Automatic and YOLO, the AI model weighs the doubtful cases, and it can be wrong; if it does not answer, Mika asks. "Always deny" applies in every mode.',
   'settings.permissions.hero.allowed': 'Allowed',
   'settings.permissions.hero.denied': 'Blocked',
   'settings.permissions.anyTarget': 'Any target',

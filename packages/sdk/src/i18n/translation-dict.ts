@@ -1851,7 +1851,6 @@ export type TranslationDict = {
   'settings.brain.field.ragTopK.label': string
   'settings.brain.field.minSimilarity.label': string
   'settings.brain.field.lexicalRerankWeight.label': string
-  'settings.brain.field.approveRiskyTools': string
   'settings.brain.field.autoApproveTools': string
   'settings.embeddings.tab.label': string
   'settings.embeddings.tab.group': string
@@ -3224,8 +3223,6 @@ export type TranslationDict = {
   'settings.memory.config.minSimilarity.description': string
   'settings.memory.config.lexicalRerankWeight.label': string
   'settings.memory.config.lexicalRerankWeight.description': string
-  'settings.memory.config.approveRiskyTools.label': string
-  'settings.memory.config.approveRiskyTools.description': string
   'settings.memory.panel.dataTitle': string
   'settings.memory.panel.recordsActive': string
   'settings.memory.panel.recordsEmpty': string
@@ -3842,16 +3839,14 @@ export type TranslationDict = {
   'settings.tab.permissions': string
   'settings.permissions.title': string
   'settings.permissions.description': string
-  'settings.permissions.hero.asking': string
-  'settings.permissions.hero.notAsking': string
-  'settings.brain.field.yoloMode': string
-  'settings.permissions.yolo.title': string
-  'settings.permissions.yolo.description': string
-  'settings.permissions.yolo.warning': string
-  'settings.permissions.yolo.enable': string
-  'settings.permissions.yolo.confirm': string
-  'settings.permissions.yolo.disable': string
-  'settings.permissions.yolo.active': string
+  'settings.brain.field.permissionMode': string
+  'settings.permissions.mode.ask.label': string
+  'settings.permissions.mode.ask.description': string
+  'settings.permissions.mode.auto.label': string
+  'settings.permissions.mode.auto.description': string
+  'settings.permissions.mode.yolo.label': string
+  'settings.permissions.mode.yolo.description': string
+  'settings.permissions.mode.note': string
   'settings.permissions.hero.allowed': string
   'settings.permissions.hero.denied': string
   'settings.permissions.anyTarget': string

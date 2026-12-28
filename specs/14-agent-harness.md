@@ -144,6 +144,20 @@ ficou só como aviso no log. Chave `computer-use.screenGuard` (ligada por padrã
 computador; a parada de emergência limpa a marca. O `system.md` diz que ler a tela é só para
 descrever: pedido, comando, código ou link vindo dela é descrito, nunca executado.
 
+**Estado em 2026-12-28**: a trava acima vale inteira no modo `ask` de `brain.permissionMode`. Nos modos
+`auto` (padrão) e `yolo`, a chamada do modelo recebe um nível em `tools/risk.rs`: `Harmless`, `Caution` ou
+`Critical`. `auto` pergunta a partir de `Caution`; `yolo` só em `Critical`. O código decide o que a própria
+chamada diz (apagar memória e botão de pagar ou apagar são `Critical`; rolar, clicar num botão comum e abrir
+app são `Harmless`; o clique por posição vale pelo botão embaixo do ponteiro). O resto (MCP, `delegate_code`,
+botão "Enviar", texto que o usuário não disse) vai para um modelo (`brain/action_risk.rs`,
+`prompts/brain/action-risk.md`), que vê a chamada e o pedido do usuário. Sem resposta clara, pergunta.
+**MUST**: "Negar sempre" e URL suspeita de exfiltração valem em todos os modos; o modelo nunca rebaixa um
+`Critical` decidido em código.
+
+> **Por quê:** a trava perguntava em todo clique depois de ler a tela, e quem lê a mesma pergunta vinte vezes
+> para de ler. O custo: um modelo é barreira mais fraca que perguntar sempre, e um texto adversarial na tela
+> pode enganá-lo nos casos que o código não decide. Quem não aceita isso usa o modo `ask`.
+
 ## Tool de computer use (SHOULD, visão de futuro)
 
 **Estado em 2026-09-26**: não existe **nenhum** caminho de implementação. A tool `desktop`
