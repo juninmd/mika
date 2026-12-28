@@ -36,6 +36,7 @@ pub(super) const DELEGATE_DONE: &str = include_str!("../../../../../prompts/brai
 pub(crate) const CODE_AGENT_DONE: &str = include_str!("../../../../../prompts/brain/code-agent-done.md");
 pub(crate) const ACTION_SUMMARY: &str = include_str!("../../../../../prompts/brain/action-summary.md");
 pub(crate) const CODE_AGENTS_ONGOING: &str = include_str!("../../../../../prompts/brain/code-agents-ongoing.md");
+pub(crate) const PROJECT_FOLDERS: &str = include_str!("../../../../../prompts/brain/project-folders.md");
 pub(crate) const CODE_AGENT_WAITING: &str = include_str!("../../../../../prompts/brain/code-agent-waiting.md");
 
 /// Preenche `{{placeholder}}` (`\w+` ASCII) — mesmo contrato de `renderTemplate`

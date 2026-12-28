@@ -2051,6 +2051,7 @@ export type TranslationDict = {
   'settings.memory.panel.factsEmptyFiltered': string
   'settings.memory.panel.factsEmptyDefault': string
   'settings.memory.panel.factChanged': string
+  'memory.projectFolder.fact': string
   'settings.memory.panel.factDeleteRestores': string
   'settings.memory.panel.deleteFactAriaPrefix': string
   'settings.memory.panel.editFactAriaPrefix': string

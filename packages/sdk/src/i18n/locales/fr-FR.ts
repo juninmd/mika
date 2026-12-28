@@ -2263,6 +2263,7 @@ export const frFR: TranslationDict = {
   'settings.memory.panel.factsEmptyFiltered': 'Aucun fait listé ne contient',
   'settings.memory.panel.factsEmptyDefault': "Aucun fait appris pour l'instant.",
   'settings.memory.panel.factChanged': 'Avant : « {{fact}} » · modifié le {{date}}',
+  'memory.projectFolder.fact': 'Projet {{name}} : {{path}}',
   'settings.memory.panel.factDeleteRestores': 'Supprimer celui-ci rétablit le précédent.',
   'settings.memory.panel.deleteFactAriaPrefix': 'Supprimer le fait :',
   'settings.memory.panel.editFactAriaPrefix': 'Modifier le fait :',

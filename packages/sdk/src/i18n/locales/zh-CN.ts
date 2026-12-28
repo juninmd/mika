@@ -2072,6 +2072,7 @@ export const zhCN: TranslationDict = {
   'settings.memory.panel.factsEmptyFiltered': '没有列出的事实包含：',
   'settings.memory.panel.factsEmptyDefault': '暂无已学习的事实。',
   'settings.memory.panel.factChanged': '之前：“{{fact}}” · 于 {{date}} 更改',
+  'memory.projectFolder.fact': '项目 {{name}}：{{path}}',
   'settings.memory.panel.factDeleteRestores': '删除这条会恢复上一条。',
   'settings.memory.panel.deleteFactAriaPrefix': '删除事实：',
   'settings.memory.panel.editFactAriaPrefix': '编辑事实：',

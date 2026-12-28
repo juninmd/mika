@@ -208,6 +208,7 @@ pub async fn acp_session_create(webview: Webview, app: AppHandle, request: Creat
     let (dir, settings) = load_settings(&app)?;
     let state = app.state::<AcpState>();
     let meta = state.create_session(&dir, &settings, request).await?;
+    crate::modules::integrations::project_memory::remember(&app, (&meta.cwd).into()).await;
     serde_json::to_value(meta).map_err(|e| e.to_string())
 }
 

@@ -200,6 +200,13 @@ receber `user_content` (o texto do turno atual) — `brain::turn::run_turn_ollam
 repassam o que já tinham. Os tetos por fonte (facts/pessoas/episódios) são o corte de orçamento desta
 seção: um limite fixo por turno, não contagem de tokens.
 
+**MUST**: a pasta de cada projeto do usuário fica na memória de longo prazo, e a Mika não pergunta de
+novo um caminho que já conhece. Entra quando um agente de código trabalha nela (`delegate_code` ou
+sessão aberta na tela) e quando o usuário escreve na conversa um caminho dentro de um repositório git
+que existe no disco. É um fato comum (`apps/desktop/src-tauri/src/modules/memory/social/projects.rs`):
+aparece, é editado e apagado no painel de memória, e respeita `memory.enabled`. O turno recebe até 10
+pastas, as citadas na mensagem primeiro.
+
 ## Privacidade
 
 **MUST**: memória é local por padrão.
