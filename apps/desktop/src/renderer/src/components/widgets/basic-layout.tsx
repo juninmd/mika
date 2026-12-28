@@ -58,7 +58,7 @@ const Text = widgetComponent(TextApi, ({ props }) => {
         props.variant === 'caption' ? 'text-caption text-text-muted' : 'text-[13px] text-text-main'
       }`}
     >
-      <FencedText content={headingsAsBold(text)} compact />
+      <FencedText content={headingsAsBold(text)} compact escapes />
     </div>
   )
 })

@@ -26,6 +26,7 @@ impl Widgets {
             }
             Some(Kind::Question) if !self.question_open.swap(false, Ordering::SeqCst) => Ok(()),
             Some(Kind::Widget | Kind::Question) => self.reply(action, &self.translate("widgets.reply")),
+            Some(Kind::Own) => self.press(id, action),
             Some(Kind::Connector) => self.send_event(id, action, filled),
             _ => Err(format!("no card takes this action: {id}")),
         }

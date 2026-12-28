@@ -7,8 +7,8 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 
 use super::board::{Kind, Stay, Surface};
-use super::connector::BOARD_PREFIX;
 use super::draft::{self, Channel};
+use super::own::is_reserved;
 use super::{activity, ask, compose, steps, Widgets};
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
@@ -49,7 +49,7 @@ impl ToolHandler for WidgetTool {
         Ok(match args["action"].as_str() {
             Some("message") => self.message(&text("channel"), &text("to"), &text("subject"), &text("body")),
             Some("show") => self.show(&text("surfaceId"), &args),
-            Some("close") if text("surfaceId").starts_with(BOARD_PREFIX) => fail("denied", "that card belongs to a connector: the user closes it"),
+            Some("close") if is_reserved(&text("surfaceId")) => fail("denied", "that card is not yours: the user closes it"),
             Some("close") => {
                 self.0.dismiss(&text("surfaceId"));
                 json!({ "success": true })
@@ -75,7 +75,7 @@ impl WidgetTool {
 
     fn show(&self, id: &str, args: &Value) -> Value {
         let (components, data) = (&args["components"], &args["data"]);
-        if id.is_empty() || id.len() > 64 || [activity::SURFACE_ID, ask::SURFACE_ID, steps::SURFACE_ID].contains(&id) || id.starts_with(BOARD_PREFIX) || Channel::parse(id).is_some() {
+        if id.is_empty() || id.len() > 64 || [activity::SURFACE_ID, ask::SURFACE_ID, steps::SURFACE_ID].contains(&id) || is_reserved(id) || Channel::parse(id).is_some() {
             return fail("invalid_args", "surfaceId must be a short name of your own, such as \"inbox\"");
         }
         let components = &compose::written_as_text(components);
@@ -90,7 +90,7 @@ impl WidgetTool {
     }
 
     fn put(&self, id: &str, kind: Kind, components: Value, data: Value, stay: Stay) {
-        self.0.change(|state| state.board.put(Surface { id: id.into(), kind, components, data, stay, held_until: None, source: None }));
+        self.0.change(|state| state.board.put(Surface { id: id.into(), kind, components, data, stay, held_until: None, source: None, presses: Vec::new() }));
     }
 }
 

@@ -86,4 +86,16 @@ describe('parseFencedContent', () => {
     }
     expect(parseFencedContent('`a**b**c`')).toEqual([{ type: 'text', nodes: [{ type: 'code', value: 'a**b**c' }] }])
   })
+
+  // A card writes a name from outside (`my_project`, `**x**`) escaped, so that it is not taken as formatting.
+  it('shows an escaped character as itself, without formatting and without the backslash', () => {
+    const text = (value: string) => [{ type: 'text', nodes: [{ type: 'text', value }] }]
+    expect(parseFencedContent('my\\_project \\*\\*x\\*\\* \\`a\\` \\`\\`\\`', { escapes: true })).toEqual(
+      text('my_project **x** `a` ```'),
+    )
+    expect(parseFencedContent('`a\\_b`', { escapes: true }), 'inside code a backslash is code').toEqual([
+      { type: 'text', nodes: [{ type: 'code', value: 'a\\_b' }] },
+    ])
+    expect(parseFencedContent('C:\\_jogos'), 'a path in the chat keeps its backslash').toEqual(text('C:\\_jogos'))
+  })
 })

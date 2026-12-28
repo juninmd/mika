@@ -2,12 +2,12 @@
 
 use serde_json::Value;
 use windows::core::BOOL;
-use windows::Win32::Foundation::{HWND, LPARAM, POINT};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetAncestor, GetForegroundWindow, GetShellWindow, GetWindowLongPtrW, GetWindowTextW, GetWindowThreadProcessId,
-    IsIconic, IsWindowVisible, SetForegroundWindow, ShowWindow, WindowFromPoint, GA_ROOT, GWL_EXSTYLE, SW_RESTORE, WS_EX_NOACTIVATE,
-    WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+    IsIconic, IsWindowVisible, PostMessageW, SetForegroundWindow, ShowWindow, WindowFromPoint, GA_ROOT, GWL_EXSTYLE, SW_RESTORE, WS_EX_NOACTIVATE,
+    WS_EX_TOOLWINDOW, WM_CLOSE, WS_EX_TRANSPARENT,
 };
 
 use super::{OpenWindow, Target};
@@ -33,9 +33,13 @@ fn is_cloaked(hwnd: HWND) -> bool {
 }
 
 fn is_on_screen(hwnd: HWND) -> bool {
+    is_app_window(hwnd) && !unsafe { IsIconic(hwnd) }.as_bool()
+}
+
+fn is_app_window(hwnd: HWND) -> bool {
     let style = unsafe { GetWindowLongPtrW(hwnd, GWL_EXSTYLE) } as u32;
     let overlay = style & (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0 | WS_EX_TRANSPARENT.0) != 0;
-    !overlay && !unsafe { IsIconic(hwnd) }.as_bool() && !is_cloaked(hwnd) && hwnd != unsafe { GetShellWindow() }
+    !overlay && !is_cloaked(hwnd) && hwnd != unsafe { GetShellWindow() }
 }
 
 unsafe extern "system" fn collect(hwnd: HWND, lparam: LPARAM) -> BOOL {
@@ -54,6 +58,17 @@ pub fn windows_front_to_back() -> Result<(Vec<Handle>, Vec<OpenWindow>), Value> 
         .map(|&hwnd| OpenWindow { title: window_title(hwnd), app: String::new(), pid: window_pid(hwnd), on_screen: is_on_screen(hwnd) })
         .collect();
     Ok((handles, windows))
+}
+
+/// The windows of programs, also minimized.
+pub fn closable() -> Result<Vec<(Handle, OpenWindow)>, String> {
+    let (handles, windows) = windows_front_to_back().map_err(|error| error["error"].as_str().unwrap_or("could not list the windows").to_string())?;
+    Ok(handles.into_iter().zip(windows).filter(|(hwnd, window)| !window.title.is_empty() && is_app_window(*hwnd)).collect())
+}
+
+/// What the X of the title bar does: the program may ask about unsaved work.
+pub fn close(handle: &Handle) -> Result<(), String> {
+    unsafe { PostMessageW(Some(*handle), WM_CLOSE, WPARAM(0), LPARAM(0)) }.map_err(|error| error.to_string())
 }
 
 pub fn foreground() -> Option<Target> {

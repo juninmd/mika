@@ -40,11 +40,35 @@ function parseInline(text: string): InlineNode[] {
   return nodes
 }
 
+const ESCAPED_RE = /\\([*_`#[\]<>\\])/g
+// Private-use characters stand for the escaped ones while the text is parsed: no marker matches them.
+const HIDDEN = 0xe000
+const HIDDEN_RE = /[\ue000-\ue07f]/g
+
+const hideEscaped = (text: string) =>
+  text.replace(HIDDEN_RE, '').replace(ESCAPED_RE, (_, char: string) => String.fromCharCode(HIDDEN + char.charCodeAt(0)))
+const showEscaped = (text: string, before = '') =>
+  text.replace(HIDDEN_RE, (char) => before + String.fromCharCode(char.charCodeAt(0) - HIDDEN))
+
+/** Inside code a backslash is code, and comes back with the character. */
+function withEscapes(block: FencedBlock): FencedBlock {
+  if (block.type === 'code-block') return { ...block, code: showEscaped(block.code, '\\') }
+  return {
+    ...block,
+    nodes: block.nodes.map((node) => ({ ...node, value: showEscaped(node.value, node.type === 'code' ? '\\' : '') })),
+  }
+}
+
 /**
  * Splits `input` into text/code-block segments. An unterminated trailing fence (the LLM is still
  * streaming the block) still becomes a code block instead of leaking raw backticks mid-stream.
+ * `escapes`: `\*` is an asterisk. Off in the chat, where a backslash is often a Windows path.
  */
-export function parseFencedContent(input: string): FencedBlock[] {
+export function parseFencedContent(input: string, { escapes = false } = {}): FencedBlock[] {
+  return escapes ? splitFences(hideEscaped(input)).map(withEscapes) : splitFences(input)
+}
+
+function splitFences(input: string): FencedBlock[] {
   const blocks: FencedBlock[] = []
   let cursor = 0
 

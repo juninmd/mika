@@ -24,6 +24,8 @@ pub(super) enum Kind {
     Draft,
     /// Composed by the model.
     Widget,
+    /// Drawn by the app from what it knows (`own.rs`); what its buttons run is in `Surface::presses`.
+    Own,
     /// Sent by an MCP server; `Surface::source` says which.
     Connector,
 }
@@ -33,6 +35,19 @@ impl Kind {
     fn is_of_the_task(self) -> bool {
         matches!(self, Self::Activity | Self::Steps | Self::Question)
     }
+}
+
+/// How much the owner loses when a card makes room for another, from least to most.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Worth {
+    OfAServer,
+    /// Drawn by the app, and on its way out anyway.
+    Glance,
+    Composed,
+    /// Drawn by the app and waiting: a reminder, the button that stops a code agent.
+    Waits,
+    /// Text the owner may have typed.
+    Draft,
 }
 
 /// When a card leaves.
@@ -85,6 +100,7 @@ pub(super) struct Surface {
     /// The owner is reading it (pointer or focus on it): it does not leave meanwhile.
     pub(super) held_until: Option<Instant>,
     pub(super) source: Option<Source>,
+    pub(super) presses: Vec<(&'static str, super::own::Press)>,
 }
 
 impl Surface {
@@ -92,6 +108,18 @@ impl Surface {
         match self.stay {
             Stay::Open => None,
             Stay::Silent(at) | Stay::Leaving { at, .. } => Some(self.held_until.map_or(at, |held| held.max(at))),
+        }
+    }
+
+    /// `None`: part of the task, which makes room for nobody.
+    fn worth(&self) -> Option<Worth> {
+        match self.kind {
+            Kind::Activity | Kind::Steps | Kind::Question => None,
+            Kind::Connector => Some(Worth::OfAServer),
+            Kind::Own if matches!(self.stay, Stay::Leaving { .. }) => Some(Worth::Glance),
+            Kind::Widget => Some(Worth::Composed),
+            Kind::Own => Some(Worth::Waits),
+            Kind::Draft => Some(Worth::Draft),
         }
     }
 
@@ -128,15 +156,14 @@ impl Board {
         messages
     }
 
-    /// A server may send as many cards as it wants: they leave first, and never take a message draft away.
+    /// The first to go is what costs least to lose; between equals, the oldest. A card nobody asked for (of a
+    /// server, or drawn by the app for a moment) never takes away one that waits for the owner: it gives up its
+    /// own place.
     fn oldest_to_leave(&self) -> Option<String> {
         let (newest, others) = self.surfaces.split_last()?;
-        let oldest = |kind: Kind| others.iter().find(|s| s.kind == kind);
-        let leaving = match oldest(Kind::Connector) {
-            Some(card) => card,
-            None if newest.kind == Kind::Connector => oldest(Kind::Widget).unwrap_or(newest),
-            None => others.iter().find(|s| !s.kind.is_of_the_task())?,
-        };
+        let uninvited = matches!(newest.worth(), Some(Worth::OfAServer | Worth::Glance));
+        let least = others.iter().filter_map(|s| Some((s.worth()?, s))).min_by_key(|(worth, _)| *worth);
+        let leaving = least.filter(|(worth, _)| !(uninvited && *worth >= Worth::Waits)).map_or(newest, |(_, card)| card);
         Some(leaving.id.clone())
     }
 
@@ -178,6 +205,14 @@ impl Board {
         let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return Vec::new() };
         surface.data = data;
         messages
+    }
+
+    pub(super) fn presses(&mut self, id: &str) -> Option<&mut Vec<(&'static str, super::own::Press)>> {
+        self.surfaces.iter_mut().find(|s| s.id == id).map(|s| &mut s.presses)
+    }
+
+    pub(super) fn ids(&self, prefix: &str) -> Vec<String> {
+        self.surfaces.iter().filter(|s| s.id.starts_with(prefix)).map(|s| s.id.clone()).collect()
     }
 
     pub(super) fn get(&self, id: &str) -> Option<&Surface> {
@@ -261,136 +296,5 @@ impl Board {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn surface(id: &str, kind: Kind) -> Surface {
-        Surface { id: id.into(), kind, components: json!([{ "id": "root", "component": "Text", "text": id }]), data: json!({}), stay: Stay::Open, held_until: None, source: None }
-    }
-
-    fn deleted(messages: &[Value]) -> Vec<&str> {
-        messages.iter().filter_map(|m| m["deleteSurface"]["surfaceId"].as_str()).collect()
-    }
-
-    /// The specification makes a `createSurface` on a live id an INTEGRITY_ERROR.
-    #[test]
-    fn showing_a_card_again_deletes_the_live_one_first() {
-        let mut board = Board::default();
-        board.put(surface("inbox", Kind::Widget));
-        let messages = board.put(surface("inbox", Kind::Widget));
-        assert_eq!(deleted(&messages), ["inbox"]);
-        assert_eq!(messages[1]["createSurface"]["surfaceId"], "inbox");
-        assert_eq!(board.snapshot().len(), 1);
-    }
-
-    #[test]
-    fn the_oldest_card_leaves_and_what_she_is_doing_stays() {
-        let mut board = Board::default();
-        board.put(surface("activity", Kind::Activity));
-        for id in ["a", "b", "c"] {
-            assert!(deleted(&board.put(surface(id, Kind::Widget))).is_empty());
-        }
-        for (id, kind) in [("steps", Kind::Steps), ("question", Kind::Question)] {
-            assert!(deleted(&board.put(surface(id, kind))).is_empty(), "{id} pushed a card of the owner out");
-        }
-        assert_eq!(deleted(&board.put(surface("d", Kind::Draft))), ["a"]);
-        assert!(board.kind("activity").is_some());
-    }
-
-    /// By age alone, a server that sends card after card would take away a message the owner is writing.
-    #[test]
-    fn cards_of_a_server_leave_first_and_never_take_a_draft_away() {
-        let mut board = Board::default();
-        board.put(surface("draft", Kind::Draft));
-        board.put(surface("inbox", Kind::Widget));
-        board.put(surface("a", Kind::Connector));
-        assert_eq!(deleted(&board.put(surface("b", Kind::Connector))), ["a"]);
-        assert_eq!(deleted(&board.put(surface("email", Kind::Draft))), ["b"]);
-        assert_eq!(deleted(&board.put(surface("c", Kind::Connector))), ["inbox"]);
-        board.put(surface("whatsapp", Kind::Draft));
-        assert_eq!(deleted(&board.put(surface("d", Kind::Connector))), ["d"], "three drafts leave no room for it");
-    }
-
-    #[test]
-    fn only_what_is_due_expires() {
-        let now = Instant::now();
-        let mut board = Board::default();
-        board.put(Surface { stay: Stay::Silent(now + Duration::from_secs(5)), ..surface("activity", Kind::Activity) });
-        board.put(surface("inbox", Kind::Widget));
-        assert!(board.expire(now).is_empty());
-        assert_eq!(deleted(&board.expire(now + Duration::from_secs(5))), ["activity"]);
-        assert!(!board.is_empty());
-    }
-
-    #[test]
-    fn a_card_being_read_waits_and_then_gets_its_whole_time_again() {
-        let now = Instant::now();
-        let after = |seconds| now + Duration::from_secs(seconds);
-        let mut board = Board::default();
-        board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(6)), ..surface("quote", Kind::Widget) });
-        assert_eq!(board.leaving(after(4)), json!({ "quote": { "left": 2000, "total": 6000, "held": false } }));
-
-        board.hold("quote", true, after(5));
-        assert!(board.expire(after(60)).is_empty());
-        assert_eq!(board.leaving(after(60))["quote"]["held"], true);
-        assert_eq!(board.leaving(after(3600))["quote"]["held"], false, "past the longest hold it is on its way out");
-
-        board.hold("quote", false, after(60));
-        assert!(board.expire(after(65)).is_empty());
-        assert_eq!(deleted(&board.expire(after(66))), ["quote"]);
-    }
-
-    /// The pointer rests on "what she is doing" while the steps change and the last one ends.
-    #[test]
-    fn news_on_a_card_being_read_do_not_let_go_of_it() {
-        let now = Instant::now();
-        let mut board = Board::default();
-        board.put(Surface { stay: Stay::Silent(now), ..surface("activity", Kind::Activity) });
-        board.hold("activity", true, now);
-        board.set_data("activity", json!({}), Stay::leaving(now, Duration::from_secs(6)));
-        board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(6)), ..surface("activity", Kind::Activity) });
-        assert!(board.expire(now + Duration::from_secs(60)).is_empty());
-        // The window may have gone away under the pointer without a word.
-        assert_eq!(deleted(&board.expire(now + LONGEST_HOLD)), ["activity"]);
-    }
-
-    #[test]
-    fn a_plan_left_open_leaves_when_the_turn_ends_and_a_finished_one_keeps_its_time() {
-        let now = Instant::now();
-        let after = |seconds| now + Duration::from_secs(seconds);
-        let mut board = Board::default();
-        board.put(Surface { stay: Stay::Silent(after(600)), ..surface("steps", Kind::Steps) });
-        assert_eq!(board.let_go("steps", Stay::leaving(now, Duration::from_secs(8))).len(), 1);
-        assert!(board.let_go("steps", Stay::leaving(after(5), Duration::from_secs(8))).is_empty());
-        assert_eq!(deleted(&board.expire(after(8))), ["steps"]);
-    }
-
-    /// She stops waiting at the end of the bar: a card held under the pointer would take an answer nobody reads.
-    #[test]
-    fn a_question_leaves_on_time_even_under_the_pointer() {
-        let now = Instant::now();
-        let mut board = Board::default();
-        board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(9)), ..surface("question", Kind::Question) });
-        board.hold("question", true, now);
-        assert_eq!(deleted(&board.expire(now + Duration::from_secs(9))), ["question"]);
-    }
-
-    /// A bar on a card that stays, or whose action is still running, would announce something false.
-    #[test]
-    fn only_a_card_that_leaves_by_itself_counts_down() {
-        let now = Instant::now();
-        let mut board = Board::default();
-        board.put(surface("inbox", Kind::Widget));
-        board.put(Surface { stay: Stay::Silent(now), ..surface("activity", Kind::Activity) });
-        assert_eq!(board.leaving(now), json!({}));
-    }
-
-    /// The status of a draft changes while the owner may have edited the text in it.
-    #[test]
-    fn writing_one_key_does_not_send_the_others() {
-        let mut board = Board::default();
-        board.put(Surface { data: json!({ "body": "oi", "status": "" }), ..surface("draft", Kind::Draft) });
-        let messages = board.set_key("draft", "status", json!("ok"));
-        assert_eq!(messages, [protocol::update_data("draft", "/status", &json!("ok"))]);
-    }
-}
+#[path = "board_tests.rs"]
+mod tests;

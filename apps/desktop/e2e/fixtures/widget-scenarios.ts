@@ -1,4 +1,4 @@
-// What a real model would call for the requests of the `desktop-widgets`, `widget-components` and `market-quote` specs, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote` and `live-cards` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
 import { CODE_CARD, GAMING_CARD, SHOPPING_CARD, STUDY_CARD, TRIP_CARD } from './widget-cards-everyday'
@@ -124,6 +124,21 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     asked: 'e o euro e o Ibovespa?',
     calls: [{ name: 'market_quote', args: { symbols: ['EUR=BRL', 'Ibovespa'], title: 'Mercado hoje' } }],
     reply: 'Os dois subiram: euro a R$ 6,12 e Ibovespa em 123.456 pontos.',
+  },
+  {
+    asked: 'quanto é 15% de 349?',
+    calls: [{ name: 'calculator', args: { action: 'evaluate', expression: '349 * 0.15' } }],
+    reply: 'Dá 52,35.',
+  },
+  {
+    asked: 'me lembra em 1 minuto de tirar o bolo',
+    calls: [{ name: 'reminder', args: { action: 'schedule', subject: 'Tirar o bolo do forno', amount: 1, unit: 'minutes' } }],
+    reply: 'Combinado, te aviso em um minuto!',
+  },
+  {
+    asked: 'pesquisa sobre auroras boreais',
+    calls: [{ name: 'web', args: { action: 'search', query: 'auroras boreais' } }],
+    reply: 'É a luz que aparece quando o vento solar encontra a atmosfera. Deixei as fontes aí do lado.',
   },
 ]
 

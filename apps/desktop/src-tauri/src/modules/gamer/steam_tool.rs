@@ -25,7 +25,7 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 use async_trait::async_trait;
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 const CANDIDATE_POOL_MIN: usize = 12;
@@ -140,6 +140,23 @@ fn open_response(root: &Path, query: &str, include_env_defaults: bool) -> Value 
     }
 }
 
+/// The Web API knows the achievements; the disk knows the hours, the real name and whether it can be opened.
+fn with_local_facts(mut answer: Value, args: &Value, root: Option<&Path>) -> Value {
+    let Some(app_id) = args["appId"].as_i64().filter(|_| answer["success"] == true) else { return answer };
+    answer["data"]["appId"] = json!(app_id);
+    let Some(root) = root else { return answer };
+    let id = app_id.to_string();
+    let installed = list_steam_games(root.to_str(), true).into_iter().find(|game| game.app_id == id);
+    answer["data"]["installed"] = json!(installed.is_some());
+    if let Some(game) = installed {
+        answer["data"]["gameName"] = json!(game.name);
+    }
+    if let Some(played) = read_local_playtime(root).iter().find(|played| played.app_id == id) {
+        answer["data"]["playtime"] = json!(hours_played(played.minutes));
+    }
+    answer
+}
+
 pub fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "steam".into(),
@@ -175,6 +192,12 @@ impl SteamToolHandler {
     pub fn new(config: Arc<ConfigStore>) -> Self {
         Self { config }
     }
+
+    /// `gamer-companion.steamPath` (Settings) tem precedência; sem ela, registro do Windows + HOME + env.
+    fn root(&self) -> Option<PathBuf> {
+        let configured = self.config.get("gamer-companion.steamPath").and_then(|v| v.as_str().map(str::to_string));
+        resolve_steam_root(configured.as_deref())
+    }
 }
 
 #[async_trait]
@@ -187,15 +210,14 @@ impl ToolHandler for SteamToolHandler {
         }
         let action = args.get("action").and_then(Value::as_str).unwrap_or("library");
         if action == "achievements" {
-            return Ok(super::steam_achievements::achievements_response(&self.config, &args).await);
+            let answer = super::steam_achievements::achievements_response(&self.config, &args).await;
+            return Ok(with_local_facts(answer, &args, self.root().as_deref()));
         }
 
         let mode = args.get("mode").and_then(Value::as_str).unwrap_or("list");
         let limit = args.get("limit").and_then(Value::as_u64).unwrap_or(20).clamp(1, 50) as usize;
 
-        // `gamer-companion.steamPath` (Settings) tem precedência; sem ela, registro do Windows + HOME + env.
-        let configured = self.config.get("gamer-companion.steamPath").and_then(|v| v.as_str().map(str::to_string));
-        let Some(root) = resolve_steam_root(configured.as_deref()) else {
+        let Some(root) = self.root() else {
             return Ok(
                 json!({ "success": false, "error": "Steam was not found on this machine. Set its folder in Settings.", "errorCode": "not_configured" }),
             );

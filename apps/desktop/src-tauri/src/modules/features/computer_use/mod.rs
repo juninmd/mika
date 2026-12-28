@@ -57,7 +57,7 @@ mod settings;
 mod system_volume;
 mod tool;
 mod ui_automation;
-mod window_focus;
+pub(crate) mod window_focus;
 
 pub(crate) use emergency_stop::ACCELERATOR as EMERGENCY_STOP_ACCELERATOR;
 pub(crate) use screen_facts::screen_facts;

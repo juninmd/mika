@@ -58,6 +58,7 @@
 //! concatenada. Ver o cabeçalho de [`launch`] para o detalhe barreira a barreira.
 
 mod apps;
+pub(crate) mod close;
 pub(crate) mod habits;
 mod launch;
 pub(crate) use launch::open_url;

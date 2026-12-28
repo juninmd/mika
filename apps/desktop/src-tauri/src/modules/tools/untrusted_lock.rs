@@ -143,6 +143,7 @@ fn consequence(name: &str, args: &Value, destructive: bool) -> Option<&'static s
     match super::registry::ToolRegistry::normalize_name(name).as_str() {
         "computer" => with_request(|request| super::untrusted_lock_risk::computer_consequence(args, request)),
         "desktop" if action == Some("launch") => with_request(|request| super::untrusted_lock_risk::launch_consequence(args, request)),
+        "desktop" if action == Some("close") => with_request(|request| super::untrusted_lock_risk::close_consequence(args, request)),
         _ => destructive.then_some("tool com efeito fora da conversa"),
     }
 }

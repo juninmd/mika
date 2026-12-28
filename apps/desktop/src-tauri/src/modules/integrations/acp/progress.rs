@@ -81,6 +81,14 @@ impl TaskProgress {
     }
 }
 
+impl TaskProgress {
+    /// For the card on the desktop.
+    pub(super) fn facts(&self) -> Value {
+        let (done, total) = self.plan.unzip();
+        serde_json::json!({ "step": self.step, "planDone": done, "planTotal": total, "waiting": self.waits_for_permission() })
+    }
+}
+
 /// Repassa os eventos da tarefa como estão, anotando o andamento no caminho.
 pub fn track_updates(events: EventSink, tasks: BackgroundTasks, id: String) -> EventSink {
     events.with_step(move |payload| {

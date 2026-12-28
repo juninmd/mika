@@ -119,7 +119,10 @@ fn wipe_everything(handler: &ClearHistoryHandler) -> Value {
     }
 
     match handler.scheduler.clear_all() {
-        Ok(_) => cleared.push("reminders"),
+        Ok(_) => {
+            crate::events::bus().publish(crate::events::EventKey::ReminderChanged, json!({ "phase": "cleared" }));
+            cleared.push("reminders");
+        }
         Err(error) => failed.push(("reminders", error)),
     }
 

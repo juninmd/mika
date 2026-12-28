@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test'
 import { writeArtifact } from '../fixtures/artifact'
 import { captureDesktop, startReportingPage, systemVolume } from '../fixtures/desktop-probe'
-import { expect, test } from '../fixtures/tauri-app'
+import { callE2eHook, expect, test } from '../fixtures/tauri-app'
+import { shootWidgets, widgetsWindow } from '../fixtures/widgets-window'
 
 // What Mika does on the computer, against the real desktop of each system: no fake app, no fake input.
 type Element = { name: string; value?: string; role?: string; x?: number; y?: number }
@@ -82,6 +83,33 @@ test('opens the calculator, clicks its keys by name and reads the result', async
     .toBe(true)
   captureDesktop(`computer-control-keyboard-${process.platform}.png`)
   writeArtifact(`computer-control-calculator-${process.platform}`, { steps })
+})
+
+test('closes the program the card of the memory offers to close', async ({ app }) => {
+  test.setTimeout(420_000)
+  const page = await app.firstWindow()
+  const { run, steps } = await toolRunner(page)
+  type Windows = { data?: { windows: Array<{ title: string; processName: string }> } }
+  const calculator = async () =>
+    ((await run('desktop', { action: 'window' })) as Windows).data?.windows.find(({ title, processName }) => /calc/i.test(title + processName))
+
+  expect(await run('desktop', { action: 'launch', target: 'calculator' })).toMatchObject({ success: true })
+  await expect.poll(calculator, { timeout: 60_000 }).toBeTruthy()
+  const name = (await calculator())?.processName
+  captureDesktop(`live-cards-close-1-${process.platform}.png`)
+  // A machine really out of memory is not something a test can ask for: the alert comes in by the event bus.
+  await callE2eHook(page, 'publish-event', {
+    eventKey: 'hardware:alert',
+    payload: { level: 'warning', free: '1.1 GB', total: '16.0 GB', usedPercent: 93, top: [{ name, memory: '9.8 GB' }], closable: name },
+  })
+  const widgets = await widgetsWindow(page)
+  const memory = widgets.locator('[data-widget="own:memory"]')
+  await shootWidgets(widgets, `live-cards-close-2-${process.platform}`)
+  await memory.getByRole('button', { name: `Fechar ${name}` }).click()
+  await expect(memory).toBeHidden({ timeout: 60_000 })
+  await expect.poll(calculator, { timeout: 30_000, message: 'the program really left' }).toBeUndefined()
+  captureDesktop(`live-cards-close-3-${process.platform}.png`)
+  writeArtifact(`live-cards-close-${process.platform}`, { closed: name, steps })
 })
 
 test('opens a site in the browser, presses its button, types and scrolls', async ({ app }) => {

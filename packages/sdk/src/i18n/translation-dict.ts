@@ -4408,6 +4408,33 @@ export type TranslationDict = {
   'widgets.linkRefused': string
   'widgets.imageBlocked': string
   'widgets.countdown.over': string
+  'widgets.own.failed': string
+  'widgets.search.note': string
+  'widgets.steam.achievements': string
+  'widgets.steam.missing': string
+  'widgets.steam.played': string
+  'widgets.steam.open': string
+  'widgets.suggestions.title': string
+  'widgets.suggestions.others': string
+  'widgets.suggestions.seen': string
+  'widgets.reminder.at': string
+  'widgets.reminder.daily': string
+  'widgets.reminder.cancel': string
+  'widgets.reminder.now': string
+  'widgets.reminder.done': string
+  'widgets.reminder.snooze': string
+  'widgets.memory.title': string
+  'widgets.memory.used': string
+  'widgets.memory.close': string
+  'widgets.memory.later': string
+  'widgets.agent.starting': string
+  'widgets.agent.waiting': string
+  'widgets.agent.plan': string
+  'widgets.agent.time': string
+  'widgets.agent.stop': string
+  'widgets.agent.done': string
+  'widgets.agent.stopped': string
+  'widgets.agent.failed': string
   'widgets.donut.others': string
   'widgets.prosCons.pros': string
   'widgets.prosCons.cons': string

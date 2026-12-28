@@ -13,13 +13,15 @@ export function FencedText({
   highlight,
   highlightRegex,
   compact,
+  escapes,
 }: {
   content: string
   highlight?: string
   highlightRegex?: RegExp | null
   compact?: boolean
+  escapes?: boolean
 }): ReactNode {
-  return parseFencedContent(content).map((block, blockIndex) => {
+  return parseFencedContent(content, { escapes }).map((block, blockIndex) => {
     if (block.type === 'code-block') {
       // biome-ignore lint/suspicious/noArrayIndexKey: blocks are a fresh, order-stable parse of `content` on every render.
       return <CodeBlock key={blockIndex} lang={block.lang} code={block.code} compact={compact} />

@@ -102,8 +102,16 @@ fn alert_payload(level: Level, headroom: u64, capacity: u64, top: &[(String, u64
         "level": level.as_str(),
         "free": format_gb(headroom),
         "total": format_gb(capacity),
+        "usedPercent": 100 - (headroom.saturating_mul(100) / capacity.max(1)).min(100),
         "top": top.iter().map(|(name, bytes)| json!({ "name": name, "memory": format_gb(*bytes) })).collect::<Vec<_>>(),
     })
+}
+
+/// The heaviest program the owner could close, for the button of the card (`live_cards`).
+fn with_closable(mut payload: Value) -> Value {
+    let names: Vec<String> = payload["top"].as_array().into_iter().flatten().filter_map(|one| one["name"].as_str().map(str::to_string)).collect();
+    payload["closable"] = json!(crate::modules::features::desktop::close::first_closable(&names));
+    payload
 }
 
 /// Puro: o toast traduzido. Sempre sai, mesmo quando a fala é barrada por cooldown/horário.
@@ -172,7 +180,7 @@ pub fn spawn_memory_pressure_watcher(bus: &'static EventBus, store: Arc<ConfigSt
             let joined = tokio::task::spawn_blocking(move || {
                 let (headroom, capacity) = read_headroom(&mut sys);
                 let next = next_level(prev, headroom, capacity);
-                let payload = (next > prev).then(|| alert_payload(next, headroom, capacity, &read_top_consumers(&mut sys)));
+                let payload = (next > prev).then(|| with_closable(alert_payload(next, headroom, capacity, &read_top_consumers(&mut sys))));
                 (sys, next, payload)
             })
             .await;

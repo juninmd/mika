@@ -81,6 +81,9 @@ export const Events = {
   ACTION_SUMMARY: 'permission:action-summary',
 
   ACTION_PROGRESS: 'tools:action-progress',
+
+  REMINDER_CHANGED: 'scheduler:reminder-changed',
+  CODE_TASK_CHANGED: 'acp:code-task-changed',
 } as const
 
 export type EventKey = (typeof Events)[keyof typeof Events]

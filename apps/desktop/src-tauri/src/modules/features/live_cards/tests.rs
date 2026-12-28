@@ -1,0 +1,157 @@
+//! From what a tool or a module really publishes to the card: the shape of the payload is the contract.
+
+use super::*;
+use crate::modules::widgets::own::{Press, Stays};
+
+fn t(key: &str) -> String {
+    crate::modules::settings::t(key, "pt-BR")
+}
+
+fn finished(tool: &str, args: Value, data: Value) -> Value {
+    json!({ "id": "1", "tool": tool, "phase": "finished", "args": args, "result": { "success": true, "data": data } })
+}
+
+/// Every card has to be one the board takes: `own::show` refuses the others and the owner sees nothing.
+fn card(tool: &str, args: Value, data: Value) -> OwnCard {
+    let card = after_a_tool(&finished(tool, args, data), &t).expect("no card");
+    crate::modules::widgets::own::checked(&card).expect("the board refuses it");
+    card
+}
+
+fn event(key: EventKey, payload: Value) -> EventEnvelope {
+    EventEnvelope { key, payload, at_ms: 0 }
+}
+
+fn component<'a>(card: &'a OwnCard, id: &str) -> &'a Value {
+    card.components.as_array().unwrap().iter().find(|one| one["id"] == id).unwrap_or(&Value::Null)
+}
+
+fn shown(change: Option<Change>) -> OwnCard {
+    match change {
+        Some(Change::Show(card)) => card,
+        _ => panic!("no card was shown"),
+    }
+}
+
+#[tokio::test]
+async fn the_answer_of_the_calculator_is_the_number_on_the_card() {
+    crate::modules::features::calculator::register_tools();
+    let answer = crate::modules::tools::registry().execute("calculator", json!({ "action": "evaluate", "expression": "349 * 0.15" })).await.unwrap();
+    let card = card("calculator", json!({}), answer["data"].clone());
+    let value = &component(&card, "result")["value"]["args"];
+    assert_eq!((value["value"].as_f64(), value["decimals"].as_u64()), (Some(52.35), Some(2)));
+}
+
+#[test]
+fn a_number_no_one_reads_at_a_glance_stays_as_the_tool_wrote_it() {
+    let tiny = card("calculator", json!({}), json!({ "expression": "1/1e10", "result": 1e-10 }));
+    assert_eq!(component(&tiny, "result")["value"], "1e-10", "rounded, it would say zero");
+}
+
+#[test]
+fn a_tool_that_failed_or_that_shows_nothing_has_no_card() {
+    let mut failed = finished("calculator", json!({}), json!({ "expression": "1/0", "result": 1 }));
+    failed["result"]["success"] = json!(false);
+    assert!(after_a_tool(&failed, &t).is_none());
+    assert!(after_a_tool(&finished("web", json!({ "action": "search" }), json!({ "results": [] })), &t).is_none());
+    assert!(after_a_tool(&finished("mood", json!({}), json!({})), &t).is_none());
+}
+
+#[test]
+fn a_search_shows_only_sources_that_are_pages_and_opens_the_whole_address() {
+    let results = json!([
+        { "title": "Rust 1.100", "url": "https://www.exemplo.com.br/rust?a=1", "snippet": "x" },
+        { "title": "armadilha", "url": "javascript:alert(1)", "snippet": "x" },
+    ]);
+    let card = card("web", json!({ "action": "search" }), json!({ "query": "rust", "results": results }));
+    let source = component(&card, "source0");
+    assert_eq!(source["subtitle"], "exemplo.com.br");
+    assert_eq!(source["action"]["functionCall"]["args"]["url"], "https://www.exemplo.com.br/rust?a=1");
+    assert!(component(&card, "source1").is_null());
+}
+
+#[test]
+fn a_game_that_is_not_installed_has_no_button_to_open_it() {
+    let data = |installed: bool| json!({ "appId": 440, "gameName": "Jogo", "total": 10, "unlocked": 4, "recentlyUnlocked": [], "playtime": "2h", "installed": installed });
+    let args = json!({ "action": "achievements" });
+    assert!(card("steam", args.clone(), data(false)).presses.is_empty());
+    let open = card("steam", args, data(true));
+    assert_eq!(open.presses, [("open", Press::Run { tool: "steam", args: json!({ "action": "library", "mode": "open", "query": "440" }) })]);
+    assert!(component(&open, "missing")["text"].as_str().unwrap().contains('6'));
+}
+
+#[test]
+fn asking_for_other_suggestions_tells_her_which_ones_were_on_the_card() {
+    let data = json!({ "type": "anime", "recommendations": [{ "title": "A", "reason": "r", "rating": 8 }, { "title": "B", "reason": "r" }] });
+    let card = card("recommend_media", json!({}), data);
+    assert_eq!(component(&card, "others")["action"]["event"]["context"], json!({ "type": "anime", "titles": ["A", "B"] }));
+    assert!(card.presses.is_empty(), "both buttons are answers to her");
+}
+
+#[test]
+fn a_reminder_counts_down_and_when_due_the_same_card_offers_to_put_it_off() {
+    let agents = &mut agent::Agents::default();
+    let due_at = chrono::Local::now().timestamp_millis() + 20 * 60_000;
+    let reminder = |phase: &str| json!({ "phase": phase, "id": "r1", "subject": "tirar o bolo", "dueAt": due_at, "recurrence": "once" });
+    let waiting = shown(react(&event(EventKey::ReminderChanged, reminder("scheduled")), agents, &t));
+    assert!(matches!(waiting.stays, Stays::UntilNews(seconds) if seconds > 20 * 60), "twenty minutes are worth watching: {:?}", waiting.stays);
+    let due = shown(react(&event(EventKey::ReminderChanged, reminder("due")), agents, &t));
+    assert_eq!(due.id, waiting.id);
+    assert_eq!(due.presses[1], ("snooze", Press::Run { tool: "reminder", args: json!({ "action": "schedule", "subject": "tirar o bolo", "amount": 10, "unit": "minutes" }) }));
+    assert!(matches!(react(&event(EventKey::ReminderChanged, json!({ "phase": "cancelled", "id": "r1" })), agents, &t), Some(Change::Close(id)) if id == due.id));
+}
+
+#[test]
+fn a_reminder_for_tomorrow_does_not_stay_on_the_screen_until_then() {
+    let due_at = chrono::Local::now().timestamp_millis() + 24 * 60 * 60_000;
+    let reminder = json!({ "phase": "scheduled", "id": "r1", "subject": "x", "dueAt": due_at, "recurrence": "daily" });
+    assert!(shown(react(&event(EventKey::ReminderChanged, reminder), &mut agent::Agents::default(), &t)).stays == Stays::For(30));
+}
+
+/// "Erase everything" also erases what a reminder says on the desktop.
+#[test]
+fn erasing_the_reminders_takes_their_cards_away() {
+    let cleared = react(&event(EventKey::ReminderChanged, json!({ "phase": "cleared" })), &mut agent::Agents::default(), &t);
+    assert!(matches!(cleared, Some(Change::CloseAll(prefix)) if "reminder:r1".starts_with(prefix)));
+}
+
+#[test]
+fn a_code_agent_is_followed_step_by_step_and_its_card_says_how_it_ended() {
+    let agents = &mut agent::Agents::default();
+    let mut say = |status: &str, step: &str| {
+        let task = json!({ "id": "d1", "agent": "Agente", "folder": "projeto", "status": status, "step": step, "planDone": 1, "planTotal": 3, "waiting": false, "startedAt": 1, "elapsedSeconds": 130 });
+        react(&event(EventKey::CodeTaskChanged, task), agents, &t)
+    };
+    let first = shown(say("running", "Lendo"));
+    crate::modules::widgets::own::checked(&first).unwrap();
+    assert_eq!(first.presses, [("stop", Press::Run { tool: "stop_code_agent", args: json!({ "taskId": "d1" }) })]);
+    say("running", "Lendo");
+    let Some(Change::Update { id, data }) = say("running", "Editando") else { panic!("the card is there: only its data changes") };
+    assert_eq!(id, first.id);
+    let steps: Vec<_> = data["steps"].as_array().unwrap().iter().map(|step| (step["title"].as_str().unwrap(), step["state"].as_str().unwrap())).collect();
+    assert_eq!(steps, [("Lendo", "done"), ("Editando", "current")]);
+    let end = shown(say("completed", "Editando"));
+    assert!(end.presses.is_empty() && matches!(end.stays, Stays::For(_)));
+    assert!(component(&end, "steps")["items"].to_string().contains("3 min"));
+}
+
+/// The cards turned off and on again during a long task: the button that stops it has to come back.
+#[test]
+fn a_code_agent_gets_its_card_back_when_the_cards_are_turned_on_again() {
+    let agents = &mut agent::Agents::default();
+    let task = json!({ "id": "d1", "agent": "Agente", "folder": "projeto", "status": "running", "step": "Lendo", "startedAt": 1 });
+    shown(react(&event(EventKey::CodeTaskChanged, task.clone()), agents, &t));
+    agents.not_drawn();
+    assert_eq!(shown(react(&event(EventKey::CodeTaskChanged, task), agents, &t)).presses[0].0, "stop");
+}
+
+#[test]
+fn low_memory_only_offers_to_close_what_can_be_closed() {
+    let alert = |closable: Value| json!({ "level": "critical", "free": "1.0 GB", "total": "16.0 GB", "usedPercent": 94, "top": [{ "name": "jogo.exe", "memory": "9.0 GB" }], "closable": closable });
+    let agents = &mut agent::Agents::default();
+    let with = shown(react(&event(EventKey::HardwareAlert, alert(json!("jogo.exe"))), agents, &t));
+    crate::modules::widgets::own::checked(&with).unwrap();
+    assert!(with.presses.contains(&("close", Press::Run { tool: "desktop", args: json!({ "action": "close", "target": "jogo.exe" }) })));
+    let without = shown(react(&event(EventKey::HardwareAlert, alert(Value::Null)), agents, &t));
+    assert_eq!(without.presses, [("later", Press::Close)]);
+}

@@ -173,4 +173,26 @@ const Countdown = widgetComponent(
   },
 )
 
-export const DATA_COMPONENTS = [Stat, Progress, Rating, Timeline, Countdown]
+/** The other way around: how long something has been going, from the moment it started (epoch in ms). */
+const Elapsed = widgetComponent(
+  desktopApi('Elapsed', { since: PROP.number }, { label: PROP.text }),
+  ({ props }: { props: { since?: number; label?: string; weight?: number } }) => {
+    const { locale } = useI18n()
+    const started = new Date(props.since ?? Number.NaN)
+    const seconds = -useSecondsUntil(Number.isNaN(started.getTime()) ? '' : started.toISOString())
+    if (Number.isNaN(seconds)) return null
+    return (
+      <p
+        role="timer"
+        aria-live="off"
+        style={weightStyle(props.weight)}
+        className="min-w-0 text-caption text-text-muted"
+      >
+        {props.label}{' '}
+        <span className="font-semibold tabular-nums text-text-main">{countdownText(Math.max(0, seconds), locale)}</span>
+      </p>
+    )
+  },
+)
+
+export const DATA_COMPONENTS = [Stat, Progress, Rating, Timeline, Countdown, Elapsed]
