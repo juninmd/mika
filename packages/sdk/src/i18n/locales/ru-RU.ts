@@ -4689,6 +4689,9 @@ export const ruRU: TranslationDict = {
   'settings.llm.field.suggestNextPrompt.description':
     'После каждого ответа фоновая модель предсказывает ваше следующее сообщение и показывает его в пустом поле. Tab принимает. Один лишний запрос за ход.',
   'shell.composer.suggestionHint': '{{text}}  (Tab — вставить)',
+  'shell.composer.nextPrompt.eyebrow': 'Следующий вопрос',
+  'shell.composer.nextPrompt.send': 'Спросить',
+  'shell.composer.nextPrompt.dismiss': 'Игнорировать подсказку',
   'settings.llm.field.skillLearning.label': 'Учиться навыкам на исправлениях',
   'settings.llm.field.skillLearning.description':
     'Когда вы поправляете, как Mika выполняет какой-то тип задач, она предлагает навык на экране навыков. Без вашего клика ничего не сохраняется. Один лишний фоновый запрос, только для сообщений, похожих на исправления.',

@@ -4679,6 +4679,9 @@ export const itIT: TranslationDict = {
   'settings.llm.field.suggestNextPrompt.description':
     'Dopo ogni risposta, il modello di sfondo prevede cosa scriverai e lo mostra nel campo vuoto. Tab lo accetta. Una richiesta in più per turno.',
   'shell.composer.suggestionHint': '{{text}}  (Tab per usare)',
+  'shell.composer.nextPrompt.eyebrow': 'Prossima domanda',
+  'shell.composer.nextPrompt.send': 'Chiedi',
+  'shell.composer.nextPrompt.dismiss': 'Ignora suggerimento',
   'settings.llm.field.skillLearning.label': 'Impara skill dalle correzioni',
   'settings.llm.field.skillLearning.description':
     'Quando correggi come Mika svolge un tipo di attività, propone una skill nella schermata Skill. Niente viene salvato senza il tuo clic. Una richiesta in più al modello in background, solo sui messaggi che sembrano correzioni.',

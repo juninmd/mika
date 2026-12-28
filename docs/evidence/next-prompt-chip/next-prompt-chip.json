@@ -1,0 +1,7 @@
+{
+  "phase": "after",
+  "ghostPlaceholder": false,
+  "clickableChip": true,
+  "sentByChip": true,
+  "inHistory": true
+}

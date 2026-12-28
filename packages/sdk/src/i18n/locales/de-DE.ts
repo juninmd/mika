@@ -4723,6 +4723,9 @@ export const deDE: TranslationDict = {
   'settings.llm.field.suggestNextPrompt.description':
     'Nach jeder Antwort sagt das Hintergrundmodell voraus, was du als Nächstes schreibst, und zeigt es im leeren Feld. Tab übernimmt es. Eine zusätzliche Anfrage pro Runde.',
   'shell.composer.suggestionHint': '{{text}}  (Tab zum Übernehmen)',
+  'shell.composer.nextPrompt.eyebrow': 'Nächste Frage',
+  'shell.composer.nextPrompt.send': 'Fragen',
+  'shell.composer.nextPrompt.dismiss': 'Vorschlag verwerfen',
   'settings.llm.field.skillLearning.label': 'Skills aus Korrekturen lernen',
   'settings.llm.field.skillLearning.description':
     'Wenn du korrigierst, wie Mika eine Art von Aufgabe erledigt, schlägt sie im Skills-Bildschirm einen Skill vor. Ohne deinen Klick wird nichts gespeichert. Eine zusätzliche Hintergrundanfrage, nur bei Nachrichten, die wie Korrekturen aussehen.',

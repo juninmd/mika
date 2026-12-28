@@ -4229,6 +4229,9 @@ export type TranslationDict = {
   'settings.llm.field.suggestNextPrompt.label': string
   'settings.llm.field.suggestNextPrompt.description': string
   'shell.composer.suggestionHint': string
+  'shell.composer.nextPrompt.eyebrow': string
+  'shell.composer.nextPrompt.send': string
+  'shell.composer.nextPrompt.dismiss': string
   'settings.llm.field.skillLearning.label': string
   'settings.llm.field.skillLearning.description': string
   'settings.skills.suggestion.new': string

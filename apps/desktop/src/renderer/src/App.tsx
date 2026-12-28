@@ -92,6 +92,7 @@ export const App = memo(function App() {
     notifications,
     dismiss,
     handleSend,
+    handleSendText,
     sendMessage,
     handleToggleMic,
     handleSetMic,
@@ -243,6 +244,7 @@ export const App = memo(function App() {
                     value={input}
                     onChange={setInput}
                     onSend={handleSend}
+                    onSendText={handleSendText}
                     onClose={closeOverlays}
                     speechLang={voiceLang}
                   />
