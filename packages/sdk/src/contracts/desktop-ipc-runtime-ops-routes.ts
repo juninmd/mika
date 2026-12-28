@@ -99,6 +99,7 @@ export const DESKTOP_RUNTIME_OPS_ROUTES = {
       totalInteractions: z.number().int().nonnegative(),
       firstUsedAt: z.number(),
       lastUsedAt: z.number(),
+      pricesListedAt: z.number().nonnegative().optional(),
       byRole: z
         .array(
           z.object({

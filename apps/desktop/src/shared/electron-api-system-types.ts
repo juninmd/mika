@@ -149,6 +149,7 @@ export type SystemRuntimeApi = {
     firstUsedAt: number
     lastUsedAt: number
     byRole?: TokenUsageRoleRow[]
+    pricesListedAt?: number
   }>
   resetTokenUsage: () => Promise<{ success: boolean }>
   onToolApprovalRequest: (

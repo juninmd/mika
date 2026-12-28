@@ -2195,6 +2195,8 @@ export const koKR: TranslationDict = {
   'settings.llm.panel.tokenUsage.unknownCostPlural':
     '번의 상호작용이 가격 카탈로그에 없는 모델을 사용해서 위 비용에 포함되지 않았어요.',
   'settings.llm.panel.tokenUsage.noDataYet': '아직 기록된 사용 데이터가 없어요. 메시지를 보내서 시작해 보세요.',
+  'settings.llm.panel.tokenUsage.listPrice':
+    'Google은 가격을 알려주지 않으므로 Gemini 비용은 {{date}} 기준 공개 목록 models.dev로 계산하며 실제 청구액과 다를 수 있습니다.',
   'settings.llm.panel.tokenUsage.sessionActive': '활성 세션 — 숫자가 실시간으로 업데이트돼요.',
   'settings.llm.panel.tokenUsage.resetAriaLabel': '토큰 사용 통계 초기화',
   'settings.llm.panel.tokenUsage.resetLabel': '통계 초기화',

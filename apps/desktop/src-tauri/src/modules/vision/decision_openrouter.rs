@@ -49,7 +49,7 @@ pub(super) async fn ask(store: &ConfigStore, images: &[String]) -> Result<Value,
     super::super::llm_client::ensure_reads_images(&model_name, &profile).map_err(|err| err.to_string())?;
     let request = CompletionRequest::new(user_message(images))
         .max_tokens(MAX_OUTPUT_TOKENS)
-        .additional_params(super::super::llm_client::remote_vision_params("openrouter", &model_name, None, &profile));
+        .additional_params(super::super::llm_client::remote_vision_params("openrouter", None, &profile));
     let response = model.call(request).await.map_err(|err| err.to_string())?;
     let text: String = response
         .choice

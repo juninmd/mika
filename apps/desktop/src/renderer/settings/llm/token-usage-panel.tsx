@@ -22,6 +22,7 @@ type TokenUsage = {
   firstUsedAt: number
   lastUsedAt: number
   byRole?: TokenUsageRoleRow[]
+  pricesListedAt?: number
 }
 
 function sameStats(prev: TokenUsage | null, next: TokenUsage | null): boolean {
@@ -36,7 +37,8 @@ function sameStats(prev: TokenUsage | null, next: TokenUsage | null): boolean {
     prev.totalCachedPromptTokens === next.totalCachedPromptTokens &&
     prev.totalInteractions === next.totalInteractions &&
     prev.firstUsedAt === next.firstUsedAt &&
-    prev.lastUsedAt === next.lastUsedAt
+    prev.lastUsedAt === next.lastUsedAt &&
+    prev.pricesListedAt === next.pricesListedAt
   )
 }
 
@@ -171,6 +173,15 @@ export function TokenUsagePanel(_props: FeatureComponentProps) {
             )}
 
             <TokenUsageRoles rows={stats?.byRole ?? []} />
+
+            {stats?.pricesListedAt &&
+              stats.byRole?.some((row) => row.provider === 'google' && row.unknownCostTurns < row.interactions) && (
+                <p className="text-caption text-text-muted" data-testid="list-price">
+                  {t('settings.llm.panel.tokenUsage.listPrice', {
+                    date: formatLocalDate(stats.pricesListedAt, locale),
+                  })}
+                </p>
+              )}
 
             {!hasData && (
               <div className="rounded-lg border border-border-subtle bg-surface-raise px-4 py-3 text-caption text-text-muted">

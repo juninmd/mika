@@ -26,6 +26,7 @@ pub(crate) mod model_profile;
 mod ollama_capabilities;
 mod openrouter_catalog;
 mod profile_route;
+pub(crate) mod public_catalog;
 pub(crate) mod provider_health;
 pub(crate) mod pull;
 pub(crate) mod status;
@@ -776,7 +777,7 @@ impl NativeModule for LlmModule {
             CH_OPENROUTER_QUOTA => Ok(get_openrouter_quota(&store).await),
             CH_MODEL_PROFILE => {
                 let (provider, model) = profile_route::parse_request(&payload)?;
-                Ok(profile_route::to_response(&model, &model_profile::resolve(&store, &provider, &model).await))
+                Ok(profile_route::to_response(&model_profile::resolve(&store, &provider, &model).await))
             }
             CH_STATUS => Ok(status::get_status(app, &store).await),
             CH_PULL_MODEL => Ok(pull_model_with_progress(app, &store, &payload).await),

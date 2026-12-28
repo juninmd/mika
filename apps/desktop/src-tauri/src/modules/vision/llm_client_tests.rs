@@ -278,15 +278,15 @@ async fn compression_never_holds_the_runtime_while_it_encodes() {
 fn remote_vision_params_turn_thinking_off_and_use_the_background_slot() {
     let unknown = ModelProfile::default();
     assert_eq!(
-        remote_vision_params("openaiCompatible", "gemma", None, &unknown),
+        remote_vision_params("openaiCompatible", None, &unknown),
         Some(json!({ "chat_template_kwargs": { "enable_thinking": false }, "id_slot": 1 }))
     );
     let reasoning = ModelProfile { reasoning: Some(true), reasoning_control: Some(Default::default()), ..Default::default() };
     assert_eq!(
-        remote_vision_params("openrouter", "deepseek/deepseek-v4.1-flash", Some(0.9), &reasoning),
+        remote_vision_params("openrouter", Some(0.9), &reasoning),
         Some(json!({ "provider": { "zdr": true, "data_collection": "deny" }, "top_p": 0.9, "reasoning": { "enabled": false } }))
     );
-    assert_eq!(remote_vision_params("google", "gemini-2.0-flash", None, &unknown), None);
+    assert_eq!(remote_vision_params("google", None, &unknown), None);
 }
 
 #[test]

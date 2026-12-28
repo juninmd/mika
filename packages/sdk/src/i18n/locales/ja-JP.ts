@@ -2209,6 +2209,8 @@ export const jaJP: TranslationDict = {
     '件のやり取りは価格カタログ外のモデルを使用したため、上記のコストに含まれていません。',
   'settings.llm.panel.tokenUsage.noDataYet':
     'まだ使用データが記録されていません。メッセージを送信して開始してください。',
+  'settings.llm.panel.tokenUsage.listPrice':
+    'Google は料金を返さないため、Gemini の費用は公開リスト models.dev（{{date}} 時点）で計算しています。実際の請求額と異なる場合があります。',
   'settings.llm.panel.tokenUsage.sessionActive': 'セッションはアクティブです — 数値はリアルタイムで更新されます。',
   'settings.llm.panel.tokenUsage.resetAriaLabel': 'トークン使用統計をリセット',
   'settings.llm.panel.tokenUsage.resetLabel': '統計をリセット',

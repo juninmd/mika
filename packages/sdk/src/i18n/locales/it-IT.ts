@@ -2275,6 +2275,8 @@ export const itIT: TranslationDict = {
     'interazioni hanno usato un modello fuori dal catalogo prezzi, quindi non sono incluse nel costo sopra.',
   'settings.llm.panel.tokenUsage.noDataYet':
     'Ancora nessun dato di utilizzo registrato. Invia un messaggio per iniziare.',
+  'settings.llm.panel.tokenUsage.listPrice':
+    'Google non comunica i prezzi: il costo di Gemini usa l’elenco pubblico models.dev del {{date}} e può differire dalla tua fattura.',
   'settings.llm.panel.tokenUsage.sessionActive': 'Sessione attiva — i numeri si aggiornano in tempo reale.',
   'settings.llm.panel.tokenUsage.resetAriaLabel': 'Azzera le statistiche di utilizzo dei token',
   'settings.llm.panel.tokenUsage.resetLabel': 'Azzera Statistiche',

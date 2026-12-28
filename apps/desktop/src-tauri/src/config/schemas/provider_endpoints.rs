@@ -16,6 +16,9 @@ pub(crate) const OPENROUTER_MODELS_URL: &str = "https://openrouter.ai/api/v1/mod
 pub(crate) const OPENROUTER_ZDR_MODELS_URL: &str = "https://openrouter.ai/api/v1/models?zdr=true";
 pub(crate) const OPENROUTER_KEY_URL: &str = "https://openrouter.ai/api/v1/key";
 
+/// Public list of models with prices and capabilities, no key (`llm::public_catalog`).
+pub(crate) const MODELS_DEV_URL: &str = "https://models.dev/api.json";
+
 pub(crate) const ELEVENLABS_ORIGIN: &str = "https://api.elevenlabs.io";
 pub(crate) const ELEVENLABS_VOICES_URL: &str = "https://api.elevenlabs.io/v1/voices";
 /// Cota de caracteres do plano (`character_count`/`character_limit`); exige a permissão `user_read`.

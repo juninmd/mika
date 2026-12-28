@@ -334,8 +334,15 @@ devolvem contagem e são locais (custo zero); Google `embedContent` não devolve
   `promptPrice`/`completionPrice` em `token_usage::remember_openrouter_prices`). Modelo sem preço
   conhecido conta como desconhecido NESTE turno e dispara a busca do catálogo em segundo plano (no
   máximo a cada 10 min) — a resposta nunca espera a rede.
-- `google`, `openaiCompatible` e `unsloth`: desconhecido (`unknown_cost_turns`). Nenhum deles publica preço
-  por API (o Unsloth roda na máquina do usuário, mas o endereço pode ser um túnel/LAN — não presumo custo zero), e tabela estática de preço já apodreceu neste repositório (commit `dd130c1b`).
+- `google`: a API dele não informa preço, então vem da lista pública models.dev (`llm::public_catalog`): a cópia que
+  o `rig-core` traz, coberta por uma mais nova buscada no máximo 1 vez por dia enquanto o Google está em uso e guardada em `models-dev.json`. A busca
+  não leva dado nenhum do usuário e respeita o modo offline. É preço de tabela: não vê plano grátis, desconto nem a tarifa maior de um pedido acima de 200 mil tokens, e a
+  tela diz de quando é a lista. O OpenRouter usa a mesma lista só enquanto o preço ao vivo dele não chegou.
+- `openaiCompatible` e `unsloth`: desconhecido (`unknown_cost_turns`). O endereço pode ser um túnel ou da rede local,
+  então não presumo custo zero nem o preço de outro provedor.
+
+**[2026-12-28]** A mesma lista diz se um Gemini lê imagem e como ele pensa (níveis, orçamento, se dá para desligar), o
+que antes era adivinhado pelo nome do modelo em `brain::provider_params`. O que o provedor declara sempre vence.
 
 ## Métrica de aceitação
 

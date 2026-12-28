@@ -23,15 +23,15 @@ pub fn parse_request(payload: &Value) -> Result<(String, String), String> {
 }
 
 /// `None` do perfil vira campo ausente: "o provedor não disse" não é "não suporta".
-pub fn to_response(model: &str, profile: &ModelProfile) -> Value {
-    let cap = thinking_budget_cap(model, profile);
+pub fn to_response(profile: &ModelProfile) -> Value {
+    let cap = thinking_budget_cap(profile);
     json!({
         "imageInput": profile.image_input,
         "contextWindow": profile.context_window,
         "maxOutputTokens": profile.max_output_tokens,
         "reasoning": profile.reasoning,
         "topP": profile.top_p,
-        "thinkingBudget": takes_thinking_budget(model, profile),
+        "thinkingBudget": takes_thinking_budget(profile),
         "thinkingBudgetMax": (cap != u64::MAX).then_some(cap),
     })
 }
@@ -39,6 +39,7 @@ pub fn to_response(model: &str, profile: &ModelProfile) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::modules::llm::public_catalog::fill;
 
     #[test]
     fn request_needs_a_known_provider_and_a_bounded_model_id() {
@@ -58,11 +59,11 @@ mod tests {
     #[test]
     fn response_caps_the_thinking_budget_at_the_family_limit_and_keeps_unknowns_null() {
         let flash = ModelProfile { context_window: Some(1_048_576), max_output_tokens: Some(65_536), reasoning: Some(true), top_p: Some(true), ..Default::default() };
-        let body = to_response("gemini-2.5-flash", &flash);
+        let body = to_response(&fill("google", "gemini-2.5-flash", flash));
         assert_eq!(body["contextWindow"], json!(1_048_576));
         assert_eq!(body["thinkingBudgetMax"], json!(24_576));
 
-        let unknown = to_response("qwen3:8b", &ModelProfile::default());
+        let unknown = to_response(&ModelProfile::default());
         assert!(unknown["imageInput"].is_null(), "silêncio do provedor não pode virar aviso de modelo sem visão");
         assert!(unknown["contextWindow"].is_null() && unknown["reasoning"].is_null() && unknown["thinkingBudgetMax"].is_null());
     }
@@ -72,7 +73,7 @@ mod tests {
     #[test]
     fn the_budget_control_is_denied_exactly_where_the_turn_ignores_it() {
         let gemini = ModelProfile { max_output_tokens: Some(65_536), reasoning: Some(true), top_p: Some(true), ..Default::default() };
-        assert_eq!(to_response("gemini-3.8-flash", &gemini)["thinkingBudget"], json!(false));
-        assert_ne!(to_response("gemini-2.5-flash", &gemini)["thinkingBudget"], json!(false));
+        assert_eq!(to_response(&fill("google", "gemini-3.8-flash", gemini.clone()))["thinkingBudget"], json!(false));
+        assert_ne!(to_response(&fill("google", "gemini-2.5-flash", gemini.clone()))["thinkingBudget"], json!(false));
     }
 }
