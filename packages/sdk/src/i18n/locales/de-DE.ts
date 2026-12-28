@@ -193,6 +193,7 @@ export const deDE: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}} Ergebnisse',
   'shell.history.resultsCount.one': '{{count}} Ergebnis',
+  'shell.history.resultsCountZero': '0 Ergebnisse',
   'shell.history.interactionsCount': '{{count}} Interaktionen',
   'shell.history.interactionsCount.one': '{{count}} Interaktion',
   'shell.dock.unseenReply': 'neue Antwort',

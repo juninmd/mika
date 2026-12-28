@@ -190,6 +190,7 @@ export const jaJP: TranslationDict = {
   'shell.history.emptyHistory': '履歴にメッセージはありません。',
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}}件の結果',
+  'shell.history.resultsCountZero': '0件の結果',
   'shell.history.interactionsCount': '{{count}}回のやり取り',
   'shell.dock.unseenReply': '新しい返事',
   'shell.dock.label': 'Mikaのコントロールパネル',

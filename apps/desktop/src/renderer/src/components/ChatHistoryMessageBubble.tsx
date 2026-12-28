@@ -30,6 +30,9 @@ function withMessageSnippet(label: string, content: string): string {
   return snippet ? `${label}: ${snippet}` : label
 }
 
+const ACTION_BTN_CLASS =
+  'inline-flex h-6 w-6 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-raise-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+
 function CopyMessageBtn({ content }: { content: string }) {
   const { t } = useI18n()
   const { copied, copy } = useCopyToClipboard()
@@ -41,17 +44,11 @@ function CopyMessageBtn({ content }: { content: string }) {
   const label = withMessageSnippet(copied ? t('button.copied') : t('button.copy'), content)
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-opacity duration-150 p-1.5 rounded-md text-text-muted hover:text-text-main hover:bg-surface-raise-strong"
-      title={label}
-      aria-label={label}
-    >
+    <button type="button" onClick={handleCopy} className={ACTION_BTN_CLASS} title={label} aria-label={label}>
       {copied ? (
-        <Check className="h-3 w-3 text-ok" aria-hidden="true" />
+        <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
       ) : (
-        <Copy className="h-3 w-3" aria-hidden="true" />
+        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       )}
     </button>
   )
@@ -74,14 +71,8 @@ function ReportMessageBtn({ content }: { content: string }) {
   }, [content, t])
 
   return (
-    <button
-      type="button"
-      onClick={handleReport}
-      className="opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-opacity duration-150 p-1.5 rounded-md text-text-muted hover:text-text-main hover:bg-surface-raise-strong"
-      title={label}
-      aria-label={label}
-    >
-      <Flag className="h-3 w-3" aria-hidden="true" />
+    <button type="button" onClick={handleReport} className={ACTION_BTN_CLASS} title={label} aria-label={label}>
+      <Flag className="h-3.5 w-3.5" aria-hidden="true" />
     </button>
   )
 }
@@ -91,14 +82,8 @@ function RegenerateMessageBtn({ content, onRegenerate }: { content: string; onRe
   const label = withMessageSnippet(t('button.regenerate'), content)
 
   return (
-    <button
-      type="button"
-      onClick={onRegenerate}
-      className="opacity-0 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-opacity duration-150 p-1.5 rounded-md text-text-muted hover:text-text-main hover:bg-surface-raise-strong"
-      title={label}
-      aria-label={label}
-    >
-      <RefreshCw className="h-3 w-3" aria-hidden="true" />
+    <button type="button" onClick={onRegenerate} className={ACTION_BTN_CLASS} title={label} aria-label={label}>
+      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
     </button>
   )
 }
@@ -111,16 +96,16 @@ function getRoleMeta(
     return {
       label: t('shell.history.roleSystem'),
       labelClass: 'text-danger',
-      style: 'w-full text-center border-danger-rim/40 bg-danger-soft/50 rounded-2xl',
+      style: 'w-full text-center border-danger-rim/35 bg-danger-soft/45 rounded-2xl',
       justify: 'justify-center w-full',
-      textClass: 'text-danger tabular-nums text-xs',
+      textClass: 'text-danger tabular-nums text-caption',
     }
   }
   if (role === 'user') {
     return {
       label: t('shell.history.roleUser'),
       labelClass: 'text-info',
-      style: 'max-w-[85%] rounded-2xl rounded-tr-sm border border-info-rim/40 bg-info-soft/50 shadow-sm',
+      style: 'max-w-[86%] rounded-2xl rounded-br-md border border-info-rim/35 bg-info-soft/55',
       justify: 'justify-end',
       textClass: 'text-text-main/95',
     }
@@ -128,7 +113,7 @@ function getRoleMeta(
   return {
     label: t('shell.history.roleMika'),
     labelClass: 'text-accent',
-    style: 'max-w-[85%] rounded-2xl rounded-tl-sm border border-accent-rim/35 bg-accent-soft/40 shadow-sm',
+    style: 'max-w-[86%] rounded-2xl rounded-bl-md border border-accent-rim/25 bg-surface-raise/70',
     justify: 'justify-start',
     textClass: 'text-text-main/95',
   }
@@ -153,15 +138,21 @@ export const MessageBubble = memo(function MessageBubble({
 
   return (
     <article
-      className={`flex ${meta.justify} animate-in fade-in slide-in-from-bottom-1.5 duration-250`}
+      data-role={message.role}
+      className={`flex items-start gap-2.5 animate-in fade-in slide-in-from-bottom-1.5 duration-250 ${meta.justify}`}
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 100px' }}
     >
-      <div
-        className={`group relative px-4 py-3 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none ${meta.style}`}
-      >
-        <div className="mb-1.5 flex items-center gap-2 text-micro font-bold text-text-muted">
-          {!isUser && !isSystem && <SparkIcon className="h-3 w-3 text-accent" aria-hidden="true" />}
-          {isSystem && <AlertCircle className="h-3 w-3 text-danger" aria-hidden="true" />}
+      {isAssistant && (
+        <span
+          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent-rim/40 bg-accent-soft text-accent shadow-xs"
+          aria-hidden="true"
+        >
+          <SparkIcon className="h-3.5 w-3.5" />
+        </span>
+      )}
+      <div className={`group relative min-w-0 px-3.5 py-2.5 transition-colors duration-150 ${meta.style}`}>
+        <div className="flex items-center gap-1.5 text-micro font-semibold">
+          {isSystem && <AlertCircle className="h-3 w-3 shrink-0 text-danger" aria-hidden="true" />}
           <span className={meta.labelClass}>{meta.label}</span>
           {isUser && message.source === 'voice' && (
             <span
@@ -173,23 +164,27 @@ export const MessageBubble = memo(function MessageBubble({
               <Mic className="h-3 w-3" aria-hidden="true" />
             </span>
           )}
-          <div className="ml-auto flex items-center gap-0.5">
+        </div>
+        <div
+          className={`mt-1 whitespace-pre-wrap break-words text-caption leading-[1.55] [overflow-wrap:anywhere] ${meta.textClass}`}
+        >
+          <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
+        </div>
+        {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <span
+            className="text-micro tabular-nums tracking-tight text-text-muted/80"
+            title={new Date(message.timestamp).toLocaleString(locale)}
+          >
+            {new Date(message.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
+          </span>
+          <div className="bubble-actions flex items-center gap-0.5 transition-opacity duration-150">
             {isAssistant && onRegenerate && (
               <RegenerateMessageBtn content={message.content} onRegenerate={onRegenerate} />
             )}
             {isAssistant && <ReportMessageBtn content={message.content} />}
             <CopyMessageBtn content={message.content} />
           </div>
-        </div>
-        <div className={`text-[13px] leading-relaxed whitespace-pre-wrap ${meta.textClass}`}>
-          <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
-        </div>
-        {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
-        <div
-          className="mt-2 text-caption tabular-nums tracking-tight text-text-muted/80 font-medium"
-          title={new Date(message.timestamp).toLocaleString(locale)}
-        >
-          {new Date(message.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
         </div>
       </div>
     </article>

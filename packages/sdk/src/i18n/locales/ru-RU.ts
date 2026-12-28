@@ -194,6 +194,7 @@ export const ruRU: TranslationDict = {
   'shell.history.resultsCount.one': '{{count}} результат',
   'shell.history.resultsCount.few': '{{count}} результата',
   'shell.history.resultsCount.many': '{{count}} результатов',
+  'shell.history.resultsCountZero': '0 результатов',
   'shell.history.interactionsCount': '{{count}} взаимодействия',
   'shell.history.interactionsCount.one': '{{count}} взаимодействие',
   'shell.history.interactionsCount.few': '{{count}} взаимодействия',

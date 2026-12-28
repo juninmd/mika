@@ -191,6 +191,7 @@ export const ptBR: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}} resultados',
   'shell.history.resultsCount.one': '{{count}} resultado',
+  'shell.history.resultsCountZero': '0 resultados',
   'shell.history.interactionsCount': '{{count}} interações',
   'shell.history.interactionsCount.one': '{{count}} interação',
   'shell.dock.unseenReply': 'resposta nova',

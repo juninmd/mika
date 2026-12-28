@@ -191,6 +191,7 @@ export const esES: TranslationDict = {
   'shell.history.roleMika': 'Mika',
   'shell.history.resultsCount': '{{count}} resultados',
   'shell.history.resultsCount.one': '{{count}} resultado',
+  'shell.history.resultsCountZero': '0 resultados',
   'shell.history.interactionsCount': '{{count}} interacciones',
   'shell.history.interactionsCount.one': '{{count}} interacción',
   'shell.dock.unseenReply': 'respuesta nueva',
