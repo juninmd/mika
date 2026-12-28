@@ -26,10 +26,6 @@ impl Recent {
     pub(super) fn last(&self, now: Instant, window: Duration) -> Vec<f32> {
         self.0.iter().filter(|(at, _)| now.saturating_duration_since(*at) <= window).flat_map(|(_, samples)| samples).copied().collect()
     }
-
-    pub(super) fn clear(&mut self) {
-        self.0.clear();
-    }
 }
 
 #[cfg(test)]

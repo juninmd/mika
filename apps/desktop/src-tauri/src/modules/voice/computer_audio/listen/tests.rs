@@ -39,7 +39,7 @@ fn fixture(name: &str) -> Vec<f32> {
 async fn someone_talking_is_named_and_goes_to_the_speech_to_text() {
     let dir = TempDir::new("speech");
     let heard = understand(&store(&dir), dir.0.clone(), fixture("fala-usuario-pt-br.wav")).await.unwrap();
-    assert!(heard.sounds.contains(&"Speech"), "{heard:?}");
+    assert!(heard.sounds.contains(&"Speech") && !heard.through_music, "{heard:?}");
     assert!(matches!(heard.words, Some(Err(_))), "a speech-to-text that fails is told, not read as silence: {heard:?}");
 }
 
@@ -48,7 +48,14 @@ async fn someone_talking_is_named_and_goes_to_the_speech_to_text() {
 async fn a_sung_chorus_is_music_and_its_lyrics_are_asked_for() {
     let dir = TempDir::new("song");
     let heard = understand(&store(&dir), dir.0.clone(), fixture("music/refrao-yeah-en.wav")).await.unwrap();
-    assert!(heard.sounds.contains(&"Music") && heard.words.is_some(), "{heard:?}");
+    assert!(heard.words.is_some() && heard.through_music, "{heard:?}");
+}
+
+#[tokio::test]
+async fn a_sound_that_is_neither_voice_nor_music_wakes_no_speech_to_text() {
+    let dir = TempDir::new("fan");
+    let heard = understand(&store(&dir), dir.0.clone(), fixture("noise/fan-room-tone.wav")).await.unwrap();
+    assert!(!heard.sounds.is_empty() && heard.words.is_none(), "{heard:?}");
 }
 
 #[tokio::test]

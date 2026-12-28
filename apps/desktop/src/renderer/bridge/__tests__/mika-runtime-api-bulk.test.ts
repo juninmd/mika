@@ -101,6 +101,12 @@ describe('mika-runtime-api bulk coverage', () => {
     expect(ipcRendererSend).toHaveBeenCalledWith(DESKTOP_SEND_CHANNELS.VoiceMicState, { enabled: true })
   })
 
+  it('sendPlaybackState says whether her voice is sounding, so that the recorder leaves it out', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.sendPlaybackState(true)
+    expect(ipcRendererSend).toHaveBeenCalledWith(DESKTOP_SEND_CHANNELS.VoicePlaybackState, { playing: true })
+  })
+
   it('getElevenLabsVoices, testPlugin, prepareWizardAsset, getLlmModels and savePrompt/resetPrompt forward their payloads', () => {
     const api = mod.createMikaRuntimeApi()
     api.getElevenLabsVoices({ apiKey: 'k' })

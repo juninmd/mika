@@ -4159,6 +4159,7 @@ export const deDE: TranslationDict = {
   'shell.toolLabel.weather': 'Schaue nach dem Wetter...',
   'shell.toolLabel.day_briefing': 'Stelle deinen Tag zusammen...',
   'shell.toolLabel.now_playing': 'Schaue, was gerade läuft...',
+  'shell.toolLabel.computer_audio': 'Höre dem Computer zu...',
   'shell.theme.saveFailed': 'Das Design konnte nicht gespeichert werden. Änderung rückgängig gemacht.',
   'shell.theme.title': 'Design',
   'shell.approval.sendFailed':
@@ -4528,6 +4529,22 @@ export const deDE: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': 'Nach dem Rufen weiter zuhören',
   'settings.voiceStt.wakeWord.cloudWarning':
     'Bei Cloud-Erkennung wird der gesamte Mikrofonton zur Transkription gesendet, bevor feststeht, ob du sie gerufen hast. Bevorzuge eine lokale Engine.',
+  'settings.voiceStt.computerAudio.title': 'Computerton',
+  'settings.voiceStt.computerAudio.description':
+    'Mika hört, was der Computer abspielt (Video, Spiel, Anruf, Musik), und kann darauf antworten oder es kommentieren. Nur die letzte Minute bleibt im Speicher, nichts wird als Datei abgelegt. Ist eine App deiner Datenschutzliste im Vordergrund, hört sie nicht zu.',
+  'settings.voiceStt.computerAudio.enabled.label': 'Den Computer hören',
+  'settings.voiceStt.computerAudio.cloudWarning':
+    'Bei Spracherkennung in der Cloud gehen Stimmen, die der Computer abspielt, an diesen Anbieter, wenn Mika zuhört.',
+  'settings.voiceStt.computerAudio.browserWarning':
+    'Die Erkennung des Browsers hört nur das Mikrofon: Mika weiß dann, welche Geräusche laufen, aber nicht, was gesagt wurde. Wähle oben einen anderen Anbieter.',
+  'settings.voiceStt.computerAudio.test.label': 'Jetzt hören',
+  'settings.voiceStt.computerAudio.test.running': 'Höre die letzten 30 Sekunden...',
+  'settings.voiceStt.computerAudio.test.words': 'Gehört: „{{words}}“',
+  'settings.voiceStt.computerAudio.test.noWords': 'Ich habe Ton gehört, aber niemand hat gesprochen.',
+  'settings.voiceStt.computerAudio.test.silence': 'In den letzten 30 Sekunden lief nichts.',
+  'settings.voiceStt.computerAudio.test.paused': 'Mikas Sinne sind pausiert.',
+  'settings.voiceStt.computerAudio.test.privateApp': 'Eine App deiner Datenschutzliste ist im Vordergrund.',
+  'settings.voiceStt.computerAudio.test.failed': 'Ich konnte nicht zuhören: {{error}}',
   'settings.voiceStt.wakeWord.listening': 'Hört zu: {{word}} hört dir zu.',
   'settings.gamerCompanion.field.helpCeiling.label': 'Hilfe-Obergrenze',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -5020,6 +5037,7 @@ export const deDE: TranslationDict = {
   'widgets.step.quote': 'Kurs wird abgerufen',
   'widgets.step.readPage': '{{target}} wird gelesen',
   'widgets.step.lookScreen': 'Bildschirm wird angesehen',
+  'widgets.step.listenComputer': 'Höre dem Computer zu',
   'widgets.step.reminder': 'Erinnerung wird erstellt',
   'widgets.step.routine': 'Routine wird erstellt',
   'widgets.step.connector': '{{target}} wird verwendet',

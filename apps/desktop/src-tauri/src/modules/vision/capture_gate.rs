@@ -128,9 +128,15 @@ pub(crate) fn is_foreground_blocked(store: &crate::config::store::ConfigStore) -
     let Some(window) = crate::modules::system_signals::active_window::last_known() else {
         return false;
     };
-    if is_own_window(window.title.as_deref()) {
-        return true;
-    }
+    is_own_window(window.title.as_deref()) || is_private_app_in_focus(store)
+}
+
+/// The owner's list alone. The sound of the computer asks this one: Mika's own Settings window shows API keys
+/// but plays nothing.
+pub(crate) fn is_private_app_in_focus(store: &crate::config::store::ConfigStore) -> bool {
+    let Some(window) = crate::modules::system_signals::active_window::last_known() else {
+        return false;
+    };
     let raw = store.get("vision.captureBlocklist");
     let patterns = parse_blocklist(raw.as_ref().and_then(|v| v.as_str()));
     is_foreground_context_blocked(window.title.as_deref(), window.owner.as_deref(), &patterns).is_some()

@@ -4010,6 +4010,7 @@ export const enUS: TranslationDict = {
   'shell.toolLabel.weather': 'Checking the weather...',
   'shell.toolLabel.day_briefing': 'Putting your day together...',
   'shell.toolLabel.now_playing': 'Checking what is playing...',
+  'shell.toolLabel.computer_audio': 'Listening to the computer...',
   'shell.theme.saveFailed': 'Could not save the theme. Change reverted.',
   'shell.theme.title': 'Theme',
   'shell.approval.sendFailed': 'Could not send the approval response. The request was put back in the queue.',
@@ -4428,6 +4429,22 @@ export const enUS: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': 'Keep listening after being called',
   'settings.voiceStt.wakeWord.cloudWarning':
     'With cloud recognition, all microphone audio is sent for transcription before it is known whether you called her. Prefer a local engine.',
+  'settings.voiceStt.computerAudio.title': 'Computer sound',
+  'settings.voiceStt.computerAudio.description':
+    'Mika hears what the computer is playing (video, game, call, music) and can answer or comment on it. Only the last minute stays in memory, and nothing becomes a file. While an app on your privacy list is in focus, she does not listen.',
+  'settings.voiceStt.computerAudio.enabled.label': 'Hear the computer',
+  'settings.voiceStt.computerAudio.cloudWarning':
+    'With cloud speech recognition, voices playing on the computer go to that provider when Mika listens.',
+  'settings.voiceStt.computerAudio.browserWarning':
+    'The browser recognition only hears the microphone: Mika will know which sounds are playing, but not what was said. Choose another provider above.',
+  'settings.voiceStt.computerAudio.test.label': 'Listen now',
+  'settings.voiceStt.computerAudio.test.running': 'Listening to the last 30 seconds...',
+  'settings.voiceStt.computerAudio.test.words': 'I heard: “{{words}}”',
+  'settings.voiceStt.computerAudio.test.noWords': 'I heard sound, but nobody talking.',
+  'settings.voiceStt.computerAudio.test.silence': 'Nothing played in the last 30 seconds.',
+  'settings.voiceStt.computerAudio.test.paused': "Mika's senses are paused.",
+  'settings.voiceStt.computerAudio.test.privateApp': 'An app on your privacy list is in focus.',
+  'settings.voiceStt.computerAudio.test.failed': 'I could not listen: {{error}}',
   'settings.voiceStt.wakeWord.listening': 'Listening: {{word}} is listening.',
   'settings.gamerCompanion.field.helpCeiling.label': 'Help ceiling',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -4914,6 +4931,7 @@ export const enUS: TranslationDict = {
   'widgets.step.quote': 'Checking the quote',
   'widgets.step.readPage': 'Reading {{target}}',
   'widgets.step.lookScreen': 'Looking at the screen',
+  'widgets.step.listenComputer': 'Listening to the computer',
   'widgets.step.reminder': 'Setting a reminder',
   'widgets.step.routine': 'Creating a routine',
   'widgets.step.connector': 'Using {{target}}',

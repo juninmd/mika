@@ -59,6 +59,7 @@ fn describe(tool: &str, plugin_id: &str, args: &Value) -> Option<Label> {
         ("market_quote", _) => label("quote", "chart", ""),
         ("weather", _) => label("weather", "sun", text("place")),
         ("day_briefing", _) => label("dayBriefing", "calendar", ""),
+        ("computer_audio", _) => label("listenComputer", "volumeUp", ""),
         ("now_playing", _) => label("nowPlaying", "music", ""),
         ("web", "search") => label("search", "search", text("query")),
         ("web", "fetch") => label("readPage", "globe", host_of(&text("url")).unwrap_or_default()),

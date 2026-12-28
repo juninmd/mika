@@ -27,6 +27,8 @@ const MODEL_FILE: &str = "yamnet.onnx";
 const SPEECH: usize = 0;
 const MUSIC: usize = 132;
 const CLASSES: usize = 521;
+/// `display_name` of `yamnet_class_map.csv`, one per line, in the order of the model's output.
+const CLASS_NAMES: &str = include_str!("../../../models/yamnet_classes.txt");
 
 /// Over the clip's 0.96 s patches: the clearest `Speech` patch (one spoken word is enough) and the
 /// mean `Music` (a song fills the whole clip).
@@ -69,6 +71,15 @@ fn session(data_dir: &Path) -> Result<Arc<Mutex<Session>>, String> {
 
 /// Synchronous like `Session::run`: async callers wrap it in `spawn_blocking`.
 pub fn classify(data_dir: &Path, samples_16k: &[f32]) -> Result<Scores, String> {
+    scores(&run(data_dir, samples_16k)?)
+}
+
+/// Every sound above `floor` in some patch, the clearest first: a shot lasts one patch, a song all of them.
+pub fn name_sounds(data_dir: &Path, samples_16k: &[f32], floor: f32) -> Result<Vec<(&'static str, f32)>, String> {
+    named(&run(data_dir, samples_16k)?, floor)
+}
+
+fn run(data_dir: &Path, samples_16k: &[f32]) -> Result<Vec<f32>, String> {
     if samples_16k.is_empty() {
         return Err("YAMNet sem áudio".into());
     }
@@ -77,14 +88,26 @@ pub fn classify(data_dir: &Path, samples_16k: &[f32]) -> Result<Scores, String> 
     let input = Tensor::from_array(([samples_16k.len()], samples_16k.to_vec())).map_err(|e| e.to_string())?;
     let outputs = session.run(ort::inputs!["waveform" => input]).map_err(|e| format!("inferência do YAMNet falhou: {e}"))?;
     let (_, data) = outputs["output_0"].try_extract_tensor::<f32>().map_err(|e| e.to_string())?;
-    scores(data)
+    Ok(data.to_vec())
+}
+
+fn patches(data: &[f32]) -> Result<usize, String> {
+    match data.len() / CLASSES {
+        patches if patches > 0 && data.len() % CLASSES == 0 => Ok(patches),
+        _ => Err(format!("YAMNet devolveu {} valores, esperado múltiplo de {CLASSES}", data.len())),
+    }
+}
+
+fn named(data: &[f32], floor: f32) -> Result<Vec<(&'static str, f32)>, String> {
+    patches(data)?;
+    let peak = |class: usize| data.chunks_exact(CLASSES).map(|row| row[class]).fold(0.0, f32::max);
+    let mut sounds: Vec<_> = CLASS_NAMES.lines().enumerate().map(|(class, name)| (name, peak(class))).filter(|(_, score)| *score >= floor).collect();
+    sounds.sort_by(|a, b| b.1.total_cmp(&a.1));
+    Ok(sounds)
 }
 
 fn scores(data: &[f32]) -> Result<Scores, String> {
-    let patches = data.len() / CLASSES;
-    if patches == 0 || data.len() % CLASSES != 0 {
-        return Err(format!("YAMNet devolveu {} valores, esperado múltiplo de {CLASSES}", data.len()));
-    }
+    let patches = patches(data)?;
     let column = |class: usize| data.chunks_exact(CLASSES).map(move |row| row[class]);
     Ok(Scores {
         speech_peak: column(SPEECH).fold(0.0, f32::max),
@@ -109,5 +132,13 @@ mod tests {
         let result = scores(&data).unwrap();
         assert!((result.speech_peak - 0.4).abs() < 1e-6 && (result.music - 0.75).abs() < 1e-6, "{result:?}");
         assert!(scores(&data[..CLASSES - 1]).is_err(), "saída truncada é erro, não zero");
+    }
+
+    #[test]
+    fn a_sound_of_one_patch_is_named_and_the_clearest_comes_first() {
+        let mut data = vec![0.0f32; CLASSES * 3];
+        (data[SPEECH], data[CLASSES + MUSIC], data[2 * CLASSES + 1]) = (0.4, 0.9, 0.1);
+        assert_eq!(named(&data, 0.3).unwrap(), vec![("Music", 0.9), ("Speech", 0.4)]);
+        assert_eq!(CLASS_NAMES.lines().count(), CLASSES, "a missing line would shift every name after it");
     }
 }

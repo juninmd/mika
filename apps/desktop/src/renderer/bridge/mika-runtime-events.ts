@@ -72,6 +72,9 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
     sendMicState: (enabled: boolean) => {
       ipcRenderer.send(DESKTOP_SEND_CHANNELS.VoiceMicState, { enabled })
     },
+    sendPlaybackState: (playing: boolean) => {
+      ipcRenderer.send(DESKTOP_SEND_CHANNELS.VoicePlaybackState, { playing })
+    },
     onMicState: (callback: (payload: { enabled: boolean }) => void) => {
       const off = onChannel(DESKTOP_RENDERER_EVENT_CHANNELS.HudMicState, callback)
 

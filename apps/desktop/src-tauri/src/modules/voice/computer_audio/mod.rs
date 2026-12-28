@@ -13,7 +13,6 @@
 mod own_voice;
 mod recent;
 mod recorder;
-#[cfg(any(target_os = "windows", target_os = "macos", test))]
 mod resample;
 #[cfg(target_os = "linux")]
 #[path = "capture_linux.rs"]
@@ -27,7 +26,7 @@ mod capture;
 mod listen;
 mod tool;
 
-pub(crate) use listen::{heard, Heard};
+pub(crate) use listen::heard;
 pub(super) use own_voice::note_playback;
 
 use std::path::PathBuf;

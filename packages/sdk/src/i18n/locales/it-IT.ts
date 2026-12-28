@@ -4059,6 +4059,7 @@ export const itIT: TranslationDict = {
   'shell.toolLabel.weather': 'Guardo il meteo...',
   'shell.toolLabel.day_briefing': 'Preparo la tua giornata...',
   'shell.toolLabel.now_playing': 'Guardo cosa sta suonando...',
+  'shell.toolLabel.computer_audio': 'Ascolto il computer...',
   'shell.theme.saveFailed': 'Impossibile salvare il tema. Modifica annullata.',
   'shell.theme.title': 'Tema',
   'shell.approval.sendFailed': 'Impossibile inviare la risposta di approvazione. La richiesta è tornata in coda.',
@@ -4485,6 +4486,22 @@ export const itIT: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': 'Continua ad ascoltare dopo la chiamata',
   'settings.voiceStt.wakeWord.cloudWarning':
     "Con il riconoscimento in cloud, tutto l'audio del microfono viene inviato per la trascrizione prima di sapere se l'hai chiamata. Preferisci un motore locale.",
+  'settings.voiceStt.computerAudio.title': 'Audio del computer',
+  'settings.voiceStt.computerAudio.description':
+    'Mika sente ciò che il computer riproduce (video, gioco, chiamata, musica) e può rispondere o commentarlo. Solo l’ultimo minuto resta in memoria e nulla diventa un file. Con un’app della tua lista privacy in primo piano, non ascolta.',
+  'settings.voiceStt.computerAudio.enabled.label': 'Ascolta il computer',
+  'settings.voiceStt.computerAudio.cloudWarning':
+    'Con il riconoscimento vocale nel cloud, le voci riprodotte dal computer vanno a quel provider quando Mika ascolta.',
+  'settings.voiceStt.computerAudio.browserWarning':
+    'Il riconoscimento del browser sente solo il microfono: Mika saprà quali suoni ci sono, ma non cosa è stato detto. Scegli un altro provider qui sopra.',
+  'settings.voiceStt.computerAudio.test.label': 'Ascolta ora',
+  'settings.voiceStt.computerAudio.test.running': 'Ascolto gli ultimi 30 secondi...',
+  'settings.voiceStt.computerAudio.test.words': 'Ho sentito: “{{words}}”',
+  'settings.voiceStt.computerAudio.test.noWords': 'Ho sentito dei suoni, ma nessuno che parlava.',
+  'settings.voiceStt.computerAudio.test.silence': 'Negli ultimi 30 secondi non è stato riprodotto nulla.',
+  'settings.voiceStt.computerAudio.test.paused': 'I sensi di Mika sono in pausa.',
+  'settings.voiceStt.computerAudio.test.privateApp': 'Un’app della tua lista privacy è in primo piano.',
+  'settings.voiceStt.computerAudio.test.failed': 'Non sono riuscita ad ascoltare: {{error}}',
   'settings.voiceStt.wakeWord.listening': 'In ascolto: {{word}} ti ascolta.',
   'settings.gamerCompanion.field.helpCeiling.label': 'Limite di aiuto',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -4974,6 +4991,7 @@ export const itIT: TranslationDict = {
   'widgets.step.quote': 'Consulto la quotazione',
   'widgets.step.readPage': 'Leggo {{target}}',
   'widgets.step.lookScreen': 'Guardo lo schermo',
+  'widgets.step.listenComputer': 'Ascolto il computer',
   'widgets.step.reminder': 'Creo un promemoria',
   'widgets.step.routine': 'Creo una routine',
   'widgets.step.connector': 'Uso {{target}}',

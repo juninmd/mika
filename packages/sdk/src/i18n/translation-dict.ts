@@ -3738,6 +3738,7 @@ export type TranslationDict = {
   'shell.toolLabel.weather': string
   'shell.toolLabel.day_briefing': string
   'shell.toolLabel.now_playing': string
+  'shell.toolLabel.computer_audio': string
   'shell.theme.saveFailed': string
   'shell.theme.title': string
   'shell.approval.sendFailed': string
@@ -4059,6 +4060,19 @@ export type TranslationDict = {
   'settings.voiceStt.wakeWord.word.label': string
   'settings.voiceStt.wakeWord.window.label': string
   'settings.voiceStt.wakeWord.cloudWarning': string
+  'settings.voiceStt.computerAudio.title': string
+  'settings.voiceStt.computerAudio.description': string
+  'settings.voiceStt.computerAudio.enabled.label': string
+  'settings.voiceStt.computerAudio.cloudWarning': string
+  'settings.voiceStt.computerAudio.browserWarning': string
+  'settings.voiceStt.computerAudio.test.label': string
+  'settings.voiceStt.computerAudio.test.running': string
+  'settings.voiceStt.computerAudio.test.words': string
+  'settings.voiceStt.computerAudio.test.noWords': string
+  'settings.voiceStt.computerAudio.test.silence': string
+  'settings.voiceStt.computerAudio.test.paused': string
+  'settings.voiceStt.computerAudio.test.privateApp': string
+  'settings.voiceStt.computerAudio.test.failed': string
   'settings.voiceStt.wakeWord.listening': string
   'settings.gamerCompanion.field.helpCeiling.label': string
   'settings.gamerCompanion.field.helpCeiling.description': string
@@ -4507,6 +4521,7 @@ export type TranslationDict = {
   'widgets.step.quote': string
   'widgets.step.readPage': string
   'widgets.step.lookScreen': string
+  'widgets.step.listenComputer': string
   'widgets.step.reminder': string
   'widgets.step.routine': string
   'widgets.step.connector': string

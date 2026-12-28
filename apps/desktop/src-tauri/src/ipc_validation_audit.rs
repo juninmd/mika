@@ -171,6 +171,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:update-status", RouteAudit::Allowlisted("payload ignorado; leitura do UpdateStatus em memória")),
     // -- modules/voice/mod.rs -----------------------------------------------------------------------------
     ("voice:mic-state", RouteAudit::Validated("extract_enabled: exige bool")),
+    ("voice:playback-state", RouteAudit::Validated("handle_playback_state: exige bool")),
     ("voice:mic-state-request", RouteAudit::Allowlisted("sem payload; devolve o estado atual do microfone")),
     (
         "mika:voice-transcribe",
