@@ -42,6 +42,7 @@ const COMPONENTS: &[(&str, &[&str])] = &[
     ("Rating", &["value"]),
     ("Timeline", &["items"]),
     ("Countdown", &["until"]),
+    ("Elapsed", &["since"]),
     ("Chart", &["points"]),
     ("Checklist", &["items", "value"]),
     ("Ranking", &["items"]),

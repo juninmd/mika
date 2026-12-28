@@ -91,6 +91,8 @@
 //! | `AcpPermissionRequest` | **Não** (risco aceito, baixa frequência) | É a única apresentação do pedido de permissão do harness; perder significa esperar até o timeout/cancelamento. Baixa frequência (só quando o harness pede permissão). |
 //! | `ActionSummary` | Sim | É só a explicação em linguagem simples ao lado de um pedido de permissão; a ação exata continua na tela e a resposta do usuário não depende dela. |
 //! | `ActionProgress` | Sim | O widget de andamento sai da tela sozinho por prazo; o resultado da tool volta ao modelo por outro caminho. |
+//! | `ReminderChanged` | Sim | É só o cartão do lembrete; o aviso garantido é a `Notification` do mesmo instante, e a fala sai do próprio agendador. |
+//! | `CodeTaskChanged` | Sim | Progresso de UI: o próximo passo traz o estado inteiro, e o relatório volta à Mika por outro caminho. Se o que se perde é o fim, o cartão fica até o dono fechar. |
 
 /// Chave tipada de evento — ver o cabeçalho deste arquivo para o critério de quando uma variante
 /// nova entra e a tabela de tolerância a perda.
@@ -259,6 +261,12 @@ pub enum EventKey {
     /// Phase of a tool call the MODEL made (`running`, `waiting`, `finished`), with its arguments and
     /// result. Publisher: `modules/tools/action_progress.rs`. Consumer: `modules/widgets`.
     ActionProgress,
+    /// A reminder was `scheduled`, is `due` or was `cancelled` (`phase`), or all were `cleared`. Publishers: `features/scheduler`, `features/privacy`.
+    /// Consumer: `features/live_cards`.
+    ReminderChanged,
+    /// How a `delegate_code` task in the background is going. Publisher: `integrations/acp/background.rs`.
+    /// Consumer: `features/live_cards`.
+    CodeTaskChanged,
 }
 
 impl EventKey {
@@ -315,6 +323,8 @@ impl EventKey {
         Self::AcpPermissionRequest,
         Self::ActionSummary,
         Self::ActionProgress,
+        Self::ReminderChanged,
+        Self::CodeTaskChanged,
     ];
 
     /// O literal exato do lado TypeScript (`packages/sdk/src/svc/events.ts`). O consumidor real
@@ -371,6 +381,8 @@ impl EventKey {
             Self::AcpPermissionRequest => "acp:permission-request",
             Self::ActionSummary => "permission:action-summary",
             Self::ActionProgress => "tools:action-progress",
+            Self::ReminderChanged => "scheduler:reminder-changed",
+            Self::CodeTaskChanged => "acp:code-task-changed",
         }
     }
 }

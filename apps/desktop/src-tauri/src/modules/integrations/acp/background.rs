@@ -7,12 +7,15 @@ use std::collections::VecDeque;
 use std::future::Future;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use serde_json::json;
+
 use super::cancel::CancelFlag;
 use super::emit::now_ms;
 use super::manager::{apply_caps_to_metadata, AcpState, OPEN_ELSEWHERE};
 use super::metadata::AcpSessionMetadata;
 use super::progress::{track_updates, OnWaiting, TaskProgress, TrackedPermission};
 use super::task::{run_task, OpenedSession, TaskOutcome, TaskPlan};
+use crate::events::{bus, EventKey};
 
 const MAX_FINISHED: usize = 3;
 const RUNNING: &str = "running";
@@ -40,6 +43,19 @@ impl BackgroundTask {
     pub fn elapsed_seconds(&self) -> u64 {
         let end = if self.is_running() { now_ms() } else { self.meta.updated_at };
         end.saturating_sub(self.started_at) / 1000
+    }
+
+    /// For the card on the desktop (`live_cards`): a click there stops the task.
+    fn announce(&self) {
+        let mut change = self.progress.facts();
+        let folder = std::path::Path::new(&self.meta.cwd).file_name().map(|name| name.to_string_lossy());
+        change["id"] = json!(self.meta.id);
+        change["agent"] = json!(self.meta.agent_name);
+        change["folder"] = json!(folder);
+        change["status"] = json!(self.meta.status);
+        change["startedAt"] = json!(self.started_at);
+        change["elapsedSeconds"] = json!(self.elapsed_seconds());
+        bus().publish(EventKey::CodeTaskChanged, change);
     }
 }
 
@@ -108,13 +124,19 @@ impl BackgroundTasks {
             updated_at: now_ms(),
             ..previous
         };
-        tasks.push_back(BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, untold: false, started_at: now_ms(), cancel: cancel.clone() });
+        let task = BackgroundTask { meta, task: plan.task.clone(), progress: TaskProgress::default(), result: None, untold: false, started_at: now_ms(), cancel: cancel.clone() };
+        tasks.push_back(task);
         Ok(Ticket { tasks: self.clone(), id, cancel })
     }
 
     pub(super) fn update_progress(&self, id: &str, change: impl FnOnce(&mut TaskProgress)) {
         if let Some(task) = self.lock().iter_mut().find(|task| task.meta.id == id) {
+            let before = task.progress.clone();
             change(&mut task.progress);
+            // An agent sends dozens of updates a second, most of them pieces of text.
+            if task.progress != before {
+                task.announce();
+            }
         }
     }
 
@@ -138,6 +160,10 @@ impl BackgroundTasks {
         self.lock().iter_mut().for_each(|task| task.untold = false);
     }
 
+    fn announce(&self, id: &str) {
+        self.lock().iter().filter(|task| task.meta.id == id).for_each(BackgroundTask::announce);
+    }
+
     fn forget(&self, id: &str) {
         self.lock().retain(|task| task.meta.id != id);
     }
@@ -154,6 +180,7 @@ impl BackgroundTasks {
         task.meta.status = status.into();
         task.meta.updated_at = now_ms();
         task.result = Some(result);
+        task.announce();
         let meta = task.meta.clone();
         tasks.push_back(task);
         while tasks.iter().filter(|task| !task.is_running()).count() > MAX_FINISHED {
@@ -215,6 +242,7 @@ where
         return Err(OPEN_ELSEWHERE.into());
     }
     let id = ticket.id.clone();
+    state.background().announce(&id);
     let tasks = state.background().clone();
     let events = track_updates(state.events(), tasks.clone(), id.clone());
     let permission = Arc::new(TrackedPermission { inner: state.permission_handler(), tasks, on_waiting });

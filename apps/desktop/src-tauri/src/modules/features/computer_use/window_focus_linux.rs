@@ -112,6 +112,17 @@ impl X11 {
         Ok(self.conn.translate_coordinates(self.root, self.root, i16::try_from(x)?, i16::try_from(y)?)?.reply()?.child)
     }
 
+    /// What the X of the title bar does: the program may ask about unsaved work.
+    fn close(&self, window: Window) -> Probe<()> {
+        const RIGHT_NOW: u32 = 0;
+        const FROM_A_PAGER: u32 = 2;
+        let event = ClientMessageEvent::new(32, window, self.atom("_NET_CLOSE_WINDOW")?, [RIGHT_NOW, FROM_A_PAGER, 0, 0, 0]);
+        self.conn.send_event(false, self.root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, event)?;
+        // Waits for an answer, or the connection could close before the server read the request.
+        self.conn.get_input_focus()?.reply()?;
+        Ok(())
+    }
+
     fn activate(&self, window: Window) -> Probe<bool> {
         const FROM_A_PAGER: u32 = 2; // a "normal app" request may only flash the task bar
         let event = ClientMessageEvent::new(32, window, self.atom("_NET_ACTIVE_WINDOW")?, [FROM_A_PAGER, 0, 0, 0, 0]);
@@ -147,6 +158,20 @@ pub fn windows_front_to_back() -> Result<(Vec<Handle>, Vec<OpenWindow>), Value> 
     }
     let windows = atspi::windows().map_err(|error| json!({ "success": false, "error": error, "errorCode": "internal" }))?;
     Ok(windows.into_iter().map(|(object, window)| (Handle::Accessible(object), window)).unzip())
+}
+
+/// The windows of programs, also minimized or on another desktop.
+pub fn closable() -> Result<Vec<(Handle, OpenWindow)>, String> {
+    x11(|x11| {
+        let programs = x11.clients()?.into_iter().filter(|window| x11.is_app_window(*window).unwrap_or(false));
+        Ok(programs.filter_map(|window| Some((Handle::X11(window), x11.describe(window).ok()?))).collect())
+    })
+    .ok_or_else(|| "on Wayland no program may close another: the user has to close it".into())
+}
+
+pub fn close(handle: &Handle) -> Result<(), String> {
+    let Handle::X11(window) = *handle else { return Err("this window cannot be closed from outside".into()) };
+    x11(|x11| x11.close(window)).ok_or_else(|| "the window manager did not take the request".into())
 }
 
 pub fn foreground() -> Option<Target> {

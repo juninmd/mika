@@ -8,6 +8,7 @@
  * dupla trava com `MIKA_E2E=1`, nunca uma chave de config).
  *
  * As cotações de `market_quote` (`query1.finance.yahoo.com`) chegam aqui pelo mesmo desvio: ver `fake-quotes.ts`.
+ * A busca do DuckDuckGo também (`fake-search.ts`).
  *
  * Da Wikipedia serve só `/api/rest_v1/page/summary/<slug>` (o único endpoint que `enrichment.rs` chama —
  * confirmado lendo o arquivo: `WIKI_SUMMARY_API` é a única constante de URL lá). `Wiki404Entity`/
@@ -17,6 +18,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { fakeQuote, fakeQuoteSearch } from './fake-quotes'
+import { FAKE_SEARCH_PAGE } from './fake-search'
 
 export interface FakeWiki {
   baseUrl: string
@@ -55,6 +57,12 @@ export async function startFakeWiki(): Promise<FakeWiki> {
       return
     }
     requests.push(path)
+
+    if (path === '/html/') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+      res.end(FAKE_SEARCH_PAGE)
+      return
+    }
 
     const quote = quoteAnswer(path, req.url ?? '')
     if (quote) {

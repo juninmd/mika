@@ -166,6 +166,7 @@ impl AskTool {
             stay: Stay::leaving(Instant::now(), ON_DESKTOP),
             held_until: None,
             source: None,
+            presses: Vec::new(),
         };
         let mut closed = None;
         self.0.change(|state| {

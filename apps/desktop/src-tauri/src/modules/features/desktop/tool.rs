@@ -18,14 +18,14 @@ fn tool_definition() -> ToolDefinition {
     ToolDefinition {
         name: "desktop".into(),
         description: Some(
-            "Acts on the user's computer WITHOUT seeing it (window titles and process names only; for what's visible use vision_capture/vision_read). action=launch: open an app or website. action=window: list open windows. action=process: heaviest processes by memory. Check the listings before answering something that depends on what they're doing. To click/type inside an app: launch it, then use computer."
+            "Acts on the user's computer WITHOUT seeing it (window titles and process names only; for what's visible use vision_capture/vision_read). action=launch: open an app or website. action=window: list open windows. action=process: heaviest processes by memory. action=close: ask an open program to quit, when the user wants it closed. Check the listings before answering something that depends on what they're doing. To click/type inside an app: launch it, then use computer."
                 .into(),
         ),
         input_schema: json!({
             "type": "object",
             "properties": {
-                "action": { "type": "string", "enum": ["launch", "window", "process"] },
-                "target": { "type": "string", "description": "action=launch: name of an app installed on this computer (e.g. \"calculator\"), or the full https:// address of a website. Ignored by window/process." },
+                "action": { "type": "string", "enum": ["launch", "window", "process", "close"] },
+                "target": { "type": "string", "description": "action=launch: name of an app installed on this computer (e.g. \"calculator\"), or the full https:// address of a website. action=close: the program's name as action=window or process shows it. Ignored by window/process." },
             },
             "required": ["action"],
         }),
@@ -57,6 +57,10 @@ impl ToolHandler for DesktopToolHandler {
         match action {
             "process" => Ok(list_running_processes()),
             "window" => Ok(list_open_windows()),
+            "close" => {
+                let target = args["target"].as_str().unwrap_or_default().to_string();
+                tokio::task::spawn_blocking(move || super::close::close(&target)).await.map_err(|error| error.to_string())
+            }
             "launch" => match &self.config {
                 Some(config) => Ok(run_launch(args.get("target").and_then(Value::as_str), config).await),
                 None => Ok(launch_not_configured_yet()),

@@ -119,6 +119,16 @@ pub(crate) fn launch_consequence(args: &Value, request: &str) -> Option<&'static
     (!link_was_asked_for(target, request)).then_some("abrir app ou link que você não pediu")
 }
 
+pub(crate) fn close_consequence(args: &Value, request: &str) -> Option<&'static str> {
+    (!close_was_asked_for(args.get("target").and_then(Value::as_str).unwrap_or_default(), request)).then_some("fechar um programa que você não pediu")
+}
+
+/// The user said the name of the program, in their language or as the system calls it.
+pub(crate) fn close_was_asked_for(target: &str, request: &str) -> bool {
+    use crate::modules::features::desktop::{launch_grant_target, launch_was_asked_for};
+    link_was_asked_for(target, request) || (launch_grant_target(target).is_some() && launch_was_asked_for(target, request))
+}
+
 /// The user said the name of the site ("abre o YouTube").
 pub(crate) fn link_was_asked_for(target: &str, request: &str) -> bool {
     let name = launch_name(&normalize(target));

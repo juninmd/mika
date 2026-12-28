@@ -12,7 +12,7 @@
 use async_trait::async_trait;
 use serde_json::Value;
 
-use super::untrusted_lock_risk::{computer_risk, link_was_asked_for, Screen};
+use super::untrusted_lock_risk::{close_was_asked_for, computer_risk, link_was_asked_for, Screen};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Risk {
@@ -82,6 +82,8 @@ pub(crate) fn known_risk(name: &str, args: &Value, facts: &RiskFacts) -> Option<
         "code" => Some(Risk::Harmless),
         "steam" => Some(Risk::Harmless),
         "desktop" if action == "launch" => launch_risk(args, facts),
+        // It asks about unsaved work by itself, so what matters is whose idea it was.
+        "desktop" if action == "close" => close_was_asked_for(args.get("target").and_then(Value::as_str).unwrap_or_default(), &facts.request).then_some(Risk::Harmless),
         "computer" => computer_risk(args, facts),
         _ => None,
     }

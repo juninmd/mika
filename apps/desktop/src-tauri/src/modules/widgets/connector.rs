@@ -165,7 +165,7 @@ impl Work {
             _ => SourceState::Idle,
         };
         let source = Source { server: server.into(), id: self.id, template: self.template, sends_data: self.sends_data, state };
-        let surface = Surface { id: id.clone(), kind: Kind::Connector, components, data: self.data, stay: Stay::Open, held_until: None, source: Some(source) };
+        let surface = Surface { id: id.clone(), kind: Kind::Connector, components, data: self.data, stay: Stay::Open, held_until: None, source: Some(source), presses: Vec::new() };
         let messages = board.put(surface);
         match board.get(&id) {
             Some(_) => Ok(messages),

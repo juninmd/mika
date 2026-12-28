@@ -1,10 +1,10 @@
 //! Desktop widgets: cards beside Mika, in a window of their own, speaking A2UI 1.0 (Agent to UI).
 //!
-//! Six things put a card there: the model's own actions ([`activity`], fed by
+//! Seven things put a card there: the model's own actions ([`activity`], fed by
 //! `EventKey::ActionProgress`), the plan of a longer task ([`steps`]), a question it needs answered to go on
 //! ([`ask`]), a message it drafted for the owner ([`draft`]), whatever it composes with the `widget`
-//! tool ([`tool`], checked by [`compose`]) and what an MCP server sends with a result ([`connector`],
-//! answered by [`connector_actions`]). [`board`] holds what is up; the window
+//! tool ([`tool`], checked by [`compose`]), what an MCP server sends with a result ([`connector`],
+//! answered by [`connector_actions`]) and the app itself ([`own`]). [`board`] holds what is up; the window
 //! ([`window`]) only draws it, and what the owner does there comes back through [`channel`].
 //!
 //! The rest of the app talks to this module only through the bus and the tool registry. The one thing it
@@ -18,6 +18,7 @@ mod compose;
 pub(crate) mod connector;
 mod connector_actions;
 mod draft;
+pub(crate) mod own;
 mod pointer;
 pub(crate) mod protocol;
 mod records;
@@ -198,6 +199,7 @@ impl Widgets {
                 stay,
                 held_until: None,
                 source: None,
+                presses: Vec::new(),
             })
         });
     }

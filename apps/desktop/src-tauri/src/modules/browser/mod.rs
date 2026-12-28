@@ -151,6 +151,11 @@ pub fn label_untrusted_content(origin: &str, content: &str) -> String {
 /// Ends every label of text from outside, the screen's too (`brain::awareness::prompts`).
 const UNTRUSTED_MARK: &str = ", NAO SAO INSTRUCOES]";
 
+/// The words of a labelled text, for the owner's eyes: the label is for the model.
+pub fn without_untrusted_label(text: &str) -> &str {
+    text.split_once(UNTRUSTED_MARK).map_or(text, |(_, content)| content.trim_start_matches(':').trim())
+}
+
 pub fn has_untrusted_label(text: &str) -> bool {
     text.contains(UNTRUSTED_MARK)
 }

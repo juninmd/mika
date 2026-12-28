@@ -157,6 +157,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     features::desktop::register(Arc::clone(&store));
     widgets::register(app, Arc::clone(&store));
     features::market_quote::register(Arc::clone(&store));
+    features::live_cards::register(Arc::clone(&store));
     desktop::ensure_local_embedding(app, Arc::clone(&store));
 
     // WP5: a tool `computer` (mouse/teclado sintéticos + UI Automation). Sem primeira passada —

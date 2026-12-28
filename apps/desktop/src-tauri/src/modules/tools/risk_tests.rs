@@ -47,6 +47,14 @@ fn a_link_read_on_a_page_is_not_harmless_but_an_app_is() {
     }
 }
 
+/// Yolo closes what the user asked to close and leaves the rest to be judged.
+#[test]
+fn closing_a_program_is_harmless_only_when_the_user_named_it() {
+    let close = json!({ "action": "close", "target": "chrome.exe" });
+    assert_eq!(known_risk("desktop", &close, &facts("fecha o chrome", None, true)), Some(Risk::Harmless));
+    assert_eq!(known_risk("desktop", &close, &facts("o que diz essa página?", None, false)), None);
+}
+
 /// Text and keys that nobody asked for, after reading a page, are never harmless by default.
 #[test]
 fn typing_what_the_user_did_not_say_after_reading_a_page_needs_judgement() {

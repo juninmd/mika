@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 
 use super::access;
 use crate::config::store::ConfigStore;
+use crate::modules::features::desktop;
 
 pub const ALLOW_PATH: &str = "brain.autoApproveTools";
 pub const DENY_PATH: &str = "brain.autoDenyTools";
@@ -35,11 +36,13 @@ pub fn grant_keys(name: &str, args: &Value) -> GrantKeys {
         return GrantKeys { exact: Some(clean_name), legacy: None };
     };
     let by_action = format!("{clean_name}:{action}");
-    if (clean_name.as_str(), action) != ("desktop", "launch") {
-        return GrantKeys { exact: Some(by_action), legacy: None };
+    let target = args.get("target").and_then(Value::as_str);
+    let about = |target: Option<String>| target.map(|target| format!("{by_action}:{target}"));
+    match (clean_name.as_str(), action) {
+        ("desktop", "launch") => GrantKeys { exact: about(target.and_then(desktop::launch_grant_target)), legacy: Some(by_action) },
+        ("desktop", "close") => GrantKeys { exact: about(target.and_then(desktop::close::grant_target)), legacy: None },
+        _ => GrantKeys { exact: Some(by_action), legacy: None },
     }
-    let target = args.get("target").and_then(Value::as_str).and_then(crate::modules::features::desktop::launch_grant_target);
-    GrantKeys { exact: target.map(|target| format!("{by_action}:{target}")), legacy: Some(by_action) }
 }
 
 fn listed(store: &ConfigStore, path: &str) -> Vec<Value> {
@@ -118,6 +121,14 @@ mod tests {
         assert_eq!(exact("clear_history", json!({})).as_deref(), Some("clear_history"));
         // Sem `action` legível, cai para o nome — nunca para uma chave inventada.
         assert_eq!(exact("desktop", json!({})).as_deref(), Some("desktop"));
+    }
+
+    /// "Always" for the calculator, clicked on a card, must not let a page have the text editor closed.
+    #[test]
+    fn a_close_key_carries_the_program() {
+        let exact = |target: &str| grant_keys("desktop", &json!({ "action": "close", "target": target })).exact;
+        assert_eq!(exact(" Calc.exe").as_deref(), Some("desktop:close:calc"));
+        assert_eq!(exact("  "), None);
     }
 
     /// Site vira o host (sem caminho/consulta): "sempre abrir o YouTube" não é "sempre abrir esta URL".

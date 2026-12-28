@@ -10,9 +10,10 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 use crate::config::store::ConfigStore;
+use crate::events::{bus, EventKey};
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
-use super::store::SchedulerStore;
+use super::store::{Reminder, SchedulerStore};
 
 const MAX_SUBJECT_CHARS: usize = 280;
 
@@ -116,12 +117,21 @@ fn schedule(store: &SchedulerStore, args: &Value) -> Value {
 
     let at_minutes = at_minutes.filter(|_| recurrence == "daily");
     match store.add(id, subject.to_string(), due_at, recurrence, now, at_minutes) {
-        Ok(reminder) => json!({
+        Ok(reminder) => {
+            announce("scheduled", &reminder);
+            json!({
             "success": true,
             "data": { "id": reminder.id, "subject": reminder.subject, "dueAt": reminder.due_at, "recurrence": reminder.recurrence },
-        }),
+        })}
         Err(error) => json!({ "success": false, "error": error, "errorCode": "unavailable" }),
     }
+}
+
+/// For the card on the desktop (`live_cards`).
+pub(super) fn announce(phase: &str, reminder: &Reminder) {
+    let mut change = json!(reminder);
+    change["phase"] = json!(phase);
+    bus().publish(EventKey::ReminderChanged, change);
 }
 
 fn list(store: &SchedulerStore) -> Value {
@@ -133,7 +143,10 @@ fn list(store: &SchedulerStore) -> Value {
 
 fn cancel(store: &SchedulerStore, id: &str) -> Value {
     match store.remove(id) {
-        Ok(true) => json!({ "success": true, "data": { "id": id } }),
+        Ok(true) => {
+            bus().publish(EventKey::ReminderChanged, json!({ "phase": "cancelled", "id": id }));
+            json!({ "success": true, "data": { "id": id } })
+        }
         Ok(false) => json!({ "success": false, "error": "Reminder not found.", "errorCode": "not_found" }),
         Err(error) => json!({ "success": false, "error": error, "errorCode": "unavailable" }),
     }

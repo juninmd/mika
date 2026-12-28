@@ -16,7 +16,7 @@ use tauri::AppHandle;
 use crate::events::{bus, EventKey};
 
 use super::store::{Reminder, SchedulerStore};
-use super::tool::next_local_time_at;
+use super::tool::{announce, next_local_time_at};
 
 const TICK: Duration = Duration::from_secs(20);
 /// Past this, the app was closed when the reminder came due and Mika says she is late.
@@ -93,6 +93,7 @@ async fn fire_due(app: &AppHandle, store: &SchedulerStore) {
     let locale = crate::config::locale::app_locale(&config);
     for reminder in due {
         bus().publish(EventKey::Notification, notice(&reminder, &locale));
+        announce("due", &reminder);
         let vars = prompt_vars(&reminder, now.timestamp_millis(), &locale);
         match crate::modules::chat::load_prompt_no_handle("scheduler", "reminder-speech", &vars) {
             Ok(prompt) if !spoke_within_two_tries(|| crate::modules::chat::proactive::send_reminder(app, &config, &prompt)).await => {

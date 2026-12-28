@@ -269,7 +269,7 @@ A janela `widgets` (`modules/widgets/`, `WidgetsApp.tsx`) desenha superfícies
 que um cartão pequeno pede (`desktop-*.tsx`):
 - texto e listas: `Badge`, `Callout`, `Checklist`, `CodeBlock`, `Details`, `Diff`, `FileTree`, `ListItem`,
   `ProsCons`, `Ranking`, `Shortcuts`, `Table`, `Timeline`;
-- números e datas: `Calendar`, `Chart`, `Countdown`, `Donut`, `Gauge`, `Heatmap`, `Price`, `Progress`,
+- números e datas: `Calendar`, `Chart`, `Countdown`, `Donut`, `Elapsed`, `Gauge`, `Heatmap`, `Price`, `Progress`,
   `Rating`, `Scoreboard`, `Stat`;
 - dia a dia: `Flashcards`, `Palette`, `Quiz`, `Timer`, `Trip`, `Weather`.
 
@@ -306,6 +306,22 @@ que um cartão pequeno pede (`desktop-*.tsx`):
   da tool `widget`, e número nenhum do cartão vem do texto dele.
 - **MUST**: a janela não tira o teclado do app em uso ao aparecer, e sai da frente de um clique que a
   Mika vai dar naquele ponto (`widgets::clear_at`).
+
+### Cartões que o app desenha (`features/live_cards/`)
+
+Sete assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade, fontes de uma pesquisa,
+lembrete, conquistas da Steam, indicações, memória do PC no limite e agente de código em segundo plano.
+
+- **MUST**: o módulo só escuta o barramento (`ActionProgress`, `ReminderChanged`, `CodeTaskChanged`,
+  `HardwareAlert`). A tool não sabe que tem cartão, e nenhum número dele vem do texto do modelo.
+- **MUST**: o que cada botão faz fica no backend (`widgets/own.rs`), nunca no cartão. O modelo não troca nem
+  fecha um desses cartões.
+- **MUST**: botão que age (adiar, cancelar, abrir, fechar, parar) roda uma vez por clique e passa pela mesma
+  permissão de um clique nas Configurações. Os outros viram mensagem para a Mika.
+- **MUST**: `desktop` com `action=close` faz o que o X da janela faz: o programa ainda pergunta sobre o que
+  não foi salvo. Só fecha programa com janela, nunca a própria Mika nem a área de trabalho. "Sempre permitir"
+  vale só para aquele programa. No Wayland o sistema não deixa, e ela diz isso.
+- **MUST**: cartão de passagem (com barra) nunca tira da tela um rascunho nem um cartão que espera o dono.
 
 ### Cartões de conectores (A2UI por MCP)
 

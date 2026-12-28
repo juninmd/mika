@@ -108,6 +108,16 @@ fn an_app_goes_when_the_user_named_it_whatever_the_model_called_it() {
     assert!(launch_asks("https://www.youtube.com/watch?v=1", "abre a calculadora"));
 }
 
+/// An open program that is not in the app menu is refused by `launch`, but `close` finds it by its window.
+#[test]
+fn closing_a_program_goes_only_when_the_user_named_it() {
+    let asks = |target: &str, request: &str| close_consequence(&json!({ "action": "close", "target": target }), request).is_some();
+    assert!(!asks("chrome.exe", "fecha o Chrome"));
+    assert!(!asks("calc", "fecha a calculadora"));
+    assert!(asks("chrome.exe", "o que tem na tela?"));
+    assert!(asks("definitely-not-an-app", "o que tem na tela?"));
+}
+
 /// `launch` refuses these with or without an answer, so a dialog would only be noise.
 #[test]
 fn what_launch_refuses_anyway_does_not_ask() {

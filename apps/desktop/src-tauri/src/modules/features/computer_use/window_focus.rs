@@ -24,7 +24,10 @@ mod os;
 #[path = "window_focus_linux.rs"]
 mod os;
 #[cfg(target_os = "linux")]
-pub(super) use os::{content, Handle};
+pub(super) use os::content;
+pub(crate) use os::Handle;
+#[cfg(not(target_os = "macos"))]
+pub(crate) use os::{closable, close};
 
 /// A top-level window, in front-to-back order.
 #[derive(Debug, Clone)]

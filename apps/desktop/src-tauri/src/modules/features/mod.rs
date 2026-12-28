@@ -91,6 +91,9 @@ pub mod person_catalog;
 pub mod privacy;
 /// Tool `unit_converter` nativa: conversão determinística de unidades (sem par no TS).
 mod unit_converter;
+/// Cards the app draws by itself for what other modules publish. Second pass only: it speaks the language of
+/// the settings.
+pub mod live_cards;
 pub mod scheduler;
 mod settings_declaration;
 pub mod user;
