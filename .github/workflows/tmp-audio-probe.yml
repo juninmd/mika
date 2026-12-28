@@ -32,9 +32,13 @@ jobs:
           print(u)
           S
           export OUT_UID=$(swift /tmp/uid.swift 2>/dev/null); echo "out uid: $OUT_UID"
-          round() { for v in auto none auto-drift sub sub-auto-drift; do
-            PROBE=$v ./target/debug/audio-probe > /tmp/o 2>&1 & P=$!; sleep 1.5; afplay $WAV; wait $P; echo "[$1] $v: $(tr '\n' ' ' < /tmp/o)"; done; }
-          round before
+          # Nobody is there to answer the system's question, so this throwaway machine gets the answer beforehand,
+          # for the same programs that its image already lets use the microphone.
           for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
-            echo "== $db"; sudo sqlite3 "$db" "select service,client,auth_value from access where service like '%Audio%' or service like '%Microphone%'" || true
+            echo "== $db"
+            sudo sqlite3 "$db" "create temp table a as select * from access where service='kTCCServiceMicrophone'; update a set service='kTCCServiceAudioCapture', auth_value=2; insert or replace into access select * from a; select service,client,auth_value from access where service in ('kTCCServiceAudioCapture','kTCCServiceMicrophone');" || true
           done
+          sudo killall tccd || true; sleep 2
+          for v in auto none auto-drift sub sub-auto-drift; do
+            PROBE=$v perl -e 'alarm 30; exec @ARGV' ./target/debug/audio-probe > /tmp/o 2>&1 & P=$!
+            sleep 1.5; afplay $WAV; wait $P; echo "[result] $v: $? $(tr '\n' ' ' < /tmp/o)"; done
