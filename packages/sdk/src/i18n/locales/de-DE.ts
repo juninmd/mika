@@ -219,6 +219,7 @@ export const deDE: TranslationDict = {
   'shell.presence.unmuteAction': 'Klicken, um das Mikrofon zu öffnen',
   'shell.agentTasks.title': 'Agenten bei der Arbeit',
   'shell.agentTasks.open': 'Agentenaufgaben in {{projects}} öffnen',
+  'shell.agentTasks.minimize': 'Minimieren',
   'shell.agentTasks.openAll': 'Ganze Unterhaltung ansehen',
   'shell.agentTasks.thinking': 'Denkt nach',
   'shell.agentTasks.writing': 'Schreibt die Antwort',
