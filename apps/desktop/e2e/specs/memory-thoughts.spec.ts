@@ -11,16 +11,15 @@ const THOUGHT =
 const REPLY = 'Quarenta mortes? Chama uma cinza de invocação e para de sofrer sozinho!'
 const QUESTION = 'mika, como eu passo da Malenia?'
 
-async function ask(page: Page, text: string): Promise<void> {
+async function ask(page: Page, text: string, reply: string): Promise<void> {
   await clickDockButton(page, 'Chat (Ctrl+Space)')
   await page.locator('textarea[name="prompt"]').fill(text)
   await page.keyboard.press('Enter')
-  await expect(page.getByText(REPLY.slice(0, 16)).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(reply).first()).toBeVisible({ timeout: 30_000 })
 }
 
 test('memória: o raciocínio de cada resposta abre em um accordion', async ({ app, llm }) => {
   test.setTimeout(180_000)
-  llm.setReply(REPLY)
   llm.setThinking(THOUGHT)
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
@@ -39,7 +38,8 @@ test('memória: o raciocínio de cada resposta abre em um accordion', async ({ a
   await expect(list.getByText(/Nenhum pensamento por enquanto/)).toBeVisible({ timeout: 15_000 })
 
   // Switch off (default): the model is told not to think, so nothing is listed.
-  await ask(page, 'oi mika, tudo certo?')
+  llm.setReply('Tudo em cima!')
+  await ask(page, 'oi mika, tudo certo?', 'Tudo em cima!')
   await refresh.click()
   await expect(list.getByText(/Nenhum pensamento por enquanto/)).toBeVisible()
   await list.scrollIntoViewIfNeeded()
@@ -47,11 +47,15 @@ test('memória: o raciocínio de cada resposta abre em um accordion', async ({ a
 
   await settings.getByRole('switch', { name: 'Raciocínio Estendido' }).click()
   await expect(settings.getByRole('switch', { name: 'Raciocínio Estendido' })).toBeChecked()
-  await ask(page, QUESTION)
-  await refresh.click()
+  llm.setReply(REPLY)
+  await ask(page, QUESTION, 'Quarenta mortes?')
 
+  // The bubble shows while the reply still streams; the thought is kept when the turn ends.
   const rows = settings.getByTestId('memory-thought')
-  await expect(rows).toHaveCount(1)
+  await expect(async () => {
+    await refresh.click()
+    await expect(rows).toHaveCount(1, { timeout: 1_000 })
+  }).toPass({ timeout: 20_000 })
   const thought = rows.getByText(/cinzas de invocação/)
   await expect(rows.getByText(QUESTION)).toBeVisible()
   await expect(thought, 'começa fechado').toBeHidden()
