@@ -240,6 +240,7 @@ export type TranslationDict = {
   'shell.presence.unmuteAction': string
   'shell.agentTasks.title': string
   'shell.agentTasks.open': string
+  'shell.agentTasks.minimize': string
   'shell.agentTasks.openAll': string
   'shell.agentTasks.thinking': string
   'shell.agentTasks.writing': string

@@ -217,6 +217,7 @@ export const ptBR: TranslationDict = {
   'shell.presence.unmuteAction': 'Clique para abrir o microfone',
   'shell.agentTasks.title': 'Agentes trabalhando',
   'shell.agentTasks.open': 'Abrir tarefas dos agentes em {{projects}}',
+  'shell.agentTasks.minimize': 'Minimizar',
   'shell.agentTasks.openAll': 'Ver conversa completa',
   'shell.agentTasks.thinking': 'Pensando',
   'shell.agentTasks.writing': 'Escrevendo a resposta',

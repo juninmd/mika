@@ -77,6 +77,13 @@ test('the tasks of the coding agents show next to her, and take requests and a s
   await expect(panel.getByRole('list', { name: 'Pedidos na fila' })).toContainText('depois arrume o lint')
   await page.screenshot({ path: artifactPath('agent-tasks-panel.png') })
 
+  await panel.getByRole('button', { name: 'Minimizar' }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(chip).toContainText('loja')
+  await page.screenshot({ path: artifactPath('agent-tasks-minimized.png') })
+  await chip.click()
+  await expect(panel.getByRole('list', { name: 'Pedidos na fila' })).toContainText('depois arrume o lint')
+
   await panel.getByRole('button', { name: 'Interromper e enviar agora' }).click()
   await expect.poll(async () => (await requests(page)).map((asked) => asked.length).sort(), { timeout: 60_000 }).toEqual([1, 2])
   expect(await requests(page)).toContainEqual(['rode os testes', 'depois arrume o lint'])

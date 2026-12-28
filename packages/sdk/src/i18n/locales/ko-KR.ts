@@ -215,6 +215,7 @@ export const koKR: TranslationDict = {
   'shell.presence.unmuteAction': '클릭하면 마이크를 켜요',
   'shell.agentTasks.title': '작업 중인 에이전트',
   'shell.agentTasks.open': '{{projects}}의 에이전트 작업 열기',
+  'shell.agentTasks.minimize': '최소화',
   'shell.agentTasks.openAll': '전체 대화 보기',
   'shell.agentTasks.thinking': '생각 중',
   'shell.agentTasks.writing': '답변 작성 중',
