@@ -222,6 +222,7 @@ export const ruRU: TranslationDict = {
   'shell.presence.unmuteAction': 'Нажми, чтобы включить микрофон',
   'shell.agentTasks.title': 'Агенты за работой',
   'shell.agentTasks.open': 'Открыть задачи агентов: {{projects}}',
+  'shell.agentTasks.minimize': 'Свернуть',
   'shell.agentTasks.openAll': 'Показать весь разговор',
   'shell.agentTasks.thinking': 'Думает',
   'shell.agentTasks.writing': 'Пишет ответ',

@@ -215,6 +215,7 @@ export const jaJP: TranslationDict = {
   'shell.presence.unmuteAction': 'クリックでマイクをオン',
   'shell.agentTasks.title': '作業中のエージェント',
   'shell.agentTasks.open': '{{projects}} のエージェントのタスクを開く',
+  'shell.agentTasks.minimize': '最小化',
   'shell.agentTasks.openAll': '会話をすべて見る',
   'shell.agentTasks.thinking': '考え中',
   'shell.agentTasks.writing': '回答を作成中',

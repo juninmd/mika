@@ -1,4 +1,4 @@
-import { ExternalLink, Laptop, X } from 'lucide-react'
+import { ExternalLink, Laptop, Minus } from 'lucide-react'
 import { type KeyboardEvent, memo, useEffect, useRef } from 'react'
 import { useAgentTaskRequests } from '../../hooks/useAgentTaskRequests'
 import { useAgentTasks } from '../../hooks/useAgentTasks'
@@ -82,11 +82,11 @@ function Panel({ tasks, now }: ViewProps) {
         <button
           type="button"
           className={HEADER_BUTTON}
-          title={t('button.close')}
-          aria-label={t('button.close')}
+          title={t('shell.agentTasks.minimize')}
+          aria-label={t('shell.agentTasks.minimize')}
           onClick={() => setOpen(false)}
         >
-          <X size={15} aria-hidden="true" />
+          <Minus size={16} aria-hidden="true" />
         </button>
       </header>
       <ul className="mb-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
