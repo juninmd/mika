@@ -50,6 +50,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   weather: 'shell.toolLabel.weather',
   day_briefing: 'shell.toolLabel.day_briefing',
   now_playing: 'shell.toolLabel.now_playing',
+  computer_audio: 'shell.toolLabel.computer_audio',
 }
 
 /** Localized "what she is doing" line for a tool; an unmapped tool keeps its raw name. */

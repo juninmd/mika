@@ -7,9 +7,9 @@
 //!
 //! ## Duas abas, UM namespace — e por que o grupo "outros" mora só em `voice`
 //!
-//! `declare_fields` (local, [`feature_fields`]) devolve os MESMOS 74 campos do namespace `voice`
+//! `declare_fields` (local, [`feature_fields`]) devolve os MESMOS 75 campos do namespace `voice`
 //! para as duas chamadas abaixo. [`declaration_voice`] reivindica 56 (`VOICE_GROUPS`: runtime + 8
-//! grupos de provedor de TTS); [`declaration_stt`] reivindica os 18 do ASR (`STT_GROUP`).
+//! grupos de provedor de TTS); [`declaration_stt`] reivindica os 19 do ASR (`STT_GROUP`).
 //!
 //! Se as DUAS calculassem leftover e emitissem "outros", cada campo do ASR apareceria como "não
 //! agrupado" dentro da aba `voice` — e vice-versa: cada chamada só enxerga o namespace inteiro, não
@@ -18,9 +18,9 @@
 //! nunca cria um: se `voice-stt-config.schema.ts` ganhar campo sem entrar em `STT_GROUP`, ele sobra
 //! no `by_key` de `declaration_voice` e cai no "outros" DAQUELA aba — visível, nunca mudo.
 //!
-//! ## Contagem: 74
+//! ## Contagem: 75
 //!
-//! 56 (`VOICE_GROUPS`) + 18 (`STT_GROUP`), provada pelos testes abaixo e por `config/schemas/
+//! 56 (`VOICE_GROUPS`) + 19 (`STT_GROUP`), provada pelos testes abaixo e por `config/schemas/
 //! voice.rs::ports_every_field_from_the_nine_source_files`. O provedor `kokoro` não tem grupo: é uma
 //! voz só, sem campo para configurar.
 
@@ -220,6 +220,7 @@ mod tests {
                 "voice.vadEngine",
                 "voice.vadIgnoreTyping",
                 "voice.musicFilter",
+                "voice.computerAudio",
                 "voice.inputMode",
                 "voice.asrProvider",
                 "voice.asrLanguage",
@@ -237,14 +238,14 @@ mod tests {
         );
     }
 
-    /// NEGATIVO — a classe de defeito que este arquivo existe para não repetir: os 74 campos do
+    /// NEGATIVO — a classe de defeito que este arquivo existe para não repetir: os 75 campos do
     /// namespace `voice` aparecem exatamente uma vez, somando as duas abas. Um campo em falta
     /// deriva de uma chave errada em `VOICE_GROUPS`/`STT_GROUP`; um campo em dobro, de uma chave
     /// repetida entre os dois.
     #[test]
     fn every_field_of_the_namespace_appears_exactly_once_across_both_tabs() {
         let all_fields = declare_fields(&schema()).unwrap();
-        assert_eq!(all_fields.len(), 74, "config/schemas/voice.rs mudou de tamanho — releia antes de ajustar isto");
+        assert_eq!(all_fields.len(), 75, "config/schemas/voice.rs mudou de tamanho — releia antes de ajustar isto");
 
         let voice = declaration_voice(&schema()).unwrap();
         let stt = declaration_stt(&schema()).unwrap();

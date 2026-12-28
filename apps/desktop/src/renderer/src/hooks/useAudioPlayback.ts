@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { LipSyncSource, type WordBoundary } from '../lib/lip-sync-source'
 import { SILENT_VOWELS, type VowelWeights } from '../lib/lip-sync-vowels'
 import { rendererLog } from '../lib/renderer-logger'
+import { getElectronApi } from '../lib/shell-api'
 import { admitToTtsQueue } from '../lib/tts-queue'
 import { decodeBase64Audio, normalizeBase64 } from './audio-playback-codec'
 import { applyOutputDevice, getConfiguredOutputDeviceId } from './audio-playback-device'
@@ -78,6 +79,13 @@ export function useAudioPlayback(
   // The queue flag spans the gaps between chunks, where isPlaying briefly drops to false.
   const readIsPlaying = useCallback(() => isProcessingQueueRef.current || isPlayingRef.current, [])
   useBargeInVad(getCtx, vadEnabled, inputDeviceId, readIsPlaying)
+
+  useEffect(() => {
+    if (!isPlaying) return
+    const say = (playing: boolean) => getElectronApi()?.runtime?.sendPlaybackState?.('chat', playing)
+    say(true)
+    return () => say(false)
+  }, [isPlaying])
 
   const resetPlaybackState = useCallback(() => {
     setIsPlaying(false)

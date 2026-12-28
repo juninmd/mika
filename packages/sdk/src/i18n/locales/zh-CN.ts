@@ -3789,6 +3789,7 @@ export const zhCN: TranslationDict = {
   'shell.toolLabel.weather': '正在查看天气...',
   'shell.toolLabel.day_briefing': '正在整理你的一天...',
   'shell.toolLabel.now_playing': '正在查看播放内容...',
+  'shell.toolLabel.computer_audio': '正在听电脑的声音...',
   'shell.theme.saveFailed': '无法保存主题，更改已撤销。',
   'shell.theme.title': '主题',
   'shell.approval.sendFailed': '无法发送审批回复，请求已重新放回队列。',
@@ -4192,6 +4193,26 @@ export const zhCN: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': '被呼唤后继续聆听',
   'settings.voiceStt.wakeWord.cloudWarning':
     '使用云端识别时，在判断你是否呼唤之前，麦克风的全部音频都会被发送去转写。建议使用本地引擎。',
+  'settings.voiceStt.computerAudio.title': '电脑声音',
+  'settings.voiceStt.computerAudio.description':
+    'Mika 能听到电脑正在播放的声音（视频、游戏、通话、音乐），并作出回答或评论。内存中只保留最近一分钟，不会写入文件。隐私列表中的应用处于前台时，她不会听。',
+  'settings.voiceStt.computerAudio.enabled.label': '听电脑的声音',
+  'settings.voiceStt.computerAudio.cloudWarning': '使用云端语音识别时，Mika 聆听时电脑播放的人声会发送给该提供商。',
+  'settings.voiceStt.computerAudio.browserWarning':
+    '浏览器识别只能听到麦克风：Mika 会知道有哪些声音，但不知道说了什么。请在上方选择其他提供商。',
+  'settings.voiceStt.computerAudio.test.label': '现在听',
+  'settings.voiceStt.computerAudio.test.running': '正在听最近 30 秒...',
+  'settings.voiceStt.computerAudio.test.words': '我听到：“{{words}}”',
+  'settings.voiceStt.computerAudio.test.noWords': '听到了声音，但没有人说话。',
+  'settings.voiceStt.computerAudio.test.silence': '最近 30 秒没有播放任何声音。',
+  'settings.voiceStt.computerAudio.macPermission':
+    '首次使用时，macOS 会询问是否允许 Mika 录制系统音频。如果她什么都听不到，请在“系统设置”的“隐私与安全性”中检查“屏幕与系统音频录制”。',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    '在使用 Wayland 的 Linux 上，系统不会说明哪个应用在前台：此时隐私列表无法阻止 Mika 听到声音。',
+  'settings.voiceStt.computerAudio.test.opening': '电脑声音尚未打开。如果系统请求了权限，请回应后重试。',
+  'settings.voiceStt.computerAudio.test.paused': 'Mika 的感官已暂停。',
+  'settings.voiceStt.computerAudio.test.privateApp': '隐私列表中的应用处于前台。',
+  'settings.voiceStt.computerAudio.test.failed': '无法聆听：{{error}}',
   'settings.voiceStt.wakeWord.listening': '聆听中：{{word}} 正在听你说。',
   'settings.gamerCompanion.field.helpCeiling.label': '提示上限',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -4724,6 +4745,7 @@ export const zhCN: TranslationDict = {
   'widgets.step.quote': '正在查询行情',
   'widgets.step.readPage': '正在阅读 {{target}}',
   'widgets.step.lookScreen': '正在查看屏幕',
+  'widgets.step.listenComputer': '正在听电脑的声音',
   'widgets.step.reminder': '正在创建提醒',
   'widgets.step.routine': '正在创建例行任务',
   'widgets.step.connector': '正在使用 {{target}}',

@@ -72,6 +72,7 @@ export const VOICE_COMPONENT_HANDLED_FIELDS = {
     'voice.vadEngine',
     'voice.vadIgnoreTyping',
     'voice.musicFilter',
+    'voice.computerAudio',
     'voice.inputMode',
     'voice.asrProvider',
     'voice.asrLanguage',

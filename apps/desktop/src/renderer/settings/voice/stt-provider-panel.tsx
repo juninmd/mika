@@ -112,6 +112,7 @@ export function STTProviderPanel(props: STTProviderPanelProps) {
     'voice.vadEngine': configStr(rawCfg, 'voice.vadEngine', 'energy'),
     'voice.vadIgnoreTyping': configBool(rawCfg, 'voice.vadIgnoreTyping', true),
     'voice.musicFilter': configBool(rawCfg, 'voice.musicFilter', true),
+    'voice.computerAudio': configBool(rawCfg, 'voice.computerAudio', false),
     'voice.smartTurnEnabled': smartTurnEnabled,
     'voice.adaptiveEndpointing': adaptiveEndpointing,
     'voice.wakeWordEnabled': configBool(rawCfg, 'voice.wakeWordEnabled', false),

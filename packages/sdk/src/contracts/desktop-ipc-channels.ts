@@ -142,6 +142,7 @@ export const DESKTOP_SEND_CHANNELS = {
   VoiceVadAudio: 'voice:vad-audio',
   VoiceMicState: 'voice:mic-state',
   VoiceMicStateRequest: 'voice:mic-state-request',
+  VoicePlaybackState: 'voice:playback-state',
   ToolApprovalResponse: 'tool-approval-response',
 } as const
 

@@ -4136,6 +4136,7 @@ export const ruRU: TranslationDict = {
   'shell.toolLabel.weather': 'Смотрю погоду...',
   'shell.toolLabel.day_briefing': 'Собираю ваш день...',
   'shell.toolLabel.now_playing': 'Смотрю, что играет...',
+  'shell.toolLabel.computer_audio': 'Слушаю компьютер...',
   'shell.theme.saveFailed': 'Не удалось сохранить тему. Изменение отменено.',
   'shell.theme.title': 'Тема',
   'shell.approval.sendFailed': 'Не удалось отправить ответ на запрос. Запрос возвращён в очередь.',
@@ -4512,6 +4513,28 @@ export const ruRU: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': 'Слушать после вызова',
   'settings.voiceStt.wakeWord.cloudWarning':
     'При облачном распознавании весь звук микрофона отправляется на расшифровку ещё до того, как станет ясно, звали ли вы её. Лучше использовать локальный движок.',
+  'settings.voiceStt.computerAudio.title': 'Звук компьютера',
+  'settings.voiceStt.computerAudio.description':
+    'Мика слышит, что воспроизводит компьютер (видео, игра, звонок, музыка), и может ответить или прокомментировать. В памяти остаётся только последняя минута, в файл ничего не пишется. Когда на переднем плане приложение из списка приватности, она не слушает.',
+  'settings.voiceStt.computerAudio.enabled.label': 'Слышать компьютер',
+  'settings.voiceStt.computerAudio.cloudWarning':
+    'При облачном распознавании речи голоса, звучащие на компьютере, отправляются этому провайдеру, когда Мика слушает.',
+  'settings.voiceStt.computerAudio.browserWarning':
+    'Распознавание браузера слышит только микрофон: Мика узнает, какие звуки играют, но не что было сказано. Выберите другого провайдера выше.',
+  'settings.voiceStt.computerAudio.test.label': 'Послушать сейчас',
+  'settings.voiceStt.computerAudio.test.running': 'Слушаю последние 30 секунд...',
+  'settings.voiceStt.computerAudio.test.words': 'Я услышала: «{{words}}»',
+  'settings.voiceStt.computerAudio.test.noWords': 'Звук был, но никто не говорил.',
+  'settings.voiceStt.computerAudio.test.silence': 'За последние 30 секунд ничего не звучало.',
+  'settings.voiceStt.computerAudio.macPermission':
+    'В первый раз macOS спросит, можно ли Мике записывать системный звук. Если она ничего не слышит, проверьте Системные настройки, Конфиденциальность и безопасность, Запись экрана и системного звука.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'В Linux с Wayland система не сообщает, какое приложение активно: там список приватности не мешает Мике слышать.',
+  'settings.voiceStt.computerAudio.test.opening':
+    'Звук компьютера ещё не открыт. Если система запросила разрешение, ответьте и попробуйте снова.',
+  'settings.voiceStt.computerAudio.test.paused': 'Чувства Мики на паузе.',
+  'settings.voiceStt.computerAudio.test.privateApp': 'На переднем плане приложение из списка приватности.',
+  'settings.voiceStt.computerAudio.test.failed': 'Не удалось послушать: {{error}}',
   'settings.voiceStt.wakeWord.listening': 'Слушаю: {{word}} слушает вас.',
   'settings.gamerCompanion.field.helpCeiling.label': 'Предел помощи',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -5072,6 +5095,7 @@ export const ruRU: TranslationDict = {
   'widgets.step.quote': 'Смотрю котировку',
   'widgets.step.readPage': 'Читаю {{target}}',
   'widgets.step.lookScreen': 'Смотрю на экран',
+  'widgets.step.listenComputer': 'Слушаю компьютер',
   'widgets.step.reminder': 'Создаю напоминание',
   'widgets.step.routine': 'Создаю сценарий',
   'widgets.step.connector': 'Использую {{target}}',

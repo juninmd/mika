@@ -294,14 +294,20 @@ pub(crate) async fn transcribe_local(
     Ok(text.map(|t| without_annotations(&t)))
 }
 
-pub(crate) async fn transcribe_pcm(store: &ConfigStore, data_dir: PathBuf, req: TranscribeRequest) -> Value {
+pub(crate) async fn transcribe_pcm(store: &ConfigStore, data_dir: PathBuf, mut req: TranscribeRequest) -> Value {
+    req.language = resolve_language(store, req.language);
+    transcribe_as_asked(store, data_dir, req).await
+}
+
+/// [`transcribe_pcm`] without the owner's language as the default: `None` lets the engine find out. A video is
+/// often in another language than the one who watches it.
+pub(super) async fn transcribe_as_asked(store: &ConfigStore, data_dir: PathBuf, req: TranscribeRequest) -> Value {
     let provider = resolve_provider(store);
 
     if let Some(cloud) = super::stt_cloud::CloudSttProvider::from_provider_id(&provider) {
         let mime_type = req.mime_type.as_deref().unwrap_or("").to_string();
         let sample_rate = pcm_sample_rate(&mime_type);
-        let language = resolve_language(store, req.language);
-        return super::stt_cloud::transcribe(store, cloud, req.audio, &mime_type, sample_rate, language).await;
+        return super::stt_cloud::transcribe(store, cloud, req.audio, &mime_type, sample_rate, req.language).await;
     }
 
     if !is_local_provider(&provider) {
@@ -313,10 +319,9 @@ pub(crate) async fn transcribe_pcm(store: &ConfigStore, data_dir: PathBuf, req: 
         return non_pcm_response(mime_type);
     }
     let sample_rate = pcm_sample_rate(mime_type);
-    let language = resolve_language(store, req.language);
     let whisper_model = resolve_whisper_model(store);
 
-    match transcribe_local(&provider, &whisper_model, data_dir, req.audio, sample_rate, language).await {
+    match transcribe_local(&provider, &whisper_model, data_dir, req.audio, sample_rate, req.language).await {
         Ok(Some(text)) => json!({ "success": true, "data": { "text": without_annotations(&text) } }),
         // Áudio curto demais (< 100ms) não é erro — mesmo contrato do "no-speech" que o gate do TS
         // já devolvia como texto vazio, e não como falha.

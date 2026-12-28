@@ -3998,6 +3998,7 @@ export const koKR: TranslationDict = {
   'shell.toolLabel.weather': '날씨를 확인하는 중...',
   'shell.toolLabel.day_briefing': '오늘 하루를 정리하는 중...',
   'shell.toolLabel.now_playing': '재생 중인 곡을 확인하는 중...',
+  'shell.toolLabel.computer_audio': '컴퓨터 소리를 듣는 중...',
   'shell.theme.saveFailed': '테마를 저장하지 못해 변경을 되돌렸어요.',
   'shell.theme.title': '테마',
   'shell.approval.sendFailed': '승인 응답을 보내지 못했습니다. 요청을 대기열에 다시 넣었어요.',
@@ -4364,6 +4365,28 @@ export const koKR: TranslationDict = {
   'settings.voiceStt.wakeWord.window.label': '부른 뒤에도 계속 듣기',
   'settings.voiceStt.wakeWord.cloudWarning':
     '클라우드 인식을 쓰면 부른 것인지 알기 전에 마이크 오디오 전체가 전사를 위해 전송됩니다. 로컬 엔진을 권장합니다.',
+  'settings.voiceStt.computerAudio.title': '컴퓨터 소리',
+  'settings.voiceStt.computerAudio.description':
+    '미카가 컴퓨터에서 재생되는 소리(영상, 게임, 통화, 음악)를 듣고 대답하거나 이야기할 수 있어요. 최근 1분만 메모리에 남고 파일로 저장되지 않아요. 개인정보 목록의 앱이 앞에 있으면 듣지 않아요.',
+  'settings.voiceStt.computerAudio.enabled.label': '컴퓨터 소리 듣기',
+  'settings.voiceStt.computerAudio.cloudWarning':
+    '클라우드 음성 인식을 쓰면 미카가 들을 때 컴퓨터에서 나오는 목소리가 해당 제공업체로 전송돼요.',
+  'settings.voiceStt.computerAudio.browserWarning':
+    '브라우저 음성 인식은 마이크만 들어요. 미카는 어떤 소리가 나는지는 알지만 무슨 말을 했는지는 몰라요. 위에서 다른 제공업체를 선택하세요.',
+  'settings.voiceStt.computerAudio.test.label': '지금 듣기',
+  'settings.voiceStt.computerAudio.test.running': '최근 30초를 듣는 중...',
+  'settings.voiceStt.computerAudio.test.words': '들은 내용: “{{words}}”',
+  'settings.voiceStt.computerAudio.test.noWords': '소리는 들렸지만 말하는 사람은 없었어요.',
+  'settings.voiceStt.computerAudio.test.silence': '최근 30초 동안 재생된 소리가 없어요.',
+  'settings.voiceStt.computerAudio.macPermission':
+    '처음에는 macOS가 Mika의 시스템 오디오 녹음을 허용할지 묻습니다. 아무것도 듣지 못하면 시스템 설정의 개인정보 보호 및 보안에서 화면 및 시스템 오디오 녹음을 확인하세요.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'Wayland를 쓰는 Linux에서는 어떤 앱이 앞에 있는지 시스템이 알려주지 않아, 개인정보 목록이 있어도 Mika가 소리를 듣습니다.',
+  'settings.voiceStt.computerAudio.test.opening':
+    '컴퓨터 소리가 아직 열리지 않았습니다. 시스템이 권한을 요청했다면 응답한 뒤 다시 시도하세요.',
+  'settings.voiceStt.computerAudio.test.paused': '미카의 감각이 일시 중지되어 있어요.',
+  'settings.voiceStt.computerAudio.test.privateApp': '개인정보 목록의 앱이 앞에 있어요.',
+  'settings.voiceStt.computerAudio.test.failed': '들을 수 없었어요: {{error}}',
   'settings.voiceStt.wakeWord.listening': '듣는 중: {{word}}이(가) 듣고 있어요.',
   'settings.gamerCompanion.field.helpCeiling.label': '도움 상한',
   'settings.gamerCompanion.field.helpCeiling.description':
@@ -4909,6 +4932,7 @@ export const koKR: TranslationDict = {
   'widgets.step.quote': '시세 확인 중',
   'widgets.step.readPage': '{{target}} 읽는 중',
   'widgets.step.lookScreen': '화면 보는 중',
+  'widgets.step.listenComputer': '컴퓨터 소리 듣는 중',
   'widgets.step.reminder': '알림 만드는 중',
   'widgets.step.routine': '루틴 만드는 중',
   'widgets.step.connector': '{{target}} 사용 중',
