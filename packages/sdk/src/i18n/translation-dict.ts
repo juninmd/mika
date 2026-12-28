@@ -3990,6 +3990,22 @@ export type TranslationDict = {
   'settings.routines.mode.onceInHint': string
   'settings.routines.mode.onceAt': string
   'settings.routines.mode.onceAtHint': string
+  'settings.routines.mode.app': string
+  'settings.routines.mode.appHint': string
+  'settings.routines.mode.folder': string
+  'settings.routines.mode.folderHint': string
+  'settings.routines.form.appLabel': string
+  'settings.routines.form.appPlaceholder': string
+  'settings.routines.form.folderLabel': string
+  'settings.routines.form.folderPlaceholder': string
+  'settings.routines.form.pickFolder': string
+  'settings.routines.form.daysLabel': string
+  'settings.routines.error.appRequired': string
+  'settings.routines.error.folderRequired': string
+  'settings.routines.trigger.days': string
+  'settings.routines.trigger.app': string
+  'settings.routines.trigger.folder': string
+  'settings.routines.origin.event': string
   'settings.routines.unit.minutes': string
   'settings.routines.unit.hours': string
   'settings.routines.unit.days': string

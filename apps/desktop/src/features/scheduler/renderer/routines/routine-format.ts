@@ -1,5 +1,6 @@
 import type { Translate } from '../../../../renderer/src/hooks/useI18n'
-import type { Routine } from './routine-types'
+import { weekdaysOf } from './routine-draft'
+import { type Routine, WEEKDAYS, type Weekday } from './routine-types'
 
 function dayDiff(a: Date, b: Date): number {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
@@ -23,12 +24,21 @@ export function routineState(routine: Routine): RoutineState {
   return routine.kind === 'once' && routine.nextRunAt === null ? 'done' : 'paused'
 }
 
-/** "A cada 2 h" / "Todo dia 09:30" / "Uma vez". */
-export function describeTrigger(routine: Routine, t: Translate): string {
+/** 2024-01-01 is a Monday. */
+export function weekdayLabel(day: Weekday, locale: string, weekday: 'short' | 'long' = 'short'): string {
+  return new Date(2024, 0, 1 + WEEKDAYS.indexOf(day)).toLocaleDateString(locale, { weekday })
+}
+
+/** "A cada 2 h" / "Todo dia 09:30" / "seg., qua. às 09:30" / "Quando abrir Steam" / "Uma vez". */
+export function describeTrigger(routine: Routine, locale: string, t: Translate): string {
+  if (routine.kind === 'app') return t('settings.routines.trigger.app', { app: routine.target ?? '' })
+  if (routine.kind === 'folder') return t('settings.routines.trigger.folder', { folder: routine.target ?? '' })
   if (routine.kind === 'daily') {
     const at = routine.atMinutes ?? 0
     const time = `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`
-    return t('settings.routines.trigger.daily', { time })
+    if (routine.weekdays === null) return t('settings.routines.trigger.daily', { time })
+    const days = weekdaysOf(routine.weekdays).map((day) => weekdayLabel(day, locale))
+    return t('settings.routines.trigger.days', { days: days.join(', '), time })
   }
   if (routine.kind === 'interval') {
     const minutes = routine.intervalMinutes ?? 0
