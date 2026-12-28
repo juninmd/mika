@@ -65,7 +65,7 @@ impl SchedulerStore {
     fn from_connection(conn: Connection) -> Result<Self, String> {
         apply_pragmas(&conn)?;
         let migration_1 = [CREATE_TABLE, CREATE_INDEX].join(";\n");
-        crate::modules::sqlite_migrate::migrate(&conn, &[&migration_1, ADD_AT_MINUTES, super::routines::MIGRATION]).map_err(|e| format!("scheduler.db: {e}"))?;
+        crate::modules::sqlite_migrate::migrate(&conn, &[&migration_1, ADD_AT_MINUTES, super::routines::MIGRATION, super::routines::MIGRATION_EVENTS]).map_err(|e| format!("scheduler.db: {e}"))?;
         Ok(Self { conn: Mutex::new(conn) })
     }
 

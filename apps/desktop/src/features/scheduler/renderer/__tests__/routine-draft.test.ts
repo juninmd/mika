@@ -16,6 +16,8 @@ const routine = (patch: Partial<Routine>): Routine => ({
   kind: 'interval',
   intervalMinutes: 120,
   atMinutes: null,
+  weekdays: null,
+  target: null,
   enabled: true,
   nextRunAt: 1,
   lastRunAt: null,
@@ -41,7 +43,13 @@ describe('routine draft', () => {
   })
 
   it('maps each mode to the tool arguments the backend resolves', () => {
-    expect(triggerArgs(draft({ mode: 'daily', time: '09:30' }))).toEqual({ kind: 'daily', atTime: '09:30' })
+    expect(triggerArgs(draft({ mode: 'daily', time: '09:30' }))).toEqual({
+      kind: 'daily',
+      atTime: '09:30',
+      days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+    })
+    expect(triggerArgs(draft({ mode: 'app', target: ' Steam ' }))).toEqual({ kind: 'app', app: 'Steam' })
+    expect(triggerArgs(draft({ mode: 'folder', target: '/x' }))).toEqual({ kind: 'folder', folder: '/x' })
     expect(triggerArgs(draft({ mode: 'onceAt', time: '18:00' }))).toEqual({ kind: 'once', atTime: '18:00' })
     expect(triggerArgs(draft({ mode: 'onceIn', amount: '3', unit: 'days' }))).toEqual({
       kind: 'once',
@@ -53,6 +61,16 @@ describe('routine draft', () => {
       amount: 2,
       unit: 'hours',
     })
+  })
+
+  // The backend counts the bits from Monday; Sunday first would run every weekday routine a day early.
+  it('edits the days and the target the routine was saved with', () => {
+    const weekend = routine({ kind: 'daily', atMinutes: 570, weekdays: 0b110_0000 })
+    expect(draftFromRoutine(weekend).weekdays).toEqual(['sat', 'sun'])
+    expect(triggerChanged({ ...draftFromRoutine(weekend), weekdays: ['sun'] }, weekend)).toBe(true)
+    const steam = routine({ kind: 'app', target: 'Steam', nextRunAt: null })
+    expect(triggerChanged(draftFromRoutine(steam), steam)).toBe(false)
+    expect(draftError({ ...draftFromRoutine(steam), target: ' ' })).toBe('settings.routines.error.appRequired')
   })
 
   // `atTime` alone means "the next HH:mm": moving Friday 18:00 to 19:00 made the routine run today.

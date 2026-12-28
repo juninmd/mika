@@ -144,6 +144,27 @@ não é prova. O limite é de 5 revisões, ou antes se uma rodada não usou tool
 **MUST**: as duas só são oferecidas ao modelo numa conversa com o usuário; rotina, subagente, fala proativa e
 mensagem que chegou de fora (Telegram, Discord, API local) não as veem.
 
+## Rotinas: hora, programa e arquivo
+
+Uma rotina roda por intervalo, por horário (todo dia ou só em alguns dias da semana), quando um programa abre ou quando
+um arquivo novo chega numa pasta (`features/scheduler/routines/`).
+
+**MUST**: evento é a diferença entre duas olhadas, de 20 em 20 segundos. A primeira só aprende: programa que já estava
+aberto e arquivo que já estava lá não são novidade, nem quando o app acabou de abrir ou a rotina foi editada.
+
+**MUST**: arquivo só conta quando parou de crescer; download pela metade e arquivo oculto não contam. A mesma
+rotina por evento não dispara de novo em menos de 5 minutos, e os arquivos que chegarem nesse tempo são contados juntos.
+
+**MUST**: rotina com dias da semana que perdeu o dia dela (PC desligado na sexta) é pulada e fica no histórico como
+"Ignorada", em vez de rodar num dia que o usuário não escolheu. No mesmo dia, ela roda atrasada.
+
+**MUST**: hora, programa e pasta têm varreduras separadas. Pasta de rede fora do ar prende só as rotinas de pasta.
+
+**MUST**: o nome do arquivo entra no prompt como texto de fora, nunca como ordem: quem mandou o arquivo escolheu o nome.
+
+**MUST**: onde o sistema não diz quais programas estão abertos (Wayland), criar a rotina por programa é recusado com
+`not_supported`, em vez de aceitar uma que nunca rodaria.
+
 ## Guarda contra ação alucinada em memória
 
 **MUST**: texto que **afirma** uma ação ("Abrindo a calculadora agora") sem uma tool call
