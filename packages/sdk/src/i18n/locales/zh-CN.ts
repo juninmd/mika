@@ -4360,6 +4360,9 @@ export const zhCN: TranslationDict = {
   'settings.llm.field.suggestNextPrompt.description':
     '每次回复后，后台模型会预测你接下来要输入的内容并显示在空输入框中。按 Tab 采用。每轮多一次请求。',
   'shell.composer.suggestionHint': '{{text}}  （按 Tab 使用）',
+  'shell.composer.nextPrompt.eyebrow': '下一个问题',
+  'shell.composer.nextPrompt.send': '提问',
+  'shell.composer.nextPrompt.dismiss': '忽略建议',
   'settings.llm.field.skillLearning.label': '从纠正中学习技能',
   'settings.llm.field.skillLearning.description':
     '当你纠正 Mika 做某类任务的方式时，她会在技能页面提议一个技能。不点击就不会保存。仅在看起来像纠正的消息上多一次后台请求。',

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { usableSuggestion } from '../lib/next-prompt-chip'
 import { getElectronApi } from '../lib/shell-api'
 import { usePromptSuggestionStore } from '../store/usePromptSuggestionStore'
 
@@ -11,6 +12,8 @@ export function usePromptSuggestionSync(): void {
     } catch {
       return
     }
-    return runtime.onPromptSuggestion(({ text }) => usePromptSuggestionStore.getState().setSuggestion(text))
+    return runtime.onPromptSuggestion(({ text }) =>
+      usePromptSuggestionStore.getState().setSuggestion(usableSuggestion(text)),
+    )
   }, [])
 }

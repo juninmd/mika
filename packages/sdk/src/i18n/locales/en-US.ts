@@ -4621,6 +4621,9 @@ export const enUS: TranslationDict = {
   'settings.llm.field.suggestNextPrompt.description':
     "After each reply, the background model predicts what you'll type next and shows it in the empty field. Tab accepts it. Costs one extra request per turn.",
   'shell.composer.suggestionHint': '{{text}}  (Tab to use)',
+  'shell.composer.nextPrompt.eyebrow': 'Next question',
+  'shell.composer.nextPrompt.send': 'Ask',
+  'shell.composer.nextPrompt.dismiss': 'Dismiss suggestion',
   'settings.llm.field.skillLearning.label': 'Learn skills from corrections',
   'settings.llm.field.skillLearning.description':
     'When you correct how Mika does a kind of task, she proposes a skill on the Skills screen. Nothing is saved without your click. One extra background request, only on messages that look like corrections.',

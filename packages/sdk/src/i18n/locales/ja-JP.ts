@@ -4564,6 +4564,9 @@ export const jaJP: TranslationDict = {
   'settings.llm.field.suggestNextPrompt.description':
     '返答のたびに、バックグラウンドモデルが次の入力を予測して空の入力欄に表示します。Tab で採用。1 ターンにつきリクエストが 1 回増えます。',
   'shell.composer.suggestionHint': '{{text}}  （Tab で入力）',
+  'shell.composer.nextPrompt.eyebrow': '次の質問',
+  'shell.composer.nextPrompt.send': '質問する',
+  'shell.composer.nextPrompt.dismiss': '提案を無視',
   'settings.llm.field.skillLearning.label': '訂正からスキルを学ぶ',
   'settings.llm.field.skillLearning.description':
     'Mika のやり方を訂正すると、スキル画面にスキルを提案します。クリックするまで何も保存されません。訂正らしいメッセージのときだけバックグラウンドモデルへの要求が 1 回増えます。',

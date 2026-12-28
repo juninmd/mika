@@ -4539,6 +4539,9 @@ export const koKR: TranslationDict = {
   'settings.llm.field.suggestNextPrompt.description':
     '답장마다 백그라운드 모델이 다음에 입력할 내용을 예측해 빈 입력란에 보여 줍니다. Tab으로 수락. 턴마다 요청이 하나 더 듭니다.',
   'shell.composer.suggestionHint': '{{text}}  (Tab으로 사용)',
+  'shell.composer.nextPrompt.eyebrow': '다음 질문',
+  'shell.composer.nextPrompt.send': '질문하기',
+  'shell.composer.nextPrompt.dismiss': '제안 무시',
   'settings.llm.field.skillLearning.label': '수정에서 스킬 배우기',
   'settings.llm.field.skillLearning.description':
     'Mika가 어떤 작업을 하는 방식을 고쳐 주면 스킬 화면에 스킬을 제안합니다. 클릭하기 전에는 아무것도 저장되지 않습니다. 수정처럼 보이는 메시지에서만 백그라운드 요청이 하나 더 듭니다.',
