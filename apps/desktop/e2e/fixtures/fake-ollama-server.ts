@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { handleElevenLabs } from './fake-elevenlabs'
 import { gameGuideReplyFor } from './fake-game-wiki'
+import { FakeTelegram } from './fake-telegram'
 import { type ScriptStep, ScriptedTurns } from './scripted-turn'
 import { widgetCallFor, widgetReplyFor } from './widget-scenarios'
 
@@ -24,6 +25,7 @@ export interface FakeOllama {
   scriptReviews: (verdicts: object[]) => string[]
   /** The next `times` replies to the chat turn whose last message starts with `asked` fail with this status. */
   failChat: (asked: string, times: number, status: number, error: string) => void
+  telegram: FakeTelegram
   close: () => Promise<void>
 }
 
@@ -580,6 +582,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
   let cloudKeyRefused = false
   let failing: { asked: string; times: number; status: number; error: string } | null = null
   const scripted = new ScriptedTurns()
+  const telegram = new FakeTelegram()
   const variants = new Map<string, number>()
   const variantFor = (turn: string): number => {
     const key = `${observedContent(turn) ?? turn}|${bioLine(turn) ?? ''}`
@@ -599,6 +602,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
         body = {}
       }
       requests.push({ path, body })
+      if (telegram.answer(path, body, res)) return
 
       const debugSink = process.env.MIKA_FAKE_LLM_DEBUG
       if (debugSink && (path === '/api/chat' || path === '/api/generate')) {
@@ -784,6 +788,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
   return {
     baseUrl: `http://127.0.0.1:${port}`,
     requests,
+    telegram,
     setChatDelay: (ms) => {
       chatDelayMs = ms
     },

@@ -14,8 +14,8 @@ const { AgentsSection } = await import('../agents-section')
 const view: IntegrationsView = {
   api: { enabled: false, port: 47615, tokenSet: false },
   webhooks: [],
-  telegram: { enabled: false, tokenSet: false, allowed: [] },
-  discord: { enabled: false, tokenSet: false, allowed: [] },
+  telegram: { enabled: false, tokenSet: false, allowed: [], approvals: false },
+  discord: { enabled: false, tokenSet: false, allowed: [], approvals: false },
   acpAgents: [
     {
       id: 'claude',

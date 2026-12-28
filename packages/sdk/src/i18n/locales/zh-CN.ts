@@ -4359,6 +4359,17 @@ export const zhCN: TranslationDict = {
   'settings.integrations.discord.description':
     'Mika 使用你的机器人令牌在允许的频道中回复（请在 Discord 开发者门户启用 Message Content Intent）。',
   'settings.integrations.discord.allowed': '允许的频道 ID',
+  'settings.integrations.telegram.approvals': '在这里批准操作',
+  'settings.integrations.telegram.approvalsHint':
+    '名单中的人可以在私聊中同意权限请求，仅限本次。无法撤销的操作，或 Mika 无法判断的操作，仍需在电脑上确认。请求及其将执行的内容会经过 Telegram 的服务器。',
+  'telegram.approval.title': '🔐 我可以使用 {{tool}} 吗？',
+  'telegram.approval.expires': '1 分钟内有效。',
+  'telegram.approval.onlyOnThePc': '此请求只能在电脑上答复。',
+  'telegram.approval.allow': '✅ 本次允许',
+  'telegram.approval.deny': '❌ 拒绝',
+  'telegram.approval.allowed': '✅ 你已允许。',
+  'telegram.approval.denied': '❌ 你已拒绝。',
+  'telegram.approval.over': '此请求已结束：已在电脑上回复，或已超时。',
   'settings.integrations.bridge.token': '机器人令牌',
   'settings.integrations.bridge.tokenKept': '令牌已保存；留空即保持不变',
   'settings.integrations.bridge.enable': '启用桥接',

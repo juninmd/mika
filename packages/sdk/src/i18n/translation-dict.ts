@@ -4228,6 +4228,16 @@ export type TranslationDict = {
   'settings.integrations.discord.title': string
   'settings.integrations.discord.description': string
   'settings.integrations.discord.allowed': string
+  'settings.integrations.telegram.approvals': string
+  'settings.integrations.telegram.approvalsHint': string
+  'telegram.approval.title': string
+  'telegram.approval.expires': string
+  'telegram.approval.onlyOnThePc': string
+  'telegram.approval.allow': string
+  'telegram.approval.deny': string
+  'telegram.approval.allowed': string
+  'telegram.approval.denied': string
+  'telegram.approval.over': string
   'settings.integrations.bridge.token': string
   'settings.integrations.bridge.tokenKept': string
   'settings.integrations.bridge.enable': string

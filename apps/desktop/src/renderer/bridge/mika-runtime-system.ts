@@ -81,6 +81,8 @@ export function createSystemRuntimeApi(): SystemRuntimeApi {
         critical?: boolean
       }) => void,
     ) => onChannel(DESKTOP_RENDERER_EVENT_CHANNELS.ToolApprovalRequest, callback),
+    onToolApprovalSettled: (callback: (payload: { toolCallId: string }) => void) =>
+      onChannel(DESKTOP_RENDERER_EVENT_CHANNELS.ToolApprovalSettled, callback),
     sendToolApprovalResponse: (toolCallId: string, approved: boolean, scope?: 'once' | 'session' | 'always') => {
       ipcRenderer.send(DESKTOP_SEND_CHANNELS.ToolApprovalResponse, { toolCallId, approved, scope })
     },

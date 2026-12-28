@@ -4732,6 +4732,17 @@ export const frFR: TranslationDict = {
   'settings.integrations.discord.description':
     'Mika répond dans les salons autorisés avec le jeton de votre bot (activez Message Content Intent dans le portail Discord).',
   'settings.integrations.discord.allowed': 'ID de salons autorisés',
+  'settings.integrations.telegram.approvals': 'Autoriser des actions d’ici',
+  'settings.integrations.telegram.approvalsHint':
+    'Les personnes de la liste pourront accepter les demandes d’autorisation, une seule fois et dans une conversation privée. Ce qui est irréversible, ou ce que Mika n’arrive pas à évaluer, se confirme toujours sur le PC. La demande, avec ce qui sera exécuté, passe par les serveurs de Telegram.',
+  'telegram.approval.title': '🔐 Puis-je utiliser {{tool}} ?',
+  'telegram.approval.expires': 'Valable 1 minute.',
+  'telegram.approval.onlyOnThePc': 'Cette demande ne peut recevoir de réponse que sur le PC.',
+  'telegram.approval.allow': '✅ Autoriser cette fois',
+  'telegram.approval.deny': '❌ Refuser',
+  'telegram.approval.allowed': '✅ Vous avez autorisé.',
+  'telegram.approval.denied': '❌ Vous avez refusé.',
+  'telegram.approval.over': 'Cette demande est terminée : réponse donnée sur le PC ou délai dépassé.',
   'settings.integrations.bridge.token': 'Jeton du bot',
   'settings.integrations.bridge.tokenKept': 'Jeton enregistré ; laissez vide pour le garder',
   'settings.integrations.bridge.enable': 'Activer le pont',
