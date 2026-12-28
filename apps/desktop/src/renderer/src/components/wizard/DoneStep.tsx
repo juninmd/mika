@@ -70,6 +70,7 @@ export function DoneStep({
   tts,
   listening,
   stt,
+  localEmbedding,
   onBack,
   onComplete,
 }: {
@@ -82,6 +83,7 @@ export function DoneStep({
   /** Toggle de microfone do passo de privacidade — define se os modelos de áudio local baixam. */
   listening: boolean
   stt: SttSelection
+  localEmbedding: boolean
   onBack: () => void
   onComplete: () => void
 }) {
@@ -113,6 +115,7 @@ export function DoneStep({
         tts={tts}
         listening={listening}
         stt={stt}
+        localEmbedding={localEmbedding}
         onReadyStateChange={setIsReady}
       />
 

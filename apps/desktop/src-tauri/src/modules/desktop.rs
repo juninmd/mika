@@ -678,13 +678,20 @@ async fn prepare_ollama_embedding(store: &ConfigStore, req: &WizardAssetRequest)
     }
 }
 
+/// While the setup wizard is pending nobody chose a provider yet: `local` is only the default, and
+/// the wizard's last step downloads the model if it stays selected.
+fn boot_downloads_local_embedding(store: &ConfigStore) -> bool {
+    let provider = store.get("llm.embeddingProvider").and_then(|v| v.as_str().map(str::to_string));
+    let setup_done = store.get("setup.wizardCompleted").and_then(|v| v.as_bool()) == Some(true);
+    setup_done && provider.as_deref().unwrap_or("local") == "local"
+}
+
 /// Local embeddings are the default memory search: without the model it silently degrades to
 /// keyword search, so the boot fetches it in the background when `local` is selected and missing.
 pub fn ensure_local_embedding(app: &AppHandle, store: std::sync::Arc<ConfigStore>) {
-    let provider = store.get("llm.embeddingProvider").and_then(|v| v.as_str().map(str::to_string));
     let Ok(data_dir) = crate::state::app_data_dir(app) else { return };
     crate::modules::inference::embedder::set_data_dir(&data_dir);
-    let wants_download = provider.as_deref().unwrap_or("local") == "local";
+    let wants_download = boot_downloads_local_embedding(&store);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         if wants_download && !crate::modules::inference::embedder::is_downloaded(&data_dir) {
@@ -1219,5 +1226,17 @@ mod tests {
     #[test]
     fn wizard_channel_is_declared_and_owner_gated() {
         assert!(CHANNELS.contains(&"mika:wizard-prepare-asset"));
+    }
+
+    #[test]
+    fn boot_waits_for_the_wizard_before_downloading_the_local_embedding() {
+        let (store, _dir) = test_store();
+        assert!(!boot_downloads_local_embedding(&store), "fresh install: `local` is only the default");
+
+        store.set("setup.wizardCompleted", json!(true)).unwrap();
+        assert!(boot_downloads_local_embedding(&store));
+
+        store.set("llm.embeddingProvider", json!("ollama")).unwrap();
+        assert!(!boot_downloads_local_embedding(&store));
     }
 }

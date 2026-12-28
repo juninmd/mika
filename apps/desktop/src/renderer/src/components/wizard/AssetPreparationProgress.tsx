@@ -49,6 +49,7 @@ export function AssetPreparationProgress({
   tts,
   listening,
   stt,
+  localEmbedding,
   onReadyStateChange,
 }: {
   copy: WizardCopy['assets']
@@ -59,12 +60,14 @@ export function AssetPreparationProgress({
   /** Toggle de microfone escolhido no passo de privacidade: sem ele nada de áudio interno baixa. */
   listening: boolean
   stt: SttSelection
+  /** Memória pelo modelo do próprio PC, e não por um provedor. */
+  localEmbedding: boolean
   onReadyStateChange: (ready: boolean) => void
 }) {
   const isOllama = llmProvider === 'ollama'
   const initialTasks = useMemo(
-    () => buildInitialTasks(copy, isOllama, llmConfigured, llmModel, tts, listening, stt),
-    [copy, isOllama, llmConfigured, llmModel, tts, listening, stt],
+    () => buildInitialTasks(copy, isOllama, llmConfigured, llmModel, tts, listening, stt, localEmbedding),
+    [copy, isOllama, llmConfigured, llmModel, tts, listening, stt, localEmbedding],
   )
   const [tasks, setTasks] = useState<AssetTask[]>(initialTasks)
   const [isRunning, setIsRunning] = useState(false)
