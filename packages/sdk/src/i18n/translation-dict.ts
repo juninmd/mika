@@ -4015,6 +4015,10 @@ export type TranslationDict = {
   'settings.character.cardImport.discard': string
   'settings.character.cardImport.success': string
   'settings.character.cardImport.error': string
+  'settings.memory.thoughts.title': string
+  'settings.memory.thoughts.description': string
+  'settings.memory.thoughts.empty': string
+  'settings.memory.thoughts.toggleHint': string
   'settings.memory.openLoops.title': string
   'settings.memory.openLoops.description': string
   'settings.memory.openLoops.empty': string

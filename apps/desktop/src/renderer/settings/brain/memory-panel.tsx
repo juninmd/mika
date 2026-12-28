@@ -21,6 +21,7 @@ import {
 import { MemoryConfigSection, PromptTraceSection } from './memory-panel-sections'
 import { factsToReview } from './memory-review'
 import { MemoryReviewCard } from './memory-review-card'
+import { MemoryThoughtsCard } from './memory-thoughts-card'
 import { useMemoryConsole } from './use-memory-console'
 
 type MemoryPanelProps = Pick<FeatureComponentProps, 'config' | 'onSave'>
@@ -90,6 +91,10 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
         snapshot={snapshot}
         counts={{ episodic: episodic.length, userFacts: facts.filter((f) => isUserSubject(f.subject)).length }}
       />
+
+      <BentoGrid cols="auto">
+        <MemoryThoughtsCard config={config} onSave={onSave} snapshot={snapshot} />
+      </BentoGrid>
 
       <BentoGrid cols="auto">
         <MemoryMapCard source={{ facts, people, relationships, episodic }} />

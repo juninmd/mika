@@ -4436,6 +4436,13 @@ export const esES: TranslationDict = {
   'settings.character.cardImport.discard': 'Descartar',
   'settings.character.cardImport.success': 'Tarjeta aplicada: {{name}}.',
   'settings.character.cardImport.error': 'No se pudo leer la tarjeta.',
+  'settings.memory.thoughts.title': 'Lo que pensó Mika',
+  'settings.memory.thoughts.description':
+    'El razonamiento detrás de sus últimas respuestas. Haz clic en un mensaje para abrirlo. Solo dura esta sesión: desaparece al cerrar la app o limpiar la conversación.',
+  'settings.memory.thoughts.empty':
+    'Ningún pensamiento por ahora. Aparece aquí cuando el modelo razona antes de responder.',
+  'settings.memory.thoughts.toggleHint':
+    'Deja que el modelo piense antes de responder, si lo admite. La respuesta tarda un poco más y gasta más tokens.',
   'settings.memory.openLoops.title': 'Temas pendientes',
   'settings.memory.openLoops.description':
     'Lo que dejaste pendiente en una conversación. Mika puede retomarlo una vez, tras una pausa, y sale de la lista. Caduca en 3 días.',

@@ -4429,6 +4429,13 @@ export const itIT: TranslationDict = {
   'settings.character.cardImport.discard': 'Scarta',
   'settings.character.cardImport.success': 'Carta applicata: {{name}}.',
   'settings.character.cardImport.error': 'Impossibile leggere la carta.',
+  'settings.memory.thoughts.title': 'Cosa ha pensato Mika',
+  'settings.memory.thoughts.description':
+    'Il ragionamento dietro le sue ultime risposte. Fai clic su un messaggio per aprirlo. Resta solo in questa sessione: sparisce quando chiudi l’app o cancelli la conversazione.',
+  'settings.memory.thoughts.empty':
+    'Nessun pensiero per ora. Compare qui quando il modello ragiona prima di rispondere.',
+  'settings.memory.thoughts.toggleHint':
+    'Lascia che il modello pensi prima di rispondere, se ne è capace. La risposta è un po’ più lenta e consuma più token.',
   'settings.memory.openLoops.title': 'Argomenti in sospeso',
   'settings.memory.openLoops.description':
     "Ciò che hai lasciato in sospeso in una conversazione. Mika può riprenderlo una volta, dopo una pausa, e poi esce dall'elenco. Scade dopo 3 giorni.",

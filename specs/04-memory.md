@@ -56,6 +56,16 @@ rolling_summary_when_present`, `overflow_for_summary_returns_only_the_slice_not_
 `summarize_overflow_with_llm_fails_named_without_touching_a_real_provider_when_unreachable`
 (`rolling_summary.rs`, porta morta — nunca provedor pago/rede real).
 
+### O que ela pensou
+
+**MUST**: a tela de Memória mostra, em um accordion por resposta, o raciocínio que levou a ela: o que o
+modelo devolve como `thinking`/`reasoning`, o monólogo interno (`llm.enableMonologue`) e o parágrafo de
+raciocínio que `narration_filter` tira do texto (`brain/turn/thoughts.rs`).
+
+**MUST NOT**: esse raciocínio não vai a disco, não entra no histórico nem é falado. Vive na sessão (os
+20 turnos mais recentes), some com a conversa apagada e não é guardado com a gravação de memória
+desligada (inclusive no modo passageiro).
+
 ## Longo prazo — fatos
 
 Fatos são afirmações curtas e atemporais sobre o usuário ou o mundo dele.

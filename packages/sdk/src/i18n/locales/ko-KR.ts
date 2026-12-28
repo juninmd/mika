@@ -4294,6 +4294,12 @@ export const koKR: TranslationDict = {
   'settings.character.cardImport.discard': '취소',
   'settings.character.cardImport.success': '카드 적용됨: {{name}}.',
   'settings.character.cardImport.error': '카드를 읽지 못했습니다.',
+  'settings.memory.thoughts.title': 'Mika의 생각',
+  'settings.memory.thoughts.description':
+    '최근 답변 뒤에 있는 추론입니다. 메시지를 클릭하면 열립니다. 이 세션에만 남으며, 앱을 닫거나 대화를 지우면 사라집니다.',
+  'settings.memory.thoughts.empty': '아직 생각이 없습니다. 모델이 답하기 전에 추론하면 여기에 표시됩니다.',
+  'settings.memory.thoughts.toggleHint':
+    '지원하는 모델이라면 답하기 전에 생각하게 합니다. 답변이 조금 느려지고 토큰을 더 씁니다.',
   'settings.memory.openLoops.title': '미해결 주제',
   'settings.memory.openLoops.description':
     '대화에서 미뤄 둔 일입니다. Mika가 잠시 뒤 한 번 꺼낼 수 있으며, 그 뒤에는 목록에서 사라집니다. 3일 후 만료됩니다.',

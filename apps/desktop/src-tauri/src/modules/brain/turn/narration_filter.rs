@@ -49,6 +49,8 @@ pub(super) struct NarrationFilter {
     /// Whether anything has ever reached `push`'s or `finish`'s output — gates the leading
     /// separator above, and (in `finish`) whether the "only narration" fallback applies.
     emitted_any: bool,
+    /// Paragraphs taken out of the reply: she thought them, she did not say them (`thoughts`).
+    dropped: String,
 }
 
 impl NarrationFilter {
@@ -60,6 +62,7 @@ impl NarrationFilter {
             held_separator: String::new(),
             scanning_newlines: String::new(),
             emitted_any: false,
+            dropped: String::new(),
         }
     }
 
@@ -86,9 +89,15 @@ impl NarrationFilter {
         }
         self.scanning_newlines.clear();
         if !self.emitted_any {
+            self.dropped.clear();
             return std::mem::take(&mut self.raw);
         }
         out
+    }
+
+    /// What was kept out of the reply; empty when the whole text had to be spoken after all.
+    pub(super) fn dropped(&self) -> &str {
+        &self.dropped
     }
 
     /// One character of input. Newlines are held back one at a time — only a confirmed run of 2+
@@ -113,7 +122,7 @@ impl NarrationFilter {
     fn feed_paragraph_char(&mut self, c: char, out: &mut String) {
         match self.decision {
             Some(Decision::Keep) => out.push(c),
-            Some(Decision::Drop) => {}
+            Some(Decision::Drop) => self.dropped.push(c),
             None => {
                 self.probe.push(c);
                 let force = self.probe.len() >= MAX_PROBE_BYTES;
@@ -136,7 +145,7 @@ impl NarrationFilter {
     }
 
     /// Applies a just-made decision: `Keep` flushes the held separator (only if something was
-    /// already emitted) then the probe; `Drop` discards both silently.
+    /// already emitted) then the probe; `Drop` moves the probe to [`Self::dropped`].
     fn resolve(&mut self, decision: Option<Decision>, out: &mut String) {
         let Some(decision) = decision else { return };
         self.decision = Some(decision);
@@ -146,6 +155,11 @@ impl NarrationFilter {
             }
             out.push_str(&self.probe);
             self.emitted_any = true;
+        } else {
+            if !self.dropped.is_empty() {
+                self.dropped.push_str("\n\n");
+            }
+            self.dropped.push_str(&self.probe);
         }
         self.probe.clear();
         self.held_separator.clear();

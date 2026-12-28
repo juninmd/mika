@@ -4483,6 +4483,13 @@ export const frFR: TranslationDict = {
   'settings.character.cardImport.discard': 'Ignorer',
   'settings.character.cardImport.success': 'Carte appliquée : {{name}}.',
   'settings.character.cardImport.error': 'Impossible de lire la carte.',
+  'settings.memory.thoughts.title': 'Ce que Mika a pensé',
+  'settings.memory.thoughts.description':
+    'Le raisonnement derrière ses dernières réponses. Cliquez sur un message pour l’ouvrir. Il ne dure que cette session : il disparaît quand vous fermez l’application ou effacez la conversation.',
+  'settings.memory.thoughts.empty':
+    'Aucune pensée pour le moment. Elles apparaissent ici quand le modèle raisonne avant de répondre.',
+  'settings.memory.thoughts.toggleHint':
+    'Laisse le modèle réfléchir avant de répondre, s’il en est capable. La réponse est un peu plus lente et consomme plus de tokens.',
   'settings.memory.openLoops.title': 'Sujets en suspens',
   'settings.memory.openLoops.description':
     'Ce que vous avez laissé en suspens dans une conversation. Mika peut y revenir une fois, après une pause, puis le sujet quitte la liste. Il expire en 3 jours.',

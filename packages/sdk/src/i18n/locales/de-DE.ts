@@ -4472,6 +4472,13 @@ export const deDE: TranslationDict = {
   'settings.character.cardImport.discard': 'Verwerfen',
   'settings.character.cardImport.success': 'Karte angewendet: {{name}}.',
   'settings.character.cardImport.error': 'Die Karte konnte nicht gelesen werden.',
+  'settings.memory.thoughts.title': 'Was Mika gedacht hat',
+  'settings.memory.thoughts.description':
+    'Die Überlegungen hinter ihren letzten Antworten. Klicke auf eine Nachricht, um sie zu öffnen. Sie bleiben nur in dieser Sitzung: Beim Schließen der App oder Leeren des Gesprächs sind sie weg.',
+  'settings.memory.thoughts.empty':
+    'Noch keine Gedanken. Sie erscheinen hier, wenn das Modell vor der Antwort nachdenkt.',
+  'settings.memory.thoughts.toggleHint':
+    'Lässt das Modell vor der Antwort nachdenken, sofern es das kann. Antworten dauern etwas länger und verbrauchen mehr Tokens.',
   'settings.memory.openLoops.title': 'Offene Themen',
   'settings.memory.openLoops.description':
     'Was du in einem Gespräch offen gelassen hast. Mika kann es nach einer Pause einmal ansprechen, dann verschwindet es aus der Liste. Es verfällt nach 3 Tagen.',

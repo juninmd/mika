@@ -12,6 +12,8 @@ export interface FakeOllama {
   setChatDelay: (ms: number) => void
   /** Fixed text for the next free-form replies (screenshots); `null` goes back to the synthetic ones. */
   setReply: (text: string | null) => void
+  /** What the model reasons before its next replies (Ollama's `thinking` field); `null` is a model that does not think. */
+  setThinking: (text: string | null) => void
   /** `true`: the pretend cloud (Google/OpenRouter) refuses the key with a 401, like an expired credential. */
   refuseCloudKey: (refuse: boolean) => void
   close: () => Promise<void>
@@ -507,6 +509,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
   // often enough that three distinct replies shared a verb and tripped the topic-saturation guard.
   let chatDelayMs = 0
   let fixedReply: string | null = null
+  let thinking: string | null = null
   let cloudKeyRefused = false
   const variants = new Map<string, number>()
   const variantFor = (turn: string): number => {
@@ -666,6 +669,10 @@ export async function startFakeOllama(): Promise<FakeOllama> {
         }
         const stream = () => {
           res.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
+          // Like the real server: `think: false` (the app's switch off) silences a model that thinks.
+          if (thinking && body.think !== false) {
+            res.write(`${JSON.stringify({ model, created_at: new Date(0).toISOString(), message: { role: 'assistant', content: '', thinking }, done: false })}\n`)
+          }
           for (const chunk of chatChunks(reply, model)) res.write(`${chunk}\n`)
           res.end()
         }
@@ -690,6 +697,9 @@ export async function startFakeOllama(): Promise<FakeOllama> {
     },
     setReply: (text) => {
       fixedReply = text
+    },
+    setThinking: (text) => {
+      thinking = text
     },
     refuseCloudKey: (refuse) => {
       cloudKeyRefused = refuse

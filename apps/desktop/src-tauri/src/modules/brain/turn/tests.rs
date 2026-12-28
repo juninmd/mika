@@ -49,6 +49,7 @@ fn store() -> (ConfigStore, TempDir) {
 #[derive(Clone)]
 enum FakeChunk {
     Text(&'static str),
+    Reasoning(&'static str),
     ToolCall { id: &'static str, name: &'static str, args: Value },
 }
 
@@ -117,6 +118,7 @@ impl Transport<MockScript> for FakeModel {
                 }
                 yield Ok(MockFrame::Event(match chunk {
                     FakeChunk::Text(text) => MockStreamEvent::text(text),
+                    FakeChunk::Reasoning(text) => MockStreamEvent::reasoning(text),
                     FakeChunk::ToolCall { id, name, args } => MockStreamEvent::tool_call(id, name, args),
                 }));
             }
@@ -213,6 +215,34 @@ async fn narration_filter_is_wired_so_leaked_reasoning_never_reaches_text_chunk_
         })
         .collect();
     assert_eq!(spoken, "<|SMUG|> São 10h!", "nenhum TextChunk (UI/TTS) pode carregar a narração vazada");
+}
+
+/// The Memory screen shows what she thought before each reply: provider reasoning and the paragraph a
+/// model leaks into the text, in the order they happened, and never inside the reply itself.
+#[tokio::test]
+async fn a_captured_turn_keeps_every_kind_of_reasoning_out_of_the_reply_and_in_the_thoughts() {
+    let model = FakeModel::new(vec![
+        vec![FakeChunk::Reasoning("Preciso ver as horas."), FakeChunk::ToolCall { id: "1", name: "get_time_test_turn", args: json!({}) }],
+        vec![FakeChunk::Text("<|THINKING|> [thinking] O usuário tá atrasado.\n\n"), FakeChunk::Text("<|SMUG|> São 10h!")],
+    ]);
+    let asked = "que horas são? (thoughts)";
+    let (result, _, _handle) = thoughts::capture(asked, run(model, 6)).await;
+
+    assert_eq!(result.unwrap().text, "<|SMUG|> São 10h!");
+    let kept: Vec<_> = thoughts::recent().into_iter().filter(|thought| thought.user_content == asked).collect();
+    assert_eq!(kept.len(), 1, "one entry per turn, not per step");
+    assert_eq!(kept[0].text, "Preciso ver as horas.\n\nO usuário tá atrasado.");
+}
+
+/// A reply that is only narration is spoken whole (`narration_filter`): it is not also a thought.
+#[tokio::test]
+async fn a_turn_without_reasoning_leaves_no_empty_thought_behind() {
+    let asked = "fala algo (thoughts)";
+    for script in ["Oi!", "<|THINKING|> O usuário quer saber a memória livre, 8 GB."] {
+        let (result, _, _handle) = thoughts::capture(asked, run(FakeModel::new(vec![vec![FakeChunk::Text(script)]]), 6)).await;
+        assert!(result.is_ok());
+    }
+    assert!(thoughts::recent().iter().all(|thought| thought.user_content != asked));
 }
 
 /// Wiring of `tag_loop`: past a degenerate run of tags the stream is cut, so whatever the model

@@ -4125,6 +4125,11 @@ export const zhCN: TranslationDict = {
   'settings.character.cardImport.discard': '放弃',
   'settings.character.cardImport.success': '已应用角色卡：{{name}}。',
   'settings.character.cardImport.error': '无法读取角色卡。',
+  'settings.memory.thoughts.title': 'Mika 的想法',
+  'settings.memory.thoughts.description':
+    '她最近几次回复背后的推理。点击一条消息即可展开。只保留在本次会话中：关闭应用或清空对话后就会消失。',
+  'settings.memory.thoughts.empty': '暂时没有想法。模型在回复前进行推理时会显示在这里。',
+  'settings.memory.thoughts.toggleHint': '如果模型支持，让它在回复前先思考。回复会稍慢，并消耗更多 token。',
   'settings.memory.openLoops.title': '未完话题',
   'settings.memory.openLoops.description':
     '你在对话中留下的未决事项。Mika 可能在停顿后提起一次，之后会从列表中移除。3 天后过期。',
