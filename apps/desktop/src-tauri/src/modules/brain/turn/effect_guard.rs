@@ -11,26 +11,16 @@
 
 use std::sync::Mutex;
 
+use super::read_calls::is_read;
 use super::{TurnEvent, TurnObserver, TurnResult};
 
 /// Tools cujo sucesso é o efeito que o usuário pediu e que a resposta poderia afirmar.
 const EFFECT_TOOLS: [&str; 8] = ["reminder", "memory_console", "person_catalog", "user_profile", "desktop", "computer", "pc_control", "code"];
 
-/// As ações de LEITURA dessas tools (enum do schema de cada uma): ler e não achar (`person_catalog
-/// get` → `not_found`) não é "a ação que o usuário pediu falhou", e a resposta honesta ("não
-/// conheço") não pode virar "Não consegui fazer isso.". Declara-se a leitura, não o efeito: ação
-/// nova ou ausente de uma tool de efeito conta como efeito até alguém provar que só lê.
-const READ_ACTIONS: [(&str, &[&str]); 6] = [
-    ("reminder", &["list"]),
-    ("memory_console", &["snapshot", "search_episodic", "facts"]),
-    ("person_catalog", &["get", "search", "list", "relationships", "path"]),
-    ("user_profile", &["get", "query"]),
-    ("desktop", &["window", "process"]),
-    ("computer", &["find"]),
-];
-
+/// Ler e não achar (`person_catalog get` → `not_found`) não é "a ação que o usuário pediu falhou", e a
+/// resposta honesta ("não conheço") não pode virar "Não consegui fazer isso.".
 fn is_effect_call(name: &str, action: Option<&str>) -> bool {
-    EFFECT_TOOLS.contains(&name) && !READ_ACTIONS.iter().any(|(tool, reads)| *tool == name && action.is_some_and(|a| reads.contains(&a)))
+    EFFECT_TOOLS.contains(&name) && !is_read(name, action)
 }
 
 #[derive(Default)]
@@ -142,7 +132,7 @@ mod tests {
     }
 
     fn turn(text: &str) -> Result<TurnResult, super::super::TurnError> {
-        Ok(TurnResult { text: text.into(), usage: rig_core::completion::Usage::new(), served_by_failover: false, failover_paid: false })
+        Ok(TurnResult { text: text.into(), usage: rig_core::completion::Usage::new(), served_by_failover: false, failover_paid: false, outgrew_model: false })
     }
 
     /// Roda um turno sintético pelo guarda e devolve o que o observer de fora viu + o texto final.

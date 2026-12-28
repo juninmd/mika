@@ -7,7 +7,7 @@ inteiro em 2026-09-23 junto com o resto do sidecar Node. O substituto Rust
 `apps/desktop/src-tauri/src/modules/chat/send.rs`, `apps/desktop/src-tauri/src/modules/brain/turn.rs`
 e, desde esta rodada, `apps/desktop/src-tauri/src/modules/vision/watcher.rs`) agora tem classificação
 fatal/transiente, latch pré-I/O e cooldown/half-open para falha transiente — ver as seções abaixo
-para o que mudou e o que ainda falta (sem retry/backoff PROGRAMADO em timer, e o funil ainda vive em
+para o que mudou e o que ainda falta (nenhum timer reabre um provedor desligado, e o funil ainda vive em
 cada CHAMADOR, não dentro da resolução do `LanguageModel`, ver "Onde a guarda mora").
 
 ## O problema que esta spec resolve
@@ -42,6 +42,30 @@ vem de `provider_health::extract_http_status`, que lê o texto de erro do `rig-c
 declarada em `Cargo.toml` — se o texto mudar numa atualização, a extração só volta a `None`
 (transiente), nunca panica nem finge fatal). `record_failure` grava o resultado em
 `HealthEntry::fatal` (sticky) e usa isso para decidir a política — ver "Latch fatal" abaixo.
+
+## Nova tentativa dentro do turno
+
+`apps/desktop/src-tauri/src/modules/brain/turn/step_request.rs` abre cada pedido do laço do turno e cuida
+da falha que chega **antes da primeira palavra ou tool call daquele pedido**, quando nada dele foi mostrado
+nem executado.
+
+**MUST**: falha passageira (429, 5xx, conexão cortada) espera e repete só aquele pedido: até 2 novas
+tentativas e no máximo 3 s de espera no total, respeitando o `Retry-After`. Passados 20 s desde o primeiro
+envio, não repete mais. Se o provedor pede mais do que
+isso, a reserva ([02](02-providers.md)) responde sem espera.
+
+**MUST NOT**: repetir falha fatal, servidor desligado ou provedor que ficou mudo até o teto. Esperar não
+resolve nenhum dos três.
+
+**MUST**: conversa maior que a janela do modelo é encurtada e reenviada: primeiro os resultados longos de
+tools, depois as mensagens antigas (ficam o resumo e as 4 últimas), os resultados lembrados de respostas
+anteriores e, por fim, a conversa anterior toda. Sem mais o que cortar, a reserva responde e o aviso diz que
+a conversa não coube; sem reserva, o usuário lê `chat.error.conversationTooLong`.
+
+**MUST NOT**: conversa longa demais conta como falha do provedor (`provider_health::is_provider_fault`).
+
+> **Por quê:** o estouro chega como 400, a classe fatal. Uma única conversa longa desligava o provedor até
+> o usuário apertar "Tentar de novo".
 
 ## Latch fatal
 

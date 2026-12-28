@@ -4041,6 +4041,8 @@ export const koKR: TranslationDict = {
     '제공업체에서 이 모델을 찾지 못했어요. 설정 > {{screen}}에서 다른 모델을 선택해 주세요(Ollama라면 먼저 모델을 다운로드하세요).',
   'chat.error.rateLimited':
     '제공업체가 지금 요청을 제한하고 있어요. 잠시 기다리거나 설정 > {{screen}}에서 다른 모델을 선택해 주세요.',
+  'chat.error.conversationTooLong':
+    '대화가 이 모델이 읽을 수 있는 길이를 넘었어요. 설정 > {{screen}}에서 컨텍스트가 더 큰 모델을 선택하거나 기록을 지워 주세요.',
   'chat.error.noZdrEndpoint':
     '이 OpenRouter 모델에는 개인정보 정책(데이터 보관 없음)을 충족하는 엔드포인트가 없어요. 설정 > LLM에서 다른 모델을 선택해 주세요.',
   'legal.consent.age': '만 18세 이상입니다',
@@ -4054,6 +4056,7 @@ export const koKR: TranslationDict = {
   'chat.effectFailed': '그건 하지 못했어요.',
   'chat.failover.invalidKey':
     '{{provider}}에서 API 키를 거부해서 {{fallback}}(으)로 답했어요. 설정 > LLM에서 키를 수정해 주세요.',
+  'chat.failover.conversationTooLong': '대화가 {{provider}} 모델에는 너무 길어져서 {{fallback}}(으)로 답했어요.',
   'chat.failover.unavailable':
     '{{provider}}을(를) 사용할 수 없어 {{fallback}}(으)로 답했어요. 설정 > LLM에서 확인해 주세요.',
   'speech.codeInChat': '코드는 여기 채팅에 남겨 뒀어.',

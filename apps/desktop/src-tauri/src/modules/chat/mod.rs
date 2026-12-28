@@ -77,6 +77,7 @@ mod retention;
 mod rolling_summary;
 mod send;
 mod session_adoption;
+mod tool_recall;
 pub(crate) mod turn_error;
 mod turn_tools;
 // `pub(crate)`, não privado: `turns::abort_turn` é o hook que `modules/voice/vad_audio.rs` chama
@@ -200,6 +201,7 @@ pub fn clear_all_history(app: &AppHandle) -> Result<(), String> {
     history.clear_all()?;
     crate::modules::agent_plugins::restart_session();
     crate::modules::brain::turn::thoughts::clear();
+    crate::modules::brain::turn::clear_prompt_trace();
     Ok(())
 }
 
@@ -256,6 +258,7 @@ impl NativeModule for ChatModule {
                 let cleared = history::handle_chat_clear(ctx, &self.history)?;
                 crate::modules::agent_plugins::restart_session();
                 crate::modules::brain::turn::thoughts::clear();
+                crate::modules::brain::turn::clear_prompt_trace();
                 Ok(cleared)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),

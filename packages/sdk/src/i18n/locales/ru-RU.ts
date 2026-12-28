@@ -4182,6 +4182,8 @@ export const ruRU: TranslationDict = {
     'Провайдер не нашёл эту модель. Выбери другую в Настройки > {{screen}} (для Ollama сначала скачай модель).',
   'chat.error.rateLimited':
     'Провайдер сейчас ограничивает запросы. Подожди немного или выбери другую модель в Настройки > {{screen}}.',
+  'chat.error.conversationTooLong':
+    'Разговор длиннее, чем может прочитать эта модель. Выбери модель с большим контекстом в Настройки > {{screen}} или очисти историю.',
   'chat.error.noZdrEndpoint':
     'У этой модели OpenRouter нет эндпоинта, соответствующего твоей политике конфиденциальности (нулевое хранение данных). Выбери другую модель в Настройки > LLM.',
   'legal.consent.age': 'Мне 18 лет или больше',
@@ -4195,6 +4197,8 @@ export const ruRU: TranslationDict = {
   'chat.effectFailed': 'У меня не получилось это сделать.',
   'chat.failover.invalidKey':
     '{{provider}} отклонил API-ключ, поэтому я ответила через {{fallback}}. Исправь ключ в Настройки > LLM.',
+  'chat.failover.conversationTooLong':
+    'Этот разговор стал слишком длинным для модели {{provider}}, поэтому я ответила через {{fallback}}.',
   'chat.failover.unavailable':
     'Не удалось использовать {{provider}}, поэтому я ответила через {{fallback}}. Проверь в Настройки > LLM.',
   'speech.codeInChat': 'Я оставила код здесь, в чате.',

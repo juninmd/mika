@@ -1,7 +1,7 @@
 //! O que a Mika FEZ num turno, gravado no histórico: cada tool que terminou vira uma linha
 //! `role = "tool"` antes da resposta, para o painel de histórico mostrar "Buscou na memória",
-//! "Criou lembrete" etc. sob a fala dela. `ChatMessage::to_rig` descarta `tool`, então nada disso
-//! volta ao modelo nem ao resumo rolante.
+//! "Criou lembrete" etc. sob a fala dela. `ChatMessage::to_rig` descarta `tool`, então nenhuma linha
+//! volta ao modelo como fala nem entra no resumo rolante; o que o modelo relê é `tool_recall.rs`.
 //!
 //! Só um resumo curto e redigido do resultado é gravado: o resultado cru pode ser uma página
 //! inteira ou ter segredo, e histórico de conversa já é dado privado do usuário.

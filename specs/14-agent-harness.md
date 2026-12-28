@@ -11,12 +11,23 @@ de todas — uma ferramenta que **não fez** algo nunca reporta como se tivesse 
 
 **Estado em 2026-09-26**: real e sólido. `brain::turn` (`apps/desktop/src-tauri/src/modules/brain/turn.rs`)
 roda completion em streaming via `rig-core`, tool-calling nativo (não por prompt), múltiplas chamadas
-por passo executadas em sequência, até `max_tool_steps` (`DEFAULT_MAX_TOOL_STEPS = 15`,
+por passo executadas na ordem pedida, até `max_tool_steps` (`DEFAULT_MAX_TOOL_STEPS = 15`,
 configurável) ou até uma resposta sem tool call.
 
 **MUST**: todo turno em voo é abortável por um cancelamento real de stream de rede, não uma flag
 olhada entre chunks. Portado — `tokio::select!` contra `TurnAbortSignal`, o mesmo mecanismo que o
 barge-in de voz aciona via `chat::turns::abort_turn` ([13](13-voice-and-turn-taking.md)).
+
+**MUST**: consultas vizinhas no mesmo passo rodam ao mesmo tempo (até 4), e o modelo recebe os resultados
+na ordem em que pediu. A lista do que só lê está em `brain/turn/read_calls.rs`; tool ou ação fora dela roda
+sozinha, e uma ação nunca passa na frente da consulta que veio antes.
+
+**MUST**: o que as tools devolveram nas últimas 3 respostas volta no contexto do turno seguinte
+(`chat/tool_recall.rs`), com teto de tamanho e segredos apagados. Texto de fora volta com o rótulo de
+conteúdo não confiável, e isso fecha de novo a trava de ações (`tools/untrusted_lock.rs`).
+
+> **Por quê:** o histórico só guarda o que foi dito. "Abre o segundo", logo depois de uma busca, exigia
+> buscar de novo ou inventar.
 
 **MUST**: uma ferramenta que falha repetidamente para de ser oferecida. Portado — circuit breaker de
 3 falhas seguidas bloqueia a tool por 5 minutos e a remove do catálogo enquanto bloqueada.

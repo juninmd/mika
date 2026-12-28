@@ -37,6 +37,7 @@ pub(crate) const CODE_AGENT_DONE: &str = include_str!("../../../../../prompts/br
 pub(crate) const ACTION_RISK: &str = include_str!("../../../../../prompts/brain/action-risk.md");
 pub(crate) const ACTION_SUMMARY: &str = include_str!("../../../../../prompts/brain/action-summary.md");
 pub(crate) const CODE_AGENTS_ONGOING: &str = include_str!("../../../../../prompts/brain/code-agents-ongoing.md");
+pub(crate) const RECENT_TOOL_RESULTS: &str = include_str!("../../../../../prompts/brain/recent-tool-results.md");
 pub(crate) const PROJECT_FOLDERS: &str = include_str!("../../../../../prompts/brain/project-folders.md");
 pub(crate) const CODE_AGENT_WAITING: &str = include_str!("../../../../../prompts/brain/code-agent-waiting.md");
 

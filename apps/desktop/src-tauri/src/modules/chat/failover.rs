@@ -19,10 +19,14 @@ pub(super) fn first_backup(store: &ConfigStore, provider: &str) -> Option<(Strin
 }
 
 /// The localized warning for a reply served by a backup. `paid`: the backup was the remote reserve
-/// (`llm.fallbackProvider`), not local Ollama.
-pub(super) fn notice(store: &ConfigStore, provider: &str, failure: Option<&HealthEntry>, paid: bool, locale: &str) -> String {
+/// (`llm.fallbackProvider`), not local Ollama. `outgrew_model`: nothing is wrong in the settings.
+pub(super) fn notice(store: &ConfigStore, provider: &str, failure: Option<&HealthEntry>, paid: bool, outgrew_model: bool, locale: &str) -> String {
     let refused = failure.is_some_and(|entry| is_invalid_key(entry.reason().unwrap_or_default()));
-    let key = if refused { "chat.failover.invalidKey" } else { "chat.failover.unavailable" };
+    let key = match refused {
+        _ if outgrew_model => "chat.failover.conversationTooLong",
+        true => "chat.failover.invalidKey",
+        false => "chat.failover.unavailable",
+    };
     let reserve = model_route::fallbacks(store, provider).into_iter().next().filter(|_| paid);
     let fallback = reserve.as_deref().map_or("Ollama (local)", display_name);
     tf(key, locale, &[("provider", display_name(provider)), ("fallback", fallback)])
@@ -61,13 +65,15 @@ mod tests {
     fn a_refused_key_is_named_in_the_warning_along_with_who_answered() {
         let (store, dir) = store();
         let refused = provider_health::record_failure("google", "test-failover-notice", "ProviderResponseError: status 401 Unauthorized: bad", Some(401));
-        let message = notice(&store, "google", Some(&refused), false, "pt-BR");
+        let message = notice(&store, "google", Some(&refused), false, false, "pt-BR");
         assert_eq!(message, "A chave de API do Google Gemini foi recusada, então respondi com o Ollama (local). Corrija a chave em Configurações > LLM.");
 
         store.set("llm.fallbackProvider", json!("openrouter")).unwrap();
         let down = provider_health::record_failure("google", "test-failover-notice-2", "ProviderResponseError: status 503 Service Unavailable: x", Some(503));
-        let message = notice(&store, "google", Some(&down), true, "pt-BR");
+        let message = notice(&store, "google", Some(&down), true, false, "pt-BR");
         assert!(message.contains("OpenRouter") && !message.contains("chave"), "{message}");
+        let message = notice(&store, "google", None, false, true, "pt-BR");
+        assert_eq!(message, "Esta conversa ficou grande demais para o modelo do Google Gemini, então respondi com o Ollama (local).");
         provider_health::reset("google", "test-failover-notice");
         provider_health::reset("google", "test-failover-notice-2");
         let _ = std::fs::remove_dir_all(dir);

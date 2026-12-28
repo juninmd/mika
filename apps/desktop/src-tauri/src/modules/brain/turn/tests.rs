@@ -13,6 +13,8 @@ use std::time::Duration;
 
 #[path = "plugin_tests.rs"]
 mod plugins;
+#[path = "step_request_tests.rs"]
+mod step_requests;
 
 struct TempDir(PathBuf);
 
@@ -51,6 +53,8 @@ enum FakeChunk {
     Text(&'static str),
     Reasoning(&'static str),
     ToolCall { id: &'static str, name: &'static str, args: Value },
+    /// The connection drops here, after whatever came before.
+    Fail(ProviderError),
 }
 
 #[derive(Clone)]
@@ -59,10 +63,9 @@ struct FakeModel {
     script: Arc<Mutex<std::collections::VecDeque<Vec<FakeChunk>>>>,
     delay: Option<Duration>,
     calls: Arc<AtomicUsize>,
-    /// Índice (0-based) da chamada a `.stream()` que deve devolver `Err` em vez de um stream —
-    /// simula erro de rede/HTTP sem precisar de um servidor de mentira. `None` nunca falha
-    /// (comportamento padrão, igual antes desta rodada).
-    fail_stream_at: Option<usize>,
+    /// Índice (0-based) de cada chamada a `.stream()` que deve devolver este erro em vez de um stream —
+    /// simula erro de rede/HTTP sem precisar de um servidor de mentira.
+    failures: Vec<(usize, ProviderError)>,
     /// `tool_choice` de cada chamada a `.stream()`, na ordem.
     tool_choices: Arc<Mutex<Vec<Option<rig_core::message::ToolChoice>>>>,
     /// Quantas tools o pedido de cada chamada a `.stream()` anunciou, na ordem.
@@ -73,7 +76,7 @@ struct FakeModel {
 
 impl FakeModel {
     fn new(script: Vec<Vec<FakeChunk>>) -> Self {
-        Self { script: Arc::new(Mutex::new(script.into())), delay: None, calls: Arc::new(AtomicUsize::new(0)), fail_stream_at: None, tool_choices: Arc::default(), tool_counts: Arc::default(), requests: Arc::default() }
+        Self { script: Arc::new(Mutex::new(script.into())), delay: None, calls: Arc::new(AtomicUsize::new(0)), failures: vec![], tool_choices: Arc::default(), tool_counts: Arc::default(), requests: Arc::default() }
     }
 
     fn with_delay(mut self, delay: Duration) -> Self {
@@ -83,8 +86,12 @@ impl FakeModel {
 
     /// A chamada de índice `at` a `.stream()` devolve `Err` em vez de abrir o stream —
     /// `run_turn`/`ProviderBeforeSideEffects` (ver o cabeçalho do arquivo).
-    fn failing_stream_at(mut self, at: usize) -> Self {
-        self.fail_stream_at = Some(at);
+    fn failing_stream_at(self, at: usize) -> Self {
+        self.failing_with(at, ProviderError::Provider("erro simulado de teste".to_string()))
+    }
+
+    fn failing_with(mut self, at: usize, error: ProviderError) -> Self {
+        self.failures.push((at, error));
         self
     }
 
@@ -105,8 +112,8 @@ impl Transport<MockScript> for FakeModel {
         self.tool_counts.lock().unwrap().push(request.tools.len());
         self.requests.lock().unwrap().push(format!("{request:?}"));
         let call_index = self.calls.fetch_add(1, Ordering::SeqCst);
-        if self.fail_stream_at == Some(call_index) {
-            return Opening::failed(ProviderError::Provider("erro simulado de teste".to_string()));
+        if let Some((_, error)) = self.failures.iter().find(|(at, _)| *at == call_index) {
+            return Opening::failed(error.clone());
         }
         let chunks = self.script.lock().unwrap().pop_front().unwrap_or_default();
         let delay = self.delay;
@@ -117,6 +124,10 @@ impl Transport<MockScript> for FakeModel {
                     tokio::time::sleep(d).await;
                 }
                 yield Ok(MockFrame::Event(match chunk {
+                    FakeChunk::Fail(error) => {
+                        yield Err(error);
+                        return;
+                    }
                     FakeChunk::Text(text) => MockStreamEvent::text(text),
                     FakeChunk::Reasoning(text) => MockStreamEvent::reasoning(text),
                     FakeChunk::ToolCall { id, name, args } => MockStreamEvent::tool_call(id, name, args),
@@ -396,6 +407,13 @@ async fn an_identical_tool_call_that_already_succeeded_in_the_turn_is_not_run_ag
     assert_eq!(runs.load(std::sync::atomic::Ordering::SeqCst), 1);
 }
 
+/// The state of a turn that ran nothing yet.
+macro_rules! tool_state {
+    () => {
+        tool_step::TurnState { catalog: &mut tool_catalog::LazyCatalog::new(vec![]), succeeded: &mut std::collections::HashMap::new() }
+    };
+}
+
 fn offered(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()
 }
@@ -410,7 +428,7 @@ async fn a_tool_the_turn_did_not_offer_is_never_run() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[call], &offered(&["web"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+    let step = tool_step::run(&[call], &offered(&["web"]), tool_state!(), &signal, &observer, Duration::from_secs(5)).await.unwrap();
 
     assert_eq!(runs.load(Ordering::SeqCst), 0);
     assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { ok: false, .. })));
@@ -429,7 +447,7 @@ async fn a_tool_call_with_truncated_json_arguments_is_never_run() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[cut_off], &offered(&["truncated_args_test_turn"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+    let step = tool_step::run(&[cut_off], &offered(&["truncated_args_test_turn"]), tool_state!(), &signal, &observer, Duration::from_secs(5)).await.unwrap();
 
     assert_eq!(runs.load(Ordering::SeqCst), 0);
     assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { ok: false, .. })));
@@ -697,7 +715,7 @@ fn an_abort_during_the_failover_stays_an_abort() {
 #[test]
 fn a_served_failover_records_the_configured_pair_once() {
     let (provider, model) = ("failover-test-ok", "m-ok");
-    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false, failover_paid: false };
+    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false, failover_paid: false, outgrew_model: false };
     let outcome = failover_outcome(Ok(served), provider, model, "google 503".into()).expect("socorro respondeu");
 
     assert!(outcome.served_by_failover);
@@ -711,7 +729,7 @@ fn a_served_failover_records_the_configured_pair_once() {
 #[test]
 fn a_zdr_policy_mismatch_never_counts_against_the_provider_health() {
     let (provider, model) = ("failover-test-zdr", "m-zdr");
-    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false, failover_paid: false };
+    let served = TurnResult { text: "oi".into(), usage: Usage::new(), served_by_failover: false, failover_paid: false, outgrew_model: false };
     let reason = "HttpError: Invalid status code 404 Not Found with message: No endpoints found matching your data policy (Zero data retention).";
     let outcome = failover_outcome(Ok(served), provider, model, reason.into()).expect("socorro respondeu");
 
@@ -789,7 +807,7 @@ async fn user_refusals_never_block_the_tool() {
     let (_handle, signal) = TurnAbortHandle::new();
     for id in ["r1", "r2", "r3", "r4"] {
         let call = rig_core::message::ToolCall::from_wire(id, rig_core::message::ToolFunction::new(ToolName::new("refused_test_turn").unwrap(), json!({ "n": id })));
-        tool_step::run(&[call], &offered(&["refused_test_turn"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &NullObserver, &mut std::collections::HashMap::new(), Duration::from_secs(5)).await.unwrap();
+        tool_step::run(&[call], &offered(&["refused_test_turn"]), tool_state!(), &signal, &NullObserver, Duration::from_secs(5)).await.unwrap();
     }
     assert!(!failure_tracker::failure_tracker().is_blocked("refused_test_turn"));
 }
@@ -1330,7 +1348,7 @@ async fn a_tool_that_outlives_the_limit_fails_the_call_with_a_timeout() {
     let (_handle, signal) = TurnAbortHandle::new();
     let observer = CollectingObserver::new();
 
-    let step = tool_step::run(&[call], &offered(&["times_out_test_turn"]), &mut tool_catalog::LazyCatalog::new(vec![]), &signal, &observer, &mut std::collections::HashMap::new(), Duration::from_millis(50)).await.expect("timeout é falha de tool, não do turno");
+    let step = tool_step::run(&[call], &offered(&["times_out_test_turn"]), tool_state!(), &signal, &observer, Duration::from_millis(50)).await.expect("timeout é falha de tool, não do turno");
 
     assert_eq!(step.executed, vec!["times_out_test_turn".to_string()]);
     let events = observer.events();

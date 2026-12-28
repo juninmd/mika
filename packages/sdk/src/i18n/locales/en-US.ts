@@ -4112,6 +4112,8 @@ export const enUS: TranslationDict = {
     'The provider could not find this model. Pick another one in Settings > {{screen}} (with Ollama, download the model first).',
   'chat.error.rateLimited':
     'The provider is limiting requests for now. Wait a moment or pick another model in Settings > {{screen}}.',
+  'chat.error.conversationTooLong':
+    'The conversation is longer than this model can read. Pick a model with a larger context in Settings > {{screen}} or clear the history.',
   'chat.error.noZdrEndpoint':
     'This OpenRouter model has no endpoint that meets your privacy policy (zero data retention). Pick another model in Settings > LLM.',
   'legal.consent.age': 'I am 18 years old or older',
@@ -4125,6 +4127,8 @@ export const enUS: TranslationDict = {
   'chat.effectFailed': 'I could not do that.',
   'chat.failover.invalidKey':
     '{{provider}} rejected the API key, so I answered with {{fallback}}. Fix the key in Settings > LLM.',
+  'chat.failover.conversationTooLong':
+    'This conversation got too long for the {{provider}} model, so I answered with {{fallback}}.',
   'chat.failover.unavailable':
     'I could not use {{provider}}, so I answered with {{fallback}}. Check it in Settings > LLM.',
   'speech.codeInChat': 'I left the code here in the chat.',
