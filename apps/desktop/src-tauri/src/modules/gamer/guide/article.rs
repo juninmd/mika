@@ -5,6 +5,7 @@ use std::collections::HashSet;
 
 use scraper::{ElementRef, Html, Selector};
 
+use super::names::{plain_words, without_one};
 use super::facts::{facts, Fact};
 use super::wiki::file_key;
 use crate::modules::browser::clean_text;
@@ -53,9 +54,12 @@ pub(super) fn read(html: &str, base: &url::Url, game: &str) -> Article {
     Article { facts: facts(&page, game), pictures: pictures(&page, base), lines: lines(&page) }
 }
 
+/// What the page has and does not show: a value for sorting, the types a creature could have.
+pub(super) const HIDDEN: &str = "[style*=\"display:none\"], [style*=\"display: none\"]";
+
 /// The text of an element without what is inside `<style>`, which some wikis put in the middle of a cell.
 pub(super) fn text_of(element: ElementRef) -> String {
-    let hidden: HashSet<_> = element.select(&selector("style, script, sup.reference")).flat_map(|found| found.descendants().map(|node| node.id())).collect();
+    let hidden: HashSet<_> = element.select(&selector(&format!("style, script, sup.reference, {HIDDEN}"))).flat_map(|found| found.descendants().map(|node| node.id())).collect();
     let words: Vec<&str> = element.descendants().filter(|node| !hidden.contains(&node.id())).filter_map(|node| node.value().as_text().map(|text| &**text)).collect();
     clean_text(&words.join(" ")).replace(" ,", ",").replace(" .", ".").replace("( ", "(").replace(" )", ")")
 }
@@ -65,16 +69,20 @@ fn lines(page: &Html) -> Vec<String> {
     let (table, template) = (selector("table"), selector("a[href*=\"Template:\"]"));
     let of_editors = page.select(&table).filter(|table| table.select(&template).next().is_some());
     let noise: HashSet<_> = page.select(&selector(NOISE)).chain(of_editors).map(|element| element.id()).collect();
+    let frames: HashSet<_> = page.select(&selector("tr")).filter(holds_one_framed_row).map(|row| row.id()).collect();
     let mut left = MAX_TEXT_CHARS;
     page.select(&selector(BLOCKS))
         .filter(|element| !element.ancestors().any(|node| noise.contains(&node.id())) && !noise.contains(&element.id()))
         .filter_map(|element| {
             let name = element.value().name();
+            let is_frame = frames.contains(&element.id());
             // What is inside another block is a line of its own.
-            if element.select(&selector(BLOCKS)).next().is_some() {
+            let is_told_elsewhere = element.select(&selector(BLOCKS)).next().is_some() && !is_frame;
+            if is_told_elsewhere || element.ancestors().any(|node| frames.contains(&node.id())) {
                 return None;
             }
             let text = match name {
+                "tr" if is_frame => element.child_elements().map(text_of).filter(|cell| !cell.is_empty()).collect::<Vec<_>>().join(" | "),
                 "tr" => element.select(&selector("th, td")).map(text_of).filter(|cell| !cell.is_empty()).collect::<Vec<_>>().join(" | "),
                 _ => text_of(element),
             };
@@ -94,9 +102,16 @@ fn lines(page: &Html) -> Vec<String> {
         .collect()
 }
 
+/// "Emerald" beside a table that is there only to draw a border around "Route 119": one row, not two.
+fn holds_one_framed_row(row: &ElementRef) -> bool {
+    let blocks = selector(BLOCKS);
+    let mut inside = row.select(&blocks);
+    row.child_elements().any(|cell| cell.value().name() == "th") && inside.next().is_some_and(|only| only.value().name() == "tr") && inside.next().is_none()
+}
+
 /// A page cut to `limit` characters: its beginning and the lines with the whole name of what was asked, then the
 /// parts that touch on it. In a list of every achievement, the part alone would fill the space before its line.
-pub(super) fn excerpt(lines: &[String], words: &[String], limit: usize) -> String {
+pub(super) fn excerpt(lines: &[String], game: &str, words: &[String], limit: usize) -> String {
     const OPENING: usize = 4;
     let is_wanted = |line: &str| {
         let line = line.to_lowercase();
@@ -115,6 +130,13 @@ pub(super) fn excerpt(lines: &[String], words: &[String], limit: usize) -> Strin
             turn[part[0]..part[1]].iter_mut().for_each(|line| *line = SECOND.min(*line));
         }
     }
+    // "Emerald | Route 119" in the table of a whole series, under the heading that says what it is a table of.
+    for at in (0..lines.len()).filter(|at| is_row_of(&lines[*at], game)) {
+        turn[at] = FIRST;
+        if let Some(heading) = starts.iter().rev().find(|start| **start < at) {
+            turn[*heading] = FIRST;
+        }
+    }
     let mut left = limit;
     let mut kept = Vec::new();
     // Then the rest, while it fits: nothing says the wiki used the owner's words.
@@ -130,6 +152,13 @@ pub(super) fn excerpt(lines: &[String], words: &[String], limit: usize) -> Strin
     }
     kept.sort_unstable();
     kept.into_iter().map(|index| lines[index].as_str()).collect::<Vec<_>>().join("\n")
+}
+
+/// One of its cells is the name of the game, or the end of it, as people of the series call it.
+fn is_row_of(line: &str, game: &str) -> bool {
+    let game = plain_words(without_one(game));
+    let is_name = |words: Vec<String>| words.concat().chars().any(char::is_alphabetic) && game.ends_with(&words);
+    line.contains(" | ") && line.split(" | ").any(|cell| is_name(plain_words(cell)))
 }
 
 fn pictures(page: &Html, base: &url::Url) -> Vec<Picture> {
@@ -225,9 +254,19 @@ mod tests {
     fn the_part_that_was_asked_survives_the_cut() {
         let html = format!("<p>A katana.</p><h2>Lore</h2><p>{}</p><h2>Location</h2><ul><li>Dropped by <b>Okina</b>, at the church.</li></ul><table class=\"navbox\"><tr><td>Swords</td></tr></table>", "long tale ".repeat(40));
         let lines = read(&html, &base(), "").lines;
-        let text = excerpt(&lines, &["location".into()], 120);
+        let text = excerpt(&lines, "", &["location".into()], 120);
         assert_eq!(text, "A katana.\n## Lore\n## Location\n- Dropped by Okina, at the church.");
         let list: Vec<String> = (0..50).map(|n| format!("- Lambda number {n} of the wall")).chain(["- Lambda Locator: find every cache".into()]).collect();
-        assert!(excerpt(&list, &["lambda".into(), "locator".into()], 300).ends_with("- Lambda Locator: find every cache"), "at the end of a long list");
+        assert!(excerpt(&list, "", &["lambda".into(), "locator".into()], 300).ends_with("- Lambda Locator: find every cache"), "at the end of a long list");
+    }
+
+    #[test]
+    fn of_the_table_of_a_series_the_row_of_this_game_is_kept_first() {
+        let framed = "<table><tr><th>Emerald</th><td><table><tr><td>Route 119</td></tr></table></td></tr></table>";
+        assert_eq!(lines(&Html::parse_fragment(framed)), ["Emerald | Route 119"]);
+        let row = |text: &str| text.to_string();
+        let page = [row("a"), row("b"), row("c"), row("d"), row("## Diary"), "x".repeat(60), row("## Game locations"), row("Ruby | Sapphire | Route 118"), row("Emerald | Route 119"), row("Red | Trade")];
+        assert_eq!(excerpt(&page, "Pokémon Emerald", &["feebas".into()], 46), "a\nb\nc\nd\n## Game locations\nEmerald | Route 119");
+        assert!(is_row_of("Ruby | Sapphire | Route 118", "Pokémon Sapphire") && !is_row_of("3 | Sword", "Dark Souls 3"));
     }
 }

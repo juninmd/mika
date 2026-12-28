@@ -220,13 +220,13 @@ pub fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "game_knowledge".into(),
         description: Some(
-            "Game help from its wikis, on a card: tips, item details, maps with the place marked, pictures. `query` is always the name in English as the wiki titles it (\"Rivers of Blood\"), `game` can be left out for the one being played. action=ask {topic, query}: a question about an item, boss, build or mechanic. action=map {query?}: where something is, or the map of the game. action=pictures {query}: what something looks like. action=memorize_location: save a place they found (`locationName`, `description`, `connections`, `importantItems`, `notes`). action=get_location_guide: recall saved places, optional `query`. For \"how do I beat X\", \"where is Y\", \"remember the key is here\"."
+            "Game help from its wikis, on a card: tips, item details, maps with the place marked, pictures. `query` is always the name in English as the wiki titles it (\"Rivers of Blood\"), `game` can be left out for the one being played. action=ask {topic, query}: a question about an item, boss, build or mechanic. action=map {query?}: where something is, or the map of the game. action=pictures {query}: what something looks like. action=memorize_location: save a place they found (`locationName`, `description`, `connections`, `importantItems`, `notes`). action=get_location_guide: recall saved places, optional `query`. action=free: PC games being given away now, no `game` needed. action=records: best speedrun times of `game`. For \"how do I beat X\", \"where is Y\", \"remember the key is here\"."
                 .into(),
         ),
         input_schema: json!({
             "type": "object",
             "properties": {
-                "action": { "type": "string", "enum": ["ask", "map", "pictures", "memorize_location", "get_location_guide"] },
+                "action": { "type": "string", "enum": ["ask", "map", "pictures", "free", "records", "memorize_location", "get_location_guide"] },
                 "game": { "type": "string" },
                 "topic": { "type": "string" },
                 "spoilerLevel": { "type": "string", "enum": ["none", "light", "full"], "description": "none = no plot reveals; light = early game only; full = anything." },
@@ -266,6 +266,9 @@ impl ToolHandler for GameKnowledgeHandler {
             return Ok(super::feature::master_disabled_response());
         }
         let action = args.get("action").and_then(Value::as_str).unwrap_or("");
+        if action == "free" {
+            return Ok(super::free_games::answer(&self.store).await);
+        }
         let args = with_the_game_being_played(&self.memory, args.clone());
         let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
         let Some(game) = text("game") else {
@@ -291,6 +294,7 @@ impl ToolHandler for GameKnowledgeHandler {
                     None => ask_response(&self.store, game, topic, spoiler_level, help_level).await,
                 }
             }
+            "records" => super::speedrun::answer(&self.store, game).await,
             // The place itself is the whole answer: who set the limit at a nudge did not want it.
             "map" if help_ceiling(&self.store, game) == "hint" => {
                 json!({ "success": false, "error": "the user limited help in this game to hints: give a nudge with action=ask instead", "errorCode": "denied" })

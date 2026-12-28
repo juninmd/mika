@@ -89,6 +89,7 @@
 
 pub mod album;
 mod album_rpc;
+mod closest_name;
 pub mod companion_style;
 pub mod copilot;
 pub mod daily_summary;
@@ -98,6 +99,7 @@ pub mod game_detection;
 #[cfg(test)]
 mod game_detection_live_tests;
 pub mod game_knowledge_tool;
+mod free_games;
 mod game_research;
 pub mod game_learning;
 pub mod game_locations;
@@ -143,6 +145,7 @@ pub mod steam_art;
 pub mod steam_library;
 pub mod steam_local_stats;
 mod steam_owned_games;
+mod speedrun;
 mod steam_store;
 pub mod steam_tool;
 pub mod steam_top_games;
@@ -150,6 +153,7 @@ pub mod test_support;
 pub mod truco_deck;
 pub mod truco_round;
 pub mod vdf;
+mod web_facts;
 
 use crate::config::store::ConfigStore;
 use crate::native::NativeModule;

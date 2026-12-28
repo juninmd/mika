@@ -5,10 +5,11 @@
 use futures::future::join_all;
 use serde_json::{json, Value};
 
+use super::closest_name::closest;
 use super::guide::without_one;
+use super::web_facts::{self, fail};
 use crate::config::store::ConfigStore;
-use crate::modules::browser::{self, encode_uri_component, label_untrusted_content, BrowserError};
-use crate::modules::memory::text::strip_diacritics;
+use crate::modules::browser::{self, encode_uri_component, label_untrusted_content};
 use crate::modules::widgets::pictures;
 
 const STORE: &str = "https://store.steampowered.com";
@@ -23,9 +24,6 @@ const MAX_NAME: usize = 100;
 const ADULT: [u64; 2] = [3, 4];
 
 pub(super) async fn answer(store: &ConfigStore, args: &Value) -> Value {
-    if !browser::web_enabled(store) {
-        return fail("not_configured", "web access is off in Settings, Browser: the user has to turn it on");
-    }
     match about(store, args).await {
         Ok(data) => json!({ "success": true, "data": data }),
         Err(problem) => problem,
@@ -86,28 +84,11 @@ async fn which(store: &ConfigStore, args: &Value) -> Result<Game, Value> {
     choose(&found["items"], &name).ok_or_else(|| fail("not_found", format!("the store has no game called \"{name}\"")))
 }
 
-/// The game with that very name or its initials ("cs2"), or else the first that has all the words of it: the store
-/// puts soundtracks, trials and mods among the results.
+/// The store puts soundtracks, trials and mods among the results.
 fn choose(items: &Value, asked: &str) -> Option<Game> {
-    let games: Vec<(u64, &str)> = items.as_array()?.iter().filter(|one| one["type"] == "app").filter_map(|one| Some((one["id"].as_u64()?, one["name"].as_str()?))).collect();
-    let wanted = words_of(asked);
-    let is_same = |name: &str| words_of(name).concat() == wanted.concat() || initials(name) == wanted.concat();
-    let has_all = |name: &str| wanted.iter().all(|word| words_of(name).contains(word));
-    let same = games.iter().find(|(_, name)| is_same(name));
-    let (app_id, name) = same.or_else(|| games.iter().find(|(_, name)| has_all(name))).or_else(|| games.first())?;
-    Some(Game { app_id: *app_id, name: name.to_string(), is_the_asked: same.is_some() })
-}
-
-/// "Hades II", "hades 2" and "HADES II™" are the same name.
-fn words_of(name: &str) -> Vec<String> {
-    const NUMBERS: [(&str, &str); 6] = [("ii", "2"), ("iii", "3"), ("iv", "4"), ("vi", "6"), ("vii", "7"), ("viii", "8")];
-    let plain = strip_diacritics(without_one(name)).to_lowercase().replace(['\'', '’'], "");
-    let words = plain.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty());
-    words.map(|word| NUMBERS.iter().find(|(roman, _)| *roman == word).map_or(word, |(_, number)| number).to_string()).collect()
-}
-
-fn initials(name: &str) -> String {
-    words_of(name).iter().filter_map(|word| word.chars().next()).collect()
+    let games = items.as_array()?.iter().filter(|one| one["type"] == "app").filter_map(|one| Some((one["id"].as_u64()?, one["name"].as_str()?))).collect();
+    let (app_id, name, is_the_asked) = closest(games, asked)?;
+    Some(Game { app_id, name: name.into(), is_the_asked })
 }
 
 /// Steam has its own names for languages. One it does not have comes in English.
@@ -184,16 +165,7 @@ fn headline(item: &Value) -> Option<Value> {
 }
 
 async fn get(store: &ConfigStore, address: &str) -> Result<Value, Value> {
-    let body = browser::fetch_api_bytes(store, address).await.map_err(|error| match error {
-        BrowserError::Offline(message) => fail("not_configured", message),
-        BrowserError::BadStatus(status) => fail("unavailable", format!("Steam answered HTTP {status}")),
-        _ => fail("unavailable", "Steam did not answer"),
-    })?;
-    serde_json::from_slice(&body).map_err(|error| fail("unavailable", format!("Steam changed its answer: {error}")))
-}
-
-fn fail(code: &str, message: impl Into<String>) -> Value {
-    json!({ "success": false, "error": message.into(), "errorCode": code })
+    web_facts::get(store, "Steam", address).await
 }
 
 #[cfg(test)]

@@ -3,13 +3,13 @@
 use crate::modules::memory::text::strip_diacritics;
 
 /// In the names of sites without telling which game they are about.
-const COMMON_WORDS: [&str; 14] = ["the", "and", "for", "game", "games", "edition", "online", "world", "wiki", "wikia", "official", "community", "driven", "encyclopedia"];
+const COMMON_WORDS: [&str; 16] = ["series", "franchise", "the", "and", "for", "game", "games", "edition", "online", "world", "wiki", "wikia", "official", "community", "driven", "encyclopedia"];
 
 /// How a farm may write the game: "halflife2", and the series without the number or the subtitle, "halflife",
 /// also with the hyphen of its own name, "half-life", or without the article, "witcher". Most series have a single wiki.
 pub(super) fn names_on_farms(game: &str) -> Vec<String> {
     let title = without_one(game).split([':', '–']).next().unwrap_or(game).trim();
-    let is_number = |word: &str| word.chars().all(|c| c.is_ascii_digit()) || matches!(word.to_lowercase().as_str(), "ii" | "iii" | "iv" | "v" | "vi" | "vii" | "viii" | "ix" | "x");
+    let is_number = |word: &str| as_number(&word.to_lowercase()).chars().all(|c| c.is_ascii_digit());
     let series = title.rsplit_once(' ').filter(|(_, last)| is_number(last)).map_or(title, |(name, _)| name);
     let hyphened = series.split('-').map(|part| plain_words(part).concat()).collect::<Vec<_>>().join("-");
     let mut names: Vec<String> = Vec::new();
@@ -22,12 +22,28 @@ pub(super) fn names_on_farms(game: &str) -> Vec<String> {
     names
 }
 
+/// Without the last word, and without who signs it: "Monster Hunter" of "Monster Hunter Wilds", "Civilization" of
+/// "Sid Meier's Civilization VI".
+pub(super) fn shorter_names(game: &str) -> Vec<String> {
+    let title = game.split([':', '–']).next().unwrap_or(game);
+    let words: Vec<String> = title.split_whitespace().filter(|word| !as_number(&word.to_lowercase()).chars().all(|c| c.is_ascii_digit())).map(str::to_string).collect();
+    let signed = words.iter().position(|word| word.ends_with("'s") || word.ends_with("’s")).filter(|at| *at == 1).map(|at| &words[at + 1..]);
+    let shorter = (words.len() > 1).then(|| &words[..words.len() - 1]);
+    signed.into_iter().chain(shorter).map(|words| plain_words(&words.join(" ")).concat()).filter(|name| !name.is_empty()).collect()
+}
+
 /// "Half-Life 1" is what people call the game whose name is only "Half-Life".
 pub(in super::super) fn without_one(name: &str) -> &str {
     name.trim().strip_suffix(" 1").unwrap_or(name.trim())
 }
 
-pub(super) fn plain_words(text: &str) -> Vec<String> {
+/// "vii" is "7" in the name of a game.
+pub(super) fn as_number(word: &str) -> String {
+    const ROMAN: [&str; 9] = ["ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
+    ROMAN.iter().position(|roman| *roman == word).map_or(word.to_string(), |at| (at + 2).to_string())
+}
+
+pub(in crate::modules::gamer) fn plain_words(text: &str) -> Vec<String> {
     let simple = strip_diacritics(text).to_lowercase().replace(['\'', '’'], "");
     simple.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty()).map(str::to_string).collect()
 }
@@ -66,6 +82,13 @@ mod tests {
         assert!(!is_about("The World Ends with You", "The World Wiki", "world.example"));
         assert!(!is_about("God of War", "Warframe Wiki", "warframe.fandom.com") && !is_about("God of War", "War Thunder Wiki", "wiki.warthunder.com"));
         assert!(!is_about("Ark", "Dark Souls Wiki", "darksouls.fandom.com") && !is_about("★", "Wikipedia", "en.wikipedia.org"));
+    }
+
+    #[test]
+    fn the_series_may_be_a_part_of_the_name() {
+        assert_eq!(shorter_names("Monster Hunter Wilds"), ["monsterhunter"]);
+        assert_eq!(shorter_names("Sid Meier's Civilization VI"), ["civilization", "sidmeiers"]);
+        assert_eq!((shorter_names("Doom Eternal"), shorter_names("Rust"), shorter_names("★")), (vec!["doom".to_string()], vec![], vec![]));
     }
 
     #[test]
