@@ -99,12 +99,14 @@ export function subscribeToolEvents(
 
   const unsubToolResult = eAPI.runtime.onToolResult(({ name, durationMs, success, result, origin }) => {
     if (!isForegroundToolEvent(origin)) return
-    clearToolClearTimer()
-    const finishedAt = Date.now()
     useChatStore.getState().finishStep(name, success !== false)
-    updateActiveTool({ name, success, durationMs, finishedAt })
-    setToolClearTimer(() => setActiveTool(null), 1500)
-    setAppStatus((s) => (s === 'acting' ? 'thinking' : s))
+    // Others may still be running beside this one.
+    if (!useChatStore.getState().turnSteps.some((step) => step.status === 'active')) {
+      clearToolClearTimer()
+      updateActiveTool({ name, success, durationMs, finishedAt: Date.now() })
+      setToolClearTimer(() => setActiveTool(null), 1500)
+      setAppStatus((s) => (s === 'acting' ? 'thinking' : s))
+    }
     if (isStillRunning(result)) {
       addNotification('warning', t('shell.chat.toolStillRunning', { tool: finishedToolLabel(name) }))
     }

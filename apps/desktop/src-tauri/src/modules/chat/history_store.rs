@@ -27,6 +27,7 @@ use tauri::AppHandle;
 
 use super::chat_db::ChatDb;
 use super::history::ChatMessage;
+use super::tool_recall::{Entry, ToolRecall};
 
 struct Inner {
     messages: Vec<ChatMessage>,
@@ -46,6 +47,8 @@ struct Inner {
     // devolve a geração que viu e uma escrita de geração velha é descartada (descrevia mensagens
     // que o usuário já apagou).
     epoch: u64,
+    /// Só na memória: ver `tool_recall.rs`.
+    tool_recall: ToolRecall,
 }
 
 /// A sessão implícita — em memória sempre, em disco desde que `ensure_persistence`/`attach` rode
@@ -57,7 +60,7 @@ pub struct HistoryStore {
 impl HistoryStore {
     pub fn new() -> Self {
         Self {
-            inner: Mutex::new(Inner { messages: Vec::new(), db: None, session_id: None, rolling_summary: None, summarized_through: 0, ephemeral: HashSet::new(), epoch: 0 }),
+            inner: Mutex::new(Inner { messages: Vec::new(), db: None, session_id: None, rolling_summary: None, summarized_through: 0, ephemeral: HashSet::new(), epoch: 0, tool_recall: ToolRecall::default() }),
         }
     }
 
@@ -152,6 +155,22 @@ impl HistoryStore {
         Ok(true)
     }
 
+    /// What the tools of one answered turn returned; same rule of `epoch` as [`Self::push_turn_if_epoch`].
+    pub(super) fn remember_tools(&self, epoch: u64, results: Vec<Entry>) -> Result<(), String> {
+        let mut inner = self.lock()?;
+        if inner.epoch == epoch {
+            // Same rule of `thoughts`: nothing new is kept while recording is off, and the old ones age.
+            let kept = if crate::modules::memory::recording_allowed_cached() { results } else { Vec::new() };
+            inner.tool_recall.push(kept);
+        }
+        Ok(())
+    }
+
+    /// The results of the last replies, for the prompt of the next one.
+    pub fn tool_recall(&self) -> Result<Option<String>, String> {
+        Ok(self.lock()?.tool_recall.text())
+    }
+
     /// Espelha na memória uma mensagem que OUTRO escritor (`chat::append_message`, conexão própria:
     /// fala proativa, turnos do debate) já gravou no disco da sessão atual.
     ///
@@ -181,6 +200,7 @@ impl HistoryStore {
         inner.rolling_summary = None;
         inner.summarized_through = 0;
         inner.epoch += 1;
+        inner.tool_recall.clear();
         Ok(())
     }
 

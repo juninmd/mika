@@ -16,6 +16,8 @@ export interface FakeOllama {
   setThinking: (text: string | null) => void
   /** `true`: the pretend cloud (Google/OpenRouter) refuses the key with a 401, like an expired credential. */
   refuseCloudKey: (refuse: boolean) => void
+  /** The next `times` replies to the chat turn whose last message starts with `asked` fail with this status. */
+  failChat: (asked: string, times: number, status: number, error: string) => void
   close: () => Promise<void>
 }
 
@@ -273,11 +275,21 @@ function collectPrompt(body: Record<string, unknown>): { all: string; turn: stri
   return { all, turn: `${typeof body.prompt === 'string' ? body.prompt : ''}\n${turn}` }
 }
 
+/** `beside`: a second call in the same reply. */
+type ToolCallReply = { name: string; args: unknown; beside?: { name: string; args: unknown } }
+
+export const TWO_LOOKUPS = 'Quanto é 128 x 37, e 100 milhas em km?'
+
+function lastUserText(body: Record<string, unknown>): string {
+  const chat = Array.isArray(body.messages) ? body.messages : []
+  return textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
+}
+
 function toolCallFor(
   body: Record<string, unknown>,
   names: string[],
   turn: string,
-): { name: string; args: unknown } | null {
+): ToolCallReply | null {
   const tools = Array.isArray(body.tools) ? body.tools : []
   const available = new Set(
     tools.map((entry) => String((entry as { function?: { name?: string } })?.function?.name ?? '')),
@@ -310,7 +322,14 @@ function toolCallFor(
 
   // The last user message from its start: earlier markers stay in the history.
   const chat = Array.isArray(body.messages) ? body.messages : []
-  const asked = textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
+  const asked = lastUserText(body)
+  // Two lookups in one reply (`turn-recovery.spec.ts`).
+  if (asked.startsWith(TWO_LOOKUPS) && available.has('calculator')) {
+    if ((chat.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
+    const beside = { name: 'unit_converter', args: { action: 'convert', value: 100, from: 'mi', to: 'km' } }
+    return { name: 'calculator', args: { action: 'evaluate', expression: '128 * 37' }, beside }
+  }
+
   // One mouse action after reading the screen (`permission-modes.spec.ts`).
   if (/^\s*HOMOLOGA_PARES/.test(asked) && available.has('computer')) {
     if ((chat.at(-1) as { role?: string } | undefined)?.role === 'tool') return null
@@ -429,17 +448,18 @@ function toolCallWithCatalog(body: Record<string, unknown>, names: string[], tur
   const listed = [...(catalog.function?.description ?? '').matchAll(/^- ([a-z0-9_]+):/gm)].map((m) => ({ function: { name: m[1] } }))
   const call = toolCallFor({ ...body, messages, tools: [...tools, ...listed] }, names, turn)
   if (!call || tools.some((entry) => toolNameOf(entry) === call.name)) return call
-  return { name: CATALOG_TOOL, args: { action: 'load', names: [call.name] } }
+  const wanted = [call.name, call.beside?.name].filter(Boolean)
+  return { name: CATALOG_TOOL, args: { action: 'load', names: wanted } }
 }
 
-function toolCallChunk(call: { name: string; args: unknown }, model: string): string {
+function toolCallChunk(call: ToolCallReply, model: string): string {
   return JSON.stringify({
     model,
     created_at: new Date(0).toISOString(),
     message: {
       role: 'assistant',
       content: '',
-      tool_calls: [{ function: { name: call.name, arguments: call.args } }],
+      tool_calls: [call, ...(call.beside ? [call.beside] : [])].map(({ name, args }) => ({ function: { name, arguments: args } })),
     },
     done: true,
     done_reason: 'stop',
@@ -526,6 +546,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
   let fixedReply: string | null = null
   let thinking: string | null = null
   let cloudKeyRefused = false
+  let failing: { asked: string; times: number; status: number; error: string } | null = null
   const variants = new Map<string, number>()
   const variantFor = (turn: string): number => {
     const key = `${observedContent(turn) ?? turn}|${bioLine(turn) ?? ''}`
@@ -648,6 +669,13 @@ export async function startFakeOllama(): Promise<FakeOllama> {
       if (path === '/api/chat' || path === '/api/generate') {
         const { all, turn } = collectPrompt(body)
 
+        if (failing && failing.times > 0 && lastUserText(body).startsWith(failing.asked)) {
+          failing.times -= 1
+          res.writeHead(failing.status, { 'Content-Type': 'application/json' })
+          res.end(JSON.stringify({ error: failing.error }))
+          return
+        }
+
         const names = extractNames(turn).filter((name) => !IGNORED_NAMES.has(name))
         const funny = isFunnyTurn(turn)
 
@@ -715,6 +743,9 @@ export async function startFakeOllama(): Promise<FakeOllama> {
     },
     setThinking: (text) => {
       thinking = text
+    },
+    failChat: (asked, times, status, error) => {
+      failing = { asked, times, status, error }
     },
     refuseCloudKey: (refuse) => {
       cloudKeyRefused = refuse

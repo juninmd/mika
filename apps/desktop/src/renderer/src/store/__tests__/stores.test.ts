@@ -65,7 +65,6 @@ describe('useChatStore', () => {
     const store = useChatStore.getState()
     store.beginStep('tool_a', 'Lendo arquivo')
     store.beginStep('tool_b', 'Pesquisando')
-    store.beginStep('tool_a', 'Lendo de novo')
     expect(useChatStore.getState().turnSteps).toHaveLength(2)
 
     store.finishStep('tool_a', true)

@@ -73,6 +73,9 @@ mod monologue;
 mod narration_filter;
 mod plugin_stop;
 mod plugin_tools;
+mod read_calls;
+pub(crate) mod recall;
+mod step_request;
 mod tag_loop;
 pub(crate) mod thoughts;
 mod tool_catalog;
@@ -120,6 +123,13 @@ mod prompt_trace {
         }
     }
 
+    /// The prompt quotes the conversation and what the tools returned: it goes with them.
+    pub(crate) fn clear() {
+        if let Ok(mut guard) = state().lock() {
+            *guard = None;
+        }
+    }
+
     /// `pub(crate)`: `tools::memory_console` (irmão de `brain`, não descendente de `turn`) precisa
     /// ler daqui.
     pub(crate) fn last() -> Option<Value> {
@@ -127,7 +137,7 @@ mod prompt_trace {
     }
 }
 
-pub(crate) use prompt_trace::last as last_prompt_trace;
+pub(crate) use prompt_trace::{clear as clear_prompt_trace, last as last_prompt_trace};
 pub(crate) use tool_catalog::CATALOG_TOOL;
 
 const OLLAMA_DEFAULT_BASE_URL: &str = llm_defaults::OLLAMA_BASE_URL;
@@ -404,6 +414,10 @@ async fn compose_system_prompt(store: &ConfigStore, user_content: &str) -> Resul
 /// crise (`crisis.rs`). Última instrução do prompt é a que o modelo pequeno mais obedece — com o
 /// monólogo ("provoque", "faça piada") depois dela, a nota ficava soterrada.
 fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&str>, user_content: &str, store: &ConfigStore) -> String {
+    let prompt = match recall::prompt_block() {
+        Some(block) => format!("{prompt}\n\n{block}"),
+        None => prompt,
+    };
     let mut prompt = append_turn_context(prompt, healing_ctx, monologue);
     if let Some(note) = super::reply_language::note(store, user_content) {
         prompt.push_str("\n\n");
@@ -468,6 +482,8 @@ pub struct TurnResult {
     /// O socorro foi um provedor REMOTO (`llm.fallbackProvider`), não o Ollama local: o turno teve
     /// custo, e ele não é o preço do par configurado.
     pub failover_paid: bool,
+    /// The backup answered because the conversation did not fit the chosen model, which is not broken.
+    pub outgrew_model: bool,
 }
 
 /// A provider failure with its causes. `reqwest` prints only "error sending request for url", the
@@ -594,6 +610,7 @@ fn empty_output_fallback(tool_names: Vec<String>) -> TurnResult {
         usage: Usage::new(),
         served_by_failover: false,
         failover_paid: false,
+        outgrew_model: false,
     }
 }
 
@@ -627,6 +644,7 @@ async fn run_turn_once(
     let mut first_token_logged = false;
 
     let mut messages = history;
+    let mut history_len = messages.len();
     messages.push(Message::user(system_prompt.user_message(user_content)));
 
     let mut steps: Vec<TurnStep> = Vec::new();
@@ -670,33 +688,39 @@ async fn run_turn_once(
         };
         log::debug!("turno: {} tools oferecidas ({} chars)", active_tools.len(), tool_catalog::offered_chars(&active_tools));
 
-        // `preamble` entra como a PRIMEIRA mensagem `system` da conversa; um resumo rolante de
-        // `HistoryStore::to_turn_history` vem logo depois, e os provedores juntam as `system` iniciais.
-        let mut request = CompletionRequest::from(messages.clone())
-            .preamble(system_prompt.system.clone())
-            .tools(active_tools)
-            .temperature(temperature)
-            .max_tokens(max_tokens)
-            .additional_params(additional_params.clone());
         // The text nudge alone got answered as conversation ("vacilei… vou mandar agora") with still
         // no call; OpenAI-compatible servers honor this, Ollama ignores it with a warning.
-        if std::mem::take(&mut force_tool_call) && !tools.is_empty() {
-            request = request.tool_choice(ToolChoice::Required);
-        }
-
-        // Abrir o stream só codifica o pedido; rede e HTTP falham no PRIMEIRO item (tratado abaixo,
-        // com a mesma regra de "antes de qualquer efeito colateral").
-        let mut stream = match model.stream(request) {
-            Ok(stream) => stream,
-            Err(err) => {
-                observer.emit(TurnEvent::ThinkingStop);
-                // Nenhuma TOOL rodou ainda neste turno -> nenhum efeito colateral externo -> seguro
-                // para `run_turn_llm` tentar de novo inteiro contra outro provedor. `any_tool_ran`,
-                // não `steps.is_empty()` (revisão: o nudge de `action_claim` empilha um `TurnStep`
-                // de contabilidade sem NENHUMA tool ter rodado — ver o comentário na declaração).
-                return Err(if !any_tool_ran { TurnError::ProviderBeforeSideEffects(provider_error_text(&err)) } else { TurnError::Provider(provider_error_text(&err)) });
+        let tool_choice = (std::mem::take(&mut force_tool_call) && !tools.is_empty()).then_some(ToolChoice::Required);
+        // `preamble` entra como a PRIMEIRA mensagem `system` da conversa; um resumo rolante de
+        // `HistoryStore::to_turn_history` vem logo depois, e os provedores juntam as `system` iniciais.
+        let request = |messages: Vec<Message>| {
+            let request = CompletionRequest::from(messages)
+                .preamble(system_prompt.system.clone())
+                .tools(active_tools.clone())
+                .temperature(temperature)
+                .max_tokens(max_tokens)
+                .additional_params(additional_params.clone());
+            match &tool_choice {
+                Some(choice) => request.tool_choice(choice.clone()),
+                None => request,
             }
         };
+        let step_request::Opened { mut stream, first } = match step_request::open(&model, &mut messages, &mut history_len, request, &abort).await {
+            Ok(opened) => opened,
+            Err(err) => {
+                observer.emit(TurnEvent::ThinkingStop);
+                return Err(match err {
+                    step_request::OpenError::Aborted => TurnError::Aborted,
+                    // Nenhuma TOOL rodou ainda neste turno -> nenhum efeito colateral externo -> seguro
+                    // para `run_turn_llm` tentar de novo inteiro contra outro provedor. `any_tool_ran`,
+                    // não `steps.is_empty()` (revisão: o nudge de `action_claim` empilha um `TurnStep`
+                    // de contabilidade sem NENHUMA tool ter rodado — ver o comentário na declaração).
+                    step_request::OpenError::Provider(err) if !any_tool_ran => TurnError::ProviderBeforeSideEffects(provider_error_text(&err)),
+                    step_request::OpenError::Provider(err) => TurnError::Provider(provider_error_text(&err)),
+                });
+            }
+        };
+        let mut first = Some(first);
 
         let mut step_text = String::new();
         let mut step_tool_calls = Vec::new();
@@ -722,10 +746,13 @@ async fn run_turn_once(
                 return Err(TurnError::Aborted);
             }
 
-            let item = tokio::select! {
-                biased;
-                _ = abort.changed() => continue,
-                item = stream.next() => item,
+            let item = match first.take() {
+                Some(item) => item,
+                None => tokio::select! {
+                    biased;
+                    _ = abort.changed() => continue,
+                    item = stream.next() => item,
+                },
             };
 
             let Some(item) = item else { break };
@@ -757,6 +784,7 @@ async fn run_turn_once(
                 Ok(_) => {}
                 Err(err) => {
                     observer.emit(TurnEvent::ThinkingStop);
+                    // The first item came, but it can be text the narration filter swallowed.
                     let no_side_effects_yet = !any_tool_ran && step_text.is_empty() && step_tool_calls.is_empty();
                     return Err(if no_side_effects_yet { TurnError::ProviderBeforeSideEffects(provider_error_text(&err)) } else { TurnError::Provider(provider_error_text(&err)) });
                 }
@@ -834,7 +862,8 @@ async fn run_turn_once(
         if !step_text.trim().is_empty() {
             assistant_content.push(AssistantContent::text(step_text));
         }
-        let executed = tool_step::run(&step_tool_calls, &offered_tools, &mut catalog, &abort, observer, &mut succeeded_calls, tool_step::TOOL_CALL_TIMEOUT).await?;
+        let state = tool_step::TurnState { catalog: &mut catalog, succeeded: &mut succeeded_calls };
+        let executed = tool_step::run(&step_tool_calls, &offered_tools, state, &abort, observer, tool_step::TOOL_CALL_TIMEOUT).await?;
         assistant_content.extend(executed.calls);
         messages.push(Message::from(assistant_content));
         messages.push(Message::from(executed.results));
@@ -863,7 +892,7 @@ async fn run_turn_once(
     }
 
     // A claim still unresolved here is kept out of memory by `post_turn::pipeline::should_record_turn`.
-    Ok(TurnResult { text: final_text, usage: total_usage, served_by_failover: false, failover_paid: false })
+    Ok(TurnResult { text: final_text, usage: total_usage, served_by_failover: false, failover_paid: false, outgrew_model: false })
 }
 
 /// O catálogo do registro compartilhado no formato do provedor, em ordem estável: `get_all` sai de um
@@ -1063,13 +1092,14 @@ async fn run_turn_llm_routed(
 /// falha é gravada aqui. Se o socorro também falhou, NÃO grava: o `TurnError::Provider` sobe e
 /// `chat::send` grava a mesma falha; gravar nos dois lugares contava um turno como dois strikes.
 fn failover_outcome(fallback: Result<TurnResult, TurnError>, provider: &str, model: &str, reason: String) -> Result<TurnResult, TurnError> {
-    if fallback.is_ok() && !crate::modules::llm::provider_health::is_data_policy_mismatch(&reason) {
+    if fallback.is_ok() && crate::modules::llm::provider_health::is_provider_fault(&reason) {
         let status_code = crate::modules::llm::provider_health::extract_http_status(&reason);
         crate::modules::llm::provider_health::record_failure(provider, model, &reason, status_code);
     }
     match fallback {
         Ok(mut result) => {
             result.served_by_failover = true;
+            result.outgrew_model = crate::modules::llm::provider_health::is_context_overflow(&reason);
             Ok(result)
         }
         // Parada pedida pelo usuário durante o socorro não é falha de provedor nenhum.

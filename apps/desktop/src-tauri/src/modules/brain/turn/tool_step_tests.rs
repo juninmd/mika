@@ -55,7 +55,8 @@ fn call(id: usize, name: &str) -> ToolCall {
 }
 
 async fn run_step(calls: &[ToolCall], name: &str, abort: &TurnAbortSignal, events: &Events) -> Result<ToolStep, TurnError> {
-    run(calls, &[name.to_string()], &mut LazyCatalog::new(vec![]), abort, events, &mut HashMap::new(), Duration::from_secs(5)).await
+    let state = TurnState { catalog: &mut LazyCatalog::new(vec![]), succeeded: &mut HashMap::new() };
+    run(calls, &[name.to_string()], state, abort, events, Duration::from_secs(5)).await
 }
 
 /// `maxToolSteps` caps rounds, not calls: a small model asking for 40 tools in ONE round ran all 40.
@@ -118,4 +119,75 @@ async fn stopping_says_when_the_action_was_not_interrupted() {
     assert_eq!(result, json!({ "success": false, "error": "cancelled" }));
     tokio::time::sleep(Duration::from_millis(400)).await;
     assert_eq!(finished.load(Ordering::SeqCst), 1, "a plain read is really dropped");
+}
+
+/// Four calls must be inside at once before any may leave, so one at a time never finishes.
+struct Together {
+    door: tokio::sync::Barrier,
+    running: AtomicUsize,
+    most: AtomicUsize,
+}
+
+#[async_trait]
+impl ToolHandler for Together {
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        self.most.fetch_max(self.running.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
+        self.door.wait().await;
+        // The first one is the slowest: finishing order is not the order asked.
+        tokio::time::sleep(Duration::from_millis(40 - 10 * (args["n"].as_u64().unwrap_or(0) % 4))).await;
+        self.running.fetch_sub(1, Ordering::SeqCst);
+        Ok(json!({ "success": true, "n": args["n"] }))
+    }
+}
+
+fn action_call(id: usize, name: &str, args: Value) -> ToolCall {
+    ToolCall::from_wire(format!("t{id}"), ToolFunction::new(ToolName::new(name).unwrap(), args))
+}
+
+/// Three searches in a row used to take the sum of the three. The answers keep the order asked, whoever
+/// finishes first: a provider matches them by position as well as by id. `routine` is the app's own
+/// name, so the policy that decides is the real one.
+#[tokio::test]
+async fn neighbouring_reads_run_together_and_answer_in_the_order_asked() {
+    let handler = Arc::new(Together { door: tokio::sync::Barrier::new(4), running: AtomicUsize::new(0), most: AtomicUsize::new(0) });
+    registry().register(definition("routine"), handler.clone() as Arc<dyn ToolHandler>);
+    let calls: Vec<ToolCall> = (0..8).map(|n| action_call(n, "routine", json!({ "action": "list", "n": n }))).collect();
+    let (_handle, signal) = TurnAbortHandle::new();
+    let events = Events::default();
+    let step = tokio::time::timeout(Duration::from_secs(20), run_step(&calls, "routine", &signal, &events)).await.expect("one at a time").unwrap();
+
+    assert_eq!(handler.most.load(Ordering::SeqCst), 4, "together, but never more than four");
+    let events = events.0.into_inner().unwrap();
+    let answered: Vec<u64> = events.iter().filter_map(|event| if let TurnEvent::ToolCallFinished { result, .. } = event { result["n"].as_u64() } else { None }).collect();
+    assert_eq!(answered, [0, 1, 2, 3, 4, 5, 6, 7]);
+    assert_eq!((step.calls.len(), step.results.len()), (8, 8));
+}
+
+fn batch_sizes(calls: &[(&str, Value)]) -> Vec<usize> {
+    let calls: Vec<ToolCall> = calls.iter().enumerate().map(|(id, (name, args))| action_call(id, name, args.clone())).collect();
+    batches(&calls).iter().map(|batch| batch.len()).collect()
+}
+
+/// `needs satisfy` changes something: it must see what came before it, and what comes after must see it.
+#[test]
+fn an_action_never_runs_beside_the_reads_around_it() {
+    let needs = |action: &str| ("needs", json!({ "action": action }));
+    assert_eq!(batch_sizes(&[needs("get"), ("habits", json!({ "action": "get" })), needs("satisfy"), needs("get")]), [2, 1, 1]);
+}
+
+/// In a batch of its own, the repeated read answers with the first result instead of running again.
+#[test]
+fn the_same_read_asked_twice_does_not_run_beside_itself() {
+    let habits = || ("habits", json!({ "action": "get" }));
+    assert_eq!(batch_sizes(&[habits(), habits()]), [1, 1]);
+}
+
+/// The risk that depends on the arguments wins over the list of reads: this one opens a game.
+#[test]
+fn a_read_that_asks_the_user_does_not_run_beside_others() {
+    use super::super::read_calls::runs_beside_others;
+    assert!(runs_beside_others("steam", &json!({ "action": "library", "mode": "list" })));
+    assert!(!runs_beside_others("steam", &json!({ "action": "library", "mode": "open" })));
+    assert!(!runs_beside_others("web", &json!({ "action": "search", "query": "a".repeat(300) })), "looks like data being sent out");
+    assert!(!runs_beside_others("mcp_files_read", &json!({ "action": "read" })));
 }

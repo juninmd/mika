@@ -3883,6 +3883,8 @@ export const zhCN: TranslationDict = {
   'chat.error.modelMissing':
     '提供商找不到此模型。请在“设置 > {{screen}}”中选择其他模型（使用 Ollama 时请先下载模型）。',
   'chat.error.rateLimited': '提供商目前正在限制请求。请稍等，或在“设置 > {{screen}}”中选择其他模型。',
+  'chat.error.conversationTooLong':
+    '对话长度超出了此模型可读取的范围。请在“设置 > {{screen}}”中选择上下文更大的模型，或清除历史记录。',
   'chat.error.noZdrEndpoint':
     '此 OpenRouter 模型没有符合你隐私政策（零数据留存）的端点。请在“设置 > LLM”中选择其他模型。',
   'legal.consent.age': '我已年满 18 周岁',
@@ -3895,6 +3897,7 @@ export const zhCN: TranslationDict = {
   'chat.effectFailed': '我没能做到这件事。',
   'chat.failover.invalidKey':
     '{{provider}} 拒绝了 API 密钥，所以我改用 {{fallback}} 回答。请在“设置 > LLM”中修正密钥。',
+  'chat.failover.conversationTooLong': '这段对话对 {{provider}} 的模型来说太长了，所以改用 {{fallback}} 回答。',
   'chat.failover.unavailable': '我无法使用 {{provider}}，所以改用 {{fallback}} 回答。请在“设置 > LLM”中检查。',
   'speech.codeInChat': '代码我放在聊天里了。',
   'speech.link': '链接',

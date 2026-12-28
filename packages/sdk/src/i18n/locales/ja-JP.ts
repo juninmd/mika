@@ -4064,6 +4064,8 @@ export const jaJP: TranslationDict = {
     'プロバイダーでこのモデルが見つかりませんでした。設定 > {{screen}} で別のモデルを選んでください（Ollama の場合は先にモデルをダウンロードしてください）。',
   'chat.error.rateLimited':
     'プロバイダーが現在リクエストを制限しています。少し待つか、設定 > {{screen}} で別のモデルを選んでください。',
+  'chat.error.conversationTooLong':
+    '会話がこのモデルの読める長さを超えました。設定 > {{screen}} でコンテキストの大きいモデルを選ぶか、履歴を消去してください。',
   'chat.error.noZdrEndpoint':
     'この OpenRouter モデルには、プライバシーポリシー（データ保持ゼロ）を満たすエンドポイントがありません。設定 > LLM で別のモデルを選んでください。',
   'legal.consent.age': '18歳以上です',
@@ -4077,6 +4079,7 @@ export const jaJP: TranslationDict = {
   'chat.effectFailed': 'それはできませんでした。',
   'chat.failover.invalidKey':
     '{{provider}}にAPIキーを拒否されたため、{{fallback}}で答えました。「設定 > LLM」でキーを修正してください。',
+  'chat.failover.conversationTooLong': '会話が{{provider}}のモデルには長すぎるため、{{fallback}}で答えました。',
   'chat.failover.unavailable':
     '{{provider}}を使えなかったため、{{fallback}}で答えました。「設定 > LLM」で確認してください。',
   'speech.codeInChat': 'コードはこのチャットに置いておいたよ。',

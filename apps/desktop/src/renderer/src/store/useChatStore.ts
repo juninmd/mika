@@ -89,15 +89,14 @@ export const useChatStore = create<ChatState>((set) => ({
 
   beginStep: (toolName, label) =>
     set((state) => {
-      if (state.turnSteps.some((step) => step.id === toolName && step.status === 'active')) return state
       const steps = [...state.turnSteps, { id: toolName, label, status: 'active' as const }]
       return { turnSteps: steps.length > MAX_TURN_STEPS ? steps.slice(-MAX_TURN_STEPS) : steps }
     }),
 
-  // Fecha o passo ATIVO mais recente daquela ferramenta: a mesma tool pode rodar duas vezes no turno.
+  // Closes the OLDEST active step of that tool: searches run side by side and answer in the order asked (`tool_step.rs`).
   finishStep: (toolName, ok) =>
     set((state) => {
-      const index = state.turnSteps.findLastIndex((step) => step.id === toolName && step.status === 'active')
+      const index = state.turnSteps.findIndex((step) => step.id === toolName && step.status === 'active')
       if (index === -1) return state
       const steps = [...state.turnSteps]
       steps[index] = { ...steps[index], status: ok ? 'done' : 'error' }

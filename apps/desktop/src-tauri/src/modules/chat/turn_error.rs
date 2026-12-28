@@ -7,7 +7,7 @@
 
 use crate::modules::brain::turn::TurnError;
 use crate::modules::llm::is_self_hosted;
-use crate::modules::llm::provider_health::{extract_http_status, is_data_policy_mismatch};
+use crate::modules::llm::provider_health::{extract_http_status, is_context_overflow, is_data_policy_mismatch};
 use crate::modules::settings::{t, tf};
 use crate::modules::system::log_redact::redact;
 
@@ -69,6 +69,9 @@ fn http_status(reason: &str) -> Option<u16> {
 fn classify(reason: &str, provider: &str) -> Option<&'static str> {
     if is_data_policy_mismatch(reason) {
         return Some("chat.error.noZdrEndpoint");
+    }
+    if is_context_overflow(reason) {
+        return Some("chat.error.conversationTooLong");
     }
     let by_status = match http_status(reason) {
         Some(402) => Some("chat.error.noCredits"),
@@ -215,6 +218,7 @@ mod tests {
             ("HttpError: Invalid status code 404 Not Found with message: model \"x\" not found, try pulling it first", "chat.error.modelMissing"),
             ("OpenRouter embeddings failed (404)", "chat.error.modelMissing"),
             ("ProviderResponseError: status 429 Too Many Requests: slow down", "chat.error.rateLimited"),
+            ("ProviderResponseError: status 400 Bad Request: This model's maximum context length is 8192 tokens", "chat.error.conversationTooLong"),
         ];
         for (reason, key) in cases {
             for locale in ["en-US", "pt-BR", "es-ES", "fr-FR", "it-IT", "ja-JP", "zh-CN", "ko-KR", "ru-RU", "de-DE"] {

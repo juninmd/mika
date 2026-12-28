@@ -83,6 +83,7 @@ struct IpcTurnObserver {
     window_label: String,
     user_content: String,
     tools: super::turn_tools::TurnTools,
+    recall: super::tool_recall::Collector,
 }
 
 /// Núcleo puro do mapeamento — sem `AppHandle`, testável sem um app Tauri de verdade (este crate
@@ -114,6 +115,7 @@ pub(super) fn turn_event_bus(event: &turn::TurnEvent, user_content: &str) -> Opt
 impl turn::TurnObserver for IpcTurnObserver {
     fn emit(&self, event: turn::TurnEvent) {
         self.tools.observe(&event);
+        self.recall.observe(&event);
         if let Some((key, payload)) = turn_event_bus(&event, &self.user_content) {
             bus().publish(key, payload);
         }
@@ -340,7 +342,7 @@ async fn run_chat_turn(
     // Quem vai atender dita o tamanho do turno (e o par bloqueado não é consultado nem para isso).
     let (window_provider, window_model) = backup.unwrap_or_else(|| (health_provider.clone(), health_model.clone()));
 
-    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone(), tools: Default::default() };
+    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone(), tools: Default::default(), recall: Default::default() };
     // Histórico de turnos ANTERIORES de verdade, não mais `vec![]` — ver o cabeçalho de `mod.rs`.
     // `llm.historyLimit` (04-memory.md §"Curto prazo") corta para os mais recentes — ver o cabeçalho
     // de `HistoryStore::to_turn_history`.
@@ -349,6 +351,7 @@ async fn run_chat_turn(
     // Geração ANTES do snapshot: um clear entre os dois só descarta o turno (conservador), nunca o inverso.
     let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
+    let tool_recall = history.tool_recall()?;
 
     let (handle, signal) = turn::TurnAbortHandle::new();
     let turn_guard = turns::register_guarded(turn_registry, &ctx.window_label, handle)?;
@@ -372,12 +375,12 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        agent_plugins::with_contexts(contexts, async {
+        agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
             match &blocked {
                 Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
                 None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
             }
-        }),
+        })),
     )
     .await;
     let turn_took = turn_started.elapsed();
@@ -411,7 +414,7 @@ async fn run_chat_turn(
                     emit_provider_health(app, &entry.to_json());
                 }
                 let locale = crate::config::locale::app_locale(store);
-                notice = Some(super::failover::notice(store, &health_provider, failure.as_ref(), result.failover_paid, &locale));
+                notice = Some(super::failover::notice(store, &health_provider, failure.as_ref(), result.failover_paid, result.outgrew_model, &locale));
             } else if provider_health::record_success(&health_provider, &health_model).is_some() {
                 emit_provider_health(app, &provider_health::healthy_payload(&health_provider, &health_model));
             }
@@ -421,6 +424,7 @@ async fn run_chat_turn(
             turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
             turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
             persist_turn(history, turn_epoch, turn_messages).await?;
+            history.remember_tools(turn_epoch, observer.recall.into_entries())?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
             super::assistant_bridge::emit_to_renderer(app, &super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window));
             spawn_rolling_summary_if_overflowed(history, &store, history_limit);
@@ -462,11 +466,11 @@ async fn run_chat_turn(
             if !matches!(err, turn::TurnError::Aborted) {
                 bus().publish(EventKey::ChatError, json!({ "message": error_text }));
             }
-            // Filtro ZDR sem endpoint para o modelo (404 do OpenRouter) é política, não saúde: a
-            // mensagem acionável já foi para o chat, e o par não ganha strike.
+            // Filtro ZDR sem endpoint para o modelo (404 do OpenRouter) é política, e conversa longa
+            // demais é tamanho, não saúde: a mensagem acionável já foi para o chat, sem strike.
             let counted = match &err {
                 _ if blocked.is_some() => None,
-                turn::TurnError::Provider(reason) if !provider_health::is_data_policy_mismatch(reason) => Some(reason),
+                turn::TurnError::Provider(reason) if provider_health::is_provider_fault(reason) => Some(reason),
                 _ => None,
             };
             if let Some(reason) = counted {

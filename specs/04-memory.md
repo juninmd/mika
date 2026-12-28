@@ -56,6 +56,13 @@ rolling_summary_when_present`, `overflow_for_summary_returns_only_the_slice_not_
 `summarize_overflow_with_llm_fails_named_without_touching_a_real_provider_when_unreachable`
 (`rolling_summary.rs`, porta morta — nunca provedor pago/rede real).
 
+### O que as ferramentas devolveram
+
+**MUST NOT**: o resultado de uma tool não vai a disco. O das últimas 3 respostas fica só na memória do app,
+para o turno seguinte ([14](14-agent-harness.md)), e some com a conversa apagada, junto do "Último Prompt"
+da tela de Memória, onde aparece. Com a gravação de memória desligada nada novo é guardado, e o que ela lê
+da própria memória nunca entra: um fato apagado não pode voltar no prompt seguinte.
+
 ### O que ela pensou
 
 **MUST**: a tela de Memória mostra, em um accordion por resposta, o raciocínio que levou a ela: o que o

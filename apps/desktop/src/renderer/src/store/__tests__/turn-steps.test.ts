@@ -41,10 +41,11 @@ describe('turnSteps', () => {
     expect(steps()).toEqual([])
   })
 
-  it('chamada repetida sem resultado no meio não duplica o passo ativo', () => {
-    store().beginStep('vision_read', 'Lendo a tela')
-    store().beginStep('vision_read', 'Lendo a tela')
-    expect(steps()).toHaveLength(1)
+  it('buscas ao mesmo tempo são um passo cada, e o resultado fecha a mais antiga: a falha da segunda aparece', () => {
+    for (let i = 0; i < 3; i++) store().beginStep('web', 'Pesquisando')
+    store().finishStep('web', true)
+    store().finishStep('web', false)
+    expect(steps().map((step) => step.status)).toEqual(['done', 'error', 'active'])
   })
 
   it('o turno novo começa vazio — a checklist não carrega o turno anterior', () => {

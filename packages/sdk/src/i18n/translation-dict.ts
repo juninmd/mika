@@ -3836,6 +3836,7 @@ export type TranslationDict = {
   'chat.error.noCredits': string
   'chat.error.modelMissing': string
   'chat.error.rateLimited': string
+  'chat.error.conversationTooLong': string
   'chat.error.noZdrEndpoint': string
   'legal.consent.age': string
   'legal.consent.ageDescription': string
@@ -3846,6 +3847,7 @@ export type TranslationDict = {
   'shell.history.reportTooLong': string
   'chat.effectFailed': string
   'chat.failover.invalidKey': string
+  'chat.failover.conversationTooLong': string
   'chat.failover.unavailable': string
   'speech.codeInChat': string
   'speech.link': string

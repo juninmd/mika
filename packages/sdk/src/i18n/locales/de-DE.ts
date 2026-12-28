@@ -4208,6 +4208,8 @@ export const deDE: TranslationDict = {
     'Der Anbieter hat dieses Modell nicht gefunden. Wähle ein anderes unter Einstellungen > {{screen}} (bei Ollama das Modell zuerst herunterladen).',
   'chat.error.rateLimited':
     'Der Anbieter begrenzt gerade die Anfragen. Warte kurz oder wähle ein anderes Modell unter Einstellungen > {{screen}}.',
+  'chat.error.conversationTooLong':
+    'Das Gespräch ist länger, als dieses Modell lesen kann. Wähle ein Modell mit mehr Kontext unter Einstellungen > {{screen}} oder lösche den Verlauf.',
   'chat.error.noZdrEndpoint':
     'Dieses OpenRouter-Modell hat keinen Endpunkt, der deiner Datenschutzrichtlinie entspricht (keine Datenspeicherung). Wähle ein anderes Modell unter Einstellungen > LLM.',
   'legal.consent.age': 'Ich bin 18 Jahre oder älter',
@@ -4221,6 +4223,8 @@ export const deDE: TranslationDict = {
   'chat.effectFailed': 'Das hat nicht geklappt.',
   'chat.failover.invalidKey':
     '{{provider}} hat den API-Schlüssel abgelehnt, deshalb habe ich mit {{fallback}} geantwortet. Korrigiere ihn unter Einstellungen > LLM.',
+  'chat.failover.conversationTooLong':
+    'Dieses Gespräch ist für das Modell von {{provider}} zu lang geworden, deshalb habe ich mit {{fallback}} geantwortet.',
   'chat.failover.unavailable':
     'Ich konnte {{provider}} nicht verwenden, deshalb habe ich mit {{fallback}} geantwortet. Prüfe es unter Einstellungen > LLM.',
   'speech.codeInChat': 'Den Code habe ich dir hier im Chat gelassen.',

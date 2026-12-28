@@ -104,7 +104,8 @@ quando o provedor remoto configurado falha **ANTES de qualquer efeito colateral*
 (`TurnError::ProviderBeforeSideEffects` — nenhum texto emitido, nenhuma tool executada; cobre o caso
 comum do incidente de referência, credencial/modelo inválido detectado na primeira chamada). Uma
 falha DEPOIS de efeito colateral (`TurnError::Provider` — texto já streamado ao usuário e/ou tool já
-executada) nunca tenta de novo: refazer o turno inteiro duplicaria a tool. Se o próprio failover para
+executada) nunca refaz o turno inteiro: isso duplicaria a tool. Antes de qualquer um dos dois, o pedido que
+falhou pode ser repetido sozinho ([03](03-resilience.md), "Nova tentativa dentro do turno"). Se o próprio failover para
 Ollama também falhar, o erro devolvido é o do provedor ORIGINAL (não o do Ollama de socorro). A falha
 do provedor configurado é gravada em `provider_health` mesmo quando o failover TEM sucesso
 (`TurnResult::served_by_failover`) — sem isso, o registro de saúde "esqueceria" que o par configurado

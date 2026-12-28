@@ -19,14 +19,15 @@
 //! `ProviderHealthBanner`/`useProviderHealthIndicator` só reagem a `disabled` — a mesma UI que já
 //! existia, sem mudar o que ela decide mostrar).
 //!
-//! Sem retry/backoff automático (o `llm-circuit-state.ts` do TS tinha timer de retry programado) —
-//! fora do escopo desta rodada; `resetProviderCircuit` (manual, botão "Tentar de novo" do banner) já
+//! O turno tenta de novo sozinho uma falha passageira (`brain/turn/step_request.rs`) antes de ela
+//! chegar aqui; `resetProviderCircuit` (manual, botão "Tentar de novo" do banner) já
 //! existe e agora tem o que resetar de verdade.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use rig_core::error::{ErrorKind, ErrorReport};
 use serde_json::{json, Value};
 
 /// Mesmo limiar e mesmo motivo de `turn::failure_tracker::MAX_FAILURES_BEFORE_BLOCK` — ver o
@@ -105,6 +106,24 @@ pub fn is_fatal_status(status_code: Option<u16>) -> bool {
 /// de modelo).
 pub fn is_data_policy_mismatch(reason: &str) -> bool {
     reason.to_lowercase().contains("matching your data policy")
+}
+
+/// The conversation did not fit the model's window: the size of THIS request, not a broken provider.
+/// The phrases are `rig-core`'s own, plus the one `llama-server` uses when the window fills mid-reply.
+pub fn is_context_overflow(reason: &str) -> bool {
+    let status = extract_http_status(reason);
+    // Rate limits talk about tokens too ("too many tokens per minute").
+    if matches!(status, Some(429 | 503 | 529)) {
+        return false;
+    }
+    let report = ErrorReport::new(ErrorKind::Provider, reason);
+    status == Some(413) || reason.to_lowercase().contains("context size has been exceeded") || report.is_context_overflow()
+}
+
+/// Whether a failure says something about the provider's health. The other two are about one request:
+/// as a 4xx, a single oversized conversation would turn the provider off until the user reset it.
+pub fn is_provider_fault(reason: &str) -> bool {
+    !is_data_policy_mismatch(reason) && !is_context_overflow(reason)
 }
 
 /// O status HTTP embutido no texto de um erro do `rig-core`. Duas grafias, porque o `Display` mudou na
@@ -389,6 +408,21 @@ mod tests {
         let found = snapshot().into_iter().find(|v| v["provider"] == provider).expect("entrada deveria existir");
         assert_eq!(found["state"], "disabled");
         assert_eq!(found["key"], key(&provider, &model));
+    }
+
+    /// A 400 is fatal: one long conversation turned the provider off until the user pressed "try again".
+    #[test]
+    fn an_oversized_conversation_is_not_the_providers_fault() {
+        for reason in [
+            "ProviderResponseError: status 400 Bad Request: This model's maximum context length is 8192 tokens",
+            "ProviderResponseError: status 413 Payload Too Large: ",
+            "ProviderResponseError: status 500 Internal Server Error: Context size has been exceeded.",
+        ] {
+            assert!(!is_provider_fault(reason), "{reason}");
+        }
+        for reason in ["ProviderResponseError: status 401 Unauthorized: bad key", "ProviderResponseError: status 429 Too Many Requests: rate limit: too many tokens per minute", "ProviderResponseError: status 503 Service Unavailable: too many tokens in queue"] {
+            assert!(is_provider_fault(reason), "{reason}");
+        }
     }
 
     // -- is_fatal_status / extract_http_status ------------------------------------------------------
