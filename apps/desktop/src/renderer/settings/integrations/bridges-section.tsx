@@ -22,13 +22,18 @@ export function BridgeSection({ kind, view, run, busy }: Props) {
   const bridge = view[kind]
   const [token, setToken] = useState('')
   const [allowed, setAllowed] = useState(bridge.allowed.join(', '))
-  const save = (enabled: boolean) =>
-    void run({ action: 'save-bridge', kind, enabled, token: token.trim() || null, allowed: parseIds(allowed) }).then(
-      () => setToken(''),
-    )
+  const save = (enabled: boolean, approvals = bridge.approvals) =>
+    void run({
+      action: 'save-bridge',
+      kind,
+      enabled,
+      token: token.trim() || null,
+      allowed: parseIds(allowed),
+      approvals,
+    }).then(() => setToken(''))
   const telegram = kind === 'telegram'
   return (
-    <GlassCard hover={false}>
+    <GlassCard hover={false} data-testid={`bridge-${kind}`}>
       <div className="flex flex-wrap items-center gap-2">
         <h4 className="flex-1 text-sm font-bold uppercase tracking-[0.12em] text-text-main">
           {telegram ? t('settings.integrations.telegram.title') : t('settings.integrations.discord.title')}
@@ -61,8 +66,17 @@ export function BridgeSection({ kind, view, run, busy }: Props) {
           label={t('settings.integrations.bridge.enable')}
           value={bridge.enabled}
           disabled={busy || (!bridge.tokenSet && !token.trim())}
-          onChange={save}
+          onChange={(enabled) => save(enabled)}
         />
+        {telegram && (
+          <GlassToggle
+            label={t('settings.integrations.telegram.approvals')}
+            description={t('settings.integrations.telegram.approvalsHint')}
+            value={bridge.approvals}
+            disabled={busy || !bridge.enabled}
+            onChange={(approvals) => save(bridge.enabled, approvals)}
+          />
+        )}
         <button type="button" className={BTN.ghost} disabled={busy} onClick={() => save(bridge.enabled)}>
           <Save size={13} aria-hidden="true" />
           {t('settings.integrations.save')}

@@ -95,7 +95,12 @@ export const globalShortcutsReplySchema = z.object({
   refusal: shortcutRefusalSchema.nullable(),
 })
 
-const bridgeViewSchema = z.object({ enabled: z.boolean(), tokenSet: z.boolean(), allowed: z.array(z.string()) })
+const bridgeViewSchema = z.object({
+  enabled: z.boolean(),
+  tokenSet: z.boolean(),
+  allowed: z.array(z.string()),
+  approvals: z.boolean(),
+})
 
 const optionalText = (max: number) => z.string().max(max).nullable().optional()
 const timestampSchema = z.number().optional()
@@ -521,6 +526,7 @@ export const integrationsRequestSchema = z.discriminatedUnion('action', [
     enabled: z.boolean(),
     token: z.string().max(256).nullable(),
     allowed: z.array(z.string().max(32)).max(50),
+    approvals: z.boolean(),
   }),
   z.object({ action: z.literal('save-agents'), agents: z.array(acpAgentSchema).max(8) }),
   z.object({

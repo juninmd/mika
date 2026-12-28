@@ -31,6 +31,9 @@ use crate::protocol::WindowType;
 /// `request_event_matches_the_ts_channel_contract` abaixo.
 const TOOL_APPROVAL_REQUEST_EVENT: &str = "tool-approval-request";
 
+/// The request ended, wherever it was answered: the dialog may still be on screen.
+const TOOL_APPROVAL_SETTLED_EVENT: &str = "tool-approval-settled";
+
 const DENIED_NO_WINDOW: ApprovalDecision = ApprovalDecision { approved: false, scope: ApprovalScope::Once };
 
 /// O mapa de aprovações pendentes, sem `AppHandle` nenhum — a metade testável sem um app Tauri de
@@ -140,6 +143,7 @@ pub fn trigger_e2e_approval_request(app: &AppHandle) -> Result<(), String> {
         suggest_always: false,
         can_deny_always: false,
         critical: false,
+        can_be_undone: false,
     };
     tauri::async_runtime::spawn(async move {
         // O timeout do `ApprovalGateService` é do CHAMADOR real; aqui não há chamador —
@@ -160,6 +164,21 @@ impl WindowApprovalHandler {
     /// (`bridge.rs`, fora deste diretório) quando o usuário decide.
     pub fn resolve(&self, tool_call_id: &str, decision: ApprovalDecision) {
         self.pending.resolve(tool_call_id, decision);
+    }
+}
+
+/// Tells the dialog that its request is over, also when the wait is cancelled by the timeout.
+struct SettledGuard<'a> {
+    app: &'a AppHandle,
+    label: &'a str,
+    tool_call_id: &'a str,
+}
+
+impl Drop for SettledGuard<'_> {
+    fn drop(&mut self) {
+        if let Err(error) = self.app.emit_to(self.label, TOOL_APPROVAL_SETTLED_EVENT, json!({ "toolCallId": self.tool_call_id })) {
+            log::warn!("failed to emit {TOOL_APPROVAL_SETTLED_EVENT}: {error}");
+        }
     }
 }
 
@@ -192,10 +211,14 @@ impl ApprovalHandler for WindowApprovalHandler {
             .emit_to(label.as_str(), TOOL_APPROVAL_REQUEST_EVENT, approval_request_payload(&request))
             .map_err(|error| format!("failed to emit {TOOL_APPROVAL_REQUEST_EVENT}: {error}"))?;
 
+        let _settled = SettledGuard { app: &self.app, label: &label, tool_call_id: &request.tool_call_id };
+        let locale = crate::state::config_store(&self.app).map(|store| crate::config::locale::app_locale(&store)).unwrap_or_default();
+        let _on_the_phone = crate::modules::integrations::telegram_approval::show(&request, locale);
+
         let facts = ActionFacts {
             action: request.tool_name.clone(),
             purpose: super::registry().get(&request.tool_name).and_then(|tool| tool.description),
-            arguments: request.args,
+            arguments: request.args.clone(),
         };
         summarize_until_answered(&request.tool_call_id, facts, rx)
             .await
@@ -292,6 +315,7 @@ mod tests {
             suggest_always: false,
             can_deny_always: false,
         critical: false,
+        can_be_undone: false,
         };
         let payload = approval_request_payload(&request);
         assert_eq!(payload["toolCallId"], json!("tool-steam-1"));
@@ -349,7 +373,7 @@ mod tests {
     fn request_event_matches_the_ts_channel_contract() {
         let channels = include_str!("../../../../../../packages/sdk/src/contracts/desktop-ipc-channels.ts");
         assert!(
-            channels.contains(&format!("'{TOOL_APPROVAL_REQUEST_EVENT}'")),
+            [TOOL_APPROVAL_REQUEST_EVENT, TOOL_APPROVAL_SETTLED_EVENT].iter().all(|event| channels.contains(&format!("'{event}'"))),
             "desktop-ipc-channels.ts mudou o canal de ToolApprovalRequest — releia antes de reusar este literal"
         );
     }

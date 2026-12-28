@@ -44,6 +44,8 @@ pub struct BridgeSettings {
     pub token: String,
     /// Chats (Telegram) ou canais (Discord) que podem falar com a Mika. Vazio: ninguém.
     pub allowed: Vec<String>,
+    /// The allowed people may also answer her permission requests (Telegram only).
+    pub approvals: bool,
 }
 
 /// Preset nomeado de um agente ACP para harnesses que só aceitam escolher modelo/modo por
@@ -149,7 +151,7 @@ pub fn random_secret() -> String {
 /// O que a UI vê: tudo menos os valores dos segredos. Para agentes ACP, `env` e `presets[].env`
 /// saem com os valores apagados (só `envKeys`/`preset.envKeys`), nunca o segredo em claro.
 pub fn describe(settings: &Settings) -> Value {
-    let bridge = |b: &BridgeSettings| json!({ "enabled": b.enabled, "tokenSet": !b.token.is_empty(), "allowed": b.allowed });
+    let bridge = |b: &BridgeSettings| json!({ "enabled": b.enabled, "tokenSet": !b.token.is_empty(), "allowed": b.allowed, "approvals": b.approvals });
     let agent_view = |a: &AcpAgent| {
         let mut view = serde_json::to_value(a).unwrap_or_else(|_| json!({}));
         if let Some(obj) = view.as_object_mut() {
@@ -189,7 +191,7 @@ mod tests {
         let store = ConfigStore::open(&dir.join("cfg"), crate::config::registry::SchemaRegistry::new(vec![])).unwrap();
         let mut settings = Settings::default();
         settings.api.token = "api-secret-1".into();
-        settings.telegram = BridgeSettings { enabled: true, token: "123:tg-secret".into(), allowed: vec!["42".into()] };
+        settings.telegram = BridgeSettings { enabled: true, token: "123:tg-secret".into(), allowed: vec!["42".into()], approvals: false };
         settings.webhooks.push(Webhook { id: "w".into(), url: "https://x".into(), secret: ["whsec", "c2VjcmV0"].join("_"), events: vec!["notification".into()] });
         let mut agent = AcpAgent { id: "claude".into(), name: "Claude".into(), command: "claude".into(), ..Default::default() };
         agent.env.insert("ANTHROPIC_API_KEY".into(), "acp-agent-secret".into());

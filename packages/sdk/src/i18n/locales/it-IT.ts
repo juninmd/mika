@@ -4702,6 +4702,17 @@ export const itIT: TranslationDict = {
   'settings.integrations.discord.description':
     'Mika risponde nei canali consentiti con il token del tuo bot (attiva Message Content Intent nel portale Discord).',
   'settings.integrations.discord.allowed': 'ID canali consentiti',
+  'settings.integrations.telegram.approvals': 'Autorizza azioni da qui',
+  'settings.integrations.telegram.approvalsHint':
+    'Chi è nella lista potrà dire sì alle richieste di permesso, solo per questa volta e in una chat privata. Ciò che non si può annullare, o che Mika non riesce a valutare, si conferma comunque sul PC. La richiesta, con ciò che verrà eseguito, passa dai server di Telegram.',
+  'telegram.approval.title': '🔐 Posso usare {{tool}}?',
+  'telegram.approval.expires': 'Vale 1 minuto.',
+  'telegram.approval.onlyOnThePc': 'A questa richiesta si può rispondere solo dal PC.',
+  'telegram.approval.allow': '✅ Consenti stavolta',
+  'telegram.approval.deny': '❌ Nega',
+  'telegram.approval.allowed': '✅ Hai consentito.',
+  'telegram.approval.denied': '❌ Hai negato.',
+  'telegram.approval.over': 'Questa richiesta è finita: risposta data sul PC o tempo scaduto.',
   'settings.integrations.bridge.token': 'Token del bot',
   'settings.integrations.bridge.tokenKept': 'Token salvato; lascia vuoto per mantenerlo',
   'settings.integrations.bridge.enable': 'Attiva ponte',
