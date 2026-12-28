@@ -39,6 +39,11 @@ fn judging(replies: &[&str]) -> (Reviewer, Arc<Mutex<Vec<String>>>) {
     (reviewer, shown)
 }
 
+/// As in a real turn: from the task of a tool.
+async fn a_tool_sets(goal: &'static str) -> bool {
+    tokio::spawn(carried(async move { set(goal) })).await.unwrap()
+}
+
 const GO_ON: &str = r#"```json
 {"verdict":"continue","reason":"falta o preço","next":"abrir a loja"}
 ```"#;
@@ -60,9 +65,10 @@ async fn she_goes_on_with_what_is_missing_until_it_is_met() {
     let (_handle, abort) = super::super::TurnAbortHandle::new();
     let (reviewer, shown) = judging(&[GO_ON, r#"{"verdict":"done","reason":"o preço apareceu"}"#]);
     pursuing("acha o preço e não para até achar".into(), reviewer, async {
-        assert!(tokio::spawn(carried(async { set("o preço da loja") })).await.unwrap(), "a tool sets it, in a task of its own");
+        assert!(a_tool_sets("o preço da loja").await);
         let Next::Continue(notice) = review("Achei!", &worked(1), &abort).await else { panic!("her word is not evidence") };
         assert!(notice.contains("falta o preço") && notice.contains("abrir a loja"));
+        assert!(!a_tool_sets("qualquer preço").await, "she cannot make it easier");
         assert_eq!(review("Achei mesmo.", &worked(2), &abort).await, Next::End);
         assert_eq!(review("E mais isto.", &worked(3), &abort).await, Next::End);
     })
@@ -70,6 +76,7 @@ async fn she_goes_on_with_what_is_missing_until_it_is_met() {
     let shown = shown.lock().unwrap();
     assert_eq!(shown.len(), 2, "a goal that was met is not reviewed again");
     let evidence: Value = serde_json::from_str(&shown[1]).unwrap();
+    assert_eq!(evidence["goal"], "o preço da loja");
     assert_eq!(evidence["user_said"], json!(["acha o preço e não para até achar"]));
     assert_eq!(evidence["work"][1], json!({ "tool": "web", "arguments": { "query": "busca 1" }, "result": "resultado 1" }));
 }
@@ -80,14 +87,14 @@ async fn it_stops_when_nothing_new_was_done_or_the_limit_is_reached() {
     let (_handle, abort) = super::super::TurnAbortHandle::new();
     let (reviewer, _) = judging(&[GO_ON, GO_ON]);
     pursuing("x".into(), reviewer, async {
-        set("x");
+        a_tool_sets("x").await;
         assert!(matches!(review("a", &worked(1), &abort).await, Next::Continue(_)));
         assert!(matches!(review("b", &worked(1), &abort).await, Next::GiveUp(notice) if notice.contains("falta o preço")));
     })
     .await;
     let (reviewer, _) = judging(&[GO_ON; MAX_REVIEWS + 1]);
     pursuing("x".into(), reviewer, async {
-        set("x");
+        a_tool_sets("x").await;
         for calls in 1..MAX_REVIEWS {
             assert!(matches!(review("a", &worked(calls), &abort).await, Next::Continue(_)), "review {calls}");
         }
@@ -103,7 +110,7 @@ async fn a_review_that_cannot_be_read_ends_the_turn_with_the_answer_she_gave() {
     for replies in [&["parece pronto"][..], &[r#"{"verdict":"maybe"}"#], &[], &[r#"{"verdict":"blocked","reason":"precisa da senha"}"#]] {
         let (reviewer, _) = judging(replies);
         pursuing("x".into(), reviewer, async {
-            set("x");
+            a_tool_sets("x").await;
             assert_eq!(review("a", &worked(1), &abort).await, Next::End, "{replies:?}");
         })
         .await;
@@ -123,10 +130,26 @@ fn a_long_work_keeps_its_end_and_no_secret() {
         }
     }
     turn.extend([last.clone(), result(&last, "pronto")]);
-    let evidence = evidence("g", "x", &work(&turn), "feito");
+    let evidence = evidence("g", "minha senha: token=hunter2hunter2", &work(&turn), "feito");
     assert!(evidence.chars().count() < WORK_CHARS + 4_000);
     assert!(evidence.contains("\"result\":\"pronto\""));
     assert!(!evidence.contains("hunter2"));
     let read: Value = serde_json::from_str(&evidence).unwrap();
     assert!(read["earlier_steps_left_out"].as_u64().unwrap() > 40);
+}
+
+/// Tools answer in JSON; an empty result in its place made every goal look unproven.
+#[test]
+fn the_reviewer_reads_what_a_tool_returned() {
+    let returning = |value: Value| {
+        let call = call("c", json!({}));
+        let mut answered = result(&call, "");
+        let Message::User { content } = &mut answered else { unreachable!() };
+        let UserContent::ToolResult(result) = &mut content[0] else { unreachable!() };
+        result.content = vec![ToolResultContent::json(value)];
+        work(&[call, answered]).remove(0)["result"].take()
+    };
+    assert_eq!(returning(json!({ "success": true, "data": { "result": 391 } }))["data"]["result"], 391);
+    let rows: Vec<Value> = (0..5_000).map(|n| json!({ "row": n })).collect();
+    assert!(returning(json!(rows)).as_str().unwrap().chars().count() < RESULT_CHARS + 20);
 }

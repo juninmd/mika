@@ -11,6 +11,8 @@ use std::time::Duration;
 
 // -- ConfigStore de teste ---------------------------------------------------------------------
 
+#[path = "goal_loop_tests.rs"]
+mod goal_loop;
 #[path = "plugin_tests.rs"]
 mod plugins;
 #[path = "step_request_tests.rs"]

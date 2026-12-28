@@ -19,6 +19,8 @@ export interface FakeOllama {
   refuseCloudKey: (refuse: boolean) => void
   /** Answers the turn whose message has `asked`, one step per request of its tool loop. */
   scriptTurn: (asked: string, steps: ScriptStep[]) => void
+  /** Verdicts for the reviews of a goal, in order. The returned list fills up with what each was shown. */
+  scriptReviews: (verdicts: object[]) => string[]
   /** The next `times` replies to the chat turn whose last message starts with `asked` fail with this status. */
   failChat: (asked: string, times: number, status: number, error: string) => void
   close: () => Promise<void>
@@ -759,6 +761,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
       thinking = text
     },
     scriptTurn: (asked, steps) => scripted.add(asked, steps),
+    scriptReviews: (verdicts) => scripted.review(verdicts),
     failChat: (asked, times, status, error) => {
       failing = { asked, times, status, error }
     },

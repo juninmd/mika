@@ -572,7 +572,8 @@ pub async fn run_turn(
     abort: TurnAbortSignal,
     observer: &dyn TurnObserver,
 ) -> Result<TurnResult, TurnError> {
-    let first = run_turn_once(
+    // Boxed: inline, the loop would be copied into every future around it, up to the stack of the worker.
+    let first = Box::pin(run_turn_once(
         model.clone(),
         system_prompt.clone(),
         history.clone(),
@@ -584,7 +585,7 @@ pub async fn run_turn(
         additional_params.clone(),
         abort.clone(),
         observer,
-    )
+    ))
     .await;
     // Já respondeu e só a continuação de um plugin ficou vazia: `plugin_stop::allow` entrega a resposta.
     if plugin_stop::has_answer() {
@@ -600,7 +601,7 @@ pub async fn run_turn(
     }
     log::warn!("brain:turn: saída vazia do modelo, tentando mais uma vez");
     let second =
-        run_turn_once(model, system_prompt, history, user_content, tools, max_tool_steps, temperature, max_tokens, additional_params, abort, observer)
+        Box::pin(run_turn_once(model, system_prompt, history, user_content, tools, max_tool_steps, temperature, max_tokens, additional_params, abort, observer))
             .await;
     match second {
         Err(TurnError::EmptyOutput(tool_names)) if !tool_names.is_empty() => Ok(empty_output_fallback(tool_names)),
@@ -684,8 +685,11 @@ async fn run_turn_once(
                 observer.emit(TurnEvent::ThinkingStop);
                 return Err(TurnError::MaxToolStepsExceeded);
             }
-            wrap_up_started = true;
-            messages.push(Message::user(WRAP_UP_NUDGE));
+            // Out of steps in the middle of the work: with a goal, whether that is the end is not a matter of steps.
+            let next = goal::review("", &messages[history_len..], &abort).await;
+            wrap_up_started = !matches!(next, goal::Next::Continue(_));
+            step_limit = steps.len() as u32 + max_tool_steps;
+            messages.push(Message::user(next.notice().unwrap_or(WRAP_UP_NUDGE.into())));
         }
 
         // Tools bloqueadas (3+ falhas seguidas, ver `failure_tracker.rs`) somem do catálogo enviado
@@ -850,14 +854,19 @@ async fn run_turn_once(
                     messages.push(Message::user(notice));
                     continue;
                 }
+                if goal::is_set() {
+                    // Closes the last sentence for the voice, which would otherwise wait for the review.
+                    observer.emit(TurnEvent::TextChunk("\n\n".into()));
+                }
                 let next = goal::review(&step_text, &messages[history_len..], &abort).await;
-                if let goal::Next::Continue(notice) | goal::Next::GiveUp(notice) = &next {
-                    wrap_up_started = matches!(next, goal::Next::GiveUp(_));
+                wrap_up_started = matches!(next, goal::Next::GiveUp(_));
+                if let Some(notice) = next.notice() {
                     step_limit = steps.len() as u32 + max_tool_steps;
                     plugin_stop::delivered(&step_text);
-                    observer.emit(TurnEvent::TextChunk("\n\n".into()));
                     messages.push(Message::from(vec![AssistantContent::text(step_text)]));
-                    messages.push(Message::user(notice.clone()));
+                    messages.push(Message::user(notice));
+                    // Said during the review: "never mind" counts before one more round of work.
+                    messages.extend(interjection::read().map(Message::user));
                     continue;
                 }
             }
@@ -1058,7 +1067,7 @@ async fn run_chat_turn(
     // Guarda por resultado (`effect_guard`): tool de efeito só com falha não termina em "pronto, fiz".
     let notice = crate::modules::settings::t("chat.effectFailed", &crate::config::locale::app_locale(store));
     let guard = effect_guard::EffectGuard::new(&announcer, notice);
-    let result = thoughts::capture(user_content, llm_gate::in_chat_turn(run_turn_llm_routed(store, history, user_content, known_down, abort, &guard))).await;
+    let result = thoughts::capture(user_content, Box::pin(llm_gate::in_chat_turn(run_turn_llm_routed(store, history, user_content, known_down, abort, &guard)))).await;
     let result = guard.finish(result);
     announcer.finish();
     result

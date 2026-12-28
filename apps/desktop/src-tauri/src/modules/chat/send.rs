@@ -518,6 +518,18 @@ mod tests {
 
     // -- crisis ---------------------------------------------------------------------------------
 
+    /// Defect: `chat-send` is built on the stack of a worker thread (2 MiB) before it moves to the heap, and
+    /// each wrapper around the turn copies it; past that size the whole app aborts on the first message.
+    #[test]
+    #[allow(unreachable_code, clippy::diverging_sub_expression)]
+    fn a_chat_turn_fits_on_the_stack_of_a_worker() {
+        fn size<F>(_: impl FnOnce() -> F) -> usize {
+            std::mem::size_of::<F>()
+        }
+        let bytes = size(|| run_chat_turn(unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!()));
+        assert!(bytes < 64 * 1024, "{bytes} bytes");
+    }
+
     /// A stopped "erase everything" left as an open request would be carried out again by the next turn.
     #[test]
     fn an_unanswered_turn_is_kept_for_the_user_but_never_reaches_the_model() {

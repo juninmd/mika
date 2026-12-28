@@ -94,10 +94,12 @@ impl ToolHandler for StepsTool {
         };
         let left = open_steps(&steps);
         let until: String = args["until"].as_str().unwrap_or_default().trim().chars().filter(|c| !c.is_control()).take(MAX_GOAL_CHARS).collect();
-        let new_goal = (!until.is_empty() && goal::set(&until)).then_some(until);
+        if !until.is_empty() {
+            goal::set(&until);
+        }
         let shown = self.0.enabled();
         if shown {
-            self.0.show_steps(steps, new_goal);
+            self.0.show_steps(steps, goal::current());
         }
         Ok(json!({ "success": true, "data": { "left": left, "shown": shown } }))
     }
@@ -110,13 +112,14 @@ impl Widgets {
         json!({ "title": goal, "status": status, "tone": tone })
     }
 
-    fn show_steps(&self, steps: Vec<Value>, new_goal: Option<String>) {
-        let new_goal = new_goal.map(|goal| self.goal_data(&goal, "open", ""));
+    /// `goal`: the one of this turn. The card may still hold the one of the last.
+    fn show_steps(&self, steps: Vec<Value>, goal: Option<String>) {
+        let unproven = goal.map(|goal| self.goal_data(&goal, "open", ""));
         self.change(|state| {
             let now = Instant::now();
             let known = state.board.data(SURFACE_ID).map(|data| data["goal"].clone()).filter(Value::is_object);
             let had_goal = known.is_some();
-            let goal = new_goal.or(known);
+            let goal = unproven.map(|new| known.filter(|known| known["title"] == new["title"]).unwrap_or(new));
             // A goal is not over with its last step: the review comes after it, and the end of the turn after that.
             let over = open_steps(&steps) == 0 && goal.is_none();
             let stay = if over { Stay::leaving(now, LINGER) } else { Stay::Silent(now + SILENT_LIMIT) };

@@ -22,16 +22,30 @@ function write(res: ServerResponse, model: string, { thinking = '', call, reply 
 
 /** Plays one turn step by step, for scenarios where each answer depends on the round it is in. */
 export class ScriptedTurns {
+  private verdicts: { replies: object[]; shown: string[] } | null = null
   private scripts: { asked: string; steps: ScriptStep[] }[] = []
 
   add(asked: string, steps: ScriptStep[]) {
     this.scripts.push({ asked, steps: [...steps] })
   }
 
+  /** Answers the reviews of a goal (`brain/goal-review.md`) in order; returns what each one was shown. */
+  review(replies: object[]): string[] {
+    this.verdicts = { replies: [...replies], shown: [] }
+    return this.verdicts.shown
+  }
+
+  private verdict(body: ChatBody): Step | undefined {
+    const isReview = JSON.stringify(body.messages?.[0] ?? '').includes('You check whether a goal was met')
+    const reply = isReview ? this.verdicts?.replies.shift() : undefined
+    if (reply) this.verdicts?.shown.push(String(body.messages.at(-1)?.content))
+    return reply && { reply: JSON.stringify(reply) }
+  }
+
   /** `true` when this request belongs to a script and was answered. */
   answer(raw: Record<string, unknown>, res: ServerResponse): boolean {
     const body = raw as unknown as ChatBody
-    const step = this.scripts.find(({ asked, steps }) => steps.length > 0 && isTurnOf(body, asked))?.steps.shift()
+    const step = this.verdict(body) ?? this.scripts.find(({ asked, steps }) => steps.length > 0 && isTurnOf(body, asked))?.steps.shift()
     if (!step) return false
     const resolved = typeof step === 'function' ? step(body) : step
     setTimeout(() => write(res, body.model ?? 'fake-model', resolved), resolved.delayMs ?? 0)
