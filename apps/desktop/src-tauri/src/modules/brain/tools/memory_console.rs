@@ -161,6 +161,21 @@ fn forget_user_name(social: Option<&SocialMemoryService>, recording_allowed: boo
     }
 }
 
+/// Undoes what the daily tidy did to one fact.
+fn restore_fact(social: Option<&SocialMemoryService>, args: &Value) -> Value {
+    if is_blank(&args["id"]) {
+        return fail("id is required", "invalid_args");
+    }
+    let Some(social) = social else {
+        return fail("social memory is unavailable", "unavailable");
+    };
+    match social.restore_fact(args["id"].as_str().unwrap_or_default()) {
+        Ok(Some(fact)) => ok(json!({ "fact": fact })),
+        Ok(None) => fail("the tidy did not take this fact", "not_found"),
+        Err(error) => fail(&format!("fact restore failed: {error}"), "internal"),
+    }
+}
+
 fn delete_relationship(social: Option<&SocialMemoryService>, args: &Value) -> Value {
     if is_blank(&args["id"]) {
         return fail("id is required", "invalid_args");
@@ -334,6 +349,7 @@ fn run(args: &Value) -> Value {
         "search_episodic" => search_episodic(mem.as_ref(), args),
         "facts" => facts(social.as_ref(), args),
         "delete_fact" => delete_fact(social.as_ref(), args),
+        "restore_fact" => restore_fact(social.as_ref(), args),
         "update_fact" => update_fact(social.as_ref(), crate::modules::memory::recording_allowed_cached(), args),
         "set_user_name" => set_user_name(social.as_ref(), crate::modules::memory::recording_allowed_cached(), args),
         "forget_user_name" => forget_user_name(social.as_ref(), crate::modules::memory::recording_allowed_cached()),
@@ -352,6 +368,12 @@ pub(super) struct MemoryConsoleHandler;
 #[async_trait]
 impl ToolHandler for MemoryConsoleHandler {
     async fn call(&self, args: Value) -> Result<Value, String> {
+        if args["action"] == "tidy_now" {
+            return Ok(match crate::modules::brain::post_turn::tidy_now().await {
+                Ok(outcome) => ok(json!(outcome)),
+                Err(error) => fail(&format!("memory tidy failed: {error}"), "unavailable"),
+            });
+        }
         Ok(run(&args))
     }
 }
@@ -368,7 +390,7 @@ pub(super) fn schema() -> Value {
                 "enum": [
                     "snapshot", "search_episodic", "add_fact", "clear_episodic", "delete_episodic", "facts",
                     "delete_fact", "update_fact", "set_user_name", "forget_user_name", "forget_person", "delete_relationship",
-                    "open_loops", "delete_open_loop", "thoughts",
+                    "open_loops", "delete_open_loop", "thoughts", "restore_fact", "tidy_now",
                 ],
             },
             "query": { "type": "string" },

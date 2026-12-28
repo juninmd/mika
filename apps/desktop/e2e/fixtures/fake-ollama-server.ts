@@ -182,6 +182,18 @@ function textOf(message: unknown): string {
 const FACT_EXTRACTION_MARKER = 'Extract PERMANENT, CONFIRMED facts'
 const FAVORITE_GAME = /jogo favorito [ée] ([^.,!?<\n]+)/i
 
+/** The daily tidy: the exam has passed, and the second line about the cat says all of the first. */
+function tidyReplyFor(all: string, turn: string): string | null {
+  if (!all.includes('You tidy a list of facts')) return null
+  const numberOf = (text: string) => Number(new RegExp(`^(\\d+)\\. \\[[\\d-]+\\] ${text}`, 'm').exec(turn)?.[1] ?? 0)
+  return JSON.stringify({
+    leave: [
+      { fact: numberOf('tem um gato'), why: 'repeated', keep: numberOf('mora em Recife com o gato Pixel') },
+      { fact: numberOf('faz a prova de cálculo'), why: 'outdated' },
+    ],
+  })
+}
+
 /**
  * Plays the LLM for `brain/fact-extraction.md`: a stated favorite game in the user's message becomes
  * one fact in the prompt's JSON contract; anything else confirms nothing (`{"facts":[]}`). Only the
@@ -746,7 +758,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? gameGuideReplyFor(all) ?? rollingSummaryReplyFor(all) ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? gameGuideReplyFor(all) ?? rollingSummaryReplyFor(all) ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? tidyReplyFor(all, turn) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

@@ -96,6 +96,19 @@ núcleo semântico e `add_fact`
 (`apps/desktop/src-tauri/src/modules/memory/social/fact_store.rs`) marca o fato anterior
 `active: false` com `superseded_by` apontando para o novo.
 
+**MUST**: uma vez por dia, com o usuário longe do PC há 5 minutos e só se houver fato novo desde a última vez, o modelo
+do papel de fundo aponta os fatos **repetidos** (outro já diz tudo) e os **passados** ("tem prova na sexta"), e eles
+saem da lista (`apps/desktop/src-tauri/src/modules/brain/post_turn/tidy.rs`, `apps/desktop/src-tauri/src/modules/memory/social/tidy.rs`). Limites:
+
+- a faxina só tira, nunca escreve nem junta textos: um fato juntado seria uma frase que o usuário não disse;
+- nada é apagado: o que saiu fica `active: false` com `tidied` (quando e por quê), aparece na tela Memória e volta com um
+  clique; o que o usuário trouxe de volta nunca mais sai pela faxina;
+- se o fato que ficou é apagado, corrigido ou reescrito, o que saiu por repeti-lo volta sozinho;
+- modelo fora do ar ou sem cota só é tentado de novo depois de 2 horas; onde o sistema não diz há quanto tempo o PC está
+  parado (Wayland sem X), ela roda mesmo assim e o chat tem prioridade;
+- uma resposta que tiraria mais de um quarto da lista é recusada inteira;
+- pasta de projeto e fatos sobre outras pessoas ficam de fora.
+
 **SHOULD**: fatos têm confiança, e a Mika trata fato de baixa confiança como suposição na fala
 ("acho que você tinha falado que...").
 

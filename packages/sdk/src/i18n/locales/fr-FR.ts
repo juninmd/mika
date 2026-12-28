@@ -4401,6 +4401,21 @@ export const frFR: TranslationDict = {
   'settings.memory.review.description':
     "Ce que j'ai appris sur vous ces 7 derniers jours. Corrigez ou supprimez ce qui est faux.",
   'settings.memory.review.accept': 'Tout est correct',
+  'settings.memory.tidy.title': 'Ménage de la mémoire',
+  'settings.memory.tidy.description':
+    'Une fois par jour, quand vous êtes loin du PC, je retire de la liste les faits répétés et ceux qui sont passés. Rien n’est effacé : tout peut revenir.',
+  'settings.memory.tidy.enabled': 'Tous les jours',
+  'settings.memory.tidy.now': 'Ranger maintenant',
+  'settings.memory.tidy.running': 'Rangement…',
+  'settings.memory.tidy.last': 'Dernier : {{date}}',
+  'settings.memory.tidy.never': 'Pas encore lancé',
+  'settings.memory.tidy.result.left': 'Faits retirés : {{count}}',
+  'settings.memory.tidy.result.nothing': 'Rien à ranger',
+  'settings.memory.tidy.result.tooFew': 'Encore trop peu de faits à ranger',
+  'settings.memory.tidy.why.repeated': 'Répétait un autre fait',
+  'settings.memory.tidy.why.outdated': 'Déjà passé',
+  'settings.memory.tidy.restore': 'Rétablir',
+  'settings.memory.tidy.restoreAria': 'Rétablir : {{fact}}',
   'settings.memory.map.title': 'Carte mentale',
   'settings.memory.map.description':
     'Voyez comment mes souvenirs sont reliés. Cliquez sur un nœud pour l’ouvrir ou le fermer, faites glisser pour vous déplacer et utilisez la molette pour zoomer.',

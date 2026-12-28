@@ -14,6 +14,8 @@ export type LearnedFact = {
   active?: boolean
   supersededBy?: string
   updatedAt: number
+  /** The daily tidy took it off the list. */
+  tidied?: { at: number; why: 'repeated' | 'outdated' }
 }
 
 export type PersonRecord = {
