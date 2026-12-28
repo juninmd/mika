@@ -83,7 +83,13 @@ async fn understand(store: &ConfigStore, data_dir: PathBuf, samples: Vec<f32>) -
     }
     let (classifier_dir, samples) = (data_dir.clone(), samples);
     let named = tokio::task::spawn_blocking(move || sound_class::name_sounds(&classifier_dir, &samples, SURE).map(|sounds| (sounds, samples))).await;
-    let (sounds, samples) = named.map_err(|e| Deaf::Broken(e.to_string()))?.map_err(Deaf::Broken)?;
+    let (mut sounds, samples) = named.map_err(|e| Deaf::Broken(e.to_string()))?.map_err(Deaf::Broken)?;
+    // The pauses of a conversation score as "Silence" too: told first, it reads as if nothing played.
+    let had_pauses = any_of(&sounds, &["Silence"]);
+    sounds.retain(|(name, _)| *name != "Silence");
+    if had_pauses && sounds.is_empty() {
+        return Err(Deaf::Silence);
+    }
     let through_music = !any_of(&sounds, &VOICES) && any_of(&sounds, &["Music"]);
     let words = if through_music || any_of(&sounds, &VOICES) { Some(transcribe(store, data_dir, &samples).await) } else { None };
     Ok(Heard {

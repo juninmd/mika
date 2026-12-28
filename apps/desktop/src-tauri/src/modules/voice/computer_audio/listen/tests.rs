@@ -39,7 +39,7 @@ fn fixture(name: &str) -> Vec<f32> {
 async fn someone_talking_is_named_and_goes_to_the_speech_to_text() {
     let dir = TempDir::new("speech");
     let heard = understand(&store(&dir), dir.0.clone(), fixture("fala-usuario-pt-br.wav")).await.unwrap();
-    assert!(heard.sounds.contains(&"Speech") && !heard.through_music, "{heard:?}");
+    assert!(heard.sounds.first() == Some(&"Speech") && !heard.through_music, "{heard:?}");
     assert!(matches!(heard.words, Some(Err(_))), "a speech-to-text that fails is told, not read as silence: {heard:?}");
 }
 
