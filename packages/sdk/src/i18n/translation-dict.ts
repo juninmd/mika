@@ -2775,6 +2775,8 @@ export type TranslationDict = {
   'shell.emotes.page.stage': string
   'shell.emotes.page.holidays': string
   'shell.emotes.page.revelry': string
+  'shell.emotes.page.brazilFood': string
+  'shell.emotes.page.brazilLife': string
   'shell.emotes.prevPage': string
   'shell.emotes.nextPage': string
   'shell.emotes.hint': string
@@ -2864,6 +2866,22 @@ export type TranslationDict = {
   'shell.emotes.ghost': string
   'shell.emotes.d20': string
   'shell.emotes.potion': string
+  'shell.emotes.coxinha': string
+  'shell.emotes.pastel': string
+  'shell.emotes.sugarcaneJuice': string
+  'shell.emotes.pamonha': string
+  'shell.emotes.brigadeiro': string
+  'shell.emotes.cheeseBread': string
+  'shell.emotes.chimarrao': string
+  'shell.emotes.cafezinho': string
+  'shell.emotes.juninaDress': string
+  'shell.emotes.quadrilha': string
+  'shell.emotes.bonfireDance': string
+  'shell.emotes.pray': string
+  'shell.emotes.dentistFear': string
+  'shell.emotes.football': string
+  'shell.emotes.kite': string
+  'shell.emotes.berimbau': string
   'shell.festive.greeting.christmas': string
   'shell.festive.greeting.newYear': string
   'shell.festive.greeting.carnival': string

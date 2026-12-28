@@ -2,6 +2,7 @@
 import type { Performance } from '../vrm-body-moves'
 import type { ArmPose } from '../vrm-body-rig'
 import { type Keyframes, sampleKeys } from '../vrm-keyframes'
+import type { Walk } from '../vrm-walk'
 
 type Pose = Partial<ArmPose>
 
@@ -10,6 +11,8 @@ export interface EmoteMove {
   /** `[progress, pose]`: she eases from one to the next and holds the last one until the gesture releases. */
   track: readonly (readonly [number, Pose])[]
   life?: Performance
+  /** Where it takes her; it starts and ends at her spot. */
+  walk?: Walk
 }
 
 /** Shoulder, elbow and wrist of one arm (x, y, z each), solved by IK on Mika's own skeleton. */

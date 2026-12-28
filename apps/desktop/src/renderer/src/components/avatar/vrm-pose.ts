@@ -4,6 +4,7 @@ import { ARM_REST, type ArmPose } from './vrm-body-rig'
 import { type GazeDriver, headAnglesToward, NECK_SHARE } from './vrm-gaze'
 import type { GlanceDriver } from './vrm-glance'
 import { bell, easePose } from './vrm-keyframes'
+import type { VrmWalk } from './vrm-walk'
 
 type Humanoid = VRM['humanoid']
 
@@ -243,11 +244,13 @@ export function applyGaze(
   headOrigin: THREE.Vector3,
   busy: boolean,
   dt: number,
+  walk: VrmWalk,
 ): void {
   const head = vrm.humanoid.getNormalizedBoneNode('head')
   const neck = vrm.humanoid.getNormalizedBoneNode('neck')
   if (head) head.getWorldPosition(headOrigin)
-  gaze.advance(dt, busy ? { yaw: 0, pitch: 0 } : headAnglesToward(lookTarget.position, headOrigin))
+  const target = seenFrom(walk, lookTarget.position, headOrigin)
+  gaze.advance(dt, busy ? { yaw: 0, pitch: 0 } : headAnglesToward(target, headOrigin))
   glance.advance(dt)
   const { yaw, pitch } = gaze.head
   if (neck) {
@@ -258,11 +261,18 @@ export function applyGaze(
     head.rotation.x += pitch * (1 - NECK_SHARE)
     head.rotation.y += yaw * (1 - NECK_SHARE)
   }
-  eyeTarget.position.set(
-    lookTarget.position.x + gaze.saccade.x + glance.x,
-    lookTarget.position.y + gaze.saccade.y + glance.y,
-    lookTarget.position.z,
-  )
+  eyeTarget.position.set(target.x + gaze.saccade.x + glance.x, target.y + gaze.saccade.y + glance.y, target.z)
+  if (walk.turned) eyeTarget.position.sub(headOrigin).applyAxisAngle(UP, walk.turned).add(headOrigin)
+}
+
+const UP = new THREE.Vector3(0, 1, 0)
+const seen = new THREE.Vector3()
+const ahead = new THREE.Vector3()
+/** The viewer as she sees them from her own front; behind her back they give way to what is ahead. */
+function seenFrom(walk: VrmWalk, target: THREE.Vector3, eyes: THREE.Vector3): THREE.Vector3 {
+  if (!walk.turned) return target
+  seen.copy(target).sub(eyes).applyAxisAngle(UP, -walk.turned)
+  return seen.lerp(ahead.set(0, target.y - eyes.y, 2), 1 - walk.facing).add(eyes)
 }
 
 /** Nod and headshake, written whole on a scratch node the caller adds to the head. */

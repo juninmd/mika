@@ -29,7 +29,7 @@ const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
   },
   'apps/desktop/src/renderer/src/components/avatar/vrm-blush.ts': { count: 3, reason: 'tinta de pele do modelo 3D' },
   'apps/desktop/src/renderer/src/lib/fx-palette.ts': {
-    count: 38,
+    count: 44,
     reason: 'cores físicas dos objetos e respingos das animações (tomate, neve, fogo); não seguem o tema',
   },
   'apps/desktop/src/renderer/src/components/avatar/vrm-truco-card.ts': {

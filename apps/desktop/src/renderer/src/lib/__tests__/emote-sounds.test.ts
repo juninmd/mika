@@ -30,13 +30,24 @@ describe('sons das animações', () => {
     }
   })
 
-  it('chuva e estrelinha não continuam soando depois que a animação acaba', () => {
+  it('sons longos não continuam soando depois que a animação acaba', () => {
     for (const [action, id] of [
       ['umbrella', 'rain'],
       ['sparkler', 'fizz'],
+      ['junina-dress', 'forro'],
+      ['quadrilha', 'forro'],
+      ['bonfire-dance', 'forro'],
+      ['pray', 'church-bell'],
+      ['dentist-fear', 'drill'],
+      ['kite', 'wind'],
+      ['berimbau', 'berimbau'],
     ] as const) {
-      const cue = EMOTE_SOUNDS[action]?.find((entry) => entry.id === id)
-      const longest = Math.max(...SOUND_RECIPES[id].map(({ at = 0, seconds }) => at + seconds))
+      const cue = EMOTE_SOUNDS[action]?.findLast((entry) => entry.id === id)
+      const longest = Math.max(
+        ...SOUND_RECIPES[id].map(
+          ({ at = 0, seconds, repeat }) => at + seconds + (repeat ? (repeat.count - 1) * repeat.every : 0),
+        ),
+      )
       expect((cue?.at ?? 1) * BODY_ACTION_SECONDS[action] + longest, action).toBeLessThanOrEqual(
         BODY_ACTION_SECONDS[action],
       )

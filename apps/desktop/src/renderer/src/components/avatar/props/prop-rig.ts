@@ -26,12 +26,15 @@ export class PropRig {
   private readonly left: THREE.Object3D
   private readonly head: THREE.Object3D
   private readonly root: THREE.Object3D
+  /** Where she stands when nothing takes her for a walk. */
+  private readonly home: THREE.Vector3
 
   private constructor(right: THREE.Object3D, left: THREE.Object3D, head: THREE.Object3D, root: THREE.Object3D) {
     this.right = right
     this.left = left
     this.head = head
     this.root = root
+    this.home = root.position.clone().setY(0)
   }
 
   static from(vrm: VRM): PropRig | null {
@@ -60,7 +63,13 @@ export class PropRig {
       this.head.updateWorldMatrix(true, false)
       return this.head.localToWorld(out.copy(LIPS))
     }
+    if (anchor === 'floor') return out.copy(this.home)
     return out.set(this.root.position.x, 0, this.root.position.z)
+  }
+
+  /** Metres between her fists. */
+  get span(): number {
+    return this.handPoint(handAt, 'right', FIST).distanceTo(this.handPoint(other, 'left', FIST))
   }
 
   private turnInto(out: THREE.Quaternion, anchor: Anchor, hold: Hold): THREE.Quaternion {

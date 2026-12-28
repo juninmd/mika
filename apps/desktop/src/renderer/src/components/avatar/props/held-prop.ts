@@ -23,7 +23,7 @@ export class HeldProp {
     const { anchor, hold, offset, tilt, animate } = this.spec
     rig.place(this.root, anchor, hold, offset, tilt)
     this.root.scale.setScalar(scale)
-    animate?.(this.root, clock)
+    animate?.(this.root, hold === 'across' ? { ...clock, span: rig.span } : clock)
     this.root.updateMatrixWorld(true)
   }
 

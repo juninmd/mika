@@ -1,4 +1,7 @@
+import { BRAZIL_FOOD_EMOTES } from './emote-brazil-food'
+import { BRAZIL_LIFE_EMOTES } from './emote-brazil-life'
 import { HOLIDAY_EMOTES } from './emote-holidays'
+import { JUNINA_EMOTES } from './emote-junina'
 import { MAGIC_EMOTES } from './emote-magic'
 import { MIDNIGHT_EMOTE } from './emote-midnight'
 import { PARTY_EMOTES } from './emote-party'
@@ -19,6 +22,9 @@ export const EMOTES = {
   ...STAGE_EMOTES,
   ...HOLIDAY_EMOTES,
   ...REVELRY_EMOTES,
+  ...BRAZIL_FOOD_EMOTES,
+  ...JUNINA_EMOTES,
+  ...BRAZIL_LIFE_EMOTES,
   ...SPOOKY_EMOTES,
   ...MIDNIGHT_EMOTE,
 }

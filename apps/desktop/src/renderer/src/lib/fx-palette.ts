@@ -38,6 +38,12 @@ export const FX = {
   storm: '#5d6480',
   bolt: '#dff4ff',
   lipstick: '#e01f54',
+  husk: '#b9d27a',
+  huskShade: '#93b355',
+  cane: '#c9dc6a',
+  mate: '#6f8f3a',
+  dough: '#f0c274',
+  coffee: '#5a2f1a',
 } as const
 
 /** `#rrggbb` plus an opacity, for canvas gradients. */

@@ -92,6 +92,22 @@ export const STICKER_EMOTES = [
   'ghost',
   'd20',
   'potion',
+  'coxinha',
+  'pastel',
+  'sugarcane-juice',
+  'pamonha',
+  'brigadeiro',
+  'cheese-bread',
+  'chimarrao',
+  'cafezinho',
+  'junina-dress',
+  'quadrilha',
+  'bonfire-dance',
+  'pray',
+  'dentist-fear',
+  'football',
+  'kite',
+  'berimbau',
 ] as const
 export type StickerEmote = (typeof STICKER_EMOTES)[number]
 type StickerId = `sticker:${StickerEmote}`

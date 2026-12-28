@@ -56,6 +56,11 @@ export const EMOTE_BURSTS: Partial<Record<VrmBodyAction, readonly BurstCue[]>> =
   ghost: [{ at: 0.66, id: 'boo' }],
   d20: [{ at: 0.62, id: 'die-roll' }],
   potion: [{ at: 0.68, id: 'sparkle' }],
+  brigadeiro: [{ at: 0.5, id: 'hearts' }],
+  'junina-dress': [{ at: 0.33, id: 'sparkle' }],
+  quadrilha: [{ at: 0.76, id: 'streamers' }],
+  'bonfire-dance': [{ at: 0.42, id: 'embers' }],
+  pray: [{ at: 0.68, id: 'sparkle' }],
 }
 
 /** Scenery for the avatars that are a flat picture, in place of the 3D props. Starts with the emote's own sound. */

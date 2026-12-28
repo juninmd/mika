@@ -145,6 +145,34 @@ export const EMOTE_PAGES = [
       { id: 'potion', labelKey: 'shell.emotes.potion' },
     ],
   },
+  {
+    id: 'brazil-food',
+    titleKey: 'shell.emotes.page.brazilFood',
+    emotes: [
+      { id: 'coxinha', labelKey: 'shell.emotes.coxinha' },
+      { id: 'pastel', labelKey: 'shell.emotes.pastel' },
+      { id: 'sugarcane-juice', labelKey: 'shell.emotes.sugarcaneJuice' },
+      { id: 'pamonha', labelKey: 'shell.emotes.pamonha' },
+      { id: 'brigadeiro', labelKey: 'shell.emotes.brigadeiro' },
+      { id: 'cheese-bread', labelKey: 'shell.emotes.cheeseBread' },
+      { id: 'chimarrao', labelKey: 'shell.emotes.chimarrao' },
+      { id: 'cafezinho', labelKey: 'shell.emotes.cafezinho' },
+    ],
+  },
+  {
+    id: 'brazil-life',
+    titleKey: 'shell.emotes.page.brazilLife',
+    emotes: [
+      { id: 'junina-dress', labelKey: 'shell.emotes.juninaDress' },
+      { id: 'quadrilha', labelKey: 'shell.emotes.quadrilha' },
+      { id: 'bonfire-dance', labelKey: 'shell.emotes.bonfireDance' },
+      { id: 'pray', labelKey: 'shell.emotes.pray' },
+      { id: 'dentist-fear', labelKey: 'shell.emotes.dentistFear' },
+      { id: 'football', labelKey: 'shell.emotes.football' },
+      { id: 'kite', labelKey: 'shell.emotes.kite' },
+      { id: 'berimbau', labelKey: 'shell.emotes.berimbau' },
+    ],
+  },
 ] as const satisfies readonly {
   id: string
   titleKey: I18nKey

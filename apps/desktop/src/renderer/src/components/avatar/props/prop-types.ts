@@ -3,8 +3,11 @@ import type { ParticleSpec } from './particle-field'
 
 export type Vec = readonly [number, number, number]
 
-/** Where a prop lives: a hand, halfway between both, her lips, or the floor she stands on. */
-export type Anchor = 'right' | 'left' | 'mid' | 'mouth' | 'stage'
+/**
+ * Where a prop lives: a hand, halfway between both, her lips, or the floor she stands on. `stage` goes with
+ * her when she walks; `floor` is the spot she started from.
+ */
+export type Anchor = 'right' | 'left' | 'mid' | 'mouth' | 'stage' | 'floor'
 
 /**
  * How a prop is turned. `stick`: through the fist, up along the thumb. `palm`: standing on the open palm.
@@ -17,6 +20,8 @@ export interface PropClock {
   progress: number
   /** Seconds since the emote started. */
   time: number
+  /** `across` only: metres between her fists. */
+  span?: number
 }
 
 export interface PropSpec {

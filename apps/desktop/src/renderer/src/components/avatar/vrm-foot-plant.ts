@@ -56,10 +56,13 @@ interface Leg {
   toTurn: THREE.Quaternion
   /** From the ankle to the toes, at rest. */
   toes: THREE.Vector3
+  /** How fast (m/s) her walk leaves this foot behind, in the rest frame. */
+  drift: THREE.Vector3
   /** Seconds into the current step; negative while planted. */
   step: number
 }
 
+const UP = new THREE.Vector3(0, 1, 0)
 const hip = new THREE.Vector3()
 const knee = new THREE.Vector3()
 const pole = new THREE.Vector3()
@@ -102,6 +105,7 @@ function findLeg(vrm: VRM, side: 'left' | 'right'): Leg | null {
     fromTurn: turn(),
     want: vector(),
     wantTurn: turn(),
+    drift: vector(),
     step: -1,
   }
 }
@@ -112,6 +116,8 @@ export interface RootRest {
   y: number
   z: number
   turn: number
+  /** The part of `turn` done on the balls of both feet: they turn with her instead of stepping round. */
+  spin?: number
 }
 
 /** The length a leg takes when the pose asks for `span`: the same up to SOFT_REACH, then easing into MAX_REACH. */
@@ -133,6 +139,9 @@ export class FootPlant {
   private legs: Leg[] = []
   private planted = false
   private readonly sunk: SpringState = { value: 0, velocity: 0 }
+  private readonly last = { x: 0, z: 0, turn: 0, spin: 0 }
+  /** Turning speed (rad/s) of the walk. */
+  private turning = 0
 
   attach(vrm: VRM): void {
     this.legs = (['left', 'right'] as const).map((side) => findLeg(vrm, side)).filter((leg) => leg !== null)
@@ -160,6 +169,7 @@ export class FootPlant {
       leg.foot.getWorldQuaternion(leg.wantTurn).premultiply(rootQ)
       this.ground(leg)
     }
+    this.carry(rest, dt)
     this.walk(dt)
     this.baseMatrix(root, rest, lift)
     root.position.y -= springTo(this.sunk, this.sink(), SINK_OMEGA, Number.isFinite(dt) ? Math.max(0, dt) : 0)
@@ -171,6 +181,25 @@ export class FootPlant {
   private ground(leg: Leg): void {
     leg.gap = leg.want.y - standing(leg, leg.wantTurn)
     if (leg.gap <= AIRBORNE) leg.want.y -= leg.gap
+  }
+
+  /** She walks and the floor does not: planted feet stay where they are while the rest frame moves over them. */
+  private carry(rest: RootRest, dt: number): void {
+    const { last } = this
+    const [x, z, spin] = [last.x - rest.x, last.z - rest.z, rest.spin ?? 0]
+    const stepped = rest.turn - spin - (last.turn - last.spin)
+    Object.assign(last, { x: rest.x, z: rest.z, turn: rest.turn, spin })
+    const still = !this.planted || !(dt > 0) || (x === 0 && z === 0 && stepped === 0)
+    this.turning = still ? 0 : stepped / dt
+    q.setFromAxisAngle(UP, -stepped)
+    const moved = a.set(x, 0, z).applyAxisAngle(UP, -rest.turn)
+    for (const leg of this.legs) {
+      leg.drift.setScalar(0)
+      if (still) continue
+      leg.drift.copy(leg.want).sub(b.copy(leg.want).applyQuaternion(q).add(moved)).divideScalar(dt)
+      for (const point of [leg.at, leg.from, leg.to]) point.applyQuaternion(q).add(moved)
+      for (const facing of [leg.turn, leg.fromTurn, leg.toTurn]) facing.premultiply(q)
+    }
   }
 
   private walk(dt: number): void {
@@ -212,8 +241,10 @@ export class FootPlant {
     const progress = Math.min(1, leg.step / STEP_SEC)
     const airborne = leg.gap > AIRBORNE
     if (airborne || progress < 1 - STEP_LIFT) {
-      leg.to.copy(leg.want)
-      leg.toTurn.copy(leg.wantTurn)
+      // Walking, the foot comes down ahead of her, so that it is under her halfway through the next step.
+      const lead = airborne ? 0 : (1.5 - progress) * STEP_SEC
+      leg.to.copy(leg.want).addScaledVector(leg.drift, lead)
+      leg.toTurn.copy(leg.wantTurn).premultiply(q.setFromAxisAngle(UP, this.turning * lead))
     }
     const eased = easePose((progress - STEP_LIFT) / (1 - 2 * STEP_LIFT))
     const height = Math.min(STEP_HEIGHT[1], STEP_HEIGHT[0] + leg.from.distanceTo(leg.to) * 0.2)
