@@ -54,7 +54,8 @@ async function startBrowser(): Promise<TestPlayer> {
   const browser = await chromium.launch({
     headless: false,
     args: ['--autoplay-policy=no-user-gesture-required'],
-    ...(process.platform === 'win32' ? { channel: 'msedge' } : { executablePath: process.env.MIKA_E2E_CHROMIUM || undefined }),
+    // Edge tells Windows a single line about the track; Chrome tells the artist and the album.
+    ...(process.platform === 'win32' ? { channel: 'chrome' } : { executablePath: process.env.MIKA_E2E_CHROMIUM || undefined }),
   })
   const page = await browser.newPage()
   await page.evaluate(async ({ sound, tracks }) => {

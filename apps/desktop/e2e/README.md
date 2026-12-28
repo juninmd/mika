@@ -25,7 +25,7 @@ importados) não existe no Chromium; o host os serve em `/__e2e/live2d/`.
 `computer-control.spec.ts` controla a área de trabalho de verdade (calculadora, navegador e volume). No Linux,
 rode-o dentro de uma: `dbus-run-session -- .github/scripts/linux-desktop.sh pnpm --filter @mika/desktop exec
 playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts`. No Windows e no macOS ele
-usa a sua sessão: abre janelas e mexe no volume. `now-playing.spec.ts` toca som num navegador (Edge no Windows) e,
+usa a sua sessão: abre janelas e mexe no volume. `now-playing.spec.ts` toca som num navegador (Chrome no Windows) e,
 no macOS, no app Música, numa playlist que ele apaga no fim.
 
 ### Estado da suíte no host (medido em Linux/xvfb)
