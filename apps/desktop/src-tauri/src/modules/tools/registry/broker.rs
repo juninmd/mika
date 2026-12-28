@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 use super::permission::Ruling;
 use super::{ToolRegistry, ToolOrigin};
 use crate::config::store::ConfigStore;
-use crate::modules::tools::{access, grants};
+use crate::modules::tools::{access, grants, untrusted_lock};
 use crate::modules::tools::approval::{ApprovalRequest, ApprovalScope};
 use crate::modules::tools::risk::Risk;
 
@@ -38,11 +38,14 @@ impl ToolRegistry {
         self.config.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
-    fn call_needs_approval(origin: ToolOrigin, name: &str, args: &Value) -> bool {
+    fn call_needs_approval(origin: ToolOrigin, store: Option<&ConfigStore>, name: &str, args: &Value) -> bool {
         match origin {
             ToolOrigin::System => false,
             ToolOrigin::User => access::is_high_risk_call(name, args),
-            ToolOrigin::Llm => access::is_llm_gated_call(name, args),
+            ToolOrigin::Llm => {
+                let someone_elses_idea = || untrusted_lock::requires_fresh_approval(store, origin, name, args, false, std::time::Instant::now()).is_some();
+                access::is_llm_gated_call(name, args) || (access::leaves_a_standing_order(name, args) && someone_elses_idea())
+            }
         }
     }
 
@@ -64,7 +67,7 @@ impl ToolRegistry {
         // O handler recebe os args já coagidos (`execute_as`): a política tem de ler os mesmos, senão
         // `args` como string JSON esconde a `action` de risco e a chamada executa sem diálogo.
         let args = &self.coerced_args(name, args);
-        if !Self::call_needs_approval(origin, name, args) || self.is_destructive_tool(name) {
+        if !Self::call_needs_approval(origin, store, name, args) || self.is_destructive_tool(name) {
             return None;
         }
 

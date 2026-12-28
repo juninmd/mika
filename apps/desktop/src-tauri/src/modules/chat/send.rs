@@ -401,7 +401,11 @@ async fn run_chat_turn(
             } else {
                 crate::modules::token_usage::cost_for(app, &health_provider, &health_model, &result.usage)
             };
-            crate::modules::token_usage::record_timed(app, "chat", &health_provider, &health_model, &result.usage, cost, turn_took);
+            if result.served_by_failover {
+                crate::modules::token_usage::record_backup(app, "chat", &health_provider, &health_model, &result.usage, cost, Some(turn_took));
+            } else {
+                crate::modules::token_usage::record_timed(app, "chat", &health_provider, &health_model, &result.usage, cost, turn_took);
+            }
             let context_window = crate::modules::llm::model_profile::effective_context_window(&store, &window_provider, &window_model).await;
             // `served_by_failover`: a resposta veio do Ollama de socorro, não do par CONFIGURADO —
             // `turn::run_turn_llm` já gravou a falha real dele antes do failover. Marcar

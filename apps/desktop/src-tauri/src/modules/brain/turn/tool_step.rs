@@ -26,6 +26,8 @@ const MAX_CALLS_PER_STEP: usize = 8;
 const MAX_PARALLEL_READS: usize = 4;
 
 pub(super) struct ToolStep {
+    /// The calls as the model made them, still to be answered. The answers come in the same order.
+    asked: std::vec::IntoIter<ToolCall>,
     pub(super) calls: Vec<AssistantContent>,
     pub(super) results: Vec<UserContent>,
     pub(super) executed: Vec<String>,
@@ -35,7 +37,7 @@ pub(super) struct ToolStep {
 
 /// O que muda durante o turno e as calls consultam.
 pub(super) struct TurnState<'a> {
-    pub(super) catalog: &'a mut LazyCatalog,
+    pub(super) catalog: &'a LazyCatalog,
     /// O resultado de cada chamada idêntica que já deu certo: o modelo chamando `launch` de novo abria
     /// duas calculadoras — a repetição responde com o resultado anterior em vez de repetir o efeito.
     pub(super) succeeded: &'a mut HashMap<String, Value>,
@@ -50,25 +52,27 @@ pub(super) async fn run(
     observer: &dyn TurnObserver,
     limit: Duration,
 ) -> Result<ToolStep, TurnError> {
-    let mut step = ToolStep { calls: Vec::new(), results: Vec::new(), executed: Vec::new(), contexts: Vec::new() };
+    let mut step = ToolStep { asked: tool_calls.to_vec().into_iter(), calls: Vec::new(), results: Vec::new(), executed: Vec::new(), contexts: Vec::new() };
     let (to_run, skipped) = tool_calls.split_at(tool_calls.len().min(MAX_CALLS_PER_STEP));
-    for batch in batches(to_run) {
+    let to_run: Vec<ToolCall> = to_run.iter().map(|call| state.catalog.resolve(call)).collect();
+    for batch in batches(&to_run) {
         run_batch(batch, offered, &mut state, abort, observer, limit, &mut step).await?;
     }
     if !skipped.is_empty() {
         log::warn!("turno: o modelo pediu {} tools numa rodada, só as {MAX_CALLS_PER_STEP} primeiras rodam", tool_calls.len());
     }
-    for tool_call in skipped {
+    for _ in skipped {
         let answer = format!("Not run: at most {MAX_CALLS_PER_STEP} tool calls per round. Call it again in the next round only if it is still needed.");
-        step.answer(tool_call, ToolResultContent::text(answer));
+        step.answer(ToolResultContent::text(answer));
     }
     Ok(step)
 }
 
 impl ToolStep {
-    fn answer(&mut self, call: &ToolCall, content: ToolResultContent) {
-        self.calls.push(AssistantContent::ToolCall(call.clone()));
+    fn answer(&mut self, content: ToolResultContent) {
+        let Some(call) = self.asked.next() else { return };
         self.results.push(UserContent::tool_result(call.id.clone(), call.function.name.clone(), vec![content]));
+        self.calls.push(AssistantContent::ToolCall(call));
     }
 }
 
@@ -104,6 +108,10 @@ fn answer_without_running(call: &ToolCall, offered: &[String], state: &mut TurnS
     // sem tools) nunca recebeu, e o nome vem do modelo.
     if !was_offered(offered, name) {
         return Some(Err("this tool is not available in this turn; nothing was run".to_string()));
+    }
+    // Leaving the list does not stop a tool that is called through the catalog.
+    if failure_tracker::failure_tracker().is_blocked(name) {
+        return Some(Err("this tool failed three times in a row and is off for a few minutes; nothing was run".to_string()));
     }
     // Carregar tools é estado DESTE turno, não efeito no mundo: responde aqui, sem o registro.
     if name == CATALOG_TOOL {
@@ -148,7 +156,7 @@ async fn run_batch(
     for call in batch {
         let Some((ran, duration_ms)) = finished.next().await else { break };
         stopped |= ran.is_err();
-        settle(call, ran, duration_ms, state.succeeded, observer, step);
+        settle(call, ran, duration_ms, state, observer, step);
     }
     if stopped {
         observer.emit(TurnEvent::ThinkingStop);
@@ -158,7 +166,7 @@ async fn run_batch(
 }
 
 /// Reports one call to the screen and to the model.
-fn settle(call: &ToolCall, ran: Result<Ran, Stopped>, duration_ms: u64, succeeded: &mut HashMap<String, Value>, observer: &dyn TurnObserver, step: &mut ToolStep) {
+fn settle(call: &ToolCall, ran: Result<Ran, Stopped>, duration_ms: u64, state: &mut TurnState<'_>, observer: &dyn TurnObserver, step: &mut ToolStep) {
     let name = call.function.name.to_string();
     let action = call.function.arguments.get("action").and_then(Value::as_str).map(str::to_owned);
     let Ran { outcome, contexts } = match ran {
@@ -170,14 +178,23 @@ fn settle(call: &ToolCall, ran: Result<Ran, Stopped>, duration_ms: u64, succeede
     };
     step.contexts.extend(contexts);
     let ok = crate::modules::tools::outcome::succeeded(&outcome);
-    record_outcome(&name, ok, &outcome, call_key(call), succeeded);
+    record_outcome(&name, ok, &outcome, call_key(call), state.succeeded);
+    let missed = !ok && !crate::modules::tools::outcome::is_refusal(&outcome);
+    let note = missed.then(|| state.catalog.reveal(&name)).flatten();
     let (content, result) = match outcome {
-        Ok(value) => (ToolResultContent::json(value.clone()), value),
-        Err(err) => (ToolResultContent::text(format!("Tool execution failed: {err}")), serde_json::json!({ "success": false, "error": err })),
+        Ok(value) => (ToolResultContent::json(with_note(value.clone(), note.as_deref())), value),
+        Err(err) => (ToolResultContent::text(format!("Tool execution failed: {err}{}", note.map(|note| format!("\n{note}")).unwrap_or_default())), serde_json::json!({ "success": false, "error": err })),
     };
     observer.emit(TurnEvent::ToolCallFinished { name: name.clone(), action, ok, result, duration_ms });
-    step.answer(call, content);
+    step.answer(content);
     step.executed.push(name);
+}
+
+fn with_note(mut answer: Value, note: Option<&str>) -> Value {
+    if let (Some(fields), Some(note)) = (answer.as_object_mut(), note) {
+        fields.insert("howToCall".into(), note.into());
+    }
+    answer
 }
 
 fn was_offered(offered: &[String], name: &str) -> bool {
@@ -235,15 +252,17 @@ pub(super) async fn execute_observing_abort(name: &str, args: Value, abort: &Tur
 /// dica de `record_failure` só é logada, nunca reinjetada por chamada individual — só o bloco
 /// agregado (`self_healing_context`) entra no prompt.
 fn record_outcome(name: &str, ok: bool, outcome: &Result<Value, String>, call_key: String, succeeded: &mut HashMap<String, Value>) {
-    if crate::modules::tools::outcome::is_refusal(outcome) {
+    // A bad catalog call is a slip of the model: blocking the catalog would take every tool behind it away.
+    let tracker = failure_tracker::failure_tracker();
+    if crate::modules::tools::outcome::is_refusal(outcome) || name == CATALOG_TOOL || tracker.is_blocked(name) {
         return;
     }
     if ok {
-        failure_tracker::failure_tracker().record_success(name);
+        tracker.record_success(name);
         if let Ok(value) = outcome {
             succeeded.entry(call_key).or_insert_with(|| value.clone());
         }
-    } else if let Some(hint) = failure_tracker::failure_tracker().record_failure(name) {
+    } else if let Some(hint) = tracker.record_failure(name) {
         log::warn!("{hint}");
     }
 }

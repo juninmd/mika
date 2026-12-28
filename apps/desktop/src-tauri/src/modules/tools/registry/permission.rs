@@ -101,3 +101,7 @@ impl ToolRegistry {
 #[cfg(test)]
 #[path = "permission_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "injection_tests.rs"]
+mod injection_tests;

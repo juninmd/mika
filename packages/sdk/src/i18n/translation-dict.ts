@@ -3969,7 +3969,31 @@ export type TranslationDict = {
   'settings.memory.map.detail.aliases': string
   'settings.memory.map.detail.facts': string
   'settings.memory.map.detail.shown': string
-  'settings.memory.map.readonly': string
+  'settings.memory.map.provenance.searchLabel': string
+  'settings.memory.map.provenance.searchPlaceholder': string
+  'settings.memory.map.provenance.filterLabel': string
+  'settings.memory.map.provenance.all': string
+  'settings.memory.map.provenance.highlight': string
+  'settings.memory.map.provenance.showSuperseded': string
+  'settings.memory.map.provenance.active': string
+  'settings.memory.map.provenance.superseded': string
+  'settings.memory.map.provenance.origin': string
+  'settings.memory.map.provenance.origin.conversation': string
+  'settings.memory.map.provenance.origin.manual': string
+  'settings.memory.map.provenance.origin.vision': string
+  'settings.memory.map.provenance.origin.gamer': string
+  'settings.memory.map.provenance.origin.consolidated': string
+  'settings.memory.map.provenance.origin.social': string
+  'settings.memory.map.provenance.created': string
+  'settings.memory.map.provenance.turn': string
+  'settings.memory.map.provenance.replacedBy': string
+  'settings.memory.map.provenance.replaced': string
+  'settings.memory.map.provenance.related': string
+  'settings.memory.map.provenance.showing': string
+  'settings.memory.map.provenance.forgetFact': string
+  'settings.memory.map.provenance.forgetEpisode': string
+  'settings.memory.map.provenance.forgetPerson': string
+  'settings.memory.map.provenance.safeHint': string
   'settings.permissions.frequent.title': string
   'settings.permissions.frequent.description': string
   'settings.permissions.frequent.times': string

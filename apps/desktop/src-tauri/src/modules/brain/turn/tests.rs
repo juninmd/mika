@@ -429,7 +429,7 @@ async fn an_identical_tool_call_that_already_succeeded_in_the_turn_is_not_run_ag
 /// The state of a turn that ran nothing yet.
 macro_rules! tool_state {
     () => {
-        tool_step::TurnState { catalog: &mut tool_catalog::LazyCatalog::new(vec![]), succeeded: &mut std::collections::HashMap::new() }
+        tool_step::TurnState { catalog: &tool_catalog::LazyCatalog::new(vec![]), succeeded: &mut std::collections::HashMap::new() }
     };
 }
 
@@ -600,6 +600,41 @@ async fn the_action_claim_nudge_does_not_spend_the_tool_budget() {
         matches!(choices.get(1), Some(Some(rig_core::message::ToolChoice::Required))),
         "a rodada corretiva tem de chegar ao modelo com tool_choice obrigatório: {choices:?}"
     );
+}
+
+/// "Usa a imaginação" names no tool: the model may answer again, and only that second answer is said.
+#[tokio::test]
+async fn an_answer_without_the_tool_the_user_named_is_asked_again_once_and_never_forced() {
+    let model = FakeModel::new(vec![vec![FakeChunk::Text("De cabeça: 390.")], vec![FakeChunk::Text("São 391.")]]);
+    let (handle, signal) = TurnAbortHandle::new();
+    let observer = CollectingObserver::new();
+    let calculator = ToolDefinition::new(ToolName::new("calculator").unwrap(), "", json!({ "type": "object" }));
+    let turn = run_turn(model.model(), "system".into(), vec![], "Usa a calculadora: 17 vezes 23", vec![calculator], 6, None, None, None, signal, &observer).await;
+    drop(handle);
+    assert_eq!(turn.unwrap().text, "São 391.");
+    let said: String = observer.events().into_iter().filter_map(|event| if let TurnEvent::TextChunk(text) = event { Some(text) } else { None }).collect();
+    assert_eq!(said, "São 391.");
+    assert_eq!(*model.tool_choices.lock().unwrap(), vec![None, None]);
+}
+
+/// The corrective round of a named tool may come back empty: the answer she already had is still good.
+#[tokio::test]
+async fn an_empty_second_answer_does_not_lose_the_first() {
+    let model = FakeModel::new(vec![vec![FakeChunk::Text("São 391.")], vec![FakeChunk::Text("<|THINKING|>")]]);
+    let (_handle, signal) = TurnAbortHandle::new();
+    let calculator = ToolDefinition::new(ToolName::new("calculator").unwrap(), "", json!({ "type": "object" }));
+    let turn = run_turn(model.model(), "system".into(), vec![], "Usa a calculadora: 17 vezes 23", vec![calculator], 6, None, None, None, signal, &NullObserver).await;
+    assert_eq!(turn.unwrap().text, "São 391.");
+}
+
+/// Fact extraction and the other background jobs run here with a transcript as the message.
+#[tokio::test]
+async fn a_job_without_tools_is_never_told_to_call_one() {
+    let model = FakeModel::new(vec![vec![FakeChunk::Text("{\"facts\":[]}")]]);
+    let (_handle, signal) = TurnAbortHandle::new();
+    let turn = run_turn(model.model(), "system".into(), vec![], "User: me lembra de beber água\nMika: tá", vec![], 6, None, None, None, signal, &NullObserver).await;
+    assert_eq!(turn.unwrap().text, "{\"facts\":[]}");
+    assert_eq!(model.call_count(), 1);
 }
 
 /// Blocker (revisão): o texto do claim REJEITADO nunca pode chegar ao observer como
@@ -1563,9 +1598,9 @@ async fn ollama_native_chat_carries_think_keep_alive_and_options_and_streams_ndj
 }
 
 /// Ferramentas sob demanda no laço real: o primeiro request leva só o catálogo (nenhuma das tools de
-/// teste está no núcleo) e, depois de `tool_catalog load`, o passo seguinte já oferece a carregada.
+/// teste está no núcleo) e a lista não muda no turno, nem depois de carregar e rodar uma delas.
 #[tokio::test]
-async fn a_tool_loaded_from_the_catalog_is_offered_and_runs_in_the_next_step() {
+async fn a_tool_from_the_catalog_runs_without_changing_the_list() {
     crate::modules::tools::registry().register(
         crate::modules::tools::ToolDefinition {
             name: "get_time_test_turn".into(),
@@ -1578,7 +1613,7 @@ async fn a_tool_loaded_from_the_catalog_is_offered_and_runs_in_the_next_step() {
     );
     let model = FakeModel::new(vec![
         vec![FakeChunk::ToolCall { id: "c1", name: tool_catalog::CATALOG_TOOL, args: json!({ "action": "load", "names": ["get_time_test_turn"] }) }],
-        vec![FakeChunk::ToolCall { id: "c2", name: "get_time_test_turn", args: json!({}) }],
+        vec![FakeChunk::ToolCall { id: "c2", name: tool_catalog::CATALOG_TOOL, args: json!({ "action": "call", "name": "get_time_test_turn", "arguments": "{}" }) }],
         vec![FakeChunk::Text("São 10h.")],
     ]);
     let counts = Arc::clone(&model.tool_counts);
@@ -1589,7 +1624,7 @@ async fn a_tool_loaded_from_the_catalog_is_offered_and_runs_in_the_next_step() {
     drop(handle);
 
     assert_eq!(result.unwrap().text, "São 10h.");
-    assert_eq!(*counts.lock().unwrap(), vec![1, 2, 2], "catálogo sozinho, depois catálogo + a carregada");
+    assert_eq!(*counts.lock().unwrap(), vec![1, 1, 1]);
     assert!(observer.events().iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { name, ok: true, .. } if name == "get_time_test_turn")));
 }
 

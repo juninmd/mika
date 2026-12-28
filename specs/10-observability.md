@@ -338,8 +338,14 @@ devolvem contagem e são locais (custo zero); Google `embedContent` não devolve
   o `rig-core` traz, coberta por uma mais nova buscada no máximo 1 vez por dia enquanto o Google está em uso e guardada em `models-dev.json`. A busca
   não leva dado nenhum do usuário e respeita o modo offline. É preço de tabela: não vê plano grátis, desconto nem a tarifa maior de um pedido acima de 200 mil tokens, e a
   tela diz de quando é a lista. O OpenRouter usa a mesma lista só enquanto o preço ao vivo dele não chegou.
+- **[2026-12-28]** `openrouter` manda em toda resposta quanto cobrou (`usage.cost`), e esse valor vence o calculado. Com chave
+  própria do provedor ligada ao OpenRouter, ele é só a taxa do OpenRouter.
 - `openaiCompatible` e `unsloth`: desconhecido (`unknown_cost_turns`). O endereço pode ser um túnel ou da rede local,
   então não presumo custo zero nem o preço de outro provedor.
+
+**[2026-12-28]** O painel mostra quanto da entrada saiu do cache do provedor (`total_cached_tokens`), no total e por papel. **MUST**: a
+conta usa só os turnos cujo provedor informa o cache (`cache_known_prompt_tokens`); sem nenhum, a tela mostra "—", nunca
+0%. O Gemini omite o contador quando nada veio do cache, então para ele a ausência é zero.
 
 **[2026-12-28]** A mesma lista diz se um Gemini lê imagem e como ele pensa (níveis, orçamento, se dá para desligar), o
 que antes era adivinhado pelo nome do modelo em `brain::provider_params`. O que o provedor declara sempre vence.

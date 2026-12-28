@@ -48,7 +48,7 @@ impl RiskJudge for Judge {
     }
 }
 
-struct Bench {
+pub(super) struct Bench {
     registry: ToolRegistry,
     store: Arc<ConfigStore>,
     dialogs: Arc<Dialogs>,
@@ -64,7 +64,7 @@ impl Drop for Bench {
 
 impl Bench {
     /// `mode: None` is a new profile.
-    fn new(mode: Option<&str>, judged: Option<Risk>) -> Self {
+    pub(super) fn new(mode: Option<&str>, judged: Option<Risk>) -> Self {
         test_serial();
         let dir = std::env::temp_dir().join(format!("mika-permission-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -76,7 +76,7 @@ impl Bench {
         for name in ["computer", "clear_history", "mcp_mail_send"] {
             registry.register_destructive(definition(name), Arc::new(Nothing));
         }
-        for name in ["desktop", "memory_console"] {
+        for name in ["desktop", "memory_console", "person_catalog", "routine", "web"] {
             registry.register(definition(name), Arc::new(Nothing));
         }
         registry.set_approval_handler(dialogs.clone());
@@ -86,7 +86,7 @@ impl Bench {
     }
 
     /// The dialogs that this call opened, each with its "critical" mark.
-    async fn dialogs(&self, origin: ToolOrigin, tool: &str, args: Value) -> Vec<bool> {
+    pub(super) async fn dialogs(&self, origin: ToolOrigin, tool: &str, args: Value) -> Vec<bool> {
         self.dialogs.critical.lock().unwrap().clear();
         self.registry.execute_as(origin, tool, args).await.unwrap();
         self.dialogs.critical.lock().unwrap().clone()

@@ -135,6 +135,19 @@ pub fn is_llm_gated_call(name: &str, args: &Value) -> bool {
     }
 }
 
+/// What stays after the conversation and speaks for the user later: a routine runs by itself, and a remembered
+/// fact is read as true in every turn. Harmless when the user wants it; the way to stay in when a page does.
+pub(super) fn leaves_a_standing_order(name: &str, args: &Value) -> bool {
+    let action = args.get("action").and_then(Value::as_str);
+    match super::registry::ToolRegistry::normalize_name(name).as_str() {
+        "routine" => matches!(action, Some("create" | "update")),
+        "memory_console" => action == Some("add_fact"),
+        // The same facts, by another door.
+        "person_catalog" => matches!(action, Some("add_fact" | "add_relationship")),
+        _ => false,
+    }
+}
+
 /// O risco desta tool depende da AÇÃO pedida — a chave de concessão (`grants::grant_keys`) leva a ação.
 pub(super) fn has_action_scoped_risk(clean_name: &str) -> bool {
     action_scoped_risk(clean_name, &Value::Null).is_some()
