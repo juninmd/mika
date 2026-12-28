@@ -163,8 +163,10 @@ export function blendPresets(
   }
 }
 
-export function writeVisemes(em: ExpressionManager, visemes: Record<string, number>): void {
+/** `chewing` opens the mouth of someone who is eating, on top of what she says. */
+export function writeVisemes(em: ExpressionManager, visemes: Record<string, number>, chewing = 0): void {
   for (const [preset, value] of Object.entries(visemes)) em.setValue(preset, value)
+  em.setValue('aa', Math.max(visemes.aa ?? 0, chewing))
 }
 
 export function writeBlink(

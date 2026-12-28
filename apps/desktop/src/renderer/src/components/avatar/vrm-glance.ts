@@ -38,6 +38,11 @@ const GLANCES: Partial<Record<VrmBodyAction | IdleState | typeof AT_LAPTOP, Glan
   balloons: { x: -0.2, y: 0.5 },
   umbrella: { x: 0.35, y: 0.25 },
   sparkler: { x: -0.35, y: 0.1 },
+  brigadeiro: DOWN,
+  pamonha: { x: 0, y: -0.35 },
+  cafezinho: { x: 0, y: -0.4 },
+  football: { x: 0, y: -0.2 },
+  kite: { x: -0.2, y: 0.55 },
   'hands-behind-back': { x: -0.3, y: 0.15 },
   'humming-sway': { x: 0.25, y: 0.2 },
 }

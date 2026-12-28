@@ -29,6 +29,14 @@ export type EmoteSoundId =
   | 'campfire'
   | 'spooky'
   | 'gulp'
+  | 'rustle'
+  | 'stir'
+  | 'forro'
+  | 'church-bell'
+  | 'drill'
+  | 'kick'
+  | 'wind'
+  | 'berimbau'
 export type SoundId = EmoteSoundId | ScreenHitId
 
 interface SoundCue {
@@ -154,6 +162,68 @@ export const EMOTE_SOUNDS: Partial<Record<VrmBodyAction, readonly SoundCue[]>> =
     { at: 0.46, id: 'gulp' },
     { at: 0.68, id: 'level-up' },
   ],
+  coxinha: [
+    { at: 0.36, id: 'crunch' },
+    { at: 0.68, id: 'crunch' },
+  ],
+  pastel: [
+    { at: 0.31, id: 'crunch' },
+    { at: 0.77, id: 'crunch' },
+  ],
+  'sugarcane-juice': [
+    { at: 0.31, id: 'slurp' },
+    { at: 0.6, id: 'slurp' },
+  ],
+  pamonha: [
+    { at: 0.26, id: 'rustle' },
+    { at: 0.52, id: 'gulp' },
+    { at: 0.74, id: 'gulp' },
+  ],
+  brigadeiro: [
+    { at: 0.18, id: 'stir' },
+    { at: 0.61, id: 'stir' },
+  ],
+  'cheese-bread': [
+    { at: 0.56, id: 'snap' },
+    { at: 0.71, id: 'crunch' },
+  ],
+  chimarrao: [{ at: 0.34, id: 'slurp' }],
+  cafezinho: [
+    { at: 0.22, id: 'pour' },
+    { at: 0.6, id: 'slurp' },
+  ],
+  'junina-dress': [
+    { at: 0.12, id: 'whoosh' },
+    { at: 0.44, id: 'forro' },
+  ],
+  quadrilha: [
+    { at: 0.02, id: 'forro' },
+    { at: 0.353, id: 'forro' },
+    { at: 0.66, id: 'forro' },
+  ],
+  'bonfire-dance': [
+    { at: 0.02, id: 'forro' },
+    { at: 0.05, id: 'campfire' },
+    { at: 0.353, id: 'forro' },
+    { at: 0.5, id: 'campfire' },
+    { at: 0.66, id: 'forro' },
+  ],
+  pray: [{ at: 0.12, id: 'church-bell' }],
+  'dentist-fear': [{ at: 0.1, id: 'drill' }],
+  football: [
+    { at: 0.22, id: 'kick' },
+    { at: 0.35, id: 'kick' },
+    { at: 0.48, id: 'kick' },
+    { at: 0.6, id: 'kick' },
+    { at: 0.73, id: 'kick' },
+  ],
+  kite: [
+    { at: 0.05, id: 'wind' },
+    { at: 0.42, id: 'whoosh' },
+    { at: 0.56, id: 'whoosh' },
+    { at: 0.7, id: 'whoosh' },
+  ],
+  berimbau: [{ at: 0.22, id: 'berimbau' }],
 }
 
 const listeners = new Set<(id: EmoteSoundId) => void>()

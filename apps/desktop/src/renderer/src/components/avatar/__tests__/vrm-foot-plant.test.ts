@@ -129,6 +129,9 @@ describe('passos dos gestos', () => {
     ['peace', 180],
     ['presenting', 290],
     ['surprised', 180],
+    // These two take her off her spot (the quadrilha up to its pirouette): the floor stays, the feet step over it.
+    ['quadrilha', 250],
+    ['bonfire-dance', 450],
   ])('em %s os dedos do pé não arrastam no chão', { timeout: 30_000 }, async (action, frames) => {
     const stage = await onStage('original')
     const path: THREE.Vector3[][] = []

@@ -36,6 +36,7 @@ import {
 } from './vrm-pose'
 import { attachEyeTarget } from './vrm-scene-setup'
 import { VrmSpeechGesture } from './vrm-speech-gesture'
+import { VrmWalk } from './vrm-walk'
 
 const POSE_KEYS = Object.keys(ARM_REST) as (keyof ArmPose)[]
 
@@ -50,6 +51,7 @@ export class VrmBodyDriver {
   private readonly fidgets = new VrmFidgetLayer()
   private readonly states = new VrmIdleStateLayer()
   private readonly feet = new FootPlant()
+  private readonly walk = new VrmWalk()
   private readonly hands = new HandRest()
   private readonly glance = new GlanceDriver()
   /** Nod and headshake, kept apart so they land on top of the captured head. */
@@ -260,11 +262,18 @@ export class VrmBodyDriver {
     applyFidget(vrm.humanoid, fidget)
     const jump = Math.sin(this.jumpImpulse * Math.PI) * 0.08
     const root = vrm.scene
-    root.rotation.y = this.sceneBaseTurn + ambient.bodyTurn * sway
-    root.position.x = this.sceneBaseX + ambient.bodyShift * sway + fidget.bodyShift
+    const { x, z, turn, spin } = this.walk.advance(dt, this.arms.run, this.arms.stroll)
+    root.rotation.y = this.sceneBaseTurn + turn + spin + ambient.bodyTurn * sway
+    root.position.x = this.sceneBaseX + x + ambient.bodyShift * sway + fidget.bodyShift
     root.position.y = this.sceneBaseY + jump + this.bodyPose.hipsY + ambient.bodyBob * sway
-    root.position.z = this.sceneBaseZ - sitBack(this.bodyPose)
-    const rest = { x: this.sceneBaseX, y: this.sceneBaseY, z: this.sceneBaseZ, turn: this.sceneBaseTurn }
+    root.position.z = this.sceneBaseZ + z - sitBack(this.bodyPose)
+    const rest = {
+      x: this.sceneBaseX + x,
+      y: this.sceneBaseY,
+      z: this.sceneBaseZ + z,
+      turn: this.sceneBaseTurn + turn + spin,
+      spin,
+    }
     this.feet.apply(root, rest, jump, dt)
   }
 
@@ -281,7 +290,7 @@ export class VrmBodyDriver {
     this.glance.aim(onScreen, speaking, dt)
     // Nod and headshake actions own the bone while playing; gaze yields.
     const busy = this.nodImpulse > 0 || action.isPlaying('shakehead')
-    applyGaze(vrm, this.gaze, this.glance, this.lookTarget, this.eyeTarget, this.headOrigin, busy, dt)
+    applyGaze(vrm, this.gaze, this.glance, this.lookTarget, this.eyeTarget, this.headOrigin, busy, dt, this.walk)
     if (head) head.rotation.x = Math.max(head.rotation.x, -HEAD_BACK_LIMIT)
   }
 

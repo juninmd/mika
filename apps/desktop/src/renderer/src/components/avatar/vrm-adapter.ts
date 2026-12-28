@@ -7,7 +7,7 @@ import type { ActivityObject } from '../../lib/activity-object'
 import type { AvatarMood } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { EffectQuality } from '../../lib/effect-quality'
-import { FESTIVE_PLAY, type FestiveDate, festiveDateOfEmote } from '../../lib/festive-calendar'
+import { FESTIVE_PLAY, type FestiveDate } from '../../lib/festive-calendar'
 import { type BeatSample, NO_BEAT } from '../../lib/music-beat'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
 import { rendererLog } from '../../lib/renderer-logger'
@@ -15,10 +15,13 @@ import { useEffectsStore } from '../../store/useEffectsStore'
 import { MusicCheer } from './activity/music-cheer'
 import { VrmActivityHand } from './activity/vrm-activity-hand'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
+import { FestiveCue } from './costume/festive-cue'
+import { VrmCostume } from './costume/vrm-costume'
 import { type SpringState, springTo } from './damped-spring'
 import { mountHaruLighting } from './haru-lighting'
 import { VrmHeadwear } from './headwear/vrm-headwear'
 import { VrmActionClock } from './vrm-action-clock'
+import { actionFace } from './vrm-action-face'
 import { applyBeat } from './vrm-beat'
 import { BlinkDriver } from './vrm-blink'
 import { blushTarget, VrmBlush } from './vrm-blush'
@@ -32,7 +35,15 @@ import { VrmGamingChair } from './vrm-gaming-chair'
 import { CameraHeadroom } from './vrm-headroom'
 import { IDLE_STATES, type IdleState } from './vrm-idle-states'
 import { VrmKatana } from './vrm-katana'
-import { bodyActionForExpression, expressionPreset, lapOf, ORIGINAL_LOOK, speechEnergy, type VrmLook } from './vrm-look'
+import {
+  bodyActionForExpression,
+  expressionPreset,
+  type LapHeight,
+  lapOf,
+  ORIGINAL_LOOK,
+  speechEnergy,
+  type VrmLook,
+} from './vrm-look'
 import { applyOutlineInk, sharpenTextures, tuneAnimeMaterials, worldPerPixel } from './vrm-materials'
 import { MOOD_MANNERS } from './vrm-mood'
 import { VisemeSmoother, type VowelWeightsLike, visemeTargets } from './vrm-mouth'
@@ -110,6 +121,10 @@ export class VrmAvatar implements AvatarEngine {
   private doing: ActivityObject | null = null
   private readonly headroom = new CameraHeadroom()
   private readonly headwear = new VrmHeadwear(this.scene)
+  private readonly costume = new VrmCostume(this.scene)
+  private readonly dressing = new FestiveCue()
+  private ownLap?: LapHeight
+  private lap?: { now: LapHeight | undefined }
   private festive: FestiveDate | null = null
   private readonly chair: VrmGamingChair
   private readonly blink = new BlinkDriver()
@@ -230,6 +245,7 @@ export class VrmAvatar implements AvatarEngine {
     // A second load replaces the model: free the previous one's GPU resources before it is overwritten.
     if (this.vrm) disposeVrmScene(this.scene, this.vrm)
     this.vrm = vrm
+    this.lap = undefined
     this.modelUrl = url
     this.releaseHaruLighting?.()
     this.releaseHaruLighting = undefined
@@ -260,6 +276,7 @@ export class VrmAvatar implements AvatarEngine {
     this.scene.add(vrm.scene)
     this.postFx?.trackGlow(vrm.scene)
     this.headwear.attach(vrm)
+    this.costume.attach(vrm)
     // Bones only exist to frame against once the model is in the scene — refit now instead of
     // waiting for the next window resize.
     this.wearFestive()
@@ -276,6 +293,7 @@ export class VrmAvatar implements AvatarEngine {
   /** The frame makes room for the hat, so it is measured again with it on. */
   private wearFestive(): void {
     this.headwear.dress(this.festive)
+    this.costume.dress(this.festive)
     const frame = this.modelFrame()
     if (!frame) return
     // Bounds of a skinned mesh are cached on first use, so this is the rest pose even in the middle of a dance.
@@ -295,9 +313,19 @@ export class VrmAvatar implements AvatarEngine {
   }
 
   applyLook(look: VrmLook): void {
+    this.costume.undress()
     applyLookTints(this.vrm?.scene, look)
-    if (this.vrm) this.body.wear(this.vrm, lapOf(look, this.modelUrl))
+    this.ownLap = lapOf(look, this.modelUrl)
+    this.fitHandsToClothes()
     this.headwear.outfitChanged()
+  }
+
+  /** Her hands rest higher on a thick skirt; told only when she changes clothes. */
+  private fitHandsToClothes(): void {
+    const lap = this.costume.lap ?? this.ownLap
+    if (!this.vrm || this.lap?.now === lap) return
+    this.lap = { now: lap }
+    this.body.wear(this.vrm, lap)
   }
 
   setLipSyncSources(volume?: NumberRef, vowels?: VowelsRef): void {
@@ -496,7 +524,10 @@ export class VrmAvatar implements AvatarEngine {
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
     else this.headroom.apply(this.camera, this.props.headroom, dt)
-    this.headwear.update(dt, this.action.remaining > 0 ? festiveDateOfEmote(this.action.name) : null)
+    const date = this.dressing.advance(dt, this.action)
+    this.headwear.update(dt, date)
+    this.costume.update(dt, date)
+    this.fitHandsToClothes()
     this.props.update(dt, this.action.name, this.action.progress, this.action.spontaneous)
     this.activity.update()
     this.codingDesk.update(this.elapsed, this.body.desk)
@@ -514,9 +545,10 @@ export class VrmAvatar implements AvatarEngine {
     const pulse = action.pulse
     const [face, weight] = this.restingFace(pulse) ?? [this.expression, this.heldIntensity]
     blendPresets(em, face, weight, action.preset, action.name, pulse, dt, this.presetVelocity)
-    writeVisemes(em, this.mouth.advance(visemeTargets(this.vowels, this.mouthOpen, this.speaking), dt))
+    const acted = this.speaking ? null : actionFace(action)
+    writeVisemes(em, this.mouth.advance(visemeTargets(this.vowels, this.mouthOpen, this.speaking), dt), acted?.mouth)
     writeBlink(em, this.blink, action.isPlaying('wink'), dt, this.body.gazeSpeed, this.speaking)
-    em.setValue('blink', Math.max(em.getValue('blink') ?? 0, this.restingLids(pulse, dt)))
+    em.setValue('blink', Math.max(em.getValue('blink') ?? 0, this.restingLids(pulse, dt), acted?.lids ?? 0))
     em.setValue('blinkLeft', action.name === 'wink' ? pulse : 0)
   }
 
@@ -575,6 +607,7 @@ export class VrmAvatar implements AvatarEngine {
     this.activity.dispose()
     this.chair.dispose()
     this.headwear.dispose()
+    this.costume.dispose()
     if (this.vrm) {
       disposeVrmScene(this.scene, this.vrm)
       this.vrm = null

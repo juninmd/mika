@@ -10,6 +10,7 @@ import { POSES } from './vrm-body-poses'
 import { DANCE_MOVES } from './vrm-dance-moves'
 import { addHoldSway, coupleBody, jointLag, overshoot } from './vrm-gesture-life'
 import { easePose, swell } from './vrm-keyframes'
+import type { Stroll } from './vrm-walk'
 
 export { easePose }
 
@@ -355,6 +356,18 @@ export class VrmArmDriver {
 
   get name(): VrmBodyAction | null {
     return this.action
+  }
+
+  /** Which run of a gesture this is. */
+  get run(): number {
+    return this.take
+  }
+
+  /** Where the emote has her now, if it takes her off her spot. */
+  get stroll(): Stroll | null {
+    if (!this.action || this.leaving !== null) return null
+    const emote: EmoteMove | undefined = EMOTES[this.action as EmoteName]
+    return emote?.walk?.(Math.min(1, this.elapsed / BODY_ACTION_SECONDS[this.action])) ?? null
   }
 
   /** Pose do quadro, ou null sem ação; o objeto devolvido é o buffer interno (só leitura). */

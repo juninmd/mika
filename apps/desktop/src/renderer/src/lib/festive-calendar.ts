@@ -13,7 +13,7 @@ export const FESTIVE_DATES = [
 ] as const
 export type FestiveDate = (typeof FESTIVE_DATES)[number]
 
-/** Two emotes for each date. */
+/** The emotes of each date: the countdown party (`festive-show.ts`) plays the first two. */
 export const FESTIVE_EMOTES = {
   christmas: ['santa-gift', 'christmas-tree'],
   'new-year': ['fireworks', 'countdown'],
@@ -21,7 +21,7 @@ export const FESTIVE_EMOTES = {
   easter: ['easter-egg', 'egg-hunt'],
   'geek-pride': ['d20', 'potion'],
   valentines: ['love-letter', 'chocolate-box'],
-  'festa-junina': ['fishing-game', 'bonfire'],
+  'festa-junina': ['quadrilha', 'bonfire-dance', 'fishing-game', 'bonfire', 'junina-dress'],
   halloween: ['pumpkin', 'ghost'],
 } as const satisfies Record<FestiveDate, readonly VrmBodyAction[]>
 
@@ -36,7 +36,16 @@ export const FESTIVE_PLAY: Record<FestiveDate, readonly VrmBodyAction[]> = {
   easter: ['easter-egg', 'grow-flower', 'egg-hunt', 'butterfly'],
   'geek-pride': ['d20', 'gaming', 'potion', 'magic-cube', 'light-sword'],
   valentines: ['love-letter', 'offer-rose', 'chocolate-box', 'cupid', 'heart'],
-  'festa-junina': ['fishing-game', 'popcorn', 'bonfire', 'sparkler', 'sky-lantern'],
+  'festa-junina': [
+    'quadrilha',
+    'fishing-game',
+    'pamonha',
+    'bonfire-dance',
+    'popcorn',
+    'bonfire',
+    'sparkler',
+    'sky-lantern',
+  ],
   halloween: ['pumpkin', 'crystal-ball', 'ghost', 'potion', 'magic-wand'],
 }
 
