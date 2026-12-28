@@ -14,6 +14,7 @@ use serde_json::{json, Value};
 
 use super::interjection;
 use crate::modules::tools::long_text::{self, READ_MORE_TOOL};
+use crate::modules::tools::ToolRegistry;
 
 pub(crate) const CATALOG_TOOL: &str = "tool_catalog";
 
@@ -28,6 +29,10 @@ const SUMMARY_MAX_CHARS: usize = 90;
 /// A small model took "loaded" for "done" and made the answer up: 5 of 16 tries with qwen3.5:4b asked for
 /// a quote, none of 8 with this wording.
 const LOADED_NOTE: &str = "Loaded, not called: nothing has run and you have no result yet. Call the tool now, before you answer.";
+
+/// The index shows a name and one line; qwen3.5:4b called the tool from that, guessed the parameters three times
+/// and gave up (`e2e/specs/tool-choice-evals.spec.ts`).
+const REVEALED_NOTE: &str = "You called this tool without loading it. Its parameters are in your tool list from now on: if your arguments did not follow them, call it again.";
 
 /// O catálogo de UM turno. Sem a tool `tool_catalog` na oferta, tudo fica ativo (modo antigo).
 pub(crate) struct LazyCatalog {
@@ -82,6 +87,14 @@ impl LazyCatalog {
             answer["serverNotes"] = json!(notes);
         }
         answer
+    }
+
+    /// A call that failed because the model never saw the parameters: loads the tool and says so.
+    pub(crate) fn reveal(&mut self, name: &str) -> Option<&'static str> {
+        let unseen = self.deferred().find(|tool| ToolRegistry::normalize_name(tool.name.as_str()) == ToolRegistry::normalize_name(name))?;
+        let name = unseen.name.to_string();
+        self.loaded.insert(name);
+        Some(REVEALED_NOTE)
     }
 
     fn search(&self, query: &str) -> Vec<Value> {

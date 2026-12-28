@@ -191,3 +191,33 @@ fn a_read_that_asks_the_user_does_not_run_beside_others() {
     assert!(!runs_beside_others("web", &json!({ "action": "search", "query": "a".repeat(300) })), "looks like data being sent out");
     assert!(!runs_beside_others("mcp_files_read", &json!({ "action": "read" })));
 }
+
+struct WantsNotation;
+
+#[async_trait]
+impl ToolHandler for WantsNotation {
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        args.get("notation").map(|_| json!({ "success": true })).ok_or_else(|| "missing notation".to_string())
+    }
+}
+
+/// A small model calls a tool it read only the name of and guesses the arguments. The error alone left it
+/// guessing until the rounds ran out: now the failure brings the parameters along.
+#[tokio::test]
+async fn a_tool_called_blind_shows_its_parameters_when_it_fails() {
+    let name = "blind_call_test_step";
+    registry().register(definition(name), Arc::new(WantsNotation));
+    let offered = |name: &str| rig_core::completion::ToolDefinition::new(ToolName::new(name).unwrap(), "Rolls dice.", json!({ "type": "object" }));
+    let mut catalog = LazyCatalog::new(vec![offered(CATALOG_TOOL), offered(name)]);
+    let listed = |catalog: &LazyCatalog| catalog.active().iter().any(|tool| tool.name.as_str() == name);
+    assert!(!listed(&catalog));
+    let (_handle, signal) = TurnAbortHandle::new();
+
+    let state = TurnState { catalog: &mut catalog, succeeded: &mut HashMap::new() };
+    let calls = [action_call(1, name, json!({ "faces": "20" }))];
+    let step = run(&calls, &[name.to_string()], state, &signal, &Events::default(), Duration::from_secs(5)).await.unwrap();
+
+    assert!(listed(&catalog), "the next round carries the definition");
+    let answer = serde_json::to_string(&step.results).unwrap();
+    assert!(answer.contains("missing notation") && answer.contains("without loading it"), "{answer}");
+}

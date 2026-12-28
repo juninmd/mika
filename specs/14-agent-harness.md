@@ -307,6 +307,19 @@ padrão do `smoke` do `package.json` e da consistência de persona em
 - "escreve esse código JS e roda" → espera o runner de código (quando existir), nunca uma resposta
   fingindo execução.
 
+**Estado em 2026-12-28**: `e2e/specs/tool-choice-evals.spec.ts` faz isso no app de verdade com cinco pedidos.
+Com `MIKA_EVAL_MODEL=<modelo do Ollama local>` o modelo responde ao vivo, com o prompt e o catálogo reais,
+e o que ele escreveu fica em `e2e/cassettes/tool-choice.json`. Sem a variável a gravação é repetida, sem
+modelo: prova que o app ainda aceita e executa o que aquele modelo escreve, então renomear uma tool ou
+mudar um argumento quebra o teste. A gravação guarda só a saída do modelo, nunca o pedido nem cabeçalho.
+Certo é a tool certa, com os argumentos certos, **e** o app executando (menos abrir programa, que depende do
+computador). O placar sai em `tool-choice-evals.json`. Regravar depois de mudar prompt, descrição de tool ou modelo
+padrão, e comparar o placar com o anterior.
+
+**MUST**: uma tool do índice de `tool_catalog` chamada sem ser carregada, e que falha, volta com o erro **e** com os
+parâmetros na rodada seguinte (`LazyCatalog::reveal`). Na primeira gravação o qwen3.5:4b acertou o nome da calculadora,
+do conversor e do dado, chutou os argumentos e desistiu, porque só tinha visto o nome e uma linha de cada um.
+
 > **Por quê:** hoje não existe gate nem teste dedicado a prompt injection via conteúdo não confiável
 > ([11](11-quality-gates.md) não lista nenhum `check:*` para isto), e os quatro casos acima são
 > exatamente os que a sonda de 2026-09-26 mediu falhando.
