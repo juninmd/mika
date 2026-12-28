@@ -1,6 +1,7 @@
 //! Whether Mika's voice is coming out of the speakers, as the window that plays it says.
 //! `SpeechFinished` does not serve: it marks the end of the synthesis, seconds before the sound ends.
 
+use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -21,14 +22,17 @@ impl Playback {
     }
 }
 
-static LAST: Mutex<Option<Playback>> = Mutex::new(None);
+/// One entry per player (the chat's, the voice samples' in Settings): one that stops does not speak for another.
+static PLAYERS: Mutex<Option<HashMap<String, Playback>>> = Mutex::new(None);
 
-pub(in crate::modules::voice) fn note_playback(playing: bool) {
-    *LAST.lock().unwrap_or_else(|e| e.into_inner()) = Some(Playback { playing, since: Instant::now() });
+pub(in crate::modules::voice) fn note_playback(player: String, playing: bool) {
+    let mut players = PLAYERS.lock().unwrap_or_else(|e| e.into_inner());
+    players.get_or_insert_default().insert(player, Playback { playing, since: Instant::now() });
 }
 
 pub(super) fn audible(now: Instant) -> bool {
-    LAST.lock().unwrap_or_else(|e| e.into_inner()).is_some_and(|playback| playback.audible(now))
+    let players = PLAYERS.lock().unwrap_or_else(|e| e.into_inner());
+    players.as_ref().is_some_and(|players| players.values().any(|playback| playback.audible(now)))
 }
 
 #[cfg(test)]

@@ -1,3 +1,4 @@
+import type { TranslationDict } from '@mika/sdk/i18n'
 import { GlassCard, GlassToggle, SectionHeader, TestResultNote, usePluginTest } from '@mika/sdk-ui/settings'
 import { Ear } from 'lucide-react'
 import { configBool } from '../../src/components/settings/settings-utils'
@@ -5,6 +6,10 @@ import { useI18n } from '../../src/hooks/useI18n'
 import { getElectronApi } from '../../src/lib/shell-api'
 import { type ComputerAudioAnswer, describeWhatWasHeard } from './computer-audio-test'
 
+const SYSTEM_NOTES: Partial<Record<string, keyof TranslationDict>> = {
+  darwin: 'settings.voiceStt.computerAudio.macPermission',
+  linux: 'settings.voiceStt.computerAudio.waylandWarning',
+}
 const CLOUD_PROVIDERS = new Set(['groq-whisper', 'openai-whisper'])
 
 type Props = {
@@ -17,6 +22,7 @@ type Props = {
 export function ComputerAudioCard({ cfg, asrProvider, boolSave }: Props) {
   const { t } = useI18n()
   const enabled = configBool(cfg, 'voice.computerAudio', false)
+  const systemNote = SYSTEM_NOTES[getElectronApi().platform]
   const { status, message, isTesting, runTest } = usePluginTest({
     testFn: async () => {
       const answer = await getElectronApi().runtime.executeTool('computer_audio', { seconds: 30 })
@@ -52,6 +58,7 @@ export function ComputerAudioCard({ cfg, asrProvider, boolSave }: Props) {
         )}
       </div>
       {enabled && message && <TestResultNote status={status} message={message} className="mt-3" />}
+      {enabled && systemNote && <p className="mt-3 text-caption text-text-muted">{t(systemNote)}</p>}
       {enabled && CLOUD_PROVIDERS.has(asrProvider) && (
         <p className="mt-3 text-caption text-warn" role="note">
           {t('settings.voiceStt.computerAudio.cloudWarning')}

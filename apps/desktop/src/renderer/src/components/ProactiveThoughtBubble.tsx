@@ -126,7 +126,8 @@ export const ProactiveThoughtBubble = memo(function ProactiveThoughtBubble({ anc
 
     const unsub = eAPI.runtime.onBrainProactiveThought((payload) => {
       const raw = payload as { type?: string; message?: string; source?: string; context?: string }
-      const text = (raw.message ?? raw.context ?? '').trim()
+      // The context of a media reaction is its prompt, with what the video said: hers is the line that follows.
+      const text = (raw.message ?? (raw.source === 'media-reaction' ? '' : raw.context) ?? '').trim()
       if (!text) return
       const id = crypto.randomUUID()
       setThoughts((prev) => {

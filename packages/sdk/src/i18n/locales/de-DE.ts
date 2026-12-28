@@ -4543,6 +4543,12 @@ export const deDE: TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': 'Gehört: „{{words}}“',
   'settings.voiceStt.computerAudio.test.noWords': 'Ich habe Ton gehört, aber niemand hat gesprochen.',
   'settings.voiceStt.computerAudio.test.silence': 'In den letzten 30 Sekunden lief nichts.',
+  'settings.voiceStt.computerAudio.macPermission':
+    'Beim ersten Mal fragt macOS, ob Mika den Systemton aufnehmen darf. Hört sie nichts, prüfe Systemeinstellungen, Datenschutz & Sicherheit, Bildschirm- & Systemaudioaufnahme.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'Unter Linux mit Wayland verrät das System nicht, welche App im Vordergrund ist: Dort hält die Datenschutzliste Mika nicht vom Hören ab.',
+  'settings.voiceStt.computerAudio.test.opening':
+    'Der Computerton ist noch nicht offen. Falls das System um Erlaubnis gefragt hat, antworte und versuche es erneut.',
   'settings.voiceStt.computerAudio.test.paused': 'Mikas Sinne sind pausiert.',
   'settings.voiceStt.computerAudio.test.privateApp': 'Eine App deiner Datenschutzliste ist im Vordergrund.',
   'settings.voiceStt.computerAudio.test.failed': 'Ich konnte nicht zuhören: {{error}}',

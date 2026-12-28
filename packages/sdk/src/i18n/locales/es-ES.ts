@@ -4506,6 +4506,12 @@ export const esES: TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': 'He oído: «{{words}}»',
   'settings.voiceStt.computerAudio.test.noWords': 'He oído sonido, pero nadie hablando.',
   'settings.voiceStt.computerAudio.test.silence': 'No ha sonado nada en los últimos 30 segundos.',
+  'settings.voiceStt.computerAudio.macPermission':
+    'La primera vez, macOS pregunta si Mika puede grabar el sonido del sistema. Si no oye nada, revisa Ajustes del Sistema, Privacidad y seguridad, Grabación de pantalla y audio del sistema.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'En Linux con Wayland, el sistema no dice qué app está en primer plano: ahí la lista de privacidad no impide que Mika oiga.',
+  'settings.voiceStt.computerAudio.test.opening':
+    'El sonido del ordenador aún no está abierto. Si el sistema pidió permiso, responde y vuelve a intentarlo.',
   'settings.voiceStt.computerAudio.test.paused': 'Los sentidos de Mika están en pausa.',
   'settings.voiceStt.computerAudio.test.privateApp': 'Una app de tu lista de privacidad está en primer plano.',
   'settings.voiceStt.computerAudio.test.failed': 'No he podido escuchar: {{error}}',

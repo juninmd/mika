@@ -81,7 +81,10 @@ export function useAudioPlayback(
   useBargeInVad(getCtx, vadEnabled, inputDeviceId, readIsPlaying)
 
   useEffect(() => {
-    getElectronApi()?.runtime?.sendPlaybackState?.(isPlaying)
+    if (!isPlaying) return
+    const say = (playing: boolean) => getElectronApi()?.runtime?.sendPlaybackState?.('chat', playing)
+    say(true)
+    return () => say(false)
   }, [isPlaying])
 
   const resetPlaybackState = useCallback(() => {

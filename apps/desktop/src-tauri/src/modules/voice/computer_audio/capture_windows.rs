@@ -19,7 +19,7 @@ fn failed(error: impl std::fmt::Display) -> String {
 }
 
 /// Blocks until `stop`.
-pub(super) fn record(stop: &AtomicBool, mut on_audio: impl FnMut(&[f32])) -> Result<(), String> {
+pub(super) fn record(stop: &AtomicBool, opened: impl FnOnce(), mut on_audio: impl FnMut(&[f32])) -> Result<(), String> {
     windows_core_101::init_mta().map_err(failed)?;
     let include_tree = false;
     let mut client = AudioClient::new_application_loopback_client(std::process::id(), include_tree).join().map_err(failed)?;
@@ -29,6 +29,7 @@ pub(super) fn record(stop: &AtomicBool, mut on_audio: impl FnMut(&[f32])) -> Res
     let ready = client.set_get_eventhandle().map_err(failed)?;
     let capture = client.get_audiocaptureclient().map_err(failed)?;
     client.start_stream().map_err(failed)?;
+    opened();
 
     let mut resampler = Resampler::new(RATE, CHANNELS as usize);
     let mut bytes = VecDeque::new();

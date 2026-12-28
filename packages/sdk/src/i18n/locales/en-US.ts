@@ -4443,6 +4443,12 @@ export const enUS: TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': 'I heard: “{{words}}”',
   'settings.voiceStt.computerAudio.test.noWords': 'I heard sound, but nobody talking.',
   'settings.voiceStt.computerAudio.test.silence': 'Nothing played in the last 30 seconds.',
+  'settings.voiceStt.computerAudio.macPermission':
+    'The first time, macOS asks whether Mika may record the system sound. If she hears nothing, check System Settings, Privacy & Security, Screen & System Audio Recording.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'On Linux with Wayland, the system does not say which app is in focus: there, the privacy list does not stop Mika from hearing.',
+  'settings.voiceStt.computerAudio.test.opening':
+    'The computer sound is not open yet. If the system asked for permission, answer it and try again.',
   'settings.voiceStt.computerAudio.test.paused': "Mika's senses are paused.",
   'settings.voiceStt.computerAudio.test.privateApp': 'An app on your privacy list is in focus.',
   'settings.voiceStt.computerAudio.test.failed': 'I could not listen: {{error}}',

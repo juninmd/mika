@@ -18,6 +18,8 @@ pub(super) const TOOL_ROLE: &str = "tool";
 pub(super) const UNANSWERED_ROLE: &str = "user-unanswered";
 const SUMMARY_MAX_CHARS: usize = 160;
 const MAX_TOOLS_PER_TURN: usize = 12;
+/// What they return is never written: the owner was told that the sound of the computer becomes no file.
+const NEVER_WRITTEN: [&str; 1] = ["computer_audio"];
 const SUMMARY_KEYS: [&str; 6] = ["summary", "message", "text", "content", "result", "error"];
 
 #[derive(Default)]
@@ -34,6 +36,9 @@ impl TurnTools {
         let Ok(mut tools) = self.0.lock() else { return };
         if tools.len() < MAX_TOOLS_PER_TURN {
             let mut row = json!({ "name": name, "action": action, "ok": ok, "summary": summarize(result), "durationMs": duration_ms });
+            if NEVER_WRITTEN.contains(&name.as_str()) {
+                row["summary"] = json!("");
+            }
             if is_still_running(result) {
                 row["stillRunning"] = json!(true);
                 row["summary"] = json!("");
@@ -108,6 +113,14 @@ mod tests {
         assert!(messages[0].to_rig().is_none(), "o modelo não pode reler o resultado como fala");
         let row: Value = serde_json::from_str(&messages[0].content).unwrap();
         assert_eq!((row["name"].as_str(), row["summary"].as_str(), row["ok"].as_bool()), (Some("memory"), Some("3 lembranças"), Some(true)));
+    }
+
+    #[test]
+    fn what_she_heard_on_the_computer_is_not_written_to_the_history() {
+        let heard = json!({ "success": true, "data": { "words": "a senha do cofre", "seconds": 5 } });
+        let rows = collected(&[finished("computer_audio", heard)]);
+        assert_eq!(rows[0]["name"], "computer_audio");
+        assert!(!rows[0].to_string().contains("senha"), "{}", rows[0]);
     }
 
     #[test]

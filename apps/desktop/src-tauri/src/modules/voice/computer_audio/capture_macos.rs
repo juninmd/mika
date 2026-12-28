@@ -9,7 +9,7 @@ use std::mem::{size_of, transmute};
 use std::ptr::{null, NonNull};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use objc2::rc::Retained;
 use objc2::runtime::AnyClass;
@@ -28,6 +28,7 @@ use super::resample::Resampler;
 
 pub(super) const LEAVES_MIKA_OUT: bool = false;
 const STEP: Duration = Duration::from_millis(200);
+const FORMAT_CHECK: Duration = Duration::from_secs(1);
 
 type CreateTap = unsafe extern "C-unwind" fn(*const CATapDescription, *mut AudioObjectID) -> i32;
 type DestroyTap = unsafe extern "C-unwind" fn(AudioObjectID) -> i32;
@@ -179,15 +180,27 @@ impl Drop for Running<'_> {
     }
 }
 
-/// Blocks until `stop`.
-pub(super) fn record(stop: &AtomicBool, mut on_audio: impl FnMut(&[f32])) -> Result<(), String> {
+/// Blocks until `stop`. `opened` runs once the owner answered the system's question: until then `AudioDeviceStart`
+/// does not return, for up to three minutes.
+pub(super) fn record(stop: &AtomicBool, opened: impl FnOnce(), mut on_audio: impl FnMut(&[f32])) -> Result<(), String> {
     let tap = Tap::new()?;
-    let format = tap.format()?;
+    let mut format = tap.format()?;
     let device = Device::new(&tap)?;
     let mut resampler = Resampler::new(format.mSampleRate as u32, format.mChannelsPerFrame as usize);
     let (sender, blocks) = channel();
     let _running = Running::start(&device, sender)?;
+    opened();
+    let mut format_read_at = Instant::now();
     while !stop.load(Ordering::Relaxed) {
+        // A headset that enters call mode changes the rate of the mix.
+        if format_read_at.elapsed() > FORMAT_CHECK {
+            let now = tap.format()?;
+            if now.mSampleRate != format.mSampleRate || now.mChannelsPerFrame != format.mChannelsPerFrame {
+                resampler = Resampler::new(now.mSampleRate as u32, now.mChannelsPerFrame as usize);
+                format = now;
+            }
+            format_read_at = Instant::now();
+        }
         match blocks.recv_timeout(STEP) {
             Ok(block) => on_audio(&resampler.feed(&block)),
             Err(RecvTimeoutError::Timeout) => {}

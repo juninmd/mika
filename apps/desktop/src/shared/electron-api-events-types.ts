@@ -50,8 +50,8 @@ export type EventsRuntimeApi = {
   onPowerProfile: (callback: (payload: PowerProfileState) => void) => () => void
 
   sendMicState: (enabled: boolean) => void
-  /** Whether Mika's voice is coming out of the speakers right now. */
-  sendPlaybackState: (playing: boolean) => void
+  /** Whether Mika's voice is coming out of the speakers right now, by each of the two players. */
+  sendPlaybackState: (player: 'chat' | 'preview', playing: boolean) => void
 
   onMicState: (callback: (payload: { enabled: boolean }) => void) => () => void
   onBrainProactiveThought: (callback: (payload: BrainProactiveThoughtPayload) => void) => () => void

@@ -38,7 +38,7 @@ fn fixture(name: &str) -> Vec<f32> {
 #[tokio::test]
 async fn someone_talking_is_named_and_goes_to_the_speech_to_text() {
     let dir = TempDir::new("speech");
-    let heard = understand(&store(&dir), dir.0.clone(), fixture("fala-usuario-pt-br.wav")).await.unwrap();
+    let heard = understand(&store(&dir), dir.0.clone(), fixture("fala-usuario-pt-br.wav"), || None).await.unwrap();
     assert!(heard.sounds.first() == Some(&"Speech") && !heard.through_music, "{heard:?}");
     assert!(matches!(heard.words, Some(Err(_))), "a speech-to-text that fails is told, not read as silence: {heard:?}");
 }
@@ -47,14 +47,14 @@ async fn someone_talking_is_named_and_goes_to_the_speech_to_text() {
 #[tokio::test]
 async fn a_sung_chorus_is_music_and_its_lyrics_are_asked_for() {
     let dir = TempDir::new("song");
-    let heard = understand(&store(&dir), dir.0.clone(), fixture("music/refrao-yeah-en.wav")).await.unwrap();
+    let heard = understand(&store(&dir), dir.0.clone(), fixture("music/refrao-yeah-en.wav"), || None).await.unwrap();
     assert!(heard.words.is_some() && heard.through_music, "{heard:?}");
 }
 
 #[tokio::test]
 async fn a_sound_that_is_neither_voice_nor_music_wakes_no_speech_to_text() {
     let dir = TempDir::new("fan");
-    let heard = understand(&store(&dir), dir.0.clone(), fixture("noise/fan-room-tone.wav")).await.unwrap();
+    let heard = understand(&store(&dir), dir.0.clone(), fixture("noise/fan-room-tone.wav"), || None).await.unwrap();
     assert!(!heard.sounds.is_empty() && heard.words.is_none(), "{heard:?}");
 }
 
@@ -62,7 +62,7 @@ async fn a_sound_that_is_neither_voice_nor_music_wakes_no_speech_to_text() {
 async fn a_quiet_computer_is_silence_and_wakes_no_model() {
     let dir = TempDir::new("silence");
     for samples in [vec![], vec![0.0; 16_000], vec![0.001; 16_000]] {
-        assert_eq!(understand(&store(&dir), dir.0.clone(), samples).await, Err(Deaf::Silence));
+        assert_eq!(understand(&store(&dir), dir.0.clone(), samples, || None).await, Err(Deaf::Silence));
     }
 }
 
@@ -70,4 +70,11 @@ async fn a_quiet_computer_is_silence_and_wakes_no_model() {
 async fn off_by_default_and_says_so() {
     let dir = TempDir::new("off");
     assert_eq!(heard(&store(&dir), Duration::from_secs(30)).await, Err(Deaf::Off));
+}
+
+#[tokio::test]
+async fn paused_while_she_was_still_listening_nothing_goes_to_the_speech_to_text() {
+    let dir = TempDir::new("paused");
+    let heard = understand(&store(&dir), dir.0.clone(), fixture("fala-usuario-pt-br.wav"), || Some(Deaf::Paused)).await;
+    assert_eq!(heard, Err(Deaf::Paused));
 }

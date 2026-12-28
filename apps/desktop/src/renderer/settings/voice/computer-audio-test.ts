@@ -11,6 +11,7 @@ export type ComputerAudioAnswer = {
 }
 
 const REASONS: Record<string, keyof TranslationDict> = {
+  opening: 'settings.voiceStt.computerAudio.test.opening',
   silence: 'settings.voiceStt.computerAudio.test.silence',
   paused: 'settings.voiceStt.computerAudio.test.paused',
   private_app: 'settings.voiceStt.computerAudio.test.privateApp',

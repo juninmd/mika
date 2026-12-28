@@ -4510,6 +4510,12 @@ export const ruRU: TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': 'Я услышала: «{{words}}»',
   'settings.voiceStt.computerAudio.test.noWords': 'Звук был, но никто не говорил.',
   'settings.voiceStt.computerAudio.test.silence': 'За последние 30 секунд ничего не звучало.',
+  'settings.voiceStt.computerAudio.macPermission':
+    'В первый раз macOS спросит, можно ли Мике записывать системный звук. Если она ничего не слышит, проверьте Системные настройки, Конфиденциальность и безопасность, Запись экрана и системного звука.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'В Linux с Wayland система не сообщает, какое приложение активно: там список приватности не мешает Мике слышать.',
+  'settings.voiceStt.computerAudio.test.opening':
+    'Звук компьютера ещё не открыт. Если система запросила разрешение, ответьте и попробуйте снова.',
   'settings.voiceStt.computerAudio.test.paused': 'Чувства Мики на паузе.',
   'settings.voiceStt.computerAudio.test.privateApp': 'На переднем плане приложение из списка приватности.',
   'settings.voiceStt.computerAudio.test.failed': 'Не удалось послушать: {{error}}',

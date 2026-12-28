@@ -7,24 +7,40 @@ use std::time::{Duration, Instant};
 pub(super) const KEPT: Duration = Duration::from_secs(60);
 
 #[derive(Default)]
-pub(super) struct Recent(VecDeque<(Instant, Vec<f32>)>);
+pub(super) struct Recent {
+    blocks: VecDeque<(Instant, Vec<f32>)>,
+    /// The last time that the window in focus was seen not to be a private one. What came after it may belong
+    /// to the bank app that just opened, so nobody gets it yet.
+    checked: Option<Instant>,
+}
 
 impl Recent {
     pub(super) fn push(&mut self, now: Instant, samples: &[f32]) {
         self.forget_older_than(now, KEPT);
-        self.0.push_back((now, samples.to_vec()));
+        self.blocks.push_back((now, samples.to_vec()));
+    }
+
+    pub(super) fn confirm(&mut self, at: Instant) {
+        self.checked = Some(at);
+    }
+
+    /// A private app is in focus, since some moment after the last look.
+    pub(super) fn drop_unconfirmed(&mut self) {
+        let checked = self.checked;
+        self.blocks.retain(|(at, _)| checked.is_some_and(|checked| *at <= checked));
     }
 
     /// By the clock, not by the amount of sound: a system that stays quiet sends nothing at all, and what
     /// played ten minutes ago is not "now".
     pub(super) fn forget_older_than(&mut self, now: Instant, age: Duration) {
-        while self.0.front().is_some_and(|(at, _)| now.saturating_duration_since(*at) > age) {
-            self.0.pop_front();
+        while self.blocks.front().is_some_and(|(at, _)| now.saturating_duration_since(*at) > age) {
+            self.blocks.pop_front();
         }
     }
 
     pub(super) fn last(&self, now: Instant, window: Duration) -> Vec<f32> {
-        self.0.iter().filter(|(at, _)| now.saturating_duration_since(*at) <= window).flat_map(|(_, samples)| samples).copied().collect()
+        let confirmed = |at: &Instant| self.checked.is_some_and(|checked| *at <= checked);
+        self.blocks.iter().filter(|(at, _)| confirmed(at) && now.saturating_duration_since(*at) <= window).flat_map(|(_, samples)| samples).copied().collect()
     }
 }
 
@@ -40,9 +56,25 @@ mod tests {
         let mut recent = Recent::default();
         recent.push(start, &[0.1; 4]);
         recent.push(start + 30 * SECOND, &[0.2; 4]);
+        recent.confirm(start + 30 * SECOND);
         recent.forget_older_than(start + 70 * SECOND, KEPT);
         assert_eq!(recent.last(start + 70 * SECOND, KEPT), vec![0.2; 4]);
         assert!(recent.last(start + 600 * SECOND, KEPT).is_empty(), "ten minutes later it is not what is playing");
+    }
+
+    /// The look at the window in focus comes twice a second: the voice message that starts right after one must
+    /// be out of reach before the next look, and gone after it.
+    #[test]
+    fn sound_since_the_last_look_is_neither_told_nor_kept_when_a_private_app_opened() {
+        let start = Instant::now();
+        let mut recent = Recent::default();
+        recent.push(start, &[0.1]);
+        recent.confirm(start);
+        recent.push(start + SECOND, &[0.9]);
+        assert_eq!(recent.last(start + SECOND, KEPT), vec![0.1]);
+        recent.drop_unconfirmed();
+        recent.confirm(start + 2 * SECOND);
+        assert_eq!(recent.last(start + 2 * SECOND, KEPT), vec![0.1]);
     }
 
     #[test]
@@ -52,6 +84,7 @@ mod tests {
         for second in 0..5u32 {
             recent.push(start + second * SECOND, &[second as f32]);
         }
+        recent.confirm(start + 4 * SECOND);
         assert_eq!(recent.last(start + 4 * SECOND, 2 * SECOND), vec![2.0, 3.0, 4.0]);
     }
 }

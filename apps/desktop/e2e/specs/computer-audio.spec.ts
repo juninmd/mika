@@ -73,7 +73,7 @@ test('hears what the computer plays only while the switch is on, and never her o
 
   // Her own voice, as the window that plays it announces it.
   const speaks = (playing: boolean) =>
-    page.evaluate((on) => (window as unknown as ShellWindow).electronAPI.runtime.sendPlaybackState(on), playing)
+    page.evaluate((on) => (window as unknown as ShellWindow).electronAPI.runtime.sendPlaybackState('chat', on), playing)
   await speaks(true)
   await play(SPEECH_WAV)
   await speaks(false)
@@ -100,9 +100,11 @@ test('hears what the computer plays only while the switch is on, and never her o
   const song = await listen(page, 5)
   expect(song.data?.sounds).toContain('Music')
 
+  // As fast as a double click: the recorder looks at the switch only twice a second.
   await toggle.click()
-  await expect.poll(async () => (await listen(page, 60)).errorCode).toBe('disabled')
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
   await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
   // Turned off, she forgets: what played before does not come back with the switch.
   await expect.poll(async () => (await listen(page, 60)).errorCode, { timeout: 20_000 }).toBe('silence')
 

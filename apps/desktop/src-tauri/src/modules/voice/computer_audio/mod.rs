@@ -28,13 +28,14 @@ mod tool;
 
 pub(crate) use listen::heard;
 pub(super) use own_voice::note_playback;
+pub(crate) use recorder::forget;
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::config::store::ConfigStore;
 
-const CFG_ENABLED: &str = "voice.computerAudio";
+pub(crate) const CFG_ENABLED: &str = "voice.computerAudio";
 const SAMPLE_RATE: usize = 16_000;
 
 fn enabled(store: &ConfigStore) -> bool {

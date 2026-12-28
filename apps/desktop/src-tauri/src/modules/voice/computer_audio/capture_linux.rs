@@ -48,7 +48,7 @@ fn read(stream: &Stream, mut on_audio: impl FnMut(&[f32])) {
 }
 
 /// Blocks until `stop`.
-pub(super) fn record(stop: &AtomicBool, mut on_audio: impl FnMut(&[f32]) + 'static) -> Result<(), String> {
+pub(super) fn record(stop: &AtomicBool, opened: impl FnOnce(), mut on_audio: impl FnMut(&[f32]) + 'static) -> Result<(), String> {
     pw::init();
     let main_loop = pw::main_loop::MainLoopRc::new(None).map_err(failed)?;
     let context = pw::context::ContextRc::new(&main_loop, None).map_err(failed)?;
@@ -83,6 +83,7 @@ pub(super) fn record(stop: &AtomicBool, mut on_audio: impl FnMut(&[f32]) + 'stat
     let mut params = [Pod::from_bytes(&format).ok_or("PipeWire refused the sound format")?];
     stream.connect(Direction::Input, None, StreamFlags::AUTOCONNECT | StreamFlags::MAP_BUFFERS, &mut params).map_err(failed)?;
 
+    opened();
     while !stop.load(Ordering::Relaxed) {
         main_loop.loop_().iterate(pw::loop_::Timeout::Finite(STEP));
         if let Some(error) = broken.borrow_mut().take() {

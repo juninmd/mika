@@ -44,6 +44,8 @@ pub(crate) enum Deaf {
     Paused,
     PrivateApp,
     Broken(String),
+    /// Not open yet: on a Mac, the system is waiting for the owner's permission.
+    Opening,
     Silence,
 }
 
@@ -57,7 +59,10 @@ fn deaf(store: &ConfigStore) -> Option<Deaf> {
     if recorder::is_private() {
         return Some(Deaf::PrivateApp);
     }
-    recorder::problem().map(Deaf::Broken)
+    if let Some(problem) = recorder::problem() {
+        return Some(Deaf::Broken(problem));
+    }
+    (!recorder::is_open()).then_some(Deaf::Opening)
 }
 
 fn is_silence(samples: &[f32]) -> bool {
@@ -74,10 +79,13 @@ pub(crate) async fn heard(store: &ConfigStore, window: Duration) -> Result<Heard
         return Err(reason);
     }
     let data_dir = DATA_DIR.get().cloned().ok_or_else(|| Deaf::Broken("the app has no data folder".into()))?;
-    understand(store, data_dir, recorder::last(window)).await
+    let heard = understand(store, data_dir, recorder::last(window), || deaf(store)).await?;
+    deaf(store).map_or(Ok(heard), Err)
 }
 
-async fn understand(store: &ConfigStore, data_dir: PathBuf, samples: Vec<f32>) -> Result<Heard, Deaf> {
+/// `deaf` is asked again before the sound leaves for the speech-to-text, which may be in the cloud: the owner can
+/// have paused her meanwhile.
+async fn understand(store: &ConfigStore, data_dir: PathBuf, samples: Vec<f32>, deaf: impl Fn() -> Option<Deaf>) -> Result<Heard, Deaf> {
     if is_silence(&samples) {
         return Err(Deaf::Silence);
     }
@@ -91,6 +99,9 @@ async fn understand(store: &ConfigStore, data_dir: PathBuf, samples: Vec<f32>) -
         return Err(Deaf::Silence);
     }
     let through_music = !any_of(&sounds, &VOICES) && any_of(&sounds, &["Music"]);
+    if let Some(reason) = deaf() {
+        return Err(reason);
+    }
     let words = if through_music || any_of(&sounds, &VOICES) { Some(transcribe(store, data_dir, &samples).await) } else { None };
     Ok(Heard {
         seconds: samples.len().div_ceil(SAMPLE_RATE),

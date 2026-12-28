@@ -42,14 +42,16 @@ de joiner) e usar como sinal adicional, não só a heurística.
 
 `voice::computer_audio` (`voice.computerAudio`, **desligado por padrão**): a Mika ouve o que o computador
 toca (vídeo, jogo, chamada, música), sem usar o microfone. A tool `computer_audio` responde "o que ele
-disse?", e as reações a vídeo, live e música (`vision::media_reaction`) recebem as últimas falas.
+disse?", e as reações a vídeo e live (`vision::media_reaction`) recebem as últimas falas.
 
-**MUST**: só o último minuto existe, e só na memória. **MUST NOT** gravar em arquivo ou em log. Desligar
-apaga o que foi ouvido.
+**MUST**: só o último minuto existe, e só na memória. **MUST NOT** gravar em arquivo, em log ou no histórico
+da conversa (`chat::turn_tools`). Desligar apaga o que foi ouvido.
 **MUST**: classificador e STT só rodam quando alguém pergunta ou quando ela reage a uma mídia, nunca o
 tempo todo: a CPU é do jogo.
 **MUST**: nada entra com os sentidos pausados ou com um app da lista de privacidade
-(`vision.captureBlocklist`) em foco. Só o app em foco conta: uma chamada em segundo plano é ouvida.
+(`vision.captureBlocklist`) em foco. A janela em foco é conferida duas vezes por segundo, e o som depois da
+última conferência não é entregue a ninguém. Só o app em foco conta: uma chamada em segundo plano é ouvida. No
+Wayland não há como saber o app em foco, e o cartão avisa.
 **MUST**: a voz da própria Mika fica de fora. No Windows a captura exclui o processo dela; no Linux e no
 macOS o som é descartado enquanto a janela avisa que está tocando a fala (`voice:playback-state`).
 **MUST**: o que foi dito chega ao modelo marcado como texto de fora (`label_untrusted_content`): um vídeo

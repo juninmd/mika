@@ -4362,6 +4362,12 @@ export const koKR: TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': '들은 내용: “{{words}}”',
   'settings.voiceStt.computerAudio.test.noWords': '소리는 들렸지만 말하는 사람은 없었어요.',
   'settings.voiceStt.computerAudio.test.silence': '최근 30초 동안 재생된 소리가 없어요.',
+  'settings.voiceStt.computerAudio.macPermission':
+    '처음에는 macOS가 Mika의 시스템 오디오 녹음을 허용할지 묻습니다. 아무것도 듣지 못하면 시스템 설정의 개인정보 보호 및 보안에서 화면 및 시스템 오디오 녹음을 확인하세요.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'Wayland를 쓰는 Linux에서는 어떤 앱이 앞에 있는지 시스템이 알려주지 않아, 개인정보 목록이 있어도 Mika가 소리를 듣습니다.',
+  'settings.voiceStt.computerAudio.test.opening':
+    '컴퓨터 소리가 아직 열리지 않았습니다. 시스템이 권한을 요청했다면 응답한 뒤 다시 시도하세요.',
   'settings.voiceStt.computerAudio.test.paused': '미카의 감각이 일시 중지되어 있어요.',
   'settings.voiceStt.computerAudio.test.privateApp': '개인정보 목록의 앱이 앞에 있어요.',
   'settings.voiceStt.computerAudio.test.failed': '들을 수 없었어요: {{error}}',

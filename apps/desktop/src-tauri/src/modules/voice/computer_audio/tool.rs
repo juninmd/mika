@@ -42,6 +42,7 @@ fn refusal(reason: Deaf) -> Value {
         Deaf::Paused => ("paused", "the user paused your senses".to_string()),
         Deaf::PrivateApp => ("private_app", "an app of the user's privacy list is in focus, so nothing is heard".to_string()),
         Deaf::Broken(error) => ("unavailable", error),
+        Deaf::Opening => ("opening", "the computer's sound is not open yet; a Mac first asks the user for permission".to_string()),
         Deaf::Silence => ("silence", "nothing was playing in that time".to_string()),
     };
     json!({ "success": false, "error": message, "errorCode": code })
@@ -92,7 +93,7 @@ mod tests {
     /// Without the reason Mika would say that nothing is playing while the owner hears the video.
     #[test]
     fn each_reason_for_not_hearing_reaches_the_model_by_its_own_name() {
-        let codes: Vec<_> = [Deaf::Off, Deaf::Paused, Deaf::PrivateApp, Deaf::Broken("no PipeWire".into()), Deaf::Silence].map(refusal).iter().map(|r| r["errorCode"].clone()).collect();
-        assert_eq!(codes, ["disabled", "paused", "private_app", "unavailable", "silence"]);
+        let codes: Vec<_> = [Deaf::Off, Deaf::Paused, Deaf::PrivateApp, Deaf::Broken("no PipeWire".into()), Deaf::Opening, Deaf::Silence].map(refusal).iter().map(|r| r["errorCode"].clone()).collect();
+        assert_eq!(codes, ["disabled", "paused", "private_app", "unavailable", "opening", "silence"]);
     }
 }

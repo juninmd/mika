@@ -4553,6 +4553,12 @@ export const frFR: TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': 'J’ai entendu : « {{words}} »',
   'settings.voiceStt.computerAudio.test.noWords': 'J’ai entendu du son, mais personne ne parlait.',
   'settings.voiceStt.computerAudio.test.silence': "Rien n'a été joué ces 30 dernières secondes.",
+  'settings.voiceStt.computerAudio.macPermission':
+    'La première fois, macOS demande si Mika peut enregistrer le son du système. Si elle n’entend rien, vérifie Réglages Système, Confidentialité et sécurité, Enregistrement de l’écran et de l’audio système.',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    'Sous Linux avec Wayland, le système n’indique pas quelle app est au premier plan : la liste de confidentialité n’y empêche pas Mika d’entendre.',
+  'settings.voiceStt.computerAudio.test.opening':
+    'Le son de l’ordinateur n’est pas encore ouvert. Si le système a demandé une autorisation, réponds puis réessaie.',
   'settings.voiceStt.computerAudio.test.paused': 'Les sens de Mika sont en pause.',
   'settings.voiceStt.computerAudio.test.privateApp':
     'Une application de votre liste de confidentialité est au premier plan.',

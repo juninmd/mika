@@ -233,9 +233,13 @@ fn handle_mic_state_request(app: &AppHandle, ctx: &InvokeContext, breaker: &Mute
 }
 
 /// `voice:playback-state`: the window that plays Mika's voice says when the sound starts and ends.
-fn handle_playback_state(payload: &Value) -> Result<Value, String> {
+fn handle_playback_state(ctx: &InvokeContext, payload: &Value) -> Result<Value, String> {
     let playing = payload["playing"].as_bool().ok_or("payload deve ter 'playing' booleano")?;
-    computer_audio::note_playback(playing);
+    let player = match payload["player"].as_str() {
+        Some(player @ ("chat" | "preview")) => player,
+        _ => return Err("payload deve ter 'player' chat ou preview".into()),
+    };
+    computer_audio::note_playback(format!("{}:{player}", ctx.window_label), playing);
     Ok(json!({ "ok": true }))
 }
 
@@ -282,7 +286,7 @@ impl NativeModule for VoiceModule {
         match channel {
             "voice:mic-state" => handle_mic_state(app, &self.mic, &payload),
             "voice:mic-state-request" => handle_mic_state_request(app, ctx, &self.mic),
-            "voice:playback-state" => handle_playback_state(&payload),
+            "voice:playback-state" => handle_playback_state(ctx, &payload),
             "mika:voice-transcribe" => transcribe::handle(app, &payload).await,
             "voice:vad-audio" => vad_audio::handle(app, ctx, &payload).await,
             "voice:smart-turn" => smart_turn::handle(app, &payload).await,

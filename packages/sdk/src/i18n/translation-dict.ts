@@ -4071,6 +4071,9 @@ export type TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': string
   'settings.voiceStt.computerAudio.test.noWords': string
   'settings.voiceStt.computerAudio.test.silence': string
+  'settings.voiceStt.computerAudio.macPermission': string
+  'settings.voiceStt.computerAudio.waylandWarning': string
+  'settings.voiceStt.computerAudio.test.opening': string
   'settings.voiceStt.computerAudio.test.paused': string
   'settings.voiceStt.computerAudio.test.privateApp': string
   'settings.voiceStt.computerAudio.test.failed': string

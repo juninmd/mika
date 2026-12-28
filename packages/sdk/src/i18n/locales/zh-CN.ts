@@ -4189,6 +4189,11 @@ export const zhCN: TranslationDict = {
   'settings.voiceStt.computerAudio.test.words': '我听到：“{{words}}”',
   'settings.voiceStt.computerAudio.test.noWords': '听到了声音，但没有人说话。',
   'settings.voiceStt.computerAudio.test.silence': '最近 30 秒没有播放任何声音。',
+  'settings.voiceStt.computerAudio.macPermission':
+    '首次使用时，macOS 会询问是否允许 Mika 录制系统音频。如果她什么都听不到，请在“系统设置”的“隐私与安全性”中检查“屏幕与系统音频录制”。',
+  'settings.voiceStt.computerAudio.waylandWarning':
+    '在使用 Wayland 的 Linux 上，系统不会说明哪个应用在前台：此时隐私列表无法阻止 Mika 听到声音。',
+  'settings.voiceStt.computerAudio.test.opening': '电脑声音尚未打开。如果系统请求了权限，请回应后重试。',
   'settings.voiceStt.computerAudio.test.paused': 'Mika 的感官已暂停。',
   'settings.voiceStt.computerAudio.test.privateApp': '隐私列表中的应用处于前台。',
   'settings.voiceStt.computerAudio.test.failed': '无法聆听：{{error}}',

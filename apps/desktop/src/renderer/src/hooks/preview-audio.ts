@@ -1,5 +1,6 @@
 // Player behind every "listen" button in Settings: one clip at a time, on the output the user chose. No React import.
 import { rendererLog } from '../lib/renderer-logger'
+import { getElectronApi } from '../lib/shell-api'
 import { applyOutputDevice, getConfiguredOutputDeviceId } from './audio-playback-device'
 
 export type PreviewAudioState = { playingId: string | null; failed: boolean }
@@ -11,7 +12,12 @@ export type PreviewPlayer = {
   attach: () => () => void
 }
 
-export function createPreviewPlayer(publish: (state: PreviewAudioState) => void): PreviewPlayer {
+export function createPreviewPlayer(show: (state: PreviewAudioState) => void): PreviewPlayer {
+  const publish = (state: PreviewAudioState) => {
+    show(state)
+    // The samples are her voice too: without this she would hear herself on the computer.
+    getElectronApi().runtime.sendPlaybackState('preview', state.playingId !== null)
+  }
   let current: HTMLAudioElement | null = null
   let attached = false
 

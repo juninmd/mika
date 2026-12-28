@@ -26,7 +26,8 @@ const POLL: Duration = Duration::from_secs(20);
 const DEFAULT_COOLDOWN_SEC: u64 = 300;
 /// The same video or song comes back to a reaction only after this many cooldowns.
 const SAME_TITLE_COOLDOWNS: u64 = 3;
-const HEARD_WINDOW: Duration = Duration::from_secs(30);
+/// Not more than one poll: before it, something else may have been playing.
+const HEARD_WINDOW: Duration = POLL;
 const FRAME_PROMPT: &str = "This is a frame of a video the user is watching. In up to two short sentences, say what is happening in it (scene, people, on-screen text). Ignore browser and player UI.";
 
 fn now_ms() -> u64 {
@@ -79,7 +80,7 @@ pub(super) fn thought_payload(media: &Media, scene: Option<&str>, words: Option<
         MediaKind::Music => format!("The user is listening to music: \"{}\".", media.title),
     };
     let scene = scene.map(|s| format!(" On screen right now: {s}")).unwrap_or_default();
-    let words = words.map(|w| format!(" What was just said or sung in it: {}.", label_untrusted_content("AUDIO_DO_COMPUTADOR", w))).unwrap_or_default();
+    let words = words.map(|w| format!(" What was just said in it: {}.", label_untrusted_content("AUDIO_DO_COMPUTADOR", w))).unwrap_or_default();
     json!({
         "source": "media-reaction",
         "context": format!("{what}{scene}{words} React in one short line, like a friend enjoying it together: a light comment, a joke or a fun fact. No spoilers, don't narrate the screen, don't ask them to stop."),
@@ -132,7 +133,8 @@ async fn poll(store: &Arc<ConfigStore>, gate: &mut Gate) {
     }
     let Some(media) = media else { return };
     let scene = if media.kind == MediaKind::Music { None } else { describe_frame(store).await };
-    let words = last_words(store).await;
+    // A song keeps to its title: lyrics through the instruments come out misheard.
+    let words = if media.kind == MediaKind::Music { None } else { last_words(store).await };
     log::info!("Mika vai reagir ao que você assiste/ouve ({})", media.kind.as_str());
     bus().publish(EventKey::BrainProactiveThought, thought_payload(&media, scene.as_deref(), words.as_deref()));
 }
