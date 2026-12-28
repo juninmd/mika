@@ -62,6 +62,7 @@ fn describe(tool: &str, plugin_id: &str, args: &Value) -> Option<Label> {
         ("computer_audio", _) => label("listenComputer", "volumeUp", ""),
         ("now_playing", _) => label("nowPlaying", "music", ""),
         ("web", "search") => label("search", "search", text("query")),
+        ("game_knowledge", "ask" | "map" | "pictures") => label("search", "search", if text("query").is_empty() { text("game") } else { text("query") }),
         ("web", "fetch") => label("readPage", "globe", host_of(&text("url")).unwrap_or_default()),
         ("vision_capture" | "vision_read", _) => label("lookScreen", "eye", ""),
         ("reminder", "schedule") => label("reminder", "bell", ""),

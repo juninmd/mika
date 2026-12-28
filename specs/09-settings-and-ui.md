@@ -265,13 +265,14 @@ janela; a geometria devolvida ao sair continua a de antes do mini.
 A janela `widgets` (`modules/widgets/`, `WidgetsApp.tsx`) desenha superfícies
 [A2UI 1.0](https://a2ui.org) ao lado da Mika, sempre no topo. O backend fala o protocolo
 (`createSurface`, `updateComponents`, `updateDataModel`, `deleteSurface`); o renderer usa
-`@a2ui/web_core` e `@a2ui/react` com os componentes da própria Mika para o catálogo básico, mais trinta
+`@a2ui/web_core` e `@a2ui/react` com os componentes da própria Mika para o catálogo básico, mais trinta e seis
 que um cartão pequeno pede (`desktop-*.tsx`):
 - texto e listas: `Badge`, `Callout`, `Checklist`, `CodeBlock`, `Details`, `Diff`, `FileTree`, `ListItem`,
   `ProsCons`, `Ranking`, `Shortcuts`, `Table`, `Timeline`;
 - números e datas: `Calendar`, `Chart`, `Countdown`, `Donut`, `Elapsed`, `Gauge`, `Heatmap`, `Price`, `Progress`,
   `Rating`, `Scoreboard`, `Stat`;
-- dia a dia: `Flashcards`, `Palette`, `Quiz`, `Timer`, `Trip`, `Weather`.
+- dia a dia: `Flashcards`, `Palette`, `Quiz`, `Timer`, `Trip`, `Weather`;
+- jogos: `Gallery`, `GameMap`, `ItemCard`, `Matchup`, `Spoiler`, `Walkthrough`.
 
 `app.desktopWidgets` (Resumo, padrão ligado) apaga tudo.
 
@@ -293,6 +294,9 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 - **MUST**: lista de formato errado (`rows`, `points`, `items`) é recusada pelo nome (`records.rs`), nunca
   desenhada vazia, e valor que não é número não vira zero no gráfico.
 - **MUST**: o que o usuário marca num `Checklist` fica nos dados do cartão, e um botão pode mandar de volta.
+- **MUST**: `Image`, `Gallery` e os outros só desenham imagem que veio na mensagem ou que o app baixou
+  (`mika-picture:`), nunca um endereço escrito pelo modelo: buscá-lo avisaria quem o mandou.
+- **MUST**: texto de `Spoiler` só entra na tela, e no leitor de tela, depois do clique.
 - **MUST**: a cor de uma `Palette` só chega ao estilo como `#RRGGBB`, no backend e na janela.
 - **MUST**: o cartão novo aparece inteiro ou pelo topo quando a pilha passa da altura da janela, que rola.
 - **MUST**: o botão de um cartão vira mensagem do usuário no chat, mas o texto dele não libera ação
@@ -311,7 +315,8 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 
 Estes assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade ou moeda, fontes de uma
 pesquisa, lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
-plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela e o que está tocando.
+plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela, o que está tocando
+e a ajuda num jogo ([08](08-gamer-companion.md)).
 
 - **MUST**: o módulo só escuta o barramento (`ActionProgress`, `ReminderChanged`, `CodeTaskChanged`,
   `HardwareAlert`). A tool não sabe que tem cartão, e nenhum número dele vem do texto do modelo.

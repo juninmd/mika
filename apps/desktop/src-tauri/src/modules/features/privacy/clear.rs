@@ -127,6 +127,7 @@ fn wipe_everything(handler: &ClearHistoryHandler) -> Value {
     }
 
     crate::modules::widgets::own::close_personal();
+    crate::modules::gamer::forget_wikis();
 
     match crate::modules::voice::tts_cache().lock() {
         Ok(mut cache) => {

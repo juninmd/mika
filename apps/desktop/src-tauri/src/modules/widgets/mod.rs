@@ -19,6 +19,7 @@ pub(crate) mod connector;
 mod connector_actions;
 mod draft;
 pub(crate) mod own;
+pub(crate) mod pictures;
 mod pointer;
 pub(crate) mod protocol;
 mod records;

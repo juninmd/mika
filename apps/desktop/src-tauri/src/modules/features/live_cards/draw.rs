@@ -39,6 +39,21 @@ impl Rows {
         self.row(id, json!({ "component": "Row", "children": ids }))
     }
 
+    /// Rows of their own inside the card. Their ids share the card's: no two may be the same.
+    pub(super) fn group(mut self, id: &str, inside: Rows) -> Self {
+        self.components.extend(inside.components);
+        self.row(id, json!({ "component": "Column", "children": inside.order }))
+    }
+
+    pub(super) fn tabs(mut self, id: &str, tabs: Vec<(String, Rows)>) -> Self {
+        let heads: Vec<Value> = tabs.iter().enumerate().map(|(index, (title, _))| json!({ "title": title, "child": format!("{id}{index}") })).collect();
+        for (index, (_, inside)) in tabs.into_iter().enumerate() {
+            self.components.extend(inside.components);
+            self.components.push(json!({ "id": format!("{id}{index}"), "component": "Column", "children": inside.order }));
+        }
+        self.row(id, json!({ "component": "Tabs", "tabs": heads }))
+    }
+
     /// Side by side at the end of the card, the first one as the main one.
     pub(super) fn buttons(mut self, buttons: &[Button]) -> Self {
         let ids: Vec<&str> = buttons.iter().map(|button| button.name).collect();

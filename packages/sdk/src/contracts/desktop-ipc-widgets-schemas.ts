@@ -46,9 +46,17 @@ export const widgetsRequestSchema = z.discriminatedUnion('op', [
     data: filledSchema,
   }),
   z.object({ op: z.literal('open-url'), url: z.string().max(4096) }),
+  z.object({ op: z.literal('picture'), address: z.string().max(64) }),
 ])
 
-export const widgetsResponseSchema = z.union([widgetsBatchSchema, z.object({ ok: z.literal(true) })])
+/** Pixels of a picture the backend fetched; `null` when it is no longer kept. */
+const widgetPictureSchema = z.object({ picture: z.string().startsWith('data:image/').nullable() })
+
+export const widgetsResponseSchema = z.union([
+  widgetsBatchSchema,
+  widgetPictureSchema,
+  z.object({ ok: z.literal(true) }),
+])
 
 export type WidgetLeaving = z.infer<typeof widgetLeavingSchema>
 export type WidgetOrigin = z.infer<typeof widgetOriginSchema>

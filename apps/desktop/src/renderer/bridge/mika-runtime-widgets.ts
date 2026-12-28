@@ -17,6 +17,8 @@ export function createWidgetsRuntimeApi(): WidgetsRuntimeApi {
     keepWidgetData: async (surfaceId, data) => void (await request({ op: 'filled', surfaceId, data })),
     callWidgetTool: async (call) => void (await request({ op: 'call-tool', ...call })),
     openWidgetUrl: async (url) => void (await request({ op: 'open-url', url })),
+    getWidgetPicture: async (address) =>
+      ((await request({ op: 'picture', address })) as { picture: string | null }).picture,
     onWidgetReply: (callback) => onChannel(DESKTOP_EVENT_CHANNELS.WidgetsReply, callback),
   }
 }
