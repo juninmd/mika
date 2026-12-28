@@ -1,0 +1,40 @@
+name: tmp-audio-probe
+on:
+  push:
+    branches: [claude/project-thread-beyqyp]
+    paths: [tmp-audio-probe/**, .github/workflows/tmp-audio-probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults: { run: { shell: bash, working-directory: tmp-audio-probe } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: cargo build -q
+      - run: |
+          WAV=../apps/desktop/e2e/fixtures/voice/fala-usuario-pt-br.wav
+          sw_vers
+          cat > /tmp/uid.swift <<'S'
+          import CoreAudio
+          var a = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: 0)
+          var d = AudioObjectID(0); var n = UInt32(4)
+          AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &a, 0, nil, &n, &d)
+          a.mSelector = kAudioDevicePropertyDeviceUID
+          var u: CFString = "" as CFString; n = 8
+          AudioObjectGetPropertyData(d, &a, 0, nil, &n, &u)
+          print(u)
+          S
+          export OUT_UID=$(swift /tmp/uid.swift 2>/dev/null); echo "out uid: $OUT_UID"
+          round() { for v in auto none auto-drift sub sub-auto-drift; do
+            PROBE=$v ./target/debug/audio-probe > /tmp/o 2>&1 & P=$!; sleep 1.5; afplay $WAV; wait $P; echo "[$1] $v: $(tr '\n' ' ' < /tmp/o)"; done; }
+          round before
+          for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+            echo "== $db"; sudo sqlite3 "$db" "select service,client,auth_value from access where service like '%Audio%' or service like '%Microphone%'" || true
+          done
