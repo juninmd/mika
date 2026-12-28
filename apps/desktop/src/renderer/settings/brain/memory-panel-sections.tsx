@@ -33,7 +33,7 @@ export type SnapshotData = {
   }
 }
 
-type MemoryPanelProps = Pick<FeatureComponentProps, 'config' | 'onSave'>
+export type MemoryPanelProps = Pick<FeatureComponentProps, 'config' | 'onSave'>
 
 export function MemoryConfigSection({ config, onSave }: MemoryPanelProps) {
   const { t } = useI18n()

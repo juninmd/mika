@@ -199,6 +199,7 @@ pub fn clear_all_history(app: &AppHandle) -> Result<(), String> {
     history.ensure_persistence(app)?;
     history.clear_all()?;
     crate::modules::agent_plugins::restart_session();
+    crate::modules::brain::turn::thoughts::clear();
     Ok(())
 }
 
@@ -254,6 +255,7 @@ impl NativeModule for ChatModule {
                 self.history.ensure_persistence(app)?;
                 let cleared = history::handle_chat_clear(ctx, &self.history)?;
                 crate::modules::agent_plugins::restart_session();
+                crate::modules::brain::turn::thoughts::clear();
                 Ok(cleared)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),

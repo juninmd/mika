@@ -341,6 +341,7 @@ fn run(args: &Value) -> Value {
         "forget_person" => forget_person(social.as_ref(), crate::modules::features::person_catalog::catalog_reader(), args),
         "open_loops" => open_loops(crate::modules::memory::memory_store_reader()),
         "delete_open_loop" => delete_open_loop(crate::modules::memory::memory_store_reader(), args),
+        "thoughts" => ok(json!({ "thoughts": crate::modules::brain::turn::thoughts::recent() })),
         "snapshot" => snapshot(mem.as_ref(), social.as_ref()),
         other => fail(&format!("memory_console: ação desconhecida \"{other}\""), "invalid_args"),
     }
@@ -367,7 +368,7 @@ pub(super) fn schema() -> Value {
                 "enum": [
                     "snapshot", "search_episodic", "add_fact", "clear_episodic", "delete_episodic", "facts",
                     "delete_fact", "update_fact", "set_user_name", "forget_user_name", "forget_person", "delete_relationship",
-                    "open_loops", "delete_open_loop",
+                    "open_loops", "delete_open_loop", "thoughts",
                 ],
             },
             "query": { "type": "string" },

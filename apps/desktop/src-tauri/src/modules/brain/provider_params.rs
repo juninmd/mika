@@ -15,7 +15,8 @@
 //!   budget mínimo (desligado = default do modelo), e o orçamento é cortado no teto da família
 //!   (Flash 24576, demais 32768): o slider vai a 100000. Gemini 3+ usa `thinkingLevel`: desligado
 //!   pede o menor nível aceito (`minimal` ou `low`), ligado fica no default do modelo. É por nome
-//!   porque a API do Google só declara `thinking: bool`, sem níveis nem orçamento.
+//!   porque a API do Google só declara `thinking: bool`, sem níveis nem orçamento. Ligado leva
+//!   `includeThoughts`: sem ele o Gemini pensa mas não devolve o que pensou (tela de Memória).
 //! - openaiCompatible (llama.cpp/vLLM): `top_p` e `chat_template_kwargs.enable_thinking=false`; o
 //!   template não tem orçamento de raciocínio, então `thinkingMaxTokens` não se aplica.
 
@@ -114,12 +115,11 @@ fn google(model: &str, settings: &SamplingSettings, profile: &ModelProfile, para
     }
     if gemini_uses_thinking_levels(model) {
         // Não depende do perfil: todo Gemini 3+ pensa por padrão, e ligado fica no default do modelo.
-        if !settings.enable_thinking {
-            config.insert("thinkingConfig".into(), json!({ "thinkingLevel": gemini_lowest_thinking_level(model) }));
-        }
+        let thinking = if settings.enable_thinking { json!({ "includeThoughts": true }) } else { json!({ "thinkingLevel": gemini_lowest_thinking_level(model) }) };
+        config.insert("thinkingConfig".into(), thinking);
     } else if profile.reasoning == Some(true) {
         if settings.enable_thinking {
-            config.insert("thinkingConfig".into(), json!({ "thinkingBudget": thinking_budget(model, settings, profile) }));
+            config.insert("thinkingConfig".into(), json!({ "thinkingBudget": thinking_budget(model, settings, profile), "includeThoughts": true }));
         } else if google_can_disable_thinking(model) {
             config.insert("thinkingConfig".into(), json!({ "thinkingBudget": 0 }));
         }
@@ -240,7 +240,7 @@ mod tests {
     #[test]
     fn google_sends_top_p_and_thinking_budget_inside_generation_config() {
         let on = remote_params("google", "gemini-2.5-pro", &settings(true), &reasoning_model());
-        assert_eq!(Value::Object(on), json!({ "generationConfig": { "topP": 0.9, "thinkingConfig": { "thinkingBudget": 2048 } } }));
+        assert_eq!(Value::Object(on), json!({ "generationConfig": { "topP": 0.9, "thinkingConfig": { "thinkingBudget": 2048, "includeThoughts": true } } }));
         let off = remote_params("google", "gemini-2.5-flash", &settings(false), &reasoning_model());
         assert_eq!(off["generationConfig"]["thinkingConfig"], json!({ "thinkingBudget": 0 }));
     }
@@ -273,7 +273,7 @@ mod tests {
     #[test]
     fn google_never_sends_the_legacy_budget_to_gemini_3_or_newer() {
         let on = remote_params("google", "gemini-3.8-flash", &settings(true), &reasoning_model());
-        assert_eq!(Value::Object(on), json!({ "generationConfig": { "topP": 0.9 } }));
+        assert_eq!(Value::Object(on), json!({ "generationConfig": { "topP": 0.9, "thinkingConfig": { "includeThoughts": true } } }));
     }
 
     #[test]

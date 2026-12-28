@@ -4374,6 +4374,12 @@ export const enUS: TranslationDict = {
   'settings.character.cardImport.discard': 'Discard',
   'settings.character.cardImport.success': 'Card applied: {{name}}.',
   'settings.character.cardImport.error': 'Could not read the card.',
+  'settings.memory.thoughts.title': 'What Mika was thinking',
+  'settings.memory.thoughts.description':
+    'The reasoning behind her latest replies. Click a message to open it. It only lives in this session: it is gone when you close the app or clear the conversation.',
+  'settings.memory.thoughts.empty': 'No thoughts yet. They show up here when the model reasons before replying.',
+  'settings.memory.thoughts.toggleHint':
+    'Lets the model think before replying, if it supports that. Replies take a little longer and use more tokens.',
   'settings.memory.openLoops.title': 'Open topics',
   'settings.memory.openLoops.description':
     'What you left pending in a conversation. Mika may bring it up once, after a pause, and it leaves the list. It expires in 3 days.',

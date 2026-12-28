@@ -74,6 +74,7 @@ mod narration_filter;
 mod plugin_stop;
 mod plugin_tools;
 mod tag_loop;
+pub(crate) mod thoughts;
 mod tool_catalog;
 mod tool_step;
 
@@ -751,7 +752,8 @@ async fn run_turn_once(
                     step_tool_calls.push(tool_call);
                 }
                 // Início/fragmentos de parte, raciocínio e itens não modelados não mudam a decisão do
-                // laço (falar vs. chamar tool); o texto e as calls completos chegam em `Text`/`End`.
+                // laço (falar vs. chamar tool); o texto e as calls completos chegam em `Text`/`End`, e o
+                // raciocínio é lido inteiro do `partial()` abaixo (`thoughts`).
                 Ok(_) => {}
                 Err(err) => {
                     observer.emit(TurnEvent::ThinkingStop);
@@ -765,9 +767,11 @@ async fn run_turn_once(
         // nunca chegou e o uso fica zerado, como a `StreamFinal` ausente já ficava. Depois disto o
         // stream é largado, o que fecha a conexão se o corte deixou resposta pendente.
         total_usage += stream.partial().usage;
+        thoughts::note(&stream.partial().reasoning());
         drop(stream);
 
         let trailing = narration.finish();
+        thoughts::note(narration.dropped());
         step_text.push_str(&trailing);
         if !trailing.is_empty() && !hold_text {
             observer.emit(TurnEvent::TextChunk(trailing));
@@ -919,6 +923,7 @@ pub async fn run_turn_ollama(
     };
     let (system_prompt, (config, model, monologue_text)) = tokio::join!(compose_system_prompt(store, user_content), prepare);
     let mut system_prompt = system_prompt?;
+    thoughts::note(monologue_text.as_deref().unwrap_or_default());
     system_prompt.context = finish_system_prompt(std::mem::take(&mut system_prompt.context), &failure_tracker::failure_tracker().self_healing_context(), monologue_text.as_deref(), user_content, store);
     log::debug!("turno: prompt montado em {}ms", prompt_started.elapsed().as_millis());
     prompt_trace::record(&system_prompt, user_content);
@@ -996,7 +1001,7 @@ async fn run_chat_turn(
     // Guarda por resultado (`effect_guard`): tool de efeito só com falha não termina em "pronto, fiz".
     let notice = crate::modules::settings::t("chat.effectFailed", &crate::config::locale::app_locale(store));
     let guard = effect_guard::EffectGuard::new(&announcer, notice);
-    let result = llm_gate::in_chat_turn(run_turn_llm_routed(store, history, user_content, known_down, abort, &guard)).await;
+    let result = thoughts::capture(user_content, llm_gate::in_chat_turn(run_turn_llm_routed(store, history, user_content, known_down, abort, &guard))).await;
     let result = guard.finish(result);
     announcer.finish();
     result
@@ -1097,6 +1102,7 @@ async fn run_turn_remote(
     let (system_prompt, (profile, monologue_text)) = tokio::join!(compose_system_prompt(store, user_content), prepare);
     fit_to_model(&mut 0, &mut config.max_tokens, &profile);
     let mut system_prompt = system_prompt?;
+    thoughts::note(monologue_text.as_deref().unwrap_or_default());
     system_prompt.context = finish_system_prompt(std::mem::take(&mut system_prompt.context), &failure_tracker::failure_tracker().self_healing_context(), monologue_text.as_deref(), user_content, store);
     log::debug!("turno: prompt montado em {}ms", prompt_started.elapsed().as_millis());
     prompt_trace::record(&system_prompt, user_content);

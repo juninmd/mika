@@ -4440,6 +4440,12 @@ export const ruRU: TranslationDict = {
   'settings.character.cardImport.discard': 'Отменить',
   'settings.character.cardImport.success': 'Карточка применена: {{name}}.',
   'settings.character.cardImport.error': 'Не удалось прочитать карточку.',
+  'settings.memory.thoughts.title': 'О чём думала Mika',
+  'settings.memory.thoughts.description':
+    'Рассуждения за её последними ответами. Нажмите на сообщение, чтобы открыть. Они живут только в этом сеансе: исчезнут, когда вы закроете приложение или очистите разговор.',
+  'settings.memory.thoughts.empty': 'Пока мыслей нет. Они появятся здесь, когда модель рассуждает перед ответом.',
+  'settings.memory.thoughts.toggleHint':
+    'Позволяет модели подумать перед ответом, если она это умеет. Ответ чуть дольше и тратит больше токенов.',
   'settings.memory.openLoops.title': 'Незавершённые темы',
   'settings.memory.openLoops.description':
     'Что вы оставили незавершённым в разговоре. Mika может один раз вернуться к этому после паузы, и тема исчезнет из списка. Срок — 3 дня.',

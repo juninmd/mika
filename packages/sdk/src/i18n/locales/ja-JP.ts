@@ -4318,6 +4318,12 @@ export const jaJP: TranslationDict = {
   'settings.character.cardImport.discard': '破棄',
   'settings.character.cardImport.success': 'カードを適用しました：{{name}}',
   'settings.character.cardImport.error': 'カードを読み込めませんでした。',
+  'settings.memory.thoughts.title': 'Mika が考えたこと',
+  'settings.memory.thoughts.description':
+    '最近の返事の裏にある思考です。メッセージをクリックすると開きます。このセッションだけのもので、アプリを閉じるか会話を消去すると消えます。',
+  'settings.memory.thoughts.empty': 'まだ思考はありません。モデルが返事の前に考えると、ここに表示されます。',
+  'settings.memory.thoughts.toggleHint':
+    '対応しているモデルなら、返事の前に考えさせます。返事が少し遅くなり、トークンの消費も増えます。',
   'settings.memory.openLoops.title': '保留中の話題',
   'settings.memory.openLoops.description':
     '会話で保留にしたこと。Mika は間をおいて一度だけ話題にすることがあり、その後は一覧から消えます。3日で期限切れになります。',
