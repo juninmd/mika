@@ -694,3 +694,18 @@ async fn normal_tasks_after_reading_the_screen_ask_much_less_than_the_previous_r
     clear();
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// The tool gets the repaired call, so the questions about it are asked about that one.
+#[tokio::test]
+async fn an_action_written_another_way_is_still_the_same_action() {
+    let registry = ToolRegistry::new();
+    let handler = Arc::new(Counting::default());
+    let input_schema = json!({ "type": "object", "properties": { "action": { "type": "string", "enum": ["clear_episodic", "facts"] } } });
+    registry.register(ToolDefinition { name: "memory_console".into(), description: None, input_schema, plugin_id: "test".into(), requires_window: false }, handler.clone());
+    registry.set_approval_handler(Arc::new(Answers(false)));
+
+    let args = json!({ "action": "Clear episodic" });
+    assert!(registry.must_finish_once_started("memory_console", &args));
+    let denied = registry.execute_as(ToolOrigin::Llm, "memory_console", args).await.unwrap();
+    assert_eq!((denied["error"].as_str(), handler.0.load(Ordering::SeqCst)), (Some("user_denied"), 0));
+}

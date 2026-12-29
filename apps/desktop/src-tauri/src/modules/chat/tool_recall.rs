@@ -22,7 +22,7 @@ use crate::modules::tools::long_text;
 const TURNS: usize = 3;
 const RESULT_CHARS: usize = 1_250;
 /// What Mika knows about the user: read again when needed, so a fact deleted now is not in the next prompt.
-const MEMORY_TOOLS: [&str; 3] = ["memory_console", "user_profile", "person_catalog"];
+const MEMORY_TOOLS: [&str; 4] = ["memory_console", "past_chats", "user_profile", "person_catalog"];
 /// They return text from outside without the label: a subagent's report on a page, names seen in a window.
 const UNLABELLED_FROM_OUTSIDE: [&str; 2] = ["delegate", "computer"];
 /// All results together, about 1,000 tokens.

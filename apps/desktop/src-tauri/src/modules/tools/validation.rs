@@ -8,51 +8,9 @@
 //! sem forma de objeto é permissivo, igual ao fallback de `parseToolInput` quando não há
 //! `safeParse` no lado TS.
 
-use serde_json::{json, Value};
+use serde_json::Value;
 
-/// Repairs the argument shapes small models get wrong before [`validate_args`] judges them: a
-/// missing/`null`/`""` payload becomes `{}`, an object sent as a JSON string is parsed, and a scalar
-/// sent as a string (`"3"`, `"true"`) is converted to the type the schema declares. Anything it
-/// cannot convert is left untouched so the validator rejects it with a message the model can act on.
-pub(super) fn coerce_args(schema: &Value, args: Value) -> Value {
-    if !declares_object(schema) {
-        return args;
-    }
-    let args = match args {
-        Value::Null => json!({}),
-        Value::String(text) if text.trim().is_empty() => json!({}),
-        Value::String(text) => serde_json::from_str::<Value>(&text).ok().filter(Value::is_object).unwrap_or(Value::String(text)),
-        other => other,
-    };
-    let (Value::Object(mut fields), Some(properties)) = (args.clone(), schema.get("properties").and_then(Value::as_object)) else { return args };
-    for (field, value) in fields.iter_mut() {
-        let expected = properties.get(field).and_then(|s| s.get("type")).and_then(Value::as_str);
-        if let Some(fixed) = expected.and_then(|expected| coerce_value(expected, value)) {
-            *value = fixed;
-        }
-    }
-    Value::Object(fields)
-}
-
-fn coerce_value(expected: &str, value: &Value) -> Option<Value> {
-    if matches_json_type(expected, value) {
-        return None;
-    }
-    match (expected, value) {
-        ("string", Value::Number(_) | Value::Bool(_)) => Some(json!(value.to_string())),
-        ("integer", Value::String(text)) => text.trim().parse::<i64>().ok().map(|n| json!(n)),
-        ("number", Value::String(text)) => text.trim().parse::<f64>().ok().filter(|n| n.is_finite()).map(|n| json!(n)),
-        ("boolean", Value::String(text)) => match text.trim().to_ascii_lowercase().as_str() {
-            "true" => Some(json!(true)),
-            "false" => Some(json!(false)),
-            _ => None,
-        },
-        ("array" | "object", Value::String(text)) => serde_json::from_str::<Value>(text).ok().filter(|parsed| matches_json_type(expected, parsed)),
-        _ => None,
-    }
-}
-
-fn declares_object(schema: &Value) -> bool {
+pub(super) fn declares_object(schema: &Value) -> bool {
     schema.as_object().is_some_and(|obj| {
         obj.contains_key("properties") || obj.contains_key("required") || obj.get("type").and_then(Value::as_str) == Some("object")
     })
@@ -156,7 +114,7 @@ fn check_nested_object(path: &str, schema: &serde_json::Map<String, Value>, valu
     Ok(())
 }
 
-fn matches_json_type(expected: &str, value: &Value) -> bool {
+pub(super) fn matches_json_type(expected: &str, value: &Value) -> bool {
     match expected {
         "string" => value.is_string(),
         "number" => value.is_number(),
@@ -231,42 +189,6 @@ mod tests {
     fn rejects_non_object_args_when_schema_declares_an_object() {
         let err = validate_args(&schema_requiring_text(), &json!("not an object")).unwrap_err();
         assert!(err.contains("expected an object"), "got: {err}");
-    }
-
-    fn typed_schema() -> Value {
-        json!({
-            "type": "object",
-            "properties": {
-                "count": { "type": "integer" },
-                "ratio": { "type": "number" },
-                "loud": { "type": "boolean" },
-                "tags": { "type": "array" },
-                "name": { "type": "string" }
-            }
-        })
-    }
-
-    /// Small models emit no-arg calls as `null`, `""` or a JSON string instead of `{}`.
-    #[test]
-    fn coerce_turns_empty_and_stringified_arguments_into_an_object() {
-        let schema = typed_schema();
-        assert_eq!(coerce_args(&schema, json!(null)), json!({}));
-        assert_eq!(coerce_args(&schema, json!("")), json!({}));
-        assert_eq!(coerce_args(&schema, json!("{\"name\":\"a\"}")), json!({ "name": "a" }));
-        assert_eq!(coerce_args(&schema, json!("not json")), json!("not json"));
-    }
-
-    #[test]
-    fn coerce_fixes_scalar_types_the_schema_declares() {
-        let args = json!({ "count": "3", "ratio": "0.5", "loud": "true", "tags": "[\"a\"]", "name": 7 });
-        assert_eq!(coerce_args(&typed_schema(), args), json!({ "count": 3, "ratio": 0.5, "loud": true, "tags": ["a"], "name": "7" }));
-    }
-
-    #[test]
-    fn coerce_leaves_values_it_cannot_convert_for_the_validator_to_reject() {
-        let args = json!({ "count": "três", "loud": "talvez", "name": { "x": 1 }, "extra": "1" });
-        assert_eq!(coerce_args(&typed_schema(), args.clone()), args);
-        assert!(validate_args(&typed_schema(), &coerce_args(&typed_schema(), args)).is_err());
     }
 
     fn bounded_schema() -> Value {

@@ -259,6 +259,9 @@
       "topic": "homologacao"
     }
   ],
+  "past_chats": {
+    "query": "homologacao"
+  },
   "match_effect": {
     "text": "/matrix"
   },

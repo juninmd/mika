@@ -3752,6 +3752,7 @@ export const zhCN: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': '看看你是不是上头了...',
   'shell.toolLabel.get_system_info': '正在查看系统...',
   'shell.toolLabel.memory_console': '正在查询记忆...',
+  'shell.toolLabel.past_chats': '正在翻看之前的聊天...',
   'shell.toolLabel.content': '正在撰写内容...',
   'shell.toolLabel.collaboration': '正在调整协作模式...',
   'shell.toolLabel.match_effect': '正在启用特效...',

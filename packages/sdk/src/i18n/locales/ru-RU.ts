@@ -4099,6 +4099,7 @@ export const ruRU: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': 'Проверяю, не в тильте ли ты...',
   'shell.toolLabel.get_system_info': 'Смотрю систему...',
   'shell.toolLabel.memory_console': 'Проверяю память...',
+  'shell.toolLabel.past_chats': 'Перечитываю наши разговоры...',
   'shell.toolLabel.content': 'Пишу контент...',
   'shell.toolLabel.collaboration': 'Настраиваю режим совместной работы...',
   'shell.toolLabel.match_effect': 'Включаю эффект...',

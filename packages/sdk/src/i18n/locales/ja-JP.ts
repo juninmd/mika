@@ -3924,6 +3924,7 @@ export const jaJP: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': 'ティルトしてないか見ています...',
   'shell.toolLabel.get_system_info': 'システムを確認中...',
   'shell.toolLabel.memory_console': 'メモリを確認中...',
+  'shell.toolLabel.past_chats': '前の会話を読み返し中...',
   'shell.toolLabel.content': 'コンテンツを書いています...',
   'shell.toolLabel.collaboration': '協力モードを調整中...',
   'shell.toolLabel.match_effect': 'エフェクトを有効化中...',

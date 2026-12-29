@@ -281,3 +281,13 @@ async fn the_catalog_does_not_run_what_the_turn_did_not_offer() {
     let step = run_step(&calls, CATALOG_TOOL, &signal, &Events::default()).await.unwrap();
     assert!(serde_json::to_string(&step.results).unwrap().contains("not available in this turn"));
 }
+
+/// "Launch" and then "launch" opened two calculators.
+#[test]
+fn the_same_call_written_another_way_has_the_same_key() {
+    const NAME: &str = "same_call_test_turn";
+    let schema = json!({ "type": "object", "properties": { "action": { "type": "string", "enum": ["launch"] }, "times": { "type": "integer" } } });
+    crate::modules::tools::registry().register(ToolDefinition { input_schema: schema, ..definition(NAME) }, Arc::new(Slow { finished: Arc::default(), delay: Duration::ZERO }));
+    let key = |args: Value| call_key(&repaired(action_call(1, NAME, args)));
+    assert_eq!(key(json!({ "action": "Launch", "times": "1" })), key(json!({ "action": "launch", "times": 1 })));
+}

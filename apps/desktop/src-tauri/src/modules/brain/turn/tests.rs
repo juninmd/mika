@@ -11,6 +11,8 @@ use std::time::Duration;
 
 // -- ConfigStore de teste ---------------------------------------------------------------------
 
+#[path = "cut_reply_loop_tests.rs"]
+mod cut_reply_loop;
 #[path = "follow_through_tests.rs"]
 mod follow_through_loop;
 #[path = "goal_loop_tests.rs"]
@@ -59,6 +61,8 @@ enum FakeChunk {
     ToolCall { id: &'static str, name: &'static str, args: Value },
     /// The connection drops here, after whatever came before.
     Fail(ProviderError),
+    /// The provider ends the reply here: it reached the output limit.
+    OutOfTokens,
 }
 
 #[derive(Clone)]
@@ -128,6 +132,11 @@ impl Transport<MockScript> for FakeModel {
                     tokio::time::sleep(d).await;
                 }
                 yield Ok(MockFrame::Event(match chunk {
+                    FakeChunk::OutOfTokens => {
+                        let end = rig_core::operation::Finish { reason: Some(rig_core::completion::FinishReason::Length), ..mock_final(Usage::new()) };
+                        yield Ok(MockFrame::Event(MockStreamEvent::FinalResponse(end)));
+                        return;
+                    }
                     FakeChunk::Fail(error) => {
                         yield Err(error);
                         return;
