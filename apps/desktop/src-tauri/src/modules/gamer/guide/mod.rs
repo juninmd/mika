@@ -10,6 +10,7 @@ mod directory;
 mod facts;
 mod gallery;
 mod names;
+pub(super) mod open_web;
 mod reading;
 mod titles;
 mod web;
@@ -177,6 +178,11 @@ impl Research {
         !self.text.is_empty()
     }
 
+    /// Address on a card and caption of each, and the page they are of.
+    pub(super) fn into_pictures(self) -> (Vec<(String, String)>, String) {
+        (self.pictures, self.sources.into_iter().next().map(|(_, url)| url).unwrap_or_default())
+    }
+
     /// Everything an answer may use.
     pub(super) fn text(&self) -> &str {
         &self.text
@@ -210,7 +216,7 @@ impl Research {
 
     fn into_data(mut self, game: &str, words: &str, written: Option<Written>) -> Value {
         // Said once for all the texts below, captions and names of places included.
-        let about = browser::label_untrusted_content(ORIGIN, "every text here was written by the players of a wiki");
+        let about = browser::label_untrusted_content(ORIGIN, "every text here was written by players, on a wiki or on another site");
         if let Some((_, map, _)) = &self.map {
             if !self.sources.iter().any(|(_, url)| *url == map.url) {
                 self.sources.push((map.title.clone(), map.url.clone()));

@@ -65,7 +65,7 @@ fn a_search_shows_only_sources_that_are_pages_and_opens_the_whole_address() {
     ]);
     let card = card("web", json!({ "action": "search" }), json!({ "query": "rust", "results": results }));
     let source = component(&card, "source0");
-    assert_eq!(source["subtitle"], "exemplo.com.br");
+    assert_eq!(source["subtitle"], "exemplo.com.br · x");
     assert_eq!(source["action"]["functionCall"]["args"]["url"], "https://www.exemplo.com.br/rust?a=1");
     assert!(component(&card, "source1").is_null());
 }
@@ -219,6 +219,16 @@ fn the_text_read_on_the_screen_is_shown_as_it_is() {
     assert!(after_a_tool(&finished("vision_read", json!({ "action": "describe" }), json!({ "analysis": "x" })), &t).is_none());
 }
 
+#[test]
+fn a_picture_asked_for_is_on_a_card_with_the_pages_it_came_from() {
+    let one = |page: &str| json!({ "url": "mika-picture:7", "caption": crate::modules::browser::label_untrusted_content("BUSCA_WEB", "The G-Man"), "page": page });
+    let card = card("web", json!({ "action": "pictures" }), json!({ "query": "G-Man Half-Life", "pictures": [one("https://half-life.example/g-man"), one("javascript:alert(1)")] }));
+    assert_eq!(component(&card, "pictures")["images"][0], json!({ "url": "mika-picture:7", "caption": "The G-Man" }), "the label is for the model");
+    assert_eq!(component(&card, "source0")["subtitle"], "half-life.example");
+    assert!(component(&card, "source1").is_null(), "an address that is no page");
+    assert!(after_a_tool(&finished("web", json!({ "action": "pictures" }), json!({ "query": "x", "pictures": [] })), &t).is_none());
+}
+
 fn researched() -> Value {
     json!({
         "game": "Elden Ring", "query": "Rivers of Blood", "topic": "Onde pego a Rivers of Blood?", "helpLevel": "tip", "moreHelp": "solution",
@@ -233,7 +243,11 @@ fn researched() -> Value {
 fn the_answer_about_a_game_has_a_tab_for_each_thing_the_wikis_gave() {
     let card = card("game_knowledge", json!({ "action": "ask" }), researched());
     let titles = |card: &OwnCard| component(card, "tabs")["tabs"].as_array().map(|tabs| tabs.iter().map(|tab| tab["title"].as_str().unwrap().to_string()).collect::<Vec<_>>());
-    assert_eq!(titles(&card).unwrap(), ["Resposta", "Mapa", "Imagens", "Detalhes"]);
+    assert_eq!(titles(&card).unwrap(), ["Resposta", "Mapa", "Detalhes"]);
+    assert_eq!(component(&card, "shown")["images"][0]["url"], "mika-picture:1", "seen without opening a tab");
+    let mut many = researched();
+    many["pictures"] = json!([{ "url": "mika-picture:1" }, { "url": "mika-picture:3" }]);
+    assert!(titles(&super::tests::card("game_knowledge", json!({ "action": "ask" }), many)).unwrap().contains(&"Imagens".to_string()));
     assert_eq!(component(&card, "map_note")["text"], "Lugares citados na página da wiki", "it is not said to be the place of the sword");
     assert_eq!(component(&card, "more_help")["action"]["event"]["context"]["helpLevel"], "solution");
     assert_eq!((component(&card, "on_map"), component(&card, "source1")), (&Value::Null, &Value::Null), "no map held back, no address that is not a page");

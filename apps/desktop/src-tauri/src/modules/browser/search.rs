@@ -1,6 +1,6 @@
 //! search.rs — busca real, sem motor JS: Bing via `www.bing.com/search`, DuckDuckGo via
 //! `html.duckduckgo.com/html/` (endpoint server-renderizado oficial do DDG) e Yahoo via
-//! `search.yahoo.com/search`, os três atravessando o mesmo pipeline `guarded_fetch::guarded_get`
+//! `search.yahoo.com/search`, e por último a API da Wikipedia, todos atravessando o mesmo pipeline `guarded_fetch::guarded_get`
 //! (SSRF + modo offline revalidados a cada hop).
 //!
 //! ## Motor "auto" — cadeia de fallback, nunca sucesso com `[]`
@@ -8,8 +8,9 @@
 //! DuckDuckGo devolve HTTP 202 com uma página anti-bot ("anomaly") pra este IP com frequência
 //! suficiente para não ser confiável sozinho, e o Yahoo já respondeu 500 na mesma sessão de
 //! diagnóstico (ver o relatório da tarefa). `engine == "auto"` (o default de
-//! `browser.searchEngine`) tenta Bing, depois DuckDuckGo, depois Yahoo, nesta ordem, e devolve o
-//! primeiro conjunto de resultados NÃO VAZIO. Se todos falharem ou vierem vazios,
+//! `browser.searchEngine`) tenta Bing, depois DuckDuckGo, depois Yahoo, depois a Wikipedia, nesta ordem, e
+//! devolve o primeiro conjunto de resultados NÃO VAZIO. Resultado que não fala do que foi perguntado não
+//! conta (`relevance.rs`): o Bing e o Yahoo respondem a programas com páginas de outro assunto. Se todos falharem ou vierem vazios,
 //! [`SearchError::AllEnginesFailed`] — nunca `Ok(vec![])` disfarçando um motor bloqueado de "a
 //! busca não achou nada". `pick_first_non_empty` (função pura, sem rede) é onde essa política vive
 //! e onde ela é testada.
@@ -38,7 +39,7 @@ use scraper::{ElementRef, Html, Selector};
 use crate::config::store::ConfigStore;
 
 use super::guarded_fetch::{self, GuardedFetchError};
-use super::{clean_text, encode_uri_component, label_untrusted_content};
+use super::{clean_text, encode_uri_component, label_untrusted_content, language_of, relevance, wikipedia};
 
 /// Teto de EXTRAÇÃO = o máximo que a tool `web_search` aceita em `limit` (`tools/web.rs`); o
 /// `limit` pedido (default 5) corta depois. Era 5, e a tool prometia até 10 sem nunca entregar.
@@ -51,7 +52,9 @@ const YAHOO_SEARCH_ENDPOINT: &str = "https://search.yahoo.com/search";
 /// Valor de `browser.searchEngine` que dispara [`search_fallback_chain`] em vez de um único motor.
 pub const AUTO_ENGINE: &str = "auto";
 /// Ordem da cadeia de fallback do motor "auto" — ver a nota no cabeçalho do módulo.
-const ENGINE_FALLBACK_CHAIN: [&str; 3] = ["bing", "duckduckgo", "yahoo"];
+const ENGINE_FALLBACK_CHAIN: [&str; 4] = ["bing", "duckduckgo", "yahoo", WIKIPEDIA];
+/// Only at the end of the chain: an encyclopedia does not know the price of today.
+const WIKIPEDIA: &str = "wikipedia";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SearchResult {
@@ -68,6 +71,8 @@ pub enum SearchError {
     Fetch(GuardedFetchError),
     /// O motor respondeu, mas com uma página de desafio anti-bot em vez de resultados.
     BlockedByEngine { engine: &'static str },
+    /// Results came, and none has to do with what was asked.
+    OffTopic,
     /// Todo motor da cadeia "auto" falhou ou devolveu zero resultados — nunca vira `Ok(vec![])`.
     AllEnginesFailed,
 }
@@ -148,6 +153,33 @@ fn pick_first_non_empty(attempts: Vec<Result<Vec<SearchResult>, SearchError>>) -
 }
 
 async fn search_single_engine(store: &ConfigStore, query: &str, engine: &str) -> Result<Vec<SearchResult>, SearchError> {
+    let found = if engine == WIKIPEDIA { search_wikipedia(store, query).await? } else { search_engine_page(store, query, engine).await? };
+    let label = |item: SearchResult| SearchResult { snippet: label_untrusted_content("BUSCA_WEB", &item.snippet), ..item };
+    Ok(only_about(query, found)?.into_iter().map(label).collect())
+}
+
+/// An engine that answers about something else does it with the whole page: when most results speak of it, the ones
+/// that say it in other words ("as luzes do norte") stay. The error, and not an empty list, is what sends the
+/// chain to the next engine and tells the model why.
+fn only_about(query: &str, mut found: Vec<SearchResult>) -> Result<Vec<SearchResult>, SearchError> {
+    let is_about = |item: &SearchResult| relevance::is_about(query, &format!("{} {} {}", item.title, item.url, item.snippet));
+    let (about, all) = (found.iter().filter(|item| is_about(item)).count(), found.len());
+    if all > 0 && about == 0 {
+        return Err(SearchError::OffTopic);
+    }
+    if about * 2 < all {
+        found.retain(is_about);
+    }
+    Ok(found)
+}
+
+async fn search_wikipedia(store: &ConfigStore, query: &str) -> Result<Vec<SearchResult>, SearchError> {
+    let locale = interface_locale(store);
+    let articles = wikipedia::find(store, language_of(&locale), query).await?;
+    Ok(articles.into_iter().map(|article| SearchResult { title: article.title, url: article.url, snippet: article.opening }).collect())
+}
+
+async fn search_engine_page(store: &ConfigStore, query: &str, engine: &str) -> Result<Vec<SearchResult>, SearchError> {
     let client = guarded_fetch::guarded_http_client();
     let fetcher = guarded_fetch::ReqwestFetcher { client: &client };
     let response = guarded_fetch::guarded_get(store, &fetcher, &search_request_url(query, engine, &interface_locale(store))).await?;
@@ -157,10 +189,7 @@ async fn search_single_engine(store: &ConfigStore, query: &str, engine: &str) ->
         return Err(SearchError::BlockedByEngine { engine: "duckduckgo" });
     }
 
-    Ok(extract_results(&html, engine)
-        .into_iter()
-        .map(|item| SearchResult { snippet: label_untrusted_content("BUSCA_WEB", &item.snippet), ..item })
-        .collect())
+    Ok(extract_results(&html, engine))
 }
 
 /// DDG serve uma página de desafio anti-bot ("anomaly") com HTTP 202 — ainda dentro do range 2xx
@@ -288,7 +317,7 @@ fn extract_yahoo(document: &Html) -> Vec<SearchResult> {
             if title.is_empty() {
                 return None;
             }
-            let href = node.select(&link_sel).find_map(|a| a.attr("href").filter(|h| h.contains("r.search.yahoo.com")))?;
+            let href = node.select(&link_sel).find_map(|a| a.attr("href").filter(|h| h.contains(".search.yahoo.com/") && h.contains("/RU=")))?;
             let url = unwrap_yahoo_redirect(href)?;
             let snippet_text = node.select(&snippet_sel).next().map(|el| text_of(&el)).unwrap_or_default();
             Some(SearchResult { snippet: pick_snippet(&snippet_text, &title), title, url })
@@ -297,7 +326,7 @@ fn extract_yahoo(document: &Html) -> Vec<SearchResult> {
 }
 
 /// Yahoo embrulha o destino real num segmento de PATH
-/// (`https://r.search.yahoo.com/.../RU=<url percent-encoded>/RK=.../RS=...`), não numa query
+/// (`https://r.search.yahoo.com/...`, e desde 12/2026 `https://rd.search.yahoo.com/.../RU=<url percent-encoded>/RK=.../RS=...`), não numa query
 /// string — por isso não dá pra reusar `url::Url::query_pairs` aqui como no DuckDuckGo. Confirmado
 /// com captura real (ver o relatório da tarefa).
 fn unwrap_yahoo_redirect(href: &str) -> Option<String> {

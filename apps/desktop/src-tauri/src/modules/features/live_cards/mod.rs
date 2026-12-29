@@ -65,7 +65,11 @@ pub fn register(store: Arc<ConfigStore>) {
             // The art of the games is decoded here, which takes a while: the other tasks of this thread go on.
             let change = tokio::task::block_in_place(|| react(&event, &mut agents, &|key| crate::modules::settings::t(key, &locale)));
             if let Some(change) = change {
+                let is_search = matches!(&change, Change::Show(card) if card.id == search::ID);
                 carry_out(change);
+                if is_search && own::enabled() {
+                    search::illustrate(store.clone(), event.payload["result"]["data"].clone());
+                }
             }
         }
     });
@@ -91,6 +95,7 @@ fn after_a_tool(progress: &Value, t: Translate) -> Option<OwnCard> {
         ("calculator", _) => sums::calculation(data, t),
         ("unit_converter", Some("convert")) => sums::conversion(data, t),
         ("web", Some("search")) => search::card(data, t),
+        ("web", Some("pictures")) => search::pictures(data, t),
         ("game_knowledge", Some("ask" | "map" | "pictures")) => game::card(data, t),
         ("game_knowledge", Some("free")) => giveaways::card(data, t),
         ("game_knowledge", Some("records")) => speedrun::card(data, t),

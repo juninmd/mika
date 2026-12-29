@@ -284,7 +284,15 @@ impl ConfigStore {
 /// v0 é o arquivo gravado antes do campo `schemaVersion` existir; v1 é só o carimbo (a forma do
 /// arquivo não mudou). Mudança incompatível de chave/forma = um passo novo aqui, nunca editar um
 /// passo já distribuído.
-const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default, drop_english_only_capture_blocklist, join_permission_mode];
+const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default, drop_english_only_capture_blocklist, join_permission_mode, drop_old_help_ladder_default];
+
+/// v7→v8: a question about a game used to be answered with a hint first, with no map or picture. The stored snapshot
+/// does not tell "never touched" from "chose it", so the old default goes; the limit of help set by the owner stays.
+fn drop_old_help_ladder_default(root: &mut Map<String, Value>) {
+    if let Some(gamer) = root.get_mut("gamer-companion").and_then(Value::as_object_mut) {
+        gamer.remove("helpLadderEnabled");
+    }
+}
 
 /// v6→v7: `yoloMode` and `approveRiskyTools` became one `permissionMode`. Yolo stays yolo; every
 /// other profile gets the new default, the automatic mode.
@@ -786,6 +794,19 @@ mod tests {
         assert_eq!(store.get("computer-use.enabled"), Some(json!(true)));
         assert_eq!(store.get("person-catalog.webEnrichment"), Some(json!(true)));
         assert_eq!(store.get("person-catalog.webEnrichmentNoticePending"), Some(json!(false)));
+    }
+
+    #[test]
+    fn the_old_hint_first_default_leaves_and_the_limit_of_help_stays() {
+        let dir = tempdir::Dir::new();
+        fs::write(dir.path().join("config.json"), r#"{"schemaVersion":7,"gamer-companion":{"helpLadderEnabled":true,"helpCeiling":"tip"}}"#).unwrap();
+        let store = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
+        assert_eq!(store.get("gamer-companion.helpLadderEnabled"), Some(json!(false)));
+        assert_eq!(store.get("gamer-companion.helpCeiling"), Some(json!("tip")));
+        store.set("gamer-companion.helpLadderEnabled", json!(true)).unwrap();
+        drop(store);
+        let again = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
+        assert_eq!(again.get("gamer-companion.helpLadderEnabled"), Some(json!(true)), "turned on again, it is a choice");
     }
 
     /// v3→v4: `en_US-lessac-high` (já foi opção da UI; treinada direto no dataset Lessac, só pesquisa)

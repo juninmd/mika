@@ -84,12 +84,13 @@ pub fn is_exfil_suspect_call(name: &str, args: &Value) -> bool {
     let (key, search) = match (clean_name.as_str(), action) {
         ("web", Some("fetch")) => ("url", false),
         ("desktop", Some("launch")) => ("target", false),
-        ("web", Some("search")) => ("query", true),
+        ("web", Some("search" | "pictures")) => ("query", true),
         _ => return false,
     };
     let Some(raw) = args.get(key).and_then(Value::as_str).map(str::trim) else { return false };
     if search {
-        return raw.chars().count() > EXFIL_SEARCH_QUERY_MAX;
+        let work = args.get("from").and_then(Value::as_str).unwrap_or_default();
+        return raw.chars().count() + work.chars().count() > EXFIL_SEARCH_QUERY_MAX;
     }
     if !raw.get(..4).is_some_and(|scheme| scheme.eq_ignore_ascii_case("http")) {
         return false;
@@ -411,6 +412,9 @@ mod tests {
         // Busca com texto longo é o mesmo vazamento pelo outro verbo da tool `web`.
         assert!(is_exfil_suspect_call("web", &json!({ "action": "search", "query": "q".repeat(201) })));
         assert!(!is_exfil_suspect_call("web", &json!({ "action": "search", "query": "q".repeat(200) })));
+        assert!(is_exfil_suspect_call("web", &json!({ "action": "pictures", "query": "q".repeat(201) })));
+        assert!(is_exfil_suspect_call("web", &json!({ "action": "pictures", "query": "cat", "from": "q".repeat(201) })), "it goes out in the same address");
+        assert!(!is_exfil_suspect_call("web", &json!({ "action": "pictures", "query": "G-Man", "from": "Half-Life" })));
         // Alias/programa não é URL; `search` não carrega URL; outra tool nunca é suspeita por isto.
         assert!(!is_exfil_suspect_call("desktop", &json!({ "action": "launch", "target": "calc" })));
         assert!(!is_exfil_suspect_call("web", &json!({ "action": "search", "query": "rust", "url": format!("https://x.example/?q={long}") })));

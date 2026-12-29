@@ -107,7 +107,7 @@ export const gameWikiPicture = (path: string): Buffer | null => PICTURES[path]?.
 
 /** Plays the LLM for `gamer-companion/game-guide.md`: a nudge says less, the solution has the steps. */
 export function gameGuideReplyFor(all: string): string | null {
-  if (!all.includes('what the wiki of the game says')) return null
+  if (!all.includes('what the wiki of the game, or other sites about it, say')) return null
   if (all.includes('third stair'))
     return JSON.stringify({ ...ANSWER, answer: 'O elevador fica ao lado do sino quebrado.', steps: ['Puxe a alavanca ao lado do sino quebrado', 'Suba no elevador', 'Pule o terceiro degrau, que toca o sino'], tips: [], spoiler: '', weakTo: [], resists: [] })
   if (all.includes('Help hint:')) return JSON.stringify({ ...ANSWER, answer: 'Procure perto de onde os sinos tocam.', tips: [], weakTo: [], resists: [] })

@@ -63,7 +63,7 @@ fn describe(tool: &str, plugin_id: &str, args: &Value) -> Option<Label> {
         ("now_playing", _) => label("nowPlaying", "music", ""),
         ("steam", "store" | "news") => label("search", "search", if text("query").is_empty() { text("gameName") } else { text("query") }),
         ("anime", _) => label("anime", "calendar", text("title")),
-        ("web", "search") => label("search", "search", text("query")),
+        ("web", "search" | "pictures") => label("search", "search", text("query")),
         ("game_knowledge", "ask" | "map" | "pictures") => label("search", "search", if text("query").is_empty() { text("game") } else { text("query") }),
         ("game_knowledge", "free") => label("freeGames", "search", ""),
         ("game_knowledge", "records") => label("search", "search", format!("speedrun {}", text("game")).trim_end()),
