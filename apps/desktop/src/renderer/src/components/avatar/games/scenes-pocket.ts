@@ -9,10 +9,6 @@ import { critter, orb } from './models-creatures'
 import { block } from './models-gear'
 import { bomb, crate } from './models-things'
 
-/** Cards, bombs, blocks and a very long snake. */
-
-/** Light gun, plastic guitar, cards, bombs and games of the bus ride. */
-
 const playingCard =
   (suit: string, back = false) =>
   () => {

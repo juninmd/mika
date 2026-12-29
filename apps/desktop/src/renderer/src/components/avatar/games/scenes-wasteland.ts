@@ -42,11 +42,10 @@ const redDead = () => {
         h.box(0, 0, 100, 130, withAlpha(FX.tomatoDeep, 0.4), 0)
         for (const [i, at] of draws.entries())
           if (h.t > at) h.text('x', [12, 86, 84][i], [72, 74, 96][i], 14, FX.tomato, 'center')
-        h.text('DEAD EYE', 50, 10, 9, FX.white, 'center')
-      }
+        h.text('DEAD EYE', 58, 10, 9, FX.white, 'center')
+      } else h.text(`$${h.count(12, 512, 0.6, 0.9)}.00`, 97, 10, 7, FX.creamShade, 'right')
       h.disc(12, 13, 7, FX.ink)
       h.hearts(8.6, 13, 1, 1, 7)
-      h.text(`$${h.count(12, 512, 0.6, 0.9)}.00`, 97, 10, 7, FX.creamShade, 'right')
       h.banner('BOUNTY PAID', move.at(2), 0.97, FX.creamShade)
     },
     [
@@ -59,8 +58,6 @@ const redDead = () => {
     { emitters: [dust(0.1, 0.92, FX.crust)] },
   )
 }
-
-/** Side-scrolling MMOs, elements, giant monsters and the wasteland. */
 
 const mushroomCloud = () => {
   const root = block(FX.orange, 0.1, 0.36, 0.1, 0.04)()

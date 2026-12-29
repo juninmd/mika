@@ -11,8 +11,6 @@ import { block } from './models-gear'
 import { barrel, crate, gem } from './models-things'
 import { sword } from './models-weapons'
 
-/** Run, jump, collect. */
-
 const mask = () => {
   const root = block(FX.crust, 0.2, 0.28, 0.05, 0.04)()
   for (const [i, color] of [FX.tomato, FX.lemon, FX.leaf].entries()) {

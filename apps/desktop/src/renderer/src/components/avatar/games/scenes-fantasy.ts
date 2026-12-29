@@ -92,8 +92,6 @@ const diablo = () => {
   )
 }
 
-/** Oversized blades, monsters and elements. */
-
 const finalFantasy = () => {
   const move = film(
     [

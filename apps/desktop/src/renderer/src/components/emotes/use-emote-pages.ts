@@ -48,6 +48,7 @@ export function useEmotePages({ isOpen, shelf }: { isOpen: boolean; shelf: Emote
     emotes: results ?? pageEmotes,
     title: isSearching ? t('shell.emotes.search') : tabs[page].title,
     tabs,
+    inGames: !isSearching && tabs[page].group === 'games',
     page: isSearching ? null : page,
     isSearching,
     query,

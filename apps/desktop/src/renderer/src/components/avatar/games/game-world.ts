@@ -1,5 +1,7 @@
 /** The world of a game, painted on a card behind her: sky, scenery that wraps around sideways, and a plate of its floor. */
+
 import * as THREE from 'three'
+import { FX } from '../../../lib/fx-palette'
 import { cylinder, group, paint, part, toon } from '../props/prop-kit'
 import type { PropClock, PropSpec } from '../props/prop-types'
 import { type LayerKind, paintLayer } from './world-layers'
@@ -45,7 +47,7 @@ export function cardGeometry(grow = 0): THREE.ShapeGeometry {
 }
 
 /** Paint, not light: the picture keeps the colours it was painted with, whatever lamp she is under. */
-export const flat = (map: THREE.Texture | null, color = '#ffffff', transparent = false): THREE.MeshBasicMaterial =>
+export const flat = (map: THREE.Texture | null, color: string = FX.white, transparent = false): THREE.MeshBasicMaterial =>
   new THREE.MeshBasicMaterial({ map, color: new THREE.Color(color), transparent, toneMapped: false })
 
 function strip(draw: (g: CanvasRenderingContext2D, size: number) => void): THREE.CanvasTexture {
@@ -75,9 +77,9 @@ function buildWorld(world: World): THREE.Object3D {
     g.fillStyle = world.floor
     g.fillRect(0, size * 0.93, size, size * 0.07)
   })
-  const rim = part(cardGeometry(0.018), flat(null, world.rim ?? '#ffffff'), [0, 0, -0.012])
+  const rim = part(cardGeometry(0.018), flat(null, world.rim ?? FX.white), [0, 0, -0.012])
   const back = part(cardGeometry(), flat(far))
-  const front = part(cardGeometry(), flat(near, '#ffffff', true), [0, 0, 0.012])
+  const front = part(cardGeometry(), flat(near, FX.white, true), [0, 0, 0.012])
   const card = group(rim, back, front)
   card.position.set(0, CARD.y, CARD.z)
   const plate = part(cylinder(0.5, 0.47, 0.05, 40), toon(world.floor), [0, -0.027, 0])

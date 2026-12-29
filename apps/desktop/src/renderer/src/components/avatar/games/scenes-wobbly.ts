@@ -58,8 +58,6 @@ const humanFallFlat = () => {
   )
 }
 
-/** Bugs, puppets, beans and pocket monsters. */
-
 const roller = () => {
   const root = block(FX.lemon, 0.14, 0.14, 0.3, 0.06)()
   root.children[0].position.y = 0

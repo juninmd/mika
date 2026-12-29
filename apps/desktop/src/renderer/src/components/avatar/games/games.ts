@@ -65,8 +65,9 @@ const GAMES: Record<GameAction, GameScene> = {
   ...MOBILE_GAMES,
 }
 
-const each = <T>(pick: (scene: GameScene) => T): Record<GameAction, T> =>
-  Object.fromEntries(Object.entries(GAMES).map(([id, scene]) => [id, pick(scene)])) as Record<GameAction, T>
+function each<T>(pick: (scene: GameScene) => T) {
+  return Object.fromEntries(Object.entries(GAMES).map(([id, scene]) => [id, pick(scene)])) as Record<GameAction, T>
+}
 
 export const GAME_EMOTES: Record<GameAction, EmoteMove> = each(({ move }) => move)
 export const GAME_FX: Record<GameAction, ActionFx> = each(({ fx }) => fx)

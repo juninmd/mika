@@ -10,8 +10,6 @@ import { block } from './models-gear'
 import { cubes } from './models-things'
 import { gamepad } from './models-vehicles'
 
-/** Cabinets, handhelds and the card table. */
-
 const S = 0.1
 
 const PIECES: [readonly (readonly [number, number])[], string][] = [

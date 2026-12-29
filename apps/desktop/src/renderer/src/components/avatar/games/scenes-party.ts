@@ -11,8 +11,6 @@ import { block } from './models-gear'
 import { sign } from './models-things'
 import { phone } from './models-vehicles'
 
-/** Better with friends: suspects, ghosts and a living room full of sport. */
-
 const amongUs = () => {
   const move = film(
     [

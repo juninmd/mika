@@ -19,6 +19,6 @@ describe('andar durante uma animação', () => {
       expect(Math.abs(now.turn - previous.turn)).toBeLessThan(0.06)
       previous = { ...now }
     }
-    expect(walk.now).toEqual({ x: 0, z: 0, turn: 0, spin: 0 })
+    expect(walk.now).toEqual({ x: 0, z: 0, turn: 0, spin: 0, lift: 0 })
   })
 })

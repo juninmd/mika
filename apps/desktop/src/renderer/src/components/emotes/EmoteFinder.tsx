@@ -49,7 +49,6 @@ function TabRow({ pages, tabs }: { pages: EmotePages; tabs: readonly EmoteTab[] 
 function PageTabs({ pages }: { pages: EmotePages }) {
   const { t } = useI18n()
   const games = pages.tabs.filter(({ group }) => group === 'games')
-  const inGames = games.some(({ page }) => page === pages.page)
   return (
     <>
       <div className="flex flex-wrap justify-center gap-0.5">
@@ -57,11 +56,11 @@ function PageTabs({ pages }: { pages: EmotePages }) {
         <TabButton
           title={t('shell.emotes.games')}
           testId="emote-tab-games"
-          current={inGames}
+          current={pages.inGames}
           onClick={() => pages.goTo(games[0].page)}
         />
       </div>
-      {inGames && (
+      {pages.inGames && (
         <div className="flex flex-wrap justify-center gap-0.5 border-t border-border-subtle pt-2">
           <TabRow pages={pages} tabs={games} />
         </div>

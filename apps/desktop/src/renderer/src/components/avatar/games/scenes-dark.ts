@@ -119,8 +119,6 @@ const residentEvil = () => {
   )
 }
 
-/** Tombs, mansions, haunted houses and a mountain of legends. */
-
 /** 0 to 1 and back over the span. */
 const throbUp = (t: number) => (t <= 0 || t >= 1 ? 0 : Math.sin(t * Math.PI) ** 2)
 

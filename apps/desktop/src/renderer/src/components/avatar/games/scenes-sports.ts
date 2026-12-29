@@ -22,10 +22,6 @@ import { block } from './models-gear'
 import { trophy } from './models-things'
 import { kart, rim } from './models-vehicles'
 
-/** Pitch and court. */
-
-/** Pitch, court and living room. */
-
 const soccer = sphere(0.11, 'soccer')
 
 /** Three bars of a goal, seen from the front. */

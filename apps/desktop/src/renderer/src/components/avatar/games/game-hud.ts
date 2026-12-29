@@ -178,7 +178,7 @@ export function hudProp(draw: PaintHud): PropSpec {
         cardGeometry(),
         flat(
           paint(PIXELS, () => {}),
-          '#ffffff',
+          FX.white,
           true,
         ),
       )
