@@ -109,12 +109,11 @@ function workout(pose: ArmPose, progress: number, amount: number): void {
 
 /** The rope is overhead at the bottom of every jump: `JUMP` keeps both on one clock. */
 function skipping(pose: ArmPose, progress: number, amount: number): void {
-  const air = JUMP.height(progress)
   const beat = JUMP.turn(progress)
   pose.rightHandX += Math.cos(beat) * 0.16 * amount
   pose.leftHandX += Math.cos(beat) * 0.16 * amount
   // Knees give on the landing and stretch in the air.
-  kneeBob(pose, Math.max(0, 0.5 - air / JUMP.lift) * 1.5 * JUMP.going(progress) * amount)
+  kneeBob(pose, (0.5 - Math.cos(beat) * 0.5) * 0.75 * JUMP.going(progress) * amount)
 }
 
 /** Dabs with the wrist, then steps back into her own thoughts about it. */
