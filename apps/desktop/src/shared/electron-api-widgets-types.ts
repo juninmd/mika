@@ -19,6 +19,8 @@ export type WidgetsRuntimeApi = {
   dismissWidget: (surfaceId: string) => Promise<void>
   /** While the user reads a card (pointer or keyboard focus on it) it does not leave by itself. */
   holdWidget: (surfaceId: string, held: boolean) => Promise<void>
+  /** A pinned card stays until unpinned, even when its time runs out or new cards arrive. */
+  pinWidget: (surfaceId: string, pinned: boolean) => Promise<void>
   /** An A2UI renderer-to-agent message (`action` or `error`), with what is filled in on a server's card. */
   sendWidgetMessage: (message: Record<string, unknown>, data?: Record<string, unknown>) => Promise<void>
   /** What is now filled in on a card of an MCP server. */

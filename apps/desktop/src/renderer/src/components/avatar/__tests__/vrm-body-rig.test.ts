@@ -127,7 +127,7 @@ describe('relógio da ação de corpo', () => {
     for (const dt of [-1, Number.NaN, Number.POSITIVE_INFINITY]) expect(arms.advance(dt)).toEqual(pose)
   })
 
-  // Collected, then asserted once: ~45 actions × 60 FPS × every channel as individual `expect`s timed out.
+  // Collected, then asserted once: 60 FPS × every channel as individual `expect`s timed out.
   const jerksOf = (action: (typeof VRM_BODY_ACTIONS)[number]): string[] => {
     const broken: string[] = []
     let previous = ARM_REST
@@ -143,8 +143,9 @@ describe('relógio da ação de corpo', () => {
     return broken
   }
 
-  it('cada coreografia é contínua em todos os canais a 60 FPS', () => {
-    expect(VRM_BODY_ACTIONS.flatMap(jerksOf)).toEqual([])
+  // One test each: with the hundred games, all of them together no longer fit in one test's time on a slow machine.
+  it.each(VRM_BODY_ACTIONS)('%s é contínua em todos os canais a 60 FPS', (action) => {
+    expect(jerksOf(action)).toEqual([])
   })
 
   it('a virada do Ano-Novo, de braços abertos, também é contínua', () => {

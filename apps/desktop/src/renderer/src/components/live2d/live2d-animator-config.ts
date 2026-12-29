@@ -1,3 +1,5 @@
+import { GAME_ACTIONS } from '@mika/sdk/contracts'
+
 export type Mood = 'neutral' | 'energetic' | 'tired' | 'focused'
 
 export const IDLE_MOTION_MIN_INTERVAL = 4_000
@@ -146,6 +148,38 @@ export const EXPRESSION_ACTION_MAP: Record<string, string[]> = {
   ghost: ['surprised', 'happy'],
   d20: ['nod', 'happy'],
   potion: ['nod', 'happy'],
+  'alarm-clock': ['sleepy', 'surprised'],
+  shower: ['happy', 'wave'],
+  'brush-teeth': ['nod', 'happy'],
+  'comb-hair': ['happy', 'wink'],
+  'hair-dryer': ['happy', 'shy'],
+  lipstick: ['wink', 'shy'],
+  perfume: ['happy', 'wink'],
+  toaster: ['surprised', 'happy'],
+  sweep: ['nod', 'happy'],
+  vacuum: ['cheer', 'happy'],
+  'wash-dishes': ['nod', 'happy'],
+  ironing: ['nod', 'happy'],
+  'hang-laundry': ['happy', 'nod'],
+  'clean-window': ['wave', 'happy'],
+  pancake: ['surprised', 'cheer'],
+  'chop-veggies': ['nod', 'happy'],
+  'order-delivery': ['thinking', 'cheer'],
+  'hail-taxi': ['wave', 'happy'],
+  'drive-car': ['happy', 'wave'],
+  'bus-ride': ['nod', 'surprised'],
+  'shopping-bags': ['cheer', 'happy'],
+  selfie: ['wink', 'happy'],
+  'phone-call': ['nod', 'happy'],
+  'fighter-jet': ['cheer', 'nod'],
+  'tummy-ache': ['sad', 'shy'],
+  sneeze: ['surprised', 'shy'],
+  'drink-water': ['nod', 'happy'],
+  dumbbells: ['nod', 'cheer'],
+  'jump-rope': ['cheer'],
+  painting: ['thinking', 'happy'],
+  'pet-cat': ['happy', 'shy'],
+  knitting: ['nod', 'happy'],
   coxinha: ['nod', 'happy'],
   pastel: ['surprised', 'happy'],
   'sugarcane-juice': ['nod', 'happy'],
@@ -162,6 +196,7 @@ export const EXPRESSION_ACTION_MAP: Record<string, string[]> = {
   football: ['cheer'],
   kite: ['happy', 'nod'],
   berimbau: ['nod', 'happy'],
+  ...Object.fromEntries(GAME_ACTIONS.map((game) => [game, ['cheer', 'happy']])),
   midnight: ['happy', 'nod'],
 }
 

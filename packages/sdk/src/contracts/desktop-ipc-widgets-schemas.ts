@@ -24,6 +24,7 @@ export const widgetsBatchSchema = z.object({
   messages: z.array(a2uiMessageSchema),
   leaving: z.record(z.string(), widgetLeavingSchema),
   origins: z.record(z.string(), widgetOriginSchema),
+  pinned: z.array(z.string()),
 })
 
 /** What is filled in on a card of an MCP server. */
@@ -35,6 +36,7 @@ export const widgetsRequestSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('resize'), height: z.number().min(0).max(20_000) }),
   z.object({ op: z.literal('dismiss'), surfaceId: z.string() }),
   z.object({ op: z.literal('hold'), surfaceId: z.string(), held: z.boolean() }),
+  z.object({ op: z.literal('pin'), surfaceId: z.string(), pinned: z.boolean() }),
   z.object({ op: z.literal('send'), message: a2uiMessageSchema, data: filledSchema }),
   z.object({ op: z.literal('filled'), surfaceId: z.string(), data: z.record(z.string(), z.unknown()) }),
   z.object({

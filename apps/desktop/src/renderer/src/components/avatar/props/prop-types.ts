@@ -4,10 +4,10 @@ import type { ParticleSpec } from './particle-field'
 export type Vec = readonly [number, number, number]
 
 /**
- * Where a prop lives: a hand, halfway between both, her lips, or the floor she stands on. `stage` goes with
- * her when she walks; `floor` is the spot she started from.
+ * Where a prop lives: a hand, halfway between both, her lips, her head (it turns with it, whatever the hold),
+ * or the floor she stands on. `stage` goes with her when she walks; `floor` is the spot she started from.
  */
-export type Anchor = 'right' | 'left' | 'mid' | 'mouth' | 'stage' | 'floor'
+export type Anchor = 'right' | 'left' | 'mid' | 'mouth' | 'head' | 'stage' | 'floor'
 
 /**
  * How a prop is turned. `stick`: through the fist, up along the thumb. `palm`: standing on the open palm.

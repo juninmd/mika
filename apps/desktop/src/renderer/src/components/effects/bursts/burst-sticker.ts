@@ -1,12 +1,23 @@
+import { GAME_ACTIONS, type GameAction } from '@mika/sdk/contracts'
+import { GAME_PIXELS } from '../../../lib/game-icons'
+import { paintPixels } from '../../../lib/game-pixels'
 import type { StickerEmote } from '../../../lib/screen-burst'
 import { rand } from '../scene-kit'
 import { type Burst, type BurstOrigin, clamp01, easeOut, slam } from './burst-kit'
 import { BRAZIL_STICKERS } from './sticker-brazil'
+import { CHORE_STICKERS } from './sticker-daily-chores'
+import { COSY_STICKERS } from './sticker-daily-cosy'
+import { ERRAND_STICKERS } from './sticker-daily-errands'
+import { MORNING_STICKERS } from './sticker-daily-morning'
 import { FESTIVE_STICKERS } from './sticker-festive'
 import type { Sticker } from './sticker-kit'
 import { PLAY_STICKERS } from './sticker-play'
 import { SNACK_STICKERS } from './sticker-snacks'
 import { STAGE_STICKERS } from './sticker-stage'
+
+const GAME_STICKERS = Object.fromEntries(
+  GAME_ACTIONS.map((game): [GameAction, Sticker] => [game, (g) => paintPixels(g, GAME_PIXELS[game], 90)]),
+) as Record<GameAction, Sticker>
 
 const STICKERS: Record<StickerEmote, Sticker> = {
   ...SNACK_STICKERS,
@@ -14,6 +25,11 @@ const STICKERS: Record<StickerEmote, Sticker> = {
   ...STAGE_STICKERS,
   ...FESTIVE_STICKERS,
   ...BRAZIL_STICKERS,
+  ...MORNING_STICKERS,
+  ...CHORE_STICKERS,
+  ...ERRAND_STICKERS,
+  ...COSY_STICKERS,
+  ...GAME_STICKERS,
 }
 const SECONDS = 2.8
 const SMALL = 5

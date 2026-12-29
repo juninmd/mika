@@ -63,6 +63,7 @@ export class PropRig {
       this.head.updateWorldMatrix(true, false)
       return this.head.localToWorld(out.copy(LIPS))
     }
+    if (anchor === 'head') return this.head.getWorldPosition(out)
     if (anchor === 'floor') return out.copy(this.home)
     return out.set(this.root.position.x, 0, this.root.position.z)
   }
@@ -73,6 +74,7 @@ export class PropRig {
   }
 
   private turnInto(out: THREE.Quaternion, anchor: Anchor, hold: Hold): THREE.Quaternion {
+    if (anchor === 'head') return this.head.getWorldQuaternion(out)
     if (hold === 'upright') return out.identity()
     if (hold === 'across') {
       this.handPoint(handAt, 'right', FIST)

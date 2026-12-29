@@ -1,15 +1,25 @@
+import { GAME_ACTIONS, type GameAction } from '@mika/sdk/contracts'
 import {
+  AlarmClock,
   AudioWaveform,
   Balloon,
+  Bike,
   Bird,
   Bot,
   BowArrow,
   Box,
+  Broom,
+  BrushCleaning,
   Bubbles,
+  Bus,
   Cake,
   CakeSlice,
   Camera,
   Candy,
+  Car,
+  Carrot,
+  CarTaxiFront,
+  Cat,
   Cherry,
   ChevronsUp,
   Church,
@@ -20,15 +30,20 @@ import {
   Coins,
   Cookie,
   CookingPot,
+  Croissant,
   CupSoda,
   Dices,
   Disc3,
   Drama,
   Drill,
+  Droplet,
   Droplets,
   Drum,
   Drumstick,
+  Dumbbell,
   Egg,
+  EggFried,
+  Fan,
   Fish,
   Flame,
   FlameKindling,
@@ -45,8 +60,10 @@ import {
   HandFist,
   Heart,
   HeartHandshake,
+  Highlighter,
   IceCreamCone,
   Lamp,
+  Lasso,
   Laugh,
   Leaf,
   type LucideIcon,
@@ -58,9 +75,13 @@ import {
   Orbit,
   PackageOpen,
   PaintBucket,
+  Palette,
   PartyPopper,
   PawPrint,
+  PerfumeBottle,
+  PhoneCall,
   Pizza,
+  Plane,
   Popcorn,
   Rocket,
   Rose,
@@ -68,21 +89,31 @@ import {
   Send,
   Shell,
   Shirt,
+  ShoppingBag,
   ShoppingBasket,
+  ShowerHead,
+  Smartphone,
   Snowflake,
   Soup,
   Spade,
   Sparkle,
   Sparkles,
+  Spool,
+  SprayCan,
   Sprout,
   Sun,
   Swords,
   ThumbsUp,
   Timer,
+  Toilet,
+  Toothbrush,
+  TowelRack,
   TreePine,
   Trophy,
   Umbrella,
   Users,
+  Utensils,
+  Virus,
   Volleyball,
   WandSparkles,
   Waves,
@@ -92,8 +123,10 @@ import {
   Zap,
 } from 'lucide-react'
 import type { EmoteId } from '../../lib/emote-catalog'
+import { GAME_PIXELS } from '../../lib/game-icons'
+import { type GamePixels, pixelRuns } from '../../lib/game-pixels'
 
-const EMOTE_ICONS: Record<Exclude<EmoteId, 'six-seven'>, LucideIcon> = {
+const EMOTE_ICONS: Record<Exclude<EmoteId, 'six-seven' | GameAction>, LucideIcon> = {
   floss: Waves,
   dab: Zap,
   robot: Bot,
@@ -173,6 +206,38 @@ const EMOTE_ICONS: Record<Exclude<EmoteId, 'six-seven'>, LucideIcon> = {
   ghost: Ghost,
   d20: Dices,
   potion: FlaskRound,
+  'alarm-clock': AlarmClock,
+  shower: ShowerHead,
+  'brush-teeth': Toothbrush,
+  'comb-hair': Waves,
+  'hair-dryer': Fan,
+  lipstick: Highlighter,
+  perfume: PerfumeBottle,
+  toaster: Croissant,
+  sweep: Broom,
+  vacuum: BrushCleaning,
+  'wash-dishes': Utensils,
+  ironing: Shirt,
+  'hang-laundry': TowelRack,
+  'clean-window': SprayCan,
+  pancake: EggFried,
+  'chop-veggies': Carrot,
+  'order-delivery': Bike,
+  'hail-taxi': CarTaxiFront,
+  'drive-car': Car,
+  'bus-ride': Bus,
+  'shopping-bags': ShoppingBag,
+  selfie: Smartphone,
+  'phone-call': PhoneCall,
+  'fighter-jet': Plane,
+  'tummy-ache': Toilet,
+  sneeze: Virus,
+  'drink-water': Droplet,
+  dumbbells: Dumbbell,
+  'jump-rope': Lasso,
+  painting: Palette,
+  'pet-cat': Cat,
+  knitting: Spool,
   coxinha: Drumstick,
   pastel: Sandwich,
   'sugarcane-juice': GlassWater,
@@ -191,6 +256,24 @@ const EMOTE_ICONS: Record<Exclude<EmoteId, 'six-seven'>, LucideIcon> = {
   berimbau: AudioWaveform,
 }
 
+const isGame = (id: EmoteId): id is GameAction => (GAME_ACTIONS as readonly string[]).includes(id)
+
+function PixelIcon({ art }: { art: GamePixels }) {
+  return (
+    <svg
+      viewBox={`0 0 ${art[0].length} ${art.length}`}
+      width={28}
+      height={28}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {pixelRuns(art).map(({ x, y, length, color }) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={length} height={1} fill={color} />
+      ))}
+    </svg>
+  )
+}
+
 export function EmoteIcon({ id }: { id: EmoteId }) {
   // The meme is the number itself: the two digits sit at different heights, like the hands.
   if (id === 'six-seven') {
@@ -201,6 +284,7 @@ export function EmoteIcon({ id }: { id: EmoteId }) {
       </span>
     )
   }
+  if (isGame(id)) return <PixelIcon art={GAME_PIXELS[id]} />
   const Icon = EMOTE_ICONS[id]
   return <Icon size={26} aria-hidden="true" />
 }

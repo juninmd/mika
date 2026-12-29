@@ -1,6 +1,9 @@
 import type { VrmBodyAction } from '@mika/sdk/contracts'
 import { clamp01 } from '@mika/sdk/utils/clamp'
+import { DAILY_EMOTE_SOUNDS, type DailySound } from './emote-sounds-daily'
+import { GAME_SOUNDS } from './game-sounds'
 import type { ScreenHitId } from './screen-burst'
+import type { GameSoundId } from './sound-recipes-games'
 
 /** Sounds of the emotes themselves. What lands on the screen brings its own, named after the burst. */
 export type EmoteSoundId =
@@ -37,9 +40,11 @@ export type EmoteSoundId =
   | 'kick'
   | 'wind'
   | 'berimbau'
+  | DailySound
+  | GameSoundId
 export type SoundId = EmoteSoundId | ScreenHitId
 
-interface SoundCue {
+export interface SoundCue {
   /** Progress of the emote (0..1). */
   at: number
   id: EmoteSoundId
@@ -224,6 +229,8 @@ export const EMOTE_SOUNDS: Partial<Record<VrmBodyAction, readonly SoundCue[]>> =
     { at: 0.7, id: 'whoosh' },
   ],
   berimbau: [{ at: 0.22, id: 'berimbau' }],
+  ...DAILY_EMOTE_SOUNDS,
+  ...GAME_SOUNDS,
 }
 
 const listeners = new Set<(id: EmoteSoundId) => void>()
