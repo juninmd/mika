@@ -413,9 +413,9 @@ export class VrmAvatar implements AvatarEngine {
   }
 
   /** `from`: seconds into the action to join it at; one already on stage and in step just goes on. */
-  playAction(name: string, from = 0): void {
+  playAction(name: string, from = 0, spontaneous = false): void {
     if (from > 0 && this.action.isPlaying(name) && from - this.action.elapsed < IN_STEP_SEC) return
-    if (this.action.start(name, false, from)) this.body.play(name, from)
+    if (this.action.start(name, spontaneous, from)) this.body.play(name, from)
     else rendererLog.warn('[VrmAvatar] ação recusada, nome desconhecido', { name })
   }
 

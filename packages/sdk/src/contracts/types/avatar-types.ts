@@ -160,6 +160,13 @@ export interface AvatarTableToolEvent {
   move: boolean
 }
 
+/** A song on the computer (Rust `computer_audio/song.rs`), repeated while it plays; no `bpm` without a clear beat. */
+export interface AvatarSongBeatEvent {
+  playing: boolean
+  bpm: number | null
+  sinceBeatMs: number | null
+}
+
 /** Every name the `avatar` tool accepts (Rust `EXPRESSIONS`); also the opening tags of a reply. */
 export const VTUBER_EXPRESSIONS = [
   'happy',

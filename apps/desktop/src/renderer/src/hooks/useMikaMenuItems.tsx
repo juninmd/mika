@@ -7,6 +7,7 @@ import {
   Minimize2,
   PanelRight,
   Pin,
+  ScanEye,
   Settings2,
   Trash2,
 } from 'lucide-react'
@@ -35,6 +36,7 @@ interface MikaMenuActions {
   onToggleMic: () => void
   onClearHistory: () => void
   onSendMessage: (text: string) => void
+  onScreenAsk: () => void
 }
 
 export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
@@ -53,6 +55,7 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
     onToggleMic,
     onClearHistory,
     onSendMessage,
+    onScreenAsk,
   } = actions
 
   const items = useMemo(
@@ -69,6 +72,12 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
         label: t('shell.menu.topic'),
         icon: <MessageCirclePlus size={14} />,
         onSelect: () => onSendMessage(t('shell.menu.topicPrompt')),
+      },
+      {
+        id: 'screen-ask',
+        label: t('shell.menu.screenAsk'),
+        icon: <ScanEye size={14} />,
+        onSelect: onScreenAsk,
       },
       {
         id: 'history',
@@ -142,6 +151,7 @@ export function useMikaMenuItems(actions: MikaMenuActions): ContextMenuItem[] {
       onTogglePin,
       onClearHistory,
       onSendMessage,
+      onScreenAsk,
       openSettings,
       keyOf,
       t,

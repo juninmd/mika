@@ -38,6 +38,8 @@ import { usePromptSuggestionSync } from './hooks/usePromptSuggestionSync'
 import { useProviderHealthIndicator } from './hooks/useProviderHealthIndicator'
 import { useRuntimeEvents } from './hooks/useRuntimeEvents'
 import { useScreenAskSync } from './hooks/useScreenAskSync'
+import { useSongDance } from './hooks/useSongDance'
+import { useSpeechMute } from './hooks/useSpeechMute'
 import { useStageFree, useStageMargin } from './hooks/useStage'
 import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
@@ -49,6 +51,7 @@ import { layerStyle } from './lib/layer-styles'
 import { isDockStyle, miniOverlayOpen } from './lib/mini-mode'
 import { handleWindowDragPointerDown } from './lib/window-drag'
 import { useChatStore } from './store/useChatStore'
+import { useScreenAskStore } from './store/useScreenAskStore'
 import { useUIStore } from './store/useUIStore'
 
 export const App = memo(function App() {
@@ -60,6 +63,8 @@ export const App = memo(function App() {
   useClickThrough()
   usePromptSuggestionSync()
   useScreenAskSync()
+  const speechMute = useSpeechMute()
+  const handleScreenAsk = useCallback(() => void useScreenAskStore.getState().start(), [])
   const update = useUpdateChecker()
   const providerDown = useProviderHealthIndicator()
   const { isOpen: wheelOpen, position: wheelPos, openWheel, closeWheel } = useNeuralWheel()
@@ -125,6 +130,14 @@ export const App = memo(function App() {
   })
   const closeEmotes = emotes.close
   const rehearseMidnight = useFestiveShow(emotes.perform)
+  const isAnswering =
+    ttsIsPlaying || activeTool !== null || ['thinking', 'acting', 'confirming', 'speaking'].includes(appStatus)
+  useSongDance({
+    request: emotes.request,
+    perform: emotes.perform,
+    // Not the mic: with loudspeakers on, the song itself passes for someone talking to her.
+    idle: !isAnswering && input === '' && !emotes.isOpen && !mini,
+  })
   const playFromWheel = (name: EmoteId) => {
     // The wheel's countdown is the real one: the last ten seconds of the year and its party, on any day.
     if (name === 'countdown' && rehearseMidnight()) closeEmotes()
@@ -163,6 +176,7 @@ export const App = memo(function App() {
     onToggleMic: handleToggleMic,
     onClearHistory: handleClearHistory,
     onSendMessage: sendMessage,
+    onScreenAsk: handleScreenAsk,
   })
 
   const isTransparentMode = backgroundMode === 'transparent'
@@ -227,7 +241,9 @@ export const App = memo(function App() {
               visionEnabled={capabilities.canSeeScreen}
               memoryEnabled={capabilities.canLearn}
               mikaReady={mikaReady}
+              speechMutedRemainingMs={speechMute.remainingMs}
               onToggleMic={handleToggleMic}
+              onUnmuteSpeech={speechMute.unmute}
               retryLastMessage={retryLastMessage}
             />
 
@@ -287,7 +303,7 @@ export const App = memo(function App() {
             />
             <ProactiveThoughtBubble anchor={hudLayout.toasts} />
             <UpdatePrompt update={update} anchor={hudLayout.toasts} />
-            <CommandPalette micEnabled={micEnabled} />
+            <CommandPalette micEnabled={micEnabled} onScreenAsk={handleScreenAsk} />
 
             <NeuralWheel
               isOpen={wheelOpen}
@@ -302,7 +318,10 @@ export const App = memo(function App() {
               onClearChat={handleClearHistory}
               ttsIsPlaying={ttsIsPlaying}
               onStopTTS={stopSpeaking}
+              speechMutedRemainingMs={speechMute.remainingMs}
+              onToggleSpeechMute={speechMute.toggle}
               onOpenEmotes={emotes.open}
+              onScreenAsk={handleScreenAsk}
             />
             <EmoteWheel
               isOpen={emotes.isOpen}

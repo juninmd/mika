@@ -52,6 +52,7 @@ export type TranslationDict = {
   'label.language': string
   'shell.palette.openChat': string
   'shell.palette.history': string
+  'shell.palette.screenAsk': string
   'shell.palette.fullscreen': string
   'shell.palette.miniMode': string
   'shell.palette.settings': string
@@ -306,6 +307,8 @@ export type TranslationDict = {
   'shell.senses.speak.label': string
   'shell.senses.speak.active': string
   'shell.senses.speak.idle': string
+  'shell.senses.speak.muted': string
+  'shell.senses.speak.unmute': string
   'shell.senses.brain.label': string
   'shell.senses.brain.active': string
   'shell.senses.brain.idle': string
@@ -333,6 +336,7 @@ export type TranslationDict = {
   'shell.menu.topic': string
   'shell.menu.topicPrompt': string
   'shell.menu.history': string
+  'shell.menu.screenAsk': string
   'shell.menu.micOn': string
   'shell.menu.micOff': string
   'shell.menu.mic': string
@@ -3495,12 +3499,15 @@ export type TranslationDict = {
   'shell.bootOverlay.connecting': string
   'shell.neuralWheel.item.clearChat': string
   'shell.neuralWheel.item.muteMika': string
+  'shell.neuralWheel.item.unmuteMika': string
+  'shell.neuralWheel.item.mutedCountdown': string
   'shell.neuralWheel.item.myGames': string
   'shell.neuralWheel.item.emotes': string
   'shell.neuralWheel.item.emotesSub': string
   'shell.neuralWheel.item.openChat': string
   'shell.neuralWheel.item.pcStatus': string
   'shell.neuralWheel.item.watchScreen': string
+  'shell.neuralWheel.item.screenAsk': string
   'shell.settingsNav.section.cognicao': string
   'shell.settingsNav.section.conta': string
   'shell.settingsNav.section.ferramentas': string
@@ -3632,6 +3639,7 @@ export type TranslationDict = {
   'shell.neuralWheel.item.alwaysOnTop': string
   'shell.neuralWheel.item.windowFloating': string
   'shell.neuralWheel.item.watchScreenSub': string
+  'shell.neuralWheel.item.screenAskSub': string
   'shell.neuralWheel.item.openChatSub': string
   'shell.neuralWheel.item.pcStatusSub': string
   'shell.neuralWheel.item.clearChatSub': string
@@ -3648,6 +3656,8 @@ export type TranslationDict = {
   'shell.neuralWheel.mic.on': string
   'shell.neuralWheel.mic.off': string
   'shell.neuralWheel.mute.done': string
+  'shell.neuralWheel.mute.silenced': string
+  'shell.neuralWheel.mute.resumed': string
   'shell.neuralWheel.pin.on': string
   'shell.neuralWheel.pin.off': string
   'shell.neuralWheel.system.power': string

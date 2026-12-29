@@ -36,6 +36,8 @@ export type ChatRuntimeApi = {
     updateChannel: 'steam' | 'direct'
     /** Mic and screen paused from the tray or Ctrl+Shift+F9. */
     sensesPaused?: boolean
+    /** Deadline (epoch ms) of the active speech mute, or `0` when she can speak. */
+    speechMutedUntilMs?: number
     bootstrap: {
       coreMinimumReady: boolean
       pluginsReady: boolean
@@ -101,6 +103,8 @@ export type ChatRuntimeApi = {
   checkSilenceCommand: (payload: { text: string }) => Promise<{ matched: boolean; muted?: boolean }>
   /** Drops the sentences still being synthesized: emptying the renderer's audio queue alone lets her resume. */
   stopSpeaking: () => Promise<{ success: boolean }>
+  /** Mutes speech for the shortcut's 15-minute window, or clears it (`false`). */
+  setSpeechMute: (muted: boolean) => Promise<{ success: boolean; muted: boolean; untilMs: number | null }>
 
   sendVadAudio: (payload: { samples: Float32Array | number[]; amplitude: number; playing?: boolean }) => void
   getTools: () => Promise<{ tools: ToolCatalogItem[] }>

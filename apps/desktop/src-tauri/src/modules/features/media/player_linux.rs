@@ -60,6 +60,10 @@ fn written(value: &Value) -> String {
     }
 }
 
+pub(super) async fn is_playing() -> bool {
+    now().await.is_ok_and(|track| track.is_some_and(|track| track.playing))
+}
+
 /// `false`: nobody is playing.
 pub(super) async fn send(command: Command) -> Result<bool, String> {
     let method = match command {

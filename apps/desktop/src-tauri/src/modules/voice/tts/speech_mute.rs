@@ -55,6 +55,16 @@ pub(crate) fn is_muted(now_ms: i64) -> bool {
     muted_at(MUTED_UNTIL_MS.load(Ordering::Relaxed), now_ms)
 }
 
+/// O prazo ativo para a HUD: `0` quando já venceu, para o contador não mostrar um tempo morto.
+fn active_deadline(deadline_ms: i64, now_ms: i64) -> i64 {
+    if muted_at(deadline_ms, now_ms) { deadline_ms } else { 0 }
+}
+
+/// Prazo atual do silêncio (epoch ms) ou `0` — lido por `health::speechMutedUntilMs` no boot.
+pub(crate) fn muted_until_ms(now_ms: i64) -> i64 {
+    active_deadline(MUTED_UNTIL_MS.load(Ordering::Relaxed), now_ms)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -93,5 +103,12 @@ mod tests {
         assert!(!muted_at(2_000, 2_001));
         // Sem prazo nenhum (nunca silenciada, ou silêncio desligado) não cala nem no instante 0.
         assert!(!muted_at(0, 0));
+    }
+
+    #[test]
+    fn the_deadline_reported_to_the_hud_disappears_when_expired() {
+        assert_eq!(active_deadline(2_000, 1_999), 2_000);
+        assert_eq!(active_deadline(2_000, 2_000), 0);
+        assert_eq!(active_deadline(0, 0), 0);
     }
 }
