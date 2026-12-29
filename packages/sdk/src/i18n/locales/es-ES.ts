@@ -4863,6 +4863,8 @@ export const esES: TranslationDict = {
     'El primer uso descarga el adaptador del agente y puede tardar unos minutos.',
   'widgets.region': 'Tarjetas de Mika',
   'widgets.dismiss': 'Cerrar tarjeta',
+  'widgets.pin': 'Fijar tarjeta',
+  'widgets.unpin': 'Soltar tarjeta',
   'widgets.ask.hint': 'Elige una, o responde a tu manera, por texto o voz. Espero unos 3 minutos.',
   'widgets.goal.open': 'Solo termino cuando esto esté comprobado.',
   'widgets.goal.checking': 'Comprobando…',

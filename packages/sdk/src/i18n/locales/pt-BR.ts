@@ -4816,6 +4816,8 @@ export const ptBR: TranslationDict = {
     'O primeiro uso baixa o adaptador do agente e pode levar alguns minutos.',
   'widgets.region': 'Cartões da Mika',
   'widgets.dismiss': 'Fechar cartão',
+  'widgets.pin': 'Fixar cartão',
+  'widgets.unpin': 'Soltar cartão',
   'widgets.ask.hint': 'Escolha uma, ou responda do seu jeito, por texto ou voz. Espero uns 3 minutos.',
   'widgets.goal.open': 'Só termino quando isso estiver provado.',
   'widgets.goal.checking': 'Conferindo…',

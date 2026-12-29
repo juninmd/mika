@@ -164,7 +164,7 @@ impl AskTool {
             components: question.components(&self.0.translate("widgets.ask.hint")),
             data: question.data(),
             stay: Stay::leaving(Instant::now(), ON_DESKTOP),
-            held_until: None,
+            held_until: None, pinned: false,
             source: None,
             presses: Vec::new(),
         };

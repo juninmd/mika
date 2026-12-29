@@ -4712,6 +4712,8 @@ export const koKR: TranslationDict = {
     '처음 사용할 때 에이전트 어댑터를 내려받으며 몇 분 걸릴 수 있습니다.',
   'widgets.region': 'Mika의 카드',
   'widgets.dismiss': '카드 닫기',
+  'widgets.pin': '카드 고정',
+  'widgets.unpin': '고정 해제',
   'widgets.ask.hint': '하나를 고르거나 글이나 음성으로 자유롭게 답해 주세요. 3분쯤 기다릴게요.',
   'widgets.goal.open': '이게 확인될 때까지 끝내지 않아요.',
   'widgets.goal.checking': '확인 중…',

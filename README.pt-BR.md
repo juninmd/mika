@@ -162,6 +162,7 @@ A de Agentes de código vem do pull request que redesenhou essa tela.
 
 | Funcionalidade | Tela |
 | --- | --- |
+| **Fixar um cartão** — clique no alfinete de um cartão da área de trabalho e ele fica: a barra de tempo some, cartões novos não o empurram para fora e ele volta ao recarregar a janela. "Soltar cartão" devolve o tempo de leitura | <img src="docs/evidence/card-pin/card-pin-2-pinned.png" alt="Cartão fixado com o botão de soltar e sem barra de tempo" width="360" /> |
 | **Roda de emotes** — aperte <kbd>B</kbd> e escolha uma dança ou um gesto para o avatar | <img src="docs/screenshots/readme-pt-BR/shell/roda-de-emotes.png" alt="Roda de emotes aberta sobre o avatar" height="300" /> |
 | **Agentes de código** — rode Claude Code, Codex e outros agentes pela Mika, com permissão por ação | <img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Ferramentas › Agentes de código: sessão concluída com plano e arquivos alterados" width="480" /> |
 | **Rotinas** — tarefas que ela faz sozinha, no horário que você marcar | <img src="docs/screenshots/readme-pt-BR/settings/04-ferramentas-rotinas.png" alt="Configurações: Ferramentas › Rotinas" width="480" /> |

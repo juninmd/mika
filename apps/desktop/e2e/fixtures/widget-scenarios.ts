@@ -76,6 +76,26 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     reply: 'Tem duas sessões hoje, às 19h e às 21h30. Escolhe aí do lado!',
   },
   {
+    asked: 'mostra o resumo rápido de teste',
+    calls: [
+      {
+        name: 'widget',
+        args: {
+          action: 'show',
+          surfaceId: 'pin-demo',
+          seconds: 20,
+          components: [
+            { id: 'root', component: 'Column', children: ['title', 'body'] },
+            { id: 'title', component: 'Text', text: '### Resumo rápido' },
+            { id: 'body', component: 'Text', text: 'Três coisas para hoje: revisar, testar e entregar.' },
+          ],
+          data: {},
+        },
+      },
+    ],
+    reply: 'Deixei o resumo rápido aí do lado!',
+  },
+  {
     asked: 'como foi minha semana de jogo?',
     calls: [{ name: 'widget', args: WEEK_CARD }],
     reply: 'Foram 14 horas e meia, quase tudo no sábado. Deixei o resumo aqui do lado!',

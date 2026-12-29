@@ -4800,6 +4800,8 @@ export const enUS: TranslationDict = {
     'The first use downloads the agent adapter and can take a few minutes.',
   'widgets.region': "Mika's cards",
   'widgets.dismiss': 'Close card',
+  'widgets.pin': 'Pin card',
+  'widgets.unpin': 'Unpin card',
   'widgets.ask.hint': 'Pick one, or answer in your own words, by text or voice. I wait about 3 minutes.',
   'widgets.goal.open': 'I only finish once this is proven.',
   'widgets.goal.checking': 'Checking…',

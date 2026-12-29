@@ -4393,6 +4393,8 @@ export type TranslationDict = {
   'settings.integrations.agents.probe.installing': string
   'widgets.region': string
   'widgets.dismiss': string
+  'widgets.pin': string
+  'widgets.unpin': string
   'widgets.ask.hint': string
   'widgets.goal.open': string
   'widgets.goal.checking': string

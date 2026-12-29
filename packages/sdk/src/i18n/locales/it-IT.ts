@@ -4860,6 +4860,8 @@ export const itIT: TranslationDict = {
     "Il primo utilizzo scarica l'adattatore dell'agente e può richiedere qualche minuto.",
   'widgets.region': 'Schede di Mika',
   'widgets.dismiss': 'Chiudi scheda',
+  'widgets.pin': 'Fissa la scheda',
+  'widgets.unpin': 'Sblocca la scheda',
   'widgets.ask.hint': 'Scegline una, o rispondi a modo tuo, per testo o voce. Aspetto circa 3 minuti.',
   'widgets.goal.open': 'Finisco solo quando è dimostrato.',
   'widgets.goal.checking': 'Sto verificando…',
