@@ -1,0 +1,19 @@
+{
+  "phase": "after",
+  "groups": [
+    "Conversas",
+    "Memórias",
+    "Pessoas"
+  ],
+  "conversationJump": {
+    "search": "Bruno",
+    "highlighted": true
+  },
+  "memoryJump": {
+    "search": "Hoje joguei Elden Ring com o Bruno.",
+    "highlighted": true
+  },
+  "personJump": {
+    "card": "Bruno"
+  }
+}
