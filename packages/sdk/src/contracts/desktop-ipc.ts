@@ -248,6 +248,14 @@ export const DESKTOP_SHELL_INVOKE_ROUTES = {
       })
       .nullable(),
   },
+  // Alterna o interruptor único de "Pausar mic e tela" (mesmo estado da bandeja e do Ctrl+Shift+F9);
+  // devolve o novo estado pausado para o HUD responder na hora, antes do evento chegar.
+  sensesToggle: {
+    channel: DESKTOP_SHELL_CHANNELS.SensesToggle,
+    namespace: 'shell',
+    requestSchema: emptyPayloadSchema,
+    responseSchema: z.boolean(),
+  },
   // Encerra o app inteiro (não só a janela): quem recusa o EULA no primeiro uso sai por aqui.
   appQuit: {
     channel: DESKTOP_SHELL_CHANNELS.AppQuit,

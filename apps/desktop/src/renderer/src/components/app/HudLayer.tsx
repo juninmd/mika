@@ -60,6 +60,7 @@ interface HudLayerProps {
   speechMutedRemainingMs: number
   onToggleMic: () => void
   onUnmuteSpeech: () => void
+  onScreenAsk: () => void
   retryLastMessage: () => void
 }
 
@@ -93,7 +94,7 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
     [appStatus, props.providerDown, micEnabled, hearing, speechHeld, ttsIsPlaying, session],
   )
 
-  const { visionEnabled, memoryEnabled, mikaReady, speechMutedRemainingMs, onUnmuteSpeech } = props
+  const { visionEnabled, memoryEnabled, mikaReady, speechMutedRemainingMs, onUnmuteSpeech, onScreenAsk } = props
   const renderDetails = useCallback(
     () => (
       <>
@@ -108,6 +109,7 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
             activeTool={activeTool}
             speechMutedRemainingMs={speechMutedRemainingMs}
             onUnmuteSpeech={onUnmuteSpeech}
+            onScreenAsk={onScreenAsk}
           />
         )}
         <MoodHUD />
@@ -125,6 +127,7 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
       activeTool,
       speechMutedRemainingMs,
       onUnmuteSpeech,
+      onScreenAsk,
     ],
   )
 

@@ -86,7 +86,9 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
             ID_ALWAYS_ON_TOP => {
                 let _ = crate::shell_actions::toggle_always_on_top(app);
             }
-            ID_PAUSE => toggle_senses(app),
+            ID_PAUSE => {
+                toggle_senses(app);
+            }
             ID_QUIT => {
                 mark_quitting(app);
                 app.exit(0)
@@ -164,12 +166,13 @@ fn build_menu(
 /// "Pausar mic e tela": alterna o interruptor ([`crate::modules::privacy::senses`]), remonta o menu
 /// (marca de check) e o tooltip, e avisa dentro do app — o toast é o que diz, na hora, que mudou.
 /// Também o atalho de pânico (`modules/shortcuts`): bandeja e teclado mudam o mesmo estado e avisam igual.
-pub(crate) fn toggle_senses(app: &AppHandle) {
+pub(crate) fn toggle_senses(app: &AppHandle) -> bool {
     let paused = crate::modules::privacy::senses::toggle_and_announce();
     refresh_labels(app);
     let key = if paused { "shell.tray.statusPaused" } else { "shell.tray.statusResumed" };
     let message = crate::modules::settings::t(key, &current_locale(app));
     crate::events::bus().publish(crate::events::EventKey::Notification, serde_json::json!({ "type": "info", "source": "Mika", "message": message }));
+    paused
 }
 
 fn toggle_visible(app: &AppHandle) {

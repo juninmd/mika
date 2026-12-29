@@ -67,6 +67,14 @@ describe('shell api bridge (electronShellApi)', () => {
     expect(ipcRendererInvoke).toHaveBeenCalledWith('open-settings')
   })
 
+  it('shell.toggleSenses invokes the single senses switch and returns the paused state', async () => {
+    ipcRendererInvoke.mockResolvedValue(true)
+    const api = createElectronShellApi({ getHealth: vi.fn() } as never)
+
+    expect(await api.shell.toggleSenses?.()).toBe(true)
+    expect(ipcRendererInvoke).toHaveBeenCalledWith('senses:toggle')
+  })
+
   it('provides shell.window methods', () => {
     const api = createElectronShellApi({ getHealth: vi.fn() } as never)
 

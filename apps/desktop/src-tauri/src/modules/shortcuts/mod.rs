@@ -102,7 +102,9 @@ fn run(app: &AppHandle, action: Action, state: ShortcutState) {
             let app = app.clone();
             tauri::async_runtime::spawn(async move { crate::modules::vision::open_screen_ask_from_shortcut(&app) });
         }
-        Action::PauseSenses => crate::tray::toggle_senses(app),
+        Action::PauseSenses => {
+            crate::tray::toggle_senses(app);
+        }
         Action::PushToTalk => {}
     }
 }

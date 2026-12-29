@@ -35,6 +35,8 @@ export type StageMargin = { bleedX: number; bleedY: number }
 
 export type ElectronShellNamespace = {
   openSettings: () => void
+  /** "Pausar mic e tela": o mesmo interruptor da bandeja e do Ctrl+Shift+F9; resolve o novo estado pausado. */
+  toggleSenses?: () => Promise<boolean>
   window?: {
     close: () => void
     toggleAlwaysOnTop: () => Promise<boolean>

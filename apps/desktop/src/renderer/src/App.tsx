@@ -244,6 +244,7 @@ export const App = memo(function App() {
               speechMutedRemainingMs={speechMute.remainingMs}
               onToggleMic={handleToggleMic}
               onUnmuteSpeech={speechMute.unmute}
+              onScreenAsk={handleScreenAsk}
               retryLastMessage={retryLastMessage}
             />
 
