@@ -60,6 +60,28 @@ export function runMuteAction(onStopTTS?: () => void, onClose?: () => void) {
   onClose?.()
 }
 
+export function runSpeechMuteAction(
+  currentlyMuted: boolean,
+  onToggleSpeechMute: () => void,
+  onStopTTS?: () => void,
+  onClose?: () => void,
+) {
+  onToggleSpeechMute()
+  if (currentlyMuted) {
+    useUIStore
+      .getState()
+      .addNotification('success', t('shell.neuralWheel.mute.resumed'), t('shell.neuralWheel.notice.audio'))
+  } else {
+    onStopTTS?.()
+    useChatStore.getState().setBubbleVisible(false)
+    useChatStore.getState().setAppStatus('idle')
+    useUIStore
+      .getState()
+      .addNotification('info', t('shell.neuralWheel.mute.silenced'), t('shell.neuralWheel.notice.audio'))
+  }
+  onClose?.()
+}
+
 export function runChatAction(onOpenChat?: () => void, onClose?: () => void) {
   if (onOpenChat) onOpenChat()
   else useUIStore.getState().setShowInput(true)

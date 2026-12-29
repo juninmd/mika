@@ -30,6 +30,8 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
     },
     onSensesPaused: (callback: (payload: { paused: boolean }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.sensesPaused, callback),
+    onMuteSpeech: (callback: (payload: { muted: boolean; untilMs?: number }) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.muteSpeech, callback),
     onHeldCards: (callback: (payload: { count: number }) => void) => onChannel(MIKA_EVENT_CHANNELS.heldCards, callback),
     onTableTool: (callback: (payload: AvatarTableToolEvent) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.tableTool, callback),

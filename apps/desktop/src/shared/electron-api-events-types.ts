@@ -26,6 +26,7 @@ export type EventsRuntimeApi = {
   onListeningCommand: (callback: (payload: { listening: boolean }) => void) => () => void
 
   onSensesPaused: (callback: (payload: { paused: boolean }) => void) => () => void
+  onMuteSpeech: (callback: (payload: { muted: boolean; untilMs?: number }) => void) => () => void
   onHeldCards: (callback: (payload: { count: number }) => void) => () => void
   onTableTool: (callback: (payload: AvatarTableToolEvent) => void) => () => void
   onSongBeat: (callback: (payload: AvatarSongBeatEvent) => void) => () => void
