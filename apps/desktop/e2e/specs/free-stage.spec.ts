@@ -4,9 +4,9 @@ import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { clickDockButton } from '../fixtures/dock'
 import { expect, test } from '../fixtures/tauri-app'
 import { waitForUiIdle } from '../fixtures/settled'
+import { stageBox } from '../fixtures/stage'
 
 type Bridge = Window & { electronAPI: ElectronShellApi }
-type Size = { width: number; height: number }
 
 const margin = (page: Page) => page.evaluate(() => (window as unknown as Bridge).electronAPI.shell.window?.getStage?.())
 
@@ -16,12 +16,6 @@ const savedStage = (page: Page) =>
     const app = (config as { app?: { stageWidth?: number; stageHeight?: number } }).app
     return { width: app?.stageWidth, height: app?.stageHeight }
   })
-
-const stageBox = async (page: Page) => {
-  const box = await page.locator('.stage').first().boundingBox()
-  if (!box) throw new Error('the stage has no box')
-  return box
-}
 
 /** The avatar is read a frame or two after the pointer moves: nudge it until the answer settles. */
 async function clickThroughAt(page: Page, x: number, y: number, expected: boolean) {
@@ -34,15 +28,15 @@ async function clickThroughAt(page: Page, x: number, y: number, expected: boolea
     .toBe(expected)
 }
 
-// The Chromium of the E2E host does not follow the native window: the test gives it the size the window took.
-const follow = (page: Page, { width, height }: Size) => page.setViewportSize({ width, height })
-
-test('free stage: the window gains a margin, only what is visible takes clicks, the corner resizes', async ({ app }) => {
+test('free stage: on from the first boot with a margin around her, only what is visible takes clicks, the corner resizes', async ({ app }) => {
   const main = await app.firstWindow()
   await main.waitForLoadState('domcontentloaded')
   await waitForUiIdle(main)
-  const before = main.viewportSize() as Size
-  expect(await margin(main)).toEqual({ bleedX: 0, bleedY: 0 })
+  await expect.poll(() => margin(main)).toEqual({ bleedX: 240, bleedY: 160 })
+  await expect.poll(() => main.viewportSize()).toEqual({ width: 880, height: 960 })
+  const stage = await stageBox(main)
+  const before = { width: 400, height: 640 }
+  expect(stage, 'she keeps the area she always had, with the margin around it').toEqual({ x: 240, y: 160, ...before })
 
   const settingsPromise = app.waitForEvent('window')
   await clickDockButton(main, 'Configurações')
@@ -52,15 +46,10 @@ test('free stage: the window gains a margin, only what is visible takes clicks, 
   await settings.locator('[role="tablist"]').getByRole('tab', { name: 'Resumo', exact: true }).first().click()
   const toggle = settings.getByRole('switch', { name: /Palco livre/i })
   await toggle.scrollIntoViewIfNeeded()
-  await toggle.click()
   await expect(toggle).toBeChecked()
   await settings.screenshot({ path: artifactPath('free-stage-1-settings.png') })
 
-  await expect.poll(() => margin(main)).toEqual({ bleedX: 240, bleedY: 160 })
-  await follow(main, { width: before.width + 480, height: before.height + 320 })
   await main.bringToFront()
-  const stage = await stageBox(main)
-  expect(stage, 'she keeps the area she had, with the margin around it').toEqual({ x: 240, y: 160, ...before })
 
   await main.waitForFunction(() => Boolean((window as unknown as { __mikaVrm?: unknown }).__mikaVrm))
   const middle = stage.x + stage.width / 2
@@ -84,7 +73,7 @@ test('free stage: the window gains a margin, only what is visible takes clicks, 
   await main.mouse.down()
   await main.mouse.move(x + 100, y + 60, { steps: 4 })
   const wanted = { width: before.width + 100, height: before.height + 60 }
-  await follow(main, { width: wanted.width + 480, height: wanted.height + 320 })
+  await expect.poll(() => main.viewportSize()).toEqual({ width: wanted.width + 480, height: wanted.height + 320 })
   await main.screenshot({ path: artifactPath('free-stage-2-grip.png'), omitBackground: true })
   await main.mouse.up()
   await expect.poll(() => savedStage(main), { message: 'the size survives a restart' }).toEqual(wanted)

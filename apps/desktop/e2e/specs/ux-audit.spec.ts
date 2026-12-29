@@ -6,6 +6,7 @@ import { expect, test, type TauriShellApp } from '../fixtures/tauri-app'
 import { snapTop, waitForUiIdle } from '../fixtures/settled'
 import { enableShellChrome } from '../fixtures/shell-chrome'
 import { clickDockButton } from '../fixtures/dock'
+import { onStage } from '../fixtures/stage'
 
 const PHASE = process.env.UX_SHOT_PHASE ?? 'before'
 const SHOTS_DIR = join(process.cwd(), 'e2e/screenshots/ux', PHASE)
@@ -68,7 +69,8 @@ test.describe(`UX audit capture (${PHASE})`, () => {
     await p.screenshot({ path: shotPath('shell-chat-sent'), fullPage: true })
 
     // Teste de clique com botão direito para abrir menu de contexto da Mika
-    await p.mouse.click(200, 300, { button: 'right' })
+    const body = await onStage(p)
+    await p.mouse.click(body.x, body.y, { button: 'right' })
     const contextMenu = p.getByRole('menu')
     await expect(contextMenu).toBeVisible()
     await waitForUiIdle(p)
@@ -84,9 +86,10 @@ test.describe(`UX audit capture (${PHASE})`, () => {
     await p.keyboard.press('Escape')
 
     // Teste de arrastar janela (drag handle no topo)
-    await p.mouse.move(200, 5)
+    const top = await onStage(p, 0.5, 0)
+    await p.mouse.move(top.x, top.y + 5)
     await p.mouse.down()
-    await p.mouse.move(250, 15)
+    await p.mouse.move(top.x + 50, top.y + 15)
     await p.mouse.up()
     await waitForUiIdle(p)
     await p.screenshot({ path: shotPath('shell-after-drag'), fullPage: true })

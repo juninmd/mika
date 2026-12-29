@@ -5,6 +5,7 @@ import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { clickDockButton } from '../fixtures/dock'
 import { expect, test } from '../fixtures/tauri-app'
 import { writeMusicLoop } from '../fixtures/voice/music-loop'
+import { stageBox } from '../fixtures/stage'
 
 type ShellWindow = { electronAPI: import('../../src/shared/electron-api-types').ElectronShellApi }
 
@@ -76,9 +77,7 @@ test.describe('ideias do Puppet no avatar', () => {
   test('passar o mouse na cabeça faz carinho; uma passada rápida não', async ({ app }) => {
     const page = await app.firstWindow()
     await waitForVrm(page)
-    const canvas = page.locator('canvas.live2d-container')
-    const box = await canvas.boundingBox()
-    if (!box) throw new Error('canvas do avatar sem caixa')
+    const box = await stageBox(page)
     const head = { x: box.x + box.width * 0.5, y: box.y + box.height * 0.14 }
 
     // One swipe across the head and away (well under the 1.2 s stroke) leaves her face alone.

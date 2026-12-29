@@ -2916,7 +2916,7 @@ export const enUS: TranslationDict = {
   'settings.window.dockAutoHide.label': 'Hide at the edge on its own',
   'settings.window.dockAutoHide.hint':
     'When idle with no conversation, the dock turns into a thin strip on the edge and comes back when the mouse passes over it.',
-  'settings.window.freeStage.label': 'Free stage (prototype)',
+  'settings.window.freeStage.label': 'Free stage',
   'settings.window.freeStage.hint':
     'Mika is no longer held in a rectangle: effects and objects run past the edge of her area, and only what you can see takes clicks. The bottom right corner, shown when the mouse is near her, changes the size.',
   'shell.stage.resize': "Drag to resize Mika's area",

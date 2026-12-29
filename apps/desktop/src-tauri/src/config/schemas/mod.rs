@@ -184,7 +184,7 @@ fn app() -> Namespace {
             // Free stage (`free_stage.rs`): a transparent margin around her, so effects are not cut at the
             // window edge and only what is visible takes clicks. The corner handle saves the size;
             // 0 is "never resized".
-            boolean("freeStage", false),
+            boolean("freeStage", true),
             float_range("stageWidth", 0.0, 0.0, 4000.0),
             float_range("stageHeight", 0.0, 0.0, 4000.0),
             // Onde a janela mini mora (`mini_mode.rs`): `head` é o quadrado da cabeça no canto;
