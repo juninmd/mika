@@ -11,7 +11,7 @@
 //!
 //! **Mika's own windows are never searched**: `window_focus` leaves them out when it picks the target
 //! window, and when hers is in front (the user just typed to her) it takes the one behind it.
-//! `click{x,y}` has its own check, `foreground_guard::point_is_own_window` (the window AT the point);
+//! `click{x,y}` has its own check, `foreground_guard::lands_on_own_window` (the window AT the point);
 //! `type_text`/`key` have no coordinates, so they keep the foreground-only probe, which is correct
 //! for keyboard input (it always lands on whatever has focus).
 

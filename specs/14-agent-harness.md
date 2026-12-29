@@ -323,6 +323,10 @@ lá a guarda das próprias janelas fica só com o pedido de aprovação. No Linu
 **MUST**: volume (`pc_control`) lê e grava o nível da saída de som do sistema e responde com `before`,
 `after` e `muted` relidos dele. Sem saída de som, `no_audio_device`.
 
+**MUST**: clique, rolagem e arrasto por coordenada são recusados (`own_window`) só no que se vê da Mika. A
+janela dela é maior que ela (palco livre), e a parte vazia só solta o clique depois que o ponteiro chega: a guarda
+(`foreground_guard.rs`) leva o ponteiro ao ponto e espera a janela soltar antes de recusar.
+
 **Prova**: `e2e/specs/computer-control.spec.ts` numa área de trabalho real de cada sistema
 (`cross-platform.yml`, job `desktop-control`), com o resultado conferido por fora da Mika.
 
