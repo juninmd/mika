@@ -1,7 +1,7 @@
 /** An emote is a short film: named poses on a timeline, plus what keeps moving on top of them. */
 import type { Performance } from '../vrm-body-moves'
 import type { ArmPose } from '../vrm-body-rig'
-import { type Keyframes, sampleKeys } from '../vrm-keyframes'
+import { type Keyframes, sampleKeys, swell } from '../vrm-keyframes'
 import type { Walk } from '../vrm-walk'
 
 type Pose = Partial<ArmPose>
@@ -13,6 +13,8 @@ export interface EmoteMove {
   life?: Performance
   /** Where it takes her; it starts and ends at her spot. */
   walk?: Walk
+  /** Metres off the floor, both feet at once; it starts and ends at 0. */
+  leap?: (progress: number) => number
   /** Seconds she takes to come in and out are a share of this instead of the whole emote. */
   ease?: number
 }
@@ -57,6 +59,10 @@ export function trackPerformance({ track, life }: EmoteMove, rest: Readonly<ArmP
     life?.(pose, progress, amount)
   }
 }
+
+/** 0 → 1 after `from`, back to 0 by `to`: how much of a rub, a sway or a laugh is on. */
+export const during = (progress: number, from: number, to: number): number =>
+  swell(progress, from, 0.05) * (1 - swell(progress, to - 0.05, 0.05))
 
 /** Knees give on the beat; small on purpose, a deep bend pushes the thighs through the skirt. */
 export function kneeBob(pose: ArmPose, bob: number): void {

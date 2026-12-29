@@ -30,6 +30,9 @@ export type MikaRuntimeApi = ChatRuntimeApi &
   WidgetsRuntimeApi &
   AcpRuntimeApi
 
+/** Transparent margin around her area in the avatar window (`free_stage.rs`), in CSS px; zero when it is off. */
+export type StageMargin = { bleedX: number; bleedY: number }
+
 export type ElectronShellNamespace = {
   openSettings: () => void
   window?: {
@@ -45,6 +48,10 @@ export type ElectronShellNamespace = {
     onMiniModeChange?: (callback: (payload: { mini: boolean }) => void) => () => void
     /** Edge dock over a fullscreen app (`dock_discreet.rs`): hide and let every click through. */
     onDiscreetChange?: (callback: (payload: { discreet: boolean }) => void) => () => void
+    getStage?: () => Promise<StageMargin>
+    /** Resizes her area from its bottom right corner; the margin comes on top. */
+    setStageSize?: (width: number, height: number) => Promise<{ width: number; height: number }>
+    onStageChange?: (callback: (margin: StageMargin) => void) => () => void
     setIgnoreMouseEvents: (ignore: boolean) => void
     moveBy: (deltaX: number, deltaY: number) => void
     startDrag?: () => void

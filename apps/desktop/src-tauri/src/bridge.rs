@@ -43,7 +43,7 @@ pub(crate) fn context_from_label(label: &str) -> InvokeContext {
 /// nome errado aqui não dá erro, só faz a ação cair no sidecar e nunca acontecer.
 ///
 /// `auto-launch:*` NÃO entra: é registro/arquivo de sistema, que o sidecar Node resolve.
-pub const SHELL_CHANNELS: [&str; 16] = [
+pub const SHELL_CHANNELS: [&str; 18] = [
     "open-settings",
     "window-close",
     "window-toggle-always-on-top",
@@ -51,6 +51,8 @@ pub const SHELL_CHANNELS: [&str; 16] = [
     "window-get-fullscreen",
     "window-set-mini-mode",
     "window-get-mini-mode",
+    "window-get-stage",
+    "window-set-stage-size",
     "window-ignore-mouse",
     "window-move",
     "window-start-drag",
@@ -88,6 +90,13 @@ fn handle_shell(app: &AppHandle, caller: &str, channel: &str, payload: &Value) -
             crate::mini_mode::set(app, on).map(|_| Value::Null)
         }
         "window-get-mini-mode" => Ok(Value::Bool(crate::mini_mode::is_mini())),
+        "window-get-stage" => Ok(crate::free_stage::state(app)),
+        "window-set-stage-size" => {
+            let width = payload["width"].as_f64().ok_or("width ausente")?;
+            let height = payload["height"].as_f64().ok_or("height ausente")?;
+            let (width, height) = crate::free_stage::set_size(app, width, height)?;
+            Ok(serde_json::json!({ "width": width, "height": height }))
+        }
         "window-ignore-mouse" => {
             let ignore = payload.as_bool().ok_or("payload deve ser booleano")?;
             shell_actions::set_ignore_mouse(app, ignore).map(|_| Value::Null)

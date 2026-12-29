@@ -2,11 +2,16 @@
 import type { EmoteMove } from '../emotes/emote-track'
 import type { ArmPose } from '../vrm-body-rig'
 import { bell, easePose, hop } from '../vrm-keyframes'
-import type { Stroll } from '../vrm-walk'
 
 type Pose = Partial<ArmPose>
 /** What keeps moving over the poses; `t` in seconds. */
 export type Life = (pose: ArmPose, t: number, amount: number) => void
+/** Metres to the side, a pirouette, metres off the floor. */
+interface Steps {
+  x?: number
+  spin?: number
+  lift?: number
+}
 /** `[pose, seconds she holds it]`. */
 export type Beat = readonly [Pose, number]
 
@@ -40,7 +45,7 @@ export function film(
   beats: readonly Beat[],
   /** Told when she reaches each beat, for what must fall on one of them. */
   life: (second: (beat: number) => number) => readonly Life[] = () => [],
-  walk?: (t: number, second: (beat: number) => number) => Partial<Stroll>,
+  steps?: (t: number, second: (beat: number) => number) => Steps,
 ): Film {
   const arrivals: number[] = []
   const keys: [number, Pose][] = []
@@ -62,8 +67,12 @@ export function film(
     life: (pose, progress, amount) => {
       for (const act of acts) act(pose, progress * seconds, amount)
     },
-    ...(walk && {
-      walk: (progress: number) => ({ x: 0, z: 0, turn: 0, spin: 0, lift: 0, ...walk(progress * seconds, second) }),
+    ...(steps && {
+      walk: (progress: number) => {
+        const { x = 0, spin = 0 } = steps(progress * seconds, second)
+        return { x, z: 0, turn: 0, spin }
+      },
+      leap: (progress: number) => steps(progress * seconds, second).lift ?? 0,
     }),
     second,
     at: (beat) => second(beat) / seconds,
@@ -186,7 +195,7 @@ export const leapLift = (leaps: readonly Leap[], t: number): number => {
 /** The walk of a scene that only jumps. */
 export const jumper =
   (leaps: readonly Leap[]) =>
-  (t: number): Partial<Stroll> => ({ lift: leapLift(leaps, t) })
+  (t: number): Steps => ({ lift: leapLift(leaps, t) })
 
 export const leapLegs =
   (leaps: readonly Leap[]): Life =>

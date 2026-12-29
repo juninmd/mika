@@ -18,6 +18,7 @@ mod protocol;
 mod shell_actions;
 mod log_level;
 mod shutdown;
+mod free_stage;
 mod fullscreen;
 mod mini_mode;
 mod dock_discreet;
@@ -211,6 +212,7 @@ pub fn run() {
             wizard_watch::spawn(&handle);
             fullscreen::spawn(&handle);
             mini_mode::spawn(&handle);
+            free_stage::spawn(&handle);
             dock_discreet::spawn(&handle);
             log_level::spawn(&handle);
             modules::system::log_stream::spawn(&handle);

@@ -62,6 +62,18 @@ export const EMOTE_BURSTS: Partial<Record<VrmBodyAction, readonly BurstCue[]>> =
   quadrilha: [{ at: 0.76, id: 'streamers' }],
   'bonfire-dance': [{ at: 0.42, id: 'embers' }],
   pray: [{ at: 0.68, id: 'sparkle' }],
+  lipstick: [
+    { at: 0.72, id: 'kiss' },
+    { at: 0.74, id: 'hearts' },
+  ],
+  'clean-window': [{ at: 0.76, id: 'sparkle' }],
+  selfie: [
+    { at: 0.36, id: 'flash' },
+    { at: 0.55, id: 'flash' },
+    { at: 0.74, id: 'flash' },
+  ],
+  'phone-call': [{ at: 0.68, id: 'hearts' }],
+  'pet-cat': [{ at: 0.7, id: 'hearts' }],
   ...GAME_BURSTS,
 }
 

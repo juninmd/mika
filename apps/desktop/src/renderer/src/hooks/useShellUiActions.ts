@@ -1,6 +1,7 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
 import { useCallback } from 'react'
 import type { getElectronApi } from '../lib/shell-api'
+import { toStage } from '../lib/stage'
 
 type ElectronApi = ReturnType<typeof getElectronApi>
 
@@ -66,7 +67,10 @@ export function useShellUiActions({
   const handleAvatarInteract = useCallback(
     (x?: number, y?: number) => {
       setExpression('excited')
-      if (x !== undefined && y !== undefined) spawnReaction(x, y)
+      if (x !== undefined && y !== undefined) {
+        const at = toStage(x, y)
+        spawnReaction(at.x, at.y)
+      }
       scheduleExpressionReset(() => setExpression('neutral'), 2000)
     },
     [spawnReaction, setExpression, scheduleExpressionReset],

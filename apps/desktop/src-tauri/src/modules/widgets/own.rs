@@ -109,7 +109,7 @@ pub(crate) fn show(card: OwnCard) -> Result<(), String> {
     let components = checked(&card)?;
     let stay = card.stays.from(Instant::now());
     let id = board_id(&card.id);
-    widgets.change(|state| state.board.put(Surface { id, kind: Kind::Own, components, data: card.data, stay, held_until: None, source: None, presses: card.presses }));
+    widgets.change(|state| state.board.put(Surface { id, kind: Kind::Own, components, data: card.data, stay, held_until: None, pinned: false, source: None, presses: card.presses }));
     Ok(())
 }
 

@@ -49,6 +49,52 @@ const FACES: Partial<Record<VrmBodyAction, ActedFace>> = {
   chimarrao: { lids: shut(0.34, 0.56, 0.6) },
   cafezinho: { lids: shut(0.58, 0.8, 1), bites: [0.82] },
   pray: { lids: shut(0.18, 0.74) },
+  // Dozes until it rings, and squints until it is quiet.
+  'alarm-clock': {
+    lids: [
+      [0.08, 0],
+      [0.12, 1],
+      [0.27, 1],
+      [0.29, 0.1],
+      [0.36, 0.45],
+      [0.55, 0.45],
+      [0.62, 1],
+      [0.76, 1],
+      [0.82, 0],
+    ],
+    bites: [0.7],
+  },
+  shower: { lids: shut(0.26, 0.82) },
+  'brush-teeth': { lids: shut(0.3, 0.66, 0.35) },
+  lipstick: { lids: shut(0.3, 0.6, 0.3) },
+  perfume: { lids: shut(0.56, 0.84) },
+  toaster: { bites: [0.67], chews: [[0.71, 0.94]] },
+  'order-delivery': { lids: shut(0.68, 0.86) },
+  'tummy-ache': {
+    lids: [
+      [0.24, 0],
+      [0.31, 0.75],
+      [0.4, 0.75],
+      [0.46, 0.25],
+      [0.53, 0.85],
+      [0.62, 0.85],
+      [0.7, 0],
+    ],
+  },
+  sneeze: {
+    lids: [
+      [0.24, 0],
+      [0.38, 0.6],
+      [0.44, 0.7],
+      [0.48, 1],
+      [0.58, 1],
+      [0.68, 0.35],
+      [0.8, 0],
+    ],
+    bites: [0.43],
+  },
+  'drink-water': { lids: shut(0.4, 0.58, 0.9), bites: [0.68] },
+  'pet-cat': { lids: shut(0.66, 0.9) },
 }
 
 /** How long (progress) her mouth takes to open and close on a bite. */

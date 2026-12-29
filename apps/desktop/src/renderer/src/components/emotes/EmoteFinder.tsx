@@ -89,7 +89,7 @@ export function EmoteFinder({ pages, searchRef, isFull }: EmoteFinderProps) {
       onClick={keepFromWheel}
       onPointerMove={keepFromWheel}
       onContextMenu={keepFromWheel}
-      className="flex w-[min(30rem,94vw)] flex-col items-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface/90 p-2"
+      className="flex w-[min(30rem,94cqw)] flex-col items-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface/90 p-2"
     >
       <PageTabs pages={pages} />
       <div ref={searchRef} className="w-full">

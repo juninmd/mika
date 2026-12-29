@@ -128,7 +128,7 @@ impl Widgets {
             if state.board.kind(SURFACE_ID).is_some() && had_goal == with_goal {
                 return state.board.set_data(SURFACE_ID, data, stay);
             }
-            state.board.put(Surface { id: SURFACE_ID.into(), kind: Kind::Steps, components: components(with_goal), data, stay, held_until: None, source: None, presses: Vec::new() })
+            state.board.put(Surface { id: SURFACE_ID.into(), kind: Kind::Steps, components: components(with_goal), data, stay, held_until: None, pinned: false, source: None, presses: Vec::new() })
         });
     }
 

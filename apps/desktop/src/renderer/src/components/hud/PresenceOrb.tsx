@@ -131,8 +131,8 @@ function StatusWord({
 }) {
   const place =
     side === 'left'
-      ? 'absolute right-full top-1/2 mr-2 max-w-[40vw] -translate-y-1/2'
-      : 'relative max-w-[calc(100vw-24px)]'
+      ? 'absolute right-full top-1/2 mr-2 max-w-[40cqw] -translate-y-1/2'
+      : 'relative max-w-[calc(100cqw-24px)]'
   return (
     <span
       aria-hidden="true"

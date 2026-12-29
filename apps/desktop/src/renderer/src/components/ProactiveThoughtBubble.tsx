@@ -169,5 +169,5 @@ export const ProactiveThoughtBubble = memo(function ProactiveThoughtBubble({ anc
     </section>
   )
 
-  return createPortal(content, document.body)
+  return createPortal(content, document.querySelector('.stage') ?? document.body)
 })

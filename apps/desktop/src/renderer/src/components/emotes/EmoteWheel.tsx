@@ -124,7 +124,7 @@ export const EmoteWheel = memo(function EmoteWheel({ isOpen, releaseToPlay, onCl
             transition={{ type: 'spring', damping: 24, stiffness: 420 }}
             // The games' second row of tabs takes its height from the wheel, never off the window.
             className={`relative aspect-square ${
-              pages.inGames ? 'w-[min(27rem,88vw,calc(100vh-20rem))]' : 'w-[min(27rem,88vw,calc(100vh-11rem))]'
+              pages.inGames ? 'w-[min(27rem,88cqw,calc(100cqh-20rem))]' : 'w-[min(27rem,88cqw,calc(100cqh-11rem))]'
             }`}
           >
             <EmoteDial

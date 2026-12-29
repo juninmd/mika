@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
 import { layerStyle } from '../lib/layer-styles'
+import { stageSize } from '../lib/stage'
 import { NeuralWheelGames } from './NeuralWheelGames'
 import { NeuralWheelHub } from './NeuralWheelHub'
 import { NeuralWheelItemButton } from './NeuralWheelItemButton'
@@ -50,7 +51,7 @@ export const NeuralWheel = memo(function NeuralWheel({
   const { t } = useI18n()
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [view, setView] = useState<WheelView>('root')
-  const [viewportSize, setViewportSize] = useState(() => Math.min(window.innerWidth, window.innerHeight))
+  const [viewportSize, setViewportSize] = useState(() => Math.min(stageSize().width, stageSize().height))
   const dialogRef = useRef<HTMLDivElement>(null)
   const handleDialogTab = useFocusTrap(dialogRef)
   // O `whileTap` encolhe o botão entre o pointerdown e o click, então um clique nem sempre fecha no
@@ -76,7 +77,7 @@ export const NeuralWheel = memo(function NeuralWheel({
   })
 
   useEffect(() => {
-    const onResize = () => setViewportSize(Math.min(window.innerWidth, window.innerHeight))
+    const onResize = () => setViewportSize(Math.min(stageSize().width, stageSize().height))
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
@@ -116,8 +117,8 @@ export const NeuralWheel = memo(function NeuralWheel({
 
   // Clamp the wheel's anchor to the click point so it never opens cut off at the viewport edges.
   const wheelMargin = RADIUS + BUTTON_MARGIN
-  const anchorX = Math.min(Math.max(position.x, wheelMargin), Math.max(wheelMargin, window.innerWidth - wheelMargin))
-  const anchorY = Math.min(Math.max(position.y, wheelMargin), Math.max(wheelMargin, window.innerHeight - wheelMargin))
+  const anchorX = Math.min(Math.max(position.x, wheelMargin), Math.max(wheelMargin, stageSize().width - wheelMargin))
+  const anchorY = Math.min(Math.max(position.y, wheelMargin), Math.max(wheelMargin, stageSize().height - wheelMargin))
 
   return (
     <AnimatePresence>

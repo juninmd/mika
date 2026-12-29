@@ -57,7 +57,7 @@ export function ScreenAskCanvas({ preview, alt, mode, crop, redactions, onCrop, 
       onPointerMove={(e) => start && setDraft(rectBetween(start, point(e)))}
       onPointerUp={finish}
     >
-      <img src={preview} alt={alt} draggable={false} className="block max-h-[62vh] max-w-full rounded-xl" />
+      <img src={preview} alt={alt} draggable={false} className="block max-h-[62cqh] max-w-full rounded-xl" />
       {crop && <div className="pointer-events-none absolute border-2 border-accent" style={boxStyle(crop)} />}
       {redactions.map((r) => (
         <div

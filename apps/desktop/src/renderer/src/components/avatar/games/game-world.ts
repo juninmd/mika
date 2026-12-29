@@ -47,7 +47,11 @@ export function cardGeometry(grow = 0): THREE.ShapeGeometry {
 }
 
 /** Paint, not light: the picture keeps the colours it was painted with, whatever lamp she is under. */
-export const flat = (map: THREE.Texture | null, color: string = FX.white, transparent = false): THREE.MeshBasicMaterial =>
+export const flat = (
+  map: THREE.Texture | null,
+  color: string = FX.white,
+  transparent = false,
+): THREE.MeshBasicMaterial =>
   new THREE.MeshBasicMaterial({ map, color: new THREE.Color(color), transparent, toneMapped: false })
 
 function strip(draw: (g: CanvasRenderingContext2D, size: number) => void): THREE.CanvasTexture {
