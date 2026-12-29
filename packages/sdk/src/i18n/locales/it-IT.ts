@@ -745,7 +745,7 @@ export const itIT: TranslationDict = {
     'Una brezza muove capelli, gonna e nastri di Mika (e porta via i petali di Senbonzakura). Si spegne da solo con movimento ridotto.',
   'settings.character.field.musicSway.label': 'Ballare con la musica',
   'settings.character.field.musicSway.description':
-    "Con l'ascolto attivo, quando sente musica dal microfono, muove testa e corpo a ritmo. Si spegne da solo con movimento ridotto.",
+    'Con "Ascolta il computer" attivo in Voce, balla le canzoni riprodotte dal computer (YouTube, Spotify). Con l\'ascolto attivo, si muove a ritmo della musica che arriva al microfono. Si spegne da solo con movimento ridotto.',
   'settings.character.field.codingDesk.label': 'Programmare alla scrivania',
   'settings.character.field.codingDesk.description':
     'Si siede e scrive al portatile mentre l’agente lavora, e ti guarda quando chiede un permesso. Disattivato, resta in piedi.',
@@ -3442,7 +3442,8 @@ export const itIT: TranslationDict = {
   'settings.skin.wind.calm': 'Calmo',
   'settings.skin.wind.storm': 'Burrasca',
   'settings.skin.music.title': 'Musica',
-  'settings.skin.music.description': 'Segue il ritmo della musica che sente dal microfono.',
+  'settings.skin.music.description':
+    'Balla la musica riprodotta dal computer e si muove con quella che sente dal microfono.',
   'settings.skin.desk.title': 'Scrivania di programmazione',
   'settings.skin.desk.description': 'Cosa fa mentre un agente di codice lavora.',
   'settings.skin.modelStation.description': "Clicca un modello per cambiare l'avatar di Mika — 3D (VRM) o 2D (Live2D).",

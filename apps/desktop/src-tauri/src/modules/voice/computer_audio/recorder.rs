@@ -30,6 +30,11 @@ pub(super) fn last(window: Duration) -> Vec<f32> {
     lock(&RECENT).as_ref().map(|recent| recent.last(Instant::now(), window)).unwrap_or_default()
 }
 
+/// The end of it without a hole, and when its last sample was heard.
+pub(super) fn unbroken(window: Duration) -> Option<(Vec<f32>, Instant)> {
+    lock(&RECENT).as_ref().and_then(|recent| recent.unbroken(Instant::now(), window))
+}
+
 pub(super) fn problem() -> Option<String> {
     lock(&PROBLEM).clone()
 }

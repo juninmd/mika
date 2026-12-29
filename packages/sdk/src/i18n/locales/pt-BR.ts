@@ -737,7 +737,7 @@ export const ptBR: TranslationDict = {
     'Uma brisa balança o cabelo, a saia e as fitas da Mika (e leva as pétalas da Senbonzakura). Desliga sozinho com movimento reduzido.',
   'settings.character.field.musicSway.label': 'Dançar com a música',
   'settings.character.field.musicSway.description':
-    'Com a escuta ligada, quando ela percebe música no microfone, balança a cabeça e o corpo na batida. Desliga sozinho com movimento reduzido.',
+    'Com "Ouvir o computador" ligado em Voz, ela dança as músicas que tocam no computador (YouTube, Spotify). Com a escuta ligada, balança na batida da música que chega ao microfone. Desliga sozinho com movimento reduzido.',
   'settings.character.field.codingDesk.label': 'Programar na mesa',
   'settings.character.field.codingDesk.description':
     'Ela senta e digita no notebook enquanto o agente trabalha, e olha para você quando ele pede permissão. Desligado, ela continua em pé.',
@@ -3412,7 +3412,8 @@ export const ptBR: TranslationDict = {
   'settings.skin.wind.calm': 'Calmo',
   'settings.skin.wind.storm': 'Ventania',
   'settings.skin.music.title': 'Música',
-  'settings.skin.music.description': 'Ela acompanha o ritmo da música que ouve pelo microfone.',
+  'settings.skin.music.description':
+    'Ela dança a música que toca no computador e balança com a que ouve pelo microfone.',
   'settings.skin.desk.title': 'Mesa de programação',
   'settings.skin.desk.description': 'O que ela faz enquanto um agente de código trabalha.',
   'settings.skin.modelStation.description':

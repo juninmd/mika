@@ -728,7 +728,7 @@ export const koKR: TranslationDict = {
     '산들바람이 Mika의 머리카락, 치마, 리본을 흔들어요 (센본자쿠라 꽃잎도 날려요). 동작 줄이기 설정에서는 저절로 꺼져요.',
   'settings.character.field.musicSway.label': '음악에 맞춰 춤추기',
   'settings.character.field.musicSway.description':
-    '듣기가 켜져 있을 때 마이크로 음악이 들리면 박자에 맞춰 머리와 몸을 흔들어요. 동작 줄이기 설정에서는 저절로 꺼져요.',
+    "음성 설정에서 '컴퓨터 소리 듣기'를 켜면 컴퓨터에서 나오는 노래(YouTube, Spotify)에 맞춰 춤을 춰요. 듣기가 켜져 있으면 마이크로 들리는 음악의 박자에 맞춰 몸을 흔들어요. 동작 줄이기 설정에서는 저절로 꺼져요.",
   'settings.character.field.codingDesk.label': '책상에서 코딩하기',
   'settings.character.field.codingDesk.description':
     '에이전트가 일하는 동안 앉아서 노트북으로 타이핑하고, 권한을 요청하면 당신을 바라봅니다. 끄면 서 있습니다.',
@@ -3336,7 +3336,7 @@ export const koKR: TranslationDict = {
   'settings.skin.wind.calm': '잔잔함',
   'settings.skin.wind.storm': '폭풍',
   'settings.skin.music.title': '음악',
-  'settings.skin.music.description': '마이크로 들리는 음악의 리듬을 따라가요.',
+  'settings.skin.music.description': '컴퓨터에서 나오는 음악에 춤을 추고, 마이크로 들리는 음악에는 몸을 흔들어요.',
   'settings.skin.desk.title': '코딩 책상',
   'settings.skin.desk.description': '코드 에이전트가 일하는 동안 그녀가 하는 일입니다.',
   'settings.skin.modelStation.description': '모델을 클릭하면 Mika의 아바타가 바뀌어요. 3D(VRM) 또는 2D(Live2D)예요.',

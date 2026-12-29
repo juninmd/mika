@@ -183,4 +183,5 @@ export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
   MuteSpeech: 'hud:mute-speech',
   HeldCards: 'hud:held-cards',
   TableTool: 'hud:table-tool',
+  SongBeat: 'hud:song-beat',
 } as const

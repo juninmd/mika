@@ -736,7 +736,7 @@ export const enUS: TranslationDict = {
     "A breeze sways Mika's hair, skirt and ribbons (and carries the Senbonzakura petals). Turns itself off under reduced motion.",
   'settings.character.field.musicSway.label': 'Dance to music',
   'settings.character.field.musicSway.description':
-    'While listening, when she hears music through the mic, she bobs her head and body to the beat. Turns itself off under reduced motion.',
+    'With "Hear the computer" on under Voice, she dances to the songs the computer plays (YouTube, Spotify). While listening, she sways to the beat of music that reaches the mic. Turns itself off under reduced motion.',
   'settings.character.field.codingDesk.label': 'Code at the desk',
   'settings.character.field.codingDesk.description':
     'She sits and types on a laptop while the agent works, and looks up at you when it asks for permission. Off, she stays on her feet.',
@@ -3397,7 +3397,8 @@ export const enUS: TranslationDict = {
   'settings.skin.wind.calm': 'Calm',
   'settings.skin.wind.storm': 'Stormy',
   'settings.skin.music.title': 'Music',
-  'settings.skin.music.description': 'She follows the rhythm of the music she hears through the mic.',
+  'settings.skin.music.description':
+    'She dances to the music the computer plays and sways to the music she hears through the mic.',
   'settings.skin.desk.title': 'Coding desk',
   'settings.skin.desk.description': 'What she does while a code agent works.',
   'settings.skin.modelStation.description': "Click a model to switch Mika's avatar — 3D (VRM), 2D (Live2D), or sprite.",

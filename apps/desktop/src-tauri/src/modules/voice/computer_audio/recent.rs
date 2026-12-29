@@ -6,6 +6,9 @@ use std::time::{Duration, Instant};
 /// How far back she can hear. One minute is under 4 MB, and what the owner asks about is what just played.
 pub(super) const KEPT: Duration = Duration::from_secs(60);
 
+/// A system that goes quiet sends nothing: two blocks further apart than this are not one stretch of sound.
+const HOLE: Duration = Duration::from_millis(400);
+
 #[derive(Default)]
 pub(super) struct Recent {
     blocks: VecDeque<(Instant, Vec<f32>)>,
@@ -38,9 +41,34 @@ impl Recent {
         }
     }
 
-    pub(super) fn last(&self, now: Instant, window: Duration) -> Vec<f32> {
+    /// What may be told of the last `window`.
+    fn told(&self, now: Instant, window: Duration) -> impl DoubleEndedIterator<Item = &(Instant, Vec<f32>)> {
         let confirmed = |at: &Instant| self.checked.is_some_and(|checked| *at <= checked);
-        self.blocks.iter().filter(|(at, _)| confirmed(at) && now.saturating_duration_since(*at) <= window).flat_map(|(_, samples)| samples).copied().collect()
+        self.blocks.iter().filter(move |(at, _)| confirmed(at) && now.saturating_duration_since(*at) <= window)
+    }
+
+    pub(super) fn last(&self, now: Instant, window: Duration) -> Vec<f32> {
+        self.told(now, window).flat_map(|(_, samples)| samples).copied().collect()
+    }
+
+    /// The sound still going on, without a hole that would shift its beat, and when its last sample came.
+    /// `None`: it stopped.
+    pub(super) fn unbroken(&self, now: Instant, window: Duration) -> Option<(Vec<f32>, Instant)> {
+        let end = self.told(now, window).next_back()?.0;
+        let checked = self.checked?;
+        if checked.saturating_duration_since(end) > HOLE {
+            return None;
+        }
+        let mut next = end;
+        let mut blocks: Vec<&[f32]> = Vec::new();
+        for (at, samples) in self.told(now, window).rev() {
+            if next.saturating_duration_since(*at) > HOLE {
+                break;
+            }
+            next = *at;
+            blocks.push(samples);
+        }
+        Some((blocks.into_iter().rev().flatten().copied().collect(), end))
     }
 }
 
@@ -75,6 +103,20 @@ mod tests {
         recent.drop_unconfirmed();
         recent.confirm(start + 2 * SECOND);
         assert_eq!(recent.last(start + 2 * SECOND, KEPT), vec![0.1]);
+    }
+
+    #[test]
+    fn a_song_after_a_pause_starts_after_the_pause_and_one_that_stopped_is_not_going_on() {
+        let start = Instant::now();
+        let mut recent = Recent::default();
+        let step = Duration::from_millis(200);
+        for (nth, value) in [(0, 0.1), (1, 0.2), (10, 0.3), (11, 0.4)] {
+            recent.push(start + nth * step, &[value]);
+        }
+        recent.confirm(start + 11 * step);
+        assert_eq!(recent.unbroken(start + 11 * step, KEPT), Some((vec![0.3, 0.4], start + 11 * step)));
+        recent.confirm(start + 20 * step);
+        assert_eq!(recent.unbroken(start + 20 * step, KEPT), None);
     }
 
     #[test]
