@@ -110,6 +110,7 @@ pub mod game_session_tool;
 pub mod game_watcher;
 mod game_watcher_decision;
 mod guide;
+pub(crate) use game_research::pictures_in_wikis;
 pub(crate) use guide::forget_all as forget_wikis;
 pub mod iso_time;
 pub mod known_games;

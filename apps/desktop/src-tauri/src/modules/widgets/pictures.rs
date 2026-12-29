@@ -5,23 +5,26 @@
 use std::collections::VecDeque;
 use std::io::Cursor;
 use std::sync::Mutex;
+use std::time::Duration;
 
 use base64::Engine as _;
 use image::{DynamicImage, ImageFormat, ImageReader, Limits};
 
 use crate::config::store::ConfigStore;
 use crate::images::{fit_longest_side, jpeg_data_url};
-use crate::modules::browser;
+use crate::modules::browser::{self, BrowserError};
 
 const SCHEME: &str = "mika-picture:";
-/// Enough for the cards on the desktop and the ones just replaced.
-const KEPT: usize = 24;
+/// A game card stays up while others are asked for, and its gallery reads each picture only when it is turned to.
+const KEPT: usize = 60;
 /// A map is read by zooming in; the drawing of an item is not.
 const MAX_SIDE: f64 = 1600.0;
 const MAX_SIDE_WITH_ALPHA: f64 = 640.0;
 const MAX_SOURCE_SIDE: u32 = 8_000;
 const MAX_DECODED_BYTES: u64 = 128 * 1024 * 1024;
 const JPEG_QUALITY: u8 = 82;
+/// One that hangs costs itself, never the others.
+const TIME_FOR_ONE: Duration = Duration::from_secs(8);
 
 #[derive(Default)]
 struct Shelf {
@@ -63,6 +66,24 @@ pub(crate) async fn fetch(store: &ConfigStore, address: &str) -> Option<String> 
     let bytes = browser::fetch_api_bytes(store, address).await.inspect_err(|error| log::debug!("widgets: a picture did not come: {error:?}")).ok()?;
     let kept = tokio::task::spawn_blocking(move || keep(&bytes)).await.ok()?;
     kept.inspect_err(|error| log::debug!("widgets: a picture could not be read: {error}")).ok()
+}
+
+/// A picture of the internet, ready for a card, with the page it came from.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Kept {
+    pub(crate) address: String,
+    pub(crate) title: String,
+    pub(crate) page: String,
+}
+
+/// Pictures of anything, by its name and what it is `from`. An error: nobody answered. Empty: there is none.
+pub(crate) async fn of(store: &ConfigStore, name: &str, from: &str, most: usize) -> Result<Vec<Kept>, BrowserError> {
+    let found = browser::search_images(store, name, from).await?;
+    let fetched = found.into_iter().take(most).map(|image| async move {
+        let address = tokio::time::timeout(TIME_FOR_ONE, fetch(store, &image.address)).await.ok()??;
+        Some(Kept { address, title: image.title, page: image.page })
+    });
+    Ok(futures::future::join_all(fetched).await.into_iter().flatten().collect())
 }
 
 /// `None`: never was, or already made room for others.

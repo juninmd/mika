@@ -83,21 +83,22 @@ devolve uma falha nomeada (`"unavailable"`/`"blocked"`), nunca uma lista vazia r
 
 ## Cadeia de fallback de busca web
 
-**Estado em 2026-09-26**: **não existe cadeia** — `run_search` lê `browser.searchEngine` (default
-`"duckduckgo"`) e chama **um único motor**, sem tentar outro se aquele falhar ou devolver vazio.
-`browser::search` já sabe extrair de dois motores (`duckduckgo`/`yahoo`), mas ninguém encadeia os
-dois numa mesma chamada.
+**MUST**: `browser::search` tenta Bing, DuckDuckGo, Yahoo e, por último, a Wikipedia (API pública, no idioma do dono).
+Quem escolhe um motor em `browser.searchEngine` usa só ele, e o Bing não recebe
+nem o pedido de imagem se não for o escolhido. No automático, passa ao seguinte quando o motor falha, bloqueia, não
+acha nada ou responde sobre outro assunto.
 
-> **Por quê:** a sonda manual desta rodada confirma que, para este IP, DuckDuckGo devolve a página de
-> desafio (HTTP 202) e Yahoo devolve HTTP 500 — os dois falham do mesmo jeito silencioso descrito
-> acima —, enquanto Bing (`https://www.bing.com/search?q=...`) devolve 200 com 10 resultados reais e
-> a API de busca da Wikipedia funciona. Nenhum dos dois está integrado hoje.
+**MUST**: resultado sem as palavras da pergunta é descartado (`browser/relevance.rs`), e se nenhum sobra a busca
+falha com `OffTopic`, sem entregar nada ao modelo.
 
-**MUST (meta)**: existe uma cadeia de fallback (ex.: DuckDuckGo → Yahoo → outro motor sem chave), cada
-elo tentado só depois do anterior falhar OU devolver o sinal "bloqueado" da seção anterior — nunca
-depois de um "zero resultados" genuíno, que não é motivo para trocar de motor.
+> **Por quê:** medido em 2026-12-28. Bing e Yahoo respondem 200 com uma página normal sobre outro assunto a um
+> programa em que não confiam: filmes de lobisomem para uma pergunta de Palworld.
 
-**MUST (meta)**: quando **todos** os elos falham, o erro devolvido ao modelo é explícito
+**MUST**: `web` com `action=pictures` acha imagem de qualquer assunto pelo nome (`browser/images.rs`): Wikipedia, a
+cópia pequena que o Bing Imagens guarda (busca segura estrita) e, com `from`, a wiki da obra. Só entra imagem cujo
+título ou página tem o nome pedido, e só depois de baixada e recodificada pelo app.
+
+**MUST**: quando **todos** os elos falham, o erro devolvido ao modelo é explícito
 ("busca indisponível — todas as fontes falharam"), nunca uma lista vazia.
 
 ## O que volta ao modelo entre as rodadas

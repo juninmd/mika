@@ -6,7 +6,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
-use super::{search, web_enabled, BrowserError, SearchError, AUTO_ENGINE};
+use super::{search, web_enabled, BrowserError, SearchError};
 use crate::config::store::ConfigStore;
 use crate::modules::settings::plugin_test::{registry, switched_off, TestConnection};
 
@@ -19,12 +19,13 @@ fn reason(error: SearchError) -> String {
         SearchError::Fetch(BrowserError::TooManyRedirects) => "O buscador redirecionou vezes demais.".into(),
         SearchError::Fetch(BrowserError::Network(_)) => "Não consegui chegar ao buscador (DNS, rede ou timeout).".into(),
         SearchError::BlockedByEngine { engine } => format!("O buscador ({engine}) pediu verificação anti-robô. Escolha outro nesta aba."),
+        SearchError::OffTopic => "O buscador respondeu com páginas de outro assunto. Escolha outro nesta aba.".into(),
         SearchError::AllEnginesFailed => "Nenhum buscador respondeu com resultados.".into(),
     }
 }
 
 async fn run(store: &ConfigStore) -> Result<String, String> {
-    let engine = store.get("browser.searchEngine").and_then(|v| v.as_str().map(str::to_string)).unwrap_or_else(|| AUTO_ENGINE.to_string());
+    let engine = super::chosen_engine(store);
     let results = search(store, PROBE_QUERY, &engine).await.map_err(reason)?;
     if results.is_empty() {
         return Err(format!("O buscador ({engine}) respondeu sem nenhum resultado."));

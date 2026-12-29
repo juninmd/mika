@@ -174,11 +174,19 @@ fn pictures(page: &Html, base: &url::Url) -> Vec<Picture> {
             continue;
         }
         let Some(picture) = picture_of(image, base) else { continue };
+        if !is_the_thing && is_icon(&picture.file) {
+            continue;
+        }
         if seen.insert(file_key(&picture.file)) {
             if is_the_thing { first.push(picture) } else { others.push(picture) }
         }
     }
     first.into_iter().chain(others).take(MAX_PICTURES).collect()
+}
+
+/// "Bone icon.png": drawn large beside what a creature drops, it is still not a picture of the creature.
+fn is_icon(file: &str) -> bool {
+    plain_words(file).iter().any(|word| word == "icon")
 }
 
 fn size(image: ElementRef) -> (Option<u32>, Option<u32>) {
@@ -243,6 +251,7 @@ mod tests {
         let html = r#"<figure class="thumb"><img src="/images/thumb/a/ab/Old_Ruins.jpg/300px-Old_Ruins.jpg" width="300" height="200"><figcaption>Where it lies</figcaption></figure>
             <p>costs <img src="/images/Coin.png" width="14" height="14"></p>
             <aside class="portable-infobox"><img src="/images/Blade.png" alt="Blade"><img src="/images/Fire.png" width="18" height="18"></aside>
+            <img src="/images/Bone_icon.png" width="128" height="128">
             <img src="/images/Line.png" width="600" height="20"><img src="/images/Old_Ruins.jpg" width="640" height="400">"#;
         let pictures = read(html, &base(), "").pictures;
         let found: Vec<(&str, &str)> = pictures.iter().map(|one| (one.file.as_str(), one.caption.as_str())).collect();

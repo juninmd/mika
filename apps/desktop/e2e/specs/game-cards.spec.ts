@@ -23,12 +23,15 @@ async function spotOf(map: Locator, name: string, within = map.getByRole('img'))
   }
 }
 
-test('a question about a game is answered with its wiki: hint first, then steps, map, pictures and numbers', async ({ app }) => {
+test('with the help ladder on, a question about a game is answered with its wiki: hint first, then steps, map, pictures and numbers', async ({ app }) => {
   test.setTimeout(240_000)
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
   const api = await runtimeOf(page)
-  await api.evaluate((r) => r.saveSetting('browser.enabled', true))
+  await api.evaluate(async (r) => {
+    await r.saveSetting('browser.enabled', true)
+    await r.saveSetting('gamer-companion.helpLadderEnabled', true)
+  })
   const say = (text: string) => api.evaluate((r, words) => void r.sendChatMessage(words), text)
 
   await say('onde pego a Espada do Eco?')

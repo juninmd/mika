@@ -62,17 +62,22 @@ use crate::native::NativeModule;
 
 mod decode;
 mod guarded_fetch;
+mod images;
 mod json_fetch;
 mod net_guard;
 mod page;
 pub mod plugin_test;
+mod relevance;
 mod search;
+mod wikipedia;
 
 pub(crate) use guarded_fetch::forget_cookies;
 pub use guarded_fetch::GuardedFetchError as BrowserError;
+pub use images::search_images;
 pub use json_fetch::{ask_api_bytes, fetch_api_bytes, fetch_bytes};
 pub(crate) use net_guard::is_blocked_ip;
 pub use page::fetch_page;
+pub(crate) use relevance::is_named;
 pub(crate) use search::percent_decode;
 pub use search::{search, SearchError, SearchResult, AUTO_ENGINE};
 
@@ -82,6 +87,11 @@ pub use search::{search, SearchError, SearchResult, AUTO_ENGINE};
 /// (`person-catalog.webEnrichment`).
 pub fn web_enabled(store: &ConfigStore) -> bool {
     store.get("browser.enabled").and_then(|value| value.as_bool()) == Some(true)
+}
+
+/// `browser.searchEngine`: the only one asked, unless it is [`AUTO_ENGINE`].
+pub fn chosen_engine(store: &ConfigStore) -> String {
+    store.get("browser.searchEngine").and_then(|value| value.as_str().map(str::to_string)).unwrap_or_else(|| AUTO_ENGINE.to_string())
 }
 
 // --- Validação de URL (equivalente estrutural a `ISecurityService.validateUrl`) -----------------
@@ -133,6 +143,11 @@ pub(crate) fn encode_uri_component(input: &str) -> String {
         }
     }
     out
+}
+
+/// "pt" of "pt-BR".
+fn language_of(locale: &str) -> &str {
+    locale.split('-').next().unwrap_or(locale)
 }
 
 /// Espelha `cleanText`: colapsa qualquer run de espaço em branco (`\s+`) num único espaço e apara

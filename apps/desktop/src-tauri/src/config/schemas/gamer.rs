@@ -91,8 +91,9 @@ fn gamer_companion() -> Namespace {
                 FieldUi::new("settings.gamerCompanion.field.sessionSummaryEnabled.label")
                     .described("settings.gamerCompanion.field.sessionSummaryEnabled.description"),
             ),
-            // `gamer::game_knowledge_tool::HelpLadder`: pista → dica → solução no mesmo travamento.
-            boolean("helpLadderEnabled", true).with_ui(
+            // `gamer::game_knowledge_tool::HelpLadder`: pista → dica → solução no mesmo travamento. Desligada de
+            // fábrica: a pista não tem mapa nem imagem, e quem pergunta quer ver.
+            boolean("helpLadderEnabled", false).with_ui(
                 FieldUi::new("settings.gamerCompanion.field.helpLadderEnabled.label")
                     .described("settings.gamerCompanion.field.helpLadderEnabled.description"),
             ),

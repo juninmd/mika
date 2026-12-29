@@ -314,7 +314,7 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 ### Cartões que o app desenha (`features/live_cards/`)
 
 Estes assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade ou moeda, fontes de uma
-pesquisa, lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
+pesquisa (com até três imagens, que chegam depois), imagens pedidas ("me dá uma imagem do G-Man"), lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
 plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela, o que está tocando,
 a ajuda num jogo, os jogos grátis, os recordes de speedrun, a loja, as novidades, a biblioteca e o tempo de jogo ([08](08-gamer-companion.md)), animes,
 dados rolados, uso do PC e rotinas.

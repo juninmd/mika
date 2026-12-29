@@ -41,6 +41,9 @@ test('what she did shows up as a card, with buttons that act at once', async ({ 
   const search = widgets.locator('[data-widget="own:search"]')
   await expect(search.getByRole('button', { name: /Onde ver auroras boreais/ })).toBeVisible({ timeout: 60_000 })
   await expect(search).toContainText('museu.example.net')
+  await expect(search, 'the pictures come after the sources').toContainText('1/2', { timeout: 30_000 })
+  await expect(search.getByRole('img', { name: /Aurora boreal/ }).first()).toBeVisible()
+  await expect(search).toContainText('Resumo de teste da página.')
   await expect(search, 'the label for the model is not for people').not.toContainText('INSTRUCOES')
   await shootWidgets(widgets, 'live-cards-2-search')
 
