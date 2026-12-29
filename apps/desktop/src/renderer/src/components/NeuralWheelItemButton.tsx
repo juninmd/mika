@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import type { RefObject } from 'react'
 import type { WheelItem } from './use-neural-wheel-items'
 
@@ -94,20 +94,6 @@ export function NeuralWheelItemButton({
           {item.label}
         </span>
       )}
-
-      <AnimatePresence>
-        {isActive && (
-          <motion.div
-            aria-hidden="true"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 5 }}
-            className="absolute -bottom-10 whitespace-nowrap px-3 py-1 bg-accent text-bg-surface font-semibold text-micro rounded-md tracking-tighter shadow-md"
-          >
-            {item.label}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.button>
   )
 }

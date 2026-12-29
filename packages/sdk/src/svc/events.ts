@@ -36,6 +36,7 @@ export const Events = {
   EXPRESSION: 'avatar:expression',
   HELD_CARDS: 'avatar:held-cards',
   TABLE_TOOL: 'avatar:table-tool',
+  SONG_BEAT: 'avatar:song-beat',
 
   SPEECH_STARTED: 'voice:speech-started',
   SPEECH_FINISHED: 'voice:speech-finished',

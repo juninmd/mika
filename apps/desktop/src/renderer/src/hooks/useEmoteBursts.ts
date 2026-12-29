@@ -9,6 +9,6 @@ export function useEmoteBursts(action: AvatarCanvasProps['action']): void {
   useEffect(() => {
     if (!action || action === seenRef.current) return
     seenRef.current = action
-    return scheduleEmoteBursts(action.name)
+    if (!action.spontaneous) return scheduleEmoteBursts(action.name)
   }, [action])
 }

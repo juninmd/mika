@@ -33,22 +33,25 @@ export function NeuralWheelHub({
       className="absolute w-24 h-24 rounded-full bg-bg-surface border-4"
       style={{ borderColor: accentColor, boxShadow: `0 0 30px ${accentColor}` }}
     >
-      <div className="flex flex-col items-center justify-center h-full gap-1 px-2 text-center">
-        <span
-          className={`text-micro font-semibold ${activeItem ? '' : 'animate-pulse'}`}
-          style={{ color: accentColor }}
-        >
-          {t('shell.wheel.hub.title')}
-        </span>
+      <div className="flex flex-col items-center justify-center h-full gap-1 px-1.5 text-center">
         {activeItem ? (
-          <div className="flex flex-col items-center">
-            <span className="text-micro font-bold leading-tight tracking-tight text-text-main">{activeItem.label}</span>
+          <div className="flex min-w-0 flex-col items-center gap-0.5">
+            <span className="w-full break-words text-micro font-bold leading-tight tracking-tight text-text-main">
+              {activeItem.label}
+            </span>
             {activeItem.subLabel && (
-              <span className="text-micro tabular-nums tracking-tight text-text-muted">{activeItem.subLabel}</span>
+              <span className="w-full break-words text-micro tabular-nums leading-tight tracking-tight text-text-muted">
+                {activeItem.subLabel}
+              </span>
             )}
           </div>
         ) : (
-          <div className="w-8 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
+          <>
+            <span className="text-micro font-semibold animate-pulse" style={{ color: accentColor }}>
+              {t('shell.wheel.hub.title')}
+            </span>
+            <div className="w-8 h-1 rounded-full" style={{ backgroundColor: accentColor }} />
+          </>
         )}
       </div>
     </div>

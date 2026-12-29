@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
-use std::time::Instant;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
 
@@ -129,6 +129,10 @@ impl HealthModule {
         };
 
         let features = crate::feature_registry::shared().get_all().len();
+        let speech_muted_until_ms = {
+            let now_ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+            crate::modules::voice::tts::speech_mute::muted_until_ms(now_ms)
+        };
         json!({
             "status": status,
             "uptime": self.start.elapsed().as_secs(),
@@ -145,6 +149,9 @@ impl HealthModule {
             // Lido no boot do HUD: o evento `hud:senses-paused` só chega na troca, e uma janela
             // recarregada com tudo pausado mostrava "ouvindo".
             "sensesPaused": crate::modules::privacy::senses::paused(),
+            // Prazo do silêncio de fala (15 min pelo atalho/voz), para o HUD recuperar o contador
+            // depois de recarregar; `0` quando já venceu.
+            "speechMutedUntilMs": speech_muted_until_ms,
             "capabilities": {
                 // TTS e STT são compilados no binário; o LLM depende de um servidor/credencial.
                 "hasLLM": has_llm,

@@ -9,6 +9,7 @@ import {
   Mic,
   Minimize2,
   Pin,
+  ScanEye,
   Settings,
 } from 'lucide-react'
 import { type PaletteDeps, type PaletteItem, toolFailureMessage } from './command-palette-items'
@@ -20,6 +21,7 @@ export interface StaticPaletteDeps extends PaletteDeps {
   micEnabled: boolean
   bubblesOn: boolean
   toggleBubbles: () => void
+  onScreenAsk: () => void
   /** The key in use, or `undefined` for a shortcut that is off (`useShortcutKey`). */
   keyOf: (id: string) => string | undefined
 }
@@ -35,6 +37,7 @@ export function buildStaticItems({
   micEnabled,
   bubblesOn,
   toggleBubbles,
+  onScreenAsk,
   keyOf,
 }: StaticPaletteDeps): PaletteItem[] {
   return [
@@ -58,6 +61,17 @@ export function buildStaticItems({
       onSelect: () => {
         close()
         toggleOverlay('history')
+      },
+    },
+    {
+      id: 'screen-ask',
+      label: t('shell.palette.screenAsk'),
+      icon: ScanEye,
+      description: keyOf('screenAsk'),
+      group: t('shell.palette.group.navigation'),
+      onSelect: () => {
+        close()
+        onScreenAsk()
       },
     },
     {
