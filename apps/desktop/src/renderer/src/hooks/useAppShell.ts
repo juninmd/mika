@@ -158,7 +158,7 @@ export function useAppShell() {
   const uiActionsParamsA = { eAPI, input, setInput, showInput, closeOverlays, stopSpeaking, sendMessage }
   const uiActionsParamsB = { setPinned, setMicEnabled, setExpression, spawnReaction }
   const uiActionsParams = { ...uiActionsParamsA, ...uiActionsParamsB, scheduleExpressionReset, mousePosRef }
-  const { closeOverlaysWrapper, handleSend, handleTogglePin, handleAvatarInteract, handleMouseTrack } =
+  const { closeOverlaysWrapper, handleSend, handleSendText, handleTogglePin, handleAvatarInteract, handleMouseTrack } =
     useShellUiActions(uiActionsParams)
 
   // Dock stop: silences her and cuts the turn in flight, so a stuck "thinking" is never a dead end.
@@ -241,7 +241,7 @@ export function useAppShell() {
   })
 
   // Grouped so the final return stays a single spread instead of one 40-line property list.
-  const composerApi = { input, setInput, sendMessage, handleSend }
+  const composerApi = { input, setInput, sendMessage, handleSend, handleSendText }
   const voiceApi = { micEnabled, sttEnabled, inputMode, inputDeviceId, vadIsSpeaking, speechHeld, voiceLang }
   const voiceHandlers = { handleToggleMic, handleSetMic, ttsIsPlaying, stopSpeaking, stopTurn }
   const chatApi = { appStatus, expression, expressionIntensity, cue, phase, tone, messages, activeTool, sessionUsage }

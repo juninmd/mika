@@ -1,6 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { useI18n } from '../../src/hooks/useI18n'
 import { type MapEdge, type MapNode, type MemoryMap, widthOf } from './memory-map'
+import { isSuperseded, LABEL_KEY, originOf, toneOf } from './memory-provenance'
 
 export type MapView = { x: number; y: number; k: number }
 export const VIEW_W = 1000
@@ -36,18 +38,32 @@ const TEXT_STYLE: Record<MapNode['data']['kind'], string> = {
   episode: 'fill-text-muted',
 }
 
-function Edge({ edge, from, to, dur }: { edge: MapEdge; from: MapNode; to: MapNode; dur: number }) {
+function Edge({
+  edge,
+  from,
+  to,
+  dur,
+  dimmed,
+}: {
+  edge: MapEdge
+  from: MapNode
+  to: MapNode
+  dur: number
+  dimmed: boolean
+}) {
+  const replacement = edge.kind === 'replacement'
   return (
-    <g>
+    <g data-edge-kind={edge.kind ?? 'tree'} data-from={edge.from} data-to={edge.to}>
       <motion.line
         x1={from.x}
         y1={from.y}
         initial={{ x2: from.x, y2: from.y, opacity: 0 }}
-        animate={{ x2: to.x, y2: to.y, opacity: 1 }}
+        animate={{ x2: to.x, y2: to.y, opacity: dimmed ? 0.25 : 1 }}
         exit={{ x2: from.x, y2: from.y, opacity: 0 }}
         transition={{ duration: dur }}
-        className="stroke-border-strong"
-        strokeWidth={1.5}
+        className={replacement ? 'stroke-warn-rim' : 'stroke-border-strong'}
+        strokeWidth={replacement ? 2 : 1.5}
+        strokeDasharray={replacement ? '5 4' : undefined}
       />
       {edge.label && (
         <motion.text
@@ -55,10 +71,10 @@ function Edge({ edge, from, to, dur }: { edge: MapEdge; from: MapNode; to: MapNo
           y={(from.y + to.y) / 2 - 5}
           textAnchor="middle"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          animate={{ opacity: dimmed ? 0.25 : 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: dur }}
-          className="fill-text-subtle text-micro"
+          className={replacement ? 'fill-warn text-micro' : 'fill-text-subtle text-micro'}
         >
           {edge.label}
         </motion.text>
@@ -72,25 +88,39 @@ type NodeProps = {
   origin: { x: number; y: number }
   selected: boolean
   dur: number
+  dimmed: boolean
   onActivate: (node: MapNode) => void
 }
 
-function Node({ node, origin, selected, dur, onActivate }: NodeProps) {
+function nodeVisual(node: MapNode, dimmed: boolean) {
+  const provenance = originOf(node.data)
+  const superseded = node.data.kind === 'fact' && isSuperseded(node.data.fact)
+  const opacity = dimmed ? 0.3 : superseded ? 0.65 : 1
+  const dash = node.data.kind === 'episode' ? '4 3' : superseded ? '5 3' : undefined
+  return { provenance, superseded, opacity, dash }
+}
+
+function Node({ node, origin, selected, dur, dimmed, onActivate }: NodeProps) {
+  const { t } = useI18n()
   const w = widthOf(node.label)
   const kind = node.data.kind
+  const { provenance, superseded, opacity, dash } = nodeVisual(node, dimmed)
   const activate = () => onActivate(node)
   return (
     <motion.g
       initial={{ x: origin.x, y: origin.y, opacity: 0 }}
-      animate={{ x: node.x, y: node.y, opacity: 1 }}
+      animate={{ x: node.x, y: node.y, opacity }}
       exit={{ x: origin.x, y: origin.y, opacity: 0 }}
       transition={{ duration: dur }}
       role="button"
       tabIndex={0}
-      aria-label={node.label}
+      aria-label={`${node.label}: ${t(LABEL_KEY[provenance])}`}
       aria-expanded={node.expandable ? node.open : undefined}
       aria-pressed={node.expandable ? undefined : selected}
       data-node-id={node.id}
+      data-provenance-origin={provenance}
+      data-superseded={superseded ? 'true' : 'false'}
+      data-dimmed={dimmed ? 'true' : 'false'}
       className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-focus [&:focus-visible>rect]:stroke-2"
       onClick={activate}
       onKeyDown={(e) => {
@@ -106,9 +136,10 @@ function Node({ node, origin, selected, dur, onActivate }: NodeProps) {
         height={NODE_H}
         rx={NODE_H / 2}
         strokeWidth={selected ? 2.5 : kind === 'root' ? 2 : 1.25}
-        strokeDasharray={kind === 'episode' ? '4 3' : undefined}
-        className={`${NODE_STYLE[kind]} transition-[stroke-width]`}
+        strokeDasharray={dash}
+        className={`${NODE_STYLE[kind]} ${superseded ? 'stroke-warn-rim' : ''} transition-[stroke-width]`}
       />
+      {kind !== 'root' && <circle cx={-w / 2 + 12} cy={0} r={3.5} className={toneOf(provenance)} />}
       <text
         textAnchor="middle"
         dominantBaseline="central"
@@ -142,10 +173,11 @@ type CanvasProps = {
   onView: (view: MapView | ((prev: MapView) => MapView)) => void
   selectedId: string | null
   label: string
+  dimmedIds?: ReadonlySet<string>
   onActivate: (node: MapNode) => void
 }
 
-export function MemoryMapCanvas({ map, view, onView, selectedId, label, onActivate }: CanvasProps) {
+export function MemoryMapCanvas({ map, view, onView, selectedId, label, dimmedIds, onActivate }: CanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -200,7 +232,8 @@ export function MemoryMapCanvas({ map, view, onView, selectedId, label, onActiva
           {map.edges.map((e) => {
             const from = byId.get(e.from)
             const to = byId.get(e.to)
-            return from && to ? <Edge key={e.id} edge={e} from={from} to={to} dur={dur} /> : null
+            const dimmed = Boolean(dimmedIds?.has(e.from) || dimmedIds?.has(e.to))
+            return from && to ? <Edge key={e.id} edge={e} from={from} to={to} dur={dur} dimmed={dimmed} /> : null
           })}
         </AnimatePresence>
         <AnimatePresence>
@@ -211,6 +244,7 @@ export function MemoryMapCanvas({ map, view, onView, selectedId, label, onActiva
               origin={byId.get(n.parentId ?? '') ?? n}
               selected={selectedId === n.id}
               dur={dur}
+              dimmed={Boolean(dimmedIds?.has(n.id))}
               onActivate={onActivate}
             />
           ))}

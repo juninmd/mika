@@ -30,6 +30,8 @@ export interface TokenUsageStats {
   totalCompletionTokens: number
 
   totalCachedPromptTokens?: number
+  /** Prompt tokens of the turns whose provider reports its cache; the share is over these. */
+  cacheKnownPromptTokens?: number
   totalCostUsd: number
 
   unknownCostTurns?: number
@@ -53,6 +55,8 @@ export interface TokenUsageRoleRow {
   interactions: number
 
   avgLatencyMs: number | null
+  cachedPromptTokens: number
+  cacheKnownPromptTokens: number
   lastUsedAt: number
 }
 

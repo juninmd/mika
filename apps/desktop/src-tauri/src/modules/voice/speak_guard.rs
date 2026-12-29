@@ -1,16 +1,8 @@
-//! Porte fiel de `apps/desktop/src/main/services/voice/audio/speak-guard.ts` — a janela recente do
-//! que a Mika acabou de falar, usada para reconhecer que uma "interrupção" transcrita é na verdade
-//! o próprio microfone captando o alto-falante (eco), não o usuário.
+//! What Mika just said aloud: `voice::auto_speak` asks it not to say a line twice, and a turn that comes
+//! after a barge-in asks how much of the last reply was heard (`brain::awareness::interruption`).
 //!
-//! **Rastreador de processo, alimentado por fora.** `EventKey::TtsAudioReady` não carrega o texto
-//! falado (só áudio, `tts/bus_bridge.rs`), então este arquivo não pode assinar o barramento
-//! sozinho. Em vez disso expõe um tracker GLOBAL ([`global`]) que quem SABE o texto — o dono do
-//! laço de fala (`voice::auto_speak`, já ligado) — alimenta chamando [`mark_spoken`] a cada trecho
-//! falado, e [`reset_turn`] quando um novo turno começa. `interruption_transcript.rs` lê por
-//! [`looks_like_self_echo`]/[`spoken_prefix`] no outro lado. Contrato de quem alimenta:
-//! `mark_spoken(now_ms(), texto_do_trecho, now_ms())` por trecho e `reset_turn()` no início de cada
-//! turno de fala — sem isso o guard nunca filtra nada (mesma degradação seguro-por-omissão dos
-//! outros detectores deste módulo).
+//! `EventKey::TtsAudioReady` carries no text, so whoever has it feeds the process-wide tracker
+//! ([`global`]): [`mark_spoken`] for each piece spoken and [`reset_turn`] when a new turn starts.
 //!
 //! **`spoken_prefix` é uma aproximação, não `AutoSpeakTurn.streamSpokenLiteral` fiel.** O TS
 //! concatena os trechos do turno ATUAL, resetados em `onTurnStart`; aqui replicamos isso com
@@ -22,13 +14,10 @@ use std::sync::{Mutex, OnceLock};
 
 const TTL_MS: u64 = 10_000;
 const NEAR_WINDOW_MS: u64 = 2_000;
-const ECHO_WORD_OVERLAP: f64 = 0.6;
-const ECHO_MIN_WORDS: usize = 3;
 
 struct Entry {
     timestamp_ms: u64,
     text: String,
-    words: Vec<String>,
     inserted_at_ms: u64,
 }
 
@@ -44,16 +33,6 @@ pub struct SpeakGuard {
 
 fn normalize(text: &str) -> String {
     text.trim().to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ").chars().take(500).collect()
-}
-
-fn words(text: &str) -> Vec<String> {
-    normalize(text)
-        .chars()
-        .map(|c| if c.is_alphanumeric() { c } else { ' ' })
-        .collect::<String>()
-        .split_whitespace()
-        .map(str::to_string)
-        .collect()
 }
 
 impl SpeakGuard {
@@ -79,24 +58,11 @@ impl SpeakGuard {
             self.turn_prefix.push_str(trimmed);
         }
         let normalized = normalize(text);
-        let entry_words = words(&normalized);
-        self.recent.push(Entry { timestamp_ms, text: normalized, words: entry_words, inserted_at_ms: now_ms });
-    }
-
-    /// Renova a janela de self-echo quando a frase vai tocar (a fila de síntese passa do TTL).
-    pub fn refresh_echo(&mut self, timestamp_ms: u64, text: &str, now_ms: u64) {
-        self.cleanup(now_ms);
-        let normalized = normalize(text);
-        if let Some(entry) = self.recent.iter_mut().find(|e| e.text == normalized) {
-            entry.inserted_at_ms = now_ms;
-            return;
-        }
-        let entry_words = words(&normalized);
-        self.recent.push(Entry { timestamp_ms, text: normalized, words: entry_words, inserted_at_ms: now_ms });
+        self.recent.push(Entry { timestamp_ms, text: normalized, inserted_at_ms: now_ms });
     }
 
     /// Zera o prefixo acumulado — o chamador chama isto no início de cada turno de fala (ver o
-    /// cabeçalho do arquivo). NÃO mexe em `recent`/TTL: o self-echo continua valendo entre turnos.
+    /// cabeçalho do arquivo). NÃO mexe em `recent`/TTL.
     pub fn reset_turn(&mut self) {
         self.turn_prefix.clear();
     }
@@ -115,32 +81,6 @@ impl SpeakGuard {
         })
     }
 
-    /// Porte de `looksLikeSelfEcho`: candidato com poucas palavras precisa bater 100% com uma fala
-    /// recente; candidato maior basta ter 60% de sobreposição de palavras.
-    pub fn looks_like_self_echo(&mut self, candidate: &str, now_ms: u64) -> bool {
-        self.cleanup(now_ms);
-        let candidate_words = words(candidate);
-        if candidate_words.is_empty() {
-            return false;
-        }
-
-        for entry in &self.recent {
-            if entry.words.is_empty() {
-                continue;
-            }
-            if candidate_words.len() < ECHO_MIN_WORDS {
-                if candidate_words.iter().all(|w| entry.words.contains(w)) {
-                    return true;
-                }
-                continue;
-            }
-            let hits = candidate_words.iter().filter(|w| entry.words.contains(w)).count();
-            if hits as f64 / candidate_words.len() as f64 >= ECHO_WORD_OVERLAP {
-                return true;
-            }
-        }
-        false
-    }
 }
 
 impl Default for SpeakGuard {
@@ -169,74 +109,21 @@ pub fn mark_spoken(timestamp_ms: u64, text: &str, now_ms: u64) {
     }
 }
 
-/// Ver [`SpeakGuard::refresh_echo`].
-pub fn refresh_echo(timestamp_ms: u64, text: &str, now_ms: u64) {
-    if let Ok(mut guard) = global().lock() {
-        guard.refresh_echo(timestamp_ms, text, now_ms);
-    }
-}
-
-/// Zera o prefixo do turno (`auto_speak::mod.rs`, em `chat:thinking-start`) — a janela de eco fica.
+/// Zera o prefixo do turno (`auto_speak::mod.rs`, em `chat:thinking-start`).
 pub fn reset_turn() {
     if let Ok(mut guard) = global().lock() {
         guard.reset_turn();
     }
 }
 
-/// Lido por `vad_audio.rs::spawn_interruption_transcription` para o campo `spokenPrefix` do
-/// payload de `EventKey::Interruption` — chamador real, ver o cabeçalho do arquivo.
+/// Read when the user talks over her (`brain::awareness::interruption::cut_off`).
 pub fn spoken_prefix() -> String {
     global().lock().map(|g| g.spoken_prefix()).unwrap_or_default()
 }
 
-/// Lido por `interruption_transcript.rs::process_interruption_audio` — chamador real.
-pub fn looks_like_self_echo(candidate: &str, now_ms: u64) -> bool {
-    global().lock().map(|mut g| g.looks_like_self_echo(candidate, now_ms)).unwrap_or(false)
-}
-
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn a_sentence_that_waited_in_the_synthesis_queue_is_still_recognized_as_echo() {
-        let mut guard = super::SpeakGuard::new();
-        let line = "hoje a gente fecha esse boss de vez";
-        guard.mark_spoken(0, line, 0);
-        guard.refresh_echo(0, line, 15_000);
-        assert!(guard.looks_like_self_echo(line, 16_000), "a fila passou do TTL; o mic ouviria a Mika como usuário");
-        assert_eq!(guard.spoken_prefix(), line, "renovar não duplica o prefixo do turno");
-    }
-
     use super::*;
-
-    #[test]
-    fn empty_candidate_is_never_an_echo() {
-        let mut g = SpeakGuard::new();
-        g.mark_spoken(0, "oi tudo bem", 0);
-        assert!(!g.looks_like_self_echo("", 100));
-    }
-
-    #[test]
-    fn short_candidate_requires_full_overlap() {
-        let mut g = SpeakGuard::new();
-        g.mark_spoken(0, "vamos jogar", 0);
-        assert!(g.looks_like_self_echo("vamos jogar", 100), "todas as palavras batem");
-        assert!(!g.looks_like_self_echo("vamos correr", 100), "só uma das duas bate");
-    }
-
-    #[test]
-    fn longer_candidate_needs_only_sixty_percent_overlap() {
-        let mut g = SpeakGuard::new();
-        g.mark_spoken(0, "eu acho que voce devia tentar de novo", 0);
-        // 4 de 5 palavras batem = 80% >= 60%.
-        assert!(g.looks_like_self_echo("acho que voce devia mesmo", 100));
-    }
-
-    #[test]
-    fn entries_older_than_ttl_are_forgotten() {
-        let mut g = SpeakGuard::new();
-        g.mark_spoken(0, "vamos jogar", 0);
-        assert!(!g.looks_like_self_echo("vamos jogar", TTL_MS + 1));
-    }
 
     #[test]
     fn was_spoken_in_turn_matches_only_within_the_near_window() {
@@ -270,12 +157,11 @@ mod tests {
     }
 
     #[test]
-    fn reset_turn_clears_the_prefix_but_not_the_self_echo_window() {
+    fn reset_turn_clears_the_prefix() {
         let mut g = SpeakGuard::new();
         g.mark_spoken(0, "vamos jogar", 0);
         g.reset_turn();
         assert_eq!(g.spoken_prefix(), "", "prefixo zera no início do novo turno");
-        assert!(g.looks_like_self_echo("vamos jogar", 100), "self-echo continua valendo entre turnos");
     }
 
     #[test]

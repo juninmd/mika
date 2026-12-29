@@ -6,20 +6,23 @@ import { useChatComposerKeyboard } from '../../hooks/useChatComposerKeyboard'
 import { useComposerSpeech } from '../../hooks/useComposerSpeech'
 import { useI18n } from '../../hooks/useI18n'
 import { useSlashCommandSuggestions } from '../../hooks/useSlashCommandSuggestions'
+import { chipShouldShow, usableSuggestion } from '../../lib/next-prompt-chip'
 import { getElectronApi } from '../../lib/shell-api'
 import { useChatStore } from '../../store/useChatStore'
 import { usePromptSuggestionStore } from '../../store/usePromptSuggestionStore'
 import { ComposerForm, MAX_MSG_LENGTH, PLACEHOLDERS, SlashCommandMenu } from './chat-composer-subcomponents'
+import { NextPromptChip } from './NextPromptChip'
 
 type ChatComposerProps = {
   value: string
   onChange: (next: string) => void
   onClose: () => void
   onSend: () => void | Promise<void>
+  onSendText?: (text: string) => void
   speechLang?: string
 }
 
-export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: ChatComposerProps) {
+export function ChatComposer({ value, onChange, onClose, onSend, onSendText, speechLang }: ChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isComposingRef = useRef(false)
   const [isFocused, setIsFocused] = useState(false)
@@ -27,12 +30,19 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
   const [placeholderKey] = useState(
     () => PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)] as (typeof PLACEHOLDERS)[number],
   )
-  const suggestion = usePromptSuggestionStore((state) => state.suggestion)
-  const placeholder = suggestion ? t('shell.composer.suggestionHint', { text: suggestion }) : t(placeholderKey)
+  const suggestion = usableSuggestion(usePromptSuggestionStore((state) => state.suggestion))
+  const placeholder = t(placeholderKey)
   const valueRef = useRef(value)
   valueRef.current = value
   const onSendRef = useRef(onSend)
   onSendRef.current = onSend
+  const handleChange = useCallback(
+    (next: string) => {
+      if (next) usePromptSuggestionStore.getState().setSuggestion(null)
+      onChange(next)
+    },
+    [onChange],
+  )
 
   const {
     listening,
@@ -40,7 +50,7 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
     stop: stopListening,
   } = useComposerSpeech({
     speechLang: speechLang || locale,
-    onChange,
+    onChange: handleChange,
     textareaRef,
   })
 
@@ -78,7 +88,7 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
   }, [onChange])
 
   const onAcceptSuggestion = useCallback(() => {
-    const next = usePromptSuggestionStore.getState().suggestion
+    const next = usableSuggestion(usePromptSuggestionStore.getState().suggestion)
     if (!next) return false
     onChange(next)
     usePromptSuggestionStore.getState().setSuggestion(null)
@@ -122,6 +132,20 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
           />
         )}
 
+        {chipShouldShow(suggestion, value, isSending) && (
+          <NextPromptChip
+            suggestion={suggestion}
+            onSend={() => {
+              usePromptSuggestionStore.getState().setSuggestion(null)
+              onSendText?.(suggestion)
+            }}
+            onDismiss={() => {
+              usePromptSuggestionStore.getState().setSuggestion(null)
+              textareaRef.current?.focus()
+            }}
+          />
+        )}
+
         <ComposerForm
           submitAction={submitAction}
           listening={listening}
@@ -138,7 +162,7 @@ export function ChatComposer({ value, onChange, onClose, onSend, speechLang }: C
           canSend={canSend}
           isSending={isSending}
           onClose={onClose}
-          onChange={onChange}
+          onChange={handleChange}
           onCancel={handleCancel}
           slashMatches={slashCommands.isOpen ? slashCommands.matches : undefined}
           slashSelectedIndex={slashCommands.selectedIndex}

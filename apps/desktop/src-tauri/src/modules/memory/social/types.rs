@@ -99,6 +99,26 @@ pub struct LearnedFact {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created_at: Option<i64>,
     pub updated_at: i64,
+    /// When and why the daily tidy took it off the list (`tidy.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tidied: Option<Tidied>,
+    /// The user brought it back: the tidy leaves it alone from then on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub kept: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tidied {
+    pub at: i64,
+    pub why: TidyReason,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TidyReason {
+    Repeated,
+    Outdated,
 }
 
 /// = `SocialEvent`. Só o suficiente para `person_graph::forget_person` varrer eventos que citam a

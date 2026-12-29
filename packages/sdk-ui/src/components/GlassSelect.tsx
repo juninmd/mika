@@ -89,7 +89,7 @@ export function GlassSelect(props: GlassSelectProps) {
       >
         <div className="flex min-w-0 items-center gap-2 truncate">
           {selectedOption?.icon}
-          <span className="truncate" title={selectedOption?.label}>
+          <span key={selectedOption?.value} className="mm-tick truncate" title={selectedOption?.label}>
             {selectedOption?.label ?? t('sdkUi.select.placeholder')}
           </span>
         </div>
@@ -145,7 +145,7 @@ export function GlassSelect(props: GlassSelectProps) {
                 id={listboxId}
                 role="listbox"
                 aria-label={label}
-                className="overflow-y-auto p-1"
+                className="mm-stagger overflow-y-auto p-1"
                 style={{ maxHeight: position?.listMaxHeight ?? LIST_MAX_HEIGHT }}
               >
                 {filteredOptions.length === 0 ? (
@@ -174,7 +174,7 @@ export function GlassSelect(props: GlassSelectProps) {
       )}
 
       {saveError && (
-        <p role="alert" className="text-caption leading-snug text-danger">
+        <p role="alert" className="mm-shake text-caption leading-snug text-danger">
           {saveError || t('sdkUi.saveError')}
         </p>
       )}
@@ -226,7 +226,7 @@ function GlassSelectCards({
         onSelect={onSelect}
       />
       {saveError && (
-        <p role="alert" className="text-caption leading-snug text-danger">
+        <p role="alert" className="mm-shake text-caption leading-snug text-danger">
           {saveError}
         </p>
       )}

@@ -15,8 +15,9 @@ use serde_json::{json, Value};
 use super::permission::Ruling;
 use super::{ToolRegistry, ToolOrigin};
 use crate::config::store::ConfigStore;
-use crate::modules::tools::{access, grants};
+use crate::modules::tools::{access, grants, untrusted_lock};
 use crate::modules::tools::approval::{ApprovalRequest, ApprovalScope};
+use crate::modules::tools::risk::Risk;
 
 impl ToolRegistry {
     /// Guarda o `ConfigStore` para o gate honrar `brain.permissionMode`/`brain.autoApproveTools`
@@ -28,7 +29,7 @@ impl ToolRegistry {
     pub(crate) fn coerced_args(&self, name: &str, args: &Value) -> Value {
         let tools = self.tools.read().unwrap_or_else(|e| e.into_inner());
         match tools.get(&Self::normalize_name(name)) {
-            Some(entry) => super::super::validation::coerce_args(&entry.definition.input_schema, args.clone()),
+            Some(entry) => super::super::coercion::coerce_args(&entry.definition.input_schema, args.clone()),
             None => args.clone(),
         }
     }
@@ -37,11 +38,14 @@ impl ToolRegistry {
         self.config.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
-    fn call_needs_approval(origin: ToolOrigin, name: &str, args: &Value) -> bool {
+    fn call_needs_approval(origin: ToolOrigin, store: Option<&ConfigStore>, name: &str, args: &Value) -> bool {
         match origin {
             ToolOrigin::System => false,
             ToolOrigin::User => access::is_high_risk_call(name, args),
-            ToolOrigin::Llm => access::is_llm_gated_call(name, args),
+            ToolOrigin::Llm => {
+                let someone_elses_idea = || untrusted_lock::requires_fresh_approval(store, origin, name, args, false, std::time::Instant::now()).is_some();
+                access::is_llm_gated_call(name, args) || (access::leaves_a_standing_order(name, args) && someone_elses_idea())
+            }
         }
     }
 
@@ -63,7 +67,7 @@ impl ToolRegistry {
         // O handler recebe os args já coagidos (`execute_as`): a política tem de ler os mesmos, senão
         // `args` como string JSON esconde a `action` de risco e a chamada executa sem diálogo.
         let args = &self.coerced_args(name, args);
-        if !Self::call_needs_approval(origin, name, args) || self.is_destructive_tool(name) {
+        if !Self::call_needs_approval(origin, store, name, args) || self.is_destructive_tool(name) {
             return None;
         }
 
@@ -84,7 +88,7 @@ impl ToolRegistry {
             return None;
         }
         let remembered = remembered.filter(|_| ruling.can_remember);
-        self.ask_and_remember(store, name, args, call_id, remembered, from_llm, ruling.critical).await
+        self.ask_and_remember(store, name, args, call_id, remembered, from_llm, ruling.risk).await
     }
 
     /// Gate das tools `destructive` (todas as de servidor MCP), chamado por `execute_as`. Mesmas
@@ -104,7 +108,7 @@ impl ToolRegistry {
             return None;
         }
         let remembered = keys.exact.filter(|_| ruling.can_remember);
-        self.ask_and_remember(store, name, args, &call_id, remembered, from_llm, ruling.critical).await
+        self.ask_and_remember(store, name, args, &call_id, remembered, from_llm, ruling.risk).await
     }
 
     /// The owner clicked a button that a server drew on a desktop card (`mcp/cards.rs`). The label may
@@ -123,7 +127,7 @@ impl ToolRegistry {
         call_id: &str,
         remembered: Option<String>,
         from_llm: bool,
-        critical: bool,
+        risk: Option<Risk>,
     ) -> Option<Value> {
         let suggest_always = remembered.as_deref().is_some_and(|key| grants::should_suggest_always(store, key));
         let can_deny_always = remembered.is_some() && from_llm && store.is_some();
@@ -135,7 +139,8 @@ impl ToolRegistry {
                 args: args.clone(),
                 suggest_always,
                 can_deny_always,
-                critical,
+                critical: risk == Some(Risk::Critical),
+                can_be_undone: matches!(risk, Some(Risk::Harmless | Risk::Caution)),
             })
             .await;
 
@@ -183,7 +188,7 @@ impl ToolRegistry {
     /// A chamada não pode ser largada no meio pelo abort/teto do turno: tool `destructive` ou ação que
     /// o broker pergunta ao usuário (risco por AÇÃO). Largar um `clear_episodic` pela metade deixa efeito parcial.
     pub fn must_finish_once_started(&self, name: &str, args: &Value) -> bool {
-        self.is_destructive_tool(name) || access::is_llm_gated_call(name, args)
+        self.is_destructive_tool(name) || access::is_llm_gated_call(name, &self.coerced_args(name, args))
     }
 
     /// Gate de [`ToolRegistry::execute_as`]: só o LLM é perguntado aqui (o IPC pergunta em

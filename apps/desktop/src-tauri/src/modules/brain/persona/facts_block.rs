@@ -88,6 +88,8 @@ mod tests {
             source_turn_id: None,
             created_at: None,
             updated_at,
+            tidied: None,
+            kept: false,
         }
     }
 

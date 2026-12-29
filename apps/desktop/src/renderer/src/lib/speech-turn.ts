@@ -1,8 +1,7 @@
 import { isImplausibleTranscript } from '@mika/sdk/utils/transcript-plausibility'
 import { MIN_TRANSCRIPT_CHARS } from '../hooks/shell-commands'
 
-// O filtro de alucinação mora no SDK: o gravador de barge-in, no main, recebe as mesmas frases de
-// estoque do Whisper e precisa da mesma régua. Reexportado para o hook e para a suíte continuarem
+// O filtro de alucinação mora no SDK. Reexportado para o hook e para a suíte continuarem
 // falando com este módulo.
 export { hasDegenerateRepetition, isImplausibleTranscript } from '@mika/sdk/utils/transcript-plausibility'
 

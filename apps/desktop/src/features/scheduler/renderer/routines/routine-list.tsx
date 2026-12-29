@@ -74,7 +74,7 @@ export function RoutineList({ routines, loading, error, disabled, refreshKey, on
       ) : routines.length === 0 ? (
         <EmptyState disabled={disabled} onPreset={onPreset} />
       ) : (
-        <ul className="max-h-[520px] space-y-2.5 overflow-y-auto pr-1">
+        <ul className="mm-stagger max-h-[520px] space-y-2.5 overflow-y-auto pr-1">
           {routines.map((routine) => (
             <RoutineRow
               key={routine.id}

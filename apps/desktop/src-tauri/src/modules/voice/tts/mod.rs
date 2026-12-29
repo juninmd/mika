@@ -5,7 +5,7 @@
 //!
 //! ## Por que isto existe: destravar `voice:vad-audio`
 //!
-//! `vad_pipeline.rs` (rodada anterior) já prova que `InterruptionDetector`/`BargeInRecorder` recebem
+//! `vad_pipeline.rs` (rodada anterior) já prova que `InterruptionDetector` recebe
 //! toda janela de VAD sem perda — o que faltava era alguém chamando
 //! `InterruptionDetector::on_speech_started`/`on_speech_finished`, que só o TTS sabe quando
 //! disparar. [`speaker::speak`] chama os dois (via [`speaker::SpeechObserver`]) ao redor de toda
@@ -56,7 +56,7 @@
 //! 1. **`VadPipeline` não recebia `SpeechStarted`/`SpeechFinished`.** JÁ RESOLVIDO, antes desta
 //!    rodada: `vad_pipeline.rs::apply_pending_speech_state` assina `crate::events::bus()` e drena as
 //!    duas chaves a cada `process()` (ver o cabeçalho de lá para o mecanismo do "peek" não
-//!    bloqueante). Chamada direta continuou reservada a `VadAudio`/`VadSample`, como este arquivo já
+//!    bloqueante). Chamada direta continuou reservada a `VadSample`, como este arquivo já
 //!    esperava.
 //! 2. **`speak()` sem chamador de produção.** PRONTA, TESTADA, NÃO LIGADA ainda —
 //!    `modules/voice/speak_tool.rs::SpeakToolHandler` chama [`speaker::speak`] de verdade, com

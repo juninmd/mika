@@ -182,8 +182,9 @@
 
 mod access;
 mod action_progress;
-mod approval;
+pub(crate) mod approval;
 mod catalog;
+mod coercion;
 mod grants;
 pub(crate) mod long_text;
 mod native;
@@ -194,7 +195,7 @@ pub(crate) mod untrusted_instructions;
 pub(crate) mod untrusted_lock;
 pub(crate) mod untrusted_lock_risk;
 mod validation;
-mod window_approval;
+pub(crate) mod window_approval;
 
 // Só o que módulos já portados (`brain::turn`, `chat::send`, `gamer`, `features`, `vision`) de fato
 // consomem hoje. `ApprovalHandler`/`ApprovalRequest`/`ApprovalDecision`/`ApprovalScope` (o TRAIT e

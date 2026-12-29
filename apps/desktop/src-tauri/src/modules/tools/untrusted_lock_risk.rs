@@ -123,6 +123,23 @@ pub(crate) fn close_consequence(args: &Value, request: &str) -> Option<&'static 
     (!close_was_asked_for(args.get("target").and_then(Value::as_str).unwrap_or_default(), request)).then_some("fechar um programa que você não pediu")
 }
 
+/// Asking her to remember or to do something later, in the languages of the app with an alphabet.
+const KEEP_VERBS: &[&str] = &[
+    "lembra", "lembre", "lembrar", "guarda", "guarde", "anota", "anote", "memoriza", "rotina", "todo dia", "toda", "todos os dias", "sempre que", "quando",
+    "remember", "remind", "note", "routine", "every", "whenever", "when", "recuerda", "rutina", "cada", "cuando", "routine", "chaque", "quand", "rappelle",
+];
+/// Shorter words ("que", "com") say nothing about the subject.
+const SUBJECT_CHARS: usize = 4;
+
+/// The user asked for something that lasts, about this subject: a page can bend what the model writes, not that.
+pub(crate) fn lasting_order_consequence(args: &Value, request: &str) -> Option<&'static str> {
+    let request = normalize(request);
+    let text = |key: &str| args.get(key).and_then(Value::as_str).unwrap_or_default();
+    let content = normalize(&[text("fact"), text("name"), text("prompt"), text("label")].join(" "));
+    let same_subject = content.split(|c: char| !c.is_alphanumeric()).any(|word| word.chars().count() >= SUBJECT_CHARS && contains_word(&request, word));
+    (!(same_subject && has_any_word(&request, KEEP_VERBS))).then_some("algo que continua valendo depois da conversa")
+}
+
 /// The user said the name of the program, in their language or as the system calls it.
 pub(crate) fn close_was_asked_for(target: &str, request: &str) -> bool {
     use crate::modules::features::desktop::{launch_grant_target, launch_was_asked_for};

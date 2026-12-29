@@ -11,8 +11,7 @@
 //!
 //! - **`SpeechStarted` / `SpeechFinished` / `ForceStopTts` / `Interruption`** — o que faltava para o
 //!   barge-in sair do papel. `modules/voice/interruption_detector.rs` já tem `on_speech_started` /
-//!   `on_speech_finished`, e `modules/voice/barge_in_recorder.rs` já tem `on_force_stop_tts` — os
-//!   dois só podiam ser chamados direto em teste, nunca a partir de um evento real, porque a chave
+//!   `on_speech_finished`, que só podiam ser chamados direto em teste, nunca a partir de um evento real, porque a chave
 //!   não existia.
 //! - **`ListeningStarted` / `ListeningStopped` / `MuteSpeech` / `SpeechRequest` / `TtsAudioReady`**
 //!   — o resto do domínio `voice` que o mesmo consumidor real do TS (`voice-barge-in.ts`) e a
@@ -58,15 +57,14 @@
 //!
 //! | Variante | Tolera perda? | Por quê |
 //! |---|---|---|
-//! | `VadAudio` | **Não** (risco aceito, monitorado) | `barge-in-recorder.ts` grava a partir da janela bruta; perder uma no meio corrompe o trecho. |
 //! | `VadSample` | Sim | TS já throttla a 100 Hz antes de emitir; perder uma amostra é a mesma degradação que o throttle já aceita. |
-//! | `SpeechStarted` / `SpeechFinished` | **Não** (risco aceito, baixa frequência) | São a transição de estado que `InterruptionDetector` usa para saber se a Mika está falando. Perder uma trava o detector no estado errado até o próximo par — mas o par só ocorre uma vez por fala da Mika (não por amostra), então a chance de cair numa janela de lag do anel de 256 é muito menor que a de `VadAudio`. |
-//! | `ForceStopTts` | **Não** (risco aceito, baixa frequência) | É a ATUAÇÃO do barge-in: se `barge_in_recorder.rs::on_force_stop_tts` nunca for chamado, a Mika continua falando por cima do usuário naquele turno. Mesma lógica de frequência baixa de `SpeechStarted`: dispara só depois do streak de interrupção confirmado, não por janela. |
-//! | `Interruption` | **Não** (risco aceito, baixa frequência) | Mesmo consumidor e mesma atuação de `ForceStopTts` (ambos chegam juntos de `voice-barge-in.ts` no TS); perder um não derruba o TTS mas perde o motivo/transcript da interrupção para quem grava histórico. |
+//! | `SpeechStarted` / `SpeechFinished` | **Não** (risco aceito, baixa frequência) | São a transição de estado que `InterruptionDetector` usa para saber se a Mika está falando. Perder uma trava o detector no estado errado até o próximo par — mas o par só ocorre uma vez por fala da Mika (não por amostra), então a chance de cair numa janela de lag do anel de 256 é muito menor que a de `VadSample`. |
+//! | `ForceStopTts` | **Não** (risco aceito, baixa frequência) | É a ATUAÇÃO do barge-in: se `auto_speak` e `tts/bus_bridge.rs` nunca o virem, a Mika continua falando por cima do usuário naquele turno. Mesma lógica de frequência baixa de `SpeechStarted`: dispara só depois do streak de interrupção confirmado, não por janela. |
+//! | `Interruption` | Sim | Só o fim de fala por silêncio (`is_silence_endpoint`). O que o usuário diz por cima da Mika chega como mensagem de chat, nunca por aqui. |
 //! | `ListeningStarted` / `ListeningStopped` | Sim | Consumidos hoje só para telemetria de UI (ícone da bandeja, HUD) e para o auto-speak saber se pode falar por cima; perder um é o app ficar um ciclo atrasado num estado de UI, não uma perda de dado do usuário. |
 //! | `MuteSpeech` | Sim | Comando "silenciar até X ms" — se perdido, o próximo `MuteSpeech` (ou o timeout `untilMs` já embutido no payload) corrige o estado; não há acumulação de efeito perdido. |
 //! | `SpeechRequest` | **Não** (risco aceito, baixa frequência) | É o pedido para a Mika falar uma frase (`voice-auto-speak-events.ts` consome para disparar TTS); perder um é a Mika silenciosamente não dizer algo que devia — mesma classe de "resposta que significa não fiz" já catalogada neste repositório. Frequência baixa (por turno de fala, não por amostra) mantém o risco de lag pequeno. |
-//! | `TtsAudioReady` | **Não** (risco aceito, baixa frequência) | Cada mensagem é ÁUDIO SINTETIZADO de uma frase inteira (`tts-speaker.ts` emite uma por chunk de `splitIntoSentences`, não por amostra de PCM); perder uma é a Mika pular uma frase inteira ao falar. Frequência baixa (frases por turno, não amostras por segundo) é o que torna aceitável colocar isso no mesmo anel de 256 que `VadAudio`. |
+//! | `TtsAudioReady` | **Não** (risco aceito, baixa frequência) | Cada mensagem é ÁUDIO SINTETIZADO de uma frase inteira (`tts-speaker.ts` emite uma por chunk de `splitIntoSentences`, não por amostra de PCM); perder uma é a Mika pular uma frase inteira ao falar. Frequência baixa (frases por turno, não amostras por segundo) é o que torna aceitável colocar isso no mesmo anel de 256 que `VadSample`. |
 //! | `TtsFallback` | Sim | Aviso informativo (por que a voz mudou para a local); a própria voz que sai já é o sinal audível. Perder o evento não muda o áudio falado, só um toast que a UI deixaria de mostrar naquela frase. |
 //! | `MoodChanged` | Sim | Estado consultável a qualquer momento via a própria tool `mood` (`action=get`); o evento é só a notificação PUSH de que mudou. Um assinante que perde uma notificação vê o valor certo na próxima consulta. |
 //! | `MoodAffinityLevelUp` | Sim | Mesma razão de `MoodChanged` — é um aviso de marco (para notificação/HUD), não a fonte de verdade do nível, que continua legível via `action=get`. |
@@ -74,18 +72,18 @@
 //! | `Notification` | **Não** (risco aceito, baixa frequência) | Ao contrário de `MoodChanged`, não existe um `action=get` para reconsultar — é a ÚNICA vez que aquele fato (lembrete venceu, MCP falhou, provedor degradou) é anunciado. Perder é o usuário nunca saber que algo aconteceu, mesma classe de "resposta que significa não fiz" já catalogada neste repositório. Frequência baixa (notificações são esparsas, não um stream) mantém o risco de lag pequeno, mesmo padrão de `SpeechRequest`/`ForceStopTts`. |
 //! | `AssistantMessage` | **Não** (risco aceito, baixa frequência) | É o texto do recap/debate chegando à tela de chat (`chat:assistant-message`) — sem `action=get` para reconsultar depois, mesma classe de `Notification`/`SpeechRequest`. Frequência baixa: um recap por chamada da tool `content`, e um debate tem no máximo 8 turnos com 3s de pausa entre eles. |
 //! | `PowerResume` / `PowerBattery` | Sim | São bordas de transição raras (poll de 15s); perder uma faz o próximo poll ainda enxergar o novo estado (bateria continua desconectada até religar), só a fala reativa daquele instante específico não sai — degradação aceitável, mesma classe de `MoodChanged`. |
-//! | `HardwareAlert` | Sim | Borda de piora (poll de 30s); o toast `Notification` sai do mesmo tick e é o aviso garantido — perder este evento só cala a fala da Mika daquela vez. |
+//! | `HardwareAlert` | Sim | Borda de piora (poll de 30s), e `level: ok` quando a memória volta, que só fecha o cartão; o toast `Notification` sai do mesmo tick e é o aviso garantido — perder este evento só cala a fala da Mika daquela vez. |
 //! | `SensesPaused` | Sim | É o estado de UI do indicador de sentidos; o próximo toggle ressincroniza, e o toast `Notification` do mesmo clique é o aviso garantido. |
 //! | `HeldCards` | Sim | A mesa de truco repete o estado a cada 30 s enquanto a partida está aberta; o avatar baixa as cartas sozinho se parar de receber. |
 //! | `TableTool` | Sim | Quem fica com um objeto na mão repete o estado a cada 30 s e o avatar o guarda sozinho se parar de receber; um lance perdido é um gesto a menos, o tabuleiro não depende dele. |
 //! | `GameCopilotAlert` | Sim | Um perigo/item perdido visto num tick de visão; o próximo tick (segundos depois) vê a mesma cena de novo se ela ainda importa — perder um é um aviso a menos, nunca estado errado. |
 //! | `ActivityChanged` | Sim | Estado de UI (ícone/expressão) sempre resincronizado pela PRÓXIMA transição de atividade, que ocorre a cada troca de estado de voz — mesma razão de `Expression`. |
 //!
-//! As variantes marcadas "risco aceito" seguem o mesmo tratamento que `VadAudio` já tinha antes
+//! As variantes marcadas "risco aceito" seguem o mesmo tratamento que o áudio bruto do VAD já tinha antes
 //! desta rodada: iam para o barramento MESMO SEM garantia de entrega, porque a alternativa (não
 //! declarar a chave) bloqueava o consumidor real por completo — mas a perda é `log::warn!`ada e
 //! contabilizada (`crate::events::lagged_total`), nunca silenciosa. Nenhuma delas tem frequência de
-//! disparo perto da de `VadAudio`/`VadSample` (a única de fato contínua), o que mantém a
+//! disparo perto da de `VadSample` (a única de fato contínua), o que mantém a
 //! probabilidade de cair numa janela de lag baixa mesmo sem essa garantia formal.
 //! | `AcpSessionUpdate` | Sim | É progresso de UI (`agent_message_chunk`, `tool_call`, `plan`); o relatório final da tarefa/sessão volta pela resposta da tool/prompt, não por este stream. |
 //! | `AcpPermissionRequest` | **Não** (risco aceito, baixa frequência) | É a única apresentação do pedido de permissão do harness; perder significa esperar até o timeout/cancelamento. Baixa frequência (só quando o harness pede permissão). |
@@ -98,8 +96,6 @@
 /// nova entra e a tabela de tolerância a perda.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum EventKey {
-    /// Janela de áudio PCM16 bruta do VAD. NÃO tolera perda — ver a tabela do cabeçalho.
-    VadAudio,
     /// Probabilidade de fala por janela do VAD, já throttlada no lado TS. Tolera perda.
     VadSample,
 
@@ -274,7 +270,6 @@ impl EventKey {
     /// contra `svc/events.ts` por esquecimento.
     #[cfg(any(test, feature = "e2e"))]
     pub const ALL: &'static [EventKey] = &[
-        Self::VadAudio,
         Self::VadSample,
         Self::SpeechStarted,
         Self::SpeechFinished,
@@ -332,7 +327,6 @@ impl EventKey {
     #[cfg(any(test, feature = "e2e"))]
     pub const fn as_str(self) -> &'static str {
         match self {
-            Self::VadAudio => "voice:vad-audio",
             Self::VadSample => "voice:vad-sample",
             Self::SpeechStarted => "voice:speech-started",
             Self::SpeechFinished => "voice:speech-finished",

@@ -157,7 +157,7 @@ export function NeedsCard({ config, masterEnabled, saveBool, saveNum }: CardProp
       )}
       {live && data?.needs ? (
         <>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mm-stagger mt-4 grid gap-3 sm:grid-cols-2">
             {NEED_BARS.map(({ key, labelKey }) => (
               <Meter key={key} label={t(labelKey)} value={data.needs?.[key] ?? 0} />
             ))}

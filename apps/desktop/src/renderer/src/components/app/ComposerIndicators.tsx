@@ -19,7 +19,7 @@ export function SlashCommandMenu({ matches, selectedIndex, onPick, onHover }: Sl
       role="listbox"
       id={SLASH_COMMAND_LISTBOX_ID}
       aria-label={t('shell.composer.commands.title')}
-      className="absolute inset-x-5 bottom-full z-10 mb-2 max-h-56 overflow-y-auto rounded-2xl border border-border-subtle bg-bg-surface/95 p-1.5 shadow-xl backdrop-blur-2xl"
+      className="animate-in fade-in slide-in-from-bottom-2 mm-stagger absolute inset-x-5 bottom-full z-10 mb-2 max-h-56 overflow-y-auto rounded-2xl border border-border-subtle bg-bg-surface/95 p-1.5 shadow-xl backdrop-blur-2xl"
     >
       {matches.map((cmd, i) => (
         <div

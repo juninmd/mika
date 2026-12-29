@@ -7,7 +7,7 @@ import type { FeatureComponentProps } from '../../src/components/settings/featur
 import { useI18n } from '../../src/hooks/useI18n'
 import { useVisiblePolling } from '../../src/hooks/useVisiblePolling'
 import { getElectronApi } from '../../src/lib/shell-api'
-import { TokenUsageRoles } from './token-usage-roles'
+import { formatCacheShare, TokenUsageRoles } from './token-usage-roles'
 
 type TokenUsage = {
   totalTokens: number
@@ -18,6 +18,7 @@ type TokenUsage = {
   unknownCostTurns?: number
 
   totalCachedPromptTokens?: number
+  cacheKnownPromptTokens?: number
   totalInteractions: number
   firstUsedAt: number
   lastUsedAt: number
@@ -35,6 +36,7 @@ function sameStats(prev: TokenUsage | null, next: TokenUsage | null): boolean {
     prev.totalCostUsd === next.totalCostUsd &&
     prev.unknownCostTurns === next.unknownCostTurns &&
     prev.totalCachedPromptTokens === next.totalCachedPromptTokens &&
+    prev.cacheKnownPromptTokens === next.cacheKnownPromptTokens &&
     prev.totalInteractions === next.totalInteractions &&
     prev.firstUsedAt === next.firstUsedAt &&
     prev.lastUsedAt === next.lastUsedAt &&
@@ -91,18 +93,13 @@ function buildMainMetrics(stats: TokenUsage | null, locale: string, t: (key: key
   ]
 }
 
-function cacheHitLabel(stats: TokenUsage | null): string {
-  const prompt = stats?.totalPromptTokens ?? 0
-  if (prompt <= 0) return '—'
-  const cached = stats?.totalCachedPromptTokens
-  if (cached === undefined) return '—'
-  return `${((cached / prompt) * 100).toFixed(1)}%`
-}
-
 function buildUsageMetrics(stats: TokenUsage | null, locale: string, t: (key: keyof TranslationDict) => string) {
   const date = (at: number | undefined) => (at ? formatLocalDate(at, locale) : '—')
   return [
-    { label: t('settings.llm.panel.tokenUsage.promptCache'), value: cacheHitLabel(stats) },
+    {
+      label: t('settings.llm.panel.tokenUsage.promptCache'),
+      value: formatCacheShare(stats?.totalCachedPromptTokens, stats?.cacheKnownPromptTokens),
+    },
     { label: t('settings.llm.panel.tokenUsage.interactions'), value: stats?.totalInteractions ?? 0 },
     { label: t('settings.llm.panel.tokenUsage.firstUse'), value: date(stats?.firstUsedAt) },
     { label: t('settings.llm.panel.tokenUsage.lastUse'), value: date(stats?.lastUsedAt) },
@@ -152,13 +149,13 @@ export function TokenUsagePanel(_props: FeatureComponentProps) {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mm-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
               {mainMetrics.map((metric) => (
                 <MetricCard key={metric.label} {...metric} />
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mm-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
               {usageMetrics.map((metric) => (
                 <MetricCard key={metric.label} {...metric} />
               ))}

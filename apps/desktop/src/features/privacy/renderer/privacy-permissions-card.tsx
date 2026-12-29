@@ -47,7 +47,7 @@ export function PrivacyPermissionsCard({
   return (
     <GlassCard span="full">
       <SectionHeader title={t('settings.privacy.panel.localPermissionsLabel')} className="mb-4" />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="mm-stagger grid gap-4 sm:grid-cols-2">
         {privacyToggles.map((toggle) => (
           <div key={toggle.configPath} className="rounded-xl border border-border-subtle bg-surface-raise/40 p-3">
             <GlassToggle

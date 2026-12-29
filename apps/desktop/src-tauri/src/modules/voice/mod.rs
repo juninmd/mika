@@ -29,7 +29,7 @@
 //! publica `SpeechStarted`/`SpeechFinished` de verdade (falta só um chamador de `speak()` em
 //! produção, fora do escopo de voz — ver `tts/mod.rs`), e `chat::turns::abort_turn` já existia,
 //! público, sem chamador. `vad_audio.rs` é esse chamador: um `VadPipeline` de processo inteiro que
-//! janela o payload cru em blocos de `FRAME_SAMPLES`, publica `VadAudio` sempre (nunca descartado),
+//! janela o payload cru em blocos de `FRAME_SAMPLES`, publica `VadSample`,
 //! `VadSample` a no máximo 100 Hz, e — no barge-in — publica `ForceStopTts` E aborta o turno em
 //! curso da janela chamadora. Detalhe completo no cabeçalho de `vad_audio.rs`.
 //!
@@ -53,20 +53,19 @@
 
 mod auto_speak;
 pub(crate) use auto_speak::speech_text::{strip_emotion_tags, strip_emotion_tags_by_line};
-mod barge_in_recorder;
+pub(crate) mod computer_audio;
 mod delivery;
 mod end_of_turn;
 mod expression_sync;
 pub mod feature;
 mod interruption_detector;
-mod interruption_transcript;
 mod listen_actions;
 mod listening_state;
 mod music_gate;
 mod pcm_wav;
 pub(crate) mod silence_command;
 pub(crate) mod smart_turn;
-mod speak_guard;
+pub(crate) mod speak_guard;
 mod speak_tool;
 mod speech_gate;
 mod stt_cleanup;
@@ -116,9 +115,10 @@ use crate::native::NativeModule;
 use crate::protocol::InvokeContext;
 use crate::shell_actions::is_owner_surface;
 
-const CHANNELS: [&str; 7] = [
+const CHANNELS: [&str; 8] = [
     "voice:mic-state",
     "voice:mic-state-request",
+    "voice:playback-state",
     "mika:voice-transcribe",
     "voice:vad-audio",
     "voice:smart-turn",
@@ -230,6 +230,17 @@ fn handle_mic_state_request(app: &AppHandle, ctx: &InvokeContext, breaker: &Mute
     Ok(json!({ "ok": true }))
 }
 
+/// `voice:playback-state`: the window that plays Mika's voice says when the sound starts and ends.
+fn handle_playback_state(ctx: &InvokeContext, payload: &Value) -> Result<Value, String> {
+    let playing = payload["playing"].as_bool().ok_or("payload deve ter 'playing' booleano")?;
+    let player = match payload["player"].as_str() {
+        Some(player @ ("chat" | "preview")) => player,
+        _ => return Err("payload deve ter 'player' chat ou preview".into()),
+    };
+    computer_audio::note_playback(format!("{}:{player}", ctx.window_label), playing);
+    Ok(json!({ "ok": true }))
+}
+
 /// `mika:voice-stop-speaking`: o usuário mandou parar (botão, ou mensagem nova por cima da fala). O
 /// renderer já esvaziou a própria fila de áudio; sem isto as frases ainda na fila de SÍNTESE
 /// (`auto_speak`) continuavam saindo e ela voltava a falar segundos depois do "parar". Não aborta o
@@ -273,6 +284,7 @@ impl NativeModule for VoiceModule {
         match channel {
             "voice:mic-state" => handle_mic_state(app, &self.mic, &payload),
             "voice:mic-state-request" => handle_mic_state_request(app, ctx, &self.mic),
+            "voice:playback-state" => handle_playback_state(ctx, &payload),
             "mika:voice-transcribe" => transcribe::handle(app, &payload).await,
             "voice:vad-audio" => vad_audio::handle(app, ctx, &payload).await,
             "voice:smart-turn" => smart_turn::handle(app, &payload).await,
@@ -316,6 +328,7 @@ mod tests {
             &[
                 "voice:mic-state",
                 "voice:mic-state-request",
+                "voice:playback-state",
                 "mika:voice-transcribe",
                 "voice:vad-audio",
                 "voice:smart-turn",

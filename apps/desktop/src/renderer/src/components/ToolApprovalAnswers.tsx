@@ -18,13 +18,13 @@ export function LongerAnswers({ suggestAlways, canDenyAlways, onApprove, onDeny 
       {suggestAlways && (
         <div
           data-testid="approval-suggest-always"
-          className="mt-2 flex items-center gap-3 rounded-lg border border-accent-rim bg-accent-soft px-3 py-2"
+          className="mm-rise mt-2 flex items-center gap-3 rounded-lg border border-accent-rim bg-accent-soft px-3 py-2"
         >
           <p className="flex-1 text-caption text-text-main">{t('shell.approval.suggestAlways')}</p>
           <button
             type="button"
             onClick={() => onApprove('always')}
-            className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-caption font-semibold text-bg-surface transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-caption font-semibold text-bg-surface transition-[filter,scale] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             {t('shell.approval.always')}
           </button>

@@ -74,8 +74,8 @@ mod tests {
         let mut sub = bus.subscribe();
         bus.publish(EventKey::MoodChanged, json!({}));
 
-        let result = recv_matching(&mut sub, EventKey::VadAudio, Duration::from_millis(20)).await;
-        assert!(result.is_none(), "VadAudio nunca foi publicado — não podia achar nada");
+        let result = recv_matching(&mut sub, EventKey::VadSample, Duration::from_millis(20)).await;
+        assert!(result.is_none(), "VadSample nunca foi publicado — não podia achar nada");
     }
 
     /// O caso central de `saw_within`: ruído de outra chave no meio da janela não derruba a

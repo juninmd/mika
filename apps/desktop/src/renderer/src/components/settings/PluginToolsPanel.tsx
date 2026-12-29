@@ -43,7 +43,7 @@ export const PluginToolsPanel = memo(function PluginToolsPanel({ tools, pluginId
         className="mb-4"
       />
 
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mm-stagger grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {tools.map((tool) => {
           const isExpanded = expandedTool === tool.name
           return (

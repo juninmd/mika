@@ -105,7 +105,7 @@ export function PersonGallery({
         </div>
       ) : (
         <>
-          <div className="grid items-start gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="mm-stagger grid items-start gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {visiblePersons.map((p) => (
               <PersonCard key={p.id} person={p} onSelect={onSelect} onDelete={onDelete} rpc={rpc} />
             ))}

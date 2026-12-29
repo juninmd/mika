@@ -13,6 +13,7 @@ mod project_memory;
 pub mod settings;
 mod session_search_tool;
 mod telegram;
+pub(crate) mod telegram_approval;
 mod webhooks;
 
 use std::collections::HashMap;

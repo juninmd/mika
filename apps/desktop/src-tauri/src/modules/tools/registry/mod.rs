@@ -58,7 +58,8 @@ use std::sync::{Arc, OnceLock, RwLock};
 
 use super::action_progress::{self, ActionProgress};
 use super::approval::{ApprovalGateService, ApprovalHandler, ApprovalRequest};
-use super::validation::{coerce_args, validate_args};
+use super::coercion::coerce_args;
+use super::validation::validate_args;
 
 /// Quem pediu a chamada — decide qual política de aprovação vale (`broker.rs`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

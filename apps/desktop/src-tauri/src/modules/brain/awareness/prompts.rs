@@ -189,16 +189,9 @@ pub fn window_changed(title: &str, owner: &str) -> Result<String, String> {
     render_awareness("window-changed", &[("window", &window)])
 }
 
-/// Interrupção: `awareness/interruption.md` + `awareness/interruption-spoken-line.md` (sub-template
-/// só incluído quando há prefixo falado — mesma composição condicional de `interruptionPrompt` no
-/// TS).
-pub fn interruption_reply(transcript: &str, spoken_prefix: &str) -> Result<String, String> {
-    let spoken_line = if spoken_prefix.trim().is_empty() {
-        String::new()
-    } else {
-        render_awareness("interruption-spoken-line", &[("spokenPrefix", spoken_prefix.trim())])?
-    };
-    render_awareness("interruption", &[("transcript", transcript), ("spokenLine", &spoken_line)])
+/// She was cut off: what the user did hear of the last reply (`awareness/interruption.md`).
+pub fn cut_off(spoken_prefix: &str) -> Result<String, String> {
+    render_awareness("interruption", &[("spokenPrefix", spoken_prefix)])
 }
 
 #[cfg(test)]

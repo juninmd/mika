@@ -37,7 +37,11 @@ test('a tool loaded from the catalog runs and shows up under her reply in the hi
   const first = bodies[0]
   expect(names(first), 'the catalog is offered on the first step').toContain('tool_catalog')
   expect(names(first), 'a non-core tool is not sent up front').not.toContain('get_system_info')
-  expect(bodies.some((b) => names(b).includes('get_system_info')), 'loaded tool is offered next step').toBe(true)
+  expect(bodies.length, 'the tool ran, so there was another round').toBeGreaterThan(1)
+  // The background tasks after the turn quote it too, under a system prompt of their own.
+  const rounds = bodies.filter((body) => JSON.stringify(body.messages?.[0]) === JSON.stringify(first?.messages?.[0]))
+  expect(rounds.length).toBeGreaterThan(1)
+  for (const body of rounds) expect(names(body), 'the list is the same in every round, or the cache is lost').toEqual(names(first))
 
   await page.locator('#root > div').first().dispatchEvent('contextmenu', { clientX: 200, clientY: 200 })
   await page.getByRole('menu').getByRole('menuitem', { name: /^Histórico/i }).click()

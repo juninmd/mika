@@ -69,6 +69,9 @@ fn fresh_game_moment() -> Option<String> {
 /// (`createSlangContextProvider`), só que sem instância própria: o prompt inteiro é montado por uma
 /// fachada só (`compose_system_prompt`), então um contador de processo tem o mesmo efeito.
 static ROTATION: AtomicUsize = AtomicUsize::new(0);
+/// One turn in this many brings the slang: offered on every one, two terms (all the idle mode has) came
+/// back in nearly half of the lines of a local model.
+const TURNS_PER_OFFER: usize = 3;
 
 struct Entry {
     term: String,
@@ -137,6 +140,11 @@ fn pick_entries(entries: &[Entry], offset: usize) -> Vec<&Entry> {
     }
     let start = offset % entries.len();
     (0..MAX_ENTRIES).map(|i| &entries[(start + i) % entries.len()]).collect()
+}
+
+/// Where in the pool this turn's slang starts, or `None` on the turns that go without.
+fn offer(turn: usize) -> Option<usize> {
+    (turn % TURNS_PER_OFFER == 0).then_some(turn / TURNS_PER_OFFER)
 }
 
 fn ide_pattern() -> &'static regex::Regex {
@@ -224,7 +232,7 @@ pub fn build_slang_block(store: &ConfigStore) -> String {
 
     let mode = current_mode();
     let entries = resolve_entries(store, mode);
-    let offset = ROTATION.fetch_add(1, Ordering::Relaxed);
+    let Some(offset) = offer(ROTATION.fetch_add(1, Ordering::Relaxed)) else { return String::new() };
     let picked = pick_entries(&entries, offset);
     if picked.is_empty() {
         return String::new();
@@ -259,6 +267,12 @@ mod tests {
             Entry { term: "b".into(), meaning: "B".into(), register: "noir".into() },
         ];
         assert_eq!(pick_entries(&pool, 0).len(), 2);
+    }
+
+    /// The rotation has to advance by offer, not by turn, or part of a pool would never be shown.
+    #[test]
+    fn slang_comes_now_and_then_and_still_goes_through_the_whole_pool() {
+        assert_eq!((0..7).map(offer).collect::<Vec<_>>(), [Some(0), None, None, Some(1), None, None, Some(2)]);
     }
 
     #[test]

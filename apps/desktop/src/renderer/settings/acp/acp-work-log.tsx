@@ -37,8 +37,8 @@ const isFailed = (status: string) => status === 'failed' || status === 'error'
 function StepStatus({ status }: { status: string }) {
   const { t } = useI18n()
   const label = toolStatusLabel(status, t)
-  if (status === 'completed') return <Check size={13} className="shrink-0 text-ok" aria-label={label} />
-  if (isFailed(status)) return <AlertCircle size={13} className="shrink-0 text-danger" aria-label={label} />
+  if (status === 'completed') return <Check size={13} className="mm-pop shrink-0 text-ok" aria-label={label} />
+  if (isFailed(status)) return <AlertCircle size={13} className="mm-pop shrink-0 text-danger" aria-label={label} />
   return <Loader2 size={13} className="shrink-0 animate-spin text-accent" aria-label={label} />
 }
 
@@ -58,7 +58,7 @@ export function StepText({ tool, cwd }: { tool: ToolTimelineEntry; cwd?: string 
 function ToolDetail({ input, output, changes }: { input: string; output: string; changes: FileChange[] }) {
   const { t } = useI18n()
   return (
-    <div className="mb-2 ml-7 mt-1 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface-sunken">
+    <div className="mm-rise mb-2 ml-7 mt-1 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface-sunken">
       {changes.map((change) => (
         <AcpDiffHunks key={change.path} change={change} />
       ))}
@@ -97,13 +97,16 @@ function ToolStep({ tool, cwd }: { tool: ToolTimelineEntry; cwd?: string }) {
   )
   if (!input && !output && changes.length === 0) {
     return (
-      <div data-testid="acp-tool-entry" className="flex items-center gap-2 px-2 py-1 text-caption text-text-muted">
+      <div
+        data-testid="acp-tool-entry"
+        className="mm-rise flex items-center gap-2 px-2 py-1 text-caption text-text-muted"
+      >
         {row}
       </div>
     )
   }
   return (
-    <details data-testid="acp-tool-entry">
+    <details data-testid="acp-tool-entry" className="mm-rise">
       <summary className={ROW}>{row}</summary>
       <ToolDetail input={input} output={output} changes={changes} />
     </details>
@@ -147,7 +150,7 @@ function StageBody({ stage, title, cwd }: { stage: Stage; title: string; cwd?: s
   // The heading already says the first sentence.
   const rest = thought.startsWith(title) ? thought.slice(title.length).trim() : thought
   return (
-    <div className="mb-2 ml-[0.9rem] border-l border-border-subtle pl-2">
+    <div className="mm-rise mb-2 ml-[0.9rem] border-l border-border-subtle pl-2">
       {rest && <p className="whitespace-pre-wrap px-2 py-1 text-caption leading-relaxed text-text-muted">{rest}</p>}
       {stage.tools.map((tool) => (
         <ToolStep key={tool.id} tool={tool} cwd={cwd} />

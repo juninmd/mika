@@ -10,7 +10,7 @@ use crate::modules::widgets::own::{OwnCard, Stays};
 pub(super) fn card(data: &Value, t: Translate) -> Option<OwnCard> {
     let (game, query) = (data["game"].as_str()?, data["query"].as_str().unwrap_or_default());
     let title = data["topic"].as_str().filter(|topic| !topic.is_empty()).unwrap_or(if query.is_empty() { game } else { query });
-    let parts = [("answer", answer(data)), ("map", map(data, t)), ("pictures", pictures(data)), ("details", details(data, query))];
+    let parts = [("answer", answer(data)), ("map", map(data, t)), ("pictures", pictures(data).filter(|_| more_than_shown(data))), ("details", details(data, query))];
     let mut tabs: Vec<(String, Rows)> = parts.into_iter().filter_map(|(name, rows)| Some((t(&format!("widgets.game.{name}")), rows?))).collect();
     let rows = Rows::titled(title);
     let rows = if title == game { rows } else { rows.caption("game", &plain(game)) };
@@ -32,7 +32,10 @@ fn written<'a>(data: &'a Value, name: &str) -> Option<&'a str> {
 }
 
 fn answer(data: &Value) -> Option<Rows> {
-    let mut rows = Rows::default().text("answer", &plain(written(data, "answer")?));
+    let text = plain(written(data, "answer")?);
+    // What it looks like comes with the words: behind a tab, nobody knew there was a picture.
+    let shown = listed(data, "pictures").map(|all| json!({ "component": "Gallery", "images": [all[0]] }));
+    let mut rows = shown.into_iter().fold(Rows::default(), |rows, first| rows.row("shown", first)).text("answer", &text);
     if let Some(steps) = listed(data, "steps") {
         rows = rows.row("steps", json!({ "component": "Walkthrough", "steps": steps }));
     }
@@ -59,6 +62,11 @@ fn map(data: &Value, t: Translate) -> Option<Rows> {
     // The page names these places; that the thing itself is there, only the page can say.
     let note = if map["placesOfThePage"] == true { t("widgets.game.placesNamed") } else { plain(title) };
     Some(rows.caption("map_note", &note))
+}
+
+/// The first is beside the answer already.
+fn more_than_shown(data: &Value) -> bool {
+    written(data, "answer").is_none() || data["pictures"].as_array().is_some_and(|all| all.len() > 1)
 }
 
 fn pictures(data: &Value) -> Option<Rows> {

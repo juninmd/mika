@@ -8,7 +8,7 @@ export function AcpQueuedPrompts({ screen }: { screen: AcpScreen }) {
   const { t } = useI18n()
   if (screen.queued.length === 0) return null
   return (
-    <ul aria-label={t('settings.acp.composer.queue')} className="mb-2 max-h-40 space-y-1 overflow-y-auto">
+    <ul aria-label={t('settings.acp.composer.queue')} className="mm-stagger mb-2 max-h-40 space-y-1 overflow-y-auto">
       {withPositionalKeys(screen.queued, (request) => request.text).map(
         ({ key, item: { text, images, files } }, index) => (
           <li

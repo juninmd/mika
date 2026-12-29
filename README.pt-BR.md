@@ -104,6 +104,8 @@ O `mcp.json` lido em runtime é o de `<userData>/Mika/plugins/mika.mcp/mcp.json`
 `mcp.json` da raiz do repositório, que é configuração de ferramenta de desenvolvimento. Com o
 **modo offline** ligado os servidores MCP não sobem: são processos externos com rede própria, fora do
 funil onde a chave é aplicada.
+Um servidor sem `cwd` roda sempre na pasta `workspace/`, ao lado desse arquivo, e o navegador que a
+Mika abre pelo Playwright mantém os seus logins entre um uso e outro.
 
 **Skills** ficam em `<userData>/Mika/skills/<nome>/SKILL.md` (cabeçalho com `name`, igual à pasta, e `description`; corpo em markdown, até 64 KB). Os prompts de cada servidor MCP conectado também viram skills (`mcp:<servidor>/<prompt>`). O LLM vê só a lista e chama a tool `skill` para carregar uma; o texto vindo de MCP é marcado como de terceiros e as tools que ele pedir continuam exigindo sua aprovação. Gerencie tudo em Configurações › Ferramentas › MCP › Skills.
 

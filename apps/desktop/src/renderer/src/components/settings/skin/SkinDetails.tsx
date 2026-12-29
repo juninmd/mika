@@ -22,9 +22,9 @@ function ApplyButton({ applied, applying, onApply }: Pick<Props, 'applied' | 'ap
       onClick={onApply}
       disabled={applied || applying}
       aria-busy={applying}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-accent-rim bg-accent px-4 py-3 text-sm font-semibold text-bg-deep transition-[transform,opacity,box-shadow] duration-150 enabled:hover:-translate-y-0.5 enabled:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default disabled:border-border-subtle disabled:bg-surface-raise disabled:text-text-muted disabled:shadow-none motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
+      className="flex w-full items-center justify-center gap-2 rounded-xl border border-accent-rim bg-accent px-4 py-3 text-sm font-semibold text-bg-deep transition-[translate,scale,opacity,box-shadow] duration-150 enabled:hover:-translate-y-0.5 enabled:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-default disabled:border-border-subtle disabled:bg-surface-raise disabled:text-text-muted disabled:shadow-none motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0"
     >
-      <Icon size={16} className={applying ? 'animate-spin' : ''} aria-hidden="true" />
+      <Icon size={16} className={applying ? 'animate-spin' : 'mm-swap'} aria-hidden="true" />
       {t(applied ? 'settings.skin.details.applied' : 'settings.skin.details.apply')}
     </button>
   )

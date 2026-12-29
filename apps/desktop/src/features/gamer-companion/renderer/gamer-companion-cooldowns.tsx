@@ -13,7 +13,7 @@ export function GamerCompanionCooldowns({
   onSave: FeatureComponentProps['onSave']
 }) {
   const sessionSummaryEnabled = configBool(config, 'gamer-companion.sessionSummaryEnabled', true)
-  const helpLadderEnabled = configBool(config, 'gamer-companion.helpLadderEnabled', true)
+  const helpLadderEnabled = configBool(config, 'gamer-companion.helpLadderEnabled', false)
   const bossCooldown = configNum(config, 'gamer-companion.momentCooldowns.boss', 90)
   const achievementCooldown = configNum(config, 'gamer-companion.momentCooldowns.achievement', 60)
   const victoryCooldown = configNum(config, 'gamer-companion.momentCooldowns.victory', 60)

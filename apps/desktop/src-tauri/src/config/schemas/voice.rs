@@ -500,6 +500,11 @@ fn stt_fields() -> Vec<FieldSchema> {
             FieldUi::new("settings.voiceStt.field.musicFilter")
                 .described("settings.voiceStt.calibration.musicFilterHint"),
         ),
+        // O som que o computador toca (`modules/voice/computer_audio`). Opt-in: ouve chamadas e vozes de terceiros.
+        boolean("computerAudio", false).with_ui(
+            FieldUi::new("settings.voiceStt.computerAudio.enabled.label")
+                .described("settings.voiceStt.computerAudio.description"),
+        ),
         choice("inputMode", "continuous", &["ptt", "continuous"]).with_ui(
             FieldUi::new("settings.voiceStt.field.inputMode.label")
                 .control("select")
@@ -649,7 +654,8 @@ mod tests {
         // + `wakeWordEnabled`/`wakeWord`/`wakeWordWindowSeconds` (palavra de ativação, renderer `lib/wake-word.ts`).
         // + `musicFilter` (portão de música antes do STT, `voice/music_gate.rs`).
         // + `adaptiveEndpointing` (fim de fala adaptativo, renderer `hooks/speech-sentence-end.ts`).
-        assert_eq!(ns.fields.len(), 74);
+        // + `computerAudio` (ouvir o que o computador toca, `voice/computer_audio`).
+        assert_eq!(ns.fields.len(), 75);
     }
 
     /// A credencial do ElevenLabs é de `apiKeys.elevenLabs` (o `m({ configPath })` do Zod aponta
@@ -750,6 +756,7 @@ mod tests {
         assert_eq!(field("whisperModel").default, json!("onnx-community/whisper-base"));
         assert_eq!(field("vadIgnoreTyping").default, json!(true), "rejeição de digitação nasce ligada");
         assert_eq!(field("musicFilter").default, json!(true), "música de fundo nunca vira fala do usuário");
+        assert_eq!(field("computerAudio").default, json!(false), "ouvir o computador só com o dono pedindo");
         assert_eq!(field("smartTurnEnabled").default, json!(false), "classificador de fim de turno é opt-in");
         assert_eq!(field("adaptiveEndpointing").default, json!(true), "fim de fala adaptativo vem ligado: só encurta frase terminada");
     }

@@ -41,14 +41,22 @@ export function useShellUiActions({
     closeOverlays()
   }, [closeOverlays, showInput, setMicEnabled])
 
+  const handleSendText = useCallback(
+    async (text: string) => {
+      const msg = text.trim()
+      if (!msg) return
+      setInput('')
+      closeOverlays()
+      await stopSpeaking()
+      await sendMessage(msg)
+    },
+    [setInput, closeOverlays, stopSpeaking, sendMessage],
+  )
+
   const handleSend = useCallback(async () => {
     if (!input.trim()) return
-    const msg = input.trim()
-    setInput('')
-    closeOverlays()
-    await stopSpeaking()
-    await sendMessage(msg)
-  }, [input, setInput, closeOverlays, stopSpeaking, sendMessage])
+    await handleSendText(input)
+  }, [input, handleSendText])
 
   const handleTogglePin = useCallback(async () => {
     const next = await eAPI.shell.window?.toggleAlwaysOnTop()
@@ -72,5 +80,5 @@ export function useShellUiActions({
     [mousePosRef],
   )
 
-  return { closeOverlaysWrapper, handleSend, handleTogglePin, handleAvatarInteract, handleMouseTrack }
+  return { closeOverlaysWrapper, handleSend, handleSendText, handleTogglePin, handleAvatarInteract, handleMouseTrack }
 }

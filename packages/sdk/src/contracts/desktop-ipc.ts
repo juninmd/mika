@@ -413,6 +413,11 @@ export const DESKTOP_LOCAL_EVENT_ROUTES = {
     namespace: 'runtime',
     payloadSchema: emptyPayloadSchema,
   },
+  voicePlaybackState: {
+    channel: DESKTOP_SEND_CHANNELS.VoicePlaybackState,
+    namespace: 'runtime',
+    payloadSchema: z.object({ playing: z.boolean() }),
+  },
   voiceVadAudio: {
     channel: DESKTOP_SEND_CHANNELS.VoiceVadAudio,
     namespace: 'runtime',

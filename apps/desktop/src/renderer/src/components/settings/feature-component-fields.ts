@@ -119,6 +119,8 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
     'memory.longTermTtlDays',
     'memory.episodicListLimit',
     'memory.reviewedAt',
+    'memory.tidyEnabled',
+    'memory.tidiedAt',
   ],
   ...PROFILE_COMPONENT_HANDLED_FIELDS,
   VisionSettingsPanel: [

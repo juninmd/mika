@@ -6,7 +6,8 @@ use futures::future::join_all;
 
 use super::article::Picture;
 use super::atlas::{self, Map};
-use super::wiki::{file_key, Web, Wiki};
+use super::web::Web;
+use super::wiki::{file_key, Wiki};
 use super::{addresses_of, in_time, Reading, Want};
 use crate::modules::widgets::pictures;
 

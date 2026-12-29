@@ -39,6 +39,7 @@ mod relationship_graph;
 mod rpc;
 mod rules;
 mod store;
+mod tidy;
 pub mod types;
 mod user_profile;
 
@@ -50,6 +51,7 @@ pub(crate) use fact_rules::{has_negation, negates};
 pub use fact_store::AddFactInput;
 pub use person_graph::UpsertPersonInput;
 pub use projects::{is_project_folder, project_name};
+pub use tidy::Leaving;
 pub use rules::{is_relation_label, resolve_self_subject, USER_SUBJECT};
 pub use relationship_graph::PathHop;
 /// = `mika:plugin-rpc` de `mika.brain` (ver `rpc.rs`). Falta a linha em
@@ -112,17 +114,28 @@ impl<'a> SocialMemoryService<'a> {
         self.mem
     }
 
+    pub fn facts_in_use(&self, limit: i64) -> Result<Vec<LearnedFact>, String> {
+        tidy::in_use(self.mem, limit)
+    }
+
+    pub fn retire_facts(&self, recording_allowed: bool, leaving: &[Leaving], now_ms: i64) -> Result<usize, String> {
+        if !recording_allowed {
+            return Ok(0);
+        }
+        tidy::retire(self.mem, leaving, now_ms)
+    }
+
+    pub fn restore_fact(&self, id: &str) -> Result<Option<LearnedFact>, String> {
+        tidy::restore(self.mem, id)
+    }
+
     /// = `SocialMemoryService.deleteFact`, e traz de volta o que este fato aposentou: apagar o fato
     /// novo (errado) deixava o antigo `active: false` com `superseded_by` apontando para um id que
     /// não existe mais — a Mika "esquecia" os dois.
     pub fn delete_fact(&self, id: &str) -> Result<bool, String> {
         let deleted = store::delete_if_exists(self.mem, SOCIAL_TABLE_FACTS, id)?;
         if deleted {
-            let facts: Vec<LearnedFact> = store::get_all(self.mem, SOCIAL_TABLE_FACTS)?;
-            for old in facts.into_iter().filter(|f| f.superseded_by.as_deref() == Some(id)) {
-                let revived = LearnedFact { active: Some(true), superseded_by: None, ..old };
-                store::upsert(self.mem, SOCIAL_TABLE_FACTS, &revived.id, revived.updated_at as f64, &revived)?;
-            }
+            tidy::stand_alone(self.mem, id, None)?;
         }
         Ok(deleted)
     }
