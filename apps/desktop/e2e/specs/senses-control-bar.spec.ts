@@ -57,6 +57,7 @@ test('the HUD sense dots pause and resume mic+screen and ask about the screen', 
   await expect.poll(() => sensesPaused(page), { timeout: 15_000 }).toBe(false)
   await expect(chip).toBeHidden()
   await expect(monitor).toHaveAttribute('data-senses-paused', 'false')
+  await orb.hover()
   await expect(controls.getByRole('button', { name: /Escuta:.*Pausar sentidos/ })).toBeVisible()
   await waitForUiIdle(page)
   await page.screenshot({ path: artifactPath('after-senses-resumed.png') })
