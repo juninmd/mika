@@ -71,7 +71,7 @@ fn parse_fixed_offset(raw: &str) -> Option<i32> {
 }
 
 /// `user.timezone` → fuso. Vazio ou desconhecido cai no do SO, nunca em UTC por acidente.
-fn resolve_zone(configured: &str) -> jiff::tz::TimeZone {
+pub(crate) fn resolve_zone(configured: &str) -> jiff::tz::TimeZone {
     let trimmed = configured.trim();
     if trimmed.is_empty() {
         return jiff::tz::TimeZone::system();

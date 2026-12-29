@@ -3712,6 +3712,7 @@ export type TranslationDict = {
   'shell.toolLabel.track_gamer_mood': string
   'shell.toolLabel.get_system_info': string
   'shell.toolLabel.memory_console': string
+  'shell.toolLabel.past_chats': string
   'shell.toolLabel.content': string
   'shell.toolLabel.collaboration': string
   'shell.toolLabel.match_effect': string

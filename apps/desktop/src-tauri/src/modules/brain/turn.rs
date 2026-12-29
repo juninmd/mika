@@ -67,6 +67,7 @@ use crate::modules::brain::persona::system_prompt::TurnPrompt;
 // memory-poisoned (an unresolved action claim) before storing it — see the wiring there.
 pub(crate) mod action_claim;
 mod assistant_step;
+mod cut_reply;
 mod effect_guard;
 mod failure_tracker;
 pub(crate) mod goal;
@@ -80,6 +81,7 @@ mod read_calls;
 mod follow_through;
 pub(crate) mod likely_tools;
 pub(crate) mod recall;
+mod seam;
 mod step_request;
 mod tag_loop;
 pub(crate) mod thoughts;
@@ -773,6 +775,7 @@ async fn run_turn_once(
         // (`used_tools=true` deixa passar `should_record_turn`). Toda outra rodada continua saindo
         // em tempo real, sem esta rodada segurar nada.
         let mut hold_text = action_requested && steps.is_empty() && !action_claim_nudge_used;
+        let mut cut = None;
 
         loop {
             if abort.is_aborted() {
@@ -817,6 +820,10 @@ async fn run_turn_once(
                 // laço (falar vs. chamar tool); o texto e as calls completos chegam em `Text`/`End`, e o
                 // raciocínio é lido inteiro do `partial()` abaixo (`thoughts`).
                 Ok(_) => {}
+                Err(err) if step_tool_calls.is_empty() && cut_reply::can_go_on(&err, &step_text) => {
+                    cut = Some(cut_reply::Cut::Dropped(err));
+                    break;
+                }
                 Err(err) => {
                     observer.emit(TurnEvent::ThinkingStop);
                     // The first item came, but it can be text the narration filter swallowed.
@@ -839,6 +846,24 @@ async fn run_turn_once(
         step_text.push_str(&trailing);
         if !trailing.is_empty() && !hold_text {
             observer.emit(TurnEvent::TextChunk(trailing));
+        }
+        if step_tool_calls.is_empty() && cut_reply::hit_the_limit(&response, &step_text) {
+            cut = Some(cut_reply::Cut::Limit);
+        }
+        if let Some(cut) = cut {
+            let say = |part: &str| if !hold_text { observer.emit(TurnEvent::TextChunk(part.into())) };
+            match cut_reply::finish(&model, &messages, &mut step_text, cut, request, &abort, say, &mut total_usage).await {
+                Ok(Some(ended)) => (response, step_tool_calls) = (ended.response, ended.calls),
+                Ok(None) => {}
+                Err(err) => {
+                    observer.emit(TurnEvent::ThinkingStop);
+                    return Err(if abort.is_aborted() { TurnError::Aborted } else { TurnError::Provider(provider_error_text(&err)) });
+                }
+            }
+            if abort.is_aborted() {
+                observer.emit(TurnEvent::ThinkingStop);
+                return Err(TurnError::Aborted);
+            }
         }
 
         let first_answer = step_tool_calls.is_empty() && steps.is_empty() && !action_claim_nudge_used;

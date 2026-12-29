@@ -4083,6 +4083,7 @@ export const frFR: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': 'Je regarde si tu es en tilt...',
   'shell.toolLabel.get_system_info': 'Je regarde le système...',
   'shell.toolLabel.memory_console': 'Je consulte la mémoire...',
+  'shell.toolLabel.past_chats': 'Je relis nos conversations...',
   'shell.toolLabel.content': "J'écris du contenu...",
   'shell.toolLabel.collaboration': "J'ajuste le mode collaboratif...",
   'shell.toolLabel.match_effect': "J'active l'effet...",

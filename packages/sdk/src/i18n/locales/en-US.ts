@@ -3984,6 +3984,7 @@ export const enUS: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': "Checking if you're tilted...",
   'shell.toolLabel.get_system_info': 'Looking at the system...',
   'shell.toolLabel.memory_console': 'Checking memory...',
+  'shell.toolLabel.past_chats': 'Rereading our chats...',
   'shell.toolLabel.content': 'Writing content...',
   'shell.toolLabel.collaboration': 'Adjusting collaborative mode...',
   'shell.toolLabel.match_effect': 'Triggering effect...',
