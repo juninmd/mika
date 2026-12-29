@@ -822,7 +822,7 @@ mod tests {
         fs::write(dir.path().join("config.json"), r#"{"schemaVersion":8,"app":{"freeStage":false,"stageWidth":500}}"#).unwrap();
         let store = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
         assert_eq!(store.get("app.freeStage"), Some(json!(true)));
-        assert_eq!(store.get("app.stageWidth"), Some(json!(500.0)), "the size the owner gave her stays");
+        assert_eq!(store.get("app.stageWidth").and_then(|v| v.as_f64()), Some(500.0), "the size the owner gave her stays");
         store.set("app.freeStage", json!(false)).unwrap();
         drop(store);
         let again = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
