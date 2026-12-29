@@ -335,7 +335,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
   useEffect(() => {
     if (action !== null && action !== prevActionRef.current) {
       prevActionRef.current = action
-      avatarRef.current?.playAction(action.name, action.from)
+      avatarRef.current?.playAction(action.name, action.from, action.spontaneous)
     }
   }, [action])
 

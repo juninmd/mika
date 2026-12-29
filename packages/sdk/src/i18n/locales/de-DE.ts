@@ -749,7 +749,7 @@ export const deDE: TranslationDict = {
     'Eine Brise lässt Mikas Haare, Rock und Schleifen schwingen (und trägt die Senbonzakura-Blütenblätter). Schaltet sich bei reduzierter Bewegung selbst aus.',
   'settings.character.field.musicSway.label': 'Zur Musik tanzen',
   'settings.character.field.musicSway.description':
-    'Wenn das Zuhören aktiv ist und sie Musik über das Mikrofon hört, wippt sie mit Kopf und Körper im Takt. Schaltet sich bei reduzierter Bewegung selbst aus.',
+    'Ist „Den Computer hören“ unter Stimme aktiv, tanzt sie zu Liedern, die der Computer abspielt (YouTube, Spotify). Beim Zuhören wippt sie im Takt der Musik, die das Mikrofon erreicht. Schaltet sich bei reduzierter Bewegung selbst aus.',
   'settings.character.field.codingDesk.label': 'Am Tisch programmieren',
   'settings.character.field.codingDesk.description':
     'Sie sitzt und tippt am Laptop, während der Agent arbeitet, und schaut zu dir auf, wenn er eine Erlaubnis braucht. Ausgeschaltet bleibt sie stehen.',
@@ -3469,7 +3469,8 @@ export const deDE: TranslationDict = {
   'settings.skin.wind.calm': 'Windstill',
   'settings.skin.wind.storm': 'Stürmisch',
   'settings.skin.music.title': 'Musik',
-  'settings.skin.music.description': 'Sie folgt dem Rhythmus der Musik, die sie über das Mikrofon hört.',
+  'settings.skin.music.description':
+    'Sie tanzt zur Musik, die der Computer abspielt, und wippt zu der, die sie über das Mikrofon hört.',
   'settings.skin.desk.title': 'Programmiertisch',
   'settings.skin.desk.description': 'Was sie macht, während ein Code-Agent arbeitet.',
   'settings.skin.modelStation.description':

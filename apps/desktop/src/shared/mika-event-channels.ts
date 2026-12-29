@@ -26,6 +26,7 @@ export const MIKA_EVENT_CHANNELS = {
   sensesPaused: DESKTOP_BRIDGED_EVENT_CHANNELS.SensesPaused,
   heldCards: DESKTOP_BRIDGED_EVENT_CHANNELS.HeldCards,
   tableTool: DESKTOP_BRIDGED_EVENT_CHANNELS.TableTool,
+  songBeat: DESKTOP_BRIDGED_EVENT_CHANNELS.SongBeat,
   acpSessionUpdate: DESKTOP_EVENT_CHANNELS.AcpSessionUpdate,
   acpPermissionRequest: DESKTOP_EVENT_CHANNELS.AcpPermissionRequest,
   actionSummary: DESKTOP_EVENT_CHANNELS.ActionSummary,
@@ -70,6 +71,7 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
 
   'avatar:held-cards': MIKA_EVENT_CHANNELS.heldCards,
   'avatar:table-tool': MIKA_EVENT_CHANNELS.tableTool,
+  'avatar:song-beat': MIKA_EVENT_CHANNELS.songBeat,
 
   'acp:session-update': MIKA_EVENT_CHANNELS.acpSessionUpdate,
   'acp:permission-request': MIKA_EVENT_CHANNELS.acpPermissionRequest,

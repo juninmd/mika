@@ -1,6 +1,7 @@
 import type {
   ActionSummaryPayload,
   ActivityPayload,
+  AvatarSongBeatEvent,
   AvatarTableToolEvent,
   DesktopMemoryUsage,
   PowerProfileState,
@@ -27,6 +28,7 @@ export type EventsRuntimeApi = {
   onSensesPaused: (callback: (payload: { paused: boolean }) => void) => () => void
   onHeldCards: (callback: (payload: { count: number }) => void) => () => void
   onTableTool: (callback: (payload: AvatarTableToolEvent) => void) => () => void
+  onSongBeat: (callback: (payload: AvatarSongBeatEvent) => void) => () => void
   onForceStopTts: (callback: (payload: { reason?: string }) => void) => () => void
   onInterruption: (
     callback: (payload: {

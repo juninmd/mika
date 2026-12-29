@@ -742,7 +742,7 @@ export const ruRU: TranslationDict = {
     'Лёгкий бриз колышет волосы, юбку и ленты Mika (и несёт лепестки Senbonzakura). Сам отключается при включённом режиме уменьшения анимации.',
   'settings.character.field.musicSway.label': 'Танцевать под музыку',
   'settings.character.field.musicSway.description':
-    'Когда прослушивание включено и она слышит музыку через микрофон, она покачивает головой и телом в такт. Сам отключается при включённом режиме уменьшения анимации.',
+    'Если в разделе «Голос» включено «Слышать компьютер», она танцует под песни, которые играет компьютер (YouTube, Spotify). Когда включено прослушивание, она покачивается в такт музыке из микрофона. Сам отключается при включённом режиме уменьшения анимации.',
   'settings.character.field.codingDesk.label': 'Программировать за столом',
   'settings.character.field.codingDesk.description':
     'Она сидит и печатает на ноутбуке, пока агент работает, и смотрит на вас, когда он просит разрешение. Если выключено, она остаётся стоять.',
@@ -3452,7 +3452,8 @@ export const ruRU: TranslationDict = {
   'settings.skin.wind.calm': 'Штиль',
   'settings.skin.wind.storm': 'Шторм',
   'settings.skin.music.title': 'Музыка',
-  'settings.skin.music.description': 'Она следует ритму музыки, которую слышит через микрофон.',
+  'settings.skin.music.description':
+    'Она танцует под музыку, которую играет компьютер, и покачивается под ту, что слышит через микрофон.',
   'settings.skin.desk.title': 'Стол для программирования',
   'settings.skin.desk.description': 'Что она делает, пока работает агент для кода.',
   'settings.skin.modelStation.description': 'Нажми на модель, чтобы сменить аватар Mika — 3D (VRM) или 2D (Live2D).',

@@ -740,7 +740,7 @@ export const esES: TranslationDict = {
     'Una brisa mece el pelo, la falda y los lazos de Mika (y arrastra los pétalos de Senbonzakura). Se apaga solo con movimiento reducido.',
   'settings.character.field.musicSway.label': 'Bailar con la música',
   'settings.character.field.musicSway.description':
-    'Con la escucha activa, cuando oye música por el micrófono, mueve la cabeza y el cuerpo al ritmo. Se apaga solo con movimiento reducido.',
+    'Con "Oír el ordenador" activado en Voz, baila las canciones que suenan en el ordenador (YouTube, Spotify). Con la escucha activa, se mueve al ritmo de la música que llega al micrófono. Se apaga solo con movimiento reducido.',
   'settings.character.field.codingDesk.label': 'Programar en la mesa',
   'settings.character.field.codingDesk.description':
     'Se sienta y escribe en el portátil mientras el agente trabaja, y te mira cuando pide permiso. Desactivado, sigue de pie.',
@@ -3447,7 +3447,8 @@ export const esES: TranslationDict = {
   'settings.skin.wind.calm': 'Calma',
   'settings.skin.wind.storm': 'Vendaval',
   'settings.skin.music.title': 'Música',
-  'settings.skin.music.description': 'Sigue el ritmo de la música que oye por el micrófono.',
+  'settings.skin.music.description':
+    'Baila la música que suena en el ordenador y se mueve con la que oye por el micrófono.',
   'settings.skin.desk.title': 'Mesa de programación',
   'settings.skin.desk.description': 'Lo que hace mientras trabaja un agente de código.',
   'settings.skin.modelStation.description':

@@ -37,6 +37,7 @@ import { usePromptSuggestionSync } from './hooks/usePromptSuggestionSync'
 import { useProviderHealthIndicator } from './hooks/useProviderHealthIndicator'
 import { useRuntimeEvents } from './hooks/useRuntimeEvents'
 import { useScreenAskSync } from './hooks/useScreenAskSync'
+import { useSongDance } from './hooks/useSongDance'
 import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
@@ -88,6 +89,7 @@ export const App = memo(function App() {
     capabilities,
     activeTool,
     ttsIsPlaying,
+    phase,
     voiceLang,
     notifications,
     dismiss,
@@ -121,6 +123,11 @@ export const App = memo(function App() {
   })
   const closeEmotes = emotes.close
   const rehearseMidnight = useFestiveShow(emotes.perform)
+  useSongDance({
+    request: emotes.request,
+    perform: emotes.perform,
+    idle: phase === 'idle' && !ttsIsPlaying && !activeTool && !emotes.isOpen && !mini,
+  })
   const playFromWheel = (name: EmoteId) => {
     // The wheel's countdown is the real one: the last ten seconds of the year and its party, on any day.
     if (name === 'countdown' && rehearseMidnight()) closeEmotes()

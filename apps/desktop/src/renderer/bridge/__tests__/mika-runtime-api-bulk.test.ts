@@ -73,6 +73,7 @@ describe('mika-runtime-api bulk coverage', () => {
       api.onSensesPaused,
       api.onHeldCards,
       api.onTableTool,
+      api.onSongBeat,
       api.onInterruption,
       api.onNotification,
       api.onPersonCatalogUpdated,

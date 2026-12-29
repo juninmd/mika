@@ -721,7 +721,7 @@ export const jaJP: TranslationDict = {
     'そよ風がMikaの髪・スカート・リボンを揺らします（千本桜の花びらも運びます）。視差効果を減らす設定では自動でオフになります。',
   'settings.character.field.musicSway.label': '音楽に合わせて踊る',
   'settings.character.field.musicSway.description':
-    '聞き取りがオンのとき、マイクから音楽が聞こえると、ビートに合わせて頭と体を揺らします。視差効果を減らす設定では自動でオフになります。',
+    '音声設定の「パソコンの音を聞く」がオンなら、パソコンで流れる曲（YouTube、Spotify）に合わせて踊ります。聞き取りがオンのときは、マイクに届く音楽のビートに合わせて体を揺らします。視差効果を減らす設定では自動でオフになります。',
   'settings.character.field.codingDesk.label': '机でプログラミング',
   'settings.character.field.codingDesk.description':
     'エージェントの作業中は座ってノートパソコンを打ち、許可を求められるとあなたを見ます。オフにすると立ったままです。',
@@ -3348,7 +3348,7 @@ export const jaJP: TranslationDict = {
   'settings.skin.wind.calm': '無風',
   'settings.skin.wind.storm': '強風',
   'settings.skin.music.title': '音楽',
-  'settings.skin.music.description': 'マイクから聞こえる音楽のリズムに乗ります。',
+  'settings.skin.music.description': 'パソコンで流れる音楽で踊り、マイクから聞こえる音楽では体を揺らします。',
   'settings.skin.desk.title': 'プログラミング机',
   'settings.skin.desk.description': 'コードエージェントの作業中に彼女がすること。',
   'settings.skin.modelStation.description':

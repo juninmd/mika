@@ -703,7 +703,7 @@ export const zhCN: TranslationDict = {
     '微风吹动 Mika 的头发、裙子和丝带（还会带走千本樱的花瓣）。开启“减少动态效果”时自动关闭。',
   'settings.character.field.musicSway.label': '跟着音乐摇摆',
   'settings.character.field.musicSway.description':
-    '开启聆听时，如果她从麦克风听到音乐，会随节拍摇头晃身。开启“减少动态效果”时自动关闭。',
+    '在“语音”中开启“听电脑的声音”后，她会跟着电脑播放的歌曲（YouTube、Spotify）跳舞。开启聆听时，她会随麦克风听到的音乐节拍摇摆。开启“减少动态效果”时自动关闭。',
   'settings.character.field.codingDesk.label': '在桌前编程',
   'settings.character.field.codingDesk.description':
     '代理工作时，她会坐下用笔记本电脑打字；代理请求权限时，她会抬头看你。关闭后她保持站立。',
@@ -3204,7 +3204,7 @@ export const zhCN: TranslationDict = {
   'settings.skin.wind.calm': '无风',
   'settings.skin.wind.storm': '狂风',
   'settings.skin.music.title': '音乐',
-  'settings.skin.music.description': '她会跟上从麦克风听到的音乐节奏。',
+  'settings.skin.music.description': '她会跟着电脑播放的音乐跳舞，听到麦克风里的音乐时会摇摆。',
   'settings.skin.desk.title': '编程桌',
   'settings.skin.desk.description': '代码代理工作时她在做什么。',
   'settings.skin.modelStation.description': '点击模型即可切换 Mika 的形象——3D (VRM) 或 2D (Live2D)。',

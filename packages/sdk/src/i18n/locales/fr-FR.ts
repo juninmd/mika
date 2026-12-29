@@ -750,7 +750,7 @@ export const frFR: TranslationDict = {
     'Une brise fait onduler les cheveux, la jupe et les rubans de Mika (et emporte les pétales de Senbonzakura). Se coupe tout seul en mouvement réduit.',
   'settings.character.field.musicSway.label': 'Danser sur la musique',
   'settings.character.field.musicSway.description':
-    "Quand l'écoute est active et qu'elle entend de la musique au micro, elle bouge la tête et le corps en rythme. Se coupe tout seul en mouvement réduit.",
+    "Avec « Entendre l'ordinateur » activé dans Voix, elle danse sur les morceaux que joue l'ordinateur (YouTube, Spotify). Quand l'écoute est active, elle se balance au rythme de la musique captée par le micro. Se coupe tout seul en mouvement réduit.",
   'settings.character.field.codingDesk.label': 'Programmer au bureau',
   'settings.character.field.codingDesk.description':
     'Elle s’assoit et tape sur un portable pendant que l’agent travaille, et lève les yeux vers toi quand il demande une autorisation. Désactivé, elle reste debout.',
@@ -3480,7 +3480,8 @@ export const frFR: TranslationDict = {
   'settings.skin.wind.calm': 'Calme',
   'settings.skin.wind.storm': 'Tempête',
   'settings.skin.music.title': 'Musique',
-  'settings.skin.music.description': "Elle suit le rythme de la musique qu'elle entend au micro.",
+  'settings.skin.music.description':
+    "Elle danse sur la musique que joue l'ordinateur et se balance sur celle qu'elle entend au micro.",
   'settings.skin.desk.title': 'Bureau de programmation',
   'settings.skin.desk.description': 'Ce qu’elle fait pendant qu’un agent de code travaille.',
   'settings.skin.modelStation.description':

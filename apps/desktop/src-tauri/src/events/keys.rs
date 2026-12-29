@@ -76,6 +76,7 @@
 //! | `SensesPaused` | Sim | É o estado de UI do indicador de sentidos; o próximo toggle ressincroniza, e o toast `Notification` do mesmo clique é o aviso garantido. |
 //! | `HeldCards` | Sim | A mesa de truco repete o estado a cada 30 s enquanto a partida está aberta; o avatar baixa as cartas sozinho se parar de receber. |
 //! | `TableTool` | Sim | Quem fica com um objeto na mão repete o estado a cada 30 s e o avatar o guarda sozinho se parar de receber; um lance perdido é um gesto a menos, o tabuleiro não depende dele. |
+//! | `SongBeat` | Sim | Enquanto a música toca o estado se repete a cada 2 s, e o avatar para sozinho se parar de receber. |
 //! | `GameCopilotAlert` | Sim | Um perigo/item perdido visto num tick de visão; o próximo tick (segundos depois) vê a mesma cena de novo se ela ainda importa — perder um é um aviso a menos, nunca estado errado. |
 //! | `ActivityChanged` | Sim | Estado de UI (ícone/expressão) sempre resincronizado pela PRÓXIMA transição de atividade, que ocorre a cada troca de estado de voz — mesma razão de `Expression`. |
 //!
@@ -242,6 +243,11 @@ pub enum EventKey {
     /// `modules/gamer/minigame_rpc.rs`. Consumidor: a ponte HUD (`hud:table-tool`).
     TableTool,
 
+    /// Música tocando no computador — payload `{ "playing": bool, "bpm": f32 | null, "sinceBeatMs": u64 | null }`.
+    /// Publicador: `modules/voice/computer_audio/song.rs`. Consumidor: a ponte HUD (`hud:song-beat`), que faz o
+    /// avatar dançar.
+    SongBeat,
+
     /// Atualização isolada de sessão ACP (`agent_message_chunk`, `agent_thought_chunk`,
     /// `tool_call`, `tool_call_update`, `plan`, status). Publicada por
     /// `modules::integrations::acp` e encaminhada pela ponte HUD ao renderer; NUNCA entra no
@@ -314,6 +320,7 @@ impl EventKey {
         Self::SensesPaused,
         Self::HeldCards,
         Self::TableTool,
+        Self::SongBeat,
         Self::AcpSessionUpdate,
         Self::AcpPermissionRequest,
         Self::ActionSummary,
@@ -371,6 +378,7 @@ impl EventKey {
             Self::SensesPaused => "privacy:senses-paused",
             Self::HeldCards => "avatar:held-cards",
             Self::TableTool => "avatar:table-tool",
+            Self::SongBeat => "avatar:song-beat",
             Self::AcpSessionUpdate => "acp:session-update",
             Self::AcpPermissionRequest => "acp:permission-request",
             Self::ActionSummary => "permission:action-summary",
