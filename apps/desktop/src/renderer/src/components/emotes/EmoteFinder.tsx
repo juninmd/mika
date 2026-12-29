@@ -49,6 +49,7 @@ function TabRow({ pages, tabs }: { pages: EmotePages; tabs: readonly EmoteTab[] 
 function PageTabs({ pages }: { pages: EmotePages }) {
   const { t } = useI18n()
   const games = pages.tabs.filter(({ group }) => group === 'games')
+  const inGames = games.some(({ page }) => page === pages.page)
   return (
     <>
       <div className="flex flex-wrap justify-center gap-0.5">
@@ -56,11 +57,11 @@ function PageTabs({ pages }: { pages: EmotePages }) {
         <TabButton
           title={t('shell.emotes.games')}
           testId="emote-tab-games"
-          current={pages.inGames}
+          current={inGames}
           onClick={() => pages.goTo(games[0].page)}
         />
       </div>
-      {pages.inGames && (
+      {inGames && (
         <div className="flex flex-wrap justify-center gap-0.5 border-t border-border-subtle pt-2">
           <TabRow pages={pages} tabs={games} />
         </div>
@@ -89,7 +90,7 @@ export function EmoteFinder({ pages, searchRef, isFull }: EmoteFinderProps) {
       onClick={keepFromWheel}
       onPointerMove={keepFromWheel}
       onContextMenu={keepFromWheel}
-      className="flex w-[min(30rem,94cqw)] flex-col items-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface/90 p-2"
+      className="flex w-[min(30rem,94cqw)] shrink-0 flex-col items-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface/90 p-2"
     >
       <PageTabs pages={pages} />
       <div ref={searchRef} className="w-full">

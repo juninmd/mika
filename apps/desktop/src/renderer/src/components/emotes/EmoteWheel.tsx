@@ -116,30 +116,30 @@ export const EmoteWheel = memo(function EmoteWheel({ isOpen, releaseToPlay, onCl
             input.star()
           }}
         >
-          <motion.div
-            ref={dialRef}
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0.9 }}
-            transition={{ type: 'spring', damping: 24, stiffness: 420 }}
-            // The games' second row of tabs takes its height from the wheel, never off the window.
-            className={`relative aspect-square ${
-              pages.inGames ? 'w-[min(27rem,88cqw,calc(100cqh-20rem))]' : 'w-[min(27rem,88cqw,calc(100cqh-11rem))]'
-            }`}
-          >
-            <EmoteDial
-              emotes={emotes}
-              active={active}
-              favorites={shelf.favorites}
-              onFocus={input.setActive}
-              onPlay={input.playSlice}
-            />
-            <WheelHub
-              title={pages.title}
-              activeEmote={active === null ? undefined : emotes[active]}
-              onTurn={input.turnPage}
-            />
-          </motion.div>
+          {/* However many rows of tabs there are, the wheel takes the height that is left. */}
+          <div className="flex min-h-0 w-full shrink basis-[27rem] items-center justify-center [container-type:size]">
+            <motion.div
+              ref={dialRef}
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.9 }}
+              transition={{ type: 'spring', damping: 24, stiffness: 420 }}
+              className="relative aspect-square w-[min(27rem,88cqw,100cqh)]"
+            >
+              <EmoteDial
+                emotes={emotes}
+                active={active}
+                favorites={shelf.favorites}
+                onFocus={input.setActive}
+                onPlay={input.playSlice}
+              />
+              <WheelHub
+                title={pages.title}
+                activeEmote={active === null ? undefined : emotes[active]}
+                onTurn={input.turnPage}
+              />
+            </motion.div>
+          </div>
           <EmoteFinder pages={pages} searchRef={searchRef} isFull={isFull} />
         </motion.div>
       )}
