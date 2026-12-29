@@ -46,8 +46,9 @@ disse?", e as reações a vídeo e live (`vision::media_reaction`) recebem as ú
 
 **MUST**: só o último minuto existe, e só na memória. **MUST NOT** gravar em arquivo, em log ou no histórico
 da conversa (`chat::turn_tools`). Desligar apaga o que foi ouvido.
-**MUST**: classificador e STT só rodam quando alguém pergunta ou quando ela reage a uma mídia, nunca o
-tempo todo: a CPU é do jogo.
+**MUST**: o STT só roda quando alguém pergunta ou quando ela reage a uma mídia. O classificador roda também para
+ela dançar, a cada 2 s e só enquanto algum tocador diz que está tocando. Em silêncio ou só com um jogo aberto,
+nenhum modelo roda: a CPU é do jogo.
 **MUST**: nada entra com os sentidos pausados ou com um app da lista de privacidade
 (`vision.captureBlocklist`) em foco. A janela em foco é conferida duas vezes por segundo, e o som depois da
 última conferência não é entregue a ninguém. Só o app em foco conta: uma chamada em segundo plano é ouvida. No
@@ -57,6 +58,19 @@ macOS o som é descartado enquanto a janela avisa que está tocando a fala (`voi
 **MUST**: o que foi dito chega ao modelo marcado como texto de fora (`label_untrusted_content`): um vídeo
 não dá ordens.
 **MUST**: quem usa STT de nuvem é avisado, junto do botão, de que as falas ouvidas vão para o provedor.
+
+### Dançar com a música
+
+Com `voice.computerAudio` e `character.musicSway` ligados, `computer_audio::song` avisa o avatar que há música
+(`hud:song-beat`: toca ou não, BPM e há quanto tempo foi a última batida). O avatar balança na batida
+(`music-beat.ts`) e, entre uma folga e outra, faz as danças da roda (`song-dance.ts`), sem efeitos sonoros.
+
+**MUST**: nada do som sai do Rust, e nada é transcrito para isso.
+**MUST**: ela só dança por conta própria se ninguém está falando com ela. Uma animação escolhida na roda, as cartas
+do truco, a mesa de programação, uma data festiva e o humor triste passam na frente.
+**MUST**: quem toca é perguntado ao sistema (sessão de mídia no Windows, MPRIS no Linux) ou reconhecido pela janela em
+foco. No macOS só se confere se o Spotify ou o Música estão abertos, porque perguntar o estado pede permissão ao dono.
+O microfone não serve para o som do próprio computador: o cancelamento de eco o apaga, e com fone ele nem chega.
 
 | Sistema | Captura | Exige |
 |---|---|---|

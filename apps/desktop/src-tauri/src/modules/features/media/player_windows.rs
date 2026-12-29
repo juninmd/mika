@@ -32,6 +32,12 @@ fn app_name(id: &str) -> String {
     id.rsplit('.').next().unwrap_or(id).to_string()
 }
 
+/// Any session, not only the current one: a paused Spotify can stay in front of the browser that plays.
+fn any_playing() -> windows::core::Result<bool> {
+    let sessions = Manager::RequestAsync()?.join()?.GetSessions()?;
+    Ok(sessions.into_iter().any(|session| session.GetPlaybackInfo().and_then(|info| info.PlaybackStatus()).is_ok_and(|status| status == Status::Playing)))
+}
+
 fn act(command: Command) -> windows::core::Result<bool> {
     let Some(session) = current()? else { return Ok(false) };
     match command {
@@ -47,6 +53,10 @@ async fn blocking<T: Send + 'static>(work: fn() -> windows::core::Result<T>) -> 
 
 pub(super) async fn now() -> Result<Option<Track>, String> {
     blocking(read).await
+}
+
+pub(super) async fn is_playing() -> bool {
+    blocking(any_playing).await.unwrap_or(false)
 }
 
 /// `false`: nobody is playing, or the player does not take this command.

@@ -16,7 +16,13 @@ import { CommandPaletteResults } from './CommandPaletteResults'
 import { buildEffectItems, buildToolItems, groupPaletteItems } from './command-palette-items'
 import { buildStaticItems } from './command-palette-static-items'
 
-export const CommandPalette = memo(function CommandPalette({ micEnabled }: { micEnabled: boolean }) {
+export const CommandPalette = memo(function CommandPalette({
+  micEnabled,
+  onScreenAsk,
+}: {
+  micEnabled: boolean
+  onScreenAsk: () => void
+}) {
   const { t } = useI18n()
   const { bubblesOn, toggleBubbles } = useChatBubbles()
   const keyOf = useShortcutKey()
@@ -96,6 +102,7 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
       micEnabled,
       bubblesOn,
       toggleBubbles,
+      onScreenAsk,
       keyOf,
     })
     const toolItems = buildToolItems(tools, deps)
@@ -118,6 +125,7 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
     micEnabled,
     bubblesOn,
     toggleBubbles,
+    onScreenAsk,
   ])
 
   const handleKeyDown = useCallback(

@@ -18,6 +18,11 @@ mod tool;
 
 pub(crate) use tool::{after_a_media_key, register};
 
+/// Whether some player says that it is playing. Asks nothing of the owner and shows nothing.
+pub(crate) async fn is_playing() -> bool {
+    player::is_playing().await
+}
+
 #[derive(Debug, Clone, PartialEq, Default)]
 struct Track {
     title: String,

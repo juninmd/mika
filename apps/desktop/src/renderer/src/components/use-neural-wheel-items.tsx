@@ -9,16 +9,19 @@ import {
   Pin,
   PinOff,
   ScanEye,
+  Volume2,
   VolumeX,
 } from 'lucide-react'
 import { useMemo } from 'react'
 import { useI18n } from '../hooks/useI18n'
+import { formatSpeechMuteCountdown } from '../lib/speech-mute'
 import {
   runChatAction,
   runClearAction,
   runMicAction,
   runMuteAction,
   runPinAction,
+  runSpeechMuteAction,
   runSystemAction,
   runWatchAction,
 } from './neural-wheel-actions'
@@ -48,15 +51,31 @@ function createMicItem(micEnabled: boolean, t: T, onToggleMic?: () => void, onCl
   }
 }
 
-function createMuteItem(ttsIsPlaying: boolean, t: T, onStopTTS?: () => void, onClose?: () => void): WheelItem {
+function createMuteItem(
+  ttsIsPlaying: boolean,
+  speechMutedRemainingMs: number,
+  t: T,
+  onToggleSpeechMute?: () => void,
+  onStopTTS?: () => void,
+  onClose?: () => void,
+): WheelItem {
+  const muted = speechMutedRemainingMs > 0
   return {
     id: 'mute',
-    label: t('shell.neuralWheel.item.muteMika'),
-    subLabel: t(ttsIsPlaying ? 'shell.neuralWheel.item.speakingNow' : 'shell.neuralWheel.item.stopAudio'),
-    icon: <VolumeX size={22} className={ttsIsPlaying ? 'animate-pulse' : undefined} />,
+    label: t(muted ? 'shell.neuralWheel.item.unmuteMika' : 'shell.neuralWheel.item.muteMika'),
+    subLabel: muted
+      ? t('shell.neuralWheel.item.mutedCountdown').replace(
+          '{{time}}',
+          formatSpeechMuteCountdown(speechMutedRemainingMs),
+        )
+      : t(ttsIsPlaying ? 'shell.neuralWheel.item.speakingNow' : 'shell.neuralWheel.item.stopAudio'),
+    icon: muted ? <Volume2 size={22} /> : <VolumeX size={22} className={ttsIsPlaying ? 'animate-pulse' : undefined} />,
     kind: 'action',
-    color: ttsIsPlaying ? 'coral' : 'amber',
-    onExecute: () => runMuteAction(onStopTTS, onClose),
+    color: muted || ttsIsPlaying ? 'coral' : 'amber',
+    onExecute: () =>
+      onToggleSpeechMute
+        ? runSpeechMuteAction(muted, onToggleSpeechMute, onStopTTS, onClose)
+        : runMuteAction(onStopTTS, onClose),
   }
 }
 
@@ -83,7 +102,10 @@ export interface NeuralWheelItemsInput {
   onClearChat?: () => Promise<boolean>
   ttsIsPlaying: boolean
   onStopTTS?: () => void
+  speechMutedRemainingMs?: number
+  onToggleSpeechMute?: () => void
   onOpenEmotes: () => void
+  onScreenAsk?: () => void
 }
 
 export function useNeuralWheelItems({
@@ -97,7 +119,10 @@ export function useNeuralWheelItems({
   onClearChat,
   ttsIsPlaying,
   onStopTTS,
+  speechMutedRemainingMs = 0,
+  onToggleSpeechMute,
   onOpenEmotes,
+  onScreenAsk,
 }: NeuralWheelItemsInput): WheelItem[] {
   const { t } = useI18n()
   return useMemo<WheelItem[]>(() => {
@@ -132,7 +157,19 @@ export function useNeuralWheelItems({
         onExecute: () => runWatchAction(onCommand, onClose),
       },
       createMicItem(micEnabled, t, onToggleMic, onClose),
-      createMuteItem(ttsIsPlaying, t, onStopTTS, onClose),
+      {
+        id: 'screen-ask',
+        label: t('shell.neuralWheel.item.screenAsk'),
+        subLabel: t('shell.neuralWheel.item.screenAskSub'),
+        icon: <ScanEye size={22} />,
+        kind: 'action',
+        color: 'cyan',
+        onExecute: () => {
+          onClose()
+          onScreenAsk?.()
+        },
+      },
+      createMuteItem(ttsIsPlaying, speechMutedRemainingMs, t, onToggleSpeechMute, onStopTTS, onClose),
       {
         id: 'chat',
         label: t('shell.neuralWheel.item.openChat'),
@@ -167,12 +204,15 @@ export function useNeuralWheelItems({
     micEnabled,
     pinned,
     ttsIsPlaying,
+    speechMutedRemainingMs,
     onToggleMic,
+    onToggleSpeechMute,
     onTogglePin,
     onOpenChat,
     onClearChat,
     onStopTTS,
     onOpenEmotes,
+    onScreenAsk,
     onCommand,
     onClose,
   ])

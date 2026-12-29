@@ -1,6 +1,7 @@
 import type {
   ActionSummaryPayload,
   ActivityPayload,
+  AvatarSongBeatEvent,
   AvatarTableToolEvent,
   DesktopMemoryUsage,
   PowerProfileState,
@@ -29,9 +30,12 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
     },
     onSensesPaused: (callback: (payload: { paused: boolean }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.sensesPaused, callback),
+    onMuteSpeech: (callback: (payload: { muted: boolean; untilMs?: number }) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.muteSpeech, callback),
     onHeldCards: (callback: (payload: { count: number }) => void) => onChannel(MIKA_EVENT_CHANNELS.heldCards, callback),
     onTableTool: (callback: (payload: AvatarTableToolEvent) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.tableTool, callback),
+    onSongBeat: (callback: (payload: AvatarSongBeatEvent) => void) => onChannel(MIKA_EVENT_CHANNELS.songBeat, callback),
     onForceStopTts: (callback: (payload: { reason?: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.forceStopTts, callback),
     onInterruption: (

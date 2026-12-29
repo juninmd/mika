@@ -11,6 +11,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   VoiceSmartTurn: 'voice:smart-turn',
   VoiceSilenceCommand: 'mika:voice-silence-command',
   VoiceStopSpeaking: 'mika:voice-stop-speaking',
+  VoiceMuteSpeech: 'mika:voice-mute-speech',
   LlmModels: 'mika:llm-models',
   SettingsDeclarations: 'mika:settings-declarations',
   SettingsGetAll: 'mika:settings-get-all',
@@ -179,6 +180,8 @@ export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
   BrowserNavigating: 'hud:browser-navigating',
   Activity: 'hud:activity',
   SensesPaused: 'hud:senses-paused',
+  MuteSpeech: 'hud:mute-speech',
   HeldCards: 'hud:held-cards',
   TableTool: 'hud:table-tool',
+  SongBeat: 'hud:song-beat',
 } as const

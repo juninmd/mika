@@ -41,6 +41,8 @@ export const desktopHealthSchema = z.object({
   capabilities: desktopCapabilitiesSchema,
   /** Mic e tela pausados (bandeja ou Ctrl+Shift+F9); o HUD lê no boot, o evento só chega na troca. */
   sensesPaused: z.boolean().optional(),
+  /** Prazo (epoch ms) do silêncio de fala em vigor; `0` ou ausente quando ela pode falar. */
+  speechMutedUntilMs: z.number().int().nonnegative().optional(),
 })
 
 /** Ids e motivos espelham `Model::id`/`Reason::as_str` (Rust `modules/inference/accel.rs`, que lê este arquivo). */

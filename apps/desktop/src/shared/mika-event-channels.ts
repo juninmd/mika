@@ -24,8 +24,10 @@ export const MIKA_EVENT_CHANNELS = {
   personCatalogDeleted: DESKTOP_BRIDGED_EVENT_CHANNELS.PersonCatalogDeleted,
   activity: DESKTOP_BRIDGED_EVENT_CHANNELS.Activity,
   sensesPaused: DESKTOP_BRIDGED_EVENT_CHANNELS.SensesPaused,
+  muteSpeech: DESKTOP_BRIDGED_EVENT_CHANNELS.MuteSpeech,
   heldCards: DESKTOP_BRIDGED_EVENT_CHANNELS.HeldCards,
   tableTool: DESKTOP_BRIDGED_EVENT_CHANNELS.TableTool,
+  songBeat: DESKTOP_BRIDGED_EVENT_CHANNELS.SongBeat,
   acpSessionUpdate: DESKTOP_EVENT_CHANNELS.AcpSessionUpdate,
   acpPermissionRequest: DESKTOP_EVENT_CHANNELS.AcpPermissionRequest,
   actionSummary: DESKTOP_EVENT_CHANNELS.ActionSummary,
@@ -67,9 +69,11 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
   'mika:activity': MIKA_EVENT_CHANNELS.activity,
 
   'privacy:senses-paused': MIKA_EVENT_CHANNELS.sensesPaused,
+  'mika:mute-speech': MIKA_EVENT_CHANNELS.muteSpeech,
 
   'avatar:held-cards': MIKA_EVENT_CHANNELS.heldCards,
   'avatar:table-tool': MIKA_EVENT_CHANNELS.tableTool,
+  'avatar:song-beat': MIKA_EVENT_CHANNELS.songBeat,
 
   'acp:session-update': MIKA_EVENT_CHANNELS.acpSessionUpdate,
   'acp:permission-request': MIKA_EVENT_CHANNELS.acpPermissionRequest,
