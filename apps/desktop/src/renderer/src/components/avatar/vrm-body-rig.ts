@@ -370,6 +370,13 @@ export class VrmArmDriver {
     return emote?.walk?.(Math.min(1, this.elapsed / BODY_ACTION_SECONDS[this.action])) ?? null
   }
 
+  /** Metres the emote has her off the floor now. */
+  get leap(): number {
+    if (!this.action || this.leaving !== null) return 0
+    const emote: EmoteMove | undefined = EMOTES[this.action as EmoteName]
+    return emote?.leap?.(Math.min(1, this.elapsed / BODY_ACTION_SECONDS[this.action])) ?? 0
+  }
+
   /** Pose do quadro, ou null sem ação; o objeto devolvido é o buffer interno (só leitura). */
   advance(dt: number, cursorX = 0, cursorY = 0): Readonly<ArmPose> | null {
     const action = this.action
