@@ -4030,6 +4030,7 @@ export const esES: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': 'Viendo si estás en tilt...',
   'shell.toolLabel.get_system_info': 'Mirando el sistema...',
   'shell.toolLabel.memory_console': 'Consultando la memoria...',
+  'shell.toolLabel.past_chats': 'Releyendo nuestras conversaciones...',
   'shell.toolLabel.content': 'Escribiendo contenido...',
   'shell.toolLabel.collaboration': 'Ajustando el modo colaborativo...',
   'shell.toolLabel.match_effect': 'Activando efecto...',

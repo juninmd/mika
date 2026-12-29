@@ -126,7 +126,7 @@ impl Retries {
 }
 
 /// A server that is off or took minutes without answering will most likely do the same again.
-fn is_passing(error: &ProviderError) -> bool {
+pub(super) fn is_passing(error: &ProviderError) -> bool {
     error.is_retryable() && !matches!(error, ProviderError::Stalled(_)) && !is_unreachable(error)
 }
 

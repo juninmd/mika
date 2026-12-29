@@ -4023,6 +4023,7 @@ export const itIT: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': 'Controllo se sei in tilt...',
   'shell.toolLabel.get_system_info': 'Guardo il sistema...',
   'shell.toolLabel.memory_console': 'Consulto la memoria...',
+  'shell.toolLabel.past_chats': 'Rileggo le nostre conversazioni...',
   'shell.toolLabel.content': 'Scrivo il contenuto...',
   'shell.toolLabel.collaboration': 'Regolo la modalità collaborativa...',
   'shell.toolLabel.match_effect': "Attivo l'effetto...",

@@ -60,6 +60,19 @@ rolling_summary_when_present`, `overflow_for_summary_returns_only_the_slice_not_
 `summarize_overflow_with_llm_fails_named_without_touching_a_real_provider_when_unreachable`
 (`rolling_summary.rs`, porta morta — nunca provedor pago/rede real).
 
+### Conversas antigas, palavra por palavra
+
+**MUST**: a tool `past_chats` acha no `chat.db` o que foi dito, por período (os dias são os do fuso do usuário) e por
+palavra, sem ligar para acento nem caixa, e devolve a fala com a resposta dela, da mais antiga para a mais nova.
+Só fala do usuário e da Mika: erro e resumo de tool ficam de fora. Havendo mais, a resposta diz como pedir o resto.
+
+**MUST**: sem resultado, a resposta diz desde quando há histórico, para a Mika não inventar.
+
+**MUST**: senha, chave, CPF e cartão saem mascarados, como na memória de longo prazo.
+
+> **Por quê:** a memória de longo prazo guarda fatos e resumos. "O que a gente conversou ontem?" não tinha de onde
+> sair, e a resposta era inventada.
+
 ### O que as ferramentas devolveram
 
 **MUST NOT**: o resultado de uma tool não vai a disco. O das últimas 3 respostas fica só na memória do app,

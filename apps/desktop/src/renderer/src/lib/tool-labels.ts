@@ -12,6 +12,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   track_gamer_mood: 'shell.toolLabel.track_gamer_mood',
   get_system_info: 'shell.toolLabel.get_system_info',
   memory_console: 'shell.toolLabel.memory_console',
+  past_chats: 'shell.toolLabel.past_chats',
   content: 'shell.toolLabel.content',
   collaboration: 'shell.toolLabel.collaboration',
   match_effect: 'shell.toolLabel.match_effect',

@@ -81,6 +81,20 @@ tentar"**. Os dois nunca podem ter a mesma forma de resposta.
 zero **e** ausência dos seletores estruturais esperados, ou um sinal de status fora do 200 normal) e
 devolve uma falha nomeada (`"unavailable"`/`"blocked"`), nunca uma lista vazia rotulada como sucesso.
 
+## Argumentos de tool com a forma errada
+
+**MUST**: antes de validar, os argumentos são consertados quando o schema só permite uma leitura
+(`tools/coercion.rs`), em qualquer nível: objeto ou lista mandados como texto, número e booleano entre aspas, um item
+só onde se espera lista, `null` em campo opcional, opção escrita com outra caixa ou com espaço.
+
+**MUST**: a aprovação decide sobre os argumentos já consertados, os mesmos que a tool recebe.
+
+**MUST NOT**: descartar campo que o schema não conhece, escolher a opção "mais parecida" nem embrulhar como um item só
+um texto que parece uma lista ("rpg, fps"). O pedido volta ao modelo
+com o nome dos campos certos: ignorar um `delay` escrito errado faria agora o que era para depois.
+
+> **Por quê:** cada recusa custa uma rodada inteira, e um modelo pequeno costuma repetir o mesmo erro nela.
+
 ## Cadeia de fallback de busca web
 
 **MUST**: `browser::search` tenta Bing, DuckDuckGo, Yahoo e, por último, a Wikipedia (API pública, no idioma do dono).

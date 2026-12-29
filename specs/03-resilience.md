@@ -67,6 +67,20 @@ a conversa não coube; sem reserva, o usuário lê `chat.error.conversationTooLo
 > **Por quê:** o estouro chega como 400, a classe fatal. Uma única conversa longa desligava o provedor até
 > o usuário apertar "Tentar de novo".
 
+### Resposta que para no meio
+
+**MUST**: a resposta que para depois de já ter texto, porque o modelo bateu no limite de saída ou porque a conexão
+caiu, é terminada: o modelo recebe o que já disse e escreve só o resto (`brain/turn/cut_reply.rs`), até 2 vezes por
+resposta. O que o usuário já ouviu não é repetido: o começo do resto que repete o fim do que foi dito é descartado.
+
+**MUST NOT**: continuar quando a rodada já pediu uma tool, quando a falha não é passageira ou quando não há ninguém
+esperando a resposta (rotina, resumo, fala iniciada por ela).
+
+Se nem assim termina: no limite de saída, fica o que foi dito; na conexão que não volta, o turno falha como antes.
+
+> **Por quê:** o motivo do fim nunca era lido. Uma resposta cortada pelo limite acabava no meio da frase como se
+> estivesse completa, e uma queda de rede no meio jogava fora o que já tinha sido dito.
+
 ## Latch fatal
 
 **MUST**: o latch é chaveado por `provider:model`, não por provedor.
