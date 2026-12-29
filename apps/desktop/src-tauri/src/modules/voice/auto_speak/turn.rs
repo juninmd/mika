@@ -4,8 +4,7 @@
 //!
 //! **Dedup de fala (`SpeakGuard`) NÃO mora mais aqui.** `TurnState` guardava uma instância própria
 //! antes desta rodada; `voice::speak_guard` agora expõe um tracker de PROCESSO (`global()`) que
-//! `interruption_transcript.rs`/`vad_audio.rs` também leem (`spoken_prefix`/`looks_like_self_echo`
-//! para o barge-in) — uma instância local aqui deixava esses dois lados cegos para tudo que a fala
+//! o barge-in também lê (`spoken_prefix`) — uma instância local aqui o deixava cego para tudo que a fala
 //! automática dizia. `mod.rs` chama `speak_guard::mark_spoken`/`reset_turn` diretamente no tracker
 //! global; `TurnState` cuida só do que É por turno de STREAM (buffer/spoken/aborted/escuta).
 //! **O que NÃO foi portado, e por quê.** `ExpressionSyncService` inteira (a troca de EXPRESSÃO do

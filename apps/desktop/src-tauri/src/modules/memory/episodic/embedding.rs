@@ -28,6 +28,7 @@
 
 use crate::config::schemas::provider_endpoints as endpoints;
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -282,8 +283,10 @@ static QUERY_CACHE: EmbeddingCache = EmbeddingCache::new();
 /// The user's long-term facts, embedded in the background ([`warm_fact_vectors`]) so the chat turn
 /// can rank them by meaning without waiting on the provider (`brain::persona::facts_block`).
 static FACT_CACHE: EmbeddingCache = EmbeddingCache::with_capacity(256);
+/// What each tool is for (`brain::turn::likely_tools`): the built-in ones and those of the MCP servers.
+static TOOL_CACHE: EmbeddingCache = EmbeddingCache::with_capacity(512);
 
-/// Esvazia os dois caches em RAM (consulta e fatos).
+/// Esvazia os caches em RAM do que é do usuário (consulta e fatos).
 pub(crate) fn clear_caches() {
     QUERY_CACHE.clear();
     FACT_CACHE.clear();
@@ -310,24 +313,52 @@ fn cached_vector(content: &str, cache: &EmbeddingCache) -> Option<Vec<f64>> {
 /// Similarity of a fact to `message` from vectors already in hand: the message's (episodic recall
 /// fetched it this turn) and the fact's ([`warm_fact_vectors`]). `None` when either is missing.
 pub(crate) fn fact_similarity_to(message: &str) -> impl Fn(&str) -> Option<f64> {
+    similarity_to(message, &FACT_CACHE)
+}
+
+/// [`fact_similarity_to`] for what the tools are for ([`warm_tool_vectors`]).
+pub(crate) fn tool_similarity_to(message: &str) -> impl Fn(&str) -> Option<f64> {
+    similarity_to(message, &TOOL_CACHE)
+}
+
+fn similarity_to(message: &str, cache: &'static EmbeddingCache) -> impl Fn(&str) -> Option<f64> {
     let query = cached_vector(message, &QUERY_CACHE);
-    move |fact| Some(cosine_similarity(query.as_ref()?, &cached_vector(fact, &FACT_CACHE)?))
+    move |text| Some(cosine_similarity(query.as_ref()?, &cached_vector(text, cache)?))
 }
 
 /// Embeds the facts not cached yet, in the background and one pass at a time — the next turns
 /// rank by them. Same provider, cache key and offline gate as every other embedding here.
 pub(crate) fn warm_fact_vectors(texts: Vec<String>) {
-    static WARMING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    let missing: Vec<String> = texts.into_iter().filter(|text| cached_vector(text, &FACT_CACHE).is_none()).collect();
+    static WARMING: AtomicBool = AtomicBool::new(false);
+    warm_vectors(texts, &FACT_CACHE, &WARMING);
+}
+
+/// [`warm_fact_vectors`] for what the tools are for: fixed text, embedded once per run of the app.
+pub(crate) fn warm_tool_vectors(texts: Vec<String>) {
+    if !crate::modules::memory::episodic_reader().is_some_and(|episodic| episodic.embedding_enabled) {
+        return;
+    }
+    static WARMING: AtomicBool = AtomicBool::new(false);
+    warm_vectors(texts, &TOOL_CACHE, &WARMING);
+}
+
+/// A provider that refuses one text refuses the next ones too: hundreds of tools would insist every turn.
+const WARM_AGAIN_AFTER: std::time::Duration = std::time::Duration::from_secs(300);
+
+fn warm_vectors(texts: Vec<String>, cache: &'static EmbeddingCache, warming: &'static AtomicBool) {
+    let missing: Vec<String> = texts.into_iter().take(cache.1).filter(|text| cached_vector(text, cache).is_none()).collect();
     let (Some(store), Some(settings)) = (crate::modules::memory::memory_store_reader(), crate::modules::memory::embedding_settings_reader()) else { return };
-    if missing.is_empty() || WARMING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+    if missing.is_empty() || warming.swap(true, Ordering::SeqCst) {
         return;
     }
     tauri::async_runtime::spawn(async move {
         for text in missing {
-            generate_embedding_via_async(resolve_embedding_target, &settings, &text, store, &FACT_CACHE).await;
+            if generate_embedding_via_async(resolve_embedding_target, &settings, &text, store, cache).await.is_none() {
+                tokio::time::sleep(WARM_AGAIN_AFTER).await;
+                break;
+            }
         }
-        WARMING.store(false, std::sync::atomic::Ordering::SeqCst);
+        warming.store(false, Ordering::SeqCst);
     });
 }
 

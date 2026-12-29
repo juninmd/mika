@@ -1,7 +1,6 @@
 import { t } from '@mika/sdk/i18n'
 import { useEffect, useRef } from 'react'
 import type { AppStatus, MessageSource } from '../components/app/app-shell.types'
-import { isDuplicateOfRecentInterruption, type RecentInterruption } from '../lib/interruption-dedupe'
 import { rendererLog } from '../lib/renderer-logger'
 import { decideSpokenTurn } from '../lib/speech-turn'
 import { decideWake } from '../lib/wake-word'
@@ -13,10 +12,8 @@ type NotifyFn = (type: 'info' | 'success' | 'warning' | 'error', message: string
 type SilenceCommandApi = {
   runtime: {
     checkSilenceCommand: (payload: { text: string }) => Promise<{ matched: boolean; muted?: boolean }>
-    // Optional: older bridges/tests may not stub this listener — same shape as onForceStopTts et al.
-    onInterruption?: (
-      callback: (payload: { transcript?: string; is_interruption?: boolean; timestamp?: number }) => void,
-    ) => () => void
+    // Optional: older bridges/tests may not stub this listener.
+    onForceStopTts?: (callback: (payload: { reason?: string }) => void) => () => void
   }
 }
 
@@ -68,32 +65,26 @@ export function useShellVoice({
   sendMessage,
   addNotification,
 }: Params) {
-  // Barge-in double-reply guard (defects.md "barge-in", item 1; see interruption-dedupe.ts). The
-  // Rust VAD path answers an interruption faster than this hook's own silence-hangover endpointing
-  // ever can, so when both raced for the SAME utterance, the fix is here: defer to the most recent
-  // `voice:interruption`'s own transcript, never merely because one landed recently (a wall-clock
-  // window alone would drop a genuinely new thing the user says right after a barge-in — code
-  // review, blocker). Payloads without a transcript (the silence-endpoint ping, `is_interruption`
-  // absent) never got a spoken reply from Rust, so they never overwrite this ref.
-  const lastInterruptionRef = useRef<RecentInterruption | null>(null)
   // When the wake word last opened (or kept open) the conversation; null until she is addressed.
   const engagedAtRef = useRef<number | null>(null)
-  useEffect(() => {
-    const off = eAPI.runtime.onInterruption?.((payload) => {
-      if (!payload.is_interruption || !payload.transcript) return
-      lastInterruptionRef.current = { transcript: payload.transcript, atMs: payload.timestamp ?? Date.now() }
-    })
-    return off
-  }, [eAPI])
+  // Talking over her is talking to her. A stop with a reason came from a button or a shortcut.
+  useEffect(
+    () =>
+      eAPI.runtime.onForceStopTts?.(({ reason }) => {
+        if (!reason) engagedAtRef.current = Date.now()
+      }),
+    [eAPI],
+  )
 
   /** Text to send, or null when the wake word gate swallowed the speech (dropped, or only the name was said). */
-  const applyWakeWord = (heard: string): string | null => {
+  const applyWakeWord = (heard: string, durationMs = 0): string | null => {
     if (!wake.enabled) return heard
     const decision = decideWake({
       text: heard,
       word: wake.word,
       engagedAt: engagedAtRef.current,
-      now: Date.now(),
+      // When they started: a long sentence must not outlast the window it opened itself.
+      now: Date.now() - durationMs,
       windowMs: wake.windowSeconds * 1000,
     })
     if (decision.action === 'drop') {
@@ -132,17 +123,10 @@ export function useShellVoice({
       return
     }
 
-    const spoken = applyWakeWord(heard)
+    const spoken = applyWakeWord(heard, meta?.durationMs)
     if (spoken === null) return
 
     window.dispatchEvent(new CustomEvent('stt-transcript', { detail: spoken }))
-
-    if (isDuplicateOfRecentInterruption(lastInterruptionRef.current, spoken, Date.now())) {
-      rendererLog.info('[STT] fala já respondida pela interrupção do barge-in — turno duplicado descartado', {
-        chars: spoken.length,
-      })
-      return
-    }
 
     if (decision === 'hold') {
       holdSpeech(spoken)

@@ -309,11 +309,19 @@ function collectPrompt(body: Record<string, unknown>): { all: string; turn: stri
 /** `beside`: a second call in the same reply. */
 type ToolCallReply = { name: string; args: unknown; beside?: { name: string; args: unknown } }
 
+export const KEPT_WORD_NOTICE = '[INTERNAL SYSTEM NOTICE — not the user; do not comment on this notice] You just said that'
 export const TWO_LOOKUPS = 'Quanto é 128 x 37, e 100 milhas em km?'
 
 function lastUserText(body: Record<string, unknown>): string {
   const chat = Array.isArray(body.messages) ? body.messages : []
   return textOf(chat.findLast((message) => (message as { role?: string }).role === 'user') ?? {})
+}
+
+/** Which action she says she did or will do (`brain/promised-action.md`): only a "vou …" counts here. */
+function promisedActionReplyFor(turn: string): string | null {
+  if (!turn.includes('write down the action it says it did')) return null
+  const [, action = null] = /\nAssistant: .*?\bvou ([^.!?]+)/is.exec(turn) ?? []
+  return JSON.stringify({ action })
 }
 
 function toolCallFor(
@@ -784,7 +792,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
           return
         }
 
-        const reply = structured ?? gameGuideReplyFor(all) ?? rollingSummaryReplyFor(all) ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? tidyReplyFor(all, turn) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
+        const reply = structured ?? promisedActionReplyFor(turn) ?? gameGuideReplyFor(all) ?? rollingSummaryReplyFor(all) ?? actionRiskReplyFor(all, turn) ?? actionSummaryReplyFor(all, turn) ?? factsReplyFor(all) ?? tidyReplyFor(all, turn) ?? openLoopsReplyFor(all) ?? codeAgentReplyFor(turn) ?? agentWaitingReplyFor(turn) ?? progressReplyFor(body) ?? agentPluginStep(body).reply ?? foundLinkReplyFor(body) ?? widgetReplyFor(Array.isArray(body.messages) ? body.messages : [], textOf) ?? fixedReply ?? replyFor(turn, names, funny, nonceFor(turn, names), variantFor(turn))
         if (body.stream === false) {
           res.writeHead(200, { 'Content-Type': 'application/json' })
           res.end(

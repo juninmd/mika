@@ -39,6 +39,11 @@ pub(crate) const GOAL_REVIEW: &str = include_str!("../../../../../prompts/brain/
 pub(crate) const ACTION_SUMMARY: &str = include_str!("../../../../../prompts/brain/action-summary.md");
 pub(crate) const CODE_AGENTS_ONGOING: &str = include_str!("../../../../../prompts/brain/code-agents-ongoing.md");
 pub(crate) const RECENT_TOOL_RESULTS: &str = include_str!("../../../../../prompts/brain/recent-tool-results.md");
+pub(crate) const ACT_OR_SPEAK: &str = include_str!("../../../../../prompts/brain/act-or-speak.md");
+pub(crate) const LIKELY_TOOLS: &str = include_str!("../../../../../prompts/brain/likely-tools.md");
+pub(crate) const PROMISED_ACTION: &str = include_str!("../../../../../prompts/brain/promised-action.md");
+pub(crate) const KEEP_WORD_SYSTEM: &str = include_str!("../../../../../prompts/brain/keep-word-system.md");
+pub(crate) const KEPT_WORD: &str = include_str!("../../../../../prompts/brain/kept-word.md");
 pub(crate) const PROJECT_FOLDERS: &str = include_str!("../../../../../prompts/brain/project-folders.md");
 pub(crate) const CODE_AGENT_WAITING: &str = include_str!("../../../../../prompts/brain/code-agent-waiting.md");
 

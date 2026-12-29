@@ -125,13 +125,10 @@ const RUST_LISTEN_IF_LET = /if\s+let\s+EventKey::(\w+)\s*=/g
 // que pegou isso: `.probe-tmp/` (2026-09-22, apagado depois de confirmar).
 const RUST_LISTEN_TABLE = /\(EventKey::(\w+),\s*"/g
 
-// `VadAudio`/`VadSample` nunca passam pelo barramento para o consumidor real — `vad_pipeline.rs`
-// chama `BargeInRecorder::absorb`/`InterruptionDetector::feed_vad_sample` DIRETO, na mesma chamada
-// síncrona (ver o cabeçalho de `vad_pipeline.rs`: "nunca pelo `crate::events::EventBus`... aceitável
-// para `VadSample`, não para o áudio bruto"). Resolução estreita, não um allowlist: cada chave abaixo
-// tem o nome exato da função que a consome, provado pelos próprios testes daqueles dois arquivos.
+// `VadSample` nunca passa pelo barramento para o consumidor real — `vad_pipeline.rs` chama
+// `InterruptionDetector::feed_vad_sample` DIRETO, na mesma chamada síncrona. Resolução estreita, não um
+// allowlist: a chave tem o nome exato da função que a consome, provado pelos testes daquele arquivo.
 const RUST_DIRECT_CONSUMERS: Record<string, RegExp> = {
-  VadAudio: /\.absorb\(/,
   VadSample: /\.feed_vad_sample\(/,
 }
 

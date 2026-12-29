@@ -11,20 +11,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 use async_trait::async_trait;
-use serde_json::Value;
 
 use super::gates::{cooldown_key, is_quiet_hours, passes_cadence, stretched_interval, CadenceState};
-use super::interruption::interruption_prompt_from_payload;
 use super::moves::{takes_a_move, with_move, Move, MoveDeck};
 use super::tick::pick_best;
 use super::topic_timing::topic_of;
 use super::types::{ProactiveCandidate, ProactiveProvider};
 use crate::modules::gamer::gaming_state::is_game_candidate_key;
-
-/// Fallback para `on_interruption` quando o payload não carrega `window_label` (versão antiga do
-/// publicador, ou payload sintético de teste) — mesmo literal que `is_owner_surface` trata como a
-/// janela principal do app.
-const DEFAULT_INTERRUPTION_WINDOW: &str = "main";
 
 /// A sender's reply meaning "chose not to speak" (a repeat, or nothing new): unlike an empty reply
 /// (failure, slot released), the cooldown stays reserved so she waits for something different.
@@ -39,18 +32,6 @@ pub trait ProactiveSender: Send + Sync {
     /// [`Self::send`] for a line she starts on her own: `topic` ([`super::topic_timing::topic_of`])
     /// goes along so the bubble can ask "was this a good time?" about it.
     async fn send_about(&self, prompt: &str, _topic: &'static str) -> String {
-        self.send(prompt).await
-    }
-
-    /// Mesmo contrato de [`Self::send`], mas escopado à janela cujo barge-in disparou esta resposta
-    /// — para que ela registre seu handle de abort sob essa janela (`chat::turns::register_turn`) e
-    /// um SEGUNDO barge-in aborte a chamada de LLM em curso, não só o áudio (defects.md "barge-in",
-    /// item 2). `barge_in_at_ms` (epoch ms do instante em que o barge-in foi DETECTADO, code review
-    /// major) deixa o chamador real descartar a resposta se um turno de chat de verdade já tiver
-    /// TERMINADO desde então — ver `chat::proactive::run_proactive_turn`. Default: cai para
-    /// [`Self::send`] sem escopo — os dublês de teste e o caminho de tick periódico (que não tem
-    /// janela chamadora nenhuma) continuam funcionando sem mudança.
-    async fn send_for_window(&self, prompt: &str, _window_label: &str, _barge_in_at_ms: Option<u64>) -> String {
         self.send(prompt).await
     }
 }
@@ -87,8 +68,7 @@ pub struct ProactiveEngine {
     /// defects.md "barge-in", item 3: a Mika não pode COMEÇAR uma fala proativa enquanto o usuário
     /// fala, nem logo depois que ele para (`voice::user_speech_activity`, mesmo shape de
     /// `game_tense`/`is_gaming` — `false` por padrão para um motor de teste sem opinião sobre isso).
-    /// Só afeta `should_speak` (tick/`request`); `on_interruption` responde à própria fala que
-    /// interrompeu, então nunca passa por aqui.
+    /// Só afeta `should_speak` (tick/`request`).
     user_recently_spoke: Box<dyn Fn() -> bool + Send + Sync>,
     /// Per-topic wait the user taught her ([`super::topic_timing::cooldown_scale`]), by candidate key.
     cooldown_scale: Box<dyn Fn(&str) -> f64 + Send + Sync>,
@@ -166,25 +146,6 @@ impl ProactiveEngine {
 
     pub fn on_thinking_stop(&self) {
         self.user_turn_in_flight.store(false, Ordering::SeqCst);
-    }
-
-    /// Reage a `EventKey::Interruption` — sem gate de cadência, ver o cabeçalho de `interruption.rs`.
-    /// Descartada se a Mika já estiver falando de novo (mesma seção crítica de `speak`, evita duas
-    /// falas simultâneas). `window_label` (a janela que sofreu o barge-in, publicada por
-    /// `vad_audio.rs::interruption_event_payload`) escopa o handle de abort — defects.md "barge-in",
-    /// item 2. Ausente (payload de outra origem/versão) degrada para `DEFAULT_INTERRUPTION_WINDOW`
-    /// em vez de recusar a resposta: melhor um handle sob a janela padrão do que nenhuma fala.
-    pub async fn on_interruption(&self, payload: &Value) {
-        let Some(prompt) = interruption_prompt_from_payload(payload) else { return };
-        let window_label = payload.get("window_label").and_then(Value::as_str).unwrap_or(DEFAULT_INTERRUPTION_WINDOW);
-        // `vad_audio.rs::interruption_event_payload` — instante em que o barge-in foi DETECTADO
-        // (code review, major), não quando a transcrição terminou (`timestamp`, mais tarde).
-        let barge_in_at_ms = payload.get("bargeInAtMs").and_then(Value::as_u64);
-        if self.speaking.swap(true, Ordering::SeqCst) {
-            return;
-        }
-        let _ = tokio::time::timeout(self.speak_timeout, self.sender.send_for_window(&prompt, window_label, barge_in_at_ms)).await;
-        self.speaking.store(false, Ordering::SeqCst);
     }
 
     fn should_speak(&self, candidate: &ProactiveCandidate, now_ms: u64) -> bool {
@@ -684,14 +645,6 @@ mod tests {
         assert_eq!(sender.call_count(), 0, "momento tenso deveria suprimir mesmo o bypass de dedup");
     }
 
-    #[tokio::test]
-    async fn interruption_replies_regardless_of_cadence_but_never_overlaps_a_speech_in_flight() {
-        let sender = Arc::new(RecordingSender::new("desculpa"));
-        let e = engine(sender.clone(), vec![], false);
-        e.on_interruption(&serde_json::json!({ "transcript": "espera", "is_interruption": true })).await;
-        assert_eq!(sender.call_count(), 1);
-    }
-
     fn gaming_engine(sender: Arc<RecordingSender>, is_gaming: bool) -> ProactiveEngine {
         struct ArcSender(Arc<RecordingSender>);
         #[async_trait]
@@ -748,81 +701,6 @@ mod tests {
         e.on_gaming_transition();
         e.request(candidate("idle", 3), 10_030_000).await; // mesmo instante, mas o timer foi zerado
         assert_eq!(sender.call_count(), 2, "on_gaming_transition deveria ter liberado o candidato");
-    }
-
-    // --- item 2 (defects.md "barge-in"): on_interruption escopa a resposta pela janela -------
-
-    struct WindowCapturingSender(Arc<Mutex<Option<String>>>, Arc<Mutex<Option<u64>>>);
-    #[async_trait]
-    impl ProactiveSender for WindowCapturingSender {
-        async fn send(&self, _prompt: &str) -> String {
-            panic!("on_interruption deve chamar send_for_window, nunca send")
-        }
-        async fn send_for_window(&self, prompt: &str, window_label: &str, barge_in_at_ms: Option<u64>) -> String {
-            *self.0.lock().unwrap() = Some(window_label.to_string());
-            *self.1.lock().unwrap() = barge_in_at_ms;
-            prompt.to_string()
-        }
-    }
-
-    fn window_capturing_engine() -> (ProactiveEngine, Arc<Mutex<Option<String>>>, Arc<Mutex<Option<u64>>>) {
-        let seen_window = Arc::new(Mutex::new(None));
-        let seen_barge_in_at_ms = Arc::new(Mutex::new(None));
-        let e = ProactiveEngine::new(
-            vec![],
-            Box::new(WindowCapturingSender(Arc::clone(&seen_window), Arc::clone(&seen_barge_in_at_ms))),
-            false,
-            PROACTIVE_BASE_INTERVAL_MS,
-            Box::new(|| (23, 7)),
-            Box::new(|| 50.0),
-            Box::new(|| 12),
-        );
-        (e, seen_window, seen_barge_in_at_ms)
-    }
-
-    #[tokio::test]
-    async fn on_interruption_scopes_the_reply_to_the_window_label_carried_by_the_payload() {
-        let (e, seen_window, _) = window_capturing_engine();
-        e.on_interruption(&serde_json::json!({
-            "transcript": "espera",
-            "is_interruption": true,
-            "window_label": "settings",
-        }))
-        .await;
-        assert_eq!(seen_window.lock().unwrap().as_deref(), Some("settings"));
-    }
-
-    /// Payload sem `window_label` (publicador antigo, ou sintético) degrada para a janela padrão em
-    /// vez de recusar a resposta — ver o comentário de `DEFAULT_INTERRUPTION_WINDOW`.
-    #[tokio::test]
-    async fn on_interruption_falls_back_to_the_default_window_when_the_payload_carries_none() {
-        let (e, seen_window, _) = window_capturing_engine();
-        e.on_interruption(&serde_json::json!({ "transcript": "espera", "is_interruption": true })).await;
-        assert_eq!(seen_window.lock().unwrap().as_deref(), Some(DEFAULT_INTERRUPTION_WINDOW));
-    }
-
-    /// Code review, major: `bargeInAtMs` do payload (instante da DETECÇÃO, não da transcrição) tem
-    /// de chegar a `send_for_window` — é o que permite `chat::proactive::run_proactive_turn` provar
-    /// que um turno real já tinha TERMINADO antes desta resposta sequer começar a esperar o LLM.
-    #[tokio::test]
-    async fn on_interruption_forwards_the_barge_in_detection_timestamp_from_the_payload() {
-        let (e, _, seen_barge_in_at_ms) = window_capturing_engine();
-        e.on_interruption(&serde_json::json!({
-            "transcript": "espera",
-            "is_interruption": true,
-            "bargeInAtMs": 12_345_u64,
-        }))
-        .await;
-        assert_eq!(*seen_barge_in_at_ms.lock().unwrap(), Some(12_345));
-    }
-
-    /// Payload sem `bargeInAtMs` (publicador antigo) degrada para `None` — a checagem extra vira
-    /// no-op, não um bloqueio.
-    #[tokio::test]
-    async fn on_interruption_forwards_none_when_the_payload_carries_no_detection_timestamp() {
-        let (e, _, seen_barge_in_at_ms) = window_capturing_engine();
-        e.on_interruption(&serde_json::json!({ "transcript": "espera", "is_interruption": true })).await;
-        assert_eq!(*seen_barge_in_at_ms.lock().unwrap(), None);
     }
 
     // --- item 3 (defects.md "barge-in"): gate de fala do usuário na proatividade --------------

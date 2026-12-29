@@ -383,6 +383,27 @@ chamar: pode não ser uma tool ("usa a imaginação"). Quando ele **afirma** ter
 > **Por quê:** os quatro casos acima são
 > exatamente os que a sonda de 2026-09-26 mediu falhando.
 
+**MUST**: o contexto de todo turno termina decidindo entre falar e agir (`prompts/brain/act-or-speak.md`), e as regras de
+estilo valem só para a frase falada. Só a nota de crise vem depois.
+
+> **Por quê:** a última instrução é a que um modelo pequeno mais obedece, e ela era "comece sempre com uma tag de emoção".
+> Em 25 pedidos do dia a dia, o qwen3.5:4b chamou a tool certa em 4 e o qwen3.5:9b em 1: modelo maior não resolvia.
+
+**MUST**: com o catálogo ligado, as 5 tools do índice mais próximas do que o usuário disse vêm com os parâmetros no fim da
+mensagem (`apps/desktop/src-tauri/src/modules/brain/turn/likely_tools.rs`), nunca na lista de tools. A proximidade é por embedding, sem lista de palavras; sem
+embeddings, o índice continua valendo.
+
+**MUST**: numa conversa, quando a Mika responde sem que nenhuma tool tenha feito algo, uma pergunta curta, só com a mensagem
+do usuário e a resposta dela, diz qual ação ela afirma ter feito ou que vai fazer
+(`prompts/brain/promised-action.md`, `apps/desktop/src-tauri/src/modules/brain/turn/follow_through.rs`). Se houver uma, a conversa volta **uma** vez, sem a
+personalidade dela (`prompts/brain/keep-word-system.md`), para chamar a tool; o resultado ela conta como ela mesma. A resposta já dada é falada na hora, entra no texto final e no histórico, e nada que aconteça depois a
+apaga. Se o usuário fala durante a conferência, ela para e a fala dele vira o próximo turno.
+
+> **Por quê:** "Vou puxar de novo as imagens" encerrava o turno, e nada vinha. Perguntar dentro da própria conversa não
+> funcionou: o qwen3.5:9b continuava papeando. À parte, ele acertou 25 de 27 casos, e o 4b, 26, sem nenhum alarme falso. Com
+> a personalidade no prompt ele também papeava na hora de agir; sem ela, chamou a tool certa em 7 de 8 promessas. O
+> custo é um pedido de umas 300 palavras nas respostas sem tool.
+
 ## Pinagem de slot do llama-server (chat vs. fundo)
 
 **Estado em 2026-09-26**: existe agendamento real, mas não pinagem de slot. `brain::turn::llm_gate`

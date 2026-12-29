@@ -307,17 +307,6 @@ mod tests {
         assert!(prompt.contains("FINAL REMINDER"), "system-tail.md deveria estar sempre presente:\n{prompt}");
     }
 
-    // Mika said "pode deixar" and no reminder existed. Gemma 4 either promised without calling, or
-    // opened with the mandatory emotion tag (`<|NOD|><|tool_call>…`) and llama-server dropped the
-    // call. Streamed replays of the real prompt: 4 of 10 tool calls without these rules, 10 of 10 with.
-    #[test]
-    fn system_tail_makes_tool_requests_call_the_tool_without_a_leading_tag() {
-        let (store, _dir) = store();
-        let prompt = build_full_system_prompt(&store, "").unwrap();
-        assert!(prompt.contains("When calling a tool, call it directly, with no tag or text before it"), "{prompt}");
-        assert!(prompt.contains("without the call, nothing happens"), "{prompt}");
-    }
-
     // The instructions are English so the model follows them; the reply language is the user's.
     // Without the language in both the rule and the tail, English prompts pulled replies to English —
     // and the NAME ("Korean (한국어)"), not the code ("ko-KR"), is what small models follow.

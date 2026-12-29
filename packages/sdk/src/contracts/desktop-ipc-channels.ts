@@ -169,8 +169,6 @@ export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
   ListeningStarted: 'hud:listening-started',
   ListeningStopped: 'hud:listening-stopped',
   ForceStopTts: 'hud:force-stop-tts',
-  // defects.md "barge-in", item 1: o renderer descarta seu próprio envio duplicado da mesma fala
-  // quando vê este evento chegar primeiro (`interruption-dedupe.ts`).
   Interruption: 'hud:interruption',
   TtsFallback: 'hud:tts-fallback',
   PowerBattery: 'hud:power-battery',

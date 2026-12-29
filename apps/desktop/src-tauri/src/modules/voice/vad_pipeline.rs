@@ -1,19 +1,14 @@
-//! Liga [`VadStream`] (Silero real, `vad_bridge.rs`) aos dois consumidores reais de
-//! `voice:vad-audio` — [`BargeInRecorder`] e [`InterruptionDetector`], portados numa rodada
-//! anterior de `barge-in-recorder.ts`/`interruption-detector.ts`. `voice:vad_audio.rs` (mesmo
-//! diretório) é quem chama `process()` de produção, a partir do canal `voice:vad-audio` real —
+//! Liga [`VadStream`] (Silero real, `vad_bridge.rs`) ao [`InterruptionDetector`]. `voice:vad_audio.rs`
+//! (mesmo diretório) é quem chama `process()` de produção, a partir do canal `voice:vad-audio` real —
 //! ver o cabeçalho de lá para a atuação completa do barge-in.
 //!
-//! **Entrega sem perda, provada em teste.** [`VadPipeline::process`] chama
-//! `BargeInRecorder::absorb`/`InterruptionDetector::feed_vad_sample` DIRETAMENTE, na mesma chamada
+//! [`VadPipeline::process`] chama `InterruptionDetector::feed_vad_sample` DIRETAMENTE, na mesma chamada
 //! síncrona que já tem a amostra em mãos — nunca pelo `crate::events::EventBus` (que descarta para
-//! assinante lento; aceitável para `VadSample`, não para o áudio bruto, ver o cabeçalho de
-//! `events.rs`). O barramento continua recebendo a publicação de `VadStream::process` para outros
-//! assinantes possíveis (ex.: um medidor de nível no HUD, que já tolera perda); os dois consumidores
-//! reais deste arquivo não dependem dele.
+//! assinante lento). O barramento continua recebendo a publicação de `VadStream::process` para outros
+//! assinantes possíveis (ex.: um medidor de nível no HUD, que já tolera perda).
 //!
 //! **Estado "Mika está falando" — decisão: barramento, não chamada direta.** Ao contrário de
-//! `VadAudio`/`VadSample` (parágrafo acima), [`SpeechStarted`]/[`SpeechFinished`] chegam por
+//! `VadSample` (parágrafo acima), [`SpeechStarted`]/[`SpeechFinished`] chegam por
 //! [`EventSubscription`], assinada uma vez em [`VadPipeline::new`] e drenada a cada [`process`]
 //! (via [`apply_pending_speech_state`]). Três motivos, nenhum deles "por simetria com VadSample":
 //! 1. `events/keys.rs` já classificou as duas chaves como "risco aceito, baixa frequência" — a
@@ -24,7 +19,7 @@
 //!    acoplamento peça-a-peça entre TTS e uma sessão de VAD que nem sempre existe (o usuário pode
 //!    estar com o microfone desligado enquanto a Mika fala). O barramento já é o desacoplamento que
 //!    este crate usa para exatamente este caso (`events/mod.rs`, "por que este módulo existe").
-//! 3. Ao contrário de `VadAudio` (perder UMA amostra corrompe o trecho gravado), perder
+//! 3. Perder
 //!    `SpeechStarted`/`SpeechFinished` só importa se cair bem na janela de lag do anel de 256 — e
 //!    [`process`] drena a cada ~32 ms enquanto o microfone estiver ligado, então a assinatura deste
 //!    pipeline nunca fica atrás por mais que um punhado de mensagens.
@@ -45,7 +40,6 @@ use std::time::Duration;
 use crate::events::{EventBus, EventKey};
 use crate::modules::inference::vad::Pcm16Frame;
 
-use super::barge_in_recorder::BargeInRecorder;
 use super::interruption_detector::{InterruptionConfig, InterruptionDetector, InterruptionSignal};
 use super::speech_gate::{FrameAnalyzer, SpeechGate};
 use super::vad_bridge::VadStream;
@@ -58,32 +52,26 @@ pub struct VadPipelineOutcome {
     /// Janela com transiente de tecla/clique e sem estrutura de voz — ver `speech_gate.rs`.
     pub keystroke: bool,
     pub interruption: InterruptionSignal,
-    /// `Some` só na janela em que uma captura em curso atinge o teto de tempo/amostras — mesmo
-    /// contrato de `BargeInRecorder::absorb`. `vad_audio.rs::react_to_barge_in`/`process_payload` é
-    /// quem consome isto agora: dispara a transcrição fora do caminho quente e publica
-    /// `EventKey::Interruption` quando o texto passa pelos filtros de `interruption_transcript.rs`.
-    pub barge_in_audio: Option<Vec<i16>>,
 }
 
 /// Dono de UMA sessão de captura: uma `VadStream` (que por sua vez é dona da única `SileroVad` da
-/// sessão — nunca uma por frame, ver o cabeçalho de `inference/vad.rs`), um `InterruptionDetector`,
-/// um `BargeInRecorder` e a assinatura de `SpeechStarted`/`SpeechFinished` (ver o cabeçalho do
+/// sessão — nunca uma por frame, ver o cabeçalho de `inference/vad.rs`), um `InterruptionDetector`
+/// e a assinatura de `SpeechStarted`/`SpeechFinished` (ver o cabeçalho do
 /// arquivo para o porquê de ser assinatura, não chamada direta).
 pub struct VadPipeline {
     vad: VadStream,
     analyzer: FrameAnalyzer,
     gate: SpeechGate,
     detector: InterruptionDetector,
-    recorder: BargeInRecorder,
     speech_state: crate::events::EventSubscription,
 }
 
 impl VadPipeline {
     /// Assina `SpeechStarted`/`SpeechFinished` em `bus` IMEDIATAMENTE — antes de qualquer `process()`
     /// — para não perder um par publicado entre a criação do pipeline e a primeira janela de áudio.
-    pub fn new(vad: VadStream, detector: InterruptionDetector, recorder: BargeInRecorder, bus: &EventBus) -> Self {
+    pub fn new(vad: VadStream, detector: InterruptionDetector, bus: &EventBus) -> Self {
         let gate = SpeechGate::new(detector.speech_threshold());
-        Self { vad, analyzer: FrameAnalyzer::default(), gate, detector, recorder, speech_state: bus.subscribe() }
+        Self { vad, analyzer: FrameAnalyzer::default(), gate, detector, speech_state: bus.subscribe() }
     }
 
     /// `voice.vadIgnoreTyping` — ver `SpeechGate::set_reject_typing`.
@@ -120,20 +108,6 @@ impl VadPipeline {
     pub fn set_playback(&mut self, playing: bool, now_ms: u64) {
         self.detector.set_playback(playing, now_ms);
     }
-    /// Chamado por `vad_audio.rs` quando o próprio `process()` já sinalizou `BargeIn` — inicia a
-    /// captura pós-barge-in no `BargeInRecorder` (mesmo contrato de `Events.FORCE_STOP_TTS` no TS).
-    pub fn on_force_stop_tts(&mut self, now_ms: u64) {
-        self.recorder.on_force_stop_tts(now_ms);
-    }
-
-    /// Sem chamador em produção ainda: nada hoje encerra explicitamente uma `VadAudioSession`
-    /// (`vad_audio.rs` é singleton de processo, dura a vida do app) — `voice:mic-state` só
-    /// atualiza o HUD, não a sessão de captura. Documentado, não escondido; ver o cabeçalho de
-    /// `vad_audio.rs`.
-    #[allow(dead_code)]
-    pub fn stop(&mut self) {
-        self.recorder.stop();
-    }
 
     /// Drena TODO `SpeechStarted`/`SpeechFinished` já publicado desde a última chamada e aplica ao
     /// detector, antes de avaliar a amostra nova — ver o cabeçalho do arquivo para o mecanismo do
@@ -157,9 +131,8 @@ impl VadPipeline {
     }
 
     /// Uma janela PCM16 mono 16 kHz. Roda a inferência Silero real (via `VadStream`, que também
-    /// publica no barramento compartilhado) e entrega a MESMA amostra, sem intermediário, aos dois
-    /// consumidores reais — ver o cabeçalho do arquivo para por que a entrega aqui não pode passar
-    /// pelo `EventBus`.
+    /// publica no barramento compartilhado) e entrega a MESMA amostra, sem intermediário, ao
+    /// detector — ver o cabeçalho do arquivo.
     pub async fn process(&mut self, frame: Pcm16Frame<'_>, bus: &EventBus, now_ms: u64) -> anyhow::Result<VadPipelineOutcome> {
         self.apply_pending_speech_state().await;
 
@@ -168,8 +141,6 @@ impl VadPipeline {
         let speech_probability = self.vad.process(frame, bus).await?;
         let user_voice = self.gate.update(speech_probability, &features);
 
-        let barge_in_audio = self.recorder.absorb(samples, now_ms);
-
         // Barge-in nunca por probabilidade crua: janela que o gate não confirmou chega como 0.
         let gated = if user_voice { speech_probability } else { 0.0 };
         let interruption = match self.detector.feed_vad_sample(None, Some(gated), now_ms) {
@@ -177,14 +148,13 @@ impl VadPipeline {
             signal => signal,
         };
 
-        Ok(VadPipelineOutcome { speech_probability, user_voice, keystroke: features.keystroke(), interruption, barge_in_audio })
+        Ok(VadPipelineOutcome { speech_probability, user_voice, keystroke: features.keystroke(), interruption })
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::modules::voice::barge_in_recorder::BargeInRecorderConfig;
     use crate::modules::voice::interruption_detector::InterruptionConfig;
     use std::path::{Path, PathBuf};
 
@@ -207,22 +177,18 @@ mod tests {
         vec![0i16; crate::modules::inference::vad::FRAME_SAMPLES]
     }
 
-    fn synthetic_frame(marker: i16) -> Vec<i16> {
-        vec![marker; crate::modules::inference::vad::FRAME_SAMPLES]
-    }
-
     /// O `bus` vem de FORA e é criado antes do pipeline, de propósito: `new` assina na hora, e um
     /// barramento criado depois deixaria a assinatura apontando para outro canal — exatamente o
     /// defeito que a assinatura ansiosa veio consertar.
-    fn pipeline(recorder: BargeInRecorder, vad: VadStream, bus: &EventBus) -> VadPipeline {
-        VadPipeline::new(vad, InterruptionDetector::new(InterruptionConfig::default()), recorder, bus)
+    fn pipeline(vad: VadStream, bus: &EventBus) -> VadPipeline {
+        VadPipeline::new(vad, InterruptionDetector::new(InterruptionConfig::default()), bus)
     }
 
     #[tokio::test]
     async fn process_reports_real_probability_and_leaves_idle_consumers_idle() {
         let vad = VadStream::open(&ensure_real_model()).await.expect("carregar VAD real");
         let bus = EventBus::new();
-        let mut pipe = pipeline(BargeInRecorder::new(BargeInRecorderConfig::default()), vad, &bus);
+        let mut pipe = pipeline(vad, &bus);
 
         let frame = silent_window();
         let outcome = pipe
@@ -232,43 +198,6 @@ mod tests {
 
         assert!((0.0..=1.0).contains(&outcome.speech_probability));
         assert_eq!(outcome.interruption, InterruptionSignal::None, "Mika não está falando: sem barge-in possível");
-        assert_eq!(outcome.barge_in_audio, None, "sem force-stop-tts: nenhuma captura em curso");
-    }
-
-    /// A prova central do arquivo: mesmo com o barramento compartilhado saturado (capacidade 1, um
-    /// assinante que nunca drena — o pior caso que `events.rs` documenta), o `BargeInRecorder` não
-    /// perde nenhuma amostra, porque ele nunca recebe pelo barramento.
-    #[tokio::test]
-    async fn barge_in_audio_survives_even_when_the_shared_bus_is_lagging() {
-        let vad = VadStream::open(&ensure_real_model()).await.expect("carregar VAD real");
-        let recorder_cfg = BargeInRecorderConfig { sample_rate: 16_000, pre_roll_ms: 0, post_barge_ms: 100 };
-        let bus = EventBus::with_capacity(1);
-        let mut pipe = pipeline(BargeInRecorder::new(recorder_cfg), vad, &bus);
-
-        // Assinante nunca drenado: cada `process()` publica DUAS mensagens (VadAudio, VadSample) —
-        // já na segunda janela este assinante está atrasado, e nunca se recupera.
-        let _slow_subscriber = bus.subscribe();
-
-        pipe.on_force_stop_tts(0);
-
-        let mut expected = Vec::new();
-        let mut merged = None;
-        for i in 0..4i16 {
-            let frame = synthetic_frame(i);
-            expected.extend_from_slice(&frame);
-            let now_ms = (i as u64 + 1) * 32; // 32ms por janela de 512 amostras @ 16kHz
-            let outcome = pipe
-                .process(Pcm16Frame { samples: &frame, sample_rate: 16_000, channels: 1 }, &bus, now_ms)
-                .await
-                .expect("inferência real");
-            if let Some(audio) = outcome.barge_in_audio {
-                merged = Some(audio);
-                break;
-            }
-        }
-
-        let merged = merged.expect("teto de captura (100ms) atingido dentro de 4 janelas de 32ms");
-        assert_eq!(merged, expected, "o recorder não pode perder amostra nenhuma mesmo com o barramento saturado");
     }
 
     struct Run {
@@ -284,8 +213,7 @@ mod tests {
         let bus = EventBus::new();
         let vad = VadStream::open(model).await.expect("carregar VAD real");
         let config = InterruptionConfig { speech_threshold: 0.35, ..InterruptionConfig::default() };
-        let recorder = BargeInRecorder::new(BargeInRecorderConfig::default());
-        let mut pipe = VadPipeline::new(vad, InterruptionDetector::new(config), recorder, &bus);
+        let mut pipe = VadPipeline::new(vad, InterruptionDetector::new(config), &bus);
         pipe.set_playback(true, 0);
         let mut run = Run { user_voice: Vec::new(), keystroke: Vec::new(), raw: Vec::new(), barge_ins: 0 };
         for (i, window) in pcm.chunks_exact(crate::modules::inference::vad::FRAME_SAMPLES).enumerate() {
