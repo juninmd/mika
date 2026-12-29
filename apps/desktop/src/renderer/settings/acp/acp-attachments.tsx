@@ -70,7 +70,10 @@ export function Attachments({ screen }: { screen: AcpScreen }) {
   const { t } = useI18n()
   if (screen.images.length + screen.files.length === 0) return null
   return (
-    <ul aria-label={t('settings.acp.composer.attachments')} className="flex flex-wrap items-end gap-2 px-3 pt-3">
+    <ul
+      aria-label={t('settings.acp.composer.attachments')}
+      className="mm-stagger flex flex-wrap items-end gap-2 px-3 pt-3"
+    >
       {withPositionalKeys(screen.images, (image) => image.preview).map(({ key, item }, index) => (
         <li key={key} className="relative">
           <img

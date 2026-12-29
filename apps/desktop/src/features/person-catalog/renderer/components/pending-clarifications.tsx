@@ -57,7 +57,7 @@ export function PendingClarifications({ rpc, onSettled }: { rpc: Rpc; onSettled?
       badge={String(pending.length)}
       description={t('settings.personCatalog.clarify.description')}
     >
-      <ul className="space-y-3">
+      <ul className="mm-stagger space-y-3">
         {pending.map((item) => (
           <li key={item.id} className="rounded-xl border border-warn-rim bg-warn-soft p-3">
             <p className="text-sm font-semibold text-text-main">

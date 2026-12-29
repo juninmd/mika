@@ -36,11 +36,15 @@ export function PaletteEntry({
     >
       {selected && (
         <span
-          className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-gradient-to-b from-info to-accent"
+          className="mm-grow-y absolute left-0 top-2 bottom-2 w-1 rounded-r bg-gradient-to-b from-info to-accent"
           aria-hidden="true"
         />
       )}
-      <item.icon aria-hidden="true" size={16} className="shrink-0" />
+      <item.icon
+        aria-hidden="true"
+        size={16}
+        className={`shrink-0 transition-[scale,color] duration-150 ${selected ? 'scale-115 text-accent' : ''}`}
+      />
       <div className="min-w-0 flex-1">
         <div className="truncate text-caption font-bold" title={item.label}>
           {item.label}
@@ -57,7 +61,7 @@ export function PaletteEntry({
         </span>
       )}
       {selected && (
-        <kbd className="shrink-0 rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 tabular-nums text-caption text-text-muted">
+        <kbd className="mm-pop shrink-0 rounded border border-border-subtle bg-surface-raise px-1.5 py-0.5 tabular-nums text-caption text-text-muted">
           ↵
         </kbd>
       )}

@@ -97,7 +97,7 @@ export function ModelStation({ config, save }: ModelStationProps) {
               ref={gridRef}
               role="radiogroup"
               aria-label={t('settings.skin.roster.title')}
-              className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6"
+              className="mm-stagger grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6"
             >
               {ROSTER.map((model, index) => (
                 <RosterCard

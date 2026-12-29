@@ -119,11 +119,13 @@ function DockLegend({ label, kbd, visible }: { label: string; kbd?: string; visi
   return (
     <div
       aria-hidden="true"
-      className={`hud-glass pointer-events-none absolute bottom-full left-1/2 mb-2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 transition-[opacity,transform] duration-150 ${
+      className={`hud-glass pointer-events-none absolute bottom-full left-1/2 mb-2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 transition-[opacity,translate] duration-150 ${
         visible ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
       }`}
     >
-      <span className="text-micro font-semibold text-text-main">{label}</span>
+      <span key={label} className="mm-tick text-micro font-semibold text-text-main">
+        {label}
+      </span>
       {kbd && (
         <kbd className="rounded border border-border-strong bg-surface-raise px-1.5 tabular-nums text-micro leading-4 text-text-muted">
           {kbd}
@@ -227,7 +229,7 @@ export const CommandDock = memo(function CommandDock(p: T) {
                 {DOCK_ICONS[key](item.off)}
                 {item.badge && (
                   <span
-                    className={`pointer-events-none absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ${BADGE_TONE[item.badge]}`}
+                    className={`mm-pop pointer-events-none absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ${BADGE_TONE[item.badge]}`}
                     aria-hidden="true"
                   />
                 )}

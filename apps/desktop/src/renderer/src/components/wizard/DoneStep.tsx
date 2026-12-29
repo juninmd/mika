@@ -126,7 +126,7 @@ export function DoneStep({
           <KeyboardIcon className="size-3.5" aria-hidden="true" />
           {copy.shortcutsTitle}
         </div>
-        <ul className="mt-2.5 grid gap-x-4 gap-y-2 sm:grid-cols-2">
+        <ul className="mm-stagger mt-2.5 grid gap-x-4 gap-y-2 sm:grid-cols-2">
           {DONE_SHORTCUTS.map(([id, text]) => {
             const key = keyOf(id)
             if (!key) return null

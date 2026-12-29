@@ -98,7 +98,7 @@ function ProjectGroup({ screen, cwd, sessions }: { screen: AcpScreen; cwd: strin
         <Icon size={12} aria-hidden="true" />
         <span className="truncate">{cwd ? basename(cwd) : label}</span>
       </h4>
-      <ul className="space-y-0.5">
+      <ul className="mm-stagger space-y-0.5">
         {sessions.map((session) => (
           <SessionRow key={session.id} screen={screen} session={session} />
         ))}

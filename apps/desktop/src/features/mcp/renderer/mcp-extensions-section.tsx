@@ -82,7 +82,7 @@ function ExtensionPreview({
           ))}
         </p>
       )}
-      <ul className="mt-3 space-y-2" aria-label={t('settings.extensions.contributions')}>
+      <ul className="mm-stagger mt-3 space-y-2" aria-label={t('settings.extensions.contributions')}>
         {manifest.contributions.map((item) => (
           <ContributionRow
             key={item.id}
@@ -202,7 +202,7 @@ export function McpExtensionsSection() {
           />
         )}
         {ext.installed && ext.installed.length > 0 && (
-          <ul className="space-y-3" aria-label={t('settings.extensions.installedList')}>
+          <ul className="mm-stagger space-y-3" aria-label={t('settings.extensions.installedList')}>
             {ext.installed.map((item) => (
               <InstalledRow
                 key={item.id}

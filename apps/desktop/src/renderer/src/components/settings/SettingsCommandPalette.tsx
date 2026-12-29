@@ -96,13 +96,13 @@ export const SettingsCommandPalette = memo(function SettingsCommandPalette({
     >
       <button
         type="button"
-        className="absolute inset-0 cursor-default bg-surface-raise/40"
+        className="animate-in fade-in absolute inset-0 cursor-default bg-surface-raise/40"
         aria-label={t('shell.settingsPalette.close')}
         tabIndex={-1}
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-border-subtle bg-bg-deep/95 shadow-2xl backdrop-blur-2xl">
+      <div className="animate-in fade-in zoom-in-95 slide-in-from-top-4 relative w-full max-w-xl overflow-hidden rounded-2xl border border-border-subtle bg-bg-deep/95 shadow-2xl backdrop-blur-2xl">
         <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-3 transition-colors focus-within:border-accent-rim">
           <SearchIcon className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
           <input
@@ -126,7 +126,7 @@ export const SettingsCommandPalette = memo(function SettingsCommandPalette({
           id="settings-palette-list"
           role="listbox"
           aria-label={t('shell.settingsPalette.results')}
-          className="max-h-80 overflow-y-auto py-1.5 [scrollbar-width:thin]"
+          className="mm-stagger max-h-80 overflow-y-auto py-1.5 [scrollbar-width:thin]"
         >
           {filtered.length === 0 && (
             <p className="px-4 py-6 text-center text-xs text-text-muted font-medium">

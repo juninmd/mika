@@ -19,7 +19,7 @@ function DockMarkers({ pulse, active }: { pulse: boolean; active: boolean }) {
       {pulse && <MicLevel />}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent transition-opacity duration-150 ${active ? 'opacity-100' : 'opacity-0'}`}
+        className={`pointer-events-none absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent transition-[opacity,scale] duration-200 ${active ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}`}
       />
     </>
   )
@@ -72,7 +72,7 @@ export const DockButton = memo(function DockButton({
       onPointerUp={holdMode && !disabled ? onHoldEnd : undefined}
       onPointerLeave={holdMode && !disabled ? onHoldEnd : undefined}
       data-dock-button
-      className={`relative flex h-9 w-9 origin-bottom cursor-pointer items-center justify-center rounded-xl border transition-[transform,scale,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] enabled:hover:-translate-y-0.5 active:scale-95 active:translate-y-0 motion-reduce:enabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${tone}`}
+      className={`relative flex h-9 w-9 origin-bottom cursor-pointer items-center justify-center rounded-xl border transition-[translate,scale,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] enabled:hover:-translate-y-0.5 active:scale-95 active:translate-y-0 motion-reduce:enabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${tone}`}
     >
       {pulse && !disabled && (
         <span

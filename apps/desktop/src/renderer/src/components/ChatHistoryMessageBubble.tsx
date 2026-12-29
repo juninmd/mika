@@ -46,7 +46,7 @@ function CopyMessageBtn({ content }: { content: string }) {
   return (
     <button type="button" onClick={handleCopy} className={ACTION_BTN_CLASS} title={label} aria-label={label}>
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+        <Check className="mm-swap h-3.5 w-3.5 text-ok" aria-hidden="true" />
       ) : (
         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
       )}

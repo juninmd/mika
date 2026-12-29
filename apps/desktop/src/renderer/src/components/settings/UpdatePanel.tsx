@@ -240,7 +240,7 @@ function DirectUpdatePanel({ update }: { update: ReturnType<typeof useUpdateChec
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-label={t('settings.update.downloadProgressAria')}
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-surface-raise-strong"
+                    className="mm-shine h-1.5 w-full rounded-full bg-surface-raise-strong"
                   >
                     <div
                       className="h-full w-full origin-left rounded-full bg-info transition-transform duration-150"
@@ -260,7 +260,7 @@ function DirectUpdatePanel({ update }: { update: ReturnType<typeof useUpdateChec
           {error && (
             <div
               role="alert"
-              className="mb-3 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-caption text-danger"
+              className="mm-shake mb-3 rounded-lg border border-danger-rim bg-danger-soft px-3 py-2 text-caption text-danger"
             >
               {error}
             </div>

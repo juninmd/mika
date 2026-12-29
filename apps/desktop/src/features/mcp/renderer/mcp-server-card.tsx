@@ -153,7 +153,7 @@ function ToolList({ server, t }: { server: McpServerSummary; t: T }) {
       showLabel={t('settings.mcp.card.showTools', { count })}
       hideLabel={t('settings.mcp.card.hideTools', { count })}
     >
-      <ul className="grid gap-2 px-4 pb-4 sm:grid-cols-2">
+      <ul className="mm-stagger grid gap-2 px-4 pb-4 sm:grid-cols-2">
         {server.tools.map((tool) => (
           <li key={tool.key ?? tool.name} className="rounded-lg border border-border-subtle bg-bg-deep/40 px-3 py-2">
             <code className="font-mono text-caption font-semibold text-accent">{tool.name}</code>

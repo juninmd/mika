@@ -33,14 +33,14 @@ export function CommandPaletteResults({
       aria-label={t('shell.palette.results')}
     >
       {flat.length === 0 && !isLoadingTools ? (
-        <p role="status" className="py-6 text-center text-caption font-medium text-text-muted">
+        <p role="status" className="mm-rise py-6 text-center text-caption font-medium text-text-muted">
           {t('shell.settingsPalette.noResults')}: &ldquo;{query}&rdquo;
         </p>
       ) : (
         grouped.map((g) => {
           const shared = g.group ? sharedGroupDescription(g.items) : undefined
           return (
-            <div key={g.group || '__flat'}>
+            <div key={g.group || '__flat'} className="mm-stagger">
               {g.group && <GroupHeader label={g.group} note={shared} />}
               {g.items.map((item) => {
                 const idx = flat.indexOf(item)
