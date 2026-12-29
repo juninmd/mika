@@ -12,15 +12,24 @@ export interface AppNotification {
 
 const MAX_STACK = 5
 
+export type HistorySearchSeed = {
+  query: string
+  messageId?: string
+  nonce: number
+}
+
 interface UIState {
   showInput: boolean
   showHistory: boolean
   pinned: boolean
   notifications: AppNotification[]
+  historySearchSeed: HistorySearchSeed | null
 
   setPinned: (pinned: boolean) => void
   setShowInput: (show: boolean) => void
   setShowHistory: (show: boolean) => void
+  openHistoryAt: (query: string, messageId?: string) => void
+  clearHistorySearchSeed: () => void
 
   toggleOverlay: (overlay: 'input' | 'history') => void
   closeOverlays: () => void
@@ -36,10 +45,22 @@ export const useUIStore = create<UIState>((set, get) => ({
   showHistory: false,
   pinned: false,
   notifications: [],
+  historySearchSeed: null,
 
   setPinned: (pinned) => set({ pinned }),
   setShowInput: (show) => set({ showInput: show }),
   setShowHistory: (show) => set({ showHistory: show }),
+  openHistoryAt: (query, messageId) =>
+    set((state) => ({
+      historySearchSeed: {
+        query,
+        ...(messageId ? { messageId } : {}),
+        nonce: (state.historySearchSeed?.nonce ?? 0) + 1,
+      },
+      showHistory: true,
+      showInput: false,
+    })),
+  clearHistorySearchSeed: () => set({ historySearchSeed: null }),
 
   toggleOverlay: (overlay) => {
     const state = get()

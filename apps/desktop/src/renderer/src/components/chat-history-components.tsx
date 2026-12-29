@@ -1,7 +1,7 @@
 import { LazyList } from '@mika/sdk-ui/settings'
 import { AlertCircle, Download } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { MessageBubble } from './ChatHistoryMessageBubble'
 import { dayHeading } from './chat-history-day'
@@ -46,6 +46,7 @@ export function HistoryScrollContent({
   filtered,
   search,
   highlightRegex,
+  targetMessageId,
   onRetry,
   onRegenerateLast,
 }: {
@@ -55,10 +56,17 @@ export function HistoryScrollContent({
   filtered: Message[]
   search: string
   highlightRegex?: RegExp | null
+  targetMessageId?: string
   onRetry?: () => void
   onRegenerateLast?: () => void
 }) {
   const { t } = useI18n()
+
+  useEffect(() => {
+    if (!targetMessageId || loading || !filtered.some((message) => message.id === targetMessageId)) return
+    const target = scrollRef.current?.querySelector<HTMLElement>('[data-recall-target="true"]')
+    target?.scrollIntoView?.({ block: 'center' })
+  }, [targetMessageId, loading, filtered, scrollRef])
 
   return (
     <div
@@ -110,6 +118,7 @@ export function HistoryScrollContent({
                 message={msg}
                 highlight={search}
                 highlightRegex={highlightRegex}
+                targeted={msg.id === targetMessageId}
                 onRegenerate={index === filtered.length - 1 ? onRegenerateLast : undefined}
               />
             </div>

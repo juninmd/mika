@@ -29,12 +29,29 @@ export function ChatHistoryPanel({
   onRegenerateLast,
 }: ChatHistoryPanelProps) {
   const { t, locale } = useI18n()
-  const [search, setSearch] = useState('')
+  const historySearchSeed = useUIStore((s) => s.historySearchSeed)
+  const clearHistorySearchSeed = useUIStore((s) => s.clearHistorySearchSeed)
+  const [search, setSearch] = useState(historySearchSeed?.query ?? '')
+  const [targetMessageId, setTargetMessageId] = useState<string | undefined>(historySearchSeed?.messageId)
+  const appliedSearchRef = useRef(historySearchSeed?.query ?? '')
   const searchRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const handleDialogTab = useFocusTrap(dialogRef)
   const { history, setHistory, loading, fetchError, fetchHistory } = useChatHistoryData(sessionMessages)
+
+  useEffect(() => {
+    if (!historySearchSeed) return
+    appliedSearchRef.current = historySearchSeed.query
+    setSearch(historySearchSeed.query)
+    setTargetMessageId(historySearchSeed.messageId)
+    clearHistorySearchSeed()
+  }, [historySearchSeed, clearHistorySearchSeed])
+
+  const changeSearch = useCallback((value: string) => {
+    setSearch(value)
+    if (value !== appliedSearchRef.current) setTargetMessageId(undefined)
+  }, [])
 
   useEffect(() => {
     searchRef.current?.focus()
@@ -88,7 +105,7 @@ export function ChatHistoryPanel({
           // close the panel on the same press: with a search typed, Esc clears it first.
           if (e.key === 'Escape' && search) {
             e.stopPropagation()
-            setSearch('')
+            changeSearch('')
             return
           }
           handleDialogTab(e)
@@ -135,7 +152,7 @@ export function ChatHistoryPanel({
           </div>
         </div>
 
-        <HistorySearchBar inputRef={searchRef} value={search} resultCount={filtered.length} onChange={setSearch} />
+        <HistorySearchBar inputRef={searchRef} value={search} resultCount={filtered.length} onChange={changeSearch} />
 
         <HistoryScrollContent
           scrollRef={scrollRef}
@@ -144,6 +161,7 @@ export function ChatHistoryPanel({
           filtered={filtered}
           search={deferredSearch}
           highlightRegex={highlightRegex}
+          targetMessageId={targetMessageId}
           onRetry={() =>
             fetchHistory().catch((err: unknown) => rendererLog.error('[ChatHistory] fetch failed', { error: err }))
           }

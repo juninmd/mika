@@ -70,6 +70,10 @@ export type TranslationDict = {
   'shell.palette.results': string
   'shell.palette.toolsLoadFailed': string
   'shell.palette.loadingTools': string
+  'shell.palette.recall.conversations': string
+  'shell.palette.recall.memories': string
+  'shell.palette.recall.people': string
+  'shell.palette.recall.loading': string
   'shell.settingsPalette.label': string
   'shell.settingsPalette.placeholder': string
   'shell.settingsPalette.triggerLabel': string

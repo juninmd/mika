@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Search } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ToolCatalogItem } from '../../../shared/electron-api-types'
+import { clearPersonCatalogRecallTarget, writePersonCatalogRecallTarget } from '../../../shared/person-catalog-recall'
 import { useChatBubbles } from '../hooks/useChatBubbles'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
@@ -14,6 +15,14 @@ import { useShortcutKey } from '../lib/shortcut-state'
 import { useUIStore } from '../store/useUIStore'
 import { CommandPaletteResults } from './CommandPaletteResults'
 import { buildEffectItems, buildToolItems, groupPaletteItems } from './command-palette-items'
+import {
+  buildRecallGroups,
+  EMPTY_RECALL_SOURCES,
+  RECALL_MIN_QUERY,
+  type RecallPerson,
+  type RecallSources,
+} from './command-palette-recall'
+import { loadRecallSources } from './command-palette-recall-loader'
 import { buildStaticItems } from './command-palette-static-items'
 
 export const CommandPalette = memo(function CommandPalette({
@@ -31,6 +40,8 @@ export const CommandPalette = memo(function CommandPalette({
   const [tools, setTools] = useState<ToolCatalogItem[]>([])
   const [toolError, setToolError] = useState<string | null>(null)
   const [isLoadingTools, setIsLoadingTools] = useState(false)
+  const [recallSources, setRecallSources] = useState<RecallSources>(EMPTY_RECALL_SOURCES)
+  const [isLoadingRecall, setIsLoadingRecall] = useState(false)
   const [selectedIdx, setSelectedIdx] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -39,6 +50,7 @@ export const CommandPalette = memo(function CommandPalette({
   const eAPI = getElectronApi()
   const addNotification = useUIStore((s) => s.addNotification)
   const toggleOverlay = useUIStore((s) => s.toggleOverlay)
+  const openHistoryAt = useUIStore((s) => s.openHistoryAt)
   const pinned = useUIStore((s) => s.pinned)
   const setPinned = useUIStore((s) => s.setPinned)
 
@@ -46,13 +58,22 @@ export const CommandPalette = memo(function CommandPalette({
     const onKeyDown = (e: KeyboardEvent) => {
       if (isPaletteShortcut(e)) {
         e.preventDefault()
-        setOpen((v) => !v)
+        if (open) {
+          setOpen(false)
+          return
+        }
+        setQuery('')
+        setSelectedIdx(0)
+        setToolError(null)
+        setRecallSources(EMPTY_RECALL_SOURCES)
+        setOpen(true)
+        return
       }
       if (e.key === 'Escape') setOpen(false)
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [open])
 
   // Closing (Esc, backdrop, picking an item) hands focus back to what had it before the palette opened.
   useEffect(() => {
@@ -65,16 +86,27 @@ export const CommandPalette = memo(function CommandPalette({
 
   useEffect(() => {
     if (!open) return
-    setQuery('')
-    setSelectedIdx(0)
-    setToolError(null)
+    let cancelled = false
     setIsLoadingTools(true)
+    setIsLoadingRecall(true)
     eAPI?.runtime
       ?.getTools()
       .then((r) => setTools(r.tools))
       .catch((err) => setToolError(toDisplayError(err, t('shell.palette.toolsLoadFailed'))))
       .finally(() => setIsLoadingTools(false))
+
+    loadRecallSources(eAPI)
+      .then((sources) => {
+        if (!cancelled) setRecallSources(sources)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingRecall(false)
+      })
+
     requestAnimationFrame(() => inputRef.current?.focus())
+    return () => {
+      cancelled = true
+    }
   }, [open, eAPI, t])
 
   useEffect(() => {
@@ -91,6 +123,35 @@ export const CommandPalette = memo(function CommandPalette({
   }, [selectedIdx, open])
 
   const close = useCallback(() => setOpen(false), [])
+
+  const openRecallHistory = useCallback(
+    (search: string, messageId?: string) => {
+      close()
+      openHistoryAt(search, messageId)
+    },
+    [close, openHistoryAt],
+  )
+
+  const openRecallPerson = useCallback(
+    (person: RecallPerson) => {
+      close()
+      writePersonCatalogRecallTarget({ personId: person.id, query: person.primaryName })
+      const open = eAPI?.shell?.pluginViews?.open({ pluginId: 'mika.person-catalog', viewId: 'person-catalog.listing' })
+      if (!open) {
+        clearPersonCatalogRecallTarget()
+        return
+      }
+      open.catch((err: unknown) => {
+        clearPersonCatalogRecallTarget()
+        addNotification(
+          'error',
+          toDisplayError(err, t('settings.personCatalog.panel.openCatalogError')),
+          'person-catalog',
+        )
+      })
+    },
+    [addNotification, close, eAPI, t],
+  )
 
   const { grouped, flat } = useMemo(() => {
     const deps = { t, eAPI, close, addNotification }
@@ -109,8 +170,13 @@ export const CommandPalette = memo(function CommandPalette({
     const effectItems = buildEffectItems(tools, deps)
 
     const allItems = [...staticItems, ...effectItems, ...toolItems]
+    const recallGroups = buildRecallGroups(recallSources, query, {
+      t,
+      onOpenHistory: openRecallHistory,
+      onOpenPerson: openRecallPerson,
+    })
 
-    return groupPaletteItems(allItems, query, t)
+    return groupPaletteItems(allItems, query, t, recallGroups)
   }, [
     query,
     tools,
@@ -126,6 +192,9 @@ export const CommandPalette = memo(function CommandPalette({
     bubblesOn,
     toggleBubbles,
     onScreenAsk,
+    recallSources,
+    openRecallHistory,
+    openRecallPerson,
   ])
 
   const handleKeyDown = useCallback(
@@ -206,6 +275,7 @@ export const CommandPalette = memo(function CommandPalette({
                 query={query}
                 selectedIdx={selectedIdx}
                 isLoadingTools={isLoadingTools}
+                isLoadingRecall={isLoadingRecall && query.trim().length >= RECALL_MIN_QUERY}
                 toolError={toolError}
                 onRetry={() => {
                   setToolError(null)

@@ -150,7 +150,12 @@ export function buildEffectItems(
     : []
 }
 
-export function groupPaletteItems(allItems: PaletteItem[], query: string, t: PaletteDeps['t']) {
+export function groupPaletteItems(
+  allItems: PaletteItem[],
+  query: string,
+  t: PaletteDeps['t'],
+  recallGroups: Array<{ group: string; items: PaletteItem[] }> = [],
+) {
   const list: Array<{ group: string; items: PaletteItem[] }> = []
   if (!query) {
     for (const key of GROUP_ORDER) {
@@ -168,7 +173,11 @@ export function groupPaletteItems(allItems: PaletteItem[], query: string, t: Pal
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 50)
-    list.push({ group: '', items: scored.map((x) => x.item) })
+    for (const group of recallGroups) {
+      if (group.items.length) list.push(group)
+    }
+    const commandItems = scored.map((x) => x.item)
+    if (commandItems.length) list.push({ group: '', items: commandItems })
   }
 
   return {

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useUIStore } from '../../store/useUIStore'
 import { ChatHistoryPanel } from '../ChatHistoryPanel'
 
 const now = Date.now()
@@ -27,6 +28,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  useUIStore.setState({ historySearchSeed: null, showHistory: false })
   vi.restoreAllMocks()
 })
 
@@ -34,6 +36,16 @@ async function renderPanel() {
   const utils = render(<ChatHistoryPanel messages={[]} onClose={() => {}} onClear={async () => true} />)
   await screen.findByText('HOMOLOGA_TOOL_LOOP: como está meu PC?')
   return utils
+}
+
+async function waitForTarget(container: HTMLElement, messageId: string): Promise<HTMLElement> {
+  let found: HTMLElement | null = null
+  await vi.waitFor(() => {
+    found = container.querySelector<HTMLElement>(`[data-message-id="${messageId}"]`)
+    expect(found?.getAttribute('data-recall-target')).toBe('true')
+  })
+  if (!found) throw new Error(`target ${messageId} not rendered`)
+  return found
 }
 
 describe('ChatHistoryPanel spacing', () => {
@@ -72,6 +84,20 @@ describe('ChatHistoryPanel search', () => {
 
     fireEvent.change(input, { target: { value: 'sem resultado' } })
     expect(await screen.findByText('0 resultados')).toBeTruthy()
+  })
+
+  it('opens on the recalled message filtered and highlighted from the palette seed', async () => {
+    useUIStore.getState().openHistoryAt('memória RAM', 'u2')
+    const { container } = render(<ChatHistoryPanel messages={[]} onClose={() => {}} onClear={async () => true} />)
+    const input = screen.getByRole('textbox', { name: 'Buscar mensagens' }) as HTMLInputElement
+    expect(input.value).toBe('memória RAM')
+
+    const target = await waitForTarget(container, 'u2')
+    expect(target.getAttribute('data-recall-target')).toBe('true')
+    expect(target.querySelector('mark')?.textContent?.toLowerCase()).toBe('memória ram')
+    expect(target.querySelector('[class*="ring-accent-rim"]')).toBeTruthy()
+    expect(screen.queryByText('HOMOLOGA_TOOL_LOOP: como está meu PC?')).toBeNull()
+    expect(useUIStore.getState().historySearchSeed).toBeNull()
   })
 
   it('clears the search first on Escape before closing the panel', async () => {

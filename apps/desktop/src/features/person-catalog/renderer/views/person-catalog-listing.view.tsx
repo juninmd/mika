@@ -3,6 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../../renderer/src/hooks/useI18n'
 import { rendererLog } from '../../../../renderer/src/lib/renderer-logger'
 import { getElectronApi } from '../../../../renderer/src/lib/shell-api'
+import {
+  PERSON_CATALOG_RECALL_KEY,
+  type PersonCatalogRecallTarget,
+  readPersonCatalogRecallTarget,
+} from '../../../../shared/person-catalog-recall'
 import { PendingClarifications } from '../components/pending-clarifications'
 import type { CardPerson } from '../components/person-card'
 import { PersonEmptyState } from '../components/person-empty-state'
@@ -46,10 +51,10 @@ export function PersonCatalogListingView() {
   })
 
   useEffect(() => {
-    if (listLoading) return
+    if (listLoading || search.trim()) return
     setPersons(listData ?? [])
     setLoading(false)
-  }, [listData, listLoading])
+  }, [listData, listLoading, search])
 
   useEffect(() => {
     if (!selectedId) {
@@ -119,6 +124,25 @@ export function PersonCatalogListingView() {
     },
     [api.rpc],
   )
+
+  const applyRecallTarget = useCallback(
+    (target: PersonCatalogRecallTarget | null) => {
+      if (!target) return
+      if (target.query) void handleSearch(target.query)
+      if (target.personId) setSelectedId(target.personId)
+    },
+    [handleSearch],
+  )
+
+  useEffect(() => {
+    applyRecallTarget(readPersonCatalogRecallTarget())
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== PERSON_CATALOG_RECALL_KEY) return
+      applyRecallTarget(readPersonCatalogRecallTarget())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [applyRecallTarget])
 
   const filtered = useMemo(
     () => (filter === 'all' ? persons : persons.filter((p) => p.type === filter)),

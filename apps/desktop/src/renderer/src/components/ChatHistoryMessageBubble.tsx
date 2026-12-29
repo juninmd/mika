@@ -123,11 +123,13 @@ export const MessageBubble = memo(function MessageBubble({
   message,
   highlight,
   highlightRegex,
+  targeted = false,
   onRegenerate,
 }: {
   message: Message
   highlight?: string
   highlightRegex?: RegExp | null
+  targeted?: boolean
   onRegenerate?: () => void
 }) {
   const { t, locale } = useI18n()
@@ -139,6 +141,8 @@ export const MessageBubble = memo(function MessageBubble({
   return (
     <article
       data-role={message.role}
+      data-message-id={message.id}
+      data-recall-target={targeted ? 'true' : undefined}
       className={`flex items-start gap-2.5 animate-in fade-in slide-in-from-bottom-1.5 duration-250 ${meta.justify}`}
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 100px' }}
     >
@@ -150,7 +154,11 @@ export const MessageBubble = memo(function MessageBubble({
           <SparkIcon className="h-3.5 w-3.5" />
         </span>
       )}
-      <div className={`group relative min-w-0 px-3.5 py-2.5 transition-colors duration-150 ${meta.style}`}>
+      <div
+        className={`group relative min-w-0 px-3.5 py-2.5 transition-colors duration-150 ${meta.style} ${
+          targeted ? 'ring-2 ring-accent-rim ring-offset-2 ring-offset-bg-surface' : ''
+        }`}
+      >
         <div className="flex items-center gap-1.5 text-micro font-semibold">
           {isSystem && <AlertCircle className="h-3 w-3 shrink-0 text-danger" aria-hidden="true" />}
           <span className={meta.labelClass}>{meta.label}</span>
