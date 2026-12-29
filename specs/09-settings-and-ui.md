@@ -323,6 +323,10 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 - **MUST**: cartão que some sozinho mostra embaixo quanto falta, numa barra. Enquanto a ação roda não há
   barra. Com o ponteiro ou o foco do teclado no cartão o tempo para, e recomeça inteiro quando saem.
   O modelo pede isso com `seconds` em `action=show`; sem ele o cartão fica até ser fechado.
+- **MUST**: o alfinete (`Fixar cartão`) prende o cartão até `Soltar cartão`: fixado não mostra a barra,
+  não expira e não é escolhido para dar lugar quando a mesa passa de três cartões; soltar devolve o tempo
+  inteiro de leitura, e a fixação continua depois de recarregar a janela. Atualizar um cartão fixado mantém
+  o alfinete. O modelo não fixa nem solta cartão: só o clique na janela dos cartões.
 - **MUST**: `market_quote` (`features/market_quote/`) desenha o cartão da cotação por conta própria, com o
   que a fonte respondeu (Yahoo Finance, sem chave) e o horário do preço: não depende de o modelo lembrar
   da tool `widget`, e número nenhum do cartão vem do texto dele.

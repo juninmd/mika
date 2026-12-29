@@ -1,5 +1,5 @@
 import { A2uiSurface } from '@a2ui/react'
-import { X } from 'lucide-react'
+import { Pin, PinOff, X } from 'lucide-react'
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import { LeavingBar } from './components/widgets/LeavingBar'
 import { OriginLine } from './components/widgets/OriginLine'
@@ -83,7 +83,10 @@ function useHeldWhileRead(cardRef: RefObject<HTMLElement | null>, id: string) {
   }, [cardRef, id])
 }
 
-function WidgetCard({ surface, leaving, origin }: WidgetCardProps) {
+const CARD_BUTTON =
+  'flex size-6 items-center justify-center rounded-full border border-border-subtle bg-popover text-text-muted hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+
+function WidgetCard({ surface, leaving, origin, pinned }: WidgetCardProps) {
   const { t } = useI18n()
   const cardRef = useRef<HTMLElement>(null)
   useSeenWhenNew(cardRef)
@@ -92,22 +95,34 @@ function WidgetCard({ surface, leaving, origin }: WidgetCardProps) {
     <section
       ref={cardRef}
       data-widget={surface.id}
+      data-pinned={pinned ? '' : undefined}
       aria-live="polite"
       className="relative rounded-2xl border border-border-subtle bg-popover p-4 shadow-lg animate-in fade-in motion-reduce:animate-none"
     >
-      <button
-        type="button"
-        aria-label={t('widgets.dismiss')}
-        title={t('widgets.dismiss')}
-        onClick={() => void getElectronApi().runtime.dismissWidget(surface.id)}
-        className="absolute -right-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full border border-border-subtle bg-popover text-text-muted hover:border-border-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-      >
-        <X size={12} aria-hidden="true" />
-      </button>
+      <div className="absolute -right-1.5 -top-1.5 flex gap-1">
+        <button
+          type="button"
+          aria-label={t(pinned ? 'widgets.unpin' : 'widgets.pin')}
+          title={t(pinned ? 'widgets.unpin' : 'widgets.pin')}
+          onClick={() => void getElectronApi().runtime.pinWidget(surface.id, !pinned)}
+          className={`${CARD_BUTTON} ${pinned ? 'bg-accent-soft text-accent' : ''}`}
+        >
+          {pinned ? <PinOff size={12} aria-hidden="true" /> : <Pin size={12} aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          aria-label={t('widgets.dismiss')}
+          title={t('widgets.dismiss')}
+          onClick={() => void getElectronApi().runtime.dismissWidget(surface.id)}
+          className={CARD_BUTTON}
+        >
+          <X size={12} aria-hidden="true" />
+        </button>
+      </div>
       {/* Same object, two zod majors on paper: see `widget-component.ts`. */}
       <A2uiSurface surface={surface as unknown as Parameters<typeof A2uiSurface>[0]['surface']} />
       {origin && <OriginLine {...origin} />}
-      {leaving && <LeavingBar {...leaving} />}
+      {!pinned && leaving && <LeavingBar {...leaving} />}
     </section>
   )
 }

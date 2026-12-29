@@ -4670,6 +4670,8 @@ export const zhCN: TranslationDict = {
   'settings.integrations.agents.probe.installing': '首次使用会下载代理适配器，可能需要几分钟。',
   'widgets.region': 'Mika 的卡片',
   'widgets.dismiss': '关闭卡片',
+  'widgets.pin': '固定卡片',
+  'widgets.unpin': '取消固定',
   'widgets.ask.hint': '选一个，或者用文字或语音自由回答。我会等大约3分钟。',
   'widgets.goal.open': '确认做到之前我不会停。',
   'widgets.goal.checking': '正在核对…',

@@ -71,7 +71,7 @@ impl State {
     }
 
     fn batch(&self, messages: Vec<Value>) -> Value {
-        json!({ "seq": self.seq, "messages": messages, "leaving": self.board.leaving(Instant::now()), "origins": self.board.origins() })
+        json!({ "seq": self.seq, "messages": messages, "leaving": self.board.leaving(Instant::now()), "origins": self.board.origins(), "pinned": self.board.pinned() })
     }
 }
 
@@ -199,6 +199,7 @@ impl Widgets {
                 data,
                 stay,
                 held_until: None,
+                pinned: false,
                 source: None,
                 presses: Vec::new(),
             })
@@ -208,6 +209,12 @@ impl Widgets {
     fn hold(&self, id: &str, held: bool) {
         let mut state = self.lock();
         state.board.hold(id, held, Instant::now());
+        self.publish(state, Vec::new());
+    }
+
+    fn pin(&self, id: &str, pinned: bool) {
+        let mut state = self.lock();
+        state.board.pin(id, pinned);
         self.publish(state, Vec::new());
     }
 

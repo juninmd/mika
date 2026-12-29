@@ -5059,6 +5059,8 @@ export const frFR: TranslationDict = {
     "La première utilisation télécharge l'adaptateur de l'agent et peut prendre quelques minutes.",
   'widgets.region': 'Cartes de Mika',
   'widgets.dismiss': 'Fermer la carte',
+  'widgets.pin': 'Épingler la carte',
+  'widgets.unpin': 'Détacher la carte',
   'widgets.ask.hint': 'Choisis, ou réponds à ta façon, par écrit ou à la voix. J’attends environ 3 minutes.',
   'widgets.goal.open': "Je ne m'arrête que lorsque c'est prouvé.",
   'widgets.goal.checking': 'Vérification…',

@@ -21,6 +21,8 @@ enum Op {
     Dismiss { surface_id: String },
     /// The owner started (or stopped) reading a card.
     Hold { surface_id: String, held: bool },
+    /// The owner pinned (or unpinned) a card so it does not leave on its own.
+    Pin { surface_id: String, pinned: bool },
     /// An A2UI renderer-to-agent message. `data`: what is filled in on a card of an MCP server.
     Send { message: Value, data: Option<Value> },
     /// The owner changed something on a card of an MCP server.
@@ -64,6 +66,7 @@ impl NativeModule for WidgetsModule {
             Op::Resize { height } => super::window::resize(app, height),
             Op::Dismiss { surface_id } => widgets.dismiss(&surface_id),
             Op::Hold { surface_id, held } => widgets.hold(&surface_id, held),
+            Op::Pin { surface_id, pinned } => widgets.pin(&surface_id, pinned),
             Op::Filled { surface_id, data } => widgets.keep_filled(&surface_id, data)?,
             Op::OpenUrl { url } => widgets.open_url(&url)?,
             Op::Send { message, data } => on_message(widgets, &message, data)?,
@@ -105,10 +108,14 @@ mod tests {
     #[test]
     fn only_known_operations_with_sane_values_get_through() {
         assert_eq!(parse(json!({ "op": "dismiss", "surfaceId": "inbox" })), Ok(Op::Dismiss { surface_id: "inbox".into() }));
+        assert_eq!(parse(json!({ "op": "pin", "surfaceId": "quote", "pinned": true })), Ok(Op::Pin { surface_id: "quote".into(), pinned: true }));
         for payload in [
             Value::Null,
             json!({ "op": "eval" }),
             json!({ "op": "dismiss" }),
+            json!({ "op": "pin", "surfaceId": "quote" }),
+            json!({ "op": "pin", "surfaceId": "quote", "pinned": "yes" }),
+            json!({ "op": "pin", "surfaceId": "quote", "pinned": true, "extra": 1 }),
             json!({ "op": "resize", "height": -1 }),
             json!({ "op": "resize", "height": 1e9 }),
             json!({ "op": "resize", "height": 10, "width": 10 }),

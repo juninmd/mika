@@ -5052,6 +5052,8 @@ export const deDE: TranslationDict = {
     'Beim ersten Start wird der Adapter des Agenten geladen; das kann einige Minuten dauern.',
   'widgets.region': 'Mikas Karten',
   'widgets.dismiss': 'Karte schließen',
+  'widgets.pin': 'Karte anheften',
+  'widgets.unpin': 'Karte lösen',
   'widgets.ask.hint': 'Wähle eine aus oder antworte frei, per Text oder Sprache. Ich warte etwa 3 Minuten.',
   'widgets.goal.open': 'Ich höre erst auf, wenn das belegt ist.',
   'widgets.goal.checking': 'Wird geprüft…',

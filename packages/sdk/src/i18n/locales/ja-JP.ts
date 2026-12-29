@@ -4885,6 +4885,8 @@ export const jaJP: TranslationDict = {
     '初回はエージェントのアダプターをダウンロードするため、数分かかることがあります。',
   'widgets.region': 'Mikaのカード',
   'widgets.dismiss': 'カードを閉じる',
+  'widgets.pin': 'カードを固定',
+  'widgets.unpin': '固定を解除',
   'widgets.ask.hint': '選ぶか、テキストや声で自由に答えてください。3分ほど待ちます。',
   'widgets.goal.open': 'これが確認できるまで終わりません。',
   'widgets.goal.checking': '確認中…',
