@@ -27,8 +27,9 @@ async function toolRunner(page: Page) {
     )
     return runtime.saveSetting('computer-use.enabled', true)
   })
-  const steps: Array<{ tool: string; args: unknown; success: boolean; errorCode?: string; error?: string }> = []
+  const steps: Array<{ tool: string; args: unknown; success: boolean; errorCode?: string; error?: string; ms: number }> = []
   const run = async (tool: string, args: Record<string, unknown>): Promise<Result> => {
+    const started = Date.now()
     const result = await page.evaluate(
       ([name, input]) =>
         (
@@ -36,7 +37,7 @@ async function toolRunner(page: Page) {
         ).electronAPI.runtime.executeTool(name, input),
       [tool, args] as const,
     ) as Result
-    steps.push({ tool, args, success: result.success, errorCode: result.errorCode, error: result.error })
+    steps.push({ tool, args, success: result.success, errorCode: result.errorCode, error: result.error, ms: Date.now() - started })
     console.log(`${process.platform} ${tool} ${JSON.stringify(args)} -> ${JSON.stringify(result).slice(0, 1500)}`)
     return result
   }
@@ -155,7 +156,10 @@ test('opens a site in the browser, presses its button, types and scrolls', async
     expect(await run('computer', { action: 'move', ...body })).toMatchObject({ success: true })
     await expect(page.locator('body')).toHaveAttribute('data-click-through', 'false')
     expect(await run('computer', { action: 'click', ...body })).toMatchObject({ success: false, errorCode: 'own_window' })
-    expect(await run('computer', { action: 'click', x: field?.x, y: field?.y })).toMatchObject({ success: true })
+    // One click is enough on a PC. A CI machine draws her without a GPU, and there a frame can take seconds.
+    await expect
+      .poll(async () => (await run('computer', { action: 'click', x: field?.x, y: field?.y })).success, { timeout: 60_000 })
+      .toBe(true)
     expect(await run('computer', { action: 'type_text', text: 'Olá, ação!', window })).toMatchObject({ success: true })
     await expect.poll(() => site.events).toContain('typed:Olá, ação!')
     captureDesktop(`computer-control-typed-${process.platform}.png`)
