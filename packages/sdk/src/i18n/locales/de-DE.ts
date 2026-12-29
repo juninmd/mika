@@ -4123,6 +4123,7 @@ export const deDE: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': 'Prüfe, ob du tiltest...',
   'shell.toolLabel.get_system_info': 'Sehe mir das System an...',
   'shell.toolLabel.memory_console': 'Rufe den Speicher ab...',
+  'shell.toolLabel.past_chats': 'Lese unsere Gespräche nach...',
   'shell.toolLabel.content': 'Schreibe Inhalte...',
   'shell.toolLabel.collaboration': 'Passe den Koop-Modus an...',
   'shell.toolLabel.match_effect': 'Aktiviere den Effekt...',

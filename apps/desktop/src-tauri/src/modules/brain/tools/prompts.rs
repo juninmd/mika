@@ -44,6 +44,7 @@ pub(crate) const LIKELY_TOOLS: &str = include_str!("../../../../../prompts/brain
 pub(crate) const PROMISED_ACTION: &str = include_str!("../../../../../prompts/brain/promised-action.md");
 pub(crate) const KEEP_WORD_SYSTEM: &str = include_str!("../../../../../prompts/brain/keep-word-system.md");
 pub(crate) const KEPT_WORD: &str = include_str!("../../../../../prompts/brain/kept-word.md");
+pub(crate) const CUT_REPLY: &str = include_str!("../../../../../prompts/brain/cut-reply.md");
 pub(crate) const PROJECT_FOLDERS: &str = include_str!("../../../../../prompts/brain/project-folders.md");
 pub(crate) const CODE_AGENT_WAITING: &str = include_str!("../../../../../prompts/brain/code-agent-waiting.md");
 

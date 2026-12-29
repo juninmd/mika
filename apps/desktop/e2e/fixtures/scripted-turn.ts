@@ -1,8 +1,8 @@
 import type { ServerResponse } from 'node:http'
 
 type Call = { name: string; args: unknown }
-/** What the model answers to one request of a turn: a call to a tool, or the reply. */
-export type Step = { thinking?: string; call?: Call; reply?: string; delayMs?: number }
+/** What the model answers to one request of a turn: a call to a tool, or the reply. `cut`: it stops in the middle. */
+export type Step = { thinking?: string; call?: Call; reply?: string; delayMs?: number; cut?: 'limit' | 'dropped' }
 export type ChatBody = { model?: string; tools?: { function?: { name?: string } }[]; messages: { role: string; content?: unknown; thinking?: string }[] }
 /** A step that depends on what the app sent, such as the id of a cut result. */
 export type ScriptStep = Step | ((body: ChatBody) => Step)
@@ -10,14 +10,16 @@ export type ScriptStep = Step | ((body: ChatBody) => Step)
 const isTurnOf = (body: ChatBody, asked: string) =>
   !!body.tools?.length && JSON.stringify(body.messages?.findLast((message) => message.role === 'user')?.content ?? '').includes(asked)
 
-function write(res: ServerResponse, model: string, { thinking = '', call, reply = '' }: Step) {
+function write(res: ServerResponse, model: string, { thinking = '', call, reply = '', cut }: Step) {
   const line = (message: object, done: boolean) =>
-    `${JSON.stringify({ model, created_at: new Date(0).toISOString(), message: { role: 'assistant', content: '', ...message }, done, ...(done ? { done_reason: 'stop', prompt_eval_count: 42, eval_count: 5 } : {}) })}\n`
+    `${JSON.stringify({ model, created_at: new Date(0).toISOString(), message: { role: 'assistant', content: '', ...message }, done, ...(done ? { done_reason: cut === 'limit' ? 'length' : 'stop', prompt_eval_count: 42, eval_count: 5 } : {}) })}\n`
   res.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
   if (thinking) res.write(line({ thinking }, false))
   if (reply) res.write(line({ content: reply }, false))
   if (call) res.write(line({ tool_calls: [{ function: { name: call.name, arguments: call.args } }] }, false))
-  res.end(line({}, true))
+  // After what was written had time to leave.
+  if (cut === 'dropped') setTimeout(() => res.destroy(), 300)
+  else res.end(line({}, true))
 }
 
 /** Plays one turn step by step, for scenarios where each answer depends on the round it is in. */

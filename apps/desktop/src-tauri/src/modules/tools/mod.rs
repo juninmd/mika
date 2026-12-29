@@ -184,6 +184,7 @@ mod access;
 mod action_progress;
 pub(crate) mod approval;
 mod catalog;
+mod coercion;
 mod grants;
 pub(crate) mod long_text;
 mod native;

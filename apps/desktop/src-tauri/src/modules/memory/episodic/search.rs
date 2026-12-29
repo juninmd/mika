@@ -36,7 +36,7 @@ pub fn normalize_memory_text(value: &str) -> String {
 }
 
 /// Han, Hiragana, Katakana ou Hangul: scripts sem espaço entre palavras (ou com partícula colada).
-fn is_cjk(ch: char) -> bool {
+pub(crate) fn is_cjk(ch: char) -> bool {
     matches!(ch,
         '\u{1100}'..='\u{11FF}' | '\u{3040}'..='\u{30FF}' | '\u{3130}'..='\u{318F}' | '\u{31F0}'..='\u{31FF}'
         | '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}' | '\u{AC00}'..='\u{D7AF}' | '\u{F900}'..='\u{FAFF}'
@@ -64,6 +64,15 @@ pub fn mentions_term(normalized: &str, term: &str) -> bool {
 /// Menor termo que `forget_mentions` aceita (em caracteres, CJK incluído). Apagar uma ficha é
 /// irreversível: "Al", "Ed" ou `ゆき` casam em memória de outra coisa.
 const MIN_FORGET_TERM_CHARS: usize = 3;
+
+/// Like [`mentions_term`], but the start of a word is enough ("jogo" finds "jogos"): for looking things up,
+/// where one result too many costs less than a missed one.
+pub(crate) fn says_term(normalized: &str, term: &str) -> bool {
+    if is_cjk_term(term) {
+        return normalized.contains(term);
+    }
+    normalized.match_indices(term).any(|(at, _)| at == 0 || normalized[..at].ends_with(' '))
+}
 
 /// O casamento de "esquecer uma pessoa" sobre o TEXTO ORIGINAL (não o normalizado): palavra inteira
 /// e, quando o termo é escrito com inicial maiúscula ("Link", "Doom"), só a ocorrência capitalizada —

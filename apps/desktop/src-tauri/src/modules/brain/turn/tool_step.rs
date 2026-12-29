@@ -58,7 +58,7 @@ pub(super) async fn run(
 ) -> Result<ToolStep, TurnError> {
     let mut step = ToolStep { asked: tool_calls.to_vec().into_iter(), calls: Vec::new(), results: Vec::new(), executed: Vec::new(), contexts: Vec::new(), acted: false };
     let (to_run, skipped) = tool_calls.split_at(tool_calls.len().min(MAX_CALLS_PER_STEP));
-    let to_run: Vec<ToolCall> = to_run.iter().map(|call| state.catalog.resolve(call)).collect();
+    let to_run: Vec<ToolCall> = to_run.iter().map(|call| repaired(state.catalog.resolve(call))).collect();
     for batch in batches(&to_run) {
         run_batch(batch, offered, &mut state, abort, observer, limit, &mut step).await?;
     }
@@ -78,6 +78,14 @@ impl ToolStep {
         self.results.push(UserContent::tool_result(call.id.clone(), call.function.name.clone(), vec![content]));
         self.calls.push(AssistantContent::ToolCall(call));
     }
+}
+
+/// Everything that looks at the call (the repeated one, the read, the failed action) sees what the tool gets.
+fn repaired(mut call: ToolCall) -> ToolCall {
+    if let Value::Object(args) = crate::modules::tools::registry().coerced_args(call.function.name.as_str(), &call.function.arguments_value()) {
+        call.function.arguments = args;
+    }
+    call
 }
 
 fn call_key(call: &ToolCall) -> String {

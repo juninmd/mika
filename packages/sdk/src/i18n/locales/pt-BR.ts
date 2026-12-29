@@ -3989,6 +3989,7 @@ export const ptBR: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': 'Vendo se você tá tiltado...',
   'shell.toolLabel.get_system_info': 'Olhando o sistema...',
   'shell.toolLabel.memory_console': 'Consultando memória...',
+  'shell.toolLabel.past_chats': 'Relendo nossas conversas...',
   'shell.toolLabel.content': 'Escrevendo conteúdo...',
   'shell.toolLabel.collaboration': 'Ajustando o modo colaborativo...',
   'shell.toolLabel.match_effect': 'Ativando efeito...',

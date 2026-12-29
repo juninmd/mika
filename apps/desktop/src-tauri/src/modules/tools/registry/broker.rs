@@ -29,7 +29,7 @@ impl ToolRegistry {
     pub(crate) fn coerced_args(&self, name: &str, args: &Value) -> Value {
         let tools = self.tools.read().unwrap_or_else(|e| e.into_inner());
         match tools.get(&Self::normalize_name(name)) {
-            Some(entry) => super::super::validation::coerce_args(&entry.definition.input_schema, args.clone()),
+            Some(entry) => super::super::coercion::coerce_args(&entry.definition.input_schema, args.clone()),
             None => args.clone(),
         }
     }
@@ -188,7 +188,7 @@ impl ToolRegistry {
     /// A chamada não pode ser largada no meio pelo abort/teto do turno: tool `destructive` ou ação que
     /// o broker pergunta ao usuário (risco por AÇÃO). Largar um `clear_episodic` pela metade deixa efeito parcial.
     pub fn must_finish_once_started(&self, name: &str, args: &Value) -> bool {
-        self.is_destructive_tool(name) || access::is_llm_gated_call(name, args)
+        self.is_destructive_tool(name) || access::is_llm_gated_call(name, &self.coerced_args(name, args))
     }
 
     /// Gate de [`ToolRegistry::execute_as`]: só o LLM é perguntado aqui (o IPC pergunta em

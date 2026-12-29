@@ -3961,6 +3961,7 @@ export const koKR: TranslationDict = {
   'shell.toolLabel.track_gamer_mood': '틸트 왔는지 확인하는 중...',
   'shell.toolLabel.get_system_info': '시스템을 살펴보는 중...',
   'shell.toolLabel.memory_console': '기억을 조회하는 중...',
+  'shell.toolLabel.past_chats': '지난 대화를 다시 읽는 중...',
   'shell.toolLabel.content': '콘텐츠를 작성하는 중...',
   'shell.toolLabel.collaboration': '협업 모드를 조정하는 중...',
   'shell.toolLabel.match_effect': '효과를 켜는 중...',

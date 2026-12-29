@@ -34,5 +34,5 @@ mod types;
 mod write;
 
 pub(crate) use embedding::{clear_caches as clear_embedding_caches, fact_similarity_to, test_embedding, tool_similarity_to, warm_fact_vectors, warm_tool_vectors};
-pub(crate) use search::tokenize_query;
+pub(crate) use search::{is_cjk, normalize_memory_text, says_term, tokenize_query};
 pub(crate) use service::EpisodicMemoryService;
