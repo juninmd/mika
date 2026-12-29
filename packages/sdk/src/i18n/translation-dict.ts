@@ -2789,6 +2789,10 @@ export type TranslationDict = {
   'shell.emotes.page.stage': string
   'shell.emotes.page.holidays': string
   'shell.emotes.page.revelry': string
+  'shell.emotes.page.morning': string
+  'shell.emotes.page.chores': string
+  'shell.emotes.page.errands': string
+  'shell.emotes.page.cosy': string
   'shell.emotes.page.brazilFood': string
   'shell.emotes.page.brazilLife': string
   'shell.emotes.prevPage': string
@@ -2880,6 +2884,38 @@ export type TranslationDict = {
   'shell.emotes.ghost': string
   'shell.emotes.d20': string
   'shell.emotes.potion': string
+  'shell.emotes.alarmClock': string
+  'shell.emotes.shower': string
+  'shell.emotes.brushTeeth': string
+  'shell.emotes.combHair': string
+  'shell.emotes.hairDryer': string
+  'shell.emotes.lipstick': string
+  'shell.emotes.perfume': string
+  'shell.emotes.toaster': string
+  'shell.emotes.sweep': string
+  'shell.emotes.vacuum': string
+  'shell.emotes.washDishes': string
+  'shell.emotes.ironing': string
+  'shell.emotes.hangLaundry': string
+  'shell.emotes.cleanWindow': string
+  'shell.emotes.pancake': string
+  'shell.emotes.chopVeggies': string
+  'shell.emotes.orderDelivery': string
+  'shell.emotes.hailTaxi': string
+  'shell.emotes.driveCar': string
+  'shell.emotes.busRide': string
+  'shell.emotes.shoppingBags': string
+  'shell.emotes.selfie': string
+  'shell.emotes.phoneCall': string
+  'shell.emotes.fighterJet': string
+  'shell.emotes.tummyAche': string
+  'shell.emotes.sneeze': string
+  'shell.emotes.drinkWater': string
+  'shell.emotes.dumbbells': string
+  'shell.emotes.jumpRope': string
+  'shell.emotes.painting': string
+  'shell.emotes.petCat': string
+  'shell.emotes.knitting': string
   'shell.emotes.coxinha': string
   'shell.emotes.pastel': string
   'shell.emotes.sugarcaneJuice': string
