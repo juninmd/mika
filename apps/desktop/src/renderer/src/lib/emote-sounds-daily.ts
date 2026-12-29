@@ -32,7 +32,7 @@ export type DailySound =
   | 'purr'
   | 'needles'
 
-const each = (id: SoundCue['id'], ...moments: number[]): SoundCue[] => moments.map((at) => ({ at, id }))
+export const each = (id: SoundCue['id'], ...moments: number[]): SoundCue[] => moments.map((at) => ({ at, id }))
 
 /** When everyday life makes a noise: on the same clock as the poses and the props. */
 export const DAILY_EMOTE_SOUNDS = {

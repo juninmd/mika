@@ -132,6 +132,17 @@ const SPRITES = {
         if (row[x] === '#') g.fillRect((x * s) / 7, ((y + 0.5) * s) / 7, s / 7 + 1, s / 7 + 1)
     })
   },
+  zed: (g, s) => {
+    g.lineWidth = s * 0.15
+    g.lineCap = g.lineJoin = 'round'
+    g.strokeStyle = FX.white
+    g.beginPath()
+    g.moveTo(s * 0.24, s * 0.2)
+    g.lineTo(s * 0.76, s * 0.2)
+    g.lineTo(s * 0.24, s * 0.8)
+    g.lineTo(s * 0.76, s * 0.8)
+    g.stroke()
+  },
   chevron: (g, s) => {
     g.beginPath()
     g.moveTo(s * 0.5, s * 0.12)

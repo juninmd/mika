@@ -527,8 +527,9 @@ export class VrmAvatar implements AvatarEngine {
     this.trucoHand.hold(dt, this.body.gesturing || this.props.busy)
     // Between a laptop and its desk there is no room to play: the tool waits until she gets up.
     this.tableHand.hold(dt, this.body.gesturing, this.props.busy || this.body.desk.busy)
-    this.chair.update(dt, this.action, this.body.seated, this.atDesk)
+    this.chair.update(dt, this.action, this.props.seat ? 0 : this.body.seated, this.atDesk)
     windInto(this.windNow, this.elapsed, this.windStrength)
+    this.props.addWind(this.windNow)
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
