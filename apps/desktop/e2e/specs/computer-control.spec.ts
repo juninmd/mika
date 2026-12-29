@@ -154,9 +154,10 @@ test('opens a site in the browser, presses its button, types and scrolls', async
     // The page is under her window: her body keeps the click from it, the empty glass around her does not.
     const body = await herBodyOnScreen(page, run, { x: field?.x, y: field?.y })
     expect(await run('computer', { action: 'move', ...body })).toMatchObject({ success: true })
-    await expect(page.locator('body')).toHaveAttribute('data-click-through', 'false')
+    // On a PC this takes a frame or two. A CI machine draws her without a GPU, and there a frame can take seconds.
+    await expect(page.locator('body')).toHaveAttribute('data-click-through', 'false', { timeout: 60_000 })
     expect(await run('computer', { action: 'click', ...body })).toMatchObject({ success: false, errorCode: 'own_window' })
-    // One click is enough on a PC. A CI machine draws her without a GPU, and there a frame can take seconds.
+    // One click is enough on a PC: only a machine that slow needs another.
     await expect
       .poll(async () => (await run('computer', { action: 'click', x: field?.x, y: field?.y })).success, { timeout: 60_000 })
       .toBe(true)
