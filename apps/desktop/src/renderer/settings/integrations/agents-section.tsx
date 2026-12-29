@@ -85,7 +85,7 @@ export function AgentsSection({ view, run, busy }: Props) {
         />
       </div>
 
-      <div className="mt-4 space-y-3">
+      <div className="mm-stagger mt-4 space-y-3">
         {view.acpAgents.map((agent) => (
           <AgentCard
             key={agent.id}

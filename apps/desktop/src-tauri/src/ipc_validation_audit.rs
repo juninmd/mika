@@ -37,6 +37,8 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("window-get-fullscreen", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
     ("window-set-mini-mode", RouteAudit::Validated("bridge.rs: payload.as_bool() obrigatório")),
     ("window-get-mini-mode", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
+    ("window-get-stage", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
+    ("window-set-stage-size", RouteAudit::Validated("bridge.rs: width/height numéricos; free_stage.rs limita ao mínimo e ao monitor")),
     ("window-ignore-mouse", RouteAudit::Validated("bridge.rs: payload.as_bool() obrigatório")),
     ("window-move", RouteAudit::Validated("bridge.rs: deltaX/deltaY exigidos como f64")),
     ("window-start-drag", RouteAudit::Allowlisted("payload ignorado; inicia o drag nativo da janela")),
@@ -171,6 +173,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:update-status", RouteAudit::Allowlisted("payload ignorado; leitura do UpdateStatus em memória")),
     // -- modules/voice/mod.rs -----------------------------------------------------------------------------
     ("voice:mic-state", RouteAudit::Validated("extract_enabled: exige bool")),
+    ("voice:playback-state", RouteAudit::Validated("handle_playback_state: exige bool e player conhecido")),
     ("voice:mic-state-request", RouteAudit::Allowlisted("sem payload; devolve o estado atual do microfone")),
     (
         "mika:voice-transcribe",
@@ -189,6 +192,10 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
         RouteAudit::Validated("silence_command::parse_text: exige 'text' string; comando não reconhecido vira {matched:false}, nunca Err"),
     ),
     ("mika:voice-stop-speaking", RouteAudit::Allowlisted("owner-gated; sem payload, só cala a fala em curso")),
+    (
+        "mika:voice-mute-speech",
+        RouteAudit::Validated("handle_mute_speech: owner-gated no invoke; exige 'muted' booleano e publica o prazo fixo de 15 min no barramento"),
+    ),
 ];
 
 fn lookup(channel: &str) -> Option<RouteAudit> {

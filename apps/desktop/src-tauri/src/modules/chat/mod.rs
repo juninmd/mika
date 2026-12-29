@@ -64,6 +64,7 @@ mod failover;
 mod festive_speak;
 mod history;
 mod history_store;
+pub(crate) mod past_chats;
 mod persona_composer;
 mod persona_relationship;
 pub(crate) mod prompt_suggestion;

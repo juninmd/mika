@@ -16,7 +16,13 @@ import { CommandPaletteResults } from './CommandPaletteResults'
 import { buildEffectItems, buildToolItems, groupPaletteItems } from './command-palette-items'
 import { buildStaticItems } from './command-palette-static-items'
 
-export const CommandPalette = memo(function CommandPalette({ micEnabled }: { micEnabled: boolean }) {
+export const CommandPalette = memo(function CommandPalette({
+  micEnabled,
+  onScreenAsk,
+}: {
+  micEnabled: boolean
+  onScreenAsk: () => void
+}) {
   const { t } = useI18n()
   const { bubblesOn, toggleBubbles } = useChatBubbles()
   const keyOf = useShortcutKey()
@@ -96,6 +102,7 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
       micEnabled,
       bubblesOn,
       toggleBubbles,
+      onScreenAsk,
       keyOf,
     })
     const toolItems = buildToolItems(tools, deps)
@@ -118,6 +125,7 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
     micEnabled,
     bubblesOn,
     toggleBubbles,
+    onScreenAsk,
   ])
 
   const handleKeyDown = useCallback(
@@ -161,7 +169,7 @@ export const CommandPalette = memo(function CommandPalette({ micEnabled }: { mic
             role="dialog"
             aria-label={t('shell.palette.label')}
             aria-modal="true"
-            className="fixed left-1/2 top-[18%] w-[min(92vw,34rem)] -translate-x-1/2"
+            className="fixed left-1/2 top-[18%] w-[min(92cqw,34rem)] -translate-x-1/2"
             style={{ zIndex: 'calc(var(--layer-overlay) + 1)' }}
             initial={{ opacity: 0, y: -14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

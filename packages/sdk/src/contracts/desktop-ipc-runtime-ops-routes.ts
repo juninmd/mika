@@ -94,6 +94,7 @@ export const DESKTOP_RUNTIME_OPS_ROUTES = {
       totalCompletionTokens: z.number().nonnegative(),
 
       totalCachedPromptTokens: z.number().nonnegative().optional(),
+      cacheKnownPromptTokens: z.number().nonnegative().optional(),
       unknownCostTurns: z.number().int().nonnegative().optional(),
       totalCostUsd: z.number().nonnegative(),
       totalInteractions: z.number().int().nonnegative(),
@@ -111,6 +112,8 @@ export const DESKTOP_RUNTIME_OPS_ROUTES = {
             unknownCostTurns: z.number().int().nonnegative(),
             interactions: z.number().int().nonnegative(),
             avgLatencyMs: z.number().nonnegative().nullable(),
+            cachedPromptTokens: z.number().nonnegative(),
+            cacheKnownPromptTokens: z.number().nonnegative(),
             lastUsedAt: z.number(),
           }),
         )

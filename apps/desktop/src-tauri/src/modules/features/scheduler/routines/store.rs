@@ -8,7 +8,7 @@ use super::model::{Routine, RoutineRun, Trigger};
 
 /// Execuções guardadas por rotina; as mais antigas saem a cada nova.
 const KEEP_RUNS: i64 = 30;
-const COLUMNS: &str = "id, name, prompt, kind, interval_minutes, at_minutes, enabled, next_run_at, last_run_at, last_status, run_count, created_at";
+const COLUMNS: &str = "id, name, prompt, kind, interval_minutes, at_minutes, enabled, next_run_at, last_run_at, last_status, run_count, created_at, weekdays, target";
 
 pub const MIGRATION: &str = "
     CREATE TABLE IF NOT EXISTS routines (
@@ -37,6 +37,9 @@ pub const MIGRATION: &str = "
     CREATE INDEX IF NOT EXISTS idx_routine_runs_routine ON routine_runs(routine_id, ran_at)
 ";
 
+/// What sets off a routine besides the clock, and the days of a daily one.
+pub const MIGRATION_EVENTS: &str = "ALTER TABLE routines ADD COLUMN weekdays INTEGER; ALTER TABLE routines ADD COLUMN target TEXT";
+
 fn row_to_routine(row: &rusqlite::Row<'_>) -> rusqlite::Result<Routine> {
     Ok(Routine {
         id: row.get(0)?,
@@ -51,6 +54,8 @@ fn row_to_routine(row: &rusqlite::Row<'_>) -> rusqlite::Result<Routine> {
         last_status: row.get(9)?,
         run_count: row.get(10)?,
         created_at: row.get(11)?,
+        weekdays: row.get(12)?,
+        target: row.get(13)?,
     })
 }
 
@@ -64,8 +69,8 @@ impl SchedulerStore {
     pub fn add_routine(&self, id: &str, name: &str, prompt: &str, trigger: &Trigger, now: i64) -> Result<Routine, String> {
         let conn = self.lock()?;
         conn.execute(
-            "INSERT INTO routines (id, name, prompt, kind, interval_minutes, at_minutes, enabled, next_run_at, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7, ?8)",
-            params![id, name, prompt, trigger.kind, trigger.interval_minutes, trigger.at_minutes, trigger.next_run_at, now],
+            "INSERT INTO routines (id, name, prompt, kind, interval_minutes, at_minutes, enabled, next_run_at, created_at, weekdays, target) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7, ?8, ?9, ?10)",
+            params![id, name, prompt, trigger.kind, trigger.interval_minutes, trigger.at_minutes, trigger.next_run_at, now, trigger.weekdays, trigger.target],
         )
         .map_err(|e| format!("inserir rotina: {e}"))?;
         drop(conn);
@@ -90,6 +95,12 @@ impl SchedulerStore {
         query(&conn, &format!("SELECT {COLUMNS} FROM routines WHERE enabled = 1 AND next_run_at <= ?1 ORDER BY next_run_at ASC"), params![now])
     }
 
+    /// The routines that wait for something to happen on the computer.
+    pub fn event_routines(&self, kind: &str) -> Result<Vec<Routine>, String> {
+        let conn = self.lock()?;
+        query(&conn, &format!("SELECT {COLUMNS} FROM routines WHERE enabled = 1 AND kind = ?1 ORDER BY created_at ASC"), params![kind])
+    }
+
     /// Troca texto e gatilho; `enabled` só muda por [`Self::set_routine_enabled`].
     pub fn update_routine(&self, id: &str, name: &str, prompt: &str, trigger: Option<&Trigger>) -> Result<bool, String> {
         let conn = self.lock()?;
@@ -98,8 +109,8 @@ impl SchedulerStore {
             .map_err(|e| format!("atualizar rotina: {e}"))?;
         if let Some(t) = trigger {
             conn.execute(
-                "UPDATE routines SET kind = ?1, interval_minutes = ?2, at_minutes = ?3, next_run_at = ?4 WHERE id = ?5",
-                params![t.kind, t.interval_minutes, t.at_minutes, t.next_run_at, id],
+                "UPDATE routines SET kind = ?1, interval_minutes = ?2, at_minutes = ?3, next_run_at = ?4, weekdays = ?5, target = ?6 WHERE id = ?7",
+                params![t.kind, t.interval_minutes, t.at_minutes, t.next_run_at, t.weekdays, t.target, id],
             )
             .map_err(|e| format!("atualizar gatilho da rotina: {e}"))?;
             affected = affected.max(1);
@@ -176,7 +187,7 @@ mod tests {
     use super::*;
 
     fn trigger(kind: &'static str, next: i64) -> Trigger {
-        Trigger { kind, interval_minutes: (kind == "interval").then_some(30), at_minutes: None, next_run_at: next }
+        Trigger { kind, interval_minutes: (kind == "interval").then_some(30), next_run_at: Some(next), ..Trigger::default() }
     }
 
     fn store() -> SchedulerStore {
@@ -268,5 +279,16 @@ mod tests {
         s.add_routine("a", "x", "p", &trigger("once", 1), 0).unwrap();
         assert_eq!(s.clear_routines().unwrap(), 1);
         assert_eq!(s.clear_routines().unwrap(), 0);
+    }
+
+    #[test]
+    fn an_event_routine_is_not_due_by_the_clock_and_can_be_paused() {
+        let s = store();
+        let steam = Trigger { kind: "app", target: Some("Steam".into()), ..Trigger::default() };
+        s.add_routine("a", "x", "p", &steam, 0).unwrap();
+        assert!(s.due_routines(i64::MAX).unwrap().is_empty());
+        assert_eq!(s.event_routines("app").unwrap()[0].target.as_deref(), Some("Steam"));
+        s.set_routine_enabled("a", false, None).unwrap();
+        assert!(s.event_routines("app").unwrap().is_empty());
     }
 }

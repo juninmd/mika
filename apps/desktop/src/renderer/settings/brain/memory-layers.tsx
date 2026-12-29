@@ -71,7 +71,7 @@ function ShortTermLayer({ shortTerm }: { shortTerm: SnapshotData['shortTerm'] })
       <RollingSummary text={shortTerm?.rollingSummary ?? ''} />
       <p className="mb-1 mt-4 text-micro font-bold text-text-muted">{t('settings.memory.layers.sessionFacts')}</p>
       {facts.length ? (
-        <ul className="flex flex-wrap gap-1.5">
+        <ul className="mm-stagger flex flex-wrap gap-1.5">
           {facts.map((fact) => (
             <li key={fact}>
               <StatusPill variant="info" label={fact} />

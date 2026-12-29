@@ -11,6 +11,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   VoiceSmartTurn: 'voice:smart-turn',
   VoiceSilenceCommand: 'mika:voice-silence-command',
   VoiceStopSpeaking: 'mika:voice-stop-speaking',
+  VoiceMuteSpeech: 'mika:voice-mute-speech',
   LlmModels: 'mika:llm-models',
   SettingsDeclarations: 'mika:settings-declarations',
   SettingsGetAll: 'mika:settings-get-all',
@@ -125,6 +126,8 @@ export const DESKTOP_SHELL_CHANNELS = {
   WindowGetFullscreen: 'window-get-fullscreen',
   WindowSetMiniMode: 'window-set-mini-mode',
   WindowGetMiniMode: 'window-get-mini-mode',
+  WindowGetStage: 'window-get-stage',
+  WindowSetStageSize: 'window-set-stage-size',
   WindowIgnoreMouse: 'window-ignore-mouse',
   WindowMove: 'window-move',
   WindowStartDrag: 'window-start-drag',
@@ -142,6 +145,7 @@ export const DESKTOP_SEND_CHANNELS = {
   VoiceVadAudio: 'voice:vad-audio',
   VoiceMicState: 'voice:mic-state',
   VoiceMicStateRequest: 'voice:mic-state-request',
+  VoicePlaybackState: 'voice:playback-state',
   ToolApprovalResponse: 'tool-approval-response',
 } as const
 
@@ -149,6 +153,7 @@ export const DESKTOP_RENDERER_EVENT_CHANNELS = {
   HudMicState: 'hud:mic-state',
   SystemLogBatch: 'system:log:batch',
   ToolApprovalRequest: 'tool-approval-request',
+  ToolApprovalSettled: 'tool-approval-settled',
   LlmProviderHealth: 'llm:provider-health',
   LlmStatus: 'llm:status',
   LlmPullProgress: 'llm:pull-progress',
@@ -157,6 +162,7 @@ export const DESKTOP_RENDERER_EVENT_CHANNELS = {
   WindowFullscreen: 'window:fullscreen',
   WindowMiniMode: 'window:mini-mode',
   WindowDiscreet: 'window:discreet',
+  WindowStage: 'window:stage',
 } as const
 
 export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
@@ -167,8 +173,6 @@ export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
   ListeningStarted: 'hud:listening-started',
   ListeningStopped: 'hud:listening-stopped',
   ForceStopTts: 'hud:force-stop-tts',
-  // defects.md "barge-in", item 1: o renderer descarta seu próprio envio duplicado da mesma fala
-  // quando vê este evento chegar primeiro (`interruption-dedupe.ts`).
   Interruption: 'hud:interruption',
   TtsFallback: 'hud:tts-fallback',
   PowerBattery: 'hud:power-battery',
@@ -179,6 +183,8 @@ export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
   BrowserNavigating: 'hud:browser-navigating',
   Activity: 'hud:activity',
   SensesPaused: 'hud:senses-paused',
+  MuteSpeech: 'hud:mute-speech',
   HeldCards: 'hud:held-cards',
   TableTool: 'hud:table-tool',
+  SongBeat: 'hud:song-beat',
 } as const

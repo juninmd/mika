@@ -110,7 +110,7 @@ export function McpEmptyState({ onAdd, disabled }: { onAdd: () => void; disabled
         <h4 className="mt-2 text-base font-bold text-text-main">{t('settings.mcp.empty.title')}</h4>
         <p className="max-w-lg text-caption leading-relaxed text-text-muted">{t('settings.mcp.empty.body')}</p>
       </div>
-      <ol className="mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-3">
+      <ol className="mm-stagger mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-3">
         {STEPS.map((step, i) => (
           <li key={step} className="rounded-xl border border-border-subtle bg-bg-deep/50 p-3.5">
             <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent-rim bg-accent-soft text-caption font-bold text-accent">

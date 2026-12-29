@@ -18,7 +18,6 @@ export function computeAmplitude(audio: Float32Array): number {
 }
 
 export function createVadMessageHandler(isPlaying: () => boolean = () => false): (event: MessageEvent) => void {
-  let lastVadEmitMs = 0
   return (event: MessageEvent) => {
     const { type, audio } = event.data as { type?: string; audio?: Float32Array }
     if (type !== 'audio' || !audio) {
@@ -28,10 +27,7 @@ export function createVadMessageHandler(isPlaying: () => boolean = () => false):
     // Use the shared getElectronApi() helper; a lone exception here would defeat the single-bridge invariant.
     const send = getElectronApi()?.runtime?.sendVadAudio
     if (!send) return
-
-    const now = Date.now()
-    if (now - lastVadEmitMs < 10) return
-    lastVadEmitMs = now
+    // Every one of them: after a busy frame they arrive together, and a voice with holes is not heard as one.
     send({ samples: audio, amplitude: Math.min(1, computeAmplitude(audio) * 2), playing: isPlaying() })
   }
 }

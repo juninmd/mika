@@ -59,6 +59,11 @@ pub(super) async fn now() -> Result<Option<Track>, String> {
     current().await
 }
 
+/// Open is as far as this goes: asking for the state makes macOS ask the owner for permission.
+pub(super) async fn is_playing() -> bool {
+    PLAYERS.iter().any(|(_, id)| is_running(id))
+}
+
 /// `false`: nobody is playing.
 pub(super) async fn send(command: Command) -> Result<bool, String> {
     let Some(track) = current().await? else { return Ok(false) };

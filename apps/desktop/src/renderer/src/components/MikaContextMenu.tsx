@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { layerStyle } from '../lib/layer-styles'
+import { stageSize } from '../lib/stage'
 
 export type ContextMenuItem = {
   id: string
@@ -39,12 +40,35 @@ function estimateMenuHeight(items: ContextMenuItem[]): number {
 }
 
 function clampToViewport(anchor: ContextMenuAnchor, width: number, height: number): { left: number; top: number } {
-  const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - width - VIEWPORT_MARGIN)
-  const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - height - DOCK_CLEARANCE)
+  const maxLeft = Math.max(VIEWPORT_MARGIN, stageSize().width - width - VIEWPORT_MARGIN)
+  const maxTop = Math.max(VIEWPORT_MARGIN, stageSize().height - height - DOCK_CLEARANCE)
   return {
     left: Math.max(VIEWPORT_MARGIN, Math.min(anchor.x, maxLeft)),
     top: Math.max(VIEWPORT_MARGIN, Math.min(anchor.y, maxTop)),
   }
+}
+
+function MenuSwitch({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative h-[18px] w-8 shrink-0 rounded-full border transition-colors ${
+        on ? 'border-accent-rim bg-accent' : 'border-border-strong bg-surface-raise-strong'
+      }`}
+    >
+      <span
+        className={`absolute left-0.5 top-0.5 size-3 rounded-full bg-text-main transition-[translate] duration-200 ${
+          on ? 'translate-x-3.5' : ''
+        }`}
+      />
+    </span>
+  )
+}
+
+/** The label swaps for the question when the item is armed: the slide tells it is a new text. */
+function MenuLabel({ item, armed }: { item: ContextMenuItem; armed: boolean }) {
+  if (!armed) return <span className="flex-1 truncate">{item.label}</span>
+  return <span className="mm-tick flex-1 truncate">{item.confirmLabel}</span>
 }
 
 export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, onClose }: Props) {
@@ -139,10 +163,10 @@ export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, on
       ref={menuRef}
       role="menu"
       aria-label={t('shell.menu.label')}
-      className="electron-no-drag menu-pop fixed max-h-[calc(100vh-16px)] flex flex-col"
+      className="electron-no-drag menu-pop fixed max-h-[calc(100cqh-16px)] flex flex-col"
       style={{ ...layerStyle('dropdown'), left: pos.left, top: pos.top, width: MENU_WIDTH }}
     >
-      <div className="overflow-hidden overflow-y-auto rounded-2xl border border-border-subtle bg-popover py-2 shadow-2xl max-h-[calc(100vh-16px)]">
+      <div className="overflow-hidden overflow-y-auto rounded-2xl border border-border-subtle bg-popover py-2 shadow-2xl max-h-[calc(100cqh-16px)]">
         {items.map((item, idx) => (
           <div key={item.id} className="menu-item-in" style={{ animationDelay: `${Math.min(idx, 8) * 18}ms` }}>
             {item.separatorBefore && <div className="my-1.5 h-px bg-surface-raise-strong" />}
@@ -174,22 +198,9 @@ export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, on
               >
                 {item.icon}
               </span>
-              <span className="flex-1 truncate">{armedId === item.id ? item.confirmLabel : item.label}</span>
+              <MenuLabel item={item} armed={armedId === item.id} />
               {item.hint && <span className="shrink-0 text-micro font-bold text-accent">{item.hint}</span>}
-              {item.checked !== undefined && (
-                <span
-                  aria-hidden="true"
-                  className={`relative h-[18px] w-8 shrink-0 rounded-full border transition-colors ${
-                    item.checked ? 'border-accent-rim bg-accent' : 'border-border-strong bg-surface-raise-strong'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 size-3 rounded-full bg-text-main transition-[left] ${
-                      item.checked ? 'left-4' : 'left-0.5'
-                    }`}
-                  />
-                </span>
-              )}
+              {item.checked !== undefined && <MenuSwitch on={item.checked} />}
             </button>
           </div>
         ))}

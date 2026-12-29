@@ -55,7 +55,7 @@ fn call(id: usize, name: &str) -> ToolCall {
 }
 
 async fn run_step(calls: &[ToolCall], name: &str, abort: &TurnAbortSignal, events: &Events) -> Result<ToolStep, TurnError> {
-    let state = TurnState { catalog: &mut LazyCatalog::new(vec![]), succeeded: &mut HashMap::new() };
+    let state = TurnState { catalog: &LazyCatalog::new(vec![]), succeeded: &mut HashMap::new() };
     run(calls, &[name.to_string()], state, abort, events, Duration::from_secs(5)).await
 }
 
@@ -190,4 +190,104 @@ fn a_read_that_asks_the_user_does_not_run_beside_others() {
     assert!(!runs_beside_others("steam", &json!({ "action": "library", "mode": "open" })));
     assert!(!runs_beside_others("web", &json!({ "action": "search", "query": "a".repeat(300) })), "looks like data being sent out");
     assert!(!runs_beside_others("mcp_files_read", &json!({ "action": "read" })));
+}
+
+struct WantsNotation;
+
+#[async_trait]
+impl ToolHandler for WantsNotation {
+    async fn call(&self, args: Value) -> Result<Value, String> {
+        args.get("notation").map(|_| json!({ "success": true })).ok_or_else(|| "missing notation".to_string())
+    }
+}
+
+/// A small model calls a tool it read only the name of and guesses the arguments. The error alone left it
+/// guessing until the rounds ran out: now the failure brings the parameters along.
+#[tokio::test]
+async fn a_tool_called_blind_shows_its_parameters_when_it_fails() {
+    let name = "blind_call_test_step";
+    registry().register(definition(name), Arc::new(WantsNotation));
+    let offered = |name: &str| rig_core::completion::ToolDefinition::new(ToolName::new(name).unwrap(), "Rolls dice.", json!({ "type": "object", "required": ["notation"] }));
+    let catalog = LazyCatalog::new(vec![offered(CATALOG_TOOL), offered(name)]);
+    let (_handle, signal) = TurnAbortHandle::new();
+
+    let state = TurnState { catalog: &catalog, succeeded: &mut HashMap::new() };
+    let calls = [action_call(1, name, json!({ "faces": "20" }))];
+    let step = run(&calls, &[name.to_string()], state, &signal, &Events::default(), Duration::from_secs(5)).await.unwrap();
+
+    let answer = serde_json::to_string(&step.results).unwrap();
+    assert!(answer.contains("missing notation") && answer.contains("follow the parameters") && answer.contains("required"), "{answer}");
+}
+
+/// A tool that keeps failing is off, also through the catalog, where leaving the list does not hide it.
+#[tokio::test]
+async fn a_blocked_tool_does_not_run_through_the_catalog() {
+    let name = "blocked_through_catalog_test_step";
+    registry().register(definition(name), Arc::new(WantsNotation));
+    (0..3).for_each(|_| drop(failure_tracker::failure_tracker().record_failure(name)));
+    let offered = |name: &str| rig_core::completion::ToolDefinition::new(ToolName::new(name).unwrap(), "Rolls dice.", json!({ "type": "object" }));
+    let catalog = LazyCatalog::new(vec![offered(CATALOG_TOOL), offered(name)]);
+    let (_handle, signal) = TurnAbortHandle::new();
+    let state = TurnState { catalog: &catalog, succeeded: &mut HashMap::new() };
+    let calls = [action_call(1, CATALOG_TOOL, json!({ "action": "call", "names": [name], "arguments": "{\"notation\":\"1d20\"}" }))];
+    let step = run(&calls, &[name.to_string()], state, &signal, &Events::default(), Duration::from_secs(5)).await.unwrap();
+    let answer = serde_json::to_string(&step.results).unwrap();
+    assert!(answer.contains("nothing was run"), "{answer}");
+}
+
+/// Slips with the catalog itself must not take it away, and every tool behind it.
+#[tokio::test]
+async fn bad_catalog_calls_never_block_the_catalog() {
+    let catalog = LazyCatalog::new(vec![rig_core::completion::ToolDefinition::new(ToolName::new(CATALOG_TOOL).unwrap(), "", json!({ "type": "object" }))]);
+    let (_handle, signal) = TurnAbortHandle::new();
+    for _ in 0..4 {
+        let state = TurnState { catalog: &catalog, succeeded: &mut HashMap::new() };
+        let calls = [action_call(1, CATALOG_TOOL, json!({ "action": "nope" }))];
+        run(&calls, &[CATALOG_TOOL.to_string()], state, &signal, &Events::default(), Duration::from_secs(5)).await.unwrap();
+    }
+    assert!(!failure_tracker::failure_tracker().is_blocked(CATALOG_TOOL));
+}
+
+/// Run through the catalog, a tool is shown and limited under its own name, while the provider gets back the call
+/// it made: a result for a name it did not call is refused.
+#[tokio::test]
+async fn a_tool_run_through_the_catalog_keeps_the_call_the_model_made() {
+    let name = "through_catalog_test_step";
+    registry().register(definition(name), Arc::new(WantsNotation));
+    let (_handle, signal) = TurnAbortHandle::new();
+    let events = Events::default();
+    let through = |id, arguments: Value| action_call(id, CATALOG_TOOL, json!({ "action": "call", "name": name, "arguments": arguments }));
+    let calls = [through(1, json!("{\"notation\": \"2d6\"}")), through(2, json!({ "notation": "1d20" })), through(3, json!("{\"notation\": \"2d"))];
+
+    let state = TurnState { catalog: &LazyCatalog::new(vec![]), succeeded: &mut HashMap::new() };
+    let step = run(&calls, &[name.to_string(), CATALOG_TOOL.to_string()], state, &signal, &events, Duration::from_secs(5)).await.unwrap();
+
+    assert_eq!(step.calls, calls.map(AssistantContent::ToolCall));
+    let answers: Vec<String> = step.results.iter().map(|result| serde_json::to_string(result).unwrap()).collect();
+    assert!(answers.iter().all(|answer| answer.contains(CATALOG_TOOL)), "{answers:?}");
+    assert!(answers[2].contains("cut off"), "{answers:?}");
+    let finished: Vec<(String, bool)> = events.0.lock().unwrap().iter().filter_map(|event| match event {
+        TurnEvent::ToolCallFinished { name, ok, .. } => Some((name.clone(), *ok)),
+        _ => None,
+    }).collect();
+    assert_eq!(finished, [(name.to_string(), true), (name.to_string(), true), (name.to_string(), false)]);
+}
+
+/// Hidden behind the catalog, a tool this turn did not offer is still refused.
+#[tokio::test]
+async fn the_catalog_does_not_run_what_the_turn_did_not_offer() {
+    let (_handle, signal) = TurnAbortHandle::new();
+    let calls = [action_call(1, CATALOG_TOOL, json!({ "action": "call", "name": "delegate", "arguments": "{}" }))];
+    let step = run_step(&calls, CATALOG_TOOL, &signal, &Events::default()).await.unwrap();
+    assert!(serde_json::to_string(&step.results).unwrap().contains("not available in this turn"));
+}
+
+/// "Launch" and then "launch" opened two calculators.
+#[test]
+fn the_same_call_written_another_way_has_the_same_key() {
+    const NAME: &str = "same_call_test_turn";
+    let schema = json!({ "type": "object", "properties": { "action": { "type": "string", "enum": ["launch"] }, "times": { "type": "integer" } } });
+    crate::modules::tools::registry().register(ToolDefinition { input_schema: schema, ..definition(NAME) }, Arc::new(Slow { finished: Arc::default(), delay: Duration::ZERO }));
+    let key = |args: Value| call_key(&repaired(action_call(1, NAME, args)));
+    assert_eq!(key(json!({ "action": "Launch", "times": "1" })), key(json!({ "action": "launch", "times": 1 })));
 }

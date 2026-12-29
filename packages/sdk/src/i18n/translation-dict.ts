@@ -52,6 +52,7 @@ export type TranslationDict = {
   'label.language': string
   'shell.palette.openChat': string
   'shell.palette.history': string
+  'shell.palette.screenAsk': string
   'shell.palette.fullscreen': string
   'shell.palette.miniMode': string
   'shell.palette.settings': string
@@ -215,6 +216,7 @@ export type TranslationDict = {
   'shell.history.emptyHistory': string
   'shell.history.roleMika': string
   'shell.history.resultsCount': string
+  'shell.history.resultsCountZero': string
   'shell.history.interactionsCount': string
   'shell.dock.unseenReply': string
   'shell.dock.label': string
@@ -305,6 +307,8 @@ export type TranslationDict = {
   'shell.senses.speak.label': string
   'shell.senses.speak.active': string
   'shell.senses.speak.idle': string
+  'shell.senses.speak.muted': string
+  'shell.senses.speak.unmute': string
   'shell.senses.brain.label': string
   'shell.senses.brain.active': string
   'shell.senses.brain.idle': string
@@ -332,6 +336,7 @@ export type TranslationDict = {
   'shell.menu.topic': string
   'shell.menu.topicPrompt': string
   'shell.menu.history': string
+  'shell.menu.screenAsk': string
   'shell.menu.micOn': string
   'shell.menu.micOff': string
   'shell.menu.mic': string
@@ -2702,6 +2707,9 @@ export type TranslationDict = {
   'settings.window.widgets.hint': string
   'settings.window.dockAutoHide.label': string
   'settings.window.dockAutoHide.hint': string
+  'settings.window.freeStage.label': string
+  'settings.window.freeStage.hint': string
+  'shell.stage.resize': string
   'settings.window.dockDiscreet.label': string
   'settings.window.dockDiscreet.hint': string
   'settings.shortcuts.dockTalk.label': string
@@ -2781,6 +2789,10 @@ export type TranslationDict = {
   'shell.emotes.page.stage': string
   'shell.emotes.page.holidays': string
   'shell.emotes.page.revelry': string
+  'shell.emotes.page.morning': string
+  'shell.emotes.page.chores': string
+  'shell.emotes.page.errands': string
+  'shell.emotes.page.cosy': string
   'shell.emotes.page.brazilFood': string
   'shell.emotes.page.brazilLife': string
   'shell.emotes.prevPage': string
@@ -2872,6 +2884,38 @@ export type TranslationDict = {
   'shell.emotes.ghost': string
   'shell.emotes.d20': string
   'shell.emotes.potion': string
+  'shell.emotes.alarmClock': string
+  'shell.emotes.shower': string
+  'shell.emotes.brushTeeth': string
+  'shell.emotes.combHair': string
+  'shell.emotes.hairDryer': string
+  'shell.emotes.lipstick': string
+  'shell.emotes.perfume': string
+  'shell.emotes.toaster': string
+  'shell.emotes.sweep': string
+  'shell.emotes.vacuum': string
+  'shell.emotes.washDishes': string
+  'shell.emotes.ironing': string
+  'shell.emotes.hangLaundry': string
+  'shell.emotes.cleanWindow': string
+  'shell.emotes.pancake': string
+  'shell.emotes.chopVeggies': string
+  'shell.emotes.orderDelivery': string
+  'shell.emotes.hailTaxi': string
+  'shell.emotes.driveCar': string
+  'shell.emotes.busRide': string
+  'shell.emotes.shoppingBags': string
+  'shell.emotes.selfie': string
+  'shell.emotes.phoneCall': string
+  'shell.emotes.fighterJet': string
+  'shell.emotes.tummyAche': string
+  'shell.emotes.sneeze': string
+  'shell.emotes.drinkWater': string
+  'shell.emotes.dumbbells': string
+  'shell.emotes.jumpRope': string
+  'shell.emotes.painting': string
+  'shell.emotes.petCat': string
+  'shell.emotes.knitting': string
   'shell.emotes.coxinha': string
   'shell.emotes.pastel': string
   'shell.emotes.sugarcaneJuice': string
@@ -3491,12 +3535,15 @@ export type TranslationDict = {
   'shell.bootOverlay.connecting': string
   'shell.neuralWheel.item.clearChat': string
   'shell.neuralWheel.item.muteMika': string
+  'shell.neuralWheel.item.unmuteMika': string
+  'shell.neuralWheel.item.mutedCountdown': string
   'shell.neuralWheel.item.myGames': string
   'shell.neuralWheel.item.emotes': string
   'shell.neuralWheel.item.emotesSub': string
   'shell.neuralWheel.item.openChat': string
   'shell.neuralWheel.item.pcStatus': string
   'shell.neuralWheel.item.watchScreen': string
+  'shell.neuralWheel.item.screenAsk': string
   'shell.settingsNav.section.cognicao': string
   'shell.settingsNav.section.conta': string
   'shell.settingsNav.section.ferramentas': string
@@ -3628,6 +3675,7 @@ export type TranslationDict = {
   'shell.neuralWheel.item.alwaysOnTop': string
   'shell.neuralWheel.item.windowFloating': string
   'shell.neuralWheel.item.watchScreenSub': string
+  'shell.neuralWheel.item.screenAskSub': string
   'shell.neuralWheel.item.openChatSub': string
   'shell.neuralWheel.item.pcStatusSub': string
   'shell.neuralWheel.item.clearChatSub': string
@@ -3644,6 +3692,8 @@ export type TranslationDict = {
   'shell.neuralWheel.mic.on': string
   'shell.neuralWheel.mic.off': string
   'shell.neuralWheel.mute.done': string
+  'shell.neuralWheel.mute.silenced': string
+  'shell.neuralWheel.mute.resumed': string
   'shell.neuralWheel.pin.on': string
   'shell.neuralWheel.pin.off': string
   'shell.neuralWheel.system.power': string
@@ -3701,6 +3751,7 @@ export type TranslationDict = {
   'shell.toolLabel.track_gamer_mood': string
   'shell.toolLabel.get_system_info': string
   'shell.toolLabel.memory_console': string
+  'shell.toolLabel.past_chats': string
   'shell.toolLabel.content': string
   'shell.toolLabel.collaboration': string
   'shell.toolLabel.match_effect': string
@@ -3735,9 +3786,11 @@ export type TranslationDict = {
   'shell.toolLabel.unit_converter': string
   'shell.toolLabel.read_more': string
   'shell.toolLabel.market_quote': string
+  'shell.toolLabel.anime': string
   'shell.toolLabel.weather': string
   'shell.toolLabel.day_briefing': string
   'shell.toolLabel.now_playing': string
+  'shell.toolLabel.computer_audio': string
   'shell.theme.saveFailed': string
   'shell.theme.title': string
   'shell.approval.sendFailed': string
@@ -3934,6 +3987,20 @@ export type TranslationDict = {
   'settings.memory.review.title': string
   'settings.memory.review.description': string
   'settings.memory.review.accept': string
+  'settings.memory.tidy.title': string
+  'settings.memory.tidy.description': string
+  'settings.memory.tidy.enabled': string
+  'settings.memory.tidy.now': string
+  'settings.memory.tidy.running': string
+  'settings.memory.tidy.last': string
+  'settings.memory.tidy.never': string
+  'settings.memory.tidy.result.left': string
+  'settings.memory.tidy.result.nothing': string
+  'settings.memory.tidy.result.tooFew': string
+  'settings.memory.tidy.why.repeated': string
+  'settings.memory.tidy.why.outdated': string
+  'settings.memory.tidy.restore': string
+  'settings.memory.tidy.restoreAria': string
   'settings.memory.map.title': string
   'settings.memory.map.description': string
   'settings.memory.map.root': string
@@ -3953,7 +4020,31 @@ export type TranslationDict = {
   'settings.memory.map.detail.aliases': string
   'settings.memory.map.detail.facts': string
   'settings.memory.map.detail.shown': string
-  'settings.memory.map.readonly': string
+  'settings.memory.map.provenance.searchLabel': string
+  'settings.memory.map.provenance.searchPlaceholder': string
+  'settings.memory.map.provenance.filterLabel': string
+  'settings.memory.map.provenance.all': string
+  'settings.memory.map.provenance.highlight': string
+  'settings.memory.map.provenance.showSuperseded': string
+  'settings.memory.map.provenance.active': string
+  'settings.memory.map.provenance.superseded': string
+  'settings.memory.map.provenance.origin': string
+  'settings.memory.map.provenance.origin.conversation': string
+  'settings.memory.map.provenance.origin.manual': string
+  'settings.memory.map.provenance.origin.vision': string
+  'settings.memory.map.provenance.origin.gamer': string
+  'settings.memory.map.provenance.origin.consolidated': string
+  'settings.memory.map.provenance.origin.social': string
+  'settings.memory.map.provenance.created': string
+  'settings.memory.map.provenance.turn': string
+  'settings.memory.map.provenance.replacedBy': string
+  'settings.memory.map.provenance.replaced': string
+  'settings.memory.map.provenance.related': string
+  'settings.memory.map.provenance.showing': string
+  'settings.memory.map.provenance.forgetFact': string
+  'settings.memory.map.provenance.forgetEpisode': string
+  'settings.memory.map.provenance.forgetPerson': string
+  'settings.memory.map.provenance.safeHint': string
   'settings.permissions.frequent.title': string
   'settings.permissions.frequent.description': string
   'settings.permissions.frequent.times': string
@@ -3989,6 +4080,22 @@ export type TranslationDict = {
   'settings.routines.mode.onceInHint': string
   'settings.routines.mode.onceAt': string
   'settings.routines.mode.onceAtHint': string
+  'settings.routines.mode.app': string
+  'settings.routines.mode.appHint': string
+  'settings.routines.mode.folder': string
+  'settings.routines.mode.folderHint': string
+  'settings.routines.form.appLabel': string
+  'settings.routines.form.appPlaceholder': string
+  'settings.routines.form.folderLabel': string
+  'settings.routines.form.folderPlaceholder': string
+  'settings.routines.form.pickFolder': string
+  'settings.routines.form.daysLabel': string
+  'settings.routines.error.appRequired': string
+  'settings.routines.error.folderRequired': string
+  'settings.routines.trigger.days': string
+  'settings.routines.trigger.app': string
+  'settings.routines.trigger.folder': string
+  'settings.routines.origin.event': string
   'settings.routines.unit.minutes': string
   'settings.routines.unit.hours': string
   'settings.routines.unit.days': string
@@ -4059,6 +4166,22 @@ export type TranslationDict = {
   'settings.voiceStt.wakeWord.word.label': string
   'settings.voiceStt.wakeWord.window.label': string
   'settings.voiceStt.wakeWord.cloudWarning': string
+  'settings.voiceStt.computerAudio.title': string
+  'settings.voiceStt.computerAudio.description': string
+  'settings.voiceStt.computerAudio.enabled.label': string
+  'settings.voiceStt.computerAudio.cloudWarning': string
+  'settings.voiceStt.computerAudio.browserWarning': string
+  'settings.voiceStt.computerAudio.test.label': string
+  'settings.voiceStt.computerAudio.test.running': string
+  'settings.voiceStt.computerAudio.test.words': string
+  'settings.voiceStt.computerAudio.test.noWords': string
+  'settings.voiceStt.computerAudio.test.silence': string
+  'settings.voiceStt.computerAudio.macPermission': string
+  'settings.voiceStt.computerAudio.waylandWarning': string
+  'settings.voiceStt.computerAudio.test.opening': string
+  'settings.voiceStt.computerAudio.test.paused': string
+  'settings.voiceStt.computerAudio.test.privateApp': string
+  'settings.voiceStt.computerAudio.test.failed': string
   'settings.voiceStt.wakeWord.listening': string
   'settings.gamerCompanion.field.helpCeiling.label': string
   'settings.gamerCompanion.field.helpCeiling.description': string
@@ -4157,6 +4280,9 @@ export type TranslationDict = {
   'settings.llm.field.suggestNextPrompt.label': string
   'settings.llm.field.suggestNextPrompt.description': string
   'shell.composer.suggestionHint': string
+  'shell.composer.nextPrompt.eyebrow': string
+  'shell.composer.nextPrompt.send': string
+  'shell.composer.nextPrompt.dismiss': string
   'settings.llm.field.skillLearning.label': string
   'settings.llm.field.skillLearning.description': string
   'settings.skills.suggestion.new': string
@@ -4211,6 +4337,16 @@ export type TranslationDict = {
   'settings.integrations.discord.title': string
   'settings.integrations.discord.description': string
   'settings.integrations.discord.allowed': string
+  'settings.integrations.telegram.approvals': string
+  'settings.integrations.telegram.approvalsHint': string
+  'telegram.approval.title': string
+  'telegram.approval.expires': string
+  'telegram.approval.onlyOnThePc': string
+  'telegram.approval.allow': string
+  'telegram.approval.deny': string
+  'telegram.approval.allowed': string
+  'telegram.approval.denied': string
+  'telegram.approval.over': string
   'settings.integrations.bridge.token': string
   'settings.integrations.bridge.tokenKept': string
   'settings.integrations.bridge.enable': string
@@ -4441,8 +4577,10 @@ export type TranslationDict = {
   'widgets.day.afternoon': string
   'widgets.day.evening': string
   'widgets.day.free': string
+  'widgets.step.anime': string
   'widgets.step.weather': string
   'widgets.step.dayBriefing': string
+  'widgets.step.freeGames': string
   'widgets.step.nowPlaying': string
   'widgets.own.failed': string
   'widgets.search.note': string
@@ -4453,6 +4591,8 @@ export type TranslationDict = {
   'widgets.map.closer': string
   'widgets.map.farther': string
   'widgets.map.whole': string
+  'widgets.map.all': string
+  'widgets.map.show': string
   'widgets.spoiler.label': string
   'widgets.spoiler.show': string
   'widgets.spoiler.hide': string
@@ -4471,6 +4611,52 @@ export type TranslationDict = {
   'widgets.steam.achievements': string
   'widgets.steam.missing': string
   'widgets.steam.played': string
+  'widgets.source': string
+  'widgets.anime.next': string
+  'widgets.anime.remind': string
+  'widgets.anime.reminder': string
+  'widgets.anime.today': string
+  'widgets.anime.tomorrow': string
+  'widgets.anime.thatDay': string
+  'widgets.anime.episode': string
+  'widgets.anime.episodes': string
+  'widgets.anime.releasing': string
+  'widgets.anime.finished': string
+  'widgets.anime.soon': string
+  'widgets.anime.hiatus': string
+  'widgets.anime.cancelled': string
+  'widgets.anime.mostPopular': string
+  'widgets.anime.announced': string
+  'widgets.store.free': string
+  'widgets.store.soon': string
+  'widgets.store.noPrice': string
+  'widgets.store.off': string
+  'widgets.store.genres': string
+  'widgets.store.released': string
+  'widgets.store.playing': string
+  'widgets.store.askNews': string
+  'widgets.store.news': string
+  'widgets.store.page': string
+  'widgets.freeGames.title': string
+  'widgets.freeGames.lastDay': string
+  'widgets.records.title': string
+  'widgets.play.library': string
+  'widgets.play.recent': string
+  'widgets.play.clickToOpen': string
+  'widgets.play.hours': string
+  'widgets.play.day': string
+  'widgets.play.today': string
+  'widgets.play.week': string
+  'widgets.play.streak': string
+  'widgets.dice.again': string
+  'widgets.dice.dropped': string
+  'widgets.pc.title': string
+  'widgets.pc.memory': string
+  'widgets.pc.cpu': string
+  'widgets.pc.uptime': string
+  'widgets.routines.title': string
+  'widgets.routines.paused': string
+  'widgets.routines.done': string
   'widgets.steam.open': string
   'widgets.suggestions.title': string
   'widgets.suggestions.others': string
@@ -4483,6 +4669,7 @@ export type TranslationDict = {
   'widgets.reminder.snooze': string
   'widgets.memory.title': string
   'widgets.memory.used': string
+  'widgets.memory.free': string
   'widgets.memory.close': string
   'widgets.memory.later': string
   'widgets.agent.starting': string
@@ -4531,6 +4718,7 @@ export type TranslationDict = {
   'widgets.step.quote': string
   'widgets.step.readPage': string
   'widgets.step.lookScreen': string
+  'widgets.step.listenComputer': string
   'widgets.step.reminder': string
   'widgets.step.routine': string
   'widgets.step.connector': string

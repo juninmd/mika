@@ -17,6 +17,11 @@ function formatLatency(ms: number | null): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`
 }
 
+/** "—" when no provider in the sum reports its cache: 0% would be a measurement nobody made. */
+export function formatCacheShare(cached = 0, known = 0): string {
+  return known > 0 ? `${((cached / known) * 100).toFixed(1)}%` : '—'
+}
+
 /** Custo desconhecido em todos os turnos não vira "$0.0000": zero seria um preço inventado. */
 function formatRoleCost(row: TokenUsageRoleRow, unknown: string): string {
   if (row.interactions > 0 && row.unknownCostTurns >= row.interactions) return unknown
@@ -39,6 +44,7 @@ export function TokenUsageRoles({ rows }: { rows: TokenUsageRoleRow[] }) {
               <th className={head}>{t('settings.llm.panel.tokenUsage.byRole.model')}</th>
               <th className={`${head} text-right`}>{t('settings.llm.panel.tokenUsage.byRole.turns')}</th>
               <th className={`${head} text-right`}>{t('settings.llm.panel.tokenUsage.byRole.tokens')}</th>
+              <th className={`${head} text-right`}>{t('settings.llm.panel.tokenUsage.promptCache')}</th>
               <th className={`${head} text-right`}>{t('settings.llm.panel.tokenUsage.byRole.cost')}</th>
               <th className={`${head} text-right`}>{t('settings.llm.panel.tokenUsage.byRole.latency')}</th>
             </tr>
@@ -56,6 +62,7 @@ export function TokenUsageRoles({ rows }: { rows: TokenUsageRoleRow[] }) {
                 </td>
                 <td className={cell}>{formatLocalNumber(row.interactions, locale)}</td>
                 <td className={cell}>{formatLocalNumber(row.totalTokens, locale)}</td>
+                <td className={cell}>{formatCacheShare(row.cachedPromptTokens, row.cacheKnownPromptTokens)}</td>
                 <td className={cell}>{formatRoleCost(row, t('settings.llm.panel.tokenUsage.byRole.unknownCost'))}</td>
                 <td className={cell}>{formatLatency(row.avgLatencyMs)}</td>
               </tr>

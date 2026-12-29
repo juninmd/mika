@@ -35,7 +35,7 @@ export function RoutineRow(props: {
           <p className="truncate text-xs font-bold text-text-main">{routine.name}</p>
           <p className="mt-0.5 line-clamp-2 text-caption text-text-subtle">{routine.prompt}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-text-muted">
-            <span className="font-semibold text-accent">{describeTrigger(routine, t)}</span>
+            <span className="font-semibold text-accent">{describeTrigger(routine, locale, t)}</span>
             {when && state === 'active' && (
               <span>
                 {t('settings.scheduler.due.next')} <span className="font-semibold text-text-main">{when}</span>

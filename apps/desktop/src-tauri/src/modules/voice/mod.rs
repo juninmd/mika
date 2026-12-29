@@ -29,7 +29,7 @@
 //! publica `SpeechStarted`/`SpeechFinished` de verdade (falta só um chamador de `speak()` em
 //! produção, fora do escopo de voz — ver `tts/mod.rs`), e `chat::turns::abort_turn` já existia,
 //! público, sem chamador. `vad_audio.rs` é esse chamador: um `VadPipeline` de processo inteiro que
-//! janela o payload cru em blocos de `FRAME_SAMPLES`, publica `VadAudio` sempre (nunca descartado),
+//! janela o payload cru em blocos de `FRAME_SAMPLES`, publica `VadSample`,
 //! `VadSample` a no máximo 100 Hz, e — no barge-in — publica `ForceStopTts` E aborta o turno em
 //! curso da janela chamadora. Detalhe completo no cabeçalho de `vad_audio.rs`.
 //!
@@ -53,20 +53,19 @@
 
 mod auto_speak;
 pub(crate) use auto_speak::speech_text::{strip_emotion_tags, strip_emotion_tags_by_line};
-mod barge_in_recorder;
+pub(crate) mod computer_audio;
 mod delivery;
 mod end_of_turn;
 mod expression_sync;
 pub mod feature;
 mod interruption_detector;
-mod interruption_transcript;
 mod listen_actions;
 mod listening_state;
 mod music_gate;
 mod pcm_wav;
 pub(crate) mod silence_command;
 pub(crate) mod smart_turn;
-mod speak_guard;
+pub(crate) mod speak_guard;
 mod speak_tool;
 mod speech_gate;
 mod stt_cleanup;
@@ -106,7 +105,7 @@ pub use voice_tool::register as register_voice_tool;
 pub(crate) use speak_tool::cache as tts_cache;
 
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use async_trait::async_trait;
 use serde_json::{json, Value};
@@ -116,14 +115,16 @@ use crate::native::NativeModule;
 use crate::protocol::InvokeContext;
 use crate::shell_actions::is_owner_surface;
 
-const CHANNELS: [&str; 7] = [
+const CHANNELS: [&str; 9] = [
     "voice:mic-state",
     "voice:mic-state-request",
+    "voice:playback-state",
     "mika:voice-transcribe",
     "voice:vad-audio",
     "voice:smart-turn",
     "mika:voice-silence-command",
     "mika:voice-stop-speaking",
+    "mika:voice-mute-speech",
 ];
 
 /// Espelha `DESKTOP_RENDERER_EVENT_CHANNELS.HudMicState` — o HUD do microfone em toda janela viva.
@@ -230,6 +231,17 @@ fn handle_mic_state_request(app: &AppHandle, ctx: &InvokeContext, breaker: &Mute
     Ok(json!({ "ok": true }))
 }
 
+/// `voice:playback-state`: the window that plays Mika's voice says when the sound starts and ends.
+fn handle_playback_state(ctx: &InvokeContext, payload: &Value) -> Result<Value, String> {
+    let playing = payload["playing"].as_bool().ok_or("payload deve ter 'playing' booleano")?;
+    let player = match payload["player"].as_str() {
+        Some(player @ ("chat" | "preview")) => player,
+        _ => return Err("payload deve ter 'player' chat ou preview".into()),
+    };
+    computer_audio::note_playback(format!("{}:{player}", ctx.window_label), playing);
+    Ok(json!({ "ok": true }))
+}
+
 /// `mika:voice-stop-speaking`: o usuário mandou parar (botão, ou mensagem nova por cima da fala). O
 /// renderer já esvaziou a própria fila de áudio; sem isto as frases ainda na fila de SÍNTESE
 /// (`auto_speak`) continuavam saindo e ela voltava a falar segundos depois do "parar". Não aborta o
@@ -239,6 +251,29 @@ fn handle_mic_state_request(app: &AppHandle, ctx: &InvokeContext, breaker: &Mute
 fn handle_stop_speaking(bus: &crate::events::EventBus) -> Result<Value, String> {
     bus.publish(crate::events::EventKey::ForceStopTts, json!({ "reason": "user" }));
     Ok(json!({ "success": true }))
+}
+
+/// Payload de `MuteSpeech` para o botão da HUD/wheel: a MESMA janela de 15 min do atalho e da voz.
+fn mute_speech_payload(muted: bool, now_ms: i64) -> Value {
+    if muted {
+        json!({ "muted": true, "untilMs": now_ms + crate::modules::shortcuts::MUTE_WINDOW_MS })
+    } else {
+        json!({ "muted": false })
+    }
+}
+
+/// `mika:voice-mute-speech`: alterna o silêncio a partir da HUD ou do wheel, sem depender do atalho
+/// global nem de um turno de chat. Publica no barramento para `speech_mute` e `hud_bridge` verem.
+fn handle_mute_speech(payload: &Value) -> Result<Value, String> {
+    let muted = payload
+        .get("muted")
+        .and_then(Value::as_bool)
+        .ok_or_else(|| "payload deve ter 'muted' booleano".to_string())?;
+    let now_ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
+    let event = mute_speech_payload(muted, now_ms);
+    let until_ms = event.get("untilMs").and_then(Value::as_i64);
+    crate::events::bus().publish(crate::events::EventKey::MuteSpeech, event);
+    Ok(json!({ "success": true, "muted": muted, "untilMs": until_ms }))
 }
 
 struct VoiceModule {
@@ -273,11 +308,13 @@ impl NativeModule for VoiceModule {
         match channel {
             "voice:mic-state" => handle_mic_state(app, &self.mic, &payload),
             "voice:mic-state-request" => handle_mic_state_request(app, ctx, &self.mic),
+            "voice:playback-state" => handle_playback_state(ctx, &payload),
             "mika:voice-transcribe" => transcribe::handle(app, &payload).await,
             "voice:vad-audio" => vad_audio::handle(app, ctx, &payload).await,
             "voice:smart-turn" => smart_turn::handle(app, &payload).await,
             "mika:voice-silence-command" => silence_command::handle(&payload),
             "mika:voice-stop-speaking" => handle_stop_speaking(crate::events::bus()),
+            "mika:voice-mute-speech" => handle_mute_speech(&payload),
             other => Err(format!("canal '{other}' declarado por 'voice' mas não tratado")),
         }
     }
@@ -316,13 +353,21 @@ mod tests {
             &[
                 "voice:mic-state",
                 "voice:mic-state-request",
+                "voice:playback-state",
                 "mika:voice-transcribe",
                 "voice:vad-audio",
                 "voice:smart-turn",
                 "mika:voice-silence-command",
                 "mika:voice-stop-speaking",
+                "mika:voice-mute-speech",
             ]
         );
+    }
+
+    #[test]
+    fn mute_speech_payload_uses_the_shortcut_window_and_clears_explicitly() {
+        assert_eq!(mute_speech_payload(true, 1_000), json!({ "muted": true, "untilMs": 1_000 + crate::modules::shortcuts::MUTE_WINDOW_MS }));
+        assert_eq!(mute_speech_payload(false, 1_000), json!({ "muted": false }));
     }
 
     /// Mesmo padrão de `system.rs::channels_match_typescript_contract`: um literal errado aqui

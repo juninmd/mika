@@ -1,6 +1,7 @@
 import type {
   ActionSummaryPayload,
   ActivityPayload,
+  AvatarSongBeatEvent,
   AvatarTableToolEvent,
   DesktopMemoryUsage,
   PowerProfileState,
@@ -25,8 +26,10 @@ export type EventsRuntimeApi = {
   onListeningCommand: (callback: (payload: { listening: boolean }) => void) => () => void
 
   onSensesPaused: (callback: (payload: { paused: boolean }) => void) => () => void
+  onMuteSpeech: (callback: (payload: { muted: boolean; untilMs?: number }) => void) => () => void
   onHeldCards: (callback: (payload: { count: number }) => void) => () => void
   onTableTool: (callback: (payload: AvatarTableToolEvent) => void) => () => void
+  onSongBeat: (callback: (payload: AvatarSongBeatEvent) => void) => () => void
   onForceStopTts: (callback: (payload: { reason?: string }) => void) => () => void
   onInterruption: (
     callback: (payload: {
@@ -50,6 +53,8 @@ export type EventsRuntimeApi = {
   onPowerProfile: (callback: (payload: PowerProfileState) => void) => () => void
 
   sendMicState: (enabled: boolean) => void
+  /** Whether Mika's voice is coming out of the speakers right now, by each of the two players. */
+  sendPlaybackState: (player: 'chat' | 'preview', playing: boolean) => void
 
   onMicState: (callback: (payload: { enabled: boolean }) => void) => () => void
   onBrainProactiveThought: (callback: (payload: BrainProactiveThoughtPayload) => void) => () => void

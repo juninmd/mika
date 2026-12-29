@@ -192,9 +192,9 @@ function BubbleHeader(props: BubbleHeaderProps) {
               className={`${ICON_BTN} ${pinned ? 'bg-accent-soft text-accent' : ''}`}
             >
               {pinned ? (
-                <PinOff className="h-3 w-3" aria-hidden="true" />
+                <PinOff className="mm-swap h-3 w-3" aria-hidden="true" />
               ) : (
-                <Pin className="h-3 w-3" aria-hidden="true" />
+                <Pin className="mm-swap h-3 w-3" aria-hidden="true" />
               )}
             </button>
           )}
@@ -206,7 +206,7 @@ function BubbleHeader(props: BubbleHeaderProps) {
             className={ICON_BTN}
           >
             {copied ? (
-              <Check className="h-3 w-3 text-ok" aria-hidden="true" />
+              <Check className="mm-swap h-3 w-3 text-ok" aria-hidden="true" />
             ) : (
               <Copy className="h-3 w-3" aria-hidden="true" />
             )}

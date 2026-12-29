@@ -107,7 +107,7 @@ export function GamerDiscoveriesMap({ t }: { t: Translate }) {
         </div>
       )}
       {stops.length > 0 && (
-        <ol className="relative space-y-3 border-l border-border-subtle pl-5">
+        <ol className="mm-stagger relative space-y-3 border-l border-border-subtle pl-5">
           {stops.map((stop) => (
             <DiscoveryStop key={stop.id} t={t} stop={stop} focused={stop.id === focused} onGo={goTo} />
           ))}

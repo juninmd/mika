@@ -60,6 +60,19 @@ rolling_summary_when_present`, `overflow_for_summary_returns_only_the_slice_not_
 `summarize_overflow_with_llm_fails_named_without_touching_a_real_provider_when_unreachable`
 (`rolling_summary.rs`, porta morta — nunca provedor pago/rede real).
 
+### Conversas antigas, palavra por palavra
+
+**MUST**: a tool `past_chats` acha no `chat.db` o que foi dito, por período (os dias são os do fuso do usuário) e por
+palavra, sem ligar para acento nem caixa, e devolve a fala com a resposta dela, da mais antiga para a mais nova.
+Só fala do usuário e da Mika: erro e resumo de tool ficam de fora. Havendo mais, a resposta diz como pedir o resto.
+
+**MUST**: sem resultado, a resposta diz desde quando há histórico, para a Mika não inventar.
+
+**MUST**: senha, chave, CPF e cartão saem mascarados, como na memória de longo prazo.
+
+> **Por quê:** a memória de longo prazo guarda fatos e resumos. "O que a gente conversou ontem?" não tinha de onde
+> sair, e a resposta era inventada.
+
 ### O que as ferramentas devolveram
 
 **MUST NOT**: o resultado de uma tool não vai a disco. O das últimas 3 respostas fica só na memória do app,
@@ -95,6 +108,19 @@ de jogar Valorant" não podem estar ativos ao mesmo tempo. Portado — `contradi
 núcleo semântico e `add_fact`
 (`apps/desktop/src-tauri/src/modules/memory/social/fact_store.rs`) marca o fato anterior
 `active: false` com `superseded_by` apontando para o novo.
+
+**MUST**: uma vez por dia, com o usuário longe do PC há 5 minutos e só se houver fato novo desde a última vez, o modelo
+do papel de fundo aponta os fatos **repetidos** (outro já diz tudo) e os **passados** ("tem prova na sexta"), e eles
+saem da lista (`apps/desktop/src-tauri/src/modules/brain/post_turn/tidy.rs`, `apps/desktop/src-tauri/src/modules/memory/social/tidy.rs`). Limites:
+
+- a faxina só tira, nunca escreve nem junta textos: um fato juntado seria uma frase que o usuário não disse;
+- nada é apagado: o que saiu fica `active: false` com `tidied` (quando e por quê), aparece na tela Memória e volta com um
+  clique; o que o usuário trouxe de volta nunca mais sai pela faxina;
+- se o fato que ficou é apagado, corrigido ou reescrito, o que saiu por repeti-lo volta sozinho;
+- modelo fora do ar ou sem cota só é tentado de novo depois de 2 horas; onde o sistema não diz há quanto tempo o PC está
+  parado (Wayland sem X), ela roda mesmo assim e o chat tem prioridade;
+- uma resposta que tiraria mais de um quarto da lista é recusada inteira;
+- pasta de projeto e fatos sobre outras pessoas ficam de fora.
 
 **SHOULD**: fatos têm confiança, e a Mika trata fato de baixa confiança como suposição na fala
 ("acho que você tinha falado que...").

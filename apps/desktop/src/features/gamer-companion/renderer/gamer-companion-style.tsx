@@ -26,7 +26,7 @@ export function GamerCompanionStyle({
         description={t('settings.gamerCompanion.field.companionStyleByGame.description')}
         className="mb-3"
       />
-      <ul className="mb-4 grid gap-2 md:grid-cols-3">
+      <ul className="mm-stagger mb-4 grid gap-2 md:grid-cols-3">
         {STYLES.map((style) => (
           <li key={style} className="rounded-xl border border-border-subtle bg-surface-raise/40 px-3 py-2">
             <p className="text-xs font-bold text-text-main">

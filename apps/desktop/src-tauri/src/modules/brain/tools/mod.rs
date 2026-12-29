@@ -37,6 +37,7 @@ mod content;
 pub(crate) mod delegate;
 mod match_effect;
 mod memory_console;
+mod past_chats;
 pub(crate) mod prompts;
 mod web;
 
@@ -86,6 +87,11 @@ pub(super) fn register_config_bound_tools(store: Arc<ConfigStore>, chat_db_path:
     registry.register(
         definition("content", content::DESCRIPTION, content::schema()),
         Arc::new(content::ContentHandler::new(Arc::clone(&store), chat_db_path.clone())),
+    );
+
+    registry.register(
+        definition("past_chats", past_chats::DESCRIPTION, past_chats::schema()),
+        Arc::new(past_chats::PastChatsHandler::new(Arc::clone(&store), chat_db_path.clone())),
     );
 
     registry.register(
@@ -160,7 +166,7 @@ mod tests {
         register_config_bound_tools(Arc::new(store), Some(dir.0.join("chat.db")));
 
         let all = crate::modules::tools::registry().get_all();
-        for name in ["web", "content", "collaboration"] {
+        for name in ["web", "content", "past_chats", "collaboration"] {
             let tool = all.iter().find(|t| t.name == name).unwrap_or_else(|| panic!("{name} registrada"));
             assert_eq!(tool.plugin_id, "mika.brain");
         }

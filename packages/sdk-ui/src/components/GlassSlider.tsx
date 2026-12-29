@@ -90,13 +90,13 @@ export function GlassSlider({
   }, [configPath, draft, onSave, onChange, onCommit, value, clamped])
 
   return (
-    <div className={`space-y-2${disabled ? ' opacity-50' : ''}`}>
+    <div className={`group space-y-2${disabled ? ' opacity-50' : ''}`}>
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={id} className="text-[13px] font-medium text-text-main">
           {label}
         </label>
         {displayValue && (
-          <span className="whitespace-nowrap rounded-md border border-border-subtle bg-surface-raise px-2 py-0.5 tabular-nums text-caption font-medium text-text-main">
+          <span className="whitespace-nowrap rounded-md border border-border-subtle bg-surface-raise px-2 transition-[scale,border-color,color] duration-150 group-has-[input:active]:scale-110 group-has-[input:active]:border-accent-rim py-0.5 tabular-nums text-caption font-medium text-text-main">
             {displayValue}
           </span>
         )}
@@ -154,7 +154,7 @@ export function GlassSlider({
                   void handleCommit()
                 }
               }}
-              className="relative block h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-full disabled:cursor-not-allowed [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-accent-rim [&::-webkit-slider-thumb]:bg-text-main [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:active:scale-95 [&::-webkit-slider-runnable-track]:h-1.5"
+              className="relative block h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-full disabled:cursor-not-allowed [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-accent-rim [&::-webkit-slider-thumb]:bg-text-main [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:active:scale-95 [&::-webkit-slider-runnable-track]:h-1.5"
               style={accentVars(accentHueProp)}
             />
           </div>
@@ -167,7 +167,7 @@ export function GlassSlider({
       </div>
 
       {saveError && (
-        <p role="alert" className="text-caption leading-snug text-danger">
+        <p role="alert" className="mm-shake text-caption leading-snug text-danger">
           {saveError || t('sdkUi.saveError')}
         </p>
       )}

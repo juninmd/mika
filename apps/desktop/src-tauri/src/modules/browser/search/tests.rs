@@ -177,6 +177,25 @@ mod fallback_chain_policy {
     }
 }
 
+/// The first in the chain with something about the question, and not the first with something.
+#[test]
+fn results_about_something_else_send_the_question_to_the_next_engine() {
+    let hit = |title: &str| SearchResult { title: title.into(), url: "https://example.com".into(), snippet: String::new() };
+    let asked = "onde encontrar Anubis no Palworld";
+    assert_eq!(only_about(asked, vec![hit("10 Best Werewolf Movies")]), Err(SearchError::OffTopic));
+    let titles = |found: Vec<SearchResult>| only_about(asked, found).unwrap().into_iter().map(|item| item.title).collect::<Vec<_>>();
+    assert_eq!(titles(vec![hit("10 Best Werewolf Movies"), hit("Anubis - The Palworld Wiki"), hit("Letter A")]), ["Anubis - The Palworld Wiki"]);
+    let other_words = "The jackal boss, explained";
+    assert_eq!(titles(vec![hit("Anubis - The Palworld Wiki"), hit(other_words)])[1], other_words, "the engine did understand");
+    assert_eq!(only_about(asked, Vec::new()), Ok(Vec::new()), "an engine that found nothing said so");
+}
+
+#[test]
+fn extract_yahoo_reads_the_other_host_of_its_redirect() {
+    let results = extract_results(&YAHOO_FIXTURE.replace("r.search.yahoo.com", "rd.search.yahoo.com"), "yahoo");
+    assert_eq!(results[0].url, "https://rust-lang.org/");
+}
+
 #[test]
 fn extract_yahoo_decodes_the_path_wrapped_redirect() {
     let results = extract_results(YAHOO_FIXTURE, "yahoo");

@@ -31,6 +31,7 @@ const TOOL_OBJECTS: Readonly<Record<string, ActivityObject>> = {
   read_more: 'magnifier',
   game_knowledge: 'magnifier',
   memory_console: 'album',
+  past_chats: 'album',
   list_memories: 'album',
   user_profile: 'album',
   skill: 'spellbook',

@@ -140,11 +140,12 @@ export const REVEAL = {
 
 /**
  * Classes Tailwind para transição CSS de controles (sem framer): só propriedades de compositor e
- * de pintura, nunca `transition` (que também interpola padding/width e dispara layout).
+ * de pintura, nunca `transition` (que também interpola padding/width e dispara layout). No Tailwind 4
+ * `scale-*` e `translate-*` são propriedades próprias: listar `transform` não as anima.
  */
 export const MOTION_CLASS = {
   interactive:
-    'transition-[transform,opacity,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+    'transition-[translate,scale,opacity,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
   press: 'active:scale-[0.97] motion-reduce:active:scale-100',
   lift: 'enabled:hover:-translate-y-0.5 motion-reduce:enabled:hover:translate-y-0',
 } as const

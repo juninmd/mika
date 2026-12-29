@@ -13,7 +13,11 @@ export type LearnedFact = {
   confidence: number
   active?: boolean
   supersededBy?: string
+  sourceTurnId?: string
+  createdAt?: number
   updatedAt: number
+  /** The daily tidy took it off the list. */
+  tidied?: { at: number; why: 'repeated' | 'outdated' }
 }
 
 export type PersonRecord = {

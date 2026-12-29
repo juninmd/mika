@@ -172,7 +172,8 @@ async fn test(app: &AppHandle, data_dir: &std::path::Path, payload: &Value) -> R
 
     let doc = if original.is_some() { env_secrets::load_plain_document(data_dir, &store)? } else { json!({}) };
     let previous = original.as_deref().and_then(|name| editor::find_entry(&doc, name));
-    let spec = editor::resolve_spec(&input, previous)?;
+    let mut spec = editor::resolve_spec(&input, previous)?;
+    super::workspace::settle(&mut spec, data_dir);
 
     let connected = client::connect_one("test", &spec, lifecycle::timeout_from(&store)).await?;
     let tools: Vec<Value> = connected

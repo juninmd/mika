@@ -1,6 +1,7 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
 import { useCallback } from 'react'
 import type { getElectronApi } from '../lib/shell-api'
+import { toStage } from '../lib/stage'
 
 type ElectronApi = ReturnType<typeof getElectronApi>
 
@@ -41,14 +42,22 @@ export function useShellUiActions({
     closeOverlays()
   }, [closeOverlays, showInput, setMicEnabled])
 
+  const handleSendText = useCallback(
+    async (text: string) => {
+      const msg = text.trim()
+      if (!msg) return
+      setInput('')
+      closeOverlays()
+      await stopSpeaking()
+      await sendMessage(msg)
+    },
+    [setInput, closeOverlays, stopSpeaking, sendMessage],
+  )
+
   const handleSend = useCallback(async () => {
     if (!input.trim()) return
-    const msg = input.trim()
-    setInput('')
-    closeOverlays()
-    await stopSpeaking()
-    await sendMessage(msg)
-  }, [input, setInput, closeOverlays, stopSpeaking, sendMessage])
+    await handleSendText(input)
+  }, [input, handleSendText])
 
   const handleTogglePin = useCallback(async () => {
     const next = await eAPI.shell.window?.toggleAlwaysOnTop()
@@ -58,7 +67,10 @@ export function useShellUiActions({
   const handleAvatarInteract = useCallback(
     (x?: number, y?: number) => {
       setExpression('excited')
-      if (x !== undefined && y !== undefined) spawnReaction(x, y)
+      if (x !== undefined && y !== undefined) {
+        const at = toStage(x, y)
+        spawnReaction(at.x, at.y)
+      }
       scheduleExpressionReset(() => setExpression('neutral'), 2000)
     },
     [spawnReaction, setExpression, scheduleExpressionReset],
@@ -72,5 +84,5 @@ export function useShellUiActions({
     [mousePosRef],
   )
 
-  return { closeOverlaysWrapper, handleSend, handleTogglePin, handleAvatarInteract, handleMouseTrack }
+  return { closeOverlaysWrapper, handleSend, handleSendText, handleTogglePin, handleAvatarInteract, handleMouseTrack }
 }

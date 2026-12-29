@@ -68,15 +68,15 @@ const BRIDGED: &[(EventKey, &str)] = &[
     (EventKey::ForceStopTts, "hud:force-stop-tts"),
     (EventKey::BrainProactiveThought, "hud:brain-proactive"),
     (EventKey::ChatError, "mika:event:chat:error"),
-    // defects.md "barge-in", item 1: o renderer precisa do `transcript`/`timestamp`/`window_label`
-    // do barge-in para descartar seu próprio envio da MESMA fala (`interruption-dedupe.ts`) — sem
-    // isto o único consumidor era o Rust (`auto_speak`/`awareness`), e a UI nunca via o evento.
     (EventKey::Interruption, "hud:interruption"),
     // "Pausar mic e tela" da bandeja (`privacy/senses.rs`): o HUD/SensesMonitor mostram os sentidos desligados.
     (EventKey::SensesPaused, "hud:senses-paused"),
+    // Silêncio da fala (atalho, voz ou wheel): a HUD mostra o prazo e oferece reativar em um clique.
+    (EventKey::MuteSpeech, "hud:mute-speech"),
     // A mesa de truco vive em outra janela; o leque aparece na mão do avatar, na `main`.
     (EventKey::HeldCards, "hud:held-cards"),
     (EventKey::TableTool, "hud:table-tool"),
+    (EventKey::SongBeat, "hud:song-beat"),
     // Streaming isolado do harness ACP (nunca entra no stream de fala/TTS/memória da Mika) e
     // pedido interativo de permissão (`AcpPermissionRequest`) para a UI escolher a opção exata.
     (EventKey::AcpSessionUpdate, "mika:event:acp:session-update"),
@@ -221,11 +221,11 @@ mod tests {
         assert_eq!(channel_for(EventKey::PersonDeleted), Some("hud:person-catalog-deleted"));
         assert_eq!(channel_for(EventKey::ScreenObservation), Some("mika:event:vision:screen-observation"));
         assert_eq!(channel_for(EventKey::Interruption), Some("hud:interruption"));
+        assert_eq!(channel_for(EventKey::MuteSpeech), Some("hud:mute-speech"));
         // Quem tem ponte própria não pode ser reenviado aqui também: a tela receberia a mesma
         // mensagem duas vezes, por dois caminhos com políticas de alvo diferentes.
         assert_eq!(channel_for(EventKey::AssistantMessage), None);
         assert_eq!(channel_for(EventKey::Expression), None);
-        assert_eq!(channel_for(EventKey::VadAudio), None);
     }
 
     /// Literal errado = HUD muda, sem erro e sem log. O contrato é o mesmo arquivo que o renderer

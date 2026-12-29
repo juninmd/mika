@@ -78,6 +78,7 @@ pub(crate) fn known_risk(name: &str, args: &Value, facts: &RiskFacts) -> Option<
     match super::registry::ToolRegistry::normalize_name(name).as_str() {
         "clear_history" => Some(Risk::Critical),
         "memory_console" | "person_catalog" | "user_profile" | "habits" => memory_risk(action, facts.after_outside_content),
+        "routine" => (!facts.after_outside_content).then_some(Risk::Harmless),
         // Runs in a sandbox with no files and no network.
         "code" => Some(Risk::Harmless),
         "steam" => Some(Risk::Harmless),

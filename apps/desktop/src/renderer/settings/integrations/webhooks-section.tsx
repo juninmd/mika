@@ -31,7 +31,7 @@ export function WebhooksSection({ view, run, busy }: Props) {
         {t('settings.integrations.webhooks.title')}
       </h4>
       <p className="mt-1 text-caption text-text-muted">{t('settings.integrations.webhooks.description')}</p>
-      <ul className="mt-3 space-y-2">
+      <ul className="mm-stagger mt-3 space-y-2">
         {view.webhooks.map((hook) => (
           <li key={hook.id} className="flex flex-wrap items-center gap-2">
             <code className={`min-w-0 flex-1 truncate ${MONO_CHIP}`}>{hook.url}</code>

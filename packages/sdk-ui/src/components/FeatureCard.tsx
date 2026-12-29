@@ -77,7 +77,7 @@ export function FeatureCard({
           {enabled ? (
             <Check size={18} aria-hidden="true" style={{ color: accentColor }} />
           ) : (
-            <CircleDashed size={18} aria-hidden="true" style={{ color: 'var(--text-muted)' }} />
+            <CircleDashed size={18} aria-hidden="true" className="mm-swap" style={{ color: 'var(--text-muted)' }} />
           )}
         </div>
       </div>

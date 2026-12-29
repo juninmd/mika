@@ -56,10 +56,9 @@ fn now_millis() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
-/// Frase marcada em `speak_guard` na fila de síntese; `timestamp_ms` renova o eco ao tocar.
+/// Frase na fila de síntese, já marcada em `speak_guard`.
 struct SpeakJob {
     text: String,
-    timestamp_ms: u64,
     /// Geração da fila no instante em que a frase entrou; o worker descarta o job se a geração já
     /// tiver avançado (barge-in) antes de chegar a vez dele.
     generation: u64,
@@ -80,7 +79,7 @@ fn enqueue_speak(
     cue: Option<String>,
 ) {
     speak_guard::mark_spoken(timestamp_ms, &text, now_millis());
-    let _ = tx.send(SpeakJob { text, timestamp_ms, generation: generation.load(Ordering::SeqCst), delivery, cue });
+    let _ = tx.send(SpeakJob { text, generation: generation.load(Ordering::SeqCst), delivery, cue });
 }
 
 /// Enfileira as frases prontas do turno, uma por mudança de humor.
@@ -115,7 +114,6 @@ async fn spawn_speak_worker(
             log::debug!("frase descartada da fila de fala: barge-in aconteceu antes da vez dela");
             continue;
         }
-        speak_guard::refresh_echo(job.timestamp_ms, &job.text, now_millis());
         let result = crate::modules::voice::speak_tool::run_speak(&store, &cache_dir, bus, &job.text, job.delivery, job.cue).await;
         if result.get("success").and_then(Value::as_bool) == Some(true) {
             // Observabilidade (specs/10-observability.md): só a PRIMEIRA síntese do turno vira
@@ -131,22 +129,8 @@ async fn spawn_speak_worker(
     }
 }
 
-/// `ForceStopTts` sempre; `Interruption` só a de fala real — o endpoint por silêncio
-/// (`is_silence_endpoint`, sem `is_interruption`) é "o usuário parou de falar", não um corte.
-fn is_barge_in(key: EventKey, payload: &Value) -> bool {
-    match key {
-        EventKey::ForceStopTts => true,
-        EventKey::Interruption => {
-            payload.get("is_interruption").and_then(Value::as_bool) == Some(true)
-                && payload.get("is_silence_endpoint").and_then(Value::as_bool) != Some(true)
-        }
-        _ => false,
-    }
-}
-
 /// `chat:thinking-start`: zera o turno local E o tracker GLOBAL (`speak_guard::reset_turn`) — pedido
-/// explícito da coordenação: sem a segunda chamada, `spoken_prefix()` (lido pelo barge-in em
-/// `interruption_transcript.rs`) cresceria turno após turno em vez de refletir só o que a Mika já
+/// explícito da coordenação: sem a segunda chamada, `spoken_prefix()` (lido no barge-in) cresceria turno após turno em vez de refletir só o que a Mika já
 /// disse NESTE turno.
 fn handle_thinking_start(turn: &mut TurnState) {
     turn.on_turn_start();
@@ -250,16 +234,14 @@ pub fn spawn_auto_speak(store: Arc<ConfigStore>, cache_dir: PathBuf, bus: &'stat
                 EventKey::AssistantMessage => {
                     assistant_message::handle_assistant_message(&store, &tx, &generation, &envelope.payload);
                 }
-                // Ambos sinalizam barge-in do usuário — `ForceStopTts` já cala o ÁUDIO em voo
+                // Barge-in do usuário: `ForceStopTts` já cala o ÁUDIO em voo
                 // (`bus_bridge::spawn_force_stop_listener`); aqui é a metade que falta: descartar o
                 // que ainda estava no buffer (`on_barge_in`) E qualquer frase já enfileirada mas
                 // ainda não sintetizada (`generation`, ver o cabeçalho do módulo) — sem o segundo
                 // passo, frases enfileiradas ANTES do barge-in ainda seriam ditas depois dele.
-                EventKey::ForceStopTts | EventKey::Interruption => {
-                    if is_barge_in(envelope.key, &envelope.payload) {
-                        turn.on_barge_in();
-                        generation.fetch_add(1, Ordering::SeqCst);
-                    }
+                EventKey::ForceStopTts => {
+                    turn.on_barge_in();
+                    generation.fetch_add(1, Ordering::SeqCst);
                 }
                 // Porte de `AutoSpeakTurn.onListeningStarted`/`onListeningStopped` — ver o cabeçalho
                 // de `turn.rs` para o porquê de guardar só o guard idle/listening (sem

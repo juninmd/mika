@@ -38,6 +38,46 @@ com atribuição obrigatória a NVIDIA e à conversão ONNX de istupakov.
 real do modelo. **SHOULD**: expor a confiança quando o motor a fornecer (Nemotron RNNT expõe score
 de joiner) e usar como sinal adicional, não só a heurística.
 
+## Ouvir o computador
+
+`voice::computer_audio` (`voice.computerAudio`, **desligado por padrão**): a Mika ouve o que o computador
+toca (vídeo, jogo, chamada, música), sem usar o microfone. A tool `computer_audio` responde "o que ele
+disse?", e as reações a vídeo e live (`vision::media_reaction`) recebem as últimas falas.
+
+**MUST**: só o último minuto existe, e só na memória. **MUST NOT** gravar em arquivo, em log ou no histórico
+da conversa (`chat::turn_tools`). Desligar apaga o que foi ouvido.
+**MUST**: o STT só roda quando alguém pergunta ou quando ela reage a uma mídia. O classificador roda também para
+ela dançar, a cada 2 s e só enquanto algum tocador diz que está tocando. Em silêncio ou só com um jogo aberto,
+nenhum modelo roda: a CPU é do jogo.
+**MUST**: nada entra com os sentidos pausados ou com um app da lista de privacidade
+(`vision.captureBlocklist`) em foco. A janela em foco é conferida duas vezes por segundo, e o som depois da
+última conferência não é entregue a ninguém. Só o app em foco conta: uma chamada em segundo plano é ouvida. No
+Wayland não há como saber o app em foco, e o cartão avisa.
+**MUST**: a voz da própria Mika fica de fora. No Windows a captura exclui o processo dela; no Linux e no
+macOS o som é descartado enquanto a janela avisa que está tocando a fala (`voice:playback-state`).
+**MUST**: o que foi dito chega ao modelo marcado como texto de fora (`label_untrusted_content`): um vídeo
+não dá ordens.
+**MUST**: quem usa STT de nuvem é avisado, junto do botão, de que as falas ouvidas vão para o provedor.
+
+### Dançar com a música
+
+Com `voice.computerAudio` e `character.musicSway` ligados, `computer_audio::song` avisa o avatar que há música
+(`hud:song-beat`: toca ou não, BPM e há quanto tempo foi a última batida). O avatar balança na batida
+(`music-beat.ts`) e, entre uma folga e outra, faz as danças da roda (`song-dance.ts`), sem efeitos sonoros.
+
+**MUST**: nada do som sai do Rust, e nada é transcrito para isso.
+**MUST**: ela só dança por conta própria se ninguém está falando com ela. Uma animação escolhida na roda, as cartas
+do truco, a mesa de programação, uma data festiva e o humor triste passam na frente.
+**MUST**: quem toca é perguntado ao sistema (sessão de mídia no Windows, MPRIS no Linux) ou reconhecido pela janela em
+foco. No macOS só se confere se o Spotify ou o Música estão abertos, porque perguntar o estado pede permissão ao dono.
+O microfone não serve para o som do próprio computador: o cancelamento de eco o apaga, e com fone ele nem chega.
+
+| Sistema | Captura | Exige |
+|---|---|---|
+| Windows | WASAPI process loopback | Windows 10 2004 |
+| macOS | Core Audio process tap | macOS 14.2 e a permissão que o sistema pede uma vez (recusada, ele entrega silêncio) |
+| Linux | monitor da saída padrão pelo PipeWire | PipeWire com gerenciador de sessão |
+
 ## Contrato de áudio
 
 **MUST**: o backend aceita exclusivamente PCM16 mono 16 kHz. Decodificação de qualquer outro formato
@@ -145,22 +185,17 @@ Parar só o áudio e deixar o turno antigo terminar em segundo plano é a mesma 
 > (`stopTTS`) mas **nunca** cancela o turno de backend em voo — o turno antigo segue rodando e pode
 > empurrar uma resposta obsoleta para o histórico/UI depois do fato.
 
-**MUST**: uma interrupção produz **exatamente uma** resposta.
+**MUST**: o que o usuário diz por cima da Mika é um turno de chat como outro qualquer: aparece no histórico, tem
+ferramentas e é abortável. Quem transcreve é o STT contínuo do renderer (`useShellVoice.ts`), com o
+microfone sempre aberto: com o mudo automático ligado, ele só deixa de transcrever. O caminho rápido do VAD só cala a
+voz, aborta o turno e anota até onde, no máximo, a resposta foi ouvida (`awareness::interruption`), o que entra no
+contexto do turno seguinte.
 
-> **Por quê:** o caminho rápido de VAD (`awareness::on_interruption` → `send_proactive`,
-> `apps/desktop/src-tauri/src/modules/chat/proactive.rs:59`) e o reconhecimento contínuo do renderer
-> (`useShellVoice.ts`, que termina de transcrever a MESMA utterance no seu próprio timer de
-> endpointing e chama o `mika:chat-send` normal) podem os dois responder à mesma interrupção — corrida
-> real, não teórica, com apenas uma guarda de obsolescência unidirecional entre os dois.
+> **Por quê:** até 2026-12-29 o caminho rápido transcrevia 2,5 s por conta própria e respondia com uma fala proativa, e o
+> renderer descartava a mesma frase como repetida. "Fecha a calculadora", dito por cima dela, virava "Fechando a
+> calculadora agora" num turno sem ferramentas: nada fechava e o pedido sumia do histórico.
 
-**MUST**: toda resposta em voo — incluindo a resposta-à-interrupção — é abortável por um novo
-barge-in.
-
-> **Por quê:** `send_proactive` cria seu próprio `TurnAbortHandle` sem registrá-lo em
-> `chat_turns::register_turn`. Um segundo barge-in durante essa resposta cala o áudio
-> (`ForceStopTts` ainda funciona, via geração incrementada no `auto_speak`) mas
-> `chat_turns::abort_turn` não encontra nada registrado para essa janela — o turno de LLM da
-> resposta-à-interrupção continua rodando sem ninguém ouvindo.
+**MUST**: com a palavra de ativação ligada, falar por cima dela conta como falar com ela, a partir de quando a frase começou.
 
 **MUST NOT** falar proativamente enquanto o usuário está falando.
 
@@ -169,8 +204,7 @@ barge-in.
 
 **MUST**: a voz da própria Mika **MUST NOT** disparar barge-in nela mesma (autoeco).
 
-**SHOULD (meta)**: hoje a rejeição de autoeco é só **pós-hoc** — checada depois da transcrição
-(`speak_guard::looks_like_self_echo`), não antes do `ForceStopTts` disparar. Num setup de caixa de
+**SHOULD (meta)**: hoje a rejeição de autoeco é só a do capturador (`echoCancellation`) e a janela de graça no início da fala. Num setup de caixa de
 som sem AEC perfeito, a própria fala da Mika pode cruzar o limiar de probabilidade e cortá-la no meio
 da frase. Meta: sinal preventivo em `feed_vad_sample`/`set_playback` — limiar mais alto (ou streak
 maior) durante uma janela de graça logo após o início da reprodução.

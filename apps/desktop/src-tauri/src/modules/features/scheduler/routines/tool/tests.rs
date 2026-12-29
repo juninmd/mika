@@ -13,7 +13,7 @@ fn handler() -> (RoutineToolHandler, Scratch) {
     let dir = std::env::temp_dir().join(format!("mika-routine-tool-test-{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir_all(&dir).unwrap();
     let config = Arc::new(ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap());
-    (RoutineToolHandler { store: Arc::new(SchedulerStore::open_in_memory().unwrap()), config, app: None }, Scratch(dir))
+    (RoutineToolHandler { store: Arc::new(SchedulerStore::open_in_memory().unwrap()), config, app: None, open_apps: |names| Ok(vec![false; names.len()]) }, Scratch(dir))
 }
 
 async fn call(h: &RoutineToolHandler, args: Value) -> Value {
@@ -93,6 +93,38 @@ async fn update_changes_only_what_was_sent() {
     let r = call(&h, json!({ "action": "update", "id": id, "name": "hidratar" })).await;
     let routine = &r["data"]["routine"];
     assert_eq!((routine["name"].clone(), routine["prompt"].clone(), routine["intervalMinutes"].clone()), (json!("hidratar"), json!("lembre de beber"), json!(60)));
+}
+
+#[tokio::test]
+async fn changing_only_the_days_of_a_daily_routine_keeps_its_time() {
+    let (h, _s) = handler();
+    let r = call(&h, json!({ "action": "create", "name": "a", "prompt": "x", "kind": "daily", "atTime": "09:30" })).await;
+    let id = r["data"]["routine"]["id"].clone();
+    let days = call(&h, json!({ "action": "update", "id": id, "days": ["mon", "tue"] })).await;
+    let time = call(&h, json!({ "action": "update", "id": id, "atTime": "10:00" })).await;
+    let fields = |r: &Value| (r["data"]["routine"]["atMinutes"].clone(), r["data"]["routine"]["weekdays"].clone());
+    assert_eq!((fields(&days), fields(&time)), ((json!(570), json!(3)), (json!(600), json!(3))));
+}
+
+/// It has no next run, which for a one-off means finished: neither pausing nor editing may confuse the two.
+#[tokio::test]
+async fn an_event_routine_is_paused_edited_and_resumed_without_a_clock() {
+    let (h, _s) = handler();
+    let r = call(&h, json!({ "action": "create", "name": "a", "prompt": "x", "kind": "app", "app": "Steam" })).await;
+    let id = r["data"]["routine"]["id"].clone();
+    call(&h, json!({ "action": "pause", "id": id })).await;
+    let edited = call(&h, json!({ "action": "update", "id": id, "kind": "app", "app": "Spotify" })).await;
+    assert_eq!((edited["data"]["routine"]["enabled"].clone(), edited["data"]["routine"]["target"].clone()), (json!(false), json!("Spotify")));
+    assert_eq!(call(&h, json!({ "action": "resume", "id": id })).await["data"]["routine"]["enabled"], json!(true));
+}
+
+#[tokio::test]
+async fn a_routine_for_a_program_is_refused_where_the_windows_cannot_be_read() {
+    let (mut h, _s) = handler();
+    h.open_apps = |_| Err("no windows on Wayland".into());
+    let r = call(&h, json!({ "action": "create", "name": "a", "prompt": "x", "kind": "app", "app": "Steam" })).await;
+    assert_eq!(r["errorCode"], json!("not_supported"));
+    assert!(h.store.list_routines().unwrap().is_empty());
 }
 
 #[tokio::test]

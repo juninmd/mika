@@ -85,9 +85,7 @@ struct VoiceToolHandler {
     cache_dir: PathBuf,
     data_dir: PathBuf,
     bus: &'static EventBus,
-    /// `&'static`: em produção é `listening_state::global()`, o MESMO estado que
-    /// `interruption_transcript.rs` agora lê para pular a transcrição do barge-in quando o STT
-    /// contínuo já está ouvindo (ver o cabeçalho de `listening_state.rs`). Testes usam
+    /// `&'static`: em produção é `listening_state::global()`. Testes usam
     /// `Box::leak(Box::new(ListeningState::new()))` para um estado ISOLADO por teste — mesmo
     /// padrão de `EventBus` em `tts/bus_bridge.rs`.
     listening: &'static ListeningState,

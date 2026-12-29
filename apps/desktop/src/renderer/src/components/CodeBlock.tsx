@@ -26,7 +26,7 @@ export function CopyCodeBtn({ code, idleLabel }: { code: string; idleLabel?: str
       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-raise-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
       {copied ? (
-        <Check className="h-3 w-3 text-ok" aria-hidden="true" />
+        <Check className="mm-swap h-3 w-3 text-ok" aria-hidden="true" />
       ) : (
         <Copy className="h-3 w-3" aria-hidden="true" />
       )}

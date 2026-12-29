@@ -211,6 +211,24 @@ espera na fila; a fila pode ser enviada na hora, o que interrompe o turno atual.
 `continueTaskId`, sem cartão de aprovação, porque quem escreveu o pedido foi o dono. A rota exige a janela
 do dono (`ensure_owner`).
 
+## Palco livre (protótipo)
+
+**MUST**: com `app.freeStage` ligado (padrão desligado, `WindowModeCard`), a janela do avatar ganha uma
+margem transparente de 240 px dos lados e 160 px em cima e embaixo (`src-tauri/src/free_stage.rs`), sem que a Mika
+mude de lugar nem de tamanho na tela. Só os efeitos e o próprio desenho dela usam a margem; HUD, dock, chat e
+painéis ficam dentro da área dela, o elemento `.stage` (`apps/desktop/src/renderer/src/lib/stage.ts`). O que chega ao fim da margem se apaga
+aos poucos em vez de ser cortado.
+
+**MUST**: com o palco livre, a janela só recebe o clique onde há algo visível (`apps/desktop/src/renderer/src/lib/visible-hit.ts`): o modelo pelo
+alfa dos pixels sob o ponteiro (`apps/desktop/src/renderer/src/lib/avatar-solid.ts`), a interface pelo que ela pinta. Os efeitos de tela nunca
+recebem clique. Um botão já pressionado mantém a janela até soltar.
+
+**MUST**: o canto inferior direito (`StageGrip`) aparece com o ponteiro na área dela e muda o tamanho, por
+arrasto ou pelas setas do teclado. O tamanho fica em `app.stageWidth`/`app.stageHeight` e volta no boot.
+
+**MUST NOT**: haver margem no modo mini ou na tela cheia. Quem mede onde a Mika está (cartões ao lado, visão) usa
+`free_stage::stage_bounds`, não o tamanho da janela.
+
 ## Modo mini da janela do avatar
 
 **MUST**: o modo mini é uma preferência (`app.miniMode`) com a mesma rota da tela cheia: o
@@ -318,9 +336,10 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 ### Cartões que o app desenha (`features/live_cards/`)
 
 Estes assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade ou moeda, fontes de uma
-pesquisa, lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
-plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela, o que está tocando
-e a ajuda num jogo ([08](08-gamer-companion.md)).
+pesquisa (com até três imagens, que chegam depois), imagens pedidas ("me dá uma imagem do G-Man"), lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
+plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela, o que está tocando,
+a ajuda num jogo, os jogos grátis, os recordes de speedrun, a loja, as novidades, a biblioteca e o tempo de jogo ([08](08-gamer-companion.md)), animes,
+dados rolados, uso do PC e rotinas.
 
 - **MUST**: o módulo só escuta o barramento (`ActionProgress`, `ReminderChanged`, `CodeTaskChanged`,
   `HardwareAlert`). A tool não sabe que tem cartão, e nenhum número dele vem do texto do modelo.
@@ -331,14 +350,21 @@ e a ajuda num jogo ([08](08-gamer-companion.md)).
 - **MUST**: `desktop` com `action=close` faz o que o X da janela faz: o programa ainda pergunta sobre o que
   não foi salvo. Só fecha programa com janela, nunca a própria Mika nem a área de trabalho. "Sempre permitir"
   vale só para aquele programa. No Wayland o sistema não deixa, e ela diz isso.
+- **MUST**: a memória do PC conta tudo o que ainda pode ser alocado (RAM e memória virtual). No Windows é o "Confirmado"
+  do Gerenciador de Tarefas, lido do sistema, nunca o tamanho do pagefile. O cartão some quando a memória volta.
 - **MUST**: cartão de passagem (com barra) nunca tira da tela um rascunho nem um cartão que espera o dono.
 - **MUST**: a previsão (`features/weather/`) vem do Open-Meteo, citado no cartão. Só sai do PC o nome da
   cidade, a pedida ou a de Configurações. Sem chave, e gratuito só para uso não comercial.
+- **MUST**: os animes (`features/anime/`) vêm do AniList, citado no cartão, sem chave. Só sai do PC o título
+  pedido, ou o dia. O cartão mostra a temporada no ar, e diz quando a próxima já foi anunciada. Nome que não
+  bate avisa o modelo. "Me lembre" só aparece com os lembretes ligados.
 - **MUST**: cotação acompanhada (`market_quote/watch.rs`) olha o preço a cada 5 minutos, no máximo 5 delas
   num cartão só, e avisa uma vez por limite. Com o acesso à web desligado não olha, e parar continua valendo. Fica em `followed-quotes.json`, que "apagar tudo" também apaga. Cartão fechado
   pelo dono só volta quando um limite passa ou o app reabre.
 - **MUST**: `day_briefing` junta lembretes, previsão e cotações acompanhadas. O que falhar fica de fora, sem
   número inventado. Agenda só entra se um conector de calendário estiver ligado.
+- **MUST**: o tempo de jogo não vira cartão no modo passageiro.
+- **MUST**: `ListItem` aceita `image`, só de figura guardada pelo app (`mika-picture:`), nunca um endereço da rede.
 - **MUST**: texto que vem de fora (faixa, tela lida) vai para a Mika com o rótulo de conteúdo não confiável. O
   botão do tocador não é uma tool: o modelo só comanda a música por `pc_control`, com a chave ligada.
 - **MUST**: `now_playing` pergunta ao próprio tocador (MPRIS no Linux, sessão de mídia no Windows, Música e

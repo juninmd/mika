@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { EMOTE_BURSTS } from '../../lib/emote-bursts'
 import { EMOTE_SOUNDS, publishEmoteSound } from '../../lib/emote-sounds'
 import { publishScreenBurst, randomLanding, type ScreenBurst } from '../../lib/screen-burst'
+import { isStageFree } from '../../lib/stage'
 import { ACTION_FX } from './props/action-fx'
 import { HeldProp } from './props/held-prop'
 import { ParticleField } from './props/particle-field'
@@ -186,14 +187,21 @@ export class VrmActionProps {
 
   private handOnStage(rig: PropRig): Landing {
     rig.anchorInto(lips, 'right').project(this.camera)
-    return { x: (lips.x + 1) / 2, y: (1 - lips.y) / 2 }
+    const at = { x: (lips.x + 1) / 2, y: (1 - lips.y) / 2 }
+    // The picture may be larger than the shot she is framed in (`VrmAvatar.resize`).
+    const view = this.camera.view
+    if (!view?.enabled) return at
+    return {
+      x: (at.x * view.width + view.offsetX) / view.fullWidth,
+      y: (at.y * view.height + view.offsetY) / view.fullHeight,
+    }
   }
 
-  /** The burst covers the window; the stage may be only part of it. */
+  /** The burst covers the stage; the skin preview may be only part of it. */
   private onWindow({ x, y }: Landing): Landing {
-    const stage = this.stage?.getBoundingClientRect()
-    if (!stage?.width || !stage.height) return { x, y }
-    return { x: (stage.left + x * stage.width) / innerWidth, y: (stage.top + y * stage.height) / innerHeight }
+    const canvas = this.stage?.getBoundingClientRect()
+    if (isStageFree() || !canvas?.width || !canvas.height) return { x, y }
+    return { x: (canvas.left + x * canvas.width) / innerWidth, y: (canvas.top + y * canvas.height) / innerHeight }
   }
 
   /** Near the face the fist turns the bottle so its neck meets the lips; far away it stays in the grip. */

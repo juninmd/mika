@@ -181,6 +181,18 @@ export const DESKTOP_SHELL_INVOKE_ROUTES = {
     requestSchema: emptyPayloadSchema,
     responseSchema: z.boolean(),
   },
+  windowGetStage: {
+    channel: DESKTOP_SHELL_CHANNELS.WindowGetStage,
+    namespace: 'shell',
+    requestSchema: emptyPayloadSchema,
+    responseSchema: z.object({ bleedX: z.number(), bleedY: z.number() }),
+  },
+  windowSetStageSize: {
+    channel: DESKTOP_SHELL_CHANNELS.WindowSetStageSize,
+    namespace: 'shell',
+    requestSchema: z.object({ width: z.number().positive(), height: z.number().positive() }),
+    responseSchema: z.object({ width: z.number(), height: z.number() }),
+  },
   autoLaunchGet: {
     channel: DESKTOP_SHELL_CHANNELS.AutoLaunchGet,
     namespace: 'shell',
@@ -412,6 +424,11 @@ export const DESKTOP_LOCAL_EVENT_ROUTES = {
     channel: DESKTOP_SEND_CHANNELS.VoiceMicStateRequest,
     namespace: 'runtime',
     payloadSchema: emptyPayloadSchema,
+  },
+  voicePlaybackState: {
+    channel: DESKTOP_SEND_CHANNELS.VoicePlaybackState,
+    namespace: 'runtime',
+    payloadSchema: z.object({ playing: z.boolean() }),
   },
   voiceVadAudio: {
     channel: DESKTOP_SEND_CHANNELS.VoiceVadAudio,

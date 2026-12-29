@@ -62,6 +62,8 @@ pub(super) fn remember(mem: &MemoryStore, folder: &Path, locale: &str, now: i64)
         source_turn_id: None,
         created_at: Some(now),
         updated_at: now,
+        tidied: None,
+        kept: false,
     };
     store::upsert(mem, SOCIAL_TABLE_FACTS, &fact.id, now as f64, &fact)?;
     for old in known.into_iter().filter(|old| moved_from(old, &path)) {

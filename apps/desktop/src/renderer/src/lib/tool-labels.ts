@@ -12,6 +12,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   track_gamer_mood: 'shell.toolLabel.track_gamer_mood',
   get_system_info: 'shell.toolLabel.get_system_info',
   memory_console: 'shell.toolLabel.memory_console',
+  past_chats: 'shell.toolLabel.past_chats',
   content: 'shell.toolLabel.content',
   collaboration: 'shell.toolLabel.collaboration',
   match_effect: 'shell.toolLabel.match_effect',
@@ -46,9 +47,11 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   unit_converter: 'shell.toolLabel.unit_converter',
   read_more: 'shell.toolLabel.read_more',
   market_quote: 'shell.toolLabel.market_quote',
+  anime: 'shell.toolLabel.anime',
   weather: 'shell.toolLabel.weather',
   day_briefing: 'shell.toolLabel.day_briefing',
   now_playing: 'shell.toolLabel.now_playing',
+  computer_audio: 'shell.toolLabel.computer_audio',
 }
 
 /** Localized "what she is doing" line for a tool; an unmapped tool keeps its raw name. */

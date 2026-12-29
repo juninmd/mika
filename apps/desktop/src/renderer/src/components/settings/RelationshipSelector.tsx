@@ -92,7 +92,7 @@ export function RelationshipSelector({ value, affinityScore, onSave }: Props) {
         description={t('settings.relationship.subtitle')}
         className="mb-4"
       />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="mm-stagger grid gap-3 sm:grid-cols-2">
         {OPTIONS.map((opt) => {
           const active = value === opt.id
           const Icon = opt.icon

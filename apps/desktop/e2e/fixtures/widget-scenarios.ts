@@ -1,4 +1,4 @@
-// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards`, `data-cards` and `game-cards` specs, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards`, `picture-cards`, `data-cards` and `game-cards` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
 import { CODE_CARD, GAMING_CARD, SHOPPING_CARD, STUDY_CARD, TRIP_CARD } from './widget-cards-everyday'
@@ -161,6 +161,16 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     reply: 'É a luz que aparece quando o vento solar encontra a atmosfera. Deixei as fontes aí do lado.',
   },
   {
+    asked: 'me dê uma imagem do Cavaleiro de Vidro',
+    calls: [{ name: 'web', args: { action: 'pictures', query: 'Cavaleiro de Vidro', from: 'Torre do Eco' } }],
+    reply: 'Olha ele aí!',
+  },
+  {
+    asked: 'como consigo a Espada do Eco?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco', topic: 'onde pegar a Espada do Eco', query: 'Echo Sword' } }],
+    reply: 'Deixei o caminho todo aí do lado!',
+  },
+  {
     asked: 'vai chover amanhã em Cidade Teste?',
     calls: [{ name: 'weather', args: { place: 'Cidade Teste', day: 1 } }],
     reply: 'Vai sim! 80% de chance, principalmente à tarde. Leva guarda-chuva.',
@@ -206,9 +216,74 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     reply: 'Olha que linda!',
   },
   {
+    asked: 'quanto custa a Espada do Eco no Torre do Eco 2?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco 2', topic: 'preço da Espada do Eco', query: 'Echo Sword', helpLevel: 'solution' } }],
+    reply: 'Custa 2700.',
+  },
+  {
+    asked: 'mostra a Arena de Vidro do Torre do Eco 2',
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco 2', query: 'Glass Arena' } }],
+    reply: 'Aqui, com o nome de cada canto.',
+  },
+  {
+    asked: 'onde fica o Palace na Arena de Vidro?',
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco 2', query: 'Palace Glass Arena' } }],
+    reply: 'Marquei no mapa.',
+  },
+  {
+    asked: 'como passo da Escada dos Sinos no Torre do Eco 2?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco 2', topic: 'passar da Escada dos Sinos', query: 'The Bell Stairs', helpLevel: 'solution' } }],
+    reply: 'Passo a passo no cartão.',
+  },
+  {
     asked: 'mostra o mapa do Torre do Eco',
-    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco' } }],
+    calls: [{ name: 'game_knowledge', args: { action: 'map', game: 'Torre do Eco', query: 'Ilha do Eco' } }],
     reply: 'Aí está a ilha inteira.',
+  },
+  {
+    asked: 'quanto tá o Torre do Eco na Steam?',
+    calls: [{ name: 'steam', args: { action: 'store', query: 'Torre do Eco' } }],
+    reply: 'Tá com 40% de desconto!',
+  },
+  {
+    asked: '▣ [Cartão] O que há de novo?',
+    calls: [{ name: 'steam', args: { action: 'news', query: 'Torre do Eco' } }],
+    reply: 'Saiu atualização nova!',
+  },
+  {
+    asked: 'que jogo tá de graça agora?',
+    calls: [{ name: 'game_knowledge', args: { action: 'free' } }],
+    reply: 'Tem dois para pegar!',
+  },
+  {
+    asked: 'qual o recorde mundial de Torre do Eco?',
+    calls: [{ name: 'game_knowledge', args: { action: 'records', game: 'Torre do Eco' } }],
+    reply: 'Menos de 25 minutos!',
+  },
+  {
+    asked: 'quando sai o próximo episódio de Sinos da Ilha?',
+    calls: [{ name: 'anime', args: { action: 'about', title: 'Sinos da Ilha' } }],
+    reply: 'Falta pouco para o episódio 5!',
+  },
+  {
+    asked: 'que anime sai hoje?',
+    calls: [{ name: 'anime', args: { action: 'schedule', day: 0 } }],
+    reply: 'Hoje tem dois.',
+  },
+  {
+    asked: 'rola 4d6 e tira o menor',
+    calls: [{ name: 'dice', args: { action: 'roll', notation: '4d6dl1' } }],
+    reply: 'Rolei!',
+  },
+  {
+    asked: 'como está meu PC?',
+    calls: [{ name: 'get_system_info', args: {} }],
+    reply: 'Tá tranquilo.',
+  },
+  {
+    asked: 'quais são as minhas rotinas?',
+    calls: [{ name: 'routine', args: { action: 'list' } }],
+    reply: 'São essas.',
   },
 ]
 

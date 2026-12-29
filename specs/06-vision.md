@@ -229,8 +229,8 @@ quando, e o cartão "Assistindo/Na live/Ouvindo" aparece no dock de borda.
 `vision.mediaReactionCooldownSec` (60–1800 s, padrão 300); o mesmo título só depois de três
 intervalos; e a fala ainda passa pela cadência do `ProactiveEngine`.
 **MUST**: vídeo e live usam um quadro pela mesma porta de privacidade de toda captura; música usa só
-o título. **MUST NOT** gravar áudio do sistema: o título já identifica a música, e o loopback
-ouviria chamadas e vozes de terceiros.
+o título. O que o vídeo disse só entra na reação com `voice.computerAudio` ligado
+([13](13-voice-and-turn-taking.md#ouvir-o-computador)); sem ele, nenhum som do sistema é lido.
 
 ## Privacidade
 

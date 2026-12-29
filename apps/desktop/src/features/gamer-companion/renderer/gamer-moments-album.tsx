@@ -103,7 +103,7 @@ export function GamerMomentsAlbum({ t, locale }: { t: Translate; locale: string 
       {pickable.length === 0 ? (
         <p className="mb-4 text-caption text-text-subtle">{t('settings.gamerCompanion.album.noRecent')}</p>
       ) : (
-        <ul className="mb-4 grid gap-2 md:grid-cols-2">
+        <ul className="mm-stagger mb-4 grid gap-2 md:grid-cols-2">
           {pickable.map((e) => (
             <li
               key={`${e.sessionId}-${e.index}`}
@@ -138,7 +138,7 @@ export function GamerMomentsAlbum({ t, locale }: { t: Translate; locale: string 
           {t('settings.gamerCompanion.album.empty')}
         </p>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="mm-stagger grid gap-3 md:grid-cols-2">
           {album.map((m) => (
             <AlbumCard
               key={m.id}

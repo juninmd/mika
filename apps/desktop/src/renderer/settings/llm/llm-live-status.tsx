@@ -141,7 +141,7 @@ export function LlmLiveStatus({ status, loading, onRefresh, compact = false }: P
         <p className="text-caption text-text-muted">{t('settings.llm.live.offlineHint')}</p>
       )}
       {measured ? (
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="mm-stagger grid gap-2 sm:grid-cols-3">
           {tiles.map((tile) => (
             <LatencyTile
               key={tile.key}

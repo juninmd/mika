@@ -8,6 +8,7 @@ use serde_json::Value;
 
 use super::{ToolOrigin, ToolRegistry};
 use crate::config::store::ConfigStore;
+use crate::modules::integrations::telegram_approval;
 use crate::modules::tools::risk::{self, PermissionMode, Risk, RiskFacts, RiskJudge};
 use crate::modules::tools::untrusted_lock_risk::Screen;
 use crate::modules::tools::{grants, untrusted_lock};
@@ -15,13 +16,14 @@ use crate::modules::tools::{grants, untrusted_lock};
 /// What was decided about one call. `can_remember`: the answer may become a grant.
 pub(super) struct Ruling {
     pub ask: bool,
-    pub critical: bool,
+    /// `None`: nobody could tell.
+    pub risk: Option<Risk>,
     pub can_remember: bool,
 }
 
 impl Ruling {
     pub fn dangerous() -> Self {
-        Self { ask: true, critical: true, can_remember: false }
+        Self { ask: true, risk: Some(Risk::Critical), can_remember: false }
     }
 }
 
@@ -43,13 +45,14 @@ impl ToolRegistry {
         // One grant of `computer` stands for every click, so it never covers the "Comprar" button.
         let covers_everything = Self::normalize_name(name) == "computer";
         if granted && !facts.after_outside_content && !covers_everything {
-            return Ruling { ask: false, critical: false, can_remember: true };
+            return Ruling { ask: false, risk: None, can_remember: true };
         }
         if mode == PermissionMode::Ask {
             let fresh = untrusted_lock::requires_fresh_approval(store, origin, name, args, destructive, Instant::now()).is_some();
-            let critical = risk::known_risk(name, args, &facts) == Some(Risk::Critical);
-            let beyond_the_grant = critical && covers_everything;
-            return Ruling { ask: fresh || !granted || beyond_the_grant, critical, can_remember: !fresh && !beyond_the_grant };
+            // At the computer the dialog is enough, and no model call is spent on it. The phone needs to know.
+            let risk = if telegram_approval::is_answering() { self.assess(name, args, facts).await } else { risk::known_risk(name, args, &facts) };
+            let beyond_the_grant = risk == Some(Risk::Critical) && covers_everything;
+            return Ruling { ask: fresh || !granted || beyond_the_grant, risk, can_remember: !fresh && !beyond_the_grant };
         }
         let after_outside_content = facts.after_outside_content;
         let risk = self.assess(name, args, facts).await;
@@ -60,7 +63,7 @@ impl ToolRegistry {
             Some(risk) => mode.asks_for(risk),
             None => !granted || after_outside_content,
         };
-        Ruling { ask, critical, can_remember: !after_outside_content && !(critical && covers_everything) }
+        Ruling { ask, risk, can_remember: !after_outside_content && !(critical && covers_everything) }
     }
 
     /// The click is already the user's own decision: no model weighs it.
@@ -70,7 +73,7 @@ impl ToolRegistry {
             PermissionMode::Auto => risk == Some(Risk::Harmless),
             PermissionMode::Yolo => true,
         };
-        Ruling { ask: !skips && !granted, critical: risk == Some(Risk::Critical), can_remember: true }
+        Ruling { ask: !skips && !granted, risk, can_remember: true }
     }
 
     /// The level from the call itself or from the judge. `None`: nobody could tell.
@@ -98,3 +101,7 @@ impl ToolRegistry {
 #[cfg(test)]
 #[path = "permission_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "injection_tests.rs"]
+mod injection_tests;

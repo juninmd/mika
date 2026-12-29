@@ -16,7 +16,7 @@ use super::turn::gate_open;
 use super::{enqueue_speak, now_millis, speech_text, SpeakJob};
 
 /// `was_spoken_in_turn` não tem free function em `speak_guard` (só `mark_spoken`/`reset_turn`/
-/// `spoken_prefix`/`looks_like_self_echo` — ver o cabeçalho daquele arquivo); lê o tracker global
+/// `spoken_prefix` — ver o cabeçalho daquele arquivo); lê o tracker global
 /// travando o `Mutex` diretamente, mesma degradação segura dos wrappers de lá (lock envenenado ->
 /// `false`, nunca dedup incorreto por pânico em outra thread).
 pub(super) fn was_already_spoken(timestamp_ms: u64, text: &str, now_ms: u64) -> bool {

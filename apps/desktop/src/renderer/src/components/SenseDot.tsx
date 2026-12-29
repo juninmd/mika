@@ -16,17 +16,20 @@ interface SenseDotProps {
   status: SenseStatus
   label: string
   detail?: string
+  /** When set, the dot becomes a button (one-click unmute) with `activateLabel` in its name/tooltip. */
+  onActivate?: () => void
+  activateLabel?: string
 }
 
-export function SenseDot({ icon: Icon, status, label, detail }: SenseDotProps) {
+export function SenseDot({ icon: Icon, status, label, detail, onActivate, activateLabel }: SenseDotProps) {
   const { visible, triggerProps } = useTooltipTrigger()
 
   const color = DOT_COLOR[status]
   const isActive = status === 'active'
   const isError = status === 'error'
-
-  return (
-    <div className="relative flex flex-col items-center gap-0.5" {...triggerProps} role="status" aria-label={label}>
+  const className = 'relative flex flex-col items-center gap-0.5'
+  const inner = (
+    <>
       <motion.span
         className="flex text-text-muted"
         aria-hidden="true"
@@ -61,6 +64,26 @@ export function SenseDot({ icon: Icon, status, label, detail }: SenseDotProps) {
       />
 
       <Tooltip label={label} detail={detail} visible={visible} />
+    </>
+  )
+
+  if (onActivate) {
+    return (
+      <button
+        type="button"
+        {...triggerProps}
+        onClick={onActivate}
+        aria-label={activateLabel ? `${label}. ${activateLabel}` : label}
+        className={`${className} cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus`}
+      >
+        {inner}
+      </button>
+    )
+  }
+
+  return (
+    <div className={className} {...triggerProps} role="status" aria-label={label}>
+      {inner}
     </div>
   )
 }

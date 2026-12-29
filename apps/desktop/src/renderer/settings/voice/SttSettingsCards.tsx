@@ -2,6 +2,7 @@ import type { TranslationDict } from '@mika/sdk/i18n'
 import { GlassCard, GlassSelect, GlassToggle, ProviderChoiceGrid, SectionHeader } from '@mika/sdk-ui/settings'
 import type { ReactNode } from 'react'
 import { configBool, configStr } from '../../src/components/settings/settings-utils'
+import { ComputerAudioCard } from './computer-audio-card'
 import { MicCalibrationCard } from './mic-calibration-card'
 import { asrLanguageOptions, sttCardId, sttProviderChoices, vadEngineChoices } from './stt-provider-choices'
 import { SileroVadDetails, SttProviderDetails } from './stt-provider-details'
@@ -126,6 +127,8 @@ export function SttSettingsCards({
           renderDetails={(p) => (browserStt || p.id !== 'silero' ? null : <SileroVadDetails t={t} />)}
         />
       </GlassCard>
+
+      <ComputerAudioCard cfg={cfg} asrProvider={asrProviderDraft} boolSave={boolSave} />
 
       <WakeWordCard cfg={cfg} asrProvider={asrProviderDraft} onSave={onSave} boolSave={boolSave} numSave={numSave} />
 

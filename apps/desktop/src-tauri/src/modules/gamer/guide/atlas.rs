@@ -3,11 +3,12 @@
 
 use serde_json::Value;
 
-use super::wiki::{Web, Wiki};
+use super::web::Web;
+use super::wiki::Wiki;
 
 /// How many maps of a wiki are looked at: a request each fifty, and a few wikis have one for each room.
 const MAPS_READ: &str = "50";
-const MAX_MARKERS: usize = 24;
+const MAX_MARKERS: usize = 60;
 const MAX_NAME_CHARS: usize = 60;
 const MAX_DETAIL_CHARS: usize = 240;
 /// Of all the details of a map: a card has a size, and the names come first.
@@ -61,10 +62,12 @@ fn largest(maps: Vec<Map>) -> Option<Map> {
 }
 
 /// The map with places that a page about the thing names: an item is rarely marked, the church where it
-/// lies is. Names of one word are left out, they are in any text.
+/// lies is. Names of one word are left out, they are in any text, and so are the ones several maps have ("T
+/// Spawn"): they are no place in particular. As it is written, or "a short burst" would be the corridor "A Short".
 fn mentioned(maps: Vec<Map>, page: &str) -> Option<Map> {
-    let page = page.to_lowercase();
-    of_markers(&maps, |marker| marker.title.trim().contains(' ') && page.contains(&marker.title.trim().to_lowercase()))
+    let maps_with = |name: &str| maps.iter().filter(|map| map.markers.iter().any(|marker| marker.title.trim() == name)).count();
+    let is_named = |name: &str| name.contains(' ') && page.contains(name) && maps_with(name) == 1;
+    of_markers(&maps, |marker| is_named(marker.title.trim()))
 }
 
 /// The map that has what is wanted, or is all about it. Without a match there is none: a map that does not
@@ -81,6 +84,16 @@ fn showing(maps: Vec<Map>, wanted: &str) -> Option<Map> {
     };
     if let Some(whole) = largest(maps.iter().filter(|map| has_all(&map.title)).cloned().collect()) {
         return Some(whole);
+    }
+    // "Palace, Mirage": the place, in the map with that name.
+    for map in &maps {
+        let of_map = words_of(&map.title);
+        let place: Vec<&String> = words.iter().filter(|word| !of_map.contains(word)).collect();
+        let is_named = !of_map.is_empty() && !place.is_empty() && of_map.iter().all(|word| words.contains(word));
+        let is_there = |marker: &Marker| place.iter().all(|word| words_of(&marker.title).contains(word));
+        if let Some(found) = of_markers(std::slice::from_ref(map), is_there).filter(|_| is_named) {
+            return Some(found);
+        }
     }
     let by_name = |marker: &Marker| has_all(&marker.title);
     let by_what_is_there = |marker: &Marker| has_all(&format!("{} {} {}", marker.title, marker.detail, marker.kind));
@@ -211,14 +224,21 @@ mod tests {
         assert_eq!(showing(maps(), "small torch").unwrap().markers.len(), 1, "by what is there");
         assert_eq!(showing(maps(), "Church of Repose"), None, "half the name is another place");
         assert_eq!(showing(maps(), "the"), None);
+        assert_eq!(showing(maps(), "Church of Elleh land").unwrap().markers.len(), 1, "a place and the name of its map");
+        assert_eq!(showing(maps(), "Church of Repose land"), None);
         assert_eq!(showing(maps(), "land").unwrap().title, "Land", "the map is of the place itself");
         let mut small = maps().remove(0);
         small.title = "Tutorial".into();
         let both = [read_map(&page("Land", bigger())).unwrap(), small];
         let found = showing(both.to_vec(), "Church of Elleh").unwrap();
+        assert_eq!(about(&both, "", "").unwrap().0.title, "Land", "the map of the game is the one with the most on it");
         assert_eq!((found.title.as_str(), found.markers.len()), ("Land", 1), "not the bandit who mentions the church");
         assert!(mentioned(maps(), "Sold by the merchant at the Church of Elleh.").is_some());
         assert_eq!(mentioned(maps(), "Dropped at the Church of Repose."), None);
+        assert_eq!(mentioned(maps(), "Sold at the church of elleh."), None, "common words, not the name");
+        let mut twin = maps().remove(0);
+        twin.title = "Other".into();
+        assert_eq!(mentioned([maps(), vec![twin]].concat(), "Sold at the Church of Elleh."), None, "it is on every map");
     }
 
     #[test]

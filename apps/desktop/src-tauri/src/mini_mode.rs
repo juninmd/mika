@@ -158,7 +158,8 @@ fn enter(window: &WebviewWindow, style: Style) -> tauri::Result<()> {
     let monitor = window.current_monitor()?;
     let size = window.inner_size()?;
     let position = window.outer_position()?;
-    let trusted = !monitor.as_ref().is_some_and(|m| covers(size, *m.size()));
+    let stage = crate::free_stage::stage_bounds(window.app_handle(), window).map_or(size, |(_, size)| size);
+    let trusted = !monitor.as_ref().is_some_and(|m| covers(stage, *m.size()));
     *BEFORE.lock().unwrap_or_else(|e| e.into_inner()) = trusted.then_some((position, size));
     ACTIVE.store(true, Ordering::Relaxed);
     place(window, style)
@@ -186,19 +187,8 @@ fn leave_window(window: &WebviewWindow) -> tauri::Result<()> {
     if !ACTIVE.swap(false, Ordering::Relaxed) {
         return Ok(());
     }
-    let (min_width, min_height) = crate::windows::AVATAR_MIN_SIZE;
-    window.set_min_size(Some(LogicalSize::new(min_width, min_height)))?;
-    match BEFORE.lock().unwrap_or_else(|e| e.into_inner()).take() {
-        Some((position, size)) => {
-            window.set_size(size)?;
-            window.set_position(position)
-        }
-        None => {
-            let (width, height) = crate::windows::AVATAR_SIZE;
-            window.set_size(LogicalSize::new(width, height))?;
-            window.center()
-        }
-    }
+    let before = BEFORE.lock().unwrap_or_else(|e| e.into_inner()).take();
+    crate::free_stage::leave_mini(window, before)
 }
 
 fn apply(app: &AppHandle, on: bool) {
@@ -206,7 +196,10 @@ fn apply(app: &AppHandle, on: bool) {
     let moved = main_window(app)
         .and_then(|window| if on { enter(&window, style) } else { leave_window(&window) }.map_err(|e| e.to_string()));
     match moved {
-        Ok(()) => crate::shell_actions::notify(app, EVENT, json!({ "mini": on, "style": style.name() })),
+        Ok(()) => {
+            crate::shell_actions::notify(app, EVENT, json!({ "mini": on, "style": style.name() }));
+            crate::free_stage::on_mini(app);
+        }
         Err(error) => log::warn!("modo mini ({on}) não aplicado: {error}"),
     }
 }

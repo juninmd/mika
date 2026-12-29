@@ -47,7 +47,7 @@ export function SettingsChecklist({
   return (
     <GlassBox variant="card">
       <p className="text-caption font-semibold text-text-muted">{title}</p>
-      <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mm-stagger mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => {
           const Icon = item.ok ? CheckCircle2 : CircleDashed
           return (
@@ -103,7 +103,7 @@ export function SettingsFeatureList({
     <GlassBox variant="card">
       <p className="text-caption font-semibold text-text-muted">{title}</p>
       {/* A grid of short rows: one full-width bar per two-word label left most of each row empty. */}
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mm-stagger mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item) => (
           <li key={item.label} className="flex items-start gap-2.5 rounded-lg border border-border-subtle px-3 py-2">
             <span

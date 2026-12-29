@@ -193,13 +193,14 @@ export async function startMediaRecorderTranscription({
   }
 
   let stopped = false
+  let paused = false
   const preRoll = createPreRollBuffer()
   let preRollTapCancelled = false
   let stopPreRollTap: (() => void) | null = null
   let tapLive = false
   let current: Utterance | null = null
   const onTapAudio = (chunk: Float32Array) => {
-    feedMusicAudio(chunk)
+    if (!paused) feedMusicAudio(chunk)
     preRoll.push(chunk)
     current?.pcm?.push(chunk)
   }
@@ -218,7 +219,6 @@ export async function startMediaRecorderTranscription({
   let utteranceStart = 0
   let lastVoiceAt = 0
   let noiseFloor = 1
-  let paused = false
 
   let verdict = { confirmed: false, peak: 0 }
 
@@ -481,9 +481,8 @@ export async function startMediaRecorderTranscription({
       finishUtterance()
       resetMicLevel()
     }
-    for (const track of stream.getAudioTracks()) track.enabled = !next
-
-    if (!next) noiseFloor = 1
+    // The tracks stay on, and the room noise already measured stays valid: whoever talks over her ends the
+    // pause with a sentence half said, and its beginning has to be in the pre-roll.
     rendererLog.debug('[STT] captura', { estado: next ? 'pausada' : 'retomada' })
   }
 

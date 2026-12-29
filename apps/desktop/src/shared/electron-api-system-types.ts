@@ -144,6 +144,8 @@ export type SystemRuntimeApi = {
     totalTokens: number
     totalPromptTokens: number
     totalCompletionTokens: number
+    totalCachedPromptTokens?: number
+    cacheKnownPromptTokens?: number
     totalCostUsd: number
     totalInteractions: number
     firstUsedAt: number
@@ -152,6 +154,8 @@ export type SystemRuntimeApi = {
     pricesListedAt?: number
   }>
   resetTokenUsage: () => Promise<{ success: boolean }>
+  /** The request ended somewhere else: answered on Telegram, or out of time. */
+  onToolApprovalSettled: (callback: (payload: { toolCallId: string }) => void) => () => void
   onToolApprovalRequest: (
     callback: (payload: {
       toolCallId: string

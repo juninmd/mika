@@ -7,6 +7,7 @@ import { ChatComposer } from './components/app/ChatComposer'
 import { HudLayer } from './components/app/HudLayer'
 import { PanelLayer } from './components/app/PanelLayer'
 import { StageBackdrop } from './components/app/StageBackdrop'
+import { StageGrip } from './components/app/StageGrip'
 import { CommandPalette } from './components/CommandPalette'
 import { DockContainer } from './components/DockContainer'
 import { EdgeDock } from './components/dock/EdgeDock'
@@ -37,6 +38,9 @@ import { usePromptSuggestionSync } from './hooks/usePromptSuggestionSync'
 import { useProviderHealthIndicator } from './hooks/useProviderHealthIndicator'
 import { useRuntimeEvents } from './hooks/useRuntimeEvents'
 import { useScreenAskSync } from './hooks/useScreenAskSync'
+import { useSongDance } from './hooks/useSongDance'
+import { useSpeechMute } from './hooks/useSpeechMute'
+import { useStageFree, useStageMargin } from './hooks/useStage'
 import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
@@ -47,15 +51,20 @@ import { layerStyle } from './lib/layer-styles'
 import { isDockStyle, miniOverlayOpen } from './lib/mini-mode'
 import { handleWindowDragPointerDown } from './lib/window-drag'
 import { useChatStore } from './store/useChatStore'
+import { useScreenAskStore } from './store/useScreenAskStore'
 import { useUIStore } from './store/useUIStore'
 
 export const App = memo(function App() {
   useTheme()
   useAcpEventBridge()
   useActionSummaryBridge()
+  useStageMargin()
+  const stageFree = useStageFree()
   useClickThrough()
   usePromptSuggestionSync()
   useScreenAskSync()
+  const speechMute = useSpeechMute()
+  const handleScreenAsk = useCallback(() => void useScreenAskStore.getState().start(), [])
   const update = useUpdateChecker()
   const providerDown = useProviderHealthIndicator()
   const { isOpen: wheelOpen, position: wheelPos, openWheel, closeWheel } = useNeuralWheel()
@@ -92,6 +101,7 @@ export const App = memo(function App() {
     notifications,
     dismiss,
     handleSend,
+    handleSendText,
     sendMessage,
     handleToggleMic,
     handleSetMic,
@@ -120,6 +130,14 @@ export const App = memo(function App() {
   })
   const closeEmotes = emotes.close
   const rehearseMidnight = useFestiveShow(emotes.perform)
+  const isAnswering =
+    ttsIsPlaying || activeTool !== null || ['thinking', 'acting', 'confirming', 'speaking'].includes(appStatus)
+  useSongDance({
+    request: emotes.request,
+    perform: emotes.perform,
+    // Not the mic: with loudspeakers on, the song itself passes for someone talking to her.
+    idle: !isAnswering && input === '' && !emotes.isOpen && !mini,
+  })
   const playFromWheel = (name: EmoteId) => {
     // The wheel's countdown is the real one: the last ten seconds of the year and its party, on any day.
     if (name === 'countdown' && rehearseMidnight()) closeEmotes()
@@ -158,6 +176,7 @@ export const App = memo(function App() {
     onToggleMic: handleToggleMic,
     onClearHistory: handleClearHistory,
     onSendMessage: sendMessage,
+    onScreenAsk: handleScreenAsk,
   })
 
   const isTransparentMode = backgroundMode === 'transparent'
@@ -166,12 +185,12 @@ export const App = memo(function App() {
     <>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: full-window background shell — a right-click surface for the app's own context menu, not a focusable/keyboard-operable widget. */}
       <div
-        className="relative h-screen w-screen overflow-clip select-none bg-transparent text-text-main"
+        className={`stage select-none bg-transparent text-text-main ${stageFree ? '' : 'overflow-clip'}`}
         inert={legalGate.needed || legalGate.failed}
         onContextMenu={openContextMenu}
         onPointerDown={(e) => handleWindowDragPointerDown(e.nativeEvent)}
       >
-        <div className="electron-drag absolute left-0 right-0 top-0 h-10" style={layerStyle('hud')} />
+        {!stageFree && <div className="electron-drag absolute left-0 right-0 top-0 h-10" style={layerStyle('hud')} />}
 
         <StageBackdrop backgroundMode={backgroundMode} backgroundSolidColor={backgroundSolidColor} />
 
@@ -222,7 +241,9 @@ export const App = memo(function App() {
               visionEnabled={capabilities.canSeeScreen}
               memoryEnabled={capabilities.canLearn}
               mikaReady={mikaReady}
+              speechMutedRemainingMs={speechMute.remainingMs}
               onToggleMic={handleToggleMic}
+              onUnmuteSpeech={speechMute.unmute}
               retryLastMessage={retryLastMessage}
             />
 
@@ -243,6 +264,7 @@ export const App = memo(function App() {
                     value={input}
                     onChange={setInput}
                     onSend={handleSend}
+                    onSendText={handleSendText}
                     onClose={closeOverlays}
                     speechLang={voiceLang}
                   />
@@ -281,7 +303,7 @@ export const App = memo(function App() {
             />
             <ProactiveThoughtBubble anchor={hudLayout.toasts} />
             <UpdatePrompt update={update} anchor={hudLayout.toasts} />
-            <CommandPalette micEnabled={micEnabled} />
+            <CommandPalette micEnabled={micEnabled} onScreenAsk={handleScreenAsk} />
 
             <NeuralWheel
               isOpen={wheelOpen}
@@ -296,7 +318,10 @@ export const App = memo(function App() {
               onClearChat={handleClearHistory}
               ttsIsPlaying={ttsIsPlaying}
               onStopTTS={stopSpeaking}
+              speechMutedRemainingMs={speechMute.remainingMs}
+              onToggleSpeechMute={speechMute.toggle}
               onOpenEmotes={emotes.open}
+              onScreenAsk={handleScreenAsk}
             />
             <EmoteWheel
               isOpen={emotes.isOpen}
@@ -307,6 +332,7 @@ export const App = memo(function App() {
           </>
         )}
 
+        <StageGrip />
         <MikaContextMenu anchor={menuAnchor} items={menuItems} onClose={closeContextMenu} />
 
         <AppDialogs
@@ -321,7 +347,9 @@ export const App = memo(function App() {
           }}
         />
       </div>
-      <LegalGate gate={legalGate} />
+      <div className="stage pointer-events-none *:pointer-events-auto">
+        <LegalGate gate={legalGate} />
+      </div>
     </>
   )
 })

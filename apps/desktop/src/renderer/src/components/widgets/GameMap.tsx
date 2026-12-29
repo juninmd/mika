@@ -65,11 +65,40 @@ function useMapView(shape: number, places: Place[]) {
   }
 }
 
+/** With more than this, the numbers would cover each other and the map: a pin is a dot until it is picked. */
+const CROWD = 12
+
+/** What of the map to show: a wiki marks everything, from the shops to the corners of a room. */
+function Kinds({ kinds, only, onPick }: { kinds: string[]; only: string; onPick: (kind: string) => void }) {
+  const { t } = useI18n()
+  return (
+    <fieldset className="flex min-w-0 flex-wrap gap-1.5">
+      <legend className="sr-only">{t('widgets.map.show')}</legend>
+      {['', ...kinds].map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          aria-pressed={kind === only}
+          onClick={() => onPick(kind)}
+          className="min-h-6 rounded-full border border-border-subtle px-2.5 py-0.5 text-caption text-text-muted hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-text-main"
+        >
+          {kind || t('widgets.map.all')}
+        </button>
+      ))}
+    </fieldset>
+  )
+}
+
 type GameMapProps = { image: string; title: string; markers: unknown }
 
 export function GameMap({ image, title, markers }: GameMapProps) {
   const { t } = useI18n()
-  const places = placesOf(markers)
+  const every = placesOf(markers)
+  const kinds = [...new Set(every.map(({ kind }) => kind).filter(Boolean))]
+  const [only, setOnly] = useState('')
+  // The next map comes to the same card, and may not have the kind that was picked.
+  const places = kinds.includes(only) ? every.filter(({ kind }) => kind === only) : every
+  const isCrowded = places.length > CROWD
   const [shape, setShape] = useState(1)
   const { view, setView, drag } = useMapView(shape, places)
   const [picked, setPicked] = useState(0)
@@ -81,6 +110,16 @@ export function GameMap({ image, title, markers }: GameMapProps) {
   }
   return (
     <div className="min-w-0 space-y-2">
+      {every.length > CROWD && kinds.length > 1 && (
+        <Kinds
+          kinds={kinds}
+          only={kinds.includes(only) ? only : ''}
+          onPick={(kind) => {
+            setOnly(kind)
+            setPicked(0)
+          }}
+        />
+      )}
       <div className="relative">
         <section
           // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrows move what is in it, as in any map
@@ -121,9 +160,13 @@ export function GameMap({ image, title, markers }: GameMapProps) {
                   event.currentTarget.matches(':focus-visible') && setView((now) => ({ ...now, center: { x, y } }))
                 }
                 style={{ left: `${x}%`, top: `${y}%` }}
-                className="absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-popover bg-accent text-micro font-bold tabular-nums text-bg-surface shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus aria-pressed:z-10 aria-pressed:size-8 aria-pressed:text-xs"
+                className="group absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus aria-pressed:z-10 aria-pressed:size-8"
               >
-                {index + 1}
+                <span
+                  className={`flex items-center justify-center rounded-full border-2 border-popover bg-accent text-micro font-bold tabular-nums text-bg-surface shadow-md group-aria-pressed:size-full group-aria-pressed:text-xs ${isCrowded ? 'size-3.5' : 'size-full'}`}
+                >
+                  {(!isCrowded || index === picked) && index + 1}
+                </span>
               </button>
             ))}
           </div>

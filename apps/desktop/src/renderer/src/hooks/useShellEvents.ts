@@ -1,6 +1,7 @@
 import type { VTuberExpression } from '@mika/sdk/contracts'
 import { useEffect, useState } from 'react'
 import { getElectronApi } from '../lib/shell-api'
+import { stageSize } from '../lib/stage'
 
 type Params = {
   platform: string
@@ -31,8 +32,8 @@ export function useShellEvents({ platform, spawnReaction, setExpression, schedul
     const unsub = eAPI.runtime.onScreenObservation((payload) => {
       if (!payload.isFunny) return
       setExpression('excited')
-      const cx = window.innerWidth / 2
-      const cy = window.innerHeight * 0.4
+      const cx = stageSize().width / 2
+      const cy = stageSize().height * 0.4
       spawnReaction(cx, cy)
       scheduleExpressionReset(() => setExpression('neutral'), 3000)
     })

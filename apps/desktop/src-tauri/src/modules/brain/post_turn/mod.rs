@@ -25,6 +25,8 @@
 //!   "memory-relationship" P1). Timer próprio (boot + a cada poucas horas), não turno-a-turno — daí
 //!   viver ao lado de, e não dentro de, `listener`.
 //!
+//! - [`tidy`] — once a day, takes the repeated and expired facts off the list, with a way back.
+//!
 //! `pub use listener::spawn_post_turn_listener`/`aging_sweep::spawn_aging_sweep` são os dois pontos
 //! de entrada — ambos chamados uma vez no boot, mesmo ponto que já chama `features::mood::register`
 //! (`modules/mod.rs::register_config_bound_tools`).
@@ -40,9 +42,12 @@ mod project_ingest;
 pub mod session_accumulator;
 mod session_extract;
 mod social_ingest;
+mod tidy;
 
 pub use aging_sweep::spawn_aging_sweep;
 pub use listener::spawn_post_turn_listener;
+pub use tidy::spawn_memory_tidy;
+pub(super) use tidy::tidy_now;
 /// `origin` of bus turn events produced by a proactive speech (`chat/proactive.rs`).
 pub const BACKGROUND_ORIGIN: &str = "background";
 

@@ -221,13 +221,15 @@ fn generate_uuid_v4() -> String {
 // --- token-usage-get / token-usage-reset --------------------------------------------------------
 
 const TOKEN_USAGE_COLUMNS: &str = "total_tokens, total_prompt_tokens, total_completion_tokens, \
-    total_cost_usd, unknown_cost_turns, total_interactions, first_used_at, last_used_at";
+    total_cost_usd, unknown_cost_turns, total_interactions, first_used_at, last_used_at, total_cached_tokens, cache_known_prompt_tokens";
 
 fn default_token_usage() -> Value {
     json!({
         "totalTokens": 0,
         "totalPromptTokens": 0,
         "totalCompletionTokens": 0,
+        "totalCachedPromptTokens": 0,
+        "cacheKnownPromptTokens": 0,
         "totalCostUsd": 0.0,
         "unknownCostTurns": 0,
         "totalInteractions": 0,
@@ -251,6 +253,8 @@ pub(super) fn token_usage_get_with(conn: &Connection) -> Result<Value, String> {
                 "totalInteractions": row.get::<_, i64>(5)?,
                 "firstUsedAt": row.get::<_, i64>(6)?,
                 "lastUsedAt": row.get::<_, i64>(7)?,
+                "totalCachedPromptTokens": row.get::<_, i64>(8)?,
+                "cacheKnownPromptTokens": row.get::<_, i64>(9)?,
             }))
         },
     );
@@ -276,7 +280,7 @@ fn token_usage_by_role(conn: &Connection) -> Result<Vec<Value>, String> {
     let mut statement = conn
         .prepare(
             "SELECT surface, provider, model, total_tokens, total_cost_usd, unknown_cost_turns, total_interactions, \
-                total_duration_ms, timed_interactions, last_used_at \
+                total_duration_ms, timed_interactions, last_used_at, total_cached_tokens, cache_known_prompt_tokens \
              FROM token_usage_by_provider ORDER BY total_tokens DESC, last_used_at DESC LIMIT ?1",
         )
         .map_err(|e| format!("falha ao ler token_usage_by_provider: {e}"))?;
@@ -293,6 +297,8 @@ fn token_usage_by_role(conn: &Connection) -> Result<Vec<Value>, String> {
                 "interactions": row.get::<_, i64>(6)?,
                 "avgLatencyMs": (timed > 0).then(|| duration / timed),
                 "lastUsedAt": row.get::<_, i64>(9)?,
+                "cachedPromptTokens": row.get::<_, i64>(10)?,
+                "cacheKnownPromptTokens": row.get::<_, i64>(11)?,
             }))
         })
         .map_err(|e| format!("falha ao ler token_usage_by_provider: {e}"))?;
@@ -307,7 +313,7 @@ fn token_usage_reset_with(conn: &Connection) -> Result<Value, String> {
          ON CONFLICT(id) DO UPDATE SET \
             total_tokens = 0, total_prompt_tokens = 0, total_completion_tokens = 0, \
             total_cost_usd = 0, unknown_cost_turns = 0, total_interactions = 0, \
-            first_used_at = 0, last_used_at = 0",
+            first_used_at = 0, last_used_at = 0, total_cached_tokens = 0, cache_known_prompt_tokens = 0",
         [],
     )
     .map_err(|e| format!("falha ao resetar token_usage: {e}"))?;
@@ -323,7 +329,7 @@ fn token_usage_reset_with(conn: &Connection) -> Result<Value, String> {
 /// intacto e a migração é reversível com um `DROP TABLE token_usage_by_provider` sem perda alguma
 /// do total já gravado.
 pub(super) fn create_token_usage_table(conn: &Connection) -> Result<(), String> {
-    super::sqlite_migrate::migrate(conn, &[TOKEN_USAGE_MIGRATION_1, TOKEN_USAGE_MIGRATION_2, TOKEN_USAGE_MIGRATION_3]).map_err(|e| format!("token_usage.db: {e}"))
+    super::sqlite_migrate::migrate(conn, &[TOKEN_USAGE_MIGRATION_1, TOKEN_USAGE_MIGRATION_2, TOKEN_USAGE_MIGRATION_3, TOKEN_USAGE_MIGRATION_4]).map_err(|e| format!("token_usage.db: {e}"))
 }
 
 const TOKEN_USAGE_MIGRATION_1: &str = "
@@ -371,6 +377,15 @@ const TOKEN_USAGE_MIGRATION_2: &str = "
 const TOKEN_USAGE_MIGRATION_3: &str = "
     ALTER TABLE token_usage_by_provider ADD COLUMN total_duration_ms INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE token_usage_by_provider ADD COLUMN timed_interactions INTEGER NOT NULL DEFAULT 0
+";
+
+/// Input tokens the provider read from its cache, and the input of the turns whose provider reports one (the
+/// share is over those). Additive; `DROP COLUMN` and the old `user_version` undo it.
+const TOKEN_USAGE_MIGRATION_4: &str = "
+    ALTER TABLE token_usage ADD COLUMN total_cached_tokens INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE token_usage ADD COLUMN cache_known_prompt_tokens INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE token_usage_by_provider ADD COLUMN total_cached_tokens INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE token_usage_by_provider ADD COLUMN cache_known_prompt_tokens INTEGER NOT NULL DEFAULT 0
 ";
 
 static TOKEN_USAGE_DB: OnceLock<Mutex<Connection>> = OnceLock::new();
@@ -610,6 +625,6 @@ mod tests {
         conn.query_row("SELECT COUNT(*) FROM token_usage_by_provider", [], |r| r.get::<_, i64>(0)).unwrap();
         conn.query_row("SELECT COUNT(*) FROM provider_usage", [], |r| r.get::<_, i64>(0)).unwrap();
         let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 3);
+        assert_eq!(version, 4);
     }
 }

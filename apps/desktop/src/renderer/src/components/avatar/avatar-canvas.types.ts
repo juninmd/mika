@@ -8,6 +8,8 @@ export interface AvatarActionRequest {
   name: string
   /** Seconds into the action to join it at (a countdown already running). */
   from?: number
+  /** Her own idea, not the owner's: no sound effects, and anything that is asked for replaces it. */
+  spontaneous?: boolean
 }
 
 /** Props do canvas de avatar, em UM lugar — `Live2DCanvas` e `VrmCanvas` são intercambiáveis por `App.tsx`. */

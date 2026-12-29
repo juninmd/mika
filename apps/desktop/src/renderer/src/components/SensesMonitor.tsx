@@ -6,6 +6,7 @@ import { useI18n } from '../hooks/useI18n'
 import { useTimeoutRef } from '../hooks/useTransientFlag'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
+import { formatSpeechMuteCountdown } from '../lib/speech-mute'
 import { SenseDot, type SenseStatus } from './SenseDot'
 
 type SensesState = {
@@ -25,7 +26,22 @@ function listenStatus(micEnabled: boolean, vadIsSpeaking: boolean): SenseStatus 
   return !micEnabled ? 'off' : vadIsSpeaking ? 'active' : 'idle'
 }
 
-function buildSenseLabels(t: Translate, senses: SensesState, visionEnabled: boolean, memoryEnabled: boolean) {
+function speakStatus(speechMuted: boolean, ttsIsPlaying: boolean, voiceState: string): SenseStatus {
+  if (speechMuted) return 'off'
+  return ttsIsPlaying || voiceState === 'speaking' ? 'active' : 'idle'
+}
+
+function brainStatus(appStatus: string, voiceState: string): SenseStatus {
+  return appStatus === 'thinking' || voiceState === 'thinking' ? 'active' : 'idle'
+}
+
+function buildSenseLabels(
+  t: Translate,
+  senses: SensesState,
+  visionEnabled: boolean,
+  memoryEnabled: boolean,
+  speechMutedRemainingMs: number,
+) {
   const visionStatusWord = visionEnabled
     ? t(senses.vision === 'active' ? 'shell.senses.vision.active' : 'shell.senses.vision.idle')
     : t('shell.senses.vision.off')
@@ -36,7 +52,10 @@ function buildSenseLabels(t: Translate, senses: SensesState, visionEnabled: bool
         ? 'shell.senses.listen.idle'
         : 'shell.senses.listen.off',
   )
-  const speakStatusWord = t(senses.speak === 'active' ? 'shell.senses.speak.active' : 'shell.senses.speak.idle')
+  const speakStatusWord =
+    speechMutedRemainingMs > 0
+      ? `${t('shell.senses.speak.muted')} · ${formatSpeechMuteCountdown(speechMutedRemainingMs)}`
+      : t(senses.speak === 'active' ? 'shell.senses.speak.active' : 'shell.senses.speak.idle')
   const brainStatusWord = t(senses.brain === 'active' ? 'shell.senses.brain.active' : 'shell.senses.brain.idle')
   const memoryStatusWord = t(memoryEnabled ? 'shell.senses.memory.active' : 'shell.senses.memory.off')
 
@@ -71,6 +90,8 @@ type Props = {
   memoryEnabled: boolean
   appStatus: string
   activeTool: { name: string } | null
+  speechMutedRemainingMs: number
+  onUnmuteSpeech: () => void
 }
 
 /**
@@ -106,11 +127,14 @@ export const SensesMonitor = memo(function SensesMonitor({
   memoryEnabled,
   appStatus,
   activeTool,
+  speechMutedRemainingMs,
+  onUnmuteSpeech,
 }: Props) {
   const { t } = useI18n()
   const sensesPaused = useSensesPaused()
   const micEnabled = micConfigured && !sensesPaused
   const visionEnabled = visionConfigured && !sensesPaused
+  const speechMuted = speechMutedRemainingMs > 0
   const [senses, setSenses] = useState<SensesState>({
     vision: 'off',
     visionApp: '',
@@ -131,12 +155,21 @@ export const SensesMonitor = memo(function SensesMonitor({
       listen: listenStatus(micEnabled, vadIsSpeaking || activity.voice.state === 'listening'),
       // `speaking` vem do main; `ttsIsPlaying` é o áudio tocando aqui. Os dois juntos cobrem a
       // janela entre "a síntese começou" e "o primeiro buffer chegou ao alto-falante".
-      speak: ttsIsPlaying || activity.voice.state === 'speaking' ? 'active' : 'idle',
-      brain: appStatus === 'thinking' || activity.voice.state === 'thinking' ? 'active' : 'idle',
+      speak: speakStatus(speechMuted, ttsIsPlaying, activity.voice.state),
+      brain: brainStatus(appStatus, activity.voice.state),
       brainTool: activeTool?.name ?? null,
       memory: memoryEnabled ? 'idle' : 'off',
     }))
-  }, [micEnabled, vadIsSpeaking, ttsIsPlaying, memoryEnabled, appStatus, activeTool?.name, activity.voice.state])
+  }, [
+    micEnabled,
+    vadIsSpeaking,
+    ttsIsPlaying,
+    memoryEnabled,
+    appStatus,
+    activeTool?.name,
+    activity.voice.state,
+    speechMuted,
+  ])
 
   // O ciclo de visão acende o indicador em TODA captura, não só nas que geram comentário. O
   // `onScreenObservation` abaixo continua servindo para dizer QUAL app está sendo observado.
@@ -170,7 +203,7 @@ export const SensesMonitor = memo(function SensesMonitor({
     ? t('shell.senses.ago').replace('{{s}}', String(Math.round((Date.now() - senses.visionLastAt) / 1000)))
     : undefined
 
-  const labels = buildSenseLabels(t, senses, visionEnabled, memoryEnabled)
+  const labels = buildSenseLabels(t, senses, visionEnabled, memoryEnabled, speechMutedRemainingMs)
   const visionDetail = buildVisionDetail({
     visionEnabled,
     isReadingText,
@@ -192,7 +225,14 @@ export const SensesMonitor = memo(function SensesMonitor({
         detail={visionDetail}
       />
       <SenseDot icon={Ear} status={senses.listen} label={labels.listen} />
-      <SenseDot icon={MessageCircle} status={senses.speak} label={labels.speak} />
+      <SenseDot
+        icon={MessageCircle}
+        status={senses.speak}
+        label={labels.speak}
+        detail={speechMuted ? t('shell.senses.speak.unmute') : undefined}
+        onActivate={speechMuted ? onUnmuteSpeech : undefined}
+        activateLabel={speechMuted ? t('shell.senses.speak.unmute') : undefined}
+      />
       <SenseDot icon={Brain} status={senses.brain} label={labels.brain} detail={senses.brainTool ?? undefined} />
       <SenseDot icon={Save} status={memoryEnabled ? senses.memory : 'off'} label={labels.memory} />
     </div>

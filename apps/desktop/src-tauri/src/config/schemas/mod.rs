@@ -15,7 +15,7 @@ mod voice;
 pub(crate) mod voice_voices;
 
 use super::registry::{Namespace, SchemaRegistry};
-use super::schema::{boolean, choice, float, int_range, list, text, FieldUi};
+use super::schema::{boolean, choice, float, float_range, int_range, list, text, FieldUi};
 
 /// `apps/desktop/src/main/services/memory/memory.schema.ts`
 ///
@@ -49,6 +49,9 @@ fn memory() -> Namespace {
             // Quando o usuário aceitou a última revisão semanal de fatos (epoch ms); 0 = nunca.
             // Teto no ano 2100: um relógio maluco não grava uma data que esconderia toda revisão futura.
             int_range("reviewedAt", 0, 0, 4_102_444_800_000).with_ui(FieldUi::new("settings.memory.review.title")),
+            boolean("tidyEnabled", true).with_ui(FieldUi::new("settings.memory.tidy.enabled").described("settings.memory.tidy.description")),
+            // When the last tidy ran (epoch ms); same ceiling as `reviewedAt`.
+            int_range("tidiedAt", 0, 0, 4_102_444_800_000).with_ui(FieldUi::new("settings.memory.tidy.title")),
         ],
     }
 }
@@ -178,6 +181,12 @@ fn app() -> Namespace {
             // Modo mini da janela do avatar (`mini_mode.rs`): só a cabeça, no canto inferior esquerdo.
             // Mesma rota da tela cheia — a UI grava a chave e o observador aplica na janela.
             boolean("miniMode", false),
+            // Free stage (`free_stage.rs`): a transparent margin around her, so effects are not cut at the
+            // window edge and only what is visible takes clicks. The corner handle saves the size;
+            // 0 is "never resized".
+            boolean("freeStage", false),
+            float_range("stageWidth", 0.0, 0.0, 4000.0),
+            float_range("stageHeight", 0.0, 0.0, 4000.0),
             // Onde a janela mini mora (`mini_mode.rs`): `head` é o quadrado da cabeça no canto;
             // `dock-right`/`dock-left` é o dock de borda com o ícone e o chat compacto (`EdgeDock.tsx`).
             choice("miniModeStyle", "head", &["head", "dock-right", "dock-left"]),

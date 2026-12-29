@@ -133,7 +133,7 @@ impl HelpLadder {
         if let Some(level) = HELP_LEVELS.into_iter().find(|level| Some(*level) == explicit) {
             return level;
         }
-        if !store.get("gamer-companion.helpLadderEnabled").and_then(|v| v.as_bool()).unwrap_or(true) {
+        if !store.get("gamer-companion.helpLadderEnabled").and_then(|v| v.as_bool()).unwrap_or(false) {
             return "solution";
         }
         let key = format!("{}|{}", game.trim().to_lowercase(), topic.unwrap_or("").trim().to_lowercase());
@@ -220,17 +220,17 @@ pub fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "game_knowledge".into(),
         description: Some(
-            "Game help from its wikis, on a card: tips, item details, maps with the place marked, pictures. `query` is always the name in English as the wiki titles it (\"Rivers of Blood\"), `game` can be left out for the one being played. action=ask {topic, query}: a question about an item, boss, build or mechanic. action=map {query?}: where something is, or the map of the game. action=pictures {query}: what something looks like. action=memorize_location: save a place they found (`locationName`, `description`, `connections`, `importantItems`, `notes`). action=get_location_guide: recall saved places, optional `query`. For \"how do I beat X\", \"where is Y\", \"remember the key is here\"."
+            "Game help from its wikis, on a card: tips, item details, maps with the place marked, pictures. `query` is always the name in English as the wiki titles it (\"Rivers of Blood\"), `game` can be left out for the one being played. action=ask {topic, query}: `topic` is the question in the words and the language of the user, about an item, boss, build or mechanic. action=map {query?}: where something is, or the map of the game. action=pictures {query}: what something looks like. action=memorize_location: save a place they found (`locationName`, `description`, `connections`, `importantItems`, `notes`). action=get_location_guide: recall saved places, optional `query`. action=free: PC games being given away now, no `game` needed. action=records: best speedrun times of `game`. For \"how do I beat X\", \"where is Y\", \"remember the key is here\"."
                 .into(),
         ),
         input_schema: json!({
             "type": "object",
             "properties": {
-                "action": { "type": "string", "enum": ["ask", "map", "pictures", "memorize_location", "get_location_guide"] },
+                "action": { "type": "string", "enum": ["ask", "map", "pictures", "free", "records", "memorize_location", "get_location_guide"] },
                 "game": { "type": "string" },
                 "topic": { "type": "string" },
                 "spoilerLevel": { "type": "string", "enum": ["none", "light", "full"], "description": "none = no plot reveals; light = early game only; full = anything." },
-                "helpLevel": { "type": "string", "enum": ["hint", "tip", "solution"], "description": "Only when they say how much help they want (\"just the answer\" = solution). Omit it and the help climbs by itself: hint, then tip, then solution." },
+                "helpLevel": { "type": "string", "enum": ["hint", "tip", "solution"], "description": "Only when they say how much help they want (\"just the answer\" = solution). Omit it otherwise: the app follows what they chose in Settings." },
                 "query": { "type": "string" },
                 "locationName": { "type": "string" },
                 "description": { "type": "string" },
@@ -266,6 +266,9 @@ impl ToolHandler for GameKnowledgeHandler {
             return Ok(super::feature::master_disabled_response());
         }
         let action = args.get("action").and_then(Value::as_str).unwrap_or("");
+        if action == "free" {
+            return Ok(super::free_games::answer(&self.store).await);
+        }
         let args = with_the_game_being_played(&self.memory, args.clone());
         let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty());
         let Some(game) = text("game") else {
@@ -291,6 +294,7 @@ impl ToolHandler for GameKnowledgeHandler {
                     None => ask_response(&self.store, game, topic, spoiler_level, help_level).await,
                 }
             }
+            "records" => super::speedrun::answer(&self.store, game).await,
             // The place itself is the whole answer: who set the limit at a nudge did not want it.
             "map" if help_ceiling(&self.store, game) == "hint" => {
                 json!({ "success": false, "error": "the user limited help in this game to hints: give a nudge with action=ask instead", "errorCode": "denied" })
@@ -452,6 +456,8 @@ mod tests {
         let dir = TempDir::new();
         let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
         let ladder = HelpLadder::default();
+        assert_eq!(ladder.level(&store, "Hollow Knight", Some("Hornet"), None, 0), "solution", "who never chose the ladder gets the whole answer, with map and pictures");
+        store.set("gamer-companion.helpLadderEnabled", json!(true)).unwrap();
         let climb = |topic: &str, explicit: Option<&str>| ladder.level(&store, "Hollow Knight", Some(topic), explicit, 0);
 
         assert_eq!(climb("Hornet", None), "hint");
@@ -473,6 +479,7 @@ mod tests {
         let dir = TempDir::new();
         let store = ConfigStore::open(&dir.0, crate::config::schemas::registry()).unwrap();
         let ladder = HelpLadder::default();
+        store.set("gamer-companion.helpLadderEnabled", json!(true)).unwrap();
         store.set("gamer-companion.helpCeiling", json!("tip")).unwrap();
         store.set("gamer-companion.helpCeilingByGame", json!({ "Hollow Knight": "hint" })).unwrap();
 

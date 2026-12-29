@@ -61,23 +61,18 @@ describe('createVadMessageHandler — forwards mic frames to the main process', 
     expect(sendVadAudio).toHaveBeenLastCalledWith(expect.objectContaining({ playing: true }))
 
     playing = false
-    vi.useFakeTimers().setSystemTime(Date.now() + 50)
     handler({ data: { type: 'audio', audio } } as MessageEvent)
     expect(sendVadAudio).toHaveBeenLastCalledWith(expect.objectContaining({ playing: false }))
   })
 
-  it('throttles emissions to at most one per 10ms window', () => {
+  // A slow frame delivers what the microphone heard meanwhile all at once. Only the first piece went on, and
+  // talking over her while the avatar was heavy to draw did not interrupt her.
+  it('forwards every piece of audio that waited for a slow frame', () => {
     vi.useFakeTimers().setSystemTime(1000)
     const handler = createVadMessageHandler()
-    const audio = new Float32Array([0.1, 0.1])
-    handler({ data: { type: 'audio', audio } } as MessageEvent)
-    vi.setSystemTime(1005)
-    handler({ data: { type: 'audio', audio } } as MessageEvent)
-    expect(sendVadAudio).toHaveBeenCalledTimes(1)
-
-    vi.setSystemTime(1011)
-    handler({ data: { type: 'audio', audio } } as MessageEvent)
-    expect(sendVadAudio).toHaveBeenCalledTimes(2)
+    const pieces = [0.1, 0.2, 0.3].map((level) => new Float32Array([level]))
+    for (const audio of pieces) handler({ data: { type: 'audio', audio } } as MessageEvent)
+    expect(sendVadAudio.mock.calls.map(([payload]) => payload.samples)).toEqual(pieces)
   })
 })
 

@@ -161,13 +161,13 @@ pub fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "steam".into(),
         description: Some(
-            "The user's Steam games. action=library: mode=list (most played), recent, or open (launch the game matching `query`). action=achievements: for `appId`/`gameName` (needs Steam API key + Steam ID in settings). Use instead of guessing hours or achievements."
+            "Steam: the user's games and the store. action=store: price, discount, critics' score and how many play now, of any game by `query`. action=news: its latest updates. A card with either shows up by itself: answer in one or two sentences. action=library: mode=list (most played), recent, or open (launch the game matching `query`). action=achievements: for `appId`/`gameName` (needs Steam API key + Steam ID in settings). Use instead of guessing hours or achievements."
                 .into(),
         ),
         input_schema: json!({
             "type": "object",
             "properties": {
-                "action": { "type": "string", "enum": ["library", "achievements"] },
+                "action": { "type": "string", "enum": ["library", "achievements", "store", "news"] },
                 "mode": { "type": "string", "enum": ["list", "open", "recent"] },
                 "query": { "type": "string" },
                 "limit": { "type": "integer" },
@@ -212,6 +212,10 @@ impl ToolHandler for SteamToolHandler {
         if action == "achievements" {
             let answer = super::steam_achievements::achievements_response(&self.config, &args).await;
             return Ok(with_local_facts(answer, &args, self.root().as_deref()));
+        }
+
+        if matches!(action, "store" | "news") {
+            return Ok(super::steam_store::answer(&self.config, &args).await);
         }
 
         let mode = args.get("mode").and_then(Value::as_str).unwrap_or("list");
@@ -324,7 +328,7 @@ mod tests {
     #[test]
     fn schema_discriminator_matches_the_typescript_tool_shape() {
         let schema = definition().input_schema;
-        assert_eq!(schema["properties"]["action"]["enum"], json!(["library", "achievements"]));
+        assert_eq!(schema["properties"]["action"]["enum"], json!(["library", "achievements", "store", "news"]));
         assert_eq!(schema["required"], json!(["action"]));
         assert!(schema["properties"]["appId"].is_object(), "appId (action=achievements) sumiu do schema");
     }

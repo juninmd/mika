@@ -159,6 +159,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     features::market_quote::register(Arc::clone(&store));
     features::media::register(Arc::clone(&store));
     features::weather::register(Arc::clone(&store));
+    features::anime::register(Arc::clone(&store));
     features::day_briefing::register();
     features::live_cards::register(Arc::clone(&store));
     desktop::ensure_local_embedding(app, Arc::clone(&store));
@@ -260,7 +261,10 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // Mesmo `cache_dir` de `speak_tool::register` (`<app_data_dir>/supertonic`): outra pasta faria
     // a voz já baixada ser baixada de novo.
     match crate::state::app_data_dir(app) {
-        Ok(data_dir) => voice::spawn_auto_speak(Arc::clone(&store), data_dir.join("supertonic"), crate::events::bus()),
+        Ok(data_dir) => {
+            voice::spawn_auto_speak(Arc::clone(&store), data_dir.join("supertonic"), crate::events::bus());
+            voice::computer_audio::register(Arc::clone(&store), data_dir);
+        }
         Err(error) => log::error!("fala da Mika desligada: não resolveu app_data_dir ({error})"),
     }
     // Port de `ExpressionSyncService`: publica `EventKey::ActivityChanged` a cada transição de voz
@@ -348,6 +352,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     // memória "da semana passada" expira pelo TTL de 7 dias antes de qualquer consolidação rodar.
     // Timer próprio (boot + a cada poucas horas), independente do gatilho por turno acima.
     brain::post_turn::spawn_aging_sweep(app.clone(), Arc::clone(&store));
+    brain::post_turn::spawn_memory_tidy(app.clone(), Arc::clone(&store));
 
     // Mesma lacuna, agora para a pose do avatar: `avatar` tool (`features::character::register`
     // acima) publica `EventKey::Expression` no barramento de processo desde que ela existe, mas
