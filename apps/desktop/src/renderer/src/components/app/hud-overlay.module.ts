@@ -18,5 +18,5 @@ export const HudOverlayModule = defineModule({
   consumes: [],
   emits: [],
   config: [],
-  frozen: { at: '2026-12-29', hash: '28dfcc2d27178c7f' },
+  frozen: { at: '2026-12-29', hash: '9fb04b51ccb04c33' },
 })

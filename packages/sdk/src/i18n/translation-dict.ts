@@ -300,6 +300,11 @@ export type TranslationDict = {
   'shell.mood.name.bored': string
   'shell.mood.name.neutral': string
   'shell.senses.aria': string
+  'shell.senses.controls': string
+  'shell.senses.paused': string
+  'shell.senses.pausedStatus': string
+  'shell.senses.pause': string
+  'shell.senses.resume': string
   'shell.senses.vision.label': string
   'shell.senses.vision.active': string
   'shell.senses.vision.idle': string

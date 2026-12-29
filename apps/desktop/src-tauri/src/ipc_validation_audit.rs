@@ -47,6 +47,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("reveal-path", RouteAudit::Validated("shell_actions::reveal_target: kind por match fechado (data|logs), nunca caminho do payload")),
     ("import-character-card", RouteAudit::Validated("card_import::pick: payload ignorado, arquivo vem do diálogo nativo; teto de 8 MB, campos cortados e sem controles, só prévia")),
     ("import-avatar-model", RouteAudit::Validated("import_model::import: payload ignorado, arquivo vem do diálogo nativo; glTF/Moc conferidos, cópia com teto e sem symlink")),
+    ("senses:toggle", RouteAudit::Allowlisted("payload ignorado; alterna o interruptor único de privacy::senses (mesmo caminho da bandeja e do atalho) e publica SensesPaused; owner-gated em bridge.rs")),
     ("app-quit", RouteAudit::Allowlisted("payload ignorado; encerra o app, mesma sequência do item Sair da bandeja")),
     // -- modules/credentials/mod.rs ------------------------------------------------------------------
     (

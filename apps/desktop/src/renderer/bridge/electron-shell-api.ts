@@ -33,6 +33,7 @@ export function createElectronShellApi(mika: MikaRuntimeApi): ElectronShellApi {
     runtime: mika,
     shell: {
       openSettings: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.OpenSettings),
+      toggleSenses: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.SensesToggle) as Promise<boolean>,
       window: {
         close: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.WindowClose),
         toggleAlwaysOnTop: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.WindowToggleAlwaysOnTop) as Promise<boolean>,
