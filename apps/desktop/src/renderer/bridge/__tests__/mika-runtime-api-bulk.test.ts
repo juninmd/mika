@@ -1,4 +1,4 @@
-import { DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
+import { DESKTOP_INVOKE_CHANNELS, DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ipcRendererInvoke, ipcRendererOff, ipcRendererOn, ipcRendererSend, setMaxListeners } from './ipc-fakes'
 
@@ -71,6 +71,7 @@ describe('mika-runtime-api bulk coverage', () => {
       api.onMoodChanged,
       api.onForceStopTts,
       api.onSensesPaused,
+      api.onMuteSpeech,
       api.onHeldCards,
       api.onTableTool,
       api.onInterruption,
@@ -99,6 +100,12 @@ describe('mika-runtime-api bulk coverage', () => {
     const api = mod.createMikaRuntimeApi()
     api.sendMicState(true)
     expect(ipcRendererSend).toHaveBeenCalledWith(DESKTOP_SEND_CHANNELS.VoiceMicState, { enabled: true })
+  })
+
+  it('setSpeechMute forwards the desired mute state through the voice channel', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.setSpeechMute(true)
+    expect(ipcRendererInvoke).toHaveBeenCalledWith(DESKTOP_INVOKE_CHANNELS.VoiceMuteSpeech, { muted: true })
   })
 
   it('sendPlaybackState says whether her voice is sounding, so that the recorder leaves it out', () => {
