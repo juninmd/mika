@@ -75,6 +75,7 @@ mod result;
 pub mod servers;
 mod supervisor;
 mod ui;
+mod workspace;
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -205,6 +206,7 @@ pub async fn connect_and_register(app: &AppHandle) -> Result<ConnectOutcome, Str
     if servers.is_empty() {
         return Ok(ConnectOutcome::NoServersDeclared);
     }
+    servers.values_mut().for_each(|spec| workspace::settle(spec, &data_dir));
     let attempted = servers.len();
 
     let timeout_seconds = store.get("mcp.timeoutSeconds").and_then(|value| value.as_u64()).unwrap_or(20);
