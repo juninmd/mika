@@ -67,4 +67,8 @@ export interface ActionFx {
   emitters?: readonly EmitterSpec[]
   /** Metres of air she needs above her head: the camera steps back for them. */
   headroom?: number
+  /** Brings its own seat: the gaming chair stays away. */
+  seat?: boolean
+  /** Wind in her hair and clothes while the action lasts, on top of the day's breeze (gravity units). */
+  wind?: { push: Vec; from: number; to: number }
 }

@@ -2793,6 +2793,8 @@ export type TranslationDict = {
   'shell.emotes.page.chores': string
   'shell.emotes.page.errands': string
   'shell.emotes.page.cosy': string
+  'shell.emotes.page.weather': string
+  'shell.emotes.page.routine': string
   'shell.emotes.page.brazilFood': string
   'shell.emotes.page.brazilLife': string
   'shell.emotes.prevPage': string
@@ -2916,6 +2918,16 @@ export type TranslationDict = {
   'shell.emotes.painting': string
   'shell.emotes.petCat': string
   'shell.emotes.knitting': string
+  'shell.emotes.feelCold': string
+  'shell.emotes.feelHot': string
+  'shell.emotes.gale': string
+  'shell.emotes.snowDay': string
+  'shell.emotes.wakeUp': string
+  'shell.emotes.nap': string
+  'shell.emotes.bedtime': string
+  'shell.emotes.waterGlass': string
+  'shell.emotes.study': string
+  'shell.emotes.openFridge': string
   'shell.emotes.coxinha': string
   'shell.emotes.pastel': string
   'shell.emotes.sugarcaneJuice': string

@@ -5,6 +5,7 @@ import { EMOTE_BURSTS } from '../../lib/emote-bursts'
 import { EMOTE_SOUNDS, publishEmoteSound } from '../../lib/emote-sounds'
 import { publishScreenBurst, randomLanding, type ScreenBurst } from '../../lib/screen-burst'
 import { isStageFree } from '../../lib/stage'
+import { during } from './emotes/emote-track'
 import { ACTION_FX } from './props/action-fx'
 import { HeldProp } from './props/held-prop'
 import { ParticleField } from './props/particle-field'
@@ -13,6 +14,7 @@ import { PropRig } from './props/prop-rig'
 import type { ActionFx, EmitterSpec, PropClock } from './props/prop-types'
 import { ThrownProp } from './props/thrown-prop'
 import { actionPace, BODY_ACTION_SECONDS, drinkSip } from './vrm-body-rig'
+import type { Vec3 } from './vrm-wind'
 
 const UP = new THREE.Vector3(0, 1, 0)
 /** Reduced motion keeps the object and drops most of what flies around it. */
@@ -80,6 +82,22 @@ export class VrmActionProps {
   /** Metres of air the running action needs above her head. */
   get headroom(): number {
     return this.playing?.fx.headroom ?? 0
+  }
+
+  /** The running action has a seat of its own on stage. */
+  get seat(): boolean {
+    return this.playing?.fx.seat ?? false
+  }
+
+  /** The weather of the running action, on top of the day's breeze. */
+  addWind(out: Vec3): void {
+    const wind = this.playing?.fx.wind
+    if (!this.playing || !wind) return
+    const { progress, age } = this.playing
+    const share = during(progress, wind.from, wind.to) * (0.8 + 0.2 * Math.sin(age * 7))
+    out.x += wind.push[0] * share
+    out.y += wind.push[1] * share
+    out.z += wind.push[2] * share
   }
 
   /** Call after `vrm.update()`, so the hands' world transforms are current. */
