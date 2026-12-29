@@ -70,7 +70,7 @@ export function PullProgress({ state, onCancel, labels }: PullProgressProps) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={fraction === null ? undefined : Math.round(fraction * 100)}
-        className="h-1.5 overflow-hidden rounded-full bg-surface-raise-strong"
+        className="mm-shine h-1.5 rounded-full bg-surface-raise-strong"
       >
         <div
           className={`h-full rounded-full bg-accent transition-[width] ${fraction === null ? 'w-1/3 animate-pulse' : ''}`}
@@ -128,7 +128,7 @@ export function OllamaModelDownload({ status, activeModel, onUseModel }: Props) 
             </button>
           </div>
           <p className="text-micro font-semibold text-text-muted">{t('settings.llm.pull.suggestions')}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="mm-stagger grid gap-2 sm:grid-cols-2">
             {OLLAMA_SUGGESTIONS.map((s) => (
               <button
                 key={s.id}

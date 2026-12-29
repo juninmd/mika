@@ -256,20 +256,6 @@ async fn the_first_clause_of_a_turn_is_queued_at_a_comma_but_later_clauses_wait_
     assert!(rx.try_recv().is_err(), "depois da primeira fala, oração solta não é corte");
 }
 
-/// `publish_silence_endpoint` também usa `EventKey::Interruption` (`is_silence_endpoint: true`, sem
-/// transcrição): um pico de voz abaixo do streak de barge-in seguido de 1,5 s de silêncio publica
-/// isso com a Mika ainda falando, e tratar como barge-in descartava o resto da resposta. O TS
-/// (`voice-barge-in.ts`) ignorava o endpoint por silêncio.
-#[test]
-fn only_a_real_interruption_or_a_force_stop_counts_as_a_barge_in() {
-    let real = serde_json::json!({ "transcript": "para", "is_interruption": true });
-    let endpoint = serde_json::json!({ "transcript": "", "is_silence_endpoint": true, "timestamp": 1 });
-    assert!(is_barge_in(EventKey::ForceStopTts, &serde_json::json!({})));
-    assert!(is_barge_in(EventKey::Interruption, &real));
-    assert!(!is_barge_in(EventKey::Interruption, &endpoint));
-    assert!(!is_barge_in(EventKey::StreamChunk, &real));
-}
-
 /// A pose sai junto da frase que ela abre; antes a resposta inteira tinha uma pose só, no começo do texto.
 #[tokio::test]
 async fn each_queued_sentence_carries_the_pose_that_opens_it() {

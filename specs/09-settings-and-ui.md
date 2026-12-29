@@ -314,9 +314,9 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 ### Cartões que o app desenha (`features/live_cards/`)
 
 Estes assuntos têm cartão próprio, sem o modelo pedir: conta e conversão de unidade ou moeda, fontes de uma
-pesquisa, lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
+pesquisa (com até três imagens, que chegam depois), imagens pedidas ("me dá uma imagem do G-Man"), lembrete, conquistas da Steam, indicações, memória do PC no limite, agente de código em segundo
 plano, previsão do tempo, cotação acompanhada, "bom dia", texto lido na tela, o que está tocando,
-a ajuda num jogo, a loja, as novidades, a biblioteca e o tempo de jogo ([08](08-gamer-companion.md)), animes,
+a ajuda num jogo, os jogos grátis, os recordes de speedrun, a loja, as novidades, a biblioteca e o tempo de jogo ([08](08-gamer-companion.md)), animes,
 dados rolados, uso do PC e rotinas.
 
 - **MUST**: o módulo só escuta o barramento (`ActionProgress`, `ReminderChanged`, `CodeTaskChanged`,
@@ -328,6 +328,8 @@ dados rolados, uso do PC e rotinas.
 - **MUST**: `desktop` com `action=close` faz o que o X da janela faz: o programa ainda pergunta sobre o que
   não foi salvo. Só fecha programa com janela, nunca a própria Mika nem a área de trabalho. "Sempre permitir"
   vale só para aquele programa. No Wayland o sistema não deixa, e ela diz isso.
+- **MUST**: a memória do PC conta tudo o que ainda pode ser alocado (RAM e memória virtual). No Windows é o "Confirmado"
+  do Gerenciador de Tarefas, lido do sistema, nunca o tamanho do pagefile. O cartão some quando a memória volta.
 - **MUST**: cartão de passagem (com barra) nunca tira da tela um rascunho nem um cartão que espera o dono.
 - **MUST**: a previsão (`features/weather/`) vem do Open-Meteo, citado no cartão. Só sai do PC o nome da
   cidade, a pedida ou a de Configurações. Sem chave, e gratuito só para uso não comercial.

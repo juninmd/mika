@@ -1,4 +1,4 @@
-// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards`, `data-cards` and `game-cards` specs, one step per round trip.
+// What a real model would call for the requests of the `desktop-widgets`, `widget-components`, `market-quote`, `live-cards`, `picture-cards`, `data-cards` and `game-cards` specs, one step per round trip.
 // Every address and number here is a reserved test one: nobody is on the other side.
 import { GAMES_CARD, ORDER_CARD, WEEK_CARD } from './widget-cards'
 import { CODE_CARD, GAMING_CARD, SHOPPING_CARD, STUDY_CARD, TRIP_CARD } from './widget-cards-everyday'
@@ -141,6 +141,16 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     reply: 'É a luz que aparece quando o vento solar encontra a atmosfera. Deixei as fontes aí do lado.',
   },
   {
+    asked: 'me dê uma imagem do Cavaleiro de Vidro',
+    calls: [{ name: 'web', args: { action: 'pictures', query: 'Cavaleiro de Vidro', from: 'Torre do Eco' } }],
+    reply: 'Olha ele aí!',
+  },
+  {
+    asked: 'como consigo a Espada do Eco?',
+    calls: [{ name: 'game_knowledge', args: { action: 'ask', game: 'Torre do Eco', topic: 'onde pegar a Espada do Eco', query: 'Echo Sword' } }],
+    reply: 'Deixei o caminho todo aí do lado!',
+  },
+  {
     asked: 'vai chover amanhã em Cidade Teste?',
     calls: [{ name: 'weather', args: { place: 'Cidade Teste', day: 1 } }],
     reply: 'Vai sim! 80% de chance, principalmente à tarde. Leva guarda-chuva.',
@@ -219,6 +229,16 @@ const SCENARIOS: Array<{ asked: string; calls: Call[]; reply: string }> = [
     asked: '▣ [Cartão] O que há de novo?',
     calls: [{ name: 'steam', args: { action: 'news', query: 'Torre do Eco' } }],
     reply: 'Saiu atualização nova!',
+  },
+  {
+    asked: 'que jogo tá de graça agora?',
+    calls: [{ name: 'game_knowledge', args: { action: 'free' } }],
+    reply: 'Tem dois para pegar!',
+  },
+  {
+    asked: 'qual o recorde mundial de Torre do Eco?',
+    calls: [{ name: 'game_knowledge', args: { action: 'records', game: 'Torre do Eco' } }],
+    reply: 'Menos de 25 minutos!',
   },
   {
     asked: 'quando sai o próximo episódio de Sinos da Ilha?',

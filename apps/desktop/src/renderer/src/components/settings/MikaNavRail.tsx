@@ -148,7 +148,7 @@ function renderSectionButton(
         size={18}
         strokeWidth={isActive ? 2 : 1.5}
         aria-hidden="true"
-        className={isActive ? '' : 'text-text-muted group-hover:text-text-main transition-colors'}
+        className={isActive ? 'mm-pop' : 'text-text-muted group-hover:text-text-main transition-colors'}
       />
       <span
         className={`text-caption font-semibold leading-tight text-center break-words [overflow-wrap:anywhere] transition-colors ${isActive ? '' : 'text-text-muted group-hover:text-text-main'}`}

@@ -134,7 +134,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
 
       <div ref={resultRef}>
         {status === 'success' && (
-          <div role="status" className="space-y-2 rounded-lg border border-ok-rim bg-ok-soft p-3">
+          <div role="status" className="mm-rise space-y-2 rounded-lg border border-ok-rim bg-ok-soft p-3">
             <div className="flex items-center gap-2">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-ok shadow-sm shadow-ok/20" />
               <span className="text-micro font-semibold text-ok">{t('settings.toolExecution.result')}</span>
@@ -144,7 +144,7 @@ export function ToolExecutionView({ tool, pluginId }: ToolExecutionViewProps) {
         )}
 
         {status === 'error' && (
-          <div role="alert" className="rounded-lg border border-danger-rim bg-danger-soft p-3">
+          <div role="alert" className="mm-shake rounded-lg border border-danger-rim bg-danger-soft p-3">
             <div className="flex items-center gap-2 mb-1.5">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-sm bg-danger" />
               <span className="text-micro font-semibold text-danger">{t('settings.toolExecution.error')}</span>

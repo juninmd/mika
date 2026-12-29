@@ -27,7 +27,7 @@ function StepSegment({ index, state, name }: { index: number; state: StepState; 
       <span
         className={`mt-1.5 flex min-w-0 items-center gap-1 text-micro font-semibold text-text-main ${state === 'active' ? '' : 'sr-only'}`}
       >
-        <Icon aria-hidden="true" className="size-3 shrink-0" />
+        <Icon aria-hidden="true" className={`size-3 shrink-0 ${state === 'active' ? 'mm-pop' : ''}`} />
         <span className="truncate">{name}</span>
       </span>
     </>

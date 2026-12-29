@@ -57,7 +57,7 @@ export function TagList({
           <span
             key={tag}
             // Theme tokens, not a hue of its own: the raw hsl() ignored the theme and rendered teal.
-            className="group inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border border-accent-rim bg-accent-soft px-3 py-1.5 text-caption font-medium text-accent-text transition-colors"
+            className="mm-pop group inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border border-accent-rim bg-accent-soft px-3 py-1.5 text-caption font-medium text-accent-text transition-colors"
           >
             <span className="truncate" title={tag}>
               {tag}

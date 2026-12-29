@@ -90,6 +90,19 @@ impl Written {
         self
     }
 
+    /// Told to say it only if it is written there, a small model still makes up what an enemy is weak to.
+    pub(super) fn only_traits_of(mut self, pages: &str) -> Self {
+        let pages = pages.to_lowercase();
+        let says_any = |signs: &[&str]| signs.iter().any(|sign| pages.contains(sign));
+        if !says_any(&["weak", "vulnerab", "susceptib", "effective"]) {
+            self.weak_to.clear();
+        }
+        if !says_any(&["resist", "immun", "effective", "absorb", "negat"]) {
+            self.resists.clear();
+        }
+        self
+    }
+
     /// The model leaves out of `labels` the rows that give the story away: without spoilers only the ones it
     /// let through are shown. Except the numbers: a small model forgets the whole list, and a price is no story.
     pub(super) fn named(&self, facts: Vec<Fact>, spoilers: bool) -> Vec<Fact> {
@@ -111,6 +124,14 @@ impl Written {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_weakness_no_page_mentions_was_made_up() {
+        let made_up = || Written { weak_to: vec!["Fogo".into()], resists: vec!["Gelo".into()], ..Written::default() };
+        assert_eq!(made_up().only_traits_of("Feebas is a Water-type"), Written::default());
+        assert_eq!(made_up().only_traits_of("Weakest to: Dragon").weak_to, ["Fogo"]);
+        assert_eq!(made_up().only_traits_of("It resists Ice").resists, ["Gelo"]);
+    }
 
     #[test]
     fn a_nudge_never_carries_the_way() {

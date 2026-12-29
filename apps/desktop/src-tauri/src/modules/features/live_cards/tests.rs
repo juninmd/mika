@@ -65,7 +65,7 @@ fn a_search_shows_only_sources_that_are_pages_and_opens_the_whole_address() {
     ]);
     let card = card("web", json!({ "action": "search" }), json!({ "query": "rust", "results": results }));
     let source = component(&card, "source0");
-    assert_eq!(source["subtitle"], "exemplo.com.br");
+    assert_eq!(source["subtitle"], "exemplo.com.br · x");
     assert_eq!(source["action"]["functionCall"]["args"]["url"], "https://www.exemplo.com.br/rust?a=1");
     assert!(component(&card, "source1").is_null());
 }
@@ -154,6 +154,9 @@ fn low_memory_only_offers_to_close_what_can_be_closed() {
     assert!(with.presses.contains(&("close", Press::Run { tool: "desktop", args: json!({ "action": "close", "target": "jogo.exe" }) })));
     let without = shown(react(&event(EventKey::HardwareAlert, alert(Value::Null)), agents, &t));
     assert_eq!(without.presses, [("later", Press::Close)]);
+    assert_eq!(component(&without, "free")["text"], "1.0 GB livres de 16.0 GB, somando a memória virtual");
+    let over = react(&event(EventKey::HardwareAlert, json!({ "level": "ok" })), agents, &t);
+    assert!(matches!(over, Some(Change::Close(id)) if id == without.id), "the memory is back: the card would lie");
 }
 
 fn forecast(asked: u64, date: &str, rain: u64) -> Value {
@@ -216,6 +219,16 @@ fn the_text_read_on_the_screen_is_shown_as_it_is() {
     assert!(after_a_tool(&finished("vision_read", json!({ "action": "describe" }), json!({ "analysis": "x" })), &t).is_none());
 }
 
+#[test]
+fn a_picture_asked_for_is_on_a_card_with_the_pages_it_came_from() {
+    let one = |page: &str| json!({ "url": "mika-picture:7", "caption": crate::modules::browser::label_untrusted_content("BUSCA_WEB", "The G-Man"), "page": page });
+    let card = card("web", json!({ "action": "pictures" }), json!({ "query": "G-Man Half-Life", "pictures": [one("https://half-life.example/g-man"), one("javascript:alert(1)")] }));
+    assert_eq!(component(&card, "pictures")["images"][0], json!({ "url": "mika-picture:7", "caption": "The G-Man" }), "the label is for the model");
+    assert_eq!(component(&card, "source0")["subtitle"], "half-life.example");
+    assert!(component(&card, "source1").is_null(), "an address that is no page");
+    assert!(after_a_tool(&finished("web", json!({ "action": "pictures" }), json!({ "query": "x", "pictures": [] })), &t).is_none());
+}
+
 fn researched() -> Value {
     json!({
         "game": "Elden Ring", "query": "Rivers of Blood", "topic": "Onde pego a Rivers of Blood?", "helpLevel": "tip", "moreHelp": "solution",
@@ -230,7 +243,11 @@ fn researched() -> Value {
 fn the_answer_about_a_game_has_a_tab_for_each_thing_the_wikis_gave() {
     let card = card("game_knowledge", json!({ "action": "ask" }), researched());
     let titles = |card: &OwnCard| component(card, "tabs")["tabs"].as_array().map(|tabs| tabs.iter().map(|tab| tab["title"].as_str().unwrap().to_string()).collect::<Vec<_>>());
-    assert_eq!(titles(&card).unwrap(), ["Resposta", "Mapa", "Imagens", "Detalhes"]);
+    assert_eq!(titles(&card).unwrap(), ["Resposta", "Mapa", "Detalhes"]);
+    assert_eq!(component(&card, "shown")["images"][0]["url"], "mika-picture:1", "seen without opening a tab");
+    let mut many = researched();
+    many["pictures"] = json!([{ "url": "mika-picture:1" }, { "url": "mika-picture:3" }]);
+    assert!(titles(&super::tests::card("game_knowledge", json!({ "action": "ask" }), many)).unwrap().contains(&"Imagens".to_string()));
     assert_eq!(component(&card, "map_note")["text"], "Lugares citados na página da wiki", "it is not said to be the place of the sword");
     assert_eq!(component(&card, "more_help")["action"]["event"]["context"]["helpLevel"], "solution");
     assert_eq!((component(&card, "on_map"), component(&card, "source1")), (&Value::Null, &Value::Null), "no map held back, no address that is not a page");
@@ -296,6 +313,20 @@ fn the_store_says_free_or_soon_where_there_is_no_price() {
     assert_eq!(price(json!({ "free": true }))["value"], "Grátis");
     assert_eq!(price(json!({ "free": false, "comingSoon": true }))["value"], "Em breve");
     assert_eq!(price(json!({}))["value"], "Sem preço na loja");
+}
+
+#[test]
+fn a_free_game_and_a_record_open_their_page_and_the_day_is_said_only_when_known() {
+    let games = json!([{ "name": "Torre", "store": "Steam", "usualPrice": "US$9.99", "lastDay": "2026-12-31T23:59:00-03:00", "page": "https://a/1" }, { "name": "Ilha", "store": null, "usualPrice": null, "lastDay": null, "page": "https://a/2" }]);
+    let free = |games: Value| card("game_knowledge", json!({ "action": "free" }), json!({ "games": games, "page": "https://a/", "source": "GamerPower" }));
+    let both = free(games.clone());
+    assert_eq!(component(&both, "game0")["subtitle"], "Steam · US$9.99");
+    assert_eq!(component(&both, "game1")["action"]["functionCall"]["args"]["url"], "https://a/2");
+    assert!(component(&both, "days").is_object() && component(&free(json!([games[1]])), "days").is_null());
+    assert_eq!(component(&both, "all")["title"], "Fonte: GamerPower", "the site asks to be named");
+    let records = json!([{ "category": "Any%", "time": "24:44", "by": "ana", "page": "https://b/run" }]);
+    let best = card("game_knowledge", json!({ "action": "records" }), json!({ "name": "Torre", "records": records, "page": "https://b/", "source": "speedrun.com" }));
+    assert_eq!((component(&best, "record0")["detail"].as_str(), component(&best, "page")["title"].as_str()), (Some("24:44"), Some("Fonte: speedrun.com")));
 }
 
 #[test]

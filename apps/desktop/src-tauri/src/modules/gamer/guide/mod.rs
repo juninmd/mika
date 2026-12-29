@@ -6,10 +6,13 @@
 
 mod article;
 mod atlas;
+mod directory;
 mod facts;
 mod gallery;
 mod names;
+pub(super) mod open_web;
 mod reading;
+mod titles;
 mod web;
 mod wiki;
 mod written;
@@ -28,7 +31,7 @@ use reading::{read_chapter, read_wiki, Reading};
 use web::{LiveWeb, Web};
 use wiki::Page;
 pub(crate) use wiki::forget_all;
-pub(super) use names::without_one;
+pub(super) use names::{plain_words, without_one};
 use written::Written;
 
 /// For the pages. What was read is an answer already: the pictures have a time of their own, after it.
@@ -97,7 +100,7 @@ async fn research_on(web: &dyn Web, game: &str, words: &str, want: Want) -> Opti
     };
     let main = most_useful(&readings, words).map(|index| &readings[index]);
     let chapter = readings.iter().find(|reading| reading.is_chapter && !reading.articles.is_empty());
-    let mut found = main.map(|reading| text_of(reading, chapter.filter(|_| !reading.is_chapter), words)).unwrap_or_default();
+    let mut found = main.map(|reading| text_of(reading, chapter.filter(|_| !reading.is_chapter), game, words)).unwrap_or_default();
     // A page about something else, or about a whole chapter, names places where the thing is not.
     let is_the_thing = |reading: &&Reading| !reading.is_chapter && reading.is_exact(words);
     let page = main.filter(is_the_thing).map(|reading| reading.articles[0].lines.join("\n")).unwrap_or_default();
@@ -133,23 +136,23 @@ async fn in_time<T: Default>(work: impl Future<Output = T>) -> T {
     tokio::time::timeout(PICTURES_TIME, work).await.unwrap_or_default()
 }
 
-/// The wiki to answer from: one with a page of that very name, then one with a table of facts, then the
-/// order of the search.
+/// The wiki to answer from: one with a page of that very name, then the one the players keep now, then one with
+/// a table of facts, then the order they were found in.
 fn most_useful(readings: &[Reading], words: &str) -> Option<usize> {
-    let worth = |reading: &Reading| (reading.is_exact(words), !reading.articles[0].facts.is_empty());
+    let worth = |reading: &Reading| (reading.nearness(words), reading.wiki.is_own, !reading.articles[0].facts.is_empty());
     let with_pages = readings.iter().enumerate().filter(|(_, reading)| !reading.articles.is_empty());
     with_pages.max_by_key(|(index, reading)| (worth(reading), std::cmp::Reverse(*index))).map(|(index, _)| index)
 }
 
 /// All there is to answer with, before any picture: of the wiki, and of the chapter with the same name.
-fn text_of(reading: &Reading, chapter: Option<&Reading>, words: &str) -> Research {
+fn text_of(reading: &Reading, chapter: Option<&Reading>, game: &str, words: &str) -> Research {
     let wanted = atlas::words_of(words);
     let of_wiki = reading.pages.iter().zip(&reading.articles).enumerate().map(|(index, one)| (one, if index == 0 { MAIN_PAGE_CHARS } else { SIDE_PAGE_CHARS }));
     let of_chapter = chapter.into_iter().flat_map(|chapter| chapter.pages.iter().zip(&chapter.articles)).map(|one| (one, CHAPTER_CHARS));
     let texts = of_wiki.chain(of_chapter).map(|((page, article), limit)| {
         let limit = if reading.is_chapter { CHAPTER_CHARS } else { limit };
         let facts: String = article.facts.iter().map(|fact| format!("{}: {}\n", fact.label, fact.value)).collect();
-        format!("# {}\nTable of facts:\n{facts}Text:\n{}", page.title, article::excerpt(&article.lines, &wanted, limit))
+        format!("# {}\nTable of facts:\n{facts}Text:\n{}", page.title, article::excerpt(&article.lines, game, &wanted, limit))
     });
     // The card has room for a few: the chapter that gave the steps comes before the pages beside the first.
     let (first, beside) = reading.pages.split_at(1);
@@ -175,6 +178,11 @@ impl Research {
         !self.text.is_empty()
     }
 
+    /// Address on a card and caption of each, and the page they are of.
+    pub(super) fn into_pictures(self) -> (Vec<(String, String)>, String) {
+        (self.pictures, self.sources.into_iter().next().map(|(_, url)| url).unwrap_or_default())
+    }
+
     /// Everything an answer may use.
     pub(super) fn text(&self) -> &str {
         &self.text
@@ -182,7 +190,7 @@ impl Research {
 
     /// With what the model wrote; `None` when it wrote nothing that can be used, or the pages do not say.
     pub(super) fn into_answer(mut self, game: &str, words: &str, text: &str, help_level: &str, spoilers: bool) -> Option<Value> {
-        let written = written::read(text).filter(|written| written.found)?.within(help_level);
+        let written = written::read(text).filter(|written| written.found)?.within(help_level).only_traits_of(&self.text);
         self.facts = written.named(self.facts, spoilers);
         if !spoilers {
             self.only_the_thing(words);
@@ -208,7 +216,7 @@ impl Research {
 
     fn into_data(mut self, game: &str, words: &str, written: Option<Written>) -> Value {
         // Said once for all the texts below, captions and names of places included.
-        let about = browser::label_untrusted_content(ORIGIN, "every text here was written by the players of a wiki");
+        let about = browser::label_untrusted_content(ORIGIN, "every text here was written by players, on a wiki or on another site");
         if let Some((_, map, _)) = &self.map {
             if !self.sources.iter().any(|(_, url)| *url == map.url) {
                 self.sources.push((map.title.clone(), map.url.clone()));
@@ -242,3 +250,5 @@ impl Research {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod varied_games_tests;

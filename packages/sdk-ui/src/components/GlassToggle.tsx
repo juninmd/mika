@@ -74,7 +74,7 @@ export function GlassToggle({
           </p>
         )}
         {saveError && (
-          <p id={errorId} role="alert" className="mt-1 text-caption leading-snug text-danger">
+          <p id={errorId} role="alert" className="mm-shake mt-1 text-caption leading-snug text-danger">
             {saveError || t('sdkUi.saveError')}
           </p>
         )}
@@ -113,7 +113,7 @@ export function GlassToggle({
           initial={false}
           animate={{ x: value ? 24 : 4 }}
           transition={SPRING.snappy}
-          className={`absolute top-1 h-5 w-5 rounded-full transition-colors ${
+          className={`mm-knob absolute top-1 h-5 w-5 rounded-full ${
             value ? 'bg-text-main' : 'bg-text-muted group-hover:bg-text-main'
           }`}
           style={value ? { boxShadow: '0 0 10px var(--accent), 0 2px 4px rgba(0,0,0,0.3)' } : undefined}

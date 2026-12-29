@@ -18,6 +18,8 @@ use super::{failure_tracker, llm_gate, TurnAbortSignal, TurnError, TurnEvent, Tu
 /// o turno — e o HUD "pensando" — presos para sempre.
 pub(super) const TOOL_CALL_TIMEOUT: Duration = llm_gate::BACKGROUND_TIMEOUT;
 
+const TIMED_OUT: &str = "timeout:";
+
 /// Calls one round may run. `llm.maxToolSteps` caps the ROUNDS; without this a small model asking for
 /// 40 tools at once ran all 40. The skipped ones are answered, so the model can ask again next round.
 const MAX_CALLS_PER_STEP: usize = 8;
@@ -33,6 +35,8 @@ pub(super) struct ToolStep {
     pub(super) executed: Vec<String>,
     /// O que os plugins juntaram aos resultados (`PostToolUse`), na ordem das chamadas.
     pub(super) contexts: Vec<String>,
+    /// Something was done, or may still be: a tool that ran out of time can go on by itself.
+    pub(super) acted: bool,
 }
 
 /// O que muda durante o turno e as calls consultam.
@@ -52,7 +56,7 @@ pub(super) async fn run(
     observer: &dyn TurnObserver,
     limit: Duration,
 ) -> Result<ToolStep, TurnError> {
-    let mut step = ToolStep { asked: tool_calls.to_vec().into_iter(), calls: Vec::new(), results: Vec::new(), executed: Vec::new(), contexts: Vec::new() };
+    let mut step = ToolStep { asked: tool_calls.to_vec().into_iter(), calls: Vec::new(), results: Vec::new(), executed: Vec::new(), contexts: Vec::new(), acted: false };
     let (to_run, skipped) = tool_calls.split_at(tool_calls.len().min(MAX_CALLS_PER_STEP));
     let to_run: Vec<ToolCall> = to_run.iter().map(|call| state.catalog.resolve(call)).collect();
     for batch in batches(&to_run) {
@@ -178,6 +182,7 @@ fn settle(call: &ToolCall, ran: Result<Ran, Stopped>, duration_ms: u64, state: &
     };
     step.contexts.extend(contexts);
     let ok = crate::modules::tools::outcome::succeeded(&outcome);
+    step.acted |= name != CATALOG_TOOL && (ok || matches!(&outcome, Err(error) if error.starts_with(TIMED_OUT)));
     record_outcome(&name, ok, &outcome, call_key(call), state.succeeded);
     let missed = !ok && !crate::modules::tools::outcome::is_refusal(&outcome);
     let note = missed.then(|| state.catalog.reveal(&name)).flatten();
@@ -238,7 +243,7 @@ pub(super) async fn execute_observing_abort(name: &str, args: Value, abort: &Tur
     let outcome = tokio::select! {
         joined = &mut task => return Ok(joined.unwrap_or_else(|e| Err(format!("tool task failed: {e}")))),
         _ = abort.wait_aborted() => Err(Stopped { still_running: destructive }),
-        _ = tokio::time::sleep(limit) => Ok(Err(format!("timeout: {name} did not finish within {}s", limit.as_secs()))),
+        _ = tokio::time::sleep(limit) => Ok(Err(format!("{TIMED_OUT} {name} did not finish within {}s", limit.as_secs()))),
     };
     if !destructive {
         task.abort();

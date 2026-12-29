@@ -57,7 +57,7 @@ export function ThemePickerPanel(props: ThemePickerPanelProps) {
       icon={Palette}
       badge={t('settings.character.themePanel.badge')}
     >
-      <div className="grid gap-3 sm:grid-cols-5">
+      <div className="mm-stagger grid gap-3 sm:grid-cols-5">
         {THEMES.map((theme) => (
           <ThemeCard
             key={theme.id}

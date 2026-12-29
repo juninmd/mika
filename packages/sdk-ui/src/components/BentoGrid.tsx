@@ -13,7 +13,7 @@ export function BentoGrid({ cols = 'auto', className, children }: BentoGridProps
   return (
     <div
       className={cn(
-        'gap-3',
+        'mm-stagger gap-3',
         cols === 1 && 'grid grid-cols-1',
         cols === 2 && 'grid grid-cols-[repeat(2,minmax(0,1fr))]',
         cols === 3 && 'grid grid-cols-3',

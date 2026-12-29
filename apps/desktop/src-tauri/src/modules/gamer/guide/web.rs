@@ -18,8 +18,12 @@ const BEFORE_ASKING_AGAIN: [Duration; 2] = [Duration::from_millis(500), Duration
 pub(super) trait Web: Send + Sync {
     async fn search(&self, query: &str) -> Vec<String>;
     async fn get(&self, url: &str) -> Option<Vec<u8>>;
-    /// A farm of wikis turned a request down for now: what is missing may be there in a minute.
+    /// A wiki turned a request down for now: what is missing may be there in a minute.
     fn was_turned_down(&self) -> bool {
+        false
+    }
+    /// What it brought is the same for everyone who asks later.
+    fn keeps_answers(&self) -> bool {
         false
     }
 }
@@ -57,7 +61,7 @@ impl Web for LiveWeb<'_> {
             tokio::time::sleep(wait).await;
             answer = browser::fetch_api_bytes(self.store, url).await;
         }
-        if matches!(answer, Err(BrowserError::BadStatus(status)) if is_for_now(status)) && is_on_a_farm(url) {
+        if matches!(answer, Err(BrowserError::BadStatus(status)) if is_for_now(status)) && is_of_a_wiki(url) {
             self.turned_down.store(true, Ordering::Relaxed);
         }
         answer.inspect_err(|error| log::debug!("game guide: a page did not answer: {error:?}")).ok()
@@ -66,6 +70,10 @@ impl Web for LiveWeb<'_> {
     fn was_turned_down(&self) -> bool {
         self.turned_down.load(Ordering::Relaxed)
     }
+
+    fn keeps_answers(&self) -> bool {
+        true
+    }
 }
 
 /// Fandom answers 429 to who asks a lot in a short time.
@@ -73,8 +81,9 @@ fn is_for_now(status: u16) -> bool {
     matches!(status, 429 | 500..)
 }
 
-fn is_on_a_farm(url: &str) -> bool {
-    Url::parse(url).ok().and_then(|url| url.host_str().map(is_of_farm)).unwrap_or(false)
+/// And not of a site that the search brought and was only asked who it is.
+fn is_of_a_wiki(url: &str) -> bool {
+    !url.contains("meta=siteinfo") || Url::parse(url).ok().and_then(|url| url.host_str().map(is_of_farm)).unwrap_or(false)
 }
 
 pub(super) fn is_of_farm(host: &str) -> bool {

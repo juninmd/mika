@@ -85,7 +85,7 @@ export function PrivacyMemoryCard() {
 
       {!error && rows !== null && rows.length > 0 && (
         <>
-          <ul className="max-h-80 space-y-2 overflow-y-auto [scrollbar-width:thin]">
+          <ul className="mm-stagger max-h-80 space-y-2 overflow-y-auto [scrollbar-width:thin]">
             {rows.map((row) => (
               <li key={row.id} className="rounded-xl border border-border-subtle bg-surface-raise/40 p-3">
                 <div className="flex items-center gap-2 text-micro font-bold text-text-muted">

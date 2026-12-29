@@ -6,7 +6,7 @@ export function FieldNotes({ description, descriptionId, saveError, warning, war
   return (
     <>
       {saveError && (
-        <p role="alert" className="text-caption leading-snug text-danger">
+        <p role="alert" className="mm-shake text-caption leading-snug text-danger">
           {saveError || t('sdkUi.saveError')}
         </p>
       )}
@@ -15,7 +15,7 @@ export function FieldNotes({ description, descriptionId, saveError, warning, war
         <p
           id={warningId}
           role="alert"
-          className="rounded border border-warn-rim bg-warn-soft px-2 py-1 text-caption leading-snug text-warn"
+          className="mm-rise rounded border border-warn-rim bg-warn-soft px-2 py-1 text-caption leading-snug text-warn"
         >
           {warning}
         </p>
@@ -50,7 +50,7 @@ export function FieldHeader({ id, label, badge, saved, dirty, hideLabel }: Field
         <span
           role="status"
           aria-live="polite"
-          className="ml-auto flex items-center gap-1 text-caption font-medium text-ok"
+          className="mm-rise ml-auto flex items-center gap-1 text-caption font-medium text-ok"
         >
           <Check size={10} aria-hidden="true" /> {t('sdkUi.auroraField.saved')}
         </span>
@@ -104,7 +104,11 @@ function PasswordReveal({ shown, onToggle }: { shown: boolean; onToggle: () => v
       onClick={onToggle}
       className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
-      {shown ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+      {shown ? (
+        <EyeOff size={14} aria-hidden="true" className="mm-swap" />
+      ) : (
+        <Eye size={14} aria-hidden="true" className="mm-swap" />
+      )}
     </button>
   )
 }

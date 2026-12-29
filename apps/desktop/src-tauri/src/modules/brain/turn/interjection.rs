@@ -9,7 +9,7 @@ use std::future::Future;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use serde_json::json;
-use tokio::sync::oneshot;
+use tokio::sync::{oneshot, Notify};
 
 use crate::events::{bus, EventKey};
 use crate::modules::tools::untrusted_lock;
@@ -51,7 +51,7 @@ struct State {
 
 /// The messages of one running turn.
 #[derive(Default)]
-pub(crate) struct Interjections(Mutex<State>);
+pub(crate) struct Interjections(Mutex<State>, Notify);
 
 tokio::task_local! {
     static TURN: Arc<Interjections>;
@@ -83,6 +83,14 @@ pub(super) fn someone_is_there() -> bool {
 /// What was said since the last round, as the message the model reads next.
 pub(super) fn read() -> Option<String> {
     TURN.try_with(|turn| turn.read()).ok().flatten()
+}
+
+/// Resolves when something said to this turn waits to be read; never where nobody can speak to it.
+pub(super) async fn someone_spoke() {
+    let Ok(turn) = TURN.try_with(Arc::clone) else { return std::future::pending().await };
+    while turn.lock().waiting.is_empty() {
+        turn.1.notified().await;
+    }
 }
 
 /// What became part of this turn so far.
@@ -129,6 +137,7 @@ impl Interjections {
             return Some(was_read);
         }
         state.waiting.push(Waiting { text, notes, read });
+        self.1.notify_one();
         Some(was_read)
     }
 

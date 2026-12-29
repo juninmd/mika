@@ -12,6 +12,7 @@ mod computer;
 mod dice;
 mod draw;
 mod game;
+mod giveaways;
 mod memory;
 mod play;
 mod recommendations;
@@ -20,6 +21,7 @@ mod screen;
 mod search;
 mod steam;
 mod store;
+mod speedrun;
 mod sums;
 mod weather;
 
@@ -63,7 +65,11 @@ pub fn register(store: Arc<ConfigStore>) {
             // The art of the games is decoded here, which takes a while: the other tasks of this thread go on.
             let change = tokio::task::block_in_place(|| react(&event, &mut agents, &|key| crate::modules::settings::t(key, &locale)));
             if let Some(change) = change {
+                let is_search = matches!(&change, Change::Show(card) if card.id == search::ID);
                 carry_out(change);
+                if is_search && own::enabled() {
+                    search::illustrate(store.clone(), event.payload["result"]["data"].clone());
+                }
             }
         }
     });
@@ -74,6 +80,7 @@ fn react(event: &EventEnvelope, agents: &mut agent::Agents, t: Translate) -> Opt
         EventKey::ActionProgress => after_a_tool(&event.payload, t).map(Change::Show),
         EventKey::ReminderChanged => reminder::react(&event.payload, t),
         EventKey::CodeTaskChanged => agents.react(&event.payload, t),
+        EventKey::HardwareAlert if event.payload["level"] == "ok" => Some(Change::Close(memory::ID.into())),
         EventKey::HardwareAlert => Some(Change::Show(memory::card(&event.payload, t))),
         _ => None,
     }
@@ -88,7 +95,10 @@ fn after_a_tool(progress: &Value, t: Translate) -> Option<OwnCard> {
         ("calculator", _) => sums::calculation(data, t),
         ("unit_converter", Some("convert")) => sums::conversion(data, t),
         ("web", Some("search")) => search::card(data, t),
+        ("web", Some("pictures")) => search::pictures(data, t),
         ("game_knowledge", Some("ask" | "map" | "pictures")) => game::card(data, t),
+        ("game_knowledge", Some("free")) => giveaways::card(data, t),
+        ("game_knowledge", Some("records")) => speedrun::card(data, t),
         ("steam", Some("achievements")) => steam::card(data, t),
         ("steam", Some("library")) => play::library(args, data, t),
         ("steam", Some("store")) => store::card(data, t),

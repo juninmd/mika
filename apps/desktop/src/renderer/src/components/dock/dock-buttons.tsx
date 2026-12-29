@@ -41,7 +41,7 @@ export const DOCK_ICONS: Record<DockKey, (off?: boolean) => React.ReactNode> = {
   chat: () => <MessageCircle size={17} strokeWidth={1.8} aria-hidden="true" />,
   bubbles: (off) => {
     const Icon = off ? MessageSquareOff : MessageSquareText
-    return <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+    return <Icon key={off ? 'off' : 'on'} size={17} strokeWidth={1.8} aria-hidden="true" className="mm-swap" />
   },
   history: () => <History size={17} strokeWidth={1.8} aria-hidden="true" />,
   wheel: () => <BrainCircuit size={17} strokeWidth={1.8} aria-hidden="true" />,

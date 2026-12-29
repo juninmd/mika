@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./micro-motion.css";
 
 /*
   TIPOGRAFIA AUTO-HOSPEDADA — não voltar para o CDN.
@@ -602,6 +603,24 @@ input[type='range']::-webkit-slider-runnable-track {
   100% { opacity: 0; transform: scale(1.25); }
 }
 .edge-dock-ring { animation: edge-dock-ring 1.1s ease-out infinite; }
+
+/*
+ * Bubble actions stay quiet on a mouse hover, but touch screens (no hover, or a coarse pointer
+ * next to a mouse on hybrid laptops) and keyboard focus always reveal them, so nothing is only
+ * reachable by pointing at it.
+ */
+.bubble-actions {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .group .bubble-actions {
+    opacity: 0;
+  }
+  .group:hover .bubble-actions,
+  .group:focus-within .bubble-actions {
+    opacity: 1;
+  }
+}
 
 /* Accessibility (WCAG 2.3.3): respect the OS "reduce motion" setting.
    Near-zero durations keep state-conveying animations functional while removing

@@ -44,8 +44,6 @@ export const Events = {
   LISTENING_STARTED: 'voice:listening-started',
   LISTENING_STOPPED: 'voice:listening-stopped',
   VAD_SAMPLE: 'voice:vad-sample',
-
-  VAD_AUDIO: 'voice:vad-audio',
   SPEECH_REQUEST: 'speech:request',
 
   BRAIN_PROACTIVE_THOUGHT: 'brain:proactive-thought',

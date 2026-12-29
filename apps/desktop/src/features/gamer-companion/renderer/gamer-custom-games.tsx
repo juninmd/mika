@@ -72,7 +72,7 @@ export function GamerCustomGames({
         className="mb-3"
       />
       {entries.length > 0 && (
-        <ul className="mb-3 grid gap-2 md:grid-cols-2">
+        <ul className="mm-stagger mb-3 grid gap-2 md:grid-cols-2">
           {entries.map(([key, name]) => (
             <li
               key={key}

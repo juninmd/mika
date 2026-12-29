@@ -109,7 +109,7 @@ function InstalledList({ plugins }: { plugins: ReturnType<typeof useAgentPlugins
     <>
       {waitsForMcp && <Notice tone="warn">{t('settings.agentPlugins.mcpOff')}</Notice>}
       {waitsForNetwork && <Notice tone="warn">{t('settings.agentPlugins.offline')}</Notice>}
-      <ul className="space-y-3" aria-label={t('settings.agentPlugins.installedList')}>
+      <ul className="mm-stagger space-y-3" aria-label={t('settings.agentPlugins.installedList')}>
         {listing.plugins.map((item) => (
           <Installed
             key={item.name}

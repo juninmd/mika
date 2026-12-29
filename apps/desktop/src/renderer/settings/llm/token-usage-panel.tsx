@@ -149,13 +149,13 @@ export function TokenUsagePanel(_props: FeatureComponentProps) {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mm-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
               {mainMetrics.map((metric) => (
                 <MetricCard key={metric.label} {...metric} />
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mm-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
               {usageMetrics.map((metric) => (
                 <MetricCard key={metric.label} {...metric} />
               ))}

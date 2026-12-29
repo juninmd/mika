@@ -8,6 +8,9 @@ import { expect, test } from '../fixtures/tauri-app'
 
 // OpenRouter says in every answer how much of the prompt came from the cache and what it charged. The panel
 // shows those numbers; a provider that says nothing about its cache gets a dash, not 0%.
+// Her answer, and the unseen look at whether she promised something (`brain/promised-action.md`).
+const REQUESTS_PER_ANSWER = 2
+
 type Row = { surface: string; provider: string; interactions: number; totalCostUsd: number; cachedPromptTokens?: number }
 type Runtime = { saveSetting(path: string, value: unknown): Promise<unknown>; getTokenUsage(): Promise<{ byRole?: Row[] }> }
 type Bridge = { electronAPI: { runtime: Runtime } }
@@ -52,7 +55,7 @@ test('the panel shows the cache and the charge the provider reports, and a dash 
   await say(page, 'E agora?')
   await expect.poll(async () => (await chatRow(page, 'openrouter'))?.interactions ?? 0, { timeout: 30_000 }).toBeGreaterThan(0)
   const row = await chatRow(page, 'openrouter')
-  expect(row?.totalCostUsd).toBeCloseTo(OPENROUTER_USAGE.cost * (row?.interactions ?? 0), 8)
+  expect(row?.totalCostUsd).toBeCloseTo(OPENROUTER_USAGE.cost * REQUESTS_PER_ANSWER * (row?.interactions ?? 0), 8)
 
   const settings = await openLlmSettings(page)
   const table = settings.getByTestId('token-usage-roles')

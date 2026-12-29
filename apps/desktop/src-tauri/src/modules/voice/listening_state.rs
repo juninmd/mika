@@ -21,10 +21,8 @@
 //!
 //! **De instância por handler para `OnceLock` de processo.** Até aqui só `VoiceToolHandler`
 //! (`register()`, reusado por todas as chamadas da tool via `Arc` no registry) lia isto, e uma
-//! instância no campo bastava. Agora um SEGUNDO dono existe:
-//! `interruption_transcript::process_interruption_audio` (a checagem "o STT contínuo já vai
-//! entregar a mesma fala", porte de `createInterruptionTranscriber`/`stt.isListening()` em
-//! `voice-barge-in.ts`) roda fora de `voice_tool.rs`, sem acesso ao campo do handler — mesmo
+//! instância no campo bastava. Quem lê de fora de `voice_tool.rs` não tem acesso
+//! ao campo do handler — mesmo
 //! motivo pelo qual `AbortRegistry` expõe `new()` + `global()`. [`global`] é esse segundo modo;
 //! `new()` continua existindo para os testes, que precisam de estado ISOLADO (um `OnceLock`
 //! compartilhado entre `#[tokio::test]` rodando em paralelo seria flaky pelo vizinho).
@@ -98,7 +96,7 @@ impl ListeningState {
 static GLOBAL: OnceLock<ListeningState> = OnceLock::new();
 
 /// O MESMO `ListeningState` que `VoiceToolHandler` usa em produção (`register()`, abaixo) — ver o
-/// cabeçalho do arquivo. `interruption_transcript.rs` lê por aqui; nada além de `voice_tool.rs`
+/// cabeçalho do arquivo. Nada além de `voice_tool.rs`
 /// deveria CHAMAR `start()`/`stop()` por aqui (só quem despacha `listen_start`/`listen_stop` é dono
 /// da transição de estado).
 pub(crate) fn global() -> &'static ListeningState {

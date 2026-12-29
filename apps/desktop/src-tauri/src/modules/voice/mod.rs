@@ -29,7 +29,7 @@
 //! publica `SpeechStarted`/`SpeechFinished` de verdade (falta só um chamador de `speak()` em
 //! produção, fora do escopo de voz — ver `tts/mod.rs`), e `chat::turns::abort_turn` já existia,
 //! público, sem chamador. `vad_audio.rs` é esse chamador: um `VadPipeline` de processo inteiro que
-//! janela o payload cru em blocos de `FRAME_SAMPLES`, publica `VadAudio` sempre (nunca descartado),
+//! janela o payload cru em blocos de `FRAME_SAMPLES`, publica `VadSample`,
 //! `VadSample` a no máximo 100 Hz, e — no barge-in — publica `ForceStopTts` E aborta o turno em
 //! curso da janela chamadora. Detalhe completo no cabeçalho de `vad_audio.rs`.
 //!
@@ -53,21 +53,19 @@
 
 mod auto_speak;
 pub(crate) use auto_speak::speech_text::{strip_emotion_tags, strip_emotion_tags_by_line};
-mod barge_in_recorder;
 pub(crate) mod computer_audio;
 mod delivery;
 mod end_of_turn;
 mod expression_sync;
 pub mod feature;
 mod interruption_detector;
-mod interruption_transcript;
 mod listen_actions;
 mod listening_state;
 mod music_gate;
 mod pcm_wav;
 pub(crate) mod silence_command;
 pub(crate) mod smart_turn;
-mod speak_guard;
+pub(crate) mod speak_guard;
 mod speak_tool;
 mod speech_gate;
 mod stt_cleanup;

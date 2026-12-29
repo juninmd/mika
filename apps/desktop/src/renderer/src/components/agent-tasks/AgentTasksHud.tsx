@@ -34,7 +34,7 @@ function Chip({ tasks, now }: ViewProps) {
       aria-expanded={false}
       aria-label={`${t('shell.agentTasks.open', { projects })}. ${stateText(first, t)}`}
       onClick={() => setOpen(true)}
-      className={`hud-glass-strong pointer-events-auto flex h-full max-w-full cursor-pointer items-center gap-2 rounded-full px-3 text-caption transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${first.state === 'waiting' ? 'ring-1 ring-warn' : ''}`}
+      className={`hud-glass-strong animate-in fade-in zoom-in-95 pointer-events-auto flex h-full max-w-full cursor-pointer items-center gap-2 rounded-full px-3 text-caption transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${first.state === 'waiting' ? 'ring-1 ring-warn' : ''}`}
     >
       <AgentTaskStateIcon state={first.state} />
       <span className="max-w-[50%] shrink-0 truncate font-bold text-text-main">{projects}</span>
@@ -65,7 +65,7 @@ function Panel({ tasks, now }: ViewProps) {
       data-testid="agent-tasks-panel"
       aria-label={t('shell.agentTasks.title')}
       onKeyDown={onKeyDown}
-      className="hud-glass-strong pointer-events-auto flex max-h-full w-full flex-col rounded-2xl p-2.5 shadow-2xl"
+      className="hud-glass-strong animate-in fade-in zoom-in-95 pointer-events-auto flex max-h-full w-full flex-col rounded-2xl p-2.5 shadow-2xl"
     >
       <header className="mb-1 flex items-center gap-2">
         <Laptop size={15} aria-hidden="true" className="text-accent" />
@@ -89,7 +89,7 @@ function Panel({ tasks, now }: ViewProps) {
           <Minus size={16} aria-hidden="true" />
         </button>
       </header>
-      <ul className="mb-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
+      <ul className="mm-stagger mb-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
         {tasks.map((task) => (
           <AgentTaskCard
             key={task.id}

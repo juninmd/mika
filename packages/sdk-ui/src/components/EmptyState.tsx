@@ -22,9 +22,9 @@ interface EmptyStateProps {
 export function EmptyState({ title, hint, icon: Icon, action, size = 'inline', className }: EmptyStateProps) {
   const block = size === 'block'
   return (
-    <div role="status">
+    <div role="status" className="mm-rise">
       <SonidoEmptyState
-        icon={Icon ? <Icon size={block ? 24 : 16} aria-hidden="true" /> : undefined}
+        icon={Icon ? <Icon size={block ? 24 : 16} aria-hidden="true" className="mm-pop" /> : undefined}
         title={title}
         description={hint}
         action={action}

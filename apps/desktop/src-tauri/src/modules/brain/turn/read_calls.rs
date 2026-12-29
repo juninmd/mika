@@ -20,7 +20,7 @@ const READ_ACTIONS: [(&str, &[&str]); 18] = [
     ("computer", &["find"]),
     ("steam", &["library", "achievements", "store", "news"]),
     ("anime", &["about", "schedule"]),
-    ("game_knowledge", &["ask", "map", "pictures", "get_location_guide"]),
+    ("game_knowledge", &["ask", "map", "pictures", "free", "records", "get_location_guide"]),
     ("game_session", &["today", "stats", "playtime", "streak", "events"]),
     ("skill", &["list", "read"]),
     ("unit_converter", &["convert", "list"]),

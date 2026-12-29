@@ -28,10 +28,9 @@ const ROOT = 'apps/desktop/src-tauri/src'
  */
 const ACCEPTED: ReadonlyMap<string, string> = new Map([
   [
-    'VadAudio',
-    'consumido pelo renderer (`mika:event:voice:vad-audio`), não por assinante Rust — a captura mora no webview',
+    'VadSample',
+    'consumido pelo renderer: o medidor de fala é UI, e o throttle de 100 Hz já acontece antes de publicar',
   ],
-  ['VadSample', 'idem VadAudio: o medidor de fala é UI, e o throttle de 100 Hz já acontece antes de publicar'],
 ])
 
 /** Fonte de produção: arquivo de teste inteiro fora, e o `mod tests` do fim cortado. */

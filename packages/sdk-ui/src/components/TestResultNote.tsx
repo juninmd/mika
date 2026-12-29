@@ -19,7 +19,7 @@ export function TestResultNote({ status, message, className = '' }: TestResultNo
     <p
       role={status === 'error' ? 'alert' : 'status'}
       aria-live="polite"
-      className={`rounded-lg border px-3 py-2 text-caption leading-relaxed ${tone} ${className}`}
+      className={`${status === 'error' ? 'mm-shake' : 'mm-rise'} rounded-lg border px-3 py-2 text-caption leading-relaxed ${tone} ${className}`}
     >
       {message}
     </p>

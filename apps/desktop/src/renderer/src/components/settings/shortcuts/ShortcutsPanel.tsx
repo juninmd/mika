@@ -34,7 +34,7 @@ function GlobalShortcuts() {
       <p role="status" className="sr-only">
         {editor.recording ? t('settings.shortcuts.recording') : editor.saved}
       </p>
-      <ul className="divide-y divide-border-subtle">
+      <ul className="mm-stagger divide-y divide-border-subtle">
         {GLOBAL_SHORTCUTS.map((shortcut) => {
           const state = states.find((s) => s.id === shortcut.id)
           if (!state) return null
@@ -61,7 +61,7 @@ function WindowShortcuts() {
   return (
     <GlassCard hover={false}>
       <SectionHeader title={t('settings.shortcuts.window')} description={t('settings.shortcuts.windowFixed')} />
-      <ul className="divide-y divide-border-subtle">
+      <ul className="mm-stagger divide-y divide-border-subtle">
         {WINDOW_SHORTCUTS.map((item) => (
           <li key={item.id} className="flex items-center gap-4 py-3">
             <div className="min-w-0 flex-1">

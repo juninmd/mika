@@ -25,6 +25,10 @@ fn consumers_line(payload: &Value) -> String {
 }
 
 pub async fn on_hardware_alert(engine: &ProactiveEngine, payload: &Value, now_ms: u64) {
+    // "ok" only takes the card away: nothing to say.
+    if payload["level"] == "ok" {
+        return;
+    }
     let critical = payload["level"] == "critical";
     let (Some(free), Some(total)) = (payload["free"].as_str(), payload["total"].as_str()) else { return };
     let level = if critical { "at its limit" } else { "running low" };
@@ -96,6 +100,7 @@ mod tests {
     async fn an_alert_without_numbers_stays_silent_instead_of_inventing_them() {
         let prompts = Arc::new(Mutex::new(Vec::new()));
         on_hardware_alert(&engine(prompts.clone()), &json!({ "level": "warning" }), 10_000_000).await;
+        on_hardware_alert(&engine(prompts.clone()), &json!({ "level": "ok", "free": "9.0 GB", "total": "16.0 GB" }), 10_000_000).await;
         assert!(prompts.lock().unwrap().is_empty());
     }
 }

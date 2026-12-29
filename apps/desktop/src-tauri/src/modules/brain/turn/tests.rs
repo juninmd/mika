@@ -11,6 +11,8 @@ use std::time::Duration;
 
 // -- ConfigStore de teste ---------------------------------------------------------------------
 
+#[path = "follow_through_tests.rs"]
+mod follow_through_loop;
 #[path = "goal_loop_tests.rs"]
 mod goal_loop;
 #[path = "plugin_tests.rs"]
@@ -991,7 +993,12 @@ fn the_crisis_note_is_the_last_instruction_of_the_prompt() {
     assert!(note_at > out.find("## Internal Reasoning").unwrap() && note_at > out.find("[SYSTEM] Blocked tools").unwrap(), "{out}");
     assert!(out.trim_end().ends_with("Do not call tools in this reply."), "{out}");
     let calm = finish_system_prompt("base".to_string(), "", Some("vou provocar"), "bora jogar", &store);
-    assert!(!calm.contains("CRISIS NOTICE") && calm.ends_with("vou provocar"));
+    assert!(!calm.contains("CRISIS NOTICE"));
+    // Small models obey what they read last. With "open with an emotion tag" there, she said "pode deixar"
+    // and no reminder existed, or llama-server dropped the call that came after the tag.
+    assert!(calm.contains("with no tag and no text before it") && calm.contains("without the call, nothing happened"), "{calm}");
+    let speak_or_act = crate::modules::brain::tools::prompts::ACT_OR_SPEAK.trim_end();
+    assert!(calm.ends_with(speak_or_act) && calm.find("vou provocar") < calm.find(speak_or_act), "{calm}");
 }
 
 #[test]
@@ -1405,6 +1412,7 @@ async fn a_tool_that_outlives_the_limit_fails_the_call_with_a_timeout() {
     let step = tool_step::run(&[call], &offered(&["times_out_test_turn"]), tool_state!(), &signal, &observer, Duration::from_millis(50)).await.expect("timeout é falha de tool, não do turno");
 
     assert_eq!(step.executed, vec!["times_out_test_turn".to_string()]);
+    assert!(step.acted, "it may still finish by itself: nobody can say that nothing was done");
     let events = observer.events();
     assert!(events.iter().any(|e| matches!(e, TurnEvent::ToolCallFinished { ok: false, result, .. }
         if result["error"].as_str().is_some_and(|m| m.starts_with("timeout:")))), "{events:?}");

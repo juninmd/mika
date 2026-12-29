@@ -194,14 +194,14 @@ export function ToolApprovalDialog({
                   ref={denyButtonRef}
                   type="button"
                   onClick={() => onDeny()}
-                  className="flex-1 px-3 py-2 rounded-lg bg-danger text-white text-sm font-bold transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus shadow-sm shadow-danger/25"
+                  className="flex-1 px-3 py-2 rounded-lg bg-danger text-white text-sm font-bold transition-[filter,scale] duration-150 hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus shadow-sm shadow-danger/25"
                 >
                   {t('shell.approval.deny')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onApprove('once')}
-                  className="flex-1 px-3 py-2 rounded-lg border border-accent-rim text-accent text-sm font-semibold transition-[background-color,transform] duration-150 hover:bg-accent-soft active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="flex-1 px-3 py-2 rounded-lg border border-accent-rim text-accent text-sm font-semibold transition-[background-color,scale] duration-150 hover:bg-accent-soft active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {t('shell.approval.once')}
                 </button>

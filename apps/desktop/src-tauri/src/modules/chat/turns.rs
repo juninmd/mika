@@ -62,8 +62,8 @@ fn lock(turns: &Turns) -> Result<MutexGuard<'_, HashMap<String, Vec<(u64, turn::
 }
 
 /// Guarda o handle do turno desta janela e devolve o token para `deregister_turn`. Um turno já
-/// registrado sob o mesmo label NÃO é sobrescrito nem perdido (barge-in `send_interruption_reply` e
-/// `chat-send` de "main" coexistem): os dois ficam, e abortar a janela aborta os dois.
+/// registrado sob o mesmo label NÃO é sobrescrito nem perdido (dois envios da mesma janela
+/// podem coexistir): os dois ficam, e abortar a janela aborta os dois.
 pub fn register_turn(turns: &Turns, window_label: &str, handle: turn::TurnAbortHandle) -> Result<u64, String> {
     let token = NEXT_TOKEN.fetch_add(1, Ordering::Relaxed);
     lock(turns)?.entry(window_label.to_string()).or_default().push((token, handle));
@@ -164,7 +164,7 @@ mod tests {
         assert!(lock(&turns).unwrap().contains_key("settings"));
     }
 
-    /// Barge-in (`send_interruption_reply`) e `chat-send` podem compartilhar o label "main". Antes,
+    /// Dois turnos podem compartilhar o label "main". Antes,
     /// o segundo `register_turn` sobrescrevia o handle do primeiro e o `deregister_turn(label)` de
     /// quem terminasse primeiro removia o handle do OUTRO — o turno real virava não abortável.
     #[test]

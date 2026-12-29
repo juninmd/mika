@@ -9,7 +9,9 @@ use futures::future::join_all;
 use serde_json::Value;
 use url::Url;
 
-use super::names::{is_about, names_on_farms, plain_words, without_one};
+use super::directory::{self, NoList};
+use super::names::{is_about, names_on_farms, shorter_names, plain_words, without_one};
+use super::titles;
 use super::web::{is_of_farm, Web, FARMS};
 
 /// Where MediaWiki sites keep their API, most common first.
@@ -23,7 +25,7 @@ const ASK_AGAIN_AFTER: Duration = Duration::from_secs(10 * 60);
 const WIKIS_KEPT: usize = 3;
 const PAGES_PER_SEARCH: usize = 3;
 /// Looked at to find the one named after the very game.
-const PAGES_SEEN: usize = 8;
+const PAGES_SEEN: usize = 12;
 const MAP_FILES: usize = 2;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -33,6 +35,8 @@ pub(super) struct Wiki {
     pub(super) maps: Option<i64>,
     /// Where it says it lives: two addresses may lead to the same one.
     home: Option<String>,
+    /// Kept by the players or the studio, and not a copy that stayed on a farm.
+    pub(super) is_own: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -53,7 +57,14 @@ impl Wiki {
 
     /// The one with the walkthroughs, for a game that has them there.
     pub(super) fn of_walkthroughs() -> Self {
-        Self { api: Url::parse(WALKTHROUGHS).expect("written here"), maps: None, home: None }
+        Self { api: Url::parse(WALKTHROUGHS).expect("written here"), maps: None, home: None, is_own: false }
+    }
+
+    /// A page with the very name of the game, or a redirect from it.
+    async fn has_page_of(&self, web: &dyn Web, game: &str) -> bool {
+        let title = game.split(" (").next().unwrap_or(game);
+        let page = self.ask(web, &[("action", "query"), ("titles", title), ("redirects", "1")]).await;
+        page.is_some_and(|page| page["query"]["pages"][0]["pageid"].is_u64())
     }
 
     /// The page of the chapter `words` name. It searches the names of all the games: one of another is no answer.
@@ -67,7 +78,8 @@ impl Wiki {
     /// The page of pictures of a thing has no text to answer with.
     pub(super) async fn find(&self, web: &dyn Web, game: &str, words: &str, with_galleries: bool) -> Vec<Page> {
         let mut pages = self.search(web, words).await;
-        pages.retain(|page| with_galleries || !page.title.ends_with("/Gallery"));
+        pages.retain(|page| !titles::is_no_answer(&page.title) && (with_galleries || !page.title.ends_with("/Gallery")));
+        pages.sort_by_key(|page| titles::distance(&page.title, words, game));
         let game = plain_words(game);
         let is_of_game = |page: &Page| plain_words(&page.title).starts_with(&game) && plain_words(&page.title).len() > game.len();
         if let Some(at) = pages.iter().position(is_of_game).filter(|at| *at >= PAGES_PER_SEARCH) {
@@ -160,20 +172,47 @@ pub(super) async fn of_game(web: &dyn Web, game: &str) -> Vec<Wiki> {
     if let Some(known) = KNOWN.lock().unwrap_or_else(|e| e.into_inner()).get(&key).filter(|known| known.until.is_none_or(|until| Instant::now() < until)) {
         return known.wikis.clone();
     }
-    let found = web.search(&format!("{game} game wiki")).await;
+    let own = own_of(web, game).await;
+    // The search is slow, and looks for what is known already.
+    let found = if matches!(own, Ok(Some(_))) { Vec::new() } else { web.search(&format!("{game} game wiki")).await };
     let hosts = hosts_to_try(&found, game);
     let answers = join_all(hosts.iter().map(|host| tokio::time::timeout(PROBE_TIME, probe(web, host, game)))).await;
-    let until = (web.was_turned_down() || answers.iter().any(Result::is_err)).then(|| Instant::now() + ASK_AGAIN_AFTER);
+    let until = (own.is_err() || web.was_turned_down() || answers.iter().any(Result::is_err)).then(|| Instant::now() + ASK_AGAIN_AFTER);
     let mut wikis: Vec<Wiki> = Vec::new();
-    for wiki in answers.into_iter().flatten().flatten() {
+    for wiki in own.ok().flatten().into_iter().chain(answers.into_iter().flatten().flatten()) {
         if wikis.len() < WIKIS_KEPT && (wiki.home.is_none() || wikis.iter().all(|one| one.home != wiki.home)) {
             wikis.push(wiki);
         }
+    }
+    if wikis.is_empty() {
+        wikis.extend(of_series(web, game).await);
     }
     if !wikis.is_empty() {
         KNOWN.lock().unwrap_or_else(|e| e.into_inner()).insert(key, Known { wikis: wikis.clone(), until });
     }
     wikis
+}
+
+/// The wiki of a series whose name nothing in the name of the game sets apart: "Monster Hunter Wilds". A shorter
+/// name may be of anything, so it has to have a page of this very game.
+async fn of_series(web: &dyn Web, game: &str) -> Option<Wiki> {
+    let hosts: Vec<String> = shorter_names(game).into_iter().map(|name| format!("{name}.fandom.com")).collect();
+    let probes = hosts.iter().map(|host| async move {
+        let (wiki, _) = ask_its_name(web, host, API_PATHS[0]).await?;
+        wiki.has_page_of(web, game).await.then_some(wiki)
+    });
+    tokio::time::timeout(PROBE_TIME, join_all(probes)).await.ok()?.into_iter().flatten().next()
+}
+
+/// The one of its players, or of its studio. `Err` when it is not known whether there is one.
+async fn own_of(web: &dyn Web, game: &str) -> Result<Option<Wiki>, NoList> {
+    let Some(found) = directory::wiki_of(web, game).await? else { return Ok(None) };
+    let (mut wiki, _) = tokio::time::timeout(PROBE_TIME, ask_its_name(web, &found.host, &found.api_path)).await.ok().flatten().ok_or(NoList)?;
+    if !found.is_certain && !tokio::time::timeout(PROBE_TIME, wiki.has_page_of(web, game)).await.map_err(|_| NoList)? {
+        return Ok(None);
+    }
+    wiki.is_own = true;
+    Ok(Some(wiki))
 }
 
 fn hosts_to_try(found: &[String], game: &str) -> Vec<String> {
@@ -192,14 +231,18 @@ fn hosts_to_try(found: &[String], game: &str) -> Vec<String> {
 
 async fn probe(web: &dyn Web, host: &str, game: &str) -> Option<Wiki> {
     for path in &API_PATHS[..if is_of_farm(host) { 1 } else { API_PATHS.len() }] {
-        let Ok(api) = Url::parse(&format!("https://{host}{path}")) else { continue };
-        let candidate = Wiki { api, maps: None, home: None };
-        let Some(answer) = candidate.ask(web, &[("action", "query"), ("meta", "siteinfo"), ("siprop", "general|namespaces")]).await else { continue };
-        let name = answer["query"]["general"]["sitename"].as_str()?;
-        let home = answer["query"]["general"]["server"].as_str().map(str::to_string);
-        return is_about(game, name, host).then(|| Wiki { home, maps: map_namespace(&answer["query"]["namespaces"]), ..candidate });
+        let Some((wiki, name)) = ask_its_name(web, host, path).await else { continue };
+        return is_about(game, &name, host).then_some(wiki);
     }
     None
+}
+
+async fn ask_its_name(web: &dyn Web, host: &str, path: &str) -> Option<(Wiki, String)> {
+    let candidate = Wiki { api: Url::parse(&format!("https://{host}{path}")).ok()?, maps: None, home: None, is_own: false };
+    let answer = candidate.ask(web, &[("action", "query"), ("meta", "siteinfo"), ("siprop", "general|namespaces")]).await?;
+    let name = answer["query"]["general"]["sitename"].as_str()?.to_string();
+    let home = answer["query"]["general"]["server"].as_str().map(str::to_string);
+    Some((Wiki { home, maps: map_namespace(&answer["query"]["namespaces"]), ..candidate }, name))
 }
 
 fn map_namespace(namespaces: &Value) -> Option<i64> {

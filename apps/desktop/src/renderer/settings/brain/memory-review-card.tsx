@@ -28,7 +28,7 @@ export function MemoryReviewCard({
         {t('settings.memory.review.title')}
       </SectionLabel>
       <p className="text-caption text-text-muted">{t('settings.memory.review.description')}</p>
-      <div className="mt-3 space-y-1.5" data-testid="memory-review">
+      <div className="mm-stagger mt-3 space-y-1.5" data-testid="memory-review">
         {facts.map((fact) => (
           <FactRow
             key={fact.id}

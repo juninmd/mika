@@ -105,7 +105,7 @@ export function ElevenLabsVoicePicker({ apiKey, selectedId, onSelect }: Props) {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1 scrollbar-thin" role="listbox">
+      <div className="mm-stagger grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1 scrollbar-thin" role="listbox">
         {filtered.map((v) => {
           const selected = selectedId === v.voice_id
           const isPlaying = preview.playingId === v.voice_id

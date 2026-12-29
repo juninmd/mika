@@ -41,6 +41,9 @@ test('what she did shows up as a card, with buttons that act at once', async ({ 
   const search = widgets.locator('[data-widget="own:search"]')
   await expect(search.getByRole('button', { name: /Onde ver auroras boreais/ })).toBeVisible({ timeout: 60_000 })
   await expect(search).toContainText('museu.example.net')
+  await expect(search, 'the pictures come after the sources').toContainText('1/2', { timeout: 30_000 })
+  await expect(search.getByRole('img', { name: /Aurora boreal/ }).first()).toBeVisible()
+  await expect(search).toContainText('Resumo de teste da página.')
   await expect(search, 'the label for the model is not for people').not.toContainText('INSTRUCOES')
   await shootWidgets(widgets, 'live-cards-2-search')
 
@@ -96,10 +99,16 @@ test('what she did shows up as a card, with buttons that act at once', async ({ 
   const memory = widgets.locator('[data-widget="own:memory"]')
   await expect(memory).toContainText('96')
   await expect(memory).toContainText('9.8 GB')
+  await expect(memory).toContainText('1.1 GB livres de 32.0 GB, somando a memória virtual')
   await expect(memory.getByRole('button', { name: /^Fechar navegador/ })).toHaveCount(0)
   await shootWidgets(widgets, 'live-cards-7-memory')
   await memory.getByRole('button', { name: 'Agora não' }).click()
   await expect(memory).toBeHidden()
+
+  await callE2eHook(page, 'publish-event', { eventKey: 'hardware:alert', payload: { level: 'warning', free: '3.0 GB', total: '32.0 GB', usedPercent: 91, top: [], closable: null } })
+  await expect(memory).toContainText('91')
+  await callE2eHook(page, 'publish-event', { eventKey: 'hardware:alert', payload: { level: 'ok' } })
+  await expect(memory, 'the memory is back').toBeHidden()
 
   writeArtifact('live-cards', { sum: '52,35', snoozedWithoutTheModel: true, left: await cards.count() })
 })

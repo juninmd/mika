@@ -1,18 +1,17 @@
 //! A sessão de captura real: [`VadStream`] roda `SileroVad` (`inference::vad`) por janela PCM16 e
-//! publica no barramento (`crate::events`) o equivalente a `Events.VAD_AUDIO`/`Events.VAD_SAMPLE`
+//! publica no barramento (`crate::events`) o equivalente a `Events.VAD_SAMPLE`
 //! (`ipc.ts::registerVoiceIPC`, rota `voiceVadAudio`).
 //!
 //! Em produção quem o usa é [`super::vad_pipeline::VadPipeline`] (`open` + `process` por baixo),
 //! dono da única sessão, alimentado pelo canal `voice:vad-audio` que `vad_audio.rs` reivindica —
-//! `barge_in_recorder.rs`/`interruption_detector.rs` consomem o resultado lá, por chamada direta.
+//! `interruption_detector.rs` consome o resultado lá, por chamada direta.
 //! A publicação aqui vai para o `EventBus` que o chamador injeta — em produção, o sink interno sem
 //! assinante de `vad_audio.rs` (ver o cabeçalho de lá); só o teste a observa.
 //!
 //! Campos que publica e os que fica devendo, contra o payload real de `ipc.ts`:
-//! - `VAD_AUDIO` real: `{ samples, amplitude }`. Aqui: `{ samples, sampleRate }` — `amplitude` é
-//!   calculada no capturador do renderer (medidor de nível), não pelo VAD.
 //! - `VAD_SAMPLE` real: `{ level, speechProbability, timestamp }`, throttlado a 100 Hz. Aqui, só
-//!   `{ speechProbability }` — `level` é o mesmo `amplitude` acima, e `timestamp`/`at_ms` já vêm no
+//!   `{ speechProbability }` — `level` é
+//!   calculado no capturador do renderer, não pelo VAD, e `timestamp`/`at_ms` já vêm no
 //!   [`crate::events::EventEnvelope`]. Sem throttle: uma janela Silero (32 ms) já é ~31 Hz, abaixo
 //!   do teto de 100 Hz do lado TS.
 
@@ -41,12 +40,6 @@ impl VadStream {
     pub async fn process(&mut self, frame: Pcm16Frame<'_>, bus: &EventBus) -> anyhow::Result<f32> {
         let probability = self.vad.probability(frame).await?;
 
-        // `VAD_AUDIO` nunca é descartado por probabilidade no lado TS — todo payload recebido é
-        // repassado, e o gate de fala roda depois, no consumidor. Reproduzido aqui sem threshold.
-        bus.publish(
-            EventKey::VadAudio,
-            json!({ "samples": frame.samples, "sampleRate": frame.sample_rate }),
-        );
         bus.publish(EventKey::VadSample, json!({ "speechProbability": probability }));
 
         Ok(probability)
@@ -96,7 +89,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn process_publishes_vad_audio_and_vad_sample_with_real_inference() {
+    async fn process_publishes_vad_sample_with_real_inference() {
         let model_path = ensure_real_model();
         let mut stream = VadStream::open(&model_path).await.expect("carregar VAD real");
         let bus = EventBus::new();
@@ -107,12 +100,6 @@ mod tests {
         let window = silent_window();
         let probability = stream.process(frame(&window), &bus).await.expect("inferência real");
         assert!((0.0..=1.0).contains(&probability));
-
-        // Ordem de publicação de `VadStream::process`: `VadAudio` primeiro, `VadSample` depois.
-        let audio = sub.recv().await.expect("VadAudio publicado");
-        assert_eq!(audio.key, EventKey::VadAudio);
-        assert_eq!(audio.payload["sampleRate"], serde_json::json!(16_000));
-        assert_eq!(audio.payload["samples"].as_array().unwrap().len(), window.len());
 
         let sample = sub.recv().await.expect("VadSample publicado");
         assert_eq!(sample.key, EventKey::VadSample);

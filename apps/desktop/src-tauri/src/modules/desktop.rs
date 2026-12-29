@@ -705,6 +705,7 @@ pub fn ensure_local_embedding(app: &AppHandle, store: std::sync::Arc<ConfigStore
             return;
         }
         crate::modules::inference::embedder::remove_legacy_cache(&data_dir);
+        crate::modules::brain::turn::likely_tools::warm();
         if wants_download {
             reembed_local_memories(&app).await;
         }
