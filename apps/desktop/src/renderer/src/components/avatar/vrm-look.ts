@@ -1,4 +1,5 @@
 import { currentModelPath } from '../../../../shared/avatar-model'
+import { GAME_FACES } from '../../lib/game-cues'
 import { isVrmBodyAction } from './vrm-body-rig'
 
 export function isVrmModelPath(path: string | null | undefined): boolean {
@@ -206,6 +207,7 @@ export const ACTION_EXPRESSION: Record<string, string> = {
   football: 'happy',
   kite: 'happy',
   berimbau: 'happy',
+  ...GAME_FACES,
   midnight: 'happy',
 }
 

@@ -2932,6 +2932,20 @@ export type TranslationDict = {
   'shell.emotes.football': string
   'shell.emotes.kite': string
   'shell.emotes.berimbau': string
+  'shell.emotes.games': string
+  'shell.emotes.page.gameShooters': string
+  'shell.emotes.page.gameSquads': string
+  'shell.emotes.page.gameOpenWorld': string
+  'shell.emotes.page.gameRpg': string
+  'shell.emotes.page.gameMmo': string
+  'shell.emotes.page.gameStrategy': string
+  'shell.emotes.page.gameBuild': string
+  'shell.emotes.page.gamePlatform': string
+  'shell.emotes.page.gameAdventure': string
+  'shell.emotes.page.gameFight': string
+  'shell.emotes.page.gameSport': string
+  'shell.emotes.page.gameArcade': string
+  'shell.emotes.page.gameMobile': string
   'shell.festive.greeting.christmas': string
   'shell.festive.greeting.newYear': string
   'shell.festive.greeting.carnival': string

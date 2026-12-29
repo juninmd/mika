@@ -1,5 +1,6 @@
 /** What each action holds, throws and scatters. Screen bursts live in `lib/emote-bursts.ts`. */
 import type { VrmBodyAction } from '@mika/sdk/contracts'
+import { GAME_FX } from '../games/games'
 import { BRAZIL_FOOD_FX } from './action-fx-brazil-food'
 import { BRAZIL_LIFE_FX } from './action-fx-brazil-life'
 import { CLASSIC_FX } from './action-fx-classics'
@@ -36,5 +37,6 @@ export const ACTION_FX: Partial<Record<VrmBodyAction, ActionFx>> = {
   ...DAILY_RIDE_FX,
   ...BRAZIL_FOOD_FX,
   ...BRAZIL_LIFE_FX,
+  ...GAME_FX,
   ...MIDNIGHT_FX,
 }

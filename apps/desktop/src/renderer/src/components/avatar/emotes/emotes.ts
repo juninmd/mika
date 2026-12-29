@@ -1,3 +1,4 @@
+import { GAME_EMOTES } from '../games/games'
 import { BRAZIL_FOOD_EMOTES } from './emote-brazil-food'
 import { BRAZIL_LIFE_EMOTES } from './emote-brazil-life'
 import { DAILY_CHORE_EMOTES } from './emote-daily-chores'
@@ -36,5 +37,6 @@ export const EMOTES = {
   ...JUNINA_EMOTES,
   ...BRAZIL_LIFE_EMOTES,
   ...SPOOKY_EMOTES,
+  ...GAME_EMOTES,
   ...MIDNIGHT_EMOTE,
 }

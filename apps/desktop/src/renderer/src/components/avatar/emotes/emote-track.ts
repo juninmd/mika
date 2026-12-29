@@ -15,6 +15,8 @@ export interface EmoteMove {
   walk?: Walk
   /** Metres off the floor, both feet at once; it starts and ends at 0. */
   leap?: (progress: number) => number
+  /** Seconds she takes to come in and out are a share of this instead of the whole emote. */
+  ease?: number
 }
 
 /** Shoulder, elbow and wrist of one arm (x, y, z each), solved by IK on Mika's own skeleton. */

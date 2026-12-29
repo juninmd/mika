@@ -1,10 +1,10 @@
-import type { VrmBodyAction } from '@mika/sdk/contracts'
+import type { GameAction, VrmBodyAction } from '@mika/sdk/contracts'
 import type { TranslationDict } from '@mika/sdk/i18n'
+import { GAME_PAGES } from './game-catalog'
 
 type I18nKey = keyof TranslationDict
 
-/** The wheel, page by page, clockwise from the top. Eight per page: one for each number key. */
-export const EMOTE_PAGES = [
+const EVERYDAY_PAGES = [
   {
     id: 'dances',
     titleKey: 'shell.emotes.page.dances',
@@ -235,5 +235,20 @@ export const EMOTE_PAGES = [
   emotes: readonly { id: VrmBodyAction; labelKey: I18nKey }[]
 }[]
 
-export type EmoteId = (typeof EMOTE_PAGES)[number]['emotes'][number]['id']
-export type Emote = { id: EmoteId; labelKey: I18nKey }
+export type EmoteId = (typeof EVERYDAY_PAGES)[number]['emotes'][number]['id'] | GameAction
+/** Either a text of the interface or, for a game, its own name. */
+export type Emote = { id: EmoteId; labelKey: I18nKey } | { id: EmoteId; name: string }
+
+export interface EmotePage {
+  id: string
+  titleKey: I18nKey
+  /** Pages of a group share one tab. */
+  group?: 'games'
+  emotes: readonly Emote[]
+}
+
+/** The wheel, page by page, clockwise from the top. Eight per page: one for each number key. */
+export const EMOTE_PAGES: readonly EmotePage[] = [...EVERYDAY_PAGES, ...GAME_PAGES]
+
+export const emoteLabel = (emote: Emote, t: (key: I18nKey) => string): string =>
+  'name' in emote ? emote.name : t(emote.labelKey)

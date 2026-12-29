@@ -1,3 +1,5 @@
+import { GAME_ACTIONS } from '@mika/sdk/contracts'
+
 export type Mood = 'neutral' | 'energetic' | 'tired' | 'focused'
 
 export const IDLE_MOTION_MIN_INTERVAL = 4_000
@@ -194,6 +196,7 @@ export const EXPRESSION_ACTION_MAP: Record<string, string[]> = {
   football: ['cheer'],
   kite: ['happy', 'nod'],
   berimbau: ['nod', 'happy'],
+  ...Object.fromEntries(GAME_ACTIONS.map((game) => [game, ['cheer', 'happy']])),
   midnight: ['happy', 'nod'],
 }
 
