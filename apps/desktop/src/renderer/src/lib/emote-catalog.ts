@@ -202,6 +202,28 @@ const EVERYDAY_PAGES = [
     ],
   },
   {
+    id: 'weather',
+    titleKey: 'shell.emotes.page.weather',
+    emotes: [
+      { id: 'feel-cold', labelKey: 'shell.emotes.feelCold' },
+      { id: 'feel-hot', labelKey: 'shell.emotes.feelHot' },
+      { id: 'gale', labelKey: 'shell.emotes.gale' },
+      { id: 'snow-day', labelKey: 'shell.emotes.snowDay' },
+    ],
+  },
+  {
+    id: 'routine',
+    titleKey: 'shell.emotes.page.routine',
+    emotes: [
+      { id: 'wake-up', labelKey: 'shell.emotes.wakeUp' },
+      { id: 'nap', labelKey: 'shell.emotes.nap' },
+      { id: 'bedtime', labelKey: 'shell.emotes.bedtime' },
+      { id: 'water-glass', labelKey: 'shell.emotes.waterGlass' },
+      { id: 'study', labelKey: 'shell.emotes.study' },
+      { id: 'open-fridge', labelKey: 'shell.emotes.openFridge' },
+    ],
+  },
+  {
     id: 'brazil-food',
     titleKey: 'shell.emotes.page.brazilFood',
     emotes: [

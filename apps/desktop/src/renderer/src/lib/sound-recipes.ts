@@ -3,6 +3,7 @@ import { BRAZIL_SOUNDS } from './sound-recipes-brazil'
 import { DAILY_SOUNDS } from './sound-recipes-daily'
 import { FESTIVE_SOUNDS } from './sound-recipes-festive'
 import { GAME_SOUND_RECIPES } from './sound-recipes-games'
+import { HOME_SOUNDS } from './sound-recipes-home'
 import { MIDNIGHT_SOUNDS } from './sound-recipes-midnight'
 import { PROP_SOUNDS } from './sound-recipes-props'
 
@@ -81,6 +82,7 @@ export const SOUND_RECIPES: Record<SoundId, readonly SoundLayer[]> = {
   ...FESTIVE_SOUNDS,
   ...BRAZIL_SOUNDS,
   ...DAILY_SOUNDS,
+  ...HOME_SOUNDS,
   ...MIDNIGHT_SOUNDS,
   ...GAME_SOUND_RECIPES,
   tomato: [...wetSplat(1), drips(4, 0.45)],

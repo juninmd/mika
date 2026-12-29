@@ -9,6 +9,8 @@ import { CHORE_STICKERS } from './sticker-daily-chores'
 import { COSY_STICKERS } from './sticker-daily-cosy'
 import { ERRAND_STICKERS } from './sticker-daily-errands'
 import { MORNING_STICKERS } from './sticker-daily-morning'
+import { ROUTINE_STICKERS } from './sticker-daily-routine'
+import { WEATHER_STICKERS } from './sticker-daily-weather'
 import { FESTIVE_STICKERS } from './sticker-festive'
 import type { Sticker } from './sticker-kit'
 import { PLAY_STICKERS } from './sticker-play'
@@ -29,6 +31,8 @@ const STICKERS: Record<StickerEmote, Sticker> = {
   ...CHORE_STICKERS,
   ...ERRAND_STICKERS,
   ...COSY_STICKERS,
+  ...WEATHER_STICKERS,
+  ...ROUTINE_STICKERS,
   ...GAME_STICKERS,
 }
 const SECONDS = 2.8

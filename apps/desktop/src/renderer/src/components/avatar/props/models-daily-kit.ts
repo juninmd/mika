@@ -53,9 +53,10 @@ export function roundRect(width: number, height: number, radius: number): [numbe
     [-1, -1],
     [1, -1],
   ]
+  const steps = radius > 0.1 ? 12 : 5
   return corners.flatMap(([sx, sy], corner) =>
-    Array.from({ length: 6 }, (_, i): [number, number] => {
-      const angle = (corner + i / 5) * (Math.PI / 2)
+    Array.from({ length: steps + 1 }, (_, i): [number, number] => {
+      const angle = (corner + i / steps) * (Math.PI / 2)
       return [
         sx * (width / 2 - radius) + Math.cos(angle) * radius,
         sy * (height / 2 - radius) + Math.sin(angle) * radius,

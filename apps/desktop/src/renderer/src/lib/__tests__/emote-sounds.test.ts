@@ -59,6 +59,13 @@ describe('sons das animações', () => {
       ['fighter-jet', 'jet'],
       ['pet-cat', 'purr'],
       ['knitting', 'needles'],
+      ['feel-hot', 'dryer'],
+      ['gale', 'gust'],
+      ['wake-up', 'birds'],
+      ['bedtime', 'snore'],
+      ['nap', 'snore'],
+      ['open-fridge', 'fridge-open'],
+      ['water-glass', 'pour'],
     ] as const) {
       const cue = EMOTE_SOUNDS[action]?.findLast((entry) => entry.id === id)
       expect((cue?.at ?? 1) * BODY_ACTION_SECONDS[action] + lengthOf(id), action).toBeLessThanOrEqual(
