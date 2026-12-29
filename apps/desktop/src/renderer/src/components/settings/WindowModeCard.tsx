@@ -24,7 +24,7 @@ export function WindowModeCard() {
   const style = useMiniModeStyle()
   const dockAutoHide = useConfigFlag('app.dockAutoHide', true)
   const dockDiscreet = useConfigFlag('app.dockDiscreet', true)
-  const freeStage = useConfigFlag(ConfigKey.AppFreeStage, false)
+  const freeStage = useConfigFlag(ConfigKey.AppFreeStage, true)
   const widgetsOn = useConfigFlag(ConfigKey.AppDesktopWidgets, true)
   const { bubblesOn, toggleBubbles } = useChatBubbles()
   const windowApi = getElectronApi().shell.window

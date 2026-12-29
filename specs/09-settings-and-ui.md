@@ -211,9 +211,9 @@ espera na fila; a fila pode ser enviada na hora, o que interrompe o turno atual.
 `continueTaskId`, sem cartão de aprovação, porque quem escreveu o pedido foi o dono. A rota exige a janela
 do dono (`ensure_owner`).
 
-## Palco livre (protótipo)
+## Palco livre
 
-**MUST**: com `app.freeStage` ligado (padrão desligado, `WindowModeCard`), a janela do avatar ganha uma
+**MUST**: com `app.freeStage` ligado (padrão ligado; desliga em `WindowModeCard`), a janela do avatar ganha uma
 margem transparente de 240 px dos lados e 160 px em cima e embaixo (`src-tauri/src/free_stage.rs`), sem que a Mika
 mude de lugar nem de tamanho na tela. Só os efeitos e o próprio desenho dela usam a margem; HUD, dock, chat e
 painéis ficam dentro da área dela, o elemento `.stage` (`apps/desktop/src/renderer/src/lib/stage.ts`). O que chega ao fim da margem se apaga

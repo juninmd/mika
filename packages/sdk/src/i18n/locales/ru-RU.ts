@@ -2971,7 +2971,7 @@ export const ruRU: TranslationDict = {
   'settings.window.dockAutoHide.label': 'Прятаться у края самостоятельно',
   'settings.window.dockAutoHide.hint':
     'Без действий и разговора док превращается в тонкую полоску у края и возвращается при наведении мыши.',
-  'settings.window.freeStage.label': 'Свободная сцена (прототип)',
+  'settings.window.freeStage.label': 'Свободная сцена',
   'settings.window.freeStage.hint':
     'Мика больше не заперта в прямоугольнике: эффекты и предметы выходят за край её области, а клики принимает только то, что видно. Правый нижний угол, видимый при наведении мыши рядом с ней, меняет размер.',
   'shell.stage.resize': 'Перетащите, чтобы изменить размер области Мики',

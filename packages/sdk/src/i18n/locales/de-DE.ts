@@ -2984,7 +2984,7 @@ export const deDE: TranslationDict = {
   'settings.window.dockAutoHide.label': 'Am Rand automatisch ausblenden',
   'settings.window.dockAutoHide.hint':
     'Untätig und ohne Unterhaltung wird das Dock zu einem schmalen Streifen am Rand und kehrt zurück, wenn die Maus darüberfährt.',
-  'settings.window.freeStage.label': 'Freie Bühne (Prototyp)',
+  'settings.window.freeStage.label': 'Freie Bühne',
   'settings.window.freeStage.hint':
     'Mika steckt nicht mehr in einem Rechteck: Effekte und Gegenstände ragen über den Rand ihres Bereichs hinaus, und nur Sichtbares nimmt Klicks an. Die untere rechte Ecke, sichtbar mit der Maus in ihrer Nähe, ändert die Größe.',
   'shell.stage.resize': 'Ziehen, um Mikas Bereich zu vergrößern oder zu verkleinern',

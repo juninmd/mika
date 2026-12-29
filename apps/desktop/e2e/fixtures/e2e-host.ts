@@ -168,6 +168,15 @@ export async function connectHost(
   const waiting: Array<(page: Page) => void> = []
   let stopped = false
 
+  // The page follows the native window, which grows by the margin of the free stage after it is created.
+  const sizes = new Map<string, string>()
+  const follow = async (win: HostWindow, page: Page) => {
+    const [width, height] = [Math.round(win.width ?? 0), Math.round(win.height ?? 0)]
+    if (!width || !height || sizes.get(win.label) === `${width}x${height}`) return
+    sizes.set(win.label, `${width}x${height}`)
+    await page.setViewportSize({ width, height })
+  }
+
   const open = async (win: HostWindow) => {
     const page = await context.newPage()
     const rawClose = page.close.bind(page)
@@ -182,7 +191,8 @@ export async function connectHost(
     }
     ;(page as Page & { rawClose?: () => Promise<void> }).rawClose = rawClose
     await page.addInitScript(shimSource(win.label, token, process.platform === 'darwin' ? 'darwin' : 'linux'))
-    if (win.width && win.height) await page.setViewportSize({ width: Math.round(win.width), height: Math.round(win.height) })
+    sizes.delete(win.label)
+    await follow(win, page)
     await page.goto(`${origin}/${win.path ?? 'index.html'}`)
     await settleListeners(page)
     // Só agora a página existe para quem pergunta: antes do `goto` ela é um `about:blank` cujo
@@ -195,7 +205,11 @@ export async function connectHost(
   const sync = async () => {
     const windows = await api<HostWindow[]>('windows')
     const live = new Set(windows.map((w) => w.label))
-    for (const win of windows) if (win.path && !pages.has(win.label)) await open(win)
+    for (const win of windows) {
+      const page = pages.get(win.label)
+      if (page && !page.isClosed()) await follow(win, page)
+      else if (win.path && !page) await open(win)
+    }
     for (const [label, page] of pages) {
       if (live.has(label)) continue
       pages.delete(label)
