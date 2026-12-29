@@ -66,8 +66,10 @@ pub async fn start_server(app: &AppHandle, name: &str, spec: &ServerSpec) -> Res
     let my_generation = GENERATION.load(Ordering::SeqCst);
     let epochs = super::edit_epochs(std::iter::once(name));
 
-    let spec = &super::oauth::attach_one(name, spec, &super::config::mcp_data_dir(app)?, &store).await;
-    let connected = match client::connect_one(name, spec, timeout).await {
+    let data_dir = super::config::mcp_data_dir(app)?;
+    let mut spec = super::oauth::attach_one(name, spec, &data_dir, &store).await;
+    super::workspace::settle(&mut spec, &data_dir);
+    let connected = match client::connect_one(name, &spec, timeout).await {
         Ok(connected) => connected,
         Err(error) => {
             log::error!("MCP server failed (server={name}): {error}");

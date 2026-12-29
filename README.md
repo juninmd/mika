@@ -107,6 +107,7 @@ Embeddings run inside the app by default (Granite, ONNX Runtime); Ollama, with `
 The `mcp.json` read at runtime is `<userData>/Mika/plugins/mika.mcp/mcp.json` — **not** the
 `mcp.json` at the repository root, which is a development-tool config. With **offline mode** on, MCP servers
 do not start: they are external processes with their own network, outside the funnel where the key is applied.
+A server without `cwd` always runs from `workspace/` next to that file, and the browser Mika opens through Playwright keeps your logins between uses.
 
 **Skills** live in `<userData>/Mika/skills/<name>/SKILL.md` (front matter with `name`, equal to the folder, and `description`; body in markdown, up to 64 KB). Each connected MCP server's prompts also show up as skills (`mcp:<server>/<prompt>`). The LLM sees only the list and calls the `skill` tool to load one; MCP text is marked as third-party and its tool calls still need your approval. Manage both under Settings › Tools › MCP › Skills.
 
