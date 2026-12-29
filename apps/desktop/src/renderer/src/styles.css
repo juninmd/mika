@@ -362,12 +362,48 @@
   @apply text-micro font-medium uppercase tracking-[0.15em] text-text-muted;
 }
 
+/* Mika's area in the avatar window (`lib/stage.ts`). `cqw`/`cqh` and `fixed` inside it mean the stage, not the
+   window: with the free stage on, the window is larger by a transparent margin where only effects spill. */
+@utility stage {
+  position: fixed;
+  inset: var(--bleed-y, 0px) var(--bleed-x, 0px);
+  container-type: size;
+  contain: layout;
+}
+
+/* Covers the whole window from inside the stage. */
+@utility stage-spill {
+  position: absolute;
+  top: calc(-1 * var(--bleed-y, 0px));
+  left: calc(-1 * var(--bleed-x, 0px));
+  width: calc(100% + 2 * var(--bleed-x, 0px));
+  height: calc(100% + 2 * var(--bleed-y, 0px));
+  object-fit: contain;
+}
+
+/* The window still ends somewhere: what gets that far fades instead of being cut. */
+[data-free-stage] .stage-fade {
+  mask-image:
+    linear-gradient(to right, transparent, black 56px, black calc(100% - 56px), transparent),
+    linear-gradient(to bottom, transparent, black 56px, black calc(100% - 56px), transparent);
+  mask-composite: intersect;
+}
+
+/* Free stage: the see-through backdrop is a haze around her, not a rectangle on the desktop. */
+[data-free-stage] .stage-haze {
+  mask-image: radial-gradient(closest-side, black 35%, transparent);
+}
+
 @utility electron-drag {
   -webkit-app-region: drag;
 }
 
 @utility electron-no-drag {
   -webkit-app-region: no-drag;
+}
+
+body[data-resizing='true'] * {
+  cursor: nwse-resize !important;
 }
 
 body[data-dragging='true'],

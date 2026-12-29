@@ -125,6 +125,8 @@ export const DESKTOP_SHELL_CHANNELS = {
   WindowGetFullscreen: 'window-get-fullscreen',
   WindowSetMiniMode: 'window-set-mini-mode',
   WindowGetMiniMode: 'window-get-mini-mode',
+  WindowGetStage: 'window-get-stage',
+  WindowSetStageSize: 'window-set-stage-size',
   WindowIgnoreMouse: 'window-ignore-mouse',
   WindowMove: 'window-move',
   WindowStartDrag: 'window-start-drag',
@@ -159,6 +161,7 @@ export const DESKTOP_RENDERER_EVENT_CHANNELS = {
   WindowFullscreen: 'window:fullscreen',
   WindowMiniMode: 'window:mini-mode',
   WindowDiscreet: 'window:discreet',
+  WindowStage: 'window:stage',
 } as const
 
 export const DESKTOP_BRIDGED_EVENT_CHANNELS = {

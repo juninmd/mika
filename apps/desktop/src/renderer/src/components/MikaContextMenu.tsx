@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { layerStyle } from '../lib/layer-styles'
+import { stageSize } from '../lib/stage'
 
 export type ContextMenuItem = {
   id: string
@@ -39,8 +40,8 @@ function estimateMenuHeight(items: ContextMenuItem[]): number {
 }
 
 function clampToViewport(anchor: ContextMenuAnchor, width: number, height: number): { left: number; top: number } {
-  const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - width - VIEWPORT_MARGIN)
-  const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - height - DOCK_CLEARANCE)
+  const maxLeft = Math.max(VIEWPORT_MARGIN, stageSize().width - width - VIEWPORT_MARGIN)
+  const maxTop = Math.max(VIEWPORT_MARGIN, stageSize().height - height - DOCK_CLEARANCE)
   return {
     left: Math.max(VIEWPORT_MARGIN, Math.min(anchor.x, maxLeft)),
     top: Math.max(VIEWPORT_MARGIN, Math.min(anchor.y, maxTop)),
@@ -162,10 +163,10 @@ export const MikaContextMenu = memo(function MikaContextMenu({ anchor, items, on
       ref={menuRef}
       role="menu"
       aria-label={t('shell.menu.label')}
-      className="electron-no-drag menu-pop fixed max-h-[calc(100vh-16px)] flex flex-col"
+      className="electron-no-drag menu-pop fixed max-h-[calc(100cqh-16px)] flex flex-col"
       style={{ ...layerStyle('dropdown'), left: pos.left, top: pos.top, width: MENU_WIDTH }}
     >
-      <div className="overflow-hidden overflow-y-auto rounded-2xl border border-border-subtle bg-popover py-2 shadow-2xl max-h-[calc(100vh-16px)]">
+      <div className="overflow-hidden overflow-y-auto rounded-2xl border border-border-subtle bg-popover py-2 shadow-2xl max-h-[calc(100cqh-16px)]">
         {items.map((item, idx) => (
           <div key={item.id} className="menu-item-in" style={{ animationDelay: `${Math.min(idx, 8) * 18}ms` }}>
             {item.separatorBefore && <div className="my-1.5 h-px bg-surface-raise-strong" />}

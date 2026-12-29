@@ -2869,6 +2869,10 @@ export const jaJP: TranslationDict = {
   'settings.window.widgets.hint': 'Mikaの横に、作業中の内容、メッセージの下書き、結果を表示します。',
   'settings.window.dockAutoHide.label': '端で自動的に隠す',
   'settings.window.dockAutoHide.hint': '操作も会話もないとき、ドックは端の細い帯になり、マウスが通ると戻ります。',
+  'settings.window.freeStage.label': 'フリーステージ（試作）',
+  'settings.window.freeStage.hint':
+    'ミカが四角い枠に閉じ込められなくなります。エフェクトや小物は領域の外まではみ出し、見えている部分だけがクリックを受け取ります。マウスを近づけると出る右下の角でサイズを変えられます。',
+  'shell.stage.resize': 'ドラッグしてミカの領域のサイズを変更',
   'settings.window.dockDiscreet.label': '全画面時の控えめモード',
   'settings.window.dockDiscreet.hint':
     '全画面のゲームやアプリが前面にあるとき、ドックは消えてクリックはウィンドウを通り抜けます。会話ショートカットで戻ります。',

@@ -24,6 +24,7 @@ export function WindowModeCard() {
   const style = useMiniModeStyle()
   const dockAutoHide = useConfigFlag('app.dockAutoHide', true)
   const dockDiscreet = useConfigFlag('app.dockDiscreet', true)
+  const freeStage = useConfigFlag(ConfigKey.AppFreeStage, false)
   const widgetsOn = useConfigFlag(ConfigKey.AppDesktopWidgets, true)
   const { bubblesOn, toggleBubbles } = useChatBubbles()
   const windowApi = getElectronApi().shell.window
@@ -40,6 +41,13 @@ export function WindowModeCard() {
           value={fullscreen === true}
           disabled={!windowApi?.toggleFullscreen}
           onChange={() => void windowApi?.toggleFullscreen?.()}
+        />
+        <GlassToggle
+          label={t('settings.window.freeStage.label')}
+          description={t('settings.window.freeStage.hint')}
+          value={freeStage}
+          disabled={!windowApi?.setStageSize}
+          onChange={() => saveConfigFlag(ConfigKey.AppFreeStage, !freeStage)}
         />
         <GlassToggle
           label={t('settings.window.bubbles.label')}

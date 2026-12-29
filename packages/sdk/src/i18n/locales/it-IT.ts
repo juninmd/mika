@@ -2954,6 +2954,10 @@ export const itIT: TranslationDict = {
   'settings.window.dockAutoHide.label': 'Nascondersi da solo sul bordo',
   'settings.window.dockAutoHide.hint':
     'Inattivo e senza conversazione, il dock diventa una sottile striscia sul bordo e torna al passaggio del mouse.',
+  'settings.window.freeStage.label': 'Palco libero (prototipo)',
+  'settings.window.freeStage.hint':
+    'Mika non è più chiusa in un rettangolo: effetti e oggetti superano il bordo della sua area e solo ciò che si vede riceve i clic. L’angolo in basso a destra, visibile con il mouse vicino a lei, cambia la dimensione.',
+  'shell.stage.resize': 'Trascina per ridimensionare l’area di Mika',
   'settings.window.dockDiscreet.label': 'Modalità discreta a schermo intero',
   'settings.window.dockDiscreet.hint':
     'Con un gioco o un’app a schermo intero in primo piano, il dock sparisce e i clic attraversano la finestra. La scorciatoia di conversazione lo riporta.',

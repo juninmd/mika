@@ -110,7 +110,10 @@ export const SpriteCanvas = React.memo(function SpriteCanvas({
   const pixelated = modelPath.includes('pixel')
   return (
     <>
-      <div className="electron-no-drag absolute inset-0 flex cursor-pointer items-end justify-center overflow-hidden">
+      <div
+        className={`electron-no-drag absolute inset-0 flex cursor-pointer items-end justify-center ${headOnly ? 'overflow-hidden' : ''}`}
+        data-avatar-surface
+      >
         <img
           ref={imgRef}
           src={modelPath}

@@ -211,6 +211,24 @@ espera na fila; a fila pode ser enviada na hora, o que interrompe o turno atual.
 `continueTaskId`, sem cartão de aprovação, porque quem escreveu o pedido foi o dono. A rota exige a janela
 do dono (`ensure_owner`).
 
+## Palco livre (protótipo)
+
+**MUST**: com `app.freeStage` ligado (padrão desligado, `WindowModeCard`), a janela do avatar ganha uma
+margem transparente de 240 px dos lados e 160 px em cima e embaixo (`src-tauri/src/free_stage.rs`), sem que a Mika
+mude de lugar nem de tamanho na tela. Só os efeitos e o próprio desenho dela usam a margem; HUD, dock, chat e
+painéis ficam dentro da área dela, o elemento `.stage` (`apps/desktop/src/renderer/src/lib/stage.ts`). O que chega ao fim da margem se apaga
+aos poucos em vez de ser cortado.
+
+**MUST**: com o palco livre, a janela só recebe o clique onde há algo visível (`apps/desktop/src/renderer/src/lib/visible-hit.ts`): o modelo pelo
+alfa dos pixels sob o ponteiro (`apps/desktop/src/renderer/src/lib/avatar-solid.ts`), a interface pelo que ela pinta. Os efeitos de tela nunca
+recebem clique. Um botão já pressionado mantém a janela até soltar.
+
+**MUST**: o canto inferior direito (`StageGrip`) aparece com o ponteiro na área dela e muda o tamanho, por
+arrasto ou pelas setas do teclado. O tamanho fica em `app.stageWidth`/`app.stageHeight` e volta no boot.
+
+**MUST NOT**: haver margem no modo mini ou na tela cheia. Quem mede onde a Mika está (cartões ao lado, visão) usa
+`free_stage::stage_bounds`, não o tamanho da janela.
+
 ## Modo mini da janela do avatar
 
 **MUST**: o modo mini é uma preferência (`app.miniMode`) com a mesma rota da tela cheia: o

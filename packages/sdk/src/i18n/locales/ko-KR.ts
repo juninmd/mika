@@ -2855,6 +2855,10 @@ export const koKR: TranslationDict = {
   'settings.window.dockAutoHide.label': '가장자리에 자동으로 숨기기',
   'settings.window.dockAutoHide.hint':
     '조작도 대화도 없으면 독이 가장자리의 얇은 띠가 되고, 마우스를 올리면 돌아옵니다.',
+  'settings.window.freeStage.label': '자유 무대(시험판)',
+  'settings.window.freeStage.hint':
+    '미카가 더 이상 사각형 안에 갇히지 않습니다. 효과와 소품이 영역 밖으로 나오고, 보이는 부분만 클릭을 받습니다. 마우스를 가까이 대면 나타나는 오른쪽 아래 모서리로 크기를 바꿉니다.',
+  'shell.stage.resize': '드래그하여 미카의 영역 크기 조절',
   'settings.window.dockDiscreet.label': '전체 화면에서 조용한 모드',
   'settings.window.dockDiscreet.hint':
     '전체 화면 게임이나 앱이 앞에 있으면 독이 사라지고 클릭이 창을 통과합니다. 대화 단축키로 다시 불러옵니다.',

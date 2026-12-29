@@ -4,8 +4,10 @@ import { memo, useCallback, useEffect, useState } from 'react'
 import { useChatBubbles } from '../hooks/useChatBubbles'
 import { useDockActions } from '../hooks/useDockActions'
 import { useI18n } from '../hooks/useI18n'
+import { useStageFree } from '../hooks/useStage'
 import { useTimeoutRef } from '../hooks/useTransientFlag'
 import { useUnseenReply } from '../hooks/useUnseenReply'
+import { stageSize, toStage } from '../lib/stage'
 import { useChatStore } from '../store/useChatStore'
 import type { AppStatus } from './app/app-shell.types'
 import { CommandDock } from './CommandDock'
@@ -63,6 +65,7 @@ export const DockContainer = memo(function DockContainer({
   }, [unseenReply, toggleBubbles])
   const { t } = useI18n()
 
+  const stageFree = useStageFree()
   const [isHovered, setIsHovered] = useState(false)
   const [hasFocus, setHasFocus] = useState(false)
   const [shouldHide, setShouldHide] = useState(false)
@@ -77,7 +80,9 @@ export const DockContainer = memo(function DockContainer({
         electronAPI?: {
           shell?: {
             window?: {
-              onMouseMove?: (callback: (pos: { isInside: boolean; insideY: number }) => void) => () => void
+              onMouseMove?: (
+                callback: (pos: { isInside: boolean; insideX: number; insideY: number }) => void,
+              ) => () => void
             }
           }
         }
@@ -85,10 +90,11 @@ export const DockContainer = memo(function DockContainer({
     ).electronAPI
     if (eAPI?.shell?.window?.onMouseMove) {
       return eAPI.shell.window.onMouseMove((pos) => {
-        const h = window.innerHeight
-        if (pos.isInside && pos.insideY > h - 80) {
+        const h = stageSize().height
+        const { y } = toStage(pos.insideX, pos.insideY)
+        if (pos.isInside && y > h - 80 && y <= h) {
           setIsHovered(true)
-        } else if (!pos.isInside || pos.insideY <= h - 110) {
+        } else if (!pos.isInside || y <= h - 110 || y > h) {
           setIsHovered(false)
         }
       })
@@ -120,11 +126,12 @@ export const DockContainer = memo(function DockContainer({
 
   return (
     <div
-      className="pointer-events-none flex flex-col items-center justify-end w-screen relative"
+      className="pointer-events-none flex flex-col items-center justify-end w-full relative"
       style={{ paddingBottom: 'calc(14px + env(safe-area-inset-bottom, 0px))' }}
     >
       <section
-        className="pointer-events-auto relative pt-4 px-8 pb-4"
+        // On a free stage the empty space around the bar belongs to whatever is under it: her feet, or the desktop.
+        className={`relative pt-4 px-8 pb-4 ${stageFree ? 'pointer-events-none' : 'pointer-events-auto'}`}
         aria-label={t('shell.dock.label')}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={(e) => {
@@ -137,7 +144,9 @@ export const DockContainer = memo(function DockContainer({
           if (!e.currentTarget.contains(e.relatedTarget)) setHasFocus(false)
         }}
       >
-        <div className="pointer-events-auto absolute bottom-[-16px] left-0 right-0 h-4 z-50 cursor-pointer" />
+        {!stageFree && (
+          <div className="pointer-events-auto absolute bottom-[-16px] left-0 right-0 h-4 z-50 cursor-pointer" />
+        )}
         <motion.div
           animate={{
             y: shouldHide ? 110 : 0,

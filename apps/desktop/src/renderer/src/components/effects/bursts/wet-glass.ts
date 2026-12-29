@@ -2,7 +2,7 @@ import type { Burst } from './burst-kit'
 
 /** The hit has to be seen before a hand already moving can clear it. */
 const SETTLE_SECONDS = 0.45
-/** Width of the hand on the glass, as a share of the window's shorter side. */
+/** Width of the hand on the glass, as a share of `unit`. */
 const HAND = 0.13
 
 interface WetHit {
@@ -39,12 +39,13 @@ export class WetGlass {
     this.hand = null
   }
 
-  step(ctx: CanvasRenderingContext2D, dt: number, width: number, height: number): void {
+  /** `unit`: shorter side of the stage, which may be smaller than the glass. */
+  step(ctx: CanvasRenderingContext2D, dt: number, width: number, height: number, unit = Math.min(width, height)): void {
     const kept: WetHit[] = []
     for (const hit of this.hits) {
       hit.age += dt
       const alive = hit.burst.step(ctx, dt, width, height)
-      this.clear(ctx, hit.wiped, Math.min(width, height) * HAND)
+      this.clear(ctx, hit.wiped, unit * HAND)
       if (alive) kept.push(hit)
       // Older stains that outlive this one stay clean where it was wiped.
       else kept.at(-1)?.wiped.addPath(hit.wiped)

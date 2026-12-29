@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { computeHudLayout, type HudLayout } from '../components/hud/hud-layout'
 import { getAvatarFace, subscribeAvatarFace } from '../lib/avatar-face-bus'
+import { stageSize } from '../lib/stage'
 import { useAgentTasksStore } from '../store/useAgentTasksStore'
 
 function readViewport() {
-  return { width: window.innerWidth, height: window.innerHeight }
+  return stageSize()
 }
 
-/** HUD anchors for the window size and where her face is; recomputed at most once per frame while resizing. */
+/** HUD anchors for the stage size and where her face is; recomputed at most once per frame while resizing. */
 export function useHudLayout(): HudLayout {
   const [viewport, setViewport] = useState(readViewport)
   const [face, setFace] = useState(getAvatarFace)

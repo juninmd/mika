@@ -2703,6 +2703,9 @@ export type TranslationDict = {
   'settings.window.widgets.hint': string
   'settings.window.dockAutoHide.label': string
   'settings.window.dockAutoHide.hint': string
+  'settings.window.freeStage.label': string
+  'settings.window.freeStage.hint': string
+  'shell.stage.resize': string
   'settings.window.dockDiscreet.label': string
   'settings.window.dockDiscreet.hint': string
   'settings.shortcuts.dockTalk.label': string

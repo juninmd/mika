@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { rendererLog } from '../lib/renderer-logger'
+import { followPointer, type PointerAt, stageSize, toStage } from '../lib/stage'
 
 export function useMouseTracking(enabled: boolean, onTrack: (x: number, y: number) => void) {
   const lastTimeRef = useRef(0)
@@ -9,7 +10,7 @@ export function useMouseTracking(enabled: boolean, onTrack: (x: number, y: numbe
   useEffect(() => {
     if (!enabled) return
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e: PointerAt) => {
       const now = performance.now()
       if (now - lastTimeRef.current < 66) {
         droppedRef.current++
@@ -26,11 +27,10 @@ export function useMouseTracking(enabled: boolean, onTrack: (x: number, y: numbe
       }
       lastTimeRef.current = now
 
-      const centerX = window.innerWidth / 2
-      const centerY = window.innerHeight / 2
-
-      const nx = (e.clientX - centerX) / centerX
-      const ny = (e.clientY - centerY) / centerY
+      const { width, height } = stageSize()
+      const { x, y } = toStage(e.clientX, e.clientY)
+      const nx = (2 * x) / width - 1
+      const ny = (2 * y) / height - 1
 
       const clampedX = Math.max(-1, Math.min(1, nx))
       const clampedY = Math.max(-1, Math.min(1, ny))
@@ -38,7 +38,6 @@ export function useMouseTracking(enabled: boolean, onTrack: (x: number, y: numbe
       onTrack(clampedX, clampedY)
     }
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true })
-    return () => window.removeEventListener('mousemove', handleMouseMove)
+    return followPointer(handleMouseMove)
   }, [enabled, onTrack])
 }

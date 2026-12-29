@@ -2740,6 +2740,10 @@ export const zhCN: TranslationDict = {
   'settings.window.widgets.hint': '在 Mika 旁边显示她正在做的事、消息草稿和结果。',
   'settings.window.dockAutoHide.label': '在边缘自动隐藏',
   'settings.window.dockAutoHide.hint': '空闲且没有对话时，停靠栏会变成边缘的一条细线，鼠标经过时再出现。',
+  'settings.window.freeStage.label': '自由舞台（原型）',
+  'settings.window.freeStage.hint':
+    '米卡不再被困在矩形里：特效和道具可以越过她的区域边缘，只有看得见的部分才会接收点击。鼠标靠近时出现的右下角可以调整大小。',
+  'shell.stage.resize': '拖动以调整米卡区域的大小',
   'settings.window.dockDiscreet.label': '全屏时的低调模式',
   'settings.window.dockDiscreet.hint':
     '前台有全屏游戏或应用时，停靠栏会消失，点击会穿过窗口。对话快捷键可以把它叫回来。',
