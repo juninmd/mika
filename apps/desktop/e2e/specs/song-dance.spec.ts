@@ -2,44 +2,55 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
+import { clickDockButton } from '../fixtures/dock'
 import { expect, test } from '../fixtures/tauri-app'
 import { startPlayer } from '../fixtures/test-player'
 
-type ShellWindow = { electronAPI: import('../../src/shared/electron-api-types').ElectronShellApi }
-
+const SWITCH = 'Ouvir o computador'
 const SONG = process.env.MIKA_E2E_SONG_WAV ?? join(__dirname, '..', 'fixtures', 'voice', 'music', 'refrao-fr.wav')
-const HEADER = 44
 
 /** The clip over and over: a browser does not tell the system about sounds of a few seconds. */
 function longSong(): Buffer {
   const wav = readFileSync(SONG)
-  const samples = wav.subarray(HEADER)
-  const data = Buffer.concat(Array.from({ length: Math.ceil((40 * 32_000) / samples.length) }, () => samples))
-  const header = Buffer.from(wav.subarray(0, HEADER))
-  header.writeUInt32LE(36 + data.length, 4)
-  header.writeUInt32LE(data.length, 40)
+  const start = wav.indexOf('data') + 8
+  const samples = wav.subarray(start)
+  const data = Buffer.concat(Array.from({ length: Math.ceil((20 * 32_000) / samples.length) }, () => samples))
+  const header = Buffer.from(wav.subarray(0, start))
+  header.writeUInt32LE(start - 8 + data.length, 4)
+  header.writeUInt32LE(data.length, start - 4)
   return Buffer.concat([header, data])
 }
 
-const save = (page: Page, path: string, value: boolean) =>
-  page.evaluate(
-    ([key, on]) => (window as unknown as ShellWindow).electronAPI.runtime.saveSetting(key, on),
-    [path, value] as const,
-  )
+/** Settings, on the card that says what she needs to dance. */
+async function openSkinMusic(page: Page): Promise<Page> {
+  await clickDockButton(page, 'Configurações')
+  const find = () => page.context().pages().find((p) => p.url().includes('#/settings'))
+  await expect.poll(() => Boolean(find()), { timeout: 60_000 }).toBe(true)
+  const settings = find() as Page
+  await settings.getByLabel('Abrir paleta de comandos').click()
+  await settings.getByLabel('Buscar configurações').fill('Skin')
+  await settings.keyboard.press('Enter')
+  const dance = settings.getByRole('switch', { name: 'Dançar com a música', exact: true })
+  await dance.scrollIntoViewIfNeeded({ timeout: 30_000 })
+  await settings.screenshot({ path: artifactPath('song-dance-settings.png') })
+  return settings
+}
 
-/** For `ms`: the strongest beat, and how far her upper arms went from one side of their swing to the other. */
+/** For `ms`: the strongest beat, and how far the joint of her arms that moved the most went. */
 const watchHer = (page: Page, ms: number) =>
   page.evaluate(async (time) => {
-    const arms: number[] = []
+    const reach: Record<string, [number, number]> = {}
     let beat = 0
     const end = performance.now() + time
     while (performance.now() < end) {
-      const pose = window.__mikaVrm?.readArmRotations()
-      if (pose) arms.push(pose.rightUpperArm)
+      for (const [joint, angle] of Object.entries(window.__mikaVrm?.readArmRotations() ?? {})) {
+        const [least, most] = reach[joint] ?? [angle, angle]
+        reach[joint] = [Math.min(least, angle), Math.max(most, angle)]
+      }
       beat = Math.max(beat, window.__mikaVrm?.readLife().beat ?? 0)
       await new Promise((next) => setTimeout(next, 50))
     }
-    return { beat, swing: Math.max(...arms) - Math.min(...arms) }
+    return { beat, swing: Math.max(0, ...Object.values(reach).map(([least, most]) => most - least)) }
   }, ms)
 
 // Real sound end to end: a browser → the system's mixer → Mika's capture → classifier → her body.
@@ -56,10 +67,17 @@ test('she dances to the song that a browser plays, and stops with it', async ({ 
     const deaf = await watchHer(page, 8_000)
     expect(deaf.beat).toBe(0)
 
-    await save(page, 'voice.computerAudio', true)
+    const settings = await openSkinMusic(page)
+    await settings.getByRole('button', { name: SWITCH }).click()
+    const toggle = settings.getByRole('switch', { name: SWITCH, exact: true })
+    await expect(toggle).toHaveAttribute('aria-checked', 'false', { timeout: 30_000 })
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await settings.close()
     await expect.poll(async () => (await watchHer(page, 1_000)).beat, { timeout: 40_000 }).toBeGreaterThan(0.3)
     const dancing = await watchHer(page, 15_000)
-    expect(dancing.swing).toBeGreaterThan(0.6)
+    // Standing still she already reaches about 0.8, with a gesture of her own.
+    expect(dancing.swing).toBeGreaterThan(1.5)
     await page.screenshot({ path: artifactPath('song-dance.png') })
 
     await player.close()

@@ -89,7 +89,6 @@ export const App = memo(function App() {
     capabilities,
     activeTool,
     ttsIsPlaying,
-    phase,
     voiceLang,
     notifications,
     dismiss,
@@ -123,10 +122,13 @@ export const App = memo(function App() {
   })
   const closeEmotes = emotes.close
   const rehearseMidnight = useFestiveShow(emotes.perform)
+  const isAnswering =
+    ttsIsPlaying || activeTool !== null || ['thinking', 'acting', 'confirming', 'speaking'].includes(appStatus)
   useSongDance({
     request: emotes.request,
     perform: emotes.perform,
-    idle: phase === 'idle' && !ttsIsPlaying && !activeTool && !emotes.isOpen && !mini,
+    // Not the mic: with loudspeakers on, the song itself passes for someone talking to her.
+    idle: !isAnswering && input === '' && !emotes.isOpen && !mini,
   })
   const playFromWheel = (name: EmoteId) => {
     // The wheel's countdown is the real one: the last ten seconds of the year and its party, on any day.
