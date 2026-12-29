@@ -55,7 +55,8 @@ fn place(mika: Option<Rect>, area: Rect, (width, height): (i32, i32)) -> (i32, i
 fn mika(app: &AppHandle) -> Option<(WebviewWindow, Rect)> {
     let main = app.get_webview_window(MAIN)?;
     let seen = main.is_visible().unwrap_or(false) && !main.is_minimized().unwrap_or(false);
-    let rect = Rect::new(main.outer_position().ok()?, main.outer_size().ok()?);
+    let (position, size) = crate::free_stage::stage_bounds(app, &main)?;
+    let rect = Rect::new(position, size);
     seen.then_some((main, rect))
 }
 

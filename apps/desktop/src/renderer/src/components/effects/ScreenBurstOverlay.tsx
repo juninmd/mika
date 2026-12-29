@@ -4,6 +4,7 @@ import { prefersReducedMotion } from '../../lib/effect-quality'
 import { layerStyle } from '../../lib/layer-styles'
 import { currentRenderPixelRatio } from '../../lib/render-pixel-ratio'
 import { subscribeScreenBurst } from '../../lib/screen-burst'
+import { followPointer, stageMargin, stageSize } from '../../lib/stage'
 import type { Burst } from './bursts/burst-kit'
 import { createBurst } from './bursts/bursts'
 import { WetGlass } from './bursts/wet-glass'
@@ -17,6 +18,12 @@ const LIGHT_BURSTS = new Set(['energy', 'lightning', 'flash', 'slash', 'firework
 function densityOf(id: string, scale: number): number {
   if (!prefersReducedMotion()) return scale
   return LIGHT_BURSTS.has(id) ? 0 : scale * 0.2
+}
+
+/** Shorter side of the stage (px): the hits and the hand that wipes them are sized from it. */
+function unit(): number {
+  const { width, height } = stageSize()
+  return Math.min(width, height)
 }
 
 /**
@@ -54,7 +61,7 @@ export const ScreenBurstOverlay = memo(function ScreenBurstOverlay({ behind = fa
       fit()
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
       // Stains first: wiping them must not rub out a flash or confetti passing in front.
-      glass.step(ctx, dt, window.innerWidth, window.innerHeight)
+      glass.step(ctx, dt, window.innerWidth, window.innerHeight, unit())
       live = live.filter((burst) => burst.step(ctx, dt, window.innerWidth, window.innerHeight))
       if (live.length > 0 || !glass.isClean) raf = requestAnimationFrame(frame)
       else {
@@ -68,21 +75,22 @@ export const ScreenBurstOverlay = memo(function ScreenBurstOverlay({ behind = fa
       if (tier === 'paused') return
       const density = densityOf(id, PARTICLE_SCALE[tier])
       if (density === 0) return
-      const [width, height] = [window.innerWidth, window.innerHeight]
-      const burst = createBurst(id, { x: x * width, y: y * height, unit: Math.min(width, height), density, text })
+      // It lands on the stage and is sized by it; what flies off has the whole window to do it in.
+      const { width, height } = stageSize()
+      const { bleedX, bleedY } = stageMargin()
+      const burst = createBurst(id, { x: bleedX + x * width, y: bleedY + y * height, unit: unit(), density, text })
       if (burst.wet) glass.hit(burst)
       else live.push(burst)
       if (raf) return
       last = performance.now()
       raf = requestAnimationFrame(frame)
     })
-    const wipe = (e: PointerEvent) => glass.wipe(e.clientX, e.clientY)
+    const stopFollowing = followPointer(({ clientX, clientY }) => glass.wipe(clientX, clientY))
     const lift = () => glass.lift()
-    window.addEventListener('pointermove', wipe, { passive: true })
     document.documentElement.addEventListener('pointerleave', lift)
     return () => {
       unsubscribe()
-      window.removeEventListener('pointermove', wipe)
+      stopFollowing()
       document.documentElement.removeEventListener('pointerleave', lift)
       cancelAnimationFrame(raf)
     }
@@ -91,7 +99,7 @@ export const ScreenBurstOverlay = memo(function ScreenBurstOverlay({ behind = fa
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0"
+      className="stage-spill stage-fade pointer-events-none"
       style={layerStyle(behind ? 'backstage' : 'effects')}
     >
       <canvas

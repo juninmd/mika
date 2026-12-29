@@ -31,12 +31,13 @@ fn box_on_monitor(window: Area, monitor: Area) -> Option<[u32; 4]> {
 /// Where her window is in the captured frames. From Tauri, not xcap: on Windows xcap leaves out every
 /// window of its own process. `None` when hidden, minimized or on a system that does not tell (Wayland).
 fn main_window_box() -> Option<WindowBox> {
-    let window = APP.get()?.get_webview_window("main")?;
+    let app = APP.get()?;
+    let window = app.get_webview_window("main")?;
     if !window.is_visible().ok()? || window.is_minimized().ok()? {
         return None;
     }
     let monitor = window.current_monitor().ok()??;
-    let (at, size) = (window.outer_position().ok()?, window.outer_size().ok()?);
+    let (at, size) = crate::free_stage::stage_bounds(app, &window)?;
     let (origin, logical) = (monitor.position(), monitor.position().to_logical::<i32>(monitor.scale_factor()));
     let area = box_on_monitor(((at.x, at.y), (size.width, size.height)), ((origin.x, origin.y), (monitor.size().width, monitor.size().height)))?;
     Some((crate::capture::frame_of_monitor((origin.x, origin.y), (logical.x, logical.y))?, area))

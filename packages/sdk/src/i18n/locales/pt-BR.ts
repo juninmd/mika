@@ -2929,6 +2929,10 @@ export const ptBR: TranslationDict = {
   'settings.window.dockAutoHide.label': 'Esconder sozinho na borda',
   'settings.window.dockAutoHide.hint':
     'Parado e sem conversa, o dock vira uma faixa fina na borda e volta quando o mouse passa por ela.',
+  'settings.window.freeStage.label': 'Palco livre (protótipo)',
+  'settings.window.freeStage.hint':
+    'A Mika deixa de ficar presa a um retângulo: efeitos e objetos passam da borda da área dela, e só o que dá para ver recebe cliques. O canto inferior direito, que aparece com o mouse perto dela, muda o tamanho.',
+  'shell.stage.resize': 'Arraste para mudar o tamanho da área da Mika',
   'settings.window.dockDiscreet.label': 'Modo discreto em tela cheia',
   'settings.window.dockDiscreet.hint':
     'Com um jogo ou app em tela cheia na frente, o dock some e os cliques atravessam a janela. O atalho de conversa traz ele de volta.',

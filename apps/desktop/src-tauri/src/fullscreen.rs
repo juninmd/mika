@@ -50,7 +50,10 @@ pub(crate) fn saved(app: &AppHandle) -> bool {
 
 fn apply(app: &AppHandle, on: bool) {
     match main_window(app).and_then(|window| window.set_fullscreen(on).map_err(|e| e.to_string())) {
-        Ok(()) => crate::shell_actions::notify(app, EVENT, json!({ "fullscreen": on })),
+        Ok(()) => {
+            crate::shell_actions::notify(app, EVENT, json!({ "fullscreen": on }));
+            crate::free_stage::on_fullscreen(app, on);
+        }
         Err(error) => log::warn!("tela cheia ({on}) não aplicada: {error}"),
     }
 }

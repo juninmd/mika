@@ -7,6 +7,7 @@ import { ChatComposer } from './components/app/ChatComposer'
 import { HudLayer } from './components/app/HudLayer'
 import { PanelLayer } from './components/app/PanelLayer'
 import { StageBackdrop } from './components/app/StageBackdrop'
+import { StageGrip } from './components/app/StageGrip'
 import { CommandPalette } from './components/CommandPalette'
 import { DockContainer } from './components/DockContainer'
 import { EdgeDock } from './components/dock/EdgeDock'
@@ -39,6 +40,7 @@ import { useRuntimeEvents } from './hooks/useRuntimeEvents'
 import { useScreenAskSync } from './hooks/useScreenAskSync'
 import { useSongDance } from './hooks/useSongDance'
 import { useSpeechMute } from './hooks/useSpeechMute'
+import { useStageFree, useStageMargin } from './hooks/useStage'
 import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
@@ -56,6 +58,8 @@ export const App = memo(function App() {
   useTheme()
   useAcpEventBridge()
   useActionSummaryBridge()
+  useStageMargin()
+  const stageFree = useStageFree()
   useClickThrough()
   usePromptSuggestionSync()
   useScreenAskSync()
@@ -181,12 +185,12 @@ export const App = memo(function App() {
     <>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: full-window background shell — a right-click surface for the app's own context menu, not a focusable/keyboard-operable widget. */}
       <div
-        className="relative h-screen w-screen overflow-clip select-none bg-transparent text-text-main"
+        className={`stage select-none bg-transparent text-text-main ${stageFree ? '' : 'overflow-clip'}`}
         inert={legalGate.needed || legalGate.failed}
         onContextMenu={openContextMenu}
         onPointerDown={(e) => handleWindowDragPointerDown(e.nativeEvent)}
       >
-        <div className="electron-drag absolute left-0 right-0 top-0 h-10" style={layerStyle('hud')} />
+        {!stageFree && <div className="electron-drag absolute left-0 right-0 top-0 h-10" style={layerStyle('hud')} />}
 
         <StageBackdrop backgroundMode={backgroundMode} backgroundSolidColor={backgroundSolidColor} />
 
@@ -328,6 +332,7 @@ export const App = memo(function App() {
           </>
         )}
 
+        <StageGrip />
         <MikaContextMenu anchor={menuAnchor} items={menuItems} onClose={closeContextMenu} />
 
         <AppDialogs
@@ -342,7 +347,9 @@ export const App = memo(function App() {
           }}
         />
       </div>
-      <LegalGate gate={legalGate} />
+      <div className="stage pointer-events-none *:pointer-events-auto">
+        <LegalGate gate={legalGate} />
+      </div>
     </>
   )
 })
