@@ -13,6 +13,8 @@ export interface EmoteMove {
   life?: Performance
   /** Where it takes her; it starts and ends at her spot. */
   walk?: Walk
+  /** Seconds she takes to come in and out are a share of this instead of the whole emote. */
+  ease?: number
 }
 
 /** Shoulder, elbow and wrist of one arm (x, y, z each), solved by IK on Mika's own skeleton. */

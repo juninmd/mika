@@ -1,3 +1,6 @@
+import { GAME_ACTIONS, type GameAction } from '@mika/sdk/contracts'
+import { GAME_PIXELS } from '../../../lib/game-icons'
+import { paintPixels } from '../../../lib/game-pixels'
 import type { StickerEmote } from '../../../lib/screen-burst'
 import { rand } from '../scene-kit'
 import { type Burst, type BurstOrigin, clamp01, easeOut, slam } from './burst-kit'
@@ -8,12 +11,17 @@ import { PLAY_STICKERS } from './sticker-play'
 import { SNACK_STICKERS } from './sticker-snacks'
 import { STAGE_STICKERS } from './sticker-stage'
 
+const GAME_STICKERS = Object.fromEntries(
+  GAME_ACTIONS.map((game): [GameAction, Sticker] => [game, (g) => paintPixels(g, GAME_PIXELS[game], 90)]),
+) as Record<GameAction, Sticker>
+
 const STICKERS: Record<StickerEmote, Sticker> = {
   ...SNACK_STICKERS,
   ...PLAY_STICKERS,
   ...STAGE_STICKERS,
   ...FESTIVE_STICKERS,
   ...BRAZIL_STICKERS,
+  ...GAME_STICKERS,
 }
 const SECONDS = 2.8
 const SMALL = 5

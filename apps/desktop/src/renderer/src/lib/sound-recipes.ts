@@ -1,6 +1,7 @@
 import type { SoundId } from './emote-sounds'
 import { BRAZIL_SOUNDS } from './sound-recipes-brazil'
 import { FESTIVE_SOUNDS } from './sound-recipes-festive'
+import { GAME_SOUND_RECIPES } from './sound-recipes-games'
 import { MIDNIGHT_SOUNDS } from './sound-recipes-midnight'
 import { PROP_SOUNDS } from './sound-recipes-props'
 
@@ -79,6 +80,7 @@ export const SOUND_RECIPES: Record<SoundId, readonly SoundLayer[]> = {
   ...FESTIVE_SOUNDS,
   ...BRAZIL_SOUNDS,
   ...MIDNIGHT_SOUNDS,
+  ...GAME_SOUND_RECIPES,
   tomato: [...wetSplat(1), drips(4, 0.45)],
   cream: [...wetSplat(1.5), drips(2, 0.7)],
   paint: [

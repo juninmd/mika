@@ -1,3 +1,5 @@
+import type { GameAction } from '@mika/sdk/contracts'
+
 /**
  * Hits on the "glass" of her window: an emote that reaches the viewer (a tomato, a punch, a kiss) publishes
  * a burst here and `ScreenBurstOverlay` paints it over the whole window, whatever avatar is on stage.
@@ -109,7 +111,7 @@ export const STICKER_EMOTES = [
   'kite',
   'berimbau',
 ] as const
-export type StickerEmote = (typeof STICKER_EMOTES)[number]
+export type StickerEmote = (typeof STICKER_EMOTES)[number] | GameAction
 type StickerId = `sticker:${StickerEmote}`
 
 export type ScreenHitId = (typeof SCREEN_BURSTS)[number]

@@ -475,6 +475,9 @@ emergency stop can't be changed. Code: [`apps/desktop/src-tauri/src/modules/shor
 With Mika's window focused, <kbd>B</kbd> opens the **emote wheel**: aim and click, press <kbd>1</kbd> to <kbd>8</kbd>, or hold
 <kbd>B</kbd> and let go over a slice. <kbd>Q</kbd> and <kbd>E</kbd> switch pages.
 
+The wheel's **Games** tab puts her inside a hundred of the most played games, from GTA San Andreas and Counter-Strike to
+Tetris. In the chat, just ask: "enter Minecraft".
+
 While a tool runs, the 3D Mika holds an object that goes with it: a magnifying glass to search the web, a photo album for
 memories, a camera for the screen, an alarm clock for reminders. When she hears music, she takes out a lightstick.
 

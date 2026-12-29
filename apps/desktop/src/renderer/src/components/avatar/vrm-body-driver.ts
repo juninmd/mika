@@ -260,9 +260,9 @@ export class VrmBodyDriver {
     // Micro-idles ride on top of the clip and the ambient sway, and yield to gestures and speech.
     const fidget = this.fidgets.advance(dt, this.quietGate, this.cursorX, this.cursorY)
     applyFidget(vrm.humanoid, fidget)
-    const jump = Math.sin(this.jumpImpulse * Math.PI) * 0.08
     const root = vrm.scene
-    const { x, z, turn, spin } = this.walk.advance(dt, this.arms.run, this.arms.stroll)
+    const { x, z, turn, spin, lift } = this.walk.advance(dt, this.arms.run, this.arms.stroll)
+    const jump = Math.sin(this.jumpImpulse * Math.PI) * 0.08 + Math.max(0, lift)
     root.rotation.y = this.sceneBaseTurn + turn + spin + ambient.bodyTurn * sway
     root.position.x = this.sceneBaseX + x + ambient.bodyShift * sway + fidget.bodyShift
     root.position.y = this.sceneBaseY + jump + this.bodyPose.hipsY + ambient.bodyBob * sway

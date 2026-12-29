@@ -4,7 +4,7 @@ import { memo, type RefObject, useCallback, useRef } from 'react'
 import { useEmoteShelf } from '../../hooks/useEmoteShelf'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useI18n } from '../../hooks/useI18n'
-import type { Emote, EmoteId } from '../../lib/emote-catalog'
+import { type Emote, type EmoteId, emoteLabel } from '../../lib/emote-catalog'
 import { layerStyle } from '../../lib/layer-styles'
 import { EmoteDial } from './EmoteDial'
 import { EmoteFinder } from './EmoteFinder'
@@ -35,7 +35,7 @@ function WheelHub({
     <div className="absolute left-1/2 top-1/2 flex h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border border-border-subtle bg-bg-surface text-center shadow-xl">
       <span className="text-micro font-semibold text-accent">{title}</span>
       <span aria-live="polite" className="px-3 text-caption font-bold leading-tight text-text-main">
-        {activeEmote ? t(activeEmote.labelKey) : t('shell.emotes.title')}
+        {activeEmote ? emoteLabel(activeEmote, t) : t('shell.emotes.title')}
       </span>
       <div className="flex items-center gap-1">
         <button

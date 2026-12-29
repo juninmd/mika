@@ -1,3 +1,4 @@
+import { GAME_ACTIONS, type GameAction } from '@mika/sdk/contracts'
 import {
   AudioWaveform,
   Balloon,
@@ -92,8 +93,10 @@ import {
   Zap,
 } from 'lucide-react'
 import type { EmoteId } from '../../lib/emote-catalog'
+import { GAME_PIXELS } from '../../lib/game-icons'
+import { type GamePixels, pixelRuns } from '../../lib/game-pixels'
 
-const EMOTE_ICONS: Record<Exclude<EmoteId, 'six-seven'>, LucideIcon> = {
+const EMOTE_ICONS: Record<Exclude<EmoteId, 'six-seven' | GameAction>, LucideIcon> = {
   floss: Waves,
   dab: Zap,
   robot: Bot,
@@ -191,6 +194,24 @@ const EMOTE_ICONS: Record<Exclude<EmoteId, 'six-seven'>, LucideIcon> = {
   berimbau: AudioWaveform,
 }
 
+const isGame = (id: EmoteId): id is GameAction => (GAME_ACTIONS as readonly string[]).includes(id)
+
+function PixelIcon({ art }: { art: GamePixels }) {
+  return (
+    <svg
+      viewBox={`0 0 ${art[0].length} ${art.length}`}
+      width={28}
+      height={28}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {pixelRuns(art).map(({ x, y, length, color }) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={length} height={1} fill={color} />
+      ))}
+    </svg>
+  )
+}
+
 export function EmoteIcon({ id }: { id: EmoteId }) {
   // The meme is the number itself: the two digits sit at different heights, like the hands.
   if (id === 'six-seven') {
@@ -201,6 +222,7 @@ export function EmoteIcon({ id }: { id: EmoteId }) {
       </span>
     )
   }
+  if (isGame(id)) return <PixelIcon art={GAME_PIXELS[id]} />
   const Icon = EMOTE_ICONS[id]
   return <Icon size={26} aria-hidden="true" />
 }

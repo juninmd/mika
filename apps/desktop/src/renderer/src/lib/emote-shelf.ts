@@ -1,4 +1,5 @@
-import { EMOTE_PAGES, type Emote, type EmoteId } from './emote-catalog'
+import type { TranslationDict } from '@mika/sdk/i18n'
+import { EMOTE_PAGES, type Emote, type EmoteId, emoteLabel } from './emote-catalog'
 import { foldText } from './fold-text'
 
 /** Slices on a page: one for each number key. */
@@ -12,7 +13,7 @@ export interface EmoteShelf {
 
 export const EMPTY_SHELF: EmoteShelf = { favorites: [], recents: [] }
 
-const ALL_EMOTES: readonly Emote[] = EMOTE_PAGES.flatMap((page): readonly Emote[] => page.emotes)
+const ALL_EMOTES: readonly Emote[] = EMOTE_PAGES.flatMap((page) => page.emotes)
 const BY_ID = new Map<unknown, Emote>(ALL_EMOTES.map((emote) => [emote.id, emote]))
 
 const unique = <T>(values: readonly T[]) => [...new Set(values)]
@@ -53,12 +54,12 @@ export function shelfEmotes({ favorites, recents }: EmoteShelf): Emote[] {
 }
 
 /** Best matches first: name starts with the text, name contains it, then its page's name. `null` without a query. */
-export function searchEmotes(query: string, t: (key: Emote['labelKey']) => string): Emote[] | null {
+export function searchEmotes(query: string, t: (key: keyof TranslationDict) => string): Emote[] | null {
   const wanted = foldText(query.trim())
   if (!wanted) return null
-  const named = (test: (name: string) => boolean) => ALL_EMOTES.filter((emote) => test(foldText(t(emote.labelKey))))
+  const named = (test: (name: string) => boolean) => ALL_EMOTES.filter((emote) => test(foldText(emoteLabel(emote, t))))
   const inPage = EMOTE_PAGES.filter((page) => foldText(t(page.titleKey)).startsWith(wanted)).flatMap(
-    (page): readonly Emote[] => page.emotes,
+    (page) => page.emotes,
   )
   return unique([
     ...named((name) => name.startsWith(wanted)),

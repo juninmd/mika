@@ -1,7 +1,7 @@
 import { AuroraField } from '@mika/sdk-ui/settings'
 import type { RefObject, SyntheticEvent } from 'react'
 import { useI18n } from '../../hooks/useI18n'
-import type { EmotePages } from './use-emote-pages'
+import type { EmotePages, EmoteTab } from './use-emote-pages'
 
 interface EmoteFinderProps {
   pages: EmotePages
@@ -10,24 +10,63 @@ interface EmoteFinderProps {
   isFull: boolean
 }
 
-function PageTabs({ pages }: { pages: EmotePages }) {
+interface TabButtonProps {
+  title: string
+  testId: string
+  current: boolean
+  onClick: () => void
+}
+
+function TabButton({ title, testId, current, onClick }: TabButtonProps) {
   return (
-    <div className="flex flex-wrap justify-center gap-0.5">
-      {pages.titles.map((title, index) => (
-        <button
-          key={title}
-          type="button"
-          aria-current={pages.page === index ? 'page' : undefined}
-          data-testid={`emote-tab-${index}`}
-          onClick={() => pages.goTo(index)}
-          className={`rounded-full px-2.5 py-1 text-micro font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-            pages.page === index ? 'bg-accent text-bg-surface' : 'text-text-muted hover:text-text-main'
-          }`}
-        >
-          {title}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      aria-current={current ? 'page' : undefined}
+      data-testid={testId}
+      onClick={onClick}
+      className={`rounded-full px-2.5 py-1 text-micro font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+        current ? 'bg-accent text-bg-surface' : 'text-text-muted hover:text-text-main'
+      }`}
+    >
+      {title}
+    </button>
+  )
+}
+
+function TabRow({ pages, tabs }: { pages: EmotePages; tabs: readonly EmoteTab[] }) {
+  return tabs.map(({ page, title }) => (
+    <TabButton
+      key={page}
+      title={title}
+      testId={`emote-tab-${page}`}
+      current={pages.page === page}
+      onClick={() => pages.goTo(page)}
+    />
+  ))
+}
+
+/** The games have thirteen pages of their own: one tab opens them, and only then their genres show. */
+function PageTabs({ pages }: { pages: EmotePages }) {
+  const { t } = useI18n()
+  const games = pages.tabs.filter(({ group }) => group === 'games')
+  const inGames = games.some(({ page }) => page === pages.page)
+  return (
+    <>
+      <div className="flex flex-wrap justify-center gap-0.5">
+        <TabRow pages={pages} tabs={pages.tabs.filter(({ group }) => !group)} />
+        <TabButton
+          title={t('shell.emotes.games')}
+          testId="emote-tab-games"
+          current={inGames}
+          onClick={() => pages.goTo(games[0].page)}
+        />
+      </div>
+      {inGames && (
+        <div className="flex flex-wrap justify-center gap-0.5 border-t border-border-subtle pt-2">
+          <TabRow pages={pages} tabs={games} />
+        </div>
+      )}
+    </>
   )
 }
 

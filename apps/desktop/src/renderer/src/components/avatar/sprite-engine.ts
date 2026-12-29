@@ -1,4 +1,4 @@
-import type { VTuberExpression } from '@mika/sdk/contracts'
+import { GAME_ACTIONS, type VTuberExpression } from '@mika/sdk/contracts'
 import { type AvatarMood, MoodShift } from '../../lib/avatar-mood'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { AvatarEngine, AvatarEngineCapabilities, NumberRef, VowelsRef } from './avatar-engine'
@@ -132,6 +132,7 @@ export const SPRITE_ACTIONS = [
   'football',
   'kite',
   'berimbau',
+  ...GAME_ACTIONS,
   'midnight',
 ] as const
 
@@ -263,6 +264,7 @@ const MOOD: Record<string, Mood> = {
   football: 'pulse',
   kite: 'bright',
   berimbau: 'pulse',
+  ...Object.fromEntries(GAME_ACTIONS.map((game) => [game, 'pulse' as const])),
   midnight: 'pulse',
   senbonzakura: 'bright',
   drink: 'bright',

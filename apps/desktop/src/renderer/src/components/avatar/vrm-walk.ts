@@ -9,11 +9,13 @@ export interface Stroll {
   turn: number
   /** Turned on the balls of both feet at once: a pirouette. */
   spin: number
+  /** Metres off the floor, both feet: a jump. */
+  lift?: number
 }
 export type Walk = (progress: number) => Stroll
 
-const AXES = ['x', 'z', 'turn', 'spin'] as const
-const HOME: Readonly<Stroll> = { x: 0, z: 0, turn: 0, spin: 0 }
+const AXES = ['x', 'z', 'turn', 'spin', 'lift'] as const
+const HOME: Readonly<Required<Stroll>> = { x: 0, z: 0, turn: 0, spin: 0, lift: 0 }
 /** Seconds to walk back when the emote is cut short. */
 const RETURN_SEC = 1
 
@@ -21,15 +23,15 @@ const RETURN_SEC = 1
 const shortest = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle))
 
 export class VrmWalk {
-  readonly now: Stroll = { ...HOME }
+  readonly now: Required<Stroll> = { ...HOME }
   /** What was left of the previous walk when this one began; it fades away. */
-  private readonly left: Stroll = { ...HOME }
+  private readonly left: Required<Stroll> = { ...HOME }
   private take = -1
   private since = Number.POSITIVE_INFINITY
 
   /** `take` tells one run of an emote from the next; `goal` is `null` when nothing takes her anywhere. */
-  advance(dt: number, take: number, goal: Readonly<Stroll> | null): Readonly<Stroll> {
-    const to = goal ?? HOME
+  advance(dt: number, take: number, goal: Readonly<Stroll> | null): Readonly<Required<Stroll>> {
+    const to = goal ? { ...HOME, ...goal } : HOME
     const key = goal ? take : -1
     if (key !== this.take) this.changeCourse(key, to)
     this.since += Number.isFinite(dt) ? Math.max(0, dt) : 0
@@ -38,7 +40,7 @@ export class VrmWalk {
     return this.now
   }
 
-  private changeCourse(take: number, to: Readonly<Stroll>): void {
+  private changeCourse(take: number, to: Readonly<Required<Stroll>>): void {
     for (const axis of AXES) {
       const gap = this.now[axis] - to[axis]
       this.left[axis] = axis === 'turn' || axis === 'spin' ? shortest(gap) : gap
