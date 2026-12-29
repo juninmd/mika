@@ -30,7 +30,7 @@ export function CrisisResourcesCard() {
     <section
       role="status"
       aria-label={t('chat.crisis.title')}
-      className="hud-glass-strong fixed bottom-4 left-1/2 flex w-[min(92vw,26rem)] -translate-x-1/2 gap-3 rounded-2xl p-3.5"
+      className="hud-glass-strong fixed bottom-4 left-1/2 flex w-[min(92cqw,26rem)] -translate-x-1/2 gap-3 rounded-2xl p-3.5"
       style={layerStyle('toasts')}
     >
       <span aria-hidden="true" className="mt-0.5 shrink-0 text-accent">

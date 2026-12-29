@@ -61,6 +61,11 @@ describe('busca de animações', () => {
     expect(searchEmotes('festa', t)).toHaveLength(8)
   })
 
+  it('jogo é achado pelo próprio nome e pelo gênero', () => {
+    expect(ids(searchEmotes('san andreas', t))).toEqual(['game-gta-san-andreas'])
+    expect(ids(searchEmotes('shell.emotes.page.gameShooters', t))).toContain('game-counter-strike')
+  })
+
   it('só espaço não é busca e texto sem par não acha nada', () => {
     expect(searchEmotes('   ', t)).toBeNull()
     expect(searchEmotes('zzz', t)).toEqual([])

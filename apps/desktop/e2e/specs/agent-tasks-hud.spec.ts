@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
 import { sendChat, setUpCodeAgent } from '../fixtures/code-agent'
 import { expect, test } from '../fixtures/tauri-app'
+import { stageBox } from '../fixtures/stage'
 
 // While coding agents work, the owner sees in which projects, opens them by clicking her laptop, asks for
 // more (in line or cutting in) and stops them, without leaving the main window.
@@ -19,8 +20,7 @@ async function delegate(page: Page, cwd: string): Promise<void> {
 /** The laptop has no DOM node: it is where, straight down the middle, the cursor turns into a hand. */
 async function findLaptop(page: Page): Promise<{ x: number; y: number } | null> {
   const canvas = page.locator('canvas.live2d-container')
-  const box = await canvas.boundingBox()
-  if (!box) return null
+  const box = await stageBox(page)
   const x = box.x + box.width / 2
   for (let y = box.y + box.height * 0.45; y < box.y + box.height * 0.8; y += 16) {
     await page.mouse.move(x, y)

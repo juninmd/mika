@@ -284,7 +284,14 @@ impl ConfigStore {
 /// v0 é o arquivo gravado antes do campo `schemaVersion` existir; v1 é só o carimbo (a forma do
 /// arquivo não mudou). Mudança incompatível de chave/forma = um passo novo aqui, nunca editar um
 /// passo já distribuído.
-const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default, drop_english_only_capture_blocklist, join_permission_mode, drop_old_help_ladder_default];
+const CONFIG_MIGRATIONS: &[fn(&mut Map<String, Value>)] = &[|_| {}, drop_untouched_capture_blocklist, keep_previous_defaults, drop_retired_piper_voice, drop_old_supertonic_steps_default, drop_english_only_capture_blocklist, join_permission_mode, drop_old_help_ladder_default, drop_prototype_free_stage_default];
+
+/// v8→v9: the free stage came out as a prototype that was off, and the snapshot wrote that `false` for everyone.
+fn drop_prototype_free_stage_default(root: &mut Map<String, Value>) {
+    if let Some(app) = root.get_mut("app").and_then(Value::as_object_mut) {
+        app.remove("freeStage");
+    }
+}
 
 /// v7→v8: a question about a game used to be answered with a hint first, with no map or picture. The stored snapshot
 /// does not tell "never touched" from "chose it", so the old default goes; the limit of help set by the owner stays.
@@ -807,6 +814,19 @@ mod tests {
         drop(store);
         let again = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
         assert_eq!(again.get("gamer-companion.helpLadderEnabled"), Some(json!(true)), "turned on again, it is a choice");
+    }
+
+    #[test]
+    fn the_free_stage_turns_on_for_who_only_had_the_prototype_default() {
+        let dir = tempdir::Dir::new();
+        fs::write(dir.path().join("config.json"), r#"{"schemaVersion":8,"app":{"freeStage":false,"stageWidth":500}}"#).unwrap();
+        let store = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
+        assert_eq!(store.get("app.freeStage"), Some(json!(true)));
+        assert_eq!(store.get("app.stageWidth").and_then(|v| v.as_f64()), Some(500.0), "the size the owner gave her stays");
+        store.set("app.freeStage", json!(false)).unwrap();
+        drop(store);
+        let again = ConfigStore::open(dir.path(), crate::config::schemas::registry()).unwrap();
+        assert_eq!(again.get("app.freeStage"), Some(json!(false)), "turned off from now on, it is a choice");
     }
 
     /// v3→v4: `en_US-lessac-high` (já foi opção da UI; treinada direto no dataset Lessac, só pesquisa)

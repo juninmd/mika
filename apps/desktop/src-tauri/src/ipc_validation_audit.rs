@@ -37,6 +37,8 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("window-get-fullscreen", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
     ("window-set-mini-mode", RouteAudit::Validated("bridge.rs: payload.as_bool() obrigatório")),
     ("window-get-mini-mode", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
+    ("window-get-stage", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
+    ("window-set-stage-size", RouteAudit::Validated("bridge.rs: width/height numéricos; free_stage.rs limita ao mínimo e ao monitor")),
     ("window-ignore-mouse", RouteAudit::Validated("bridge.rs: payload.as_bool() obrigatório")),
     ("window-move", RouteAudit::Validated("bridge.rs: deltaX/deltaY exigidos como f64")),
     ("window-start-drag", RouteAudit::Allowlisted("payload ignorado; inicia o drag nativo da janela")),

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { TOOL_APPROVAL_COUNTDOWN_SECONDS } from '../../../shared/tool-approval-constants'
 import { useI18n } from '../hooks/useI18n'
+import { stageSize } from '../lib/stage'
 import { ActionSummary } from './ActionSummary'
 import { DelegateSummary } from './DelegateSummary'
 import { LongerAnswers } from './ToolApprovalAnswers'
@@ -32,9 +33,9 @@ const EDGE = 12
 
 /** The column the card lives in: under the bubble slot when there is one, inside the window always. */
 function columnPlacement(anchor?: { centerX: number }): React.CSSProperties {
-  const width = Math.min(CARD_MAX, window.innerWidth - EDGE * 2)
-  const center = anchor?.centerX ?? window.innerWidth / 2
-  const left = Math.min(Math.max(center - width / 2, EDGE), window.innerWidth - width - EDGE)
+  const width = Math.min(CARD_MAX, stageSize().width - EDGE * 2)
+  const center = anchor?.centerX ?? stageSize().width / 2
+  const left = Math.min(Math.max(center - width / 2, EDGE), stageSize().width - width - EDGE)
   return { left, width, top: EDGE, bottom: EDGE }
 }
 

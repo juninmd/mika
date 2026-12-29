@@ -1,5 +1,6 @@
 import type { VrmBodyAction } from '@mika/sdk/contracts'
 import { EMOTE_SOUNDS, publishEmoteSound } from './emote-sounds'
+import { GAME_BURSTS, GAME_FLAT_SCENES } from './game-cues'
 import { publishScreenBurst, randomLanding, type ScreenBurstId, STICKER_EMOTES } from './screen-burst'
 
 export interface BurstCue {
@@ -61,6 +62,19 @@ export const EMOTE_BURSTS: Partial<Record<VrmBodyAction, readonly BurstCue[]>> =
   quadrilha: [{ at: 0.76, id: 'streamers' }],
   'bonfire-dance': [{ at: 0.42, id: 'embers' }],
   pray: [{ at: 0.68, id: 'sparkle' }],
+  lipstick: [
+    { at: 0.72, id: 'kiss' },
+    { at: 0.74, id: 'hearts' },
+  ],
+  'clean-window': [{ at: 0.76, id: 'sparkle' }],
+  selfie: [
+    { at: 0.36, id: 'flash' },
+    { at: 0.55, id: 'flash' },
+    { at: 0.74, id: 'flash' },
+  ],
+  'phone-call': [{ at: 0.68, id: 'hearts' }],
+  'pet-cat': [{ at: 0.7, id: 'hearts' }],
+  ...GAME_BURSTS,
 }
 
 /** Scenery for the avatars that are a flat picture, in place of the 3D props. Starts with the emote's own sound. */
@@ -77,6 +91,7 @@ export const FLAT_EMOTE_SCENES: Partial<Record<VrmBodyAction, readonly BurstCue[
   sing: [{ at: 0, id: 'notes' }],
   umbrella: [{ at: 0.05, id: 'rain' }],
   ...Object.fromEntries(STICKER_EMOTES.map((emote) => [emote, [{ at: 0.05, id: `sticker:${emote}` }]])),
+  ...GAME_FLAT_SCENES,
 }
 
 /** Hits, scenery and sounds for avatars without a body rig (Live2D, sprite) have no projectile to wait for: their gesture is a short bounce. */

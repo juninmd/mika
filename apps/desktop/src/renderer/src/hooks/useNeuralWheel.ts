@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { stageSize, toStage } from '../lib/stage'
 
 export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -11,7 +12,7 @@ export function useNeuralWheel() {
   const [position, setPosition] = useState({ x: 0, y: 0 })
 
   const openWheel = useCallback((pos?: { x: number; y: number }) => {
-    setPosition(pos ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 })
+    setPosition(pos ?? { x: stageSize().width / 2, y: stageSize().height / 2 })
     setIsOpen(true)
   }, [])
 
@@ -22,7 +23,7 @@ export function useNeuralWheel() {
       if (isEditableTarget(e.target)) return
 
       e.preventDefault()
-      openWheel({ x: e.clientX, y: e.clientY })
+      openWheel(toStage(e.clientX, e.clientY))
     },
     [openWheel],
   )

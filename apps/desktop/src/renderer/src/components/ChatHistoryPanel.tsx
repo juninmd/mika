@@ -81,7 +81,7 @@ export function ChatHistoryPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="chat-history-title"
-        className="fixed right-0 top-0 z-50 flex h-full w-[min(100vw,420px)] flex-col rounded-l-[1.75rem] border-l border-border-subtle bg-bg-surface/90 text-text-main shadow-card backdrop-blur-xl transition-transform animate-in slide-in-from-right duration-300 ease-out sm:w-[min(92vw,440px)] lg:w-[min(60vw,480px)]"
+        className="fixed right-0 top-0 z-50 flex h-full w-[min(100cqw,420px)] flex-col rounded-l-[1.75rem] border-l border-border-subtle bg-bg-surface/90 text-text-main shadow-card backdrop-blur-xl transition-transform animate-in slide-in-from-right duration-300 ease-out sm:w-[min(92cqw,440px)] lg:w-[min(60cqw,480px)]"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
         onKeyDown={(e) => {
           // Swallowed here (React stops the native event at the root) so the shell's Escape binding does not

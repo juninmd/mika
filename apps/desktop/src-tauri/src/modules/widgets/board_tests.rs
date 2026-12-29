@@ -1,7 +1,7 @@
 use super::*;
 
 fn surface(id: &str, kind: Kind) -> Surface {
-    Surface { id: id.into(), kind, components: json!([{ "id": "root", "component": "Text", "text": id }]), data: json!({}), stay: Stay::Open, held_until: None, source: None, presses: Vec::new() }
+    Surface { id: id.into(), kind, components: json!([{ "id": "root", "component": "Text", "text": id }]), data: json!({}), stay: Stay::Open, held_until: None, pinned: false, source: None, presses: Vec::new() }
 }
 
 fn deleted(messages: &[Value]) -> Vec<&str> {
@@ -143,4 +143,70 @@ fn writing_one_key_does_not_send_the_others() {
     board.put(Surface { data: json!({ "body": "oi", "status": "" }), ..surface("draft", Kind::Draft) });
     let messages = board.set_key("draft", "status", json!("ok"));
     assert_eq!(messages, [protocol::update_data("draft", "/status", &json!("ok"))]);
+}
+
+#[test]
+fn a_pinned_card_does_not_expire_or_count_down() {
+    let now = Instant::now();
+    let mut board = Board::default();
+    board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(5)), ..surface("quote", Kind::Widget) });
+    assert!(board.pin("quote", true));
+    assert_eq!(board.pinned(), vec!["quote".to_string()]);
+    assert_eq!(board.leaving(now + Duration::from_secs(1)), json!({}));
+    assert!(board.next_expiry().is_none());
+    assert!(board.expire(now + Duration::from_secs(60)).is_empty());
+    assert!(board.get("quote").is_some());
+    assert!(!board.pin("missing", true));
+}
+
+#[test]
+fn unpinning_gives_the_card_its_whole_time_again() {
+    let now = Instant::now();
+    let mut board = Board::default();
+    board.put(Surface { stay: Stay::leaving(now, Duration::from_secs(5)), ..surface("quote", Kind::Widget) });
+    board.pin("quote", true);
+    let before = Instant::now();
+    board.pin("quote", false);
+    let after = Instant::now();
+    let leaving = board.leaving(after);
+    let left = leaving["quote"]["left"].as_u64().unwrap_or(0);
+    let elapsed = after.duration_since(before).as_millis() as u64;
+    assert!(left >= 5_000u64.saturating_sub(elapsed + 10) && left <= 5_000, "{leaving}");
+    assert_eq!(leaving["quote"]["total"].as_u64(), Some(5_000));
+    let left = Duration::from_millis(left);
+    assert!(board.expire(after + left.saturating_sub(Duration::from_millis(50))).is_empty());
+    assert_eq!(deleted(&board.expire(after + left + Duration::from_millis(50))), ["quote"]);
+}
+
+#[test]
+fn a_pinned_card_is_never_evicted_by_new_cards() {
+    let mut board = Board::default();
+    board.put(surface("pinned", Kind::Widget));
+    board.pin("pinned", true);
+    for id in ["a", "b", "c"] {
+        board.put(surface(id, Kind::Widget));
+    }
+    assert!(board.get("pinned").is_some_and(|s| s.pinned));
+    assert_eq!(board.pinned(), vec!["pinned".to_string()]);
+    assert_eq!(board.snapshot().len(), MAX_WIDGETS);
+
+    let mut all_pinned = Board::default();
+    for id in ["p1", "p2", "p3"] {
+        all_pinned.put(surface(id, Kind::Widget));
+        all_pinned.pin(id, true);
+    }
+    let messages = all_pinned.put(surface("new", Kind::Widget));
+    assert_eq!(deleted(&messages), ["new"], "no pinned card leaves for a new one");
+    assert_eq!(all_pinned.pinned(), vec!["p1".to_string(), "p2".to_string(), "p3".to_string()]);
+    assert!(all_pinned.get("new").is_none());
+}
+
+#[test]
+fn updating_a_pinned_card_keeps_the_pin() {
+    let mut board = Board::default();
+    board.put(surface("quote", Kind::Widget));
+    board.pin("quote", true);
+    board.put(surface("quote", Kind::Widget));
+    assert!(board.get("quote").is_some_and(|s| s.pinned));
+    assert_eq!(board.pinned(), vec!["quote".to_string()]);
 }

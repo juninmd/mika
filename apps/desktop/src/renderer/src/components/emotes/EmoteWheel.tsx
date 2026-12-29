@@ -4,7 +4,7 @@ import { memo, type RefObject, useCallback, useRef } from 'react'
 import { useEmoteShelf } from '../../hooks/useEmoteShelf'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useI18n } from '../../hooks/useI18n'
-import type { Emote, EmoteId } from '../../lib/emote-catalog'
+import { type Emote, type EmoteId, emoteLabel } from '../../lib/emote-catalog'
 import { layerStyle } from '../../lib/layer-styles'
 import { EmoteDial } from './EmoteDial'
 import { EmoteFinder } from './EmoteFinder'
@@ -35,7 +35,7 @@ function WheelHub({
     <div className="absolute left-1/2 top-1/2 flex h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border border-border-subtle bg-bg-surface text-center shadow-xl">
       <span className="text-micro font-semibold text-accent">{title}</span>
       <span aria-live="polite" className="px-3 text-caption font-bold leading-tight text-text-main">
-        {activeEmote ? t(activeEmote.labelKey) : t('shell.emotes.title')}
+        {activeEmote ? emoteLabel(activeEmote, t) : t('shell.emotes.title')}
       </span>
       <div className="flex items-center gap-1">
         <button
@@ -116,27 +116,30 @@ export const EmoteWheel = memo(function EmoteWheel({ isOpen, releaseToPlay, onCl
             input.star()
           }}
         >
-          <motion.div
-            ref={dialRef}
-            initial={{ scale: 0.8 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0.9 }}
-            transition={{ type: 'spring', damping: 24, stiffness: 420 }}
-            className="relative aspect-square w-[min(27rem,88vw,calc(100vh-11rem))]"
-          >
-            <EmoteDial
-              emotes={emotes}
-              active={active}
-              favorites={shelf.favorites}
-              onFocus={input.setActive}
-              onPlay={input.playSlice}
-            />
-            <WheelHub
-              title={pages.title}
-              activeEmote={active === null ? undefined : emotes[active]}
-              onTurn={input.turnPage}
-            />
-          </motion.div>
+          {/* However many rows of tabs there are, the wheel takes the height that is left. */}
+          <div className="flex min-h-0 w-full shrink basis-[27rem] items-center justify-center [container-type:size]">
+            <motion.div
+              ref={dialRef}
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.9 }}
+              transition={{ type: 'spring', damping: 24, stiffness: 420 }}
+              className="relative aspect-square w-[min(27rem,88cqw,100cqh)]"
+            >
+              <EmoteDial
+                emotes={emotes}
+                active={active}
+                favorites={shelf.favorites}
+                onFocus={input.setActive}
+                onPlay={input.playSlice}
+              />
+              <WheelHub
+                title={pages.title}
+                activeEmote={active === null ? undefined : emotes[active]}
+                onTurn={input.turnPage}
+              />
+            </motion.div>
+          </div>
           <EmoteFinder pages={pages} searchRef={searchRef} isFull={isFull} />
         </motion.div>
       )}

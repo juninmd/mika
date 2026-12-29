@@ -58,5 +58,5 @@ export const EffectOverlay = memo(function EffectOverlay() {
 
   if (!effect || quality === 'paused') return null
 
-  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0" style={layerStyle('effects')} />
+  return <canvas ref={canvasRef} className="stage-spill stage-fade pointer-events-none" style={layerStyle('effects')} />
 })

@@ -16,6 +16,7 @@ import { sampleMusicBeat } from '../lib/music-beat'
 import { getPowerSnapshot, subscribePower } from '../lib/power-profile'
 import { watchRenderPixelRatio } from '../lib/render-pixel-ratio'
 import { rendererLog } from '../lib/renderer-logger'
+import { isStageResizing, stageMargin, stageSize, toStage, toStageFraction } from '../lib/stage'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import { useAcpStore } from '../store/useAcpStore'
 import { useAgentTasksStore } from '../store/useAgentTasksStore'
@@ -35,10 +36,18 @@ const QUALITY_RECHECK_MS = 500
 /** The HUD anchors around her face; head sway is ignored by the bus, so twice a second is plenty. */
 const FACE_PUBLISH_MS = 500
 
+/** She is framed in the stage and drawn over the whole window. */
+function fitToStage(avatar: VrmAvatar): void {
+  const { width, height } = stageSize()
+  const { bleedX: x, bleedY: y } = stageMargin()
+  avatar.resize(width, height, { x, y })
+}
+
 /** Throttled head projection for the HUD layout; returns the new "last published" timestamp. */
 function publishFaceEvery(avatar: VrmAvatar, now: number, lastAt: number): number {
   if (now - lastAt <= FACE_PUBLISH_MS) return lastAt
-  publishAvatarFace(projectVrmFace(avatar.modelFrame(), avatar.camera, window.innerWidth, window.innerHeight))
+  const face = projectVrmFace(avatar.modelFrame(), avatar.camera, window.innerWidth, window.innerHeight)
+  publishAvatarFace(face && { ...face, ...toStage(face.x, face.y) })
   return now
 }
 
@@ -123,6 +132,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
     let lastRender = last
     let minFrameMs = 0
     const avatar = new VrmAvatar(canvas, window.innerWidth, window.innerHeight)
+    fitToStage(avatar)
     avatar.setHeadOnly(headOnlyRef.current)
     avatar.setLipSyncSources(volumeRef, vowelsRef)
     avatarRef.current = avatar
@@ -152,6 +162,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       avatar.setBeat(sampleMusicBeat(now, musicSwayRef.current))
       avatar.update(dt)
       avatar.render()
+      avatar.probe(now)
       facePublishedAt = publishFaceEvery(avatar, now, facePublishedAt)
     }
 
@@ -240,7 +251,8 @@ export const VrmCanvas = React.memo(function VrmCanvas({
       })
 
     const handleResize = () => {
-      avatar.resize(window.innerWidth, window.innerHeight)
+      if (isStageResizing()) return
+      fitToStage(avatar)
       // Redimensionar limpa o framebuffer; se o laço estiver pausado, sem este frame a janela
       // ficaria em branco até o próximo `visibilitychange`.
       avatar.render()
@@ -255,9 +267,10 @@ export const VrmCanvas = React.memo(function VrmCanvas({
           const xFrac = (e.clientX - bounds.left) / bounds.width
           const yFrac = (e.clientY - bounds.top) / bounds.height
           if (onLaptop(xFrac, yFrac)) return useAgentTasksStore.getState().setOpen(true)
-          avatar.setCursorTarget(xFrac * 2 - 1, yFrac * 2 - 1)
+          const onStage = toStageFraction(xFrac, yFrac)
+          avatar.setCursorTarget(onStage.xFrac * 2 - 1, onStage.yFrac * 2 - 1)
           // In the head shot the whole canvas is her head.
-          if (headOnlyRef.current || isHeadHitArea({ xFrac, yFrac })) avatar.reactToHeadPat()
+          if (headOnlyRef.current || isHeadHitArea(onStage)) avatar.reactToHeadPat()
           else avatar.reactToPoke()
           onAvatarInteractRef.current?.(e.clientX, e.clientY)
         },
@@ -265,7 +278,7 @@ export const VrmCanvas = React.memo(function VrmCanvas({
     }
     const detachHeadPat = attachHeadPatHover(
       canvas,
-      (xFrac, yFrac) => headOnlyRef.current || isHeadHitArea({ xFrac, yFrac }),
+      (xFrac, yFrac) => headOnlyRef.current || isHeadHitArea(toStageFraction(xFrac, yFrac)),
       (e) => {
         avatar.reactToHeadPat()
         onAvatarInteractRef.current?.(e.clientX, e.clientY)
@@ -343,7 +356,8 @@ export const VrmCanvas = React.memo(function VrmCanvas({
     <>
       <canvas
         ref={canvasRef}
-        className={`electron-no-drag live2d-container h-full w-full ${loading ? 'opacity-0' : 'avatar-enter'}`}
+        data-avatar-surface
+        className={`electron-no-drag live2d-container stage-spill ${loading ? 'opacity-0' : 'avatar-enter'}`}
       />
       {loading && (
         <div className="pointer-events-none absolute left-1/2 top-11 z-2 -translate-x-1/2 rounded-full border border-info-rim bg-info-soft px-3 py-1.5 text-xs text-info">

@@ -28,6 +28,7 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 
 use super::affinity_action::run_affinity_delta;
 use super::expression_action::run_expression;
+use super::game_scenes::run_enter_game;
 use super::feature::{master_disabled_response, master_enabled};
 use super::inspect_model::inspect_model;
 use super::model_inventory::EXPRESSIONS;
@@ -40,15 +41,16 @@ fn tool_definition() -> ToolDefinition {
     ToolDefinition {
         name: "avatar".into(),
         description: Some(
-            "Mika's avatar face and body. action=expression: play `expression` for `durationMs` — when asked to sit, read, dance, wave or emote, or for a big moment; for a line's ordinary mood the opening tag (<|NAME|>) is enough. action=inspect_model: what the loaded model can show. action=affinity_delta: nudge affinity toward the user (`delta`, positive = warmer, `reason`) after a meaningful moment. action=speak: rarely needed, your reply is already spoken."
+            "Mika's avatar face and body. action=expression: play `expression` for `durationMs` — when asked to sit, read, dance, wave or emote, or for a big moment; for a line's ordinary mood the opening tag (<|NAME|>) is enough. action=enter_game: act out being inside the video game named in `game` (GTA San Andreas, Counter-Strike, Minecraft… the 100 most played) — when asked to play, enter or be in one. action=inspect_model: what the loaded model can show. action=affinity_delta: nudge affinity toward the user (`delta`, positive = warmer, `reason`) after a meaningful moment. action=speak: rarely needed, your reply is already spoken."
                 .into(),
         ),
         input_schema: json!({
             "type": "object",
             "properties": {
-                "action": { "type": "string", "enum": ["expression", "inspect_model", "speak", "affinity_delta"] },
-                "expression": { "type": "string", "enum": EXPRESSIONS, "description": "Faces, poses (sitting, reading), gestures (wave, bow, clap, facepalm…), dances (floss, orange-justice, six-seven, groove, dab, robot, disco, air-guitar) stunts that hit the user's screen (throw-tomato, snowball, pie, water-balloon, paint-splash, glass-punch, energy-blast, fireball, card-throw, blow-kiss), party (confetti-cannon, open-gift, balloons, toast, offer-rose…), magic (lightning-call, crystal-ball, juggle, level-up, sing…), snacks (ramen, ice-cream, popcorn, birthday-cake, hot-cocoa, boba, watermelon, pizza), play (gaming, basketball, yo-yo, paper-plane, cupid, magic-cube, pom-poms, gg-sign), on stage (photo, light-sword, maracas, folding-fan, sky-lantern, butterfly, plush-hug, grow-flower), festive dates (Christmas: santa-gift, christmas-tree; New Year: fireworks, countdown; Easter: easter-egg, egg-hunt; Valentine's: love-letter, chocolate-box; carnival, tambourine; festa junina: junina-dress, quadrilha, bonfire-dance, fishing-game, bonfire; Halloween: pumpkin, ghost; geek pride: d20, potion), Brazilian (coxinha, pastel, sugarcane-juice, pamonha, brigadeiro, cheese-bread, chimarrao, cafezinho, pray, dentist-fear, football, kite, berimbau) and senbonzakura = sword petal storm." },
+                "action": { "type": "string", "enum": ["expression", "enter_game", "inspect_model", "speak", "affinity_delta"] },
+                "expression": { "type": "string", "enum": EXPRESSIONS, "description": "Faces, poses (sitting, reading), gestures (wave, bow, clap, facepalm…), dances (floss, orange-justice, six-seven, groove, dab, robot, disco, air-guitar) stunts that hit the user's screen (throw-tomato, snowball, pie, water-balloon, paint-splash, glass-punch, energy-blast, fireball, card-throw, blow-kiss), party (confetti-cannon, open-gift, balloons, toast, offer-rose…), magic (lightning-call, crystal-ball, juggle, level-up, sing…), snacks (ramen, ice-cream, popcorn, birthday-cake, hot-cocoa, boba, watermelon, pizza), play (gaming, basketball, yo-yo, paper-plane, cupid, magic-cube, pom-poms, gg-sign), on stage (photo, light-sword, maracas, folding-fan, sky-lantern, butterfly, plush-hug, grow-flower), festive dates (Christmas: santa-gift, christmas-tree; New Year: fireworks, countdown; Easter: easter-egg, egg-hunt; Valentine's: love-letter, chocolate-box; carnival, tambourine; festa junina: junina-dress, quadrilha, bonfire-dance, fishing-game, bonfire; Halloween: pumpkin, ghost; geek pride: d20, potion), everyday life (morning: alarm-clock, shower, brush-teeth, comb-hair, hair-dryer, lipstick, perfume, toaster; chores: sweep, vacuum, wash-dishes, ironing, hang-laundry, clean-window, pancake, chop-veggies; out: order-delivery, hail-taxi, drive-car, bus-ride, shopping-bags, selfie, phone-call, fighter-jet; at home: tummy-ache, sneeze, drink-water, dumbbells, jump-rope, painting, pet-cat, knitting; weather: feel-cold, feel-hot, gale, snow-day; routine: wake-up, nap, bedtime, water-glass, study, open-fridge), Brazilian (coxinha, pastel, sugarcane-juice, pamonha, brigadeiro, cheese-bread, chimarrao, cafezinho, pray, dentist-fear, football, kite, berimbau) and senbonzakura = sword petal storm." },
                 "durationMs": { "type": "number", "minimum": 500, "maximum": 30000, "description": "action=expression: ms before returning to neutral." },
+                "game": { "type": "string", "maxLength": 80, "description": "action=enter_game: the game's name." },
                 "text": { "type": "string", "minLength": 1, "maxLength": 500 },
                 "delta": { "type": "number", "minimum": -20, "maximum": 20 },
                 "reason": { "type": "string" },
@@ -96,6 +98,10 @@ impl ToolHandler for AvatarToolHandler {
                     Ok(run_expression(bus(), &self.expression_revert_generation, expression, duration_ms))
                 }
                 None => Ok(json!({ "success": false, "error": "action='expression' requires expression.", "errorCode": "invalid_args" })),
+            },
+            "enter_game" => match args.get("game").and_then(Value::as_str) {
+                Some(game) => Ok(run_enter_game(bus(), &self.expression_revert_generation, game)),
+                None => Ok(json!({ "success": false, "error": "action='enter_game' requires game.", "errorCode": "invalid_args" })),
             },
             "inspect_model" => {
                 let model_name = self

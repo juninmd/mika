@@ -1,3 +1,4 @@
+import { GAME_ACTIONS } from '@mika/sdk/contracts'
 import { describe, expect, it } from 'vitest'
 import { SPRITE_ACTIONS } from '../../components/avatar/sprite-engine'
 import { getReactionActionNames } from '../../components/live2d/live2d-expression'
@@ -24,8 +25,16 @@ describe('catálogo da roda de animações', () => {
     expect(bare).toEqual([])
   })
 
+  // The avatar knows the game, but nobody can click it.
+  it('todo jogo que ela sabe jogar está na roda', () => {
+    expect(ids).toEqual(expect.arrayContaining([...GAME_ACTIONS]))
+  })
+
   it('cada página cabe nas teclas 1 a 8 e nenhuma animação se repete', () => {
-    for (const page of EMOTE_PAGES) expect(page.emotes).toHaveLength(8)
+    for (const page of EMOTE_PAGES) {
+      expect(page.emotes.length, page.id).toBeGreaterThan(0)
+      expect(page.emotes.length, page.id).toBeLessThanOrEqual(8)
+    }
     expect(new Set(ids).size).toBe(ids.length)
   })
 })

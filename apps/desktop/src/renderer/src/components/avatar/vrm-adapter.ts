@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ActivityObject } from '../../lib/activity-object'
 import type { AvatarMood } from '../../lib/avatar-mood'
+import { AvatarProbe } from '../../lib/avatar-solid'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { EffectQuality } from '../../lib/effect-quality'
 import { FESTIVE_PLAY, type FestiveDate } from '../../lib/festive-calendar'
@@ -142,6 +143,7 @@ export class VrmAvatar implements AvatarEngine {
   private width = 1
   private height = 1
   private disposed = false
+  private solidProbe?: AvatarProbe
   private headOnly = false
   private coding: AcpDeskState = 'off'
   private readonly pointer = new THREE.Raycaster()
@@ -185,12 +187,19 @@ export class VrmAvatar implements AvatarEngine {
     this.postFx = new AnimePostFx(this.renderer, this.scene, this.camera)
   }
 
-  resize(width: number, height: number): void {
+  /**
+   * `width` x `height` is the shot she is framed in; the picture runs `spill` px past it on each side, so
+   * arms, props and particles that leave the shot are still drawn.
+   */
+  resize(width: number, height: number, spill = { x: 0, y: 0 }): void {
     this.width = width
     this.height = height
+    const [full, tall] = [width + 2 * spill.x, height + 2 * spill.y]
+    if (spill.x || spill.y) this.camera.setViewOffset(width, height, -spill.x, -spill.y, full, tall)
+    else this.camera.clearViewOffset()
     // Reaplicado a cada resize: a janela pode ter mudado para um monitor com outra densidade.
     this.renderer.setPixelRatio(currentRenderPixelRatio())
-    this.renderer.setSize(width, height, false)
+    this.renderer.setSize(full, tall, false)
     this.postFx?.syncSize()
     this.fit()
   }
@@ -518,8 +527,9 @@ export class VrmAvatar implements AvatarEngine {
     this.trucoHand.hold(dt, this.body.gesturing || this.props.busy)
     // Between a laptop and its desk there is no room to play: the tool waits until she gets up.
     this.tableHand.hold(dt, this.body.gesturing, this.props.busy || this.body.desk.busy)
-    this.chair.update(dt, this.action, this.body.seated, this.atDesk)
+    this.chair.update(dt, this.action, this.props.seat ? 0 : this.body.seated, this.atDesk)
     windInto(this.windNow, this.elapsed, this.windStrength)
+    this.props.addWind(this.windNow)
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
@@ -585,6 +595,12 @@ export class VrmAvatar implements AvatarEngine {
     }
   }
 
+  /** Tells the click-through whether she is under the pointer; right after `render`. */
+  probe(now: number): void {
+    this.solidProbe ??= new AvatarProbe(this.renderer.getContext() as WebGL2RenderingContext, this.renderer.domElement)
+    this.solidProbe.sample(now)
+  }
+
   render(): void {
     if (this.postFxEnabled && this.postFx) this.postFx.render()
     else this.renderer.render(this.scene, this.camera)
@@ -592,6 +608,7 @@ export class VrmAvatar implements AvatarEngine {
 
   dispose(): void {
     this.disposed = true
+    this.solidProbe?.dispose()
     this.wind?.restore()
     this.wind = undefined
     this.postFx?.dispose()

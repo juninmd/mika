@@ -143,7 +143,8 @@ export const Live2DCanvas = React.memo(function Live2DCanvas({
     <>
       <div
         ref={containerRef}
-        className={`electron-no-drag live2d-container cursor-pointer ${isModelLoading ? 'opacity-0' : 'avatar-enter'}`}
+        data-avatar-surface
+        className={`electron-no-drag live2d-container stage-spill cursor-pointer ${isModelLoading ? 'opacity-0' : 'avatar-enter'}`}
       />
       {isModelLoading && (
         <div className="pointer-events-none absolute left-1/2 top-11 z-2 -translate-x-1/2 rounded-full border border-info-rim bg-info-soft px-3 py-1.5 text-xs text-info">

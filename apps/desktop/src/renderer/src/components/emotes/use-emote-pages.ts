@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../../hooks/useI18n'
-import { EMOTE_PAGES, type Emote } from '../../lib/emote-catalog'
+import { EMOTE_PAGES, type EmotePage } from '../../lib/emote-catalog'
 import { type EmoteShelf, searchEmotes, shelfEmotes } from '../../lib/emote-shelf'
 
 /** The user's own page comes first; the wheel only opens on it once something was starred. */
 const MINE = 0
 const PAGE_COUNT = EMOTE_PAGES.length + 1
+
+export interface EmoteTab {
+  page: number
+  title: string
+  group?: EmotePage['group']
+}
 
 /** What the wheel shows: the user's page, a catalogue page or the results of a search. */
 export function useEmotePages({ isOpen, shelf }: { isOpen: boolean; shelf: EmoteShelf }) {
@@ -32,16 +38,16 @@ export function useEmotePages({ isOpen, shelf }: { isOpen: boolean; shelf: Emote
     setPage((current) => (current + step + PAGE_COUNT) % PAGE_COUNT)
   }, [])
 
-  const titles = [t('shell.emotes.page.mine'), ...EMOTE_PAGES.map(({ titleKey }) => t(titleKey))]
-  const pageEmotes: readonly Emote[] = useMemo(
-    () => (page === MINE ? shelfEmotes(shelf) : EMOTE_PAGES[page - 1].emotes),
-    [page, shelf],
-  )
+  const tabs: EmoteTab[] = [
+    { page: MINE, title: t('shell.emotes.page.mine') },
+    ...EMOTE_PAGES.map(({ titleKey, group }, index) => ({ page: index + 1, title: t(titleKey), group })),
+  ]
+  const pageEmotes = useMemo(() => (page === MINE ? shelfEmotes(shelf) : EMOTE_PAGES[page - 1].emotes), [page, shelf])
   const isSearching = results !== null
   return {
     emotes: results ?? pageEmotes,
-    title: isSearching ? t('shell.emotes.search') : titles[page],
-    titles,
+    title: isSearching ? t('shell.emotes.search') : tabs[page].title,
+    tabs,
     page: isSearching ? null : page,
     isSearching,
     query,

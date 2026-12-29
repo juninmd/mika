@@ -76,7 +76,7 @@ export function LegalGate({ gate }: { gate: ReturnType<typeof useLegalGate> }) {
         initial={{ scale: 0.95, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-        className="w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto rounded-[22px] border border-border-subtle bg-bg-deep p-3.5 shadow-xl"
+        className="w-full max-w-lg max-h-[calc(100cqh-2rem)] overflow-y-auto rounded-[22px] border border-border-subtle bg-bg-deep p-3.5 shadow-xl"
       >
         {failed ? (
           <section

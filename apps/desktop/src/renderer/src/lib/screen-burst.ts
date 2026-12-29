@@ -1,3 +1,5 @@
+import type { GameAction } from '@mika/sdk/contracts'
+
 /**
  * Hits on the "glass" of her window: an emote that reaches the viewer (a tomato, a punch, a kiss) publishes
  * a burst here and `ScreenBurstOverlay` paints it over the whole window, whatever avatar is on stage.
@@ -92,6 +94,48 @@ export const STICKER_EMOTES = [
   'ghost',
   'd20',
   'potion',
+  'alarm-clock',
+  'shower',
+  'brush-teeth',
+  'comb-hair',
+  'hair-dryer',
+  'lipstick',
+  'perfume',
+  'toaster',
+  'sweep',
+  'vacuum',
+  'wash-dishes',
+  'ironing',
+  'hang-laundry',
+  'clean-window',
+  'pancake',
+  'chop-veggies',
+  'order-delivery',
+  'hail-taxi',
+  'drive-car',
+  'bus-ride',
+  'shopping-bags',
+  'selfie',
+  'phone-call',
+  'fighter-jet',
+  'tummy-ache',
+  'sneeze',
+  'drink-water',
+  'dumbbells',
+  'jump-rope',
+  'painting',
+  'pet-cat',
+  'knitting',
+  'feel-cold',
+  'feel-hot',
+  'gale',
+  'snow-day',
+  'wake-up',
+  'nap',
+  'bedtime',
+  'water-glass',
+  'study',
+  'open-fridge',
   'coxinha',
   'pastel',
   'sugarcane-juice',
@@ -109,7 +153,7 @@ export const STICKER_EMOTES = [
   'kite',
   'berimbau',
 ] as const
-export type StickerEmote = (typeof STICKER_EMOTES)[number]
+export type StickerEmote = (typeof STICKER_EMOTES)[number] | GameAction
 type StickerId = `sticker:${StickerEmote}`
 
 export type ScreenHitId = (typeof SCREEN_BURSTS)[number]

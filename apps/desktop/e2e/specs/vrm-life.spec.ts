@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 import { ARM_REST, type ArmPose } from '../../src/renderer/src/components/avatar/vrm-body-rig'
 import { VRM_LOOKS } from '../../src/renderer/src/components/avatar/vrm-look'
 import { callE2eHook, expect, test } from '../fixtures/tauri-app'
+import { stageBox } from '../fixtures/stage'
 
 const shot = (name: string) => join(__dirname, `../screenshots/vrm-life-${name}.png`)
 const life = (page: Page) => page.evaluate(() => window.__mikaVrm!.readLife())
@@ -55,11 +56,11 @@ test.describe('vida do VRM no app real', () => {
   test('a cabeça segue o cursor para os dois lados', async ({ app }) => {
     const page = await app.firstWindow()
     await waitForVrm(page)
-    const { width, height } = page.viewportSize() ?? (await page.evaluate(() => ({ width: innerWidth, height: innerHeight })))
-    for (const [x, sign] of [[4, -1], [width - 4, 1]] as const) {
+    const { x: left, y: top, width, height } = await stageBox(page)
+    for (const [x, sign] of [[left + 4, -1], [left + width - 4, 1]] as const) {
       await expect
         .poll(async () => {
-          await page.mouse.move(x, height * 0.3)
+          await page.mouse.move(x, top + height * 0.3)
           return (await life(page)).headYaw * sign
         }, { timeout: 5_000 })
         .toBeGreaterThan(0.05)
@@ -75,8 +76,8 @@ test.describe('vida do VRM no app real', () => {
     const idle = await sample(page, 8_000, (s) => s.blink)
     expect(Math.max(...idle), 'nenhuma piscada em 8 s').toBeGreaterThan(0.3)
     // Clicking the avatar switches its expression to "excited" (happy) for 2s.
-    const box = await page.locator('canvas.live2d-container').boundingBox()
-    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height * 0.3)
+    const box = await stageBox(page)
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.3)
     await expect.poll(async () => (await life(page)).happy).toBeGreaterThan(0.5)
     const whileHappy = await sample(page, 1_200, (s) => (s.happy >= 0.5 ? s.blink : 0))
     expect(Math.max(...whileHappy)).toBe(0)
@@ -135,7 +136,8 @@ test.describe('vida do VRM no app real', () => {
     await waitForGpuResourcesToSettle(page)
     const before = await life(page)
     for (const scale of [0.8, 1.2, 1]) {
-      await callE2eHook(page, 'window-set-size', { width: 400 * scale, height: 640 * scale })
+      // The margin of the free stage comes on top of her area.
+      await callE2eHook(page, 'window-set-size', { width: 480 + 400 * scale, height: 320 + 640 * scale })
       await expect.poll(async () => (await life(page)).canvasWidth).not.toBe(0)
     }
     await expect.poll(async () => (await life(page)).canvasWidth).toBe(before.canvasWidth)

@@ -10,6 +10,7 @@ const EXPRESSION_TYPES = 'packages/sdk/src/contracts/types/avatar-types.ts'
 // Stage C (2026-09-22): a tool `avatar` (e a lista `EXPRESSIONS`) saiu de TS para Rust junto com
 // `src/features/character` não-renderer — `model_inventory.rs` é a nova fonte.
 const AVATAR_TOOL = 'apps/desktop/src-tauri/src/modules/features/character/model_inventory.rs'
+const GAME_SCENES = 'apps/desktop/src-tauri/src/modules/features/character/game_scenes.rs'
 const LIVE2D_CONFIG = 'apps/desktop/src/renderer/src/components/live2d/live2d-animator-config.ts'
 const LIVE2D_ACTIONS = 'scripts/live2d/action-defs.ts'
 const VRM_LOOK = 'apps/desktop/src/renderer/src/components/avatar/vrm-look.ts'
@@ -46,6 +47,18 @@ function expressionEnumViolations(toolExpr: Set<string>, typeExpr: Set<string>):
         `VTUBER_EXPRESSIONS declara "${expr}", que EXPRESSIONS (tool avatar) não lista — a tool recusaria a pose`,
       )
     }
+  }
+  return violations
+}
+
+/** Jogo só no Rust anima nada; jogo só no TS ela diz que não conhece. */
+function gameViolations(toolGames: Set<string>, typeGames: Set<string>): Violation[] {
+  const violations: Violation[] = []
+  for (const game of toolGames) {
+    if (!typeGames.has(game)) add(violations, GAME_SCENES, `GAMES lista "${game}", que GAME_ACTIONS não declara`)
+  }
+  for (const game of typeGames) {
+    if (!toolGames.has(game)) add(violations, EXPRESSION_TYPES, `GAME_ACTIONS declara "${game}", que GAMES não lista`)
   }
   return violations
 }
@@ -139,6 +152,14 @@ const facePresets = new Set([...facePresetBody.matchAll(/^\s*(\w+):/gm)].map((m)
 const actionDefsBody = block(read(LIVE2D_ACTIONS), /export const ACTION_DEFS = \{([\s\S]*?)\nexport type ActionName/)
 const actionDefs = new Set([...actionDefsBody.matchAll(/^\s{2}(\w+):\s*\{/gm)].map((m) => m[1]))
 
+const typeGames = quoted(block(read(EXPRESSION_TYPES), /export const GAME_ACTIONS = \[([\s\S]*?)\] as const/))
+const toolGames = new Set([...read(GAME_SCENES).matchAll(/^ {4}\("(game-[^"]+)"/gm)].map((m) => m[1]))
+
+if (typeGames.size === 0 || toolGames.size === 0) {
+  process.stdout.write('✗ check:expression-parity — GAME_ACTIONS ou GAMES não encontrado\n')
+  process.exit(1)
+}
+
 if (typeExpressions.size === 0 || toolExpressions.size === 0) {
   process.stdout.write('✗ check:expression-parity — VTUBER_EXPRESSIONS ou EXPRESSIONS não encontrado\n')
   process.exit(1)
@@ -146,6 +167,7 @@ if (typeExpressions.size === 0 || toolExpressions.size === 0) {
 
 const violations: Violation[] = [
   ...expressionEnumViolations(toolExpressions, typeExpressions),
+  ...gameViolations(toolGames, typeGames),
   ...live2dViolations(typeExpressions, expressionMap, actionDefs),
   ...vrmViolations(typeExpressions, vrmExpressionActions, bodyActions, facePresets),
 ]

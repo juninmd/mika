@@ -189,8 +189,11 @@ for (const action of VRM_BODY_ACTIONS) {
 
 /** The longest gesture that still comes in and out as a share of itself; past it, she takes as long as this one. */
 const LONGEST_EASE_SEC = 7
-/** How many of those fit in the action: 1 for every gesture but the minute-long ones. */
-export const actionPace = (action: VrmBodyAction): number => Math.max(1, BODY_ACTION_SECONDS[action] / LONGEST_EASE_SEC)
+/** How many of those fit in the action: 1 for every gesture but the minute-long ones and the game scenes. */
+export const actionPace = (action: VrmBodyAction): number => {
+  const emote: EmoteMove | undefined = EMOTES[action as EmoteName]
+  return Math.max(1, BODY_ACTION_SECONDS[action] / (emote?.ease ?? LONGEST_EASE_SEC))
+}
 
 /** Envelope com tempo para ler a pose; `delay` é o atraso da junta (`jointLag`). */
 function envelope(progress: number, delay = 0, pace = 1): number {
@@ -368,6 +371,13 @@ export class VrmArmDriver {
     if (!this.action || this.leaving !== null) return null
     const emote: EmoteMove | undefined = EMOTES[this.action as EmoteName]
     return emote?.walk?.(Math.min(1, this.elapsed / BODY_ACTION_SECONDS[this.action])) ?? null
+  }
+
+  /** Metres the emote has her off the floor now. */
+  get leap(): number {
+    if (!this.action || this.leaving !== null) return 0
+    const emote: EmoteMove | undefined = EMOTES[this.action as EmoteName]
+    return emote?.leap?.(Math.min(1, this.elapsed / BODY_ACTION_SECONDS[this.action])) ?? 0
   }
 
   /** Pose do quadro, ou null sem ação; o objeto devolvido é o buffer interno (só leitura). */

@@ -114,7 +114,7 @@ export function TelemetryOptIn({ onDismiss }: TelemetryOptInProps) {
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 20 }}
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          className="relative w-full max-w-md max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl bg-bg-deep backdrop-blur-2xl"
+          className="relative w-full max-w-md max-h-[calc(100cqh-2rem)] overflow-y-auto rounded-xl bg-bg-deep backdrop-blur-2xl"
         >
           <GlassCard accent accentHue={155} className="p-0 overflow-hidden">
             <div className="p-5">

@@ -64,6 +64,18 @@ const EXEMPT: ReadonlyMap<string, string> = new Map([
     'renderizado por WindowModeCard.tsx (aba Resumo) pelo canal window-set-mini-mode, que grava a chave; fora do dicionário de HANDLED_FIELDS',
   ],
   [
+    'app.freeStage',
+    'renderizado por WindowModeCard.tsx (aba Resumo, GlassToggle "Palco livre"); fora do dicionário de HANDLED_FIELDS',
+  ],
+  [
+    'app.stageWidth',
+    'gravado pelo canto de redimensionar da janela do avatar (StageGrip.tsx), não é campo de formulário',
+  ],
+  [
+    'app.stageHeight',
+    'gravado pelo canto de redimensionar da janela do avatar (StageGrip.tsx), não é campo de formulário',
+  ],
+  [
     'app.miniModeStyle',
     'renderizado por WindowModeCard.tsx (aba Resumo, GlassSelect de estilo) e pelo menu ⋯ do EdgeDock.tsx; fora do dicionário de HANDLED_FIELDS',
   ],
