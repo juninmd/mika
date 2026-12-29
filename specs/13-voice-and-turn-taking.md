@@ -171,22 +171,17 @@ Parar só o áudio e deixar o turno antigo terminar em segundo plano é a mesma 
 > (`stopTTS`) mas **nunca** cancela o turno de backend em voo — o turno antigo segue rodando e pode
 > empurrar uma resposta obsoleta para o histórico/UI depois do fato.
 
-**MUST**: uma interrupção produz **exatamente uma** resposta.
+**MUST**: o que o usuário diz por cima da Mika é um turno de chat como outro qualquer: aparece no histórico, tem
+ferramentas e é abortável. Quem transcreve é o STT contínuo do renderer (`useShellVoice.ts`), com o
+microfone sempre aberto: com o mudo automático ligado, ele só deixa de transcrever. O caminho rápido do VAD só cala a
+voz, aborta o turno e anota até onde, no máximo, a resposta foi ouvida (`awareness::interruption`), o que entra no
+contexto do turno seguinte.
 
-> **Por quê:** o caminho rápido de VAD (`awareness::on_interruption` → `send_proactive`,
-> `apps/desktop/src-tauri/src/modules/chat/proactive.rs:59`) e o reconhecimento contínuo do renderer
-> (`useShellVoice.ts`, que termina de transcrever a MESMA utterance no seu próprio timer de
-> endpointing e chama o `mika:chat-send` normal) podem os dois responder à mesma interrupção — corrida
-> real, não teórica, com apenas uma guarda de obsolescência unidirecional entre os dois.
+> **Por quê:** até 2026-12-29 o caminho rápido transcrevia 2,5 s por conta própria e respondia com uma fala proativa, e o
+> renderer descartava a mesma frase como repetida. "Fecha a calculadora", dito por cima dela, virava "Fechando a
+> calculadora agora" num turno sem ferramentas: nada fechava e o pedido sumia do histórico.
 
-**MUST**: toda resposta em voo — incluindo a resposta-à-interrupção — é abortável por um novo
-barge-in.
-
-> **Por quê:** `send_proactive` cria seu próprio `TurnAbortHandle` sem registrá-lo em
-> `chat_turns::register_turn`. Um segundo barge-in durante essa resposta cala o áudio
-> (`ForceStopTts` ainda funciona, via geração incrementada no `auto_speak`) mas
-> `chat_turns::abort_turn` não encontra nada registrado para essa janela — o turno de LLM da
-> resposta-à-interrupção continua rodando sem ninguém ouvindo.
+**MUST**: com a palavra de ativação ligada, falar por cima dela conta como falar com ela, a partir de quando a frase começou.
 
 **MUST NOT** falar proativamente enquanto o usuário está falando.
 
@@ -195,8 +190,7 @@ barge-in.
 
 **MUST**: a voz da própria Mika **MUST NOT** disparar barge-in nela mesma (autoeco).
 
-**SHOULD (meta)**: hoje a rejeição de autoeco é só **pós-hoc** — checada depois da transcrição
-(`speak_guard::looks_like_self_echo`), não antes do `ForceStopTts` disparar. Num setup de caixa de
+**SHOULD (meta)**: hoje a rejeição de autoeco é só a do capturador (`echoCancellation`) e a janela de graça no início da fala. Num setup de caixa de
 som sem AEC perfeito, a própria fala da Mika pode cruzar o limiar de probabilidade e cortá-la no meio
 da frase. Meta: sinal preventivo em `feed_vad_sample`/`set_playback` — limiar mais alto (ou streak
 maior) durante uma janela de graça logo após o início da reprodução.

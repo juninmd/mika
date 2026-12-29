@@ -286,6 +286,34 @@ describe('startMediaRecorderTranscription', () => {
       expect(onTranscript).toHaveBeenCalledWith('que horas são?', expect.anything())
     })
 
+    // With auto-mute on, her voice pauses the listening. Whoever talks over her ends the pause half a sentence
+    // in: that voice was taken for the noise of the room, and a short order was never sent.
+    it('a sentence started while she was talking is sent with its beginning', async () => {
+      transcribeAudio.mockResolvedValue({ success: true, data: { text: 'fecha a calculadora' } })
+      const microphone = { enabled: true, stop: vi.fn() }
+      const tracks = () => [microphone]
+      vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockResolvedValue({
+        getTracks: tracks,
+        getAudioTracks: tracks,
+      } as unknown as MediaStream)
+      const onTranscript = vi.fn()
+      const session = await startMediaRecorderTranscription({ lang: 'pt-BR', vadSilenceMs: 300, onTranscript })
+      await vi.waitFor(() => expect(workletPort).not.toBeNull())
+      await silence(500)
+      session.setPaused(true)
+      await silence(500)
+      await speak(400)
+      expect(microphone.enabled, 'a muted track would record silence').toBe(true)
+      session.setPaused(false)
+      await speak(300)
+      await silence(400)
+      session.stop()
+
+      expect(onTranscript).toHaveBeenCalledWith('fecha a calculadora', expect.anything())
+      const samplesPerMs = 16
+      expect(sentBytes(0) / 2, 'what was said during the pause is there').toBeGreaterThan(650 * samplesPerMs)
+    })
+
     it('a settings restart in the middle of a sentence still drops it, and an unspoken press sends nothing', async () => {
       const onTranscript = vi.fn()
       const restarted = await startMediaRecorderTranscription({ lang: 'pt-BR', vadSilenceMs: 1200, onTranscript })

@@ -119,13 +119,24 @@ impl LazyCatalog {
 
     fn search(&self, query: &str) -> Vec<Value> {
         let query = query.to_lowercase();
-        self.deferred()
-            .filter(|tool| query.is_empty() || tool.name.as_str().contains(&query) || tool.description.to_lowercase().contains(&query))
+        let all: Vec<&str> = query.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty()).collect();
+        // "my" and "de" are in every description, but "PC" may be all there is.
+        let long: Vec<&str> = all.iter().copied().filter(|word| word.chars().count() > 2).collect();
+        let words = if long.is_empty() { all } else { long };
+        let found = |tool: &ToolDefinition| {
+            let text = format!("{} {}", tool.name.as_str(), tool.description).to_lowercase();
+            words.iter().filter(|word| text.contains(**word)).count()
+        };
+        let mut ranked: Vec<(usize, &ToolDefinition)> = self.deferred().map(|tool| (found(tool), tool)).filter(|(count, _)| *count > 0 || words.is_empty()).collect();
+        ranked.sort_by_key(|(count, _)| std::cmp::Reverse(*count));
+        ranked
+            .into_iter()
+            .map(|(_, tool)| tool)
             .map(|tool| json!({ "name": tool.name.as_str(), "summary": summary(&tool.description) }))
             .collect()
     }
 
-    fn deferred(&self) -> impl Iterator<Item = &ToolDefinition> {
+    pub(super) fn deferred(&self) -> impl Iterator<Item = &ToolDefinition> {
         self.all.iter().filter(|tool| !self.is_active(tool.name.as_str()))
     }
 }
@@ -238,6 +249,20 @@ mod tests {
         let lazy = LazyCatalog::new(with_catalog(catalog()));
         let found = lazy.handle(&json!({ "action": "search", "query": "github" }));
         assert_eq!(found["tools"], json!([{ "name": "mcp_github_search", "summary": "Search GitHub issues" }]));
+    }
+
+    /// "steam library games" matched nothing: the whole query had to appear as it was written.
+    #[test]
+    fn search_ranks_by_how_many_of_the_words_a_tool_has() {
+        let lazy = LazyCatalog::new(with_catalog(catalog()));
+        let found = lazy.handle(&json!({ "action": "search", "query": "my Steam games, search" }));
+        assert_eq!(found["tools"].as_array().unwrap().iter().map(|tool| tool["name"].as_str().unwrap()).collect::<Vec<_>>(), ["steam", "mcp_github_search"]);
+    }
+
+    #[test]
+    fn a_short_word_alone_still_searches() {
+        let lazy = LazyCatalog::new(with_catalog(catalog()));
+        assert_eq!(lazy.handle(&json!({ "action": "search", "query": "zz" }))["tools"], json!([]));
     }
 
     #[test]

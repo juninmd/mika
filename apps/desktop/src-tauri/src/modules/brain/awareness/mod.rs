@@ -161,12 +161,6 @@ impl ProactiveSender for ChatSender {
     async fn send_about(&self, prompt: &str, topic: &'static str) -> String {
         super::super::chat::proactive::send_awareness(&self.app, &self.store, prompt, Some(topic)).await
     }
-
-    /// Só `on_interruption` chama isto (ver o trait) — registra o abort sob `window_label` para que
-    /// um SEGUNDO barge-in na mesma janela aborte esta resposta (defects.md "barge-in", item 2).
-    async fn send_for_window(&self, prompt: &str, window_label: &str, barge_in_at_ms: Option<u64>) -> String {
-        super::super::chat::proactive::send_interruption_reply(&self.app, &self.store, prompt, window_label, barge_in_at_ms).await
-    }
 }
 
 /// Sobe o motor proativo inteiro: assina o barramento (ANTES de `spawn`, ver `AGENTS.md`/o gate de
@@ -316,11 +310,6 @@ pub fn spawn_proactive_engine(
                     let (app, engine, cooldown) = (app_for_bus.clone(), Arc::clone(&engine_for_bus), Arc::clone(&person_cooldown));
                     let payload = envelope.payload.clone();
                     spawn_reaction(async move { person_detected::react(&app, &engine, &cooldown, &payload, now).await });
-                }
-                EventKey::Interruption => {
-                    let engine = Arc::clone(&engine_for_bus);
-                    let payload = envelope.payload.clone();
-                    spawn_reaction(async move { engine.on_interruption(&payload).await });
                 }
                 EventKey::GameChanged => {
                     // MUST da spec ("Estado de comportamento"): entrar em gaming reinicia os timers
@@ -507,7 +496,7 @@ mod tests {
     }
 
     /// O ponto central desta rodada: `spawn_reaction` (usado por CADA braço do `match` que termina
-    /// em `ProactiveEngine::request`/`on_interruption`) nunca faz o chamador esperar `future`
+    /// em `ProactiveEngine::request`) nunca faz o chamador esperar `future`
     /// terminar — só dispara a task. Mesma prova de
     /// `gamer::game_learning::a_slow_game_changed_handler_does_not_block_the_next_bus_receive`, aqui
     /// para o helper que este módulo usa em 7 braços do laço principal.

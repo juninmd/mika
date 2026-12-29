@@ -55,14 +55,6 @@ struct LlmGate {
     /// Turnos de chat já iniciados — quem esperou na fila compara antes/depois para saber se o
     /// usuário falou no meio (uma fala proativa gerada antes disso já nasceu velha).
     started: AtomicU64,
-    /// Epoch ms em que o último turno de chat TERMINOU (0 = nenhum ainda). Cobre o defeito major da
-    /// revisão de código de `chat::proactive`: `started` só pega um turno real que COMEÇA depois de
-    /// `turns_before` ser capturado — um turno que já tinha COMEÇADO E TERMINADO antes disso (a
-    /// resposta de interrupção do Rust decodifica STT bem mais devagar que o hangover de silêncio do
-    /// STT contínuo do renderer) nunca aparecia na diferença. Comparar este timestamp contra o
-    /// instante em que o barge-in foi DETECTADO (bem mais cedo que `turns_before` é capturado hoje)
-    /// pega essa janela também.
-    completed_at_ms: AtomicU64,
     background: Semaphore,
 }
 
@@ -84,30 +76,15 @@ impl LlmGate {
         Self {
             foreground: watch::channel(0).0,
             started: AtomicU64::new(0),
-            completed_at_ms: AtomicU64::new(0),
             background: Semaphore::new(1),
         }
     }
 
     async fn in_foreground<F: Future>(&self, turn: F) -> F::Output {
-        self.run_foreground(turn, |_| true).await
-    }
-
-    /// A barge-in aborts the turn in flight; that abort answered nothing, so it must not stamp
-    /// `completed_at_ms` or the interruption reply is dropped as already answered.
-    async fn in_chat_turn<T>(&self, turn: impl Future<Output = Result<T, TurnError>>) -> Result<T, TurnError> {
-        self.run_foreground(turn, |output| !matches!(output, Err(TurnError::Aborted))).await
-    }
-
-    async fn run_foreground<F: Future>(&self, turn: F, answered: impl FnOnce(&F::Output) -> bool) -> F::Output {
         self.started.fetch_add(1, Ordering::SeqCst);
         self.foreground.send_modify(|n| *n += 1);
         let _guard = ForegroundGuard(self);
-        let output = IN_CHAT_TURN.scope((), turn).await;
-        if answered(&output) {
-            self.completed_at_ms.store(now_ms(), Ordering::SeqCst);
-        }
-        output
+        IN_CHAT_TURN.scope((), turn).await
     }
 
     async fn enter_background(&self, abort: &TurnAbortSignal) -> Result<Option<SemaphorePermit<'_>>, TurnError> {
@@ -158,11 +135,6 @@ impl LlmGate {
 /// Roda o turno de chat marcado como em voo — tarefas de fundo esperam até ele terminar.
 pub(super) async fn in_foreground<F: Future>(turn: F) -> F::Output {
     GATE.in_foreground(turn).await
-}
-
-/// `in_foreground` for the chat turn itself: an aborted turn never counts as completed.
-pub(super) async fn in_chat_turn<T>(turn: impl Future<Output = Result<T, TurnError>>) -> Result<T, TurnError> {
-    GATE.in_chat_turn(turn).await
 }
 
 /// Chamada de fundo que não passa por `run_turn_llm_raw` (visão manda imagem direto ao provedor)
@@ -223,13 +195,6 @@ pub(super) fn chat_turns_started() -> u64 {
     GATE.started.load(Ordering::SeqCst)
 }
 
-/// `true` quando o último turno de chat em primeiro plano TERMINOU no mesmo instante ou depois de
-/// `since_ms` — ver o comentário de `LlmGate::completed_at_ms`. `since_ms` é epoch ms, mesmo relógio
-/// (`SystemTime`) que `now_ms` aqui.
-pub(super) fn chat_turn_completed_since(since_ms: u64) -> bool {
-    GATE.completed_at_ms.load(Ordering::SeqCst) >= since_ms
-}
-
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -287,34 +252,6 @@ mod tests {
         let chat = tokio::time::timeout(SHORT, gate.in_foreground(async { "resposta" })).await;
         assert_eq!(chat, Ok("resposta"), "o chat entra na hora, mesmo com tarefa de fundo em voo");
         assert_eq!(gate.started.load(Ordering::SeqCst), 1, "fala proativa que esperou sabe que o usuário falou");
-    }
-
-    /// O ponto central do defeito major da revisão: `completed_at_ms` marca o instante do FIM do
-    /// turno (não do início), e só depois que ele sai de escopo — para que comparar contra o
-    /// instante de detecção de um barge-in prove que um turno JÁ TERMINOU antes da resposta de
-    /// interrupção sequer começar a esperar o LLM (`chat::proactive::run_proactive_turn`).
-    #[tokio::test]
-    async fn completed_at_ms_only_updates_once_the_chat_turn_ends() {
-        let gate = LlmGate::new();
-        assert_eq!(gate.completed_at_ms.load(Ordering::SeqCst), 0, "sem turno nenhum ainda, nunca terminou");
-
-        let before = now_ms();
-        gate.in_foreground(async {}).await;
-        let after = gate.completed_at_ms.load(Ordering::SeqCst);
-
-        assert!(after >= before, "o turno termina no `Drop` do guard, depois de `in_foreground` retornar");
-    }
-
-    /// Smoke de voz (2026-09-26): o barge-in aborta o turno de chat em voo, e contar esse abort como
-    /// "terminou" fazia `run_proactive_turn` descartar a resposta de interrupção como já respondida —
-    /// e o renderer, que cede a ela, também calava. Ninguém respondia.
-    #[tokio::test]
-    async fn an_aborted_chat_turn_never_counts_as_completed() {
-        let gate = LlmGate::new();
-        let _ = gate.in_chat_turn(async { Err::<(), _>(TurnError::Aborted) }).await;
-        assert_eq!(gate.completed_at_ms.load(Ordering::SeqCst), 0, "turno abortado não respondeu nada");
-        let _ = gate.in_chat_turn(async { Ok::<(), TurnError>(()) }).await;
-        assert!(gate.completed_at_ms.load(Ordering::SeqCst) > 0, "turno que respondeu conta");
     }
 
     #[tokio::test(start_paused = true)]

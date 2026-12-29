@@ -5,10 +5,9 @@
 //! Reproduz `apps/desktop/src/main/services/voice/ipc.ts::registerVoiceIPC` (rota `voiceVadAudio`,
 //! linhas ~166-187):
 //!
-//! 1. **O áudio nunca é descartado.** [`process_payload`] publica `EventKey::VadAudio` com o
-//!    payload CRU (`{ samples, amplitude }`), sempre, antes de qualquer janelamento.
+//! 1. **O áudio não sai daqui.** Só o detector o lê, por chamada direta ([`VadPipeline::process`]).
 //! 2. **Só `VadSample` é limitado a 100 Hz** ([`should_emit_sample`], mesmo teto de
-//!    `ipc.ts::lastVadEmitMs`). `VadAudio` nunca passa por este throttle.
+//!    `ipc.ts::lastVadEmitMs`).
 //! 3. **Barge-in aciona DUAS coisas** ([`react_to_barge_in`]): `EventKey::ForceStopTts` no
 //!    barramento (que `voice::tts::bus_bridge::spawn_force_stop_listener`, já ligado em
 //!    `modules/mod.rs`, converte em `abort_registry::force_stop_tts()` de verdade) E
@@ -19,20 +18,9 @@
 //!    envolve o corpo inteiro do handler original. Só uma violação de CONTRATO (payload sem
 //!    `samples`/`amplitude` no formato que o schema Zod já garante) propaga `Err`, mesmo critério
 //!    de `extract_enabled` (`voice/mod.rs`) e `parse_payload` (`transcribe.rs`).
-//! 5. **A Mika responde ao que o usuário disse ao interromper.** Antes desta rodada,
-//!    `VadPipelineOutcome::barge_in_audio` (o áudio pós-barge-in que [`BargeInRecorder`] já
-//!    gravava) era descartado — nada transcrevia, `EventKey::Interruption` nunca era publicado, e
-//!    o Rust dava a mesma cara de "calou e não respondeu" que `project_resposta_que_significa_nao_fiz`
-//!    já catalogou para outros módulos. Agora: quando o recorder fecha a captura,
-//!    [`spawn_interruption_transcription`] transcreve FORA do caminho quente (`tauri::async_runtime::spawn`,
-//!    nunca bloqueando a próxima janela do VAD), pula quem o STT contínuo já vai responder
-//!    (`listening_state::global().is_listening()`), filtra alucinação/eco
-//!    (`interruption_transcript::process_interruption_audio`, que também consulta
-//!    `speak_guard::looks_like_self_echo`) e publica `EventKey::Interruption` com `{transcript,
-//!    is_interruption: true, spokenPrefix, timestamp}` — mesma forma de `interruption-transcript.ts`.
-//!    `spokenPrefix` vem de `speak_guard::spoken_prefix()`, o tracker de processo que
-//!    `voice::auto_speak` alimenta a cada trecho falado (contrato documentado no cabeçalho de
-//!    `speak_guard.rs`); sai `""` até esse módulo estar ligado a ele.
+//! 5. **O que o usuário disse por cima dela é um turno de chat como outro qualquer.** Quem transcreve e
+//!    envia é o STT contínuo do renderer (`useShellVoice.ts`): só existe áudio aqui com aquele mesmo
+//!    microfone aberto. Aqui só se anota até onde a resposta foi ouvida (`awareness::interruption`).
 //!    `InterruptionSignal::SilenceEndpoint` (endpoint por silêncio sustentado, calculado por
 //!    `check_silence_endpoint` mas nunca acionado até aqui) publica o mesmo evento direto, sem
 //!    transcrição, com `{transcript: "", is_silence_endpoint: true, timestamp}` — porte de
@@ -50,19 +38,19 @@
 //! `inference::vad::pcm16_to_f32` (`s as f32 / 32_768.0`).
 //!
 //! **Por que `VadPipeline::process` recebe um barramento PRÓPRIO, nunca `bus()`.**
-//! `VadStream::process` (`vad_bridge.rs`) também publica `VadAudio`/`VadSample` — instrumentação de
+//! `VadStream::process` (`vad_bridge.rs`) também publica `VadSample` — instrumentação de
 //! uma rodada anterior, sem throttle e com formato diferente do payload cru (`{ samples: janela de
-//! 512, sampleRate }`, não `{ samples, amplitude }`). Os dois consumidores REAIS
-//! (`BargeInRecorder`/`InterruptionDetector`) recebem a amostra por chamada direta, não pelo
+//! 512, sampleRate }`, não `{ samples, amplitude }`). O consumidor REAL
+//! (`InterruptionDetector`) recebe a amostra por chamada direta, não pelo
 //! barramento (ver `vad_pipeline.rs`), e nenhum assinante depende dessa instrumentação hoje. Passar
-//! `bus()` aqui duplicaria `VadAudio`/`VadSample` sob a MESMA chave com formato e cadência
+//! `bus()` aqui duplicaria `VadSample` sob a MESMA chave com formato e cadência
 //! diferentes — a classe de defeito que `events/keys.rs` pede para evitar.
 //! [`VadAudioSession::internal_sink`] é um `EventBus` isolado sem assinante: a publicação continua
 //! acontecendo (não é erro, `EventBus::publish` não falha por falta de assinante), só que não vai a
 //! lugar nenhum — silencia a instrumentação sem editar `vad_bridge.rs`/`vad_pipeline.rs` (portados,
 //! testados, fora do escopo desta tarefa).
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::OnceLock;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
@@ -76,9 +64,7 @@ use crate::modules::chat::turns as chat_turns;
 use crate::modules::inference::vad::{Pcm16Frame, FRAME_SAMPLES};
 use crate::protocol::InvokeContext;
 
-use super::barge_in_recorder::{BargeInRecorder, BargeInRecorderConfig};
 use super::interruption_detector::{InterruptionConfig, InterruptionDetector, InterruptionSignal, NEURAL_SPEECH_THRESHOLD};
-use super::interruption_transcript::{self, InterruptionAudio};
 use super::user_speech_activity;
 use super::vad_bridge::VadStream;
 use super::vad_pipeline::VadPipeline;
@@ -87,11 +73,6 @@ use super::vad_pipeline::VadPipeline;
 /// `Pcm16Frame` @ 16 kHz) — nomeado aqui só para o áudio pós-barge-in não carregar um `16_000`
 /// solto sem explicação no meio da chamada de transcrição.
 const CAPTURE_SAMPLE_RATE_HZ: u32 = 16_000;
-
-/// Mesma escolha de `interruption-transcript.ts` (linha 30, `{ minFillerMs: 0 }`): a janela do
-/// barge-in é curta e fixa (`BargeInRecorderConfig::post_barge_ms`), então mesmo uma frase padrão
-/// CURTA já é suspeita — piso diferente do que o STT contínuo usaria.
-const INTERRUPTION_MIN_FILLER_MS: u64 = 0;
 
 /// Mesmo teto de `ipc.ts::lastVadEmitMs` (`now - lastVadEmitMs < 10` é suprimido) — só `VadSample`.
 const VAD_SAMPLE_THROTTLE_MS: u64 = 10;
@@ -107,25 +88,8 @@ struct VadAudioSession {
     last_sample_emit_ms: Option<u64>,
     /// Sem assinante, de propósito — ver o cabeçalho do arquivo ("Por que `VadPipeline::process`
     /// recebe um barramento PRÓPRIO"). Recebe a instrumentação interna de `VadStream::process` para
-    /// não duplicar `VadAudio`/`VadSample` no barramento real com formato e cadência diferentes.
+    /// não duplicar `VadSample` no barramento real com formato e cadência diferentes.
     internal_sink: EventBus,
-    /// Para onde `interruption_transcript::process_interruption_audio` procura os pesos do
-    /// Whisper — mesmo `data_dir` que `ensure_session` já recebia, só guardado para a transcrição
-    /// pós-barge-in (que roda fora da chamada de `handle`, ver [`spawn_interruption_transcription`]).
-    data_dir: PathBuf,
-    /// Os três campos abaixo são relidos do `ConfigStore` a cada chamada ([`Self::refresh_settings`]).
-    asr_language: Option<String>,
-    /// The barge-in transcribes with the engine the user picked, not Whisper.
-    asr_provider: String,
-    /// Which Whisper size to load when `asr_provider` resolves to a local Whisper engine
-    /// (`voice.whisperModel`, `config/schemas/voice.rs`).
-    whisper_model: String,
-    /// Epoch ms do `InterruptionSignal::BargeIn` mais recente (code review, major) — capturado na
-    /// DETECÇÃO, várias janelas antes do recorder fechar a captura e a transcrição publicar
-    /// `EventKey::Interruption`. `awareness::engine::on_interruption` usa isto (`bargeInAtMs` no
-    /// payload) para provar que um turno real já tinha TERMINADO antes mesmo da resposta de
-    /// interrupção começar a esperar o LLM — ver `chat::proactive::run_proactive_turn`.
-    barge_in_detected_at_ms: Option<u64>,
 }
 
 impl VadAudioSession {
@@ -134,9 +98,6 @@ impl VadAudioSession {
     fn refresh_settings(&mut self, store: &ConfigStore) {
         self.pipeline.set_interruption_config(interruption_config_from_store(store));
         self.pipeline.set_reject_typing(super::speech_gate::ignore_typing(store));
-        self.asr_language = super::transcribe::configured_language(store);
-        self.asr_provider = super::transcribe::resolve_provider(store);
-        self.whisper_model = super::transcribe::resolve_whisper_model(store);
     }
 }
 
@@ -181,9 +142,6 @@ fn interruption_config_from_store(store: &ConfigStore) -> InterruptionConfig {
 async fn ensure_session(data_dir: &Path, store: &ConfigStore) -> Result<&'static AsyncMutex<VadAudioSession>, String> {
     let path = data_dir.to_path_buf();
     let interruption_config = interruption_config_from_store(store);
-    let asr_language = super::transcribe::configured_language(store);
-    let asr_provider = super::transcribe::resolve_provider(store);
-    let whisper_model = super::transcribe::resolve_whisper_model(store);
     SESSION
         .get_or_try_init(move || async move {
             let model_path = crate::modules::desktop::ensure_vad_model(&path)?;
@@ -191,7 +149,6 @@ async fn ensure_session(data_dir: &Path, store: &ConfigStore) -> Result<&'static
             let pipeline = VadPipeline::new(
                 vad,
                 InterruptionDetector::new(interruption_config),
-                BargeInRecorder::new(BargeInRecorderConfig::default()),
                 bus(),
             );
             Ok::<_, String>(AsyncMutex::new(VadAudioSession {
@@ -199,11 +156,6 @@ async fn ensure_session(data_dir: &Path, store: &ConfigStore) -> Result<&'static
                 pending: Vec::new(),
                 last_sample_emit_ms: None,
                 internal_sink: EventBus::new(),
-                data_dir: path,
-                asr_language,
-                asr_provider,
-                whisper_model,
-                barge_in_detected_at_ms: None,
             }))
         })
         .await
@@ -267,13 +219,13 @@ fn now_ms() -> u64 {
     ANCHOR.get_or_init(Instant::now).elapsed().as_millis() as u64
 }
 
-/// Epoch ms de agora, para campos absolutos publicados (`timestamp`, `bargeInAtMs`).
+/// Epoch ms de agora, para campos absolutos publicados (`timestamp`).
 fn wall_epoch_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
 /// Converte um instante de `now_ms` para epoch ms, na fronteira de publicação. Mantém a escala
-/// absoluta que o renderer (`interruption-dedupe.ts`) e `chat_turn_completed_since` comparam.
+/// absoluta que os leitores comparam.
 fn epoch_ms_of(mono_ms: u64) -> u64 {
     wall_epoch_ms().saturating_sub(now_ms().saturating_sub(mono_ms))
 }
@@ -287,16 +239,14 @@ fn should_emit_sample(last_emit_ms: Option<u64>, now_ms: u64) -> bool {
     }
 }
 
-/// A ATUAÇÃO do barge-in — ver o item 3 do cabeçalho do arquivo. `pipeline.on_force_stop_tts`
-/// inicia a captura pós-barge-in (`BargeInRecorder`, para transcrever depois); as outras duas
-/// chamadas são o que faz o sinal detectado virar efeito real em vez de só um valor calculado.
-fn react_to_barge_in(pipeline: &mut VadPipeline, bus: &EventBus, window_label: &str, now_ms: u64) {
+/// A ATUAÇÃO do barge-in — ver o item 3 do cabeçalho do arquivo.
+fn react_to_barge_in(bus: &EventBus, window_label: &str) {
     bus.publish(EventKey::ForceStopTts, json!({}));
     // Talking over a question is answering it: the window delivers the words to the turn that waits.
     if crate::modules::chat::steer::has_open_question(window_label) {
         return;
     }
-    pipeline.on_force_stop_tts(now_ms);
+    crate::modules::brain::awareness::interruption::cut_off();
     if let Err(e) = chat_turns::abort_turn(window_label) {
         log::error!("VAD audio handler error: falha ao abortar o turno em curso: {e}");
     }
@@ -310,85 +260,17 @@ fn publish_silence_endpoint(bus: &EventBus, at_ms: u64) {
     bus.publish(EventKey::Interruption, json!({ "transcript": "", "is_silence_endpoint": true, "timestamp": at_ms }));
 }
 
-/// Transcreve o áudio pós-barge-in e publica `EventKey::Interruption` FORA do caminho quente —
-/// porte de `barge-in-recorder.ts::flushCapture` chamando `detector.processInterruptionAudio(...)`
-/// sem `await` (`void ...catch(...)`). `tauri::async_runtime::spawn`, nunca `tokio::spawn` (mesmo
-/// motivo de `tts/bus_bridge.rs::spawn_force_stop_listener`: este handler roda a partir de
-/// `mika_invoke`, dentro do reator, mas a regra do projeto é a mesma função de spawn em toda
-/// `modules/voice/`, sem exceção por chamador).
-///
-/// `spokenPrefix` sai de `speak_guard::spoken_prefix()` — o tracker de processo que
-/// `voice::auto_speak` alimenta a cada trecho sintetizado (ver o cabeçalho de `speak_guard.rs`).
-/// Lido DEPOIS da transcrição (mesmo instante em que o TS lê `autoSpeak.spokenPrefix()`, dentro do
-/// handler de `Events.FORCE_STOP_TTS`), então reflete o que já tinha sido dito quando o texto
-/// finalmente chega, não quando a captura começou.
-fn spawn_interruption_transcription(
-    bus: &'static EventBus,
-    data_dir: PathBuf,
-    samples: Vec<i16>,
-    language: Option<String>,
-    provider: String,
-    whisper_model: String,
-    window_label: String,
-    barge_in_at_ms: Option<u64>,
-) {
-    tauri::async_runtime::spawn(async move {
-        let audio = InterruptionAudio { samples, sample_rate: CAPTURE_SAMPLE_RATE_HZ };
-        let Some(transcript) = interruption_transcript::process_interruption_audio(
-            data_dir,
-            audio,
-            language,
-            &provider,
-            &whisper_model,
-            INTERRUPTION_MIN_FILLER_MS,
-        )
-        .await
-        else {
-            return;
-        };
-        bus.publish(
-            EventKey::Interruption,
-            interruption_event_payload(&transcript, &super::speak_guard::spoken_prefix(), wall_epoch_ms(), &window_label, barge_in_at_ms),
-        );
-    });
-}
-
-/// Extraído para ser testável sem rodar transcrição real (item pesado, sem fixture de STT neste
-/// arquivo) — a ÚNICA coisa nova aqui é `window_label`, que `brain::awareness::engine::on_interruption`
-/// usa para registrar o handle de abort sob a MESMA janela (defects.md "barge-in", item 2), e que o
-/// renderer usa para descartar seu próprio envio duplicado da mesma fala (item 1, `interruption-dedupe.ts`).
-/// `barge_in_at_ms` (code review, major) é o instante da DETECÇÃO do barge-in, não desta publicação
-/// (`at_ms`/`timestamp`, sempre mais tarde — depois da gravação e da transcrição): `None` quando o
-/// recorder flush não tinha uma detecção correspondente registrada (sessão nova/teste sintético).
-fn interruption_event_payload(transcript: &str, spoken_prefix: &str, at_ms: u64, window_label: &str, barge_in_at_ms: Option<u64>) -> Value {
-    json!({
-        "transcript": transcript,
-        "is_interruption": true,
-        "spokenPrefix": spoken_prefix,
-        "timestamp": at_ms,
-        "bargeInAtMs": barge_in_at_ms,
-        "window_label": window_label,
-    })
-}
-
 /// O corpo do handler, decoupled de `AppHandle`/`ensure_session` para poder ser testado com uma
 /// sessão construída direto sobre um `EventBus` isolado (ver `mod tests` abaixo) — mesmo motivo de
-/// `VadPipeline::process` aceitar `bus` injetado em vez do singleton. `bus` precisa ser `'static`
-/// porque [`spawn_interruption_transcription`] o captura numa task desacoplada.
+/// `VadPipeline::process` aceitar `bus` injetado em vez do singleton.
 async fn process_payload(
     session: &mut VadAudioSession,
-    bus: &'static EventBus,
+    bus: &EventBus,
     window_label: &str,
     samples: Vec<f32>,
     amplitude: f32,
     now_ms: u64,
 ) {
-    // O áudio nunca é descartado: publicado sempre, com o payload cru, antes de qualquer
-    // janelamento ou inferência — mesmo contrato de `ipc.ts` (item 1 do cabeçalho do arquivo).
-    if bus.has_subscribers() {
-        bus.publish(EventKey::VadAudio, json!({ "samples": &samples, "amplitude": amplitude }));
-    }
-
     session.pending.extend(samples);
     while session.pending.len() >= FRAME_SAMPLES {
         let window_f32: Vec<f32> = session.pending.drain(..FRAME_SAMPLES).collect();
@@ -426,32 +308,9 @@ async fn process_payload(
         }
 
         match outcome.interruption {
-            // `at_ms` guardado ANTES de reagir: é a detecção mais cedo possível deste barge-in (code
-            // review, major) — bem antes do recorder fechar a captura e a transcrição publicar o
-            // evento, janelas abaixo.
-            InterruptionSignal::BargeIn { at_ms, .. } => {
-                session.barge_in_detected_at_ms = Some(epoch_ms_of(at_ms));
-                react_to_barge_in(&mut session.pipeline, bus, window_label, now_ms);
-            }
+            InterruptionSignal::BargeIn { .. } => react_to_barge_in(bus, window_label),
             InterruptionSignal::SilenceEndpoint { at_ms } => publish_silence_endpoint(bus, epoch_ms_of(at_ms)),
             InterruptionSignal::None => {}
-        }
-
-        // Independente do sinal DESTA janela: o recorder só devolve `Some` quando a captura pós
-        // barge-in (iniciada janelas atrás, em `react_to_barge_in` -> `on_force_stop_tts`) atinge o
-        // teto de tempo/amostras — ver o cabeçalho de `vad_pipeline.rs::VadPipelineOutcome`. `take()`:
-        // esta detecção fica consumida por ESTA captura, uma próxima janela de barge-in grava a sua.
-        if let Some(samples) = outcome.barge_in_audio {
-            spawn_interruption_transcription(
-                bus,
-                session.data_dir.clone(),
-                samples,
-                session.asr_language.clone(),
-                session.asr_provider.clone(),
-                session.whisper_model.clone(),
-                window_label.to_string(),
-                session.barge_in_detected_at_ms.take(),
-            );
         }
     }
 }
@@ -565,19 +424,6 @@ mod tests {
         assert!(is_new_reason(&mut last, "modelo do VAD ausente"));
     }
 
-    /// defects.md "barge-in", item 2: `window_label` precisa chegar ao payload publicado para o
-    /// motor de consciência registrar o handle de abort sob a MESMA janela do barge-in.
-    #[test]
-    fn interruption_event_payload_carries_the_window_label() {
-        let payload = interruption_event_payload("para", "eu ia dizer", 1_000, "main", Some(700));
-        assert_eq!(payload["transcript"], json!("para"));
-        assert_eq!(payload["is_interruption"], json!(true));
-        assert_eq!(payload["spokenPrefix"], json!("eu ia dizer"));
-        assert_eq!(payload["timestamp"], json!(1_000));
-        assert_eq!(payload["window_label"], json!("main"));
-        assert_eq!(payload["bargeInAtMs"], json!(700));
-    }
-
     #[test]
     fn parse_samples_requires_a_numeric_array() {
         assert!(parse_samples(&json!({})).is_err());
@@ -647,7 +493,7 @@ mod tests {
     }
 
     /// O ponto central do throttle: mesma regra de `ipc.ts::lastVadEmitMs`, só `VadSample` passa
-    /// por aqui — `VadAudio` nunca chama esta função.
+    /// por aqui.
     #[test]
     fn should_emit_sample_throttles_to_100hz() {
         assert!(should_emit_sample(None, 0), "primeira amostra nunca é suprimida");
@@ -680,7 +526,6 @@ mod tests {
         let pipeline = VadPipeline::new(
             vad,
             InterruptionDetector::new(InterruptionConfig::default()),
-            BargeInRecorder::new(BargeInRecorderConfig::default()),
             &construction_bus,
         );
         VadAudioSession {
@@ -688,15 +533,10 @@ mod tests {
             pending: Vec::new(),
             last_sample_emit_ms: None,
             internal_sink: EventBus::new(),
-            data_dir: PathBuf::new(),
-            asr_language: Some("pt".to_string()),
-            asr_provider: "nemotron".to_string(),
-            whisper_model: "onnx-community/whisper-base".to_string(),
-            barge_in_detected_at_ms: None,
         }
     }
 
-    /// `voice.interruption*`/`voice.vad*`/`voice.asr*` eram lidos só no boot da sessão: mexer no controle
+    /// `voice.interruption*`/`voice.vad*` eram lidos só no boot da sessão: mexer no controle
     /// da UI salvava o valor e nada mudava (botão morto). Cada chamada agora relê o store.
     #[tokio::test]
     async fn changing_voice_settings_reaches_the_already_open_session() {
@@ -708,46 +548,31 @@ mod tests {
 
         store.set("voice.interruptionEnabled", json!(false)).unwrap();
         store.set("voice.vadSpeechThreshold", json!(0.8)).unwrap();
-        store.set("voice.asrLanguage", json!("ja")).unwrap();
-        store.set("voice.asrProvider", json!("local-whisper")).unwrap();
         let changed = interruption_config_from_store(&store);
         assert!(!changed.enabled && (changed.speech_threshold - 0.8).abs() < 1e-6);
 
         session.refresh_settings(&store);
 
-        assert_eq!(session.asr_language.as_deref(), Some("ja"));
-        assert_eq!(session.asr_provider, "local-whisper");
         assert!(!session.pipeline.set_interruption_config(changed), "a sessão já está com a config nova");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Prova 1: o áudio nunca é descartado (uma publicação de `VadAudio` por chamada, sempre), mas
-    /// `VadSample` respeita o teto de 100 Hz — duas chamadas na mesma janela de 10ms produzem duas
-    /// `VadAudio` e só UMA `VadSample`.
+    /// Duas chamadas na mesma janela de 10 ms: o medidor de nível não precisa de mais que 100 Hz.
     #[tokio::test]
-    async fn only_vad_sample_is_throttled_never_vad_audio() {
+    async fn vad_sample_is_throttled() {
         let mut session = real_session().await;
-        // `'static`: `process_payload` agora pode disparar `spawn_interruption_transcription`, que
-        // exige um barramento que sobreviva à função — mesmo padrão de `tts/bus_bridge.rs` (ver o
-        // cabeçalho deste arquivo, "Prova 3" abaixo, e o dos testes de lá: `Box::leak`).
-        let bus: &'static EventBus = Box::leak(Box::new(EventBus::new()));
+        let bus = EventBus::new();
         let mut sub = bus.subscribe();
 
         let window = vec![0.0_f32; FRAME_SAMPLES];
-        process_payload(&mut session, bus, "test-window", window.clone(), 0.1, 1_000).await;
-        process_payload(&mut session, bus, "test-window", window, 0.1, 1_005).await;
+        process_payload(&mut session, &bus, "test-window", window.clone(), 0.1, 1_000).await;
+        process_payload(&mut session, &bus, "test-window", window, 0.1, 1_005).await;
 
-        let (mut vad_audio, mut vad_sample) = (0, 0);
+        let mut samples = 0;
         while let Ok(Some(envelope)) = tokio::time::timeout(std::time::Duration::from_millis(200), sub.recv()).await {
-            match envelope.key {
-                EventKey::VadAudio => vad_audio += 1,
-                EventKey::VadSample => vad_sample += 1,
-                _ => {}
-            }
+            samples += usize::from(envelope.key == EventKey::VadSample);
         }
-
-        assert_eq!(vad_audio, 2, "áudio nunca é descartado, mesmo dentro da janela de throttle");
-        assert_eq!(vad_sample, 1, "o segundo VadSample, 5ms depois, devia ser suprimido pelo throttle de 100Hz");
+        assert_eq!(samples, 1);
     }
 
     /// The tracker's readers (`transcribe.rs`, proactive speech) compare on the epoch clock: a
@@ -755,8 +580,8 @@ mod tests {
     #[tokio::test]
     async fn speech_activity_heartbeat_is_on_the_clock_its_readers_use() {
         let mut session = real_session().await;
-        let bus: &'static EventBus = Box::leak(Box::new(EventBus::new()));
-        process_payload(&mut session, bus, "test-window", vec![0.0_f32; FRAME_SAMPLES], 0.1, now_ms()).await;
+        let bus = EventBus::new();
+        process_payload(&mut session, &bus, "test-window", vec![0.0_f32; FRAME_SAMPLES], 0.1, now_ms()).await;
         let verdict = user_speech_activity::global().heard_voice_within(2_000, wall_epoch_ms());
         assert!(verdict.is_some(), "a live VAD must answer the epoch-clock readers");
     }
@@ -765,7 +590,6 @@ mod tests {
     #[tokio::test]
     async fn talking_over_a_question_stops_her_voice_and_not_her_work() {
         use crate::modules::chat::steer::Ear;
-        let mut owner = real_session().await;
         let bus = EventBus::new();
         let mut sub = bus.subscribe();
         let window = "vad-audio-test::question";
@@ -774,12 +598,12 @@ mod tests {
         let ear = Ear::open(window);
         let answer = ear.heard.ask(vec![]).unwrap();
 
-        react_to_barge_in(&mut owner.pipeline, &bus, window, 1_000);
+        react_to_barge_in(&bus, window);
         assert_eq!(sub.recv().await.unwrap().key, EventKey::ForceStopTts);
         assert!(!signal.is_aborted());
 
         drop(answer);
-        react_to_barge_in(&mut owner.pipeline, &bus, window, 2_000);
+        react_to_barge_in(&bus, window);
         assert!(signal.is_aborted(), "with no question open it is an interruption again");
     }
 
@@ -788,7 +612,6 @@ mod tests {
     /// exaustivamente coberta em `interruption_detector.rs`; este teste prova só a reação nova.
     #[tokio::test]
     async fn barge_in_publishes_force_stop_tts_and_aborts_the_turn() {
-        let mut pipeline_owner = real_session().await;
         let bus = EventBus::new();
         let mut sub = bus.subscribe();
 
@@ -800,7 +623,7 @@ mod tests {
         chat_turns::register_turn(chat_turns::registry(), window_label, handle).unwrap();
         assert!(!signal.is_aborted());
 
-        react_to_barge_in(&mut pipeline_owner.pipeline, &bus, window_label, 1_000);
+        react_to_barge_in(&bus, window_label);
 
         let envelope = sub.recv().await.expect("ForceStopTts devia ser publicado");
         assert_eq!(envelope.key, EventKey::ForceStopTts);
@@ -924,8 +747,7 @@ mod tests {
         }
     }
 
-    /// Campos publicados (`timestamp`, `bargeInAtMs`) são comparados com epoch no renderer e em
-    /// `chat_turn_completed_since`; converter o instante monotônico para epoch não pode perder a escala.
+    /// Campos publicados são comparados com epoch; converter o instante monotônico para epoch não pode perder a escala.
     #[test]
     fn epoch_ms_of_keeps_the_wall_clock_scale() {
         let epoch = epoch_ms_of(now_ms());

@@ -77,6 +77,8 @@ mod narration_filter;
 mod plugin_stop;
 mod plugin_tools;
 mod read_calls;
+mod follow_through;
+pub(crate) mod likely_tools;
 pub(crate) mod recall;
 mod step_request;
 mod tag_loop;
@@ -447,6 +449,16 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         prompt.push_str("\n\n");
         prompt.push_str(&block);
     }
+    if let Some(block) = crate::modules::brain::awareness::interruption::prompt_block() {
+        prompt.push_str("\n\n");
+        prompt.push_str(block.trim_end());
+    }
+    if let Some(block) = lazy_tools_enabled(store).then(|| likely_tools::prompt_block(user_content)).flatten() {
+        prompt.push_str("\n\n");
+        prompt.push_str(&block);
+    }
+    prompt.push_str("\n\n");
+    prompt.push_str(crate::modules::brain::tools::prompts::ACT_OR_SPEAK.trim_end());
     super::crisis::with_note(prompt, user_content, &crate::config::locale::app_locale(store))
 }
 
@@ -666,6 +678,9 @@ async fn run_turn_once(
     let mut action_claim_nudge_used = false;
     let mut empty_after_tools_nudge_used = false;
     let mut wrap_up_started = false;
+    // One look per turn at whether she kept her word (`follow_through`).
+    let mut word_checked = false;
+    let mut acted = false;
     // Being sent back to a goal starts a new round of work, with a budget of its own.
     let mut step_limit = max_tool_steps;
     let mut force_tool_call = false;
@@ -757,7 +772,7 @@ async fn run_turn_once(
         // uma única string concatenada, gravada como memória mesmo o claim tendo sido corrigido
         // (`used_tools=true` deixa passar `should_record_turn`). Toda outra rodada continua saindo
         // em tempo real, sem esta rodada segurar nada.
-        let hold_text = action_requested && steps.is_empty() && !action_claim_nudge_used;
+        let mut hold_text = action_requested && steps.is_empty() && !action_claim_nudge_used;
 
         loop {
             if abort.is_aborted() {
@@ -814,7 +829,7 @@ async fn run_turn_once(
         // O uso fecha com o fim do provedor (`Finish`); num stream cortado acima (`tag_loop`) esse fim
         // nunca chegou e o uso fica zerado, como a `StreamFinal` ausente já ficava. Depois disto o
         // stream é largado, o que fecha a conexão se o corte deixou resposta pendente.
-        let response = stream.partial();
+        let mut response = stream.partial();
         total_usage += response.usage;
         thoughts::note(&response.reasoning());
         drop(stream);
@@ -826,14 +841,31 @@ async fn run_turn_once(
             observer.emit(TurnEvent::TextChunk(trailing));
         }
 
+        let first_answer = step_tool_calls.is_empty() && steps.is_empty() && !action_claim_nudge_used;
+        let untooled = first_answer.then(|| action_claim::untooled(user_content, &step_text, !tools.is_empty())).flatten();
+        let is_answer = step_tool_calls.is_empty() && untooled.is_none() && !wrap_up_started && !is_unspeakable(&step_text);
+        if is_answer && !word_checked && follow_through::applies(acted, !tools.is_empty()) {
+            word_checked = true;
+            if std::mem::take(&mut hold_text) {
+                observer.emit(TurnEvent::TextChunk(step_text.clone()));
+            }
+            // Closes the last sentence for the voice, which would otherwise wait for the check.
+            observer.emit(TurnEvent::TextChunk("\n\n".into()));
+            if let Some(kept) = follow_through::check(&model, &mut messages, follow_through::Exchange { asked: user_content, said: &step_text }, request, &abort, &mut total_usage).await {
+                plugin_stop::delivered(&step_text);
+                step_text.clear();
+                response = kept.response;
+                step_tool_calls = kept.calls;
+            }
+        }
+
         if step_tool_calls.is_empty() {
             // Achado real (smoke item 6): "abre a calculadora" -> zero tool call, texto afirmando
             // que já abriu (a calculadora nunca abriu). UMA rodada corretiva, só na 1ª vez neste
             // turno — nunca um laço. Com `hold_text` o texto desta rodada NUNCA saiu como
             // `TextChunk` (ver a declaração acima) — nem falado, nem gravável em memória — então
             // descartar aqui é `continue` puro, sem nenhum "desfazer" a mais.
-            let first_answer = steps.is_empty() && !action_claim_nudge_used;
-            if let Some(untooled) = first_answer.then(|| action_claim::untooled(user_content, &step_text, !tools.is_empty())).flatten() {
+            if let Some(untooled) = untooled {
                 action_claim_nudge_used = true;
                 force_tool_call = untooled == action_claim::Untooled::Claimed;
                 if !force_tool_call {
@@ -904,6 +936,7 @@ async fn run_turn_once(
 
         let state = tool_step::TurnState { catalog: &catalog, succeeded: &mut succeeded_calls };
         let executed = tool_step::run(&step_tool_calls, &offered_tools, state, &abort, observer, tool_step::TOOL_CALL_TIMEOUT).await?;
+        acted |= executed.acted;
         messages.push(assistant_step::message(&response, step_text, executed.calls));
         messages.push(Message::from(executed.results));
         if !executed.contexts.is_empty() {
@@ -1080,7 +1113,7 @@ async fn run_chat_turn(
     // Guarda por resultado (`effect_guard`): tool de efeito só com falha não termina em "pronto, fiz".
     let notice = crate::modules::settings::t("chat.effectFailed", &crate::config::locale::app_locale(store));
     let guard = effect_guard::EffectGuard::new(&announcer, notice);
-    let result = thoughts::capture(user_content, Box::pin(llm_gate::in_chat_turn(run_turn_llm_routed(store, history, user_content, known_down, abort, &guard)))).await;
+    let result = thoughts::capture(user_content, Box::pin(llm_gate::in_foreground(run_turn_llm_routed(store, history, user_content, known_down, abort, &guard)))).await;
     let result = guard.finish(result);
     announcer.finish();
     result
@@ -1481,15 +1514,6 @@ pub async fn run_as_foreground<F: std::future::Future>(work: F) -> F::Output {
 /// Turnos de chat já iniciados — quem gera fala de fundo compara antes/depois (ver `llm_gate`).
 pub fn chat_turns_started() -> u64 {
     llm_gate::chat_turns_started()
-}
-
-/// `true` quando um turno de chat REAL terminou no mesmo instante ou depois de `since_ms` (epoch
-/// ms) — pega o caso que `chat_turns_started() != turns_before` sozinho não pega: um turno que já
-/// tinha COMEÇADO E TERMINADO antes de `turns_before` ser capturado (code review, major: a resposta
-/// de interrupção do barge-in só captura `turns_before` depois de decodificar o STT, bem mais devagar
-/// que o hangover de silêncio do STT contínuo do renderer para a MESMA fala). Ver `llm_gate`.
-pub fn chat_turn_completed_since(since_ms: u64) -> bool {
-    llm_gate::chat_turn_completed_since(since_ms)
 }
 
 /// Família de prompt de um turno/completude, para o `id_slot` de KV-cache (ver

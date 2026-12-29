@@ -102,7 +102,7 @@ fn now_ms() -> u64 {
 /// Quantas mensagens cada assinante consegue ficar atrás antes de perder a mais antiga. Folga
 /// generosa acima da maior taxa conhecida hoje (VAD a ~31 Hz por janela de 32 ms —
 /// `inference/vad::FRAME_SAMPLES`); um assinante ainda pode enfileirar ~8s de amostras antes de
-/// entrar em `Lagged`. Todo evento adicionado depois de `VadAudio`/`VadSample` dispara com
+/// entrar em `Lagged`. Todo evento adicionado depois de `VadSample` dispara com
 /// frequência muito menor (ver `events/keys.rs`), então esta capacidade continua dimensionada pelo
 /// pior caso real, não pelo número de variantes.
 const DEFAULT_CAPACITY: usize = 256;
@@ -223,11 +223,11 @@ mod tests {
         let bus = EventBus::new();
         let mut sub = bus.subscribe();
 
-        bus.publish(EventKey::VadAudio, json!({ "samples": [1, 2, 3] }));
+        bus.publish(EventKey::VadSample, json!({ "level": 0.5 }));
 
         let envelope = sub.recv().await.expect("assinante devia receber o evento publicado");
-        assert_eq!(envelope.key, EventKey::VadAudio);
-        assert_eq!(envelope.payload["samples"], json!([1, 2, 3]));
+        assert_eq!(envelope.key, EventKey::VadSample);
+        assert_eq!(envelope.payload["level"], json!(0.5));
     }
 
     #[tokio::test]
@@ -283,7 +283,7 @@ mod tests {
         for i in 0..8 {
             let bus = Arc::clone(&bus);
             tasks.push(tokio::spawn(async move {
-                bus.publish(EventKey::VadAudio, json!({ "task": i }));
+                bus.publish(EventKey::VadSample, json!({ "task": i }));
             }));
         }
         for task in tasks {
