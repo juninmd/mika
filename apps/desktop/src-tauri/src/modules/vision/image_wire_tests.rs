@@ -76,6 +76,32 @@ async fn openrouter_gets_the_screenshot_for_a_deepseek_model() {
     assert!(body.contains("data:image/jpeg;base64,QUJD"), "a captura sumiu do pedido: {body}");
 }
 
+/// O caminho real dos anexos do chat: a imagem é validada, recompactada e chega ao provedor
+/// configurado de visão, cuja análise volta para o turno.
+#[tokio::test]
+async fn chat_attachment_facade_sends_the_prepared_image_and_returns_the_reading() {
+    use base64::Engine as _;
+    use image::{ExtendedColorType, ImageEncoder};
+    let pixels = image::RgbaImage::from_pixel(8, 8, image::Rgba([220, 20, 20, 255]));
+    let mut png = Vec::new();
+    image::codecs::png::PngEncoder::new(&mut png)
+        .write_image(pixels.as_raw(), 8, 8, ExtendedColorType::Rgba8)
+        .unwrap();
+    let image = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(&png));
+
+    let (addr, server) = one_reply_server();
+    let (store, _dir) = super::tests::store();
+    store.set("vision.provider", json!("openaiCompatible")).unwrap();
+    store.set("vision.model", json!("m")).unwrap();
+    store.set("apiKeys.openaiCompatibleBaseUrl", json!(format!("http://{addr}/v1"))).unwrap();
+
+    let text = super::super::analyze_chat_images(&store, None, "o que há nesta imagem?", &[image]).await.unwrap();
+    assert_eq!(text, "um jogo");
+    let body = server.join().unwrap().to_string();
+    assert!(body.contains("data:image/jpeg;base64,"), "a imagem preparada chegou ao provedor: {body}");
+    assert!(body.contains("o que há nesta imagem?"), "o prompt do anexo chegou ao provedor: {body}");
+}
+
 #[test]
 fn a_model_the_provider_denies_vision_is_refused_and_an_undeclared_one_is_not() {
     let declared = |image_input| ModelProfile { image_input, ..ModelProfile::default() };

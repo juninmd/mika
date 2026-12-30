@@ -62,7 +62,12 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
         RouteAudit::Validated("parse_wizard_asset_payload: assetId por match fechado; voz via is_valid_supertonic_voice/is_valid_kokoro_voice; toda URL é const fixa"),
     ),
     // -- modules/chat/mod.rs ------------------------------------------------------------------------
-    ("mika:chat-send", RouteAudit::Validated("send::handle_chat_send: owner-gated; message vazia vira resposta sem I/O, nunca chega a run_turn_llm")),
+    (
+        "mika:chat-send",
+        RouteAudit::Validated(
+            "send::handle_chat_send: owner-gated; anexos validados por attachments::parse_attachments (<=4, MIME fechado, base64 e decode reais, <=5 MB); visão só com vision.enabled e o resultado entra rotulado como ANEXO; mensagem vazia sem anexo vira resposta sem I/O, nunca chega a run_turn_llm",
+        ),
+    ),
     ("mika:chat-history", RouteAudit::Allowlisted("owner-gated; sem payload, leitura do HistoryStore")),
     ("mika:chat-clear", RouteAudit::Allowlisted("owner-gated; sem payload, esvazia o HistoryStore da própria janela")),
     ("mika:chat-cancel", RouteAudit::Allowlisted("owner-gated; sem payload, aborta só o turno da própria janela")),

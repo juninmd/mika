@@ -190,6 +190,8 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .center()
         .build()?;
 
+    crate::modules::integrations::acp::files::watch_drops(&window);
+
     // Um único handler para os dois eventos: registrar `on_window_event` duas vezes na mesma
     // janela não é contrato garantido do Tauri, e um dos dois avisos sumiria sem erro.
     //

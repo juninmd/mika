@@ -41,10 +41,12 @@
 //! ANTES do turno, e grava o par usuário/assistente DEPOIS de um turno bem-sucedido. Nada mudou em
 //! `turn.rs` — só passou a existir quem preenche o parâmetro que já existia.
 //!
-//! **Escopo menor que o TS, herdado de `turn.rs` — não escondido:** sem anexos/visão. (O
-//! `prompts/system.md` rico já é o prompt do turno — ver `brain/persona/mod.rs`.) Um turno que
-//! FALHA não é gravado no histórico (o usuário pode reenviar; um erro não é uma fala real) — ver
-//! o cabeçalho de `turn.rs` para o detalhe de cada corte herdado.
+//! **Anexos de imagem:** `attachments.rs` valida até 4 imagens (PNG/JPEG/WebP/GIF, 5 MB cada) na
+//! fronteira e, com `vision.enabled` ligado, analisa pelo provedor de visão configurado; a leitura
+//! entra no turno rotulada como `ANEXO` não confiável. O `prompts/system.md` rico já é o prompt do
+//! turno — ver `brain/persona/mod.rs`. Um turno que FALHA não é gravado no histórico (o usuário pode
+//! reenviar; um erro não é uma fala real) — ver o cabeçalho de `turn.rs` para o detalhe de cada corte
+//! herdado.
 //!
 //! **Chokepoint de ESCRITA (`append_message`) e ponte para o renderer (`spawn_assistant_message_
 //! bridge`), ambos desta rodada.** `brain::tools::collaboration_session` precisa gravar cada turno
@@ -57,6 +59,7 @@
 //! se alguém encaminhar para a janela — ver `assistant_bridge.rs`.
 
 mod assistant_bridge;
+mod attachments;
 mod chat_db;
 mod chat_recap;
 mod chat_write;

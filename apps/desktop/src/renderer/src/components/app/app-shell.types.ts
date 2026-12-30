@@ -19,12 +19,19 @@ export type ActiveToolState = {
 /** Como a mensagem entrou — voz e texto convergem no mesmo `sendMessage`, o histórico precisa distinguir. */
 export type MessageSource = 'voice' | 'text'
 
+export type AppAttachmentPreview = {
+  mimeType: string
+  preview: string
+}
+
 export type AppMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
   timestamp: number
   source?: MessageSource
+  /** Thumbnails of images sent with this message (local previews; never persisted). */
+  attachmentPreviews?: AppAttachmentPreview[]
   /** Said while she was working: it belongs to the turn of the message before it. */
   joined?: true
 }

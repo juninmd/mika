@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CRISIS_REGIONS } from './types/runtime-types'
+import { CHAT_ATTACHMENT_MIME_TYPES, CRISIS_REGIONS } from './types/runtime-types'
 
 export const emptyPayloadSchema = z.undefined()
 export const voidResponseSchema = z.undefined()
@@ -129,10 +129,18 @@ export const desktopMemoryUsageSchema = z.object({
 /** Memória da Mika por processo e por modelo carregado (Rust `modules/system/memory_usage`). */
 export type DesktopMemoryUsage = z.infer<typeof desktopMemoryUsageSchema>
 
+export { CHAT_ATTACHMENT_MIME_TYPES }
+export const CHAT_MAX_ATTACHMENTS = 4
+export const CHAT_MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
+
 export const chatAttachmentSchema = z.object({
   type: z.literal('image'),
-  mimeType: z.string(),
-  data: z.string(),
+  mimeType: z.enum(CHAT_ATTACHMENT_MIME_TYPES),
+  /** Raw base64 image content (no `data:` prefix). */
+  data: z
+    .string()
+    .min(1)
+    .max(Math.ceil(CHAT_MAX_ATTACHMENT_BYTES / 3) * 4),
 })
 
 // The schema decides what crosses IPC: an undeclared field is silently dropped even with a correct handler/type.
@@ -140,7 +148,7 @@ export const chatMessageSourceSchema = z.enum(['voice', 'text'])
 
 export const desktopChatSendRequestSchema = z.object({
   message: z.string(),
-  attachments: z.array(chatAttachmentSchema).max(4).optional(),
+  attachments: z.array(chatAttachmentSchema).max(CHAT_MAX_ATTACHMENTS).optional(),
   source: chatMessageSourceSchema.optional(),
 })
 

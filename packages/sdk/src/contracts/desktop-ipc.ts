@@ -29,6 +29,9 @@ export {
   DESKTOP_SHELL_CHANNELS,
 } from './desktop-ipc-channels'
 export {
+  CHAT_ATTACHMENT_MIME_TYPES,
+  CHAT_MAX_ATTACHMENT_BYTES,
+  CHAT_MAX_ATTACHMENTS,
   type DesktopMemoryUsage,
   desktopPluginViewRequestSchema,
   type InferenceAcceleration,

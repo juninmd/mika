@@ -1,7 +1,11 @@
+import type { AcpPromptImage } from '@mika/sdk/contracts'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Paperclip, X } from 'lucide-react'
+import type { ClipboardEvent } from 'react'
 import type { SlashCommandDef } from '../../hooks/shell-commands'
 import { useI18n } from '../../hooks/useI18n'
 import { SLASH_COMMAND_LISTBOX_ID } from '../../hooks/useSlashCommandSuggestions'
+import { withPositionalKeys } from '../../lib/positional-keys'
 import { ActionButtons, QuickActionsBar } from './ComposerActions'
 import { StatusDot } from './ComposerIndicators'
 import { getComposerFormVisuals, MAX_MSG_LENGTH, resolveActiveSlashOptionId } from './chat-composer-helpers'
@@ -88,8 +92,51 @@ export type ComposerFormProps = {
   onClose: () => void
   onChange: (next: string) => void
   onCancel?: () => void
+  images?: AcpPromptImage[]
+  dragging?: boolean
+  canAttach?: boolean
+  onAttach?: () => void
+  onPaste?: (event: ClipboardEvent<HTMLFormElement>) => void
+  onRemoveImage?: (index: number) => void
   slashMatches?: SlashCommandDef[]
   slashSelectedIndex?: number
+}
+
+function ComposerAttachments({
+  images,
+  onRemoveImage,
+}: {
+  images: AcpPromptImage[]
+  onRemoveImage?: (index: number) => void
+}) {
+  const { t } = useI18n()
+  if (images.length === 0) return null
+  return (
+    <ul
+      aria-label={t('shell.composer.attachments')}
+      data-testid="composer-attachments"
+      className="flex flex-wrap items-end gap-2 px-5 pt-3"
+    >
+      {withPositionalKeys(images, (image) => image.preview.slice(-24)).map(({ key, item }, index) => (
+        <li key={key} data-testid="composer-attachment" className="relative">
+          <img
+            src={item.preview}
+            alt={t('shell.composer.imageAlt', { number: index + 1 })}
+            className="size-14 rounded-lg border border-border-subtle object-cover"
+          />
+          <button
+            type="button"
+            data-testid="composer-remove-attachment"
+            className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-border-subtle bg-popover text-text-muted transition-colors hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            aria-label={t('shell.composer.removeImage', { number: index + 1 })}
+            onClick={() => onRemoveImage?.(index)}
+          >
+            <X size={12} aria-hidden="true" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export function ComposerForm({
@@ -110,9 +157,16 @@ export function ComposerForm({
   onClose,
   onChange,
   onCancel,
+  images = [],
+  dragging = false,
+  canAttach = true,
+  onAttach,
+  onPaste,
+  onRemoveImage,
   slashMatches = [],
   slashSelectedIndex = 0,
 }: ComposerFormProps) {
+  const { t } = useI18n()
   const slashMenuOpen = slashMatches.length > 0
   const slashActiveOptionId = slashMenuOpen ? resolveActiveSlashOptionId(slashMatches, slashSelectedIndex) : undefined
   const { borderClass, gradientTop, gradientBottom } = getComposerFormVisuals(listening, isFocused)
@@ -120,6 +174,7 @@ export function ComposerForm({
   return (
     <form
       action={submitAction}
+      onPaste={onPaste}
       className={`relative flex flex-col gap-0 overflow-hidden rounded-[24px] border bg-bg-surface/90 backdrop-blur-2xl transition duration-300 ${borderClass}`}
     >
       <motion.div
@@ -135,6 +190,18 @@ export function ComposerForm({
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         />
       )}
+
+      {dragging && (
+        <div
+          role="status"
+          className="absolute inset-0 z-10 flex items-center justify-center gap-2 border border-dashed border-accent-rim bg-popover/95 text-sm text-text-main"
+        >
+          <Paperclip size={16} aria-hidden="true" />
+          {t('shell.composer.dropImages')}
+        </div>
+      )}
+
+      <ComposerAttachments images={images} onRemoveImage={onRemoveImage} />
 
       <div className="flex items-end gap-3 px-5 pt-4 pb-3.5">
         <StatusDot listening={listening} transcribing={transcribing} isFocused={isFocused} />
@@ -166,7 +233,14 @@ export function ComposerForm({
             )}
           </AnimatePresence>
 
-          <ActionButtons canSend={canSend} isSending={isSending} onClose={onClose} onCancel={onCancel} />
+          <ActionButtons
+            canSend={canSend}
+            isSending={isSending}
+            onClose={onClose}
+            onCancel={onCancel}
+            onAttach={onAttach}
+            canAttach={canAttach}
+          />
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import { SPRING, staggerDelay } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
+import { Paperclip } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
 import { useShortcutKey } from '../../lib/shortcut-state'
 import { CloseIcon, KeyboardIcon, SendIcon, StopIcon } from '../Icons'
@@ -11,12 +12,41 @@ export type ActionButtonsProps = {
   isSending: boolean
   onClose: () => void
   onCancel?: () => void
+  onAttach?: () => void
+  canAttach?: boolean
 }
 
-export function ActionButtons({ canSend, isSending, onClose, onCancel }: ActionButtonsProps) {
+export function ActionButtons({
+  canSend,
+  isSending,
+  onClose,
+  onCancel,
+  onAttach,
+  canAttach = true,
+}: ActionButtonsProps) {
   const { t } = useI18n()
   return (
     <div className="flex flex-shrink-0 items-center gap-1.5">
+      {onAttach && (
+        <motion.button
+          type="button"
+          data-testid="composer-attach"
+          disabled={!canAttach}
+          whileHover={canAttach ? { scale: 1.08 } : {}}
+          whileTap={canAttach ? { scale: 0.92 } : {}}
+          aria-label={t('shell.composer.attachImages')}
+          title={t('shell.composer.attachImages')}
+          onClick={onAttach}
+          className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+            canAttach
+              ? 'border-border-subtle bg-surface-raise text-text-muted hover:border-info-rim hover:bg-info-soft hover:text-text-main'
+              : 'cursor-not-allowed border-border-subtle bg-surface-raise text-text-muted/40'
+          }`}
+        >
+          <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
+        </motion.button>
+      )}
+
       {isSending && onCancel && (
         <motion.button
           type="button"

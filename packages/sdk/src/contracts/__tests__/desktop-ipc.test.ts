@@ -40,3 +40,19 @@ describe('desktopSettingsSetResponseSchema preserva accepted/rejectedReason', ()
     expect(parsed.change).toMatchObject({ accepted: true })
   })
 })
+
+describe('chatSend aceita só imagens reais dentro do teto de anexos', () => {
+  const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
+  const image = { type: 'image', mimeType: 'image/png', data: 'QUJD' }
+
+  it('aceita de zero a quatro imagens e mensagem vazia com anexo', () => {
+    expect(schema.parse({ message: '', attachments: [] }).attachments).toEqual([])
+    expect(schema.parse({ message: '', attachments: [image, image, image, image] }).attachments).toHaveLength(4)
+  })
+
+  it('recusa MIME fora da lista, base64 vazio e mais de quatro anexos', () => {
+    expect(() => schema.parse({ message: 'oi', attachments: [{ ...image, mimeType: 'image/svg+xml' }] })).toThrow()
+    expect(() => schema.parse({ message: 'oi', attachments: [{ ...image, data: '' }] })).toThrow()
+    expect(() => schema.parse({ message: 'oi', attachments: [image, image, image, image, image] })).toThrow()
+  })
+})
