@@ -2,6 +2,7 @@ import { t } from '@mika/sdk/i18n'
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import { toDisplayError } from '@mika/sdk-ui'
 import { Application, extensions, UPDATE_PRIORITY, type WebGLRenderer } from 'pixi.js'
+import { offerAvatarSnapshot } from '../lib/avatar-snapshot'
 import { AvatarProbe } from '../lib/avatar-solid'
 import {
   EFFECT_QUALITY_MAX_FPS,
@@ -85,6 +86,27 @@ function probeEachFrame(app: Application): () => void {
     app.ticker.remove(sample)
     probe.dispose()
   }
+}
+
+/** Sharp enough for a photo whatever the size she has on screen. */
+const PHOTO_RESOLUTION = 3
+/** Beyond this some graphics cards refuse the canvas. */
+const PHOTO_MAX_SIDE = 4096
+
+/** Drawn and copied in one go, before the browser clears the canvas or shows the larger one. */
+function photograph(app: Application): HTMLCanvasElement {
+  const { width, height } = app.screen
+  const { resolution } = app.renderer
+  const sharp = Math.min(PHOTO_RESOLUTION, PHOTO_MAX_SIDE / Math.max(width, height, 1))
+  const photo = document.createElement('canvas')
+  app.renderer.resize(width, height, Math.max(sharp, resolution))
+  app.render()
+  photo.width = app.canvas.width
+  photo.height = app.canvas.height
+  photo.getContext('2d')?.drawImage(app.canvas, 0, 0)
+  app.renderer.resize(width, height, resolution)
+  app.render()
+  return photo
 }
 
 function runStage(ctx: Live2DStageContext, app: Application): () => void {
@@ -221,11 +243,13 @@ function runStage(ctx: Live2DStageContext, app: Application): () => void {
     },
   )
   const stopProbe = probeEachFrame(app)
+  const withdrawSnapshot = offerAvatarSnapshot(() => photograph(app))
   syncTickerActive()
 
   return () => {
     isMounted = false
     stopProbe()
+    withdrawSnapshot()
     unsubscribeDrag()
     pauseRecheck.disarm()
     if (resizeTimer) clearTimeout(resizeTimer)

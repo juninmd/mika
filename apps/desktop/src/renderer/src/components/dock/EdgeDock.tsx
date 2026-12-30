@@ -1,13 +1,13 @@
-import type { ChatMessage } from '@mika/sdk'
 import { Maximize2, Mic, MicOff, MoreHorizontal, Send, X } from 'lucide-react'
-import { memo, useEffect, useRef, useState } from 'react'
+import { Fragment, memo, useEffect, useRef, useState } from 'react'
 import { useChatBubbles } from '../../hooks/useChatBubbles'
 import { useConfigFlag } from '../../hooks/useConfigFlag'
 import { useI18n } from '../../hooks/useI18n'
 import { setMiniMode, setMiniModeStyle, useDockDiscreet } from '../../hooks/useMiniMode'
 import { dockVisibility } from '../../lib/dock-visibility'
 import type { MiniModeStyle } from '../../lib/mini-mode'
-import type { AppStatus } from '../app/app-shell.types'
+import type { AppMessage, AppStatus } from '../app/app-shell.types'
+import { SelfiePhotos } from '../selfie/SelfiePhotos'
 import { DockFeed, useDockFeed } from './DockFeed'
 import { DockQuickActions } from './DockQuickActions'
 import { RAIL_BUTTON, RAIL_ON } from './dock-ui'
@@ -28,7 +28,7 @@ export type EdgeDockProps = {
   micEnabled: boolean
   vadIsSpeaking: boolean
   chatOpen: boolean
-  messages: ChatMessage[]
+  messages: AppMessage[]
   input: string
   setInput: (next: string) => void
   onSend: () => void | Promise<void>
@@ -131,7 +131,7 @@ function DockMenu({ side, onClose }: { side: Side; onClose: () => void }) {
   )
 }
 
-function Messages({ messages }: { messages: ChatMessage[] }) {
+function Messages({ messages }: { messages: AppMessage[] }) {
   const { t } = useI18n()
   const end = useRef<HTMLDivElement>(null)
   const visible = messages.filter((m) => m.role === 'user' || m.role === 'assistant').slice(-VISIBLE_MESSAGES)
@@ -144,16 +144,18 @@ function Messages({ messages }: { messages: ChatMessage[] }) {
   return (
     <>
       {visible.map((m) => (
-        <p
-          key={m.id}
-          className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl border px-3 py-2 text-caption leading-relaxed ${
-            m.role === 'user'
-              ? 'self-end rounded-br-sm border-accent-rim/50 bg-accent-soft text-text-main'
-              : 'self-start rounded-bl-sm border-border-subtle bg-surface-raise text-text-main'
-          }`}
-        >
-          {m.content}
-        </p>
+        <Fragment key={m.id}>
+          <p
+            className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl border px-3 py-2 text-caption leading-relaxed ${
+              m.role === 'user'
+                ? 'self-end rounded-br-sm border-accent-rim/50 bg-accent-soft text-text-main'
+                : 'self-start rounded-bl-sm border-border-subtle bg-surface-raise text-text-main'
+            }`}
+          >
+            {m.content}
+          </p>
+          <SelfiePhotos addresses={m.photos} size="large" />
+        </Fragment>
       ))}
       <div ref={end} />
     </>

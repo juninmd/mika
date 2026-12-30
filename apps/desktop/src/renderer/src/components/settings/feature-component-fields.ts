@@ -203,5 +203,14 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
   ],
   TokenUsagePanel: [],
   LogsPanel: ['system.logLevel'],
+  MinecraftPanel: [
+    'minecraft.enabled',
+    'minecraft.host',
+    'minecraft.port',
+    'minecraft.nickname',
+    'minecraft.ownerNickname',
+    'minecraft.defends',
+    'minecraft.listensToChat',
+  ],
   ComputerUsePanel: ['computer-use.enabled', 'computer-use.screenGuard'],
 } as const

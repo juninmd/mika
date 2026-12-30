@@ -15,6 +15,7 @@ const MAX_STACK = 5
 export type HistorySearchSeed = {
   query: string
   messageId?: string
+  sessionId?: string
   nonce: number
 }
 
@@ -28,7 +29,7 @@ interface UIState {
   setPinned: (pinned: boolean) => void
   setShowInput: (show: boolean) => void
   setShowHistory: (show: boolean) => void
-  openHistoryAt: (query: string, messageId?: string) => void
+  openHistoryAt: (query: string, messageId?: string, sessionId?: string) => void
   clearHistorySearchSeed: () => void
 
   toggleOverlay: (overlay: 'input' | 'history') => void
@@ -50,11 +51,12 @@ export const useUIStore = create<UIState>((set, get) => ({
   setPinned: (pinned) => set({ pinned }),
   setShowInput: (show) => set({ showInput: show }),
   setShowHistory: (show) => set({ showHistory: show }),
-  openHistoryAt: (query, messageId) =>
+  openHistoryAt: (query, messageId, sessionId) =>
     set((state) => ({
       historySearchSeed: {
         query,
         ...(messageId ? { messageId } : {}),
+        ...(sessionId ? { sessionId } : {}),
         nonce: (state.historySearchSeed?.nonce ?? 0) + 1,
       },
       showHistory: true,

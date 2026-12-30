@@ -24,6 +24,9 @@ const voice = () => import('../../../settings/voice/settings')
 const BehaviorPanel = lazyPanel(() => character().then((m) => m.BehaviorPanel))
 const CharacterIdentityPanel = lazyPanel(() => character().then((m) => m.CharacterIdentityPanel))
 const ThemePickerPanel = lazyPanel(() => character().then((m) => m.ThemePickerPanel))
+const MinecraftPanel = lazyPanel(() =>
+  import('../../../../features/minecraft/renderer/settings').then((m) => m.MinecraftPanel),
+)
 const ComputerUsePanel = lazyPanel(() =>
   import('../../../../features/computer-use/renderer/settings').then((m) => m.ComputerUsePanel),
 )
@@ -102,6 +105,7 @@ export const FEATURE_COMPONENTS: Record<string, ComponentType<FeatureComponentPr
   TokenUsagePanel: (props) => <TokenUsagePanel {...props} />,
   VisionSettingsPanel: (props) => <VisionSettingsPanel {...props} />,
   BrowserPanel: (props) => <BrowserPanel {...props} />,
+  MinecraftPanel: (props) => <MinecraftPanel {...props} />,
   ComputerUsePanel: (props) => <ComputerUsePanel {...props} />,
 }
 

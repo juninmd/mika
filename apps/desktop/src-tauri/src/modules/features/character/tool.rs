@@ -41,7 +41,7 @@ fn tool_definition() -> ToolDefinition {
     ToolDefinition {
         name: "avatar".into(),
         description: Some(
-            "Mika's avatar face and body. action=expression: play `expression` for `durationMs` — when asked to sit, read, dance, wave or emote, or for a big moment; for a line's ordinary mood the opening tag (<|NAME|>) is enough. action=enter_game: act out being inside the video game named in `game` (GTA San Andreas, Counter-Strike, Minecraft… the 100 most played) — when asked to play, enter or be in one. action=inspect_model: what the loaded model can show. action=affinity_delta: nudge affinity toward the user (`delta`, positive = warmer, `reason`) after a meaningful moment. action=speak: rarely needed, your reply is already spoken."
+            "Mika's avatar face and body. action=expression: play `expression` for `durationMs` — when asked to sit, read, dance, wave or emote, or for a big moment; for a line's ordinary mood the opening tag (<|NAME|>) is enough. action=enter_game: act out being inside the video game named in `game` (GTA San Andreas, Counter-Strike, Minecraft… the 100 most played) — when asked to play, enter or be in one. action=inspect_model: what the loaded model can show. action=affinity_delta: nudge affinity toward the user (`delta`, positive = warmer, `reason`) after a meaningful moment. A photo of you is the `selfie` tool, not a gesture here. action=speak: rarely needed, your reply is already spoken."
                 .into(),
         ),
         input_schema: json!({

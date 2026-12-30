@@ -80,12 +80,25 @@ export type ChatRuntimeApi = {
     toolCount: number
     /** A backup provider answered instead of the configured one: the localized warning to show. */
     notice?: string
+    /** Addresses of the photos she sent with this reply (`getSelfie`). */
+    photos?: string[]
     /** `assistant` = she replied; `system` = the turn failed and `content` is the error message. */
     role?: string
     crisisRegion?: CrisisRegion
   }>
   getChatHistory: () => Promise<{
     messages: Array<{ id: string; role: string; content: string; timestamp: number; source?: ChatMessageSource }>
+  }>
+  /** Bounded cross-session search for Ctrl+K Recall; each hit carries the conversation that owns it. */
+  searchChatSessions: (limit?: number) => Promise<{
+    messages: Array<{
+      id: string
+      role: string
+      content: string
+      timestamp: number
+      sessionId: string
+      sessionTitle: string
+    }>
   }>
   clearChatHistory: () => Promise<{ success: boolean }>
   listChatSessions: () => Promise<ChatSessionsResponse>
@@ -152,7 +165,13 @@ export type ChatRuntimeApi = {
   onChatThinkingStart: (callback: (payload: { userContent: string; origin?: ToolCallOrigin }) => void) => () => void
   onChatThinkingStop: (callback: (payload: Record<string, never>) => void) => () => void
   onAssistantMessage: (
-    callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata; topic?: string }) => void,
+    callback: (payload: {
+      content: string
+      timestamp: number
+      usage?: UsageMetadata
+      topic?: string
+      photos?: string[]
+    }) => void,
   ) => () => void
   onAvatarExpression: (callback: (payload: { expression: VTuberExpression; intensity?: number }) => void) => () => void
   onToolCall: (

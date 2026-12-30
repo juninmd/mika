@@ -954,6 +954,68 @@ export type TranslationDict = {
   'settings.mcp.field.enabled.label': string
   'settings.mcp.field.enabled.description': string
   'settings.mcp.field.timeoutSeconds.label': string
+  'settings.minecraft.tab.label': string
+  'settings.minecraft.tab.description': string
+  'settings.minecraft.field.enabled.label': string
+  'settings.minecraft.field.enabled.description': string
+  'settings.minecraft.field.host.label': string
+  'settings.minecraft.field.host.description': string
+  'settings.minecraft.field.port.label': string
+  'settings.minecraft.field.port.description': string
+  'settings.minecraft.field.nickname.label': string
+  'settings.minecraft.field.nickname.description': string
+  'settings.minecraft.field.ownerNickname.label': string
+  'settings.minecraft.field.ownerNickname.description': string
+  'settings.minecraft.field.defends.label': string
+  'settings.minecraft.field.defends.description': string
+  'settings.minecraft.field.listensToChat.label': string
+  'settings.minecraft.field.listensToChat.description': string
+  'settings.minecraft.live.off': string
+  'settings.minecraft.live.outside': string
+  'settings.minecraft.live.inWorld': string
+  'settings.minecraft.live.join': string
+  'settings.minecraft.live.joining': string
+  'settings.minecraft.live.leave': string
+  'settings.minecraft.live.stop': string
+  'settings.minecraft.live.health': string
+  'settings.minecraft.live.food': string
+  'settings.minecraft.live.task': string
+  'settings.minecraft.doing.come': string
+  'settings.minecraft.doing.goto': string
+  'settings.minecraft.doing.follow': string
+  'settings.minecraft.doing.guard': string
+  'settings.minecraft.doing.collect': string
+  'settings.minecraft.doing.craft': string
+  'settings.minecraft.doing.give': string
+  'settings.minecraft.doing.attack': string
+  'settings.minecraft.doing.eat': string
+  'settings.minecraft.doing.defending': string
+  'settings.minecraft.live.idle': string
+  'settings.minecraft.live.distance': string
+  'settings.minecraft.live.distanceValue': string
+  'settings.minecraft.live.distanceUnknown': string
+  'settings.minecraft.live.version': string
+  'settings.minecraft.live.bag': string
+  'settings.minecraft.live.bagEmpty': string
+  'settings.minecraft.group.connection': string
+  'settings.minecraft.group.players': string
+  'settings.minecraft.group.behavior': string
+  'settings.minecraft.guide.title': string
+  'settings.minecraft.guide.serverTitle': string
+  'settings.minecraft.guide.serverText': string
+  'settings.minecraft.guide.versionTitle': string
+  'settings.minecraft.guide.versionText': string
+  'settings.minecraft.guide.askTitle': string
+  'settings.minecraft.guide.askText': string
+  'settings.minecraft.error.noServer': string
+  'settings.minecraft.error.paidAccounts': string
+  'settings.minecraft.error.version': string
+  'settings.minecraft.error.whitelist': string
+  'settings.minecraft.error.nameTaken': string
+  'settings.minecraft.error.kicked': string
+  'settings.minecraft.error.node': string
+  'settings.minecraft.error.notConfigured': string
+  'settings.minecraft.error.other': string
   'settings.computerUse.tab.label': string
   'settings.computerUse.field.enabled.label': string
   'settings.computerUse.field.enabled.description': string
@@ -3816,6 +3878,12 @@ export type TranslationDict = {
   'shell.toolLabel.collaboration': string
   'shell.toolLabel.match_effect': string
   'shell.toolLabel.avatar': string
+  'shell.toolLabel.selfie': string
+  'shell.selfie.alt': string
+  'shell.selfie.open': string
+  'shell.selfie.save': string
+  'shell.selfie.gone': string
+  'shell.selfie.loading': string
   'shell.toolLabel.game_session': string
   'shell.toolLabel.play_minigame': string
   'shell.toolLabel.clear_history': string
@@ -4843,6 +4911,7 @@ export type TranslationDict = {
   'widgets.step.readPage': string
   'widgets.step.lookScreen': string
   'widgets.step.listenComputer': string
+  'widgets.step.joinMinecraft': string
   'widgets.step.reminder': string
   'widgets.step.routine': string
   'widgets.step.connector': string

@@ -1,6 +1,7 @@
 import type { ChatRuntimeApi } from './electron-api-chat-types'
 import type { EventsRuntimeApi } from './electron-api-events-types'
 import type { AcpRuntimeApi, IntegrationsRuntimeApi } from './electron-api-integrations-types'
+import type { SelfieRuntimeApi } from './electron-api-selfie-types'
 import type { SettingsRuntimeApi } from './electron-api-settings-types'
 import type { SystemRuntimeApi } from './electron-api-system-types'
 import type { WidgetsRuntimeApi } from './electron-api-widgets-types'
@@ -54,6 +55,7 @@ export type MikaRuntimeApi = ChatRuntimeApi &
   SystemRuntimeApi &
   IntegrationsRuntimeApi &
   WidgetsRuntimeApi &
+  SelfieRuntimeApi &
   AcpRuntimeApi
 
 /** Transparent margin around her area in the avatar window (`free_stage.rs`), in CSS px; zero when it is off. */

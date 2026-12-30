@@ -30,7 +30,7 @@ export const MIKA_NAV_SECTIONS: NavSection[] = [
     id: 'interacao',
     labelKey: 'shell.settingsNav.section.interacao',
     icon: Gamepad2,
-    tabIds: ['gamer-companion', 'person-catalog'],
+    tabIds: ['gamer-companion', 'minecraft', 'person-catalog'],
   },
   {
     id: 'ferramentas',

@@ -243,6 +243,44 @@ fn computer_use() -> Namespace {
     }
 }
 
+/// `modules/features/minecraft`: Mika as a player in the user's Java world. Off by default, and so is listening to
+/// the chat of the game: on a server without paid accounts anybody can wear the owner's nickname.
+fn minecraft() -> Namespace {
+    Namespace {
+        name: "minecraft",
+        fields: vec![
+            boolean("enabled", false).with_ui(
+                FieldUi::new("settings.minecraft.field.enabled.label")
+                    .described("settings.minecraft.field.enabled.description"),
+            ),
+            text("host", "127.0.0.1").with_ui(
+                FieldUi::new("settings.minecraft.field.host.label")
+                    .described("settings.minecraft.field.host.description"),
+            ),
+            int_range("port", 25565, 1, 65535).with_ui(
+                FieldUi::new("settings.minecraft.field.port.label")
+                    .described("settings.minecraft.field.port.description"),
+            ),
+            text("nickname", "Mika").with_ui(
+                FieldUi::new("settings.minecraft.field.nickname.label")
+                    .described("settings.minecraft.field.nickname.description"),
+            ),
+            text("ownerNickname", "").with_ui(
+                FieldUi::new("settings.minecraft.field.ownerNickname.label")
+                    .described("settings.minecraft.field.ownerNickname.description"),
+            ),
+            boolean("defends", true).with_ui(
+                FieldUi::new("settings.minecraft.field.defends.label")
+                    .described("settings.minecraft.field.defends.description"),
+            ),
+            boolean("listensToChat", false).with_ui(
+                FieldUi::new("settings.minecraft.field.listensToChat.label")
+                    .described("settings.minecraft.field.listensToChat.description"),
+            ),
+        ],
+    }
+}
+
 pub fn namespaces() -> Vec<Namespace> {
     vec![
         privacy(),
@@ -255,5 +293,6 @@ pub fn namespaces() -> Vec<Namespace> {
         system(),
         audio(),
         computer_use(),
+        minecraft(),
     ]
 }

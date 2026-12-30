@@ -149,8 +149,16 @@ describe('useUIStore', () => {
     expect(after.showHistory).toBe(true)
     expect(after.historySearchSeed).toEqual({ query: 'Elden Ring', messageId: 'm1', nonce: 1 })
 
+    store.openHistoryAt('Malenia', 'm2', 's-malenia')
+    expect(useUIStore.getState().historySearchSeed).toEqual({
+      query: 'Malenia',
+      messageId: 'm2',
+      sessionId: 's-malenia',
+      nonce: 2,
+    })
+
     store.openHistoryAt('Bruno')
-    expect(useUIStore.getState().historySearchSeed).toEqual({ query: 'Bruno', nonce: 2 })
+    expect(useUIStore.getState().historySearchSeed).toEqual({ query: 'Bruno', nonce: 3 })
     useUIStore.getState().clearHistorySearchSeed()
     expect(useUIStore.getState().historySearchSeed).toBeNull()
   })

@@ -3,6 +3,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   PluginRpc: 'mika:plugin-rpc',
   ChatSend: 'mika:chat-send',
   ChatHistory: 'mika:chat-history',
+  ChatSearchSessions: 'mika:chat-search-sessions',
   ChatClear: 'mika:chat-clear',
   ChatCancel: 'mika:chat-cancel',
   ChatSteer: 'mika:chat-steer',
@@ -64,6 +65,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   ExtensionsList: 'mika:extensions-list',
   ExtensionsRemove: 'mika:extensions-remove',
   Widgets: 'mika:widgets',
+  Selfie: 'mika:selfie',
   AgentPluginsInspect: 'mika:agent-plugins-inspect',
   AgentPluginsInstall: 'mika:agent-plugins-install',
   AgentPluginsList: 'mika:agent-plugins-list',
@@ -119,6 +121,8 @@ export const DESKTOP_EVENT_CHANNELS = {
   /** Batches of A2UI messages for the desktop cards window (`modules/widgets`). */
   WidgetsMessages: 'mika:event:widgets:messages',
   WidgetsReply: 'mika:event:widgets:reply',
+  /** The model wants a photo of Mika (`modules/features/selfie`): the main window takes it. */
+  SelfieRequest: 'mika:event:selfie:request',
   /** Files dragged over the settings window, and the ones dropped (`acp/files.rs`). */
   AcpFilesDragged: 'mika:event:acp:files-dragged',
 } as const

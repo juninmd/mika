@@ -3,6 +3,7 @@ import { type TranslationDict, t } from '@mika/sdk/i18n'
 const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   vision_capture: 'shell.toolLabel.vision_capture',
   vision_read: 'shell.toolLabel.vision_read',
+  selfie: 'shell.toolLabel.selfie',
   person_catalog: 'shell.toolLabel.person_catalog',
   steam: 'shell.toolLabel.steam',
   game_knowledge: 'shell.toolLabel.game_knowledge',

@@ -49,4 +49,10 @@ describe('bubbleHideDelayMs', () => {
       bubbleDwellMs('oi'),
     )
   })
+
+  it('gives a photo time to be looked at, however short the line that came with it', () => {
+    const line = { status: 'idle', text: 'oi', shownForMs: 0, hovered: false, pinned: false } as const
+    const withPhoto = bubbleHideDelayMs({ ...line, hasPhoto: true }) ?? 0
+    expect(withPhoto).toBeGreaterThanOrEqual((bubbleHideDelayMs(line) ?? 0) + 10_000)
+  })
 })

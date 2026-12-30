@@ -44,6 +44,10 @@ export function resolveLive2DAssetUrl(assetPath: string, platform: string = proc
   return `${origin}/${relative}`
 }
 
+/** An imported .vrm lives in the profile (`live2d/<name>/`), not in the bundle. */
+export const resolveVrmAssetUrl = (url: string): string =>
+  url.startsWith('live2d/') ? resolveLive2DAssetUrl(url) : url
+
 function waitForScriptLoad(script: HTMLScriptElement): Promise<void> {
   return new Promise((resolve, reject) => {
     script.addEventListener('load', () => resolve(), { once: true })

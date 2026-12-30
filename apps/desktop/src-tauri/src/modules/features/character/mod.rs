@@ -44,7 +44,7 @@
 mod affinity_action;
 mod expression_action;
 mod expression_bridge;
-mod feature;
+pub(crate) mod feature;
 mod game_scenes;
 mod card_book;
 pub(crate) mod card_import;
