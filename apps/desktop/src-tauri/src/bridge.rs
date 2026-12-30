@@ -107,7 +107,7 @@ fn handle_shell(app: &AppHandle, caller: &str, channel: &str, payload: &Value) -
             let delta_y = payload["deltaY"].as_f64().ok_or("deltaY ausente")?;
             shell_actions::move_main_window(app, delta_x, delta_y).map(|_| Value::Null)
         }
-        "window-start-drag" => shell_actions::start_main_drag(app).map(|_| Value::Null),
+        "window-start-drag" => crate::window_drag::start(app).map(|_| Value::Null),
         // Propaga o erro: `openPluginView` recusa pluginId/viewId vazio, e engolir isso
         // devolveria "abri" para o renderer com nenhuma janela na tela.
         "plugin-view:open" => shell_actions::handle(app, "openPluginView", payload.clone()),

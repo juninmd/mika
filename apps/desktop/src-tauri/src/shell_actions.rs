@@ -70,12 +70,6 @@ pub fn move_main_window(app: &AppHandle, delta_x: f64, delta_y: f64) -> Result<(
         .map_err(|e| e.to_string())
 }
 
-/// Native OS move loop for the avatar window; the left button must still be down when this lands.
-pub fn start_main_drag(app: &AppHandle) -> Result<(), String> {
-    let window = app.get_webview_window(windows::MAIN).ok_or("janela principal não existe")?;
-    window.start_dragging().map_err(|e| e.to_string())
-}
-
 pub fn set_ignore_mouse(app: &AppHandle, ignore: bool) -> Result<(), String> {
     let window = app
         .get_webview_window(windows::MAIN)

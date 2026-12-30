@@ -29,6 +29,7 @@ mod steam;
 mod tray;
 mod tray_status;
 mod updater;
+mod window_drag;
 mod windows;
 
 use std::sync::atomic::Ordering;
