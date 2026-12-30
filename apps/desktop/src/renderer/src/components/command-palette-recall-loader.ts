@@ -9,7 +9,7 @@ const RECALL_FETCH_TIMEOUT_MS = 5_000
 async function loadConversations(eAPI: ElectronShellApi | undefined): Promise<RecallConversation[]> {
   try {
     const result = await withTimeout(
-      eAPI?.runtime?.getChatHistory?.() ?? Promise.resolve({ messages: [] }),
+      eAPI?.runtime?.searchChatSessions?.() ?? Promise.resolve({ messages: [] }),
       RECALL_FETCH_TIMEOUT_MS,
     )
     if (!result || !Array.isArray(result.messages)) return []
@@ -20,6 +20,8 @@ async function loadConversations(eAPI: ElectronShellApi | undefined): Promise<Re
         role: message.role === 'user-unanswered' ? 'user' : message.role,
         content: message.content,
         timestamp: message.timestamp,
+        sessionId: message.sessionId,
+        sessionTitle: message.sessionTitle,
       }))
   } catch {
     return []
@@ -31,7 +33,7 @@ async function loadMemories(eAPI: ElectronShellApi | undefined): Promise<RecallM
     const executeTool = eAPI?.runtime?.executeTool
     if (!executeTool) return []
     const result = await withTimeout(
-      executeTool<{ memories?: RecallMemory[] }>('list_memories', { limit: 50 }),
+      executeTool<{ memories?: RecallMemory[] }>('list_memories', { limit: 50 }, 'background'),
       RECALL_FETCH_TIMEOUT_MS,
     )
     if (!result || result.success === false || !Array.isArray(result.data?.memories)) return []

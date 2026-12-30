@@ -3,6 +3,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   PluginRpc: 'mika:plugin-rpc',
   ChatSend: 'mika:chat-send',
   ChatHistory: 'mika:chat-history',
+  ChatSearchSessions: 'mika:chat-search-sessions',
   ChatClear: 'mika:chat-clear',
   ChatCancel: 'mika:chat-cancel',
   ChatSteer: 'mika:chat-steer',

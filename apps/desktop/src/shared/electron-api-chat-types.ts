@@ -89,6 +89,17 @@ export type ChatRuntimeApi = {
   getChatHistory: () => Promise<{
     messages: Array<{ id: string; role: string; content: string; timestamp: number; source?: ChatMessageSource }>
   }>
+  /** Bounded cross-session search for Ctrl+K Recall; each hit carries the conversation that owns it. */
+  searchChatSessions: (limit?: number) => Promise<{
+    messages: Array<{
+      id: string
+      role: string
+      content: string
+      timestamp: number
+      sessionId: string
+      sessionTitle: string
+    }>
+  }>
   clearChatHistory: () => Promise<{ success: boolean }>
   listChatSessions: () => Promise<ChatSessionsResponse>
   createChatSession: (title?: string) => Promise<ChatSessionMutationResponse>

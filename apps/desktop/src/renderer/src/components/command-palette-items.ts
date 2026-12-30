@@ -98,7 +98,7 @@ export function buildToolItems(
       onSelect: () => {
         close()
         eAPI?.runtime
-          ?.executeTool?.(tool.name, entry.args)
+          ?.executeTool?.(tool.name, entry.args, 'background')
           .then((res) => {
             if (res && typeof res === 'object' && 'success' in res && res.success === false) {
               addNotification('error', toolFailureMessage(t, entry.label, (res as { error?: string }).error), tool.name)
@@ -131,7 +131,7 @@ export function buildEffectItems(
           onSelect: () => {
             close()
             eAPI?.runtime
-              ?.executeTool?.('match_effect', { text: `/${fx.id}` })
+              ?.executeTool?.('match_effect', { text: `/${fx.id}` }, 'background')
               .then((res) => {
                 if (res && typeof res === 'object' && 'success' in res && res.success === false) {
                   addNotification(

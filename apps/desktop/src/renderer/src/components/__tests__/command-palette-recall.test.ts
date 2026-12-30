@@ -27,18 +27,24 @@ const sources: RecallSources = {
       role: 'assistant',
       content: 'Terminamos a fase final de Elden Ring ontem à noite.',
       timestamp: 1_000,
+      sessionId: 's-main',
+      sessionTitle: 'Conversa principal',
     },
     {
       id: 'c-new',
       role: 'user',
       content: 'Hoje joguei Elden Ring com o Bruno.',
       timestamp: 2_000,
+      sessionId: 's-malenia',
+      sessionTitle: 'Malenia',
     },
     {
       id: 'c-other',
       role: 'user',
       content: 'Bom dia, Mika.',
       timestamp: 3_000,
+      sessionId: 's-main',
+      sessionTitle: 'Conversa principal',
     },
   ],
   memories: [
@@ -113,11 +119,13 @@ describe('buildRecallGroups', () => {
     expect(groups[0]?.items).toHaveLength(RECALL_GROUP_LIMIT)
   })
 
-  it('opens the exact conversation message with the typed query', () => {
+  it('labels conversation hits with their session title and jumps to that exact conversation', () => {
     const d = deps()
     const groups = buildRecallGroups(sources, 'eld', d)
+    expect(groups[0]?.items[0]?.description).toContain('Malenia')
+    expect(groups[0]?.items[1]?.description).toContain('Conversa principal')
     groups[0]?.items[0]?.onSelect()
-    expect(d.onOpenHistory).toHaveBeenCalledWith('eld', 'c-new')
+    expect(d.onOpenHistory).toHaveBeenCalledWith('eld', 'c-new', 's-malenia')
   })
 
   it('jumps a memory using the matching line without the speaker label', () => {

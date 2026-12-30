@@ -6,6 +6,8 @@ import {
   desktopChatHistoryResponseSchema,
   desktopChatReportRequestSchema,
   desktopChatReportResponseSchema,
+  desktopChatSearchSessionsRequestSchema,
+  desktopChatSearchSessionsResponseSchema,
   desktopChatSendRequestSchema,
   desktopChatSendResponseSchema,
   desktopChatSessionCreateRequestSchema,
@@ -75,6 +77,12 @@ export const DESKTOP_RUNTIME_CORE_ROUTES = {
     namespace: 'runtime',
     requestSchema: emptyPayloadSchema,
     responseSchema: desktopChatHistoryResponseSchema,
+  },
+  chatSearchSessions: {
+    channel: DESKTOP_INVOKE_CHANNELS.ChatSearchSessions,
+    namespace: 'runtime',
+    requestSchema: desktopChatSearchSessionsRequestSchema,
+    responseSchema: desktopChatSearchSessionsResponseSchema,
   },
   chatClear: {
     channel: DESKTOP_INVOKE_CHANNELS.ChatClear,

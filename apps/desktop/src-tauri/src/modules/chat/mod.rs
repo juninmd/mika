@@ -63,6 +63,7 @@ mod assistant_bridge;
 mod attachments;
 mod chat_db;
 mod chat_recap;
+mod chat_search;
 mod chat_write;
 mod failover;
 mod festive_speak;
@@ -165,9 +166,10 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 13] = [
+const CHANNELS: [&str; 14] = [
     "mika:chat-send",
     "mika:chat-history",
+    "mika:chat-search-sessions",
     "mika:chat-clear",
     "mika:chat-cancel",
     "mika:chat-steer",
@@ -279,6 +281,10 @@ impl NativeModule for ChatModule {
             "mika:chat-history" => {
                 self.history.ensure_persistence(app)?;
                 history::handle_chat_history(ctx, &self.history)
+            }
+            "mika:chat-search-sessions" => {
+                self.history.ensure_persistence(app)?;
+                history::handle_chat_search_sessions(ctx, &self.history, &payload)
             }
             "mika:chat-clear" => {
                 self.history.ensure_persistence(app)?;
