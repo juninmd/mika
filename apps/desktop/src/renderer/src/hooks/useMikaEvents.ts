@@ -103,6 +103,7 @@ export function useMikaEvents({
       setBubbleVisible,
       onTurnStart: () => {
         resetStream()
+        useChatStore.setState({ bubblePhotos: [] })
         clearNeutralTimer()
         reply.begin(true)
         setExpression('thinking')
@@ -122,7 +123,7 @@ export function useMikaEvents({
       setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'user', content, timestamp: Date.now() }]),
     )
 
-    const unsubMsg = eAPI.runtime.onAssistantMessage(({ content, timestamp, usage, topic }) => {
+    const unsubMsg = eAPI.runtime.onAssistantMessage(({ content, timestamp, usage, topic, photos }) => {
       resetStream()
       if (content) {
         reply.begin()
@@ -136,12 +137,12 @@ export function useMikaEvents({
         setMessages((prev) => {
           const last = prev[prev.length - 1]
           if (last?.role === 'assistant' && last.content === displayContent) return prev
-          return [...prev, { id: crypto.randomUUID(), role: 'assistant', content: displayContent, timestamp }]
+          return [...prev, { id: crypto.randomUUID(), role: 'assistant', content: displayContent, timestamp, photos }]
         })
 
         // Fade is the bubble's own job (`hud/bubble-timing.ts`): reading time counted from here,
         // and never while she is still speaking it.
-        setBubble(displayContent, true, isTopic(topic) ? topic : undefined)
+        setBubble(displayContent, true, isTopic(topic) ? topic : undefined, photos)
       }
       setAppStatus((s) => (s === 'thinking' ? 'idle' : s))
       setActiveTool(null)

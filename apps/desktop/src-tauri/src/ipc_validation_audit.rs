@@ -143,6 +143,8 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:skills-learn", RouteAudit::Validated("owner-gated; action por match fechado (pending|save|dismiss); save grava só a proposta pendente já validada por learning::parse_suggestion, em <app_data>/skills/<nome válido>")),
     // -- modules/widgets/channel.rs ------------------------------------------------------------------
     ("mika:widgets", RouteAudit::Validated("widgets::channel::parse: only the widgets window; op by closed enum with no extra fields, height and url bounded; link schemes by allowlist")),
+    // -- modules/features/selfie/channel.rs ---------------------------------------------------------
+    ("mika:selfie", RouteAudit::Validated("owner-gated; selfie::channel::parse: op by closed enum with no extra fields, photo and error bounded; the photo is decoded and drawn again as JPEG; an address only names selfie-<32 hex>.jpg of the album folder")),
     // -- modules/themes/channels.rs ------------------------------------------------------------------
     ("mika:user-themes", RouteAudit::Validated("themes::channels: action por match fechado (list|open-dir); plugin/unknown recusados, open-dir só dono; só a pasta fixa <app_data>/themes")),
     // -- modules/extensions/channels.rs ------------------------------------------------------------------

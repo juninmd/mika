@@ -54,6 +54,7 @@
       "!**/node_modules",
       "!**/dist",
       "!**/out",
+      "!target",
       "!**/coverage",
       "!**/.turbo",
       "!**/.claude",

@@ -124,6 +124,10 @@ Three rendering backends, chosen by the model file extension. All implement the 
 contract, and capability differences are declared, not silenced: the pixel and anime sprites have no body rig. See
 [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
 
+She can also send **selfies** in the conversation: her own model, in the skin she wears, posed in one of 15
+drawn places that match the subject. They are drawn on your computer, with no image service, and reach you in the
+chat, on Telegram and on Discord.
+
 Lip-sync comes from the **real TTS audio** (RMS + formants), not from text phonemes.
 
 The installer ships Mika's own VRM models (Aurora, the default, Mel and Suave) and her pixel and anime sprites. Textures embedded in the
@@ -183,6 +187,7 @@ The Coding agents one comes from the pull request that redesigned that screen.
 | **PC control by voice and mouse** — explicit permission, visible cursor, approval per action and an emergency stop | <img src="docs/screenshots/readme/features/controle-do-pc.png" alt="Computer control settings with the safeguards" width="480" /> |
 | **Memory panel** — view, search, edit and delete what she remembers | <img src="docs/screenshots/readme/features/painel-memoria.png" alt="Memory panel with editable learned facts" width="480" /> |
 | **Memory panel in passenger mode** — read-only plus delete | <img src="docs/screenshots/readme/features/painel-memoria-passageiro.png" alt="Memory panel locked in passenger mode" width="480" /> |
+| **Plays Minecraft with you** — she joins your Java world and helps: follows you, collects, mines, crafts, fights monsters and hands you things, and tells you when the job is done. Needs Node.js 22+ and a server with `online-mode=false`, from 1.20.1 to 26.1 | <img src="docs/evidence/minecraft/minecraft-collect-craft-come.gif" alt="Mika cutting a tree, crafting a pickaxe and coming back to the player" width="360" /> |
 | **Game co-pilot** — danger and missed-item warnings during a match | <img src="docs/screenshots/readme/features/co-piloto-de-jogo.png" alt="Gamer Companion with co-pilot mode on" width="480" /> |
 | **Real-time reactions** — comments on the focused video, live stream or music | <img src="docs/screenshots/readme/features/reacao-tempo-real.png" alt="Watching card in the edge dock" width="480" /> |
 

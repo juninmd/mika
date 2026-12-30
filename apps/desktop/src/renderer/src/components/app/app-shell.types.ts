@@ -30,6 +30,8 @@ export type AppMessage = {
   source?: MessageSource
   /** Images and PDFs sent with this message (local previews; never persisted). */
   attachmentPreviews?: AppAttachmentPreview[]
+  /** Addresses of the photos she sent with this reply (`components/selfie`). */
+  photos?: string[]
   /** Said while she was working: it belongs to the turn of the message before it. */
   joined?: true
 }

@@ -475,13 +475,16 @@ async fn run_chat_turn(
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
             let id = message_id("turn");
+            let photos = observer.tools.photos();
             let mut turn_messages = said("user", display_message, joined);
             turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
             turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
             persist_turn(history, turn_epoch, turn_messages).await?;
             history.remember_tools(turn_epoch, observer.recall.into_entries())?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
-            super::assistant_bridge::emit_to_renderer(app, &super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window));
+            let mut spoken = super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window);
+            spoken["photos"] = json!(photos);
+            super::assistant_bridge::emit_to_renderer(app, &spoken);
             spawn_rolling_summary_if_overflowed(history, &store, history_limit);
             if super::prompt_suggestion::enabled(&store) {
                 if let Ok(messages) = history.all() {
@@ -491,7 +494,7 @@ async fn run_chat_turn(
             if let Ok(messages) = history.all() {
                 crate::modules::skills::learning::consider(app.clone(), Arc::clone(store), messages);
             }
-            let mut response = json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant" });
+            let mut response = json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant", "photos": photos });
             if let Some(notice) = notice {
                 response["notice"] = json!(notice);
             }

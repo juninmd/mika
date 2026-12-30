@@ -7,6 +7,7 @@ import { DESKTOP_INTEGRATIONS_ROUTES } from './desktop-ipc-integrations-schemas'
 import { DESKTOP_MCP_ROUTES } from './desktop-ipc-mcp-schemas'
 import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
 import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
+import { DESKTOP_SELFIE_ROUTES } from './desktop-ipc-selfie-schemas'
 import { DESKTOP_SKILLS_ROUTES } from './desktop-ipc-skills-schemas'
 import { DESKTOP_WIDGETS_ROUTES } from './desktop-ipc-widgets-schemas'
 
@@ -124,6 +125,7 @@ export {
   type WizardReactStep,
   wizardReactStepSchema,
 } from './desktop-ipc-plugin-schemas'
+export type { SelfieOp, SelfieRequest } from './desktop-ipc-selfie-schemas'
 export type {
   SkillEntry,
   SkillSuggestion,
@@ -138,6 +140,7 @@ export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_MCP_ROUTES,
   ...DESKTOP_SKILLS_ROUTES,
   ...DESKTOP_WIDGETS_ROUTES,
+  ...DESKTOP_SELFIE_ROUTES,
   ...DESKTOP_INTEGRATIONS_ROUTES,
   ...DESKTOP_EXTENSIONS_ROUTES,
   ...DESKTOP_AGENT_PLUGINS_ROUTES,

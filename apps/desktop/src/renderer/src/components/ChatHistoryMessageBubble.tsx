@@ -11,6 +11,7 @@ import { ChatHistoryTools } from './chat-history-tools'
 import type { ChatHistoryMessage } from './chat-history-utils'
 import { FencedText } from './FencedText'
 import { SparkIcon } from './Icons'
+import { SelfiePhotos } from './selfie/SelfiePhotos'
 
 type Message = ChatHistoryMessage
 
@@ -184,6 +185,7 @@ export const MessageBubble = memo(function MessageBubble({
             <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
           )}
         </div>
+        <SelfiePhotos addresses={message.photos} size="large" />
         {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
         <div className="mt-2 flex items-center justify-between gap-2">
           <span

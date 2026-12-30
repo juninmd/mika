@@ -24,13 +24,14 @@ type SendResponse = {
   role?: string
   crisisRegion?: CrisisRegion
   notice?: string
+  photos?: string[]
 }
 
 type Params = {
   eAPI: ElectronApi
   messages: AppMessage[]
   setMessages: (messages: AppMessage[] | ((prev: AppMessage[]) => AppMessage[])) => void
-  setBubble: (text: string, visible: boolean) => void
+  setBubble: ReturnType<typeof useChatStore.getState>['setBubble']
   setBubbleVisible: (v: boolean) => void
   setAppStatus: (status: AppStatus | ((prev: AppStatus) => AppStatus)) => void
   addNotification: NotifyFn
@@ -83,10 +84,10 @@ export function useShellMessaging({
       shownNoticeRef.current = response.notice
       const responseContent = stripActionTags(response.content ?? '')
       if (responseContent) {
-        setBubble(responseContent, true)
+        setBubble(responseContent, true, undefined, response.photos)
         // A failed turn is shown (bubble + error status from `chat:error`) but never filed as something she said.
         if (!isFailedTurn(response)) {
-          setMessages((prev) => appendAssistantMessage(prev, { id: response.id, content: responseContent }))
+          setMessages((prev) => appendAssistantMessage(prev, { ...response, content: responseContent }))
         }
         setAppStatus((s) => (s === 'thinking' ? 'idle' : s))
       } else {
