@@ -202,7 +202,7 @@ pub(crate) mod window_approval;
 // seus tipos) seguem sem reexport — ninguém fora de `modules/tools/` precisa nomeá-los ainda; quem
 // instala o handler real só precisa de `WindowApprovalHandler` (abaixo), que já implementa o trait
 // por baixo. `WindowApprovalHandler` é o handler real, instalado no boot — ver o parágrafo acima.
-pub(crate) use untrusted_lock::{CARD_MARK, GAME_CHAT_MARK};
+pub(crate) use untrusted_lock::CARD_MARK;
 pub use registry::{registry, ToolDefinition, ToolHandler, ToolOrigin, ToolRegistry};
 #[cfg(test)]
 pub(crate) use approval::{ApprovalDecision, ApprovalHandler, ApprovalRequest, ApprovalScope};

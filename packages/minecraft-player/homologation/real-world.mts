@@ -160,6 +160,35 @@ try {
   )
   await mika.ask('stop')
 
+  await mika.ask('act', { action: 'follow' })
+  await pause(1500)
+  server.run('execute at Mika run summon minecraft:zombie ~ -56.4 ~ {NoAI:1b,NoGravity:1b,Tags:["high"]}')
+  await pause(1500)
+  server.run('tp Dono 5.5 -60 20.5')
+  await pause(12_000)
+  const past = (await mika.ask('status')).data
+  record('goes on past a monster out of reach', past.userDistance <= 5, past.userDistance)
+  server.run('kill @e[tag=high]')
+
+  // Two requests at once, as when the owner speaks over her: neither may stay behind.
+  await Promise.all([mika.ask('act', { action: 'follow' }), mika.ask('act', { action: 'guard' })])
+  await mika.ask('stop')
+  server.run('tp Dono 20.5 -60 20.5')
+  await pause(3000)
+  const still = (await mika.ask('status')).data
+  record('stops all there is to stop', still.task === null && still.userDistance > 8, {
+    task: still.task,
+    distance: still.userDistance,
+  })
+
+  seen = mika.events.length
+  server.run('op Dono', 'op Mika')
+  await pause(500)
+  owner.chat('/time set day')
+  await pause(1500)
+  record('does not take a command of the owner for a line to her', mika.events.length === seen, mika.events.slice(seen))
+  server.run('deop Mika')
+
   seen = mika.events.length
   await mika.ask('say', { text: '/op Mika' })
   await pause(800)

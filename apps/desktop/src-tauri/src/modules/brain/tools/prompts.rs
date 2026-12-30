@@ -48,6 +48,7 @@ pub(crate) const CUT_REPLY: &str = include_str!("../../../../../prompts/brain/cu
 pub(crate) const PROJECT_FOLDERS: &str = include_str!("../../../../../prompts/brain/project-folders.md");
 pub(crate) const CODE_AGENT_WAITING: &str = include_str!("../../../../../prompts/brain/code-agent-waiting.md");
 pub(crate) const MINECRAFT_IN_WORLD: &str = include_str!("../../../../../prompts/gamer-companion/minecraft-in-world.md");
+pub(crate) const MINECRAFT_CHAT: &str = include_str!("../../../../../prompts/gamer-companion/minecraft-chat.md");
 pub(crate) const MINECRAFT_NEWS: &str = include_str!("../../../../../prompts/gamer-companion/minecraft-news.md");
 
 /// Preenche `{{placeholder}}` (`\w+` ASCII) — mesmo contrato de `renderTemplate`

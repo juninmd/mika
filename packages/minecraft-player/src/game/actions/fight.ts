@@ -2,11 +2,12 @@ import type { Bot } from 'mineflayer'
 import { goals } from 'mineflayer-pathfinder'
 import { normalizeName } from '../../names'
 import { PlayerError } from '../../protocol'
-import { type Body, type Entity, isHostile, LOW_HEALTH, sleep, stopIfAsked, threat } from '../world'
+import { type Body, type Entity, isHostile, LOW_HEALTH, leaveAlone, sleep, stopIfAsked, threat } from '../world'
 
 const REACH = 3.2
 const GIVE_UP_AT = 28
 const FIGHT_LIMIT_MS = 45_000
+const NO_PROGRESS_MS = 5000
 const RETREAT_MS = 4000
 const SEARCH_RANGE = 32
 const TIERS = ['netherite', 'diamond', 'iron', 'copper', 'stone', 'golden', 'wooden']
@@ -37,6 +38,8 @@ export async function fight(body: Body, target: Entity): Promise<'won' | 'retrea
   const cooldown = await holdWeapon(bot)
   const until = Date.now() + FIGHT_LIMIT_MS
   let hitAt = 0
+  let nearest = Number.POSITIVE_INFINITY
+  let progressAt = Date.now()
   bot.pathfinder.setGoal(new goals.GoalFollow(target, 2), true)
   try {
     while (bot.entities[target.id] === target && Date.now() < until) {
@@ -51,6 +54,15 @@ export async function fight(body: Body, target: Entity): Promise<'won' | 'retrea
         await bot.lookAt(target.position.offset(0, target.height * 0.8, 0), true)
         bot.attack(target)
         hitAt = Date.now()
+        progressAt = hitAt
+      }
+      if (distance < nearest - 0.5) {
+        nearest = distance
+        progressAt = Date.now()
+      }
+      if (Date.now() - progressAt > NO_PROGRESS_MS) {
+        leaveAlone(target)
+        return 'lost_sight'
       }
       await sleep(50)
     }

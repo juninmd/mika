@@ -231,19 +231,6 @@ pub const EXTERNAL_MESSAGE_EVENT: &str = "mika:event:chat:external-message";
 /// janela: roda como a janela principal, então ferramenta destrutiva ainda pede aprovação na tela
 /// do PC. Devolve o texto da resposta.
 pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Result<String, String> {
-    external_turn(app, source, message).await.map(|(text, _)| text)
-}
-
-/// Like [`send_external`], but only her own words come back: a notice of the app, which has the role `system`
-/// ("provider down"), is an error. For a reply that other people will read.
-pub async fn answer_external(app: &AppHandle, source: &str, message: &str) -> Result<String, String> {
-    match external_turn(app, source, message).await? {
-        (notice, true) => Err(notice),
-        (reply, false) => Ok(reply),
-    }
-}
-
-async fn external_turn(app: &AppHandle, source: &str, message: &str) -> Result<(String, bool), String> {
     use tauri::Emitter;
     let history = history_store();
     history.ensure_persistence(app)?;
@@ -254,7 +241,7 @@ async fn external_turn(app: &AppHandle, source: &str, message: &str) -> Result<(
     if text.is_empty() {
         return Err(reply.get("error").and_then(Value::as_str).unwrap_or("a Mika não respondeu").to_string());
     }
-    Ok((text, reply["role"] == "system"))
+    Ok(text)
 }
 
 struct ChatModule {

@@ -71,22 +71,40 @@ export class Session {
     return new Promise((resolve, reject) => {
       let why = ''
       const timer = setTimeout(() => fail('the server took too long to answer: etimedout'), JOIN_LIMIT_MS)
-      const fail = (reason: string) => {
+      const done = () => {
         clearTimeout(timer)
+        bot.off('kicked', kicked)
+        bot.off('error', failed)
+        bot.off('end', ended)
+        bot.off('spawn', spawned)
+        // Whatever else the connection says on its way out has nobody waiting for it.
+        bot.on('error', (error) => note('connection', error))
+      }
+      const fail = (reason: string) => {
+        done()
         bot.end()
         const code = leaveCode(reason)
         // Only a reason nobody foresaw is worth the words of the server.
         reject(new PlayerError(code, HELP[code] ?? `the server turned her away: ${reason.slice(0, 300)}`))
       }
-      bot.once('spawn', () => {
-        clearTimeout(timer)
+      const spawned = () => {
+        done()
         resolve()
-      })
-      bot.on('kicked', (reason) => {
+      }
+      const kicked = (reason: unknown) => {
         why = reasonText(reason)
-      })
-      bot.on('error', (error: Error & { code?: string }) => fail(`${error.code ?? ''} ${error.message}`))
-      bot.once('end', (reason) => fail(why || reason || 'closed'))
+      }
+      // The libraries also call "error" what they survive, such as one packet they could not read.
+      const failed = (error: Error & { code?: string }) => {
+        const reason = `${error.code ?? ''} ${error.message}`
+        if (error.code || leaveCode(reason) !== 'kicked') fail(reason)
+        else note('joining', error)
+      }
+      const ended = (reason: string) => fail(why || reason || 'closed')
+      bot.on('spawn', spawned)
+      bot.on('kicked', kicked)
+      bot.on('error', failed)
+      bot.on('end', ended)
     })
   }
 
@@ -96,8 +114,9 @@ export class Session {
     bot.on('kicked', (reason) => {
       kickReason = reasonText(reason)
     })
-    bot.on('error', (error) => note('connection', error))
-    bot.on('chat', (from, text) => {
+    bot.on('chat', (from, text, translate) => {
+      // "[Steve: Set the time to 1000]", what the server tells operators, looks like a line Steve wrote.
+      if (translate?.startsWith('chat.type.admin')) return
       const others = otherPlayers(bot).length - 1
       if (isForHer({ from, text }, this.settings.ownerName, bot.username, others)) {
         this.tell({ event: 'chat', text: text.slice(0, 500) })

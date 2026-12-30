@@ -72,7 +72,8 @@ export class Tasks {
   async start(action: string, args: Record<string, unknown>): Promise<TaskAnswer> {
     const run = ACTIONS[action]
     if (!run) throw new PlayerError('invalid_args', `unknown action "${action}"`)
-    await this.stop('a new request took its place')
+    // Two requests may wait for the same one to let go: whoever comes second also stops the first.
+    while (this.running) await this.stop('a new request took its place')
     const abort = new AbortController()
     const name = describeTask(action, args)
     const work = run(this.body(abort.signal), args)

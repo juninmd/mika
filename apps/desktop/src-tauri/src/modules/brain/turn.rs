@@ -1469,12 +1469,12 @@ fn record_role_usage(store: &ConfigStore, surface: &str, served_by: &super::mode
 /// Passos de tool de UM subagente: o bastante para buscar e ler, com teto para a conta não crescer sozinha.
 const SUBAGENT_MAX_TOOL_STEPS: u32 = 6;
 
-/// Um subagente (`brain::tools::delegate`): modelo do papel `Subagent`, `task_prompt` como tarefa e
-/// só as tools de `tool_names`. Chamado de dentro do turno de chat roda junto com ele; fora (modo
+/// Um subagente (`brain::tools::delegate`, e quem fala com ela no chat de um jogo): modelo do papel
+/// `Subagent`, `prompt` como tarefa e só as tools de `tool_names`. Chamado de dentro do turno de chat roda junto com ele; fora (modo
 /// em segundo plano), entra na fila de fundo e cede à conversa.
 pub(crate) async fn run_subagent(
     store: &ConfigStore,
-    task_prompt: &str,
+    prompt: RawPrompt<'_>,
     user_content: &str,
     tool_names: &[&str],
     abort: TurnAbortSignal,
@@ -1483,7 +1483,7 @@ pub(crate) async fn run_subagent(
     let chat_route = healthy(super::model_route::ModelRole::Chat);
     let route = healthy(super::model_route::ModelRole::Subagent);
     let raw_tools = || RawTools { tools: tool_definitions(|name| tool_names.contains(&name)), max_steps: SUBAGENT_MAX_TOOL_STEPS };
-    let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, RawPrompt::Persona(Some(task_prompt)), user_content, raw_tools, abort.clone(), &NullObserver);
+    let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, prompt, user_content, raw_tools, abort.clone(), &NullObserver);
     llm_gate::run_background(&abort, llm_gate::Preempted::Requeue, attempt).await
 }
 

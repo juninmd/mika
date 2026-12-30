@@ -56,11 +56,20 @@ export function isHostile(entity: Entity): boolean {
   return entity.kind === 'Hostile mobs' && !NEUTRAL.has(entity.name ?? '')
 }
 
+const OUT_OF_REACH_MS = 30_000
+const outOfReach = new WeakMap<Entity, number>()
+
+/** Behind a wall or under the floor: left alone for a while, or she would never get back to her task. */
+export function leaveAlone(entity: Entity): void {
+  outOfReach.set(entity, Date.now() + OUT_OF_REACH_MS)
+}
+
 /** The nearest mob that means harm, within `range` blocks. */
 export function threat(bot: Bot, range: number): Entity | null {
   return bot.nearestEntity(
     (entity) =>
       isHostile(entity) &&
+      (outOfReach.get(entity) ?? 0) < Date.now() &&
       entity.position.distanceTo(bot.entity.position) <= range &&
       Math.abs(entity.position.y - bot.entity.position.y) < 4,
   )

@@ -182,6 +182,7 @@ The Coding agents one comes from the pull request that redesigned that screen.
 | **PC control by voice and mouse** — explicit permission, visible cursor, approval per action and an emergency stop | <img src="docs/screenshots/readme/features/controle-do-pc.png" alt="Computer control settings with the safeguards" width="480" /> |
 | **Memory panel** — view, search, edit and delete what she remembers | <img src="docs/screenshots/readme/features/painel-memoria.png" alt="Memory panel with editable learned facts" width="480" /> |
 | **Memory panel in passenger mode** — read-only plus delete | <img src="docs/screenshots/readme/features/painel-memoria-passageiro.png" alt="Memory panel locked in passenger mode" width="480" /> |
+| **Plays Minecraft with you** — she joins your Java world and helps: follows you, collects, mines, crafts, fights monsters and hands you things, and tells you when the job is done. Needs Node.js 22+ and a server with `online-mode=false`, from 1.20.1 to 26.1 | <img src="docs/evidence/minecraft/minecraft-collect-craft-come.gif" alt="Mika cutting a tree, crafting a pickaxe and coming back to the player" width="360" /> |
 | **Game co-pilot** — danger and missed-item warnings during a match | <img src="docs/screenshots/readme/features/co-piloto-de-jogo.png" alt="Gamer Companion with co-pilot mode on" width="480" /> |
 | **Real-time reactions** — comments on the focused video, live stream or music | <img src="docs/screenshots/readme/features/reacao-tempo-real.png" alt="Watching card in the edge dock" width="480" /> |
 

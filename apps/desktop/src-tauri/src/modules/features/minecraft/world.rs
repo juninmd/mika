@@ -121,13 +121,16 @@ impl World {
     pub(super) async fn ask(&self, command: &str, args: Value) -> Result<Value, Failure> {
         let player = self.player.lock().await.clone();
         let Some(player) = player else { return Err(Failure::new("not_joined", "she is not in a Minecraft world: use action=join first")) };
-        let answer = player.ask(command, args, ANSWER_LIMIT).await?;
-        match command {
-            "act" => self.set_task((answer["state"] == "working").then(|| answer["detail"].as_str().unwrap_or_default().to_string())),
-            "stop" => self.set_task(None),
-            _ => {}
+        // Set before the answer: a task can end between the answer and here, and its end must be the last word.
+        if command == "act" {
+            self.set_task(Some(described(&args)));
         }
-        Ok(answer)
+        let answer = player.ask(command, args, ANSWER_LIMIT).await;
+        let working = command == "act" && answer.as_ref().is_ok_and(|answer| answer["state"] == "working");
+        if ["act", "stop"].contains(&command) && !working {
+            self.set_task(None);
+        }
+        answer
     }
 
     /// `false` when she was in none.
@@ -143,6 +146,12 @@ impl World {
     pub(super) fn enabled(&self) -> bool {
         self.store.get(settings::ENABLED) == Some(json!(true))
     }
+}
+
+/// "collect 10 oak_log".
+fn described(request: &Value) -> String {
+    let count = request["count"].as_u64().map(|count| count.to_string());
+    [request["action"].as_str(), count.as_deref(), request["target"].as_str()].into_iter().flatten().collect::<Vec<_>>().join(" ")
 }
 
 #[cfg(test)]
