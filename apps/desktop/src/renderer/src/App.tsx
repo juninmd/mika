@@ -108,6 +108,7 @@ export const App = memo(function App() {
     handleSetMic,
     handleTogglePin,
     handleClearHistory,
+    handleChatSessionChanged,
     stopSpeaking,
     stopTurn,
     expression,
@@ -259,6 +260,7 @@ export const App = memo(function App() {
               closeOverlays={closeOverlays}
               handleClearHistory={handleClearHistory}
               onRegenerateLast={retryLastMessage}
+              onSessionChanged={handleChatSessionChanged}
             />
 
             {showInput && (

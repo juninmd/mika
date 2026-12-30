@@ -18,6 +18,15 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSend, { message, attachments, source }),
     getChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatHistory),
     clearChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatClear),
+    listChatSessions: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionList),
+    createChatSession: (title?: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionCreate, title === undefined ? {} : { title }),
+    switchChatSession: (sessionId: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionSwitch, { sessionId }),
+    renameChatSession: (sessionId: string, title: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionRename, { sessionId, title }),
+    deleteChatSession: (sessionId: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionDelete, { sessionId }),
     cancelChatMessage: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatCancel),
     steerChatMessage: (message: string) => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSteer, { message }),
     reportChatResponse: (content: string) =>

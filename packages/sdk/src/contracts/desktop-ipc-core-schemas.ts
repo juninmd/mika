@@ -204,6 +204,34 @@ export const desktopChatClearResponseSchema = z.object({
   success: z.boolean(),
 })
 
+export const desktopChatSessionSchema = z.object({
+  id: z.string().min(1).max(128),
+  title: z.string().min(1).max(80),
+  messageCount: z.number().int().nonnegative(),
+  updatedAt: z.number().nonnegative(),
+})
+
+export const desktopChatSessionsResponseSchema = z.object({
+  sessions: z.array(desktopChatSessionSchema),
+  activeSessionId: z.string().min(1).max(128),
+})
+
+export const desktopChatSessionMutationResponseSchema = desktopChatSessionsResponseSchema.extend({
+  session: desktopChatSessionSchema,
+})
+
+export const desktopChatSessionCreateRequestSchema = z.object({
+  title: z.string().trim().min(1).max(80).optional(),
+})
+
+export const desktopChatSessionRequestSchema = z.object({
+  sessionId: z.string().trim().min(1).max(128),
+})
+
+export const desktopChatSessionRenameRequestSchema = desktopChatSessionRequestSchema.extend({
+  title: z.string().trim().min(1).max(80),
+})
+
 // ~5min de PCM16 mono a 16kHz — espelha `MAX_AUDIO_BYTES`
 // (`apps/desktop/src-tauri/src/modules/voice/transcribe.rs`). Os dois lados têm de rejeitar o
 // mesmo payload oversized: sem o teto aqui, um cliente TS confiaria no schema e só descobriria

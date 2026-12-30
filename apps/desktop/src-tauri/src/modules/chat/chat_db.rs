@@ -25,11 +25,16 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
 use rusqlite::{params, Connection, OptionalExtension};
+use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use super::history::ChatMessage;
 use super::session_adoption;
 use crate::modules::sqlite_migrate::migrate;
+
+pub const DEFAULT_SESSION_TITLE: &str = "Conversa principal";
+pub const NEW_SESSION_TITLE: &str = "Nova conversa";
+pub const MAX_SESSION_TITLE_CHARS: usize = 80;
 
 const CREATE_MESSAGES: &str = "
     CREATE TABLE IF NOT EXISTS messages (
@@ -72,6 +77,56 @@ const CREATE_ROLLING_SUMMARY: &str = "
 // nesse statement (banco legado `user_version = 0` que já tem `source`). Parte da migração 1.
 const ADD_SOURCE_COLUMN: &str = "ALTER TABLE messages ADD COLUMN source TEXT";
 
+// Migração 3: conversas nomeadas. A sessão "atual" já existente entra como "Conversa principal"
+// (o mesmo título que `ensure_session_row` usa para um banco novo).
+const CREATE_SESSIONS: &str = "
+    CREATE TABLE IF NOT EXISTS chat_sessions (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+    )
+";
+
+const SEED_CURRENT_SESSION: &str = "
+    INSERT OR IGNORE INTO chat_sessions (id, title, created_at, updated_at)
+    SELECT session_id, 'Conversa principal',
+        CAST(strftime('%s', 'now') AS INTEGER) * 1000,
+        CAST(strftime('%s', 'now') AS INTEGER) * 1000
+    FROM chat_current_session WHERE id = 1
+";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChatSession {
+    pub id: String,
+    pub title: String,
+    pub message_count: usize,
+    pub updated_at: u64,
+}
+
+impl ChatSession {
+    pub fn to_json(&self) -> Value {
+        json!({
+            "id": self.id,
+            "title": self.title,
+            "messageCount": self.message_count,
+            "updatedAt": self.updated_at,
+        })
+    }
+}
+
+/// Título de conversa: aparado, 1..=80 caracteres. Recusa vazio, só espaços e excesso.
+pub fn validate_session_title(raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err("o título da conversa não pode ficar vazio".to_string());
+    }
+    if trimmed.chars().count() > MAX_SESSION_TITLE_CHARS {
+        return Err(format!("o título da conversa passa de {MAX_SESSION_TITLE_CHARS} caracteres"));
+    }
+    Ok(trimmed.to_string())
+}
+
 // Migração 2: `summarized_through` passou a contar só mensagens user/assistant (as que
 // `to_turn_history` entrega ao modelo). O valor gravado antes contava as mensagens CRUAS, `system`
 // (turno que falhou) incluído — lido como está, o recorte deslocava e o resumo cobria a mensagem
@@ -110,7 +165,8 @@ impl ChatDb {
     fn from_connection(conn: Connection) -> Result<Self, String> {
         apply_pragmas(&conn)?;
         let migration_1 = [CREATE_MESSAGES, CREATE_MESSAGES_INDEX, ADD_SOURCE_COLUMN, CREATE_CURRENT_SESSION, CREATE_ROLLING_SUMMARY].join(";\n");
-        migrate(&conn, &[&migration_1, MIGRATE_SUMMARIZED_THROUGH_TO_CONVERSATIONAL]).map_err(|e| format!("chat.db: {e}"))?;
+        let migration_3 = [CREATE_SESSIONS, SEED_CURRENT_SESSION].join(";\n");
+        migrate(&conn, &[&migration_1, MIGRATE_SUMMARIZED_THROUGH_TO_CONVERSATIONAL, &migration_3]).map_err(|e| format!("chat.db: {e}"))?;
         Ok(Self { conn: Mutex::new(conn) })
     }
 
@@ -123,16 +179,118 @@ impl ChatDb {
     /// chamada seguinte só lê `chat_current_session`.
     pub fn current_session_id(&self) -> Result<String, String> {
         let conn = self.lock()?;
-        if let Some(id) = read_current_session_id(&conn)? {
-            return Ok(id);
+        let id = if let Some(id) = read_current_session_id(&conn)? {
+            id
+        } else {
+            let adopted = session_adoption::most_recent_ts_session(&conn)?.unwrap_or_else(session_adoption::new_session_id);
+            // `OR IGNORE` + releitura: se duas aberturas concorrentes do MESMO arquivo caírem aqui ao
+            // mesmo tempo (ver `HistoryStore::ensure_persistence`), só a primeira grava — a segunda lê
+            // de volta o valor que venceu, nunca duas sessões "atuais" divergentes.
+            conn.execute("INSERT OR IGNORE INTO chat_current_session (id, session_id) VALUES (1, ?1)", params![adopted])
+                .map_err(|e| format!("current_session_id: {e}"))?;
+            read_current_session_id(&conn)?.ok_or_else(|| "current_session_id: não gravou".to_string())?
+        };
+        ensure_session_row(&conn, &id, now_ms())?;
+        Ok(id)
+    }
+
+    /// Conversas salvas, da mais recente para a mais antiga. Garante a linha da sessão atual mesmo
+    /// em banco recém-migrado, para a UI nunca ver uma lista vazia com uma conversa aberta.
+    pub fn list_sessions(&self) -> Result<Vec<ChatSession>, String> {
+        let current = self.current_session_id()?;
+        let conn = self.lock()?;
+        ensure_session_row(&conn, &current, now_ms())?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT s.id, s.title, s.updated_at, \
+                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND m.role IN ('user', 'assistant', 'system')) \
+                 FROM chat_sessions s ORDER BY s.updated_at DESC, s.created_at DESC, s.id ASC",
+            )
+            .map_err(|e| format!("list_sessions: {e}"))?;
+        let rows = stmt
+            .query_map([], |row| {
+                Ok(ChatSession {
+                    id: row.get(0)?,
+                    title: row.get(1)?,
+                    updated_at: row.get::<_, i64>(2)? as u64,
+                    message_count: row.get::<_, i64>(3)? as usize,
+                })
+            })
+            .map_err(|e| format!("list_sessions: {e}"))?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(|e| format!("list_sessions: {e}"))
+    }
+
+    pub fn session(&self, id: &str) -> Result<Option<ChatSession>, String> {
+        let conn = self.lock()?;
+        read_session(&conn, id)
+    }
+
+    /// Cria uma conversa vazia e a coloca como atual.
+    pub fn create_session(&self, title: &str) -> Result<ChatSession, String> {
+        let title = validate_session_title(title)?;
+        let id = session_adoption::new_session_id();
+        let mut conn = self.lock()?;
+        let tx = conn.transaction().map_err(|e| format!("create_session: {e}"))?;
+        let latest: Option<i64> = tx
+            .query_row("SELECT MAX(updated_at) FROM chat_sessions", [], |row| row.get(0))
+            .map_err(|e| format!("create_session: {e}"))?;
+        let now = now_ms().max(latest.map(|value| value as u64 + 1).unwrap_or(0));
+        tx.execute(
+            "INSERT INTO chat_sessions (id, title, created_at, updated_at) VALUES (?1, ?2, ?3, ?4)",
+            params![id, title, now as i64, now as i64],
+        )
+        .map_err(|e| format!("create_session: {e}"))?;
+        tx.execute(
+            "INSERT INTO chat_current_session (id, session_id) VALUES (1, ?1) ON CONFLICT(id) DO UPDATE SET session_id = excluded.session_id",
+            params![id],
+        )
+        .map_err(|e| format!("create_session: {e}"))?;
+        tx.commit().map_err(|e| format!("create_session: {e}"))?;
+        Ok(ChatSession { id, title, message_count: 0, updated_at: now })
+    }
+
+    pub fn rename_session(&self, id: &str, title: &str) -> Result<ChatSession, String> {
+        let title = validate_session_title(title)?;
+        let now = now_ms();
+        let conn = self.lock()?;
+        let changed = conn
+            .execute(
+                "UPDATE chat_sessions SET title = ?2, updated_at = MAX(?3, updated_at + 1, COALESCE((SELECT MAX(updated_at) FROM chat_sessions), 0) + 1) WHERE id = ?1",
+                params![id, title, now as i64],
+            )
+            .map_err(|e| format!("rename_session: {e}"))?;
+        if changed == 0 {
+            return Err(format!("conversa '{id}' não encontrada"));
         }
-        let adopted = session_adoption::most_recent_ts_session(&conn)?.unwrap_or_else(session_adoption::new_session_id);
-        // `OR IGNORE` + releitura: se duas aberturas concorrentes do MESMO arquivo caírem aqui ao
-        // mesmo tempo (ver `HistoryStore::ensure_persistence`), só a primeira grava — a segunda lê
-        // de volta o valor que venceu, nunca duas sessões "atuais" divergentes.
-        conn.execute("INSERT OR IGNORE INTO chat_current_session (id, session_id) VALUES (1, ?1)", params![adopted])
-            .map_err(|e| format!("current_session_id: {e}"))?;
-        read_current_session_id(&conn)?.ok_or_else(|| "current_session_id: não gravou".to_string())
+        read_session(&conn, id)?.ok_or_else(|| format!("conversa '{id}' não encontrada"))
+    }
+
+    /// Troca a sessão atual; erro se o id não existir (nunca deixa um ponteiro órfão).
+    pub fn set_current_session_id(&self, id: &str) -> Result<(), String> {
+        let conn = self.lock()?;
+        if read_session_row(&conn, id)?.is_none() {
+            return Err(format!("conversa '{id}' não encontrada"));
+        }
+        conn.execute(
+            "INSERT INTO chat_current_session (id, session_id) VALUES (1, ?1) ON CONFLICT(id) DO UPDATE SET session_id = excluded.session_id",
+            params![id],
+        )
+        .map_err(|e| format!("set_current_session_id: {e}"))?;
+        Ok(())
+    }
+
+    /// Remove a conversa, suas mensagens e seu resumo rolante na MESMA transação. O chamador
+    /// (`HistoryStore::delete_session`) já garantiu que não é a última e escolheu a substituta.
+    pub fn remove_session(&self, id: &str) -> Result<(), String> {
+        let mut conn = self.lock()?;
+        let tx = conn.transaction().map_err(|e| format!("remove_session: {e}"))?;
+        tx.execute("DELETE FROM chat_rolling_summary WHERE session_id = ?1", params![id]).map_err(|e| format!("remove_session: {e}"))?;
+        tx.execute("DELETE FROM messages WHERE session_id = ?1", params![id]).map_err(|e| format!("remove_session: {e}"))?;
+        let removed = tx.execute("DELETE FROM chat_sessions WHERE id = ?1", params![id]).map_err(|e| format!("remove_session: {e}"))?;
+        if removed == 0 {
+            return Err(format!("conversa '{id}' não encontrada"));
+        }
+        tx.commit().map_err(|e| format!("remove_session: {e}"))
     }
 
     /// Mensagens na ordem de `seq`, e o próximo `seq` livre — porte de `nextSeqFor` (`MAX(seq)+1`,
@@ -189,6 +347,11 @@ impl ChatDb {
         if inserted == 0 {
             return Err(format!("append: id de mensagem duplicado: {}", message.id));
         }
+        conn.execute(
+            "UPDATE chat_sessions SET updated_at = MAX(?2, updated_at + 1, COALESCE((SELECT MAX(updated_at) FROM chat_sessions), 0) + 1) WHERE id = ?1",
+            params![session_id, now_ms() as i64],
+        )
+        .map_err(|e| format!("append: {e}"))?;
         Ok(())
     }
 
@@ -208,10 +371,19 @@ impl ChatDb {
     /// sessões em `chat.db`, e apagar só a corrente deixava as outras (com o texto das conversas)
     /// no disco enquanto a tool respondia sucesso. A sessão corrente continua existindo, vazia.
     pub fn clear_all(&self) -> Result<usize, String> {
+        let current = self.current_session_id()?;
         let mut conn = self.lock()?;
+        let now = now_ms() as i64;
         let tx = conn.transaction().map_err(|e| format!("clear_all: {e}"))?;
         tx.execute("DELETE FROM chat_rolling_summary", []).map_err(|e| format!("clear_all: {e}"))?;
         let removed = tx.execute("DELETE FROM messages", []).map_err(|e| format!("clear_all: {e}"))?;
+        tx.execute("DELETE FROM chat_sessions WHERE id <> ?1", params![current]).map_err(|e| format!("clear_all: {e}"))?;
+        tx.execute(
+            "INSERT INTO chat_sessions (id, title, created_at, updated_at) VALUES (?1, ?2, ?3, ?3) \
+             ON CONFLICT(id) DO UPDATE SET title = excluded.title, updated_at = excluded.updated_at",
+            params![current, DEFAULT_SESSION_TITLE, now],
+        )
+        .map_err(|e| format!("clear_all: {e}"))?;
         tx.commit().map_err(|e| format!("clear_all: {e}"))?;
         Ok(removed)
     }
@@ -247,6 +419,41 @@ fn read_current_session_id(conn: &Connection) -> Result<Option<String>, String> 
     conn.query_row("SELECT session_id FROM chat_current_session WHERE id = 1", [], |row| row.get::<_, String>(0))
         .optional()
         .map_err(|e| format!("read_current_session_id: {e}"))
+}
+
+fn ensure_session_row(conn: &Connection, id: &str, now_ms: u64) -> Result<(), String> {
+    conn.execute(
+        "INSERT OR IGNORE INTO chat_sessions (id, title, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)",
+        params![id, DEFAULT_SESSION_TITLE, now_ms as i64],
+    )
+    .map_err(|e| format!("ensure_session_row: {e}"))?;
+    Ok(())
+}
+
+fn read_session_row(conn: &Connection, id: &str) -> Result<Option<(String, String, u64)>, String> {
+    conn.query_row("SELECT id, title, updated_at FROM chat_sessions WHERE id = ?1", params![id], |row| {
+        Ok((row.get(0)?, row.get(1)?, row.get::<_, i64>(2)? as u64))
+    })
+    .optional()
+    .map_err(|e| format!("read_session_row: {e}"))
+}
+
+fn read_session(conn: &Connection, id: &str) -> Result<Option<ChatSession>, String> {
+    let Some((id, title, updated_at)) = read_session_row(conn, id)? else {
+        return Ok(None);
+    };
+    let message_count: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM messages WHERE session_id = ?1 AND role IN ('user', 'assistant', 'system')",
+            params![id],
+            |row| row.get(0),
+        )
+        .map_err(|e| format!("read_session: {e}"))?;
+    Ok(Some(ChatSession { id, title, message_count: message_count as usize, updated_at }))
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
 /// WAL + `synchronous=NORMAL` + `busy_timeout` + `foreign_keys=ON` — os mesmos pragmas que
@@ -420,7 +627,7 @@ mod tests {
         assert_eq!(messages[0].content, "do passado");
         db.append("s1", 1, &message("assistant", "usa a coluna nova")).unwrap();
         let version: i64 = db.lock().unwrap().pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 2, "migração 1 (schema) + 2 (contagem do resumo rolante)");
+        assert_eq!(version, 3, "migração 1 (schema) + 2 (contagem do resumo rolante) + 3 (conversas nomeadas)");
     }
 
     #[test]
@@ -471,5 +678,111 @@ mod tests {
         drop(db);
         let db = ChatDb::open(&path).unwrap();
         assert_eq!(db.rolling_summary("s1").unwrap(), Some(("resumo".to_string(), 2)));
+    }
+
+    #[test]
+    fn fresh_database_registers_the_current_session_as_conversa_principal() {
+        let db = ChatDb::open_in_memory().unwrap();
+        let current = db.current_session_id().unwrap();
+        let sessions = db.list_sessions().unwrap();
+        assert_eq!(sessions.len(), 1);
+        assert_eq!(sessions[0].id, current);
+        assert_eq!(sessions[0].title, DEFAULT_SESSION_TITLE);
+        assert_eq!(sessions[0].message_count, 0);
+    }
+
+    #[test]
+    fn creating_a_session_makes_it_current_and_orders_the_list_by_activity() {
+        let db = ChatDb::open_in_memory().unwrap();
+        let first = db.current_session_id().unwrap();
+        db.append(&first, 0, &message("user", "na principal")).unwrap();
+        db.append(&first, 1, &message("assistant", "resposta")).unwrap();
+
+        let created = db.create_session(NEW_SESSION_TITLE).unwrap();
+        assert_eq!(db.current_session_id().unwrap(), created.id);
+        assert_eq!(created.title, NEW_SESSION_TITLE);
+        assert_eq!(created.message_count, 0);
+
+        let sessions = db.list_sessions().unwrap();
+        assert_eq!(sessions.len(), 2);
+        assert_eq!(sessions[0].id, created.id, "a conversa recém-criada fica no topo");
+        assert_eq!(sessions[1].id, first);
+        assert_eq!(sessions[1].message_count, 2);
+
+        // Atividade na primeira a traz de volta ao topo.
+        db.append(&first, 2, &message("user", "mais uma")).unwrap();
+        assert_eq!(db.list_sessions().unwrap()[0].id, first);
+    }
+
+    #[test]
+    fn renaming_trims_and_rejects_empty_or_oversized_titles() {
+        let db = ChatDb::open_in_memory().unwrap();
+        let id = db.current_session_id().unwrap();
+        let renamed = db.rename_session(&id, "  Guia Elden Ring  ").unwrap();
+        assert_eq!(renamed.title, "Guia Elden Ring");
+        assert_eq!(db.session(&id).unwrap().unwrap().title, "Guia Elden Ring");
+
+        assert!(db.rename_session(&id, "   ").is_err());
+        assert!(db.rename_session(&id, &"a".repeat(MAX_SESSION_TITLE_CHARS + 1)).is_err());
+        assert_eq!(db.session(&id).unwrap().unwrap().title, "Guia Elden Ring");
+        assert!(db.rename_session("nao-existe", "x").is_err());
+    }
+
+    #[test]
+    fn switching_current_session_refuses_an_unknown_id_and_restores_the_previous_one() {
+        let db = ChatDb::open_in_memory().unwrap();
+        let first = db.current_session_id().unwrap();
+        let second = db.create_session("Outra").unwrap();
+        db.set_current_session_id(&first).unwrap();
+        assert_eq!(db.current_session_id().unwrap(), first);
+        assert!(db.set_current_session_id("nao-existe").is_err());
+        assert_eq!(db.current_session_id().unwrap(), first);
+        db.set_current_session_id(&second.id).unwrap();
+        assert_eq!(db.current_session_id().unwrap(), second.id);
+    }
+
+    #[test]
+    fn removing_a_session_deletes_its_messages_and_summary_only() {
+        let db = ChatDb::open_in_memory().unwrap();
+        let first = db.current_session_id().unwrap();
+        db.append(&first, 0, &message("user", "da principal")).unwrap();
+        let second = db.create_session("Guia").unwrap();
+        db.append(&second.id, 0, &message("user", "da guia")).unwrap();
+        db.set_rolling_summary(&second.id, "resumo da guia", 1, 1).unwrap();
+
+        db.remove_session(&second.id).unwrap();
+
+        assert!(db.session(&second.id).unwrap().is_none());
+        assert!(db.restore(&second.id).unwrap().0.is_empty());
+        assert_eq!(db.rolling_summary(&second.id).unwrap(), None);
+        assert_eq!(db.restore(&first).unwrap().0.len(), 1);
+        assert!(db.remove_session(&second.id).is_err());
+    }
+
+    /// Banco legado v2 (sem `chat_sessions`): a sessão atual já gravada é adotada como
+    /// "Conversa principal" na migração 3, sem perder mensagens.
+    #[test]
+    fn v2_database_seeds_the_existing_current_session_as_conversa_principal() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        {
+            let conn = Connection::open(&path).unwrap();
+            let migration_1 = [CREATE_MESSAGES, CREATE_MESSAGES_INDEX, ADD_SOURCE_COLUMN, CREATE_CURRENT_SESSION, CREATE_ROLLING_SUMMARY].join(";\n");
+            migrate(&conn, &[&migration_1, MIGRATE_SUMMARIZED_THROUGH_TO_CONVERSATIONAL]).unwrap();
+            conn.execute("INSERT INTO chat_current_session (id, session_id) VALUES (1, 'sessao-v2')", []).unwrap();
+            conn.execute(
+                "INSERT INTO messages (id, session_id, seq, role, content, created_at) VALUES ('m1', 'sessao-v2', 0, 'user', 'oi do v2', 1)",
+                [],
+            )
+            .unwrap();
+        }
+
+        let db = ChatDb::open(&path).unwrap();
+        let sessions = db.list_sessions().unwrap();
+        assert_eq!(sessions.len(), 1);
+        assert_eq!(sessions[0].id, "sessao-v2");
+        assert_eq!(sessions[0].title, DEFAULT_SESSION_TITLE);
+        assert_eq!(sessions[0].message_count, 1);
+        assert_eq!(db.restore("sessao-v2").unwrap().0[0].content, "oi do v2");
     }
 }

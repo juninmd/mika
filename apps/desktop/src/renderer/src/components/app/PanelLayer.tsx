@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { ChatHistoryPanel } from '../ChatHistoryPanel'
+import type { StoredChatMessage } from '../chat-history-panel-utils'
 import type { AppMessage } from './app-shell.types'
 
 interface PanelLayerProps {
@@ -8,6 +9,7 @@ interface PanelLayerProps {
   closeOverlays: () => void
   handleClearHistory: () => Promise<boolean>
   onRegenerateLast?: () => void
+  onSessionChanged?: (messages: StoredChatMessage[]) => void
 }
 
 export const PanelLayer = memo(function PanelLayer({
@@ -16,6 +18,7 @@ export const PanelLayer = memo(function PanelLayer({
   closeOverlays,
   handleClearHistory,
   onRegenerateLast,
+  onSessionChanged,
 }: PanelLayerProps) {
   return (
     <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 'var(--layer-panels)' }}>
@@ -26,6 +29,7 @@ export const PanelLayer = memo(function PanelLayer({
             onClose={closeOverlays}
             onClear={handleClearHistory}
             onRegenerateLast={onRegenerateLast}
+            onSessionChanged={onSessionChanged}
           />
         </div>
       )}

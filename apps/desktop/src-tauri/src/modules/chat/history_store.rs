@@ -25,7 +25,7 @@ use std::sync::{Mutex, MutexGuard};
 use rig_core::completion::Message as RigMessage;
 use tauri::AppHandle;
 
-use super::chat_db::ChatDb;
+use super::chat_db::{ChatDb, ChatSession};
 use super::history::ChatMessage;
 use super::tool_recall::{Entry, ToolRecall};
 
@@ -204,6 +204,90 @@ impl HistoryStore {
         Ok(())
     }
 
+    /// Abre a lista persistida de conversas (garantindo a linha da sessão atual).
+    pub fn sessions(&self) -> Result<Vec<ChatSession>, String> {
+        let inner = self.lock()?;
+        inner.db.as_ref().ok_or_else(|| "histórico de chat sem banco anexado".to_string())?.list_sessions()
+    }
+
+    pub fn current_session_id(&self) -> Result<String, String> {
+        let inner = self.lock()?;
+        if let Some(id) = inner.session_id.clone() {
+            return Ok(id);
+        }
+        inner.db.as_ref().ok_or_else(|| "histórico de chat sem banco anexado".to_string())?.current_session_id()
+    }
+
+    /// Cria uma conversa vazia, torna-a atual e troca o estado em memória sob o mesmo lock — o
+    /// `epoch` sobe, então um turno/resumo em voo da conversa anterior é descartado.
+    pub fn create_session(&self, title: &str) -> Result<ChatSession, String> {
+        let mut inner = self.lock()?;
+        let session = inner
+            .db
+            .as_ref()
+            .ok_or_else(|| "histórico de chat sem banco anexado".to_string())?
+            .create_session(title)?;
+        reload_locked(&mut inner, &session.id)?;
+        Ok(session)
+    }
+
+    pub fn switch_session(&self, id: &str) -> Result<ChatSession, String> {
+        let mut inner = self.lock()?;
+        let session = {
+            let db = inner.db.as_ref().ok_or_else(|| "histórico de chat sem banco anexado".to_string())?;
+            let session = db.session(id)?.ok_or_else(|| format!("conversa '{id}' não encontrada"))?;
+            if inner.session_id.as_deref() != Some(id) {
+                db.set_current_session_id(id)?;
+            }
+            session
+        };
+        if inner.session_id.as_deref() != Some(id) {
+            reload_locked(&mut inner, id)?;
+        }
+        Ok(session)
+    }
+
+    pub fn rename_session(&self, id: &str, title: &str) -> Result<ChatSession, String> {
+        let inner = self.lock()?;
+        inner
+            .db
+            .as_ref()
+            .ok_or_else(|| "histórico de chat sem banco anexado".to_string())?
+            .rename_session(id, title)
+    }
+
+    /// Apaga a conversa (mensagens, resumo e título). Recusa a última: nunca deixa o app sem
+    /// conversa atual. Se era a atual, carrega a mais recente restante na memória.
+    pub fn delete_session(&self, id: &str) -> Result<(), String> {
+        let mut inner = self.lock()?;
+        let fallback = {
+            let db = inner.db.as_ref().ok_or_else(|| "histórico de chat sem banco anexado".to_string())?;
+            let sessions = db.list_sessions()?;
+            if sessions.len() <= 1 {
+                return Err("não é possível apagar a última conversa".to_string());
+            }
+            if !sessions.iter().any(|session| session.id == id) {
+                return Err(format!("conversa '{id}' não encontrada"));
+            }
+            let current = inner.session_id.clone().unwrap_or_default();
+            if current != id {
+                db.remove_session(id)?;
+                None
+            } else {
+                let next = sessions.iter().find(|session| session.id != id).map(|session| session.id.clone());
+                if let Some(next_id) = next.as_deref() {
+                    db.set_current_session_id(next_id)?;
+                }
+                db.remove_session(id)?;
+                next
+            }
+        };
+        if let Some(next_id) = fallback {
+            reload_locked(&mut inner, &next_id)?;
+        }
+        Ok(())
+    }
+
     /// "Apagar tudo": a sessão corrente (como [`Self::clear`]) E as demais sessões gravadas em
     /// `chat.db`. `clear()` apaga só a corrente — para o "apagar meus dados" isso deixava no disco o
     /// texto das conversas das outras sessões (quem migrou da versão TS tem várias).
@@ -320,6 +404,22 @@ impl HistoryStore {
 fn persisted_index(inner: &Inner, summarized_through: usize) -> usize {
     let seen = inner.messages.iter().filter(|m| m.to_rig().is_some()).take(summarized_through);
     seen.filter(|m| !inner.ephemeral.contains(&m.id)).count()
+}
+
+/// Substitui o estado em memória pela conversa `session_id` lida do banco anexado. Sobe o `epoch`
+/// para descartar resumo/turno em voo da conversa anterior e limpa o que só vive em RAM.
+fn reload_locked(inner: &mut Inner, session_id: &str) -> Result<(), String> {
+    let db = inner.db.as_ref().ok_or_else(|| "histórico de chat sem banco anexado".to_string())?;
+    let (messages, _) = db.restore(session_id)?;
+    let rolling = db.rolling_summary(session_id)?;
+    inner.messages = messages;
+    inner.session_id = Some(session_id.to_string());
+    inner.rolling_summary = rolling.as_ref().map(|(summary, _)| super::rolling_summary::clean_summary(summary));
+    inner.summarized_through = rolling.map(|(_, through)| through).unwrap_or(0);
+    inner.ephemeral.clear();
+    inner.epoch += 1;
+    inner.tool_recall.clear();
+    Ok(())
 }
 
 /// Grava uma mensagem no disco (se houver sessão anexada) e na memória, sob o lock já tomado.
@@ -884,5 +984,134 @@ mod tests {
         }
 
         assert_eq!(store.all().unwrap().len(), 8);
+    }
+
+    // -- conversas nomeadas -----------------------------------------------------------------------
+
+    #[test]
+    fn creating_a_session_isolates_messages_and_switching_back_restores_them() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let first = store.current_session_id().unwrap();
+        store.push(message("user", "assunto de Elden Ring")).unwrap();
+
+        let created = store.create_session("Guia de código").unwrap();
+        assert_eq!(store.current_session_id().unwrap(), created.id);
+        assert!(
+            store.all().unwrap().is_empty(),
+            "a conversa nova não pode herdar mensagens da anterior"
+        );
+        store.push(message("user", "erro no Rust")).unwrap();
+
+        let switched = store.switch_session(&first).unwrap();
+        assert_eq!(switched.id, first);
+        assert_eq!(store.all().unwrap().len(), 1);
+        assert_eq!(store.all().unwrap()[0].content, "assunto de Elden Ring");
+
+        store.switch_session(&created.id).unwrap();
+        assert_eq!(store.all().unwrap()[0].content, "erro no Rust");
+    }
+
+    #[test]
+    fn switching_sessions_reloads_each_rolling_summary_and_bumps_the_epoch() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let first = store.current_session_id().unwrap();
+        store.push(message("user", "a")).unwrap();
+        store.set_rolling_summary("resumo da principal", 1, epoch(&store)).unwrap();
+
+        let second = store.create_session("Outra").unwrap();
+        assert_eq!(store.rolling_summary().unwrap(), None);
+        store.push(message("user", "b")).unwrap();
+        let second_epoch = epoch(&store);
+        store.remember_tools(second_epoch, vec![Entry::for_test("search_wiki")]).unwrap();
+        store.set_rolling_summary("resumo da outra", 1, second_epoch).unwrap();
+
+        let before_switch = epoch(&store);
+        store.switch_session(&first).unwrap();
+        assert!(epoch(&store) > before_switch, "trocar de conversa descarta turnos/resumos em voo");
+        assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("resumo da principal"));
+        assert_eq!(store.tool_recall().unwrap(), None, "resultados de ferramenta são por conversa");
+
+        store.switch_session(&second.id).unwrap();
+        assert_eq!(store.rolling_summary().unwrap().as_deref(), Some("resumo da outra"));
+    }
+
+    #[test]
+    fn a_turn_started_before_switching_sessions_is_discarded() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let first = store.current_session_id().unwrap();
+        let turn_epoch = store.epoch().unwrap();
+        let second = store.create_session("Outra").unwrap();
+
+        let persisted = store
+            .push_turn_if_epoch(turn_epoch, vec![message("user", "pergunta da principal"), message("assistant", "resposta")])
+            .unwrap();
+
+        assert!(!persisted);
+        assert!(store.all().unwrap().is_empty(), "a resposta da conversa antiga não entra na nova");
+        let other = ChatDb::open(&path).unwrap();
+        assert!(other.restore(&first).unwrap().0.is_empty());
+        assert!(other.restore(&second.id).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn renaming_and_deleting_sessions_keeps_persistent_state_consistent() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let first = store.current_session_id().unwrap();
+        store.push(message("user", "principal")).unwrap();
+        let second = store.create_session("Nova conversa").unwrap();
+        store.push(message("user", "guia")).unwrap();
+
+        let renamed = store.rename_session(&second.id, "Guia Elden Ring").unwrap();
+        assert_eq!(renamed.title, "Guia Elden Ring");
+        assert_eq!(store.sessions().unwrap().len(), 2);
+
+        // Apagar a conversa atual carrega a outra na memória e no banco.
+        store.delete_session(&second.id).unwrap();
+        assert_eq!(store.current_session_id().unwrap(), first);
+        assert_eq!(store.all().unwrap()[0].content, "principal");
+        assert_eq!(store.sessions().unwrap().len(), 1);
+
+        // A última conversa nunca é apagada.
+        assert!(store.delete_session(&first).is_err());
+        assert_eq!(store.current_session_id().unwrap(), first);
+
+        // "Restart": a lista persistida sobrevive e a apagada continua apagada.
+        let reopened = HistoryStore::new();
+        reopened.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let sessions = reopened.sessions().unwrap();
+        assert_eq!(sessions.len(), 1);
+        assert_eq!(sessions[0].id, first);
+        assert!(reopened.all().unwrap().iter().any(|m| m.content == "principal"));
+    }
+
+    #[test]
+    fn deleting_a_non_current_session_does_not_change_the_open_conversation() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let first = store.current_session_id().unwrap();
+        let second = store.create_session("Outra").unwrap();
+        let third = store.create_session("Terceira").unwrap();
+        let current_epoch = epoch(&store);
+
+        store.delete_session(&first).unwrap();
+        assert_eq!(store.current_session_id().unwrap(), third.id);
+        assert_eq!(epoch(&store), current_epoch);
+        assert_eq!(store.sessions().unwrap().len(), 2);
+        assert!(store.sessions().unwrap().iter().all(|s| s.id != first));
+        assert!(store.sessions().unwrap().iter().any(|s| s.id == second.id));
     }
 }

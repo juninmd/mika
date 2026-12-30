@@ -118,6 +118,25 @@ describe('mika-runtime-api bulk coverage', () => {
     })
   })
 
+  it('session routes forward list, create, switch, rename and delete payloads', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.listChatSessions()
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionList)
+    api.createChatSession()
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionCreate, {})
+    api.createChatSession('Malenia')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionCreate, { title: 'Malenia' })
+    api.switchChatSession('s2')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionSwitch, { sessionId: 's2' })
+    api.renameChatSession('s2', 'Guia')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionRename, {
+      sessionId: 's2',
+      title: 'Guia',
+    })
+    api.deleteChatSession('s2')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionDelete, { sessionId: 's2' })
+  })
+
   it('getElevenLabsVoices, testPlugin, prepareWizardAsset, getLlmModels and savePrompt/resetPrompt forward their payloads', () => {
     const api = mod.createMikaRuntimeApi()
     api.getElevenLabsVoices({ apiKey: 'k' })
