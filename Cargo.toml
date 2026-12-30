@@ -15,6 +15,14 @@ opt-level = 2
 [profile.test.package."*"]
 opt-level = 2
 
+# `tiny-skia` (páginas de PDF escaneado) conta com a multiplicação que dá a volta, como no release. Com a
+# checagem ligada ela entra em pânico dentro de um destrutor, e isso derruba o app inteiro no `tauri dev`.
+[profile.dev.package.tiny-skia]
+overflow-checks = false
+
+[profile.test.package.tiny-skia]
+overflow-checks = false
+
 # `opt-level = 3`, não "s": log-mel, reamostragem e JPEG rodam em Rust puro no caminho de cada
 # turno de voz/visão, e "s" corta a vetorização exatamente desses laços.
 # `lto = "thin"` + `codegen-units = 1`: o crate grande segue em uma unidade de codegen (mesma

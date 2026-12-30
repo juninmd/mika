@@ -41,7 +41,7 @@ function mountShell() {
   return { shell: result, turns, shown, sendChatMessage, steerChatMessage }
 }
 
-describe('image attachments in the shell chat', () => {
+describe('attachments in the shell chat', () => {
   it('sends an image-only turn with a localized prompt and stores its preview in the live message', async () => {
     const { shell, turns, shown, sendChatMessage } = mountShell()
     await act(async () => {
@@ -52,6 +52,16 @@ describe('image attachments in the shell chat', () => {
     const user = shown.find((message) => message.role === 'user')
     expect(user?.content).toBe('O que você vê nestas imagens?')
     expect(user?.attachmentPreviews).toEqual([PREVIEW])
+    await act(async () => turns[0]?.finish())
+  })
+
+  it('asks for a summary by name when a PDF goes alone', async () => {
+    const { shell, turns, sendChatMessage } = mountShell()
+    const pdf = { type: 'pdf' as const, name: 'ata.pdf', path: '/tmp/ata.pdf' }
+    await act(async () => {
+      void shell.current.sendMessage('', 'text', [pdf], [{ pdf: 'ata.pdf' }])
+    })
+    expect(sendChatMessage).toHaveBeenCalledWith('Resuma o PDF "ata.pdf".', [pdf], 'text')
     await act(async () => turns[0]?.finish())
   })
 

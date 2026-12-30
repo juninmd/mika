@@ -21,7 +21,7 @@ export type ChatHistoryMessage = {
   timestamp: number
   /** Falada ou digitada. Ausente em mensagens gravadas antes desta coluna existir. */
   source?: 'voice' | 'text'
-  /** Thumbnails of images sent with this live message (not persisted in history yet). */
+  /** Images and PDFs sent with this live message (not persisted in history yet). */
   attachmentPreviews?: AppAttachmentPreview[]
   /** Addresses of the photos she sent with this reply. */
   photos?: string[]

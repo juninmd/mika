@@ -19,10 +19,8 @@ export type ActiveToolState = {
 /** Como a mensagem entrou — voz e texto convergem no mesmo `sendMessage`, o histórico precisa distinguir. */
 export type MessageSource = 'voice' | 'text'
 
-export type AppAttachmentPreview = {
-  mimeType: string
-  preview: string
-}
+/** What the conversation shows of a sent file: the thumbnail of an image, the name of a PDF. */
+export type AppAttachmentPreview = { mimeType: string; preview: string } | { pdf: string }
 
 export type AppMessage = {
   id: string
@@ -30,7 +28,7 @@ export type AppMessage = {
   content: string
   timestamp: number
   source?: MessageSource
-  /** Thumbnails of images sent with this message (local previews; never persisted). */
+  /** Images and PDFs sent with this message (local previews; never persisted). */
   attachmentPreviews?: AppAttachmentPreview[]
   /** Addresses of the photos she sent with this reply (`components/selfie`). */
   photos?: string[]

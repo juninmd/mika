@@ -75,6 +75,7 @@ pub(crate) mod interjection;
 mod llm_gate;
 mod monologue;
 mod narration_filter;
+pub(crate) mod open_documents;
 mod plugin_stop;
 mod plugin_tools;
 mod read_calls;
@@ -425,6 +426,10 @@ async fn compose_system_prompt(store: &ConfigStore, user_content: &str) -> Resul
 /// monólogo ("provoque", "faça piada") depois dela, a nota ficava soterrada.
 fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&str>, user_content: &str, store: &ConfigStore) -> String {
     let prompt = match recall::prompt_block() {
+        Some(block) => format!("{prompt}\n\n{block}"),
+        None => prompt,
+    };
+    let prompt = match open_documents::prompt_block() {
         Some(block) => format!("{prompt}\n\n{block}"),
         None => prompt,
     };
