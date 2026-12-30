@@ -176,6 +176,26 @@ export const desktopChatHistoryResponseSchema = z.object({
   ),
 })
 
+export const CHAT_SEARCH_SESSION_LIMIT_MAX = 50
+
+export const desktopChatSearchSessionsRequestSchema = z.object({
+  /** Maximum number of most-recent conversations to search (Rust also caps messages per session at 200). */
+  limit: z.number().int().min(1).max(CHAT_SEARCH_SESSION_LIMIT_MAX).optional(),
+})
+
+export const desktopChatSearchSessionsResponseSchema = z.object({
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.string(),
+      content: z.string(),
+      timestamp: z.number(),
+      sessionId: z.string().min(1).max(128),
+      sessionTitle: z.string().min(1).max(80),
+    }),
+  ),
+})
+
 // "Report this response": writes `reports/<ts>.json` locally (response text + model + persona; never screen, audio or the user's message).
 export const desktopChatReportRequestSchema = z.object({
   content: z.string().min(1).max(20000),

@@ -9,6 +9,9 @@ export type RecallConversation = {
   role: string
   content: string
   timestamp: number
+  /** Conversation that owns the message (shown as a hit label and used to jump there). */
+  sessionId?: string
+  sessionTitle?: string
 }
 
 export type RecallMemory = {
@@ -41,7 +44,7 @@ export const RECALL_GROUP_LIMIT = 6
 
 export interface RecallDeps {
   t: (key: keyof TranslationDict) => string
-  onOpenHistory: (query: string, messageId?: string) => void
+  onOpenHistory: (query: string, messageId?: string, sessionId?: string) => void
   onOpenPerson: (person: RecallPerson) => void
 }
 
@@ -149,14 +152,14 @@ function conversationItems(sources: RecallSources, query: string, deps: RecallDe
     .slice(0, RECALL_GROUP_LIMIT)
     .map(({ entry }) => {
       const stamp = formatRelativeTime(entry.timestamp, deps.t)
-      const description = [roleLabel(entry.role, deps.t), stamp].filter(Boolean).join(' · ')
+      const description = [entry.sessionTitle, roleLabel(entry.role, deps.t), stamp].filter(Boolean).join(' · ')
       return {
         id: `recall-conversation:${entry.id}`,
         label: compactText(entry.content),
         description,
         icon: MessageSquareText,
         group: deps.t('shell.palette.recall.conversations'),
-        onSelect: () => deps.onOpenHistory(needle, entry.id),
+        onSelect: () => deps.onOpenHistory(needle, entry.id, entry.sessionId),
       }
     })
 }

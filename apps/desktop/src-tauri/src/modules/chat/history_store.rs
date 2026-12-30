@@ -204,6 +204,18 @@ impl HistoryStore {
         Ok(())
     }
 
+    /// Bounded cross-session read for Ctrl+K Recall — see `chat_search.rs`.
+    pub fn search_messages(
+        &self,
+        session_limit: usize,
+        message_limit: usize,
+        max_chars: usize,
+    ) -> Result<Vec<super::chat_search::SearchMessage>, String> {
+        let inner = self.lock()?;
+        let db = inner.db.as_ref().ok_or_else(|| "histórico de chat sem banco anexado".to_string())?;
+        super::chat_search::search_messages(db, session_limit, message_limit, max_chars)
+    }
+
     /// Abre a lista persistida de conversas (garantindo a linha da sessão atual).
     pub fn sessions(&self) -> Result<Vec<ChatSession>, String> {
         let inner = self.lock()?;
