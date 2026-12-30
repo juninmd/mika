@@ -101,6 +101,14 @@ export type TranslationDict = {
   'shell.composer.close': string
   'shell.composer.cancel': string
   'shell.composer.listening': string
+  'shell.composer.attachImages': string
+  'shell.composer.attachments': string
+  'shell.composer.dropImages': string
+  'shell.composer.removeImage': string
+  'shell.composer.imageAlt': string
+  'shell.composer.imagesRefused': string
+  'shell.composer.attachFailed': string
+  'shell.composer.imageOnlyPrompt': string
   'shell.composer.micDenied': string
   'shell.composer.micError': string
   'shell.composer.micNotFound': string
@@ -214,6 +222,7 @@ export type TranslationDict = {
   'shell.history.liveListening': string
   'shell.history.viewInChat': string
   'shell.history.roleUser': string
+  'shell.history.imageAttached': string
   'shell.history.roleSystem': string
   'shell.history.loading': string
   'shell.history.emptySearch': string

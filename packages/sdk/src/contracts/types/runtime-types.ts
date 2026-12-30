@@ -60,9 +60,12 @@ export interface TokenUsageRoleRow {
   lastUsedAt: number
 }
 
+export const CHAT_ATTACHMENT_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const
+export type ChatAttachmentMimeType = (typeof CHAT_ATTACHMENT_MIME_TYPES)[number]
+
 export interface ChatAttachment {
   type: 'image'
-  mimeType: string
+  mimeType: ChatAttachmentMimeType
   data: string
 }
 

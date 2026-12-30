@@ -187,6 +187,27 @@ pub(crate) use screenshot_thought::proactive_thought_payload_for_screenshot;
 pub use watcher::ingest_analysis_for_e2e;
 pub use watcher::spawn_screen_watcher;
 
+/// Fachada mínima usada pelos anexos de imagem do chat (`chat::attachments`): mesma recompressão e
+/// registro de uso das tools de visão sob demanda, com `chat:attachment` como chamador.
+pub(crate) async fn analyze_chat_images(
+    store: &ConfigStore,
+    app: Option<&tauri::AppHandle>,
+    prompt: &str,
+    images_base64: &[String],
+) -> Result<String, String> {
+    let prepared = llm_client::prepare_images(store, images_base64).await.map_err(|error| error.to_string())?;
+    let outcome = llm_client::analyze_with_usage(store, "chat:attachment", prompt, &prepared)
+        .await
+        .map_err(|error| error.to_string())?;
+    llm_client::record_usage(store, app, &outcome);
+    Ok(outcome.text)
+}
+
+/// `(provider, model)` que a análise de anexos vai chamar — usado na mensagem de erro do chat.
+pub(crate) fn attachment_health_key(store: &ConfigStore) -> (&'static str, String) {
+    llm_client::resolve_health_key(store)
+}
+
 pub fn modules() -> Vec<Box<dyn NativeModule>> {
     vec![Box::new(screen_ask_channel::ScreenAskModule), Box::new(monitor_history::VisionMonitorModule)]
 }

@@ -27,3 +27,13 @@ it('still shows once a live message that the backend stored at the end of a long
   const stored = [said('db-1', 'oi', YESTERDAY), said('db-2', 'oi', NOW + 40_000)]
   expect(mergeHistoryMessages(stored, [said('live-1', 'oi', NOW)])).toBe(stored)
 })
+
+it('keeps the live image previews on the stored row it pairs with', () => {
+  const preview = { mimeType: 'image/png', preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+  const stored = [said('db-1', 'que cor?', NOW + 500)]
+  const live = [{ ...said('live-1', 'que cor?', NOW), attachmentPreviews: [preview] }]
+  const merged = mergeHistoryMessages(stored, live)
+  expect(merged).toHaveLength(1)
+  expect(merged[0]?.id).toBe('db-1')
+  expect(merged[0]?.attachmentPreviews).toEqual([preview])
+})
