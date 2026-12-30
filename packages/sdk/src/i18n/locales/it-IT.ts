@@ -5288,4 +5288,12 @@ export const itIT: TranslationDict = {
   'quote.change': '{{change}} in giornata',
   'quote.asOf': 'Quotazione del {{date}} · {{source}}',
   'quote.dateFormat': 'dd/MM HH:mm',
+  'shell.voice.turnAria': 'Avvisi di voce e turno',
+  'shell.voice.fallback.title': 'Voce di riserva',
+  'shell.voice.fallback.notice': '{{requestedProvider}} non è riuscito; uso di {{actualProvider}}: {{reason}}',
+  'shell.voice.fallback.unknownReason': 'motivo non indicato',
+  'shell.voice.fallback.dismiss': 'Chiudi avviso voce',
+  'shell.voice.interrupted.title': 'Voce interrotta',
+  'shell.voice.interruptedHeard': 'Interrotta: {{transcript}}',
+  'shell.voice.interruption.dismiss': 'Chiudi avviso di interruzione',
 }

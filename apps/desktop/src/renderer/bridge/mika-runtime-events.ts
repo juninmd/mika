@@ -12,6 +12,7 @@ import type {
   EventsRuntimeApi,
   GameChangedPayload,
   GameStoppedPayload,
+  TtsFallbackPayload,
 } from '../../shared/electron-api-types'
 import { MIKA_EVENT_CHANNELS } from '../../shared/mika-event-channels'
 import { ipcRenderer } from '../../shared/tauri-renderer-runtime'
@@ -47,6 +48,8 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
     onSongBeat: (callback: (payload: AvatarSongBeatEvent) => void) => onChannel(MIKA_EVENT_CHANNELS.songBeat, callback),
     onForceStopTts: (callback: (payload: { reason?: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.forceStopTts, callback),
+    onTtsFallback: (callback: (payload: TtsFallbackPayload) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.ttsFallback, callback),
     onInterruption: (
       callback: (payload: {
         transcript: string

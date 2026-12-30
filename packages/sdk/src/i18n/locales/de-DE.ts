@@ -5333,4 +5333,13 @@ export const deDE: TranslationDict = {
   'quote.change': '{{change}} am Tag',
   'quote.asOf': 'Stand {{date}} · {{source}}',
   'quote.dateFormat': 'dd.MM. HH:mm',
+  'shell.voice.turnAria': 'Hinweise zu Stimme und Redezug',
+  'shell.voice.fallback.title': 'Ersatzstimme',
+  'shell.voice.fallback.notice':
+    '{{requestedProvider}} ist fehlgeschlagen; {{actualProvider}} wird verwendet: {{reason}}',
+  'shell.voice.fallback.unknownReason': 'Grund nicht gemeldet',
+  'shell.voice.fallback.dismiss': 'Stimmenhinweis schließen',
+  'shell.voice.interrupted.title': 'Sprache unterbrochen',
+  'shell.voice.interruptedHeard': 'Unterbrochen: {{transcript}}',
+  'shell.voice.interruption.dismiss': 'Unterbrechungshinweis schließen',
 }

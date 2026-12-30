@@ -31,6 +31,14 @@ export type GameChangedPayload = {
 /** `EventKey::GameStopped` as the backend publishes it (`game_watcher.rs::stop_session`). */
 export type GameStoppedPayload = { game?: string; source?: string }
 
+/** `EventKey::TtsFallback` as the backend publishes it (`voice/tts/dispatch.rs`). */
+export type TtsFallbackPayload = {
+  requestedProvider: string
+  actualProvider: string
+  reason?: string
+  at?: number
+}
+
 export type EventsRuntimeApi = {
   onActivity: (callback: (payload: ActivityPayload) => void) => () => void
   onActionSummary: (callback: (payload: ActionSummaryPayload) => void) => () => void
@@ -46,6 +54,7 @@ export type EventsRuntimeApi = {
   onTableTool: (callback: (payload: AvatarTableToolEvent) => void) => () => void
   onSongBeat: (callback: (payload: AvatarSongBeatEvent) => void) => () => void
   onForceStopTts: (callback: (payload: { reason?: string }) => void) => () => void
+  onTtsFallback: (callback: (payload: TtsFallbackPayload) => void) => () => void
   onInterruption: (
     callback: (payload: {
       transcript: string

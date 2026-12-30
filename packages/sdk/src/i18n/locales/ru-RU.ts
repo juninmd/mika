@@ -5303,4 +5303,12 @@ export const ruRU: TranslationDict = {
   'quote.change': '{{change}} за день',
   'quote.asOf': 'Данные на {{date}} · {{source}}',
   'quote.dateFormat': 'dd.MM HH:mm',
+  'shell.voice.turnAria': 'Уведомления о голосе и реплике',
+  'shell.voice.fallback.title': 'Резервный голос',
+  'shell.voice.fallback.notice': '{{requestedProvider}} не сработал; используется {{actualProvider}}: {{reason}}',
+  'shell.voice.fallback.unknownReason': 'причина не указана',
+  'shell.voice.fallback.dismiss': 'Скрыть уведомление о голосе',
+  'shell.voice.interrupted.title': 'Речь прервана',
+  'shell.voice.interruptedHeard': 'Прервана: {{transcript}}',
+  'shell.voice.interruption.dismiss': 'Скрыть уведомление о прерывании',
 }

@@ -22,6 +22,7 @@ export type {
   EventsRuntimeApi,
   GameChangedPayload,
   GameStoppedPayload,
+  TtsFallbackPayload,
 } from './electron-api-events-types'
 export type { AcpRuntimeApi, IntegrationsRuntimeApi } from './electron-api-integrations-types'
 export type { PromptSummaryPayload, SettingsRuntimeApi } from './electron-api-settings-types'

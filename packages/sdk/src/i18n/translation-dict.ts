@@ -4807,4 +4807,12 @@ export type TranslationDict = {
   'quote.change': string
   'quote.asOf': string
   'quote.dateFormat': string
+  'shell.voice.turnAria': string
+  'shell.voice.fallback.title': string
+  'shell.voice.fallback.notice': string
+  'shell.voice.fallback.unknownReason': string
+  'shell.voice.fallback.dismiss': string
+  'shell.voice.interrupted.title': string
+  'shell.voice.interruptedHeard': string
+  'shell.voice.interruption.dismiss': string
 } & PluralVariants

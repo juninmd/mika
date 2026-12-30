@@ -5136,4 +5136,12 @@ export const koKR: TranslationDict = {
   'quote.change': '전일 대비 {{change}}',
   'quote.asOf': '{{date}} 기준 · {{source}}',
   'quote.dateFormat': 'MM/dd HH:mm',
+  'shell.voice.turnAria': '음성 및 턴 알림',
+  'shell.voice.fallback.title': '대체 음성',
+  'shell.voice.fallback.notice': '{{requestedProvider}} 실패로 {{actualProvider}} 사용 중: {{reason}}',
+  'shell.voice.fallback.unknownReason': '사유가 보고되지 않음',
+  'shell.voice.fallback.dismiss': '음성 알림 닫기',
+  'shell.voice.interrupted.title': '말하기 중단됨',
+  'shell.voice.interruptedHeard': '중단됨: {{transcript}}',
+  'shell.voice.interruption.dismiss': '중단 알림 닫기',
 }

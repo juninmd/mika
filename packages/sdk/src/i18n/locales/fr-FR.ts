@@ -5341,4 +5341,12 @@ export const frFR: TranslationDict = {
   'quote.change': '{{change}} sur la journée',
   'quote.asOf': 'Cours du {{date}} · {{source}}',
   'quote.dateFormat': 'dd/MM HH:mm',
+  'shell.voice.turnAria': 'Avis sur la voix et le tour de parole',
+  'shell.voice.fallback.title': 'Voix de secours',
+  'shell.voice.fallback.notice': '{{requestedProvider}} a échoué ; utilisation de {{actualProvider}} : {{reason}}',
+  'shell.voice.fallback.unknownReason': 'raison non indiquée',
+  'shell.voice.fallback.dismiss': 'Masquer l’avis de voix',
+  'shell.voice.interrupted.title': 'Parole interrompue',
+  'shell.voice.interruptedHeard': 'Interrompue : {{transcript}}',
+  'shell.voice.interruption.dismiss': 'Masquer l’avis d’interruption',
 }
