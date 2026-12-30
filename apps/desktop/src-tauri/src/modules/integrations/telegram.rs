@@ -85,9 +85,13 @@ pub(crate) fn clip(text: &str) -> String {
 }
 
 pub(super) async fn call(token: &str, method: &str, body: Value) -> Result<Value, String> {
+    post(token, method, |request| request.json(&body)).await
+}
+
+async fn post(token: &str, method: &str, fill: impl FnOnce(reqwest::RequestBuilder) -> reqwest::RequestBuilder) -> Result<Value, String> {
     let api = crate::modules::brain::llm_provider::e2e_cloud_base().unwrap_or_else(|| API.into());
     let url = format!("{api}/bot{token}/{method}");
-    let response = crate::modules::privacy::fixed_endpoint_client().post(url).json(&body).send().await.map_err(|e| format!("Telegram inacessível: {}", e.without_url()))?;
+    let response = fill(crate::modules::privacy::fixed_endpoint_client().post(url)).send().await.map_err(|e| format!("Telegram inacessível: {}", e.without_url()))?;
     let doc: Value = response.json().await.map_err(|e| e.without_url().to_string())?;
     if doc["ok"].as_bool() == Some(true) {
         Ok(doc)
@@ -100,11 +104,27 @@ async fn answer(app: &AppHandle, settings: &BridgeSettings, message: &Incoming) 
     let Some(text) = message.text.as_deref().filter(|t| !t.trim().is_empty()) else { return Ok(()) };
     let reply = if settings.allowed.iter().any(|id| id == &message.chat_id) {
         let turn = crate::modules::chat::send_external(app, "telegram", text);
-        telegram_approval::answering(settings, message, turn).await.unwrap_or_else(|e| format!("⚠️ {e}"))
+        match telegram_approval::answering(settings, message, turn).await {
+            Ok(reply) => {
+                send_photos(app, settings, message, &reply.photos).await;
+                reply.text
+            }
+            Err(error) => format!("⚠️ {error}"),
+        }
     } else {
         format!("Este chat não está liberado na Mika. ID do chat: {}", message.chat_id)
     };
     call(&settings.token, "sendMessage", json!({ "chat_id": message.chat_id, "text": clip(&reply) })).await.map(|_| ())
+}
+
+/// Before the text, as a person would. A photo that does not go through must not take the reply with it.
+async fn send_photos(app: &AppHandle, settings: &BridgeSettings, message: &Incoming, photos: &[String]) {
+    for jpeg in super::photos::open(app, photos) {
+        let form = super::photos::Form::new().field("chat_id", &message.chat_id).photo("photo", &jpeg);
+        if let Err(error) = post(&settings.token, "sendPhoto", |request| form.on(request)).await {
+            log::warn!("ponte Telegram: foto não enviada: {error}");
+        }
+    }
 }
 
 /// Nome do bot dono do token (`getMe`): prova o token sem mandar mensagem nem consumir updates.

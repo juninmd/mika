@@ -3878,6 +3878,12 @@ export type TranslationDict = {
   'shell.toolLabel.collaboration': string
   'shell.toolLabel.match_effect': string
   'shell.toolLabel.avatar': string
+  'shell.toolLabel.selfie': string
+  'shell.selfie.alt': string
+  'shell.selfie.open': string
+  'shell.selfie.save': string
+  'shell.selfie.gone': string
+  'shell.selfie.loading': string
   'shell.toolLabel.game_session': string
   'shell.toolLabel.play_minigame': string
   'shell.toolLabel.clear_history': string

@@ -3,11 +3,20 @@ import type { ServerResponse } from 'node:http'
 type Button = { text: string; callback_data: string }
 export type PhoneMessage = { message_id: number; chat_id: string; text: string; reply_markup?: { inline_keyboard: Button[][] } }
 
+export type PhonePhoto = { chat_id: string; jpeg: Buffer }
+
 const POLL_MS = 1_000
+
+/** Read by a real parser of `multipart/form-data`: a badly closed form fails here as it would there. */
+async function readPhoto(raw: Buffer, contentType: string): Promise<PhonePhoto> {
+  const form = await new Response(new Uint8Array(raw), { headers: { 'Content-Type': contentType } }).formData()
+  return { chat_id: String(form.get('chat_id')), jpeg: Buffer.from(await (form.get('photo') as File).arrayBuffer()) }
+}
 
 /** Telegram's Bot API as the bridge uses it. `phone` is what the person sees: an edit changes the message. */
 export class FakeTelegram {
   readonly phone: PhoneMessage[] = []
+  readonly photos: PhonePhoto[] = []
   private updates: { update_id: number }[] = []
   private lastId = 0
 
@@ -25,7 +34,7 @@ export class FakeTelegram {
   }
 
   /** `true` when `path` is a call to the bot. */
-  answer(path: string, body: Record<string, unknown>, res: ServerResponse): boolean {
+  answer(path: string, body: Record<string, unknown>, res: ServerResponse, raw: Buffer, contentType: string): boolean {
     const method = /^\/bot[^/]+\/(\w+)$/.exec(path)?.[1]
     if (!method) return false
     const reply = (result: unknown) => {
@@ -46,6 +55,11 @@ export class FakeTelegram {
     } else if (method === 'editMessageText') {
       this.phone[Number(body.message_id) - 1] = body as PhoneMessage
       reply(body)
+    } else if (method === 'sendPhoto') {
+      void readPhoto(raw, contentType).then((photo) => {
+        this.photos.push(photo)
+        reply(true)
+      })
     } else reply(true)
     return true
   }

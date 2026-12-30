@@ -66,9 +66,17 @@ async fn poll_channel(app: &AppHandle, token: &str, channel: &str, after: &mut O
         return Ok(());
     }
     for message in parse_messages(&doc).into_iter().filter(|m| !m.text.trim().is_empty()) {
-        let reply = crate::modules::chat::send_external(app, "discord", &message.text).await.unwrap_or_else(|e| format!("⚠️ {e}"));
+        let (reply, photos) = match crate::modules::chat::send_external(app, "discord", &message.text).await {
+            Ok(reply) => (reply.text, super::photos::open(app, &reply.photos)),
+            Err(error) => (format!("⚠️ {error}"), vec![]),
+        };
         let body = json!({ "content": reply.chars().take(MAX_REPLY_CHARS).collect::<String>(), "message_reference": { "message_id": message.id } });
-        request(token, client.post(format!("{API}/channels/{channel}/messages")).json(&body)).await?;
+        let post = client.post(format!("{API}/channels/{channel}/messages"));
+        let post = match photos.first() {
+            Some(jpeg) => super::photos::Form::new().field("payload_json", &body.to_string()).photo("files[0]", jpeg).on(post),
+            None => post.json(&body),
+        };
+        request(token, post).await?;
     }
     Ok(())
 }

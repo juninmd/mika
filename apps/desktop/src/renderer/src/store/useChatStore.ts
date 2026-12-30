@@ -20,6 +20,8 @@ interface ChatState {
   bubbleVisible: boolean
   /** Set only on a line she started herself: the bubble then asks whether it was good timing. */
   bubbleTopic: Topic | null
+  /** Addresses of the photos she sent with the line on the bubble. */
+  bubblePhotos: readonly string[]
   appStatus: AppStatus
   activeTool: ActiveToolState
   turnSteps: ThinkingStep[]
@@ -29,7 +31,7 @@ interface ChatState {
 
   setMessages: (messages: AppMessage[] | ((prev: AppMessage[]) => AppMessage[])) => void
   addMessage: (message: AppMessage) => void
-  setBubble: (text: string, visible?: boolean, topic?: Topic) => void
+  setBubble: (text: string, visible?: boolean, topic?: Topic, photos?: readonly string[]) => void
   setBubbleVisible: (visible: boolean) => void
   setAppStatus: (status: AppStatus | ((prev: AppStatus) => AppStatus)) => void
   setActiveTool: (tool: ActiveToolState) => void
@@ -45,6 +47,7 @@ export const useChatStore = create<ChatState>((set) => ({
   bubbleText: '',
   bubbleVisible: false,
   bubbleTopic: null,
+  bubblePhotos: [],
   appStatus: 'idle',
   activeTool: null,
   turnSteps: [],
@@ -68,10 +71,11 @@ export const useChatStore = create<ChatState>((set) => ({
       return { messages: next }
     }),
 
-  setBubble: (text, visible, topic) =>
+  setBubble: (text, visible, topic, photos) =>
     set((state) => ({
       bubbleText: text,
       bubbleTopic: topic ?? null,
+      bubblePhotos: photos ?? [],
       bubbleVisible: visible !== undefined ? visible : state.bubbleVisible,
     })),
 

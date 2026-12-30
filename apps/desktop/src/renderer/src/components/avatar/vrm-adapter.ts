@@ -1,6 +1,6 @@
 import type { AvatarTableTool } from '@mika/sdk/contracts'
 import { clamp01 } from '@mika/sdk/utils/clamp'
-import { type VRM, VRMUtils } from '@pixiv/three-vrm'
+import { type VRM, type VRMHumanBoneName, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ActivityObject } from '../../lib/activity-object'
@@ -138,6 +138,7 @@ export class VrmAvatar implements AvatarEngine {
   private postFx?: AnimePostFx
   private postFxEnabled = true
   private idleEnabled = true
+  private still = false
   private elapsed = 0
   private releaseHaruLighting?: () => void
   private width = 1
@@ -233,6 +234,27 @@ export class VrmAvatar implements AvatarEngine {
     if (!head) return
     head.getWorldPosition(headNow).add(this.headOffset)
     this.camera.position.lerp(headNow, 1 - Math.exp(-dt * HEAD_FOLLOW_RATE))
+  }
+
+  /** Another lens (a selfie): `place` puts the camera wherever it wants around her head. */
+  frameWith(place: (camera: THREE.PerspectiveCamera, head: THREE.Vector3) => void): void {
+    const frame = this.modelFrame()
+    if (!frame || !this.vrm) return
+    this.camera.aspect = this.width / Math.max(1, this.height)
+    place(this.camera, frame.head)
+    this.camera.updateProjectionMatrix()
+    const distance = this.camera.position.distanceTo(frame.head)
+    applyOutlineInk(this.vrm.scene, worldPerPixel(distance, this.camera.fov, this.height))
+  }
+
+  /** For a photo: only the face asked for, open eyes on the lens, and nothing but the pose in her hands. */
+  holdStill(lens: THREE.Vector3): void {
+    this.still = true
+    this.body.lookTarget.position.copy(lens)
+  }
+
+  boneAt(name: VRMHumanBoneName): THREE.Vector3 | null {
+    return this.vrm?.humanoid?.getRawBoneNode(name)?.getWorldPosition(new THREE.Vector3()) ?? null
   }
 
   /** O traço tem piso em pixels de tela: recalcula quando o enquadramento ou a janela mudam. */
@@ -538,7 +560,7 @@ export class VrmAvatar implements AvatarEngine {
     this.headwear.update(dt, date)
     this.costume.update(dt, date)
     this.fitHandsToClothes()
-    this.props.update(dt, this.action.name, this.action.progress, this.action.spontaneous)
+    this.props.update(dt, this.still ? undefined : this.action.name, this.action.progress, this.action.spontaneous)
     this.activity.update()
     this.codingDesk.update(this.elapsed, this.body.desk)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
@@ -552,11 +574,15 @@ export class VrmAvatar implements AvatarEngine {
     if (!em) return
     const action = this.action
     action.tick(dt)
-    const pulse = action.pulse
+    const pulse = this.still ? 0 : action.pulse
     const [face, weight] = this.restingFace(pulse) ?? [this.expression, this.heldIntensity]
     blendPresets(em, face, weight, action.preset, action.name, pulse, dt, this.presetVelocity)
-    const acted = this.speaking ? null : actionFace(action)
+    const acted = this.speaking || this.still ? null : actionFace(action)
     writeVisemes(em, this.mouth.advance(visemeTargets(this.vowels, this.mouthOpen, this.speaking), dt), acted?.mouth)
+    if (this.still) {
+      em.setValue('blink', 0)
+      return
+    }
     writeBlink(em, this.blink, action.isPlaying('wink'), dt, this.body.gazeSpeed, this.speaking)
     em.setValue('blink', Math.max(em.getValue('blink') ?? 0, this.restingLids(pulse, dt), acted?.lids ?? 0))
     em.setValue('blinkLeft', action.name === 'wink' ? pulse : 0)
