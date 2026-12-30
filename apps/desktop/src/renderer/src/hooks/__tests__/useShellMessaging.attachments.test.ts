@@ -6,15 +6,15 @@ import { ReplyPerformance } from '../../lib/reply-performance'
 import { useShellMessaging } from '../useShellMessaging'
 
 const ATTACHMENT = { type: 'image' as const, mimeType: 'image/png' as const, data: 'QUJD' }
-const PREVIEW = { mimeType: 'image/png', preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+const PREVIEW = { mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,UHJldmlldw==' }
 
 function mountShell() {
-  const turns: Array<{ text: string; attachments?: unknown; finish: () => void }> = []
+  const turns: Array<{ text: string; attachments?: unknown; previews?: unknown; finish: () => void }> = []
   const shown: AppMessage[] = []
   const sendChatMessage = vi.fn(
-    (text: string, attachments?: unknown) =>
+    (text: string, attachments?: unknown, _source?: unknown, previews?: unknown) =>
       new Promise((resolve) => {
-        turns.push({ text, attachments, finish: () => resolve({ content: 'vi a imagem' }) })
+        turns.push({ text, attachments, previews, finish: () => resolve({ content: 'vi a imagem' }) })
       }),
   )
   const steerChatMessage = vi.fn(async () => ({ taken: true }))
@@ -47,8 +47,9 @@ describe('attachments in the shell chat', () => {
     await act(async () => {
       void shell.current.sendMessage('', 'text', [ATTACHMENT], [PREVIEW])
     })
-    expect(sendChatMessage).toHaveBeenCalledWith('O que você vê nestas imagens?', [ATTACHMENT], 'text')
+    expect(sendChatMessage).toHaveBeenCalledWith('O que você vê nestas imagens?', [ATTACHMENT], 'text', [PREVIEW])
     expect(turns[0]?.attachments).toEqual([ATTACHMENT])
+    expect(turns[0]?.previews).toEqual([PREVIEW])
     const user = shown.find((message) => message.role === 'user')
     expect(user?.content).toBe('O que você vê nestas imagens?')
     expect(user?.attachmentPreviews).toEqual([PREVIEW])
@@ -78,6 +79,7 @@ describe('attachments in the shell chat', () => {
     expect(turns).toHaveLength(2)
     expect(turns[1]?.text).toBe('olha isso')
     expect(turns[1]?.attachments).toEqual([ATTACHMENT])
+    expect(turns[1]?.previews).toEqual([PREVIEW])
     await act(async () => turns[1]?.finish())
   })
 })

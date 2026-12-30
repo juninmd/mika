@@ -4,7 +4,7 @@ use super::*;
 fn db(messages: &[(&str, &str, u64)]) -> ChatDb {
     let db = ChatDb::open_in_memory().unwrap();
     for (seq, (role, content, at)) in messages.iter().enumerate() {
-        db.append("s1", seq as i64, &ChatMessage { id: seq.to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms: *at }).unwrap();
+        db.append("s1", seq as i64, &ChatMessage { id: seq.to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms: *at, attachment_previews: Vec::new() }).unwrap();
     }
     db
 }

@@ -206,16 +206,40 @@ async fn persist_turn(history: &Arc<HistoryStore>, epoch: u64, messages: Vec<Cha
 
 /// O que fica no histórico de um turno que agiu e não respondeu (parado ou com erro): o pedido, as
 /// tools e, como `system`, por que não há resposta. Nenhuma dessas linhas volta ao modelo.
-fn unanswered_turn(message: String, joined: Vec<String>, tools: super::turn_tools::TurnTools, ending: String) -> Vec<ChatMessage> {
+fn unanswered_turn(
+    message: String,
+    joined: Vec<String>,
+    tools: super::turn_tools::TurnTools,
+    ending: String,
+    previews: Vec<super::history::AttachmentPreview>,
+) -> Vec<ChatMessage> {
     let mut messages = said(super::turn_tools::UNANSWERED_ROLE, message, joined);
+    if let Some(first) = messages.first_mut() {
+        first.attachment_previews = previews;
+    }
     messages.extend(tools.into_messages(|| message_id("tool"), now_millis()));
-    messages.push(ChatMessage { id: message_id("stopped"), role: "system".to_string(), content: ending, timestamp_ms: now_millis() });
+    messages.push(ChatMessage {
+        id: message_id("stopped"),
+        role: "system".to_string(),
+        content: ending,
+        timestamp_ms: now_millis(),
+        attachment_previews: Vec::new(),
+    });
     messages
 }
 
 /// What the user said in one turn: the message that started it and those that joined it on the way.
 fn said(role: &str, message: String, joined: Vec<String>) -> Vec<ChatMessage> {
-    std::iter::once(message).chain(joined).map(|content| ChatMessage { id: message_id("user"), role: role.to_string(), content, timestamp_ms: now_millis() }).collect()
+    std::iter::once(message)
+        .chain(joined)
+        .map(|content| ChatMessage {
+            id: message_id("user"),
+            role: role.to_string(),
+            content,
+            timestamp_ms: now_millis(),
+            attachment_previews: Vec::new(),
+        })
+        .collect()
 }
 
 pub(super) fn now_millis() -> u64 {
@@ -315,6 +339,7 @@ pub async fn handle_chat_send(
         Ok(images) => images,
         Err(error) => return Ok(attachment_error_response(tool_count, error.message())),
     };
+    let previews = attachments::parse_previews(&payload);
     let pdfs = match documents::parse(&payload) {
         Ok(pdfs) => pdfs,
         Err(error) => return Ok(attachment_error_response(tool_count, error)),
@@ -358,7 +383,7 @@ pub async fn handle_chat_send(
     let crisis_region = crate::modules::brain::crisis::detect(&prompt_message)
         .then(|| crate::modules::brain::crisis::region(&crate::config::locale::app_locale(&store)));
 
-    let result = run_chat_turn(app, ctx, &store, prompt_message, display_message, tool_count, history, turn_registry).await;
+    let result = run_chat_turn(app, ctx, &store, prompt_message, display_message, tool_count, previews, history, turn_registry).await;
     with_crisis_region(result, crisis_region, tool_count)
 }
 
@@ -371,6 +396,7 @@ async fn run_chat_turn(
     message: String,
     display_message: String,
     tool_count: usize,
+    previews: Vec<super::history::AttachmentPreview>,
     history: &Arc<HistoryStore>,
     turn_registry: &turns::Turns,
 ) -> Result<Value, String> {
@@ -477,8 +503,17 @@ async fn run_chat_turn(
             let id = message_id("turn");
             let photos = observer.tools.photos();
             let mut turn_messages = said("user", display_message, joined);
+            if let Some(first) = turn_messages.first_mut() {
+                first.attachment_previews = previews;
+            }
             turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
-            turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
+            turn_messages.push(ChatMessage {
+                id: id.clone(),
+                role: "assistant".to_string(),
+                content: result.text.clone(),
+                timestamp_ms: now_millis(),
+                attachment_previews: Vec::new(),
+            });
             persist_turn(history, turn_epoch, turn_messages).await?;
             history.remember_tools(turn_epoch, observer.recall.into_entries())?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
@@ -515,7 +550,12 @@ async fn run_chat_turn(
             let failed_provider = if backup_failed_midway { &window_provider } else { &health_provider };
             let error_text = super::turn_error::user_message(&err, failed_provider, &locale);
             if observer.tools.left_a_mark() {
-                persist_turn(history, turn_epoch, unanswered_turn(display_message, joined, observer.tools, error_text.clone())).await?;
+                persist_turn(
+                    history,
+                    turn_epoch,
+                    unanswered_turn(display_message, joined, observer.tools, error_text.clone(), previews),
+                )
+                .await?;
             }
             // Nenhuma reserva começou: o par configurado segue bloqueado, sem strike novo (ele não foi chamado).
             if let (Some(entry), false) = (&blocked, backup_failed_midway) {
@@ -588,6 +628,7 @@ mod tests {
                 unreachable!(),
                 unreachable!(),
                 unreachable!(),
+                unreachable!(),
             )
         });
         assert!(bytes < 64 * 1024, "{bytes} bytes");
@@ -599,11 +640,23 @@ mod tests {
         let tools = super::super::turn_tools::TurnTools::default();
         tools.observe(&turn::TurnEvent::ToolCallFinished { name: "memory_console".into(), action: None, ok: true, result: json!({}), duration_ms: 1 });
         let history = HistoryStore::new();
-        for message in unanswered_turn("apaga tudo".into(), vec!["e rápido".into()], tools, "Resposta interrompida.".into()) {
+        for message in unanswered_turn("apaga tudo".into(), vec!["e rápido".into()], tools, "Resposta interrompida.".into(), Vec::new()) {
             history.push(message).unwrap();
         }
         assert_eq!(history.all().unwrap().len(), 4);
         assert!(history.to_turn_history(20).unwrap().is_empty());
+    }
+
+    #[test]
+    fn an_unanswered_turn_keeps_its_image_previews_on_the_user_row() {
+        let tools = super::super::turn_tools::TurnTools::default();
+        let preview = super::super::history::AttachmentPreview {
+            mime_type: "image/png".into(),
+            preview: "data:image/jpeg;base64,UHJldmlldw==".into(),
+        };
+        let messages = unanswered_turn("olha isso".into(), vec!["e rápido".into()], tools, "Resposta interrompida.".into(), vec![preview.clone()]);
+        assert_eq!(messages[0].attachment_previews, vec![preview]);
+        assert!(messages[1].attachment_previews.is_empty(), "o texto que entrou depois não herda as prévias");
     }
 
     #[test]

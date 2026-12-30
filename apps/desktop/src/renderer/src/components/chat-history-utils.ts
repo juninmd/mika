@@ -21,7 +21,7 @@ export type ChatHistoryMessage = {
   timestamp: number
   /** Falada ou digitada. Ausente em mensagens gravadas antes desta coluna existir. */
   source?: 'voice' | 'text'
-  /** Images and PDFs sent with this live message (not persisted in history yet). */
+  /** Images and PDFs sent with this message; stored rows carry the image thumbnails. */
   attachmentPreviews?: AppAttachmentPreview[]
   /** Addresses of the photos she sent with this reply. */
   photos?: string[]
@@ -57,7 +57,8 @@ export function mergeHistoryMessages(
     const pair = rows.findIndex((stored) => stored.timestamp >= live.timestamp - STORED_BEFORE_LIVE_MS)
     if (pair === -1) return true
     const stored = rows[pair]
-    if (stored && live.attachmentPreviews?.length)
+    // Stored previews win; the live bubble is only a fallback for legacy rows without them.
+    if (stored && !stored.attachmentPreviews?.length && live.attachmentPreviews?.length)
       withAttachments.set(stored.id, { ...stored, attachmentPreviews: live.attachmentPreviews })
     rows.splice(pair, 1)
     return false

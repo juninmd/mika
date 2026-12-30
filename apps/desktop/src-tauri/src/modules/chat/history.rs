@@ -20,6 +20,7 @@
 //! seu próprio contexto sem apagar nada.
 
 use rig_core::completion::Message as RigMessage;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::chat_db::{self, ChatSession};
@@ -27,27 +28,40 @@ use super::history_store::HistoryStore;
 use crate::protocol::InvokeContext;
 use crate::shell_actions::is_owner_surface;
 
-/// Espelha `ChatMessage` de `packages/sdk/src/contracts/types/runtime-types.ts`, só os 4 campos
-/// que `desktopChatHistoryResponseSchema` expõe (`id`, `role`, `content`, `timestamp`). Anexos,
-/// `toolCallId`/`toolName`/`usage` não têm produtor nesta rodada — `chat_db.rs` já reproduz as
-/// colunas inteiras do schema de `messages-table.ts`, mas essas quatro continuam `NULL` do lado
-/// Rust até um produtor existir.
-#[derive(Debug, Clone)]
+/// Miniatura de uma imagem anexada ao turno, guardada junto da mensagem do usuário. O renderer
+/// só manda data URL `data:image/...;base64,` já reduzida; a validação de fronteira mora em
+/// `attachments.rs` e o teto vale para o banco inteiro (nunca entra no prompt do LLM).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AttachmentPreview {
+    pub mime_type: String,
+    pub preview: String,
+}
+
+/// Espelha `ChatMessage` de `packages/sdk/src/contracts/types/runtime-types.ts` nos campos que
+/// `desktopChatHistoryResponseSchema` expõe (`id`, `role`, `content`, `timestamp` e, quando há
+/// imagem, `attachmentPreviews`). `toolCallId`/`toolName`/`usage` continuam sem produtor nesta rodada.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatMessage {
     pub id: String,
     pub role: String,
     pub content: String,
     pub timestamp_ms: u64,
+    pub attachment_previews: Vec<AttachmentPreview>,
 }
 
 impl ChatMessage {
     pub fn to_json(&self) -> Value {
-        json!({
+        let mut body = json!({
             "id": self.id,
             "role": self.role,
             "content": self.content,
             "timestamp": self.timestamp_ms,
-        })
+        });
+        if !self.attachment_previews.is_empty() {
+            body["attachmentPreviews"] = json!(self.attachment_previews);
+        }
+        body
     }
 
     /// Porte do filtro em `HistoryStore::to_turn_history`: `system` aqui é sempre um turno que
@@ -208,12 +222,24 @@ mod tests {
     }
 
     fn message(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("{role}-1"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage {
+            id: format!("{role}-1"),
+            role: role.to_string(),
+            content: content.to_string(),
+            timestamp_ms: 1,
+            attachment_previews: Vec::new(),
+        }
     }
 
     /// Ids únicos entre conversas: o banco recusa PK duplicada (ver `chat_db.rs`).
     fn stored(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("stored-{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage {
+            id: format!("stored-{role}-{content}"),
+            role: role.to_string(),
+            content: content.to_string(),
+            timestamp_ms: 1,
+            attachment_previews: Vec::new(),
+        }
     }
 
     #[test]
@@ -223,6 +249,22 @@ mod tests {
         assert_eq!(json["role"], "user");
         assert_eq!(json["content"], "oi");
         assert_eq!(json["timestamp"], 1);
+    }
+
+    #[test]
+    fn attached_previews_are_serialized_for_history_only_when_present() {
+        let plain = message("user", "oi").to_json();
+        assert!(plain.get("attachmentPreviews").is_none());
+
+        let preview = AttachmentPreview {
+            mime_type: "image/png".to_string(),
+            preview: "data:image/jpeg;base64,UHJldmlldw==".to_string(),
+        };
+        let mut attached = message("user", "que cor?");
+        attached.attachment_previews = vec![preview.clone()];
+        let json = attached.to_json();
+        assert_eq!(json["attachmentPreviews"][0]["mimeType"], "image/png");
+        assert_eq!(json["attachmentPreviews"][0]["preview"], preview.preview);
     }
 
     #[test]

@@ -151,10 +151,22 @@ export function useShellMessaging({
   }, [])
 
   const runTurn = useCallback(
-    async (normalizedText: string, source: MessageSource, seq: number, attachments: ChatAttachment[] = []) => {
+    async (
+      normalizedText: string,
+      source: MessageSource,
+      seq: number,
+      attachments: ChatAttachment[] = [],
+      previews: AppAttachmentPreview[] = [],
+    ) => {
       try {
         const files = attachments.length > 0 ? attachments : undefined
-        const response = await eAPI.runtime.sendChatMessage(normalizedText, files, source)
+        const imagePreviews = previews.filter(
+          (preview): preview is Extract<AppAttachmentPreview, { mimeType: string }> => 'mimeType' in preview,
+        )
+        const response =
+          imagePreviews.length > 0
+            ? await eAPI.runtime.sendChatMessage(normalizedText, files, source, imagePreviews)
+            : await eAPI.runtime.sendChatMessage(normalizedText, files, source)
         if (sendMessageSeqRef.current === seq) handleSendResponse(response)
       } catch (error) {
         if (sendMessageSeqRef.current === seq) handleSendError(error)
@@ -223,7 +235,7 @@ export function useShellMessaging({
       reply.begin(true)
       setExpression('thinking')
       setBubble('...', true)
-      await runTurn(normalizedText, source, seq, attachments)
+      await runTurn(normalizedText, source, seq, attachments, previews)
     },
     [
       runQuickCommand,

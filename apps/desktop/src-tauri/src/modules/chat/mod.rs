@@ -154,7 +154,7 @@ pub fn all_messages(db_path: &Path) -> Result<Vec<ChatMessage>, String> {
 pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), String> {
     if crate::modules::privacy::passenger::passenger_mode() {
         let timestamp_ms = send::now_millis();
-        let message = history::ChatMessage { id: uuid::Uuid::new_v4().to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms };
+        let message = history::ChatMessage { id: uuid::Uuid::new_v4().to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms, attachment_previews: Vec::new() };
         return history_store().push(message); // `push` não toca o disco no modo passageiro
     }
     let db = chat_db::ChatDb::open(db_path)?;
@@ -371,7 +371,7 @@ mod tests {
         let session_id = {
             let db = chat_db::ChatDb::open(&path).unwrap();
             let session_id = db.current_session_id().unwrap();
-            db.append(&session_id, 0, &ChatMessage { id: "u1".into(), role: "user".into(), content: "oi".into(), timestamp_ms: 1 })
+            db.append(&session_id, 0, &ChatMessage { id: "u1".into(), role: "user".into(), content: "oi".into(), timestamp_ms: 1, attachment_previews: Vec::new() })
                 .unwrap();
             session_id
         };
