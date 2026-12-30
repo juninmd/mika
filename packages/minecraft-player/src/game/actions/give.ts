@@ -1,5 +1,5 @@
-import { normalizeName } from '../names'
-import { PlayerError } from '../protocol'
+import { normalizeName } from '../../names'
+import { PlayerError } from '../../protocol'
 import { type Body, owner, sleep } from '../world'
 import { come } from './move'
 

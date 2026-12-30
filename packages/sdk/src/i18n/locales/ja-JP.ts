@@ -978,6 +978,70 @@ export const jaJP: TranslationDict = {
   'settings.mcp.field.timeoutSeconds.label': 'サーバーごとの待機時間',
   'settings.mcp.field.timeoutSeconds.description':
     'この時間内に応答しないサーバーは無視され、他のサーバーや起動をブロックしません。',
+  'settings.minecraft.tab.label': 'Minecraft',
+  'settings.minecraft.tab.description':
+    'ミカがもう一人のプレイヤーとしてあなたのMinecraft Javaのワールドに入り、ついてきたり、集めたり、作ったり、渡したり、戦ったりして手伝います。',
+  'settings.minecraft.field.enabled.label': '一緒にMinecraftで遊ぶ',
+  'settings.minecraft.field.enabled.description':
+    'オンにしたら「私のワールドに入って」と頼むか、下のボタンを使ってください。オフにするとミカはワールドから出ます。',
+  'settings.minecraft.field.host.label': 'サーバーのアドレス',
+  'settings.minecraft.field.host.description':
+    'このパソコンなら127.0.0.1です。別のパソコンやサーバーなら、IPか名前を入れてください。',
+  'settings.minecraft.field.port.label': 'ポート',
+  'settings.minecraft.field.port.description': 'server.propertiesにある番号です。標準は25565です。',
+  'settings.minecraft.field.nickname.label': 'ゲーム内のミカの名前',
+  'settings.minecraft.field.nickname.description': '英数字か_で3〜16文字。',
+  'settings.minecraft.field.ownerNickname.label': 'ゲーム内のあなたの名前',
+  'settings.minecraft.field.ownerNickname.description':
+    'ミカがついていき、物を渡す相手です。空なら、ワールドにいるもう一人の人です。',
+  'settings.minecraft.field.defends.label': '身を守る',
+  'settings.minecraft.field.defends.description':
+    'モンスターに襲われたら反撃し、体力が少ないと逃げます。プレイヤーは絶対に攻撃しません。',
+  'settings.minecraft.field.listensToChat.label': 'ゲームのチャットで返事をする',
+  'settings.minecraft.field.listensToChat.description':
+    'あなたがミカに書くと、チャットで返事をします。上にあなたの名前が必要です。有料アカウント不要のサーバーでは誰でもあなたの名前で入れ、返事は全員に見えます。',
+  'settings.minecraft.live.off': 'オフ',
+  'settings.minecraft.live.outside': 'ワールドの外',
+  'settings.minecraft.live.inWorld': 'ワールドの中',
+  'settings.minecraft.live.join': 'ワールドに入る',
+  'settings.minecraft.live.joining': '入っています...',
+  'settings.minecraft.live.leave': 'ワールドから出る',
+  'settings.minecraft.live.stop': '今の作業をやめる',
+  'settings.minecraft.live.health': '体力',
+  'settings.minecraft.live.food': '満腹度',
+  'settings.minecraft.live.task': '今していること',
+  'settings.minecraft.live.idle': 'なし',
+  'settings.minecraft.live.distance': 'あなたとの距離',
+  'settings.minecraft.live.distanceValue': '{{blocks}}ブロック',
+  'settings.minecraft.live.distanceUnknown': '遠すぎます',
+  'settings.minecraft.live.version': 'バージョン',
+  'settings.minecraft.live.bag': '持ち物',
+  'settings.minecraft.live.bagEmpty': '空です。',
+  'settings.minecraft.group.connection': 'ワールドの場所',
+  'settings.minecraft.group.players': '名前',
+  'settings.minecraft.group.behavior': 'ふるまい',
+  'settings.minecraft.guide.title': 'はじめる前に',
+  'settings.minecraft.guide.serverTitle': 'ゲストが入れるサーバー',
+  'settings.minecraft.guide.serverText':
+    'ミカは有料アカウントを持っていません。server.propertiesでonline-mode=falseにしたJavaサーバーを使ってください。LANに公開したシングルプレイのワールドは有料アカウントが必要で、入れません。',
+  'settings.minecraft.guide.versionTitle': 'バージョン1.20.1〜26.1',
+  'settings.minecraft.guide.versionText':
+    'それより新しいものはまだ知りません。このパソコンにはNode.js 22以降も必要です。',
+  'settings.minecraft.guide.askTitle': '話して頼む',
+  'settings.minecraft.guide.askText':
+    '「私のワールドに入って」「こっちに来て」「木を10個取って」「ツルハシを作って」「石をちょうだい」「守って」「止まって」。',
+  'settings.minecraft.error.noServer': 'そのアドレスから応答がありません。サーバーを開いて、ポートを確認してください。',
+  'settings.minecraft.error.paidAccounts':
+    'このサーバーは有料のMicrosoftアカウント専用です。server.propertiesをonline-mode=falseに変えて、サーバーを再起動してください。',
+  'settings.minecraft.error.version': 'ミカはこのMinecraftのバージョンをまだ知りません。1.20.1〜26.1を使ってください。',
+  'settings.minecraft.error.whitelist': 'サーバーに招待リストがあり、ミカの名前が入っていません。',
+  'settings.minecraft.error.nameTaken': 'ミカと同じ名前の人がもうワールドにいます。別の名前を選んでください。',
+  'settings.minecraft.error.kicked': 'サーバーがミカを入れてくれませんでした。',
+  'settings.minecraft.error.node':
+    'このパソコンにNode.js 22以降がありません。nodejs.orgからインストールして、もう一度試してください。',
+  'settings.minecraft.error.notConfigured':
+    'アドレス、ポート、名前を確認してください。オフラインモードでは、このパソコンのサーバーにだけ入れます。',
+  'settings.minecraft.error.other': 'うまくいきませんでした。もう一度試してください。',
   'settings.computerUse.tab.label': 'パソコン操作',
   'settings.computerUse.field.enabled.label': 'パソコンの操作を許可',
   'settings.computerUse.field.enabled.description':
@@ -5137,6 +5201,7 @@ export const jaJP: TranslationDict = {
   'widgets.step.readPage': '{{target}}を読んでいます',
   'widgets.step.lookScreen': '画面を見ています',
   'widgets.step.listenComputer': 'パソコンの音を聞いています',
+  'widgets.step.joinMinecraft': 'Minecraftに入っています',
   'widgets.step.reminder': 'リマインダーを設定しています',
   'widgets.step.routine': 'ルーティンを作成しています',
   'widgets.step.connector': '{{target}}を使用しています',

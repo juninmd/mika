@@ -1,11 +1,12 @@
 import type { Bot } from 'mineflayer'
+import { countArg, PlayerError, type PlayerEvent, textArg } from '../protocol'
 import { collect } from './actions/collect'
 import { craft } from './actions/craft'
 import { eat, eatIfNeeded } from './actions/eat'
 import { hunt, reactToDanger } from './actions/fight'
 import { give } from './actions/give'
 import { come, follow, goTo } from './actions/move'
-import { countArg, PlayerError, type PlayerEvent, textArg } from './protocol'
+import { note } from './note'
 import type { Body } from './world'
 
 /** An action that ends sooner answers with its result; a longer one goes on while the conversation does. */
@@ -142,7 +143,7 @@ export class Tasks {
       this.running = running
       await work
     } catch (error) {
-      console.error('[minecraft] idle:', (error as Error).message)
+      note('idle', error)
     } finally {
       this.finish(running)
       this.reacting = false

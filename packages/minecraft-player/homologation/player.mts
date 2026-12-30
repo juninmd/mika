@@ -1,7 +1,16 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 
-type Answer = { id?: number; ok?: boolean; code?: string; error?: string; data?: any; event?: string; [key: string]: unknown }
+type Answer = {
+  id?: number
+  ok?: boolean
+  code?: string
+  error?: string
+  // biome-ignore lint/suspicious/noExplicitAny: the script reads whatever each command answers
+  data?: any
+  event?: string
+  [key: string]: unknown
+}
 
 /** The packaged `player.cjs`, driven the way the Rust backend does it. */
 export class Player {
@@ -12,7 +21,7 @@ export class Player {
 
   constructor(script: string) {
     this.child = spawn(process.execPath, [script], { stdio: ['pipe', 'pipe', 'inherit'] })
-    createInterface({ input: this.child.stdout! }).on('line', (line) => {
+    createInterface({ input: this.child.stdout as NodeJS.ReadableStream }).on('line', (line) => {
       const answer = JSON.parse(line) as Answer
       if (answer.id === undefined) this.events.push(answer)
       else this.waiting.get(answer.id)?.(answer)

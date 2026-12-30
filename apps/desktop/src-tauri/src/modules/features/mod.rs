@@ -89,6 +89,9 @@ pub mod media;
 pub mod weather;
 /// Tool `anime`: when episodes air. Second pass only, like `market_quote`.
 pub mod anime;
+/// Tool `minecraft`: she joins the user's world as a player. Second pass only: it needs the settings and the
+/// bundled program that plays.
+pub mod minecraft;
 /// Tool `day_briefing`: "bom dia", put together from the other tools.
 pub mod day_briefing;
 /// `pub` pela mesma razão de [`mood`]: `modules::register_config_bound_tools` precisa chamar

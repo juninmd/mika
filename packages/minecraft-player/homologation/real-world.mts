@@ -48,8 +48,12 @@ function person(name: string, version: string | false = false): Promise<Bot> {
 }
 
 const has = (bot: Bot, name: string) =>
-  bot.inventory.items().filter((item) => item.name === name).reduce((sum, item) => sum + item.count, 0)
-const blockAt = (bot: Bot, x: number, y: number, z: number) => bot.blockAt(bot.entity.position.clone().set(x, y, z))?.name
+  bot.inventory
+    .items()
+    .filter((item) => item.name === name)
+    .reduce((sum, item) => sum + item.count, 0)
+const blockAt = (bot: Bot, x: number, y: number, z: number) =>
+  bot.blockAt(bot.entity.position.clone().set(x, y, z))?.name
 
 const [server, paid] = await Promise.all([
   RealServer.start(values.jar, values.java, port, false),
@@ -80,7 +84,11 @@ try {
   await pause(1500)
   const joined = await mika.ask('join', { port, ownerName: 'dono', name: 'Mika' })
   version = String(joined.data?.version ?? '')
-  record('joins the world', joined.ok === true && Object.keys(owner.players).includes('Mika'), joined.data ?? joined.error)
+  record(
+    'joins the world',
+    joined.ok === true && Object.keys(owner.players).includes('Mika'),
+    joined.data ?? joined.error,
+  )
   server.run('tp Mika 14.5 -60 -14.5')
   await pause(1500)
 
@@ -102,7 +110,11 @@ try {
   record('comes to the owner', came.ok && near.userDistance <= 3, { ...came, distance: near.userDistance })
 
   const barehanded = await mika.act('collect', { target: 'cobblestone', count: 1 })
-  record('says which tool is missing', !barehanded.ok && barehanded.detail.includes('wooden_pickaxe'), barehanded.detail)
+  record(
+    'says which tool is missing',
+    !barehanded.ok && barehanded.detail.includes('wooden_pickaxe'),
+    barehanded.detail,
+  )
 
   const wood = await mika.act('collect', { target: 'wood', count: 4 })
   const wall = [0, 1, 2, 3, 4].every((x) => [-60, -59, -58].every((y) => blockAt(owner, x, y, 8) === 'oak_log'))
@@ -121,7 +133,10 @@ try {
   const gave = await mika.act('give', { target: 'cobblestone', count: 3 })
   // What somebody throws can only be picked up two seconds later.
   await pause(3500)
-  record('hands it to the owner', gave.ok && has(owner, 'cobblestone') === 3, { ...gave, owner: has(owner, 'cobblestone') })
+  record('hands it to the owner', gave.ok && has(owner, 'cobblestone') === 3, {
+    ...gave,
+    owner: has(owner, 'cobblestone'),
+  })
 
   const following = await mika.ask('act', { action: 'follow' })
   server.run('tp Dono 20.5 -60 20.5')
@@ -138,7 +153,11 @@ try {
   await pause(12_000)
   server.run('execute unless entity @e[tag=test] run say zombie gone')
   await pause(800)
-  record('guards the owner from a zombie', server.said(/zombie gone/), server.said(/zombie gone/) ? 'killed' : 'still there')
+  record(
+    'guards the owner from a zombie',
+    server.said(/zombie gone/),
+    server.said(/zombie gone/) ? 'killed' : 'still there',
+  )
   await mika.ask('stop')
 
   seen = mika.events.length
@@ -150,7 +169,10 @@ try {
   const died = await mika.event('died', seen, 5000)
   await pause(2500)
   const reborn = (await mika.ask('status')).data
-  record('dies, tells and comes back', died !== undefined && reborn.health === 20, { died: died?.detail, health: reborn.health })
+  record('dies, tells and comes back', died !== undefined && reborn.health === 20, {
+    died: died?.detail,
+    health: reborn.health,
+  })
 
   await mika.ask('leave')
   await pause(800)

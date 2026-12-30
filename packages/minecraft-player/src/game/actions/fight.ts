@@ -1,7 +1,7 @@
 import type { Bot } from 'mineflayer'
 import { goals } from 'mineflayer-pathfinder'
-import { normalizeName } from '../names'
-import { PlayerError } from '../protocol'
+import { normalizeName } from '../../names'
+import { PlayerError } from '../../protocol'
 import { type Body, type Entity, isHostile, LOW_HEALTH, sleep, stopIfAsked, threat } from '../world'
 
 const REACH = 3.2
@@ -69,29 +69,35 @@ export async function reactToDanger(body: Body, range = 5): Promise<boolean> {
   return true
 }
 
-/** `target`: a kind of mob; without one, whatever is hostile around. Players are never a target. */
-export async function hunt(body: Body, target: string | null, count: number): Promise<string> {
-  const { bot } = body
+/** The mob she was sent after, or empty for whatever is hostile. Players are never a target. */
+function preyKind(bot: Bot, target: string | null): string {
   const kind = target ? normalizeName(target).replace(/^(mobs?|monsters?|hostile)$/, '') : ''
   if (kind === 'player' || Object.keys(bot.players).some((name) => name.toLowerCase() === kind)) {
     throw new PlayerError('refused', 'she does not attack players')
   }
   if (kind && !bot.registry.entitiesByName[kind]) throw new PlayerError('unknown_name', `there is no mob "${kind}"`)
-  const next = () =>
-    bot.nearestEntity(
-      (entity) =>
-        (kind ? entity.name === kind : isHostile(entity)) &&
-        entity.position.distanceTo(bot.entity.position) <= SEARCH_RANGE,
-    )
+  return kind
+}
+
+function prey(bot: Bot, kind: string): Entity | null {
+  return bot.nearestEntity(
+    (entity) =>
+      (kind ? entity.name === kind : isHostile(entity)) &&
+      entity.position.distanceTo(bot.entity.position) <= SEARCH_RANGE,
+  )
+}
+
+export async function hunt(body: Body, target: string | null, count: number): Promise<string> {
+  const { bot, signal } = body
+  const kind = preyKind(bot, target)
   let won = 0
   while (won < count) {
-    stopIfAsked(body.signal)
-    const mob = next()
-    if (!mob) break
-    const end = await fight(body, mob)
-    if (end === 'won') won += 1
-    else if (end === 'retreated') return `defeated ${won}, then backed off with ${Math.round(bot.health)}/20 health`
-    else break
+    stopIfAsked(signal)
+    const mob = prey(bot, kind)
+    const end = mob ? await fight(body, mob) : 'nobody_left'
+    if (end === 'retreated') return `defeated ${won}, then backed off with ${Math.round(bot.health)}/20 health`
+    if (end !== 'won') break
+    won += 1
   }
   if (won === 0) throw new PlayerError('not_found', `no ${kind || 'hostile mob'} within reach`)
   return `defeated ${won} ${kind || 'hostile mobs'}`

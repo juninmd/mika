@@ -1,7 +1,8 @@
 import { type Bot, createBot } from 'mineflayer'
 import { pathfinder } from 'mineflayer-pathfinder'
+import { chatLines, isForHer, leaveCode, PlayerError, type PlayerEvent, textArg } from '../protocol'
 import { carefulMovements } from './actions/move'
-import { chatLines, isForHer, leaveCode, PlayerError, type PlayerEvent, textArg } from './protocol'
+import { note } from './note'
 import { describe } from './status'
 import { type TaskAnswer, Tasks } from './tasks'
 import { otherPlayers } from './world'
@@ -74,7 +75,8 @@ export class Session {
         clearTimeout(timer)
         bot.end()
         const code = leaveCode(reason)
-        reject(new PlayerError(code, `${HELP[code] ?? 'the server turned her away'} (${reason.slice(0, 300)})`))
+        // Only a reason nobody foresaw is worth the words of the server.
+        reject(new PlayerError(code, HELP[code] ?? `the server turned her away: ${reason.slice(0, 300)}`))
       }
       bot.once('spawn', () => {
         clearTimeout(timer)
@@ -94,7 +96,7 @@ export class Session {
     bot.on('kicked', (reason) => {
       kickReason = reasonText(reason)
     })
-    bot.on('error', (error) => console.error('[minecraft]', error.message))
+    bot.on('error', (error) => note('connection', error))
     bot.on('chat', (from, text) => {
       const others = otherPlayers(bot).length - 1
       if (isForHer({ from, text }, this.settings.ownerName, bot.username, others)) {

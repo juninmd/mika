@@ -40,9 +40,14 @@ export function normalizeName(name: string): string {
     .replace(/[\s-]+/g, '_')
 }
 
+/** The names that share the most words with the wanted one. */
 function similar(names: Iterable<string>, wanted: string): string[] {
   const parts = wanted.split('_').filter((part) => part.length > 2)
-  return [...names].filter((name) => parts.some((part) => name.includes(part))).slice(0, 6)
+  const shared = (name: string) => parts.filter((part) => name.includes(part)).length
+  return [...names]
+    .filter((name) => shared(name) > 0)
+    .sort((one, other) => shared(other) - shared(one))
+    .slice(0, 6)
 }
 
 function dropsOf(block: { drops?: unknown[] }): number[] {

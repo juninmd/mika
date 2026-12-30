@@ -78,28 +78,39 @@ fn with_request<R>(f: impl FnOnce(&mut String) -> R) -> R {
 /// in the text, not in a note on the side, so it survives the queue of a busy turn, a retry and a restart.
 pub(crate) const CARD_MARK: &str = "▣ ";
 
+/// Starts every line that comes from the chat of a game (`features/minecraft`): on a server without paid
+/// accounts anybody can join under the owner's nickname.
+pub(crate) const GAME_CHAT_MARK: &str = "⛏ ";
+
+/// Where a message that looks like the owner's came from, when it is not theirs for sure.
+fn outside_origin(text: &str) -> Option<&'static str> {
+    [(CARD_MARK, "CARTAO"), (GAME_CHAT_MARK, "CHAT_DO_JOGO")].into_iter().find(|(mark, _)| text.trim_start().starts_with(mark.trim_end())).map(|(_, origin)| origin)
+}
+
 pub(crate) fn is_from_card(text: &str) -> bool {
-    text.trim_start().starts_with(CARD_MARK.trim_end())
+    outside_origin(text) == Some("CARTAO")
 }
 
 /// Guarda o que o usuário pediu neste turno: só as palavras dele liberam uma ação com consequência.
 /// The words of a card button are the model's, maybe copied from an e-mail it read a while ago: they
 /// start the turn as content from outside.
 pub(crate) fn note_user_request(text: &str) {
-    let from_card = is_from_card(text);
-    if from_card {
-        observe("CARTAO", text);
+    let outside = outside_origin(text);
+    if let Some(origin) = outside {
+        observe(origin, text);
     }
-    with_request(|slot| *slot = if from_card { String::new() } else { text.to_string() });
+    with_request(|slot| *slot = if outside.is_some() { String::new() } else { text.to_string() });
 }
 
 /// More words of the user in the turn that is running (`brain::turn::interjection`). `free`: not the answer
 /// to a question of hers, whose buttons say what she wrote a moment ago in this same turn.
 pub(crate) fn add_to_user_request(text: &str, free: bool) {
-    if !is_from_card(text) {
-        with_request(|slot| *slot = format!("{slot}\n{text}"));
-    } else if free {
-        observe("CARTAO", text);
+    match outside_origin(text) {
+        None => with_request(|slot| *slot = format!("{slot}\n{text}")),
+        Some(origin) if free => {
+            observe(origin, text);
+        }
+        Some(_) => {}
     }
 }
 
@@ -144,6 +155,8 @@ fn consequence(name: &str, args: &Value, destructive: bool) -> Option<&'static s
         "computer" => with_request(|request| super::untrusted_lock_risk::computer_consequence(args, request)),
         "desktop" if action == Some("launch") => with_request(|request| super::untrusted_lock_risk::launch_consequence(args, request)),
         "desktop" if action == Some("close") => with_request(|request| super::untrusted_lock_risk::close_consequence(args, request)),
+        // Everybody in that world reads it.
+        "minecraft" if action == Some("say") => Some("fala no chat público do jogo"),
         _ if super::access::leaves_a_standing_order(name, args) => with_request(|request| super::untrusted_lock_risk::lasting_order_consequence(args, request)),
         _ => destructive.then_some("tool com efeito fora da conversa"),
     }

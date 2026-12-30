@@ -433,6 +433,9 @@ importers:
 
   packages/minecraft-player:
     dependencies:
+      '@mika/sdk':
+        specifier: workspace:*
+        version: link:../sdk
       minecraft-data:
         specifier: ^3.120.0
         version: 3.120.0

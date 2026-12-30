@@ -13,8 +13,7 @@ export interface PlanStep<R> {
 }
 
 export type CraftPlan<R> =
-  | { ok: true; steps: PlanStep<R>[] }
-  | { ok: false; missing: Array<{ id: number; count: number }> }
+  { ok: true; steps: PlanStep<R>[] } | { ok: false; missing: Array<{ id: number; count: number }> }
 
 const MAX_DEPTH = 4
 
@@ -34,23 +33,38 @@ export function planCraft<R>(
 
   const isMadeFrom = (id: number, part: number) =>
     id === part || recipesOf(id).some((recipe) => recipe.needs.some((need) => need.id === part))
+  /** A block of diamonds is made of diamonds: naming it as what is missing would send her in circles. */
+  const goesInCircles = (attempt: Attempt, id: number) =>
+    [...attempt.missing.keys()].some((missing) => isMadeFrom(missing, id))
 
   function make(id: number, amount: number, stock: ReadonlyMap<number, number>, trail: number[]): Attempt {
     const lacking: Attempt = { stock: new Map(stock), steps: [], missing: new Map([[id, amount]]) }
     if (trail.length >= MAX_DEPTH || trail.includes(id)) return lacking
-    let best = lacking
+    const best = closest(id, amount, stock, trail)
+    if (!best) return lacking
+    // Asked for a pickaxe, "a pickaxe" is no answer: it is its parts that are missing.
+    return trail.length === 0 || size(best.missing) < amount ? best : lacking
+  }
+
+  /** The recipe that gets there, or the one that lacks the least. */
+  function closest(id: number, amount: number, stock: ReadonlyMap<number, number>, trail: number[]): Attempt | null {
+    let best: Attempt | null = null
     for (const recipe of recipesOf(id)) {
       const attempt = follow(id, recipe, Math.ceil(amount / recipe.makes), stock, [...trail, id])
       if (attempt.missing.size === 0) return attempt
-      // A block of diamonds is made of diamonds: naming it as what is missing would send her in circles.
-      if ([...attempt.missing.keys()].some((missing) => isMadeFrom(missing, id))) continue
-      // Asked for a pickaxe, "a pickaxe" is no answer: it is its parts that are missing.
-      if ((trail.length === 0 && best === lacking) || size(attempt.missing) < size(best.missing)) best = attempt
+      if (goesInCircles(attempt, id)) continue
+      if (!best || size(attempt.missing) < size(best.missing)) best = attempt
     }
     return best
   }
 
-  function follow(id: number, recipe: PlanRecipe<R>, times: number, from: ReadonlyMap<number, number>, trail: number[]) {
+  function follow(
+    id: number,
+    recipe: PlanRecipe<R>,
+    times: number,
+    from: ReadonlyMap<number, number>,
+    trail: number[],
+  ) {
     const attempt: Attempt = { stock: new Map(from), steps: [], missing: new Map() }
     for (const need of recipe.needs) {
       const wanted = need.count * times

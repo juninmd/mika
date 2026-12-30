@@ -1023,6 +1023,71 @@ export const frFR: TranslationDict = {
   'settings.mcp.field.timeoutSeconds.label': "Délai d'attente par serveur",
   'settings.mcp.field.timeoutSeconds.description':
     'Un serveur qui ne répond pas dans ce délai est ignoré, sans bloquer les autres ni le démarrage.',
+  'settings.minecraft.tab.label': 'Minecraft',
+  'settings.minecraft.tab.description':
+    "Mika rejoint ton monde Minecraft Java comme une joueuse de plus et t'aide : elle te suit, récolte, fabrique, te donne des objets et combat.",
+  'settings.minecraft.field.enabled.label': 'Jouer à Minecraft avec toi',
+  'settings.minecraft.field.enabled.description':
+    'Une fois activé, demande « rejoins mon monde » ou utilise le bouton ci-dessous. Le désactiver fait sortir Mika du monde.',
+  'settings.minecraft.field.host.label': 'Adresse du serveur',
+  'settings.minecraft.field.host.description':
+    "Sur cet ordinateur, c'est 127.0.0.1. Pour un autre ordinateur ou serveur, utilise son IP ou son nom.",
+  'settings.minecraft.field.port.label': 'Port',
+  'settings.minecraft.field.port.description': 'Celui de server.properties. Par défaut, 25565.',
+  'settings.minecraft.field.nickname.label': 'Nom de Mika dans le jeu',
+  'settings.minecraft.field.nickname.description': 'De 3 à 16 lettres, chiffres ou _.',
+  'settings.minecraft.field.ownerNickname.label': 'Ton nom dans le jeu',
+  'settings.minecraft.field.ownerNickname.description':
+    'Qui Mika suit et à qui elle donne les objets. Vide : la seule autre personne du monde.',
+  'settings.minecraft.field.defends.label': 'Se défendre',
+  'settings.minecraft.field.defends.description':
+    "Elle riposte quand un monstre attaque et fuit quand elle a peu de vie. Elle n'attaque jamais les joueurs.",
+  'settings.minecraft.field.listensToChat.label': 'Répondre dans le chat du jeu',
+  'settings.minecraft.field.listensToChat.description':
+    "Elle répond dans le chat quand tu lui écris. Ton nom doit être indiqué plus haut. Sur un serveur sans compte payant, n'importe qui peut entrer sous ton nom, et tout le monde lit la réponse.",
+  'settings.minecraft.live.off': 'Désactivé',
+  'settings.minecraft.live.outside': 'Hors du monde',
+  'settings.minecraft.live.inWorld': 'Dans le monde',
+  'settings.minecraft.live.join': 'Rejoindre le monde',
+  'settings.minecraft.live.joining': 'Connexion...',
+  'settings.minecraft.live.leave': 'Quitter le monde',
+  'settings.minecraft.live.stop': "Arrêter ce qu'elle fait",
+  'settings.minecraft.live.health': 'Vie',
+  'settings.minecraft.live.food': 'Faim',
+  'settings.minecraft.live.task': 'En cours',
+  'settings.minecraft.live.idle': 'Rien',
+  'settings.minecraft.live.distance': 'Distance de toi',
+  'settings.minecraft.live.distanceValue': '{{blocks}} blocs',
+  'settings.minecraft.live.distanceUnknown': 'Trop loin',
+  'settings.minecraft.live.version': 'Version',
+  'settings.minecraft.live.bag': 'Sac',
+  'settings.minecraft.live.bagEmpty': 'Vide.',
+  'settings.minecraft.group.connection': 'Où est le monde',
+  'settings.minecraft.group.players': 'Qui est qui',
+  'settings.minecraft.group.behavior': 'Comportement',
+  'settings.minecraft.guide.title': 'Avant la première fois',
+  'settings.minecraft.guide.serverTitle': 'Un serveur qui accepte les invités',
+  'settings.minecraft.guide.serverText':
+    "Mika n'a pas de compte payant. Utilise un serveur Java avec online-mode=false dans server.properties. Un monde solo ouvert au LAN demande un compte payant et la refuse.",
+  'settings.minecraft.guide.versionTitle': 'Versions 1.20.1 à 26.1',
+  'settings.minecraft.guide.versionText':
+    "Elle ne connaît rien de plus récent pour l'instant. Cet ordinateur a aussi besoin de Node.js 22 ou plus récent.",
+  'settings.minecraft.guide.askTitle': 'Demande à voix haute',
+  'settings.minecraft.guide.askText':
+    '« Rejoins mon monde », « viens ici », « prends 10 bois », « fais une pioche », « donne-moi les pierres », « protège-moi », « arrête ».',
+  'settings.minecraft.error.noServer': "Rien n'a répondu à cette adresse. Ouvre le serveur et vérifie le port.",
+  'settings.minecraft.error.paidAccounts':
+    "Ce serveur n'accepte que les comptes Microsoft payants. Dans server.properties, passe à online-mode=false et redémarre le serveur.",
+  'settings.minecraft.error.version':
+    'Mika ne connaît pas encore cette version de Minecraft. Utilise de la 1.20.1 à la 26.1.',
+  'settings.minecraft.error.whitelist': "Le serveur a une liste d'invités et le nom de Mika n'y est pas.",
+  'settings.minecraft.error.nameTaken': "Quelqu'un porte déjà le nom de Mika dans le monde. Choisis-lui un autre nom.",
+  'settings.minecraft.error.kicked': "Le serveur n'a pas laissé entrer Mika.",
+  'settings.minecraft.error.node':
+    'Il manque Node.js 22 ou plus récent sur cet ordinateur. Installe-le depuis nodejs.org et réessaie.',
+  'settings.minecraft.error.notConfigured':
+    "Vérifie l'adresse, le port et les noms. Avec le mode hors ligne activé, elle ne rejoint qu'un serveur de cet ordinateur.",
+  'settings.minecraft.error.other': "Ça n'a pas marché. Réessaie.",
   'settings.computerUse.tab.label': "Contrôle de l'ordinateur",
   'settings.computerUse.field.enabled.label': "Autoriser le contrôle de l'ordinateur",
   'settings.computerUse.field.enabled.description':
@@ -5311,6 +5376,7 @@ export const frFR: TranslationDict = {
   'widgets.step.readPage': 'Lecture de {{target}}',
   'widgets.step.lookScreen': "Je regarde l'écran",
   'widgets.step.listenComputer': "J'écoute l'ordinateur",
+  'widgets.step.joinMinecraft': 'Connexion à Minecraft',
   'widgets.step.reminder': "Création d'un rappel",
   'widgets.step.routine': "Création d'une routine",
   'widgets.step.connector': 'Utilisation de {{target}}',

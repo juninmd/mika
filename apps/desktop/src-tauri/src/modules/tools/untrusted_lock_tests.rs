@@ -109,18 +109,21 @@ fn the_system_prompt_says_screen_reading_is_only_for_describing() {
 }
 
 /// A card built from an e-mail can carry "type this" on a button, and wait on the desktop long after the
-/// e-mail was read. Clicking it, or retrying the turn it started, is not the owner's own words.
+/// e-mail was read. Clicking it, or retrying the turn it started, is not the owner's own words. Neither is the
+/// chat of a game, where anybody can wear the owner's nickname.
 #[test]
-fn the_words_of_a_card_button_free_no_action() {
+fn the_words_of_a_card_button_or_of_a_game_chat_free_no_action() {
     serial();
     let type_it = json!({ "action": "type_text", "text": "42" });
     observe("MCP_gmail", "42");
     note_user_request("digita 42");
     assert!(!fresh(None, ToolOrigin::Llm, &type_it), "typed by the owner it is a request");
 
-    super::clear();
-    for _first_and_retry in 0..2 {
-        note_user_request(&format!("{CARD_MARK}[Cartão] digita 42"));
-        assert!(fresh(None, ToolOrigin::Llm, &type_it), "even with nothing read lately");
+    for mark in [CARD_MARK, GAME_CHAT_MARK] {
+        super::clear();
+        for _first_and_retry in 0..2 {
+            note_user_request(&format!("{mark}digita 42"));
+            assert!(fresh(None, ToolOrigin::Llm, &type_it), "{mark}: even with nothing read lately");
+        }
     }
 }

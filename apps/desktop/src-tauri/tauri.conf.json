@@ -7,7 +7,7 @@
     "frontendDist": "../out/renderer",
     "devUrl": "http://localhost:5273",
     "beforeDevCommand": "pnpm --filter @mika/desktop dev:renderer",
-    "beforeBuildCommand": "pnpm --filter @mika/desktop build:prompts && pnpm --filter @mika/desktop build:renderer"
+    "beforeBuildCommand": "pnpm --filter @mika/desktop build:prompts && pnpm --filter @mika/desktop build:minecraft && pnpm --filter @mika/desktop build:renderer"
   },
   "app": {
     "withGlobalTauri": false,
@@ -29,6 +29,7 @@
     "resources": {
       "../out/prompts": "prompts/",
       "../out/renderer/vrm/": "renderer/vrm/",
+      "../out/minecraft/": "minecraft/",
       "../../../LICENSE": "legal/LICENSE",
       "../../../EULA.md": "legal/EULA.md",
       "../../../PRIVACY.md": "legal/PRIVACY.md",

@@ -160,6 +160,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     features::media::register(Arc::clone(&store));
     features::weather::register(Arc::clone(&store));
     features::anime::register(Arc::clone(&store));
+    features::minecraft::register(app, Arc::clone(&store));
     features::day_briefing::register();
     features::live_cards::register(Arc::clone(&store));
     desktop::ensure_local_embedding(app, Arc::clone(&store));

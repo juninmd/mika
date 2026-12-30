@@ -1,5 +1,5 @@
 import type { Bot } from 'mineflayer'
-import { PlayerError } from './protocol'
+import { PlayerError } from '../protocol'
 
 export type Entity = Bot['entity']
 export type Block = NonNullable<ReturnType<Bot['blockAt']>>

@@ -28,8 +28,16 @@ export class RealServer {
       gamemode: 'survival',
       'pause-when-empty-seconds': 0,
     }
-    writeFileSync(join(folder, 'server.properties'), Object.entries(properties).map((pair) => pair.join('=')).join('\n'))
-    const child = spawn(java, ['-Xmx1G', '-jar', resolve(jar), 'nogui'], { cwd: folder, stdio: ['pipe', 'pipe', 'pipe'] })
+    writeFileSync(
+      join(folder, 'server.properties'),
+      Object.entries(properties)
+        .map((pair) => pair.join('='))
+        .join('\n'),
+    )
+    const child = spawn(java, ['-Xmx1G', '-jar', resolve(jar), 'nogui'], {
+      cwd: folder,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
     const server = new RealServer(child, folder, port)
     child.stdout?.on('data', (chunk) => {
       server.log += chunk
@@ -45,7 +53,8 @@ export class RealServer {
   async waitFor(pattern: RegExp, limitMs: number): Promise<void> {
     const until = Date.now() + limitMs
     while (!pattern.test(this.log)) {
-      if (Date.now() > until || this.child.exitCode !== null) throw new Error(`server: no ${pattern}\n${this.log.slice(-1500)}`)
+      if (Date.now() > until || this.child.exitCode !== null)
+        throw new Error(`server: no ${pattern}\n${this.log.slice(-1500)}`)
       await new Promise((done) => setTimeout(done, 200))
     }
   }

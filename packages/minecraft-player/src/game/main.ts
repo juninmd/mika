@@ -1,5 +1,5 @@
 import { createInterface } from 'node:readline'
-import { parseRequest, PlayerError, type PlayerEvent, type Request, textArg } from './protocol'
+import { PlayerError, type PlayerEvent, parseRequest, type Request, textArg } from '../protocol'
 import { joinSettings, Session } from './session'
 
 // The game's libraries write to stdout, which here belongs to the protocol.

@@ -12,13 +12,7 @@ export type PlayerEvent =
   | { event: 'left'; code: LeaveCode; detail: string }
 
 export type LeaveCode =
-  | 'no_server'
-  | 'online_mode'
-  | 'version_unsupported'
-  | 'whitelist'
-  | 'name_taken'
-  | 'kicked'
-  | 'left'
+  'no_server' | 'online_mode' | 'version_unsupported' | 'whitelist' | 'name_taken' | 'kicked' | 'left'
 
 /** An answer the model can act on: what went wrong and what to do about it. */
 export class PlayerError extends Error {
@@ -59,7 +53,7 @@ const MAX_CHAT = 240
  */
 export function chatLines(text: string, max = 3): string[] {
   const clean = text
-    .replace(/[\u0000-\u001f\u007f§]+/g, ' ')
+    .replace(/[\p{Cc}§]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^[/\s]+/, '')

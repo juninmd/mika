@@ -24,15 +24,20 @@ const OLDEST_DATA_VERSION = 3465 // 1.20.1
 type DataPaths = Record<string, Record<string, string>>
 type Version = { minecraftVersion: string; dataVersion?: number }
 
-const readData = <T,>(path: string) => JSON.parse(readFileSync(resolve(dataRoot, 'minecraft-data/data', path), 'utf8')) as T
+const readData = <T,>(path: string) =>
+  JSON.parse(readFileSync(resolve(dataRoot, 'minecraft-data/data', path), 'utf8')) as T
 
 function tablesNeeded(): Set<string> {
   const paths = readData<{ pc: DataPaths }>('dataPaths.json').pc
-  const age = new Map(readData<Version[]>('pc/common/protocolVersions.json').map((v) => [v.minecraftVersion, v.dataVersion]))
+  const age = new Map(
+    readData<Version[]>('pc/common/protocolVersions.json').map((v) => [v.minecraftVersion, v.dataVersion]),
+  )
   const recent = Object.keys(paths).filter((version) => (age.get(version) ?? 0) >= OLDEST_DATA_VERSION)
   if (recent.length === 0) throw new Error('minecraft-data has no table of the versions she plays')
   console.log(`minecraft: ${recent.join(', ')}`)
-  return new Set(recent.flatMap((version) => Object.entries(paths[version]).map(([table, from]) => `${from}/${table}.json`)))
+  return new Set(
+    recent.flatMap((version) => Object.entries(paths[version]).map(([table, from]) => `${from}/${table}.json`)),
+  )
 }
 
 function minecraftData(): Plugin {
@@ -48,7 +53,10 @@ function minecraftData(): Plugin {
         copied.add(file)
         return { path: `./data/${file}`, external: true }
       })
-      bundle.onLoad({ filter: /.*/, namespace: 'left-out' }, () => ({ contents: 'module.exports = undefined', loader: 'js' }))
+      bundle.onLoad({ filter: /.*/, namespace: 'left-out' }, () => ({
+        contents: 'module.exports = undefined',
+        loader: 'js',
+      }))
       bundle.onEnd(() => {
         for (const file of copied) {
           const target = resolve(out, 'data', file)
@@ -64,13 +72,16 @@ const paidAccounts: Plugin = {
   name: 'paid-accounts',
   setup(bundle) {
     bundle.onResolve({ filter: PAID_ACCOUNT_LIBRARIES }, ({ path }) => ({ path, namespace: 'paid-accounts' }))
-    bundle.onLoad({ filter: /.*/, namespace: 'paid-accounts' }, () => ({ contents: PAID_ACCOUNT_STAND_IN, loader: 'js' }))
+    bundle.onLoad({ filter: /.*/, namespace: 'paid-accounts' }, () => ({
+      contents: PAID_ACCOUNT_STAND_IN,
+      loader: 'js',
+    }))
   },
 }
 
 rmSync(out, { recursive: true, force: true })
 await build({
-  entryPoints: [resolve(player, 'src/main.ts')],
+  entryPoints: [resolve(player, 'src/game/main.ts')],
   outfile: resolve(out, 'player.cjs'),
   bundle: true,
   platform: 'node',

@@ -1,6 +1,6 @@
 import { goals } from 'mineflayer-pathfinder'
-import { isWood, whatToBreak } from '../names'
-import { PlayerError } from '../protocol'
+import { isWood, whatToBreak } from '../../names'
+import { PlayerError } from '../../protocol'
 import { type Block, type Body, countCarried, itemName, stopIfAsked } from '../world'
 import { eatIfNeeded } from './eat'
 import { reactToDanger } from './fight'
@@ -15,7 +15,17 @@ const CANDIDATES = 128
 function isTree(body: Body, log: Block): boolean {
   const { bot } = body
   for (let up = 0; up <= 8; up += 2) {
-    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]] as const) {
+    for (const [dx, dz] of [
+      [0, 0],
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+      [2, 0],
+      [-2, 0],
+      [0, 2],
+      [0, -2],
+    ] as const) {
       const near = bot.blockAt(log.position.offset(dx, up, dz))
       if (near && /_(leaves|wart_block)$/.test(near.name) && String(near.getProperties().persistent) !== 'true') {
         return true

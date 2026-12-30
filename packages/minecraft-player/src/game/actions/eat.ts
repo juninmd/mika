@@ -1,5 +1,5 @@
 import type { Bot } from 'mineflayer'
-import { PlayerError } from '../protocol'
+import { PlayerError } from '../../protocol'
 
 const HARMFUL = new Set(['rotten_flesh', 'spider_eye', 'poisonous_potato', 'pufferfish', 'chicken', 'suspicious_stew'])
 /** Too good to eat without being asked. */
