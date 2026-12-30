@@ -42,7 +42,13 @@ function rawObservation(name: string, email: string): string {
 async function boot(page: Page) {
   await page.waitForLoadState('domcontentloaded')
   await expect
-    .poll(() => page.evaluate(async () => (await (window as unknown as Bridge).electronAPI.runtime.getHealth()).bootstrap.pluginsReady))
+    .poll(async () => {
+      try {
+        return await page.evaluate(async () => (await (window as unknown as Bridge).electronAPI.runtime.getHealth()).bootstrap.pluginsReady)
+      } catch {
+        return false
+      }
+    })
     .toBe(true)
 }
 
@@ -78,8 +84,8 @@ function readCatalogFile(userDataDir: string): { persons?: Array<{ primaryName: 
 async function openPessoasTab(settings: Page) {
   await settings.getByLabel('Abrir paleta de comandos').click()
   await settings.getByLabel('Buscar configurações').fill('person-catalog')
-  await settings.keyboard.press('Enter')
-  await expect(settings.getByRole('heading', { name: 'Catálogo de Pessoas', exact: true })).toBeVisible({ timeout: 15_000 })
+  await settings.getByRole('option', { name: /^Catálogo de Pessoas/ }).click()
+  await expect(settings.locator('#tab-hero-heading')).toHaveText('Catálogo de Pessoas', { timeout: 15_000 })
 }
 
 test('toggles desligados bloqueiam a visão e o catálogo nunca grava PII crua', async ({ app, profile }) => {
@@ -114,9 +120,11 @@ test('toggles desligados bloqueiam a visão e o catálogo nunca grava PII crua',
     const settings = await opened
     await settings.waitForLoadState('domcontentloaded')
     await openPessoasTab(settings)
-    await expect(settings.getByText(NAME_A, { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+    const adaCard = settings.getByText(NAME_A, { exact: true }).first()
+    await expect(adaCard).toBeVisible({ timeout: 15_000 })
     await expect(settings.getByText(NAME_B, { exact: true }).first()).toBeVisible({ timeout: 15_000 })
-    await settings.screenshot({ path: artifactPath('before-vision-privacy-gate.png') })
+    await adaCard.scrollIntoViewIfNeeded()
+    await settings.screenshot({ path: artifactPath('before-vision-privacy-gate.png'), fullPage: true })
     writeArtifact('before-vision-privacy-gate-state', {
       phase: PHASE,
       personCatalogEnabled: false,
@@ -142,7 +150,10 @@ test('toggles desligados bloqueiam a visão e o catálogo nunca grava PII crua',
   await openPessoasTab(settings)
   await expect(settings.getByText(NAME_A, { exact: true })).toHaveCount(0)
   await expect(settings.getByText(NAME_B, { exact: true })).toHaveCount(0)
-  await settings.screenshot({ path: artifactPath('after-vision-privacy-gate.png') })
+  const emptyState = settings.getByText('Nenhuma pessoa catalogada ainda')
+  await expect(emptyState).toBeVisible({ timeout: 15_000 })
+  await emptyState.scrollIntoViewIfNeeded()
+  await settings.screenshot({ path: artifactPath('after-vision-privacy-gate.png'), fullPage: true })
 
   // 3. Both toggles on: the card appears, and the caption is redacted before touching disk.
   await save(page, 'person-catalog.enabled', true)
@@ -167,7 +178,7 @@ test('toggles desligados bloqueiam a visão e o catálogo nunca grava PII crua',
   await listing.getByText(NAME_A, { exact: true }).first().click()
   await expect(listing.getByText(/\[EMAIL\]/)).toBeVisible({ timeout: 15_000 })
   await expect(listing.getByText(EMAIL_A)).toHaveCount(0)
-  await listing.screenshot({ path: artifactPath('after-vision-privacy-redacted.png') })
+  await listing.screenshot({ path: artifactPath('after-vision-privacy-redacted.png'), fullPage: true })
 
   writeArtifact('vision-privacy-gate-state', {
     phase: PHASE,
