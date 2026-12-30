@@ -190,3 +190,66 @@ fn merge_with_a_missing_source_reports_already_merged_without_touching_the_targe
     assert!(outcome.already_merged);
     assert_eq!(outcome.person.unwrap().id, target.id);
 }
+
+#[test]
+fn upsert_redacts_pii_at_the_store_chokepoint_for_any_writer() {
+    let dir = TempDir::new();
+    let path = dir.0.join("catalog.json");
+    let store = CatalogStore::open(&path).unwrap();
+    let input = UpsertInput {
+        name: "Ada".into(),
+        bio: Some("contato: ana@empresa.com".into()),
+        role: Some("atendimento ana@empresa.com".into()),
+        user_notes: Some("liga 11 98765-4321".into()),
+        attributes: Some(vec![super::super::types::UpsertAttribute {
+            key: "email".into(),
+            value: "ana@empresa.com".into(),
+            confidence: None,
+        }]),
+        mention: Some(NewMention {
+            source: super::super::types::MentionSource::Vision,
+            text: "Ada comentou: ana@empresa.com".into(),
+            timestamp: 1000,
+            url: None,
+            app_name: None,
+            window_title: None,
+            context: None,
+        }),
+        ..Default::default()
+    };
+    let person = store.upsert(input, 1000, 100).unwrap().person.unwrap();
+    assert_eq!(person.bio.as_deref(), Some("contato: [EMAIL]"));
+    assert_eq!(person.role.as_deref(), Some("atendimento [EMAIL]"));
+    assert_eq!(person.user_notes.as_deref(), Some("liga [PHONE]"));
+    assert_eq!(person.attributes[0].value, "[EMAIL]");
+    assert!(person.mentions[0].text.contains("[EMAIL]"));
+    let on_disk = std::fs::read_to_string(&path).unwrap();
+    assert!(!on_disk.contains("ana@empresa.com") && !on_disk.contains("98765-4321"), "{on_disk}");
+
+    store.add_mention(&person.id, NewMention {
+        source: super::super::types::MentionSource::Vision,
+        text: "e-mail ana@empresa.com".into(),
+        timestamp: 2000,
+        url: None,
+        app_name: None,
+        window_title: None,
+        context: None,
+    }, 2000, 100).unwrap();
+    let mention = store.get(&person.id).unwrap().mentions.last().cloned().unwrap();
+    assert!(mention.text.contains("[EMAIL]") && !mention.text.contains("ana@empresa.com"), "{}", mention.text);
+}
+
+#[test]
+fn redaction_at_the_store_is_idempotent_and_leaves_plain_names_alone() {
+    let dir = TempDir::new();
+    let store = CatalogStore::open(&dir.0.join("catalog.json")).unwrap();
+    let person = store.upsert(input("Capitã Aurora"), 1000, 100).unwrap().person.unwrap();
+    assert_eq!(person.primary_name, "Capitã Aurora");
+    let redacted = store
+        .upsert(UpsertInput { bio: Some("contato: [EMAIL]".into()), ..input("Capitã Aurora") }, 2000, 100)
+        .unwrap()
+        .person
+        .unwrap();
+    let bio = redacted.bio.unwrap_or_default();
+    assert!(bio.contains("[EMAIL]") && !bio.contains("ana@empresa.com"), "{bio}");
+}
