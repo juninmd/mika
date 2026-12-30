@@ -120,21 +120,23 @@ export function useAppShell() {
     voicePlaying: ttsIsPlaying,
   })
 
-  const { sendMessage, cancelTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech } = useShellMessaging({
-    eAPI,
-    messages,
-    setMessages,
-    setBubble,
-    setBubbleVisible,
-    setAppStatus,
-    addNotification,
-    setExpression,
-    scheduleExpressionReset,
-    reply,
-  })
+  const { sendMessage, cancelTurn, resetTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech } =
+    useShellMessaging({
+      eAPI,
+      messages,
+      setMessages,
+      setBubble,
+      setBubbleVisible,
+      setAppStatus,
+      addNotification,
+      setExpression,
+      scheduleExpressionReset,
+      reply,
+    })
 
   const reloadSessionMessages = useCallback(
     (rows: StoredChatMessage[]) => {
+      resetTurn()
       const mapped = toHistoryMessages(rows)
         .filter((message) => message.role === 'user' || message.role === 'assistant')
         .map((message) => ({ ...message, role: message.role as 'user' | 'assistant' }))
@@ -142,7 +144,7 @@ export function useAppShell() {
       setBubble('', false)
       setBubbleVisible(false)
     },
-    [setMessages, setBubble, setBubbleVisible],
+    [resetTurn, setMessages, setBubble, setBubbleVisible],
   )
 
   // Emptying the local audio queue is not enough: the backend still has sentences to synthesize, and she

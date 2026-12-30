@@ -73,12 +73,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function renderPanel(onSessionChanged = vi.fn()) {
+async function renderPanel(onSessionChanged = vi.fn(), onCancelTurn?: () => Promise<void>) {
   render(
     <ChatHistoryPanel
       messages={[]}
       onClose={() => {}}
       onClear={async () => true}
+      onCancelTurn={onCancelTurn}
       onSessionChanged={onSessionChanged}
     />,
   )
@@ -156,5 +157,39 @@ describe('ChatHistoryPanel named conversations', () => {
       expect(useUIStore.getState().notifications.some((n) => n.message.includes('atualizar as conversas'))).toBe(true),
     )
     expect(screen.getByText('É um soulslike.')).toBeTruthy()
+  })
+
+  it('cancels the in-flight turn before switching conversations', async () => {
+    const onCancelTurn = vi.fn(async () => {})
+    await renderPanel(vi.fn(), onCancelTurn)
+    fireEvent.click(screen.getByRole('button', { name: 'Guia Elden Ring' }))
+    await vi.waitFor(() => expect(switchChatSession).toHaveBeenCalledWith('guide'))
+    expect(onCancelTurn).toHaveBeenCalledTimes(1)
+    expect(onCancelTurn.mock.invocationCallOrder[0]).toBeLessThan(
+      switchChatSession.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    )
+  })
+
+  it('cancels the in-flight turn before creating a fresh conversation', async () => {
+    const onCancelTurn = vi.fn(async () => {})
+    await renderPanel(vi.fn(), onCancelTurn)
+    fireEvent.click(screen.getByTestId('chat-session-new'))
+    await vi.waitFor(() => expect(createChatSession).toHaveBeenCalled())
+    expect(onCancelTurn).toHaveBeenCalledTimes(1)
+    expect(onCancelTurn.mock.invocationCallOrder[0]).toBeLessThan(
+      createChatSession.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    )
+  })
+
+  it('cancels the in-flight turn before deleting a conversation', async () => {
+    const onCancelTurn = vi.fn(async () => {})
+    await renderPanel(vi.fn(), onCancelTurn)
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar conversa — Guia Elden Ring' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir' }))
+    await vi.waitFor(() => expect(deleteChatSession).toHaveBeenCalledWith('guide'))
+    expect(onCancelTurn).toHaveBeenCalledTimes(1)
+    expect(onCancelTurn.mock.invocationCallOrder[0]).toBeLessThan(
+      deleteChatSession.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
+    )
   })
 })

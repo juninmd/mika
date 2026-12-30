@@ -79,6 +79,7 @@ export function ChatHistoryPanel({
   const switchSession = useCallback(
     async (id: string): Promise<boolean> => {
       if (id === chatSessions.activeSessionId) return true
+      await onCancelTurn?.()
       const response = await chatSessions.run(() => getElectronApi().runtime.switchChatSession(id))
       if (!response) {
         useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
@@ -87,10 +88,11 @@ export function ChatHistoryPanel({
       await loadActiveSession()
       return true
     },
-    [chatSessions, loadActiveSession, t],
+    [chatSessions, loadActiveSession, onCancelTurn, t],
   )
 
   const createSession = useCallback(async () => {
+    await onCancelTurn?.()
     const response = await chatSessions.run(() =>
       getElectronApi().runtime.createChatSession(t('shell.history.newSession')),
     )
@@ -99,7 +101,7 @@ export function ChatHistoryPanel({
       return
     }
     await loadActiveSession()
-  }, [chatSessions, loadActiveSession, t])
+  }, [chatSessions, loadActiveSession, onCancelTurn, t])
 
   const renameSession = useCallback(
     async (id: string, title: string): Promise<boolean> => {
@@ -116,6 +118,7 @@ export function ChatHistoryPanel({
   const deleteSession = useCallback(
     async (id: string) => {
       const previousActive = chatSessions.activeSessionId
+      await onCancelTurn?.()
       const response = await chatSessions.run(() => getElectronApi().runtime.deleteChatSession(id))
       if (!response) {
         useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
@@ -123,7 +126,7 @@ export function ChatHistoryPanel({
       }
       if (response.activeSessionId !== previousActive) await loadActiveSession()
     },
-    [chatSessions, loadActiveSession, t],
+    [chatSessions, loadActiveSession, onCancelTurn, t],
   )
 
   const appliedSeedNonceRef = useRef<number | null>(null)

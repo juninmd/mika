@@ -271,6 +271,19 @@ export function useShellMessaging({
     )
   }, [eAPI.runtime, endTurn, setAppStatus, setBubbleVisible, setExpression, reply])
 
+  // Switching/creating/deleting a conversation drops the in-flight turn locally so a late
+  // response or event from the old conversation cannot land in the reloaded session.
+  const resetTurn = useCallback(() => {
+    sendMessageSeqRef.current++
+    queuedRef.current = []
+    heldSpeechRef.current = null
+    setSpeechHeld(false)
+    endTurn()
+    setBubbleVisible(false)
+    setAppStatus((s) => (s === 'thinking' || s === 'acting' ? 'idle' : s))
+    reply.drop()
+  }, [endTurn, reply, setAppStatus, setBubbleVisible])
+
   // Releases only the LAST held utterance; past HELD_SPEECH_TTL_MS it's dropped with a log instead.
   flushHeldSpeechRef.current = () => {
     const queued = isSendingRef.current ? undefined : queuedRef.current.shift()
@@ -312,5 +325,5 @@ export function useShellMessaging({
     [runQuickCommand, joinTurn],
   )
 
-  return { sendMessage, cancelTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech }
+  return { sendMessage, cancelTurn, resetTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech }
 }

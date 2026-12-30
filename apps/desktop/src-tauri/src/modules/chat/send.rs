@@ -197,11 +197,17 @@ fn spawn_rolling_summary_if_overflowed(history: &Arc<HistoryStore>, store: &Arc<
 /// worker async, que também serve `mika_invoke`.
 /// `epoch` é a geração capturada no início do turno: se "limpar histórico" rodou desde então, o par
 /// é descartado em vez de ressuscitar a conversa apagada (ver `HistoryStore::push_turn_if_epoch`).
-async fn persist_turn(history: &Arc<HistoryStore>, epoch: u64, messages: Vec<ChatMessage>) -> Result<(), String> {
+async fn persist_turn(history: &Arc<HistoryStore>, epoch: u64, messages: Vec<ChatMessage>) -> Result<bool, String> {
     let history = Arc::clone(history);
-    tauri::async_runtime::spawn_blocking(move || history.push_turn_if_epoch(epoch, messages).map(|_| ()))
+    tauri::async_runtime::spawn_blocking(move || history.push_turn_if_epoch(epoch, messages))
         .await
         .map_err(|e| format!("gravar histórico: {e}"))?
+}
+
+/// Resposta de um turno que virou obsoleto (conversa trocada/limpa durante o "pensando"): vazia,
+/// para nunca virar bolha, fala ou memória no renderer que já está em outra conversa.
+fn discarded_turn_response(id: &str, tool_count: usize) -> Value {
+    json!({ "id": id, "content": "", "toolCount": tool_count, "role": "assistant" })
 }
 
 /// O que fica no histórico de um turno que agiu e não respondeu (parado ou com erro): o pedido, as
@@ -514,7 +520,9 @@ async fn run_chat_turn(
                 timestamp_ms: now_millis(),
                 attachment_previews: Vec::new(),
             });
-            persist_turn(history, turn_epoch, turn_messages).await?;
+            if !persist_turn(history, turn_epoch, turn_messages).await? {
+                return Ok(discarded_turn_response(&id, tool_count));
+            }
             history.remember_tools(turn_epoch, observer.recall.into_entries())?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
             let mut spoken = super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window);
@@ -632,6 +640,35 @@ mod tests {
             )
         });
         assert!(bytes < 64 * 1024, "{bytes} bytes");
+    }
+
+    /// Trocar de conversa durante o "pensando" sobe o epoch: o turno antigo não pode ser gravado,
+    /// lembrado, falado nem devolvido com texto para a conversa nova.
+    #[tokio::test]
+    async fn a_turn_that_finishes_after_a_session_switch_is_discarded_without_content() {
+        let dir = TempDir::new();
+        let history = Arc::new(HistoryStore::new());
+        history
+            .attach_for_test(super::super::chat_db::ChatDb::open(&dir.0.join("chat.db")).unwrap())
+            .unwrap();
+        let turn_epoch = history.epoch().unwrap();
+        history.create_session("Viagem").unwrap();
+
+        let stale = ChatMessage {
+            id: "turn-stale".into(),
+            role: "assistant".into(),
+            content: "resposta da conversa antiga".into(),
+            timestamp_ms: 1,
+            attachment_previews: Vec::new(),
+        };
+        let persisted = persist_turn(&history, turn_epoch, vec![stale]).await.unwrap();
+
+        assert!(!persisted, "turno de outra conversa tem de ser descartado");
+        assert!(history.all().unwrap().is_empty());
+        let response = discarded_turn_response("turn-1", 2);
+        assert_eq!(response["content"], json!(""));
+        assert_eq!(response["role"], json!("assistant"));
+        assert_eq!(response["toolCount"], json!(2));
     }
 
     /// A stopped "erase everything" left as an open request would be carried out again by the next turn.

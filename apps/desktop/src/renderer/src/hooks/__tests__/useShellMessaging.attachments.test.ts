@@ -101,4 +101,20 @@ describe('attachments in the shell chat', () => {
     expect(turns[1]?.previews).toEqual([PREVIEW])
     await act(async () => turns[1]?.finish())
   })
+
+  it('resetTurn discards the old turn and frees the composer for the loaded conversation', async () => {
+    const { shell, turns, shown } = mountShell()
+    await act(async () => {
+      void shell.current.sendMessage('pergunta da antiga')
+    })
+    expect(turns).toHaveLength(1)
+    await act(async () => shell.current.resetTurn())
+    await act(async () => turns[0]?.finish())
+    expect(shown.some((message) => message.role === 'assistant')).toBe(false)
+    await act(async () => {
+      void shell.current.sendMessage('pergunta da nova')
+    })
+    expect(turns).toHaveLength(2)
+    await act(async () => turns[1]?.finish())
+  })
 })
