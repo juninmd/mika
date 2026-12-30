@@ -5,8 +5,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { useVoiceTurnStore } from '../../../store/useVoiceTurnStore'
 import { VoiceTurnNotice } from '../VoiceTurnNotice'
 
-const ANCHOR = { x: 100, y: 160, width: 288, height: 300 }
-
 beforeAll(async () => {
   setLocale('pt-BR')
   await whenLocaleReady()
@@ -28,7 +26,7 @@ describe('VoiceTurnNotice', () => {
       reason: 'Missing credentials for selected provider',
       at: 1,
     })
-    render(<VoiceTurnNotice anchor={ANCHOR} />)
+    render(<VoiceTurnNotice />)
     expect(screen.getByTestId('voice-turn-fallback').textContent).toContain('elevenlabs falhou; usando supertonic')
     expect(screen.getByTestId('voice-turn-fallback').textContent).toContain('Missing credentials for selected provider')
     fireEvent.click(screen.getByRole('button', { name: 'Dispensar aviso de voz' }))
@@ -37,7 +35,7 @@ describe('VoiceTurnNotice', () => {
 
   it('shows what Mika heard when the user talked over her', () => {
     useVoiceTurnStore.getState().showInterruption({ transcript: 'Espera, eu quero perguntar...', at: 2 })
-    render(<VoiceTurnNotice anchor={ANCHOR} />)
+    render(<VoiceTurnNotice />)
     expect(screen.getByTestId('voice-turn-interruption').textContent).toContain(
       'Interrompida: Espera, eu quero perguntar...',
     )
@@ -55,7 +53,7 @@ describe('VoiceTurnNotice', () => {
     expect(useVoiceTurnStore.getState().showFallback(notice)).toBe(true)
     act(() => useVoiceTurnStore.getState().dismissFallback())
     expect(useVoiceTurnStore.getState().showFallback({ ...notice, at: 2 })).toBe(false)
-    render(<VoiceTurnNotice anchor={ANCHOR} />)
+    render(<VoiceTurnNotice />)
     expect(screen.queryByTestId('voice-turn-fallback')).toBeNull()
   })
 })

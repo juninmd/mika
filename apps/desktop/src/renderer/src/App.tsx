@@ -16,7 +16,6 @@ import { FestiveCountdown } from './components/effects/FestiveCountdown'
 import { ScreenBurstOverlay } from './components/effects/ScreenBurstOverlay'
 import { EmoteWheel } from './components/emotes/EmoteWheel'
 import { GameResumeRecapOverlay } from './components/hud/GameResumeRecapCard'
-import { VoiceTurnNotice } from './components/hud/VoiceTurnNotice'
 import { LegalGate } from './components/LegalGate'
 import { MikaContextMenu } from './components/MikaContextMenu'
 import { NeuralWheel } from './components/NeuralWheel'
@@ -308,7 +307,6 @@ export const App = memo(function App() {
               anchor={hudLayout.toasts}
               covered={approvalPending !== null}
             />
-            <VoiceTurnNotice anchor={hudLayout.toasts} />
             <ProactiveThoughtBubble anchor={hudLayout.toasts} />
             <UpdatePrompt update={update} anchor={hudLayout.toasts} />
             <CommandPalette micEnabled={micEnabled} onScreenAsk={handleScreenAsk} />

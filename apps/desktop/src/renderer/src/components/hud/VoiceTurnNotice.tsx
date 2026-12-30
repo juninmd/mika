@@ -1,15 +1,13 @@
 import { AudioLines, Mic, X } from 'lucide-react'
 import { memo } from 'react'
 import { useI18n } from '../../hooks/useI18n'
-import { layerStyle } from '../../lib/layer-styles'
 import { useVoiceTurnStore } from '../../store/useVoiceTurnStore'
-import type { HudRect } from './hud-layout'
 
 const DISMISS_BUTTON =
   '-mr-1 -mt-1 flex size-7 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
 
-/** Persistent HUD chips explaining a TTS provider fallback and what Mika heard on barge-in. */
-export const VoiceTurnNotice = memo(function VoiceTurnNotice({ anchor }: { anchor: HudRect }) {
+/** Persistent chips under the presence orb explaining a TTS fallback and what Mika heard on barge-in. */
+export const VoiceTurnNotice = memo(function VoiceTurnNotice() {
   const { t } = useI18n()
   const fallback = useVoiceTurnStore((s) => s.fallback)
   const interruption = useVoiceTurnStore((s) => s.interruption)
@@ -24,8 +22,7 @@ export const VoiceTurnNotice = memo(function VoiceTurnNotice({ anchor }: { ancho
       aria-label={t('shell.voice.turnAria')}
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed flex flex-col items-end justify-end gap-2"
-      style={layerStyle('overlay', { left: anchor.x, top: anchor.y, width: anchor.width, height: anchor.height })}
+      className="pointer-events-none flex w-[240px] max-w-[calc(100vw-24px)] flex-col items-start gap-1.5"
     >
       {fallback && (
         <div
