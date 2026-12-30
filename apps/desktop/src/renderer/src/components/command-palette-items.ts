@@ -98,7 +98,7 @@ export function buildToolItems(
       onSelect: () => {
         close()
         eAPI?.runtime
-          ?.executeTool?.(tool.name, entry.args)
+          ?.executeTool?.(tool.name, entry.args, 'background')
           .then((res) => {
             if (res && typeof res === 'object' && 'success' in res && res.success === false) {
               addNotification('error', toolFailureMessage(t, entry.label, (res as { error?: string }).error), tool.name)
@@ -131,7 +131,7 @@ export function buildEffectItems(
           onSelect: () => {
             close()
             eAPI?.runtime
-              ?.executeTool?.('match_effect', { text: `/${fx.id}` })
+              ?.executeTool?.('match_effect', { text: `/${fx.id}` }, 'background')
               .then((res) => {
                 if (res && typeof res === 'object' && 'success' in res && res.success === false) {
                   addNotification(
@@ -150,7 +150,12 @@ export function buildEffectItems(
     : []
 }
 
-export function groupPaletteItems(allItems: PaletteItem[], query: string, t: PaletteDeps['t']) {
+export function groupPaletteItems(
+  allItems: PaletteItem[],
+  query: string,
+  t: PaletteDeps['t'],
+  recallGroups: Array<{ group: string; items: PaletteItem[] }> = [],
+) {
   const list: Array<{ group: string; items: PaletteItem[] }> = []
   if (!query) {
     for (const key of GROUP_ORDER) {
@@ -168,7 +173,11 @@ export function groupPaletteItems(allItems: PaletteItem[], query: string, t: Pal
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 50)
-    list.push({ group: '', items: scored.map((x) => x.item) })
+    for (const group of recallGroups) {
+      if (group.items.length) list.push(group)
+    }
+    const commandItems = scored.map((x) => x.item)
+    if (commandItems.length) list.push({ group: '', items: commandItems })
   }
 
   return {

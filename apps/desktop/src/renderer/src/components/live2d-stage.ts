@@ -1,7 +1,9 @@
 import { t } from '@mika/sdk/i18n'
 import { toErrorMessage } from '@mika/sdk/utils/object'
 import { toDisplayError } from '@mika/sdk-ui'
-import { Application, extensions } from 'pixi.js'
+import { Application, extensions, UPDATE_PRIORITY, type WebGLRenderer } from 'pixi.js'
+import { offerAvatarSnapshot } from '../lib/avatar-snapshot'
+import { AvatarProbe } from '../lib/avatar-solid'
 import {
   EFFECT_QUALITY_MAX_FPS,
   prefersReducedMotion,
@@ -11,6 +13,7 @@ import {
 import { getPowerSnapshot } from '../lib/power-profile'
 import { currentRenderPixelRatio, watchRenderPixelRatio } from '../lib/render-pixel-ratio'
 import { rendererLog } from '../lib/renderer-logger'
+import { isStageResizing, stageMargin, stageSize, toStageFraction } from '../lib/stage'
 import { createRecheckTimer } from '../lib/ticker-recheck'
 import { handleWindowDragPointerDown } from '../lib/window-drag'
 import { isHeadHitArea } from './avatar/avatar-hit-area'
@@ -66,6 +69,46 @@ async function initPixi(app: Application): Promise<void> {
   app.ticker.maxFPS = 60
 }
 
+/** The model is laid out in the stage; the canvas runs past it over the whole window. */
+function placeOnWindow(app: Application): void {
+  const { bleedX, bleedY } = stageMargin()
+  app.stage.position.set(bleedX, bleedY)
+}
+
+/** Reads her pixels after each frame, for the click-through. */
+function probeEachFrame(app: Application): () => void {
+  const { gl } = app.renderer as WebGLRenderer
+  const probe = new AvatarProbe(gl as WebGL2RenderingContext, app.canvas)
+  // LOW is where the application renders: UTILITY comes after it, in the same task.
+  const sample = () => probe.sample(performance.now())
+  app.ticker.add(sample, undefined, UPDATE_PRIORITY.UTILITY)
+  return () => {
+    app.ticker.remove(sample)
+    probe.dispose()
+  }
+}
+
+/** Sharp enough for a photo whatever the size she has on screen. */
+const PHOTO_RESOLUTION = 3
+/** Beyond this some graphics cards refuse the canvas. */
+const PHOTO_MAX_SIDE = 4096
+
+/** Drawn and copied in one go, before the browser clears the canvas or shows the larger one. */
+function photograph(app: Application): HTMLCanvasElement {
+  const { width, height } = app.screen
+  const { resolution } = app.renderer
+  const sharp = Math.min(PHOTO_RESOLUTION, PHOTO_MAX_SIDE / Math.max(width, height, 1))
+  const photo = document.createElement('canvas')
+  app.renderer.resize(width, height, Math.max(sharp, resolution))
+  app.render()
+  photo.width = app.canvas.width
+  photo.height = app.canvas.height
+  photo.getContext('2d')?.drawImage(app.canvas, 0, 0)
+  app.renderer.resize(width, height, resolution)
+  app.render()
+  return photo
+}
+
 function runStage(ctx: Live2DStageContext, app: Application): () => void {
   const {
     containerRef,
@@ -81,7 +124,8 @@ function runStage(ctx: Live2DStageContext, app: Application): () => void {
     setLoadError,
     setIsModelLoading,
   } = ctx
-  const { innerWidth: width, innerHeight: height } = window
+  const { width, height } = stageSize()
+  placeOnWindow(app)
   let isMounted = true
 
   const wireUpLoadedModel = (model: Awaited<ReturnType<typeof loadLive2DModel>>) =>
@@ -102,7 +146,7 @@ function runStage(ctx: Live2DStageContext, app: Application): () => void {
   }
 
   // The window may have been resized while Pixi was still initializing.
-  app.renderer.resize(width, height, currentRenderPixelRatio())
+  app.renderer.resize(window.innerWidth, window.innerHeight, currentRenderPixelRatio())
   containerRef.current?.appendChild(app.canvas)
   appRef.current = app
   void loadAndWireModel()
@@ -112,15 +156,15 @@ function runStage(ctx: Live2DStageContext, app: Application): () => void {
     if (resizeTimer) return
     resizeTimer = setTimeout(() => {
       resizeTimer = null
-      if (!app.renderer) return
-      const w = window.innerWidth
-      const h = window.innerHeight
+      if (!app.renderer || isStageResizing()) return
       const targetResolution = currentRenderPixelRatio()
       if (app.renderer.resolution !== targetResolution) {
         app.renderer.resolution = targetResolution
       }
-      app.renderer.resize(w, h)
-      if (modelRef.current) applyResponsiveModelLayout(modelRef.current, w, h)
+      app.renderer.resize(window.innerWidth, window.innerHeight)
+      placeOnWindow(app)
+      const { width, height } = stageSize()
+      if (modelRef.current) applyResponsiveModelLayout(modelRef.current, width, height)
     }, 100)
   }
 
@@ -133,8 +177,9 @@ function runStage(ctx: Live2DStageContext, app: Application): () => void {
         if (!bounds.width || !bounds.height) return
         const xFrac = (e.clientX - bounds.left) / bounds.width
         const yFrac = (e.clientY - bounds.top) / bounds.height
-        engine.setCursorTarget(xFrac * 2 - 1, yFrac * 2 - 1)
-        if (isHeadHitArea({ xFrac, yFrac })) engine.reactToHeadPat()
+        const onStage = toStageFraction(xFrac, yFrac)
+        engine.setCursorTarget(onStage.xFrac * 2 - 1, onStage.yFrac * 2 - 1)
+        if (isHeadHitArea(onStage)) engine.reactToHeadPat()
         else engine.reactToPoke()
         onAvatarInteractRef.current?.(e.clientX, e.clientY)
       },
@@ -191,16 +236,20 @@ function runStage(ctx: Live2DStageContext, app: Application): () => void {
   app.canvas.addEventListener('pointerdown', handlePointerDown)
   const detachHeadPat = attachHeadPatHover(
     app.canvas,
-    (xFrac, yFrac) => isHeadHitArea({ xFrac, yFrac }),
+    (xFrac, yFrac) => isHeadHitArea(toStageFraction(xFrac, yFrac)),
     (e) => {
       engineRef.current?.reactToHeadPat()
       onAvatarInteractRef.current?.(e.clientX, e.clientY)
     },
   )
+  const stopProbe = probeEachFrame(app)
+  const withdrawSnapshot = offerAvatarSnapshot(() => photograph(app))
   syncTickerActive()
 
   return () => {
     isMounted = false
+    stopProbe()
+    withdrawSnapshot()
     unsubscribeDrag()
     pauseRecheck.disarm()
     if (resizeTimer) clearTimeout(resizeTimer)

@@ -1,5 +1,13 @@
+import { GAME_EMOTES } from '../games/games'
 import { BRAZIL_FOOD_EMOTES } from './emote-brazil-food'
 import { BRAZIL_LIFE_EMOTES } from './emote-brazil-life'
+import { DAILY_CHORE_EMOTES } from './emote-daily-chores'
+import { DAILY_COSY_EMOTES } from './emote-daily-cosy'
+import { DAILY_ERRAND_EMOTES } from './emote-daily-errands'
+import { DAILY_MORNING_EMOTES } from './emote-daily-morning'
+import { DAILY_RIDE_EMOTES } from './emote-daily-rides'
+import { DAILY_ROUTINE_EMOTES } from './emote-daily-routine'
+import { DAILY_WEATHER_EMOTES } from './emote-daily-weather'
 import { HOLIDAY_EMOTES } from './emote-holidays'
 import { JUNINA_EMOTES } from './emote-junina'
 import { MAGIC_EMOTES } from './emote-magic'
@@ -22,9 +30,17 @@ export const EMOTES = {
   ...STAGE_EMOTES,
   ...HOLIDAY_EMOTES,
   ...REVELRY_EMOTES,
+  ...DAILY_MORNING_EMOTES,
+  ...DAILY_CHORE_EMOTES,
+  ...DAILY_ERRAND_EMOTES,
+  ...DAILY_RIDE_EMOTES,
+  ...DAILY_COSY_EMOTES,
+  ...DAILY_WEATHER_EMOTES,
+  ...DAILY_ROUTINE_EMOTES,
   ...BRAZIL_FOOD_EMOTES,
   ...JUNINA_EMOTES,
   ...BRAZIL_LIFE_EMOTES,
   ...SPOOKY_EMOTES,
+  ...GAME_EMOTES,
   ...MIDNIGHT_EMOTE,
 }

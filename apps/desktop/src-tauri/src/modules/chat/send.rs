@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
 use uuid::Uuid;
 
+use super::{attachments, documents};
 use super::history::ChatMessage;
 use super::history_store::HistoryStore;
 use super::turns;
@@ -141,6 +142,15 @@ async fn budget_history_limit(history: &HistoryStore, store: &ConfigStore, provi
     }
 }
 
+/// The PDFs of this conversation, for the turn that asks `question`; `None` when it has none.
+async fn open_documents(history: &HistoryStore, store: &ConfigStore, provider: &str, model: &str, question: &str) -> Result<Option<String>, String> {
+    let session = history.current_session_id()?;
+    if !documents::any(&session) {
+        return Ok(None);
+    }
+    Ok(documents::context(&session, question, documents::budget(store, provider, model).await))
+}
+
 /// 04-memory.md §"Curto prazo": chamado DEPOIS que o turno já gravou as duas mensagens no
 /// histórico — nunca atrasa a resposta atual. `overflow_for_summary` só devolve `Some` quando há
 /// excedente novo além do que o resumo já cobre (ver o cabeçalho de `history_store.rs`); mesmo
@@ -220,23 +230,19 @@ pub(super) fn message_id(prefix: &str) -> String {
     format!("{prefix}-{}", Uuid::new_v4())
 }
 
-/// Espelha a checagem de `validateAttachments` de `chat/ipc.ts` só na medida do que este módulo
-/// consegue ser honesto sobre: se HÁ anexo, é porque o usuário pediu para usá-lo, e este turno não
-/// sabe lê-lo (sem visão/multimodal portado). Reportar isso é melhor que aceitar em silêncio e
-/// responder como se a imagem nunca tivesse existido.
-fn has_attachments(payload: &Value) -> bool {
-    payload.get("attachments").and_then(Value::as_array).is_some_and(|list| !list.is_empty())
-}
-
-fn empty_message_response(tool_count: usize, attachments_present: bool) -> Value {
-    let content = if attachments_present {
-        "Anexos ainda não são suportados nesta versão. Envie o pedido em texto."
-    } else {
-        "Mensagem vazia. Envie um texto para conversar."
-    };
+fn empty_message_response(tool_count: usize) -> Value {
     json!({
         "id": format!("empty-{}", now_millis()),
-        "content": content,
+        "content": "Mensagem vazia. Envie um texto para conversar.",
+        "toolCount": tool_count,
+        "role": "system",
+    })
+}
+
+fn attachment_error_response(tool_count: usize, content: String) -> Value {
+    json!({
+        "id": format!("attachment-{}", now_millis()),
+        "content": crate::modules::system::log_redact::redact(&content),
         "toolCount": tool_count,
         "role": "system",
     })
@@ -304,18 +310,55 @@ pub async fn handle_chat_send(
     }
 
     let message = payload.get("message").and_then(Value::as_str).unwrap_or_default().trim().to_string();
-    let attachments_present = has_attachments(&payload);
     let tool_count = crate::modules::tools::registry().get_all().len();
-
-    if message.is_empty() {
-        return Ok(empty_message_response(tool_count, attachments_present));
+    let images = match attachments::parse_attachments(&payload) {
+        Ok(images) => images,
+        Err(error) => return Ok(attachment_error_response(tool_count, error.message())),
+    };
+    let pdfs = match documents::parse(&payload) {
+        Ok(pdfs) => pdfs,
+        Err(error) => return Ok(attachment_error_response(tool_count, error)),
+    };
+    if message.is_empty() && images.is_empty() && pdfs.is_empty() {
+        return Ok(empty_message_response(tool_count));
     }
 
     let store = crate::state::config_store(app)?;
-    let crisis_region = crate::modules::brain::crisis::detect(&message)
+    let message = documents::resolve_user_text(&message, &pdfs);
+    let display_message = attachments::resolve_user_text(&message, !images.is_empty());
+    if !pdfs.is_empty() {
+        let session = history.current_session_id()?;
+        if let Err(error) = Box::pin(documents::open(&store, Some(app), &session, pdfs)).await {
+            return Ok(attachment_error_response(tool_count, error));
+        }
+    }
+    let prompt_message = if images.is_empty() {
+        display_message.clone()
+    } else {
+        if !attachments::vision_enabled(&store) {
+            return Ok(attachment_error_response(
+                tool_count,
+                "A visão está desligada. Ative em Configurações > Visão para enviar imagens.".to_string(),
+            ));
+        }
+        let prompt = attachments::vision_prompt(&display_message, images.len());
+        match attachments::analyze_images(&store, Some(app), &prompt, &images).await {
+            Ok(analysis) => attachments::inject_analysis(&display_message, &analysis),
+            Err(error) => {
+                let (provider, model) = crate::modules::vision::attachment_health_key(&store);
+                let locale = crate::config::locale::app_locale(&store);
+                let advice = super::turn_error::with_advice(&error, provider, "settings.vision.tab.label", &locale);
+                return Ok(attachment_error_response(
+                    tool_count,
+                    format!("Não consegui analisar as imagens ({model}): {advice}"),
+                ));
+            }
+        }
+    };
+    let crisis_region = crate::modules::brain::crisis::detect(&prompt_message)
         .then(|| crate::modules::brain::crisis::region(&crate::config::locale::app_locale(&store)));
 
-    let result = run_chat_turn(app, ctx, &store, message, tool_count, history, turn_registry).await;
+    let result = run_chat_turn(app, ctx, &store, prompt_message, display_message, tool_count, history, turn_registry).await;
     with_crisis_region(result, crisis_region, tool_count)
 }
 
@@ -326,6 +369,7 @@ async fn run_chat_turn(
     ctx: &InvokeContext,
     store: &Arc<ConfigStore>,
     message: String,
+    display_message: String,
     tool_count: usize,
     history: &Arc<HistoryStore>,
     turn_registry: &turns::Turns,
@@ -347,7 +391,7 @@ async fn run_chat_turn(
     // Quem vai atender dita o tamanho do turno (e o par bloqueado não é consultado nem para isso).
     let (window_provider, window_model) = backup.unwrap_or_else(|| (health_provider.clone(), health_model.clone()));
 
-    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: message.clone(), tools: Default::default(), recall: Default::default() };
+    let observer = IpcTurnObserver { app: app.clone(), window_label: ctx.window_label.clone(), user_content: display_message.clone(), tools: Default::default(), recall: Default::default() };
     // Histórico de turnos ANTERIORES de verdade, não mais `vec![]` — ver o cabeçalho de `mod.rs`.
     // `llm.historyLimit` (04-memory.md §"Curto prazo") corta para os mais recentes — ver o cabeçalho
     // de `HistoryStore::to_turn_history`.
@@ -357,6 +401,7 @@ async fn run_chat_turn(
     let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
     let tool_recall = history.tool_recall()?;
+    let documents = open_documents(history, store, &window_provider, &window_model, &display_message).await?;
 
     let (handle, signal) = turn::TurnAbortHandle::new();
     let turn_guard = turns::register_guarded(turn_registry, &ctx.window_label, handle)?;
@@ -380,17 +425,19 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
+        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, turn::open_documents::with_documents(documents, async {
             match &blocked {
                 Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
                 None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
             }
-        }))),
+        })))),
     )
     .await;
     let turn_took = turn_started.elapsed();
     let joined = turn::interjection::joined_so_far();
     drop(turn_guard); // desregistra aqui; em panic/future descartada, o `Drop` faz o mesmo
+    // The tools or her personality may have changed since the local model read them.
+    crate::modules::brain::ollama_warmup::nudge();
 
     let response = match outcome {
         Ok(result) => {
@@ -430,13 +477,16 @@ async fn run_chat_turn(
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
             let id = message_id("turn");
-            let mut turn_messages = said("user", message, joined);
+            let photos = observer.tools.photos();
+            let mut turn_messages = said("user", display_message, joined);
             turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
             turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
             persist_turn(history, turn_epoch, turn_messages).await?;
             history.remember_tools(turn_epoch, observer.recall.into_entries())?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
-            super::assistant_bridge::emit_to_renderer(app, &super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window));
+            let mut spoken = super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window);
+            spoken["photos"] = json!(photos);
+            super::assistant_bridge::emit_to_renderer(app, &spoken);
             spawn_rolling_summary_if_overflowed(history, &store, history_limit);
             if super::prompt_suggestion::enabled(&store) {
                 if let Ok(messages) = history.all() {
@@ -446,7 +496,7 @@ async fn run_chat_turn(
             if let Ok(messages) = history.all() {
                 crate::modules::skills::learning::consider(app.clone(), Arc::clone(store), messages);
             }
-            let mut response = json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant" });
+            let mut response = json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant", "photos": photos });
             if let Some(notice) = notice {
                 response["notice"] = json!(notice);
             }
@@ -467,7 +517,7 @@ async fn run_chat_turn(
             let failed_provider = if backup_failed_midway { &window_provider } else { &health_provider };
             let error_text = super::turn_error::user_message(&err, failed_provider, &locale);
             if observer.tools.left_a_mark() {
-                persist_turn(history, turn_epoch, unanswered_turn(message, joined, observer.tools, error_text.clone())).await?;
+                persist_turn(history, turn_epoch, unanswered_turn(display_message, joined, observer.tools, error_text.clone())).await?;
             }
             // Nenhuma reserva começou: o par configurado segue bloqueado, sem strike novo (ele não foi chamado).
             if let (Some(entry), false) = (&blocked, backup_failed_midway) {
@@ -530,7 +580,18 @@ mod tests {
         fn size<F>(_: impl FnOnce() -> F) -> usize {
             std::mem::size_of::<F>()
         }
-        let bytes = size(|| run_chat_turn(unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!(), unreachable!()));
+        let bytes = size(|| {
+            run_chat_turn(
+                unreachable!(),
+                unreachable!(),
+                unreachable!(),
+                unreachable!(),
+                unreachable!(),
+                unreachable!(),
+                unreachable!(),
+                unreachable!(),
+            )
+        });
         assert!(bytes < 64 * 1024, "{bytes} bytes");
     }
 
@@ -657,37 +718,30 @@ mod tests {
         assert_eq!(result, Some((EventKey::ToolResult, json!({ "name": "x", "success": true, "result": { "a": 1 } }))));
     }
 
-    // -- empty_message_response / has_attachments --------------------------------------------------
-
-    #[test]
-    fn has_attachments_is_false_for_missing_empty_or_absent_field() {
-        assert!(!has_attachments(&json!({})));
-        assert!(!has_attachments(&json!({ "attachments": [] })));
-        assert!(!has_attachments(&json!({ "attachments": "not-an-array" })));
-    }
-
-    #[test]
-    fn has_attachments_is_true_for_a_non_empty_array() {
-        assert!(has_attachments(&json!({ "attachments": [{ "type": "image" }] })));
-    }
+    // -- empty_message_response / attachment_error_response ---------------------------------------
 
     /// Espelha o placeholder de `chat/ipc.ts` para mensagem vazia sem anexo — mesmo texto, mesmo
     /// `role: "system"`.
     #[test]
     fn empty_message_response_without_attachments_matches_the_ts_placeholder() {
-        let response = empty_message_response(3, false);
+        let response = empty_message_response(3);
         assert_eq!(response["role"], "system");
         assert_eq!(response["toolCount"], 3);
         assert_eq!(response["content"], "Mensagem vazia. Envie um texto para conversar.");
         assert!(response["id"].as_str().unwrap().starts_with("empty-"));
     }
 
-    /// Anexo sem texto: honesto sobre não suportar ainda, não finge que leu a imagem.
+    /// Anexo recusado na fronteira volta como mensagem `system` sem tocar a rede, e segredo no
+    /// detalhe (ex.: URL com chave) nunca chega ao chat.
     #[test]
-    fn empty_message_response_with_attachments_says_attachments_are_not_supported_yet() {
-        let response = empty_message_response(0, true);
+    fn attachment_error_response_is_a_redacted_system_message() {
+        let response = attachment_error_response(2, "falhou em https://x.test/?key=SEGREDO123".into());
         assert_eq!(response["role"], "system");
-        assert!(response["content"].as_str().unwrap().contains("Anexos"));
+        assert_eq!(response["toolCount"], 2);
+        assert!(response["id"].as_str().unwrap().starts_with("attachment-"));
+        let content = response["content"].as_str().unwrap();
+        assert!(content.contains("falhou em"), "{content}");
+        assert!(!content.contains("SEGREDO123"), "{content}");
     }
 
     // -- blocked_by_health_response ------------------------------------------------------------------

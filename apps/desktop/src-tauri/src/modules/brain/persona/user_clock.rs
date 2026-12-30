@@ -121,6 +121,12 @@ pub(crate) fn user_now(store: &ConfigStore) -> UserNow {
     user_time_at(jiff::Timestamp::now().as_millisecond(), &configured)
 }
 
+/// The clock as a tool call needs it: the weekday, and the date and time in the form tools take.
+pub(crate) fn for_a_tool(store: &ConfigStore) -> String {
+    let now = user_now(store);
+    format!("{} {}", now.local.format("%A, %Y-%m-%d, %H:%M"), now.zone_label)
+}
+
 /// Espelha `formatUserDateTime` (`dateStyle: 'full', timeStyle: 'short'`); o fuso vai numa linha
 /// própria do prompt ([`UserNow::zone_label`]).
 pub fn format_user_date_time(now: NaiveDateTime, locale: &str) -> String {

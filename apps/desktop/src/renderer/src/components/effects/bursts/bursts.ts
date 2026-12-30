@@ -1,3 +1,4 @@
+import { GAME_ACTIONS } from '@mika/sdk/contracts'
 import { type ScreenBurstId, STICKER_EMOTES, type StickerEmote } from '../../../lib/screen-burst'
 import { createCount, createHeadline, createYear } from './burst-count'
 import { createDrift } from './burst-drift'
@@ -17,7 +18,10 @@ import { createFizz, createJuggle, createRain, createToast } from './burst-trick
 type Create = (origin: BurstOrigin) => Burst
 
 const stickers = Object.fromEntries(
-  STICKER_EMOTES.map((emote) => [`sticker:${emote}`, (origin: BurstOrigin) => createSticker(emote, origin)]),
+  [...STICKER_EMOTES, ...GAME_ACTIONS].map((emote) => [
+    `sticker:${emote}`,
+    (origin: BurstOrigin) => createSticker(emote, origin),
+  ]),
 ) as Record<`sticker:${StickerEmote}`, Create>
 
 const BURSTS: Record<ScreenBurstId, Create> = {

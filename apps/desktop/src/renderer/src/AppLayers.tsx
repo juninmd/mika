@@ -8,6 +8,7 @@ import { isVrmModelPath } from './components/avatar/vrm-look'
 import { CrisisResourcesCard } from './components/CrisisResourcesCard'
 import { EmojiReactionLayer } from './components/EmojiReaction'
 import { PluginSlot } from './components/PluginSlot'
+import { SelfieViewer } from './components/selfie/SelfieViewer'
 import { TelemetryOptIn } from './components/TelemetryOptIn'
 import { ToolApprovalDialog } from './components/ToolApprovalDialog'
 import type { useAppShell } from './hooks/useAppShell'
@@ -105,6 +106,7 @@ export function AppDialogs({
     <>
       {showTelemetryOptIn && <TelemetryOptIn onDismiss={() => setShowTelemetryOptIn(false)} />}
       <CrisisResourcesCard />
+      <SelfieViewer />
 
       <AnimatePresence mode="wait">
         {approvalPending && (

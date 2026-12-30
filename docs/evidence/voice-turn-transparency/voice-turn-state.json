@@ -1,0 +1,12 @@
+{
+  "phase": "after",
+  "fallbackVisible": true,
+  "requestedProvider": "elevenlabs",
+  "actualProvider": "supertonic",
+  "reasonShown": true,
+  "toastDismissedFallbackStillVisible": true,
+  "interruptionVisible": true,
+  "interruptionText": "Interrompida: Espera, eu quero perguntar...",
+  "toastDismissedInterruptionStillVisible": true,
+  "dismissed": true
+}

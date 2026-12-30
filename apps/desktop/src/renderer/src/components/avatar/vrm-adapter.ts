@@ -1,10 +1,11 @@
 import type { AvatarTableTool } from '@mika/sdk/contracts'
 import { clamp01 } from '@mika/sdk/utils/clamp'
-import { type VRM, VRMUtils } from '@pixiv/three-vrm'
+import { type VRM, type VRMHumanBoneName, VRMUtils } from '@pixiv/three-vrm'
 import * as THREE from 'three'
 import type { AcpDeskState } from '../../lib/acp-avatar-cue'
 import type { ActivityObject } from '../../lib/activity-object'
 import type { AvatarMood } from '../../lib/avatar-mood'
+import { AvatarProbe } from '../../lib/avatar-solid'
 import type { ConversationPhase, SpeechTone } from '../../lib/conversation'
 import type { EffectQuality } from '../../lib/effect-quality'
 import { FESTIVE_PLAY, type FestiveDate } from '../../lib/festive-calendar'
@@ -137,11 +138,13 @@ export class VrmAvatar implements AvatarEngine {
   private postFx?: AnimePostFx
   private postFxEnabled = true
   private idleEnabled = true
+  private still = false
   private elapsed = 0
   private releaseHaruLighting?: () => void
   private width = 1
   private height = 1
   private disposed = false
+  private solidProbe?: AvatarProbe
   private headOnly = false
   private coding: AcpDeskState = 'off'
   private readonly pointer = new THREE.Raycaster()
@@ -185,12 +188,19 @@ export class VrmAvatar implements AvatarEngine {
     this.postFx = new AnimePostFx(this.renderer, this.scene, this.camera)
   }
 
-  resize(width: number, height: number): void {
+  /**
+   * `width` x `height` is the shot she is framed in; the picture runs `spill` px past it on each side, so
+   * arms, props and particles that leave the shot are still drawn.
+   */
+  resize(width: number, height: number, spill = { x: 0, y: 0 }): void {
     this.width = width
     this.height = height
+    const [full, tall] = [width + 2 * spill.x, height + 2 * spill.y]
+    if (spill.x || spill.y) this.camera.setViewOffset(width, height, -spill.x, -spill.y, full, tall)
+    else this.camera.clearViewOffset()
     // Reaplicado a cada resize: a janela pode ter mudado para um monitor com outra densidade.
     this.renderer.setPixelRatio(currentRenderPixelRatio())
-    this.renderer.setSize(width, height, false)
+    this.renderer.setSize(full, tall, false)
     this.postFx?.syncSize()
     this.fit()
   }
@@ -224,6 +234,27 @@ export class VrmAvatar implements AvatarEngine {
     if (!head) return
     head.getWorldPosition(headNow).add(this.headOffset)
     this.camera.position.lerp(headNow, 1 - Math.exp(-dt * HEAD_FOLLOW_RATE))
+  }
+
+  /** Another lens (a selfie): `place` puts the camera wherever it wants around her head. */
+  frameWith(place: (camera: THREE.PerspectiveCamera, head: THREE.Vector3) => void): void {
+    const frame = this.modelFrame()
+    if (!frame || !this.vrm) return
+    this.camera.aspect = this.width / Math.max(1, this.height)
+    place(this.camera, frame.head)
+    this.camera.updateProjectionMatrix()
+    const distance = this.camera.position.distanceTo(frame.head)
+    applyOutlineInk(this.vrm.scene, worldPerPixel(distance, this.camera.fov, this.height))
+  }
+
+  /** For a photo: only the face asked for, open eyes on the lens, and nothing but the pose in her hands. */
+  holdStill(lens: THREE.Vector3): void {
+    this.still = true
+    this.body.lookTarget.position.copy(lens)
+  }
+
+  boneAt(name: VRMHumanBoneName): THREE.Vector3 | null {
+    return this.vrm?.humanoid?.getRawBoneNode(name)?.getWorldPosition(new THREE.Vector3()) ?? null
   }
 
   /** O traço tem piso em pixels de tela: recalcula quando o enquadramento ou a janela mudam. */
@@ -404,9 +435,9 @@ export class VrmAvatar implements AvatarEngine {
   }
 
   /** `from`: seconds into the action to join it at; one already on stage and in step just goes on. */
-  playAction(name: string, from = 0): void {
+  playAction(name: string, from = 0, spontaneous = false): void {
     if (from > 0 && this.action.isPlaying(name) && from - this.action.elapsed < IN_STEP_SEC) return
-    if (this.action.start(name, false, from)) this.body.play(name, from)
+    if (this.action.start(name, spontaneous, from)) this.body.play(name, from)
     else rendererLog.warn('[VrmAvatar] ação recusada, nome desconhecido', { name })
   }
 
@@ -518,8 +549,9 @@ export class VrmAvatar implements AvatarEngine {
     this.trucoHand.hold(dt, this.body.gesturing || this.props.busy)
     // Between a laptop and its desk there is no room to play: the tool waits until she gets up.
     this.tableHand.hold(dt, this.body.gesturing, this.props.busy || this.body.desk.busy)
-    this.chair.update(dt, this.action, this.body.seated, this.atDesk)
+    this.chair.update(dt, this.action, this.props.seat ? 0 : this.body.seated, this.atDesk)
     windInto(this.windNow, this.elapsed, this.windStrength)
+    this.props.addWind(this.windNow)
     this.wind?.apply(this.windNow)
     stepVrm(vrm, dt)
     if (this.headOnly) this.followHead(vrm, dt)
@@ -528,7 +560,7 @@ export class VrmAvatar implements AvatarEngine {
     this.headwear.update(dt, date)
     this.costume.update(dt, date)
     this.fitHandsToClothes()
-    this.props.update(dt, this.action.name, this.action.progress, this.action.spontaneous)
+    this.props.update(dt, this.still ? undefined : this.action.name, this.action.progress, this.action.spontaneous)
     this.activity.update()
     this.codingDesk.update(this.elapsed, this.body.desk)
     this.katana.update(dt, this.action.name, this.action.progress, this.windNow)
@@ -542,11 +574,15 @@ export class VrmAvatar implements AvatarEngine {
     if (!em) return
     const action = this.action
     action.tick(dt)
-    const pulse = action.pulse
+    const pulse = this.still ? 0 : action.pulse
     const [face, weight] = this.restingFace(pulse) ?? [this.expression, this.heldIntensity]
     blendPresets(em, face, weight, action.preset, action.name, pulse, dt, this.presetVelocity)
-    const acted = this.speaking ? null : actionFace(action)
+    const acted = this.speaking || this.still ? null : actionFace(action)
     writeVisemes(em, this.mouth.advance(visemeTargets(this.vowels, this.mouthOpen, this.speaking), dt), acted?.mouth)
+    if (this.still) {
+      em.setValue('blink', 0)
+      return
+    }
     writeBlink(em, this.blink, action.isPlaying('wink'), dt, this.body.gazeSpeed, this.speaking)
     em.setValue('blink', Math.max(em.getValue('blink') ?? 0, this.restingLids(pulse, dt), acted?.lids ?? 0))
     em.setValue('blinkLeft', action.name === 'wink' ? pulse : 0)
@@ -585,6 +621,12 @@ export class VrmAvatar implements AvatarEngine {
     }
   }
 
+  /** Tells the click-through whether she is under the pointer; right after `render`. */
+  probe(now: number): void {
+    this.solidProbe ??= new AvatarProbe(this.renderer.getContext() as WebGL2RenderingContext, this.renderer.domElement)
+    this.solidProbe.sample(now)
+  }
+
   render(): void {
     if (this.postFxEnabled && this.postFx) this.postFx.render()
     else this.renderer.render(this.scene, this.camera)
@@ -592,6 +634,7 @@ export class VrmAvatar implements AvatarEngine {
 
   dispose(): void {
     this.disposed = true
+    this.solidProbe?.dispose()
     this.wind?.restore()
     this.wind = undefined
     this.postFx?.dispose()

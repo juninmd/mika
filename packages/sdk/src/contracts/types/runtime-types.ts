@@ -60,11 +60,24 @@ export interface TokenUsageRoleRow {
   lastUsedAt: number
 }
 
-export interface ChatAttachment {
+export const CHAT_ATTACHMENT_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const
+export type ChatAttachmentMimeType = (typeof CHAT_ATTACHMENT_MIME_TYPES)[number]
+
+export interface ChatImageAttachment {
   type: 'image'
-  mimeType: string
+  mimeType: ChatAttachmentMimeType
   data: string
 }
+
+/** A picked or dropped file has a `path`; a pasted one has only its base64 `data`. */
+export interface ChatPdfAttachment {
+  type: 'pdf'
+  name: string
+  path?: string
+  data?: string
+}
+
+export type ChatAttachment = ChatImageAttachment | ChatPdfAttachment
 
 export type ChatMessageSource = 'voice' | 'text'
 

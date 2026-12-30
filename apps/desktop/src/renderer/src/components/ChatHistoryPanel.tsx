@@ -7,19 +7,30 @@ import { countBySpeaker } from '../hooks/shell-message-utils'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
 import { rendererLog } from '../lib/renderer-logger'
+import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
 import { ActionBtn, ChatHistoryExportMenu, HistoryScrollContent, type Message } from './chat-history-components'
-import { downloadBlob, historyToMarkdown } from './chat-history-panel-utils'
+import {
+  downloadBlob,
+  FETCH_TIMEOUT_MS,
+  historyToMarkdown,
+  type StoredChatMessage,
+  toHistoryMessages,
+  withTimeout,
+} from './chat-history-panel-utils'
 import { HistorySearchBar } from './chat-history-search-bar'
+import { ChatSessionBar } from './chat-session-bar'
 import { CloseIcon } from './Icons'
 import { useChatHistoryData } from './use-chat-history-data'
 import { useHistoryAutoScroll, useHistoryEscape } from './use-chat-history-scroll'
+import { useChatSessions } from './use-chat-sessions'
 
 type ChatHistoryPanelProps = {
   messages: Message[]
   onClose: () => void
   onClear: () => Promise<boolean>
   onRegenerateLast?: () => void
+  onSessionChanged?: (messages: StoredChatMessage[]) => void
 }
 
 export function ChatHistoryPanel({
@@ -27,14 +38,120 @@ export function ChatHistoryPanel({
   onClose,
   onClear,
   onRegenerateLast,
+  onSessionChanged,
 }: ChatHistoryPanelProps) {
   const { t, locale } = useI18n()
-  const [search, setSearch] = useState('')
+  const historySearchSeed = useUIStore((s) => s.historySearchSeed)
+  const clearHistorySearchSeed = useUIStore((s) => s.clearHistorySearchSeed)
+  const [search, setSearch] = useState(historySearchSeed?.query ?? '')
+  const [targetMessageId, setTargetMessageId] = useState<string | undefined>(historySearchSeed?.messageId)
+  const appliedSearchRef = useRef(historySearchSeed?.query ?? '')
   const searchRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const handleDialogTab = useFocusTrap(dialogRef)
   const { history, setHistory, loading, fetchError, fetchHistory } = useChatHistoryData(sessionMessages)
+  const chatSessions = useChatSessions()
+
+  const loadActiveSession = useCallback(async (): Promise<boolean> => {
+    try {
+      const result = await withTimeout(getElectronApi().runtime.getChatHistory(), FETCH_TIMEOUT_MS)
+      const rows = result.messages || []
+      setHistory(toHistoryMessages(rows))
+      onSessionChanged?.(rows)
+      setSearch('')
+      setTargetMessageId(undefined)
+      return true
+    } catch (err) {
+      rendererLog.error('[ChatHistory] session reload failed', { error: err })
+      useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
+      return false
+    }
+  }, [onSessionChanged, setHistory, t])
+
+  const switchSession = useCallback(
+    async (id: string): Promise<boolean> => {
+      if (id === chatSessions.activeSessionId) return true
+      const response = await chatSessions.run(() => getElectronApi().runtime.switchChatSession(id))
+      if (!response) {
+        useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
+        return false
+      }
+      await loadActiveSession()
+      return true
+    },
+    [chatSessions, loadActiveSession, t],
+  )
+
+  const createSession = useCallback(async () => {
+    const response = await chatSessions.run(() =>
+      getElectronApi().runtime.createChatSession(t('shell.history.newSession')),
+    )
+    if (!response) {
+      useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
+      return
+    }
+    await loadActiveSession()
+  }, [chatSessions, loadActiveSession, t])
+
+  const renameSession = useCallback(
+    async (id: string, title: string): Promise<boolean> => {
+      const response = await chatSessions.run(() => getElectronApi().runtime.renameChatSession(id, title))
+      if (!response) {
+        useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
+        return false
+      }
+      return true
+    },
+    [chatSessions, t],
+  )
+
+  const deleteSession = useCallback(
+    async (id: string) => {
+      const previousActive = chatSessions.activeSessionId
+      const response = await chatSessions.run(() => getElectronApi().runtime.deleteChatSession(id))
+      if (!response) {
+        useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
+        return
+      }
+      if (response.activeSessionId !== previousActive) await loadActiveSession()
+    },
+    [chatSessions, loadActiveSession, t],
+  )
+
+  const appliedSeedNonceRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!historySearchSeed || !chatSessions.ready) return
+    if (appliedSeedNonceRef.current === historySearchSeed.nonce) return
+    appliedSeedNonceRef.current = historySearchSeed.nonce
+    const seed = historySearchSeed
+    const applySeed = () => {
+      appliedSearchRef.current = seed.query
+      setSearch(seed.query)
+      setTargetMessageId(seed.messageId)
+      clearHistorySearchSeed()
+    }
+    if (seed.sessionId && seed.sessionId !== chatSessions.activeSessionId) {
+      // Recall hit from another conversation: switch first so the seed applies to that history.
+      void switchSession(seed.sessionId).then((ok) => {
+        if (ok) {
+          applySeed()
+          return
+        }
+        appliedSearchRef.current = ''
+        setSearch('')
+        setTargetMessageId(undefined)
+        clearHistorySearchSeed()
+      })
+      return
+    }
+    applySeed()
+  }, [historySearchSeed, chatSessions.ready, chatSessions.activeSessionId, clearHistorySearchSeed, switchSession])
+
+  const changeSearch = useCallback((value: string) => {
+    setSearch(value)
+    if (value !== appliedSearchRef.current) setTargetMessageId(undefined)
+  }, [])
 
   useEffect(() => {
     searchRef.current?.focus()
@@ -81,14 +198,14 @@ export function ChatHistoryPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="chat-history-title"
-        className="fixed right-0 top-0 z-50 flex h-full w-[min(100vw,420px)] flex-col rounded-l-[1.75rem] border-l border-border-subtle bg-bg-surface/90 text-text-main shadow-card backdrop-blur-xl transition-transform animate-in slide-in-from-right duration-300 ease-out sm:w-[min(92vw,440px)] lg:w-[min(60vw,480px)]"
+        className="fixed right-0 top-0 z-50 flex h-full w-[min(100cqw,420px)] flex-col rounded-l-[1.75rem] border-l border-border-subtle bg-bg-surface/90 text-text-main shadow-card backdrop-blur-xl transition-transform animate-in slide-in-from-right duration-300 ease-out sm:w-[min(92cqw,440px)] lg:w-[min(60cqw,480px)]"
         style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
         onKeyDown={(e) => {
           // Swallowed here (React stops the native event at the root) so the shell's Escape binding does not
           // close the panel on the same press: with a search typed, Esc clears it first.
           if (e.key === 'Escape' && search) {
             e.stopPropagation()
-            setSearch('')
+            changeSearch('')
             return
           }
           handleDialogTab(e)
@@ -135,7 +252,19 @@ export function ChatHistoryPanel({
           </div>
         </div>
 
-        <HistorySearchBar inputRef={searchRef} value={search} resultCount={filtered.length} onChange={setSearch} />
+        {chatSessions.ready && chatSessions.sessions.length > 0 && (
+          <ChatSessionBar
+            sessions={chatSessions.sessions}
+            activeSessionId={chatSessions.activeSessionId}
+            busy={chatSessions.busy}
+            onSelect={(id) => void switchSession(id)}
+            onCreate={() => void createSession()}
+            onRename={renameSession}
+            onDelete={(id) => void deleteSession(id)}
+          />
+        )}
+
+        <HistorySearchBar inputRef={searchRef} value={search} resultCount={filtered.length} onChange={changeSearch} />
 
         <HistoryScrollContent
           scrollRef={scrollRef}
@@ -144,6 +273,7 @@ export function ChatHistoryPanel({
           filtered={filtered}
           search={deferredSearch}
           highlightRegex={highlightRegex}
+          targetMessageId={targetMessageId}
           onRetry={() =>
             fetchHistory().catch((err: unknown) => rendererLog.error('[ChatHistory] fetch failed', { error: err }))
           }

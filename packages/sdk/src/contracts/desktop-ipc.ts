@@ -7,6 +7,7 @@ import { DESKTOP_INTEGRATIONS_ROUTES } from './desktop-ipc-integrations-schemas'
 import { DESKTOP_MCP_ROUTES } from './desktop-ipc-mcp-schemas'
 import { DESKTOP_RUNTIME_OPS_ROUTES } from './desktop-ipc-runtime-ops-routes'
 import { DESKTOP_RUNTIME_CORE_ROUTES } from './desktop-ipc-runtime-routes'
+import { DESKTOP_SELFIE_ROUTES } from './desktop-ipc-selfie-schemas'
 import { DESKTOP_SKILLS_ROUTES } from './desktop-ipc-skills-schemas'
 import { DESKTOP_WIDGETS_ROUTES } from './desktop-ipc-widgets-schemas'
 
@@ -29,6 +30,11 @@ export {
   DESKTOP_SHELL_CHANNELS,
 } from './desktop-ipc-channels'
 export {
+  CHAT_ATTACHMENT_MIME_TYPES,
+  CHAT_MAX_ATTACHMENT_BYTES,
+  CHAT_MAX_ATTACHMENTS,
+  CHAT_MAX_PDF_BYTES,
+  CHAT_PDF_MIME_TYPE,
   type DesktopMemoryUsage,
   desktopPluginViewRequestSchema,
   type InferenceAcceleration,
@@ -119,6 +125,7 @@ export {
   type WizardReactStep,
   wizardReactStepSchema,
 } from './desktop-ipc-plugin-schemas'
+export type { SelfieOp, SelfieRequest } from './desktop-ipc-selfie-schemas'
 export type {
   SkillEntry,
   SkillSuggestion,
@@ -133,6 +140,7 @@ export const DESKTOP_RUNTIME_INVOKE_ROUTES = {
   ...DESKTOP_MCP_ROUTES,
   ...DESKTOP_SKILLS_ROUTES,
   ...DESKTOP_WIDGETS_ROUTES,
+  ...DESKTOP_SELFIE_ROUTES,
   ...DESKTOP_INTEGRATIONS_ROUTES,
   ...DESKTOP_EXTENSIONS_ROUTES,
   ...DESKTOP_AGENT_PLUGINS_ROUTES,
@@ -180,6 +188,18 @@ export const DESKTOP_SHELL_INVOKE_ROUTES = {
     namespace: 'shell',
     requestSchema: emptyPayloadSchema,
     responseSchema: z.boolean(),
+  },
+  windowGetStage: {
+    channel: DESKTOP_SHELL_CHANNELS.WindowGetStage,
+    namespace: 'shell',
+    requestSchema: emptyPayloadSchema,
+    responseSchema: z.object({ bleedX: z.number(), bleedY: z.number() }),
+  },
+  windowSetStageSize: {
+    channel: DESKTOP_SHELL_CHANNELS.WindowSetStageSize,
+    namespace: 'shell',
+    requestSchema: z.object({ width: z.number().positive(), height: z.number().positive() }),
+    responseSchema: z.object({ width: z.number(), height: z.number() }),
   },
   autoLaunchGet: {
     channel: DESKTOP_SHELL_CHANNELS.AutoLaunchGet,
@@ -235,6 +255,14 @@ export const DESKTOP_SHELL_INVOKE_ROUTES = {
         tags: z.array(z.string()),
       })
       .nullable(),
+  },
+  // Alterna o interruptor único de "Pausar mic e tela" (mesmo estado da bandeja e do Ctrl+Shift+F9);
+  // devolve o novo estado pausado para o HUD responder na hora, antes do evento chegar.
+  sensesToggle: {
+    channel: DESKTOP_SHELL_CHANNELS.SensesToggle,
+    namespace: 'shell',
+    requestSchema: emptyPayloadSchema,
+    responseSchema: z.boolean(),
   },
   // Encerra o app inteiro (não só a janela): quem recusa o EULA no primeiro uso sai por aqui.
   appQuit: {

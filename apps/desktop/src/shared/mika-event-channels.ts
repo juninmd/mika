@@ -17,15 +17,20 @@ export const MIKA_EVENT_CHANNELS = {
   listeningStopped: DESKTOP_BRIDGED_EVENT_CHANNELS.ListeningStopped,
   forceStopTts: DESKTOP_BRIDGED_EVENT_CHANNELS.ForceStopTts,
   interruption: DESKTOP_BRIDGED_EVENT_CHANNELS.Interruption,
+  ttsFallback: DESKTOP_BRIDGED_EVENT_CHANNELS.TtsFallback,
   powerBattery: DESKTOP_BRIDGED_EVENT_CHANNELS.PowerBattery,
   powerAc: DESKTOP_BRIDGED_EVENT_CHANNELS.PowerAc,
+  gameChanged: DESKTOP_EVENT_CHANNELS.GameChanged,
+  gameStopped: DESKTOP_EVENT_CHANNELS.GameStopped,
   notification: DESKTOP_BRIDGED_EVENT_CHANNELS.Notification,
   personCatalogUpdated: DESKTOP_BRIDGED_EVENT_CHANNELS.PersonCatalogUpdated,
   personCatalogDeleted: DESKTOP_BRIDGED_EVENT_CHANNELS.PersonCatalogDeleted,
   activity: DESKTOP_BRIDGED_EVENT_CHANNELS.Activity,
   sensesPaused: DESKTOP_BRIDGED_EVENT_CHANNELS.SensesPaused,
+  muteSpeech: DESKTOP_BRIDGED_EVENT_CHANNELS.MuteSpeech,
   heldCards: DESKTOP_BRIDGED_EVENT_CHANNELS.HeldCards,
   tableTool: DESKTOP_BRIDGED_EVENT_CHANNELS.TableTool,
+  songBeat: DESKTOP_BRIDGED_EVENT_CHANNELS.SongBeat,
   acpSessionUpdate: DESKTOP_EVENT_CHANNELS.AcpSessionUpdate,
   acpPermissionRequest: DESKTOP_EVENT_CHANNELS.AcpPermissionRequest,
   actionSummary: DESKTOP_EVENT_CHANNELS.ActionSummary,
@@ -52,6 +57,8 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
   // defects.md "barge-in", item 1: o barge-in de voz já publicava isto no Rust; faltava chegar ao
   // renderer para `useShellVoice.ts` descartar seu próprio envio duplicado da mesma fala.
   'voice:interruption': MIKA_EVENT_CHANNELS.interruption,
+  // Por que a voz mudou: ElevenLabs caiu para a voz local (`voice/tts/dispatch.rs`).
+  'voice:tts-fallback': MIKA_EVENT_CHANNELS.ttsFallback,
 
   'system:power-battery': MIKA_EVENT_CHANNELS.powerBattery,
   'system:power-ac': MIKA_EVENT_CHANNELS.powerAc,
@@ -67,9 +74,15 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
   'mika:activity': MIKA_EVENT_CHANNELS.activity,
 
   'privacy:senses-paused': MIKA_EVENT_CHANNELS.sensesPaused,
+  'mika:mute-speech': MIKA_EVENT_CHANNELS.muteSpeech,
+
+  // Jogo aberto/trocado: traz o recap da sessão anterior para o cartão "Onde paramos?".
+  'steam:game-changed': MIKA_EVENT_CHANNELS.gameChanged,
+  'steam:game-stopped': MIKA_EVENT_CHANNELS.gameStopped,
 
   'avatar:held-cards': MIKA_EVENT_CHANNELS.heldCards,
   'avatar:table-tool': MIKA_EVENT_CHANNELS.tableTool,
+  'avatar:song-beat': MIKA_EVENT_CHANNELS.songBeat,
 
   'acp:session-update': MIKA_EVENT_CHANNELS.acpSessionUpdate,
   'acp:permission-request': MIKA_EVENT_CHANNELS.acpPermissionRequest,

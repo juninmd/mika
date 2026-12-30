@@ -18,6 +18,7 @@ mod protocol;
 mod shell_actions;
 mod log_level;
 mod shutdown;
+mod free_stage;
 mod fullscreen;
 mod mini_mode;
 mod dock_discreet;
@@ -28,6 +29,7 @@ mod steam;
 mod tray;
 mod tray_status;
 mod updater;
+mod window_drag;
 mod windows;
 
 use std::sync::atomic::Ordering;
@@ -211,6 +213,7 @@ pub fn run() {
             wizard_watch::spawn(&handle);
             fullscreen::spawn(&handle);
             mini_mode::spawn(&handle);
+            free_stage::spawn(&handle);
             dock_discreet::spawn(&handle);
             log_level::spawn(&handle);
             modules::system::log_stream::spawn(&handle);
@@ -292,6 +295,7 @@ pub fn run() {
                     // que o mata. Sair sem isto deixa processo órfão.
                     // Com teto: um servidor que não responde ao fechar não segura o app aberto.
                     shutdown::within("desconectar MCP", shutdown::STEP_TIMEOUT, async { modules::mcp::disconnect_all().await }).await;
+                    shutdown::within("sair do Minecraft", shutdown::STEP_TIMEOUT, modules::features::minecraft::shutdown()).await;
                     // Sessões/processos ACP também são filhos do SO: fecha todos (inclusive
                     // tarefas/probes em voo) para não deixar harness órfão ao sair.
                     shutdown::within("desligar ACP", shutdown::STEP_TIMEOUT, async { modules::integrations::shutdown_acp(&app).await }).await;

@@ -45,7 +45,7 @@ pub(super) fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "routine".into(),
         description: Some(
-            "The user's routines: something Mika does by herself, on a schedule or when something happens on the computer (speaks a line from the instruction). Call it in the SAME turn they ask. action=create: `name`, `prompt` (the instruction), `kind` once|interval|daily|app|folder — once: `atTime` \"HH:mm\" or `amount`+`unit` from now; interval: every `amount` `unit` (min 5 minutes); daily: `atTime`, and `days` when it is not every day; app: when the program `app` opens; folder: when a new file arrives in `folder`. action=list / history(id) / update(id, any field) / pause(id) / resume(id) / run_now(id) / delete(id)."
+            "Things Mika does by herself at a time, every day, on some days of the week or when something happens on the computer: look something up, sum it up, tell them (\"todo domingo me mostra as promoções da Steam\"). Call it in the SAME turn they ask. action=create: `name`, `prompt` (the instruction), `kind` once|interval|daily|app|folder — once: `atTime` \"HH:mm\" or `amount`+`unit` from now; interval: every `amount` `unit` (min 5 minutes); daily: `atTime`, and `days` when it is not every day; app: when the program `app` opens; folder: when a new file arrives in `folder`. action=list / history(id) / update(id, any field) / pause(id) / resume(id) / run_now(id) / delete(id)."
                 .into(),
         ),
         input_schema: json!({

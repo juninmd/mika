@@ -1,12 +1,19 @@
 import type {
   ActionSummaryPayload,
   ActivityPayload,
+  AvatarSongBeatEvent,
   AvatarTableToolEvent,
   DesktopMemoryUsage,
   PowerProfileState,
 } from '@mika/sdk/contracts'
 import { DESKTOP_INVOKE_CHANNELS, DESKTOP_RENDERER_EVENT_CHANNELS, DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
-import type { BrainProactiveThoughtPayload, EventsRuntimeApi } from '../../shared/electron-api-types'
+import type {
+  BrainProactiveThoughtPayload,
+  EventsRuntimeApi,
+  GameChangedPayload,
+  GameStoppedPayload,
+  TtsFallbackPayload,
+} from '../../shared/electron-api-types'
 import { MIKA_EVENT_CHANNELS } from '../../shared/mika-event-channels'
 import { ipcRenderer } from '../../shared/tauri-renderer-runtime'
 import { onChannel } from './mika-runtime-channel'
@@ -19,6 +26,10 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
       onChannel(MIKA_EVENT_CHANNELS.actionSummary, callback),
     onMoodChanged: (callback: (payload: { valence: number; arousal: number; label: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.moodChanged, callback),
+    onGameChanged: (callback: (payload: GameChangedPayload) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.gameChanged, callback),
+    onGameStopped: (callback: (payload: GameStoppedPayload) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.gameStopped, callback),
     onListeningCommand: (callback: (payload: { listening: boolean }) => void) => {
       const offStart = onChannel(MIKA_EVENT_CHANNELS.listeningStarted, () => callback({ listening: true }))
       const offStop = onChannel(MIKA_EVENT_CHANNELS.listeningStopped, () => callback({ listening: false }))
@@ -29,11 +40,16 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
     },
     onSensesPaused: (callback: (payload: { paused: boolean }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.sensesPaused, callback),
+    onMuteSpeech: (callback: (payload: { muted: boolean; untilMs?: number }) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.muteSpeech, callback),
     onHeldCards: (callback: (payload: { count: number }) => void) => onChannel(MIKA_EVENT_CHANNELS.heldCards, callback),
     onTableTool: (callback: (payload: AvatarTableToolEvent) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.tableTool, callback),
+    onSongBeat: (callback: (payload: AvatarSongBeatEvent) => void) => onChannel(MIKA_EVENT_CHANNELS.songBeat, callback),
     onForceStopTts: (callback: (payload: { reason?: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.forceStopTts, callback),
+    onTtsFallback: (callback: (payload: TtsFallbackPayload) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.ttsFallback, callback),
     onInterruption: (
       callback: (payload: {
         transcript: string

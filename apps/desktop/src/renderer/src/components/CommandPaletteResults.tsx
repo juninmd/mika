@@ -12,6 +12,7 @@ export function CommandPaletteResults({
   query,
   selectedIdx,
   isLoadingTools,
+  isLoadingRecall = false,
   toolError,
   onRetry,
 }: {
@@ -22,6 +23,7 @@ export function CommandPaletteResults({
   query: string
   selectedIdx: number
   isLoadingTools: boolean
+  isLoadingRecall?: boolean
   toolError: string | null
   onRetry: () => void
 }) {
@@ -32,7 +34,7 @@ export function CommandPaletteResults({
       role="listbox"
       aria-label={t('shell.palette.results')}
     >
-      {flat.length === 0 && !isLoadingTools ? (
+      {flat.length === 0 && !isLoadingTools && !isLoadingRecall ? (
         <p role="status" className="mm-rise py-6 text-center text-caption font-medium text-text-muted">
           {t('shell.settingsPalette.noResults')}: &ldquo;{query}&rdquo;
         </p>
@@ -40,7 +42,7 @@ export function CommandPaletteResults({
         grouped.map((g) => {
           const shared = g.group ? sharedGroupDescription(g.items) : undefined
           return (
-            <div key={g.group || '__flat'} className="mm-stagger">
+            <div key={g.group || '__flat'} data-group={g.group || '__flat'} className="mm-stagger">
               {g.group && <GroupHeader label={g.group} note={shared} />}
               {g.items.map((item) => {
                 const idx = flat.indexOf(item)
@@ -58,6 +60,13 @@ export function CommandPaletteResults({
             </div>
           )
         })
+      )}
+
+      {isLoadingRecall && (
+        <p role="status" className="flex items-center justify-center gap-2 py-3 text-caption text-text-muted">
+          <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+          {t('shell.palette.recall.loading')}
+        </p>
       )}
 
       {isLoadingTools && (

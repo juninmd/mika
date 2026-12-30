@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { clickDockButton } from '../fixtures/dock'
 import { waitForUiIdle } from '../fixtures/settled'
 import { capturePagePixels, expect, test } from '../fixtures/tauri-app'
+import { stageBox } from '../fixtures/stage'
 
 // Relative to the spec, not cwd — see voice-waveform.spec.ts.
 const SCREENSHOTS_DIR = join(__dirname, '..', 'screenshots')
@@ -50,8 +51,8 @@ async function setBackgroundMode(page: import('@playwright/test').Page, mode: st
 // carry real alpha for a page with no opaque background. Multiplatform for free: no OS capture API,
 // no `cfg` branch.
 async function edgeAlphas(page: import('@playwright/test').Page): Promise<number[]> {
-  const probe = await capturePagePixels(page, [[2, 0]])
-  const points = [2, Math.floor(probe.height / 2), probe.height - 1].map((y) => [2, y] as [number, number])
+  const { x, y: top, height } = await stageBox(page)
+  const points = [2, Math.floor(height / 2), height - 1].map((y) => [x + 2, top + y] as [number, number])
   const captured = await capturePagePixels(page, points)
   return captured.samples.map((sample) => sample[3])
 }
@@ -75,7 +76,7 @@ test('avatar mantém o foco visual nos três backgroundMode, em repouso e faland
   for (const mode of MODES) {
     await setBackgroundMode(page, mode)
     // The compositor hands back the previous frame right after a switch; the property is the settled frame.
-    if (mode === 'solid') await expect.poll(() => edgeAlphas(page), { message: 'solid must cover the whole window' }).toEqual([255, 255, 255])
+    if (mode === 'solid') await expect.poll(() => edgeAlphas(page), { message: 'solid must cover her whole area' }).toEqual([255, 255, 255])
     if (mode === 'transparent')
       await expect.poll(async () => Math.min(...(await edgeAlphas(page))), { message: 'transparent must stay see-through' }).toBeLessThan(255)
 

@@ -187,8 +187,13 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .always_on_top(true)
         .visible(false)
         .resizable(true)
-        .center()
-        .build()?;
+        .center();
+    // Windows snaps and maximizes (Win + arrows) what can be maximized, and she would be stuck in it.
+    #[cfg(target_os = "windows")]
+    let window = window.maximizable(false);
+    let window = window.build()?;
+
+    crate::modules::integrations::acp::files::watch_drops(&window);
 
     // Um único handler para os dois eventos: registrar `on_window_event` duas vezes na mesma
     // janela não é contrato garantido do Tauri, e um dos dois avisos sumiria sem erro.

@@ -70,12 +70,6 @@ pub fn move_main_window(app: &AppHandle, delta_x: f64, delta_y: f64) -> Result<(
         .map_err(|e| e.to_string())
 }
 
-/// Native OS move loop for the avatar window; the left button must still be down when this lands.
-pub fn start_main_drag(app: &AppHandle) -> Result<(), String> {
-    let window = app.get_webview_window(windows::MAIN).ok_or("janela principal não existe")?;
-    window.start_dragging().map_err(|e| e.to_string())
-}
-
 pub fn set_ignore_mouse(app: &AppHandle, ignore: bool) -> Result<(), String> {
     let window = app
         .get_webview_window(windows::MAIN)
@@ -280,6 +274,8 @@ pub fn reveal_main(app: &AppHandle) {
     let Some(window) = app.get_webview_window(windows::MAIN) else {
         return;
     };
+    // Before the first `show`: on Linux the size the window opens with can land on top of a later one.
+    crate::free_stage::restore(app);
     let _ = window.show();
     let _ = window.set_ignore_cursor_events(false);
     let _ = window.set_focus();
@@ -352,10 +348,11 @@ pub fn start_cursor_polling(app: &AppHandle) {
     tauri::async_runtime::spawn(async move {
         // 125ms com a pessoa ativa; o governador de energia espaça ocioso/jogando. Cursor parado
         // (jogo com o mouse preso, ninguém no PC) não gera evento nem render no renderer.
-        let base = std::time::Duration::from_millis(125);
+        // Free stage: she only takes clicks once this poll finds the cursor on her, so it runs faster there.
+        let base = || std::time::Duration::from_millis(if crate::free_stage::is_on() { 60 } else { 125 });
         let mut last: Option<Value> = None;
         loop {
-            tokio::time::sleep(crate::modules::system::governor::background(base)).await;
+            tokio::time::sleep(crate::modules::system::governor::background(base())).await;
 
             let Some(window) = app.get_webview_window(windows::MAIN) else {
                 break;

@@ -124,6 +124,10 @@ Three rendering backends, chosen by the model file extension. All implement the 
 contract, and capability differences are declared, not silenced: the pixel and anime sprites have no body rig. See
 [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
 
+She can also send **selfies** in the conversation: her own model, in the skin she wears, posed in one of 15
+drawn places that match the subject. They are drawn on your computer, with no image service, and reach you in the
+chat, on Telegram and on Discord.
+
 Lip-sync comes from the **real TTS audio** (RMS + formants), not from text phonemes.
 
 The installer ships Mika's own VRM models (Aurora, the default, Mel and Suave) and her pixel and anime sprites. Textures embedded in the
@@ -171,6 +175,8 @@ The Coding agents one comes from the pull request that redesigned that screen.
 
 | Feature | Screen |
 | --- | --- |
+| **Read a PDF** — attach, drop or paste a PDF in the chat: she sums it up and answers questions about it, also in the messages that follow. A scanned PDF is read by the vision model (first 5 pages) | <img src="docs/pr-assets/ler-pdf/chat-pdf-composer.png" alt="Chat composer with a PDF attached" width="360" /> |
+| **Pin a card** — click the pin on a desktop card and it stays: the countdown bar goes away, new cards do not push it out, and it comes back after reloading the window. "Unpin card" gives it its reading time back | <img src="docs/evidence/card-pin/card-pin-2-pinned.png" alt="Pinned desktop card with the unpin button and no countdown bar" width="360" /> |
 | **Desktop cards (A2UI)** — see each action she takes on the PC, review a message before you send it, answer from the card, and get charts, tables, checklists, quizzes, timers, the weather or a trip in place of long answers. Ask for the dollar, an index or a stock and the quote comes on a card. Reminders, searches, sums, Steam progress, suggestions, a full memory and a working code agent get their card by themselves, with buttons that act at once. So do the forecast ([Open-Meteo](https://open-meteo.com/), free for non-commercial use), a currency conversion, a quote she keeps an eye on, your morning, the text of your screen, the song that is playing, the price and news of a game on Steam, the games you play most, the next episode of an anime ([AniList](https://anilist.co/)) with a reminder one click away, dice and how busy the PC is. An MCP connector can send its own card, and its buttons call that connector back | <img src="docs/evidence/a2ui-widgets/desktop-actions.png" alt="Card beside Mika with three finished steps: opening the calculator, lowering the volume and opening a site" width="480" /> |
 | **Emote wheel** — press <kbd>B</kbd> and pick a dance or a gesture for the avatar | <img src="docs/screenshots/readme/shell/roda-de-emotes.png" alt="Emote wheel open over the avatar" height="300" /> |
 | **Coding agents** — run Claude Code, Codex and other agents from Mika, with permission per action | <img src="docs/evidence/acp-redesign/depois-4-resposta.png" alt="Tools › Coding agents: a finished session with its plan and changed files (Portuguese UI)" width="480" /> |
@@ -181,6 +187,7 @@ The Coding agents one comes from the pull request that redesigned that screen.
 | **PC control by voice and mouse** — explicit permission, visible cursor, approval per action and an emergency stop | <img src="docs/screenshots/readme/features/controle-do-pc.png" alt="Computer control settings with the safeguards" width="480" /> |
 | **Memory panel** — view, search, edit and delete what she remembers | <img src="docs/screenshots/readme/features/painel-memoria.png" alt="Memory panel with editable learned facts" width="480" /> |
 | **Memory panel in passenger mode** — read-only plus delete | <img src="docs/screenshots/readme/features/painel-memoria-passageiro.png" alt="Memory panel locked in passenger mode" width="480" /> |
+| **Plays Minecraft with you** — she joins your Java world and helps: follows you, collects, mines, crafts, fights monsters and hands you things, and tells you when the job is done. Needs Node.js 22+ and a server with `online-mode=false`, from 1.20.1 to 26.1 | <img src="docs/evidence/minecraft/minecraft-collect-craft-come.gif" alt="Mika cutting a tree, crafting a pickaxe and coming back to the player" width="360" /> |
 | **Game co-pilot** — danger and missed-item warnings during a match | <img src="docs/screenshots/readme/features/co-piloto-de-jogo.png" alt="Gamer Companion with co-pilot mode on" width="480" /> |
 | **Real-time reactions** — comments on the focused video, live stream or music | <img src="docs/screenshots/readme/features/reacao-tempo-real.png" alt="Watching card in the edge dock" width="480" /> |
 
@@ -474,6 +481,9 @@ emergency stop can't be changed. Code: [`apps/desktop/src-tauri/src/modules/shor
 
 With Mika's window focused, <kbd>B</kbd> opens the **emote wheel**: aim and click, press <kbd>1</kbd> to <kbd>8</kbd>, or hold
 <kbd>B</kbd> and let go over a slice. <kbd>Q</kbd> and <kbd>E</kbd> switch pages.
+
+The wheel's **Games** tab puts her inside a hundred of the most played games, from GTA San Andreas and Counter-Strike to
+Tetris. In the chat, just ask: "enter Minecraft".
 
 While a tool runs, the 3D Mika holds an object that goes with it: a magnifying glass to search the web, a photo album for
 memories, a camera for the screen, an alarm clock for reminders. When she hears music, she takes out a lightstick.

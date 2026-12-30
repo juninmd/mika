@@ -43,6 +43,10 @@ impl TurnTools {
                 row["stillRunning"] = json!(true);
                 row["summary"] = json!("");
             }
+            if let Some(photo) = result["data"]["photo"].as_str() {
+                row["photo"] = json!(photo);
+                row["summary"] = json!("");
+            }
             tools.push(row);
         }
     }
@@ -51,6 +55,12 @@ impl TurnTools {
     /// history: a tool that worked, or one that stopping did not interrupt.
     pub(super) fn left_a_mark(&self) -> bool {
         self.0.lock().is_ok_and(|tools| tools.iter().any(|tool| tool["ok"] == true || tool["stillRunning"] == true))
+    }
+
+    /// Addresses of the photos she sent in this turn (`features::selfie`), for whoever shows the reply.
+    pub(super) fn photos(&self) -> Vec<String> {
+        let Ok(tools) = self.0.lock() else { return vec![] };
+        tools.iter().filter_map(|tool| tool["photo"].as_str().map(str::to_string)).collect()
     }
 
     /// Uma `ChatMessage` por tool, com o mesmo instante: entram entre a pergunta e a resposta.
@@ -113,6 +123,17 @@ mod tests {
         assert!(messages[0].to_rig().is_none(), "o modelo não pode reler o resultado como fala");
         let row: Value = serde_json::from_str(&messages[0].content).unwrap();
         assert_eq!((row["name"].as_str(), row["summary"].as_str(), row["ok"].as_bool()), (Some("memory"), Some("3 lembranças"), Some(true)));
+    }
+
+    /// The history opens again days later: without the address in the row the photo would be lost.
+    #[test]
+    fn a_photo_she_sent_stays_with_the_reply() {
+        let address = "mika-selfie:selfie-0.jpg";
+        let sent = finished("selfie", json!({ "success": true, "data": { "photo": address, "scene": "beach" } }));
+        let tools = TurnTools::default();
+        [&finished("memory", json!({ "message": "3" })), &sent].into_iter().for_each(|event| tools.observe(event));
+        assert_eq!(tools.photos(), [address]);
+        assert_eq!(collected(&[sent])[0]["photo"], address);
     }
 
     #[test]

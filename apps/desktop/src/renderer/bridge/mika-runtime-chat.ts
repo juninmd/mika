@@ -17,7 +17,18 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
     sendChatMessage: (message: string, attachments?: ChatAttachment[], source?: ChatMessageSource) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSend, { message, attachments, source }),
     getChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatHistory),
+    searchChatSessions: (limit?: number) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, limit === undefined ? {} : { limit }),
     clearChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatClear),
+    listChatSessions: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionList),
+    createChatSession: (title?: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionCreate, title === undefined ? {} : { title }),
+    switchChatSession: (sessionId: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionSwitch, { sessionId }),
+    renameChatSession: (sessionId: string, title: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionRename, { sessionId, title }),
+    deleteChatSession: (sessionId: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionDelete, { sessionId }),
     cancelChatMessage: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatCancel),
     steerChatMessage: (message: string) => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSteer, { message }),
     reportChatResponse: (content: string) =>
@@ -37,6 +48,12 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
         muted?: boolean
       }>,
     stopSpeaking: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.VoiceStopSpeaking) as Promise<{ success: boolean }>,
+    setSpeechMute: (muted: boolean) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.VoiceMuteSpeech, { muted }) as Promise<{
+        success: boolean
+        muted: boolean
+        untilMs: number | null
+      }>,
 
     sendVadAudio: (payload: { samples: Float32Array | number[]; amplitude: number; playing?: boolean }) => {
       ipcRenderer.send(DESKTOP_SEND_CHANNELS.VoiceVadAudio, payload)
@@ -64,7 +81,13 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
     onChatThinkingStop: (callback: (payload: Record<string, never>) => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.ChatThinkingStop, callback),
     onAssistantMessage: (
-      callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata; topic?: string }) => void,
+      callback: (payload: {
+        content: string
+        timestamp: number
+        usage?: UsageMetadata
+        topic?: string
+        photos?: string[]
+      }) => void,
     ) => onChannel(DESKTOP_EVENT_CHANNELS.ChatAssistantMessage, callback),
     onAvatarExpression: (callback: (payload: { expression: VTuberExpression }) => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.AvatarExpression, callback),

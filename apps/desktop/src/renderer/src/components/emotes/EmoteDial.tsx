@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react'
 import { useI18n } from '../../hooks/useI18n'
-import type { Emote, EmoteId } from '../../lib/emote-catalog'
+import { type Emote, type EmoteId, emoteLabel } from '../../lib/emote-catalog'
 import { WHEEL_SLOTS } from '../../lib/emote-shelf'
 import { sliceCenter, slicePath } from '../../lib/radial-wheel'
 import { EmoteIcon } from './emote-icons'
@@ -23,13 +23,14 @@ function SliceButton({
   onPlay: () => void
 }) {
   const { t } = useI18n()
+  const label = emoteLabel(emote, t)
   const { x, y } = sliceCenter(index, WHEEL_SLOTS)
   return (
     <button
       type="button"
       data-slice={index}
       data-testid={`emote-${emote.id}`}
-      aria-label={favorite ? `${t(emote.labelKey)}, ${t('shell.emotes.favorite')}` : t(emote.labelKey)}
+      aria-label={favorite ? `${label}, ${t('shell.emotes.favorite')}` : label}
       aria-keyshortcuts="F"
       onFocus={onFocus}
       onClick={(e) => {
@@ -51,7 +52,7 @@ function SliceButton({
           />
         )}
       </span>
-      <span className="text-center text-micro font-semibold leading-tight">{t(emote.labelKey)}</span>
+      <span className="text-center text-micro font-semibold leading-tight">{label}</span>
     </button>
   )
 }

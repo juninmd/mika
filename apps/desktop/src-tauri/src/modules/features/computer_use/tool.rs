@@ -135,13 +135,6 @@ fn prepare_keyboard(args: &Value) -> Result<(), Value> {
     }))
 }
 
-/// `click`-only counterpart: resolves the window AT (x, y), not whatever currently has OS focus —
-/// see `foreground_guard::window_at_point_pid`'s header on why the foreground-only probe misses a
-/// visible-but-unfocused Mika window (settings on a second monitor, an always-on-top overlay).
-fn refuse_if_click_targets_own_window(x: i32, y: i32) -> Option<Value> {
-    (foreground_guard::point_is_own_window(x, y) == Some(true)).then(own_window_result)
-}
-
 /// The model sends numbers as JSON `Number`, which may be encoded as an integer or a float
 /// depending on the client — `as_i64()` alone misses `100.0`. Rounds instead of truncating so
 /// `100.6` lands on `101`, not one pixel short.
@@ -169,8 +162,8 @@ fn click(args: &Value, backend: &dyn InputBackend) -> Value {
     // Shown BEFORE the probe: the overlay sits beside the target (never on it), and moving it
     // first means a previous position can never cover this point.
     super::cursor_overlay::show(x, y, super::cursor_overlay::CursorAction::Click);
-    if let Some(refusal) = refuse_if_click_targets_own_window(x, y) {
-        return refusal;
+    if foreground_guard::lands_on_own_window((x, y), backend) {
+        return own_window_result();
     }
     let button = MouseButton::parse(args.get("button").and_then(Value::as_str));
     match backend.move_to(x, y).and_then(|()| backend.click(button)) {

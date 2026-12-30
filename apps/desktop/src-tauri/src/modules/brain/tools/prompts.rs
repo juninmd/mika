@@ -39,14 +39,21 @@ pub(crate) const GOAL_REVIEW: &str = include_str!("../../../../../prompts/brain/
 pub(crate) const ACTION_SUMMARY: &str = include_str!("../../../../../prompts/brain/action-summary.md");
 pub(crate) const CODE_AGENTS_ONGOING: &str = include_str!("../../../../../prompts/brain/code-agents-ongoing.md");
 pub(crate) const RECENT_TOOL_RESULTS: &str = include_str!("../../../../../prompts/brain/recent-tool-results.md");
+pub(crate) const OPEN_DOCUMENTS: &str = include_str!("../../../../../prompts/brain/open-documents.md");
+pub(crate) const SCANNED_PAGE: &str = include_str!("../../../../../prompts/brain/scanned-page.md");
 pub(crate) const ACT_OR_SPEAK: &str = include_str!("../../../../../prompts/brain/act-or-speak.md");
 pub(crate) const LIKELY_TOOLS: &str = include_str!("../../../../../prompts/brain/likely-tools.md");
+pub(crate) const FIRST_MOVE: &str = include_str!("../../../../../prompts/brain/first-move.md");
+pub(crate) const FIRST_CALL: &str = include_str!("../../../../../prompts/brain/first-call.md");
 pub(crate) const PROMISED_ACTION: &str = include_str!("../../../../../prompts/brain/promised-action.md");
 pub(crate) const KEEP_WORD_SYSTEM: &str = include_str!("../../../../../prompts/brain/keep-word-system.md");
 pub(crate) const KEPT_WORD: &str = include_str!("../../../../../prompts/brain/kept-word.md");
 pub(crate) const CUT_REPLY: &str = include_str!("../../../../../prompts/brain/cut-reply.md");
 pub(crate) const PROJECT_FOLDERS: &str = include_str!("../../../../../prompts/brain/project-folders.md");
 pub(crate) const CODE_AGENT_WAITING: &str = include_str!("../../../../../prompts/brain/code-agent-waiting.md");
+pub(crate) const MINECRAFT_IN_WORLD: &str = include_str!("../../../../../prompts/gamer-companion/minecraft-in-world.md");
+pub(crate) const MINECRAFT_CHAT: &str = include_str!("../../../../../prompts/gamer-companion/minecraft-chat.md");
+pub(crate) const MINECRAFT_NEWS: &str = include_str!("../../../../../prompts/gamer-companion/minecraft-news.md");
 
 /// Preenche `{{placeholder}}` (`\w+` ASCII) — mesmo contrato de `renderTemplate`
 /// (`packages/sdk/src/prompts/loader.ts`) e o mesmo padrão já duplicado em `chat/prompt.rs`/

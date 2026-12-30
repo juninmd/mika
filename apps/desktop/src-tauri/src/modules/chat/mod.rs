@@ -21,9 +21,10 @@
 //! fechada: `ChatModule.invoke` chama `HistoryStore::ensure_persistence(app)` antes de
 //! `chat-send`/`chat-history`/`chat-clear`, o que abre `chat.db` (o MESMO arquivo que
 //! `bootstrapChat` já usa — `db.getDatabase('chat.db', 'plugins/mika.chat')`) e restaura a sessão
-//! mais recente. `session-manager.ts` (múltiplas sessões nomeadas) segue não portado — uma única
-//! sessão "atual" por processo, mas agora ELA sobrevive ao restart. Ver o cabeçalho de
-//! `chat_db.rs` para a decisão rusqlite×libsql e a compatibilidade com o arquivo do usuário.
+//! mais recente. Conversas nomeadas (`chat_sessions`) são listadas, criadas, renomeadas, trocadas e
+//! apagadas pelos canais `mika:chat-session-*` (`history.rs`), cada uma com suas próprias mensagens
+//! e resumo rolante. Ver o cabeçalho de `chat_db.rs` para a decisão rusqlite×libsql e a
+//! compatibilidade com o arquivo do usuário.
 //!
 //! **`chat-cancel` — [`turns`], o registro de turno por sessão.** `brain/turn.rs` já prova, em
 //! teste, que `TurnAbortHandle::abort` cancela a chamada em voo em vez de deixar uma segunda
@@ -41,10 +42,12 @@
 //! ANTES do turno, e grava o par usuário/assistente DEPOIS de um turno bem-sucedido. Nada mudou em
 //! `turn.rs` — só passou a existir quem preenche o parâmetro que já existia.
 //!
-//! **Escopo menor que o TS, herdado de `turn.rs` — não escondido:** sem anexos/visão. (O
-//! `prompts/system.md` rico já é o prompt do turno — ver `brain/persona/mod.rs`.) Um turno que
-//! FALHA não é gravado no histórico (o usuário pode reenviar; um erro não é uma fala real) — ver
-//! o cabeçalho de `turn.rs` para o detalhe de cada corte herdado.
+//! **Anexos de imagem:** `attachments.rs` valida até 4 imagens (PNG/JPEG/WebP/GIF, 5 MB cada) na
+//! fronteira e, com `vision.enabled` ligado, analisa pelo provedor de visão configurado; a leitura
+//! entra no turno rotulada como `ANEXO` não confiável. PDFs têm caminho próprio: ver `documents/`. O `prompts/system.md` rico já é o prompt do
+//! turno — ver `brain/persona/mod.rs`. Um turno que FALHA não é gravado no histórico (o usuário pode
+//! reenviar; um erro não é uma fala real) — ver o cabeçalho de `turn.rs` para o detalhe de cada corte
+//! herdado.
 //!
 //! **Chokepoint de ESCRITA (`append_message`) e ponte para o renderer (`spawn_assistant_message_
 //! bridge`), ambos desta rodada.** `brain::tools::collaboration_session` precisa gravar cada turno
@@ -57,9 +60,12 @@
 //! se alguém encaminhar para a janela — ver `assistant_bridge.rs`.
 
 mod assistant_bridge;
+mod attachments;
 mod chat_db;
 mod chat_recap;
+mod chat_search;
 mod chat_write;
+mod documents;
 mod failover;
 mod festive_speak;
 mod history;
@@ -161,12 +167,18 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 8] = [
+const CHANNELS: [&str; 14] = [
     "mika:chat-send",
     "mika:chat-history",
+    "mika:chat-search-sessions",
     "mika:chat-clear",
     "mika:chat-cancel",
     "mika:chat-steer",
+    "mika:chat-session-list",
+    "mika:chat-session-create",
+    "mika:chat-session-switch",
+    "mika:chat-session-rename",
+    "mika:chat-session-delete",
     "mika:wizard-react",
     "mika:festive-speak",
     "mika:chat-report",
@@ -202,6 +214,7 @@ pub fn clear_all_history(app: &AppHandle) -> Result<(), String> {
     let history = history_store();
     history.ensure_persistence(app)?;
     history.clear_all()?;
+    documents::forget_all();
     forget_turns();
     Ok(())
 }
@@ -218,10 +231,16 @@ fn forget_turns() {
 /// (API local, Telegram, Discord) aparece no chat como se tivesse sido digitada.
 pub const EXTERNAL_MESSAGE_EVENT: &str = "mika:event:chat:external-message";
 
+/// What she answered outside the app; `photos` are addresses of the album (`features::selfie`).
+pub struct ExternalReply {
+    pub text: String,
+    pub photos: Vec<String>,
+}
+
 /// Turno de chat completo (histórico, ferramentas, persona) para uma mensagem que não veio da
 /// janela: roda como a janela principal, então ferramenta destrutiva ainda pede aprovação na tela
 /// do PC. Devolve o texto da resposta.
-pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Result<String, String> {
+pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Result<ExternalReply, String> {
     use tauri::Emitter;
     let history = history_store();
     history.ensure_persistence(app)?;
@@ -232,7 +251,8 @@ pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Resu
     if text.is_empty() {
         return Err(reply.get("error").and_then(Value::as_str).unwrap_or("a Mika não respondeu").to_string());
     }
-    Ok(text)
+    let photos = reply["photos"].as_array().into_iter().flatten().filter_map(|photo| photo.as_str().map(str::to_string)).collect();
+    Ok(ExternalReply { text, photos })
 }
 
 struct ChatModule {
@@ -264,14 +284,46 @@ impl NativeModule for ChatModule {
                 self.history.ensure_persistence(app)?;
                 history::handle_chat_history(ctx, &self.history)
             }
+            "mika:chat-search-sessions" => {
+                self.history.ensure_persistence(app)?;
+                history::handle_chat_search_sessions(ctx, &self.history, &payload)
+            }
             "mika:chat-clear" => {
                 self.history.ensure_persistence(app)?;
                 let cleared = history::handle_chat_clear(ctx, &self.history)?;
+                documents::forget(&self.history.current_session_id()?);
                 forget_turns();
                 Ok(cleared)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
             "mika:chat-steer" => steer::handle(app, ctx, payload).await,
+            "mika:chat-session-list" => {
+                self.history.ensure_persistence(app)?;
+                history::handle_chat_sessions_list(ctx, &self.history)
+            }
+            "mika:chat-session-create" => {
+                self.history.ensure_persistence(app)?;
+                let response = history::handle_chat_session_create(ctx, &self.history, &payload)?;
+                forget_turns();
+                Ok(response)
+            }
+            "mika:chat-session-switch" => {
+                self.history.ensure_persistence(app)?;
+                let response = history::handle_chat_session_switch(ctx, &self.history, &payload)?;
+                forget_turns();
+                Ok(response)
+            }
+            "mika:chat-session-rename" => {
+                self.history.ensure_persistence(app)?;
+                history::handle_chat_session_rename(ctx, &self.history, &payload)
+            }
+            "mika:chat-session-delete" => {
+                self.history.ensure_persistence(app)?;
+                let response = history::handle_chat_session_delete(ctx, &self.history, &payload)?;
+                documents::forget(payload["sessionId"].as_str().unwrap_or_default().trim());
+                forget_turns();
+                Ok(response)
+            }
             wizard_react::CHANNEL => wizard_react::handle(app, ctx, payload).await,
             festive_speak::CHANNEL => festive_speak::handle(app, ctx, payload).await,
             report::CHANNEL => report::handle(app, ctx, payload).await,

@@ -211,6 +211,28 @@ espera na fila; a fila pode ser enviada na hora, o que interrompe o turno atual.
 `continueTaskId`, sem cartão de aprovação, porque quem escreveu o pedido foi o dono. A rota exige a janela
 do dono (`ensure_owner`).
 
+## Palco livre
+
+**MUST**: com `app.freeStage` ligado (padrão ligado; desliga em `WindowModeCard`), a janela do avatar ganha uma
+margem transparente de 240 px dos lados e 160 px em cima e embaixo (`src-tauri/src/free_stage.rs`), sem que a Mika
+mude de lugar nem de tamanho na tela. Só os efeitos e o próprio desenho dela usam a margem; HUD, dock, chat e
+painéis ficam dentro da área dela, o elemento `.stage` (`apps/desktop/src/renderer/src/lib/stage.ts`). O que chega ao fim da margem se apaga
+aos poucos em vez de ser cortado.
+
+**MUST**: com o palco livre, a janela só recebe o clique onde há algo visível (`apps/desktop/src/renderer/src/lib/visible-hit.ts`): o modelo pelo
+alfa dos pixels sob o ponteiro (`apps/desktop/src/renderer/src/lib/avatar-solid.ts`), a interface pelo que ela pinta. Os efeitos de tela nunca
+recebem clique. Um botão já pressionado mantém a janela até soltar.
+
+**MUST**: o canto inferior direito (`StageGrip`) aparece com o ponteiro na área dela e muda o tamanho, por
+arrasto ou pelas setas do teclado. O tamanho fica em `app.stageWidth`/`app.stageHeight` e volta no boot.
+
+**MUST**: arrastada, ela fica onde foi solta, também com a margem para fora da tela. No Windows o arrasto não usa o
+laço do sistema (`src-tauri/src/window_drag.rs`), que empurra a janela de volta para baixo do topo e a maximiza na
+borda; a janela dela também não pode ser maximizada (Win + setas).
+
+**MUST NOT**: haver margem no modo mini ou na tela cheia. Quem mede onde a Mika está (cartões ao lado, visão) usa
+`free_stage::stage_bounds`, não o tamanho da janela.
+
 ## Modo mini da janela do avatar
 
 **MUST**: o modo mini é uma preferência (`app.miniMode`) com a mesma rota da tela cheia: o
@@ -305,6 +327,10 @@ que um cartão pequeno pede (`desktop-*.tsx`):
 - **MUST**: cartão que some sozinho mostra embaixo quanto falta, numa barra. Enquanto a ação roda não há
   barra. Com o ponteiro ou o foco do teclado no cartão o tempo para, e recomeça inteiro quando saem.
   O modelo pede isso com `seconds` em `action=show`; sem ele o cartão fica até ser fechado.
+- **MUST**: o alfinete (`Fixar cartão`) prende o cartão até `Soltar cartão`: fixado não mostra a barra,
+  não expira e não é escolhido para dar lugar quando a mesa passa de três cartões; soltar devolve o tempo
+  inteiro de leitura, e a fixação continua depois de recarregar a janela. Atualizar um cartão fixado mantém
+  o alfinete. O modelo não fixa nem solta cartão: só o clique na janela dos cartões.
 - **MUST**: `market_quote` (`features/market_quote/`) desenha o cartão da cotação por conta própria, com o
   que a fonte respondeu (Yahoo Finance, sem chave) e o horário do preço: não depende de o modelo lembrar
   da tool `widget`, e número nenhum do cartão vem do texto dele.

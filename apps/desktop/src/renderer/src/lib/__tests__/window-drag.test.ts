@@ -127,6 +127,31 @@ describe('handleWindowDragPointerDown', () => {
     expect(listeners.pointermove).toHaveLength(1)
   })
 
+  it('keeps the drag while the page still sees the button down, and ends it when it is let go', async () => {
+    vi.useFakeTimers()
+    try {
+      const quality = await import('../effect-quality')
+      const changes = vi.fn()
+      quality.subscribeWindowDragging(changes)
+      ;(window as unknown as { electronAPI: { shell: { window: object } } }).electronAPI.shell.window = {
+        moveBy,
+        startDrag: vi.fn(),
+      }
+      const handleWindowDragPointerDown = await loadHandler()
+      handleWindowDragPointerDown({ button: 0, screenX: 0, screenY: 0, target: null } as unknown as PointerEvent)
+      dispatchMove(20, 20)
+      expect(changes).toHaveBeenCalledTimes(1)
+
+      vi.advanceTimersByTime(500)
+      for (const fn of listeners.pointermove) fn({ type: 'pointermove', buttons: 1 })
+      expect(changes).toHaveBeenCalledTimes(1)
+      for (const fn of listeners.pointerup) fn({ type: 'pointerup', buttons: 0 })
+      expect(changes).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('ignores non-primary buttons (e.g. right click)', async () => {
     const handleWindowDragPointerDown = await loadHandler()
     const onClick = vi.fn()

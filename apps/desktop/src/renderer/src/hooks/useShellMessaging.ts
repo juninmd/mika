@@ -1,8 +1,8 @@
-import type { CrisisRegion, VTuberExpression } from '@mika/sdk/contracts'
+import type { ChatAttachment, CrisisRegion, VTuberExpression } from '@mika/sdk/contracts'
 import { t } from '@mika/sdk/i18n'
 import { isNetworkError, toDisplayError } from '@mika/sdk-ui'
 import { useCallback, useRef, useState } from 'react'
-import type { AppMessage, AppStatus, MessageSource } from '../components/app/app-shell.types'
+import type { AppAttachmentPreview, AppMessage, AppStatus, MessageSource } from '../components/app/app-shell.types'
 import { stripActionTags } from '../lib/avatar-tags'
 import { rendererLog } from '../lib/renderer-logger'
 import type { ReplyPerformance } from '../lib/reply-performance'
@@ -12,7 +12,7 @@ import { useChatStore } from '../store/useChatStore'
 import { useEffectsStore } from '../store/useEffectsStore'
 import { useScreenAskStore } from '../store/useScreenAskStore'
 import { type ClearGuard, handleSlashCommand } from './shell-commands'
-import { appendAssistantMessage, isFailedTurn, toShortErrorMessage } from './shell-message-utils'
+import { appendAssistantMessage, filesOnlyPrompt, isFailedTurn, toShortErrorMessage } from './shell-message-utils'
 import { quickCommandIn, useQuickCommand } from './useQuickCommand'
 
 type ElectronApi = ReturnType<typeof getElectronApi>
@@ -24,13 +24,14 @@ type SendResponse = {
   role?: string
   crisisRegion?: CrisisRegion
   notice?: string
+  photos?: string[]
 }
 
 type Params = {
   eAPI: ElectronApi
   messages: AppMessage[]
   setMessages: (messages: AppMessage[] | ((prev: AppMessage[]) => AppMessage[])) => void
-  setBubble: (text: string, visible: boolean) => void
+  setBubble: ReturnType<typeof useChatStore.getState>['setBubble']
   setBubbleVisible: (v: boolean) => void
   setAppStatus: (status: AppStatus | ((prev: AppStatus) => AppStatus)) => void
   addNotification: NotifyFn
@@ -39,8 +40,15 @@ type Params = {
   reply: ReplyPerformance
 }
 
-function userMessage(content: string, source: MessageSource): AppMessage {
-  return { id: crypto.randomUUID(), role: 'user', content, timestamp: Date.now(), source }
+function userMessage(content: string, source: MessageSource, previews: AppAttachmentPreview[] = []): AppMessage {
+  return {
+    id: crypto.randomUUID(),
+    role: 'user',
+    content,
+    timestamp: Date.now(),
+    source,
+    ...(previews.length > 0 ? { attachmentPreviews: previews } : {}),
+  }
 }
 
 /** Owns a chat turn end-to-end: dispatch, response/error handling, slash commands, and held speech. */
@@ -62,7 +70,9 @@ export function useShellMessaging({
   const heldSpeechRef = useRef<{ text: string; at: number } | null>(null)
   const flushHeldSpeechRef = useRef<(() => void) | null>(null)
   // Typed while she is still answering: sent in order as each turn ends, never dropped.
-  const queuedRef = useRef<Array<{ text: string; source: MessageSource }>>([])
+  const queuedRef = useRef<
+    Array<{ text: string; source: MessageSource; attachments: ChatAttachment[]; previews: AppAttachmentPreview[] }>
+  >([])
   const [speechHeld, setSpeechHeld] = useState(false)
 
   // One warning per outage: the same notice rides every reply until the configured provider is back.
@@ -74,10 +84,10 @@ export function useShellMessaging({
       shownNoticeRef.current = response.notice
       const responseContent = stripActionTags(response.content ?? '')
       if (responseContent) {
-        setBubble(responseContent, true)
+        setBubble(responseContent, true, undefined, response.photos)
         // A failed turn is shown (bubble + error status from `chat:error`) but never filed as something she said.
         if (!isFailedTurn(response)) {
-          setMessages((prev) => appendAssistantMessage(prev, { id: response.id, content: responseContent }))
+          setMessages((prev) => appendAssistantMessage(prev, { ...response, content: responseContent }))
         }
         setAppStatus((s) => (s === 'thinking' ? 'idle' : s))
       } else {
@@ -141,9 +151,10 @@ export function useShellMessaging({
   }, [])
 
   const runTurn = useCallback(
-    async (normalizedText: string, source: MessageSource, seq: number) => {
+    async (normalizedText: string, source: MessageSource, seq: number, attachments: ChatAttachment[] = []) => {
       try {
-        const response = await eAPI.runtime.sendChatMessage(normalizedText, undefined, source)
+        const files = attachments.length > 0 ? attachments : undefined
+        const response = await eAPI.runtime.sendChatMessage(normalizedText, files, source)
         if (sendMessageSeqRef.current === seq) handleSendResponse(response)
       } catch (error) {
         if (sendMessageSeqRef.current === seq) handleSendError(error)
@@ -169,11 +180,12 @@ export function useShellMessaging({
   )
 
   const sendWhileBusy = useCallback(
-    async (text: string, source: MessageSource) => {
+    async (text: string, source: MessageSource, attachments: ChatAttachment[], previews: AppAttachmentPreview[]) => {
       // The composer already cleared its input: returning here lost what was typed, without a word.
       addNotification('info', text, t('shell.presence.held'))
-      if (!text.startsWith('/') && (await joinTurn(text, source))) return
-      queuedRef.current.push({ text, source })
+      // Steering carries text only: a turn with files waits for the current turn to end.
+      if (attachments.length === 0 && !text.startsWith('/') && (await joinTurn(text, source))) return
+      queuedRef.current.push({ text, source, attachments, previews })
       if (!isSendingRef.current) flushHeldSpeechRef.current?.()
     },
     [addNotification, joinTurn],
@@ -181,30 +193,37 @@ export function useShellMessaging({
 
   const runQuickCommand = useQuickCommand(eAPI, addNotification)
   const sendMessage = useCallback(
-    async (text: string, source: MessageSource = 'text') => {
-      const normalizedText = text.trim()
-      const quick = quickCommandIn(normalizedText)
+    async (
+      text: string,
+      source: MessageSource = 'text',
+      attachments: ChatAttachment[] = [],
+      previews: AppAttachmentPreview[] = [],
+    ) => {
+      const trimmed = text.trim()
+      const hasFiles = attachments.length > 0
+      if (!trimmed && !hasFiles) return
+      const normalizedText = trimmed || filesOnlyPrompt(attachments)
+      const quick = hasFiles ? null : quickCommandIn(normalizedText)
       if (quick && (await runQuickCommand(quick))) return
-      if (!normalizedText) return
       if (isSendingRef.current) {
-        await sendWhileBusy(normalizedText, source)
+        await sendWhileBusy(normalizedText, source, attachments, previews)
         return
       }
       isSendingRef.current = true
 
-      if (normalizedText.startsWith('/') && handleCommand(normalizedText)) {
+      if (!hasFiles && normalizedText.startsWith('/') && handleCommand(normalizedText)) {
         endTurn()
         return
       }
 
       const seq = ++sendMessageSeqRef.current
 
-      setMessages((prev) => [...prev, userMessage(normalizedText, source)])
+      setMessages((prev) => [...prev, userMessage(normalizedText, source, previews)])
       setAppStatus('thinking')
       reply.begin(true)
       setExpression('thinking')
       setBubble('...', true)
-      await runTurn(normalizedText, source, seq)
+      await runTurn(normalizedText, source, seq, attachments)
     },
     [
       runQuickCommand,
@@ -239,7 +258,7 @@ export function useShellMessaging({
   flushHeldSpeechRef.current = () => {
     const queued = isSendingRef.current ? undefined : queuedRef.current.shift()
     if (queued) {
-      void sendMessage(queued.text, queued.source)
+      void sendMessage(queued.text, queued.source, queued.attachments, queued.previews)
       return
     }
     const held = heldSpeechRef.current

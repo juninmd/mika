@@ -91,7 +91,7 @@ impl WidgetTool {
     }
 
     fn put(&self, id: &str, kind: Kind, components: Value, data: Value, stay: Stay) {
-        self.0.change(|state| state.board.put(Surface { id: id.into(), kind, components, data, stay, held_until: None, source: None, presses: Vec::new() }));
+        self.0.change(|state| state.board.put(Surface { id: id.into(), kind, components, data, stay, held_until: None, pinned: false, source: None, presses: Vec::new() }));
     }
 }
 

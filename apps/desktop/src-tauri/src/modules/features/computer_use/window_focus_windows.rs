@@ -80,14 +80,18 @@ pub fn foreground_pid() -> Option<u32> {
     foreground().map(|front| front.pid).filter(|pid| *pid != 0)
 }
 
+/// The page of a Mika window is a child window of the WebView2 process: only its root is hers.
+fn root_at(x: i32, y: i32) -> Option<HWND> {
+    let at_point = unsafe { WindowFromPoint(POINT { x, y }) };
+    (!at_point.0.is_null()).then(|| unsafe { GetAncestor(at_point, GA_ROOT) })
+}
+
 pub fn pid_at(x: i32, y: i32) -> Option<u32> {
-    let hwnd = unsafe { WindowFromPoint(POINT { x, y }) };
-    (!hwnd.0.is_null()).then(|| window_pid(hwnd)).filter(|pid| *pid != 0)
+    root_at(x, y).map(window_pid).filter(|pid| *pid != 0)
 }
 
 pub fn belongs_to_window(x: i32, y: i32, target: &Target) -> bool {
-    let at_point = unsafe { WindowFromPoint(POINT { x, y }) };
-    !at_point.0.is_null() && unsafe { GetAncestor(at_point, GA_ROOT) } == target.handle
+    root_at(x, y) == Some(target.handle)
 }
 
 pub fn cannot_focus() -> Option<&'static str> {

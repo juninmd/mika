@@ -3,14 +3,21 @@ export const DESKTOP_INVOKE_CHANNELS = {
   PluginRpc: 'mika:plugin-rpc',
   ChatSend: 'mika:chat-send',
   ChatHistory: 'mika:chat-history',
+  ChatSearchSessions: 'mika:chat-search-sessions',
   ChatClear: 'mika:chat-clear',
   ChatCancel: 'mika:chat-cancel',
   ChatSteer: 'mika:chat-steer',
   ChatReport: 'mika:chat-report',
+  ChatSessionList: 'mika:chat-session-list',
+  ChatSessionCreate: 'mika:chat-session-create',
+  ChatSessionSwitch: 'mika:chat-session-switch',
+  ChatSessionRename: 'mika:chat-session-rename',
+  ChatSessionDelete: 'mika:chat-session-delete',
   VoiceTranscribe: 'mika:voice-transcribe',
   VoiceSmartTurn: 'voice:smart-turn',
   VoiceSilenceCommand: 'mika:voice-silence-command',
   VoiceStopSpeaking: 'mika:voice-stop-speaking',
+  VoiceMuteSpeech: 'mika:voice-mute-speech',
   LlmModels: 'mika:llm-models',
   SettingsDeclarations: 'mika:settings-declarations',
   SettingsGetAll: 'mika:settings-get-all',
@@ -58,6 +65,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   ExtensionsList: 'mika:extensions-list',
   ExtensionsRemove: 'mika:extensions-remove',
   Widgets: 'mika:widgets',
+  Selfie: 'mika:selfie',
   AgentPluginsInspect: 'mika:agent-plugins-inspect',
   AgentPluginsInstall: 'mika:agent-plugins-install',
   AgentPluginsList: 'mika:agent-plugins-list',
@@ -113,6 +121,8 @@ export const DESKTOP_EVENT_CHANNELS = {
   /** Batches of A2UI messages for the desktop cards window (`modules/widgets`). */
   WidgetsMessages: 'mika:event:widgets:messages',
   WidgetsReply: 'mika:event:widgets:reply',
+  /** The model wants a photo of Mika (`modules/features/selfie`): the main window takes it. */
+  SelfieRequest: 'mika:event:selfie:request',
   /** Files dragged over the settings window, and the ones dropped (`acp/files.rs`). */
   AcpFilesDragged: 'mika:event:acp:files-dragged',
 } as const
@@ -125,6 +135,8 @@ export const DESKTOP_SHELL_CHANNELS = {
   WindowGetFullscreen: 'window-get-fullscreen',
   WindowSetMiniMode: 'window-set-mini-mode',
   WindowGetMiniMode: 'window-get-mini-mode',
+  WindowGetStage: 'window-get-stage',
+  WindowSetStageSize: 'window-set-stage-size',
   WindowIgnoreMouse: 'window-ignore-mouse',
   WindowMove: 'window-move',
   WindowStartDrag: 'window-start-drag',
@@ -135,6 +147,7 @@ export const DESKTOP_SHELL_CHANNELS = {
   RevealPath: 'reveal-path',
   ImportAvatarModel: 'import-avatar-model',
   ImportCharacterCard: 'import-character-card',
+  SensesToggle: 'senses:toggle',
   AppQuit: 'app-quit',
 } as const
 
@@ -159,6 +172,7 @@ export const DESKTOP_RENDERER_EVENT_CHANNELS = {
   WindowFullscreen: 'window:fullscreen',
   WindowMiniMode: 'window:mini-mode',
   WindowDiscreet: 'window:discreet',
+  WindowStage: 'window:stage',
 } as const
 
 export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
@@ -179,6 +193,8 @@ export const DESKTOP_BRIDGED_EVENT_CHANNELS = {
   BrowserNavigating: 'hud:browser-navigating',
   Activity: 'hud:activity',
   SensesPaused: 'hud:senses-paused',
+  MuteSpeech: 'hud:mute-speech',
   HeldCards: 'hud:held-cards',
   TableTool: 'hud:table-tool',
+  SongBeat: 'hud:song-beat',
 } as const

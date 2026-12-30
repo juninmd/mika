@@ -1,7 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { Paperclip } from 'lucide-react'
+import type { ClipboardEvent } from 'react'
 import type { SlashCommandDef } from '../../hooks/shell-commands'
 import { useI18n } from '../../hooks/useI18n'
 import { SLASH_COMMAND_LISTBOX_ID } from '../../hooks/useSlashCommandSuggestions'
+import { ComposerAttachments } from './AttachedFiles'
+import type { AppAttachmentPreview } from './app-shell.types'
 import { ActionButtons, QuickActionsBar } from './ComposerActions'
 import { StatusDot } from './ComposerIndicators'
 import { getComposerFormVisuals, MAX_MSG_LENGTH, resolveActiveSlashOptionId } from './chat-composer-helpers'
@@ -88,6 +92,12 @@ export type ComposerFormProps = {
   onClose: () => void
   onChange: (next: string) => void
   onCancel?: () => void
+  files?: AppAttachmentPreview[]
+  dragging?: boolean
+  canAttach?: boolean
+  onAttach?: () => void
+  onPaste?: (event: ClipboardEvent<HTMLFormElement>) => void
+  onRemoveFile?: (index: number) => void
   slashMatches?: SlashCommandDef[]
   slashSelectedIndex?: number
 }
@@ -110,9 +120,16 @@ export function ComposerForm({
   onClose,
   onChange,
   onCancel,
+  files = [],
+  dragging = false,
+  canAttach = true,
+  onAttach,
+  onPaste,
+  onRemoveFile,
   slashMatches = [],
   slashSelectedIndex = 0,
 }: ComposerFormProps) {
+  const { t } = useI18n()
   const slashMenuOpen = slashMatches.length > 0
   const slashActiveOptionId = slashMenuOpen ? resolveActiveSlashOptionId(slashMatches, slashSelectedIndex) : undefined
   const { borderClass, gradientTop, gradientBottom } = getComposerFormVisuals(listening, isFocused)
@@ -120,6 +137,7 @@ export function ComposerForm({
   return (
     <form
       action={submitAction}
+      onPaste={onPaste}
       className={`relative flex flex-col gap-0 overflow-hidden rounded-[24px] border bg-bg-surface/90 backdrop-blur-2xl transition duration-300 ${borderClass}`}
     >
       <motion.div
@@ -135,6 +153,18 @@ export function ComposerForm({
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         />
       )}
+
+      {dragging && (
+        <div
+          role="status"
+          className="absolute inset-0 z-10 flex items-center justify-center gap-2 border border-dashed border-accent-rim bg-popover/95 text-sm text-text-main"
+        >
+          <Paperclip size={16} aria-hidden="true" />
+          {t('shell.composer.dropImages')}
+        </div>
+      )}
+
+      <ComposerAttachments files={files} onRemove={onRemoveFile} />
 
       <div className="flex items-end gap-3 px-5 pt-4 pb-3.5">
         <StatusDot listening={listening} transcribing={transcribing} isFocused={isFocused} />
@@ -166,7 +196,14 @@ export function ComposerForm({
             )}
           </AnimatePresence>
 
-          <ActionButtons canSend={canSend} isSending={isSending} onClose={onClose} onCancel={onCancel} />
+          <ActionButtons
+            canSend={canSend}
+            isSending={isSending}
+            onClose={onClose}
+            onCancel={onCancel}
+            onAttach={onAttach}
+            canAttach={canAttach}
+          />
         </div>
       </div>
 

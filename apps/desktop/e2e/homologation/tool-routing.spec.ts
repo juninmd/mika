@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/homolog-app'
+import { EVERYDAY_REQUESTS, SMALL_TALK } from './fixtures/everyday-requests'
 import { createRecorder } from './fixtures/recorder'
 
 // Proves what the fake Ollama can't: the real local model choosing the tool with production system.md
@@ -24,13 +25,9 @@ type BridgeWindow = {
   }
 }
 
-const CASOS = [
-  { fala: 'Que horas são e quanto de RAM esse PC tem?', espera: 'get_system_info' },
-  { fala: 'Me lembra daqui a 40 minutos de tomar água.', espera: 'reminder' },
-  { fala: 'Qual foi meu tempo de jogo hoje?', espera: 'game_session' },
-  { fala: 'Anota que meu jogo favorito é Hollow Knight.', espera: 'user_profile' },
-  { fala: 'Bom dia! Dormiu bem?', espera: null },
-] as const
+// Being fond of someone may move her face or her mood; that is not a tool the user asked for.
+const DELA = ['avatar', 'mood', 'match_effect', 'user_profile', 'tool_catalog']
+const CASOS = [...EVERYDAY_REQUESTS, ...SMALL_TALK]
 
 async function armarEspiao(window: Page): Promise<void> {
   await window.evaluate(() => {
@@ -59,10 +56,11 @@ async function turno(window: Page, fala: string): Promise<{ resposta: string; fa
 }
 
 test('o modelo local escolhe a ferramenta sozinho', async ({ window }) => {
-  test.setTimeout(900_000)
+  test.setTimeout(3_600_000)
   await armarEspiao(window)
 
   let respondeuAlgo = 0
+  let certos = 0
   const erros: string[] = []
   for (const caso of CASOS) {
     const { resposta, falhou, ferramentas } = await turno(window, caso.fala)
@@ -70,14 +68,18 @@ test('o modelo local escolhe a ferramenta sozinho', async ({ window }) => {
     // Silence WITH a tool call is a success per the turn's own contract; only silence with nothing is a failure.
     if (!falhou && (resposta.trim().length > 0 || ferramentas.length > 0)) respondeuAlgo++
 
-    const chamou = caso.espera ? ferramentas.some((nome) => nome.includes(caso.espera)) : ferramentas.length === 0
+    const conversa = caso.aceita.length === 0
+    const chamou = conversa ? ferramentas.every((nome) => DELA.includes(nome)) : ferramentas.some((nome) => caso.aceita.includes(nome))
+    if (chamou) certos++
     record(
       'chat',
-      `"${caso.fala}" → ${caso.espera ?? 'nenhuma ferramenta'}`,
+      `"${caso.fala}" → ${conversa ? 'nenhuma ferramenta' : caso.aceita.join(' ou ')}`,
       chamou ? 'ok' : 'falha',
       `chamou [${ferramentas.join(', ') || '—'}] · resposta: ${resposta.slice(0, 120)}`,
     )
   }
+
+  console.log(`Placar: ${certos} de ${CASOS.length} (pedidos com a ferramenta certa e conversas sem nenhuma)`)
 
   // Hard gate is only turn completion and reply; routing accuracy goes to the report, not expect.
   expect(erros, `o turno morreu e o app devolveu erro: ${erros[0] ?? ''}`).toEqual([])

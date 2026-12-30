@@ -3,6 +3,7 @@
 use std::time::{Duration, Instant};
 
 use super::super::cursor_overlay::{self, CursorAction};
+use super::super::foreground_guard;
 use super::super::element_match::{self, Bounds, Candidate, Choice};
 use super::super::input_backend::{InputBackend, MouseButton};
 use super::super::window_focus::{self, Target};
@@ -178,8 +179,7 @@ fn press(target: &Target, node: &Node, bounds: Option<Bounds>, backend: &dyn Inp
     os::focus(&node.element);
     std::thread::sleep(SETTLE);
     let (x, y) = os::click_point(target, &node.element, bounds).ok_or_else(|| fail("the element accepts no press and its place on the screen is unknown".into(), "no_click_point"))?;
-    crate::modules::widgets::clear_at(x, y);
-    if !window_focus::belongs_to_window(x, y, target) {
+    if foreground_guard::lands_on_own_window((x, y), backend) || !window_focus::belongs_to_window(x, y, target) {
         return Err(fail("another window covers the element".into(), "covered"));
     }
     backend.move_to(x, y).and_then(|()| backend.click(MouseButton::Left)).map_err(|error| fail(error, "input_failed"))?;

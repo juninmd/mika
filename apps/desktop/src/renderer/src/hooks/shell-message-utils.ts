@@ -1,3 +1,4 @@
+import type { ChatAttachment } from '@mika/sdk/contracts'
 import { t } from '@mika/sdk/i18n'
 import { isNetworkError } from '@mika/sdk-ui'
 import type { AppMessage } from '../components/app/app-shell.types'
@@ -9,7 +10,10 @@ export function toShortErrorMessage(message: string): string {
 }
 
 // A retried IPC round-trip must not double the bubble.
-export function appendAssistantMessage(prev: AppMessage[], response: { id?: string; content: string }): AppMessage[] {
+export function appendAssistantMessage(
+  prev: AppMessage[],
+  response: { id?: string; content: string; photos?: string[] },
+): AppMessage[] {
   const last = prev[prev.length - 1]
   if (last?.role === 'assistant' && last.content === response.content) return prev
   return [
@@ -19,6 +23,7 @@ export function appendAssistantMessage(prev: AppMessage[], response: { id?: stri
       role: 'assistant' as const,
       content: response.content,
       timestamp: Date.now(),
+      photos: response.photos,
     },
   ]
 }
@@ -32,4 +37,10 @@ export function isFailedTurn(response: { role?: string }): boolean {
 export function countBySpeaker(messages: readonly { role: string }[]): { user: number; mika: number } {
   const said = (role: string) => messages.filter((message) => message.role === role).length
   return { user: said('user'), mika: said('assistant') }
+}
+
+/** What the person asks by sending files and no words. */
+export function filesOnlyPrompt(attachments: ChatAttachment[]): string {
+  const pdf = attachments.find((file) => file.type === 'pdf')
+  return pdf ? t('shell.composer.pdfOnlyPrompt', { name: pdf.name }) : t('shell.composer.imageOnlyPrompt')
 }

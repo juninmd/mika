@@ -6,10 +6,12 @@ import { highlightText } from '../lib/highlight-text'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
+import { SentAttachments } from './app/AttachedFiles'
 import { ChatHistoryTools } from './chat-history-tools'
 import type { ChatHistoryMessage } from './chat-history-utils'
 import { FencedText } from './FencedText'
 import { SparkIcon } from './Icons'
+import { SelfiePhotos } from './selfie/SelfiePhotos'
 
 type Message = ChatHistoryMessage
 
@@ -123,11 +125,13 @@ export const MessageBubble = memo(function MessageBubble({
   message,
   highlight,
   highlightRegex,
+  targeted = false,
   onRegenerate,
 }: {
   message: Message
   highlight?: string
   highlightRegex?: RegExp | null
+  targeted?: boolean
   onRegenerate?: () => void
 }) {
   const { t, locale } = useI18n()
@@ -139,6 +143,8 @@ export const MessageBubble = memo(function MessageBubble({
   return (
     <article
       data-role={message.role}
+      data-message-id={message.id}
+      data-recall-target={targeted ? 'true' : undefined}
       className={`flex items-start gap-2.5 animate-in fade-in slide-in-from-bottom-1.5 duration-250 ${meta.justify}`}
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 100px' }}
     >
@@ -150,7 +156,11 @@ export const MessageBubble = memo(function MessageBubble({
           <SparkIcon className="h-3.5 w-3.5" />
         </span>
       )}
-      <div className={`group relative min-w-0 px-3.5 py-2.5 transition-colors duration-150 ${meta.style}`}>
+      <div
+        className={`group relative min-w-0 px-3.5 py-2.5 transition-colors duration-150 ${meta.style} ${
+          targeted ? 'ring-2 ring-accent-rim ring-offset-2 ring-offset-bg-surface' : ''
+        }`}
+      >
         <div className="flex items-center gap-1.5 text-micro font-semibold">
           {isSystem && <AlertCircle className="h-3 w-3 shrink-0 text-danger" aria-hidden="true" />}
           <span className={meta.labelClass}>{meta.label}</span>
@@ -165,11 +175,17 @@ export const MessageBubble = memo(function MessageBubble({
             </span>
           )}
         </div>
+        {isUser && <SentAttachments files={message.attachmentPreviews ?? []} />}
         <div
           className={`mt-1 whitespace-pre-wrap break-words text-caption leading-[1.55] [overflow-wrap:anywhere] ${meta.textClass}`}
         >
-          <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
+          {isUser && !message.content.trim() && !highlight ? (
+            t('shell.history.imageAttached')
+          ) : (
+            <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
+          )}
         </div>
+        <SelfiePhotos addresses={message.photos} size="large" />
         {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
         <div className="mt-2 flex items-center justify-between gap-2">
           <span

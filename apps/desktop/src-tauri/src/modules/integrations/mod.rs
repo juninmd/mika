@@ -8,6 +8,7 @@ mod channels;
 pub(crate) mod delegate_tool;
 mod discord;
 pub mod ongoing_code;
+mod photos;
 pub mod plugin_test;
 mod project_memory;
 pub mod settings;
@@ -64,7 +65,7 @@ fn ask_for(app: &AppHandle) -> api_server::Ask {
     let app = app.clone();
     Arc::new(move |message| {
         let app = app.clone();
-        Box::pin(async move { crate::modules::chat::send_external(&app, "api", &message).await })
+        Box::pin(async move { crate::modules::chat::send_external(&app, "api", &message).await.map(|reply| reply.text) })
     })
 }
 

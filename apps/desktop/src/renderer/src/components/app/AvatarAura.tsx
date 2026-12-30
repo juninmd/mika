@@ -33,8 +33,8 @@ export const AvatarAura = memo(function AvatarAura({ status }: { status: AppStat
       className="aura-breathe pointer-events-none absolute left-1/2 top-[46%] rounded-full"
       style={
         {
-          width: 'min(62vh, 70vw)',
-          height: 'min(62vh, 70vw)',
+          width: 'min(62cqh, 70cqw)',
+          height: 'min(62cqh, 70cqw)',
           background: `radial-gradient(closest-side, ${tone.color}, transparent 72%)`,
           filter: 'blur(28px)',
           '--aura-lo': tone.lo,

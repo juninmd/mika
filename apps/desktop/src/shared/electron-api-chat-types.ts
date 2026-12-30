@@ -22,6 +22,22 @@ export type ToolCatalogItem = {
   requiresWindow: boolean
 }
 
+export type ChatSessionSummary = {
+  id: string
+  title: string
+  messageCount: number
+  updatedAt: number
+}
+
+export type ChatSessionsResponse = {
+  sessions: ChatSessionSummary[]
+  activeSessionId: string
+}
+
+export type ChatSessionMutationResponse = ChatSessionsResponse & {
+  session: ChatSessionSummary
+}
+
 export type ChatRuntimeApi = {
   getHealth: () => Promise<{
     status: DesktopHealthStatus
@@ -36,6 +52,8 @@ export type ChatRuntimeApi = {
     updateChannel: 'steam' | 'direct'
     /** Mic and screen paused from the tray or Ctrl+Shift+F9. */
     sensesPaused?: boolean
+    /** Deadline (epoch ms) of the active speech mute, or `0` when she can speak. */
+    speechMutedUntilMs?: number
     bootstrap: {
       coreMinimumReady: boolean
       pluginsReady: boolean
@@ -62,6 +80,8 @@ export type ChatRuntimeApi = {
     toolCount: number
     /** A backup provider answered instead of the configured one: the localized warning to show. */
     notice?: string
+    /** Addresses of the photos she sent with this reply (`getSelfie`). */
+    photos?: string[]
     /** `assistant` = she replied; `system` = the turn failed and `content` is the error message. */
     role?: string
     crisisRegion?: CrisisRegion
@@ -69,7 +89,23 @@ export type ChatRuntimeApi = {
   getChatHistory: () => Promise<{
     messages: Array<{ id: string; role: string; content: string; timestamp: number; source?: ChatMessageSource }>
   }>
+  /** Bounded cross-session search for Ctrl+K Recall; each hit carries the conversation that owns it. */
+  searchChatSessions: (limit?: number) => Promise<{
+    messages: Array<{
+      id: string
+      role: string
+      content: string
+      timestamp: number
+      sessionId: string
+      sessionTitle: string
+    }>
+  }>
   clearChatHistory: () => Promise<{ success: boolean }>
+  listChatSessions: () => Promise<ChatSessionsResponse>
+  createChatSession: (title?: string) => Promise<ChatSessionMutationResponse>
+  switchChatSession: (sessionId: string) => Promise<ChatSessionMutationResponse>
+  renameChatSession: (sessionId: string, title: string) => Promise<ChatSessionMutationResponse>
+  deleteChatSession: (sessionId: string) => Promise<ChatSessionsResponse>
   cancelChatMessage: () => Promise<{ success: boolean }>
   /** Gives the message to the turn that is running. Resolves when she read it, or with `taken: false` when that turn ended first. */
   steerChatMessage: (message: string) => Promise<{ taken: boolean; crisisRegion?: CrisisRegion }>
@@ -101,6 +137,8 @@ export type ChatRuntimeApi = {
   checkSilenceCommand: (payload: { text: string }) => Promise<{ matched: boolean; muted?: boolean }>
   /** Drops the sentences still being synthesized: emptying the renderer's audio queue alone lets her resume. */
   stopSpeaking: () => Promise<{ success: boolean }>
+  /** Mutes speech for the shortcut's 15-minute window, or clears it (`false`). */
+  setSpeechMute: (muted: boolean) => Promise<{ success: boolean; muted: boolean; untilMs: number | null }>
 
   sendVadAudio: (payload: { samples: Float32Array | number[]; amplitude: number; playing?: boolean }) => void
   getTools: () => Promise<{ tools: ToolCatalogItem[] }>
@@ -127,7 +165,13 @@ export type ChatRuntimeApi = {
   onChatThinkingStart: (callback: (payload: { userContent: string; origin?: ToolCallOrigin }) => void) => () => void
   onChatThinkingStop: (callback: (payload: Record<string, never>) => void) => () => void
   onAssistantMessage: (
-    callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata; topic?: string }) => void,
+    callback: (payload: {
+      content: string
+      timestamp: number
+      usage?: UsageMetadata
+      topic?: string
+      photos?: string[]
+    }) => void,
   ) => () => void
   onAvatarExpression: (callback: (payload: { expression: VTuberExpression; intensity?: number }) => void) => () => void
   onToolCall: (

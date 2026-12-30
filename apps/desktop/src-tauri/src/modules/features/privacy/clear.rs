@@ -38,7 +38,7 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 use super::clear_ext::ExtraStores;
 use super::clear_more;
 
-const DESCRIPTION: &str = "Permanently delete the user's data this build can reach: conversation history, episodic memory, user profile, reminders, goals, TTS audio cache, person catalog (and photos), social memory, game sessions, stored screen captures, saved secrets, log files, previous export .zip files, usage habits (foreground-program counter), followed quotes, pre-update backups, saved response reports, affinity with Mika, web search cookies and token/cost usage counters. Cannot be undone. Only when the user explicitly asks to wipe or clear their data/history.";
+const DESCRIPTION: &str = "Permanently delete the user's data this build can reach: conversation history, episodic memory, user profile, reminders, goals, TTS audio cache, person catalog (and photos), social memory, game sessions, stored screen captures, saved secrets, log files, previous export .zip files, usage habits (foreground-program counter), followed quotes, pre-update backups, saved response reports, photos Mika sent, affinity with Mika, web search cookies and token/cost usage counters. Cannot be undone. Only when the user explicitly asks to wipe or clear their data/history.";
 
 fn tool_definition() -> ToolDefinition {
     ToolDefinition {
@@ -307,6 +307,7 @@ mod tests {
             "followed quotes",
             "update backups",
             "response reports",
+            "selfies",
             "chat session memory",
             "affinity",
             "usage counters",

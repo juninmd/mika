@@ -1,7 +1,15 @@
+import { GAME_ACTIONS } from '@mika/sdk/contracts'
 import { describe, expect, it } from 'vitest'
 import { BODY_ACTION_SECONDS } from '../../components/avatar/vrm-body-rig'
-import { DEFAULT_SOUND_VOLUME, EMOTE_SOUNDS, soundVolumeFromConfig } from '../emote-sounds'
+import { DEFAULT_SOUND_VOLUME, EMOTE_SOUNDS, type SoundId, soundVolumeFromConfig } from '../emote-sounds'
 import { SOUND_RECIPES } from '../sound-recipes'
+
+const lengthOf = (id: SoundId): number =>
+  Math.max(
+    ...SOUND_RECIPES[id].map(
+      ({ at = 0, seconds, repeat }) => at + seconds + (repeat ? (repeat.count - 1) * repeat.every : 0),
+    ),
+  )
 
 describe('sons das animações', () => {
   it('volume: desligado cala, sem config usa o padrão, fora da faixa é contido', () => {
@@ -41,16 +49,36 @@ describe('sons das animações', () => {
       ['dentist-fear', 'drill'],
       ['kite', 'wind'],
       ['berimbau', 'berimbau'],
+      ['alarm-clock', 'alarm'],
+      ['shower', 'shower-water'],
+      ['hair-dryer', 'dryer'],
+      ['sweep', 'broom'],
+      ['vacuum', 'vacuum'],
+      ['pancake', 'sizzle'],
+      ['drive-car', 'engine'],
+      ['fighter-jet', 'jet'],
+      ['pet-cat', 'purr'],
+      ['knitting', 'needles'],
+      ['feel-hot', 'dryer'],
+      ['gale', 'gust'],
+      ['wake-up', 'birds'],
+      ['bedtime', 'snore'],
+      ['nap', 'snore'],
+      ['open-fridge', 'fridge-open'],
+      ['water-glass', 'pour'],
     ] as const) {
       const cue = EMOTE_SOUNDS[action]?.findLast((entry) => entry.id === id)
-      const longest = Math.max(
-        ...SOUND_RECIPES[id].map(
-          ({ at = 0, seconds, repeat }) => at + seconds + (repeat ? (repeat.count - 1) * repeat.every : 0),
-        ),
-      )
-      expect((cue?.at ?? 1) * BODY_ACTION_SECONDS[action] + longest, action).toBeLessThanOrEqual(
+      expect((cue?.at ?? 1) * BODY_ACTION_SECONDS[action] + lengthOf(id), action).toBeLessThanOrEqual(
         BODY_ACTION_SECONDS[action],
       )
+    }
+  })
+
+  it('nenhum som de jogo continua depois que ela sai do jogo', () => {
+    for (const game of GAME_ACTIONS) {
+      const seconds = BODY_ACTION_SECONDS[game]
+      for (const { at, id } of EMOTE_SOUNDS[game] ?? [])
+        expect(at * seconds + lengthOf(id), `${game}: ${id}`).toBeLessThanOrEqual(seconds)
     }
   })
 })

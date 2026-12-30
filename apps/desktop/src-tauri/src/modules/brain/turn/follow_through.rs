@@ -32,6 +32,12 @@ pub(super) struct Kept {
     pub(super) calls: Vec<ToolCall>,
 }
 
+impl Kept {
+    pub(super) fn text(&self) -> String {
+        self.response.choice.iter().filter_map(|part| if let AssistantContent::Text(text) = part { Some(text.text.as_str()) } else { None }).collect()
+    }
+}
+
 /// Background jobs have nobody waiting for what was promised.
 pub(super) fn applies(acted: bool, has_tools: bool) -> bool {
     !acted && has_tools && interjection::someone_is_there()
@@ -94,10 +100,9 @@ async fn promised(model: &ChatModel, exchange: Exchange<'_>, request: impl Fn(Ve
         (request.tool_choice, request.temperature) = (None, Some(0.0));
         request
     };
-    let answer = reply(model, &mut vec![Message::user(question.trim_end())], alone, abort).await?.response;
-    *usage += answer.usage;
-    let text: String = answer.choice.iter().filter_map(|part| if let AssistantContent::Text(text) = part { Some(text.text.as_str()) } else { None }).collect();
-    Some(names_an_action(&text))
+    let answer = reply(model, &mut vec![Message::user(question.trim_end())], alone, abort).await?;
+    *usage += answer.response.usage;
+    Some(names_an_action(&answer.text()))
 }
 
 /// Written out, because a small model answers a plain yes or no with "no" every time.
@@ -106,7 +111,7 @@ fn names_an_action(reply: &str) -> bool {
     answer.is_some_and(|answer| answer["action"].as_str().is_some_and(|action| !matches!(action.trim(), "" | "null")))
 }
 
-async fn reply(model: &ChatModel, asked: &mut Vec<Message>, request: impl Fn(Vec<Message>) -> CompletionRequest, abort: &TurnAbortSignal) -> Option<Kept> {
+pub(super) async fn reply(model: &ChatModel, asked: &mut Vec<Message>, request: impl Fn(Vec<Message>) -> CompletionRequest, abort: &TurnAbortSignal) -> Option<Kept> {
     // Never shortened: a conversation that just fit is not worth cutting for this.
     let mut history = 0;
     let step_request::Opened { mut stream, first } = step_request::open(model, asked, &mut history, request, abort).await.ok()?;

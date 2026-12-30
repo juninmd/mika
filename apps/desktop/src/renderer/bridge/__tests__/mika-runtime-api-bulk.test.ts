@@ -1,4 +1,4 @@
-import { DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
+import { DESKTOP_INVOKE_CHANNELS, DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ipcRendererInvoke, ipcRendererOff, ipcRendererOn, ipcRendererSend, setMaxListeners } from './ipc-fakes'
 
@@ -70,9 +70,12 @@ describe('mika-runtime-api bulk coverage', () => {
       api.onActionSummary,
       api.onMoodChanged,
       api.onForceStopTts,
+      api.onTtsFallback,
       api.onSensesPaused,
+      api.onMuteSpeech,
       api.onHeldCards,
       api.onTableTool,
+      api.onSongBeat,
       api.onInterruption,
       api.onNotification,
       api.onPersonCatalogUpdated,
@@ -101,6 +104,12 @@ describe('mika-runtime-api bulk coverage', () => {
     expect(ipcRendererSend).toHaveBeenCalledWith(DESKTOP_SEND_CHANNELS.VoiceMicState, { enabled: true })
   })
 
+  it('setSpeechMute forwards the desired mute state through the voice channel', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.setSpeechMute(true)
+    expect(ipcRendererInvoke).toHaveBeenCalledWith(DESKTOP_INVOKE_CHANNELS.VoiceMuteSpeech, { muted: true })
+  })
+
   it('sendPlaybackState says whether her voice is sounding, so that the recorder leaves it out', () => {
     const api = mod.createMikaRuntimeApi()
     api.sendPlaybackState('chat', true)
@@ -108,6 +117,33 @@ describe('mika-runtime-api bulk coverage', () => {
       player: 'chat',
       playing: true,
     })
+  })
+
+  it('session routes forward list, create, switch, rename and delete payloads', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.listChatSessions()
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionList)
+    api.createChatSession()
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionCreate, {})
+    api.createChatSession('Malenia')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionCreate, { title: 'Malenia' })
+    api.switchChatSession('s2')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionSwitch, { sessionId: 's2' })
+    api.renameChatSession('s2', 'Guia')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionRename, {
+      sessionId: 's2',
+      title: 'Guia',
+    })
+    api.deleteChatSession('s2')
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionDelete, { sessionId: 's2' })
+  })
+
+  it('searchChatSessions forwards the optional session limit', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.searchChatSessions()
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, {})
+    api.searchChatSessions(20)
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, { limit: 20 })
   })
 
   it('getElevenLabsVoices, testPlugin, prepareWizardAsset, getLlmModels and savePrompt/resetPrompt forward their payloads', () => {

@@ -15,9 +15,9 @@
 //! `fallbackToLocal` (`tts-provider-dispatch.ts`) + `processSingleChunk` (`tts-speaker.ts`): sem
 //! `apiKey`/`voiceId`, ou quando a chamada falha por credencial/cota/voz-fora-do-plano
 //! (`elevenlabs.rs::classify`), a síntese cai para o Supertonic e publica
-//! `EventKey::TtsFallback` — mesmo payload e mesma string de motivo do TS
-//! (`reason: 'Missing credentials for selected provider'`, único valor que o TS emitia,
-//! independente da causa exata). Falha de TRANSPORTE (rede fora, timeout) NÃO cai: propaga como
+//! `EventKey::TtsFallback` — mesmo payload do TS, com um motivo que diz a causa real
+//! (credencial ausente, sem crédito, credencial inválida ou voz fora do plano). Falha de
+//! TRANSPORTE (rede fora, timeout) NÃO cai: propaga como
 //! `Err` normal, porque o TS só troca de provedor numa resposta HTTP com corpo, nunca numa exceção
 //! de fetch.
 
@@ -74,6 +74,19 @@ fn is_elevenlabs_permanent_failure(error: &str) -> bool {
     ["sem crédito na conta", "credencial inválida", "voz não coberta pelo plano"].iter().any(|needle| error.contains(needle))
 }
 
+const MISSING_CREDENTIALS_REASON: &str = "Missing credentials for selected provider";
+
+/// O motivo humano do fallback acompanha a classificação real de `elevenlabs.rs::classify`.
+fn elevenlabs_fallback_reason(error: &str) -> &'static str {
+    if error.contains("sem crédito na conta") {
+        "ElevenLabs account has no credit"
+    } else if error.contains("voz não coberta pelo plano") {
+        "Voice not covered by the ElevenLabs plan"
+    } else {
+        "Invalid ElevenLabs credentials"
+    }
+}
+
 /// Fala local para o idioma efetivo: Supertonic quando o modelo o pronuncia; senão a voz Piper
 /// verificada do idioma (`piper::catalog`, só com o binário do Piper instalado pelo usuário); senão o
 /// erro nomeado que manda escolher um provedor de nuvem. Devolve também quem falou de fato.
@@ -96,14 +109,14 @@ async fn generate_local(
 }
 
 /// Porte de `fallbackToLocal` + o `events.emit(Events.TTS_FALLBACK, ...)` de `processSingleChunk`
-/// (`tts-speaker.ts`). `reason` é sempre o mesmo literal do TS — não uma mensagem nova inventada
-/// aqui — porque o TS nunca diferenciava a causa exata no payload do evento, só no log local.
+/// (`tts-speaker.ts`), agora com o motivo real da queda no payload.
 async fn fallback_to_local(
     state: &TtsState,
     text: &str,
     cache_dir: &std::path::Path,
     store: &ConfigStore,
     cancel: &CancelHandle,
+    reason: &'static str,
 ) -> Result<Option<GeneratedAudio>, String> {
     let (audio, actual_provider) = generate_local(state, text, cache_dir, store, cancel).await?;
     bus().publish(
@@ -111,7 +124,7 @@ async fn fallback_to_local(
         serde_json::json!({
             "requestedProvider": "elevenlabs",
             "actualProvider": actual_provider,
-            "reason": "Missing credentials for selected provider",
+            "reason": reason,
             "at": now_ms(),
         }),
     );
@@ -126,11 +139,13 @@ async fn generate_elevenlabs_with_fallback(
     cancel: &CancelHandle,
 ) -> Result<Option<GeneratedAudio>, String> {
     if state.eleven_labs.api_key.is_empty() || state.eleven_labs.voice_id.is_empty() {
-        return fallback_to_local(state, text, cache_dir, store, cancel).await;
+        return fallback_to_local(state, text, cache_dir, store, cancel, MISSING_CREDENTIALS_REASON).await;
     }
     match generate_elevenlabs(text, &state.eleven_labs, store, cancel).await {
         Ok(audio) => Ok(Some(remote_audio("elevenlabs", text, audio))),
-        Err(error) if is_elevenlabs_permanent_failure(&error) => fallback_to_local(state, text, cache_dir, store, cancel).await,
+        Err(error) if is_elevenlabs_permanent_failure(&error) => {
+            fallback_to_local(state, text, cache_dir, store, cancel, elevenlabs_fallback_reason(&error)).await
+        }
         Err(error) => Err(error),
     }
 }
@@ -442,6 +457,23 @@ mod tests {
     }
 
     // --- fallback ElevenLabs -> Supertonic ------------------------------------------------------
+
+    #[test]
+    fn elevenlabs_fallback_reason_names_the_actual_cause() {
+        assert_eq!(
+            elevenlabs_fallback_reason("ElevenLabs TTS: sem crédito na conta (HTTP 401)"),
+            "ElevenLabs account has no credit"
+        );
+        assert_eq!(
+            elevenlabs_fallback_reason("ElevenLabs TTS: credencial inválida (HTTP 403)"),
+            "Invalid ElevenLabs credentials"
+        );
+        assert_eq!(
+            elevenlabs_fallback_reason("ElevenLabs TTS: voz não coberta pelo plano (HTTP 402)"),
+            "Voice not covered by the ElevenLabs plan"
+        );
+        assert_eq!(MISSING_CREDENTIALS_REASON, "Missing credentials for selected provider");
+    }
 
     #[test]
     fn is_elevenlabs_permanent_failure_matches_only_the_three_classified_causes() {

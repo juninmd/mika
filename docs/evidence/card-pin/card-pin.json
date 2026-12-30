@@ -1,0 +1,6 @@
+{
+  "survivedExpiry": true,
+  "survivedEviction": true,
+  "barHiddenWhilePinned": true,
+  "leftAfterUnpin": true
+}

@@ -6,6 +6,7 @@ import { callE2eHook, expect, test, type TauriShellApp } from '../fixtures/tauri
 import { waitForSettled, waitForUiIdle } from '../fixtures/settled'
 import { enableShellChrome } from '../fixtures/shell-chrome'
 import { clickDockButton } from '../fixtures/dock'
+import { onStage } from '../fixtures/stage'
 
 const SCREENSHOTS_DIR = join(process.cwd(), 'e2e/screenshots')
 function shotPath(name: string) {
@@ -200,7 +201,8 @@ test.describe('Homologação Remaining Surfaces', () => {
     await waitForBridge(p)
     await waitForAppShell(p)
 
-    await p.mouse.click(200, 320, { button: 'right' })
+    const body = await onStage(p)
+    await p.mouse.click(body.x, body.y, { button: 'right' })
     await expect(p.getByRole('menu', { name: 'Ações da Mika' })).toBeVisible()
     await waitForSettled(p, '[role="menu"]')
     await p.screenshot({ path: shotPath('overlay-context-menu'), fullPage: true })
@@ -208,7 +210,7 @@ test.describe('Homologação Remaining Surfaces', () => {
     await p.mouse.click(20, 20)
     await expect(p.getByRole('menu', { name: 'Ações da Mika' })).toBeHidden()
 
-    await p.mouse.click(200, 320, { button: 'middle' })
+    await p.mouse.click(body.x, body.y, { button: 'middle' })
     await expect(p.getByRole('dialog', { name: 'Menu de navegação rápida' })).toBeVisible()
 
     await waitForUiIdle(p)

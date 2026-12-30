@@ -56,7 +56,7 @@ export function Tooltip({ label, detail, visible }: TooltipProps) {
           style={layerStyle('menu')}
         >
           <span
-            className="block max-w-[calc(100vw-16px)] rounded-xl border border-border-subtle bg-popover px-3 py-2 shadow-xl transition-transform"
+            className="block max-w-[calc(100cqw-16px)] rounded-xl border border-border-subtle bg-popover px-3 py-2 shadow-xl transition-transform"
             style={placement.xShift !== 0 ? { transform: `translateX(${placement.xShift}px)` } : undefined}
           >
             <span className="block truncate text-caption font-semibold text-text-main">{label}</span>

@@ -93,7 +93,7 @@ if (!buildScript) {
  * não é "tem sidecar", é "toda metade não-compilada é reconstruída".
  */
 const before = conf.build?.beforeBuildCommand ?? ''
-for (const required of ['build:renderer', 'build:prompts']) {
+for (const required of ['build:renderer', 'build:prompts', 'build:minecraft']) {
   if (!before.includes(required)) {
     violations.push({
       file: rel(CONF),

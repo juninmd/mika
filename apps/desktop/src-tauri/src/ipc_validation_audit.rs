@@ -37,6 +37,8 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("window-get-fullscreen", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
     ("window-set-mini-mode", RouteAudit::Validated("bridge.rs: payload.as_bool() obrigatório")),
     ("window-get-mini-mode", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
+    ("window-get-stage", RouteAudit::Allowlisted("payload ignorado; leitura do estado da janela")),
+    ("window-set-stage-size", RouteAudit::Validated("bridge.rs: width/height numéricos; free_stage.rs limita ao mínimo e ao monitor")),
     ("window-ignore-mouse", RouteAudit::Validated("bridge.rs: payload.as_bool() obrigatório")),
     ("window-move", RouteAudit::Validated("bridge.rs: deltaX/deltaY exigidos como f64")),
     ("window-start-drag", RouteAudit::Allowlisted("payload ignorado; inicia o drag nativo da janela")),
@@ -45,6 +47,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("reveal-path", RouteAudit::Validated("shell_actions::reveal_target: kind por match fechado (data|logs), nunca caminho do payload")),
     ("import-character-card", RouteAudit::Validated("card_import::pick: payload ignorado, arquivo vem do diálogo nativo; teto de 8 MB, campos cortados e sem controles, só prévia")),
     ("import-avatar-model", RouteAudit::Validated("import_model::import: payload ignorado, arquivo vem do diálogo nativo; glTF/Moc conferidos, cópia com teto e sem symlink")),
+    ("senses:toggle", RouteAudit::Allowlisted("payload ignorado; alterna o interruptor único de privacy::senses (mesmo caminho da bandeja e do atalho) e publica SensesPaused; owner-gated em bridge.rs")),
     ("app-quit", RouteAudit::Allowlisted("payload ignorado; encerra o app, mesma sequência do item Sair da bandeja")),
     // -- modules/credentials/mod.rs ------------------------------------------------------------------
     (
@@ -59,11 +62,25 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
         RouteAudit::Validated("parse_wizard_asset_payload: assetId por match fechado; voz via is_valid_supertonic_voice/is_valid_kokoro_voice; toda URL é const fixa"),
     ),
     // -- modules/chat/mod.rs ------------------------------------------------------------------------
-    ("mika:chat-send", RouteAudit::Validated("send::handle_chat_send: owner-gated; message vazia vira resposta sem I/O, nunca chega a run_turn_llm")),
+    (
+        "mika:chat-send",
+        RouteAudit::Validated(
+            "send::handle_chat_send: owner-gated; anexos validados por attachments::parse_attachments (<=4, MIME fechado, base64 e decode reais, <=5 MB); PDF por documents::parse (caminho absoluto .pdf ou base64, <=30 MB), lido numa thread própria com prazo e rotulado como PDF; visão só com vision.enabled e o resultado entra rotulado como ANEXO; mensagem vazia sem anexo vira resposta sem I/O, nunca chega a run_turn_llm",
+        ),
+    ),
     ("mika:chat-history", RouteAudit::Allowlisted("owner-gated; sem payload, leitura do HistoryStore")),
+    (
+        "mika:chat-search-sessions",
+        RouteAudit::Validated("history::parse_search_session_limit: owner-gated; limit opcional inteiro 1..=50; leitura limitada a 50 sessões x 200 mensagens, 8000 chars por mensagem"),
+    ),
     ("mika:chat-clear", RouteAudit::Allowlisted("owner-gated; sem payload, esvazia o HistoryStore da própria janela")),
     ("mika:chat-cancel", RouteAudit::Allowlisted("owner-gated; sem payload, aborta só o turno da própria janela")),
     ("mika:chat-steer", RouteAudit::Validated("chat::steer::parse: owner-gated; message texto não vazio <= 20000; só entra no turno em curso da própria janela")),
+    ("mika:chat-session-list", RouteAudit::Allowlisted("owner-gated; sem payload, lista as conversas persistidas e a atual")),
+    ("mika:chat-session-create", RouteAudit::Validated("history::parse_optional_title: owner-gated; título opcional texto aparado 1..80, ausente vira o padrão")),
+    ("mika:chat-session-switch", RouteAudit::Validated("history::parse_session_id: owner-gated; sessionId texto 1..128 sem controle, precisa existir no banco")),
+    ("mika:chat-session-rename", RouteAudit::Validated("history::parse_session_id + parse_required_title: owner-gated; sessionId válido e título aparado 1..80")),
+    ("mika:chat-session-delete", RouteAudit::Validated("history::parse_session_id: owner-gated; sessionId válido, precisa existir e nunca apaga a última conversa")),
     ("mika:chat-report", RouteAudit::Validated("report::parse_content: owner-gated; content texto não vazio <= 20000, o resto do relatório é lido da config; grava só em <app_data>/reports")),
     (
         "mika:wizard-react",
@@ -126,6 +143,8 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:skills-learn", RouteAudit::Validated("owner-gated; action por match fechado (pending|save|dismiss); save grava só a proposta pendente já validada por learning::parse_suggestion, em <app_data>/skills/<nome válido>")),
     // -- modules/widgets/channel.rs ------------------------------------------------------------------
     ("mika:widgets", RouteAudit::Validated("widgets::channel::parse: only the widgets window; op by closed enum with no extra fields, height and url bounded; link schemes by allowlist")),
+    // -- modules/features/selfie/channel.rs ---------------------------------------------------------
+    ("mika:selfie", RouteAudit::Validated("owner-gated; selfie::channel::parse: op by closed enum with no extra fields, photo and error bounded; the photo is decoded and drawn again as JPEG; an address only names selfie-<32 hex>.jpg of the album folder")),
     // -- modules/themes/channels.rs ------------------------------------------------------------------
     ("mika:user-themes", RouteAudit::Validated("themes::channels: action por match fechado (list|open-dir); plugin/unknown recusados, open-dir só dono; só a pasta fixa <app_data>/themes")),
     // -- modules/extensions/channels.rs ------------------------------------------------------------------
@@ -190,6 +209,10 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
         RouteAudit::Validated("silence_command::parse_text: exige 'text' string; comando não reconhecido vira {matched:false}, nunca Err"),
     ),
     ("mika:voice-stop-speaking", RouteAudit::Allowlisted("owner-gated; sem payload, só cala a fala em curso")),
+    (
+        "mika:voice-mute-speech",
+        RouteAudit::Validated("handle_mute_speech: owner-gated no invoke; exige 'muted' booleano e publica o prazo fixo de 15 min no barramento"),
+    ),
 ];
 
 fn lookup(channel: &str) -> Option<RouteAudit> {

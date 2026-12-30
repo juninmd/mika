@@ -4,6 +4,13 @@ import type { AppStatus } from '../app/app-shell.types'
 /** Floor after a long speech: the text already sat there while she spoke, but a cut to nothing reads as a glitch. */
 export const BUBBLE_MIN_TAIL_MS = 2_500
 
+/** A photo is looked at, not read: its line alone would be gone before the photo was seen. */
+const PHOTO_MS = 12_000
+
+/** How long a line stays readable, with whatever came with it. */
+export const bubbleStayMs = (text: string, hasPhoto: boolean): number =>
+  Math.max(BUBBLE_MIN_TAIL_MS, bubbleDwellMs(text) + (hasPhoto ? PHOTO_MS : 0))
+
 const BUSY: ReadonlySet<AppStatus> = new Set(['thinking', 'acting', 'confirming', 'speaking'])
 
 /**
@@ -19,7 +26,8 @@ export function bubbleHideDelayMs(input: {
   shownForMs: number
   hovered: boolean
   pinned: boolean
+  hasPhoto?: boolean
 }): number | null {
   if (input.hovered || input.pinned || BUSY.has(input.status)) return null
-  return Math.max(BUBBLE_MIN_TAIL_MS, bubbleDwellMs(input.text) - Math.max(0, input.shownForMs))
+  return Math.max(BUBBLE_MIN_TAIL_MS, bubbleStayMs(input.text, input.hasPhoto ?? false) - Math.max(0, input.shownForMs))
 }

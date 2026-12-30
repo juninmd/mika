@@ -75,9 +75,12 @@ pub(crate) mod interjection;
 mod llm_gate;
 mod monologue;
 mod narration_filter;
+pub(crate) mod open_documents;
 mod plugin_stop;
 mod plugin_tools;
+pub(super) mod read_ahead;
 mod read_calls;
+mod first_move;
 mod follow_through;
 pub(crate) mod likely_tools;
 pub(crate) mod recall;
@@ -86,6 +89,7 @@ mod step_request;
 mod tag_loop;
 pub(crate) mod thoughts;
 mod tool_catalog;
+mod tool_round;
 mod tool_step;
 
 /// Porte literal do texto pedido pra tarefa — nudge de UMA rodada corretiva quando o turno afirma
@@ -428,6 +432,10 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         Some(block) => format!("{prompt}\n\n{block}"),
         None => prompt,
     };
+    let prompt = match open_documents::prompt_block() {
+        Some(block) => format!("{prompt}\n\n{block}"),
+        None => prompt,
+    };
     let mut prompt = append_turn_context(prompt, healing_ctx, monologue);
     if let Some(note) = super::reply_language::note(store, user_content) {
         prompt.push_str("\n\n");
@@ -448,6 +456,10 @@ fn finish_system_prompt(prompt: String, healing_ctx: &str, monologue: Option<&st
         prompt.push_str(&block);
     }
     if let Some(block) = crate::modules::integrations::ongoing_code::prompt_block() {
+        prompt.push_str("\n\n");
+        prompt.push_str(&block);
+    }
+    if let Some(block) = crate::modules::features::minecraft::prompt_block() {
         prompt.push_str("\n\n");
         prompt.push_str(&block);
     }
@@ -617,6 +629,8 @@ pub async fn run_turn(
         return first;
     }
     log::warn!("brain:turn: saída vazia do modelo, tentando mais uma vez");
+    // The choice before she speaks was made, and it was to call nothing.
+    let system_prompt = TurnPrompt { now: None, ..system_prompt };
     let second =
         Box::pin(run_turn_once(model, system_prompt, history, user_content, tools, max_tool_steps, temperature, max_tokens, additional_params, abort, observer))
             .await;
@@ -664,7 +678,9 @@ async fn run_turn_once(
     // ver `log_buffer::audience_for`): tempo até o primeiro token e ms totais + nº de tools no fim.
     // Nunca o CONTEÚDO do turno na linha, só números.
     let offered_tools: Vec<String> = tools.iter().map(|tool| tool.name.to_string()).collect();
-    let catalog = tool_catalog::LazyCatalog::new(tools.clone()).preload(crate::modules::integrations::ongoing_code::tools_in_use());
+    let catalog = tool_catalog::LazyCatalog::new(tools.clone())
+        .preload(crate::modules::integrations::ongoing_code::tools_in_use())
+        .preload(crate::modules::features::minecraft::tools_in_use());
     let turn_started = std::time::Instant::now();
     // Mesmos números, agora também no anel que a aba LLM mostra (`llm::turn_metrics`).
     crate::modules::llm::turn_metrics::begin_turn();
@@ -683,6 +699,8 @@ async fn run_turn_once(
     // One look per turn at whether she kept her word (`follow_through`).
     let mut word_checked = false;
     let mut acted = false;
+    // Once per turn, before she speaks (`first_move`).
+    let mut to_decide = system_prompt.now.clone();
     // Being sent back to a goal starts a new round of work, with a budget of its own.
     let mut step_limit = max_tool_steps;
     let mut force_tool_call = false;
@@ -742,6 +760,17 @@ async fn run_turn_once(
                 None => request,
             }
         };
+        if let Some(now) = to_decide.take() {
+            let asked = first_move::Asked { message: user_content, history: &messages[..history_len], now: &now };
+            if let Some(first) = Box::pin(first_move::decide(&model, asked, &tools, &request, &abort, &mut total_usage)).await {
+                any_tool_ran = true;
+                let round = tool_round::Round { response: &first.response, calls: &first.calls, said: String::new() };
+                let so_far = tool_round::SoFar { offered: &offered_tools, catalog: &catalog, succeeded: &mut succeeded_calls, messages: &mut messages, steps: &mut steps, step_limit };
+                acted |= tool_round::run(round, so_far, &abort, observer).await?;
+                continue;
+            }
+            messages.extend(interjection::read().map(Message::user));
+        }
         let step_request::Opened { mut stream, first } = match step_request::open(&model, &mut messages, &mut history_len, request, &abort).await {
             Ok(opened) => opened,
             Err(err) => {
@@ -959,23 +988,9 @@ async fn run_turn_once(
             observer.emit(TurnEvent::TextChunk(step_text.clone()));
         }
 
-        let state = tool_step::TurnState { catalog: &catalog, succeeded: &mut succeeded_calls };
-        let executed = tool_step::run(&step_tool_calls, &offered_tools, state, &abort, observer, tool_step::TOOL_CALL_TIMEOUT).await?;
-        acted |= executed.acted;
-        messages.push(assistant_step::message(&response, step_text, executed.calls));
-        messages.push(Message::from(executed.results));
-        if !executed.contexts.is_empty() {
-            let notice = crate::modules::agent_plugins::context_notice(&executed.contexts);
-            messages.push(Message::user(format!("[INTERNAL SYSTEM NOTICE: this is not from the user]\n{notice}")));
-        }
-        // Read only while there is a round left to act on it; otherwise the turn ends and hands it back.
-        let acts_again = steps.len() as u32 + 1 < step_limit;
-        if let Some(said) = acts_again.then(interjection::read).flatten() {
-            messages.push(Message::user(said));
-            // A new request may well be "again": only a call the model repeats by itself is a repetition.
-            succeeded_calls.clear();
-        }
-        steps.push(TurnStep { tool_calls: executed.executed });
+        let round = tool_round::Round { response: &response, calls: &step_tool_calls, said: step_text };
+        let so_far = tool_round::SoFar { offered: &offered_tools, catalog: &catalog, succeeded: &mut succeeded_calls, messages: &mut messages, steps: &mut steps, step_limit };
+        acted |= tool_round::run(round, so_far, &abort, observer).await?;
     };
 
     observer.emit(TurnEvent::ThinkingStop);
@@ -1065,6 +1080,7 @@ pub async fn run_turn_ollama(
     log::debug!("turno: prompt montado em {}ms", prompt_started.elapsed().as_millis());
     prompt_trace::record(&system_prompt, user_content);
     let additional_params = Some(build_ollama_additional_params(&config));
+    system_prompt.now = first_move::decides_at(store, &config.base_url, user_content);
 
     let tools = chat_tool_definitions(store);
 
@@ -1463,12 +1479,12 @@ fn record_role_usage(store: &ConfigStore, surface: &str, served_by: &super::mode
 /// Passos de tool de UM subagente: o bastante para buscar e ler, com teto para a conta não crescer sozinha.
 const SUBAGENT_MAX_TOOL_STEPS: u32 = 6;
 
-/// Um subagente (`brain::tools::delegate`): modelo do papel `Subagent`, `task_prompt` como tarefa e
-/// só as tools de `tool_names`. Chamado de dentro do turno de chat roda junto com ele; fora (modo
+/// Um subagente (`brain::tools::delegate`, e quem fala com ela no chat de um jogo): modelo do papel
+/// `Subagent`, `prompt` como tarefa e só as tools de `tool_names`. Chamado de dentro do turno de chat roda junto com ele; fora (modo
 /// em segundo plano), entra na fila de fundo e cede à conversa.
 pub(crate) async fn run_subagent(
     store: &ConfigStore,
-    task_prompt: &str,
+    prompt: RawPrompt<'_>,
     user_content: &str,
     tool_names: &[&str],
     abort: TurnAbortSignal,
@@ -1477,7 +1493,7 @@ pub(crate) async fn run_subagent(
     let chat_route = healthy(super::model_route::ModelRole::Chat);
     let route = healthy(super::model_route::ModelRole::Subagent);
     let raw_tools = || RawTools { tools: tool_definitions(|name| tool_names.contains(&name)), max_steps: SUBAGENT_MAX_TOOL_STEPS };
-    let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, RawPrompt::Persona(Some(task_prompt)), user_content, raw_tools, abort.clone(), &NullObserver);
+    let attempt = || run_on_role(Some("subagent"), &route, &chat_route, PromptFamily::Background, store, prompt, user_content, raw_tools, abort.clone(), &NullObserver);
     llm_gate::run_background(&abort, llm_gate::Preempted::Requeue, attempt).await
 }
 

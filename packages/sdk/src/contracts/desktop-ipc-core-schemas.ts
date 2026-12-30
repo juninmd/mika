@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CRISIS_REGIONS } from './types/runtime-types'
+import { CHAT_ATTACHMENT_MIME_TYPES, CRISIS_REGIONS } from './types/runtime-types'
 
 export const emptyPayloadSchema = z.undefined()
 export const voidResponseSchema = z.undefined()
@@ -41,6 +41,8 @@ export const desktopHealthSchema = z.object({
   capabilities: desktopCapabilitiesSchema,
   /** Mic e tela pausados (bandeja ou Ctrl+Shift+F9); o HUD lê no boot, o evento só chega na troca. */
   sensesPaused: z.boolean().optional(),
+  /** Prazo (epoch ms) do silêncio de fala em vigor; `0` ou ausente quando ela pode falar. */
+  speechMutedUntilMs: z.number().int().nonnegative().optional(),
 })
 
 /** Ids e motivos espelham `Model::id`/`Reason::as_str` (Rust `modules/inference/accel.rs`, que lê este arquivo). */
@@ -127,18 +129,43 @@ export const desktopMemoryUsageSchema = z.object({
 /** Memória da Mika por processo e por modelo carregado (Rust `modules/system/memory_usage`). */
 export type DesktopMemoryUsage = z.infer<typeof desktopMemoryUsageSchema>
 
-export const chatAttachmentSchema = z.object({
+export { CHAT_ATTACHMENT_MIME_TYPES }
+export const CHAT_MAX_ATTACHMENTS = 4
+export const CHAT_MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
+
+export const CHAT_MAX_PDF_BYTES = 30 * 1024 * 1024
+export const CHAT_PDF_MIME_TYPE = 'application/pdf'
+
+const base64Of = (maxBytes: number) =>
+  z
+    .string()
+    .min(1)
+    .max(Math.ceil(maxBytes / 3) * 4)
+
+const chatImageAttachmentSchema = z.object({
   type: z.literal('image'),
-  mimeType: z.string(),
-  data: z.string(),
+  mimeType: z.enum(CHAT_ATTACHMENT_MIME_TYPES),
+  /** Raw base64 image content (no `data:` prefix). */
+  data: base64Of(CHAT_MAX_ATTACHMENT_BYTES),
 })
+
+const chatPdfAttachmentSchema = z
+  .object({
+    type: z.literal('pdf'),
+    name: z.string().max(255),
+    path: z.string().min(1).max(4096).optional(),
+    data: base64Of(CHAT_MAX_PDF_BYTES).optional(),
+  })
+  .refine(({ path, data }) => (path === undefined) !== (data === undefined), 'send the path or the data')
+
+export const chatAttachmentSchema = z.discriminatedUnion('type', [chatImageAttachmentSchema, chatPdfAttachmentSchema])
 
 // The schema decides what crosses IPC: an undeclared field is silently dropped even with a correct handler/type.
 export const chatMessageSourceSchema = z.enum(['voice', 'text'])
 
 export const desktopChatSendRequestSchema = z.object({
   message: z.string(),
-  attachments: z.array(chatAttachmentSchema).max(4).optional(),
+  attachments: z.array(chatAttachmentSchema).max(CHAT_MAX_ATTACHMENTS).optional(),
   source: chatMessageSourceSchema.optional(),
 })
 
@@ -152,6 +179,8 @@ export const desktopChatSendResponseSchema = z.object({
   crisisRegion: z.enum(CRISIS_REGIONS).optional(),
   /** Set when a backup provider answered instead of the configured one: the localized warning to show. */
   notice: z.string().optional(),
+  /** Addresses of the photos she sent with this reply (`mika-selfie:…`). */
+  photos: z.array(z.string()).optional(),
 })
 
 export const desktopChatHistoryResponseSchema = z.object({
@@ -162,6 +191,26 @@ export const desktopChatHistoryResponseSchema = z.object({
       content: z.string(),
       timestamp: z.number(),
       source: chatMessageSourceSchema.optional(),
+    }),
+  ),
+})
+
+export const CHAT_SEARCH_SESSION_LIMIT_MAX = 50
+
+export const desktopChatSearchSessionsRequestSchema = z.object({
+  /** Maximum number of most-recent conversations to search (Rust also caps messages per session at 200). */
+  limit: z.number().int().min(1).max(CHAT_SEARCH_SESSION_LIMIT_MAX).optional(),
+})
+
+export const desktopChatSearchSessionsResponseSchema = z.object({
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.string(),
+      content: z.string(),
+      timestamp: z.number(),
+      sessionId: z.string().min(1).max(128),
+      sessionTitle: z.string().min(1).max(80),
     }),
   ),
 })
@@ -192,6 +241,40 @@ export const desktopChatSteerResponseSchema = z.object({
 
 export const desktopChatClearResponseSchema = z.object({
   success: z.boolean(),
+})
+
+const chatSessionTitleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((value) => [...value].length <= 80, 'título da conversa acima de 80 caracteres')
+
+export const desktopChatSessionSchema = z.object({
+  id: z.string().min(1).max(128),
+  title: chatSessionTitleSchema,
+  messageCount: z.number().int().nonnegative(),
+  updatedAt: z.number().nonnegative(),
+})
+
+export const desktopChatSessionsResponseSchema = z.object({
+  sessions: z.array(desktopChatSessionSchema),
+  activeSessionId: z.string().min(1).max(128),
+})
+
+export const desktopChatSessionMutationResponseSchema = desktopChatSessionsResponseSchema.extend({
+  session: desktopChatSessionSchema,
+})
+
+export const desktopChatSessionCreateRequestSchema = z.object({
+  title: chatSessionTitleSchema.optional(),
+})
+
+export const desktopChatSessionRequestSchema = z.object({
+  sessionId: z.string().trim().min(1).max(128),
+})
+
+export const desktopChatSessionRenameRequestSchema = desktopChatSessionRequestSchema.extend({
+  title: chatSessionTitleSchema,
 })
 
 // ~5min de PCM16 mono a 16kHz — espelha `MAX_AUDIO_BYTES`

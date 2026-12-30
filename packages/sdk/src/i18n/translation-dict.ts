@@ -52,6 +52,7 @@ export type TranslationDict = {
   'label.language': string
   'shell.palette.openChat': string
   'shell.palette.history': string
+  'shell.palette.screenAsk': string
   'shell.palette.fullscreen': string
   'shell.palette.miniMode': string
   'shell.palette.settings': string
@@ -69,6 +70,10 @@ export type TranslationDict = {
   'shell.palette.results': string
   'shell.palette.toolsLoadFailed': string
   'shell.palette.loadingTools': string
+  'shell.palette.recall.conversations': string
+  'shell.palette.recall.memories': string
+  'shell.palette.recall.people': string
+  'shell.palette.recall.loading': string
   'shell.settingsPalette.label': string
   'shell.settingsPalette.placeholder': string
   'shell.settingsPalette.triggerLabel': string
@@ -96,6 +101,16 @@ export type TranslationDict = {
   'shell.composer.close': string
   'shell.composer.cancel': string
   'shell.composer.listening': string
+  'shell.composer.attachImages': string
+  'shell.composer.attachments': string
+  'shell.composer.dropImages': string
+  'shell.composer.removeImage': string
+  'shell.composer.imageAlt': string
+  'shell.composer.imagesRefused': string
+  'shell.composer.attachFailed': string
+  'shell.composer.imageOnlyPrompt': string
+  'shell.composer.pdfOnlyPrompt': string
+  'shell.composer.removeFile': string
   'shell.composer.micDenied': string
   'shell.composer.micError': string
   'shell.composer.micNotFound': string
@@ -209,6 +224,7 @@ export type TranslationDict = {
   'shell.history.liveListening': string
   'shell.history.viewInChat': string
   'shell.history.roleUser': string
+  'shell.history.imageAttached': string
   'shell.history.roleSystem': string
   'shell.history.loading': string
   'shell.history.emptySearch': string
@@ -217,6 +233,15 @@ export type TranslationDict = {
   'shell.history.resultsCount': string
   'shell.history.resultsCountZero': string
   'shell.history.interactionsCount': string
+  'shell.history.sessionsLabel': string
+  'shell.history.newSession': string
+  'shell.history.activeSession': string
+  'shell.history.renameSession': string
+  'shell.history.deleteSession': string
+  'shell.history.saveRename': string
+  'shell.history.cancelRename': string
+  'shell.history.sessionTitlePlaceholder': string
+  'shell.history.sessionFailed': string
   'shell.dock.unseenReply': string
   'shell.dock.label': string
   'shell.dock.mic': string
@@ -260,6 +285,13 @@ export type TranslationDict = {
   'shell.agentTasks.noFollowUp': string
   'shell.agentTasks.refused': string
   'shell.game.aria': string
+  'shell.game.recap.aria': string
+  'shell.game.recap.title': string
+  'shell.game.recap.places': string
+  'shell.game.recap.ask': string
+  'shell.game.recap.askAria': string
+  'shell.game.recap.askPrompt': string
+  'shell.game.recap.dismiss': string
   'shell.game.events': string
   'shell.bubble.pin': string
   'shell.bubble.unpin': string
@@ -295,6 +327,11 @@ export type TranslationDict = {
   'shell.mood.name.bored': string
   'shell.mood.name.neutral': string
   'shell.senses.aria': string
+  'shell.senses.controls': string
+  'shell.senses.paused': string
+  'shell.senses.pausedStatus': string
+  'shell.senses.pause': string
+  'shell.senses.resume': string
   'shell.senses.vision.label': string
   'shell.senses.vision.active': string
   'shell.senses.vision.idle': string
@@ -306,6 +343,8 @@ export type TranslationDict = {
   'shell.senses.speak.label': string
   'shell.senses.speak.active': string
   'shell.senses.speak.idle': string
+  'shell.senses.speak.muted': string
+  'shell.senses.speak.unmute': string
   'shell.senses.brain.label': string
   'shell.senses.brain.active': string
   'shell.senses.brain.idle': string
@@ -333,6 +372,7 @@ export type TranslationDict = {
   'shell.menu.topic': string
   'shell.menu.topicPrompt': string
   'shell.menu.history': string
+  'shell.menu.screenAsk': string
   'shell.menu.micOn': string
   'shell.menu.micOff': string
   'shell.menu.mic': string
@@ -916,6 +956,68 @@ export type TranslationDict = {
   'settings.mcp.field.enabled.label': string
   'settings.mcp.field.enabled.description': string
   'settings.mcp.field.timeoutSeconds.label': string
+  'settings.minecraft.tab.label': string
+  'settings.minecraft.tab.description': string
+  'settings.minecraft.field.enabled.label': string
+  'settings.minecraft.field.enabled.description': string
+  'settings.minecraft.field.host.label': string
+  'settings.minecraft.field.host.description': string
+  'settings.minecraft.field.port.label': string
+  'settings.minecraft.field.port.description': string
+  'settings.minecraft.field.nickname.label': string
+  'settings.minecraft.field.nickname.description': string
+  'settings.minecraft.field.ownerNickname.label': string
+  'settings.minecraft.field.ownerNickname.description': string
+  'settings.minecraft.field.defends.label': string
+  'settings.minecraft.field.defends.description': string
+  'settings.minecraft.field.listensToChat.label': string
+  'settings.minecraft.field.listensToChat.description': string
+  'settings.minecraft.live.off': string
+  'settings.minecraft.live.outside': string
+  'settings.minecraft.live.inWorld': string
+  'settings.minecraft.live.join': string
+  'settings.minecraft.live.joining': string
+  'settings.minecraft.live.leave': string
+  'settings.minecraft.live.stop': string
+  'settings.minecraft.live.health': string
+  'settings.minecraft.live.food': string
+  'settings.minecraft.live.task': string
+  'settings.minecraft.doing.come': string
+  'settings.minecraft.doing.goto': string
+  'settings.minecraft.doing.follow': string
+  'settings.minecraft.doing.guard': string
+  'settings.minecraft.doing.collect': string
+  'settings.minecraft.doing.craft': string
+  'settings.minecraft.doing.give': string
+  'settings.minecraft.doing.attack': string
+  'settings.minecraft.doing.eat': string
+  'settings.minecraft.doing.defending': string
+  'settings.minecraft.live.idle': string
+  'settings.minecraft.live.distance': string
+  'settings.minecraft.live.distanceValue': string
+  'settings.minecraft.live.distanceUnknown': string
+  'settings.minecraft.live.version': string
+  'settings.minecraft.live.bag': string
+  'settings.minecraft.live.bagEmpty': string
+  'settings.minecraft.group.connection': string
+  'settings.minecraft.group.players': string
+  'settings.minecraft.group.behavior': string
+  'settings.minecraft.guide.title': string
+  'settings.minecraft.guide.serverTitle': string
+  'settings.minecraft.guide.serverText': string
+  'settings.minecraft.guide.versionTitle': string
+  'settings.minecraft.guide.versionText': string
+  'settings.minecraft.guide.askTitle': string
+  'settings.minecraft.guide.askText': string
+  'settings.minecraft.error.noServer': string
+  'settings.minecraft.error.paidAccounts': string
+  'settings.minecraft.error.version': string
+  'settings.minecraft.error.whitelist': string
+  'settings.minecraft.error.nameTaken': string
+  'settings.minecraft.error.kicked': string
+  'settings.minecraft.error.node': string
+  'settings.minecraft.error.notConfigured': string
+  'settings.minecraft.error.other': string
   'settings.computerUse.tab.label': string
   'settings.computerUse.field.enabled.label': string
   'settings.computerUse.field.enabled.description': string
@@ -2703,6 +2805,9 @@ export type TranslationDict = {
   'settings.window.widgets.hint': string
   'settings.window.dockAutoHide.label': string
   'settings.window.dockAutoHide.hint': string
+  'settings.window.freeStage.label': string
+  'settings.window.freeStage.hint': string
+  'shell.stage.resize': string
   'settings.window.dockDiscreet.label': string
   'settings.window.dockDiscreet.hint': string
   'settings.shortcuts.dockTalk.label': string
@@ -2782,6 +2887,12 @@ export type TranslationDict = {
   'shell.emotes.page.stage': string
   'shell.emotes.page.holidays': string
   'shell.emotes.page.revelry': string
+  'shell.emotes.page.morning': string
+  'shell.emotes.page.chores': string
+  'shell.emotes.page.errands': string
+  'shell.emotes.page.cosy': string
+  'shell.emotes.page.weather': string
+  'shell.emotes.page.routine': string
   'shell.emotes.page.brazilFood': string
   'shell.emotes.page.brazilLife': string
   'shell.emotes.prevPage': string
@@ -2873,6 +2984,48 @@ export type TranslationDict = {
   'shell.emotes.ghost': string
   'shell.emotes.d20': string
   'shell.emotes.potion': string
+  'shell.emotes.alarmClock': string
+  'shell.emotes.shower': string
+  'shell.emotes.brushTeeth': string
+  'shell.emotes.combHair': string
+  'shell.emotes.hairDryer': string
+  'shell.emotes.lipstick': string
+  'shell.emotes.perfume': string
+  'shell.emotes.toaster': string
+  'shell.emotes.sweep': string
+  'shell.emotes.vacuum': string
+  'shell.emotes.washDishes': string
+  'shell.emotes.ironing': string
+  'shell.emotes.hangLaundry': string
+  'shell.emotes.cleanWindow': string
+  'shell.emotes.pancake': string
+  'shell.emotes.chopVeggies': string
+  'shell.emotes.orderDelivery': string
+  'shell.emotes.hailTaxi': string
+  'shell.emotes.driveCar': string
+  'shell.emotes.busRide': string
+  'shell.emotes.shoppingBags': string
+  'shell.emotes.selfie': string
+  'shell.emotes.phoneCall': string
+  'shell.emotes.fighterJet': string
+  'shell.emotes.tummyAche': string
+  'shell.emotes.sneeze': string
+  'shell.emotes.drinkWater': string
+  'shell.emotes.dumbbells': string
+  'shell.emotes.jumpRope': string
+  'shell.emotes.painting': string
+  'shell.emotes.petCat': string
+  'shell.emotes.knitting': string
+  'shell.emotes.feelCold': string
+  'shell.emotes.feelHot': string
+  'shell.emotes.gale': string
+  'shell.emotes.snowDay': string
+  'shell.emotes.wakeUp': string
+  'shell.emotes.nap': string
+  'shell.emotes.bedtime': string
+  'shell.emotes.waterGlass': string
+  'shell.emotes.study': string
+  'shell.emotes.openFridge': string
   'shell.emotes.coxinha': string
   'shell.emotes.pastel': string
   'shell.emotes.sugarcaneJuice': string
@@ -2889,6 +3042,20 @@ export type TranslationDict = {
   'shell.emotes.football': string
   'shell.emotes.kite': string
   'shell.emotes.berimbau': string
+  'shell.emotes.games': string
+  'shell.emotes.page.gameShooters': string
+  'shell.emotes.page.gameSquads': string
+  'shell.emotes.page.gameOpenWorld': string
+  'shell.emotes.page.gameRpg': string
+  'shell.emotes.page.gameMmo': string
+  'shell.emotes.page.gameStrategy': string
+  'shell.emotes.page.gameBuild': string
+  'shell.emotes.page.gamePlatform': string
+  'shell.emotes.page.gameAdventure': string
+  'shell.emotes.page.gameFight': string
+  'shell.emotes.page.gameSport': string
+  'shell.emotes.page.gameArcade': string
+  'shell.emotes.page.gameMobile': string
   'shell.festive.greeting.christmas': string
   'shell.festive.greeting.newYear': string
   'shell.festive.greeting.carnival': string
@@ -3492,12 +3659,15 @@ export type TranslationDict = {
   'shell.bootOverlay.connecting': string
   'shell.neuralWheel.item.clearChat': string
   'shell.neuralWheel.item.muteMika': string
+  'shell.neuralWheel.item.unmuteMika': string
+  'shell.neuralWheel.item.mutedCountdown': string
   'shell.neuralWheel.item.myGames': string
   'shell.neuralWheel.item.emotes': string
   'shell.neuralWheel.item.emotesSub': string
   'shell.neuralWheel.item.openChat': string
   'shell.neuralWheel.item.pcStatus': string
   'shell.neuralWheel.item.watchScreen': string
+  'shell.neuralWheel.item.screenAsk': string
   'shell.settingsNav.section.cognicao': string
   'shell.settingsNav.section.conta': string
   'shell.settingsNav.section.ferramentas': string
@@ -3629,6 +3799,7 @@ export type TranslationDict = {
   'shell.neuralWheel.item.alwaysOnTop': string
   'shell.neuralWheel.item.windowFloating': string
   'shell.neuralWheel.item.watchScreenSub': string
+  'shell.neuralWheel.item.screenAskSub': string
   'shell.neuralWheel.item.openChatSub': string
   'shell.neuralWheel.item.pcStatusSub': string
   'shell.neuralWheel.item.clearChatSub': string
@@ -3645,6 +3816,8 @@ export type TranslationDict = {
   'shell.neuralWheel.mic.on': string
   'shell.neuralWheel.mic.off': string
   'shell.neuralWheel.mute.done': string
+  'shell.neuralWheel.mute.silenced': string
+  'shell.neuralWheel.mute.resumed': string
   'shell.neuralWheel.pin.on': string
   'shell.neuralWheel.pin.off': string
   'shell.neuralWheel.system.power': string
@@ -3707,6 +3880,12 @@ export type TranslationDict = {
   'shell.toolLabel.collaboration': string
   'shell.toolLabel.match_effect': string
   'shell.toolLabel.avatar': string
+  'shell.toolLabel.selfie': string
+  'shell.selfie.alt': string
+  'shell.selfie.open': string
+  'shell.selfie.save': string
+  'shell.selfie.gone': string
+  'shell.selfie.loading': string
   'shell.toolLabel.game_session': string
   'shell.toolLabel.play_minigame': string
   'shell.toolLabel.clear_history': string
@@ -4480,6 +4659,8 @@ export type TranslationDict = {
   'settings.integrations.agents.probe.installing': string
   'widgets.region': string
   'widgets.dismiss': string
+  'widgets.pin': string
+  'widgets.unpin': string
   'widgets.ask.hint': string
   'widgets.goal.open': string
   'widgets.goal.checking': string
@@ -4668,6 +4849,7 @@ export type TranslationDict = {
   'widgets.step.readPage': string
   'widgets.step.lookScreen': string
   'widgets.step.listenComputer': string
+  'widgets.step.joinMinecraft': string
   'widgets.step.reminder': string
   'widgets.step.routine': string
   'widgets.step.connector': string
@@ -4696,4 +4878,12 @@ export type TranslationDict = {
   'quote.change': string
   'quote.asOf': string
   'quote.dateFormat': string
+  'shell.voice.turnAria': string
+  'shell.voice.fallback.title': string
+  'shell.voice.fallback.notice': string
+  'shell.voice.fallback.unknownReason': string
+  'shell.voice.fallback.dismiss': string
+  'shell.voice.interrupted.title': string
+  'shell.voice.interruptedHeard': string
+  'shell.voice.interruption.dismiss': string
 } & PluralVariants

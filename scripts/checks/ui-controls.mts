@@ -34,6 +34,10 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: 'busca de texto livre no histórico de chat — não é campo de configuração',
   },
+  'apps/desktop/src/renderer/src/components/chat-session-bar.tsx': {
+    count: 1,
+    reason: 'renomear conversa no histórico — texto livre inline, não é campo de configuração',
+  },
   'apps/desktop/src/renderer/src/components/app/chat-composer-subcomponents.tsx': {
     count: 1,
     reason: 'composer de chat — texto livre da conversa, não um campo de configuração',

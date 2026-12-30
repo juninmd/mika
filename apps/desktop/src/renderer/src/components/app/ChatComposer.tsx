@@ -1,8 +1,10 @@
+import { CHAT_MAX_ATTACHMENTS, type ChatAttachment } from '@mika/sdk/contracts'
 import { MOTION } from '@mika/sdk-ui/settings'
 import { motion } from 'framer-motion'
 import { useActionState, useCallback, useEffect, useRef, useState } from 'react'
 import { useAutoResizeTextarea } from '../../hooks/useAutoResizeTextarea'
 import { useChatComposerKeyboard } from '../../hooks/useChatComposerKeyboard'
+import { useComposerAttachments } from '../../hooks/useComposerAttachments'
 import { useComposerSpeech } from '../../hooks/useComposerSpeech'
 import { useI18n } from '../../hooks/useI18n'
 import { useSlashCommandSuggestions } from '../../hooks/useSlashCommandSuggestions'
@@ -10,6 +12,7 @@ import { chipShouldShow, usableSuggestion } from '../../lib/next-prompt-chip'
 import { getElectronApi } from '../../lib/shell-api'
 import { useChatStore } from '../../store/useChatStore'
 import { usePromptSuggestionStore } from '../../store/usePromptSuggestionStore'
+import type { AppAttachmentPreview } from './app-shell.types'
 import { ComposerForm, MAX_MSG_LENGTH, PLACEHOLDERS, SlashCommandMenu } from './chat-composer-subcomponents'
 import { NextPromptChip } from './NextPromptChip'
 
@@ -17,7 +20,7 @@ type ChatComposerProps = {
   value: string
   onChange: (next: string) => void
   onClose: () => void
-  onSend: () => void | Promise<void>
+  onSend: (attachments?: ChatAttachment[], previews?: AppAttachmentPreview[]) => void | Promise<void>
   onSendText?: (text: string) => void
   speechLang?: string
 }
@@ -26,6 +29,7 @@ export function ChatComposer({ value, onChange, onClose, onSend, onSendText, spe
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isComposingRef = useRef(false)
   const [isFocused, setIsFocused] = useState(false)
+  const { files, filesRef, dragging, pick, paste, remove, take } = useComposerAttachments()
   const { t, locale } = useI18n()
   const [placeholderKey] = useState(
     () => PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)] as (typeof PLACEHOLDERS)[number],
@@ -57,13 +61,14 @@ export function ChatComposer({ value, onChange, onClose, onSend, onSendText, spe
   useAutoResizeTextarea(textareaRef, 240, value)
 
   const [, submitAction, isSending] = useActionState<null, FormData>(async (prev) => {
-    if (!valueRef.current.trim()) return prev
+    if (!valueRef.current.trim() && filesRef.current.length === 0) return prev
     usePromptSuggestionStore.getState().setSuggestion(null)
-    await onSendRef.current()
+    const { attachments, previews } = take()
+    await onSendRef.current(attachments, previews)
     return prev
   }, null)
 
-  const canSend = Boolean(value.trim()) && !isSending
+  const canSend = (Boolean(value.trim()) || files.length > 0) && !isSending
 
   const handleCancel = useCallback(() => {
     const { runtime } = getElectronApi()
@@ -164,6 +169,12 @@ export function ChatComposer({ value, onChange, onClose, onSend, onSendText, spe
           onClose={onClose}
           onChange={handleChange}
           onCancel={handleCancel}
+          files={files.map((file) => file.preview)}
+          dragging={dragging}
+          canAttach={files.length < CHAT_MAX_ATTACHMENTS}
+          onAttach={() => void pick()}
+          onPaste={paste}
+          onRemoveFile={remove}
           slashMatches={slashCommands.isOpen ? slashCommands.matches : undefined}
           slashSelectedIndex={slashCommands.selectedIndex}
         />

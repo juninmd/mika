@@ -4,7 +4,12 @@ import {
   DESKTOP_RENDERER_EVENT_CHANNELS,
   DESKTOP_SHELL_CHANNELS,
 } from '@mika/sdk/contracts'
-import type { CharacterCardPreview, ElectronShellApi, MikaRuntimeApi } from '../../shared/electron-api-types'
+import type {
+  CharacterCardPreview,
+  ElectronShellApi,
+  MikaRuntimeApi,
+  StageMargin,
+} from '../../shared/electron-api-types'
 import { MikaInvokeChannel } from '../../shared/mika-invoke-channels'
 import {
   createPluginRpcFailure,
@@ -28,6 +33,7 @@ export function createElectronShellApi(mika: MikaRuntimeApi): ElectronShellApi {
     runtime: mika,
     shell: {
       openSettings: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.OpenSettings),
+      toggleSenses: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.SensesToggle) as Promise<boolean>,
       window: {
         close: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.WindowClose),
         toggleAlwaysOnTop: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.WindowToggleAlwaysOnTop) as Promise<boolean>,
@@ -44,6 +50,17 @@ export function createElectronShellApi(mika: MikaRuntimeApi): ElectronShellApi {
           const listener = (_event: unknown, payload: { mini: boolean }) => callback(payload)
           ipcRenderer.on(DESKTOP_RENDERER_EVENT_CHANNELS.WindowMiniMode, listener)
           return () => ipcRenderer.off(DESKTOP_RENDERER_EVENT_CHANNELS.WindowMiniMode, listener)
+        },
+        getStage: () => ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.WindowGetStage) as Promise<StageMargin>,
+        setStageSize: (width: number, height: number) =>
+          ipcRenderer.invoke(DESKTOP_SHELL_CHANNELS.WindowSetStageSize, { width, height }) as Promise<{
+            width: number
+            height: number
+          }>,
+        onStageChange: (callback: (margin: StageMargin) => void) => {
+          const listener = (_event: unknown, margin: StageMargin) => callback(margin)
+          ipcRenderer.on(DESKTOP_RENDERER_EVENT_CHANNELS.WindowStage, listener)
+          return () => ipcRenderer.off(DESKTOP_RENDERER_EVENT_CHANNELS.WindowStage, listener)
         },
         onDiscreetChange: (callback: (payload: { discreet: boolean }) => void) => {
           const listener = (_event: unknown, payload: { discreet: boolean }) => callback(payload)

@@ -6,7 +6,11 @@ import { chromium } from '@playwright/test'
 
 const TRACKS = ['Música de Teste', 'Segunda Faixa']
 
-export type TestPlayer = { title: () => Promise<string>; playing: () => Promise<boolean>; close: () => Promise<void> }
+export type TestPlayer = {
+  title: () => Promise<string>
+  playing: () => Promise<boolean>
+  close: () => Promise<void>
+}
 
 /** Twenty seconds of a tone: a browser does not tell the system about short sounds. */
 function tone(): Buffer {
@@ -29,13 +33,13 @@ function tone(): Buffer {
   return Buffer.concat([header, data])
 }
 
-/** A real player with two tracks: a browser, or Music on macOS, where a browser is not one to other programs. */
-export const startPlayer = () => (process.platform === 'darwin' ? startMusic() : startBrowser())
+/** A real player with two tracks of this WAV: a browser, or Music on macOS, where a browser is not one to other programs. */
+export const startPlayer = (sound: Buffer = tone()) => (process.platform === 'darwin' ? startMusic(sound) : startBrowser(sound))
 
-async function startMusic(): Promise<TestPlayer> {
+async function startMusic(sound: Buffer): Promise<TestPlayer> {
   const folder = mkdtempSync(join(tmpdir(), 'mika-music-'))
   const files = TRACKS.map((name) => join(folder, `${name}.wav`))
-  for (const file of files) writeFileSync(file, tone())
+  for (const file of files) writeFileSync(file, sound)
   const music = (...lines: string[]) =>
     execFileSync('osascript', ['-e', ['tell application "Music"', ...lines, 'end tell'].join('\n')], { encoding: 'utf8', timeout: 60_000 }).trim()
   music(
@@ -50,7 +54,7 @@ async function startMusic(): Promise<TestPlayer> {
   }
 }
 
-async function startBrowser(): Promise<TestPlayer> {
+async function startBrowser(wav: Buffer): Promise<TestPlayer> {
   const browser = await chromium.launch({
     headless: false,
     args: ['--autoplay-policy=no-user-gesture-required'],
@@ -71,7 +75,7 @@ async function startBrowser(): Promise<TestPlayer> {
     navigator.mediaSession.setActionHandler('nexttrack', () => change(1))
     navigator.mediaSession.setActionHandler('previoustrack', () => change(-1))
     await audio.play()
-  }, { sound: `data:audio/wav;base64,${tone().toString('base64')}`, tracks: TRACKS })
+  }, { sound: `data:audio/wav;base64,${wav.toString('base64')}`, tracks: TRACKS })
   return {
     title: () => page.evaluate(() => navigator.mediaSession.metadata?.title ?? ''),
     playing: () => page.evaluate(() => !document.querySelector('audio')?.paused),

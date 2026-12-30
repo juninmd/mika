@@ -1,6 +1,7 @@
 import type { ChatRuntimeApi } from './electron-api-chat-types'
 import type { EventsRuntimeApi } from './electron-api-events-types'
 import type { AcpRuntimeApi, IntegrationsRuntimeApi } from './electron-api-integrations-types'
+import type { SelfieRuntimeApi } from './electron-api-selfie-types'
 import type { SettingsRuntimeApi } from './electron-api-settings-types'
 import type { SystemRuntimeApi } from './electron-api-system-types'
 import type { WidgetsRuntimeApi } from './electron-api-widgets-types'
@@ -17,7 +18,13 @@ export type CharacterCardPreview = {
 }
 
 export type { ChatRuntimeApi, ToolCatalogItem } from './electron-api-chat-types'
-export type { BrainProactiveThoughtPayload, EventsRuntimeApi } from './electron-api-events-types'
+export type {
+  BrainProactiveThoughtPayload,
+  EventsRuntimeApi,
+  GameChangedPayload,
+  GameStoppedPayload,
+  TtsFallbackPayload,
+} from './electron-api-events-types'
 export type { AcpRuntimeApi, IntegrationsRuntimeApi } from './electron-api-integrations-types'
 export type { PromptSummaryPayload, SettingsRuntimeApi } from './electron-api-settings-types'
 export type { RendererLogEntry, SystemRuntimeApi } from './electron-api-system-types'
@@ -28,10 +35,16 @@ export type MikaRuntimeApi = ChatRuntimeApi &
   SystemRuntimeApi &
   IntegrationsRuntimeApi &
   WidgetsRuntimeApi &
+  SelfieRuntimeApi &
   AcpRuntimeApi
+
+/** Transparent margin around her area in the avatar window (`free_stage.rs`), in CSS px; zero when it is off. */
+export type StageMargin = { bleedX: number; bleedY: number }
 
 export type ElectronShellNamespace = {
   openSettings: () => void
+  /** "Pausar mic e tela": o mesmo interruptor da bandeja e do Ctrl+Shift+F9; resolve o novo estado pausado. */
+  toggleSenses?: () => Promise<boolean>
   window?: {
     close: () => void
     toggleAlwaysOnTop: () => Promise<boolean>
@@ -45,6 +58,10 @@ export type ElectronShellNamespace = {
     onMiniModeChange?: (callback: (payload: { mini: boolean }) => void) => () => void
     /** Edge dock over a fullscreen app (`dock_discreet.rs`): hide and let every click through. */
     onDiscreetChange?: (callback: (payload: { discreet: boolean }) => void) => () => void
+    getStage?: () => Promise<StageMargin>
+    /** Resizes her area from its bottom right corner; the margin comes on top. */
+    setStageSize?: (width: number, height: number) => Promise<{ width: number; height: number }>
+    onStageChange?: (callback: (margin: StageMargin) => void) => () => void
     setIgnoreMouseEvents: (ignore: boolean) => void
     moveBy: (deltaX: number, deltaY: number) => void
     startDrag?: () => void

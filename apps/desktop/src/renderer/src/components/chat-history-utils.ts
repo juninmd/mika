@@ -1,3 +1,5 @@
+import type { AppAttachmentPreview } from './app/app-shell.types'
+
 /** One tool Mika ran to produce a reply, as the backend stored it (short, redacted summary). */
 export type ChatToolTrace = {
   /** Id of the stored tool row. */
@@ -8,6 +10,8 @@ export type ChatToolTrace = {
   stillRunning?: boolean
   summary: string
   durationMs?: number
+  /** Address of the photo this tool sent (`selfie`). */
+  photo?: string
 }
 
 export type ChatHistoryMessage = {
@@ -17,6 +21,10 @@ export type ChatHistoryMessage = {
   timestamp: number
   /** Falada ou digitada. Ausente em mensagens gravadas antes desta coluna existir. */
   source?: 'voice' | 'text'
+  /** Images and PDFs sent with this live message (not persisted in history yet). */
+  attachmentPreviews?: AppAttachmentPreview[]
+  /** Addresses of the photos she sent with this reply. */
+  photos?: string[]
   /** Tools run for this reply (assistant only); absent when she answered without any. */
   tools?: ChatToolTrace[]
 }
@@ -42,14 +50,23 @@ export function mergeHistoryMessages(
     if (!sessionIds.has(stored.id)) unpaired.set(sameText(stored), [...(unpaired.get(sameText(stored)) ?? []), stored])
   }
 
+  const withAttachments = new Map<string, ChatHistoryMessage>()
   const added = sessionMessages.filter((live) => {
     if (known.has(live.id)) return false
     const rows = unpaired.get(sameText(live)) ?? []
     const pair = rows.findIndex((stored) => stored.timestamp >= live.timestamp - STORED_BEFORE_LIVE_MS)
     if (pair === -1) return true
+    const stored = rows[pair]
+    if (stored && live.attachmentPreviews?.length)
+      withAttachments.set(stored.id, { ...stored, attachmentPreviews: live.attachmentPreviews })
     rows.splice(pair, 1)
     return false
   })
-  if (added.length === 0) return remoteMessages
-  return [...remoteMessages, ...added].sort((left, right) => left.timestamp - right.timestamp)
+  if (added.length === 0 && withAttachments.size === 0) return remoteMessages
+  const stored =
+    withAttachments.size > 0
+      ? remoteMessages.map((message) => withAttachments.get(message.id) ?? message)
+      : remoteMessages
+  if (added.length === 0) return stored
+  return [...stored, ...added].sort((left, right) => left.timestamp - right.timestamp)
 }

@@ -323,6 +323,10 @@ lá a guarda das próprias janelas fica só com o pedido de aprovação. No Linu
 **MUST**: volume (`pc_control`) lê e grava o nível da saída de som do sistema e responde com `before`,
 `after` e `muted` relidos dele. Sem saída de som, `no_audio_device`.
 
+**MUST**: clique, rolagem e arrasto por coordenada são recusados (`own_window`) só no que se vê da Mika. A
+janela dela é maior que ela (palco livre), e a parte vazia só solta o clique depois que o ponteiro chega: a guarda
+(`foreground_guard.rs`) leva o ponteiro ao ponto e espera a janela soltar antes de recusar.
+
 **Prova**: `e2e/specs/computer-control.spec.ts` numa área de trabalho real de cada sistema
 (`cross-platform.yml`, job `desktop-control`), com o resultado conferido por fora da Mika.
 
@@ -396,6 +400,27 @@ chamar: pode não ser uma tool ("usa a imaginação"). Quando ele **afirma** ter
 
 > **Por quê:** os quatro casos acima são
 > exatamente os que a sonda de 2026-09-26 mediu falhando.
+
+**MUST**: numa conversa com um modelo do próprio computador (Ollama em `localhost`), a tool é escolhida **antes** de a Mika falar
+(`apps/desktop/src-tauri/src/modules/brain/turn/first_move.rs`). Um pedido curto, sem a personalidade dela, lê a lista das
+tools, as últimas mensagens e o que foi dito, e responde qual tool o pedido precisa, ou nenhuma
+(`prompts/brain/first-move.md`). Só se houver uma, um segundo pedido, com essa tool sozinha, escreve a chamada
+(`prompts/brain/first-call.md`). Ela roda como a primeira rodada do turno, com o mesmo broker e as mesmas permissões, e a Mika
+fala a partir do resultado. Se nada for escolhido, se a chamada não vier ou se algo falhar, o turno segue como se nada
+tivesse sido perguntado. Provedor remoto (inclusive a nuvem do Ollama), tarefa de fundo, clique em cartão, mensagem com conteúdo de fora (imagem, página) e crise não passam
+por aqui. A lista vale para qualquer quantidade de
+tools: com muitas, cada descrição encurta e nenhuma fica de fora.
+
+> **Por quê:** @@NUMEROS@@
+
+**MUST**: o começo que todo turno repete (a personalidade com as tools, e a lista da escolha acima) é lido pelo modelo local
+antes de alguém falar, no boot e, quando ele muda, depois do turno seguinte ou quando o usuário começa a falar, por um
+pedido que termina onde essa parte termina e cede a vez a um turno de chat
+(`apps/desktop/src-tauri/src/modules/brain/turn/read_ahead.rs`).
+
+> **Por quê:** o qwen3.5 é híbrido, e o llama.cpp só retoma esse tipo de modelo dos pontos que guardou perto do fim de um
+> pedido. Como todo turno termina em algo novo, ele relia os 11 mil tokens do prompt a cada mensagem. Com o ponto no lugar certo,
+> relê de 2 a 3 mil.
 
 **MUST**: o contexto de todo turno termina decidindo entre falar e agir (`prompts/brain/act-or-speak.md`), e as regras de
 estilo valem só para a frase falada. Só a nota de crise vem depois.

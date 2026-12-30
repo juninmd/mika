@@ -13,7 +13,7 @@ const TYPING_PAUSE_MS = 300
 
 export type WidgetSurface = SurfaceModel<WidgetComponent>
 
-export type WidgetCard = { surface: WidgetSurface; leaving?: WidgetLeaving; origin?: WidgetOrigin }
+export type WidgetCard = { surface: WidgetSurface; leaving?: WidgetLeaving; origin?: WidgetOrigin; pinned?: boolean }
 
 /** The cards on the desktop, oldest first, kept in step with the backend's board. */
 export function useWidgetSurfaces(): WidgetCard[] {
@@ -67,6 +67,7 @@ export function useWidgetSurfaces(): WidgetCard[] {
     }
     const draw = (batch: WidgetsBatch) => {
       origins = batch.origins
+      const pinned = new Set(batch.pinned)
       processor.processMessagesWithErrors(batch.messages)
       for (const surface of processor.getSurfaces().values()) if (origins[surface.id]) followTyping(surface)
       setCards(
@@ -74,6 +75,7 @@ export function useWidgetSurfaces(): WidgetCard[] {
           surface,
           leaving: batch.leaving[surface.id],
           origin: origins[surface.id],
+          pinned: pinned.has(surface.id),
         })),
       )
     }

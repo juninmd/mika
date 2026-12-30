@@ -4,6 +4,7 @@ import { createAcpRuntimeApi } from './mika-runtime-acp'
 import { createChatRuntimeApi } from './mika-runtime-chat'
 import { createEventsRuntimeApi } from './mika-runtime-events'
 import { createIntegrationsRuntimeApi } from './mika-runtime-integrations'
+import { createSelfieRuntimeApi } from './mika-runtime-selfie'
 import { createSettingsRuntimeApi } from './mika-runtime-settings'
 import { createSystemRuntimeApi } from './mika-runtime-system'
 import { createWidgetsRuntimeApi } from './mika-runtime-widgets'
@@ -21,5 +22,6 @@ export function createMikaRuntimeApi(): MikaRuntimeApi {
     ...createIntegrationsRuntimeApi(),
     ...createAcpRuntimeApi(),
     ...createWidgetsRuntimeApi(),
+    ...createSelfieRuntimeApi(),
   }
 }

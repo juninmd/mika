@@ -1,0 +1,10 @@
+{
+  "phase": "after",
+  "game": "Hollow Knight",
+  "recapCardVisible": true,
+  "summaryShown": "Você derrotou o Hornet e chegou à Cidade das Lágrimas.",
+  "askSentPrompt": "Onde paramos? Me resume a última sessão deste jogo sem spoilers do que eu ainda não joguei.",
+  "llmSawResumeRecap": true,
+  "reply": "Você parou na Cidade das Lágrimas, depois de derrotar o Hornet. Sem spoilers do resto!",
+  "dismissed": true
+}

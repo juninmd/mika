@@ -57,7 +57,10 @@ interface HudLayerProps {
   visionEnabled: boolean
   memoryEnabled: boolean
   mikaReady: boolean
+  speechMutedRemainingMs: number
   onToggleMic: () => void
+  onUnmuteSpeech: () => void
+  onScreenAsk: () => void
   retryLastMessage: () => void
 }
 
@@ -91,7 +94,7 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
     [appStatus, props.providerDown, micEnabled, hearing, speechHeld, ttsIsPlaying, session],
   )
 
-  const { visionEnabled, memoryEnabled, mikaReady } = props
+  const { visionEnabled, memoryEnabled, mikaReady, speechMutedRemainingMs, onUnmuteSpeech, onScreenAsk } = props
   const renderDetails = useCallback(
     () => (
       <>
@@ -104,13 +107,28 @@ export const HudLayer = memo(function HudLayer(props: HudLayerProps) {
             memoryEnabled={memoryEnabled}
             appStatus={appStatus}
             activeTool={activeTool}
+            speechMutedRemainingMs={speechMutedRemainingMs}
+            onUnmuteSpeech={onUnmuteSpeech}
+            onScreenAsk={onScreenAsk}
           />
         )}
         <MoodHUD />
         <TokenCostBadge />
       </>
     ),
-    [mikaReady, micEnabled, vadIsSpeaking, ttsIsPlaying, visionEnabled, memoryEnabled, appStatus, activeTool],
+    [
+      mikaReady,
+      micEnabled,
+      vadIsSpeaking,
+      ttsIsPlaying,
+      visionEnabled,
+      memoryEnabled,
+      appStatus,
+      activeTool,
+      speechMutedRemainingMs,
+      onUnmuteSpeech,
+      onScreenAsk,
+    ],
   )
 
   const bubble = layout.bubble

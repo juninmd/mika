@@ -99,12 +99,17 @@ pub(super) struct Surface {
     pub(super) stay: Stay,
     /// The owner is reading it (pointer or focus on it): it does not leave meanwhile.
     pub(super) held_until: Option<Instant>,
+    /// The owner pinned it: it stays until unpinned, even when new cards arrive.
+    pub(super) pinned: bool,
     pub(super) source: Option<Source>,
     pub(super) presses: Vec<(&'static str, super::own::Press)>,
 }
 
 impl Surface {
     fn leaves_at(&self) -> Option<Instant> {
+        if self.pinned {
+            return None;
+        }
         match self.stay {
             Stay::Open => None,
             Stay::Silent(at) | Stay::Leaving { at, .. } => Some(self.held_until.map_or(at, |held| held.max(at))),
@@ -125,6 +130,9 @@ impl Surface {
 
     /// What the bar at the end of the card draws, in milliseconds.
     fn countdown(&self, now: Instant) -> Option<Value> {
+        if self.pinned {
+            return None;
+        }
         let Stay::Leaving { at, total } = self.stay else { return None };
         let held = self.held_until.is_some_and(|until| until > now);
         let left = if held { total } else { at.saturating_duration_since(now) };
@@ -144,7 +152,12 @@ pub(super) struct Board {
 impl Board {
     pub(super) fn put(&mut self, mut surface: Surface) -> Vec<Value> {
         // Replaced under the pointer: the renderer keeps the element, so it will not say it entered again.
-        surface.held_until = self.surfaces.iter().find(|s| s.id == surface.id).and_then(|s| s.held_until);
+        let live = self.surfaces.iter().find(|s| s.id == surface.id);
+        surface.held_until = live.and_then(|s| s.held_until);
+        // An update of a pinned card keeps the pin; otherwise a new quote would silently unpin it.
+        if let Some(live) = live {
+            surface.pinned = live.pinned;
+        }
         // A new surface under a live id is an error in the protocol; it has to be deleted first.
         let mut messages: Vec<Value> = self.remove(&surface.id).into_iter().collect();
         messages.push(surface.create());
@@ -162,7 +175,10 @@ impl Board {
     fn oldest_to_leave(&self) -> Option<String> {
         let (newest, others) = self.surfaces.split_last()?;
         let uninvited = matches!(newest.worth(), Some(Worth::OfAServer | Worth::Glance));
-        let least = others.iter().filter_map(|s| Some((s.worth()?, s))).min_by_key(|(worth, _)| *worth);
+        let least = others.iter().filter(|s| !s.pinned).filter_map(|s| Some((s.worth()?, s))).min_by_key(|(worth, _)| *worth);
+        if newest.pinned {
+            return least.map(|(_, card)| card.id.clone());
+        }
         let leaving = least.filter(|(worth, _)| !(uninvited && *worth >= Worth::Waits)).map_or(newest, |(_, card)| card);
         Some(leaving.id.clone())
     }
@@ -272,9 +288,26 @@ impl Board {
         }
     }
 
+    /// Pins or unpins a card. Unpinning gives a visible countdown its whole reading time again; a silent
+    /// safety deadline keeps its own.
+    pub(super) fn pin(&mut self, id: &str, pinned: bool) -> bool {
+        let Some(surface) = self.surfaces.iter_mut().find(|s| s.id == id) else { return false };
+        surface.pinned = pinned;
+        if !pinned {
+            if let Stay::Leaving { total, .. } = surface.stay {
+                surface.stay = Stay::leaving(Instant::now(), total);
+            }
+        }
+        true
+    }
+
+    pub(super) fn pinned(&self) -> Vec<String> {
+        self.surfaces.iter().filter(|s| s.pinned).map(|s| s.id.clone()).collect()
+    }
+
     /// Time left of each card that is about to leave, by surface.
     pub(super) fn leaving(&self, now: Instant) -> Value {
-        self.surfaces.iter().filter_map(|s| Some((s.id.clone(), s.countdown(now)?))).collect::<serde_json::Map<_, _>>().into()
+        self.surfaces.iter().filter(|s| !s.pinned).filter_map(|s| Some((s.id.clone(), s.countdown(now)?))).collect::<serde_json::Map<_, _>>().into()
     }
 
     pub(super) fn snapshot(&self) -> Vec<Value> {

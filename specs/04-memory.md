@@ -35,6 +35,14 @@ sem avisar faz a Mika parecer desatenta.
 que não couber sai dos fatos primeiro. Num parágrafo só, cada nova rodada apagava justamente o que foi
 combinado e o que ficou por fazer. A tela de Memória mostra as três partes com título traduzido.
 
+**[2026-12-30]** Um PDF anexado no chat vive só em RAM, junto da conversa (`modules/chat/documents/`). Vai
+inteiro no turno quando cabe na janela do modelo; quando não cabe, vão os trechos ligados à pergunta e o
+resto pela tool de leitura.
+
+**MUST**: limpar ou apagar a conversa apaga também o texto dos PDFs dela.
+
+**MUST**: texto de PDF entra no prompt rotulado como não confiável, e nunca vai para log.
+
 **Portado em 2026-09-24 (corte e resumo)**: no backend Rust, `mika:chat-send` manda o histórico REAL
 de turnos anteriores para o modelo — resolvendo a regressão anterior de sempre mandar
 `history: vec![]` (ver o cabeçalho de `apps/desktop/src-tauri/src/modules/chat/mod.rs`).

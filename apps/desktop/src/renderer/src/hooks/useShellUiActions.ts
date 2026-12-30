@@ -1,6 +1,8 @@
-import type { VTuberExpression } from '@mika/sdk/contracts'
+import type { ChatAttachment, VTuberExpression } from '@mika/sdk/contracts'
 import { useCallback } from 'react'
+import type { AppAttachmentPreview, MessageSource } from '../components/app/app-shell.types'
 import type { getElectronApi } from '../lib/shell-api'
+import { toStage } from '../lib/stage'
 
 type ElectronApi = ReturnType<typeof getElectronApi>
 
@@ -11,7 +13,12 @@ type Params = {
   showInput: boolean
   closeOverlays: () => void
   stopSpeaking: () => Promise<void>
-  sendMessage: (text: string) => Promise<void>
+  sendMessage: (
+    text: string,
+    source?: MessageSource,
+    attachments?: ChatAttachment[],
+    previews?: AppAttachmentPreview[],
+  ) => Promise<void>
   setPinned: (v: boolean) => void
   setMicEnabled: (updater: boolean | ((prev: boolean) => boolean)) => void
   setExpression: (expr: VTuberExpression, intensity?: number) => void
@@ -42,21 +49,24 @@ export function useShellUiActions({
   }, [closeOverlays, showInput, setMicEnabled])
 
   const handleSendText = useCallback(
-    async (text: string) => {
+    async (text: string, attachments: ChatAttachment[] = [], previews: AppAttachmentPreview[] = []) => {
       const msg = text.trim()
-      if (!msg) return
+      if (!msg && attachments.length === 0) return
       setInput('')
       closeOverlays()
       await stopSpeaking()
-      await sendMessage(msg)
+      await sendMessage(msg, 'text', attachments, previews)
     },
     [setInput, closeOverlays, stopSpeaking, sendMessage],
   )
 
-  const handleSend = useCallback(async () => {
-    if (!input.trim()) return
-    await handleSendText(input)
-  }, [input, handleSendText])
+  const handleSend = useCallback(
+    async (attachments: ChatAttachment[] = [], previews: AppAttachmentPreview[] = []) => {
+      if (!input.trim() && attachments.length === 0) return
+      await handleSendText(input, attachments, previews)
+    },
+    [input, handleSendText],
+  )
 
   const handleTogglePin = useCallback(async () => {
     const next = await eAPI.shell.window?.toggleAlwaysOnTop()
@@ -66,7 +76,10 @@ export function useShellUiActions({
   const handleAvatarInteract = useCallback(
     (x?: number, y?: number) => {
       setExpression('excited')
-      if (x !== undefined && y !== undefined) spawnReaction(x, y)
+      if (x !== undefined && y !== undefined) {
+        const at = toStage(x, y)
+        spawnReaction(at.x, at.y)
+      }
       scheduleExpressionReset(() => setExpression('neutral'), 2000)
     },
     [spawnReaction, setExpression, scheduleExpressionReset],

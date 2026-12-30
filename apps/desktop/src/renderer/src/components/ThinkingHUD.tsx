@@ -47,7 +47,7 @@ export const ThinkingHUD = memo(function ThinkingHUD({
           exit={{ opacity: 0, y: 8 }}
           transition={{ duration: 0.2 }}
         >
-          <div className="pointer-events-auto flex max-w-[min(80vw,24rem)] flex-col gap-2 rounded-[2rem] border border-accent-rim bg-bg-surface/90 backdrop-blur-xl shadow-2xl shadow-black/50 px-4 py-3 transition duration-500 ease-out">
+          <div className="pointer-events-auto flex max-w-[min(80cqw,24rem)] flex-col gap-2 rounded-[2rem] border border-accent-rim bg-bg-surface/90 backdrop-blur-xl shadow-2xl shadow-black/50 px-4 py-3 transition duration-500 ease-out">
             <div className="absolute inset-0 rounded-[2rem] overflow-hidden pointer-events-none">
               <div
                 className="absolute -top-1/2 -left-1/4 h-full w-full opacity-15"

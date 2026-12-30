@@ -1,0 +1,8 @@
+{
+  "before": false,
+  "afterToggle": true,
+  "afterResume": false,
+  "pausedChip": "Sentidos pausados",
+  "dotsOffWhilePaused": 5,
+  "screenAskFromEye": true
+}

@@ -49,7 +49,11 @@ pub(crate) enum Deaf {
     Silence,
 }
 
-fn deaf(store: &ConfigStore) -> Option<Deaf> {
+pub(super) fn data_dir() -> Option<PathBuf> {
+    DATA_DIR.get().cloned()
+}
+
+pub(super) fn deaf(store: &ConfigStore) -> Option<Deaf> {
     if !enabled(store) {
         return Some(Deaf::Off);
     }
@@ -65,7 +69,7 @@ fn deaf(store: &ConfigStore) -> Option<Deaf> {
     (!recorder::is_open()).then_some(Deaf::Opening)
 }
 
-fn is_silence(samples: &[f32]) -> bool {
+pub(super) fn is_silence(samples: &[f32]) -> bool {
     samples.iter().all(|s| s.abs() < SILENCE_PEAK)
 }
 
@@ -78,7 +82,7 @@ pub(crate) async fn heard(store: &ConfigStore, window: Duration) -> Result<Heard
     if let Some(reason) = deaf(store) {
         return Err(reason);
     }
-    let data_dir = DATA_DIR.get().cloned().ok_or_else(|| Deaf::Broken("the app has no data folder".into()))?;
+    let data_dir = data_dir().ok_or_else(|| Deaf::Broken("the app has no data folder".into()))?;
     let heard = understand(store, data_dir, recorder::last(window), || deaf(store)).await?;
     deaf(store).map_or(Ok(heard), Err)
 }

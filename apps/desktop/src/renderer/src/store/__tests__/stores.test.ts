@@ -92,6 +92,7 @@ describe('useUIStore', () => {
       showHistory: false,
       pinned: false,
       notifications: [],
+      historySearchSeed: null,
     })
   })
 
@@ -139,6 +140,27 @@ describe('useUIStore', () => {
     expect(store.pinned).toBe(false)
     store.setPinned(true)
     expect(useUIStore.getState().pinned).toBe(true)
+  })
+
+  it('abre o histórico com a busca semeada e o alvo da paleta', () => {
+    const store = useUIStore.getState()
+    store.openHistoryAt('Elden Ring', 'm1')
+    const after = useUIStore.getState()
+    expect(after.showHistory).toBe(true)
+    expect(after.historySearchSeed).toEqual({ query: 'Elden Ring', messageId: 'm1', nonce: 1 })
+
+    store.openHistoryAt('Malenia', 'm2', 's-malenia')
+    expect(useUIStore.getState().historySearchSeed).toEqual({
+      query: 'Malenia',
+      messageId: 'm2',
+      sessionId: 's-malenia',
+      nonce: 2,
+    })
+
+    store.openHistoryAt('Bruno')
+    expect(useUIStore.getState().historySearchSeed).toEqual({ query: 'Bruno', nonce: 3 })
+    useUIStore.getState().clearHistorySearchSeed()
+    expect(useUIStore.getState().historySearchSeed).toBeNull()
   })
 })
 
