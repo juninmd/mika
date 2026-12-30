@@ -138,6 +138,14 @@ describe('mika-runtime-api bulk coverage', () => {
     expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSessionDelete, { sessionId: 's2' })
   })
 
+  it('searchChatSessions forwards the optional session limit', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.searchChatSessions()
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, {})
+    api.searchChatSessions(20)
+    expect(ipcRendererInvoke).toHaveBeenLastCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, { limit: 20 })
+  })
+
   it('getElevenLabsVoices, testPlugin, prepareWizardAsset, getLlmModels and savePrompt/resetPrompt forward their payloads', () => {
     const api = mod.createMikaRuntimeApi()
     api.getElevenLabsVoices({ apiKey: 'k' })

@@ -1,0 +1,12 @@
+{
+  "phase": "before",
+  "namedConversationTitle": "Malenia",
+  "namedConversationActive": false,
+  "crossSessionHit": false,
+  "sessionLabelVisible": false,
+  "hudPresenceAfterRecall": "thinking",
+  "hudStuckThinking": true,
+  "seededConversations": true,
+  "seededMemory": true,
+  "seededPerson": true
+}

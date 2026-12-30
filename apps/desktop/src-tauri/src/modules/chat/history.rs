@@ -73,6 +73,44 @@ pub fn handle_chat_history(ctx: &InvokeContext, history: &HistoryStore) -> Resul
     Ok(json!({ "messages": messages }))
 }
 
+const MAX_SEARCH_SESSIONS: usize = 50;
+const MAX_SEARCH_MESSAGES_PER_SESSION: usize = 200;
+const MAX_SEARCH_MESSAGE_CHARS: usize = 8_000;
+
+fn parse_search_session_limit(payload: &Value) -> Result<usize, String> {
+    match payload.get("limit") {
+        None | Some(Value::Null) => Ok(MAX_SEARCH_SESSIONS),
+        Some(Value::Number(raw)) => match raw.as_u64() {
+            Some(value) if (1..=MAX_SEARCH_SESSIONS as u64).contains(&value) => Ok(value as usize),
+            _ => Err(format!("mika:chat-search-sessions: limit tem de ser inteiro entre 1 e {MAX_SEARCH_SESSIONS}")),
+        },
+        Some(_) => Err("mika:chat-search-sessions: limit tem de ser número".to_string()),
+    }
+}
+
+/// `mika:chat-search-sessions`: bounded, owner-gated cross-session read for Ctrl+K Recall. Each
+/// returned message carries `sessionId` and `sessionTitle` so the palette labels and jumps to the
+/// conversation that owns the hit.
+pub fn handle_chat_search_sessions(ctx: &InvokeContext, history: &HistoryStore, payload: &Value) -> Result<Value, String> {
+    require_owner(ctx, "mika:chat-search-sessions")?;
+    let session_limit = parse_search_session_limit(payload)?;
+    let rows = history.search_messages(session_limit, MAX_SEARCH_MESSAGES_PER_SESSION, MAX_SEARCH_MESSAGE_CHARS)?;
+    let messages: Vec<Value> = rows
+        .into_iter()
+        .map(|row| {
+            json!({
+                "id": row.message.id,
+                "role": row.message.role,
+                "content": row.message.content,
+                "timestamp": row.message.timestamp_ms,
+                "sessionId": row.session_id,
+                "sessionTitle": row.session_title,
+            })
+        })
+        .collect();
+    Ok(json!({ "messages": messages }))
+}
+
 /// `mika:chat-clear`: esvazia o store (memória + disco) — mesma resposta `{ success: true }` de
 /// `chat/ipc.ts::registerChatIPC`. `history.clear()` propaga erro se o delete no disco falhar —
 /// nunca devolve sucesso para um apagar que não aconteceu (ver o cabeçalho de `history_store.rs`).
@@ -271,6 +309,45 @@ mod tests {
         assert!(handle_chat_session_switch(&main, &store, &json!({ "sessionId": "nao-existe" })).is_err());
         assert!(handle_chat_session_rename(&main, &store, &json!({ "sessionId": "x" })).is_err());
         assert!(handle_chat_session_delete(&main, &store, &json!({ "sessionId": "nao-existe" })).is_err());
+    }
+
+    #[test]
+    fn search_sessions_returns_hits_from_every_conversation_with_session_id_and_title() {
+        let store = attached_store();
+        let main = ctx(WindowType::Main);
+        let initial = handle_chat_sessions_list(&main, &store).unwrap();
+        let first_id = initial["activeSessionId"].as_str().unwrap().to_string();
+        store.push(stored("user", "Conversa principal")).unwrap();
+
+        let created = handle_chat_session_create(&main, &store, &json!({ "title": "Malenia" })).unwrap();
+        let second_id = created["session"]["id"].as_str().unwrap().to_string();
+        store.push(stored("user", "Malenia é a chefe mais difícil")).unwrap();
+
+        let response = handle_chat_search_sessions(&main, &store, &json!({})).unwrap();
+        let messages = response["messages"].as_array().unwrap();
+        assert_eq!(messages.len(), 2);
+        assert_eq!(messages[0]["sessionId"], second_id);
+        assert_eq!(messages[0]["sessionTitle"], "Malenia");
+        assert_eq!(messages[0]["content"], "Malenia é a chefe mais difícil");
+        assert_eq!(messages[1]["sessionId"], first_id);
+        assert_eq!(messages[1]["sessionTitle"], "Conversa principal");
+
+        let limited = handle_chat_search_sessions(&main, &store, &json!({ "limit": 1 })).unwrap();
+        assert_eq!(limited["messages"].as_array().unwrap().len(), 1);
+        assert_eq!(limited["messages"][0]["sessionTitle"], "Malenia");
+    }
+
+    #[test]
+    fn search_sessions_validates_owner_surface_and_limit() {
+        let store = attached_store();
+        for window in [WindowType::PluginView, WindowType::Unknown] {
+            assert!(handle_chat_search_sessions(&ctx(window), &store, &json!({})).is_err());
+        }
+        let main = ctx(WindowType::Main);
+        for bad in [json!({ "limit": 0 }), json!({ "limit": 51 }), json!({ "limit": -1 }), json!({ "limit": "5" })] {
+            assert!(handle_chat_search_sessions(&main, &store, &bad).is_err(), "payload inválido passou: {bad}");
+        }
+        assert!(handle_chat_search_sessions(&main, &store, &json!({ "limit": 50 })).is_ok());
     }
 
     #[test]

@@ -125,9 +125,9 @@ export const CommandPalette = memo(function CommandPalette({
   const close = useCallback(() => setOpen(false), [])
 
   const openRecallHistory = useCallback(
-    (search: string, messageId?: string) => {
+    (search: string, messageId?: string, sessionId?: string) => {
       close()
-      openHistoryAt(search, messageId)
+      openHistoryAt(search, messageId, sessionId)
     },
     [close, openHistoryAt],
   )
