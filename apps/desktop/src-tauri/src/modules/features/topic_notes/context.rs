@@ -27,8 +27,12 @@ pub(crate) fn build_topic_notes_block(config: &ConfigStore, message: &str, recen
         return String::new();
     }
     let names = Names::from_config(config);
-    let lines = chosen.iter().map(|note| format!("### {}\n{}", note.title, names.fill(&note.content))).collect::<Vec<_>>().join("\n\n");
+    let lines = chosen.iter().map(|note| section(&note.title, &names.fill(&note.content))).collect::<Vec<_>>().join("\n\n");
     format!("\n\n{}", render(TEMPLATE, &[("notes", &lines)]).trim_end())
+}
+
+fn section(title: &str, content: &str) -> String {
+    format!("### {title}\n{content}")
 }
 
 /// What this message would bring right now, in order. The screen's "try a sentence" shows this same list.
@@ -51,7 +55,7 @@ fn within_budget(notes: Vec<&Note>) -> Vec<&Note> {
     notes
         .into_iter()
         .filter(|note| {
-            let size = note.title.chars().count() + note.content.chars().count();
+            let size = section(&note.title, &note.content).chars().count();
             let fits = size <= left;
             left -= if fits { size } else { 0 };
             fits
@@ -72,5 +76,12 @@ mod tests {
         let notes = [note("a", 2500), note("b", 2500), note("c", 1000)];
         let kept: Vec<_> = within_budget(notes.iter().collect()).iter().map(|n| n.title.as_str()).collect();
         assert_eq!(kept, ["a", "c"]);
+    }
+
+    #[test]
+    fn a_note_of_exactly_the_budget_fits_and_one_more_character_does_not() {
+        let room = BUDGET - section("a", "").chars().count();
+        assert_eq!(within_budget(vec![&note("a", room)]).len(), 1);
+        assert!(within_budget(vec![&note("a", room + 1)]).is_empty());
     }
 }
