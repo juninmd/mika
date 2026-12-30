@@ -70,14 +70,15 @@ export function ChatHistoryPanel({
   }, [onSessionChanged, setHistory, t])
 
   const switchSession = useCallback(
-    async (id: string) => {
-      if (id === chatSessions.activeSessionId) return
+    async (id: string): Promise<boolean> => {
+      if (id === chatSessions.activeSessionId) return true
       const response = await chatSessions.run(() => getElectronApi().runtime.switchChatSession(id))
       if (!response) {
         useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
-        return
+        return false
       }
       await loadActiveSession()
+      return true
     },
     [chatSessions, loadActiveSession, t],
   )
@@ -118,13 +119,34 @@ export function ChatHistoryPanel({
     [chatSessions, loadActiveSession, t],
   )
 
+  const appliedSeedNonceRef = useRef<number | null>(null)
   useEffect(() => {
-    if (!historySearchSeed) return
-    appliedSearchRef.current = historySearchSeed.query
-    setSearch(historySearchSeed.query)
-    setTargetMessageId(historySearchSeed.messageId)
-    clearHistorySearchSeed()
-  }, [historySearchSeed, clearHistorySearchSeed])
+    if (!historySearchSeed || !chatSessions.ready) return
+    if (appliedSeedNonceRef.current === historySearchSeed.nonce) return
+    appliedSeedNonceRef.current = historySearchSeed.nonce
+    const seed = historySearchSeed
+    const applySeed = () => {
+      appliedSearchRef.current = seed.query
+      setSearch(seed.query)
+      setTargetMessageId(seed.messageId)
+      clearHistorySearchSeed()
+    }
+    if (seed.sessionId && seed.sessionId !== chatSessions.activeSessionId) {
+      // Recall hit from another conversation: switch first so the seed applies to that history.
+      void switchSession(seed.sessionId).then((ok) => {
+        if (ok) {
+          applySeed()
+          return
+        }
+        appliedSearchRef.current = ''
+        setSearch('')
+        setTargetMessageId(undefined)
+        clearHistorySearchSeed()
+      })
+      return
+    }
+    applySeed()
+  }, [historySearchSeed, chatSessions.ready, chatSessions.activeSessionId, clearHistorySearchSeed, switchSession])
 
   const changeSearch = useCallback((value: string) => {
     setSearch(value)

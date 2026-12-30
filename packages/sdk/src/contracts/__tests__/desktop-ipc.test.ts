@@ -52,6 +52,28 @@ describe('chat sessions aceitam títulos de até 80 caracteres e recusam vazio/e
   })
 })
 
+describe('chatSearchSessions valida o limite de conversas e exige sessionId/sessionTitle na resposta', () => {
+  const route = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSearchSessions
+
+  it('aceita limite opcional de 1 a 50 e recusa fora disso', () => {
+    expect(route.requestSchema.parse({})).toEqual({})
+    expect(route.requestSchema.parse({ limit: 50 })).toEqual({ limit: 50 })
+    expect(() => route.requestSchema.parse({ limit: 0 })).toThrow()
+    expect(() => route.requestSchema.parse({ limit: 51 })).toThrow()
+    expect(() => route.requestSchema.parse({ limit: 1.5 })).toThrow()
+  })
+
+  it('preserva o id e o título da conversa em cada mensagem', () => {
+    const parsed = route.responseSchema.parse({
+      messages: [{ id: 'm1', role: 'user', content: 'oi', timestamp: 1, sessionId: 's1', sessionTitle: 'Malenia' }],
+    })
+    expect(parsed.messages[0]).toMatchObject({ sessionId: 's1', sessionTitle: 'Malenia' })
+    expect(() =>
+      route.responseSchema.parse({ messages: [{ id: 'm1', role: 'user', content: 'oi', timestamp: 1 }] }),
+    ).toThrow()
+  })
+})
+
 describe('chatSend aceita só imagens e PDFs dentro do teto de anexos', () => {
   const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
   const image = { type: 'image', mimeType: 'image/png', data: 'QUJD' }

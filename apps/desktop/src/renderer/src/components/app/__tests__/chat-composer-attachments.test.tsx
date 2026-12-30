@@ -131,7 +131,7 @@ describe('ChatComposer attachments', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }))
     await waitFor(() => expect(onSend).toHaveBeenCalledWith([{ type: 'pdf', ...pdf }], [{ pdf: 'Contrato.PDF' }]))
-    expect(screen.queryAllByTestId('composer-attachment')).toHaveLength(0)
+    await waitFor(() => expect(screen.queryAllByTestId('composer-attachment')).toHaveLength(0))
   })
 
   it('attaches a pasted PDF by its content and refuses an empty one', async () => {
