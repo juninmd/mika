@@ -22,6 +22,11 @@ força o host também no Windows. Em Linux precisa de display e de um barramento
 `xvfb-run -a dbus-run-session -- pnpm test`. Limites do host: o esquema `mika-live2d:` (modelos
 importados) não existe no Chromium; o host os serve em `/__e2e/live2d/`.
 
+`free-stage-windows.spec.ts` olha a janela de verdade no Windows, de fora dela: pixels da tela, mouse do sistema e a
+posição da janela (`fixtures/windows-desktop.ts`); no host HTTP ele é pulado. Num processo elevado, como no CI, o
+WebView2 ignora `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`: a porta vem da política
+`HKLM\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments` e de `MIKA_E2E_CDP_PORT` com o mesmo número.
+
 `computer-control.spec.ts` controla a área de trabalho de verdade (calculadora, navegador e volume). No Linux,
 rode-o dentro de uma: `dbus-run-session -- .github/scripts/linux-desktop.sh pnpm --filter @mika/desktop exec
 playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts`. No Windows e no macOS ele

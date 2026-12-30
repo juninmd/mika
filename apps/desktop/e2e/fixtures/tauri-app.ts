@@ -319,7 +319,8 @@ export const test = base.extend<MikaFixtures & MikaOptions>({
   },
 
   cdpPort: async ({}, use) => {
-    await use(await freePort())
+    // An elevated process, as on a CI machine, only takes the port from a policy of the machine: a fixed one.
+    await use(Number(process.env.MIKA_E2E_CDP_PORT) || (await freePort()))
   },
 
   // Own budget: cold first launch is slower than 90s under load; keep it separate from the test timeout.
