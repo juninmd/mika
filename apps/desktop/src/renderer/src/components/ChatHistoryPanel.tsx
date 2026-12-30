@@ -29,7 +29,8 @@ type ChatHistoryPanelProps = {
   messages: Message[]
   onClose: () => void
   onClear: () => Promise<boolean>
-  onRegenerateLast?: () => void
+  onCancelTurn?: () => Promise<void>
+  onEditSend?: (text: string) => void
   onSessionChanged?: (messages: StoredChatMessage[]) => void
 }
 
@@ -37,7 +38,8 @@ export function ChatHistoryPanel({
   messages: sessionMessages,
   onClose,
   onClear,
-  onRegenerateLast,
+  onCancelTurn,
+  onEditSend,
   onSessionChanged,
 }: ChatHistoryPanelProps) {
   const { t, locale } = useI18n()
@@ -160,6 +162,65 @@ export function ChatHistoryPanel({
   useHistoryAutoScroll(scrollRef, search, history.length)
   useHistoryEscape(search, setSearch, onClose)
 
+  // Corta a conversa a partir da mensagem escolhida e reenvia o texto: o painel recarrega o que
+  // sobrou do backend antes do novo turno, para a bolha antiga não voltar pelo merge ao vivo.
+  const truncateAndResend = useCallback(
+    async (messageId: string, text: string): Promise<boolean> => {
+      await onCancelTurn?.()
+      try {
+        const result = await withTimeout(getElectronApi().runtime.truncateChatFromMessage(messageId), FETCH_TIMEOUT_MS)
+        if (result?.success !== true) throw new Error('truncate failed')
+      } catch (err) {
+        rendererLog.error('[ChatHistory] truncate failed', { error: err })
+        useUIStore.getState().addNotification('error', t('shell.history.editFailed'))
+        return false
+      }
+      const reloaded = await loadActiveSession()
+      if (!reloaded) return false
+      onEditSend?.(text)
+      return true
+    },
+    [loadActiveSession, onCancelTurn, onEditSend, t],
+  )
+
+  const handleEditResend = useCallback(
+    (messageId: string, text: string) => truncateAndResend(messageId, text),
+    [truncateAndResend],
+  )
+
+  // A resposta pertence à mensagem que abriu o turno: fala acrescentada durante o turno (steering)
+  // é outra linha `user` logo antes dela. Reenviar o grupo inteiro recria o mesmo pedido.
+  const regenerateTargets = useMemo(() => {
+    const targets = new Map<string, { messageId: string; text: string }>()
+    let turnUsers: Message[] = []
+    for (const message of history) {
+      if (message.role === 'user') turnUsers.push(message)
+      else if (message.role === 'assistant') {
+        const first = turnUsers[0]
+        if (first) {
+          targets.set(message.id, {
+            messageId: first.id,
+            text: turnUsers.map((user) => user.content).join('\n'),
+          })
+        }
+        turnUsers = []
+      } else {
+        turnUsers = []
+      }
+    }
+    return targets
+  }, [history])
+
+  const regenerateIds = useMemo(() => new Set(regenerateTargets.keys()), [regenerateTargets])
+
+  const handleRegenerate = useCallback(
+    (message: Message) => {
+      const target = regenerateTargets.get(message.id)
+      if (target) void truncateAndResend(target.messageId, target.text)
+    },
+    [regenerateTargets, truncateAndResend],
+  )
+
   const exportJSON = useCallback(() => {
     const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' })
     downloadBlob(blob, 'json')
@@ -277,7 +338,9 @@ export function ChatHistoryPanel({
           onRetry={() =>
             fetchHistory().catch((err: unknown) => rendererLog.error('[ChatHistory] fetch failed', { error: err }))
           }
-          onRegenerateLast={search.trim() ? undefined : onRegenerateLast}
+          onEditResend={handleEditResend}
+          onRegenerate={handleRegenerate}
+          regenerateIds={regenerateIds}
         />
 
         <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-4 py-2">

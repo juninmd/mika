@@ -38,6 +38,10 @@ const ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: 'renomear conversa no histórico — texto livre inline, não é campo de configuração',
   },
+  'apps/desktop/src/renderer/src/components/ChatHistoryMessageBubble.tsx': {
+    count: 1,
+    reason: 'editar e reenviar uma mensagem do histórico — texto livre inline, não é campo de configuração',
+  },
   'apps/desktop/src/renderer/src/components/app/chat-composer-subcomponents.tsx': {
     count: 1,
     reason: 'composer de chat — texto livre da conversa, não um campo de configuração',

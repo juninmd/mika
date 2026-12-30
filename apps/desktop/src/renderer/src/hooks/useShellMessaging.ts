@@ -253,7 +253,7 @@ export function useShellMessaging({
 
   // Stop pressed: the UI leaves "thinking" now, without waiting for a backend that may be stuck; the
   // seq bump makes the aborted turn's late reply land nowhere.
-  const cancelTurn = useCallback(() => {
+  const cancelTurn = useCallback((): Promise<void> => {
     // Not only our own send: a barge-in reply runs in the backend under this window too, and is cancelled the same way.
     if (isSendingRef.current) {
       sendMessageSeqRef.current++
@@ -263,7 +263,12 @@ export function useShellMessaging({
     setAppStatus((s) => (s === 'thinking' || s === 'acting' ? 'idle' : s))
     reply.drop()
     setExpression('neutral')
-    eAPI.runtime.cancelChatMessage().catch(() => rendererLog.warn('[useShellMessaging] chat cancel failed'))
+    return eAPI.runtime.cancelChatMessage().then(
+      () => undefined,
+      () => {
+        rendererLog.warn('[useShellMessaging] chat cancel failed')
+      },
+    )
   }, [eAPI.runtime, endTurn, setAppStatus, setBubbleVisible, setExpression, reply])
 
   // Releases only the LAST held utterance; past HELD_SPEECH_TTL_MS it's dropped with a log instead.

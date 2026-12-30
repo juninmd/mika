@@ -1,0 +1,19 @@
+{
+  "phase": "after",
+  "editedUserId": "truncated-and-replaced",
+  "rowsAfterEdit": [
+    "Qual a melhor época para Viajar ao Japão?",
+    "A primavera é ótima por causa das cerejeiras.",
+    "E quanto custa o JR Pass?",
+    "O passe de 7 dias custa cerca de 50 mil ienes.",
+    "Quero planejar viagem de trem para Kyoto",
+    "Um roteiro de trem por Kyoto combina com o JR Pass!"
+  ],
+  "keptEarlierTurns": true,
+  "removedEditedOriginal": true,
+  "removedLaterTurn": true,
+  "newAnswerPersisted": true,
+  "otherConversationUntouched": true,
+  "editButtons": 3,
+  "regenerateButtons": 3
+}

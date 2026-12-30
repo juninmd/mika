@@ -110,6 +110,8 @@ export type ChatRuntimeApi = {
     }>
   }>
   clearChatHistory: () => Promise<{ success: boolean }>
+  /** Cuts the active conversation from the chosen message onward (edit and resend / regenerate). */
+  truncateChatFromMessage: (messageId: string) => Promise<{ success: boolean; removed: number }>
   listChatSessions: () => Promise<ChatSessionsResponse>
   createChatSession: (title?: string) => Promise<ChatSessionMutationResponse>
   switchChatSession: (sessionId: string) => Promise<ChatSessionMutationResponse>

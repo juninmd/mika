@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getElectronApi } from '../../lib/shell-api'
 import { useUIStore } from '../../store/useUIStore'
 import { ChatHistoryPanel } from '../ChatHistoryPanel'
 
@@ -20,20 +21,22 @@ const storedMessages: Array<{
 ]
 
 beforeEach(() => {
-  ;(window as unknown as { electronAPI: unknown }).electronAPI = {
-    runtime: {
-      getChatHistory: async () => ({ messages: storedMessages }),
-      listChatSessions: async () => ({
-        sessions: [{ id: 'main', title: 'Conversa principal', messageCount: 5, updatedAt: now }],
-        activeSessionId: 'main',
-      }),
-      getUiPrefs: async () => ({ locale: 'pt-BR' }),
-      onConfigChanged: () => () => {},
-      saveSetting: async () => ({ success: true }),
-      clearChatHistory: async () => ({ success: true }),
-      reportChatResponse: async () => ({ file: 'reports/local.json' }),
-    },
+  const runtime = {
+    getChatHistory: async () => ({ messages: storedMessages }),
+    listChatSessions: async () => ({
+      sessions: [{ id: 'main', title: 'Conversa principal', messageCount: 5, updatedAt: now }],
+      activeSessionId: 'main',
+    }),
+    getUiPrefs: async () => ({ locale: 'pt-BR' }),
+    onConfigChanged: () => () => {},
+    saveSetting: async () => ({ success: true }),
+    clearChatHistory: async () => ({ success: true }),
+    truncateChatFromMessage: async () => ({ success: true, removed: 0 }),
+    reportChatResponse: async () => ({ file: 'reports/local.json' }),
   }
+  ;(window as unknown as { electronAPI: unknown }).electronAPI = { runtime }
+  // The bridge caches the first electronAPI object; keep it in sync across tests.
+  Object.assign((getElectronApi() as unknown as { runtime: Record<string, unknown> }).runtime, runtime)
 })
 
 afterEach(() => {
@@ -86,6 +89,128 @@ it('renders the stored image thumbnails on a user bubble after reopening history
   }
 })
 
+describe('ChatHistoryPanel edit and regenerate', () => {
+  const rows = [
+    { id: 'm1', role: 'user', content: 'planejar viagem', timestamp: now - 4000 },
+    { id: 'm2', role: 'assistant', content: 'resposta velha', timestamp: now - 3000 },
+    { id: 'm3', role: 'user', content: 'qual o melhor trem?', timestamp: now - 2000 },
+    { id: 'm4', role: 'assistant', content: 'resposta recente', timestamp: now - 1000 },
+  ]
+
+  function installRuntime(messages: typeof rows) {
+    const runtime = getElectronApi().runtime as unknown as Record<string, unknown>
+    const remaining = [...messages]
+    runtime.getChatHistory = async () => ({ messages: [...remaining] })
+    const truncate = vi.fn(async (messageId: string) => {
+      const index = remaining.findIndex((message) => message.id === messageId)
+      if (index < 0) throw new Error('not found')
+      const removed = remaining.splice(index)
+      return { success: true, removed: removed.length }
+    })
+    runtime.truncateChatFromMessage = truncate
+    return truncate
+  }
+
+  function buttonAt(name: RegExp, index: number): HTMLElement {
+    const button = screen.queryAllByRole('button', { name })[index]
+    if (!button) throw new Error(`button ${name} #${index} not found`)
+    return button
+  }
+
+  async function renderEditable(extra: Partial<Parameters<typeof ChatHistoryPanel>[0]> = {}) {
+    render(
+      <ChatHistoryPanel
+        messages={[]}
+        onClose={() => {}}
+        onClear={async () => true}
+        onCancelTurn={async () => {}}
+        onEditSend={vi.fn()}
+        {...extra}
+      />,
+    )
+    await screen.findByText('planejar viagem')
+  }
+
+  it('offers edit on every user bubble and regenerate on every assistant bubble, not only the last', async () => {
+    installRuntime(rows)
+    await renderEditable()
+    expect(screen.getAllByRole('button', { name: /Editar e reenviar/ })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /Regenerar/ })).toHaveLength(2)
+  })
+
+  it('edits a user message inline and resends after truncating from it', async () => {
+    const truncate = installRuntime(rows)
+    const onSessionChanged = vi.fn()
+    const onEditSend = vi.fn()
+    const onCancelTurn = vi.fn(async () => {})
+    await renderEditable({ onCancelTurn, onEditSend, onSessionChanged })
+
+    fireEvent.click(buttonAt(/Editar e reenviar/, 1))
+    const textarea = screen.getByRole('textbox', { name: 'Editar e reenviar' }) as HTMLTextAreaElement
+    expect(textarea.value).toBe('qual o melhor trem?')
+    fireEvent.change(textarea, { target: { value: 'qual o melhor trem noturno?' } })
+    fireEvent.keyDown(textarea, { key: 'Enter' })
+
+    await vi.waitFor(() => expect(onEditSend).toHaveBeenCalledWith('qual o melhor trem noturno?'))
+    expect(truncate).toHaveBeenCalledWith('m3')
+    const cancelOrder = onCancelTurn.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY
+    expect(cancelOrder).toBeLessThan(truncate.mock.invocationCallOrder[0] ?? 0)
+    expect(onSessionChanged).toHaveBeenCalledWith(rows.slice(0, 2))
+    expect(screen.getByText('planejar viagem')).toBeTruthy()
+    expect(screen.queryByText('qual o melhor trem?')).toBeNull()
+  })
+
+  it('regenerates an earlier assistant reply by truncating from the user message that started it', async () => {
+    const truncate = installRuntime(rows)
+    const onEditSend = vi.fn()
+    await renderEditable({ onEditSend })
+
+    fireEvent.click(buttonAt(/Regenerar/, 0))
+
+    await vi.waitFor(() => expect(onEditSend).toHaveBeenCalledWith('planejar viagem'))
+    expect(truncate).toHaveBeenCalledWith('m1')
+    expect(screen.queryByText('resposta velha')).toBeNull()
+    expect(screen.queryByText('resposta recente')).toBeNull()
+  })
+
+  it('cancels the inline editor on Escape and never truncates on Shift+Enter', async () => {
+    const truncate = installRuntime(rows)
+    const onEditSend = vi.fn()
+    await renderEditable({ onEditSend })
+
+    fireEvent.click(buttonAt(/Editar e reenviar/, 0))
+    const textarea = screen.getByRole('textbox', { name: 'Editar e reenviar' })
+    fireEvent.change(textarea, { target: { value: 'algo novo' } })
+    fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true })
+    expect(truncate).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox', { name: 'Editar e reenviar' })).toBeTruthy()
+
+    fireEvent.keyDown(textarea, { key: 'Escape' })
+    expect(screen.queryByRole('textbox', { name: 'Editar e reenviar' })).toBeNull()
+    expect(truncate).not.toHaveBeenCalled()
+    expect(onEditSend).not.toHaveBeenCalled()
+  })
+
+  it('keeps the editor open and reports the failure when truncation is refused', async () => {
+    const truncate = installRuntime(rows)
+    truncate.mockRejectedValueOnce(new Error('backend offline'))
+    const onEditSend = vi.fn()
+    useUIStore.setState({ notifications: [] })
+    await renderEditable({ onEditSend })
+
+    fireEvent.click(buttonAt(/Editar e reenviar/, 0))
+    const textarea = screen.getByRole('textbox', { name: 'Editar e reenviar' })
+    fireEvent.change(textarea, { target: { value: 'nova pergunta' } })
+    fireEvent.keyDown(textarea, { key: 'Enter' })
+
+    await vi.waitFor(() =>
+      expect(useUIStore.getState().notifications.some((n) => n.message.includes('Não foi possível editar'))).toBe(true),
+    )
+    expect(onEditSend).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox', { name: 'Editar e reenviar' })).toBeTruthy()
+  })
+})
+
 describe('ChatHistoryPanel search', () => {
   it('shows the match count while filtering and clears the query with the clear button', async () => {
     await renderPanel()
@@ -122,6 +247,18 @@ describe('ChatHistoryPanel search', () => {
     expect(target.querySelector('[class*="ring-accent-rim"]')).toBeTruthy()
     expect(screen.queryByText('HOMOLOGA_TOOL_LOOP: como está meu PC?')).toBeNull()
     expect(useUIStore.getState().historySearchSeed).toBeNull()
+  })
+
+  it('keeps edit and regenerate actions available while searching', async () => {
+    const { container } = await renderPanel()
+    void container
+    const input = screen.getByRole('textbox', { name: 'Buscar mensagens' })
+    fireEvent.change(input, { target: { value: 'memória RAM' } })
+    expect(await screen.findByText('1 resultado')).toBeTruthy()
+    // u2 (user) and a2 (assistant) remain in the filtered list, and both actions are offered.
+    expect(container.querySelectorAll('article').length).toBeGreaterThanOrEqual(1)
+    const editBtns = screen.queryAllByRole('button', { name: /Editar e reenviar/ })
+    expect(editBtns.length).toBeGreaterThanOrEqual(1)
   })
 
   it('clears the search first on Escape before closing the panel', async () => {

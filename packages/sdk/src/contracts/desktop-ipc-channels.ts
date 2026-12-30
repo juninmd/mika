@@ -5,6 +5,7 @@ export const DESKTOP_INVOKE_CHANNELS = {
   ChatHistory: 'mika:chat-history',
   ChatSearchSessions: 'mika:chat-search-sessions',
   ChatClear: 'mika:chat-clear',
+  ChatTruncateFrom: 'mika:chat-truncate-from',
   ChatCancel: 'mika:chat-cancel',
   ChatSteer: 'mika:chat-steer',
   ChatReport: 'mika:chat-report',

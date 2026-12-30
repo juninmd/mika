@@ -282,6 +282,26 @@ export const desktopChatClearResponseSchema = z.object({
   success: z.boolean(),
 })
 
+const hasControlChar = (value: string): boolean =>
+  [...value].some((char) => {
+    const code = char.codePointAt(0) ?? 0
+    return code < 32 || code === 127
+  })
+
+export const desktopChatTruncateFromRequestSchema = z.object({
+  messageId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .refine((value) => !hasControlChar(value), 'messageId inválido'),
+})
+
+export const desktopChatTruncateFromResponseSchema = z.object({
+  success: z.boolean(),
+  removed: z.number().int().nonnegative(),
+})
+
 const chatSessionTitleSchema = z
   .string()
   .trim()

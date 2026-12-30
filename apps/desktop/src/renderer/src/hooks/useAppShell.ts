@@ -177,8 +177,20 @@ export function useAppShell() {
   // Dock stop: silences her and cuts the turn in flight, so a stuck "thinking" is never a dead end.
   const stopTurn = useCallback(() => {
     void stopSpeaking()
-    cancelTurn()
+    void cancelTurn()
   }, [stopSpeaking, cancelTurn])
+
+  // Edit/regenerate from history: wait for the in-flight turn to actually stop before truncating,
+  // otherwise the old reply could land after the cut and resurrect the removed messages.
+  const cancelActiveTurn = useCallback(async () => {
+    if (isSendingRef.current) await cancelTurn()
+  }, [cancelTurn, isSendingRef])
+  const sendEditedMessage = useCallback(
+    (text: string) => {
+      void sendMessage(text)
+    },
+    [sendMessage],
+  )
 
   useShellStatusSync({
     appStatus,
@@ -276,5 +288,7 @@ export function useAppShell() {
     handleTogglePin,
     handleClearHistory: doClearHistory,
     handleChatSessionChanged: reloadSessionMessages,
+    cancelActiveTurn,
+    sendEditedMessage,
   }
 }

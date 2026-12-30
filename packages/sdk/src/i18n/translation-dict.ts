@@ -32,7 +32,6 @@ export type TranslationDict = {
   'button.cancel': string
   'button.test': string
   'button.retry': string
-  'button.regenerate': string
   'button.close': string
   'button.search': string
   'button.copy': string
@@ -225,6 +224,11 @@ export type TranslationDict = {
   'shell.history.viewInChat': string
   'shell.history.roleUser': string
   'shell.history.imageAttached': string
+  'shell.history.editResend': string
+  'shell.history.regenerate': string
+  'shell.history.editResendSend': string
+  'shell.history.editResendPlaceholder': string
+  'shell.history.editFailed': string
   'shell.history.roleSystem': string
   'shell.history.loading': string
   'shell.history.emptySearch': string

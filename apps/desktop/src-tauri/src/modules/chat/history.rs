@@ -153,6 +153,24 @@ fn parse_session_id(channel: &str, payload: &Value) -> Result<String, String> {
     Ok(id.to_string())
 }
 
+fn parse_message_id(channel: &str, payload: &Value) -> Result<String, String> {
+    let raw = payload.get("messageId").and_then(Value::as_str).ok_or_else(|| format!("{channel}: messageId obrigatório"))?;
+    let id = raw.trim();
+    if id.is_empty() || id.chars().count() > 128 || id.chars().any(char::is_control) {
+        return Err(format!("{channel}: messageId inválido"));
+    }
+    Ok(id.to_string())
+}
+
+/// `mika:chat-truncate-from`: corta a conversa atual a partir da mensagem escolhida (editar e
+/// reenviar / regenerar). `removed` conta as linhas apagadas; o renderer recarrega o histórico.
+pub fn handle_chat_truncate_from(ctx: &InvokeContext, history: &HistoryStore, payload: &Value) -> Result<Value, String> {
+    require_owner(ctx, "mika:chat-truncate-from")?;
+    let message_id = parse_message_id("mika:chat-truncate-from", payload)?;
+    let removed = history.truncate_from(&message_id)?;
+    Ok(json!({ "success": true, "removed": removed }))
+}
+
 fn parse_optional_title(channel: &str, payload: &Value) -> Result<Option<String>, String> {
     match payload.get("title") {
         None | Some(Value::Null) => Ok(None),
@@ -390,6 +408,27 @@ mod tests {
             assert!(handle_chat_search_sessions(&main, &store, &bad).is_err(), "payload inválido passou: {bad}");
         }
         assert!(handle_chat_search_sessions(&main, &store, &json!({ "limit": 50 })).is_ok());
+    }
+
+    #[test]
+    fn truncate_from_handler_cuts_from_the_chosen_message_and_validates_input() {
+        let store = attached_store();
+        let main = ctx(WindowType::Main);
+        for (role, content) in [("user", "um"), ("assistant", "dois"), ("user", "três"), ("assistant", "quatro")] {
+            store.push(stored(role, content)).unwrap();
+        }
+
+        let response = handle_chat_truncate_from(&main, &store, &json!({ "messageId": "stored-user-três" })).unwrap();
+        assert_eq!(response, json!({ "success": true, "removed": 2 }));
+        assert_eq!(store.all().unwrap().len(), 2);
+
+        for window in [WindowType::PluginView, WindowType::Unknown] {
+            assert!(handle_chat_truncate_from(&ctx(window), &store, &json!({ "messageId": "stored-user-um" })).is_err());
+        }
+        for bad in [json!({}), json!({ "messageId": "   " }), json!({ "messageId": 7 }), json!({ "messageId": "a".repeat(129) })] {
+            assert!(handle_chat_truncate_from(&main, &store, &bad).is_err(), "payload inválido passou: {bad}");
+        }
+        assert!(handle_chat_truncate_from(&main, &store, &json!({ "messageId": "nao-existe" })).is_err());
     }
 
     #[test]
