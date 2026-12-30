@@ -23,7 +23,7 @@ const SQLITE_FILES: [&str; 5] = [
     "plugins/mika.gamer-companion/gamer-sessions.db",
     "token_usage.db",
 ];
-const PLAIN_FILES: [&str; 2] = ["config.json", "plugins/mika.person-catalog/catalog.json"];
+const PLAIN_FILES: [&str; 3] = ["config.json", "plugins/mika.person-catalog/catalog.json", crate::modules::features::topic_notes::NOTES_FILE];
 
 /// Faz o backup e roda a rotação. Devolve a pasta criada. Arquivo ausente (feature nunca usada) é
 /// pulado, não é erro.

@@ -411,7 +411,9 @@ tivesse sido perguntado. Provedor remoto (inclusive a nuvem do Ollama), tarefa d
 por aqui. A lista vale para qualquer quantidade de
 tools: com muitas, cada descrição encurta e nenhuma fica de fora.
 
-> **Por quê:** @@NUMEROS@@
+> **Por quê:** dentro da personalidade, um modelo pequeno conversa em vez de agir. No app, com o `qwen3.5:9b` e a tool certa rodando
+> de verdade: 15 de 25 pedidos do dia a dia antes, 25 de 25 depois. Em 25 pedidos novos, que não serviram para ajustar nada: 9 antes,
+> 23 depois. Em 16 frases de papo, uma tool rodou sem precisar. As três falhas viraram correção na descrição das tools (2026-12-30).
 
 **MUST**: o começo que todo turno repete (a personalidade com as tools, e a lista da escolha acima) é lido pelo modelo local
 antes de alguém falar, no boot e, quando ele muda, depois do turno seguinte ou quando o usuário começa a falar, por um

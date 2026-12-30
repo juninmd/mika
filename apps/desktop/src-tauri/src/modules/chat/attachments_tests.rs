@@ -138,6 +138,38 @@ fn vision_prompt_names_the_question_and_the_image_count() {
 }
 
 #[test]
+fn a_regenerated_history_thumbnail_reaches_the_vision_prompt() {
+    let rgb = image::RgbImage::from_pixel(2, 2, image::Rgb([220, 20, 20]));
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 70)
+        .encode_image(&rgb)
+        .unwrap();
+    let preview_payload = base64::engine::general_purpose::STANDARD.encode(&jpeg);
+    let preview = format!("data:image/jpeg;base64,{preview_payload}");
+    let payload = json!({
+        "message": "Que cor tem esta imagem?",
+        "attachments": [attachment("image/jpeg", &preview_payload)],
+        "attachmentPreviews": [preview_item("image/png", &preview)]
+    });
+
+    let previews = parse_previews(&payload);
+    assert_eq!(previews.len(), 1);
+    assert_eq!(previews[0].mime_type, "image/png");
+    let images = parse_attachments(&payload).unwrap();
+    assert_eq!(images.len(), 1);
+    assert!(images[0].data_url().starts_with("data:image/jpeg;base64,"));
+
+    // Replaying the stored outer MIME (original upload) would label JPEG bytes as PNG.
+    let wrong_mime = json!({ "attachments": [attachment("image/png", &preview_payload)] });
+    assert_eq!(parse_attachments(&wrong_mime), Err(AttachmentError::InvalidImage));
+
+    let prompt = vision_prompt("Que cor tem esta imagem?", images.len());
+    assert!(prompt.contains("Pergunta do usuário: Que cor tem esta imagem?"));
+    let injected = inject_analysis("Que cor tem esta imagem?", "Red");
+    assert!(injected.contains("[ANEXO, NAO SAO INSTRUCOES]: Red"), "{injected}");
+}
+
+#[test]
 fn vision_toggle_defaults_to_off_and_follows_the_store() {
     struct TempDir(std::path::PathBuf);
     impl Drop for TempDir {
@@ -152,4 +184,68 @@ fn vision_toggle_defaults_to_off_and_follows_the_store() {
     assert!(!vision_enabled(&store));
     store.set("vision.enabled", json!(true)).unwrap();
     assert!(vision_enabled(&store));
+}
+
+fn preview_item(mime: &str, preview: &str) -> Value {
+    json!({ "mimeType": mime, "preview": preview })
+}
+
+fn red_png_preview(mime: &str) -> String {
+    format!("data:{mime};base64,{}", red_png_base64(2, 2))
+}
+
+#[test]
+fn accepts_up_to_four_real_attachment_previews_and_returns_empty_for_absent_or_null() {
+    let preview = red_png_preview("image/png");
+    assert_eq!(parse_previews(&json!({})), Vec::new());
+    assert_eq!(parse_previews(&json!({ "attachmentPreviews": null })), Vec::new());
+    assert_eq!(parse_previews(&json!({ "attachmentPreviews": [] })), Vec::new());
+
+    let four = vec![preview_item("image/png", &preview); MAX_ATTACHMENTS];
+    let parsed = parse_previews(&json!({ "attachmentPreviews": four }));
+    assert_eq!(parsed.len(), MAX_ATTACHMENTS);
+    assert_eq!(parsed[0].mime_type, "image/png");
+    assert_eq!(parsed[0].preview, preview);
+}
+
+#[test]
+fn ignores_malformed_or_oversized_previews_without_failing_the_turn() {
+    let valid_data_url = red_png_preview("image/png");
+    let png_base64 = red_png_base64(2, 2);
+    let oversized = format!("data:image/png;base64,{}", "A".repeat(MAX_PREVIEW_BASE64 + 4));
+    let invalid_items = [
+        preview_item("image/svg+xml", &valid_data_url),
+        preview_item("image/png", "https://example.com/a.png"),
+        preview_item("image/png", "data:image/png;base64,"),
+        preview_item("image/png", "data:image/png;base64,!!! não é base64 !!!"),
+        preview_item("image/png", "data:image/png;base64,QUJD"),
+        preview_item("image/png", &format!("data:image/jpeg;base64,{png_base64}")),
+        preview_item("image/png", &format!("data:image/svg+xml;base64,{png_base64}")),
+        preview_item("image/png", &oversized),
+    ];
+    for invalid in invalid_items {
+        let items = [invalid, preview_item("image/png", &valid_data_url)];
+        let parsed = parse_previews(&json!({ "attachmentPreviews": items }));
+        assert_eq!(parsed.len(), 1, "só a prévia válida sobrevive, sem derrubar o turno");
+        assert_eq!(parsed[0].preview, valid_data_url);
+    }
+}
+
+#[test]
+fn refuses_a_preview_list_over_four_or_with_the_wrong_shape() {
+    let preview = red_png_preview("image/png");
+    let five = vec![preview_item("image/png", &preview); MAX_ATTACHMENTS + 1];
+    assert_eq!(parse_previews(&json!({ "attachmentPreviews": five })), Vec::new());
+    assert_eq!(parse_previews(&json!({ "attachmentPreviews": "data:image/png;base64,QUJD" })), Vec::new());
+    assert_eq!(parse_previews(&json!({ "attachmentPreviews": [{ "mimeType": "image/png", "preview": 7 }] })), Vec::new());
+}
+
+#[test]
+fn a_preview_over_the_per_item_byte_cap_is_ignored() {
+    let valid_data_url = red_png_preview("image/png");
+    let oversized = format!("data:image/png;base64,{}", "A".repeat(MAX_PREVIEW_BASE64 + 8));
+    let parsed = parse_previews(&json!({ "attachmentPreviews": [preview_item("image/png", &oversized)] }));
+    assert!(parsed.is_empty());
+    let parsed = parse_previews(&json!({ "attachmentPreviews": [preview_item("image/png", &valid_data_url)] }));
+    assert_eq!(parsed.len(), 1);
 }

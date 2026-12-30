@@ -1,8 +1,10 @@
 import { t } from '@mika/sdk/i18n'
 import { useCallback, useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import type { AppAttachmentPreview } from '../components/app/app-shell.types'
 import { type StoredChatMessage, toHistoryMessages } from '../components/chat-history-panel-utils'
 import { useEmojiReactions } from '../components/EmojiReaction'
+import { replayImagePreviews } from '../lib/attachment-replay'
 import { conversationPhase } from '../lib/conversation'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
@@ -118,21 +120,23 @@ export function useAppShell() {
     voicePlaying: ttsIsPlaying,
   })
 
-  const { sendMessage, cancelTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech } = useShellMessaging({
-    eAPI,
-    messages,
-    setMessages,
-    setBubble,
-    setBubbleVisible,
-    setAppStatus,
-    addNotification,
-    setExpression,
-    scheduleExpressionReset,
-    reply,
-  })
+  const { sendMessage, cancelTurn, resetTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech } =
+    useShellMessaging({
+      eAPI,
+      messages,
+      setMessages,
+      setBubble,
+      setBubbleVisible,
+      setAppStatus,
+      addNotification,
+      setExpression,
+      scheduleExpressionReset,
+      reply,
+    })
 
   const reloadSessionMessages = useCallback(
     (rows: StoredChatMessage[]) => {
+      resetTurn()
       const mapped = toHistoryMessages(rows)
         .filter((message) => message.role === 'user' || message.role === 'assistant')
         .map((message) => ({ ...message, role: message.role as 'user' | 'assistant' }))
@@ -140,7 +144,7 @@ export function useAppShell() {
       setBubble('', false)
       setBubbleVisible(false)
     },
-    [setMessages, setBubble, setBubbleVisible],
+    [resetTurn, setMessages, setBubble, setBubbleVisible],
   )
 
   // Emptying the local audio queue is not enough: the backend still has sentences to synthesize, and she
@@ -177,8 +181,21 @@ export function useAppShell() {
   // Dock stop: silences her and cuts the turn in flight, so a stuck "thinking" is never a dead end.
   const stopTurn = useCallback(() => {
     void stopSpeaking()
-    cancelTurn()
+    void cancelTurn()
   }, [stopSpeaking, cancelTurn])
+
+  // Edit/regenerate from history: wait for the in-flight turn to actually stop before truncating,
+  // otherwise the old reply could land after the cut and resurrect the removed messages.
+  const cancelActiveTurn = useCallback(async () => {
+    if (isSendingRef.current) await cancelTurn()
+  }, [cancelTurn, isSendingRef])
+  const sendEditedMessage = useCallback(
+    (text: string, previews?: AppAttachmentPreview[]) => {
+      const replay = replayImagePreviews(previews)
+      void sendMessage(text, 'text', replay.attachments, replay.previews)
+    },
+    [sendMessage],
+  )
 
   useShellStatusSync({
     appStatus,
@@ -276,5 +293,7 @@ export function useAppShell() {
     handleTogglePin,
     handleClearHistory: doClearHistory,
     handleChatSessionChanged: reloadSessionMessages,
+    cancelActiveTurn,
+    sendEditedMessage,
   }
 }

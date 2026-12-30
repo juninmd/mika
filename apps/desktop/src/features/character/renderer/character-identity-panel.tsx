@@ -36,6 +36,7 @@ export function CharacterIdentityPanel(props: CharacterIdentityPanelProps) {
     label: string,
     opts?: {
       placeholder?: string
+      description?: string
       type?: 'text' | 'number' | 'password' | 'url' | 'email' | 'textarea'
       rows?: number
     },
@@ -124,6 +125,14 @@ export function CharacterIdentityPanel(props: CharacterIdentityPanelProps) {
                 type: 'textarea',
                 rows: 3,
                 placeholder: t('settings.character.identityPanel.customInstructionsPlaceholder'),
+              })}
+            </div>
+            <div className="sm:col-span-2">
+              {f('character.finalReminder', t('settings.character.field.finalReminder.label'), {
+                type: 'textarea',
+                rows: 2,
+                description: t('settings.character.field.finalReminder.description'),
+                placeholder: t('settings.character.field.finalReminder.placeholder'),
               })}
             </div>
           </div>

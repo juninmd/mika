@@ -1,0 +1,11 @@
+{
+  "phase": "after",
+  "persistedAcrossRendererReload": true,
+  "storedPreviews": 1,
+  "storedMimeType": "image/png",
+  "storedPreviewPrefix": "data:image/jpeg;base64,",
+  "historyImageVisible": true,
+  "historyImageAlt": "Imagem anexada 1",
+  "questionVisible": true,
+  "replyVisible": true
+}

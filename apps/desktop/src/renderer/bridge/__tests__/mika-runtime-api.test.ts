@@ -63,6 +63,31 @@ describe('mika-runtime-api', () => {
     })
   })
 
+  it('sendChatMessage forwards attachment previews only when present', () => {
+    const api = mod.createMikaRuntimeApi()
+    const previews = [{ mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,UHJldmlldw==' }]
+    api.sendChatMessage('que cor?', [{ type: 'image', mimeType: 'image/png', data: 'x' }], 'text', previews)
+    expect(ipcRendererInvoke).toHaveBeenCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSend, {
+      message: 'que cor?',
+      attachments: [{ type: 'image', mimeType: 'image/png', data: 'x' }],
+      source: 'text',
+      attachmentPreviews: previews,
+    })
+    ipcRendererInvoke.mockClear()
+    api.sendChatMessage('oi')
+    expect(ipcRendererInvoke).toHaveBeenCalledWith(DESKTOP_INVOKE_CHANNELS.ChatSend, {
+      message: 'oi',
+      attachments: undefined,
+      source: undefined,
+    })
+  })
+
+  it('truncateChatFromMessage sends messageId to mika:chat-truncate-from', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.truncateChatFromMessage('msg-1')
+    expect(ipcRendererInvoke).toHaveBeenCalledWith(DESKTOP_INVOKE_CHANNELS.ChatTruncateFrom, { messageId: 'msg-1' })
+  })
+
   it('sendVadAudio uses send, not invoke, since it is fire-and-forget', () => {
     const api = mod.createMikaRuntimeApi()
     api.sendVadAudio({ samples: [1, 2], amplitude: 0.5 })

@@ -66,7 +66,7 @@ impl TurnTools {
     /// Uma `ChatMessage` por tool, com o mesmo instante: entram entre a pergunta e a resposta.
     pub(super) fn into_messages(self, id: impl Fn() -> String, timestamp_ms: u64) -> Vec<ChatMessage> {
         let tools = self.0.into_inner().unwrap_or_default();
-        tools.into_iter().map(|tool| ChatMessage { id: id(), role: TOOL_ROLE.into(), content: tool.to_string(), timestamp_ms }).collect()
+        tools.into_iter().map(|tool| ChatMessage { id: id(), role: TOOL_ROLE.into(), content: tool.to_string(), timestamp_ms, attachment_previews: Vec::new() }).collect()
     }
 }
 

@@ -47,7 +47,7 @@ seção ativa. Item de rail que carrega **uma aba só** é regressão: abre e fe
 
 > **Por quê:** o rail chegou a 14 itens, três deles (Humor, Skin, Cultura) apontando para um painel
 > único, e os submenus eram uma segunda coluna vertical ao lado da primeira. Agrupar por domínio —
-> Mika (personagem, skin, humor, usuário), Cognição (LLM, memória, visão), Voz, Interação,
+> Mika (personagem, skin, humor, usuário), Cognição (LLM, memória, fichas, visão), Voz, Interação,
 > Ferramentas, Conta, Sistema — levou o rail a sete itens e as abas da seção passaram a ser
 > horizontais. Gate `check:settings-nav` recusa seção de aba única e aba declarada sem rota.
 

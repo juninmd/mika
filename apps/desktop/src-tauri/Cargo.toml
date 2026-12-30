@@ -269,10 +269,10 @@ ort = { version = "2.0.0-rc.15", features = ["coreml"] }
 # `modules/system_signals/active_window.rs`). JÁ resolvida em `Cargo.lock` (0.3.2) — dependência
 # transitiva de `xcap` — então esta linha só nomeia uma aresta que já existia. `libc`: o tipo do
 # `processIdentifier`.
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "libc", "NSWorkspace", "NSRunningApplication"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "libc", "NSWorkspace", "NSRunningApplication", "NSResponder", "NSWindow"] }
 # Apps instalados (`modules/features/desktop/apps/macos.rs`): nome no idioma do sistema e `Info.plist`.
 # As duas JÁ resolvidas em `Cargo.lock`.
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSFileManager", "NSString", "NSUUID"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSFileManager", "NSGeometry", "NSString", "NSUUID"] }
 plist = "1.10"
 # Achar e apertar elementos de outros apps pela API de Acessibilidade (`computer_use/ui_macos.rs`). Mesma
 # família e versão das `objc2-*` acima; Zlib/Apache-2.0/MIT, conferida em crates.io em 2026-12-27.
@@ -284,7 +284,9 @@ objc2-core-audio-types = { version = "0.3.2", default-features = false, features
 objc2 = "0.6"
 libc = "0.2"
 objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFArray", "CFBase", "CFCGTypes", "CFDictionary", "CFNumber", "CFString"] }
-objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGWindow"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["std", "CGDirectDisplay", "CGWindow"] }
+# A janela que receberia um clique (`computer_use/window_focus_macos.rs`): o AppKit só responde na thread principal. JÁ em `Cargo.lock`.
+dispatch2 = { version = "0.3", default-features = false, features = ["std"] }
 
 # Janela ativa no X11 (`_NET_ACTIVE_WINDOW` + `_NET_WM_PID`, ver
 # `modules/system_signals/active_window.rs`). JÁ resolvida em `Cargo.lock` (0.13.2) — dependência

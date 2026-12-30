@@ -10,7 +10,7 @@ import { waitForUiIdle } from '../fixtures/settled'
 import { expect, test } from '../fixtures/tauri-app'
 
 type Bridge = Window & { electronAPI: ElectronShellApi }
-type ChatAttachment = { type: 'image'; mimeType: 'image/png'; data: string }
+type StoredPreview = { mimeType: string; preview: string }
 
 const PHASE: 'before' | 'after' = process.env.EVIDENCE_PHASE === 'before' ? 'before' : 'after'
 const PNG = drawPng(64, 64, () => [220, 20, 20])
@@ -40,56 +40,29 @@ async function pasteImage(page: Page) {
   }, PNG_BASE64)
 }
 
-test('chat accepts pasted images and Mika answers from the real vision reading', async ({ app, llm }) => {
+async function waitForBooted(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(async () => (await (window as unknown as Bridge).electronAPI.runtime.getHealth()).bootstrap.pluginsReady),
+    )
+    .toBe(true)
+  await enableShellChrome(page)
+  await save(page, 'voice.sttEnabled', false)
+}
+
+test('chat stores image previews with the conversation history after a reload', async ({ app, llm }) => {
   test.setTimeout(240_000)
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await enableShellChrome(page)
-  await save(page, 'voice.sttEnabled', false)
-
-  if (PHASE === 'before') {
-    const textarea = await openComposer(page)
-    await expect(page.getByTestId('composer-attach')).toHaveCount(0)
-    await expect(page.getByTestId('composer-attachments')).toHaveCount(0)
-    await pasteImage(page)
-    await expect(page.getByTestId('composer-attachments')).toHaveCount(0)
-    await waitForUiIdle(page)
-    await page.screenshot({ path: artifactPath('before-attachment-rejected.png') })
-
-    const rejected = await page.evaluate(
-      (attachment) =>
-        (
-          window as unknown as Bridge
-        ).electronAPI.runtime.sendChatMessage('', [attachment as unknown as ChatAttachment]),
-      { type: 'image', mimeType: 'image/png', data: PNG_BASE64 },
-    )
-    expect(rejected.role).toBe('system')
-    expect(rejected.content).toContain('Anexos ainda não são suportados')
-    await expect(textarea).toBeVisible()
-    writeArtifact('chat-attachments-state', {
-      phase: PHASE,
-      attachControl: false,
-      pastedImageAccepted: false,
-      rejection: rejected.content,
-    })
-    return
-  }
+  await waitForBooted(page)
 
   const vision = await startFakeVision()
   try {
-    await save(page, 'apiKeys.openaiCompatibleBaseUrl', vision.baseUrl)
-    await save(page, 'vision.enabled', true)
-    await save(page, 'vision.provider', 'openaiCompatible')
-    await save(page, 'vision.model', 'gemma4-vision')
-    await save(page, 'browser.enabled', false)
-    llm.setReply(REPLY)
-
     const textarea = await openComposer(page)
     await expect(page.getByTestId('composer-attach')).toBeVisible()
-
     await pasteImage(page)
     const chips = page.getByTestId('composer-attachment')
-    await expect(chips).toHaveCount(1)
+    await expect(chips).toHaveCount(1, { timeout: 20_000 })
     await expect(chips.locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
     await expect(page.getByRole('button', { name: 'Remover imagem 1' })).toBeVisible()
 
@@ -97,16 +70,23 @@ test('chat accepts pasted images and Mika answers from the real vision reading',
     await page.getByTestId('composer-remove-attachment').click()
     await expect(chips).toHaveCount(0)
     await pasteImage(page)
-    await expect(chips).toHaveCount(1)
+    await expect(chips).toHaveCount(1, { timeout: 20_000 })
+
+    await save(page, 'apiKeys.openaiCompatibleBaseUrl', vision.baseUrl)
+    await save(page, 'vision.enabled', true)
+    await save(page, 'vision.provider', 'openaiCompatible')
+    await save(page, 'vision.model', 'gemma4-vision')
+    await save(page, 'browser.enabled', false)
+    llm.setReply(REPLY)
+    await waitForUiIdle(page)
 
     await textarea.fill(QUESTION)
     await waitForUiIdle(page)
-    await page.screenshot({ path: artifactPath('after-attachment-composer.png') })
+    if (PHASE === 'after') await page.screenshot({ path: artifactPath('after-attachment-composer.png') })
 
     await page.keyboard.press('Enter')
     const reply = page.getByText(REPLY).first()
     await expect(reply).toBeVisible({ timeout: 60_000 })
-    // Hovering pauses the bubble's reading-time auto-hide so the evidence shows her answer.
     await reply.hover()
     await expect
       .poll(
@@ -120,23 +100,68 @@ test('chat accepts pasted images and Mika answers from the real vision reading',
       .toBe(true)
 
     await waitForUiIdle(page)
-    await page.screenshot({ path: artifactPath('after-attachment-reply.png') })
+    if (PHASE === 'after') await page.screenshot({ path: artifactPath('after-attachment-reply.png') })
+
+    // Reload the renderer: the live bubbles are gone and History must rebuild from the stored rows.
+    await page.reload()
+    await page.waitForLoadState('domcontentloaded')
+    await waitForBooted(page)
+
+    const storedRows = await page.evaluate(async () => {
+      const rows = await (window as unknown as Bridge).electronAPI.runtime.getChatHistory()
+      return rows.messages as Array<{
+        id: string
+        role: string
+        content: string
+        timestamp: number
+        attachmentPreviews?: StoredPreview[]
+      }>
+    })
+    const storedUser = storedRows.find((row) => row.role === 'user' && row.content.includes(QUESTION))
+    expect(storedUser).toBeTruthy()
 
     await clickDockButton(page, 'Histórico (Ctrl+Shift+H)')
     const history = page.locator('[role="dialog"][aria-labelledby="chat-history-title"]')
     await expect(history).toBeVisible()
-    await expect(history.getByText(QUESTION).last()).toBeVisible()
+    const userBubble = history.locator('article[data-role="user"]').filter({ hasText: QUESTION }).last()
+    await expect(userBubble).toBeVisible()
     await expect(history.getByText(REPLY).last()).toBeVisible()
     await waitForUiIdle(page)
-    await page.screenshot({ path: artifactPath('after-attachment-history.png') })
 
-    writeArtifact('chat-attachments-state', {
+    if (PHASE === 'before') {
+      expect(storedUser?.attachmentPreviews).toBeUndefined()
+      await expect(userBubble.locator('img')).toHaveCount(0)
+      await page.screenshot({ path: artifactPath('before-attachment-history.png') })
+      writeArtifact('before-attachment-history-state', {
+        phase: PHASE,
+        storedPreviews: 0,
+        storedRowHasPreviews: false,
+        historyImageVisible: false,
+        questionVisible: true,
+        replyVisible: true,
+      })
+      return
+    }
+
+    expect(storedUser?.attachmentPreviews).toHaveLength(1)
+    const storedPreview = storedUser?.attachmentPreviews?.[0]
+    expect(storedPreview?.mimeType).toBe('image/png')
+    expect(storedPreview?.preview).toMatch(/^data:image\/jpeg;base64,/)
+    const historyImage = userBubble.locator('img')
+    await expect(historyImage).toHaveCount(1)
+    await expect(historyImage).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+    await expect(historyImage).toHaveAttribute('alt', 'Imagem anexada 1')
+    await page.screenshot({ path: artifactPath('after-attachment-history.png') })
+    writeArtifact('attachment-history-state', {
       phase: PHASE,
-      attachControl: true,
-      pastedImageAccepted: true,
-      removedAndRepasted: true,
-      untrustedAttachmentInjected: true,
-      reply: REPLY,
+      persistedAcrossRendererReload: true,
+      storedPreviews: storedUser?.attachmentPreviews?.length ?? 0,
+      storedMimeType: storedPreview?.mimeType,
+      storedPreviewPrefix: storedPreview?.preview.slice(0, 23),
+      historyImageVisible: await historyImage.isVisible(),
+      historyImageAlt: await historyImage.getAttribute('alt'),
+      questionVisible: true,
+      replyVisible: true,
     })
   } finally {
     await vision.close()

@@ -204,6 +204,35 @@ impl HistoryStore {
         Ok(())
     }
 
+    /// Corta a conversa atual a partir de `message_id` (inclusive): some a mensagem escolhida e
+    /// tudo depois dela, em memória e no disco. O resumo rolante e o tool recall saem junto — os
+    /// dois descrevem o trecho apagado e não podem voltar ao prompt do próximo turno. `epoch` sobe
+    /// para descartar turno/resumo em voo. Outra conversa nunca é tocada.
+    pub fn truncate_from(&self, message_id: &str) -> Result<usize, String> {
+        let mut inner = self.lock()?;
+        let Some(index) = inner.messages.iter().position(|message| message.id == message_id) else {
+            return Err(format!("mensagem '{message_id}' não encontrada no histórico"));
+        };
+        if let Some(db) = inner.db.as_ref() {
+            let session_id = inner.session_id.clone().unwrap_or_default();
+            // Mensagem do modo passageiro não existe no disco: o corte no banco começa na primeira
+            // persistida a partir dela (se houver); sem nenhuma, só o resumo sai.
+            let target = inner.messages[index..].iter().find(|message| !inner.ephemeral.contains(&message.id)).map(|message| message.id.clone());
+            match target {
+                Some(target_id) => db.truncate_from_message(&session_id, &target_id)?,
+                None => db.truncate_from(&session_id, i64::MAX)?,
+            };
+        }
+        let removed = inner.messages.len() - index;
+        inner.messages.truncate(index);
+        inner.ephemeral.clear();
+        inner.rolling_summary = None;
+        inner.summarized_through = 0;
+        inner.epoch += 1;
+        inner.tool_recall.clear();
+        Ok(removed)
+    }
+
     /// Bounded cross-session read for Ctrl+K Recall — see `chat_search.rs`.
     pub fn search_messages(
         &self,
@@ -504,7 +533,7 @@ mod tests {
     }
 
     fn message(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage { id: format!("{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1, attachment_previews: Vec::new() }
     }
 
     /// A geração atual — o que um chamador que não passou por `overflow_for_summary` devolveria.
@@ -975,6 +1004,64 @@ mod tests {
 
         assert!(persisted);
         assert_eq!(store.all().unwrap().iter().map(|m| m.content.as_str()).collect::<Vec<_>>(), vec!["oi", "olá"]);
+    }
+
+    // -- editar/reenviar do histórico ------------------------------------------------------------
+
+    #[test]
+    fn truncate_from_drops_the_chosen_message_and_everything_after_it_in_memory() {
+        let store = HistoryStore::new();
+        for (role, content) in [("user", "um"), ("assistant", "dois"), ("user", "três"), ("assistant", "quatro")] {
+            store.push(message(role, content)).unwrap();
+        }
+        let epoch_before = epoch(&store);
+
+        let removed = store.truncate_from("user-três").unwrap();
+
+        assert_eq!(removed, 2);
+        let left: Vec<String> = store.all().unwrap().into_iter().map(|m| m.content).collect();
+        assert_eq!(left, vec!["um", "dois"]);
+        assert!(epoch(&store) > epoch_before, "turno em voo tem de ser descartado");
+        assert!(store.truncate_from("nao-existe").is_err());
+    }
+
+    /// Multi-sessão: cortar a conversa atual persiste no disco, apaga o resumo dela e não toca na outra.
+    #[test]
+    fn truncate_from_persists_and_clears_the_summary_without_touching_other_sessions() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let store = HistoryStore::new();
+        store.attach_for_test(ChatDb::open(&path).unwrap()).unwrap();
+        let first_id = store.current_session_id().unwrap();
+        store.push(message("user", "pergunta antiga")).unwrap();
+        store.push(message("assistant", "resposta antiga")).unwrap();
+        store.push(message("user", "pergunta recente")).unwrap();
+        store.push(message("assistant", "resposta recente")).unwrap();
+        store.set_rolling_summary("resumo antigo", 2, epoch(&store)).unwrap();
+
+        let other = store.create_session("Outra").unwrap();
+        store.push(message("user", "assunto da outra")).unwrap();
+        let other_epoch = epoch(&store);
+        store.remember_tools(other_epoch, vec![Entry::for_test("search_wiki")]).unwrap();
+
+        store.switch_session(&first_id).unwrap();
+        store.remember_tools(epoch(&store), vec![Entry::for_test("search_wiki")]).unwrap();
+        assert!(store.tool_recall().unwrap().is_some());
+        let removed = store.truncate_from("user-pergunta recente").unwrap();
+
+        assert_eq!(removed, 2);
+        assert_eq!(store.rolling_summary().unwrap(), None, "o resumo antigo não pode voltar ao prompt");
+        assert_eq!(store.tool_recall().unwrap(), None, "tool recall do turno apagado some junto");
+        let contents: Vec<String> = store.all().unwrap().into_iter().map(|m| m.content).collect();
+        assert_eq!(contents, vec!["pergunta antiga", "resposta antiga"]);
+
+        let reopened = ChatDb::open(&path).unwrap();
+        let (first_rows, _) = reopened.restore(&first_id).unwrap();
+        assert_eq!(first_rows.len(), 2, "o corte tem de persistir no disco");
+        assert_eq!(reopened.rolling_summary(&first_id).unwrap(), None);
+        let (other_rows, _) = reopened.restore(&other.id).unwrap();
+        assert_eq!(other_rows.len(), 1, "a outra conversa não pode ser tocada");
+        assert_eq!(other_rows[0].content, "assunto da outra");
     }
 
     #[test]

@@ -33,6 +33,9 @@ playwright test -c e2e/playwright.config.ts e2e/specs/computer-control.spec.ts`.
 usa a sua sessão: abre janelas e mexe no volume. `now-playing.spec.ts` e `song-dance.spec.ts` tocam som num navegador (Chrome no Windows) e,
 no macOS, no app Música, numa playlist que ele apaga no fim.
 
+Atalhos globais e o seletor de arquivos do sistema ficam fora do alcance do Playwright: os specs que passam por eles
+(`global-shortcuts`, `speech-mute-hud`, `opportunity-settings`, `topic-notes`) usam `xdotool`, que precisa estar instalado.
+
 ### Estado da suíte no host (medido em Linux/xvfb)
 
 Rodada completa no host (2026-11-15): **100 de 118 specs passam, 3 pulados** (`MIKA_E2E_CHROMIUM=/opt/pw-browsers/chromium` no contêiner da nuvem). O que sobra não é do host — a CI

@@ -24,6 +24,7 @@ use tauri::AppHandle;
 use uuid::Uuid;
 
 use super::enrichment::EnrichmentPatch;
+use super::pii::redact_pii;
 use super::mutate::{
     add_mention_to_person, apply_enrichment_patch, block_person, delete_person, list_blocked as mutate_list_blocked, merge_two_persons,
     set_relationship_type, unblock_person, upsert_person, BlockOutcome, MergeOutcome,
@@ -34,6 +35,83 @@ use super::types::{NewMention, PendingClarification, PersonCatalogIndex, PersonR
 
 const CATALOG_FILE: &str = "catalog.json";
 const INDEX_VERSION: u32 = 2;
+
+/// Redação de defesa em profundidade no chokepoint do store: mesmo um escritor novo que esqueça
+/// `pii::redact_pii` (visão, captura, importação) não consegue gravar e-mail/telefone/documento em
+/// `catalog.json`. `redact_pii` é idempotente, então os chamadores que já redigem (tool/rpc/ingest)
+/// continuam iguais.
+fn redact_opt(text: Option<String>) -> Option<String> {
+    text.map(|t| redact_pii(&t))
+}
+
+fn redact_list(items: Option<Vec<String>>) -> Option<Vec<String>> {
+    items.map(|values| values.into_iter().map(|v| redact_pii(&v)).collect())
+}
+
+fn redact_upsert_input(mut input: UpsertInput) -> UpsertInput {
+    input.name = redact_pii(&input.name);
+    input.aliases = redact_list(input.aliases);
+    input.bio = redact_opt(input.bio);
+    input.gender = redact_opt(input.gender);
+    input.birth_date = redact_opt(input.birth_date);
+    input.birth_place = redact_opt(input.birth_place);
+    input.death_date = redact_opt(input.death_date);
+    input.nationality = redact_opt(input.nationality);
+    input.languages = redact_list(input.languages);
+    input.occupation = redact_list(input.occupation);
+    input.known_for = redact_list(input.known_for);
+    input.active_years = redact_opt(input.active_years);
+    input.awards = redact_list(input.awards);
+    input.social_links = input.social_links.map(|links| {
+        links
+            .into_iter()
+            .map(|(key, value)| (key, value.as_str().map_or(value.clone(), |text| serde_json::json!(redact_pii(text)))))
+            .collect()
+    });
+    input.relationships = input.relationships.map(|relationships| {
+        relationships
+            .into_iter()
+            .map(|mut relationship| {
+                relationship.name = redact_pii(&relationship.name);
+                relationship.description = redact_opt(relationship.description);
+                relationship
+            })
+            .collect()
+    });
+    input.relation_to_user = redact_opt(input.relation_to_user);
+    input.origin = redact_opt(input.origin);
+    input.role = redact_opt(input.role);
+    input.physical_description = redact_opt(input.physical_description);
+    input.abilities = redact_list(input.abilities);
+    input.affiliation = redact_opt(input.affiliation);
+    input.species = redact_opt(input.species);
+    input.first_appearance = redact_opt(input.first_appearance);
+    input.voice_actor = redact_opt(input.voice_actor);
+    input.user_rating = redact_opt(input.user_rating);
+    input.user_notes = redact_opt(input.user_notes);
+    input.attributes = input.attributes.map(|attributes| {
+        attributes
+            .into_iter()
+            .map(|mut attribute| {
+                attribute.value = redact_pii(&attribute.value);
+                attribute
+            })
+            .collect()
+    });
+    input.tags = redact_list(input.tags);
+    input.notes = redact_opt(input.notes);
+    input.mention = input.mention.map(redact_mention);
+    input
+}
+
+fn redact_mention(mut mention: NewMention) -> NewMention {
+    mention.text = redact_pii(&mention.text);
+    mention.url = redact_opt(mention.url);
+    mention.app_name = redact_opt(mention.app_name);
+    mention.window_title = redact_opt(mention.window_title);
+    mention.context = redact_opt(mention.context);
+    mention
+}
 
 /// Mesmo gerador de `PersonCatalogService::id()` — `pc_<8 hex>`, reusado para id de pessoa E de
 /// menção (ver o cabeçalho de `mutate/shared.rs::IdGen`).
@@ -104,7 +182,7 @@ impl CatalogStore {
 
     pub fn upsert(&self, input: UpsertInput, now: i64, max_mentions: usize) -> Result<UpsertOutcome, String> {
         let mut index = self.lock();
-        let outcome = upsert_person(&mut index, input, now, max_mentions, generate_id);
+        let outcome = upsert_person(&mut index, redact_upsert_input(input), now, max_mentions, generate_id);
         if outcome.person.is_some() {
             self.save(&index)?;
         }
@@ -113,7 +191,7 @@ impl CatalogStore {
 
     pub fn add_mention(&self, identifier: &str, mention: NewMention, now: i64, max_mentions: usize) -> Result<PersonRecord, String> {
         let mut index = self.lock();
-        let person = add_mention_to_person(&mut index, identifier, mention, now, max_mentions, generate_id)?;
+        let person = add_mention_to_person(&mut index, identifier, redact_mention(mention), now, max_mentions, generate_id)?;
         self.save(&index)?;
         Ok(person)
     }

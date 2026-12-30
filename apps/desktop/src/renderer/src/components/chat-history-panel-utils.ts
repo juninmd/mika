@@ -1,3 +1,4 @@
+import type { ChatAttachmentPreview } from '@mika/sdk/contracts'
 import type { useI18n } from '../hooks/useI18n'
 import { stripActionTags } from '../lib/avatar-tags'
 import { downloadBlobAs } from '../lib/download-blob'
@@ -14,8 +15,25 @@ export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer))
 }
 
-type StoredMessage = { id: string; role: string; content: string; timestamp: number }
+type StoredMessage = {
+  id: string
+  role: string
+  content: string
+  timestamp: number
+  attachmentPreviews?: ChatAttachmentPreview[]
+  sessionId?: string
+  sessionTitle?: string
+}
 export type StoredChatMessage = StoredMessage
+
+export type CrossSessionSearchRow = {
+  id: string
+  role: string
+  content: string
+  timestamp: number
+  sessionId: string
+  sessionTitle: string
+}
 
 function parseToolTrace(id: string, content: string): ChatToolTrace | null {
   try {
@@ -65,6 +83,17 @@ export function toHistoryMessages(messages: StoredMessage[]): Message[] {
     pendingTools = []
   }
   return result
+}
+
+/** Cross-session search rows → bubbles, deduped by message id and carrying their conversation badge. */
+export function toCrossSessionMessages(rows: CrossSessionSearchRow[]): Message[] {
+  const seen = new Set<string>()
+  const unique = rows.filter((row) => {
+    if (seen.has(row.id)) return false
+    seen.add(row.id)
+    return true
+  })
+  return toHistoryMessages(unique)
 }
 
 export function downloadBlob(blob: Blob, extension: string) {

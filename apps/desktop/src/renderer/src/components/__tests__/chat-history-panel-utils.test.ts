@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { historyToMarkdown, toHistoryMessages } from '../chat-history-panel-utils'
+import { historyToMarkdown, toCrossSessionMessages, toHistoryMessages } from '../chat-history-panel-utils'
 import { mergeHistoryMessages } from '../chat-history-utils'
 
 it('shows a stored assistant reply once and keeps tags that the user typed', () => {
@@ -102,4 +102,41 @@ it('exports each note under who said it, with the text as text and not as a head
   expect(authors).toEqual(['Você', 'Sistema', 'Mika'])
   // `text` followed by `---` on the next line is a level 2 heading in Markdown.
   expect(markdown).not.toMatch(/\S\n---/)
+})
+
+it('carries the stored image previews through to the history bubbles', () => {
+  const preview = { mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+  const history = toHistoryMessages([
+    { id: 'u', role: 'user', content: 'que cor?', timestamp: 1, attachmentPreviews: [preview] },
+  ])
+  expect(history[0]?.attachmentPreviews).toEqual([preview])
+})
+
+it('dedupes cross-session hits and keeps the conversation badge fields on each bubble', () => {
+  const row = {
+    id: 'x1',
+    role: 'user',
+    content: 'A Malenia é a chefe mais difícil',
+    timestamp: 10,
+    sessionId: 'guide',
+    sessionTitle: 'Malenia',
+  }
+  const history = toCrossSessionMessages([
+    row,
+    { ...row },
+    { ...row, id: 't1', role: 'tool', content: '{}' },
+    { ...row, id: 'x2', role: 'user-unanswered', content: 'outra tentativa' },
+  ])
+  expect(history.map((message) => message.id)).toEqual(['x1', 'x2'])
+  expect(history[0]).toMatchObject({
+    sessionId: 'guide',
+    sessionTitle: 'Malenia',
+    role: 'user',
+  })
+  expect(history[1]).toMatchObject({
+    sessionId: 'guide',
+    sessionTitle: 'Malenia',
+    role: 'user',
+    content: 'outra tentativa',
+  })
 })

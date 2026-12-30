@@ -71,7 +71,7 @@ mod tests {
     use super::*;
 
     fn message(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: content.into(), role: role.into(), content: content.into(), timestamp_ms: 1 }
+        ChatMessage { id: content.into(), role: role.into(), content: content.into(), timestamp_ms: 1, attachment_previews: Vec::new() }
     }
 
     #[test]

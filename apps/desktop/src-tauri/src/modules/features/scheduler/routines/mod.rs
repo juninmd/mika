@@ -14,7 +14,9 @@ mod store;
 mod sweep;
 mod tool;
 
+pub(super) use model::WEEKDAYS;
 pub(super) use store::{MIGRATION, MIGRATION_EVENTS};
+pub(super) use tool::remind_on_days;
 
 use std::sync::Arc;
 

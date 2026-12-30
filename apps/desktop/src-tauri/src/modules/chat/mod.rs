@@ -154,7 +154,7 @@ pub fn all_messages(db_path: &Path) -> Result<Vec<ChatMessage>, String> {
 pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), String> {
     if crate::modules::privacy::passenger::passenger_mode() {
         let timestamp_ms = send::now_millis();
-        let message = history::ChatMessage { id: uuid::Uuid::new_v4().to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms };
+        let message = history::ChatMessage { id: uuid::Uuid::new_v4().to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms, attachment_previews: Vec::new() };
         return history_store().push(message); // `push` não toca o disco no modo passageiro
     }
     let db = chat_db::ChatDb::open(db_path)?;
@@ -167,11 +167,12 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 14] = [
+const CHANNELS: [&str; 15] = [
     "mika:chat-send",
     "mika:chat-history",
     "mika:chat-search-sessions",
     "mika:chat-clear",
+    "mika:chat-truncate-from",
     "mika:chat-cancel",
     "mika:chat-steer",
     "mika:chat-session-list",
@@ -295,6 +296,13 @@ impl NativeModule for ChatModule {
                 forget_turns();
                 Ok(cleared)
             }
+            "mika:chat-truncate-from" => {
+                self.history.ensure_persistence(app)?;
+                let truncated = history::handle_chat_truncate_from(ctx, &self.history, &payload)?;
+                documents::forget(&self.history.current_session_id()?);
+                forget_turns();
+                Ok(truncated)
+            }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
             "mika:chat-steer" => steer::handle(app, ctx, payload).await,
             "mika:chat-session-list" => {
@@ -371,7 +379,7 @@ mod tests {
         let session_id = {
             let db = chat_db::ChatDb::open(&path).unwrap();
             let session_id = db.current_session_id().unwrap();
-            db.append(&session_id, 0, &ChatMessage { id: "u1".into(), role: "user".into(), content: "oi".into(), timestamp_ms: 1 })
+            db.append(&session_id, 0, &ChatMessage { id: "u1".into(), role: "user".into(), content: "oi".into(), timestamp_ms: 1, attachment_previews: Vec::new() })
                 .unwrap();
             session_id
         };

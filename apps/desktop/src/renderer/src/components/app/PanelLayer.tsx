@@ -1,14 +1,15 @@
 import { memo } from 'react'
 import { ChatHistoryPanel } from '../ChatHistoryPanel'
 import type { StoredChatMessage } from '../chat-history-panel-utils'
-import type { AppMessage } from './app-shell.types'
+import type { AppAttachmentPreview, AppMessage } from './app-shell.types'
 
 interface PanelLayerProps {
   showHistory: boolean
   messages: AppMessage[]
   closeOverlays: () => void
   handleClearHistory: () => Promise<boolean>
-  onRegenerateLast?: () => void
+  onCancelTurn?: () => Promise<void>
+  onEditSend?: (text: string, previews?: AppAttachmentPreview[]) => void
   onSessionChanged?: (messages: StoredChatMessage[]) => void
 }
 
@@ -17,7 +18,8 @@ export const PanelLayer = memo(function PanelLayer({
   messages,
   closeOverlays,
   handleClearHistory,
-  onRegenerateLast,
+  onCancelTurn,
+  onEditSend,
   onSessionChanged,
 }: PanelLayerProps) {
   return (
@@ -28,7 +30,8 @@ export const PanelLayer = memo(function PanelLayer({
             messages={messages}
             onClose={closeOverlays}
             onClear={handleClearHistory}
-            onRegenerateLast={onRegenerateLast}
+            onCancelTurn={onCancelTurn}
+            onEditSend={onEditSend}
             onSessionChanged={onSessionChanged}
           />
         </div>

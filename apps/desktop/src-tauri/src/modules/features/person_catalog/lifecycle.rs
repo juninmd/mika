@@ -77,6 +77,15 @@ fn catalog_master_enabled(store: &ConfigStore) -> bool {
     store.get("person-catalog.enabled").and_then(|v| v.as_bool()) != Some(false)
 }
 
+/// Os dois toggles mestres que autorizam QUALQUER escrita automática no catálogo de pessoas
+/// (`person-catalog.enabled` e `memory.enabled`, este via
+/// [`crate::modules::memory::memory_recording_allowed`]). Visão, extração de menções e enriquecimento
+/// compartilham esta regra: desligar um dos dois promete que nada sobre pessoas lidas na tela vai
+/// para `catalog.json` — ver `specs/05-person-catalog.md` ("Privacidade") e o hero toggle da aba.
+pub(crate) fn catalog_recording_allowed(store: &ConfigStore) -> bool {
+    crate::modules::memory::memory_recording_allowed(store) && catalog_master_enabled(store)
+}
+
 /// Porte de `ctx.config.get<boolean>('person-catalog.autoExtractOnChat') === false` — só desliga
 /// com `false` explícito, qualquer outra coisa (ausente, `true`) mantém ligado. Também respeita o
 /// mestre da feature (`person-catalog.enabled`): mestre desligado desliga a extração automática
@@ -84,7 +93,7 @@ fn catalog_master_enabled(store: &ConfigStore) -> bool {
 fn auto_extract_enabled(store: &ConfigStore) -> bool {
     // Memória desligada = a Mika "não registra nada do que você diz" (é o que a UI promete): nem a
     // frase vai ao modelo de extração, nem a pessoa entra no catálogo.
-    crate::modules::memory::memory_recording_allowed(store) && catalog_master_enabled(store) && store.get("person-catalog.autoExtractOnChat").and_then(|v| v.as_bool()) != Some(false)
+    catalog_recording_allowed(store) && store.get("person-catalog.autoExtractOnChat").and_then(|v| v.as_bool()) != Some(false)
 }
 
 /// `person-catalog.webEnrichment`: consentimento para mandar o NOME de quem acabou de ser catalogado

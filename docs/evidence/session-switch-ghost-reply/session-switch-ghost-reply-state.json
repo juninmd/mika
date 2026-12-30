@@ -1,0 +1,9 @@
+{
+  "phase": "after",
+  "activeSession": "Viagem",
+  "staleReplyVisible": false,
+  "storedHasStaleReply": false,
+  "storedRowsMatchVisible": true,
+  "nextTurnPersisted": true,
+  "maleniaQuestionLeakedIntoTrip": false
+}

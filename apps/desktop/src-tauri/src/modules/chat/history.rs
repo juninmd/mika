@@ -20,6 +20,7 @@
 //! seu próprio contexto sem apagar nada.
 
 use rig_core::completion::Message as RigMessage;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::chat_db::{self, ChatSession};
@@ -27,27 +28,40 @@ use super::history_store::HistoryStore;
 use crate::protocol::InvokeContext;
 use crate::shell_actions::is_owner_surface;
 
-/// Espelha `ChatMessage` de `packages/sdk/src/contracts/types/runtime-types.ts`, só os 4 campos
-/// que `desktopChatHistoryResponseSchema` expõe (`id`, `role`, `content`, `timestamp`). Anexos,
-/// `toolCallId`/`toolName`/`usage` não têm produtor nesta rodada — `chat_db.rs` já reproduz as
-/// colunas inteiras do schema de `messages-table.ts`, mas essas quatro continuam `NULL` do lado
-/// Rust até um produtor existir.
-#[derive(Debug, Clone)]
+/// Miniatura de uma imagem anexada ao turno, guardada junto da mensagem do usuário. O renderer
+/// só manda data URL `data:image/...;base64,` já reduzida; a validação de fronteira mora em
+/// `attachments.rs` e o teto vale para o banco inteiro (nunca entra no prompt do LLM).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AttachmentPreview {
+    pub mime_type: String,
+    pub preview: String,
+}
+
+/// Espelha `ChatMessage` de `packages/sdk/src/contracts/types/runtime-types.ts` nos campos que
+/// `desktopChatHistoryResponseSchema` expõe (`id`, `role`, `content`, `timestamp` e, quando há
+/// imagem, `attachmentPreviews`). `toolCallId`/`toolName`/`usage` continuam sem produtor nesta rodada.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChatMessage {
     pub id: String,
     pub role: String,
     pub content: String,
     pub timestamp_ms: u64,
+    pub attachment_previews: Vec<AttachmentPreview>,
 }
 
 impl ChatMessage {
     pub fn to_json(&self) -> Value {
-        json!({
+        let mut body = json!({
             "id": self.id,
             "role": self.role,
             "content": self.content,
             "timestamp": self.timestamp_ms,
-        })
+        });
+        if !self.attachment_previews.is_empty() {
+            body["attachmentPreviews"] = json!(self.attachment_previews);
+        }
+        body
     }
 
     /// Porte do filtro em `HistoryStore::to_turn_history`: `system` aqui é sempre um turno que
@@ -139,6 +153,24 @@ fn parse_session_id(channel: &str, payload: &Value) -> Result<String, String> {
     Ok(id.to_string())
 }
 
+fn parse_message_id(channel: &str, payload: &Value) -> Result<String, String> {
+    let raw = payload.get("messageId").and_then(Value::as_str).ok_or_else(|| format!("{channel}: messageId obrigatório"))?;
+    let id = raw.trim();
+    if id.is_empty() || id.chars().count() > 128 || id.chars().any(char::is_control) {
+        return Err(format!("{channel}: messageId inválido"));
+    }
+    Ok(id.to_string())
+}
+
+/// `mika:chat-truncate-from`: corta a conversa atual a partir da mensagem escolhida (editar e
+/// reenviar / regenerar). `removed` conta as linhas apagadas; o renderer recarrega o histórico.
+pub fn handle_chat_truncate_from(ctx: &InvokeContext, history: &HistoryStore, payload: &Value) -> Result<Value, String> {
+    require_owner(ctx, "mika:chat-truncate-from")?;
+    let message_id = parse_message_id("mika:chat-truncate-from", payload)?;
+    let removed = history.truncate_from(&message_id)?;
+    Ok(json!({ "success": true, "removed": removed }))
+}
+
 fn parse_optional_title(channel: &str, payload: &Value) -> Result<Option<String>, String> {
     match payload.get("title") {
         None | Some(Value::Null) => Ok(None),
@@ -208,12 +240,24 @@ mod tests {
     }
 
     fn message(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("{role}-1"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage {
+            id: format!("{role}-1"),
+            role: role.to_string(),
+            content: content.to_string(),
+            timestamp_ms: 1,
+            attachment_previews: Vec::new(),
+        }
     }
 
     /// Ids únicos entre conversas: o banco recusa PK duplicada (ver `chat_db.rs`).
     fn stored(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("stored-{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage {
+            id: format!("stored-{role}-{content}"),
+            role: role.to_string(),
+            content: content.to_string(),
+            timestamp_ms: 1,
+            attachment_previews: Vec::new(),
+        }
     }
 
     #[test]
@@ -223,6 +267,22 @@ mod tests {
         assert_eq!(json["role"], "user");
         assert_eq!(json["content"], "oi");
         assert_eq!(json["timestamp"], 1);
+    }
+
+    #[test]
+    fn attached_previews_are_serialized_for_history_only_when_present() {
+        let plain = message("user", "oi").to_json();
+        assert!(plain.get("attachmentPreviews").is_none());
+
+        let preview = AttachmentPreview {
+            mime_type: "image/png".to_string(),
+            preview: "data:image/jpeg;base64,UHJldmlldw==".to_string(),
+        };
+        let mut attached = message("user", "que cor?");
+        attached.attachment_previews = vec![preview.clone()];
+        let json = attached.to_json();
+        assert_eq!(json["attachmentPreviews"][0]["mimeType"], "image/png");
+        assert_eq!(json["attachmentPreviews"][0]["preview"], preview.preview);
     }
 
     #[test]
@@ -348,6 +408,27 @@ mod tests {
             assert!(handle_chat_search_sessions(&main, &store, &bad).is_err(), "payload inválido passou: {bad}");
         }
         assert!(handle_chat_search_sessions(&main, &store, &json!({ "limit": 50 })).is_ok());
+    }
+
+    #[test]
+    fn truncate_from_handler_cuts_from_the_chosen_message_and_validates_input() {
+        let store = attached_store();
+        let main = ctx(WindowType::Main);
+        for (role, content) in [("user", "um"), ("assistant", "dois"), ("user", "três"), ("assistant", "quatro")] {
+            store.push(stored(role, content)).unwrap();
+        }
+
+        let response = handle_chat_truncate_from(&main, &store, &json!({ "messageId": "stored-user-três" })).unwrap();
+        assert_eq!(response, json!({ "success": true, "removed": 2 }));
+        assert_eq!(store.all().unwrap().len(), 2);
+
+        for window in [WindowType::PluginView, WindowType::Unknown] {
+            assert!(handle_chat_truncate_from(&ctx(window), &store, &json!({ "messageId": "stored-user-um" })).is_err());
+        }
+        for bad in [json!({}), json!({ "messageId": "   " }), json!({ "messageId": 7 }), json!({ "messageId": "a".repeat(129) })] {
+            assert!(handle_chat_truncate_from(&main, &store, &bad).is_err(), "payload inválido passou: {bad}");
+        }
+        assert!(handle_chat_truncate_from(&main, &store, &json!({ "messageId": "nao-existe" })).is_err());
     }
 
     #[test]

@@ -21,7 +21,7 @@ async fn run(store: &ConfigStore) -> Result<String, String> {
     if name.is_empty() {
         return Err("A personagem está sem nome. Preencha o nome nesta aba.".into());
     }
-    let prompt = crate::modules::brain::persona::compose_system_prompt(store, "").await.map_err(|error| format!("O prompt da personagem não foi montado: {error}"))?;
+    let prompt = crate::modules::brain::persona::compose_system_prompt(store, "", &[]).await.map_err(|error| format!("O prompt da personagem não foi montado: {error}"))?;
     if !prompt.system.contains(&name) && !prompt.context.contains(&name) {
         return Err(format!("O nome {name} não chegou ao prompt."));
     }

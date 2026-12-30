@@ -6,9 +6,11 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { countBySpeaker } from '../hooks/shell-message-utils'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
+import { imagePreviewsOf } from '../lib/attachment-replay'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
+import type { AppAttachmentPreview } from './app/app-shell.types'
 import { ActionBtn, ChatHistoryExportMenu, HistoryScrollContent, type Message } from './chat-history-components'
 import {
   downloadBlob,
@@ -24,12 +26,14 @@ import { CloseIcon } from './Icons'
 import { useChatHistoryData } from './use-chat-history-data'
 import { useHistoryAutoScroll, useHistoryEscape } from './use-chat-history-scroll'
 import { useChatSessions } from './use-chat-sessions'
+import { type HistorySearchScope, useCrossSessionSearch } from './use-cross-session-search'
 
 type ChatHistoryPanelProps = {
   messages: Message[]
   onClose: () => void
   onClear: () => Promise<boolean>
-  onRegenerateLast?: () => void
+  onCancelTurn?: () => Promise<void>
+  onEditSend?: (text: string, previews?: AppAttachmentPreview[]) => void
   onSessionChanged?: (messages: StoredChatMessage[]) => void
 }
 
@@ -37,14 +41,17 @@ export function ChatHistoryPanel({
   messages: sessionMessages,
   onClose,
   onClear,
-  onRegenerateLast,
+  onCancelTurn,
+  onEditSend,
   onSessionChanged,
 }: ChatHistoryPanelProps) {
   const { t, locale } = useI18n()
   const historySearchSeed = useUIStore((s) => s.historySearchSeed)
   const clearHistorySearchSeed = useUIStore((s) => s.clearHistorySearchSeed)
   const [search, setSearch] = useState(historySearchSeed?.query ?? '')
+  const [scope, setScope] = useState<HistorySearchScope>('this')
   const [targetMessageId, setTargetMessageId] = useState<string | undefined>(historySearchSeed?.messageId)
+  const deferredSearch = useDeferredValue(search)
   const appliedSearchRef = useRef(historySearchSeed?.query ?? '')
   const searchRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -72,6 +79,7 @@ export function ChatHistoryPanel({
   const switchSession = useCallback(
     async (id: string): Promise<boolean> => {
       if (id === chatSessions.activeSessionId) return true
+      await onCancelTurn?.()
       const response = await chatSessions.run(() => getElectronApi().runtime.switchChatSession(id))
       if (!response) {
         useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
@@ -80,10 +88,11 @@ export function ChatHistoryPanel({
       await loadActiveSession()
       return true
     },
-    [chatSessions, loadActiveSession, t],
+    [chatSessions, loadActiveSession, onCancelTurn, t],
   )
 
   const createSession = useCallback(async () => {
+    await onCancelTurn?.()
     const response = await chatSessions.run(() =>
       getElectronApi().runtime.createChatSession(t('shell.history.newSession')),
     )
@@ -92,7 +101,7 @@ export function ChatHistoryPanel({
       return
     }
     await loadActiveSession()
-  }, [chatSessions, loadActiveSession, t])
+  }, [chatSessions, loadActiveSession, onCancelTurn, t])
 
   const renameSession = useCallback(
     async (id: string, title: string): Promise<boolean> => {
@@ -109,6 +118,7 @@ export function ChatHistoryPanel({
   const deleteSession = useCallback(
     async (id: string) => {
       const previousActive = chatSessions.activeSessionId
+      await onCancelTurn?.()
       const response = await chatSessions.run(() => getElectronApi().runtime.deleteChatSession(id))
       if (!response) {
         useUIStore.getState().addNotification('error', t('shell.history.sessionFailed'))
@@ -116,7 +126,7 @@ export function ChatHistoryPanel({
       }
       if (response.activeSessionId !== previousActive) await loadActiveSession()
     },
-    [chatSessions, loadActiveSession, t],
+    [chatSessions, loadActiveSession, onCancelTurn, t],
   )
 
   const appliedSeedNonceRef = useRef<number | null>(null)
@@ -127,6 +137,7 @@ export function ChatHistoryPanel({
     const seed = historySearchSeed
     const applySeed = () => {
       appliedSearchRef.current = seed.query
+      setScope('this')
       setSearch(seed.query)
       setTargetMessageId(seed.messageId)
       clearHistorySearchSeed()
@@ -160,6 +171,68 @@ export function ChatHistoryPanel({
   useHistoryAutoScroll(scrollRef, search, history.length)
   useHistoryEscape(search, setSearch, onClose)
 
+  // Corta a conversa a partir da mensagem escolhida e reenvia o texto: o painel recarrega o que
+  // sobrou do backend antes do novo turno, para a bolha antiga não voltar pelo merge ao vivo.
+  const truncateAndResend = useCallback(
+    async (messageId: string, text: string, previews?: AppAttachmentPreview[]): Promise<boolean> => {
+      await onCancelTurn?.()
+      try {
+        const result = await withTimeout(getElectronApi().runtime.truncateChatFromMessage(messageId), FETCH_TIMEOUT_MS)
+        if (result?.success !== true) throw new Error('truncate failed')
+      } catch (err) {
+        rendererLog.error('[ChatHistory] truncate failed', { error: err })
+        useUIStore.getState().addNotification('error', t('shell.history.editFailed'))
+        return false
+      }
+      const reloaded = await loadActiveSession()
+      if (!reloaded) return false
+      if (previews?.length) onEditSend?.(text, previews)
+      else onEditSend?.(text)
+      return true
+    },
+    [loadActiveSession, onCancelTurn, onEditSend, t],
+  )
+
+  const handleEditResend = useCallback(
+    (messageId: string, text: string, previews?: AppAttachmentPreview[]) =>
+      truncateAndResend(messageId, text, imagePreviewsOf(previews)),
+    [truncateAndResend],
+  )
+
+  // A resposta pertence à mensagem que abriu o turno: fala acrescentada durante o turno (steering)
+  // é outra linha `user` logo antes dela. Reenviar o grupo inteiro recria o mesmo pedido.
+  const regenerateTargets = useMemo(() => {
+    const targets = new Map<string, { messageId: string; text: string; previews: AppAttachmentPreview[] }>()
+    let turnUsers: Message[] = []
+    for (const message of history) {
+      if (message.role === 'user') turnUsers.push(message)
+      else if (message.role === 'assistant') {
+        const first = turnUsers[0]
+        if (first) {
+          targets.set(message.id, {
+            messageId: first.id,
+            text: turnUsers.map((user) => user.content).join('\n'),
+            previews: imagePreviewsOf(turnUsers.flatMap((user) => user.attachmentPreviews ?? [])),
+          })
+        }
+        turnUsers = []
+      } else {
+        turnUsers = []
+      }
+    }
+    return targets
+  }, [history])
+
+  const regenerateIds = useMemo(() => new Set(regenerateTargets.keys()), [regenerateTargets])
+
+  const handleRegenerate = useCallback(
+    (message: Message) => {
+      const target = regenerateTargets.get(message.id)
+      if (target) void truncateAndResend(target.messageId, target.text, target.previews)
+    },
+    [regenerateTargets, truncateAndResend],
+  )
+
   const exportJSON = useCallback(() => {
     const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' })
     downloadBlob(blob, 'json')
@@ -171,14 +244,29 @@ export function ChatHistoryPanel({
     downloadBlob(blob, 'md')
   }, [history, t, locale])
 
-  const deferredSearch = useDeferredValue(search)
+  const crossSearch = useCrossSessionSearch(scope, deferredSearch)
   const filtered = useMemo(() => {
     if (!deferredSearch.trim()) return history
-    return history.filter((m) => matchesSearch(deferredSearch, m.content))
-  }, [history, deferredSearch])
+    const source = crossSearch.active ? crossSearch.messages : history
+    return source.filter((m) => matchesSearch(deferredSearch, m.content))
+  }, [history, crossSearch.active, crossSearch.messages, deferredSearch])
 
   // `highlightText` recebe a régua de recorte; sem ela o painel filtra mas nunca marca o trecho.
   const highlightRegex = useMemo(() => searchPattern(deferredSearch), [deferredSearch])
+
+  const openSessionHit = useCallback(
+    (message: Message) => {
+      if (!message.sessionId) return
+      useUIStore.getState().openHistoryAt(deferredSearch.trim(), message.id, message.sessionId)
+    },
+    [deferredSearch],
+  )
+
+  const displayLoading = crossSearch.active ? crossSearch.loading : loading
+  const displayError = crossSearch.active ? crossSearch.error : fetchError
+  const retryDisplayed = crossSearch.active
+    ? crossSearch.retry
+    : () => fetchHistory().catch((err: unknown) => rendererLog.error('[ChatHistory] fetch failed', { error: err }))
 
   const said = useMemo(() => countBySpeaker(history), [history])
 
@@ -264,20 +352,29 @@ export function ChatHistoryPanel({
           />
         )}
 
-        <HistorySearchBar inputRef={searchRef} value={search} resultCount={filtered.length} onChange={changeSearch} />
+        <HistorySearchBar
+          inputRef={searchRef}
+          value={search}
+          resultCount={filtered.length}
+          onChange={changeSearch}
+          scope={scope}
+          onScopeChange={setScope}
+        />
 
         <HistoryScrollContent
           scrollRef={scrollRef}
-          loading={loading}
-          fetchError={fetchError}
+          loading={displayLoading}
+          fetchError={displayError}
           filtered={filtered}
           search={deferredSearch}
           highlightRegex={highlightRegex}
           targetMessageId={targetMessageId}
-          onRetry={() =>
-            fetchHistory().catch((err: unknown) => rendererLog.error('[ChatHistory] fetch failed', { error: err }))
-          }
-          onRegenerateLast={search.trim() ? undefined : onRegenerateLast}
+          onRetry={retryDisplayed}
+          onEditResend={handleEditResend}
+          onRegenerate={handleRegenerate}
+          regenerateIds={regenerateIds}
+          activeSessionId={chatSessions.activeSessionId}
+          onOpenSessionHit={openSessionHit}
         />
 
         <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-4 py-2">

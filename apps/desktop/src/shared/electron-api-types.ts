@@ -11,10 +11,30 @@ import type { PluginRpcRequest, PluginRpcResponse } from './plugin-rpc-contract'
 export type CharacterCardPreview = {
   name: string
   persona: string
-  greeting: string
+  /** The first line, then the alternatives the author wrote. */
+  greetings: string[]
   examples: string
   systemPrompt: string
+  /** `post_history_instructions`: what the author wants read again before every reply. */
+  finalReminder: string
+  creatorNotes: string
   tags: string[]
+  /** `character_book`, as topic notes. */
+  notes: CharacterCardNote[]
+  skippedNotes: number
+  /** Card fields that went over the limit and were shortened. */
+  cut: string[]
+  /** The card names the user and nobody told the app what to call them yet. */
+  needsUserName: boolean
+}
+
+export type CharacterCardNote = {
+  title: string
+  keys: string[]
+  alsoKeys: string[]
+  content: string
+  always: boolean
+  enabled: boolean | null
 }
 
 export type { ChatRuntimeApi, ToolCatalogItem } from './electron-api-chat-types'

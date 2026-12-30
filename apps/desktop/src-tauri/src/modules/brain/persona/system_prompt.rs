@@ -28,7 +28,7 @@ use std::collections::HashMap;
 use crate::config::store::ConfigStore;
 use crate::modules::chat::{build_relationship_block, effective_relationship_level, load_prompt_no_handle, relationship_label};
 
-use crate::modules::features::character::self_image;
+use crate::modules::features::character::{card_macros::Names, self_image};
 
 use super::axes::build_axes_block;
 use super::personality::{build_profile_block, normalize_personality_profile};
@@ -49,24 +49,28 @@ fn character_data(store: &ConfigStore) -> HashMap<String, String> {
     let personality_profile_raw = store.get("character.personalityProfile").and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
     let personality_profile_id = normalize_personality_profile(&personality_profile_raw);
 
+    // Text the user wrote or a card brought: it may still carry `{{char}}`/`{{user}}`.
+    let names = Names::from_config(store);
+    let written = |path: &str, default: &str| names.fill(&get_str(store, path, default));
+
     HashMap::from([
         ("name".to_string(), name),
-        ("personality".to_string(), get_str(store, "character.personality", "zoeira, sarcástica, provocadora, divertida, curiosa")),
+        ("personality".to_string(), written("character.personality", "zoeira, sarcástica, provocadora, divertida, curiosa")),
         ("language".to_string(), crate::config::locale::app_language(store)),
-        ("greetingStyle".to_string(), get_str(store, "character.greetingStyle", "casual, espirituosa, observadora")),
+        ("greetingStyle".to_string(), written("character.greetingStyle", "casual, espirituosa, observadora")),
         ("responseStyle".to_string(), get_str(store, "character.responseStyle", "espontânea, curta, com impacto")),
-        ("visualDescription".to_string(), get_str(store, "character.visualDescription", "Anime VTuber com presença marcante.")),
+        ("visualDescription".to_string(), written("character.visualDescription", "Anime VTuber com presença marcante.")),
         ("avatarLook".to_string(), self_image::current_look(store)),
         ("skinNames".to_string(), self_image::skin_names()),
         ("personalityProfile".to_string(), build_profile_block(personality_profile_id)),
         ("personaAxes".to_string(), build_axes_block(store)),
         ("relationshipBlock".to_string(), build_relationship_block(relationship_level)),
         ("relationshipStatus".to_string(), relationship_label(relationship_level).to_string()),
-        ("hobbies".to_string(), get_str(store, "character.hobbies", "coding, gaming, anime, tecnologia")),
-        ("dislikes".to_string(), get_str(store, "character.dislikes", "grosseria, internet lenta, bugs idiotas")),
+        ("hobbies".to_string(), written("character.hobbies", "coding, gaming, anime, tecnologia")),
+        ("dislikes".to_string(), written("character.dislikes", "grosseria, internet lenta, bugs idiotas")),
         ("nicknamesForUser".to_string(), get_str(store, "character.nicknamesForUser", "Senpai")),
-        ("secretGoals".to_string(), get_str(store, "character.secretGoals", "Ser a melhor companheira de jogo e código do usuário")),
-        ("customInstructions".to_string(), get_str(store, "character.customInstructions", "")),
+        ("secretGoals".to_string(), written("character.secretGoals", "Ser a melhor companheira de jogo e código do usuário")),
+        ("customInstructions".to_string(), written("character.customInstructions", "")),
     ])
 }
 
@@ -125,6 +129,12 @@ fn build_volatile_context(store: &ConfigStore, dynamic_context: &str) -> Result<
     let user_profile = build_user_profile_context(store);
     if !user_profile.is_empty() {
         parts.push(format!("## USER PROFILE AND HABITS\n{user_profile}"));
+    }
+
+    // Right before the closing rules, which keep the last word: a card can set the tone, not lift the safety floor.
+    let reminder = get_str(store, "character.finalReminder", "");
+    if !reminder.trim().is_empty() {
+        parts.push(format!("## REMINDER ON EVERY REPLY\n{}", Names::from_config(store).fill(reminder.trim())));
     }
 
     let mut tail_vars = HashMap::new();
@@ -274,6 +284,23 @@ mod tests {
         assert!(message.starts_with("oi Mika\n\n[TURN CONTEXT"));
         assert!(message.ends_with(&first.context), "o contexto (com a nota de crise no fim) fecha a mensagem");
         assert_eq!(TurnPrompt::from("raw").user_message("oi"), "oi");
+    }
+
+    /// Cards imported before the names were filled are already saved with the blanks in them.
+    #[test]
+    fn a_card_saved_with_blanks_reaches_the_model_with_names_and_its_reminder_before_the_closing_rules() {
+        let (store, _dir) = store();
+        store.set("character.name", serde_json::json!("Áurea")).unwrap();
+        store.set("character.personality", serde_json::json!("{{char}} protege {{user}}.")).unwrap();
+        store.set("character.finalReminder", serde_json::json!("{{char}} nunca pede desculpa a <USER>.")).unwrap();
+
+        assert!(build_full_system_prompt(&store, "").unwrap().contains("Áurea protege the user."));
+        store.set("user.nickname", serde_json::json!("Bia")).unwrap();
+        let prompt = build_split_system_prompt(&store, "").unwrap();
+        assert!(prompt.system.contains("Áurea protege Bia."));
+        let reminder = prompt.context.find("Áurea nunca pede desculpa a Bia.").expect("reminder");
+        assert!(reminder < prompt.context.find("## CRITICAL STYLE RULES").unwrap());
+        assert!(reminder < prompt.context.find("Safety floor").unwrap());
     }
 
     #[test]

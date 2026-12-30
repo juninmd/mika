@@ -1,5 +1,6 @@
 import type {
   ChatAttachment,
+  ChatAttachmentPreview,
   ChatMessageSource,
   CrisisRegion,
   PluginUiCatalog,
@@ -74,6 +75,7 @@ export type ChatRuntimeApi = {
     message: string,
     attachments?: ChatAttachment[],
     source?: ChatMessageSource,
+    attachmentPreviews?: ChatAttachmentPreview[],
   ) => Promise<{
     id: string
     content: string
@@ -87,7 +89,14 @@ export type ChatRuntimeApi = {
     crisisRegion?: CrisisRegion
   }>
   getChatHistory: () => Promise<{
-    messages: Array<{ id: string; role: string; content: string; timestamp: number; source?: ChatMessageSource }>
+    messages: Array<{
+      id: string
+      role: string
+      content: string
+      timestamp: number
+      source?: ChatMessageSource
+      attachmentPreviews?: ChatAttachmentPreview[]
+    }>
   }>
   /** Bounded cross-session search for Ctrl+K Recall; each hit carries the conversation that owns it. */
   searchChatSessions: (limit?: number) => Promise<{
@@ -101,6 +110,8 @@ export type ChatRuntimeApi = {
     }>
   }>
   clearChatHistory: () => Promise<{ success: boolean }>
+  /** Cuts the active conversation from the chosen message onward (edit and resend / regenerate). */
+  truncateChatFromMessage: (messageId: string) => Promise<{ success: boolean; removed: number }>
   listChatSessions: () => Promise<ChatSessionsResponse>
   createChatSession: (title?: string) => Promise<ChatSessionMutationResponse>
   switchChatSession: (sessionId: string) => Promise<ChatSessionMutationResponse>

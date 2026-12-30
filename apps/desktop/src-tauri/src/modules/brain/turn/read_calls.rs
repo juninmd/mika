@@ -6,9 +6,10 @@
 
 use serde_json::Value;
 
-const READ_ACTIONS: [(&str, &[&str]); 18] = [
+const READ_ACTIONS: [(&str, &[&str]); 19] = [
     ("web", &["search", "fetch"]),
     ("reminder", &["list"]),
+    ("topic_note", &["find"]),
     ("routine", &["list", "history"]),
     ("memory_console", &["snapshot", "search_episodic", "facts"]),
     ("person_catalog", &["get", "search", "list", "relationships", "path"]),

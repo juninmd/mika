@@ -593,7 +593,7 @@ async fn run_tick(
             // catálogo disponível", nunca panica.
             if !signal.people.is_empty() {
                 if let Some(catalog) = catalog {
-                    upsert_detected_people(catalog, &signal.people, &comment, &llm_images, now_ms() as i64);
+                    upsert_detected_people(catalog, store, &signal.people, &comment, &llm_images, now_ms() as i64);
                 } else {
                     log::debug!("vision watcher: catálogo de pessoas indisponível, auto-upsert pulado");
                 }
@@ -872,7 +872,7 @@ pub fn ingest_analysis_for_e2e(app: &tauri::AppHandle, store: &ConfigStore, bus:
 
     if !signal.people.is_empty() {
         match crate::modules::features::person_catalog::catalog_store(app) {
-            Ok(catalog) => upsert_detected_people(catalog, &signal.people, &comment, images, now_ms() as i64),
+            Ok(catalog) => upsert_detected_people(catalog, store, &signal.people, &comment, images, now_ms() as i64),
             Err(error) => log::debug!("vision-ingest: catálogo de pessoas indisponível ({error})"),
         }
     }
@@ -898,7 +898,15 @@ const DEFAULT_MAX_MENTIONS: usize = 100;
 /// aqui ([`parse_people`] descarta antes). Nomes duplicados no mesmo tick colapsam num único upsert
 /// — o modelo pode repetir a mesma pessoa em `people[]` sem que isso vire mais de uma menção.
 /// `images` são as que o modelo viu: o rosto de quem tem `face` vira a foto da ficha (`capture_face`).
-fn upsert_detected_people(store: &CatalogStore, people: &[DetectedPerson], comment: &str, images: &[String], now: i64) {
+/// `config` aplica os dois toggles mestres ([`person_catalog::catalog_recording_allowed`]): desligar
+/// "Pessoas" ou "Memória" impede qualquer escrita — nem `capture_face` nem `upsert`. A legenda da
+/// tela (`comment`) é redigida de PII antes de virar menção; o store repete a redação como defesa em
+/// profundidade.
+fn upsert_detected_people(store: &CatalogStore, config: &ConfigStore, people: &[DetectedPerson], comment: &str, images: &[String], now: i64) {
+    if !person_catalog::catalog_recording_allowed(config) {
+        return;
+    }
+    let comment = person_catalog::pii::redact_pii(comment);
     let mut seen = std::collections::HashSet::new();
     for person in people {
         if !may_auto_catalog(person) {
@@ -915,7 +923,7 @@ fn upsert_detected_people(store: &CatalogStore, people: &[DetectedPerson], comme
             image_url: face_url.clone(),
             mention: Some(NewMention {
                 source: MentionSource::Vision,
-                text: comment.to_string(),
+                text: comment.clone(),
                 timestamp: now,
                 url: None,
                 app_name: None,

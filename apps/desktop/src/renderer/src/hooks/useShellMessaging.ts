@@ -151,10 +151,22 @@ export function useShellMessaging({
   }, [])
 
   const runTurn = useCallback(
-    async (normalizedText: string, source: MessageSource, seq: number, attachments: ChatAttachment[] = []) => {
+    async (
+      normalizedText: string,
+      source: MessageSource,
+      seq: number,
+      attachments: ChatAttachment[] = [],
+      previews: AppAttachmentPreview[] = [],
+    ) => {
       try {
         const files = attachments.length > 0 ? attachments : undefined
-        const response = await eAPI.runtime.sendChatMessage(normalizedText, files, source)
+        const imagePreviews = previews.filter(
+          (preview): preview is Extract<AppAttachmentPreview, { mimeType: string }> => 'mimeType' in preview,
+        )
+        const response =
+          imagePreviews.length > 0
+            ? await eAPI.runtime.sendChatMessage(normalizedText, files, source, imagePreviews)
+            : await eAPI.runtime.sendChatMessage(normalizedText, files, source)
         if (sendMessageSeqRef.current === seq) handleSendResponse(response)
       } catch (error) {
         if (sendMessageSeqRef.current === seq) handleSendError(error)
@@ -223,7 +235,7 @@ export function useShellMessaging({
       reply.begin(true)
       setExpression('thinking')
       setBubble('...', true)
-      await runTurn(normalizedText, source, seq, attachments)
+      await runTurn(normalizedText, source, seq, attachments, previews)
     },
     [
       runQuickCommand,
@@ -241,7 +253,7 @@ export function useShellMessaging({
 
   // Stop pressed: the UI leaves "thinking" now, without waiting for a backend that may be stuck; the
   // seq bump makes the aborted turn's late reply land nowhere.
-  const cancelTurn = useCallback(() => {
+  const cancelTurn = useCallback((): Promise<void> => {
     // Not only our own send: a barge-in reply runs in the backend under this window too, and is cancelled the same way.
     if (isSendingRef.current) {
       sendMessageSeqRef.current++
@@ -251,8 +263,26 @@ export function useShellMessaging({
     setAppStatus((s) => (s === 'thinking' || s === 'acting' ? 'idle' : s))
     reply.drop()
     setExpression('neutral')
-    eAPI.runtime.cancelChatMessage().catch(() => rendererLog.warn('[useShellMessaging] chat cancel failed'))
+    return eAPI.runtime.cancelChatMessage().then(
+      () => undefined,
+      () => {
+        rendererLog.warn('[useShellMessaging] chat cancel failed')
+      },
+    )
   }, [eAPI.runtime, endTurn, setAppStatus, setBubbleVisible, setExpression, reply])
+
+  // Switching/creating/deleting a conversation drops the in-flight turn locally so a late
+  // response or event from the old conversation cannot land in the reloaded session.
+  const resetTurn = useCallback(() => {
+    sendMessageSeqRef.current++
+    queuedRef.current = []
+    heldSpeechRef.current = null
+    setSpeechHeld(false)
+    endTurn()
+    setBubbleVisible(false)
+    setAppStatus((s) => (s === 'thinking' || s === 'acting' ? 'idle' : s))
+    reply.drop()
+  }, [endTurn, reply, setAppStatus, setBubbleVisible])
 
   // Releases only the LAST held utterance; past HELD_SPEECH_TTL_MS it's dropped with a log instead.
   flushHeldSpeechRef.current = () => {
@@ -295,5 +325,5 @@ export function useShellMessaging({
     [runQuickCommand, joinTurn],
   )
 
-  return { sendMessage, cancelTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech }
+  return { sendMessage, cancelTurn, resetTurn, doClearHistory, isSendingRef, speechHeld, holdSpeech }
 }

@@ -94,12 +94,14 @@ for (const funnel of NETWORK_FUNNELS.keys()) {
   }
 }
 
-// Lado Rust: `person-catalog` e `character` — dado de terceiro nunca sai de log/telemetria/erro
-// (AGENTS.md, "Segurança"), e a mesma redação-por-chamador que reincidiu duas vezes no TS pode
-// reincidir aqui. Escopo dos dois módulos de feature onde o `[não verificado]` da spec apontava.
+// Lado Rust: `person-catalog`, `character` e `vision` — dado de terceiro nunca sai de
+// log/telemetria/erro (AGENTS.md, "Segurança"), e a mesma redação-por-chamador que reincidiu duas
+// vezes no TS pode reincidir aqui. `vision` entra porque o auto-upsert de pessoas vistas na tela
+// grava menção/legenda no catálogo; os dois módulos de feature fecham o `[não verificado]` da spec.
 const RUST_ROOTS = [
   'apps/desktop/src-tauri/src/modules/features/person_catalog',
   'apps/desktop/src-tauri/src/modules/features/character',
+  'apps/desktop/src-tauri/src/modules/vision',
 ]
 
 /** Arquivo Rust onde `redact_pii`/`redact_secrets` (de `person_catalog::pii`) pode ser chamado, e por
@@ -110,6 +112,14 @@ const RUST_REDACTION_FUNNELS: ReadonlyMap<string, string> = new Map([
   [
     'apps/desktop/src-tauri/src/modules/features/person_catalog/ingest.rs',
     'extração passiva de menção no chat (ingestão extraída de lifecycle.rs)',
+  ],
+  [
+    'apps/desktop/src-tauri/src/modules/features/person_catalog/store.rs',
+    'CatalogStore::upsert/add_mention — chokepoint de defesa em profundidade para todo escritor do catálogo',
+  ],
+  [
+    'apps/desktop/src-tauri/src/modules/vision/watcher.rs',
+    'legenda/caption da tela vira menção do catálogo e memória episódica (fatos e diário visual)',
   ],
 ])
 
