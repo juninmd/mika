@@ -308,6 +308,29 @@ keyframes são deslocamentos a partir da base medida, a curva saltaria no primei
 **MAY** — uma skin não ter uma ação. A Mao não tem `ParamMouthForm`, logo não tem `pout`, e o animador
 cai na candidata seguinte. Ação ausente do catálogo é informação; ação presente que não se move, não.
 
+## Selfies
+
+A tool `selfie` (`features/selfie/`, Rust) pede a foto ao renderer, que a desenha em
+`components/selfie/` e devolve um JPEG. A foto fica em `<dados do app>/selfies` (as 200 mais novas) e
+é apagada com o histórico em "Apagar dados". A resposta carrega só o endereço `mika-selfie:<arquivo>`.
+
+**MUST** — a foto é dela como está agora: a skin em uso e o enfeite da data. Nenhum serviço de imagem
+participa.
+
+> **Por quê:** um gerador de imagem devolve outra pessoa a cada foto, custa por imagem e manda a
+> conversa para fora do computador.
+
+**MUST** — o VRM é fotografado numa segunda instância, fora da tela; o que está no palco não se mexe.
+Sprite e Live2D usam a figura que existe, recortada sobre o cenário (sem pose: não há corpo para posar).
+
+**MUST** — os nomes de cenário, pose e humor são os mesmos no Rust e no renderer; o teste
+`the_renderer_knows_every_place_pose_and_mood` confere.
+
+**MUST** — a foto chega a quem pediu: balão, histórico e dock no computador; arquivo no Telegram e no
+Discord.
+
+**Limite conhecido:** falas proativas rodam sem tools, então ela só manda foto dentro de uma conversa.
+
 ## Máscara de parâmetros
 
 **MUST** — enquanto uma ação toca, o animador procedural **não escreve** nos parâmetros que ela

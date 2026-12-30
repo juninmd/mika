@@ -295,6 +295,7 @@ pub fn run() {
                     // que o mata. Sair sem isto deixa processo órfão.
                     // Com teto: um servidor que não responde ao fechar não segura o app aberto.
                     shutdown::within("desconectar MCP", shutdown::STEP_TIMEOUT, async { modules::mcp::disconnect_all().await }).await;
+                    shutdown::within("sair do Minecraft", shutdown::STEP_TIMEOUT, modules::features::minecraft::shutdown()).await;
                     // Sessões/processos ACP também são filhos do SO: fecha todos (inclusive
                     // tarefas/probes em voo) para não deixar harness órfão ao sair.
                     shutdown::within("desligar ACP", shutdown::STEP_TIMEOUT, async { modules::integrations::shutdown_acp(&app).await }).await;

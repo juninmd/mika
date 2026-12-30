@@ -162,6 +162,8 @@ export const desktopChatSendResponseSchema = z.object({
   crisisRegion: z.enum(CRISIS_REGIONS).optional(),
   /** Set when a backup provider answered instead of the configured one: the localized warning to show. */
   notice: z.string().optional(),
+  /** Addresses of the photos she sent with this reply (`mika-selfie:…`). */
+  photos: z.array(z.string()).optional(),
 })
 
 export const desktopChatHistoryResponseSchema = z.object({
@@ -172,6 +174,26 @@ export const desktopChatHistoryResponseSchema = z.object({
       content: z.string(),
       timestamp: z.number(),
       source: chatMessageSourceSchema.optional(),
+    }),
+  ),
+})
+
+export const CHAT_SEARCH_SESSION_LIMIT_MAX = 50
+
+export const desktopChatSearchSessionsRequestSchema = z.object({
+  /** Maximum number of most-recent conversations to search (Rust also caps messages per session at 200). */
+  limit: z.number().int().min(1).max(CHAT_SEARCH_SESSION_LIMIT_MAX).optional(),
+})
+
+export const desktopChatSearchSessionsResponseSchema = z.object({
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.string(),
+      content: z.string(),
+      timestamp: z.number(),
+      sessionId: z.string().min(1).max(128),
+      sessionTitle: z.string().min(1).max(80),
     }),
   ),
 })

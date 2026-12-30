@@ -1,0 +1,26 @@
+{
+  "phase": "after",
+  "groups": [
+    "Conversas",
+    "Memórias",
+    "Pessoas"
+  ],
+  "conversationJump": {
+    "search": "Bruno",
+    "highlighted": true
+  },
+  "crossSessionJump": {
+    "search": "chefe mais difícil",
+    "sessionTitle": "Malenia",
+    "activeSessionId": "118f9de3-60f1-44d5-91ae-7bedb516da95",
+    "targetMessageId": "user-4f2085a6-4822-46cd-8de2-6c748b8e8f50",
+    "highlighted": true
+  },
+  "memoryJump": {
+    "search": "Hoje joguei Elden Ring com o Bruno.",
+    "highlighted": true
+  },
+  "personJump": {
+    "card": "Bruno"
+  }
+}

@@ -39,6 +39,7 @@ import { usePromptSuggestionSync } from './hooks/usePromptSuggestionSync'
 import { useProviderHealthIndicator } from './hooks/useProviderHealthIndicator'
 import { useRuntimeEvents } from './hooks/useRuntimeEvents'
 import { useScreenAskSync } from './hooks/useScreenAskSync'
+import { useSelfieStudio } from './hooks/useSelfieStudio'
 import { useSongDance } from './hooks/useSongDance'
 import { useSpeechMute } from './hooks/useSpeechMute'
 import { useStageFree, useStageMargin } from './hooks/useStage'
@@ -145,6 +146,8 @@ export const App = memo(function App() {
     if (name === 'countdown' && rehearseMidnight()) closeEmotes()
     else emotes.play(name)
   }
+  // Here and not with the avatar: the edge dock has none on screen, and she still sends photos from there.
+  useSelfieStudio(shell.live2dModelPath)
   // Dock de borda: o mesmo modo mini, mas uma coluna na lateral com o ícone e o chat compacto.
   const miniStyle = useMiniModeStyle()
   const dockSide = mini && isDockStyle(miniStyle) ? miniStyle : null

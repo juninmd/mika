@@ -3,6 +3,7 @@ import { basename, join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { DEFAULT_MODEL_PATH } from '../../src/shared/avatar-model'
 import { artifactPath, writeArtifact } from '../fixtures/artifact'
+import { sendChat } from '../fixtures/code-agent'
 import { expect, test as base } from '../fixtures/tauri-app'
 
 type RuntimeApi = { electronAPI: { runtime: { saveSetting: (path: string, value: unknown) => unknown } } }
@@ -116,5 +117,23 @@ test.describe('avatar Live2D importado', () => {
 
     expect(errors).toEqual([])
     writeArtifact(`live2d-${SLUG}`, { model: MODEL_PATH, noise, turned, afterSwap, errors })
+  })
+
+  test('sai numa selfie que ela manda na conversa', async ({ app, llm }) => {
+    test.setTimeout(240_000)
+    const page = await app.firstWindow()
+    await waitForModel(page)
+    const asked = 'HOMOLOGA_SELFIE_LIVE2D: manda uma foto sua'
+    llm.scriptTurn(asked, [{ call: { name: 'selfie', args: { scene: 'cafe' } } }, { reply: 'Olha eu aqui!' }])
+    await sendChat(page, asked)
+    const photo = page.getByTestId('selfie-photo')
+    await photo.locator('img').waitFor({ timeout: 90_000 })
+    await photo.click()
+    const open = page.getByTestId('selfie-open')
+    await expect(open).toBeVisible()
+    await open.screenshot({ path: artifactPath(`live2d-${SLUG}-selfie.png`) })
+    // The stage is as it was: the photo is taken at another size.
+    const canvas = await page.locator(CANVAS).evaluate((element) => [(element as HTMLCanvasElement).width, element.clientWidth * devicePixelRatio])
+    expect(Math.abs(canvas[0] - canvas[1])).toBeLessThanOrEqual(2)
   })
 })

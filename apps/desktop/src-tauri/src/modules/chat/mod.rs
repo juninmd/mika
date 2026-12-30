@@ -63,6 +63,7 @@ mod assistant_bridge;
 mod attachments;
 mod chat_db;
 mod chat_recap;
+mod chat_search;
 mod chat_write;
 mod failover;
 mod festive_speak;
@@ -165,9 +166,10 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 13] = [
+const CHANNELS: [&str; 14] = [
     "mika:chat-send",
     "mika:chat-history",
+    "mika:chat-search-sessions",
     "mika:chat-clear",
     "mika:chat-cancel",
     "mika:chat-steer",
@@ -227,10 +229,16 @@ fn forget_turns() {
 /// (API local, Telegram, Discord) aparece no chat como se tivesse sido digitada.
 pub const EXTERNAL_MESSAGE_EVENT: &str = "mika:event:chat:external-message";
 
+/// What she answered outside the app; `photos` are addresses of the album (`features::selfie`).
+pub struct ExternalReply {
+    pub text: String,
+    pub photos: Vec<String>,
+}
+
 /// Turno de chat completo (histórico, ferramentas, persona) para uma mensagem que não veio da
 /// janela: roda como a janela principal, então ferramenta destrutiva ainda pede aprovação na tela
 /// do PC. Devolve o texto da resposta.
-pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Result<String, String> {
+pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Result<ExternalReply, String> {
     use tauri::Emitter;
     let history = history_store();
     history.ensure_persistence(app)?;
@@ -241,7 +249,8 @@ pub async fn send_external(app: &AppHandle, source: &str, message: &str) -> Resu
     if text.is_empty() {
         return Err(reply.get("error").and_then(Value::as_str).unwrap_or("a Mika não respondeu").to_string());
     }
-    Ok(text)
+    let photos = reply["photos"].as_array().into_iter().flatten().filter_map(|photo| photo.as_str().map(str::to_string)).collect();
+    Ok(ExternalReply { text, photos })
 }
 
 struct ChatModule {
@@ -272,6 +281,10 @@ impl NativeModule for ChatModule {
             "mika:chat-history" => {
                 self.history.ensure_persistence(app)?;
                 history::handle_chat_history(ctx, &self.history)
+            }
+            "mika:chat-search-sessions" => {
+                self.history.ensure_persistence(app)?;
+                history::handle_chat_search_sessions(ctx, &self.history, &payload)
             }
             "mika:chat-clear" => {
                 self.history.ensure_persistence(app)?;

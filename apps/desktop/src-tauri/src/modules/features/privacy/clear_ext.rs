@@ -44,6 +44,7 @@ pub(super) struct ExtraStores {
     data_dir: PathBuf,
     backups_dir: PathBuf,
     reports_dir: PathBuf,
+    selfies_dir: PathBuf,
 }
 
 impl ExtraStores {
@@ -69,6 +70,7 @@ impl ExtraStores {
             safe_secrets_path: data_dir.join("mika-safe-secrets.json"),
             backups_dir: data_dir.join("backups"),
             reports_dir: data_dir.join(crate::modules::chat::report::REPORTS_DIR),
+            selfies_dir: data_dir.join(crate::modules::features::selfie::ALBUM_DIR),
             data_dir,
         })
     }
@@ -91,6 +93,7 @@ impl ExtraStores {
             data_dir: dir.to_path_buf(),
             backups_dir: dir.join("backups"),
             reports_dir: dir.join(crate::modules::chat::report::REPORTS_DIR),
+            selfies_dir: dir.join(crate::modules::features::selfie::ALBUM_DIR),
         }
     }
 
@@ -151,6 +154,7 @@ impl ExtraStores {
         }
         record("update backups", wipe_files::clear_prefixed_dirs(&self.backups_dir, "pre-"), cleared, failed);
         record("response reports", wipe_files::clear_dir_all(&self.reports_dir), cleared, failed);
+        record("selfies", wipe_files::clear_dir_all(&self.selfies_dir), cleared, failed);
     }
 }
 
@@ -226,6 +230,8 @@ mod tests {
         std::fs::write(extra.backups_dir.join("pre-1.0.0").join("chat.db"), b"copia do chat").unwrap();
         std::fs::create_dir_all(&extra.reports_dir).unwrap();
         std::fs::write(extra.reports_dir.join("1700000000000.json"), b"{}").unwrap();
+        std::fs::create_dir_all(&extra.selfies_dir).unwrap();
+        std::fs::write(extra.selfies_dir.join("selfie-0.jpg"), b"foto dela").unwrap();
         // Catálogo corrompido já virou `catalog.json.corrupt-<ms>.bak` (nomes de pessoas em claro).
         let stale_backup = extra.person_images_dir.parent().unwrap().join("catalog.json.corrupt-1700000000000.bak");
         std::fs::write(&stale_backup, b"{\"persons\":[{\"name\":\"Ada\"}]}").unwrap();
@@ -250,9 +256,11 @@ mod tests {
             "followed quotes",
             "update backups",
             "response reports",
+            "selfies",
         ] {
             assert!(cleared.contains(&expected), "'{expected}' não está em cleared: {cleared:?}");
         }
+        assert!(std::fs::read_dir(&extra.selfies_dir).unwrap().next().is_none(), "selfie sobreviveu ao wipe");
         assert!(!stale_backup.exists(), "backup .bak do catálogo corrompido (nomes de pessoas) sobreviveu ao wipe");
         assert!(!extra.data_dir.join("usage-habits.json").exists(), "hábitos de uso sobreviveram ao wipe");
         assert!(!extra.data_dir.join("followed-quotes.json").exists(), "cotações acompanhadas sobreviveram ao wipe");
@@ -347,6 +355,6 @@ mod tests {
         extra.wipe(&mem, &mut cleared, &mut failed);
 
         assert!(failed.is_empty(), "diretório ausente não pode virar falha: {failed:?}");
-        assert_eq!(cleared.len(), 11);
+        assert_eq!(cleared.len(), 12);
     }
 }

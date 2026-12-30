@@ -61,6 +61,7 @@ pub fn all() -> Vec<Box<dyn NativeModule>> {
     #[cfg(any(test, feature = "e2e"))]
     modules.extend(e2e_hooks::modules());
     modules.extend(features::modules());
+    modules.extend(features::selfie::modules());
     modules.extend(gamer::modules());
     modules.extend(health::modules());
     modules.extend(inference::modules());
@@ -149,6 +150,9 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     features::mood::spawn_affinity_notice_listener(Arc::clone(&store));
     features::user::register(Arc::clone(&store));
     features::character::register(Arc::clone(&store));
+    if let Err(error) = features::selfie::register(app, Arc::clone(&store)) {
+        crate::feature_health::record_registration_failure("selfie", &error);
+    }
     // Segunda passada de `desktop`: `modules()` já registrou um handler sem config, onde `process`
     // e `window` funcionam desde o boot e `launch` degrada nomeado. Esta linha o SOBRESCREVE pelo
     // que tem `ConfigStore` e abre app/URL de verdade. Sem ela `launch` ficaria recusando para
@@ -160,6 +164,7 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     features::media::register(Arc::clone(&store));
     features::weather::register(Arc::clone(&store));
     features::anime::register(Arc::clone(&store));
+    features::minecraft::register(app, Arc::clone(&store));
     features::day_briefing::register();
     features::live_cards::register(Arc::clone(&store));
     desktop::ensure_local_embedding(app, Arc::clone(&store));
