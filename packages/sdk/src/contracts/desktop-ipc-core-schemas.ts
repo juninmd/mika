@@ -162,6 +162,8 @@ export const desktopChatSendResponseSchema = z.object({
   crisisRegion: z.enum(CRISIS_REGIONS).optional(),
   /** Set when a backup provider answered instead of the configured one: the localized warning to show. */
   notice: z.string().optional(),
+  /** Addresses of the photos she sent with this reply (`mika-selfie:…`). */
+  photos: z.array(z.string()).optional(),
 })
 
 export const desktopChatHistoryResponseSchema = z.object({

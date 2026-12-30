@@ -122,6 +122,10 @@ Três backends de renderização, escolhidos pela extensão do modelo. Todos imp
 contrato `AvatarEngine`, e diferença de capacidade é declarada, não silenciada: os sprites pixel e anime
 não têm rig de corpo. Ver [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
 
+Ela também manda **selfies** na conversa: o próprio modelo, com a skin que está usando, posando em um de 15
+cenários desenhados que combinam com o assunto. A foto é desenhada no seu computador, sem serviço de imagem, e
+chega no chat, no Telegram e no Discord.
+
 O lip-sync vem do **áudio real** do TTS (RMS + formantes), não de fonemas do texto.
 
 O instalador leva os modelos VRM próprios da Mika (Aurora, o padrão, Mel e Suave) e os sprites pixel e anime. As texturas embutidas

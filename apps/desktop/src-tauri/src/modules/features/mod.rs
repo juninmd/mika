@@ -85,6 +85,8 @@ pub mod mood;
 pub mod market_quote;
 /// Tool `now_playing`: the track of the player that is running, with its card.
 pub mod media;
+/// Tool `selfie`: a photo of herself, drawn by the main window, with its own channel (`selfie::modules`).
+pub mod selfie;
 /// Tool `weather`. Second pass only, like `market_quote`.
 pub mod weather;
 /// Tool `anime`: when episodes air. Second pass only, like `market_quote`.

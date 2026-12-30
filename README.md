@@ -124,6 +124,10 @@ Three rendering backends, chosen by the model file extension. All implement the 
 contract, and capability differences are declared, not silenced: the pixel and anime sprites have no body rig. See
 [`specs/12-avatar-render.md`](specs/12-avatar-render.md).
 
+She can also send **selfies** in the conversation: her own model, in the skin she wears, posed in one of 15
+drawn places that match the subject. They are drawn on your computer, with no image service, and reach you in the
+chat, on Telegram and on Discord.
+
 Lip-sync comes from the **real TTS audio** (RMS + formants), not from text phonemes.
 
 The installer ships Mika's own VRM models (Aurora, the default, Mel and Suave) and her pixel and anime sprites. Textures embedded in the

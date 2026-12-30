@@ -1,18 +1,18 @@
-import type { ChatMessage } from '@mika/sdk'
 import { BellRing, BookOpen, CalendarCheck, Lightbulb, Trophy, Tv, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { bubbleDwellMs } from '../../hooks/mika-events-helpers'
 import { useI18n } from '../../hooks/useI18n'
 import { pruneExpiredCards } from '../../lib/dock-card-expiry'
 import { type DockCardContent, dockCard, mediaCard } from '../../lib/dock-cards'
 import { getElectronApi } from '../../lib/shell-api'
 import { isForegroundToolEvent } from '../../lib/tool-call-origin'
-import { BUBBLE_MIN_TAIL_MS } from '../hud/bubble-timing'
+import type { AppMessage } from '../app/app-shell.types'
+import { bubbleStayMs } from '../hud/bubble-timing'
+import { SelfiePhotos } from '../selfie/SelfiePhotos'
 
 const MAX_CARDS = 3
 const EXPIRY_TICK_MS = 1_000
 
-type Bubble = { id: string; text: string }
+type Bubble = { id: string; text: string; photos?: string[] }
 type Card = DockCardContent & { id: string; arrivedAt: number }
 
 /** What floats beside the dock while the compact chat is closed: her last words, and result cards. */
@@ -23,7 +23,7 @@ export type DockFeedState = {
   dismissCard: (id: string) => void
 }
 
-function useDockBubble(chatOpen: boolean, messages: ChatMessage[], hold: boolean) {
+function useDockBubble(chatOpen: boolean, messages: AppMessage[], hold: boolean) {
   const [bubble, setBubble] = useState<Bubble | null>(null)
   const last = messages.findLast((m) => m.role === 'assistant')
   // What was already said before the dock showed up is history, not news.
@@ -31,7 +31,7 @@ function useDockBubble(chatOpen: boolean, messages: ChatMessage[], hold: boolean
   useEffect(() => {
     if (!last || last.id === seen.current) return
     seen.current = last.id
-    if (!chatOpen) setBubble({ id: last.id, text: last.content })
+    if (!chatOpen) setBubble({ id: last.id, text: last.content, photos: last.photos })
   }, [last, chatOpen])
   // Proactive thoughts (deadline, habit) come as their own event, not as a chat message.
   useEffect(
@@ -46,7 +46,7 @@ function useDockBubble(chatOpen: boolean, messages: ChatMessage[], hold: boolean
   }, [chatOpen])
   useEffect(() => {
     if (!bubble || hold) return
-    const timer = setTimeout(() => setBubble(null), Math.max(BUBBLE_MIN_TAIL_MS, bubbleDwellMs(bubble.text)))
+    const timer = setTimeout(() => setBubble(null), bubbleStayMs(bubble.text, !!bubble.photos?.length))
     return () => clearTimeout(timer)
   }, [bubble, hold])
   return { bubble, dismissBubble: () => setBubble(null) }
@@ -89,7 +89,7 @@ function useDockCards(hovered: boolean) {
 export function useDockFeed(opts: {
   chatOpen: boolean
   bubblesOn: boolean
-  messages: ChatMessage[]
+  messages: AppMessage[]
   busy: boolean
   hovered: boolean
 }): DockFeedState {
@@ -184,6 +184,9 @@ export function DockFeed({
               {feed.bubble.text}
             </span>
           </button>
+          <div className="pointer-events-auto">
+            <SelfiePhotos addresses={feed.bubble.photos} size="small" />
+          </div>
           <button
             type="button"
             title={t('shell.thought.dismiss')}
