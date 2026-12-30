@@ -31,7 +31,7 @@ test('the tab turns her on and says what is wrong when the world is closed', asy
   const { page, settings } = await openSettings(app, async (page) => save(page, 'minecraft.port', await freePort()))
   await openTab(settings, 'Minecraft')
   const join = settings.getByRole('button', { name: 'Entrar no mundo' })
-  await expect(settings.getByText('Desligado', { exact: true })).toBeVisible()
+  await expect(settings.getByTitle('Desligado')).toBeVisible()
   await expect(join, 'nothing to press while it is off').toBeHidden()
 
   const refused = await page.evaluate(() =>
@@ -87,7 +87,7 @@ test('she joins when asked, works, tells when it is done and answers in the chat
     llm.scriptTurn('You finished what you were doing: collect 3 wood', [{ reply: 'Peguei as três madeiras!' }])
     const from = llm.requests.length
     expect((await say(page, 'pega 3 madeiras')).content).toContain('indo na árvore')
-    await expect(settings.getByText('collect 3 wood')).toBeVisible({ timeout: 15_000 })
+    await expect(settings.getByText('Coletando 3 wood')).toBeVisible({ timeout: 15_000 })
     await shoot(settings, 'minecraft-2-working')
     await expect
       .poll(() => JSON.stringify(llm.requests.slice(from)), { timeout: 120_000 })

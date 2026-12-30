@@ -980,6 +980,16 @@ export type TranslationDict = {
   'settings.minecraft.live.health': string
   'settings.minecraft.live.food': string
   'settings.minecraft.live.task': string
+  'settings.minecraft.doing.come': string
+  'settings.minecraft.doing.goto': string
+  'settings.minecraft.doing.follow': string
+  'settings.minecraft.doing.guard': string
+  'settings.minecraft.doing.collect': string
+  'settings.minecraft.doing.craft': string
+  'settings.minecraft.doing.give': string
+  'settings.minecraft.doing.attack': string
+  'settings.minecraft.doing.eat': string
+  'settings.minecraft.doing.defending': string
   'settings.minecraft.live.idle': string
   'settings.minecraft.live.distance': string
   'settings.minecraft.live.distanceValue': string

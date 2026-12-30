@@ -13,6 +13,25 @@ function readable(id: string): string {
   return id.replaceAll('_', ' ')
 }
 
+const DOING = {
+  come: 'settings.minecraft.doing.come',
+  goto: 'settings.minecraft.doing.goto',
+  follow: 'settings.minecraft.doing.follow',
+  guard: 'settings.minecraft.doing.guard',
+  collect: 'settings.minecraft.doing.collect',
+  craft: 'settings.minecraft.doing.craft',
+  give: 'settings.minecraft.doing.give',
+  attack: 'settings.minecraft.doing.attack',
+  eat: 'settings.minecraft.doing.eat',
+} as const
+
+/** "collect 3 oak_log": the action in the user's language, the item by its id, as in the bag. */
+function doing(task: string, t: ReturnType<typeof useI18n>['t']): string {
+  const [action, ...what] = task.split(' ')
+  if (!(action in DOING)) return t('settings.minecraft.doing.defending')
+  return [t(DOING[action as keyof typeof DOING]), readable(what.join(' '))].filter(Boolean).join(' ')
+}
+
 function Facts({ status }: { status: WorldStatus }) {
   const { t } = useI18n()
   const bag = Object.entries(status.carrying)
@@ -22,17 +41,19 @@ function Facts({ status }: { status: WorldStatus }) {
       : t('settings.minecraft.live.distanceValue', { blocks: status.userDistance })
   return (
     <>
-      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-5">
+      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-6">
         <StatTile
           label={t('settings.minecraft.live.health')}
           value={`${status.health}/${FULL}`}
           tone={status.health <= LOW ? 'danger' : 'ok'}
         />
         <StatTile label={t('settings.minecraft.live.food')} value={`${status.food}/${FULL}`} />
-        <StatTile
-          label={t('settings.minecraft.live.task')}
-          value={status.task ? readable(status.task) : t('settings.minecraft.live.idle')}
-        />
+        <div className="col-span-2">
+          <StatTile
+            label={t('settings.minecraft.live.task')}
+            value={status.task ? doing(status.task, t) : t('settings.minecraft.live.idle')}
+          />
+        </div>
         <StatTile label={t('settings.minecraft.live.distance')} value={distance} />
         <StatTile label={t('settings.minecraft.live.version')} value={status.version} />
       </div>
