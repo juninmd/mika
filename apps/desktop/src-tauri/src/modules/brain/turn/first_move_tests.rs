@@ -149,6 +149,16 @@ async fn the_call_is_written_knowing_what_the_tools_returned_before() {
     assert!(model.requests.lock().unwrap()[1].contains("abc-123"));
 }
 
+/// "Resume isso" is about the open PDF, which only the turn has.
+#[tokio::test]
+async fn the_choice_knows_a_document_is_open() {
+    let (_, tools) = counting("first_move_document_tool");
+    let model = FakeModel::new(vec![says(NOTHING), says("É um contrato."), says(r#"{"action": null}"#)]);
+    open_documents::with_documents(Some("the whole contract".into()), chat(&model, her(), tools)).await;
+    let requests = model.requests.lock().unwrap();
+    assert!(requests[0].contains("opened a document") && !requests[0].contains("the whole contract"));
+}
+
 #[test]
 fn only_plain_words_to_a_model_on_this_computer_start_with_a_choice() {
     let (store, _dir) = store();

@@ -48,7 +48,7 @@ test('delegated tasks run on the subagent model and the usage panel splits cost 
   expect(subagentCalls().length, 'one subagent turn per delegated task').toBe(2)
   for (const call of subagentCalls()) {
     expect(JSON.stringify(call.messages), 'a subagent sees its task, not the conversation').toContain('HOMOLOGA_SUBTAREFA')
-    expect(toolNames(call), 'read-only tools, never delegate again').toEqual(['web'])
+    expect(toolNames(call), 'read-only tools, never delegate again').toEqual(['read_more', 'web'])
   }
   const coordinator = chatBodies().find((body) => toolNames(body).includes('delegate'))
   expect(coordinator?.model, 'the coordinator stays on the chat model').toBe('fake-model')

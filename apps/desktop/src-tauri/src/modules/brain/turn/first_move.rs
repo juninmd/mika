@@ -15,7 +15,7 @@ use rig_core::completion::{CompletionRequest, Message, ToolDefinition, Usage};
 use rig_core::message::ToolCall;
 
 use super::follow_through::{self, Kept};
-use super::{failure_tracker, interjection, monologue, recall, tool_catalog, ChatModel, TurnAbortSignal};
+use super::{failure_tracker, interjection, monologue, open_documents, recall, tool_catalog, ChatModel, TurnAbortSignal};
 use crate::config::store::ConfigStore;
 use crate::modules::brain::response_json::extract_json_object;
 use crate::modules::brain::tools::prompts;
@@ -32,6 +32,7 @@ const PURPOSE_CHARS: usize = 200;
 const ALL_PURPOSES_CHARS: usize = 16_000;
 /// The choice is one line; a model that rambles is not going to choose.
 const CHOICE_TOKENS: u64 = 200;
+const DOCUMENT_OPEN: &str = "The user opened a document in this conversation and the assistant has its text: a question or a request about it needs no tool.";
 
 /// What the choice is made from.
 pub(super) struct Asked<'a> {
@@ -46,8 +47,15 @@ impl Asked<'_> {
         let message: String = self.message.chars().take(MAX_CHARS).collect();
         // Apart, or "thanks!" repeats what they are thanking for.
         let before = if before.is_empty() { before } else { format!("Already answered, only to understand the new message:\n{before}\n\n") };
-        format!("{before}New message from the user:\n{message}")
+        format!("{}{before}New message from the user:\n{message}", going_on())
     }
+}
+
+/// What a request can be about without saying so: "resume isso", "vem cá".
+fn going_on() -> String {
+    let document = open_documents::prompt_block().map(|_| DOCUMENT_OPEN.to_string());
+    let blocks: Vec<String> = document.into_iter().chain(crate::modules::features::minecraft::prompt_block()).collect();
+    if blocks.is_empty() { String::new() } else { format!("{}\n\n", blocks.join("\n\n")) }
 }
 
 /// When it is now, if this turn starts by choosing: the model is on this computer and the message is only
