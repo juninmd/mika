@@ -198,6 +198,32 @@ avisa o modelo para dizer qual mostrou. Jogo adulto não mostra imagem na área 
 conhecidas primeiro, sem o que já acabou e sem mandar nada do dono. Com `action=records`, os melhores tempos do
 jogo no speedrun.com (CC BY-NC 4.0). Os dois cartões citam a fonte com link para ela.
 
+## Dentro do mundo: Minecraft
+
+**MUST**: com `minecraft.enabled`, a Mika entra no mundo de Minecraft Java do dono e ajuda de verdade: segue, coleta,
+minera, fabrica, luta com monstros, come e entrega itens (`modules/features/minecraft/`, tool `minecraft`). Quem anda no
+mundo é um programa à parte (`packages/minecraft-player/`), que roda no Node do dono (22 ou mais novo) e conversa com o
+Rust por linhas JSON. Sem Node, ou com o mundo fechado, ela diz o que falta.
+
+**MUST**: endereço, porta e apelido do dono vêm só das Configurações, nunca do modelo. Nenhuma fala dela vira comando
+do servidor. Ela não ataca jogadores e não quebra construções para passar.
+
+**MUST**: trabalho longo responde na hora. Quando acaba, quando ela morre ou cai do servidor, ela avisa sozinha, com
+fala gerada pelo LLM.
+
+**MUST**: num servidor sem contas pagas qualquer um pode usar o apelido do dono. Por isso responder no chat do jogo é
+escolha dele, desligada de fábrica, e é uma conversa à parte: não vê memória, perfil nem histórico, não grava nada
+neles e só tem a tool `minecraft`.
+
+**MUST**: monstro que ela não alcança (atrás de uma parede) é deixado de lado depois de 5 segundos, em vez de prender
+a tarefa.
+
+**Limites**: versões de 1.20.1 a 26.1.x, porque o mineflayer ainda não conhece as mais novas. Ela entra como convidada,
+sem conta Microsoft: o servidor precisa de `online-mode=false`.
+
+**Prova**: `packages/minecraft-player/homologation/real-world.mts` joga contra o servidor da Mojang, e
+`e2e/specs/minecraft.spec.ts` prova o app (o teste com servidor só roda com `MIKA_MINECRAFT_JAR`).
+
 ## Sessão
 
 **MUST**: sessão de jogo tem início, fim e resumo —

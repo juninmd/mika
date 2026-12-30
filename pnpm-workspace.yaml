@@ -22,6 +22,10 @@ overrides:
   qs: ^6.16.0
   lodash-es: ^4.18.1
   katex: ">=0.18.2"
+  # Only for paid accounts and Realms. Mika joins as a guest: without them the tree has no @azure/msal-node.
+  "minecraft-protocol>prismarine-auth": "-"
+  "minecraft-protocol>prismarine-realms": "-"
+  "minecraft-protocol>yggdrasil": "-"
 auditConfig:
   ignoreGhsas:
     - GHSA-vfj7-8cjw-p6xm
