@@ -17,6 +17,7 @@ export const MIKA_EVENT_CHANNELS = {
   listeningStopped: DESKTOP_BRIDGED_EVENT_CHANNELS.ListeningStopped,
   forceStopTts: DESKTOP_BRIDGED_EVENT_CHANNELS.ForceStopTts,
   interruption: DESKTOP_BRIDGED_EVENT_CHANNELS.Interruption,
+  ttsFallback: DESKTOP_BRIDGED_EVENT_CHANNELS.TtsFallback,
   powerBattery: DESKTOP_BRIDGED_EVENT_CHANNELS.PowerBattery,
   powerAc: DESKTOP_BRIDGED_EVENT_CHANNELS.PowerAc,
   gameChanged: DESKTOP_EVENT_CHANNELS.GameChanged,
@@ -56,6 +57,8 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
   // defects.md "barge-in", item 1: o barge-in de voz já publicava isto no Rust; faltava chegar ao
   // renderer para `useShellVoice.ts` descartar seu próprio envio duplicado da mesma fala.
   'voice:interruption': MIKA_EVENT_CHANNELS.interruption,
+  // Por que a voz mudou: ElevenLabs caiu para a voz local (`voice/tts/dispatch.rs`).
+  'voice:tts-fallback': MIKA_EVENT_CHANNELS.ttsFallback,
 
   'system:power-battery': MIKA_EVENT_CHANNELS.powerBattery,
   'system:power-ac': MIKA_EVENT_CHANNELS.powerAc,

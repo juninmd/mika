@@ -4949,4 +4949,12 @@ export const zhCN: TranslationDict = {
   'quote.change': '当日 {{change}}',
   'quote.asOf': '{{date}} 的行情 · {{source}}',
   'quote.dateFormat': 'MM/dd HH:mm',
+  'shell.voice.turnAria': '语音与轮次提示',
+  'shell.voice.fallback.title': '备用语音',
+  'shell.voice.fallback.notice': '{{requestedProvider}} 失败；正在使用 {{actualProvider}}：{{reason}}',
+  'shell.voice.fallback.unknownReason': '未说明原因',
+  'shell.voice.fallback.dismiss': '关闭语音提示',
+  'shell.voice.interrupted.title': '说话被打断',
+  'shell.voice.interruptedHeard': '被打断：{{transcript}}',
+  'shell.voice.interruption.dismiss': '关闭打断提示',
 }

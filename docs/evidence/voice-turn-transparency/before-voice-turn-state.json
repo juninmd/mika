@@ -1,0 +1,7 @@
+{
+  "phase": "before",
+  "fallbackVisible": false,
+  "interruptionVisible": false,
+  "reasonShown": false,
+  "notificationProbeDelivered": true
+}

@@ -17,6 +17,7 @@ import type { HudPolicy } from './hud-policy'
 import { PassengerChip } from './PassengerChip'
 import type { Presence, PresenceKind } from './presence-state'
 import { ttsLevelWrite } from './tts-level-write'
+import { VoiceTurnNotice } from './VoiceTurnNotice'
 
 const ICON: Record<PresenceKind, LucideIcon> = {
   error: AlertTriangle,
@@ -286,6 +287,7 @@ export const PresenceOrb = memo(function PresenceOrb({
         {labelSide === 'below' && <StatusWord side="below" tone={presence.tone} text={status} visible={showLabel} />}
         {/* Above the flyout: opening it on focus/hover must not push the chip out from under the pointer. */}
         <div className="pointer-events-auto empty:hidden">{pinned}</div>
+        <VoiceTurnNotice />
         {showDetails && (
           <section
             aria-label={t('shell.hud.telemetryAriaLabel')}

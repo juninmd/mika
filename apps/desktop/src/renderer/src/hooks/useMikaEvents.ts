@@ -1,6 +1,7 @@
 import { t } from '@mika/sdk/i18n'
 import { useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { parseInterruption, parseTtsFallback, shouldShowInterruption } from '../components/hud/voice-turn'
 import { sanitizeStreamBatch, stripActionTags } from '../lib/avatar-tags'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
@@ -8,6 +9,7 @@ import { isForegroundToolEvent } from '../lib/tool-call-origin'
 import { isTopic } from '../lib/topic-timing'
 import { useChatStore } from '../store/useChatStore'
 import { useUIStore } from '../store/useUIStore'
+import { useVoiceTurnStore } from '../store/useVoiceTurnStore'
 import { accumulateSessionUsage, aggregateChunks, type UseMikaEventsProps } from './mika-events-helpers'
 import {
   subscribeNotices,
@@ -30,6 +32,7 @@ export function useMikaEvents({
   const streamUiActiveRef = useRef(false)
   const onTTSErrorRef = useRef(onTTSError)
   const stopTTSRef = useRef(stopTTS)
+  const lastExplicitStopAtRef = useRef(0)
   useEffect(() => {
     stopTTSRef.current = stopTTS
   }, [stopTTS])
@@ -171,6 +174,7 @@ export function useMikaEvents({
     })
 
     const unsubForceStop = eAPI.runtime.onForceStopTts?.(({ reason }) => {
+      lastExplicitStopAtRef.current = reason ? Date.now() : 0
       stopTTSRef.current?.()
       // Only a barge-in ends the turn on screen. A stop button or a mute silences the voice; the text goes on.
       if (reason) return
@@ -180,10 +184,39 @@ export function useMikaEvents({
       setExpression('neutral')
     })
 
+    const unsubInterruption = eAPI.runtime.onInterruption?.((payload) => {
+      const notice = parseInterruption(payload)
+      if (!notice) return
+      if (!shouldShowInterruption(lastExplicitStopAtRef.current, Date.now())) return
+      if (!useVoiceTurnStore.getState().showInterruption(notice)) return
+      addNotification(
+        'info',
+        t('shell.voice.interruptedHeard', { transcript: notice.transcript }),
+        t('shell.voice.interrupted.title'),
+      )
+    })
+
+    const unsubTtsFallback = eAPI.runtime.onTtsFallback?.((payload) => {
+      const notice = parseTtsFallback(payload)
+      if (!notice) return
+      if (!useVoiceTurnStore.getState().showFallback(notice)) return
+      addNotification(
+        'warning',
+        t('shell.voice.fallback.notice', {
+          requestedProvider: notice.requestedProvider,
+          actualProvider: notice.actualProvider,
+          reason: notice.reason ?? t('shell.voice.fallback.unknownReason'),
+        }),
+        t('shell.voice.fallback.title'),
+      )
+    })
+
     const { unsubNotification } = subscribeNotices(eAPI, addNotification)
 
     const cleanups: Array<(() => void) | undefined> = [
       unsubForceStop,
+      unsubInterruption,
+      unsubTtsFallback,
       unsubNotification,
       unsubTTS,
       unsubChunk,

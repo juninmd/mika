@@ -5165,4 +5165,12 @@ export const jaJP: TranslationDict = {
   'quote.change': '前日比 {{change}}',
   'quote.asOf': '{{date}} 時点 · {{source}}',
   'quote.dateFormat': 'MM/dd HH:mm',
+  'shell.voice.turnAria': '音声とターンの通知',
+  'shell.voice.fallback.title': '代替音声',
+  'shell.voice.fallback.notice': '{{requestedProvider}} が失敗したため {{actualProvider}} を使用しています: {{reason}}',
+  'shell.voice.fallback.unknownReason': '理由は未通知です',
+  'shell.voice.fallback.dismiss': '音声通知を閉じる',
+  'shell.voice.interrupted.title': '発話を中断しました',
+  'shell.voice.interruptedHeard': '中断しました: {{transcript}}',
+  'shell.voice.interruption.dismiss': '中断通知を閉じる',
 }

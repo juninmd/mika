@@ -5227,4 +5227,12 @@ export const enUS: TranslationDict = {
   'quote.change': '{{change}} on the day',
   'quote.asOf': 'As of {{date}} · {{source}}',
   'quote.dateFormat': 'MMM d, h:mm a',
+  'shell.voice.turnAria': 'Voice and turn notices',
+  'shell.voice.fallback.title': 'Fallback voice',
+  'shell.voice.fallback.notice': '{{requestedProvider}} failed; using {{actualProvider}}: {{reason}}',
+  'shell.voice.fallback.unknownReason': 'reason not reported',
+  'shell.voice.fallback.dismiss': 'Dismiss voice notice',
+  'shell.voice.interrupted.title': 'Speech interrupted',
+  'shell.voice.interruptedHeard': 'Interrupted: {{transcript}}',
+  'shell.voice.interruption.dismiss': 'Dismiss interruption notice',
 }

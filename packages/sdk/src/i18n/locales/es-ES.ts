@@ -5290,4 +5290,12 @@ export const esES: TranslationDict = {
   'quote.change': '{{change}} en el día',
   'quote.asOf': 'Cotización del {{date}} · {{source}}',
   'quote.dateFormat': 'dd/MM HH:mm',
+  'shell.voice.turnAria': 'Avisos de voz y turno',
+  'shell.voice.fallback.title': 'Voz alternativa',
+  'shell.voice.fallback.notice': '{{requestedProvider}} falló; usando {{actualProvider}}: {{reason}}',
+  'shell.voice.fallback.unknownReason': 'motivo no informado',
+  'shell.voice.fallback.dismiss': 'Descartar aviso de voz',
+  'shell.voice.interrupted.title': 'Habla interrumpida',
+  'shell.voice.interruptedHeard': 'Interrumpida: {{transcript}}',
+  'shell.voice.interruption.dismiss': 'Descartar aviso de interrupción',
 }

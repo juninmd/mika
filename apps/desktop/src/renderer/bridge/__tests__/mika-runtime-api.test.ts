@@ -106,6 +106,26 @@ describe('mika-runtime-api', () => {
     expect(ipcRendererOff).toHaveBeenCalledWith(expect.any(String), listener)
   })
 
+  it('onTtsFallback listens to hud:tts-fallback, forwards the payload and unsubscribes', () => {
+    const off = vi.fn()
+    ipcRendererOn.mockImplementationOnce(() => off)
+    const api = mod.createMikaRuntimeApi()
+    const callback = vi.fn()
+    const unsubscribe = api.onTtsFallback(callback)
+    expect(ipcRendererOn).toHaveBeenCalledWith('hud:tts-fallback', expect.any(Function))
+    const [, listener] = ipcRendererOn.mock.calls[0] as [string, (event: unknown, payload: unknown) => void]
+    const payload = {
+      requestedProvider: 'elevenlabs',
+      actualProvider: 'supertonic',
+      reason: 'Missing credentials for selected provider',
+      at: 1,
+    }
+    listener(undefined, payload)
+    expect(callback).toHaveBeenCalledWith(payload)
+    unsubscribe()
+    expect(ipcRendererOff).toHaveBeenCalledWith('hud:tts-fallback', listener)
+  })
+
   it('onListeningCommand merges started/stopped channels into one boolean callback and unsubscribes both', () => {
     const api = mod.createMikaRuntimeApi()
     const callback = vi.fn()

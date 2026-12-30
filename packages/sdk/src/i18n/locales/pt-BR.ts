@@ -5243,4 +5243,12 @@ export const ptBR: TranslationDict = {
   'quote.change': '{{change}} no dia',
   'quote.asOf': 'Cotação de {{date}} · {{source}}',
   'quote.dateFormat': 'dd/MM HH:mm',
+  'shell.voice.turnAria': 'Avisos de voz e turno',
+  'shell.voice.fallback.title': 'Voz alternativa',
+  'shell.voice.fallback.notice': '{{requestedProvider}} falhou; usando {{actualProvider}}: {{reason}}',
+  'shell.voice.fallback.unknownReason': 'motivo não informado',
+  'shell.voice.fallback.dismiss': 'Dispensar aviso de voz',
+  'shell.voice.interrupted.title': 'Fala interrompida',
+  'shell.voice.interruptedHeard': 'Interrompida: {{transcript}}',
+  'shell.voice.interruption.dismiss': 'Dispensar aviso de interrupção',
 }
