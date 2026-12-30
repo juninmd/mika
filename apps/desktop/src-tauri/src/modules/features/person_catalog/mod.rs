@@ -54,7 +54,7 @@ pub(crate) use events::publish_updated as publish_person_updated;
 pub(crate) use face::{capture_face, discard_if_unused as discard_unused_face, parse_face_box, FaceBox};
 pub(crate) use forget::forget_by_name as forget_person_everywhere;
 pub(crate) use normalize::same_name;
-pub(crate) use lifecycle::spawn_lifecycle_listener;
+pub(crate) use lifecycle::{catalog_recording_allowed, spawn_lifecycle_listener};
 pub(crate) use rpc::register as register_rpc;
 pub(crate) use store::{db_path, CatalogStore};
 pub(crate) use store_singleton::{catalog_reader, catalog_store};

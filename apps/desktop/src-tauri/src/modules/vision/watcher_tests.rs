@@ -354,52 +354,76 @@ fn temp_catalog_store() -> (CatalogStore, std::path::PathBuf) {
     (store, path)
 }
 
+fn temp_config_store(person_catalog: bool, memory: bool) -> (crate::config::store::ConfigStore, std::path::PathBuf) {
+    use crate::config::registry::{Namespace, SchemaRegistry};
+    use crate::config::schema::boolean;
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static COUNTER: AtomicU32 = AtomicU32::new(0);
+    let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("mika-vision-watcher-config-test-{}-{unique}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let schema = SchemaRegistry::new(vec![
+        Namespace { name: "person-catalog", fields: vec![boolean("enabled", true)] },
+        Namespace { name: "memory", fields: vec![boolean("enabled", true)] },
+    ]);
+    let store = crate::config::store::ConfigStore::open(&dir, schema).unwrap();
+    store.set("person-catalog.enabled", json!(person_catalog)).unwrap();
+    store.set("memory.enabled", json!(memory)).unwrap();
+    (store, dir)
+}
+
 /// O rosto que o modelo marcou na tela vira a foto da ficha: antes, o card do catálogo só mostrava o
 /// ícone do tipo para quem a Mika viu (nenhum `imageUrl` saía da visão).
 #[test]
 fn a_character_seen_with_a_face_box_gets_that_face_as_catalog_photo() {
     let (store, path) = temp_catalog_store();
+    let (config, config_dir) = temp_config_store(true, true);
     let screen = crate::images::jpeg_data_url(&image::RgbImage::from_pixel(800, 600, image::Rgb([200, 40, 40])), 90).unwrap();
     let raw = r#"Jill na tela.
 GAME_SIGNAL: {"isLikelyGame":true,"people":[{"name":"Jill Valentine","type":"fictional_character","confidence":"high","face":{"image":0,"box":[400,200,550,450]}}]}"#;
     let (comment, signal) = split_game_signal(raw);
-    upsert_detected_people(&store, &signal.people, &comment, &[screen], 1000);
+    upsert_detected_people(&store, &config, &signal.people, &comment, &[screen], 1000);
 
     let jill = store.find_by_alias("Jill Valentine").unwrap();
     let url = jill.image_url.expect("o rosto virou a foto");
     assert!(url.starts_with("mika-face:face-"), "{url}");
     store.delete(&jill.id).unwrap();
     let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_dir_all(config_dir);
 }
 
 #[test]
 fn upsert_detected_people_excludes_low_confidence_and_blank_names() {
     let (store, path) = temp_catalog_store();
+    let (config, config_dir) = temp_config_store(true, true);
     let people = vec![
         DetectedPerson { name: "Blurry Person".into(), kind: None, confidence: Some("low".into()), face: None },
         DetectedPerson { name: "   ".into(), kind: None, confidence: Some("high".into()), face: None },
         DetectedPerson { name: "Solid Snake".into(), kind: Some("fictional_character".into()), confidence: Some("high".into()), face: None },
     ];
-    upsert_detected_people(&store, &people, "análise", &[], 1000);
+    upsert_detected_people(&store, &config, &people, "análise", &[], 1000);
     let listed = store.list(None, None, 100);
     assert_eq!(listed.len(), 1, "só a pessoa de confiança não-baixa e nome não-vazio devia entrar: {listed:?}");
     assert_eq!(listed[0].primary_name, "Solid Snake");
     let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_dir_all(config_dir);
 }
 
 #[test]
 fn upsert_detected_people_calls_upsert_once_per_distinct_name() {
     let (store, path) = temp_catalog_store();
+    let (config, config_dir) = temp_config_store(true, true);
     let people = vec![
         DetectedPerson { name: "Hideo Kojima".into(), kind: Some("author".into()), confidence: Some("high".into()), face: None },
         DetectedPerson { name: "Hideo Kojima".into(), kind: Some("author".into()), confidence: Some("high".into()), face: None },
         DetectedPerson { name: "hideo kojima".into(), kind: Some("author".into()), confidence: Some("high".into()), face: None },
     ];
-    upsert_detected_people(&store, &people, "análise", &[], 1000);
+    upsert_detected_people(&store, &config, &people, "análise", &[], 1000);
     let listed = store.list(None, None, 100);
     assert_eq!(listed.len(), 1, "nomes duplicados no mesmo tick não deviam virar pessoas duplicadas: {listed:?}");
     assert_eq!(listed[0].mention_count, 1, "um upsert só, não um por entrada repetida: {listed:?}");
     let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_dir_all(config_dir);
 }
 
 /// O rosto de um colega, parente ou desconhecido numa chamada NUNCA vira ficha por visão: só
@@ -407,6 +431,7 @@ fn upsert_detected_people_calls_upsert_once_per_distinct_name() {
 #[test]
 fn vision_never_catalogs_a_private_individual_and_needs_high_confidence_for_public_figures() {
     let (store, path) = temp_catalog_store();
+    let (config, config_dir) = temp_config_store(true, true);
     let person = |name: &str, kind: Option<&str>, confidence: &str| DetectedPerson {
         name: name.into(),
         kind: kind.map(str::to_string),
@@ -421,11 +446,53 @@ fn vision_never_catalogs_a_private_individual_and_needs_high_confidence_for_publ
         person("Felix Kjellberg", Some("streamer"), "high"),
         person("Lara Croft", Some("fictional_character"), "medium"),
     ];
-    upsert_detected_people(&store, &people, "análise", &[], 1000);
+    upsert_detected_people(&store, &config, &people, "análise", &[], 1000);
     let mut names: Vec<String> = store.list(None, None, 100).into_iter().map(|p| p.primary_name).collect();
     names.sort();
     assert_eq!(names, ["Felix Kjellberg", "Lara Croft"], "{names:?}");
     let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_dir_all(config_dir);
+}
+
+/// "Pessoas: Off" / "Memória: Off" desligam o auto-upsert da visão: nem ficha, nem arquivo.
+#[test]
+fn vision_auto_upsert_respects_the_person_catalog_and_memory_master_toggles() {
+    let person = vec![DetectedPerson { name: "Ada".into(), kind: Some("influencer".into()), confidence: Some("high".into()), face: None }];
+
+    let (store, path) = temp_catalog_store();
+    let (config, config_dir) = temp_config_store(false, true);
+    upsert_detected_people(&store, &config, &person, "Ada comentou: ana@empresa.com", &[], 1000);
+    assert!(store.list(None, None, 100).is_empty(), "person-catalog.enabled=false não pode catalogar");
+    assert!(!path.exists(), "nenhuma escrita em disco com o catálogo desligado");
+    let _ = std::fs::remove_dir_all(config_dir);
+
+    let (store, path) = temp_catalog_store();
+    let (config, config_dir) = temp_config_store(true, false);
+    upsert_detected_people(&store, &config, &person, "Ada comentou: ana@empresa.com", &[], 1000);
+    assert!(store.list(None, None, 100).is_empty(), "memory.enabled=false não pode catalogar");
+    assert!(!path.exists(), "nenhuma escrita em disco com a memória desligada");
+    let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_dir_all(config_dir);
+}
+
+/// A legenda lida na tela vira menção no catálogo — e-mail/telefone ali não podem ir crus para
+/// `catalog.json`.
+#[test]
+fn vision_auto_upsert_redacts_pii_from_the_screen_caption() {
+    let (store, path) = temp_catalog_store();
+    let (config, config_dir) = temp_config_store(true, true);
+    let people = vec![DetectedPerson { name: "Ada".into(), kind: Some("influencer".into()), confidence: Some("high".into()), face: None }];
+    upsert_detected_people(&store, &config, &people, "Ada comentou: ana@empresa.com", &[], 1000);
+
+    let listed = store.list(None, None, 100);
+    assert_eq!(listed.len(), 1);
+    let mention = listed[0].mentions.last().expect("a legenda virou menção");
+    assert!(mention.text.contains("[EMAIL]"), "faltou redigir o e-mail: {}", mention.text);
+    assert!(!mention.text.contains("ana@empresa.com"), "e-mail cru foi gravado: {}", mention.text);
+    let on_disk = std::fs::read_to_string(&path).unwrap();
+    assert!(!on_disk.contains("ana@empresa.com"), "e-mail cru em catalog.json: {on_disk}");
+    let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_dir_all(config_dir);
 }
 
 /// `newFacts` vêm do modelo de visão lendo a tela: um e-mail ou telefone na tela não pode ir parar

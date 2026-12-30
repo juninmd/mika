@@ -48,7 +48,10 @@ fn non_empty(value: &Value, field: &str) -> Option<String> {
 /// (`{name, type, origin, role, bio}`, não o `DetectedPerson` do GAME_SIGNAL) — mesma dedupe por
 /// nome em minúsculas dentro de UMA resposta, mesma fonte de menção (`MentionSource::Vision`).
 /// `images` são as que o modelo viu: `face` de cada pessoa recorta a foto da ficha (`capture_face`).
-fn upsert_detected_people(store: &person_catalog::CatalogStore, people_list: &[Value], focus: Option<&str>, images: &[String], now: i64) {
+fn upsert_detected_people(store: &person_catalog::CatalogStore, config: &ConfigStore, people_list: &[Value], focus: Option<&str>, images: &[String], now: i64) {
+    if !person_catalog::catalog_recording_allowed(config) {
+        return;
+    }
     let mut seen = std::collections::HashSet::new();
     for person in people_list {
         let Some(name) = non_empty(person, "name") else { continue };
@@ -171,7 +174,7 @@ pub(super) async fn people(store: &ConfigStore, app: Option<&tauri::AppHandle>, 
         Ok(parsed) => {
             let (sees_herself, people_list) = split_self(store, parsed["people"].as_array().cloned().unwrap_or_default());
             if let Some(catalog) = person_catalog::catalog_reader() {
-                upsert_detected_people(catalog, &people_list, focus, &images, now_ms());
+                upsert_detected_people(catalog, store, &people_list, focus, &images, now_ms());
             }
             json!({
                 "success": true,
@@ -231,20 +234,40 @@ mod tests {
         (store, path)
     }
 
+    fn temp_config_store(person_catalog: bool, memory: bool) -> (ConfigStore, std::path::PathBuf) {
+        use crate::config::registry::{Namespace, SchemaRegistry};
+        use crate::config::schema::boolean;
+        use std::sync::atomic::{AtomicU32, Ordering};
+        static COUNTER: AtomicU32 = AtomicU32::new(0);
+        let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("mika-vision-people-tool-config-test-{}-{unique}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let schema = SchemaRegistry::new(vec![
+            Namespace { name: "person-catalog", fields: vec![boolean("enabled", true)] },
+            Namespace { name: "memory", fields: vec![boolean("enabled", true)] },
+        ]);
+        let store = ConfigStore::open(&dir, schema).unwrap();
+        store.set("person-catalog.enabled", json!(person_catalog)).unwrap();
+        store.set("memory.enabled", json!(memory)).unwrap();
+        (store, dir)
+    }
+
     #[test]
     fn upsert_detected_people_writes_a_new_person_from_the_parsed_response_shape() {
         let (store, path) = temp_catalog_store();
+        let (config, config_dir) = temp_config_store(true, true);
         let people_list = vec![json!({
             "name": "Ada Lovelace", "type": "real_person", "origin": "Reino Unido",
             "role": "matemática", "bio": "pioneira da computação",
         })];
-        upsert_detected_people(&store, &people_list, Some("historical figures"), &[], 1000);
+        upsert_detected_people(&store, &config, &people_list, Some("historical figures"), &[], 1000);
 
         let listed = store.list(None, None, 100);
         assert_eq!(listed.len(), 1, "{listed:?}");
         assert_eq!(listed[0].primary_name, "Ada Lovelace");
         assert_eq!(listed[0].mention_count, 1);
         let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_dir_all(config_dir);
     }
 
     /// Reprodução do gap fechado: antes desta rodada `vision_read(people)` NUNCA chamava
@@ -252,26 +275,66 @@ mod tests {
     #[test]
     fn upsert_detected_people_dedupes_repeated_names_within_the_same_response() {
         let (store, path) = temp_catalog_store();
+        let (config, config_dir) = temp_config_store(true, true);
         let people_list = vec![
             json!({ "name": "Hideo Kojima", "type": "real_person" }),
             json!({ "name": "hideo kojima", "type": "real_person" }),
         ];
-        upsert_detected_people(&store, &people_list, None, &[], 1000);
+        upsert_detected_people(&store, &config, &people_list, None, &[], 1000);
 
         let listed = store.list(None, None, 100);
         assert_eq!(listed.len(), 1, "nomes repetidos na mesma resposta não deveriam duplicar: {listed:?}");
         assert_eq!(listed[0].mention_count, 1);
         let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_dir_all(config_dir);
     }
 
     #[test]
     fn upsert_detected_people_skips_blank_names() {
         let (store, path) = temp_catalog_store();
+        let (config, config_dir) = temp_config_store(true, true);
         let people_list = vec![json!({ "name": "   ", "type": "real_person" })];
-        upsert_detected_people(&store, &people_list, None, &[], 1000);
+        upsert_detected_people(&store, &config, &people_list, None, &[], 1000);
 
         assert!(store.list(None, None, 100).is_empty());
         let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_dir_all(config_dir);
+    }
+
+    #[test]
+    fn upsert_detected_people_respects_the_person_catalog_and_memory_toggles() {
+        let people_list = vec![json!({ "name": "Ada", "type": "influencer", "bio": "conhecida" })];
+        for (catalog_on, memory_on) in [(false, true), (true, false)] {
+            let (store, path) = temp_catalog_store();
+            let (config, config_dir) = temp_config_store(catalog_on, memory_on);
+            upsert_detected_people(&store, &config, &people_list, Some("foco"), &[], 1000);
+            assert!(store.list(None, None, 100).is_empty(), "toggle desligado não pode escrever ({catalog_on}/{memory_on})");
+            assert!(!path.exists(), "nenhuma escrita em disco com toggle desligado ({catalog_on}/{memory_on})");
+            let _ = std::fs::remove_file(path);
+            let _ = std::fs::remove_dir_all(config_dir);
+        }
+    }
+
+    #[test]
+    fn upsert_detected_people_redacts_pii_from_bio_and_focus() {
+        let (store, path) = temp_catalog_store();
+        let (config, config_dir) = temp_config_store(true, true);
+        let people_list = vec![json!({
+            "name": "Ada", "type": "influencer", "bio": "contato: ana@empresa.com",
+            "origin": "stream", "role": "host",
+        })];
+        upsert_detected_people(&store, &config, &people_list, Some("ana@empresa.com"), &[], 1000);
+
+        let listed = store.list(None, None, 100);
+        assert_eq!(listed.len(), 1);
+        let bio = listed[0].bio.clone().unwrap_or_default();
+        assert!(bio.contains("[EMAIL]") && !bio.contains("ana@empresa.com"), "bio não foi redigida: {bio}");
+        let mention = listed[0].mentions.last().expect("menção gravada");
+        assert!(mention.text.contains("[EMAIL]") && !mention.text.contains("ana@empresa.com"), "menção não foi redigida: {}", mention.text);
+        let on_disk = std::fs::read_to_string(&path).unwrap();
+        assert!(!on_disk.contains("ana@empresa.com"), "e-mail cru em catalog.json: {on_disk}");
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_dir_all(config_dir);
     }
 
     /// She answered "I don't know who that is" about herself, and the catalog got a card named Mika.

@@ -1,0 +1,17 @@
+{
+  "phase": "before",
+  "personCatalogEnabled": false,
+  "memoryEnabled": false,
+  "catalogWithPersonCatalogOff": [
+    "Ada"
+  ],
+  "catalogWithMemoryOff": [
+    "Ada",
+    "Bia"
+  ],
+  "rawEmailsOnDisk": [
+    "ana@empresa.com",
+    "bia@empresa.com"
+  ],
+  "catalogFile": "/tmp/mika-e2e-pymP5D/plugins/mika.person-catalog/catalog.json"
+}
