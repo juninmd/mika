@@ -13,6 +13,7 @@ use crate::config::store::ConfigStore;
 use crate::events::{bus, EventKey};
 use crate::modules::tools::{ToolDefinition, ToolHandler};
 
+use super::routines;
 use super::store::{Reminder, SchedulerStore};
 
 const MAX_SUBJECT_CHARS: usize = 280;
@@ -96,6 +97,10 @@ fn schedule(store: &SchedulerStore, args: &Value) -> Value {
         return invalid_args("subject is too long (max 280 characters); shorten it and try again.");
     }
 
+    if args.get("days").and_then(Value::as_array).is_some_and(|days| !days.is_empty()) {
+        return routines::remind_on_days(store, subject, args);
+    }
+
     let now = now_ms();
     // A card knows the instant itself, days ahead. It is not in the schema, and never wins over what the model
     // is asked for: one that counted the epoch by itself would be wrong.
@@ -159,7 +164,7 @@ fn tool_definition() -> ToolDefinition {
     ToolDefinition {
         name: "reminder".into(),
         description: Some(
-            "The user's reminders. Call it in the SAME turn they ask — saying \"got it\" without the call schedules nothing. action=schedule: `subject` + either `atTime` or `amount`+`unit` from now; `recurrence` \"daily\" repeats. action=list: pending reminders with ids. action=cancel: remove one by `id`."
+            "Reminders, once or EVERY day: at the time they set, a short notice so the USER does something (\"me lembra de ligar pra minha mãe\"). When it is YOU who has something to do at that time, use routine. Call it in the SAME turn they ask — saying \"got it\" without the call schedules nothing. action=schedule: `subject` + either `atTime` or `amount`+`unit` from now; `recurrence` \"daily\" repeats every day, `days` on those days of the week. action=list: pending reminders with ids. action=cancel: remove one by `id`."
                 .into(),
         ),
         input_schema: json!({
@@ -171,6 +176,7 @@ fn tool_definition() -> ToolDefinition {
                 "unit": { "type": "string", "enum": ["minutes", "hours", "days"] },
                 "atTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "description": "\"HH:mm\" 24h in the user's timezone; if already past today, it fires tomorrow." },
                 "recurrence": { "type": "string", "enum": ["once", "daily"], "default": "once" },
+                "days": { "type": "array", "items": { "type": "string", "enum": routines::WEEKDAYS }, "description": "Every week, only on these days (\"toda sexta\" is [\"fri\"]); needs atTime." },
                 "id": { "type": "string", "minLength": 1 },
             },
             "required": ["action"],
@@ -237,6 +243,22 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    /// "Toda sexta às 20h" was kept as a reminder for every day, or for a single one.
+    #[tokio::test]
+    async fn a_reminder_for_some_days_of_the_week_only_fires_on_them() {
+        use chrono::{Datelike, Weekday};
+        let (handler, _scratch) = handler();
+        let kept = handler.call(json!({ "action": "schedule", "subject": "jogar", "atTime": "20:00", "days": ["fri"], "recurrence": "daily" })).await.unwrap();
+        assert_eq!(kept["success"], true, "{kept}");
+        let routine = handler.store.list_routines().unwrap().remove(0);
+        let next = Local.timestamp_millis_opt(routine.next_run_at.unwrap()).unwrap();
+        assert_eq!((next.weekday(), routine.weekdays), (Weekday::Fri, Some(0b1_0000)));
+        assert!(routine.prompt.contains("jogar") && handler.store.list().unwrap().is_empty());
+
+        let refused = handler.call(json!({ "action": "schedule", "subject": "jogar", "days": ["fri"] })).await.unwrap();
+        assert_eq!(refused["errorCode"], "invalid_args", "a day with no time is asked again");
     }
 
     fn handler() -> (ReminderToolHandler, Scratch) {

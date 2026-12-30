@@ -48,10 +48,11 @@ test('delegated tasks run on the subagent model and the usage panel splits cost 
   expect(subagentCalls().length, 'one subagent turn per delegated task').toBe(2)
   for (const call of subagentCalls()) {
     expect(JSON.stringify(call.messages), 'a subagent sees its task, not the conversation').toContain('HOMOLOGA_SUBTAREFA')
-    expect(toolNames(call), 'read-only tools, never delegate again').toEqual(['web'])
+    expect(toolNames(call), 'read-only tools, never delegate again').toEqual(['read_more', 'web'])
   }
-  const coordinator = chatBodies().find((body) => toolNames(body).includes('delegate'))
-  expect(coordinator?.model, 'the coordinator stays on the chat model').toBe('fake-model')
+  // `delegate` is called through the catalog, so its name is not in the list: the user's own words are what tells her request.
+  const hers = chatBodies().filter((body) => JSON.stringify(body.messages).includes('HOMOLOGA_DELEGAR:') && toolNames(body).length > 0)
+  expect(new Set(hers.map((body) => body.model)), 'the coordinator stays on the chat model').toEqual(new Set(['fake-model']))
 
   // Background mode: the reply comes back before the helpers finish, and Mika speaks up when they do.
   const before = (await api.evaluate((r) => r.getChatHistory())).messages.length
@@ -98,7 +99,7 @@ test('delegated tasks run on the subagent model and the usage panel splits cost 
   await settings.screenshot({ path: artifactPath('llm-usage-by-role.png') })
 
   writeArtifact('llm-roles', {
-    coordinatorModel: coordinator?.model,
+    coordinatorModel: hers[0]?.model,
     subagentModel: subagentCalls()[0]?.model,
     subagentTools: toolNames(subagentCalls()[0] as ChatBody),
     subagentTurns: subagentCalls().length,

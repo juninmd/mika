@@ -468,6 +468,8 @@ async fn run_chat_turn(
     let turn_took = turn_started.elapsed();
     let joined = turn::interjection::joined_so_far();
     drop(turn_guard); // desregistra aqui; em panic/future descartada, o `Drop` faz o mesmo
+    // The tools or her personality may have changed since the local model read them.
+    crate::modules::brain::ollama_warmup::nudge();
 
     let response = match outcome {
         Ok(result) => {

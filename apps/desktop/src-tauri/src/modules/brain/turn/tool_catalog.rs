@@ -141,6 +141,11 @@ impl LazyCatalog {
     }
 }
 
+/// The other tools serve the turn itself: loading, reading on, asking, showing a plan.
+pub(super) fn does_something(name: &str) -> bool {
+    name != CATALOG_TOOL && name != READ_MORE_TOOL && !WITH_THE_USER.contains(&name)
+}
+
 /// O catálogo completo vira núcleo + `tool_catalog` com o índice do resto. Sem nada a adiar
 /// (todas no núcleo), devolve a lista como está: a tool extra só custaria tokens.
 pub(crate) fn with_catalog(all: Vec<ToolDefinition>) -> Vec<ToolDefinition> {
