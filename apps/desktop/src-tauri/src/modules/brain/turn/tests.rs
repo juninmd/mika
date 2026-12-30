@@ -13,6 +13,8 @@ use std::time::Duration;
 
 #[path = "cut_reply_loop_tests.rs"]
 mod cut_reply_loop;
+#[path = "first_move_tests.rs"]
+mod first_move_loop;
 #[path = "follow_through_tests.rs"]
 mod follow_through_loop;
 #[path = "goal_loop_tests.rs"]

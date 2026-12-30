@@ -17,7 +17,7 @@ use crate::modules::tools::{ToolDefinition, ToolHandler};
 use super::super::store::SchedulerStore;
 use super::events::OpenApps;
 use super::firing::Cause;
-use super::model::{resolve_trigger, validate_text, weekday_names, Routine, Trigger, MAX_TARGET_CHARS, WEEKDAYS};
+use super::model::{resolve_trigger, validate_text, weekday_names, Routine, Trigger, MAX_NAME_CHARS, MAX_TARGET_CHARS, WEEKDAYS};
 
 const HISTORY_LIMIT: i64 = 30;
 
@@ -45,7 +45,7 @@ pub(super) fn definition() -> ToolDefinition {
     ToolDefinition {
         name: "routine".into(),
         description: Some(
-            "The user's routines: something Mika does by herself, on a schedule or when something happens on the computer (speaks a line from the instruction). Call it in the SAME turn they ask. action=create: `name`, `prompt` (the instruction), `kind` once|interval|daily|app|folder — once: `atTime` \"HH:mm\" or `amount`+`unit` from now; interval: every `amount` `unit` (min 5 minutes); daily: `atTime`, and `days` when it is not every day; app: when the program `app` opens; folder: when a new file arrives in `folder`. action=list / history(id) / update(id, any field) / pause(id) / resume(id) / run_now(id) / delete(id)."
+            "Things Mika does by herself at a time, every day, on some days of the week or when something happens on the computer: look something up, sum it up, tell them (\"todo domingo me mostra as promoções da Steam\"). Call it in the SAME turn they ask. action=create: `name`, `prompt` (the instruction), `kind` once|interval|daily|app|folder — once: `atTime` \"HH:mm\" or `amount`+`unit` from now; interval: every `amount` `unit` (min 5 minutes); daily: `atTime`, and `days` when it is not every day; app: when the program `app` opens; folder: when a new file arrives in `folder`. action=list / history(id) / update(id, any field) / pause(id) / resume(id) / run_now(id) / delete(id)."
                 .into(),
         ),
         input_schema: json!({
@@ -93,6 +93,17 @@ fn create(store: &SchedulerStore, args: &Value) -> Value {
         Ok(routine) => ok(json!({ "routine": routine })),
         Err(error) => fail("unavailable", error),
     }
+}
+
+/// A reminder on some days of the week: only routines know the days.
+pub(in crate::modules::features::scheduler) fn remind_on_days(store: &SchedulerStore, subject: &str, args: &Value) -> Value {
+    let name: String = subject.chars().take(MAX_NAME_CHARS).collect();
+    let created = create(store, &json!({ "name": name, "prompt": format!("Lembrar: {subject}"), "kind": "daily", "atTime": args.get("atTime"), "days": args.get("days") }));
+    let routine = &created["data"]["routine"];
+    if routine.is_null() {
+        return created;
+    }
+    ok(json!({ "routineId": routine["id"], "subject": subject, "dueAt": routine["nextRunAt"], "days": args.get("days"), "note": "Kept with the routines: change or cancel it with the routine tool." }))
 }
 
 /// Um gatilho novo só se o chamador mandou algo que o define (`kind` ou campos de tempo).

@@ -6,6 +6,7 @@
 //! O pedido é o `POST /api/generate` sem `prompt` ([`super::turn::ollama_warmup_body`]): o Ollama só
 //! carrega e responde, sem gerar nada; com o modelo já carregado ele volta na hora e só renova o
 //! `keep_alive`. Mesmo `num_ctx` do turno — outro valor faria o turno recarregar o runner.
+//! With the model loaded, it reads the part of the prompt every turn shares (`turn/read_ahead.rs`).
 //!
 //! Só quando o provedor do chat é `ollama` (um provedor remoto não tem modelo local para aquecer), e
 //! sempre atrás de `assert_network_allowed`, como o turno.
@@ -28,7 +29,7 @@ fn wake() -> &'static Notify {
     WAKE.get_or_init(Notify::new)
 }
 
-/// O usuário começou a falar: pede um aquecimento. Só acorda a task (nunca bloqueia, nunca faz
+/// O usuário começou a falar, ou um turno terminou: pede um aquecimento. Só acorda a task (nunca bloqueia, nunca faz
 /// rede daqui) — seguro de chamar a cada janela do VAD.
 pub fn nudge() {
     wake().notify_one();
@@ -73,6 +74,10 @@ async fn warm(store: &ConfigStore) {
     match request.send().await {
         Ok(response) if response.status().is_success() => {
             log::debug!("ollama: modelo {} pronto em {}ms (aquecimento)", config.model, started.elapsed().as_millis());
+            match super::turn::read_ahead::run(store, &config).await {
+                Ok(()) => log::debug!("ollama: começo do prompt lido em {}ms (aquecimento)", started.elapsed().as_millis()),
+                Err(error) => log::debug!("ollama: começo do prompt não foi lido ({error})"),
+            }
         }
         Ok(response) => log::debug!("ollama: aquecimento recusado (HTTP {})", response.status().as_u16()),
         Err(error) => log::debug!("ollama: aquecimento sem resposta: {error}"),

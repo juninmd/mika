@@ -158,11 +158,14 @@ fn build_volatile_context(store: &ConfigStore, dynamic_context: &str) -> Result<
 pub struct TurnPrompt {
     pub system: String,
     pub context: String,
+    /// The day and time, for the short requests that choose a tool before she speaks
+    /// (`brain/turn/first_move.rs`). `None`: she decides everything herself.
+    pub now: Option<String>,
 }
 
 impl From<String> for TurnPrompt {
     fn from(system: String) -> Self {
-        Self { system, context: String::new() }
+        Self { system, ..Default::default() }
     }
 }
 
@@ -190,7 +193,7 @@ impl TurnPrompt {
 
 /// `buildSplitSystemPrompt(store, dynamicContext)` — o `system.md` rico, partido em estável/volátil.
 pub fn build_split_system_prompt(store: &ConfigStore, dynamic_context: &str) -> Result<TurnPrompt, String> {
-    Ok(TurnPrompt { system: build_stable_system_prompt(store)?, context: build_volatile_context(store, dynamic_context)? })
+    Ok(TurnPrompt { system: build_stable_system_prompt(store)?, context: build_volatile_context(store, dynamic_context)?, now: None })
 }
 
 /// As duas metades concatenadas — o que o modelo lê, em um texto só.

@@ -22,10 +22,29 @@ function write(res: ServerResponse, model: string, { thinking = '', call, reply 
   else res.end(line({}, true))
 }
 
+const systemOf = (body: ChatBody) => String(body.messages?.find((message) => message.role === 'system')?.content ?? '')
+
 /** Plays one turn step by step, for scenarios where each answer depends on the round it is in. */
 export class ScriptedTurns {
   private verdicts: { replies: object[]; shown: string[] } | null = null
   private scripts: { asked: string; steps: ScriptStep[] }[] = []
+
+  private moves: { asked: string; call: Call }[] = []
+
+  addFirstMove(asked: string, call: Call) {
+    this.moves.push({ asked, call })
+  }
+
+  /** The short requests that choose and write a call before she speaks (`brain/first-move.md`, `brain/first-call.md`): no tool unless scripted. */
+  answerFirstMove(raw: Record<string, unknown>, res: ServerResponse): boolean {
+    const body = raw as unknown as ChatBody
+    const [chooses, writes] = ['you choose the tool it has to use', 'You write the tool call that does what'].map((text) => systemOf(body).includes(text))
+    if (!chooses && !writes) return false
+    const said = String(body.messages.at(-1)?.content).split('New message from the user:').at(-1) ?? ''
+    const call = this.moves.find(({ asked }) => said.includes(asked))?.call
+    write(res, body.model ?? 'fake-model', writes ? { call } : { reply: JSON.stringify({ tool: call?.name ?? null }) })
+    return true
+  }
 
   add(asked: string, steps: ScriptStep[]) {
     this.scripts.push({ asked, steps: [...steps] })

@@ -21,7 +21,7 @@ const POSES: [&str; 8] = ["close-up", "cheek", "cheer", "peace", "kiss", "wave",
 const MOODS: [&str; 6] = ["happy", "excited", "calm", "smug", "surprised", "sad"];
 
 /// The model only sees the first 90 characters until it loads the tool.
-const DESCRIPTION: &str = "Send the user a photo (selfie, picture) of yourself, in the outfit you wear now. The photo appears in the chat with your reply. Use it when the user asks for a photo of you or what you look like somewhere, and now and then, unasked, to share a moment the conversation is about; never twice in a row unasked. Pick the `scene` closest to the conversation. This is the only way to send a photo: never say you sent one without calling it.";
+const DESCRIPTION: &str = "Send the user a photo (selfie, picture) of yourself, Mika, in the outfit you wear now. For a picture of anybody or anything else, use web. The photo appears in the chat with your reply. Use it when the user asks for a photo of you or what you look like somewhere, and now and then, unasked, to share a moment the conversation is about; never twice in a row unasked. Pick the `scene` closest to the conversation. This is the only way to send a photo: never say you sent one without calling it.";
 const NOTE: &str = "The user now sees this photo of you with your reply. Say one short natural line about it, without describing the pose or writing a link.";
 
 fn definition() -> ToolDefinition {

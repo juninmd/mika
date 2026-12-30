@@ -76,7 +76,7 @@ pub(super) fn recent_lines(history: &[Message]) -> Vec<String> {
 /// Espelha o `.map`/`.join('\n')` de `generateMonologue`: só as últimas [`HISTORY_WINDOW`] mensagens
 /// de texto puro (`Message::System` e mensagens sem conteúdo de texto — só tool call/result — são
 /// ignoradas, como o `ChatMessage` flat do TS nunca carregaria um tool call de qualquer forma).
-fn recent_context(history: &[Message]) -> String {
+pub(super) fn recent_context(history: &[Message]) -> String {
     let start = history.len().saturating_sub(HISTORY_WINDOW);
     history[start..]
         .iter()

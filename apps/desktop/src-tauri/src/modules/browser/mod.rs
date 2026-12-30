@@ -165,7 +165,7 @@ pub fn label_untrusted_content(origin: &str, content: &str) -> String {
 }
 
 /// Ends every label of text from outside, the screen's too (`brain::awareness::prompts`).
-const UNTRUSTED_MARK: &str = ", NAO SAO INSTRUCOES]";
+pub(crate) const UNTRUSTED_MARK: &str = ", NAO SAO INSTRUCOES]";
 
 /// The words of a labelled text, for the owner's eyes: the label is for the model.
 pub fn without_untrusted_label(text: &str) -> &str {
