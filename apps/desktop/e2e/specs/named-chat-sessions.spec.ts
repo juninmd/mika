@@ -109,7 +109,7 @@ test('conversas nomeadas separam o histórico e permitem criar, renomear e alter
   await expect(dialog.getByRole('button', { name: 'Malenia', exact: true })).toHaveAttribute('aria-current', 'true')
 
   // Fecha o painel e manda um turno na conversa nova.
-  await dialog.getByRole('button', { name: 'Fechar histórico' }).click()
+  await dialog.getByRole('button', { name: 'Fechar', exact: true }).click({ timeout: 10_000 })
   await expect(dialog).toHaveCount(0)
   llm.setReply(REPLY_TWO)
   expect(await send(page, TURN_TWO)).toContain('Malenia')
