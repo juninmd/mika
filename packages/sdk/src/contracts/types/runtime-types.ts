@@ -69,6 +69,12 @@ export interface ChatAttachment {
   data: string
 }
 
+/** Bounded thumbnail persisted with the user message: `data:image/<type>;base64,<...>` (<= 100 KB). */
+export interface ChatAttachmentPreview {
+  mimeType: ChatAttachmentMimeType
+  preview: string
+}
+
 export type ChatMessageSource = 'voice' | 'text'
 
 /** Regions with crisis resources in the chat card; must match `brain/crisis.rs::region` and the `chat.crisis.region.*` keys. */
@@ -81,6 +87,8 @@ export interface ChatMessage {
   content: string
   timestamp: number
   attachments?: ChatAttachment[]
+  /** Thumbnails persisted alongside the user message so History shows the images after a restart. */
+  attachmentPreviews?: ChatAttachmentPreview[]
   toolCallId?: string
   toolName?: string
   usage?: UsageMetadata

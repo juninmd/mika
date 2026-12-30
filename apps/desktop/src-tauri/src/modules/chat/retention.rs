@@ -59,7 +59,7 @@ mod tests {
     use super::super::history::ChatMessage;
 
     fn at(id: &str, timestamp_ms: u64) -> ChatMessage {
-        ChatMessage { id: id.to_string(), role: "user".to_string(), content: id.to_string(), timestamp_ms }
+        ChatMessage { id: id.to_string(), role: "user".to_string(), content: id.to_string(), timestamp_ms, attachment_previews: Vec::new() }
     }
 
     #[test]

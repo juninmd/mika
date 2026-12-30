@@ -89,3 +89,34 @@ describe('chatSend aceita só imagens reais dentro do teto de anexos', () => {
     expect(() => schema.parse({ message: 'oi', attachments: [image, image, image, image, image] })).toThrow()
   })
 })
+
+describe('chat attachments thumbnails cross IPC only bounded and well-formed', () => {
+  const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
+  const preview = { mimeType: 'image/png', preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+
+  it('accepts bounded previews on send and history with closed MIME and strict base64', () => {
+    expect(schema.parse({ message: 'que cor?', attachmentPreviews: [preview] }).attachmentPreviews).toEqual([preview])
+    expect(
+      DESKTOP_RUNTIME_INVOKE_ROUTES.chatHistory.responseSchema.parse({
+        messages: [{ id: 'm1', role: 'user', content: 'que cor?', timestamp: 1, attachmentPreviews: [preview] }],
+      }).messages[0].attachmentPreviews,
+    ).toEqual([preview])
+  })
+
+  it('rejects malformed, unsupported or oversized previews', () => {
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [preview, preview, preview, preview, preview] }),
+    ).toThrow()
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, mimeType: 'image/svg+xml' }] }),
+    ).toThrow()
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, preview: 'https://example.com/a.png' }] }),
+    ).toThrow()
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, preview: 'data:image/png;base64,!!!' }] }),
+    ).toThrow()
+    const tooBig = `data:image/png;base64,${'A'.repeat(200_000)}`
+    expect(() => schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, preview: tooBig }] })).toThrow()
+  })
+})

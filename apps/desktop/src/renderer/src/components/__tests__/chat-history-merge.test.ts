@@ -29,11 +29,21 @@ it('still shows once a live message that the backend stored at the end of a long
 })
 
 it('keeps the live image previews on the stored row it pairs with', () => {
-  const preview = { mimeType: 'image/png', preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+  const preview = { mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,UHJldmlldw==' }
   const stored = [said('db-1', 'que cor?', NOW + 500)]
   const live = [{ ...said('live-1', 'que cor?', NOW), attachmentPreviews: [preview] }]
   const merged = mergeHistoryMessages(stored, live)
   expect(merged).toHaveLength(1)
   expect(merged[0]?.id).toBe('db-1')
   expect(merged[0]?.attachmentPreviews).toEqual([preview])
+})
+
+it('keeps the previews stored on the row instead of overwriting them with the live bubble', () => {
+  const storedPreview = { mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,U3RvcmVk' }
+  const livePreview = { mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,TGl2ZQ==' }
+  const stored = [{ ...said('db-1', 'que cor?', NOW + 500), attachmentPreviews: [storedPreview] }]
+  const live = [{ ...said('live-1', 'que cor?', NOW), attachmentPreviews: [livePreview] }]
+  const merged = mergeHistoryMessages(stored, live)
+  expect(merged).toHaveLength(1)
+  expect(merged[0]?.attachmentPreviews).toEqual([storedPreview])
 })

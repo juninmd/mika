@@ -28,7 +28,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use tauri::AppHandle;
 
-use super::history::ChatMessage;
+use super::history::{AttachmentPreview, ChatMessage};
 use super::session_adoption;
 use crate::modules::sqlite_migrate::migrate;
 
@@ -76,6 +76,10 @@ const CREATE_ROLLING_SUMMARY: &str = "
 // `ALTER TABLE ... ADD COLUMN` não tem `IF NOT EXISTS` no SQLite: `migrate` tolera "duplicate column"
 // nesse statement (banco legado `user_version = 0` que já tem `source`). Parte da migração 1.
 const ADD_SOURCE_COLUMN: &str = "ALTER TABLE messages ADD COLUMN source TEXT";
+
+// Migração 4: miniaturas das imagens anexadas à mensagem do usuário (JSON `[{mimeType, preview}]`);
+// NULL nas linhas antigas e nas que não têm imagem. Apagar as linhas leva as miniaturas junto.
+const ADD_ATTACHMENT_PREVIEWS_COLUMN: &str = "ALTER TABLE messages ADD COLUMN attachment_previews TEXT";
 
 // Migração 3: conversas nomeadas. A sessão "atual" já existente entra como "Conversa principal"
 // (o mesmo título que `ensure_session_row` usa para um banco novo).
@@ -166,7 +170,11 @@ impl ChatDb {
         apply_pragmas(&conn)?;
         let migration_1 = [CREATE_MESSAGES, CREATE_MESSAGES_INDEX, ADD_SOURCE_COLUMN, CREATE_CURRENT_SESSION, CREATE_ROLLING_SUMMARY].join(";\n");
         let migration_3 = [CREATE_SESSIONS, SEED_CURRENT_SESSION].join(";\n");
-        migrate(&conn, &[&migration_1, MIGRATE_SUMMARIZED_THROUGH_TO_CONVERSATIONAL, &migration_3]).map_err(|e| format!("chat.db: {e}"))?;
+        migrate(
+            &conn,
+            &[&migration_1, MIGRATE_SUMMARIZED_THROUGH_TO_CONVERSATIONAL, &migration_3, ADD_ATTACHMENT_PREVIEWS_COLUMN],
+        )
+        .map_err(|e| format!("chat.db: {e}"))?;
         Ok(Self { conn: Mutex::new(conn) })
     }
 
@@ -298,7 +306,7 @@ impl ChatDb {
     pub fn restore(&self, session_id: &str) -> Result<(Vec<ChatMessage>, i64), String> {
         let conn = self.lock()?;
         let mut stmt = conn
-            .prepare("SELECT id, role, content, created_at FROM messages WHERE session_id = ?1 ORDER BY seq ASC")
+            .prepare("SELECT id, role, content, created_at, attachment_previews FROM messages WHERE session_id = ?1 ORDER BY seq ASC")
             .map_err(|e| format!("restore: {e}"))?;
         let rows = stmt
             .query_map(params![session_id], |row| {
@@ -307,6 +315,7 @@ impl ChatDb {
                     role: row.get(1)?,
                     content: row.get(2)?,
                     timestamp_ms: row.get::<_, i64>(3)? as u64,
+                    attachment_previews: decode_previews(row.get(4)?),
                 })
             })
             .map_err(|e| format!("restore: {e}"))?;
@@ -335,13 +344,26 @@ impl ChatDb {
     /// `ON CONFLICT(id)` só cobre a colisão de PRIMARY KEY: a de `UNIQUE(session_id, seq)` continua
     /// subindo como erro do SQLite, que é o sinal que `chat_write::is_seq_conflict` usa para retentar.
     pub fn append(&self, session_id: &str, seq: i64, message: &ChatMessage) -> Result<(), String> {
+        let previews = if message.attachment_previews.is_empty() {
+            None
+        } else {
+            Some(serde_json::to_string(&message.attachment_previews).map_err(|e| format!("append: prévias: {e}"))?)
+        };
         let conn = self.lock()?;
         let inserted = conn
             .execute(
-                "INSERT INTO messages (id, session_id, seq, role, content, created_at) \
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6) \
+                "INSERT INTO messages (id, session_id, seq, role, content, created_at, attachment_previews) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) \
                  ON CONFLICT(id) DO NOTHING",
-                params![message.id, session_id, seq, message.role, message.content, message.timestamp_ms as i64],
+                params![
+                    message.id,
+                    session_id,
+                    seq,
+                    message.role,
+                    message.content,
+                    message.timestamp_ms as i64,
+                    previews
+                ],
             )
             .map_err(|e| format!("append: {e}"))?;
         if inserted == 0 {
@@ -412,6 +434,17 @@ impl ChatDb {
         )
         .map_err(|e| format!("set_rolling_summary: {e}"))?;
         Ok(())
+    }
+}
+
+fn decode_previews(raw: Option<String>) -> Vec<AttachmentPreview> {
+    let Some(raw) = raw.filter(|value| !value.trim().is_empty()) else { return Vec::new() };
+    match serde_json::from_str::<Vec<AttachmentPreview>>(&raw) {
+        Ok(previews) => previews,
+        Err(error) => {
+            log::warn!("chat.db: attachment_previews inválido ignorado: {error}");
+            Vec::new()
+        }
     }
 }
 
@@ -498,7 +531,22 @@ mod tests {
     }
 
     fn message(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage {
+            id: format!("{role}-{content}"),
+            role: role.to_string(),
+            content: content.to_string(),
+            timestamp_ms: 1,
+            attachment_previews: Vec::new(),
+        }
+    }
+
+    fn attached(role: &str, content: &str, preview: &str) -> ChatMessage {
+        let mut message = message(role, content);
+        message.attachment_previews = vec![AttachmentPreview {
+            mime_type: "image/png".to_string(),
+            preview: preview.to_string(),
+        }];
+        message
     }
 
     #[test]
@@ -542,8 +590,8 @@ mod tests {
     #[test]
     fn appending_a_duplicate_id_never_overwrites_the_stored_row() {
         let db = ChatDb::open_in_memory().unwrap();
-        let first = ChatMessage { id: "x".into(), role: "user".into(), content: "A".into(), timestamp_ms: 1 };
-        let second = ChatMessage { id: "x".into(), role: "user".into(), content: "B".into(), timestamp_ms: 2 };
+        let first = ChatMessage { id: "x".into(), role: "user".into(), content: "A".into(), timestamp_ms: 1, attachment_previews: Vec::new() };
+        let second = ChatMessage { id: "x".into(), role: "user".into(), content: "B".into(), timestamp_ms: 2, attachment_previews: Vec::new() };
 
         db.append("s1", 0, &first).unwrap();
         let error = db.append("s2", 0, &second).expect_err("id duplicado tem de ser reportado, não engolido");
@@ -627,7 +675,7 @@ mod tests {
         assert_eq!(messages[0].content, "do passado");
         db.append("s1", 1, &message("assistant", "usa a coluna nova")).unwrap();
         let version: i64 = db.lock().unwrap().pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
-        assert_eq!(version, 3, "migração 1 (schema) + 2 (contagem do resumo rolante) + 3 (conversas nomeadas)");
+        assert_eq!(version, 4, "migração 1 (schema) + 2 (contagem do resumo rolante) + 3 (conversas nomeadas) + 4 (prévias de anexos)");
     }
 
     #[test]
@@ -757,6 +805,91 @@ mod tests {
         assert_eq!(db.rolling_summary(&second.id).unwrap(), None);
         assert_eq!(db.restore(&first).unwrap().0.len(), 1);
         assert!(db.remove_session(&second.id).is_err());
+    }
+
+    #[test]
+    fn attachment_previews_round_trip_through_disk_and_restart() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        let preview = "data:image/jpeg;base64,UHJldmlldw==";
+        let session_id;
+        {
+            let db = ChatDb::open(&path).unwrap();
+            session_id = db.current_session_id().unwrap();
+            db.append(&session_id, 0, &attached("user", "que cor?", preview)).unwrap();
+            db.append(&session_id, 1, &message("assistant", "vermelho")).unwrap();
+        }
+        {
+            let db = ChatDb::open(&path).unwrap();
+            let (messages, next_seq) = db.restore(&session_id).unwrap();
+            assert_eq!(next_seq, 2);
+            assert_eq!(messages.len(), 2);
+            assert_eq!(messages[0].attachment_previews.len(), 1);
+            assert_eq!(messages[0].attachment_previews[0].preview, preview);
+            assert_eq!(messages[0].attachment_previews[0].mime_type, "image/png");
+            assert!(messages[1].attachment_previews.is_empty(), "a resposta dela não carrega a imagem do usuário");
+        }
+    }
+
+    #[test]
+    fn clearing_history_deletes_the_stored_attachment_previews_too() {
+        let preview = "data:image/jpeg;base64,UHJldmlldw==";
+        let db = ChatDb::open_in_memory().unwrap();
+        db.append("s1", 0, &attached("user", "com imagem", preview)).unwrap();
+        db.append("s2", 0, &attached("user", "de outra sessão", preview)).unwrap();
+
+        db.clear_session("s1").unwrap();
+        assert!(db.restore("s1").unwrap().0.is_empty());
+        assert_eq!(db.restore("s2").unwrap().0[0].attachment_previews.len(), 1);
+
+        db.clear_all().unwrap();
+        assert!(db.restore("s2").unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn corrupt_stored_previews_degrade_to_an_empty_list_instead_of_breaking_history() {
+        let db = ChatDb::open_in_memory().unwrap();
+        let session_id = db.current_session_id().unwrap();
+        db.append(&session_id, 0, &message("user", "oi")).unwrap();
+        db.lock()
+            .unwrap()
+            .execute("UPDATE messages SET attachment_previews = 'not-json' WHERE session_id = ?1", params![session_id])
+            .unwrap();
+        let (messages, _) = db.restore(&session_id).unwrap();
+        assert_eq!(messages.len(), 1);
+        assert!(messages[0].attachment_previews.is_empty());
+    }
+
+    /// Banco legado v3 (sem `attachment_previews`): a migração 4 só adiciona a coluna e preserva tudo.
+    #[test]
+    fn v3_database_migrates_to_v4_without_losing_messages() {
+        let dir = TempDir::new();
+        let path = dir.0.join("chat.db");
+        {
+            let conn = Connection::open(&path).unwrap();
+            let migration_1 = [CREATE_MESSAGES, CREATE_MESSAGES_INDEX, ADD_SOURCE_COLUMN, CREATE_CURRENT_SESSION, CREATE_ROLLING_SUMMARY].join(";\n");
+            let migration_3 = [CREATE_SESSIONS, SEED_CURRENT_SESSION].join(";\n");
+            migrate(&conn, &[&migration_1, MIGRATE_SUMMARIZED_THROUGH_TO_CONVERSATIONAL, &migration_3]).unwrap();
+            conn.execute("INSERT INTO chat_current_session (id, session_id) VALUES (1, 'antiga')", []).unwrap();
+            conn.execute(
+                "INSERT INTO chat_sessions (id, title, created_at, updated_at) VALUES ('antiga', 'Conversa principal', 1, 1)",
+                [],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO messages (id, session_id, seq, role, content, created_at) VALUES ('m1', 'antiga', 0, 'user', 'sem prévia', 1)",
+                [],
+            )
+            .unwrap();
+        }
+
+        let db = ChatDb::open(&path).unwrap();
+        let (messages, _) = db.restore("antiga").unwrap();
+        assert_eq!(messages.len(), 1);
+        assert_eq!(messages[0].content, "sem prévia");
+        assert!(messages[0].attachment_previews.is_empty());
+        let version: i64 = db.lock().unwrap().pragma_query_value(None, "user_version", |r| r.get(0)).unwrap();
+        assert_eq!(version, 4);
     }
 
     /// Banco legado v2 (sem `chat_sessions`): a sessão atual já gravada é adotada como

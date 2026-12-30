@@ -1,5 +1,6 @@
 import type {
   ChatAttachment,
+  ChatAttachmentPreview,
   ChatMessageSource,
   PluginUiCatalog,
   UsageMetadata,
@@ -14,8 +15,18 @@ import { onChannel, onOwnChannel } from './mika-runtime-channel'
 export function createChatRuntimeApi(): ChatRuntimeApi {
   return {
     getHealth: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.GetHealth),
-    sendChatMessage: (message: string, attachments?: ChatAttachment[], source?: ChatMessageSource) =>
-      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSend, { message, attachments, source }),
+    sendChatMessage: (
+      message: string,
+      attachments?: ChatAttachment[],
+      source?: ChatMessageSource,
+      attachmentPreviews?: ChatAttachmentPreview[],
+    ) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSend, {
+        message,
+        attachments,
+        source,
+        ...(attachmentPreviews?.length ? { attachmentPreviews } : {}),
+      }),
     getChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatHistory),
     searchChatSessions: (limit?: number) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, limit === undefined ? {} : { limit }),

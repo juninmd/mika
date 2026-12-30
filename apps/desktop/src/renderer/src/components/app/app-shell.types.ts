@@ -1,3 +1,7 @@
+import type { ChatAttachmentPreview } from '@mika/sdk/contracts'
+
+export type AppAttachmentPreview = ChatAttachmentPreview
+
 export type AppStatus = 'idle' | 'listening' | 'thinking' | 'acting' | 'confirming' | 'speaking' | 'error' | 'offline'
 
 /** Um passo do turno corrente: qual ferramenta a Mika chamou e como terminou. */
@@ -19,18 +23,13 @@ export type ActiveToolState = {
 /** Como a mensagem entrou — voz e texto convergem no mesmo `sendMessage`, o histórico precisa distinguir. */
 export type MessageSource = 'voice' | 'text'
 
-export type AppAttachmentPreview = {
-  mimeType: string
-  preview: string
-}
-
 export type AppMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
   timestamp: number
   source?: MessageSource
-  /** Thumbnails of images sent with this message (local previews; never persisted). */
+  /** Thumbnails of images sent with this message; persisted with the stored row. */
   attachmentPreviews?: AppAttachmentPreview[]
   /** Said while she was working: it belongs to the turn of the message before it. */
   joined?: true

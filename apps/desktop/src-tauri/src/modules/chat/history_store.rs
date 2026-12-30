@@ -504,7 +504,7 @@ mod tests {
     }
 
     fn message(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage { id: format!("{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1, attachment_previews: Vec::new() }
     }
 
     /// A geração atual — o que um chamador que não passou por `overflow_for_summary` devolveria.
