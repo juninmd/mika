@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
 use uuid::Uuid;
 
-use super::attachments;
+use super::{attachments, documents};
 use super::history::ChatMessage;
 use super::history_store::HistoryStore;
 use super::turns;
@@ -140,6 +140,15 @@ async fn budget_history_limit(history: &HistoryStore, store: &ConfigStore, provi
             limit
         }
     }
+}
+
+/// The PDFs of this conversation, for the turn that asks `question`; `None` when it has none.
+async fn open_documents(history: &HistoryStore, store: &ConfigStore, provider: &str, model: &str, question: &str) -> Result<Option<String>, String> {
+    let session = history.current_session_id()?;
+    if !documents::any(&session) {
+        return Ok(None);
+    }
+    Ok(documents::context(&session, question, documents::budget(store, provider, model).await))
 }
 
 /// 04-memory.md §"Curto prazo": chamado DEPOIS que o turno já gravou as duas mensagens no
@@ -306,12 +315,23 @@ pub async fn handle_chat_send(
         Ok(images) => images,
         Err(error) => return Ok(attachment_error_response(tool_count, error.message())),
     };
-    if message.is_empty() && images.is_empty() {
+    let pdfs = match documents::parse(&payload) {
+        Ok(pdfs) => pdfs,
+        Err(error) => return Ok(attachment_error_response(tool_count, error)),
+    };
+    if message.is_empty() && images.is_empty() && pdfs.is_empty() {
         return Ok(empty_message_response(tool_count));
     }
 
     let store = crate::state::config_store(app)?;
+    let message = documents::resolve_user_text(&message, &pdfs);
     let display_message = attachments::resolve_user_text(&message, !images.is_empty());
+    if !pdfs.is_empty() {
+        let session = history.current_session_id()?;
+        if let Err(error) = Box::pin(documents::open(&store, Some(app), &session, pdfs)).await {
+            return Ok(attachment_error_response(tool_count, error));
+        }
+    }
     let prompt_message = if images.is_empty() {
         display_message.clone()
     } else {
@@ -381,6 +401,7 @@ async fn run_chat_turn(
     let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
     let tool_recall = history.tool_recall()?;
+    let documents = open_documents(history, store, &window_provider, &window_model, &display_message).await?;
 
     let (handle, signal) = turn::TurnAbortHandle::new();
     let turn_guard = turns::register_guarded(turn_registry, &ctx.window_label, handle)?;
@@ -404,12 +425,12 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
+        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, turn::open_documents::with_documents(documents, async {
             match &blocked {
                 Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
                 None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
             }
-        }))),
+        })))),
     )
     .await;
     let turn_took = turn_started.elapsed();
@@ -456,13 +477,16 @@ async fn run_chat_turn(
             }
             // Só um turno BEM-SUCEDIDO vira memória para o próximo — ver o cabeçalho de `mod.rs`.
             let id = message_id("turn");
+            let photos = observer.tools.photos();
             let mut turn_messages = said("user", display_message, joined);
             turn_messages.extend(observer.tools.into_messages(|| message_id("tool"), now_millis()));
             turn_messages.push(ChatMessage { id: id.clone(), role: "assistant".to_string(), content: result.text.clone(), timestamp_ms: now_millis() });
             persist_turn(history, turn_epoch, turn_messages).await?;
             history.remember_tools(turn_epoch, observer.recall.into_entries())?;
             crate::modules::brain::guards::repetition_guard().remember(&result.text);
-            super::assistant_bridge::emit_to_renderer(app, &super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window));
+            let mut spoken = super::assistant_bridge::turn_payload(&result.text, now_millis(), &result.usage, cost, context_window);
+            spoken["photos"] = json!(photos);
+            super::assistant_bridge::emit_to_renderer(app, &spoken);
             spawn_rolling_summary_if_overflowed(history, &store, history_limit);
             if super::prompt_suggestion::enabled(&store) {
                 if let Ok(messages) = history.all() {
@@ -472,7 +496,7 @@ async fn run_chat_turn(
             if let Ok(messages) = history.all() {
                 crate::modules::skills::learning::consider(app.clone(), Arc::clone(store), messages);
             }
-            let mut response = json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant" });
+            let mut response = json!({ "id": id, "content": result.text, "toolCount": tool_count, "role": "assistant", "photos": photos });
             if let Some(notice) = notice {
                 response["notice"] = json!(notice);
             }

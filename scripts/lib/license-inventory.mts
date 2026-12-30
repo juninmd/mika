@@ -414,7 +414,7 @@ function sniffLicense(texts: string[]): string {
 }
 
 export function collectNpm(withTexts: boolean): Component[] {
-  const output = execFileSync('pnpm', ['licenses', 'list', '--prod', '--json'], {
+  const output = execFileSync('pnpm', ['-r', 'licenses', 'list', '--prod', '--json'], {
     cwd: REPO_ROOT,
     maxBuffer: 256 * 1024 * 1024,
     encoding: 'utf8',

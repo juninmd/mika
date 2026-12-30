@@ -17,6 +17,8 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
     sendChatMessage: (message: string, attachments?: ChatAttachment[], source?: ChatMessageSource) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSend, { message, attachments, source }),
     getChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatHistory),
+    searchChatSessions: (limit?: number) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, limit === undefined ? {} : { limit }),
     clearChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatClear),
     listChatSessions: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionList),
     createChatSession: (title?: string) =>
@@ -79,7 +81,13 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
     onChatThinkingStop: (callback: (payload: Record<string, never>) => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.ChatThinkingStop, callback),
     onAssistantMessage: (
-      callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata; topic?: string }) => void,
+      callback: (payload: {
+        content: string
+        timestamp: number
+        usage?: UsageMetadata
+        topic?: string
+        photos?: string[]
+      }) => void,
     ) => onChannel(DESKTOP_EVENT_CHANNELS.ChatAssistantMessage, callback),
     onAvatarExpression: (callback: (payload: { expression: VTuberExpression }) => void) =>
       onChannel(DESKTOP_EVENT_CHANNELS.AvatarExpression, callback),

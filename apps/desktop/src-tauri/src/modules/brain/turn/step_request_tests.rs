@@ -197,3 +197,19 @@ async fn the_thoughts_of_older_rounds_go_before_giving_up_and_the_last_one_stays
     let last = model.requests.lock().unwrap()[3].clone();
     assert!(!last.contains("pensei-antes") && last.contains("pensei-agora"), "{last}");
 }
+
+/// Cutting the file in silence makes her answer about a contract she no longer sees.
+#[tokio::test]
+async fn a_pdf_that_does_not_fit_goes_last_and_leaves_a_note() {
+    let model = (0..2).fold(FakeModel::new(vec![says("não coube")]), |model, at| model.failing_with(at, too_long()));
+    let (_handle, signal) = TurnAbortHandle::new();
+    let history = vec![Message::user("antiga".to_string())];
+    let answer = open_documents::with_documents(Some("texto-do-pdf".into()), async {
+        let asked = format!("olá\n\n{}", open_documents::prompt_block().unwrap());
+        run_turn(model.model(), "system".into(), history, &asked, vec![], 6, None, None, None, signal, &NullObserver).await
+    });
+    assert_eq!(answer.await.unwrap().text, "não coube");
+    let sent = model.requests.lock().unwrap();
+    assert!(sent[1].contains("texto-do-pdf") && !sent[1].contains("antiga"));
+    assert!(!sent[2].contains("texto-do-pdf") && sent[2].contains("did not fit this model"));
+}

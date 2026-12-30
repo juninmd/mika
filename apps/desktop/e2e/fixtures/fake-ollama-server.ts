@@ -660,7 +660,7 @@ export async function startFakeOllama(): Promise<FakeOllama> {
       }
       if (path === '/api/chat' && scripted.answerFirstMove(body, res)) return
       requests.push({ path, body })
-      if (telegram.answer(path, body, res)) return
+      if (telegram.answer(path, body, res, Buffer.concat(chunks), req.headers['content-type'] ?? '')) return
 
       const debugSink = process.env.MIKA_FAKE_LLM_DEBUG
       if (debugSink && (path === '/api/chat' || path === '/api/generate')) {

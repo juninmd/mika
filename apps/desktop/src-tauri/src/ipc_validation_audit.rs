@@ -65,10 +65,14 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     (
         "mika:chat-send",
         RouteAudit::Validated(
-            "send::handle_chat_send: owner-gated; anexos validados por attachments::parse_attachments (<=4, MIME fechado, base64 e decode reais, <=5 MB); visão só com vision.enabled e o resultado entra rotulado como ANEXO; mensagem vazia sem anexo vira resposta sem I/O, nunca chega a run_turn_llm",
+            "send::handle_chat_send: owner-gated; anexos validados por attachments::parse_attachments (<=4, MIME fechado, base64 e decode reais, <=5 MB); PDF por documents::parse (caminho absoluto .pdf ou base64, <=30 MB), lido numa thread própria com prazo e rotulado como PDF; visão só com vision.enabled e o resultado entra rotulado como ANEXO; mensagem vazia sem anexo vira resposta sem I/O, nunca chega a run_turn_llm",
         ),
     ),
     ("mika:chat-history", RouteAudit::Allowlisted("owner-gated; sem payload, leitura do HistoryStore")),
+    (
+        "mika:chat-search-sessions",
+        RouteAudit::Validated("history::parse_search_session_limit: owner-gated; limit opcional inteiro 1..=50; leitura limitada a 50 sessões x 200 mensagens, 8000 chars por mensagem"),
+    ),
     ("mika:chat-clear", RouteAudit::Allowlisted("owner-gated; sem payload, esvazia o HistoryStore da própria janela")),
     ("mika:chat-cancel", RouteAudit::Allowlisted("owner-gated; sem payload, aborta só o turno da própria janela")),
     ("mika:chat-steer", RouteAudit::Validated("chat::steer::parse: owner-gated; message texto não vazio <= 20000; só entra no turno em curso da própria janela")),
@@ -139,6 +143,8 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     ("mika:skills-learn", RouteAudit::Validated("owner-gated; action por match fechado (pending|save|dismiss); save grava só a proposta pendente já validada por learning::parse_suggestion, em <app_data>/skills/<nome válido>")),
     // -- modules/widgets/channel.rs ------------------------------------------------------------------
     ("mika:widgets", RouteAudit::Validated("widgets::channel::parse: only the widgets window; op by closed enum with no extra fields, height and url bounded; link schemes by allowlist")),
+    // -- modules/features/selfie/channel.rs ---------------------------------------------------------
+    ("mika:selfie", RouteAudit::Validated("owner-gated; selfie::channel::parse: op by closed enum with no extra fields, photo and error bounded; the photo is decoded and drawn again as JPEG; an address only names selfie-<32 hex>.jpg of the album folder")),
     // -- modules/themes/channels.rs ------------------------------------------------------------------
     ("mika:user-themes", RouteAudit::Validated("themes::channels: action por match fechado (list|open-dir); plugin/unknown recusados, open-dir só dono; só a pasta fixa <app_data>/themes")),
     // -- modules/extensions/channels.rs ------------------------------------------------------------------

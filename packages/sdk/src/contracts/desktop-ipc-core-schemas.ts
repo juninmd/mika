@@ -133,15 +133,32 @@ export { CHAT_ATTACHMENT_MIME_TYPES }
 export const CHAT_MAX_ATTACHMENTS = 4
 export const CHAT_MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 
-export const chatAttachmentSchema = z.object({
+export const CHAT_MAX_PDF_BYTES = 30 * 1024 * 1024
+export const CHAT_PDF_MIME_TYPE = 'application/pdf'
+
+const base64Of = (maxBytes: number) =>
+  z
+    .string()
+    .min(1)
+    .max(Math.ceil(maxBytes / 3) * 4)
+
+const chatImageAttachmentSchema = z.object({
   type: z.literal('image'),
   mimeType: z.enum(CHAT_ATTACHMENT_MIME_TYPES),
   /** Raw base64 image content (no `data:` prefix). */
-  data: z
-    .string()
-    .min(1)
-    .max(Math.ceil(CHAT_MAX_ATTACHMENT_BYTES / 3) * 4),
+  data: base64Of(CHAT_MAX_ATTACHMENT_BYTES),
 })
+
+const chatPdfAttachmentSchema = z
+  .object({
+    type: z.literal('pdf'),
+    name: z.string().max(255),
+    path: z.string().min(1).max(4096).optional(),
+    data: base64Of(CHAT_MAX_PDF_BYTES).optional(),
+  })
+  .refine(({ path, data }) => (path === undefined) !== (data === undefined), 'send the path or the data')
+
+export const chatAttachmentSchema = z.discriminatedUnion('type', [chatImageAttachmentSchema, chatPdfAttachmentSchema])
 
 // The schema decides what crosses IPC: an undeclared field is silently dropped even with a correct handler/type.
 export const chatMessageSourceSchema = z.enum(['voice', 'text'])
@@ -162,6 +179,8 @@ export const desktopChatSendResponseSchema = z.object({
   crisisRegion: z.enum(CRISIS_REGIONS).optional(),
   /** Set when a backup provider answered instead of the configured one: the localized warning to show. */
   notice: z.string().optional(),
+  /** Addresses of the photos she sent with this reply (`mika-selfie:…`). */
+  photos: z.array(z.string()).optional(),
 })
 
 export const desktopChatHistoryResponseSchema = z.object({
@@ -172,6 +191,26 @@ export const desktopChatHistoryResponseSchema = z.object({
       content: z.string(),
       timestamp: z.number(),
       source: chatMessageSourceSchema.optional(),
+    }),
+  ),
+})
+
+export const CHAT_SEARCH_SESSION_LIMIT_MAX = 50
+
+export const desktopChatSearchSessionsRequestSchema = z.object({
+  /** Maximum number of most-recent conversations to search (Rust also caps messages per session at 200). */
+  limit: z.number().int().min(1).max(CHAT_SEARCH_SESSION_LIMIT_MAX).optional(),
+})
+
+export const desktopChatSearchSessionsResponseSchema = z.object({
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.string(),
+      content: z.string(),
+      timestamp: z.number(),
+      sessionId: z.string().min(1).max(128),
+      sessionTitle: z.string().min(1).max(80),
     }),
   ),
 })

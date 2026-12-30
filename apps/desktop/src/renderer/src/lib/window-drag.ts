@@ -16,7 +16,8 @@ export interface WindowDragOptions {
 }
 
 // O laço nativo engole o pointerup: o fim do arrasto é o primeiro movimento/ponteiro que volta ao webview.
-const DRAG_END_EVENTS = ['pointermove', 'pointerdown', 'pointerenter', 'blur'] as const
+// No Windows quem move a janela é o backend, e o webview continua vendo o ponteiro com o botão apertado.
+const DRAG_END_EVENTS = ['pointermove', 'pointerup', 'pointerdown', 'pointerenter', 'blur'] as const
 let cancelNativeDrag: (() => void) | null = null
 
 function beginNativeDrag(): void {
@@ -29,7 +30,8 @@ function beginNativeDrag(): void {
     if (cancelNativeDrag === stop) cancelNativeDrag = null
     setWindowDragging(false)
   }
-  const end = () => {
+  const end = (event: Event) => {
+    if (event.type === 'pointermove' && (event as PointerEvent).buttons > 0) return
     if (performance.now() - startedAt >= 200) stop()
   }
   const safety = setTimeout(stop, 30_000) // rede de segurança: nunca prender o avatar a 30 fps

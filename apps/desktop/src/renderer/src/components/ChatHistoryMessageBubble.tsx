@@ -3,14 +3,15 @@ import { AlertCircle, Check, Copy, Flag, Mic, RefreshCw } from 'lucide-react'
 import { memo, useCallback } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { highlightText } from '../lib/highlight-text'
-import { withPositionalKeys } from '../lib/positional-keys'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
+import { SentAttachments } from './app/AttachedFiles'
 import { ChatHistoryTools } from './chat-history-tools'
 import type { ChatHistoryMessage } from './chat-history-utils'
 import { FencedText } from './FencedText'
 import { SparkIcon } from './Icons'
+import { SelfiePhotos } from './selfie/SelfiePhotos'
 
 type Message = ChatHistoryMessage
 
@@ -174,20 +175,7 @@ export const MessageBubble = memo(function MessageBubble({
             </span>
           )}
         </div>
-        {isUser && (message.attachmentPreviews?.length ?? 0) > 0 && (
-          <div className="mb-1.5 flex flex-wrap justify-end gap-1.5">
-            {withPositionalKeys(message.attachmentPreviews ?? [], (attachment) => attachment.preview.slice(-24)).map(
-              ({ key, item }, index) => (
-                <img
-                  key={key}
-                  src={item.preview}
-                  alt={t('shell.composer.imageAlt', { number: index + 1 })}
-                  className="max-h-28 max-w-40 rounded-lg border border-info-rim/35 object-contain"
-                />
-              ),
-            )}
-          </div>
-        )}
+        {isUser && <SentAttachments files={message.attachmentPreviews ?? []} />}
         <div
           className={`mt-1 whitespace-pre-wrap break-words text-caption leading-[1.55] [overflow-wrap:anywhere] ${meta.textClass}`}
         >
@@ -197,6 +185,7 @@ export const MessageBubble = memo(function MessageBubble({
             <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
           )}
         </div>
+        <SelfiePhotos addresses={message.photos} size="large" />
         {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
         <div className="mt-2 flex items-center justify-between gap-2">
           <span

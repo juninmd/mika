@@ -1,0 +1,22 @@
+{
+  "name": "@mika/minecraft-player",
+  "version": "0.1.0",
+  "private": true,
+  "license": "LicenseRef-Proprietary",
+  "description": "Mika's body inside a Minecraft Java world: a process that speaks JSON lines with the Rust backend",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src/"
+  },
+  "dependencies": {
+    "@mika/sdk": "workspace:*",
+    "minecraft-data": "^3.120.0",
+    "mineflayer": "^4.39.1",
+    "mineflayer-pathfinder": "^2.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "catalog:"
+  }
+}

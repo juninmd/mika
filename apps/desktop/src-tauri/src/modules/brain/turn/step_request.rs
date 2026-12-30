@@ -18,7 +18,7 @@ use rig_core::operation::Completion;
 use rig_core::streaming::{Item, StreamEvent, Streamed};
 use tokio::time::Instant;
 
-use super::{provider_error_text, recall, ChatModel, TurnAbortSignal};
+use super::{open_documents, provider_error_text, recall, ChatModel, TurnAbortSignal};
 use crate::modules::llm::provider_health::is_context_overflow;
 use crate::modules::tools::long_text;
 
@@ -139,21 +139,28 @@ fn is_unreachable(error: &ProviderError) -> bool {
 }
 
 /// Makes the conversation smaller without another model call, a step per try: the long tool results, the
-/// older messages, what the tools of past replies returned, what she thought before her last call, and at last the whole previous conversation.
+/// older messages, what the tools of past replies returned, what she thought before her last call, the whole previous conversation, and at last the user's PDF.
 /// `false` when nothing is left to cut. A failed turn is not stored, so stopping halfway would make every
 /// next message fail the same way.
 fn shorten(messages: &mut Vec<Message>, history: &mut usize) -> bool {
-    shorten_results(messages) || drop_older(messages, history, SHORT_HISTORY) || drop_recall(messages, *history) || drop_old_thoughts(messages, *history) || drop_older(messages, history, 0)
+    shorten_results(messages) || drop_older(messages, history, SHORT_HISTORY) || drop_recall(messages, *history) || drop_old_thoughts(messages, *history) || drop_older(messages, history, 0) || drop_documents(messages, *history)
 }
 
 fn drop_recall(messages: &mut [Message], history: usize) -> bool {
-    let Some(block) = recall::prompt_block() else { return false };
+    recall::prompt_block().is_some_and(|block| replace_block(messages, history, &block, ""))
+}
+
+fn drop_documents(messages: &mut [Message], history: usize) -> bool {
+    open_documents::prompt_block().is_some_and(|block| replace_block(messages, history, &block, open_documents::DID_NOT_FIT))
+}
+
+fn replace_block(messages: &mut [Message], history: usize, block: &str, with: &str) -> bool {
     let Some(Message::User { content, .. }) = messages.get_mut(history) else { return false };
     let mut changed = false;
     for part in content.iter_mut() {
         let UserContent::Text(text) = part else { continue };
-        if text.text.contains(&block) {
-            text.text = text.text.replace(&block, "");
+        if text.text.contains(block) {
+            text.text = text.text.replace(block, with);
             changed = true;
         }
     }

@@ -132,6 +132,22 @@ describe('ChatHistoryPanel named conversations', () => {
     expect(screen.queryByRole('button', { name: /Apagar conversa/ })).toBeNull()
   })
 
+  it('switches to the session carried by a recall seed before highlighting the target message', async () => {
+    render(<ChatHistoryPanel messages={[]} onClose={() => {}} onClear={async () => true} />)
+    await screen.findByText('Conversa principal')
+    useUIStore.getState().openHistoryAt('Malenia', 'g1', 'guide')
+    await vi.waitFor(() => expect(switchChatSession).toHaveBeenCalledWith('guide'))
+    const input = screen.getByRole('textbox', { name: 'Buscar mensagens' }) as HTMLInputElement
+    await vi.waitFor(() => expect(input.value).toBe('Malenia'))
+    await vi.waitFor(() => {
+      const target = document.querySelector<HTMLElement>('[data-message-id="g1"]')
+      expect(target?.getAttribute('data-recall-target')).toBe('true')
+      expect(target?.textContent).toContain('A Malenia fica no Árbol Áureo.')
+    })
+    expect(screen.queryByText('É um soulslike.')).toBeNull()
+    expect(useUIStore.getState().historySearchSeed).toBeNull()
+  })
+
   it('reports a backend failure instead of pretending the switch happened', async () => {
     switchChatSession.mockRejectedValueOnce(new Error('ipc down'))
     await renderPanel()
