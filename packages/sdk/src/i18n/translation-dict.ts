@@ -246,6 +246,13 @@ export type TranslationDict = {
   'shell.history.cancelRename': string
   'shell.history.sessionTitlePlaceholder': string
   'shell.history.sessionFailed': string
+  'shell.history.scopeThis': string
+  'shell.history.scopeAll': string
+  'shell.history.scopeLabel': string
+  'shell.history.scopeAllTitle': string
+  'shell.history.scopeAllHint': string
+  'shell.history.sessionBadge': string
+  'shell.history.searchAllFailed': string
   'shell.dock.unseenReply': string
   'shell.dock.label': string
   'shell.dock.mic': string

@@ -33,6 +33,7 @@ beforeEach(() => {
     clearChatHistory: async () => ({ success: true }),
     truncateChatFromMessage: async () => ({ success: true, removed: 0 }),
     reportChatResponse: async () => ({ file: 'reports/local.json' }),
+    searchChatSessions: async () => ({ messages: [] }),
   }
   ;(window as unknown as { electronAPI: unknown }).electronAPI = { runtime }
   // The bridge caches the first electronAPI object; keep it in sync across tests.
@@ -276,5 +277,118 @@ describe('ChatHistoryPanel search', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ChatHistoryPanel cross-session search', () => {
+  const maleniaRows = [
+    { id: 'x1', role: 'user', content: 'A Malenia é a chefe mais difícil', timestamp: now - 3000 },
+    { id: 'x2', role: 'assistant', content: 'Ela tem duas fases.', timestamp: now - 2000 },
+  ]
+  const searchRows = [
+    { ...maleniaRows[0], sessionId: 'guide', sessionTitle: 'Malenia' },
+    { ...maleniaRows[0], sessionId: 'guide', sessionTitle: 'Malenia' },
+  ]
+
+  function installSessions(searchChatSessions: () => Promise<unknown>) {
+    const runtime = getElectronApi().runtime as unknown as Record<string, unknown>
+    let active = 'main'
+    const histories: Record<string, Array<{ id: string; role: string; content: string; timestamp: number }>> = {
+      main: storedMessages,
+      guide: maleniaRows,
+    }
+    const switchChatSession = vi.fn(async (id: string) => {
+      active = id
+      return {
+        sessions: [
+          { id: 'main', title: 'Conversa principal', messageCount: 5, updatedAt: now },
+          { id: 'guide', title: 'Malenia', messageCount: 2, updatedAt: now - 1000 },
+        ],
+        activeSessionId: active,
+      }
+    })
+    runtime.listChatSessions = async () => ({
+      sessions: [
+        { id: 'main', title: 'Conversa principal', messageCount: 5, updatedAt: now },
+        { id: 'guide', title: 'Malenia', messageCount: 2, updatedAt: now - 1000 },
+      ],
+      activeSessionId: active,
+    })
+    runtime.getChatHistory = async () => ({ messages: histories[active] ?? [] })
+    runtime.switchChatSession = switchChatSession
+    runtime.searchChatSessions = vi.fn(searchChatSessions)
+    return { switchChatSession }
+  }
+
+  it('searches all conversations, badges cross-session hits and jumps to the exact message', async () => {
+    const { switchChatSession } = installSessions(async () => ({ messages: searchRows }))
+    const onEditSend = vi.fn()
+    render(<ChatHistoryPanel messages={[]} onClose={() => {}} onClear={async () => true} onEditSend={onEditSend} />)
+    await screen.findByText('HOMOLOGA_TOOL_LOOP: como está meu PC?')
+    const input = screen.getByRole('textbox', { name: 'Buscar mensagens' }) as HTMLInputElement
+    const scopeThis = screen.getByRole('button', { name: 'Esta conversa' })
+    const scopeAll = screen.getByRole('button', { name: 'Todas' })
+    expect(scopeThis.getAttribute('aria-pressed')).toBe('true')
+    expect(scopeAll.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.change(input, { target: { value: 'Malenia' } })
+    expect(await screen.findByText('0 resultados')).toBeTruthy()
+    expect(getElectronApi().runtime.searchChatSessions).not.toHaveBeenCalled()
+
+    fireEvent.click(scopeAll)
+    expect(scopeAll.getAttribute('aria-pressed')).toBe('true')
+    expect(await screen.findByText('1 resultado')).toBeTruthy()
+    expect(await screen.findByText(/chefe mais difícil/)).toBeTruthy()
+    const badge = screen.getByRole('button', { name: 'Conversa: Malenia' })
+    expect(getElectronApi().runtime.searchChatSessions).toHaveBeenCalledTimes(1)
+    // Cross-session hits mutate no active conversation, so edit/regenerate stay out of them.
+    expect(screen.queryByRole('button', { name: /Editar e reenviar/ })).toBeNull()
+
+    fireEvent.click(badge)
+    await vi.waitFor(() => expect(switchChatSession).toHaveBeenCalledWith('guide'))
+    await vi.waitFor(() => {
+      const target = document.querySelector<HTMLElement>('[data-message-id="x1"]')
+      expect(target?.getAttribute('data-recall-target')).toBe('true')
+      expect(target?.querySelector('mark')?.textContent).toBe('Malenia')
+    })
+    expect(input.value).toBe('Malenia')
+    expect(scopeThis.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.queryByText('Ela tem duas fases.')).toBeNull()
+    expect(useUIStore.getState().historySearchSeed).toBeNull()
+  })
+
+  it('shows a localized error and retries the cross-session search instead of faking zero results', async () => {
+    const searchChatSessions = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('ipc down'))
+      .mockResolvedValueOnce({ messages: searchRows })
+    installSessions(searchChatSessions)
+    await renderPanel()
+    const input = screen.getByRole('textbox', { name: 'Buscar mensagens' })
+    fireEvent.change(input, { target: { value: 'Malenia' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Todas' }))
+
+    expect(await screen.findByText('Não foi possível buscar nas conversas. Tente novamente.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    expect(await screen.findByText(/chefe mais difícil/)).toBeTruthy()
+    expect(screen.queryByText('Não foi possível buscar nas conversas. Tente novamente.')).toBeNull()
+    expect(searchChatSessions).toHaveBeenCalledTimes(2)
+  })
+
+  it('returns to the active conversation filter when switching the scope back', async () => {
+    installSessions(async () => ({ messages: searchRows }))
+    const { container } = render(<ChatHistoryPanel messages={[]} onClose={() => {}} onClear={async () => true} />)
+    await screen.findByText('HOMOLOGA_TOOL_LOOP: como está meu PC?')
+    const input = screen.getByRole('textbox', { name: 'Buscar mensagens' })
+    fireEvent.change(input, { target: { value: 'memória RAM' } })
+    expect(await screen.findByText('1 resultado')).toBeTruthy()
+    expect(container.querySelector('article')?.textContent).toContain('e a memória RAM?')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Todas' }))
+    expect(await screen.findByText('0 resultados')).toBeTruthy()
+    expect(container.querySelector('article')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Esta conversa' }))
+    expect(container.querySelector('article')?.textContent).toContain('e a memória RAM?')
   })
 })

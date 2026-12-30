@@ -1,0 +1,17 @@
+{
+  "phase": "after",
+  "query": "Malenia",
+  "scopeToggle": [
+    "Esta conversa",
+    "Todas"
+  ],
+  "scopeAllTitle": "Busca nas 50 conversas mais recentes, até 200 mensagens por conversa",
+  "crossSessionHit": true,
+  "badgeTitle": "Malenia",
+  "hitCount": 1,
+  "activeSessionTitle": "Malenia",
+  "activeSessionId": "0e0ba259-dbcc-42c9-903f-b6dd399fe388",
+  "targetMessageId": "user-ca8d99e0-bcf0-4688-85be-564e676350a2",
+  "jumpedToTarget": true,
+  "highlighted": true
+}

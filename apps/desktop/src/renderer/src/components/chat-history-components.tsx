@@ -1,5 +1,5 @@
 import { LazyList } from '@mika/sdk-ui/settings'
-import { AlertCircle, Download } from 'lucide-react'
+import { AlertCircle, Download, MessageSquare } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
@@ -39,6 +39,62 @@ function DayHeading({ message, previous }: { message: Message; previous?: Messag
   )
 }
 
+function HistoryRow({
+  message,
+  previous,
+  search,
+  highlightRegex,
+  targetMessageId,
+  onEditResend,
+  onRegenerate,
+  canRegenerate,
+  activeSessionId,
+  onOpenSessionHit,
+}: {
+  message: Message
+  previous?: Message
+  search: string
+  highlightRegex?: RegExp | null
+  targetMessageId?: string
+  onEditResend?: (messageId: string, text: string) => Promise<boolean>
+  onRegenerate?: (message: Message) => void
+  canRegenerate?: boolean
+  activeSessionId?: string
+  onOpenSessionHit?: (message: Message) => void
+}) {
+  const { t } = useI18n()
+  const crossSessionTitle =
+    message.sessionId && message.sessionId !== activeSessionId ? message.sessionTitle : undefined
+  return (
+    <div className={historyRowSpacing(previous, message)}>
+      <DayHeading message={message} previous={previous} />
+      {crossSessionTitle && onOpenSessionHit && (
+        <div className={`mb-1 flex ${message.role === 'user' ? 'justify-end pr-1' : 'justify-start pl-10'}`}>
+          <button
+            type="button"
+            onClick={() => onOpenSessionHit(message)}
+            title={t('shell.history.sessionBadge', { title: crossSessionTitle })}
+            aria-label={t('shell.history.sessionBadge', { title: crossSessionTitle })}
+            className="inline-flex max-w-[70%] items-center gap-1 rounded-full border border-accent-rim/30 bg-accent-soft/70 px-2 py-0.5 text-micro font-semibold text-accent transition-colors hover:border-accent-rim hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            <MessageSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span className="truncate">{crossSessionTitle}</span>
+          </button>
+        </div>
+      )}
+      <MessageBubble
+        message={message}
+        highlight={search}
+        highlightRegex={highlightRegex}
+        targeted={message.id === targetMessageId}
+        onEditResend={crossSessionTitle ? undefined : onEditResend}
+        onRegenerate={crossSessionTitle ? undefined : onRegenerate}
+        canRegenerate={!crossSessionTitle && (canRegenerate ?? false)}
+      />
+    </div>
+  )
+}
+
 export function HistoryScrollContent({
   scrollRef,
   loading,
@@ -51,6 +107,8 @@ export function HistoryScrollContent({
   onEditResend,
   onRegenerate,
   regenerateIds,
+  activeSessionId,
+  onOpenSessionHit,
 }: {
   scrollRef: React.RefObject<HTMLDivElement | null>
   loading: boolean
@@ -63,6 +121,8 @@ export function HistoryScrollContent({
   onEditResend?: (messageId: string, text: string) => Promise<boolean>
   onRegenerate?: (message: Message) => void
   regenerateIds?: ReadonlySet<string>
+  activeSessionId?: string
+  onOpenSessionHit?: (message: Message) => void
 }) {
   const { t } = useI18n()
 
@@ -116,18 +176,18 @@ export function HistoryScrollContent({
           itemKey={(msg) => msg.id || `${msg.timestamp}-${msg.role}`}
           estimatedItemHeight={120}
           renderItem={(msg, index) => (
-            <div className={historyRowSpacing(filtered[index - 1], msg)}>
-              <DayHeading message={msg} previous={filtered[index - 1]} />
-              <MessageBubble
-                message={msg}
-                highlight={search}
-                highlightRegex={highlightRegex}
-                targeted={msg.id === targetMessageId}
-                onEditResend={onEditResend}
-                onRegenerate={onRegenerate}
-                canRegenerate={regenerateIds?.has(msg.id) ?? false}
-              />
-            </div>
+            <HistoryRow
+              message={msg}
+              previous={filtered[index - 1]}
+              search={search}
+              highlightRegex={highlightRegex}
+              targetMessageId={targetMessageId}
+              onEditResend={onEditResend}
+              onRegenerate={onRegenerate}
+              canRegenerate={regenerateIds?.has(msg.id) ?? false}
+              activeSessionId={activeSessionId}
+              onOpenSessionHit={onOpenSessionHit}
+            />
           )}
         />
       )}
