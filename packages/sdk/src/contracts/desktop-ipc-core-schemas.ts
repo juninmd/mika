@@ -133,15 +133,62 @@ export { CHAT_ATTACHMENT_MIME_TYPES }
 export const CHAT_MAX_ATTACHMENTS = 4
 export const CHAT_MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 
-export const chatAttachmentSchema = z.object({
+export const CHAT_MAX_PDF_BYTES = 30 * 1024 * 1024
+export const CHAT_PDF_MIME_TYPE = 'application/pdf'
+
+const base64Of = (maxBytes: number) =>
+  z
+    .string()
+    .min(1)
+    .max(Math.ceil(maxBytes / 3) * 4)
+
+const chatImageAttachmentSchema = z.object({
   type: z.literal('image'),
   mimeType: z.enum(CHAT_ATTACHMENT_MIME_TYPES),
   /** Raw base64 image content (no `data:` prefix). */
-  data: z
-    .string()
-    .min(1)
-    .max(Math.ceil(CHAT_MAX_ATTACHMENT_BYTES / 3) * 4),
+  data: base64Of(CHAT_MAX_ATTACHMENT_BYTES),
 })
+
+const chatPdfAttachmentSchema = z
+  .object({
+    type: z.literal('pdf'),
+    name: z.string().max(255),
+    path: z.string().min(1).max(4096).optional(),
+    data: base64Of(CHAT_MAX_PDF_BYTES).optional(),
+  })
+  .refine(({ path, data }) => (path === undefined) !== (data === undefined), 'send the path or the data')
+
+export const chatAttachmentSchema = z.discriminatedUnion('type', [chatImageAttachmentSchema, chatPdfAttachmentSchema])
+
+const CHAT_MAX_ATTACHMENT_PREVIEW_BYTES = 100 * 1024
+const CHAT_MAX_ATTACHMENT_PREVIEW_TOTAL_BYTES = 400 * 1024
+const CHAT_MAX_ATTACHMENT_PREVIEW_BASE64 = Math.ceil(CHAT_MAX_ATTACHMENT_PREVIEW_BYTES / 3) * 4
+const CHAT_PREVIEW_DATA_URL = /^data:image\/(?:png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/
+
+const attachmentPreviewDataUrlSchema = z
+  .string()
+  .max(CHAT_MAX_ATTACHMENT_PREVIEW_BASE64 + 'data:image/jpeg;base64,'.length)
+  .refine((value) => {
+    const match = CHAT_PREVIEW_DATA_URL.exec(value)
+    const payload = match?.[1]
+    if (!payload || payload.length % 4 !== 0) return false
+    const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0
+    const bytes = (payload.length / 4) * 3 - padding
+    return bytes > 0 && bytes <= CHAT_MAX_ATTACHMENT_PREVIEW_BYTES
+  }, 'prévia de imagem inválida')
+
+export const chatAttachmentPreviewSchema = z.object({
+  mimeType: z.enum(CHAT_ATTACHMENT_MIME_TYPES),
+  preview: attachmentPreviewDataUrlSchema,
+})
+
+function totalAttachmentPreviewBytes(previews: ReadonlyArray<{ preview: string }>): number {
+  return previews.reduce((total, { preview }) => {
+    const payload = CHAT_PREVIEW_DATA_URL.exec(preview)?.[1] ?? ''
+    const padding = payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0
+    return total + ((payload.length / 4) * 3 - padding)
+  }, 0)
+}
 
 // The schema decides what crosses IPC: an undeclared field is silently dropped even with a correct handler/type.
 export const chatMessageSourceSchema = z.enum(['voice', 'text'])
@@ -149,6 +196,14 @@ export const chatMessageSourceSchema = z.enum(['voice', 'text'])
 export const desktopChatSendRequestSchema = z.object({
   message: z.string(),
   attachments: z.array(chatAttachmentSchema).max(CHAT_MAX_ATTACHMENTS).optional(),
+  attachmentPreviews: z
+    .array(chatAttachmentPreviewSchema)
+    .max(CHAT_MAX_ATTACHMENTS)
+    .refine(
+      (items) => totalAttachmentPreviewBytes(items) <= CHAT_MAX_ATTACHMENT_PREVIEW_TOTAL_BYTES,
+      'prévias acima do teto total',
+    )
+    .optional(),
   source: chatMessageSourceSchema.optional(),
 })
 
@@ -174,6 +229,7 @@ export const desktopChatHistoryResponseSchema = z.object({
       content: z.string(),
       timestamp: z.number(),
       source: chatMessageSourceSchema.optional(),
+      attachmentPreviews: z.array(chatAttachmentPreviewSchema).max(CHAT_MAX_ATTACHMENTS).optional(),
     }),
   ),
 })

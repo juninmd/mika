@@ -10,6 +10,7 @@
 use base64::Engine as _;
 use serde_json::Value;
 
+use super::history::AttachmentPreview;
 use crate::config::store::ConfigStore;
 use crate::modules::browser;
 use crate::modules::vision;
@@ -18,6 +19,11 @@ pub(super) const MAX_ATTACHMENTS: usize = 4;
 pub(super) const MAX_ATTACHMENT_BYTES: usize = 5 * 1024 * 1024;
 /// Base64 de `MAX_ATTACHMENT_BYTES`: `ceil(n / 3) * 4` — o mesmo teto do contrato Zod.
 pub(super) const MAX_ATTACHMENT_BASE64: usize = MAX_ATTACHMENT_BYTES.div_ceil(3) * 4;
+/// Miniaturas persistidas no histórico: até 4 por turno, 100 KB cada, 400 KB no total.
+pub(super) const MAX_PREVIEW_BYTES: usize = 100 * 1024;
+pub(super) const MAX_PREVIEW_TOTAL_BYTES: usize = 400 * 1024;
+const MAX_PREVIEW_BASE64: usize = MAX_PREVIEW_BYTES.div_ceil(3) * 4;
+const MAX_PREVIEW_DATA_URL: usize = "data:image/jpeg;base64,".len() + MAX_PREVIEW_BASE64;
 const ALLOWED_MIME_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 /// Pergunta usada quando o chamador manda anexo sem texto (API direta; o composer já manda uma).
 pub(super) const IMAGE_ONLY_QUESTION: &str = "O que você vê nestas imagens?";
@@ -50,8 +56,8 @@ impl AttachmentError {
     pub(super) fn message(&self) -> String {
         match self {
             Self::NotAnArray => "Formato de anexos inválido.".to_string(),
-            Self::TooMany(count) => format!("Envie até {MAX_ATTACHMENTS} imagens por mensagem (recebi {count})."),
-            Self::WrongType => "Só é possível anexar imagens à conversa.".to_string(),
+            Self::TooMany(count) => format!("Envie até {MAX_ATTACHMENTS} arquivos por mensagem (recebi {count})."),
+            Self::WrongType => "Só é possível anexar imagens e PDFs à conversa.".to_string(),
             Self::UnsupportedMime(mime) => {
                 format!("Tipo de imagem não suportado: {mime}. Use PNG, JPEG, WebP ou GIF.")
             }
@@ -120,14 +126,60 @@ fn parse_one(item: &Value) -> Result<ChatImage, AttachmentError> {
     Ok(ChatImage { mime_type, data: data.to_string() })
 }
 
-/// Valida `payload["attachments"]` na fronteira IPC. Ausente/nulo/vazio vira lista vazia.
+/// Valida `payload["attachments"]` na fronteira IPC. Ausente/nulo/vazio vira lista vazia. PDF conta no
+/// limite, mas quem o lê é `documents`.
 pub(super) fn parse_attachments(payload: &Value) -> Result<Vec<ChatImage>, AttachmentError> {
     let Some(raw) = payload.get("attachments").filter(|value| !value.is_null()) else { return Ok(Vec::new()) };
     let list = raw.as_array().ok_or(AttachmentError::NotAnArray)?;
     if list.len() > MAX_ATTACHMENTS {
         return Err(AttachmentError::TooMany(list.len()));
     }
-    list.iter().map(parse_one).collect()
+    list.iter().filter(|item| !super::documents::is_pdf(item)).map(parse_one).collect()
+}
+
+/// Teto de uma prévia: `data:image/<mime>;base64,<payload>` com MIME fechado, base64 estrito de
+/// imagem real e no máximo `MAX_PREVIEW_BYTES`. Devolve a prévia e seus bytes decodificados.
+fn parse_preview(item: &Value) -> Option<(AttachmentPreview, usize)> {
+    let mime = item.get("mimeType").and_then(Value::as_str)?;
+    allowed_mime(mime)?;
+    let preview = item.get("preview").and_then(Value::as_str)?;
+    if preview.is_empty() || preview.len() > MAX_PREVIEW_DATA_URL {
+        return None;
+    }
+    let rest = preview.strip_prefix("data:")?;
+    let (preview_mime, encoded) = rest.split_once(";base64,")?;
+    let preview_mime = allowed_mime(preview_mime)?;
+    if encoded.is_empty() || encoded.len() > MAX_PREVIEW_BASE64 {
+        return None;
+    }
+    let bytes = base64::engine::general_purpose::STANDARD.decode(encoded).ok()?;
+    if bytes.is_empty() || bytes.len() > MAX_PREVIEW_BYTES {
+        return None;
+    }
+    validate_image(&bytes, preview_mime).ok()?;
+    let len = bytes.len();
+    Some((AttachmentPreview { mime_type: mime.to_string(), preview: preview.to_string() }, len))
+}
+
+/// Valida `payload["attachmentPreviews"]` sem derrubar o turno: cada entrada inválida é ignorada,
+/// o teto de itens/tamanho total continua valendo e uma lista malformada vira vazia.
+pub(super) fn parse_previews(payload: &Value) -> Vec<AttachmentPreview> {
+    let Some(raw) = payload.get("attachmentPreviews").filter(|value| !value.is_null()) else { return Vec::new() };
+    let Some(list) = raw.as_array() else { return Vec::new() };
+    if list.len() > MAX_ATTACHMENTS {
+        return Vec::new();
+    }
+    let mut previews = Vec::new();
+    let mut total = 0usize;
+    for item in list {
+        let Some((preview, len)) = parse_preview(item) else { continue };
+        if total.saturating_add(len) > MAX_PREVIEW_TOTAL_BYTES {
+            continue;
+        }
+        total += len;
+        previews.push(preview);
+    }
+    previews
 }
 
 pub(super) fn vision_enabled(store: &ConfigStore) -> bool {

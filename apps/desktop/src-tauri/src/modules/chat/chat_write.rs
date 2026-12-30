@@ -31,7 +31,7 @@ fn now_ms() -> u64 {
 /// Devolve a mensagem gravada, para quem escreveu espelhá-la na memória do processo
 /// (`HistoryStore::mirror_external`).
 pub(super) fn append_message(db: &ChatDb, session_id: &str, role: &str, content: &str) -> Result<ChatMessage, String> {
-    let message = ChatMessage { id: Uuid::new_v4().to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms: now_ms() };
+    let message = ChatMessage { id: Uuid::new_v4().to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms: now_ms(), attachment_previews: Vec::new() };
     append_with_retry(db, session_id, &message)?;
     Ok(message)
 }
@@ -120,7 +120,7 @@ mod tests {
         let seq_b = next_seq(&db_b, &session_id).unwrap();
         assert_eq!(seq_a, seq_b, "pré-condição do teste: as duas deviam ver o mesmo seq livre");
 
-        db_a.append(&session_id, seq_a, &ChatMessage { id: "a".into(), role: "user".into(), content: "de a".into(), timestamp_ms: 1 }).unwrap();
+        db_a.append(&session_id, seq_a, &ChatMessage { id: "a".into(), role: "user".into(), content: "de a".into(), timestamp_ms: 1, attachment_previews: Vec::new() }).unwrap();
 
         // `db_b` tentaria o MESMO seq: sem a retentativa isto seria um erro de UNIQUE constraint.
         append_message(&db_b, &session_id, "assistant", "de b").unwrap();

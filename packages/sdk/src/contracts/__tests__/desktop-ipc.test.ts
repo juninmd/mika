@@ -74,7 +74,7 @@ describe('chatSearchSessions valida o limite de conversas e exige sessionId/sess
   })
 })
 
-describe('chatSend aceita só imagens reais dentro do teto de anexos', () => {
+describe('chatSend aceita só imagens e PDFs dentro do teto de anexos', () => {
   const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
   const image = { type: 'image', mimeType: 'image/png', data: 'QUJD' }
 
@@ -87,5 +87,45 @@ describe('chatSend aceita só imagens reais dentro do teto de anexos', () => {
     expect(() => schema.parse({ message: 'oi', attachments: [{ ...image, mimeType: 'image/svg+xml' }] })).toThrow()
     expect(() => schema.parse({ message: 'oi', attachments: [{ ...image, data: '' }] })).toThrow()
     expect(() => schema.parse({ message: 'oi', attachments: [image, image, image, image, image] })).toThrow()
+  })
+
+  it('aceita PDF por caminho ou por conteúdo, nunca pelos dois nem sem nenhum', () => {
+    const pdf = { type: 'pdf', name: 'ata.pdf' }
+    const send = (extra: object) => schema.parse({ message: '', attachments: [image, { ...pdf, ...extra }] })
+    expect(send({ path: '/tmp/ata.pdf' }).attachments?.[1]).toEqual({ ...pdf, path: '/tmp/ata.pdf' })
+    expect(send({ data: 'QUJD' }).attachments?.[1]).toEqual({ ...pdf, data: 'QUJD' })
+    expect(() => send({})).toThrow()
+    expect(() => send({ path: '/tmp/ata.pdf', data: 'QUJD' })).toThrow()
+  })
+})
+
+describe('chat attachments thumbnails cross IPC only bounded and well-formed', () => {
+  const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
+  const preview = { mimeType: 'image/png', preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+
+  it('accepts bounded previews on send and history with closed MIME and strict base64', () => {
+    expect(schema.parse({ message: 'que cor?', attachmentPreviews: [preview] }).attachmentPreviews).toEqual([preview])
+    expect(
+      DESKTOP_RUNTIME_INVOKE_ROUTES.chatHistory.responseSchema.parse({
+        messages: [{ id: 'm1', role: 'user', content: 'que cor?', timestamp: 1, attachmentPreviews: [preview] }],
+      }).messages[0].attachmentPreviews,
+    ).toEqual([preview])
+  })
+
+  it('rejects malformed, unsupported or oversized previews', () => {
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [preview, preview, preview, preview, preview] }),
+    ).toThrow()
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, mimeType: 'image/svg+xml' }] }),
+    ).toThrow()
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, preview: 'https://example.com/a.png' }] }),
+    ).toThrow()
+    expect(() =>
+      schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, preview: 'data:image/png;base64,!!!' }] }),
+    ).toThrow()
+    const tooBig = `data:image/png;base64,${'A'.repeat(200_000)}`
+    expect(() => schema.parse({ message: 'oi', attachmentPreviews: [{ ...preview, preview: tooBig }] })).toThrow()
   })
 })

@@ -1,3 +1,4 @@
+import type { ChatAttachmentPreview } from '@mika/sdk/contracts'
 import type { useI18n } from '../hooks/useI18n'
 import { stripActionTags } from '../lib/avatar-tags'
 import { downloadBlobAs } from '../lib/download-blob'
@@ -14,7 +15,13 @@ export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer))
 }
 
-type StoredMessage = { id: string; role: string; content: string; timestamp: number }
+type StoredMessage = {
+  id: string
+  role: string
+  content: string
+  timestamp: number
+  attachmentPreviews?: ChatAttachmentPreview[]
+}
 export type StoredChatMessage = StoredMessage
 
 function parseToolTrace(id: string, content: string): ChatToolTrace | null {

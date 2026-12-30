@@ -135,7 +135,7 @@ impl<'a> Best<'a> {
 pub(crate) fn write_for_test(db_path: &Path, messages: &[(&str, &str, i64)]) {
     let db = ChatDb::open(db_path).unwrap();
     for (seq, (role, content, at_ms)) in messages.iter().enumerate() {
-        let message = super::history::ChatMessage { id: seq.to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms: *at_ms as u64 };
+        let message = super::history::ChatMessage { id: seq.to_string(), role: role.to_string(), content: content.to_string(), timestamp_ms: *at_ms as u64, attachment_previews: Vec::new() };
         db.append("s1", seq as i64, &message).unwrap();
     }
 }

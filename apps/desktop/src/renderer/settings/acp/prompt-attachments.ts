@@ -11,7 +11,7 @@ import type { AcpAttachedImage, AcpRequest } from '../../src/store/useAcpQueueSt
 
 const PREVIEW_SIDE = 480
 
-const readAs = (file: Blob) =>
+export const readAs = (file: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))

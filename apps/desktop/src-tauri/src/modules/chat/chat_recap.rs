@@ -34,6 +34,7 @@ pub fn recent_messages(db: &ChatDb, session_id: &str, limit: i64) -> Result<Vec<
                 role: row.get(1)?,
                 content: row.get(2)?,
                 timestamp_ms: row.get::<_, i64>(3)? as u64,
+                attachment_previews: Vec::new(),
             })
         })
         .map_err(|e| format!("recent_messages: {e}"))?;
@@ -49,7 +50,7 @@ mod tests {
     use super::*;
 
     fn message(role: &str, content: &str) -> ChatMessage {
-        ChatMessage { id: format!("{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1 }
+        ChatMessage { id: format!("{role}-{content}"), role: role.to_string(), content: content.to_string(), timestamp_ms: 1, attachment_previews: Vec::new() }
     }
 
     #[test]

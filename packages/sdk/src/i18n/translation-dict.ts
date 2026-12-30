@@ -109,6 +109,8 @@ export type TranslationDict = {
   'shell.composer.imagesRefused': string
   'shell.composer.attachFailed': string
   'shell.composer.imageOnlyPrompt': string
+  'shell.composer.pdfOnlyPrompt': string
+  'shell.composer.removeFile': string
   'shell.composer.micDenied': string
   'shell.composer.micError': string
   'shell.composer.micNotFound': string

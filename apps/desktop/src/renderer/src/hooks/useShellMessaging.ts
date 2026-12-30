@@ -12,7 +12,7 @@ import { useChatStore } from '../store/useChatStore'
 import { useEffectsStore } from '../store/useEffectsStore'
 import { useScreenAskStore } from '../store/useScreenAskStore'
 import { type ClearGuard, handleSlashCommand } from './shell-commands'
-import { appendAssistantMessage, isFailedTurn, toShortErrorMessage } from './shell-message-utils'
+import { appendAssistantMessage, filesOnlyPrompt, isFailedTurn, toShortErrorMessage } from './shell-message-utils'
 import { quickCommandIn, useQuickCommand } from './useQuickCommand'
 
 type ElectronApi = ReturnType<typeof getElectronApi>
@@ -151,10 +151,22 @@ export function useShellMessaging({
   }, [])
 
   const runTurn = useCallback(
-    async (normalizedText: string, source: MessageSource, seq: number, attachments: ChatAttachment[] = []) => {
+    async (
+      normalizedText: string,
+      source: MessageSource,
+      seq: number,
+      attachments: ChatAttachment[] = [],
+      previews: AppAttachmentPreview[] = [],
+    ) => {
       try {
-        const images = attachments.length > 0 ? attachments : undefined
-        const response = await eAPI.runtime.sendChatMessage(normalizedText, images, source)
+        const files = attachments.length > 0 ? attachments : undefined
+        const imagePreviews = previews.filter(
+          (preview): preview is Extract<AppAttachmentPreview, { mimeType: string }> => 'mimeType' in preview,
+        )
+        const response =
+          imagePreviews.length > 0
+            ? await eAPI.runtime.sendChatMessage(normalizedText, files, source, imagePreviews)
+            : await eAPI.runtime.sendChatMessage(normalizedText, files, source)
         if (sendMessageSeqRef.current === seq) handleSendResponse(response)
       } catch (error) {
         if (sendMessageSeqRef.current === seq) handleSendError(error)
@@ -183,7 +195,7 @@ export function useShellMessaging({
     async (text: string, source: MessageSource, attachments: ChatAttachment[], previews: AppAttachmentPreview[]) => {
       // The composer already cleared its input: returning here lost what was typed, without a word.
       addNotification('info', text, t('shell.presence.held'))
-      // Steering carries text only: an image turn waits for the current turn to end.
+      // Steering carries text only: a turn with files waits for the current turn to end.
       if (attachments.length === 0 && !text.startsWith('/') && (await joinTurn(text, source))) return
       queuedRef.current.push({ text, source, attachments, previews })
       if (!isSendingRef.current) flushHeldSpeechRef.current?.()
@@ -200,10 +212,10 @@ export function useShellMessaging({
       previews: AppAttachmentPreview[] = [],
     ) => {
       const trimmed = text.trim()
-      const hasImages = attachments.length > 0
-      if (!trimmed && !hasImages) return
-      const normalizedText = trimmed || t('shell.composer.imageOnlyPrompt')
-      const quick = hasImages ? null : quickCommandIn(normalizedText)
+      const hasFiles = attachments.length > 0
+      if (!trimmed && !hasFiles) return
+      const normalizedText = trimmed || filesOnlyPrompt(attachments)
+      const quick = hasFiles ? null : quickCommandIn(normalizedText)
       if (quick && (await runQuickCommand(quick))) return
       if (isSendingRef.current) {
         await sendWhileBusy(normalizedText, source, attachments, previews)
@@ -211,7 +223,7 @@ export function useShellMessaging({
       }
       isSendingRef.current = true
 
-      if (!hasImages && normalizedText.startsWith('/') && handleCommand(normalizedText)) {
+      if (!hasFiles && normalizedText.startsWith('/') && handleCommand(normalizedText)) {
         endTurn()
         return
       }
@@ -223,7 +235,7 @@ export function useShellMessaging({
       reply.begin(true)
       setExpression('thinking')
       setBubble('...', true)
-      await runTurn(normalizedText, source, seq, attachments)
+      await runTurn(normalizedText, source, seq, attachments, previews)
     },
     [
       runQuickCommand,

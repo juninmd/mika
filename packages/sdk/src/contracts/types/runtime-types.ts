@@ -63,10 +63,26 @@ export interface TokenUsageRoleRow {
 export const CHAT_ATTACHMENT_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const
 export type ChatAttachmentMimeType = (typeof CHAT_ATTACHMENT_MIME_TYPES)[number]
 
-export interface ChatAttachment {
+export interface ChatImageAttachment {
   type: 'image'
   mimeType: ChatAttachmentMimeType
   data: string
+}
+
+/** A picked or dropped file has a `path`; a pasted one has only its base64 `data`. */
+export interface ChatPdfAttachment {
+  type: 'pdf'
+  name: string
+  path?: string
+  data?: string
+}
+
+export type ChatAttachment = ChatImageAttachment | ChatPdfAttachment
+
+/** Bounded thumbnail persisted with the user message: `data:image/<type>;base64,<...>` (<= 100 KB). */
+export interface ChatAttachmentPreview {
+  mimeType: ChatAttachmentMimeType
+  preview: string
 }
 
 export type ChatMessageSource = 'voice' | 'text'
@@ -81,6 +97,8 @@ export interface ChatMessage {
   content: string
   timestamp: number
   attachments?: ChatAttachment[]
+  /** Thumbnails persisted alongside the user message so History shows the images after a restart. */
+  attachmentPreviews?: ChatAttachmentPreview[]
   toolCallId?: string
   toolName?: string
   usage?: UsageMetadata

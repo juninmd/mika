@@ -5,7 +5,13 @@ import { useUIStore } from '../../store/useUIStore'
 import { ChatHistoryPanel } from '../ChatHistoryPanel'
 
 const now = Date.now()
-const storedMessages = [
+const storedMessages: Array<{
+  id: string
+  role: string
+  content: string
+  timestamp: number
+  attachmentPreviews?: Array<{ mimeType: string; preview: string }>
+}> = [
   { id: 'u1', role: 'user', content: 'HOMOLOGA_TOOL_LOOP: como está meu PC?', timestamp: now - 60_000 },
   { id: 'a1', role: 'assistant', content: 'Está tudo tranquilo por aqui.', timestamp: now - 59_000 },
   { id: 'u2', role: 'user', content: 'e a memória RAM?', timestamp: now - 58_000 },
@@ -64,6 +70,20 @@ describe('ChatHistoryPanel spacing', () => {
     expect(wrappers[3]?.className).toContain('pt-2')
     expect(wrappers[4]?.className).toContain('pt-4')
   })
+})
+
+it('renders the stored image thumbnails on a user bubble after reopening history', async () => {
+  const preview = { mimeType: 'image/jpeg' as const, preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+  const original = storedMessages[0]
+  storedMessages[0] = { ...original, attachmentPreviews: [preview] }
+  try {
+    const { container } = await renderPanel()
+    const img = container.querySelector<HTMLImageElement>('article[data-role="user"] img')
+    expect(img?.getAttribute('src')).toBe(preview.preview)
+    expect(img?.getAttribute('alt')).toBe('Imagem anexada 1')
+  } finally {
+    storedMessages[0] = original
+  }
 })
 
 describe('ChatHistoryPanel search', () => {

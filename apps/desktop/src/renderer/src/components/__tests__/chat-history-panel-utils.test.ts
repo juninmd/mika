@@ -103,3 +103,11 @@ it('exports each note under who said it, with the text as text and not as a head
   // `text` followed by `---` on the next line is a level 2 heading in Markdown.
   expect(markdown).not.toMatch(/\S\n---/)
 })
+
+it('carries the stored image previews through to the history bubbles', () => {
+  const preview = { mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,UHJldmlldw==' }
+  const history = toHistoryMessages([
+    { id: 'u', role: 'user', content: 'que cor?', timestamp: 1, attachmentPreviews: [preview] },
+  ])
+  expect(history[0]?.attachmentPreviews).toEqual([preview])
+})

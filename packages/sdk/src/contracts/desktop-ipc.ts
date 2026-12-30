@@ -34,6 +34,8 @@ export {
   CHAT_ATTACHMENT_MIME_TYPES,
   CHAT_MAX_ATTACHMENT_BYTES,
   CHAT_MAX_ATTACHMENTS,
+  CHAT_MAX_PDF_BYTES,
+  CHAT_PDF_MIME_TYPE,
   type DesktopMemoryUsage,
   desktopPluginViewRequestSchema,
   type InferenceAcceleration,
