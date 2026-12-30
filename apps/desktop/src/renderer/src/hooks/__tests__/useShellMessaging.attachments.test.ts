@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { AppMessage } from '../../components/app/app-shell.types'
+import { replayImagePreviews } from '../../lib/attachment-replay'
 import { ReplyPerformance } from '../../lib/reply-performance'
 import { useShellMessaging } from '../useShellMessaging'
 
@@ -53,6 +54,24 @@ describe('attachments in the shell chat', () => {
     const user = shown.find((message) => message.role === 'user')
     expect(user?.content).toBe('O que você vê nestas imagens?')
     expect(user?.attachmentPreviews).toEqual([PREVIEW])
+    await act(async () => turns[0]?.finish())
+  })
+
+  it('sends a replayed history thumbnail as an image attachment and keeps its preview chip', async () => {
+    const { shell, turns, shown, sendChatMessage } = mountShell()
+    const stored = [{ mimeType: 'image/png' as const, preview: 'data:image/jpeg;base64,UHJldmlldw==' }]
+    const replay = replayImagePreviews(stored)
+    await act(async () => {
+      void shell.current.sendMessage('Que cor tem esta imagem?', 'text', replay.attachments, replay.previews)
+    })
+    expect(sendChatMessage).toHaveBeenCalledWith(
+      'Que cor tem esta imagem?',
+      [{ type: 'image', mimeType: 'image/jpeg', data: 'UHJldmlldw==' }],
+      'text',
+      replay.previews,
+    )
+    const user = shown.find((message) => message.role === 'user')
+    expect(user?.attachmentPreviews).toEqual(stored)
     await act(async () => turns[0]?.finish())
   })
 

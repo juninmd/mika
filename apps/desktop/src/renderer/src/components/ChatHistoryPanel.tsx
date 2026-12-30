@@ -6,9 +6,11 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { countBySpeaker } from '../hooks/shell-message-utils'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import { useI18n } from '../hooks/useI18n'
+import { imagePreviewsOf } from '../lib/attachment-replay'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
+import type { AppAttachmentPreview } from './app/app-shell.types'
 import { ActionBtn, ChatHistoryExportMenu, HistoryScrollContent, type Message } from './chat-history-components'
 import {
   downloadBlob,
@@ -31,7 +33,7 @@ type ChatHistoryPanelProps = {
   onClose: () => void
   onClear: () => Promise<boolean>
   onCancelTurn?: () => Promise<void>
-  onEditSend?: (text: string) => void
+  onEditSend?: (text: string, previews?: AppAttachmentPreview[]) => void
   onSessionChanged?: (messages: StoredChatMessage[]) => void
 }
 
@@ -169,7 +171,7 @@ export function ChatHistoryPanel({
   // Corta a conversa a partir da mensagem escolhida e reenvia o texto: o painel recarrega o que
   // sobrou do backend antes do novo turno, para a bolha antiga não voltar pelo merge ao vivo.
   const truncateAndResend = useCallback(
-    async (messageId: string, text: string): Promise<boolean> => {
+    async (messageId: string, text: string, previews?: AppAttachmentPreview[]): Promise<boolean> => {
       await onCancelTurn?.()
       try {
         const result = await withTimeout(getElectronApi().runtime.truncateChatFromMessage(messageId), FETCH_TIMEOUT_MS)
@@ -181,21 +183,23 @@ export function ChatHistoryPanel({
       }
       const reloaded = await loadActiveSession()
       if (!reloaded) return false
-      onEditSend?.(text)
+      if (previews?.length) onEditSend?.(text, previews)
+      else onEditSend?.(text)
       return true
     },
     [loadActiveSession, onCancelTurn, onEditSend, t],
   )
 
   const handleEditResend = useCallback(
-    (messageId: string, text: string) => truncateAndResend(messageId, text),
+    (messageId: string, text: string, previews?: AppAttachmentPreview[]) =>
+      truncateAndResend(messageId, text, imagePreviewsOf(previews)),
     [truncateAndResend],
   )
 
   // A resposta pertence à mensagem que abriu o turno: fala acrescentada durante o turno (steering)
   // é outra linha `user` logo antes dela. Reenviar o grupo inteiro recria o mesmo pedido.
   const regenerateTargets = useMemo(() => {
-    const targets = new Map<string, { messageId: string; text: string }>()
+    const targets = new Map<string, { messageId: string; text: string; previews: AppAttachmentPreview[] }>()
     let turnUsers: Message[] = []
     for (const message of history) {
       if (message.role === 'user') turnUsers.push(message)
@@ -205,6 +209,7 @@ export function ChatHistoryPanel({
           targets.set(message.id, {
             messageId: first.id,
             text: turnUsers.map((user) => user.content).join('\n'),
+            previews: imagePreviewsOf(turnUsers.flatMap((user) => user.attachmentPreviews ?? [])),
           })
         }
         turnUsers = []
@@ -220,7 +225,7 @@ export function ChatHistoryPanel({
   const handleRegenerate = useCallback(
     (message: Message) => {
       const target = regenerateTargets.get(message.id)
-      if (target) void truncateAndResend(target.messageId, target.text)
+      if (target) void truncateAndResend(target.messageId, target.text, target.previews)
     },
     [regenerateTargets, truncateAndResend],
   )

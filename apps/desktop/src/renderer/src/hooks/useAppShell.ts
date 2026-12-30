@@ -1,8 +1,10 @@
 import { t } from '@mika/sdk/i18n'
 import { useCallback, useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import type { AppAttachmentPreview } from '../components/app/app-shell.types'
 import { type StoredChatMessage, toHistoryMessages } from '../components/chat-history-panel-utils'
 import { useEmojiReactions } from '../components/EmojiReaction'
+import { replayImagePreviews } from '../lib/attachment-replay'
 import { conversationPhase } from '../lib/conversation'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
@@ -186,8 +188,9 @@ export function useAppShell() {
     if (isSendingRef.current) await cancelTurn()
   }, [cancelTurn, isSendingRef])
   const sendEditedMessage = useCallback(
-    (text: string) => {
-      void sendMessage(text)
+    (text: string, previews?: AppAttachmentPreview[]) => {
+      const replay = replayImagePreviews(previews)
+      void sendMessage(text, 'text', replay.attachments, replay.previews)
     },
     [sendMessage],
   )

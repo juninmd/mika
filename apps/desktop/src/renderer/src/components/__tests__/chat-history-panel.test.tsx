@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getElectronApi } from '../../lib/shell-api'
 import { useUIStore } from '../../store/useUIStore'
+import type { AppAttachmentPreview } from '../app/app-shell.types'
 import { ChatHistoryPanel } from '../ChatHistoryPanel'
 
 const now = Date.now()
@@ -98,7 +99,15 @@ describe('ChatHistoryPanel edit and regenerate', () => {
     { id: 'm4', role: 'assistant', content: 'resposta recente', timestamp: now - 1000 },
   ]
 
-  function installRuntime(messages: typeof rows) {
+  function installRuntime(
+    messages: Array<{
+      id: string
+      role: string
+      content: string
+      timestamp: number
+      attachmentPreviews?: AppAttachmentPreview[]
+    }>,
+  ) {
     const runtime = getElectronApi().runtime as unknown as Record<string, unknown>
     const remaining = [...messages]
     runtime.getChatHistory = async () => ({ messages: [...remaining] })
@@ -118,7 +127,10 @@ describe('ChatHistoryPanel edit and regenerate', () => {
     return button
   }
 
-  async function renderEditable(extra: Partial<Parameters<typeof ChatHistoryPanel>[0]> = {}) {
+  async function renderEditable(
+    extra: Partial<Parameters<typeof ChatHistoryPanel>[0]> = {},
+    readyText = 'planejar viagem',
+  ) {
     render(
       <ChatHistoryPanel
         messages={[]}
@@ -129,7 +141,7 @@ describe('ChatHistoryPanel edit and regenerate', () => {
         {...extra}
       />,
     )
-    await screen.findByText('planejar viagem')
+    await screen.findByText(readyText)
   }
 
   it('offers edit on every user bubble and regenerate on every assistant bubble, not only the last', async () => {
@@ -190,6 +202,65 @@ describe('ChatHistoryPanel edit and regenerate', () => {
     expect(screen.queryByRole('textbox', { name: 'Editar e reenviar' })).toBeNull()
     expect(truncate).not.toHaveBeenCalled()
     expect(onEditSend).not.toHaveBeenCalled()
+  })
+
+  const IMAGE_PREVIEW: AppAttachmentPreview = {
+    mimeType: 'image/png',
+    preview: 'data:image/jpeg;base64,UHJldmlldw==',
+  }
+
+  it('keeps the thumbnail visible while editing and resends it with the edited caption', async () => {
+    const imageRows = [
+      {
+        id: 'iu1',
+        role: 'user',
+        content: 'Que cor tem esta imagem?',
+        timestamp: now - 2000,
+        attachmentPreviews: [IMAGE_PREVIEW, { pdf: 'ata.pdf' } as AppAttachmentPreview],
+      },
+      { id: 'ia1', role: 'assistant', content: 'É um quadrado vermelho.', timestamp: now - 1000 },
+    ]
+    installRuntime(imageRows)
+    const onEditSend = vi.fn()
+    await renderEditable({ onEditSend }, 'Que cor tem esta imagem?')
+
+    fireEvent.click(buttonAt(/Editar e reenviar/, 0))
+    const textarea = screen.getByRole('textbox', { name: 'Editar e reenviar' })
+    const article = textarea.closest('article')
+    expect(article?.querySelector('img')?.getAttribute('src')).toBe(IMAGE_PREVIEW.preview)
+    fireEvent.change(textarea, { target: { value: 'E que forma tem?' } })
+    fireEvent.keyDown(textarea, { key: 'Enter' })
+
+    await vi.waitFor(() => expect(onEditSend).toHaveBeenCalledWith('E que forma tem?', [IMAGE_PREVIEW]))
+  })
+
+  it('regenerates an image turn with its thumbnails and every user line of the turn', async () => {
+    const imageRows = [
+      {
+        id: 'iu1',
+        role: 'user',
+        content: 'Que cor tem esta imagem?',
+        timestamp: now - 3000,
+        attachmentPreviews: [IMAGE_PREVIEW],
+      },
+      {
+        id: 'iu2',
+        role: 'user',
+        content: 'e o formato?',
+        timestamp: now - 2000,
+        attachmentPreviews: [{ pdf: 'ata.pdf' } as AppAttachmentPreview],
+      },
+      { id: 'ia1', role: 'assistant', content: 'É um quadrado vermelho.', timestamp: now - 1000 },
+    ]
+    installRuntime(imageRows)
+    const onEditSend = vi.fn()
+    await renderEditable({ onEditSend }, 'Que cor tem esta imagem?')
+
+    fireEvent.click(buttonAt(/Regenerar/, 0))
+
+    await vi.waitFor(() =>
+      expect(onEditSend).toHaveBeenCalledWith('Que cor tem esta imagem?\ne o formato?', [IMAGE_PREVIEW]),
+    )
   })
 
   it('keeps the editor open and reports the failure when truncation is refused', async () => {

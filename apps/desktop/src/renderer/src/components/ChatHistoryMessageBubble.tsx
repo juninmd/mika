@@ -7,6 +7,7 @@ import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 import { useUIStore } from '../store/useUIStore'
 import { SentAttachments } from './app/AttachedFiles'
+import type { AppAttachmentPreview } from './app/app-shell.types'
 import { ChatHistoryTools } from './chat-history-tools'
 import type { ChatHistoryMessage } from './chat-history-utils'
 import { FencedText } from './FencedText'
@@ -107,7 +108,7 @@ function EditMessageForm({
   onCancel,
 }: {
   message: Message
-  onEditResend: (messageId: string, text: string) => Promise<boolean>
+  onEditResend: (messageId: string, text: string, previews?: AppAttachmentPreview[]) => Promise<boolean>
   onCancel: () => void
 }) {
   const { t } = useI18n()
@@ -125,11 +126,11 @@ function EditMessageForm({
     if (!text || busy) return
     setBusy(true)
     try {
-      if (await onEditResend(message.id, text)) onCancel()
+      if (await onEditResend(message.id, text, message.attachmentPreviews)) onCancel()
     } finally {
       setBusy(false)
     }
-  }, [busy, draft, message.id, onCancel, onEditResend])
+  }, [busy, draft, message.attachmentPreviews, message.id, onCancel, onEditResend])
 
   return (
     <form
@@ -254,7 +255,7 @@ export const MessageBubble = memo(function MessageBubble({
   highlight?: string
   highlightRegex?: RegExp | null
   targeted?: boolean
-  onEditResend?: (messageId: string, text: string) => Promise<boolean>
+  onEditResend?: (messageId: string, text: string, previews?: AppAttachmentPreview[]) => Promise<boolean>
   onRegenerate?: (message: Message) => void
   canRegenerate?: boolean
 }) {
