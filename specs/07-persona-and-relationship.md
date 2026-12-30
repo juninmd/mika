@@ -120,6 +120,23 @@ no builder de `rig-core` (o `system` do provedor), não `Message::user`.
 `TurnTrace::record` (`apps/desktop/src-tauri/src/modules/brain/turn.rs`) guarda o último
 `systemPrompt`/`userContent` que de fato saiu para um provedor, por turno.
 
+## Importar um personagem
+
+Mika > Personagem lê cards em PNG, JSON e `.charx` (especificações V1, V2 e V3) e mostra uma prévia. Nada é gravado
+antes do "Aplicar". Código em `apps/desktop/src-tauri/src/modules/features/character/card_*.rs`.
+
+**MUST**: `{{char}}` e `{{user}}` (e `<BOT>`/`<USER>`) viram os nomes, na importação e na montagem do prompt. Sem o
+nome da pessoa cadastrado, `{{user}}` fica no texto e é trocado quando o prompt é montado: cadastrar o nome depois
+funciona.
+
+**MUST**: o que o card traz e a Mika usa: personalidade, cenário, instruções, exemplos, a primeira fala escolhida
+entre as alternativas, o lembrete final (`character.finalReminder`, lido antes de cada resposta) e o livro do
+personagem, que vira [fichas por assunto](04-memory.md#fichas-por-assunto). Reimportar atualiza as mesmas fichas.
+
+**MUST**: a prévia diz o que ficou de fora ou foi cortado. Perder parte do card em silêncio é regressão.
+
+Fora do escopo: macros de sorteio, data e variável, busca recursiva entre fichas e as mídias do `.charx`.
+
 ## Emoção e expressão
 
 **MUST**: a emoção sai do texto gerado (marcador do LLM ou análise) e move avatar e prosódia.

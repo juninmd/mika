@@ -4282,6 +4282,70 @@ export type TranslationDict = {
   'settings.character.cardImport.discard': string
   'settings.character.cardImport.success': string
   'settings.character.cardImport.error': string
+  'settings.character.cardImport.greetingChoice': string
+  'settings.character.cardImport.instructions': string
+  'settings.character.cardImport.examples': string
+  'settings.character.cardImport.creatorNotes': string
+  'settings.character.cardImport.notes': string
+  'settings.character.cardImport.skippedNotes': string
+  'settings.character.cardImport.cut': string
+  'settings.character.cardImport.needsUserName': string
+  'settings.character.cardImport.successWithNotes': string
+  'settings.character.field.finalReminder.label': string
+  'settings.character.field.finalReminder.description': string
+  'settings.character.field.finalReminder.placeholder': string
+  'settings.toolsMcp.plugin.topicNotes': string
+  'shell.toolLabel.topic_note': string
+  'settings.topicNotes.tab.label': string
+  'settings.topicNotes.tab.group': string
+  'settings.topicNotes.tab.description': string
+  'settings.topicNotes.field.enabled': string
+  'settings.topicNotes.panel.description': string
+  'settings.topicNotes.panel.disabledNotice': string
+  'settings.topicNotes.tester.title': string
+  'settings.topicNotes.tester.label': string
+  'settings.topicNotes.tester.placeholder': string
+  'settings.topicNotes.tester.hint': string
+  'settings.topicNotes.tester.none': string
+  'settings.topicNotes.tester.found': string
+  'settings.topicNotes.form.createTitle': string
+  'settings.topicNotes.form.editTitle': string
+  'settings.topicNotes.form.cancel': string
+  'settings.topicNotes.form.titleLabel': string
+  'settings.topicNotes.form.titlePlaceholder': string
+  'settings.topicNotes.form.contentLabel': string
+  'settings.topicNotes.form.contentPlaceholder': string
+  'settings.topicNotes.form.alwaysLabel': string
+  'settings.topicNotes.form.alwaysHint': string
+  'settings.topicNotes.form.keysLabel': string
+  'settings.topicNotes.form.keysHint': string
+  'settings.topicNotes.form.keysPlaceholder': string
+  'settings.topicNotes.form.alsoKeysLabel': string
+  'settings.topicNotes.form.alsoKeysHint': string
+  'settings.topicNotes.form.characterLabel': string
+  'settings.topicNotes.form.anyCharacter': string
+  'settings.topicNotes.form.create': string
+  'settings.topicNotes.form.save': string
+  'settings.topicNotes.created': string
+  'settings.topicNotes.saved': string
+  'settings.topicNotes.list.title': string
+  'settings.topicNotes.list.search': string
+  'settings.topicNotes.list.empty': string
+  'settings.topicNotes.list.emptyHint': string
+  'settings.topicNotes.list.noMatch': string
+  'settings.topicNotes.toggleLabel': string
+  'settings.topicNotes.always': string
+  'settings.topicNotes.onlyFor': string
+  'settings.topicNotes.asleep': string
+  'settings.topicNotes.edit': string
+  'settings.topicNotes.remove': string
+  'settings.topicNotes.error.missingTitle': string
+  'settings.topicNotes.error.missingContent': string
+  'settings.topicNotes.error.missingKeys': string
+  'settings.topicNotes.error.badKey': string
+  'settings.topicNotes.error.tooMany': string
+  'settings.topicNotes.error.unreadable': string
+  'settings.topicNotes.error.generic': string
   'settings.memory.thoughts.title': string
   'settings.memory.thoughts.description': string
   'settings.memory.thoughts.empty': string

@@ -415,9 +415,9 @@ fn build_ollama_model(config: &TurnLlmConfig) -> ChatModel {
 /// chat regular via `persona::screen_context` (fecha a lacuna que a antiga
 /// `PersonaState.screen_context` deixava, ver o cabeçalho daquele arquivo), atrás das mesmas guardas
 /// de visão/privacidade/frescor documentadas lá.
-async fn compose_system_prompt(store: &ConfigStore, user_content: &str) -> Result<TurnPrompt, TurnError> {
+async fn compose_system_prompt(store: &ConfigStore, user_content: &str, history: &[Message]) -> Result<TurnPrompt, TurnError> {
     // A nota de crise (`crisis.rs`) NÃO entra aqui: vai por último, em [`finish_system_prompt`].
-    persona::compose_system_prompt(store, user_content).await.map_err(TurnError::Provider)
+    persona::compose_system_prompt(store, user_content, &monologue::recent_lines(history)).await.map_err(TurnError::Provider)
 }
 
 /// Passo final da composição (na metade volátil, `TurnPrompt::context`): healing/monólogo ([`append_turn_context`]), a nota de idioma da
@@ -1069,7 +1069,7 @@ pub async fn run_turn_ollama(
         let monologue_text = if monologue_enabled(store) { monologue::generate(model.clone(), user_content, &history).await } else { None };
         (config, model, monologue_text)
     };
-    let (system_prompt, (config, model, monologue_text)) = tokio::join!(compose_system_prompt(store, user_content), prepare);
+    let (system_prompt, (config, model, monologue_text)) = tokio::join!(compose_system_prompt(store, user_content, &history), prepare);
     let mut system_prompt = system_prompt?;
     thoughts::note(monologue_text.as_deref().unwrap_or_default());
     system_prompt.context = finish_system_prompt(std::mem::take(&mut system_prompt.context), &failure_tracker::failure_tracker().self_healing_context(), monologue_text.as_deref(), user_content, store);
@@ -1248,7 +1248,7 @@ async fn run_turn_remote(
         let monologue_text = if monologue_enabled(store) { monologue::generate(model.clone(), user_content, &history).await } else { None };
         (profile, monologue_text)
     };
-    let (system_prompt, (profile, monologue_text)) = tokio::join!(compose_system_prompt(store, user_content), prepare);
+    let (system_prompt, (profile, monologue_text)) = tokio::join!(compose_system_prompt(store, user_content, &history), prepare);
     fit_to_model(&mut 0, &mut config.max_tokens, &profile);
     let mut system_prompt = system_prompt?;
     thoughts::note(monologue_text.as_deref().unwrap_or_default());

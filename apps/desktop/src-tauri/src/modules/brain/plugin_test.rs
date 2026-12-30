@@ -12,7 +12,7 @@ use crate::modules::settings::plugin_test::{registry, TestConnection};
 
 async fn run(store: &ConfigStore, memory: Option<EpisodicMemoryService<'_>>) -> Result<String, String> {
     let memories = memory.ok_or("O banco de memória não abriu.")?.count().map_err(|error| format!("A memória não respondeu: {error}"))?;
-    super::persona::compose_system_prompt(store, "").await.map_err(|error| format!("O prompt da Mika não foi montado: {error}"))?;
+    super::persona::compose_system_prompt(store, "", &[]).await.map_err(|error| format!("O prompt da Mika não foi montado: {error}"))?;
     let tools = crate::modules::tools::registry().get_all().len();
     if tools == 0 {
         return Err("Nenhuma ferramenta foi registrada.".into());

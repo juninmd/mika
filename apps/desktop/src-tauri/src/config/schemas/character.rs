@@ -478,6 +478,11 @@ pub fn namespaces() -> Vec<Namespace> {
                     .control("textarea")
                     .described("settings.character.field.customInstructions.description"),
             ),
+            text("finalReminder", "").with_ui(
+                FieldUi::new("settings.character.field.finalReminder.label")
+                    .control("textarea")
+                    .described("settings.character.field.finalReminder.description"),
+            ),
         ],
     }]
 }

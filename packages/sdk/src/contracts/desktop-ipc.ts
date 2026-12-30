@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { DESKTOP_AGENT_PLUGINS_ROUTES } from './desktop-ipc-agent-plugins-schemas'
 import { DESKTOP_SEND_CHANNELS, DESKTOP_SHELL_CHANNELS } from './desktop-ipc-channels'
+import { characterCardPreviewSchema } from './desktop-ipc-character-card-schema'
 import { desktopPluginViewRequestSchema, emptyPayloadSchema, voidResponseSchema } from './desktop-ipc-core-schemas'
 import { DESKTOP_EXTENSIONS_ROUTES } from './desktop-ipc-extensions-schemas'
 import { DESKTOP_INTEGRATIONS_ROUTES } from './desktop-ipc-integrations-schemas'
@@ -245,16 +246,7 @@ export const DESKTOP_SHELL_INVOKE_ROUTES = {
     channel: DESKTOP_SHELL_CHANNELS.ImportCharacterCard,
     namespace: 'shell',
     requestSchema: emptyPayloadSchema,
-    responseSchema: z
-      .object({
-        name: z.string(),
-        persona: z.string(),
-        greeting: z.string(),
-        examples: z.string(),
-        systemPrompt: z.string(),
-        tags: z.array(z.string()),
-      })
-      .nullable(),
+    responseSchema: characterCardPreviewSchema.nullable(),
   },
   // Alterna o interruptor único de "Pausar mic e tela" (mesmo estado da bandeja e do Ctrl+Shift+F9);
   // devolve o novo estado pausado para o HUD responder na hora, antes do evento chegar.

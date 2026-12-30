@@ -22,6 +22,7 @@ export const PLUGIN_LABEL_KEYS: Record<string, TKey> = {
   'mika.person-catalog': 'settings.toolsMcp.plugin.personCatalog',
   'mika.privacy': 'settings.toolsMcp.plugin.privacy',
   'mika.scheduler': 'settings.toolsMcp.plugin.scheduler',
+  'mika.topic-notes': 'settings.toolsMcp.plugin.topicNotes',
   'mika.telegram': 'settings.toolsMcp.plugin.telegram',
   'mika.twitch': 'settings.toolsMcp.plugin.twitch',
   'mika.user': 'settings.toolsMcp.plugin.user',

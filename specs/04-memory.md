@@ -150,6 +150,30 @@ embedding não está configurado, o provider falha, ou (Google/OpenRouter) o mod
 > **Por quê:** esse fallback existia, era documentado, e devolvia vazio sempre. Ninguém percebeu
 > porque o caminho com embeddings funcionava.
 
+## Fichas por assunto
+
+Uma ficha é um detalhe que a pessoa escreveu (ou pediu para a Mika anotar) sobre um jogo, um projeto ou uma
+piada interna. Difere de um fato: o fato é aprendido e buscado por semelhança; a ficha é escrita de propósito e
+aparece por **palavra-chave**. Código em `apps/desktop/src-tauri/src/modules/features/topic_notes/`, tela em
+Cognição > Fichas.
+
+**MUST**: a ficha só entra no prompt quando o assunto aparece: na mensagem, nas últimas 4 falas, no jogo aberto ou
+no título da janela em foco. "Lembrar sempre" é a exceção, marcada ficha a ficha.
+
+**MUST**: a comparação é por palavra inteira, sem diferenciar acento nem maiúscula. `/padrão/` aceita expressão
+regular do motor `regex` do Rust, que não tem retrocesso: um padrão ruim não trava o turno.
+
+**MUST**: o bloco cabe em 4000 caracteres. Na falta de espaço, a ordem é: sempre, citada na mensagem, citada em
+volta. A ficha que não couber cede a vez a uma menor.
+
+**MUST**: a ficha de um personagem importado dorme enquanto a Mika for outro personagem.
+
+**MUST**: a ferramenta `topic_note` grava e procura, mas não apaga: apagar é da pessoa, na tela. Ela limpa segredos
+do texto e não grava com a gravação de memória desligada.
+
+**MUST**: arquivo de fichas ilegível nunca é sobrescrito. A tela avisa e as fichas ficam como estão no disco.
+As fichas entram na exportação, no "apagar tudo" e na cópia feita antes de atualizar.
+
 ## Embeddings
 
 **MUST**: provedor de embedding é configurável e independente do provedor de chat — usar Gemini

@@ -188,6 +188,19 @@ fn scheduler() -> Namespace {
     }
 }
 
+/// `features::topic_notes`: the switch of the "Fichas" tab.
+fn topic_notes() -> Namespace {
+    Namespace {
+        name: "topic-notes",
+        fields: vec![
+            boolean("enabled", true).with_ui(
+                FieldUi::new("settings.topicNotes.field.enabled")
+                    .described("settings.topicNotes.field.enabled"),
+            ),
+        ],
+    }
+}
+
 /// `system.logLevel`: the Logs panel's level (`bootstrap/tools.ts` had it in its own Zod object);
 /// applied by `log_level.rs`.
 fn system() -> Namespace {
@@ -276,6 +289,7 @@ pub fn namespaces() -> Vec<Namespace> {
         browser(),
         mood(),
         scheduler(),
+        topic_notes(),
         system(),
         audio(),
         computer_use(),
