@@ -159,7 +159,7 @@ fn tool_definition() -> ToolDefinition {
     ToolDefinition {
         name: "reminder".into(),
         description: Some(
-            "The user's reminders. Call it in the SAME turn they ask — saying \"got it\" without the call schedules nothing. action=schedule: `subject` + either `atTime` or `amount`+`unit` from now; `recurrence` \"daily\" repeats. action=list: pending reminders with ids. action=cancel: remove one by `id`."
+            "Reminders: at the time they set, a short notice so the USER does something (\"me lembra de ligar pra minha mãe\"). When it is YOU who has something to do at that time, use routine. Call it in the SAME turn they ask — saying \"got it\" without the call schedules nothing. action=schedule: `subject` + either `atTime` or `amount`+`unit` from now; `recurrence` \"daily\" repeats. action=list: pending reminders with ids. action=cancel: remove one by `id`."
                 .into(),
         ),
         input_schema: json!({

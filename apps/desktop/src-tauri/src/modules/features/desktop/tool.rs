@@ -18,7 +18,7 @@ fn tool_definition() -> ToolDefinition {
     ToolDefinition {
         name: "desktop".into(),
         description: Some(
-            "Acts on the user's computer WITHOUT seeing it (window titles and process names only; for what's visible use vision_capture/vision_read). action=launch: open an app or website. action=window: list open windows. action=process: heaviest processes by memory. action=close: ask an open program to quit, when the user wants it closed. Check the listings before answering something that depends on what they're doing. To click/type inside an app: launch it, then use computer."
+            "Opens and closes programs on the user's computer. action=launch: open an app or website (\"abre o Word\"). action=close: ask an open program to quit (\"fecha o Word\"). action=window: list open windows. action=process: heaviest processes by memory. It does NOT see the screen (window titles and process names only; for what's visible use vision_capture/vision_read). Check the listings before answering something that depends on what they're doing. To click/type inside an app: launch it, then use computer."
                 .into(),
         ),
         input_schema: json!({

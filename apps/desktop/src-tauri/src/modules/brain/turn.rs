@@ -77,7 +77,9 @@ mod monologue;
 mod narration_filter;
 mod plugin_stop;
 mod plugin_tools;
+pub(super) mod read_ahead;
 mod read_calls;
+mod first_move;
 mod follow_through;
 pub(crate) mod likely_tools;
 pub(crate) mod recall;
@@ -86,6 +88,7 @@ mod step_request;
 mod tag_loop;
 pub(crate) mod thoughts;
 mod tool_catalog;
+mod tool_round;
 mod tool_step;
 
 /// Porte literal do texto pedido pra tarefa — nudge de UMA rodada corretiva quando o turno afirma
@@ -617,6 +620,8 @@ pub async fn run_turn(
         return first;
     }
     log::warn!("brain:turn: saída vazia do modelo, tentando mais uma vez");
+    // The choice before she speaks was made, and it was to call nothing.
+    let system_prompt = TurnPrompt { now: None, ..system_prompt };
     let second =
         Box::pin(run_turn_once(model, system_prompt, history, user_content, tools, max_tool_steps, temperature, max_tokens, additional_params, abort, observer))
             .await;
@@ -683,6 +688,8 @@ async fn run_turn_once(
     // One look per turn at whether she kept her word (`follow_through`).
     let mut word_checked = false;
     let mut acted = false;
+    // Once per turn, before she speaks (`first_move`).
+    let mut to_decide = system_prompt.now.clone();
     // Being sent back to a goal starts a new round of work, with a budget of its own.
     let mut step_limit = max_tool_steps;
     let mut force_tool_call = false;
@@ -742,6 +749,17 @@ async fn run_turn_once(
                 None => request,
             }
         };
+        if let Some(now) = to_decide.take() {
+            let asked = first_move::Asked { message: user_content, history: &messages[..history_len], now: &now };
+            if let Some(first) = Box::pin(first_move::decide(&model, asked, &tools, &request, &abort, &mut total_usage)).await {
+                any_tool_ran = true;
+                let round = tool_round::Round { response: &first.response, calls: &first.calls, said: String::new() };
+                let so_far = tool_round::SoFar { offered: &offered_tools, catalog: &catalog, succeeded: &mut succeeded_calls, messages: &mut messages, steps: &mut steps, step_limit };
+                acted |= tool_round::run(round, so_far, &abort, observer).await?;
+                continue;
+            }
+            messages.extend(interjection::read().map(Message::user));
+        }
         let step_request::Opened { mut stream, first } = match step_request::open(&model, &mut messages, &mut history_len, request, &abort).await {
             Ok(opened) => opened,
             Err(err) => {
@@ -959,23 +977,9 @@ async fn run_turn_once(
             observer.emit(TurnEvent::TextChunk(step_text.clone()));
         }
 
-        let state = tool_step::TurnState { catalog: &catalog, succeeded: &mut succeeded_calls };
-        let executed = tool_step::run(&step_tool_calls, &offered_tools, state, &abort, observer, tool_step::TOOL_CALL_TIMEOUT).await?;
-        acted |= executed.acted;
-        messages.push(assistant_step::message(&response, step_text, executed.calls));
-        messages.push(Message::from(executed.results));
-        if !executed.contexts.is_empty() {
-            let notice = crate::modules::agent_plugins::context_notice(&executed.contexts);
-            messages.push(Message::user(format!("[INTERNAL SYSTEM NOTICE: this is not from the user]\n{notice}")));
-        }
-        // Read only while there is a round left to act on it; otherwise the turn ends and hands it back.
-        let acts_again = steps.len() as u32 + 1 < step_limit;
-        if let Some(said) = acts_again.then(interjection::read).flatten() {
-            messages.push(Message::user(said));
-            // A new request may well be "again": only a call the model repeats by itself is a repetition.
-            succeeded_calls.clear();
-        }
-        steps.push(TurnStep { tool_calls: executed.executed });
+        let round = tool_round::Round { response: &response, calls: &step_tool_calls, said: step_text };
+        let so_far = tool_round::SoFar { offered: &offered_tools, catalog: &catalog, succeeded: &mut succeeded_calls, messages: &mut messages, steps: &mut steps, step_limit };
+        acted |= tool_round::run(round, so_far, &abort, observer).await?;
     };
 
     observer.emit(TurnEvent::ThinkingStop);
@@ -1065,6 +1069,7 @@ pub async fn run_turn_ollama(
     log::debug!("turno: prompt montado em {}ms", prompt_started.elapsed().as_millis());
     prompt_trace::record(&system_prompt, user_content);
     let additional_params = Some(build_ollama_additional_params(&config));
+    system_prompt.now = first_move::decides_at(store, &config.base_url, user_content);
 
     let tools = chat_tool_definitions(store);
 

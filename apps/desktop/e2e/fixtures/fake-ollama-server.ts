@@ -5,12 +5,13 @@ import { handleElevenLabs } from './fake-elevenlabs'
 import { gameGuideReplyFor } from './fake-game-wiki'
 import { FakeTelegram } from './fake-telegram'
 import type { ModelCassette } from './model-cassette'
-import { type ScriptStep, ScriptedTurns } from './scripted-turn'
+import { type ChatBody, type ScriptStep, ScriptedTurns } from './scripted-turn'
 import { widgetCallFor, widgetReplyFor } from './widget-scenarios'
 
 export interface FakeOllama {
   baseUrl: string
 
+  /** What a turn or a job asked. The choice before she speaks and what is read ahead are not in it. */
   requests: { path: string; body: unknown }[]
   /** Atraso (ms) antes do 1º token das respostas em stream: o "pensando" de um turno real, observável. */
   setChatDelay: (ms: number) => void
@@ -22,6 +23,10 @@ export interface FakeOllama {
   refuseCloudKey: (refuse: boolean) => void
   /** Answers the turn whose message has `asked`, one step per request of its tool loop. */
   scriptTurn: (asked: string, steps: ScriptStep[]) => void
+  /** The tool chosen before she speaks for the message that has `asked`; any other message gets none. */
+  scriptFirstMove: (asked: string, call: { name: string; args: unknown }) => void
+  /** What the app had the model read before anyone spoke: nothing is asked and nothing is said. */
+  readAhead: ChatBody[]
   /** Verdicts for the reviews of a goal, in order. The returned list fills up with what each was shown. */
   scriptReviews: (verdicts: object[]) => string[]
   /** Turns of this recording are answered by what a real model wrote. */
@@ -618,6 +623,7 @@ export const CLOUD_REPLY = 'Oi! Aqui é a Mika, respondendo pelo provedor de nuv
 
 export async function startFakeOllama(): Promise<FakeOllama> {
   const requests: { path: string; body: unknown }[] = []
+  const readAhead: ChatBody[] = []
   let cassette: ModelCassette | null = null
   // A new observation takes the next template, a repeated one keeps its own: hashing collided
   // often enough that three distinct replies shared a verb and tripped the topic-saturation guard.
@@ -646,6 +652,13 @@ export async function startFakeOllama(): Promise<FakeOllama> {
       } catch {
         body = {}
       }
+      if (path === '/api/chat' && Array.isArray(body.messages) && body.messages.every((message) => message?.role === 'system')) {
+        readAhead.push(body as unknown as ChatBody)
+        res.writeHead(200, { 'Content-Type': 'application/x-ndjson' })
+        res.end(`${chatChunks('', String(body.model)).join('\n')}\n`)
+        return
+      }
+      if (path === '/api/chat' && scripted.answerFirstMove(body, res)) return
       requests.push({ path, body })
       if (telegram.answer(path, body, res)) return
 
@@ -845,6 +858,8 @@ export async function startFakeOllama(): Promise<FakeOllama> {
       thinking = text
     },
     scriptTurn: (asked, steps) => scripted.add(asked, steps),
+    scriptFirstMove: (asked, call) => scripted.addFirstMove(asked, call),
+    readAhead,
     scriptReviews: (verdicts) => scripted.review(verdicts),
     playCassette: (next) => {
       cassette = next
