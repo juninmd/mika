@@ -47,6 +47,7 @@ import { useTheme } from './hooks/useTheme'
 import { useToolApprovalGate } from './hooks/useToolApprovalGate'
 import { useUpdateChecker } from './hooks/useUpdateChecker'
 import { useWidgetReplies } from './hooks/useWidgetReplies'
+import { replayImagePreviews } from './lib/attachment-replay'
 import type { EmoteId } from './lib/emote-catalog'
 import { lastRequest } from './lib/last-request'
 import { layerStyle } from './lib/layer-styles'
@@ -122,7 +123,9 @@ export const App = memo(function App() {
 
   const retryLastMessage = useCallback(() => {
     const request = lastRequest(useChatStore.getState().messages)
-    if (request) sendMessage(request)
+    if (!request) return
+    const replay = replayImagePreviews(request.previews)
+    void sendMessage(request.text, 'text', replay.attachments, replay.previews)
   }, [sendMessage])
 
   const handleOpenInput = useCallback(() => toggleOverlay('input'), [toggleOverlay])

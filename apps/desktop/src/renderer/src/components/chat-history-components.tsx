@@ -3,6 +3,7 @@ import { AlertCircle, Download, MessageSquare } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
+import type { AppAttachmentPreview } from './app/app-shell.types'
 import { MessageBubble } from './ChatHistoryMessageBubble'
 import { dayHeading } from './chat-history-day'
 import { LiveTranscriptBubble } from './chat-history-live-transcript'
@@ -56,7 +57,7 @@ function HistoryRow({
   search: string
   highlightRegex?: RegExp | null
   targetMessageId?: string
-  onEditResend?: (messageId: string, text: string) => Promise<boolean>
+  onEditResend?: (messageId: string, text: string, previews?: AppAttachmentPreview[]) => Promise<boolean>
   onRegenerate?: (message: Message) => void
   canRegenerate?: boolean
   activeSessionId?: string
@@ -118,7 +119,7 @@ export function HistoryScrollContent({
   highlightRegex?: RegExp | null
   targetMessageId?: string
   onRetry?: () => void
-  onEditResend?: (messageId: string, text: string) => Promise<boolean>
+  onEditResend?: (messageId: string, text: string, previews?: AppAttachmentPreview[]) => Promise<boolean>
   onRegenerate?: (message: Message) => void
   regenerateIds?: ReadonlySet<string>
   activeSessionId?: string
