@@ -1,6 +1,4 @@
-import type { ChatAttachmentPreview } from '@mika/sdk/contracts'
-
-export type AppAttachmentPreview = ChatAttachmentPreview
+import type { ChatAttachmentMimeType } from '@mika/sdk/contracts'
 
 export type AppStatus = 'idle' | 'listening' | 'thinking' | 'acting' | 'confirming' | 'speaking' | 'error' | 'offline'
 
@@ -23,13 +21,16 @@ export type ActiveToolState = {
 /** Como a mensagem entrou — voz e texto convergem no mesmo `sendMessage`, o histórico precisa distinguir. */
 export type MessageSource = 'voice' | 'text'
 
+/** What the conversation shows of a sent file: the thumbnail of an image, the name of a PDF. */
+export type AppAttachmentPreview = { mimeType: ChatAttachmentMimeType; preview: string } | { pdf: string }
+
 export type AppMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
   timestamp: number
   source?: MessageSource
-  /** Thumbnails of images sent with this message; persisted with the stored row. */
+  /** Images and PDFs sent with this message; image thumbnails are persisted with the stored row. */
   attachmentPreviews?: AppAttachmentPreview[]
   /** Addresses of the photos she sent with this reply (`components/selfie`). */
   photos?: string[]

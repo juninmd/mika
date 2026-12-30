@@ -187,8 +187,11 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .always_on_top(true)
         .visible(false)
         .resizable(true)
-        .center()
-        .build()?;
+        .center();
+    // Windows snaps and maximizes (Win + arrows) what can be maximized, and she would be stuck in it.
+    #[cfg(target_os = "windows")]
+    let window = window.maximizable(false);
+    let window = window.build()?;
 
     crate::modules::integrations::acp::files::watch_drops(&window);
 

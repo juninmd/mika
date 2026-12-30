@@ -238,10 +238,37 @@ jobs:
           New-Item -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null
           Set-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Name HideFirstRunExperience -Value 1 -Type DWord
 
-      - name: Controle do computador (Windows e macOS)
-        if: runner.os != 'Linux'
+      - name: Tela Full HD e porta de depuração do WebView2
+        if: runner.os == 'Windows'
+        shell: pwsh
+        # O WebView2 de um processo elevado, como os do runner, ignora a variável de ambiente e só lê a política.
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $key -Force | Out-Null
+          Set-ItemProperty -Path $key -Name mika-desktop.exe -Value '--remote-debugging-port=9333'
+
+      - name: Palco livre e cartões na janela real (Windows)
+        if: runner.os == 'Windows'
         env:
-          # O WebView2 do runner não abre a porta de depuração; a UI roda no Chromium como nos outros.
+          MIKA_E2E_CDP_PORT: '9333'
+        run: >-
+          pnpm --filter @mika/desktop exec
+          playwright test -c e2e/playwright.config.ts e2e/specs/free-stage-windows.spec.ts
+          e2e/specs/picture-cards.spec.ts e2e/specs/game-cards.spec.ts --trace off --retries 0
+
+      # Cada rodada do Playwright recria a pasta de prints.
+      - name: Guardar os prints da janela real e voltar à tela do runner
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Move-Item apps/desktop/e2e/screenshots apps/desktop/e2e/screenshots-real-window -ErrorAction SilentlyContinue
+          Set-DisplayResolution -Width 1024 -Height 768 -Force
+
+      - name: Controle do computador (Windows e macOS)
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        env:
+          # A UI roda no Chromium, como nos outros sistemas.
           MIKA_E2E_HOST: '1'
         run: >-
           pnpm --filter @mika/desktop exec
@@ -252,5 +279,7 @@ jobs:
         if: always()
         with:
           name: desktop-control-${{ matrix.os }}
-          path: apps/desktop/e2e/screenshots/
+          path: |
+            apps/desktop/e2e/screenshots/
+            apps/desktop/e2e/screenshots-real-window/
           if-no-files-found: ignore

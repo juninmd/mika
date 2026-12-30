@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, Manager};
 use uuid::Uuid;
 
-use super::attachments;
+use super::{attachments, documents};
 use super::history::ChatMessage;
 use super::history_store::HistoryStore;
 use super::turns;
@@ -140,6 +140,15 @@ async fn budget_history_limit(history: &HistoryStore, store: &ConfigStore, provi
             limit
         }
     }
+}
+
+/// The PDFs of this conversation, for the turn that asks `question`; `None` when it has none.
+async fn open_documents(history: &HistoryStore, store: &ConfigStore, provider: &str, model: &str, question: &str) -> Result<Option<String>, String> {
+    let session = history.current_session_id()?;
+    if !documents::any(&session) {
+        return Ok(None);
+    }
+    Ok(documents::context(&session, question, documents::budget(store, provider, model).await))
 }
 
 /// 04-memory.md §"Curto prazo": chamado DEPOIS que o turno já gravou as duas mensagens no
@@ -331,12 +340,23 @@ pub async fn handle_chat_send(
         Err(error) => return Ok(attachment_error_response(tool_count, error.message())),
     };
     let previews = attachments::parse_previews(&payload);
-    if message.is_empty() && images.is_empty() {
+    let pdfs = match documents::parse(&payload) {
+        Ok(pdfs) => pdfs,
+        Err(error) => return Ok(attachment_error_response(tool_count, error)),
+    };
+    if message.is_empty() && images.is_empty() && pdfs.is_empty() {
         return Ok(empty_message_response(tool_count));
     }
 
     let store = crate::state::config_store(app)?;
+    let message = documents::resolve_user_text(&message, &pdfs);
     let display_message = attachments::resolve_user_text(&message, !images.is_empty());
+    if !pdfs.is_empty() {
+        let session = history.current_session_id()?;
+        if let Err(error) = Box::pin(documents::open(&store, Some(app), &session, pdfs)).await {
+            return Ok(attachment_error_response(tool_count, error));
+        }
+    }
     let prompt_message = if images.is_empty() {
         display_message.clone()
     } else {
@@ -407,6 +427,7 @@ async fn run_chat_turn(
     let turn_epoch = history.epoch()?;
     let history_vec = history.to_turn_history(history_limit)?;
     let tool_recall = history.tool_recall()?;
+    let documents = open_documents(history, store, &window_provider, &window_model, &display_message).await?;
 
     let (handle, signal) = turn::TurnAbortHandle::new();
     let turn_guard = turns::register_guarded(turn_registry, &ctx.window_label, handle)?;
@@ -430,12 +451,12 @@ async fn run_chat_turn(
     let turn_started = std::time::Instant::now();
     let outcome = crate::modules::system::log_trace::scoped(
         trace_id,
-        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, async {
+        turn::goal::pursuing(message.clone(), turn::goal::reviewer(Arc::clone(store)), agent_plugins::with_contexts(contexts, turn::recall::with_results(tool_recall, turn::open_documents::with_documents(documents, async {
             match &blocked {
                 Some(entry) => turn::run_turn_failover(store, history_vec, &message, entry.reason().unwrap_or_default(), signal, &observer).await,
                 None => turn::run_turn_llm(store, history_vec, &message, signal, &observer).await,
             }
-        }))),
+        })))),
     )
     .await;
     let turn_took = turn_started.elapsed();

@@ -226,6 +226,10 @@ recebem clique. Um botão já pressionado mantém a janela até soltar.
 **MUST**: o canto inferior direito (`StageGrip`) aparece com o ponteiro na área dela e muda o tamanho, por
 arrasto ou pelas setas do teclado. O tamanho fica em `app.stageWidth`/`app.stageHeight` e volta no boot.
 
+**MUST**: arrastada, ela fica onde foi solta, também com a margem para fora da tela. No Windows o arrasto não usa o
+laço do sistema (`src-tauri/src/window_drag.rs`), que empurra a janela de volta para baixo do topo e a maximiza na
+borda; a janela dela também não pode ser maximizada (Win + setas).
+
 **MUST NOT**: haver margem no modo mini ou na tela cheia. Quem mede onde a Mika está (cartões ao lado, visão) usa
 `free_stage::stage_bounds`, não o tamanho da janela.
 

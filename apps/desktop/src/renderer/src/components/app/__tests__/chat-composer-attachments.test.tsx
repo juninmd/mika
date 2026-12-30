@@ -16,6 +16,7 @@ const runtime = vi.hoisted(() => ({
 const attachmentsApi = vi.hoisted(() => ({
   imageFromPicked: vi.fn(),
   readPromptImage: vi.fn(),
+  readAs: vi.fn(async () => 'data:application/pdf;base64,JVBERg=='),
 }))
 
 vi.mock('../../../lib/shell-api', () => ({
@@ -58,7 +59,7 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-describe('ChatComposer image attachments', () => {
+describe('ChatComposer attachments', () => {
   it('attaches images picked from the native file dialog and removes them with the chip button', async () => {
     mount()
     fireEvent.click(screen.getByTestId('composer-attach'))
@@ -100,7 +101,7 @@ describe('ChatComposer image attachments', () => {
     fireEvent.click(screen.getByTestId('composer-attach'))
     await waitFor(() => expect(screen.getAllByTestId('composer-attachment')).toHaveLength(4))
     expect((screen.getByTestId('composer-attach') as HTMLButtonElement).disabled).toBe(true)
-    expect(useUIStore.getState().notifications.at(-1)?.message).toContain('Imagens não anexadas: 1')
+    expect(useUIStore.getState().notifications.at(-1)?.message).toContain('Arquivos não anexados: 1')
   })
 
   it('attaches images from a drop event on the main window and shows the drag overlay', async () => {
@@ -112,9 +113,40 @@ describe('ChatComposer image attachments', () => {
     mount()
     await waitFor(() => expect(listener).toBeDefined())
     act(() => listener?.({ phase: 'over', files: [] }))
-    expect(screen.getByText('Solte para anexar imagens à conversa')).toBeTruthy()
+    expect(screen.getByText('Solte para anexar imagens ou PDFs à conversa')).toBeTruthy()
     await act(async () => listener?.({ phase: 'drop', files: [PICKED] }))
     await waitFor(() => expect(screen.getAllByTestId('composer-attachment')).toHaveLength(1))
-    expect(screen.queryByText('Solte para anexar imagens à conversa')).toBeNull()
+    expect(screen.queryByText('Solte para anexar imagens ou PDFs à conversa')).toBeNull()
+  })
+
+  it('attaches a picked PDF by its path, once, and sends it with its name to show', async () => {
+    const pdf = { path: '/tmp/Contrato.PDF', name: 'Contrato.PDF' }
+    runtime.pickAcpFiles.mockResolvedValue([pdf])
+    const { onSend } = mount()
+    fireEvent.click(screen.getByTestId('composer-attach'))
+    await waitFor(() => expect(screen.getByText('Contrato.PDF')).toBeTruthy())
+    expect(screen.getByRole('button', { name: 'Remover Contrato.PDF' })).toBeTruthy()
+    await act(async () => fireEvent.click(screen.getByTestId('composer-attach')))
+    expect(screen.getAllByTestId('composer-attachment')).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }))
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith([{ type: 'pdf', ...pdf }], [{ pdf: 'Contrato.PDF' }]))
+    await waitFor(() => expect(screen.queryAllByTestId('composer-attachment')).toHaveLength(0))
+  })
+
+  it('attaches a pasted PDF by its content and refuses an empty one', async () => {
+    const { onSend, container } = mount()
+    const form = container.querySelector('form') as HTMLFormElement
+    const files = [
+      new File(['%PDF'], 'ata.pdf', { type: 'application/pdf' }),
+      new File([], 'vazio.pdf', { type: 'application/pdf' }),
+    ]
+    await act(async () => fireEvent.paste(form, { clipboardData: { files } }))
+    await waitFor(() => expect(screen.getAllByTestId('composer-attachment')).toHaveLength(1))
+    expect(useUIStore.getState().notifications.at(-1)?.message).toContain('Arquivos não anexados: 1')
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }))
+    await waitFor(() =>
+      expect(onSend).toHaveBeenCalledWith([{ type: 'pdf', name: 'ata.pdf', data: 'JVBERg==' }], [{ pdf: 'ata.pdf' }]),
+    )
   })
 })

@@ -101,6 +101,7 @@ apps/desktop/e2e/homologation/report/
 # preciso apaga-los a mao em 2026-08-27). Eles sao PROVA de uma execucao, nao baseline — servem
 # para olhar depois de rodar, e congelados no repositorio passam por estado atual.
 apps/desktop/e2e/screenshots/
+apps/desktop/e2e/screenshots-real-window/
 
 # Hermes agent local plans/workspace (not product)
 .hermes/
