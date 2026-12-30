@@ -204,9 +204,15 @@ export const desktopChatClearResponseSchema = z.object({
   success: z.boolean(),
 })
 
+const chatSessionTitleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((value) => [...value].length <= 80, 'título da conversa acima de 80 caracteres')
+
 export const desktopChatSessionSchema = z.object({
   id: z.string().min(1).max(128),
-  title: z.string().min(1).max(80),
+  title: chatSessionTitleSchema,
   messageCount: z.number().int().nonnegative(),
   updatedAt: z.number().nonnegative(),
 })
@@ -221,7 +227,7 @@ export const desktopChatSessionMutationResponseSchema = desktopChatSessionsRespo
 })
 
 export const desktopChatSessionCreateRequestSchema = z.object({
-  title: z.string().trim().min(1).max(80).optional(),
+  title: chatSessionTitleSchema.optional(),
 })
 
 export const desktopChatSessionRequestSchema = z.object({
@@ -229,7 +235,7 @@ export const desktopChatSessionRequestSchema = z.object({
 })
 
 export const desktopChatSessionRenameRequestSchema = desktopChatSessionRequestSchema.extend({
-  title: z.string().trim().min(1).max(80),
+  title: chatSessionTitleSchema,
 })
 
 // ~5min de PCM16 mono a 16kHz — espelha `MAX_AUDIO_BYTES`
