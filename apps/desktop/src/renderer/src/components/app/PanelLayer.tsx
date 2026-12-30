@@ -8,7 +8,8 @@ interface PanelLayerProps {
   messages: AppMessage[]
   closeOverlays: () => void
   handleClearHistory: () => Promise<boolean>
-  onRegenerateLast?: () => void
+  onCancelTurn?: () => Promise<void>
+  onEditSend?: (text: string) => void
   onSessionChanged?: (messages: StoredChatMessage[]) => void
 }
 
@@ -17,7 +18,8 @@ export const PanelLayer = memo(function PanelLayer({
   messages,
   closeOverlays,
   handleClearHistory,
-  onRegenerateLast,
+  onCancelTurn,
+  onEditSend,
   onSessionChanged,
 }: PanelLayerProps) {
   return (
@@ -28,7 +30,8 @@ export const PanelLayer = memo(function PanelLayer({
             messages={messages}
             onClose={closeOverlays}
             onClear={handleClearHistory}
-            onRegenerateLast={onRegenerateLast}
+            onCancelTurn={onCancelTurn}
+            onEditSend={onEditSend}
             onSessionChanged={onSessionChanged}
           />
         </div>

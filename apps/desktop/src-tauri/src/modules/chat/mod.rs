@@ -167,11 +167,12 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 14] = [
+const CHANNELS: [&str; 15] = [
     "mika:chat-send",
     "mika:chat-history",
     "mika:chat-search-sessions",
     "mika:chat-clear",
+    "mika:chat-truncate-from",
     "mika:chat-cancel",
     "mika:chat-steer",
     "mika:chat-session-list",
@@ -294,6 +295,13 @@ impl NativeModule for ChatModule {
                 documents::forget(&self.history.current_session_id()?);
                 forget_turns();
                 Ok(cleared)
+            }
+            "mika:chat-truncate-from" => {
+                self.history.ensure_persistence(app)?;
+                let truncated = history::handle_chat_truncate_from(ctx, &self.history, &payload)?;
+                documents::forget(&self.history.current_session_id()?);
+                forget_turns();
+                Ok(truncated)
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
             "mika:chat-steer" => steer::handle(app, ctx, payload).await,

@@ -82,6 +82,12 @@ describe('mika-runtime-api', () => {
     })
   })
 
+  it('truncateChatFromMessage sends messageId to mika:chat-truncate-from', () => {
+    const api = mod.createMikaRuntimeApi()
+    api.truncateChatFromMessage('msg-1')
+    expect(ipcRendererInvoke).toHaveBeenCalledWith(DESKTOP_INVOKE_CHANNELS.ChatTruncateFrom, { messageId: 'msg-1' })
+  })
+
   it('sendVadAudio uses send, not invoke, since it is fire-and-forget', () => {
     const api = mod.createMikaRuntimeApi()
     api.sendVadAudio({ samples: [1, 2], amplitude: 0.5 })

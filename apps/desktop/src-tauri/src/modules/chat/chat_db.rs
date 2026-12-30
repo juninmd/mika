@@ -389,6 +389,38 @@ impl ChatDb {
         Ok(removed)
     }
 
+    /// Apaga da sessão a mensagem em `seq` e tudo depois dela, junto do resumo rolante que
+    /// descrevia esse trecho, na MESMA transação — nunca um sem o outro. Outras sessões ficam
+    /// intactas. Devolve quantas linhas saíram.
+    pub fn truncate_from(&self, session_id: &str, seq: i64) -> Result<usize, String> {
+        let mut conn = self.lock()?;
+        let tx = conn.transaction().map_err(|e| format!("truncate_from: {e}"))?;
+        let removed = truncate_tx(&tx, session_id, seq)?;
+        tx.commit().map_err(|e| format!("truncate_from: {e}"))?;
+        Ok(removed)
+    }
+
+    /// Acha o `seq` da mensagem pelo id DENTRO da sessão e trunca a partir dela na mesma transação:
+    /// outra conexão não consegue inserir entre a busca e o delete e ver a linha nova sumir.
+    pub fn truncate_from_message(&self, session_id: &str, message_id: &str) -> Result<usize, String> {
+        let mut conn = self.lock()?;
+        let tx = conn.transaction().map_err(|e| format!("truncate_from: {e}"))?;
+        let seq: Option<i64> = tx
+            .query_row(
+                "SELECT seq FROM messages WHERE session_id = ?1 AND id = ?2",
+                params![session_id, message_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|e| format!("truncate_from: {e}"))?;
+        let Some(seq) = seq else {
+            return Err(format!("truncate_from: mensagem '{message_id}' não encontrada na conversa"));
+        };
+        let removed = truncate_tx(&tx, session_id, seq)?;
+        tx.commit().map_err(|e| format!("truncate_from: {e}"))?;
+        Ok(removed)
+    }
+
     /// "Apagar tudo": todas as sessões, não só a corrente. Quem migrou da versão TS tem várias
     /// sessões em `chat.db`, e apagar só a corrente deixava as outras (com o texto das conversas)
     /// no disco enquanto a tool respondia sucesso. A sessão corrente continua existindo, vazia.
@@ -435,6 +467,13 @@ impl ChatDb {
         .map_err(|e| format!("set_rolling_summary: {e}"))?;
         Ok(())
     }
+}
+
+fn truncate_tx(tx: &rusqlite::Transaction<'_>, session_id: &str, seq: i64) -> Result<usize, String> {
+    tx.execute("DELETE FROM chat_rolling_summary WHERE session_id = ?1", params![session_id])
+        .map_err(|e| format!("truncate_from: {e}"))?;
+    tx.execute("DELETE FROM messages WHERE session_id = ?1 AND seq >= ?2", params![session_id, seq])
+        .map_err(|e| format!("truncate_from: {e}"))
 }
 
 fn decode_previews(raw: Option<String>) -> Vec<AttachmentPreview> {
@@ -632,6 +671,44 @@ mod tests {
         assert_eq!(removed, 1);
         assert!(db.restore("a").unwrap().0.is_empty());
         assert_eq!(db.restore("b").unwrap().0.len(), 1);
+    }
+
+    /// Truncar a partir de uma mensagem leva ela e tudo depois na MESMA sessão, e apaga o resumo
+    /// rolante antigo (descrevia o trecho apagado) sem tocar em outras sessões.
+    #[test]
+    fn truncate_from_removes_the_tail_and_summary_of_only_that_session() {
+        let db = ChatDb::open_in_memory().unwrap();
+        for (seq, (role, content)) in [("user", "um"), ("assistant", "dois"), ("user", "três"), ("assistant", "quatro")].iter().enumerate() {
+            db.append("s1", seq as i64, &message(role, content)).unwrap();
+        }
+        db.append("s2", 0, &message("user", "de outra conversa")).unwrap();
+        db.set_rolling_summary("s1", "resumo antigo", 2, 1).unwrap();
+        db.set_rolling_summary("s2", "resumo da outra", 1, 1).unwrap();
+
+        let removed = db.truncate_from_message("s1", "user-três").unwrap();
+
+        assert_eq!(removed, 2);
+        let (left, _) = db.restore("s1").unwrap();
+        assert_eq!(left.iter().map(|m| m.content.as_str()).collect::<Vec<_>>(), vec!["um", "dois"]);
+        assert_eq!(db.rolling_summary("s1").unwrap(), None, "o resumo descrevia mensagens apagadas");
+        assert_eq!(db.restore("s2").unwrap().0.len(), 1, "a outra conversa não pode ser tocada");
+        assert_eq!(db.rolling_summary("s2").unwrap().as_ref().map(|(s, _)| s.as_str()), Some("resumo da outra"));
+    }
+
+    #[test]
+    fn truncate_from_primitive_uses_seq_and_ignores_other_sessions() {
+        let db = ChatDb::open_in_memory().unwrap();
+        for seq in 0..3 {
+            db.append("s1", seq, &message("user", &format!("m{seq}"))).unwrap();
+        }
+        db.append("s2", 2, &message("user", "de s2 no mesmo seq")).unwrap();
+
+        assert_eq!(db.truncate_from("s1", 1).unwrap(), 2);
+        assert_eq!(db.restore("s1").unwrap().0.len(), 1);
+        assert_eq!(db.restore("s2").unwrap().0.len(), 1);
+
+        let error = db.truncate_from_message("s1", "nao-existe").unwrap_err();
+        assert!(error.contains("não encontrada"), "{error}");
     }
 
     #[test]

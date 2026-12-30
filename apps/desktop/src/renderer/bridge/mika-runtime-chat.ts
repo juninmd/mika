@@ -31,6 +31,8 @@ export function createChatRuntimeApi(): ChatRuntimeApi {
     searchChatSessions: (limit?: number) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSearchSessions, limit === undefined ? {} : { limit }),
     clearChatHistory: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatClear),
+    truncateChatFromMessage: (messageId: string) =>
+      ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatTruncateFrom, { messageId }),
     listChatSessions: () => ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionList),
     createChatSession: (title?: string) =>
       ipcRenderer.invoke(DESKTOP_INVOKE_CHANNELS.ChatSessionCreate, title === undefined ? {} : { title }),

@@ -74,6 +74,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
         RouteAudit::Validated("history::parse_search_session_limit: owner-gated; limit opcional inteiro 1..=50; leitura limitada a 50 sessões x 200 mensagens, 8000 chars por mensagem"),
     ),
     ("mika:chat-clear", RouteAudit::Allowlisted("owner-gated; sem payload, esvazia o HistoryStore da própria janela")),
+    ("mika:chat-truncate-from", RouteAudit::Validated("history::parse_message_id: owner-gated; messageId texto 1..128 sem controle, precisa existir na conversa atual; corta a mensagem e o depois numa transação")),
     ("mika:chat-cancel", RouteAudit::Allowlisted("owner-gated; sem payload, aborta só o turno da própria janela")),
     ("mika:chat-steer", RouteAudit::Validated("chat::steer::parse: owner-gated; message texto não vazio <= 20000; só entra no turno em curso da própria janela")),
     ("mika:chat-session-list", RouteAudit::Allowlisted("owner-gated; sem payload, lista as conversas persistidas e a atual")),

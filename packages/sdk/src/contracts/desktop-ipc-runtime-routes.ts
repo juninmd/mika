@@ -17,6 +17,8 @@ import {
   desktopChatSessionsResponseSchema,
   desktopChatSteerRequestSchema,
   desktopChatSteerResponseSchema,
+  desktopChatTruncateFromRequestSchema,
+  desktopChatTruncateFromResponseSchema,
   desktopHealthSchema,
   desktopMemoryUsageSchema,
   desktopPowerStateSchema,
@@ -89,6 +91,12 @@ export const DESKTOP_RUNTIME_CORE_ROUTES = {
     namespace: 'runtime',
     requestSchema: emptyPayloadSchema,
     responseSchema: desktopChatClearResponseSchema,
+  },
+  chatTruncateFrom: {
+    channel: DESKTOP_INVOKE_CHANNELS.ChatTruncateFrom,
+    namespace: 'runtime',
+    requestSchema: desktopChatTruncateFromRequestSchema,
+    responseSchema: desktopChatTruncateFromResponseSchema,
   },
   chatCancel: {
     channel: DESKTOP_INVOKE_CHANNELS.ChatCancel,

@@ -74,6 +74,25 @@ describe('chatSearchSessions valida o limite de conversas e exige sessionId/sess
   })
 })
 
+describe('chatTruncateFrom aceita só um messageId válido e devolve quantas linhas saíram', () => {
+  const route = DESKTOP_RUNTIME_INVOKE_ROUTES.chatTruncateFrom
+
+  it('exige messageId 1..128 sem caracteres de controle e apara espaços', () => {
+    expect(route.requestSchema.parse({ messageId: '  m1  ' })).toEqual({ messageId: 'm1' })
+    expect(() => route.requestSchema.parse({})).toThrow()
+    expect(() => route.requestSchema.parse({ messageId: '   ' })).toThrow()
+    expect(() => route.requestSchema.parse({ messageId: 'a'.repeat(129) })).toThrow()
+    expect(() => route.requestSchema.parse({ messageId: 'm1\u0000x' })).toThrow()
+  })
+
+  it('exige success e removed inteiro não negativo na resposta', () => {
+    expect(route.responseSchema.parse({ success: true, removed: 3 })).toEqual({ success: true, removed: 3 })
+    expect(() => route.responseSchema.parse({ success: true })).toThrow()
+    expect(() => route.responseSchema.parse({ success: true, removed: -1 })).toThrow()
+    expect(() => route.responseSchema.parse({ success: true, removed: 1.5 })).toThrow()
+  })
+})
+
 describe('chatSend aceita só imagens e PDFs dentro do teto de anexos', () => {
   const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
   const image = { type: 'image', mimeType: 'image/png', data: 'QUJD' }

@@ -1,6 +1,6 @@
 import { toDisplayError, useCopyToClipboard } from '@mika/sdk-ui'
-import { AlertCircle, Check, Copy, Flag, Mic, RefreshCw } from 'lucide-react'
-import { memo, useCallback } from 'react'
+import { AlertCircle, Check, Copy, Flag, Mic, Pencil, RefreshCw } from 'lucide-react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { highlightText } from '../lib/highlight-text'
 import { rendererLog } from '../lib/renderer-logger'
@@ -81,12 +81,132 @@ function ReportMessageBtn({ content }: { content: string }) {
 
 function RegenerateMessageBtn({ content, onRegenerate }: { content: string; onRegenerate: () => void }) {
   const { t } = useI18n()
-  const label = withMessageSnippet(t('button.regenerate'), content)
+  const label = withMessageSnippet(t('shell.history.regenerate'), content)
 
   return (
     <button type="button" onClick={onRegenerate} className={ACTION_BTN_CLASS} title={label} aria-label={label}>
       <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
     </button>
+  )
+}
+
+function EditResendBtn({ content, onEdit }: { content: string; onEdit: () => void }) {
+  const { t } = useI18n()
+  const label = withMessageSnippet(t('shell.history.editResend'), content)
+
+  return (
+    <button type="button" onClick={onEdit} className={ACTION_BTN_CLASS} title={label} aria-label={label}>
+      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+    </button>
+  )
+}
+
+function EditMessageForm({
+  message,
+  onEditResend,
+  onCancel,
+}: {
+  message: Message
+  onEditResend: (messageId: string, text: string) => Promise<boolean>
+  onCancel: () => void
+}) {
+  const { t } = useI18n()
+  const [draft, setDraft] = useState(message.content)
+  const [busy, setBusy] = useState(false)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    inputRef.current?.focus()
+    const end = inputRef.current?.value.length ?? 0
+    inputRef.current?.setSelectionRange(end, end)
+  }, [])
+
+  const submit = useCallback(async () => {
+    const text = draft.trim()
+    if (!text || busy) return
+    setBusy(true)
+    try {
+      if (await onEditResend(message.id, text)) onCancel()
+    } finally {
+      setBusy(false)
+    }
+  }, [busy, draft, message.id, onCancel, onEditResend])
+
+  return (
+    <form
+      className="mt-1 flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submit()
+      }}
+    >
+      <textarea
+        ref={inputRef}
+        value={draft}
+        rows={Math.min(6, Math.max(2, draft.split('\n').length))}
+        maxLength={20000}
+        disabled={busy}
+        aria-label={t('shell.history.editResend')}
+        placeholder={t('shell.history.editResendPlaceholder')}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            if (!busy) onCancel()
+          }
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault()
+            void submit()
+          }
+        }}
+        className="min-h-[60px] w-full resize-y rounded-lg border border-border-subtle bg-bg-surface px-2.5 py-1.5 text-caption text-text-main placeholder:text-text-muted focus:border-accent-rim focus:outline-none disabled:opacity-60"
+      />
+      <div className="flex items-center justify-end gap-1.5">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onCancel}
+          className="rounded-md px-2 py-1 text-micro font-semibold text-text-muted hover:bg-surface-raise-strong hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+        >
+          {t('button.cancel')}
+        </button>
+        <button
+          type="submit"
+          disabled={busy || draft.trim().length === 0}
+          className="rounded-md bg-accent px-2.5 py-1 text-micro font-semibold text-bg-surface hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+        >
+          {t('shell.history.editResendSend')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function MessageActions({
+  message,
+  isAssistant,
+  isUser,
+  showEdit,
+  canRegenerate,
+  onEdit,
+  onRegenerate,
+}: {
+  message: Message
+  isAssistant: boolean
+  isUser: boolean
+  showEdit: boolean
+  canRegenerate: boolean
+  onEdit: () => void
+  onRegenerate?: (message: Message) => void
+}) {
+  return (
+    <div className="bubble-actions flex items-center gap-0.5 transition-opacity duration-150">
+      {isAssistant && onRegenerate && canRegenerate && (
+        <RegenerateMessageBtn content={message.content} onRegenerate={() => onRegenerate(message)} />
+      )}
+      {isUser && showEdit && <EditResendBtn content={message.content} onEdit={onEdit} />}
+      {isAssistant && <ReportMessageBtn content={message.content} />}
+      <CopyMessageBtn content={message.content} />
+    </div>
   )
 }
 
@@ -126,19 +246,26 @@ export const MessageBubble = memo(function MessageBubble({
   highlight,
   highlightRegex,
   targeted = false,
+  onEditResend,
   onRegenerate,
+  canRegenerate = true,
 }: {
   message: Message
   highlight?: string
   highlightRegex?: RegExp | null
   targeted?: boolean
-  onRegenerate?: () => void
+  onEditResend?: (messageId: string, text: string) => Promise<boolean>
+  onRegenerate?: (message: Message) => void
+  canRegenerate?: boolean
 }) {
   const { t, locale } = useI18n()
+  const [editing, setEditing] = useState(false)
   const isSystem = message.role === 'system'
   const isUser = message.role === 'user'
   const isAssistant = message.role === 'assistant'
   const meta = getRoleMeta(message.role, t)
+  const startEdit = useCallback(() => setEditing(true), [])
+  const cancelEdit = useCallback(() => setEditing(false), [])
 
   return (
     <article
@@ -176,32 +303,40 @@ export const MessageBubble = memo(function MessageBubble({
           )}
         </div>
         {isUser && <SentAttachments files={message.attachmentPreviews ?? []} />}
-        <div
-          className={`mt-1 whitespace-pre-wrap break-words text-caption leading-[1.55] [overflow-wrap:anywhere] ${meta.textClass}`}
-        >
-          {isUser && !message.content.trim() && !highlight ? (
-            t('shell.history.imageAttached')
-          ) : (
-            <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
-          )}
-        </div>
-        <SelfiePhotos addresses={message.photos} size="large" />
-        {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <span
-            className="text-micro tabular-nums tracking-tight text-text-muted/80"
-            title={new Date(message.timestamp).toLocaleString(locale)}
-          >
-            {new Date(message.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
-          </span>
-          <div className="bubble-actions flex items-center gap-0.5 transition-opacity duration-150">
-            {isAssistant && onRegenerate && (
-              <RegenerateMessageBtn content={message.content} onRegenerate={onRegenerate} />
-            )}
-            {isAssistant && <ReportMessageBtn content={message.content} />}
-            <CopyMessageBtn content={message.content} />
-          </div>
-        </div>
+        {editing && isUser && onEditResend ? (
+          <EditMessageForm message={message} onEditResend={onEditResend} onCancel={cancelEdit} />
+        ) : (
+          <>
+            <div
+              className={`mt-1 whitespace-pre-wrap break-words text-caption leading-[1.55] [overflow-wrap:anywhere] ${meta.textClass}`}
+            >
+              {isUser && !message.content.trim() && !highlight ? (
+                t('shell.history.imageAttached')
+              ) : (
+                <FencedText content={message.content} highlight={highlight} highlightRegex={highlightRegex} />
+              )}
+            </div>
+            <SelfiePhotos addresses={message.photos} size="large" />
+            {message.tools && message.tools.length > 0 && <ChatHistoryTools tools={message.tools} />}
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span
+                className="text-micro tabular-nums tracking-tight text-text-muted/80"
+                title={new Date(message.timestamp).toLocaleString(locale)}
+              >
+                {new Date(message.timestamp).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
+              </span>
+              <MessageActions
+                message={message}
+                isAssistant={isAssistant}
+                isUser={isUser}
+                showEdit={Boolean(onEditResend)}
+                canRegenerate={canRegenerate}
+                onEdit={startEdit}
+                onRegenerate={onRegenerate}
+              />
+            </div>
+          </>
+        )}
       </div>
     </article>
   )

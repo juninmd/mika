@@ -48,7 +48,9 @@ export function HistoryScrollContent({
   highlightRegex,
   targetMessageId,
   onRetry,
-  onRegenerateLast,
+  onEditResend,
+  onRegenerate,
+  regenerateIds,
 }: {
   scrollRef: React.RefObject<HTMLDivElement | null>
   loading: boolean
@@ -58,7 +60,9 @@ export function HistoryScrollContent({
   highlightRegex?: RegExp | null
   targetMessageId?: string
   onRetry?: () => void
-  onRegenerateLast?: () => void
+  onEditResend?: (messageId: string, text: string) => Promise<boolean>
+  onRegenerate?: (message: Message) => void
+  regenerateIds?: ReadonlySet<string>
 }) {
   const { t } = useI18n()
 
@@ -119,7 +123,9 @@ export function HistoryScrollContent({
                 highlight={search}
                 highlightRegex={highlightRegex}
                 targeted={msg.id === targetMessageId}
-                onRegenerate={index === filtered.length - 1 ? onRegenerateLast : undefined}
+                onEditResend={onEditResend}
+                onRegenerate={onRegenerate}
+                canRegenerate={regenerateIds?.has(msg.id) ?? false}
               />
             </div>
           )}
