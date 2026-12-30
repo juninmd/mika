@@ -1,14 +1,14 @@
 //! The pointer actions beyond a single click — `move`, `double_click`, `scroll`, `drag` — split
 //! from `tool.rs` by the 300-line rule. The input-sending actions (`double_click`, `scroll`,
 //! `drag`) carry the same refusal as `click`: a point that lands on a Mika window is refused
-//! before anything moves. `move` is the deliberate exception: it only positions the cursor, so
+//! before anything is pressed. `move` is the deliberate exception: it only positions the cursor, so
 //! there is nothing to refuse — and every action shows the agent cursor
 //! ([`super::cursor_overlay`]) where it acts, so the user sees what Mika is pointing at.
 
 use serde_json::{json, Value};
 
 use super::cursor_overlay::{self, CursorAction};
-use super::foreground_guard;
+use super::foreground_guard::lands_on_own_window;
 use super::input_backend::{InputBackend, MouseButton};
 
 /// More than this many wheel notches in one call is a runaway, not a request.
@@ -35,10 +35,6 @@ fn point(args: &Value, x: &str, y: &str) -> Option<(i32, i32)> {
     Some((coerce_i32(args.get(x))?, coerce_i32(args.get(y))?))
 }
 
-fn targets_own_window((x, y): (i32, i32)) -> bool {
-    foreground_guard::point_is_own_window(x, y) == Some(true)
-}
-
 pub(super) fn move_to(args: &Value, backend: &dyn InputBackend) -> Value {
     let Some((x, y)) = point(args, "x", "y") else {
         return invalid_args("move requires numeric 'x' and 'y'");
@@ -55,7 +51,7 @@ pub(super) fn double_click(args: &Value, backend: &dyn InputBackend) -> Value {
         return invalid_args("double_click requires numeric 'x' and 'y'");
     };
     cursor_overlay::show(x, y, CursorAction::Click);
-    if targets_own_window((x, y)) {
+    if lands_on_own_window((x, y), backend) {
         return own_window();
     }
     match backend.move_to(x, y).and_then(|()| backend.double_click(MouseButton::Left)) {
@@ -88,7 +84,7 @@ pub(super) fn scroll(args: &Value, backend: &dyn InputBackend) -> Value {
     if let Some((x, y)) = at {
         cursor_overlay::show(x, y, CursorAction::Move);
     }
-    if at.is_some_and(targets_own_window) {
+    if at.is_some_and(|at| lands_on_own_window(at, backend)) {
         return own_window();
     }
     if let Some((x, y)) = at {
@@ -109,7 +105,8 @@ pub(super) fn drag(args: &Value, backend: &dyn InputBackend) -> Value {
         return invalid_args("drag requires numeric 'x', 'y', 'to_x' and 'to_y'");
     };
     cursor_overlay::show(from.0, from.1, CursorAction::Click);
-    if targets_own_window(from) || targets_own_window(to) {
+    // The end first: the pointer has to be back at the start for the press.
+    if lands_on_own_window(to, backend) || lands_on_own_window(from, backend) {
         return own_window();
     }
     if let Err(error) = backend.move_to(from.0, from.1).and_then(|()| backend.button(MouseButton::Left, true)) {

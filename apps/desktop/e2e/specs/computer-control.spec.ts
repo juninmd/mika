@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { writeArtifact } from '../fixtures/artifact'
 import { captureDesktop, startReportingPage, systemVolume } from '../fixtures/desktop-probe'
+import { onStage } from '../fixtures/stage'
 import { callE2eHook, expect, test } from '../fixtures/tauri-app'
 import { shootWidgets, widgetsWindow } from '../fixtures/widgets-window'
 
@@ -26,8 +27,9 @@ async function toolRunner(page: Page) {
     )
     return runtime.saveSetting('computer-use.enabled', true)
   })
-  const steps: Array<{ tool: string; args: unknown; success: boolean; errorCode?: string; error?: string }> = []
+  const steps: Array<{ tool: string; args: unknown; success: boolean; errorCode?: string; error?: string; ms: number }> = []
   const run = async (tool: string, args: Record<string, unknown>): Promise<Result> => {
+    const started = Date.now()
     const result = await page.evaluate(
       ([name, input]) =>
         (
@@ -35,7 +37,7 @@ async function toolRunner(page: Page) {
         ).electronAPI.runtime.executeTool(name, input),
       [tool, args] as const,
     ) as Result
-    steps.push({ tool, args, success: result.success, errorCode: result.errorCode, error: result.error })
+    steps.push({ tool, args, success: result.success, errorCode: result.errorCode, error: result.error, ms: Date.now() - started })
     console.log(`${process.platform} ${tool} ${JSON.stringify(args)} -> ${JSON.stringify(result).slice(0, 1500)}`)
     return result
   }
@@ -47,6 +49,22 @@ function named(elements: Element[], ...names: string[]): string {
   const found = names.find((name) => elements.some((element) => element.name.toLowerCase() === name.toLowerCase()))
   if (!found) throw new Error(`none of ${names.join('/')} in ${elements.map((element) => element.name).join(' | ')}`)
   return found
+}
+
+/** Where her body is on the screen, learned from the pointer: moves it to `inside`, a point of her window. */
+async function herBodyOnScreen(page: Page, run: (tool: string, args: Record<string, unknown>) => Promise<Result>, inside: { x?: number; y?: number }) {
+  await page.evaluate(() => {
+    type Pointer = { x: number; y: number; insideX: number; insideY: number }
+    const target = window as never as { __origin?: { x: number; y: number }; electronAPI: { shell: { window: { onMouseMove: (listener: (at: Pointer) => void) => void } } } }
+    target.electronAPI.shell.window.onMouseMove((at) => {
+      target.__origin = { x: at.x - at.insideX, y: at.y - at.insideY }
+    })
+  })
+  expect(await run('computer', { action: 'move', ...inside })).toMatchObject({ success: true })
+  const origin = () => page.evaluate(() => (window as never as { __origin?: { x: number; y: number } }).__origin)
+  await expect.poll(origin, { message: 'the site is under the see-through part of her window' }).toBeTruthy()
+  const [corner, body] = [await origin(), await onStage(page)]
+  return { x: Math.round((corner?.x ?? 0) + body.x), y: Math.round((corner?.y ?? 0) + body.y) }
 }
 
 const shows = (elements: Element[] | undefined, text: string) =>
@@ -114,7 +132,8 @@ test('closes the program the card of the memory offers to close', async ({ app }
 
 test('opens a site in the browser, presses its button, types and scrolls', async ({ app }) => {
   test.setTimeout(420_000)
-  const { run, steps } = await toolRunner(await app.firstWindow())
+  const page = await app.firstWindow()
+  const { run, steps } = await toolRunner(page)
   const site = await startReportingPage()
   const window = 'Homologacao da Mika'
   try {
@@ -131,7 +150,20 @@ test('opens a site in the browser, presses its button, types and scrolls', async
 
     const field = (await run('computer', { action: 'find', name: 'Recado', role: 'edit', window })).elements?.[0]
     expect(field?.x, JSON.stringify(field)).toBeDefined()
-    expect(await run('computer', { action: 'click', x: field?.x, y: field?.y })).toMatchObject({ success: true })
+
+    // The page is under her window: her body keeps the click from it, the empty glass around her does not.
+    const body = await herBodyOnScreen(page, run, { x: field?.x, y: field?.y })
+    expect(await run('computer', { action: 'move', ...body })).toMatchObject({ success: true })
+    // On a PC this takes a frame or two. A CI machine draws her without a GPU, and there a frame can take seconds.
+    await expect(page.locator('body')).toHaveAttribute('data-click-through', 'false', { timeout: 60_000 })
+    // macOS sends a click through any clear pixel, and here the native window is blank: her picture is in Chromium.
+    if (process.platform !== 'darwin') {
+      expect(await run('computer', { action: 'click', ...body })).toMatchObject({ success: false, errorCode: 'own_window' })
+    }
+    // One click is enough on a PC: only a machine that slow needs another.
+    await expect
+      .poll(async () => (await run('computer', { action: 'click', x: field?.x, y: field?.y })).success, { timeout: 60_000 })
+      .toBe(true)
     expect(await run('computer', { action: 'type_text', text: 'Olá, ação!', window })).toMatchObject({ success: true })
     await expect.poll(() => site.events).toContain('typed:Olá, ação!')
     captureDesktop(`computer-control-typed-${process.platform}.png`)
