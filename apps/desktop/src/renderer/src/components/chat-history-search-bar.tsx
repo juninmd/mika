@@ -1,15 +1,30 @@
 import type { RefObject } from 'react'
 import { useI18n } from '../hooks/useI18n'
 import { CloseIcon } from './Icons'
+import type { HistorySearchScope } from './use-cross-session-search'
 
 type HistorySearchBarProps = {
   inputRef: RefObject<HTMLInputElement | null>
   value: string
   resultCount: number
   onChange: (value: string) => void
+  scope: HistorySearchScope
+  onScopeChange: (scope: HistorySearchScope) => void
 }
 
-export function HistorySearchBar({ inputRef, value, resultCount, onChange }: HistorySearchBarProps) {
+const SCOPE_BASE =
+  'rounded-md px-2 py-0.5 text-micro font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
+const SCOPE_ON = 'bg-accent-soft text-accent'
+const SCOPE_OFF = 'text-text-muted hover:text-text-main'
+
+export function HistorySearchBar({
+  inputRef,
+  value,
+  resultCount,
+  onChange,
+  scope,
+  onScopeChange,
+}: HistorySearchBarProps) {
   const { t } = useI18n()
   const filtering = value.trim().length > 0
   const countKey = resultCount === 0 ? 'shell.history.resultsCountZero' : 'shell.history.resultsCount'
@@ -53,6 +68,35 @@ export function HistorySearchBar({ inputRef, value, resultCount, onChange }: His
           >
             <CloseIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
+        )}
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <fieldset
+          aria-label={t('shell.history.scopeLabel')}
+          className="m-0 inline-flex min-w-0 shrink-0 rounded-lg border border-border-subtle bg-surface-raise/40 p-0.5"
+        >
+          <button
+            type="button"
+            aria-pressed={scope === 'this'}
+            onClick={() => onScopeChange('this')}
+            className={`${SCOPE_BASE} ${scope === 'this' ? SCOPE_ON : SCOPE_OFF}`}
+          >
+            {t('shell.history.scopeThis')}
+          </button>
+          <button
+            type="button"
+            aria-pressed={scope === 'all'}
+            title={t('shell.history.scopeAllTitle')}
+            onClick={() => onScopeChange('all')}
+            className={`${SCOPE_BASE} ${scope === 'all' ? SCOPE_ON : SCOPE_OFF}`}
+          >
+            {t('shell.history.scopeAll')}
+          </button>
+        </fieldset>
+        {scope === 'all' && (
+          <span className="truncate text-micro text-text-muted" title={t('shell.history.scopeAllTitle')}>
+            {t('shell.history.scopeAllHint')}
+          </span>
         )}
       </div>
     </div>

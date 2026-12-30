@@ -27,6 +27,9 @@ export type ChatHistoryMessage = {
   photos?: string[]
   /** Tools run for this reply (assistant only); absent when she answered without any. */
   tools?: ChatToolTrace[]
+  /** Conversation that owns the row when it came from cross-session search. */
+  sessionId?: string
+  sessionTitle?: string
 }
 
 /** The backend stores a turn when it ends, so a stored row is never older than its live bubble; this covers clock rounding. */

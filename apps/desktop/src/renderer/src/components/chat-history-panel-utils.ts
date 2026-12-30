@@ -21,8 +21,19 @@ type StoredMessage = {
   content: string
   timestamp: number
   attachmentPreviews?: ChatAttachmentPreview[]
+  sessionId?: string
+  sessionTitle?: string
 }
 export type StoredChatMessage = StoredMessage
+
+export type CrossSessionSearchRow = {
+  id: string
+  role: string
+  content: string
+  timestamp: number
+  sessionId: string
+  sessionTitle: string
+}
 
 function parseToolTrace(id: string, content: string): ChatToolTrace | null {
   try {
@@ -72,6 +83,17 @@ export function toHistoryMessages(messages: StoredMessage[]): Message[] {
     pendingTools = []
   }
   return result
+}
+
+/** Cross-session search rows → bubbles, deduped by message id and carrying their conversation badge. */
+export function toCrossSessionMessages(rows: CrossSessionSearchRow[]): Message[] {
+  const seen = new Set<string>()
+  const unique = rows.filter((row) => {
+    if (seen.has(row.id)) return false
+    seen.add(row.id)
+    return true
+  })
+  return toHistoryMessages(unique)
 }
 
 export function downloadBlob(blob: Blob, extension: string) {

@@ -24,6 +24,7 @@ import { CloseIcon } from './Icons'
 import { useChatHistoryData } from './use-chat-history-data'
 import { useHistoryAutoScroll, useHistoryEscape } from './use-chat-history-scroll'
 import { useChatSessions } from './use-chat-sessions'
+import { type HistorySearchScope, useCrossSessionSearch } from './use-cross-session-search'
 
 type ChatHistoryPanelProps = {
   messages: Message[]
@@ -46,7 +47,9 @@ export function ChatHistoryPanel({
   const historySearchSeed = useUIStore((s) => s.historySearchSeed)
   const clearHistorySearchSeed = useUIStore((s) => s.clearHistorySearchSeed)
   const [search, setSearch] = useState(historySearchSeed?.query ?? '')
+  const [scope, setScope] = useState<HistorySearchScope>('this')
   const [targetMessageId, setTargetMessageId] = useState<string | undefined>(historySearchSeed?.messageId)
+  const deferredSearch = useDeferredValue(search)
   const appliedSearchRef = useRef(historySearchSeed?.query ?? '')
   const searchRef = useRef<HTMLInputElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -129,6 +132,7 @@ export function ChatHistoryPanel({
     const seed = historySearchSeed
     const applySeed = () => {
       appliedSearchRef.current = seed.query
+      setScope('this')
       setSearch(seed.query)
       setTargetMessageId(seed.messageId)
       clearHistorySearchSeed()
@@ -232,14 +236,29 @@ export function ChatHistoryPanel({
     downloadBlob(blob, 'md')
   }, [history, t, locale])
 
-  const deferredSearch = useDeferredValue(search)
+  const crossSearch = useCrossSessionSearch(scope, deferredSearch)
   const filtered = useMemo(() => {
     if (!deferredSearch.trim()) return history
-    return history.filter((m) => matchesSearch(deferredSearch, m.content))
-  }, [history, deferredSearch])
+    const source = crossSearch.active ? crossSearch.messages : history
+    return source.filter((m) => matchesSearch(deferredSearch, m.content))
+  }, [history, crossSearch.active, crossSearch.messages, deferredSearch])
 
   // `highlightText` recebe a régua de recorte; sem ela o painel filtra mas nunca marca o trecho.
   const highlightRegex = useMemo(() => searchPattern(deferredSearch), [deferredSearch])
+
+  const openSessionHit = useCallback(
+    (message: Message) => {
+      if (!message.sessionId) return
+      useUIStore.getState().openHistoryAt(deferredSearch.trim(), message.id, message.sessionId)
+    },
+    [deferredSearch],
+  )
+
+  const displayLoading = crossSearch.active ? crossSearch.loading : loading
+  const displayError = crossSearch.active ? crossSearch.error : fetchError
+  const retryDisplayed = crossSearch.active
+    ? crossSearch.retry
+    : () => fetchHistory().catch((err: unknown) => rendererLog.error('[ChatHistory] fetch failed', { error: err }))
 
   const said = useMemo(() => countBySpeaker(history), [history])
 
@@ -325,22 +344,29 @@ export function ChatHistoryPanel({
           />
         )}
 
-        <HistorySearchBar inputRef={searchRef} value={search} resultCount={filtered.length} onChange={changeSearch} />
+        <HistorySearchBar
+          inputRef={searchRef}
+          value={search}
+          resultCount={filtered.length}
+          onChange={changeSearch}
+          scope={scope}
+          onScopeChange={setScope}
+        />
 
         <HistoryScrollContent
           scrollRef={scrollRef}
-          loading={loading}
-          fetchError={fetchError}
+          loading={displayLoading}
+          fetchError={displayError}
           filtered={filtered}
           search={deferredSearch}
           highlightRegex={highlightRegex}
           targetMessageId={targetMessageId}
-          onRetry={() =>
-            fetchHistory().catch((err: unknown) => rendererLog.error('[ChatHistory] fetch failed', { error: err }))
-          }
+          onRetry={retryDisplayed}
           onEditResend={handleEditResend}
           onRegenerate={handleRegenerate}
           regenerateIds={regenerateIds}
+          activeSessionId={chatSessions.activeSessionId}
+          onOpenSessionHit={openSessionHit}
         />
 
         <div className="flex items-center justify-between gap-3 border-t border-border-subtle px-4 py-2">
