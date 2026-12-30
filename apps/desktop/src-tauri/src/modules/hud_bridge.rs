@@ -73,6 +73,10 @@ const BRIDGED: &[(EventKey, &str)] = &[
     (EventKey::SensesPaused, "hud:senses-paused"),
     // Silêncio da fala (atalho, voz ou wheel): a HUD mostra o prazo e oferece reativar em um clique.
     (EventKey::MuteSpeech, "hud:mute-speech"),
+    // Jogo detectado/reaberto: `GameChanged` carrega `previousSessionSummary` (o recap já calculado
+    // por `SessionMemory::resume_recap`), e `GameStopped` recolhe o cartão quando a sessão acaba.
+    (EventKey::GameChanged, "mika:event:game:changed"),
+    (EventKey::GameStopped, "mika:event:game:stopped"),
     // A mesa de truco vive em outra janela; o leque aparece na mão do avatar, na `main`.
     (EventKey::HeldCards, "hud:held-cards"),
     (EventKey::TableTool, "hud:table-tool"),
@@ -220,6 +224,8 @@ mod tests {
         assert_eq!(channel_for(EventKey::PersonMentionAdded), Some("hud:person-catalog-updated"));
         assert_eq!(channel_for(EventKey::PersonDeleted), Some("hud:person-catalog-deleted"));
         assert_eq!(channel_for(EventKey::ScreenObservation), Some("mika:event:vision:screen-observation"));
+        assert_eq!(channel_for(EventKey::GameChanged), Some("mika:event:game:changed"));
+        assert_eq!(channel_for(EventKey::GameStopped), Some("mika:event:game:stopped"));
         assert_eq!(channel_for(EventKey::Interruption), Some("hud:interruption"));
         assert_eq!(channel_for(EventKey::MuteSpeech), Some("hud:mute-speech"));
         // Quem tem ponte própria não pode ser reenviado aqui também: a tela receberia a mesma

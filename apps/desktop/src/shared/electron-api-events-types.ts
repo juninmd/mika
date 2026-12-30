@@ -18,10 +18,25 @@ export type BrainProactiveThoughtPayload = {
   media?: { kind: string; title: string }
 }
 
+/** `EventKey::GameChanged` as the backend publishes it (`game_watcher.rs::apply`). */
+export type GameChangedPayload = {
+  game: string
+  appId?: string
+  source?: string
+  initial?: boolean
+  /** Prompt recap of the last finished session (`SessionMemory::resume_recap`); present on reopen. */
+  previousSessionSummary?: string | null
+}
+
+/** `EventKey::GameStopped` as the backend publishes it (`game_watcher.rs::stop_session`). */
+export type GameStoppedPayload = { game?: string; source?: string }
+
 export type EventsRuntimeApi = {
   onActivity: (callback: (payload: ActivityPayload) => void) => () => void
   onActionSummary: (callback: (payload: ActionSummaryPayload) => void) => () => void
   onMoodChanged: (callback: (payload: { valence: number; arousal: number; label: string }) => void) => () => void
+  onGameChanged: (callback: (payload: GameChangedPayload) => void) => () => void
+  onGameStopped: (callback: (payload: GameStoppedPayload) => void) => () => void
 
   onListeningCommand: (callback: (payload: { listening: boolean }) => void) => () => void
 

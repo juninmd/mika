@@ -30,6 +30,8 @@ export type HudLayout = {
   /** The presence orb, on the side of her head opposite the bubble. */
   presence: HudRect
   gameChip: HudRect
+  /** Dismissible last-session recap card: under the chip when it clears her face and bubble. */
+  gameRecap: HudRect
   toasts: HudRect
   /** One line about the coding agents, over the dock and under her desk; the panel opens upward from it. */
   agentTasks: HudRect
@@ -55,6 +57,11 @@ const BUBBLE_MAX_WIDTH = 340
 const BUBBLE_MIN_SIDE_WIDTH = 220
 /** Where the tail sits on a side bubble: close to the top, so short replies still point at her. */
 const SIDE_TAIL_FROM_TOP = 28
+const RECAP_WIDTH = 260
+const RECAP_HEIGHT = 136
+const RECAP_MIN_SIDE_WIDTH = 180
+const RECAP_GAP = 8
+const RECAP_BOTTOM_WIDTH = 320
 /** Hair and head width beyond the face, per side. */
 const HEAD_TO_FACE = 1.7
 
@@ -110,6 +117,36 @@ function gameChipRect(w: number, face: HudRect): HudRect {
   return { x, y: MARGIN, width, height: CHIP_HEIGHT }
 }
 
+function rectsOverlap(a: HudRect, b: HudRect): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
+
+/** Under the game chip when a side column clears face and bubble; otherwise a bottom banner above the dock. */
+function gameRecapRect(w: number, h: number, face: HudRect, gameChip: HudRect, bubble: HudRect): HudRect {
+  const belowY = gameChip.y + gameChip.height + RECAP_GAP
+  const leftRoom = face.x - MARGIN - GAP
+  const rightRoom = w - MARGIN - (face.x + face.width + GAP)
+  const useLeft = leftRoom >= RECAP_MIN_SIDE_WIDTH
+  const sideWidth = nonNegative(Math.min(RECAP_WIDTH, useLeft ? leftRoom : rightRoom))
+  const sideFits = useLeft ? leftRoom >= RECAP_MIN_SIDE_WIDTH : rightRoom >= RECAP_MIN_SIDE_WIDTH
+  if (sideFits) {
+    const candidate = {
+      x: useLeft ? MARGIN : nonNegative(w - MARGIN - sideWidth),
+      y: belowY,
+      width: sideWidth,
+      height: RECAP_HEIGHT,
+    }
+    if (!rectsOverlap(candidate, bubble)) return candidate
+  }
+  const width = nonNegative(Math.min(RECAP_BOTTOM_WIDTH, w - 2 * MARGIN))
+  return {
+    x: nonNegative((w - width) / 2),
+    y: nonNegative(h - DOCK_ZONE - RECAP_HEIGHT - GAP),
+    width,
+    height: RECAP_HEIGHT,
+  }
+}
+
 function presenceRect(g: Geometry, bubble: BubbleAnchor): HudRect {
   const x =
     bubble.side === 'left'
@@ -140,6 +177,7 @@ export function computeHudLayout(
   const bubble = bubbleAnchor(g)
   const bubbleRect = bubbleBox(bubble)
   const presence = presenceRect(g, bubble)
+  const gameRecap = gameRecapRect(w, h, face, gameChip, bubbleRect)
   const toastTop = Math.max(bubbleRect.y + bubbleRect.height, face.y + face.height, presence.y + presence.height) + GAP
   const toastWidth = nonNegative(Math.min(TOAST_WIDTH, w - 2 * MARGIN))
   const agentTasks = {
@@ -161,6 +199,7 @@ export function computeHudLayout(
     bubbleRect,
     presence,
     gameChip,
+    gameRecap,
     toasts,
     agentTasks,
     dockZone: DOCK_ZONE,
