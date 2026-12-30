@@ -156,11 +156,10 @@ test('opens a site in the browser, presses its button, types and scrolls', async
     expect(await run('computer', { action: 'move', ...body })).toMatchObject({ success: true })
     // On a PC this takes a frame or two. A CI machine draws her without a GPU, and there a frame can take seconds.
     await expect(page.locator('body')).toHaveAttribute('data-click-through', 'false', { timeout: 60_000 })
-    // macOS sends a click through any clear pixel, and here the native window is blank: her picture is in Chromium.
-    if (process.platform !== 'darwin') {
-      expect(await run('computer', { action: 'click', ...body })).toMatchObject({ success: false, errorCode: 'own_window' })
-    }
-    // One click is enough on a PC: only a machine that slow needs another.
+    // The native window takes the change a moment later. Without this wait a click that lands on her can still slip through.
+    await page.waitForTimeout(1_000)
+    expect(await run('computer', { action: 'click', ...body })).toMatchObject({ success: false, errorCode: 'own_window' })
+    // One click is enough on a PC: only a machine that slow needs another, and so does the scroll below.
     await expect
       .poll(async () => (await run('computer', { action: 'click', x: field?.x, y: field?.y })).success, { timeout: 60_000 })
       .toBe(true)
@@ -168,9 +167,10 @@ test('opens a site in the browser, presses its button, types and scrolls', async
     await expect.poll(() => site.events).toContain('typed:Olá, ação!')
     captureDesktop(`computer-control-typed-${process.platform}.png`)
 
-    expect(
-      await run('computer', { action: 'scroll', direction: 'down', amount: 5, x: field?.x, y: (field?.y ?? 0) + 120 }),
-    ).toMatchObject({ success: true })
+    const below = { x: field?.x, y: (field?.y ?? 0) + 120 }
+    await expect
+      .poll(async () => (await run('computer', { action: 'scroll', direction: 'down', amount: 5, ...below })).success, { timeout: 60_000 })
+      .toBe(true)
     await expect.poll(() => site.events).toContain('scrolled')
     captureDesktop(`computer-control-scrolled-${process.platform}.png`)
   } finally {

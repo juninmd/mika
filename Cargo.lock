@@ -4268,6 +4268,7 @@ dependencies = [
  "boa_runtime",
  "bytes",
  "chrono",
+ "dispatch2",
  "dunce",
  "encoding_rs",
  "enigo",
