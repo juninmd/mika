@@ -53,7 +53,13 @@ pub(super) fn listen(app: &AppHandle, world: &Arc<World>) {
     tauri::async_runtime::spawn(answer_lines(Arc::clone(&world), unanswered));
     tauri::async_runtime::spawn(async move {
         let latest = Arc::new(AtomicU64::new(0));
-        while let Some(event) = events.recv().await {
+        let mut closing = crate::shutdown::subscribe();
+        loop {
+            let event = tokio::select! {
+                _ = crate::shutdown::until_triggered(&mut closing) => break,
+                event = events.recv() => event,
+            };
+            let Some(event) = event else { break };
             if let PlayerEvent::Chat { text } = event {
                 if world.settings().listens && lines.try_send(text).is_err() {
                     log::info!("minecraft: a line of the chat went unanswered, too many are waiting");
@@ -82,6 +88,7 @@ async fn announce(app: &AppHandle, world: &World, what: &str, detail: &str, stal
 /// leaves nothing in them.
 async fn answer_lines(world: Arc<World>, mut lines: tokio::sync::mpsc::Receiver<String>) {
     let mut talk = VecDeque::new();
+    // Ends with the loop of the news, which holds the other side.
     while let Some(text) = lines.recv().await {
         let Some(presence) = world.presence() else {
             talk.clear();
