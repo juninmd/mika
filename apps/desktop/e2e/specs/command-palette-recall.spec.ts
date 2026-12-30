@@ -183,10 +183,11 @@ test('Ctrl+K Recall searches conversations, memories and people, and jumps to th
     await page.screenshot({ path: artifactPath('before-recall-palette.png') })
 
     await palette.getByRole('textbox').fill(PERSON)
-    await expect(palette.locator('[data-group]')).toHaveCount(0)
-    await expect(palette.getByText('Conversas', { exact: true })).toHaveCount(0)
-    await expect(palette.getByText('Memórias', { exact: true })).toHaveCount(0)
-    await expect(palette.getByText('Pessoas', { exact: true })).toHaveCount(0)
+    await expect(palette.locator('[data-group="Conversas"]')).toBeVisible({ timeout: 15_000 })
+    await expect(palette.locator('[data-group="Conversas"]')).toContainText(TERM)
+    await expect(palette.locator('[data-group="Pessoas"]')).toContainText(PERSON)
+    await waitForUiIdle(page)
+    await page.screenshot({ path: artifactPath('before-recall-search.png') })
 
     // Cross-session search: the named conversation holds the phrase, but only the active one is searched.
     await palette.getByRole('textbox').fill(NAMED_QUERY)
@@ -215,13 +216,6 @@ test('Ctrl+K Recall searches conversations, memories and people, and jumps to th
       seededConversations: true,
       seededMemory: true,
       seededPerson: true,
-    })
-    writeArtifact('recall-state', {
-      phase: PHASE,
-      seededConversations: true,
-      seededMemory: true,
-      seededPerson: true,
-      recallGroups: false,
     })
     return
   }
