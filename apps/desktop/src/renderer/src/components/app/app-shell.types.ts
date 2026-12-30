@@ -31,6 +31,8 @@ export type AppMessage = {
   source?: MessageSource
   /** Thumbnails of images sent with this message; persisted with the stored row. */
   attachmentPreviews?: AppAttachmentPreview[]
+  /** Addresses of the photos she sent with this reply (`components/selfie`). */
+  photos?: string[]
   /** Said while she was working: it belongs to the turn of the message before it. */
   joined?: true
 }

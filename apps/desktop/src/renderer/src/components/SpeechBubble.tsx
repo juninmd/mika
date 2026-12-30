@@ -16,6 +16,7 @@ import { bubbleHideDelayMs } from './hud/bubble-timing'
 import { emotionAccent } from './hud/emotion-accent'
 import type { BubbleAnchor } from './hud/hud-layout'
 import { ThinkingDots } from './SpeechThinkingDots'
+import { SelfiePhotos } from './selfie/SelfiePhotos'
 import { SPEECH_STATUS_DOT as STATUS_DOT, SPEECH_STATUS_LABELS as STATUS_LABELS } from './speech-status'
 
 type SpeechBubbleProps = {
@@ -30,11 +31,21 @@ type SpeechBubbleProps = {
   expression?: string
 }
 
+/** Height a photo beside her words takes from them (`SelfiePhotos`, small). */
+const PHOTO_ROOM = 140
+
 const ICON_BTN =
   'flex h-6 w-6 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-raise hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus'
 
 /** Fades the bubble after a reading time proportional to its length — never mid-speech, under the pointer or pinned. */
-function useBubbleAutoHide(status: AppStatus, text: string, visible: boolean, hovered: boolean, pinned: boolean) {
+function useBubbleAutoHide(
+  status: AppStatus,
+  text: string,
+  visible: boolean,
+  hovered: boolean,
+  pinned: boolean,
+  hasPhoto: boolean,
+) {
   const shownAtRef = useRef(Date.now())
   const { set, clear } = useTimeoutRef()
   // Reading time counts from the last change of what is on screen: a new reply, the last streamed
@@ -46,9 +57,10 @@ function useBubbleAutoHide(status: AppStatus, text: string, visible: boolean, ho
   useEffect(() => {
     clear()
     if (!visible) return
-    const delay = bubbleHideDelayMs({ status, text, shownForMs: Date.now() - shownAtRef.current, hovered, pinned })
+    const shownForMs = Date.now() - shownAtRef.current
+    const delay = bubbleHideDelayMs({ status, text, shownForMs, hovered, pinned, hasPhoto })
     if (delay !== null) set(() => useChatStore.getState().setBubbleVisible(false), delay)
-  }, [status, text, visible, hovered, pinned, set, clear])
+  }, [status, text, visible, hovered, pinned, hasPhoto, set, clear])
 }
 
 /** Streaming reveal: only the newly arrived tail fades in, so a growing reply reads smoothly instead of jumping. */
@@ -266,6 +278,7 @@ export const SpeechBubble = memo(function SpeechBubble({
   const { t } = useI18n()
   const bubbleText = useChatStore((s) => s.bubbleText)
   const bubbleVisible = useChatStore((s) => s.bubbleVisible)
+  const photos = useChatStore((s) => s.bubblePhotos)
   const [hovered, setHovered] = useState(false)
   const anchor = useStillWhile(hovered && visible, liveAnchor)
   const [pinned, togglePin] = useReplyToggle(bubbleText)
@@ -273,7 +286,7 @@ export const SpeechBubble = memo(function SpeechBubble({
   const previous = usePreviousMessages(bubbleText)
 
   const mounted = useMountedWhile(visible || (enabled && status !== 'idle'))
-  useBubbleAutoHide(status, bubbleText, bubbleVisible, hovered, pinned)
+  useBubbleAutoHide(status, bubbleText, bubbleVisible, hovered, pinned, photos.length > 0)
 
   const handleDismiss = useCallback(() => useChatStore.getState().setBubbleVisible(false), [])
 
@@ -281,6 +294,7 @@ export const SpeechBubble = memo(function SpeechBubble({
 
   const accent = emotionAccent(expression)
   const busy = status === 'thinking' || status === 'acting'
+  const textRoom = anchor.maxHeight - 56 - (photos.length > 0 ? PHOTO_ROOM : 0)
   const showDots = busy && (!bubbleText || status === 'acting')
   return (
     <div aria-live="polite" aria-atomic="true" className="pointer-events-none absolute" style={bubblePosition(anchor)}>
@@ -318,7 +332,8 @@ export const SpeechBubble = memo(function SpeechBubble({
           {/* Opens on a click, never on hover: what is under the pointer must not move. */}
           {previousOpen && !busy && <BubblePreviousMessages messages={previous} />}
 
-          {bubbleText && <BubbleText text={bubbleText} busy={busy} maxHeight={Math.max(64, anchor.maxHeight - 56)} />}
+          <SelfiePhotos addresses={photos} size="small" />
+          {bubbleText && <BubbleText text={bubbleText} busy={busy} maxHeight={Math.max(64, textRoom)} />}
           <BubbleTimingFeedback key={bubbleText} busy={busy} />
           {showDots && <ThinkingDots activeTool={activeTool} />}
 

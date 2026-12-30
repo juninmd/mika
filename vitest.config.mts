@@ -13,7 +13,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['apps/desktop/src/**/*.ts', 'packages/*/src/**/*.ts'],
-      exclude: ['**/__tests__/**', '**/*.d.ts', '**/renderer/**', '**/*.module.ts'],
+      exclude: [
+        '**/__tests__/**',
+        '**/*.d.ts',
+        '**/renderer/**',
+        '**/*.module.ts',
+        // Only runs inside a world: `packages/minecraft-player/homologation` proves it on Mojang's own server.
+        'packages/minecraft-player/src/game/**',
+      ],
       reporter: ['text-summary', 'json-summary'],
       reportsDirectory: 'coverage',
       // Ratchet: raise to the measured floor whenever coverage grows; never lower it to go green.

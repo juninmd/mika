@@ -37,6 +37,19 @@ it('shows what Mika did under the reply it produced, never as a bubble of its ow
   expect(history[3].tools).toBeUndefined()
 })
 
+it('shows a photo with the reply it came with, and never under what the user says next', () => {
+  const photo = 'mika-selfie:selfie-0123456789abcdef0123456789abcdef.jpg'
+  const sent = JSON.stringify({ name: 'selfie', ok: true, summary: '', photo })
+  const history = toHistoryMessages([
+    { id: '1', role: 'tool', content: sent, timestamp: 1 },
+    { id: '2', role: 'assistant', content: 'Olha eu aqui', timestamp: 2 },
+    { id: '3', role: 'tool', content: sent, timestamp: 3 },
+    { id: '4', role: 'user', content: 'Linda', timestamp: 4 },
+    { id: '5', role: 'assistant', content: 'Valeu', timestamp: 5 },
+  ])
+  expect(history.map((message) => message.photos)).toEqual([[photo], undefined, undefined])
+})
+
 it('drops a tool row whose stored content is not a trace instead of breaking the panel', () => {
   const history = toHistoryMessages([
     { id: 't', role: 'tool', content: 'não é json', timestamp: 1 },

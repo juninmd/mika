@@ -36,6 +36,7 @@ function parseToolTrace(id: string, content: string): ChatToolTrace | null {
       ...(row.stillRunning === true ? { stillRunning: true } : {}),
       summary: typeof row.summary === 'string' ? row.summary : '',
       durationMs,
+      ...(typeof row.photo === 'string' ? { photo: row.photo } : {}),
     }
   } catch {
     return null
@@ -45,6 +46,12 @@ function parseToolTrace(id: string, content: string): ChatToolTrace | null {
 /** The request of a stopped or failed turn is the user's to read, but the backend never sends it to the model again. */
 function withShownRole(message: StoredMessage): StoredMessage {
   return message.role === 'user-unanswered' ? { ...message, role: 'user' } : message
+}
+
+/** What she ran for a reply, and the photos that came out of it. */
+function traces(tools: ChatToolTrace[]): Pick<Message, 'tools' | 'photos'> {
+  const photos = tools.flatMap((tool) => tool.photo ?? [])
+  return { ...(tools.length > 0 ? { tools } : {}), ...(photos.length > 0 ? { photos } : {}) }
 }
 
 /** Stored rows → bubbles. `tool` rows are not speech: they attach to the reply, or to the notice of a stopped/failed turn, that follows them. */
@@ -60,9 +67,8 @@ export function toHistoryMessages(messages: StoredMessage[]): Message[] {
     }
     if (message.role !== 'user' && message.role !== 'assistant' && message.role !== 'system') continue
     const bubble = message as Message
-    const tools = pendingTools.length > 0 && bubble.role !== 'user' ? { tools: pendingTools } : {}
     const content = bubble.role === 'assistant' ? stripActionTags(bubble.content) : bubble.content
-    result.push({ ...bubble, content, ...tools })
+    result.push({ ...bubble, content, ...(bubble.role === 'user' ? {} : traces(pendingTools)) })
     pendingTools = []
   }
   return result

@@ -69,6 +69,8 @@ fn describe(tool: &str, plugin_id: &str, args: &Value) -> Option<Label> {
         ("game_knowledge", "records") => label("search", "search", format!("speedrun {}", text("game")).trim_end()),
         ("web", "fetch") => label("readPage", "globe", host_of(&text("url")).unwrap_or_default()),
         ("vision_capture" | "vision_read", _) => label("lookScreen", "eye", ""),
+        // Only the way in: later steps would sit on top of the game.
+        ("minecraft", "join") => label("joinMinecraft", "app", ""),
         ("reminder", "schedule") => label("reminder", "bell", ""),
         ("routine", "create") => label("routine", "bell", ""),
         _ => None,

@@ -94,6 +94,30 @@ const RAW_COLOR_ALLOWLIST: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: 'valor padrão de backgroundSolidColor',
   },
+  'apps/desktop/src/renderer/src/components/selfie/scene-kit.ts': {
+    count: 3,
+    reason: 'tinta do cenário desenhado na foto (canvas) — o tema não chega lá',
+  },
+  'apps/desktop/src/renderer/src/components/selfie/scenes-indoors.ts': {
+    count: 94,
+    reason: 'tinta do cenário desenhado na foto (canvas) — o tema não chega lá',
+  },
+  'apps/desktop/src/renderer/src/components/selfie/scenes-night.ts': {
+    count: 57,
+    reason: 'tinta do cenário desenhado na foto (canvas) — o tema não chega lá',
+  },
+  'apps/desktop/src/renderer/src/components/selfie/scenes-outdoors.ts': {
+    count: 81,
+    reason: 'tinta do cenário desenhado na foto (canvas) — o tema não chega lá',
+  },
+  'apps/desktop/src/renderer/src/components/selfie/scenes-outings.ts': {
+    count: 77,
+    reason: 'tinta do cenário desenhado na foto (canvas) — o tema não chega lá',
+  },
+  'apps/desktop/src/renderer/src/components/selfie/selfie-darkroom.ts': {
+    count: 2,
+    reason: 'tinta do cenário desenhado na foto (canvas) — o tema não chega lá',
+  },
 }
 
 // Fractional px is the same breach: `8.5px` slipped past the integer-only form.

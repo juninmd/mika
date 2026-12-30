@@ -73,7 +73,7 @@ fn clip(text: &str) -> String {
 
 async fn run_one(store: &ConfigStore, task: &str, limit: Duration) -> Value {
     let (handle, signal) = TurnAbortHandle::new();
-    let work = turn::run_subagent(store, prompts::SUBAGENT, task, SUBAGENT_TOOLS, signal);
+    let work = turn::run_subagent(store, turn::RawPrompt::Persona(Some(prompts::SUBAGENT)), task, SUBAGENT_TOOLS, signal);
     match tokio::time::timeout(limit, work).await {
         Ok(Ok(result)) => json!({ "task": task, "result": clip(&result.text) }),
         Ok(Err(error)) => json!({ "task": task, "error": error.to_string() }),

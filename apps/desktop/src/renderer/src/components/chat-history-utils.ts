@@ -10,6 +10,8 @@ export type ChatToolTrace = {
   stillRunning?: boolean
   summary: string
   durationMs?: number
+  /** Address of the photo this tool sent (`selfie`). */
+  photo?: string
 }
 
 export type ChatHistoryMessage = {
@@ -21,6 +23,8 @@ export type ChatHistoryMessage = {
   source?: 'voice' | 'text'
   /** Thumbnails of images sent with this message; stored rows now carry them too. */
   attachmentPreviews?: AppAttachmentPreview[]
+  /** Addresses of the photos she sent with this reply. */
+  photos?: string[]
   /** Tools run for this reply (assistant only); absent when she answered without any. */
   tools?: ChatToolTrace[]
 }

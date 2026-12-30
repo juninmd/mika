@@ -9,7 +9,10 @@ export function toShortErrorMessage(message: string): string {
 }
 
 // A retried IPC round-trip must not double the bubble.
-export function appendAssistantMessage(prev: AppMessage[], response: { id?: string; content: string }): AppMessage[] {
+export function appendAssistantMessage(
+  prev: AppMessage[],
+  response: { id?: string; content: string; photos?: string[] },
+): AppMessage[] {
   const last = prev[prev.length - 1]
   if (last?.role === 'assistant' && last.content === response.content) return prev
   return [
@@ -19,6 +22,7 @@ export function appendAssistantMessage(prev: AppMessage[], response: { id?: stri
       role: 'assistant' as const,
       content: response.content,
       timestamp: Date.now(),
+      photos: response.photos,
     },
   ]
 }

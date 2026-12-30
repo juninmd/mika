@@ -82,6 +82,8 @@ export type ChatRuntimeApi = {
     toolCount: number
     /** A backup provider answered instead of the configured one: the localized warning to show. */
     notice?: string
+    /** Addresses of the photos she sent with this reply (`getSelfie`). */
+    photos?: string[]
     /** `assistant` = she replied; `system` = the turn failed and `content` is the error message. */
     role?: string
     crisisRegion?: CrisisRegion
@@ -172,7 +174,13 @@ export type ChatRuntimeApi = {
   onChatThinkingStart: (callback: (payload: { userContent: string; origin?: ToolCallOrigin }) => void) => () => void
   onChatThinkingStop: (callback: (payload: Record<string, never>) => void) => () => void
   onAssistantMessage: (
-    callback: (payload: { content: string; timestamp: number; usage?: UsageMetadata; topic?: string }) => void,
+    callback: (payload: {
+      content: string
+      timestamp: number
+      usage?: UsageMetadata
+      topic?: string
+      photos?: string[]
+    }) => void,
   ) => () => void
   onAvatarExpression: (callback: (payload: { expression: VTuberExpression; intensity?: number }) => void) => () => void
   onToolCall: (
