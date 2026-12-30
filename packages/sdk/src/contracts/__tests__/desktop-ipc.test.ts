@@ -52,7 +52,7 @@ describe('chat sessions aceitam títulos de até 80 caracteres e recusam vazio/e
   })
 })
 
-describe('chatSend aceita só imagens reais dentro do teto de anexos', () => {
+describe('chatSend aceita só imagens e PDFs dentro do teto de anexos', () => {
   const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
   const image = { type: 'image', mimeType: 'image/png', data: 'QUJD' }
 
@@ -65,5 +65,14 @@ describe('chatSend aceita só imagens reais dentro do teto de anexos', () => {
     expect(() => schema.parse({ message: 'oi', attachments: [{ ...image, mimeType: 'image/svg+xml' }] })).toThrow()
     expect(() => schema.parse({ message: 'oi', attachments: [{ ...image, data: '' }] })).toThrow()
     expect(() => schema.parse({ message: 'oi', attachments: [image, image, image, image, image] })).toThrow()
+  })
+
+  it('aceita PDF por caminho ou por conteúdo, nunca pelos dois nem sem nenhum', () => {
+    const pdf = { type: 'pdf', name: 'ata.pdf' }
+    const send = (extra: object) => schema.parse({ message: '', attachments: [image, { ...pdf, ...extra }] })
+    expect(send({ path: '/tmp/ata.pdf' }).attachments?.[1]).toEqual({ ...pdf, path: '/tmp/ata.pdf' })
+    expect(send({ data: 'QUJD' }).attachments?.[1]).toEqual({ ...pdf, data: 'QUJD' })
+    expect(() => send({})).toThrow()
+    expect(() => send({ path: '/tmp/ata.pdf', data: 'QUJD' })).toThrow()
   })
 })

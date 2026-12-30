@@ -44,7 +44,7 @@
 //!
 //! **Anexos de imagem:** `attachments.rs` valida até 4 imagens (PNG/JPEG/WebP/GIF, 5 MB cada) na
 //! fronteira e, com `vision.enabled` ligado, analisa pelo provedor de visão configurado; a leitura
-//! entra no turno rotulada como `ANEXO` não confiável. O `prompts/system.md` rico já é o prompt do
+//! entra no turno rotulada como `ANEXO` não confiável. PDFs têm caminho próprio: ver `documents/`. O `prompts/system.md` rico já é o prompt do
 //! turno — ver `brain/persona/mod.rs`. Um turno que FALHA não é gravado no histórico (o usuário pode
 //! reenviar; um erro não é uma fala real) — ver o cabeçalho de `turn.rs` para o detalhe de cada corte
 //! herdado.
@@ -64,6 +64,7 @@ mod attachments;
 mod chat_db;
 mod chat_recap;
 mod chat_write;
+mod documents;
 mod failover;
 mod festive_speak;
 mod history;
@@ -211,6 +212,7 @@ pub fn clear_all_history(app: &AppHandle) -> Result<(), String> {
     let history = history_store();
     history.ensure_persistence(app)?;
     history.clear_all()?;
+    documents::forget_all();
     forget_turns();
     Ok(())
 }
@@ -276,6 +278,7 @@ impl NativeModule for ChatModule {
             "mika:chat-clear" => {
                 self.history.ensure_persistence(app)?;
                 let cleared = history::handle_chat_clear(ctx, &self.history)?;
+                documents::forget(&self.history.current_session_id()?);
                 forget_turns();
                 Ok(cleared)
             }
@@ -304,6 +307,7 @@ impl NativeModule for ChatModule {
             "mika:chat-session-delete" => {
                 self.history.ensure_persistence(app)?;
                 let response = history::handle_chat_session_delete(ctx, &self.history, &payload)?;
+                documents::forget(payload["sessionId"].as_str().unwrap_or_default().trim());
                 forget_turns();
                 Ok(response)
             }

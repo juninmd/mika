@@ -50,8 +50,8 @@ impl AttachmentError {
     pub(super) fn message(&self) -> String {
         match self {
             Self::NotAnArray => "Formato de anexos inválido.".to_string(),
-            Self::TooMany(count) => format!("Envie até {MAX_ATTACHMENTS} imagens por mensagem (recebi {count})."),
-            Self::WrongType => "Só é possível anexar imagens à conversa.".to_string(),
+            Self::TooMany(count) => format!("Envie até {MAX_ATTACHMENTS} arquivos por mensagem (recebi {count})."),
+            Self::WrongType => "Só é possível anexar imagens e PDFs à conversa.".to_string(),
             Self::UnsupportedMime(mime) => {
                 format!("Tipo de imagem não suportado: {mime}. Use PNG, JPEG, WebP ou GIF.")
             }
@@ -120,14 +120,15 @@ fn parse_one(item: &Value) -> Result<ChatImage, AttachmentError> {
     Ok(ChatImage { mime_type, data: data.to_string() })
 }
 
-/// Valida `payload["attachments"]` na fronteira IPC. Ausente/nulo/vazio vira lista vazia.
+/// Valida `payload["attachments"]` na fronteira IPC. Ausente/nulo/vazio vira lista vazia. PDF conta no
+/// limite, mas quem o lê é `documents`.
 pub(super) fn parse_attachments(payload: &Value) -> Result<Vec<ChatImage>, AttachmentError> {
     let Some(raw) = payload.get("attachments").filter(|value| !value.is_null()) else { return Ok(Vec::new()) };
     let list = raw.as_array().ok_or(AttachmentError::NotAnArray)?;
     if list.len() > MAX_ATTACHMENTS {
         return Err(AttachmentError::TooMany(list.len()));
     }
-    list.iter().map(parse_one).collect()
+    list.iter().filter(|item| !super::documents::is_pdf(item)).map(parse_one).collect()
 }
 
 pub(super) fn vision_enabled(store: &ConfigStore) -> bool {

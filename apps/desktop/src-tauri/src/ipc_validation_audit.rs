@@ -65,7 +65,7 @@ const ROUTE_AUDIT: &[(&str, RouteAudit)] = &[
     (
         "mika:chat-send",
         RouteAudit::Validated(
-            "send::handle_chat_send: owner-gated; anexos validados por attachments::parse_attachments (<=4, MIME fechado, base64 e decode reais, <=5 MB); visão só com vision.enabled e o resultado entra rotulado como ANEXO; mensagem vazia sem anexo vira resposta sem I/O, nunca chega a run_turn_llm",
+            "send::handle_chat_send: owner-gated; anexos validados por attachments::parse_attachments (<=4, MIME fechado, base64 e decode reais, <=5 MB); PDF por documents::parse (caminho absoluto .pdf ou base64, <=30 MB), lido numa thread própria com prazo e rotulado como PDF; visão só com vision.enabled e o resultado entra rotulado como ANEXO; mensagem vazia sem anexo vira resposta sem I/O, nunca chega a run_turn_llm",
         ),
     ),
     ("mika:chat-history", RouteAudit::Allowlisted("owner-gated; sem payload, leitura do HistoryStore")),
