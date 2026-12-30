@@ -17,6 +17,10 @@ beforeEach(() => {
   ;(window as unknown as { electronAPI: unknown }).electronAPI = {
     runtime: {
       getChatHistory: async () => ({ messages: storedMessages }),
+      listChatSessions: async () => ({
+        sessions: [{ id: 'main', title: 'Conversa principal', messageCount: 5, updatedAt: now }],
+        activeSessionId: 'main',
+      }),
       getUiPrefs: async () => ({ locale: 'pt-BR' }),
       onConfigChanged: () => () => {},
       saveSetting: async () => ({ success: true }),

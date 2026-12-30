@@ -204,6 +204,40 @@ export const desktopChatClearResponseSchema = z.object({
   success: z.boolean(),
 })
 
+const chatSessionTitleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((value) => [...value].length <= 80, 'título da conversa acima de 80 caracteres')
+
+export const desktopChatSessionSchema = z.object({
+  id: z.string().min(1).max(128),
+  title: chatSessionTitleSchema,
+  messageCount: z.number().int().nonnegative(),
+  updatedAt: z.number().nonnegative(),
+})
+
+export const desktopChatSessionsResponseSchema = z.object({
+  sessions: z.array(desktopChatSessionSchema),
+  activeSessionId: z.string().min(1).max(128),
+})
+
+export const desktopChatSessionMutationResponseSchema = desktopChatSessionsResponseSchema.extend({
+  session: desktopChatSessionSchema,
+})
+
+export const desktopChatSessionCreateRequestSchema = z.object({
+  title: chatSessionTitleSchema.optional(),
+})
+
+export const desktopChatSessionRequestSchema = z.object({
+  sessionId: z.string().trim().min(1).max(128),
+})
+
+export const desktopChatSessionRenameRequestSchema = desktopChatSessionRequestSchema.extend({
+  title: chatSessionTitleSchema,
+})
+
 // ~5min de PCM16 mono a 16kHz — espelha `MAX_AUDIO_BYTES`
 // (`apps/desktop/src-tauri/src/modules/voice/transcribe.rs`). Os dois lados têm de rejeitar o
 // mesmo payload oversized: sem o teto aqui, um cliente TS confiaria no schema e só descobriria

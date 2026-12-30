@@ -41,6 +41,17 @@ describe('desktopSettingsSetResponseSchema preserva accepted/rejectedReason', ()
   })
 })
 
+describe('chat sessions aceitam títulos de até 80 caracteres e recusam vazio/excesso', () => {
+  const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSessionRename.requestSchema
+
+  it('apara espaços e conta caracteres Unicode, não bytes', () => {
+    expect(schema.parse({ sessionId: 's1', title: '  Guia Elden Ring  ' }).title).toBe('Guia Elden Ring')
+    expect(schema.parse({ sessionId: 's1', title: '🔥'.repeat(80) }).title).toHaveLength(160)
+    expect(() => schema.parse({ sessionId: 's1', title: '   ' })).toThrow()
+    expect(() => schema.parse({ sessionId: 's1', title: 'a'.repeat(81) })).toThrow()
+  })
+})
+
 describe('chatSend aceita só imagens reais dentro do teto de anexos', () => {
   const schema = DESKTOP_RUNTIME_INVOKE_ROUTES.chatSend.requestSchema
   const image = { type: 'image', mimeType: 'image/png', data: 'QUJD' }

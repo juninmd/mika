@@ -22,6 +22,22 @@ export type ToolCatalogItem = {
   requiresWindow: boolean
 }
 
+export type ChatSessionSummary = {
+  id: string
+  title: string
+  messageCount: number
+  updatedAt: number
+}
+
+export type ChatSessionsResponse = {
+  sessions: ChatSessionSummary[]
+  activeSessionId: string
+}
+
+export type ChatSessionMutationResponse = ChatSessionsResponse & {
+  session: ChatSessionSummary
+}
+
 export type ChatRuntimeApi = {
   getHealth: () => Promise<{
     status: DesktopHealthStatus
@@ -72,6 +88,11 @@ export type ChatRuntimeApi = {
     messages: Array<{ id: string; role: string; content: string; timestamp: number; source?: ChatMessageSource }>
   }>
   clearChatHistory: () => Promise<{ success: boolean }>
+  listChatSessions: () => Promise<ChatSessionsResponse>
+  createChatSession: (title?: string) => Promise<ChatSessionMutationResponse>
+  switchChatSession: (sessionId: string) => Promise<ChatSessionMutationResponse>
+  renameChatSession: (sessionId: string, title: string) => Promise<ChatSessionMutationResponse>
+  deleteChatSession: (sessionId: string) => Promise<ChatSessionsResponse>
   cancelChatMessage: () => Promise<{ success: boolean }>
   /** Gives the message to the turn that is running. Resolves when she read it, or with `taken: false` when that turn ended first. */
   steerChatMessage: (message: string) => Promise<{ taken: boolean; crisisRegion?: CrisisRegion }>

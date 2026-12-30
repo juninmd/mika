@@ -1,6 +1,7 @@
 import { t } from '@mika/sdk/i18n'
 import { useCallback, useEffect, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
+import { type StoredChatMessage, toHistoryMessages } from '../components/chat-history-panel-utils'
 import { useEmojiReactions } from '../components/EmojiReaction'
 import { conversationPhase } from '../lib/conversation'
 import { rendererLog } from '../lib/renderer-logger'
@@ -129,6 +130,18 @@ export function useAppShell() {
     scheduleExpressionReset,
     reply,
   })
+
+  const reloadSessionMessages = useCallback(
+    (rows: StoredChatMessage[]) => {
+      const mapped = toHistoryMessages(rows)
+        .filter((message) => message.role === 'user' || message.role === 'assistant')
+        .map((message) => ({ ...message, role: message.role as 'user' | 'assistant' }))
+      setMessages(mapped)
+      setBubble('', false)
+      setBubbleVisible(false)
+    },
+    [setMessages, setBubble, setBubbleVisible],
+  )
 
   // Emptying the local audio queue is not enough: the backend still has sentences to synthesize, and she
   // would start talking again. Awaited before a new turn, so the stop never lands on the new answer.
@@ -262,5 +275,6 @@ export function useAppShell() {
     dismiss: dismissNotification,
     handleTogglePin,
     handleClearHistory: doClearHistory,
+    handleChatSessionChanged: reloadSessionMessages,
   }
 }

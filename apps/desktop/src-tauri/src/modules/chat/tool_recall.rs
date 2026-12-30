@@ -34,6 +34,13 @@ pub(super) struct Entry {
     from_outside: bool,
 }
 
+impl Entry {
+    #[cfg(test)]
+    pub(super) fn for_test(line: &str) -> Self {
+        Self { line: line.to_string(), from_outside: false }
+    }
+}
+
 /// Hears the events of one turn.
 #[derive(Default)]
 pub(super) struct Collector(Mutex<Vec<Entry>>);

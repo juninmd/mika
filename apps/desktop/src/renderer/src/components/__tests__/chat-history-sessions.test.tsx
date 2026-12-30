@@ -1,0 +1,144 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useUIStore } from '../../store/useUIStore'
+import { ChatHistoryPanel } from '../ChatHistoryPanel'
+
+const now = Date.now()
+const sessions = [
+  { id: 'main', title: 'Conversa principal', messageCount: 2, updatedAt: now },
+  { id: 'guide', title: 'Guia Elden Ring', messageCount: 1, updatedAt: now - 1000 },
+]
+
+const messagesBySession: Record<string, Array<{ id: string; role: string; content: string; timestamp: number }>> = {
+  main: [
+    { id: 'm1', role: 'user', content: 'Me fale de Elden Ring', timestamp: now - 5000 },
+    { id: 'm2', role: 'assistant', content: 'É um soulslike.', timestamp: now - 4000 },
+  ],
+  guide: [{ id: 'g1', role: 'assistant', content: 'A Malenia fica no Árbol Áureo.', timestamp: now - 1000 }],
+  fresh: [],
+}
+
+let active = 'main'
+let listSessions = [...sessions]
+
+const createChatSession = vi.fn(async (title?: string) => {
+  const fresh = { id: 'fresh', title: title ?? 'Nova conversa', messageCount: 0, updatedAt: now + 100 }
+  listSessions = [fresh, ...listSessions]
+  active = fresh.id
+  return { session: fresh, sessions: listSessions, activeSessionId: active }
+})
+const switchChatSession = vi.fn(async (sessionId: string) => {
+  active = sessionId
+  const session = listSessions.find((item) => item.id === sessionId)
+  if (!session) throw new Error('missing')
+  return { session, sessions: listSessions, activeSessionId: active }
+})
+const renameChatSession = vi.fn(async (sessionId: string, title: string) => {
+  const session = listSessions.find((item) => item.id === sessionId)
+  if (!session) throw new Error('missing')
+  session.title = title
+  return { session, sessions: listSessions, activeSessionId: active }
+})
+const deleteChatSession = vi.fn(async (sessionId: string) => {
+  listSessions = listSessions.filter((item) => item.id !== sessionId)
+  if (active === sessionId) active = listSessions[0]?.id ?? ''
+  return { sessions: listSessions, activeSessionId: active }
+})
+
+beforeEach(() => {
+  active = 'main'
+  listSessions = sessions.map((session) => ({ ...session }))
+  createChatSession.mockClear()
+  switchChatSession.mockClear()
+  renameChatSession.mockClear()
+  deleteChatSession.mockClear()
+  ;(window as unknown as { electronAPI: unknown }).electronAPI = {
+    runtime: {
+      getChatHistory: async () => ({ messages: messagesBySession[active] ?? [] }),
+      listChatSessions: async () => ({ sessions: listSessions, activeSessionId: active }),
+      createChatSession,
+      switchChatSession,
+      renameChatSession,
+      deleteChatSession,
+      getUiPrefs: async () => ({ locale: 'pt-BR' }),
+      onConfigChanged: () => () => {},
+    },
+  }
+})
+
+afterEach(() => {
+  cleanup()
+  useUIStore.setState({ historySearchSeed: null, showHistory: false })
+  vi.restoreAllMocks()
+})
+
+async function renderPanel(onSessionChanged = vi.fn()) {
+  render(
+    <ChatHistoryPanel
+      messages={[]}
+      onClose={() => {}}
+      onClear={async () => true}
+      onSessionChanged={onSessionChanged}
+    />,
+  )
+  await screen.findByText('Conversa principal')
+  return onSessionChanged
+}
+
+describe('ChatHistoryPanel named conversations', () => {
+  it('lists persisted conversations and switches the visible history without mixing them', async () => {
+    const onSessionChanged = await renderPanel()
+    expect(screen.getByText('Guia Elden Ring')).toBeTruthy()
+    const activeItem = screen
+      .getAllByTestId('chat-session-item')
+      .find((item) => item.getAttribute('data-active') === 'true') as HTMLElement
+    expect(activeItem.getAttribute('data-session-id')).toBe('main')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guia Elden Ring' }))
+    await vi.waitFor(() => expect(switchChatSession).toHaveBeenCalledWith('guide'))
+    expect(await screen.findByText('A Malenia fica no Árbol Áureo.')).toBeTruthy()
+    expect(screen.queryByText('É um soulslike.')).toBeNull()
+    expect(onSessionChanged).toHaveBeenCalledWith(messagesBySession.guide)
+  })
+
+  it('creates a fresh empty conversation with a localized default name', async () => {
+    await renderPanel()
+    fireEvent.click(screen.getByTestId('chat-session-new'))
+    await vi.waitFor(() => expect(createChatSession).toHaveBeenCalledWith('Nova conversa'))
+    await vi.waitFor(() =>
+      expect(screen.getAllByTestId('chat-session-item')[0]?.getAttribute('data-session-id')).toBe('fresh'),
+    )
+    expect(screen.queryByText('É um soulslike.')).toBeNull()
+  })
+
+  it('renames inline through the backend and keeps the new title in the list', async () => {
+    await renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: 'Renomear conversa — Guia Elden Ring' }))
+    const input = screen.getByRole('textbox', { name: 'Nome da conversa' }) as HTMLInputElement
+    fireEvent.change(input, { target: { value: '  Malenia  ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar nome' }))
+    await vi.waitFor(() => expect(renameChatSession).toHaveBeenCalledWith('guide', 'Malenia'))
+    expect(await screen.findByText('Malenia')).toBeTruthy()
+  })
+
+  it('deletes a conversation only after inline confirmation, and hides delete when it is the last one', async () => {
+    await renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar conversa — Guia Elden Ring' }))
+    expect(deleteChatSession).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir' }))
+    await vi.waitFor(() => expect(deleteChatSession).toHaveBeenCalledWith('guide'))
+    await vi.waitFor(() => expect(screen.getAllByTestId('chat-session-item')).toHaveLength(1))
+    expect(screen.queryByRole('button', { name: /Apagar conversa/ })).toBeNull()
+  })
+
+  it('reports a backend failure instead of pretending the switch happened', async () => {
+    switchChatSession.mockRejectedValueOnce(new Error('ipc down'))
+    await renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: 'Guia Elden Ring' }))
+    await vi.waitFor(() =>
+      expect(useUIStore.getState().notifications.some((n) => n.message.includes('atualizar as conversas'))).toBe(true),
+    )
+    expect(screen.getByText('É um soulslike.')).toBeTruthy()
+  })
+})

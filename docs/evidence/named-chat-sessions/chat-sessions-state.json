@@ -1,0 +1,18 @@
+{
+  "phase": "after",
+  "sessions": [
+    {
+      "title": "Guia Elden Ring",
+      "messageCount": 2
+    },
+    {
+      "title": "Conversa principal",
+      "messageCount": 2
+    }
+  ],
+  "activeSession": "Conversa principal",
+  "isolated": true,
+  "turnOneRestored": true,
+  "turnTwoAbsentFromMain": true,
+  "renamedTo": "Guia Elden Ring"
+}

@@ -21,9 +21,10 @@
 //! fechada: `ChatModule.invoke` chama `HistoryStore::ensure_persistence(app)` antes de
 //! `chat-send`/`chat-history`/`chat-clear`, o que abre `chat.db` (o MESMO arquivo que
 //! `bootstrapChat` já usa — `db.getDatabase('chat.db', 'plugins/mika.chat')`) e restaura a sessão
-//! mais recente. `session-manager.ts` (múltiplas sessões nomeadas) segue não portado — uma única
-//! sessão "atual" por processo, mas agora ELA sobrevive ao restart. Ver o cabeçalho de
-//! `chat_db.rs` para a decisão rusqlite×libsql e a compatibilidade com o arquivo do usuário.
+//! mais recente. Conversas nomeadas (`chat_sessions`) são listadas, criadas, renomeadas, trocadas e
+//! apagadas pelos canais `mika:chat-session-*` (`history.rs`), cada uma com suas próprias mensagens
+//! e resumo rolante. Ver o cabeçalho de `chat_db.rs` para a decisão rusqlite×libsql e a
+//! compatibilidade com o arquivo do usuário.
 //!
 //! **`chat-cancel` — [`turns`], o registro de turno por sessão.** `brain/turn.rs` já prova, em
 //! teste, que `TurnAbortHandle::abort` cancela a chamada em voo em vez de deixar uma segunda
@@ -164,12 +165,17 @@ pub fn append_message(db_path: &Path, role: &str, content: &str) -> Result<(), S
 }
 
 /// Os 4 canais do grupo `mika:chat-*` — nenhum mais fica no sidecar. Ver o cabeçalho do arquivo.
-const CHANNELS: [&str; 8] = [
+const CHANNELS: [&str; 13] = [
     "mika:chat-send",
     "mika:chat-history",
     "mika:chat-clear",
     "mika:chat-cancel",
     "mika:chat-steer",
+    "mika:chat-session-list",
+    "mika:chat-session-create",
+    "mika:chat-session-switch",
+    "mika:chat-session-rename",
+    "mika:chat-session-delete",
     "mika:wizard-react",
     "mika:festive-speak",
     "mika:chat-report",
@@ -275,6 +281,32 @@ impl NativeModule for ChatModule {
             }
             "mika:chat-cancel" => turns::handle_chat_cancel(ctx, turns::registry()),
             "mika:chat-steer" => steer::handle(app, ctx, payload).await,
+            "mika:chat-session-list" => {
+                self.history.ensure_persistence(app)?;
+                history::handle_chat_sessions_list(ctx, &self.history)
+            }
+            "mika:chat-session-create" => {
+                self.history.ensure_persistence(app)?;
+                let response = history::handle_chat_session_create(ctx, &self.history, &payload)?;
+                forget_turns();
+                Ok(response)
+            }
+            "mika:chat-session-switch" => {
+                self.history.ensure_persistence(app)?;
+                let response = history::handle_chat_session_switch(ctx, &self.history, &payload)?;
+                forget_turns();
+                Ok(response)
+            }
+            "mika:chat-session-rename" => {
+                self.history.ensure_persistence(app)?;
+                history::handle_chat_session_rename(ctx, &self.history, &payload)
+            }
+            "mika:chat-session-delete" => {
+                self.history.ensure_persistence(app)?;
+                let response = history::handle_chat_session_delete(ctx, &self.history, &payload)?;
+                forget_turns();
+                Ok(response)
+            }
             wizard_react::CHANNEL => wizard_react::handle(app, ctx, payload).await,
             festive_speak::CHANNEL => festive_speak::handle(app, ctx, payload).await,
             report::CHANNEL => report::handle(app, ctx, payload).await,

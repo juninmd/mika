@@ -15,6 +15,7 @@ export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 type StoredMessage = { id: string; role: string; content: string; timestamp: number }
+export type StoredChatMessage = StoredMessage
 
 function parseToolTrace(id: string, content: string): ChatToolTrace | null {
   try {

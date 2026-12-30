@@ -231,6 +231,15 @@ export type TranslationDict = {
   'shell.history.resultsCount': string
   'shell.history.resultsCountZero': string
   'shell.history.interactionsCount': string
+  'shell.history.sessionsLabel': string
+  'shell.history.newSession': string
+  'shell.history.activeSession': string
+  'shell.history.renameSession': string
+  'shell.history.deleteSession': string
+  'shell.history.saveRename': string
+  'shell.history.cancelRename': string
+  'shell.history.sessionTitlePlaceholder': string
+  'shell.history.sessionFailed': string
   'shell.dock.unseenReply': string
   'shell.dock.label': string
   'shell.dock.mic': string
