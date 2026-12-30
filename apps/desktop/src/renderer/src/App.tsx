@@ -15,6 +15,7 @@ import { EffectOverlay } from './components/effects/EffectOverlay'
 import { FestiveCountdown } from './components/effects/FestiveCountdown'
 import { ScreenBurstOverlay } from './components/effects/ScreenBurstOverlay'
 import { EmoteWheel } from './components/emotes/EmoteWheel'
+import { GameResumeRecapOverlay } from './components/hud/GameResumeRecapCard'
 import { LegalGate } from './components/LegalGate'
 import { MikaContextMenu } from './components/MikaContextMenu'
 import { NeuralWheel } from './components/NeuralWheel'
@@ -247,6 +248,8 @@ export const App = memo(function App() {
               onScreenAsk={handleScreenAsk}
               retryLastMessage={retryLastMessage}
             />
+
+            <GameResumeRecapOverlay anchor={hudLayout.gameRecap} onAsk={sendMessage} />
 
             <AgentTasksHud layout={hudLayout} chatOpen={showInput} />
 

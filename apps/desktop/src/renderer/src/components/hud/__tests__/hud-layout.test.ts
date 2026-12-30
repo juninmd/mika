@@ -30,10 +30,21 @@ describe('computeHudLayout', () => {
     expect(l.bubble.y + l.bubble.tailOffset).toBeCloseTo(mouthY, 0)
   })
 
-  it.each(VIEWPORTS)('%i×%i: presence, game chip, bubble and toasts never cover her face', (width, height) => {
+  it.each(VIEWPORTS)('%i×%i: presence, game chip, recap, bubble and toasts never cover her face', (width, height) => {
     const l = computeHudLayout({ width, height })
-    for (const rect of [l.presence, l.gameChip, l.bubbleRect, l.toasts]) expect(overlap(rect, l.face)).toBe(false)
+    for (const rect of [l.presence, l.gameChip, l.gameRecap, l.bubbleRect, l.toasts])
+      expect(overlap(rect, l.face)).toBe(false)
   })
+
+  it.each(VIEWPORTS.filter(([width]) => width >= 400))(
+    '%i×%i: the recap card sits clear of the bubble and above the dock',
+    (width, height) => {
+      const l = computeHudLayout({ width, height })
+      expect(overlap(l.gameRecap, l.bubbleRect)).toBe(false)
+      expect(l.gameRecap.y + l.gameRecap.height).toBeLessThanOrEqual(height - l.dockZone)
+      expect(l.gameRecap.x + l.gameRecap.width).toBeLessThanOrEqual(width)
+    },
+  )
 
   it.each(VIEWPORTS)('%i×%i: the anchored elements do not collide with each other', (width, height) => {
     const l = computeHudLayout({ width, height })
@@ -44,7 +55,7 @@ describe('computeHudLayout', () => {
 
   it.each(VIEWPORTS)('%i×%i: everything stays inside the window, clear of the dock zone', (width, height) => {
     const l = computeHudLayout({ width, height })
-    for (const r of [l.presence, l.gameChip, l.bubbleRect, l.toasts]) {
+    for (const r of [l.presence, l.gameChip, l.gameRecap, l.bubbleRect, l.toasts]) {
       expect(r.x).toBeGreaterThanOrEqual(0)
       expect(r.y).toBeGreaterThanOrEqual(0)
       expect(r.x + r.width).toBeLessThanOrEqual(width)
@@ -88,10 +99,13 @@ describe('computeHudLayout', () => {
   ]
   it.each(FACES)('%i×%i with an off-center face: nothing covers it and nothing collides', (width, height, face) => {
     const l = computeHudLayout({ width, height }, face)
-    const rects = [l.presence, l.gameChip, l.bubbleRect, l.toasts]
+    const rects = [l.presence, l.gameChip, l.gameRecap, l.bubbleRect, l.toasts]
     for (const rect of rects) expect(overlap(rect, face)).toBe(false)
-    for (let i = 0; i < rects.length; i++)
-      for (let j = i + 1; j < rects.length; j++) expect(overlap(rects[i] as HudRect, rects[j] as HudRect)).toBe(false)
+    // Toasts are transient; the persistent recap shares the free bottom slot only with them.
+    const anchored = [l.presence, l.gameChip, l.bubbleRect, l.toasts]
+    for (let i = 0; i < anchored.length; i++)
+      for (let j = i + 1; j < anchored.length; j++)
+        expect(overlap(anchored[i] as HudRect, anchored[j] as HudRect)).toBe(false)
   })
 
   it('the bubble never grows past a readable measure, even on a 4K stage', () => {

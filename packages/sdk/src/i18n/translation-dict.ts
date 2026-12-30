@@ -274,6 +274,13 @@ export type TranslationDict = {
   'shell.agentTasks.noFollowUp': string
   'shell.agentTasks.refused': string
   'shell.game.aria': string
+  'shell.game.recap.aria': string
+  'shell.game.recap.title': string
+  'shell.game.recap.places': string
+  'shell.game.recap.ask': string
+  'shell.game.recap.askAria': string
+  'shell.game.recap.askPrompt': string
+  'shell.game.recap.dismiss': string
   'shell.game.events': string
   'shell.bubble.pin': string
   'shell.bubble.unpin': string

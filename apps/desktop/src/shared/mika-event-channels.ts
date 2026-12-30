@@ -19,6 +19,8 @@ export const MIKA_EVENT_CHANNELS = {
   interruption: DESKTOP_BRIDGED_EVENT_CHANNELS.Interruption,
   powerBattery: DESKTOP_BRIDGED_EVENT_CHANNELS.PowerBattery,
   powerAc: DESKTOP_BRIDGED_EVENT_CHANNELS.PowerAc,
+  gameChanged: DESKTOP_EVENT_CHANNELS.GameChanged,
+  gameStopped: DESKTOP_EVENT_CHANNELS.GameStopped,
   notification: DESKTOP_BRIDGED_EVENT_CHANNELS.Notification,
   personCatalogUpdated: DESKTOP_BRIDGED_EVENT_CHANNELS.PersonCatalogUpdated,
   personCatalogDeleted: DESKTOP_BRIDGED_EVENT_CHANNELS.PersonCatalogDeleted,
@@ -70,6 +72,10 @@ export const MIKA_BRIDGED_EVENT_CHANNELS = {
 
   'privacy:senses-paused': MIKA_EVENT_CHANNELS.sensesPaused,
   'mika:mute-speech': MIKA_EVENT_CHANNELS.muteSpeech,
+
+  // Jogo aberto/trocado: traz o recap da sessão anterior para o cartão "Onde paramos?".
+  'steam:game-changed': MIKA_EVENT_CHANNELS.gameChanged,
+  'steam:game-stopped': MIKA_EVENT_CHANNELS.gameStopped,
 
   'avatar:held-cards': MIKA_EVENT_CHANNELS.heldCards,
   'avatar:table-tool': MIKA_EVENT_CHANNELS.tableTool,

@@ -7,7 +7,12 @@ import type {
   PowerProfileState,
 } from '@mika/sdk/contracts'
 import { DESKTOP_INVOKE_CHANNELS, DESKTOP_RENDERER_EVENT_CHANNELS, DESKTOP_SEND_CHANNELS } from '@mika/sdk/contracts'
-import type { BrainProactiveThoughtPayload, EventsRuntimeApi } from '../../shared/electron-api-types'
+import type {
+  BrainProactiveThoughtPayload,
+  EventsRuntimeApi,
+  GameChangedPayload,
+  GameStoppedPayload,
+} from '../../shared/electron-api-types'
 import { MIKA_EVENT_CHANNELS } from '../../shared/mika-event-channels'
 import { ipcRenderer } from '../../shared/tauri-renderer-runtime'
 import { onChannel } from './mika-runtime-channel'
@@ -20,6 +25,10 @@ export function createEventsRuntimeApi(): EventsRuntimeApi {
       onChannel(MIKA_EVENT_CHANNELS.actionSummary, callback),
     onMoodChanged: (callback: (payload: { valence: number; arousal: number; label: string }) => void) =>
       onChannel(MIKA_EVENT_CHANNELS.moodChanged, callback),
+    onGameChanged: (callback: (payload: GameChangedPayload) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.gameChanged, callback),
+    onGameStopped: (callback: (payload: GameStoppedPayload) => void) =>
+      onChannel(MIKA_EVENT_CHANNELS.gameStopped, callback),
     onListeningCommand: (callback: (payload: { listening: boolean }) => void) => {
       const offStart = onChannel(MIKA_EVENT_CHANNELS.listeningStarted, () => callback({ listening: true }))
       const offStop = onChannel(MIKA_EVENT_CHANNELS.listeningStopped, () => callback({ listening: false }))

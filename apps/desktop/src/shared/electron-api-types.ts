@@ -17,7 +17,12 @@ export type CharacterCardPreview = {
 }
 
 export type { ChatRuntimeApi, ToolCatalogItem } from './electron-api-chat-types'
-export type { BrainProactiveThoughtPayload, EventsRuntimeApi } from './electron-api-events-types'
+export type {
+  BrainProactiveThoughtPayload,
+  EventsRuntimeApi,
+  GameChangedPayload,
+  GameStoppedPayload,
+} from './electron-api-events-types'
 export type { AcpRuntimeApi, IntegrationsRuntimeApi } from './electron-api-integrations-types'
 export type { PromptSummaryPayload, SettingsRuntimeApi } from './electron-api-settings-types'
 export type { RendererLogEntry, SystemRuntimeApi } from './electron-api-system-types'
