@@ -155,6 +155,7 @@ export function resolveIdentityConfig(props: CharacterIdentityPanelProps) {
     'character.nicknamesForUser': nicknamesForUser,
     'character.secretGoals': secretGoals,
     'character.customInstructions': customInstructions,
+    'character.finalReminder': configStr(rawCfg, 'character.finalReminder', ''),
   }
 
   return { enabled, name, modelName, modelPath, backgroundMode, relationshipStatus, affinityScore, cfg }

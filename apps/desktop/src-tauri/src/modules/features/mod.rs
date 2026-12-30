@@ -104,6 +104,8 @@ mod unit_converter;
 pub mod live_cards;
 pub mod scheduler;
 mod settings_declaration;
+/// Notes that reach the prompt only when their topic comes up. Second pass only: the store needs the `AppHandle`.
+pub mod topic_notes;
 pub mod user;
 
 use crate::native::NativeModule;

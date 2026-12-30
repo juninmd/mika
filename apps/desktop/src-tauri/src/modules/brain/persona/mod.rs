@@ -77,13 +77,17 @@ use crate::config::store::ConfigStore;
 /// buscas chama LLM: são o caminho SÍNCRONO do turno (MUST de 04-memory.md — extração roda depois,
 /// fora do caminho de resposta; isto aqui é LEITURA do que já foi extraído em turnos anteriores).
 ///
+/// `recent` são as últimas falas da conversa: só servem para achar as fichas do assunto (`topic_notes`), que
+/// sumiriam num "e aí?" se só a mensagem contasse.
+///
 /// `async` só por causa dos episódios: o embedding da mensagem é a única ida à rede daqui. Ele sai
 /// PRIMEIRO no `join!` (o primeiro poll já despacha o pedido) e as outras sete fontes, locais e
 /// síncronas, são montadas enquanto ele está em voo — antes, o turno bloqueava o worker async
 /// esperando o vetor e só então montava o resto.
-pub async fn compose_system_prompt(store: &ConfigStore, user_content: &str) -> Result<system_prompt::TurnPrompt, String> {
+pub async fn compose_system_prompt(store: &ConfigStore, user_content: &str, recent: &[String]) -> Result<system_prompt::TurnPrompt, String> {
     let (episodic, mut dynamic_context) = tokio::join!(build_episodic_context_block(user_content), async { local_context_blocks(store) });
     dynamic_context.push_str(&profile_block::build_social_profile_block(store));
+    dynamic_context.push_str(&crate::modules::features::topic_notes::build_topic_notes_block(store, user_content, recent));
     // After recall: the message's embedding is now cached, so ranking facts by it costs no wait.
     dynamic_context.push_str(&facts_block::build_long_term_facts_block(user_content));
     dynamic_context.push_str(&projects_block::build_projects_block(user_content));
@@ -188,7 +192,7 @@ mod tests {
         crate::modules::brain::post_turn::session_accumulator::accumulator()
             .add_facts(&["prefere respostas curtas e diretas nesta rodada de teste de persona".to_string()], &[], &[]);
 
-        let prompt = compose_system_prompt(&store, "").await.expect("system.md deveria existir via fallback de dev").full();
+        let prompt = compose_system_prompt(&store, "", &[]).await.expect("system.md deveria existir via fallback de dev").full();
         let _ = std::fs::remove_dir_all(&dir);
 
         assert!(prompt.contains("## Established In This Conversation"));
@@ -205,7 +209,7 @@ mod tests {
         let store = ConfigStore::open(&dir, crate::config::schemas::registry()).unwrap();
         store.set("character.affinityScore", serde_json::json!(-20.0)).unwrap();
 
-        let prompt = compose_system_prompt(&store, "").await.expect("system.md deveria existir via fallback de dev").full();
+        let prompt = compose_system_prompt(&store, "", &[]).await.expect("system.md deveria existir via fallback de dev").full();
         let _ = std::fs::remove_dir_all(&dir);
 
         let bond_at = prompt.find("## Bond With The User").expect("bloco de vínculo ausente");

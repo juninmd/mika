@@ -31,6 +31,7 @@ const TOOL_LABEL_KEYS: Record<string, keyof TranslationDict> = {
   computer: 'shell.toolLabel.computer',
   pc_control: 'shell.toolLabel.pc_control',
   routine: 'shell.toolLabel.routine',
+  topic_note: 'shell.toolLabel.topic_note',
   skill: 'shell.toolLabel.skill',
   speak: 'shell.toolLabel.speak',
   delegate: 'shell.toolLabel.delegate',

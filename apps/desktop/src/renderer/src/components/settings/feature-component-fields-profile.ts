@@ -46,6 +46,7 @@ export const PROFILE_COMPONENT_HANDLED_FIELDS = {
     'character.nicknamesForUser',
     'character.secretGoals',
     'character.customInstructions',
+    'character.finalReminder',
 
     'character.relationshipStatus',
     'character.affinityScore',

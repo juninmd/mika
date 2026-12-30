@@ -12,6 +12,7 @@ use std::path::Path;
 use tauri::AppHandle;
 
 use crate::modules::features::person_catalog::{db_path as catalog_db_path, CatalogStore};
+use crate::modules::features::topic_notes::{note_store, NoteStore};
 use crate::modules::gamer::session_db::{db_path as game_sessions_db_path, SessionDb};
 use crate::modules::memory::social::SocialMemoryService;
 use crate::modules::memory::MemoryStore;
@@ -34,6 +35,7 @@ const VISION_CAPTURES_DIR: &str = "captures";
 
 pub(super) struct ExtraStores {
     catalog: &'static CatalogStore,
+    topic_notes: &'static NoteStore,
     game_sessions: SessionDb,
     person_images_dir: PathBuf,
     vision_captures_dir: PathBuf,
@@ -61,6 +63,7 @@ impl ExtraStores {
 
         Ok(Self {
             catalog,
+            topic_notes: note_store(app)?,
             game_sessions,
             person_images_dir,
             vision_captures_dir: data_dir.join(VISION_CAPTURES_DIR),
@@ -82,6 +85,7 @@ impl ExtraStores {
         ));
         Self {
             catalog,
+            topic_notes: Box::leak(Box::new(NoteStore::open(&dir.join("topic-notes.json")).unwrap())),
             game_sessions: SessionDb::open(&dir.join("gamer-sessions.db")).unwrap(),
             person_images_dir: dir.join("plugins").join("mika.person-catalog").join("person-images"),
             vision_captures_dir: dir.join(VISION_CAPTURES_DIR),
@@ -107,6 +111,11 @@ impl ExtraStores {
         match (images, self.catalog.clear_all()) {
             (Ok(_), Ok(_)) => cleared.push("person catalog"),
             (Err(error), _) | (_, Err(error)) => failed.push(("person catalog", error)),
+        }
+
+        match self.topic_notes.clear_all() {
+            Ok(()) => cleared.push("topic notes"),
+            Err(error) => failed.push(("topic notes", error)),
         }
 
         match SocialMemoryService::new(mem).clear_all() {
@@ -347,6 +356,6 @@ mod tests {
         extra.wipe(&mem, &mut cleared, &mut failed);
 
         assert!(failed.is_empty(), "diretório ausente não pode virar falha: {failed:?}");
-        assert_eq!(cleared.len(), 11);
+        assert_eq!(cleared.len(), 12);
     }
 }

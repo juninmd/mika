@@ -15,7 +15,7 @@ use super::read_calls::is_read;
 use super::{TurnEvent, TurnObserver, TurnResult};
 
 /// Tools cujo sucesso é o efeito que o usuário pediu e que a resposta poderia afirmar.
-const EFFECT_TOOLS: [&str; 8] = ["reminder", "memory_console", "person_catalog", "user_profile", "desktop", "computer", "pc_control", "code"];
+const EFFECT_TOOLS: [&str; 9] = ["reminder", "topic_note", "memory_console", "person_catalog", "user_profile", "desktop", "computer", "pc_control", "code"];
 
 /// Ler e não achar (`person_catalog get` → `not_found`) não é "a ação que o usuário pediu falhou", e a
 /// resposta honesta ("não conheço") não pode virar "Não consegui fazer isso.".

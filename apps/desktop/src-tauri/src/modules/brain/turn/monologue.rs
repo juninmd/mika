@@ -55,6 +55,24 @@ fn first_assistant_text<'a>(items: impl IntoIterator<Item = &'a AssistantContent
     })
 }
 
+fn authored_text(message: &Message) -> Option<(&'static str, String)> {
+    match message {
+        Message::User { content } => first_text(content).map(|text| ("User", text)),
+        Message::Assistant(reply) => first_assistant_text(&reply.content).map(|text| ("Mika", text)),
+        Message::System { .. } => None,
+    }
+}
+
+/// How far back a topic still counts as the current one, in messages, and how much of each is looked at.
+const TOPIC_WINDOW: usize = 4;
+const TOPIC_CHAR_LIMIT: usize = 2000;
+
+/// What was said last, by either side, for the notes of the current topic (`features::topic_notes`).
+pub(super) fn recent_lines(history: &[Message]) -> Vec<String> {
+    let start = history.len().saturating_sub(TOPIC_WINDOW);
+    history[start..].iter().filter_map(authored_text).map(|(_, text)| truncate_chars(&text, TOPIC_CHAR_LIMIT)).collect()
+}
+
 /// Espelha o `.map`/`.join('\n')` de `generateMonologue`: só as últimas [`HISTORY_WINDOW`] mensagens
 /// de texto puro (`Message::System` e mensagens sem conteúdo de texto — só tool call/result — são
 /// ignoradas, como o `ChatMessage` flat do TS nunca carregaria um tool call de qualquer forma).
@@ -62,11 +80,7 @@ fn recent_context(history: &[Message]) -> String {
     let start = history.len().saturating_sub(HISTORY_WINDOW);
     history[start..]
         .iter()
-        .filter_map(|message| match message {
-            Message::User { content } => first_text(content).map(|text| ("User", text)),
-            Message::Assistant(reply) => first_assistant_text(&reply.content).map(|text| ("Mika", text)),
-            Message::System { .. } => None,
-        })
+        .filter_map(authored_text)
         .map(|(author, text)| format!("{author}: {}", truncate_chars(&text, HISTORY_CHAR_LIMIT)))
         .collect::<Vec<_>>()
         .join("\n")
