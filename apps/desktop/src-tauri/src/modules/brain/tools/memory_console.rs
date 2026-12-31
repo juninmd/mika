@@ -33,14 +33,16 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 
 use super::web::clamped;
+use crate::modules::brain::reflection::goals;
 use crate::modules::memory::episodic::EpisodicMemoryService;
 use crate::modules::memory::social::{AddFactInput, ForgetOutcome, ForgetUserProfileInput, SetUserProfileInput, SocialMemoryService};
+use crate::modules::memory::MemoryStore;
 use crate::modules::tools::ToolHandler;
 
 /// `memoryContextConsoleTool.description` (`tools/context-console.ts`) mais as ações de apagar/editar
 /// que o painel de memória chama (`use-memory-console.ts`).
 pub(super) const DESCRIPTION: &str =
-    "Memory console, only when the user asks to inspect or edit your memory. snapshot: overview; search_episodic {query}; facts: stored facts; add_fact {fact, subject?, predicate?}; delete_episodic {id}; delete_fact {id}; update_fact {id, fact}; set_user_name {name}; forget_user_name; forget_person {name}: erases the person everywhere; delete_relationship {id}; clear_episodic: wipes ALL episodes — explicit request only.";
+    "Memory console, only when the user asks to inspect or edit your memory. snapshot: overview; search_episodic {query}; facts: stored facts; add_fact {fact, subject?, predicate?}; delete_episodic {id}; delete_fact {id}; update_fact {id, fact}; set_user_name {name}; forget_user_name; forget_person {name}: erases the person everywhere; delete_relationship {id}; goals: goals that steer your behavior; add_goal {description, priority?}; delete_goal {id}; clear_episodic: wipes ALL episodes — explicit request only.";
 
 /// Teto do `limit` que o modelo manda: o `clamped` do `web` com o `maximum: 50` declarado no
 /// `schema()` abaixo. Sem ele, um `limit` alto despejava o grafo/episódios inteiros no contexto.
@@ -269,7 +271,7 @@ fn clear_episodic(mem: Option<&EpisodicMemoryService>) -> Value {
 /// `graph` falhar em ler (erro de I/O do `MemoryStore`, não falta de dado) degrada para o MESMO
 /// `notPorted` da ausência de grafo — mesma política do resto do arquivo: nunca finge, nunca crasha
 /// o resto do snapshot por causa de UMA peça.
-fn snapshot(mem: Option<&EpisodicMemoryService>, social: Option<&SocialMemoryService>) -> Value {
+fn snapshot(mem: Option<&EpisodicMemoryService>, social: Option<&SocialMemoryService>, store: Option<&MemoryStore>) -> Value {
     let Some(mem) = mem else {
         return fail("memory/context console is unavailable", "unavailable");
     };
@@ -279,8 +281,13 @@ fn snapshot(mem: Option<&EpisodicMemoryService>, social: Option<&SocialMemorySer
     };
 
     let graph = social.and_then(|s| s.get_graph().ok());
+    let goals_read = store.map(goals::get_active_goals);
+    let active_goals = match &goals_read {
+        Some(Ok(items)) => items.clone(),
+        _ => Vec::new(),
+    };
     let mut not_ported: Vec<&str> = Vec::new();
-    let mut data = json!({ "episodic": episodic });
+    let mut data = json!({ "episodic": episodic, "goals": active_goals });
     // `promptTrace` ANTES de `socialGraph` no vetor — mesma ordem que o `not_ported` original
     // sempre teve (`vec!["promptTrace"]` seguido de `.push("socialGraph")`), preservada aqui para
     // não quebrar quem lê `notPorted[0]` posicionalmente.
@@ -295,6 +302,9 @@ fn snapshot(mem: Option<&EpisodicMemoryService>, social: Option<&SocialMemorySer
     match graph {
         Some(graph) => data["graph"] = serde_json::to_value(&graph).unwrap_or_else(|_| json!({})),
         None => not_ported.push("socialGraph"),
+    }
+    if !matches!(goals_read, Some(Ok(_))) {
+        not_ported.push("goals");
     }
     data["notPorted"] = json!(not_ported);
     data["shortTerm"] = short_term();
@@ -337,6 +347,66 @@ fn delete_open_loop(store: Option<&crate::modules::memory::MemoryStore>, args: &
     }
 }
 
+fn goals(store: Option<&MemoryStore>) -> Value {
+    let Some(store) = store else { return fail("memory/context console is unavailable", "unavailable") };
+    match goals::get_active_goals(store) {
+        Ok(items) => ok(json!({ "goals": items })),
+        Err(error) => fail(&format!("goals query failed: {error}"), "internal"),
+    }
+}
+
+fn unique_goal_id(store: &MemoryStore, now_ms: i64) -> Result<String, String> {
+    let existing: std::collections::HashSet<String> = goals::get_active_goals(store)?.into_iter().map(|goal| goal.id).collect();
+    let base = format!("user-goal-{now_ms}");
+    if !existing.contains(&base) {
+        return Ok(base);
+    }
+    (1..1000)
+        .map(|n| format!("{base}-{n}"))
+        .find(|id| !existing.contains(id))
+        .ok_or_else(|| "could not allocate a goal id".to_string())
+}
+
+fn add_goal(store: Option<&MemoryStore>, recording_allowed: bool, args: &Value) -> Value {
+    if is_blank(&args["description"]) {
+        return fail("description is required", "invalid_args");
+    }
+    if !recording_allowed {
+        return fail("memory recording is disabled (memory.enabled=false); nothing was saved", "denied");
+    }
+    let Some(store) = store else { return fail("memory/context console is unavailable", "unavailable") };
+    let description = args["description"].as_str().unwrap_or_default();
+    let priority = args["priority"].as_f64().unwrap_or(5.0);
+    if let Err(error) = goals::validate_goal(description, priority) {
+        return fail(&error, "invalid_args");
+    }
+    let now = now_ms();
+    let id = match unique_goal_id(store, now) {
+        Ok(id) => id,
+        Err(error) => return fail(&format!("goal write failed: {error}"), "internal"),
+    };
+    match goals::add_goal(store, &id, description, priority, now) {
+        Ok(()) => match goals::get_active_goals(store) {
+            Ok(items) => ok(json!({ "goals": items })),
+            Err(error) => fail(&format!("goals query failed: {error}"), "internal"),
+        },
+        Err(error) => fail(&format!("goal write failed: {error}"), "internal"),
+    }
+}
+
+fn delete_goal(store: Option<&MemoryStore>, args: &Value) -> Value {
+    if is_blank(&args["id"]) {
+        return fail("id is required", "invalid_args");
+    }
+    let Some(store) = store else { return fail("memory/context console is unavailable", "unavailable") };
+    let id = args["id"].as_str().unwrap_or_default();
+    match goals::delete_goal(store, id) {
+        Ok(true) => ok(json!({ "id": id, "deleted": true })),
+        Ok(false) => fail("goal not found", "not_found"),
+        Err(error) => fail(&format!("goal delete failed: {error}"), "internal"),
+    }
+}
+
 fn run(args: &Value) -> Value {
     // Único ponto que toca os singletons de processo — as funções acima recebem a referência já
     // resolvida, o que as torna testáveis sem `AppHandle` (ver cabeçalho do arquivo).
@@ -357,8 +427,15 @@ fn run(args: &Value) -> Value {
         "forget_person" => forget_person(social.as_ref(), crate::modules::features::person_catalog::catalog_reader(), args),
         "open_loops" => open_loops(crate::modules::memory::memory_store_reader()),
         "delete_open_loop" => delete_open_loop(crate::modules::memory::memory_store_reader(), args),
+        "goals" => goals(crate::modules::memory::memory_store_reader()),
+        "add_goal" => add_goal(
+            crate::modules::memory::memory_store_reader(),
+            crate::modules::memory::recording_allowed_cached(),
+            args,
+        ),
+        "delete_goal" => delete_goal(crate::modules::memory::memory_store_reader(), args),
         "thoughts" => ok(json!({ "thoughts": crate::modules::brain::turn::thoughts::recent() })),
-        "snapshot" => snapshot(mem.as_ref(), social.as_ref()),
+        "snapshot" => snapshot(mem.as_ref(), social.as_ref(), crate::modules::memory::memory_store_reader()),
         other => fail(&format!("memory_console: ação desconhecida \"{other}\""), "invalid_args"),
     }
 }
@@ -391,12 +468,15 @@ pub(super) fn schema() -> Value {
                     "snapshot", "search_episodic", "add_fact", "clear_episodic", "delete_episodic", "facts",
                     "delete_fact", "update_fact", "set_user_name", "forget_user_name", "forget_person", "delete_relationship",
                     "open_loops", "delete_open_loop", "thoughts", "restore_fact", "tidy_now",
+                    "goals", "add_goal", "delete_goal",
                 ],
             },
             "query": { "type": "string" },
             "id": { "type": "string" },
             "fact": { "type": "string" },
             "name": { "type": "string" },
+            "description": { "type": "string", "minLength": 1, "maxLength": 160 },
+            "priority": { "type": "number", "minimum": 0, "maximum": 10 },
             "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
             "subject": { "type": "string" },
             "predicate": { "type": "string" },
@@ -441,7 +521,7 @@ mod tests {
     /// com um `MemoryStore` em memória injetado) provam o caminho real.
     #[test]
     fn every_data_dependent_action_degrades_honestly_when_the_process_store_never_opened() {
-        for action in ["clear_episodic", "search_episodic", "snapshot", "facts"] {
+        for action in ["clear_episodic", "search_episodic", "snapshot", "facts", "goals"] {
             let result = run(&json!({ "action": action }));
             assert_eq!(result["success"], json!(false), "action {action}");
             assert_eq!(result["errorCode"], json!("unavailable"), "action {action}");
@@ -511,7 +591,7 @@ mod tests {
         let svc = EpisodicMemoryService::new(&kv);
         svc.store(true, "fato real", None, None).unwrap();
 
-        let result = snapshot(Some(&svc), None);
+        let result = snapshot(Some(&svc), None, Some(&kv));
         assert_eq!(result["success"], json!(true));
         assert_eq!(result["data"]["episodic"][0]["content"], json!("fato real"));
         assert_eq!(result["data"]["notPorted"], json!(["promptTrace", "socialGraph"]), "nunca finge que promptTrace/graph vieram de verdade");
@@ -525,7 +605,7 @@ mod tests {
         let social = crate::modules::memory::social::SocialMemoryService::new(&kv);
         social.add_relationship(true, crate::modules::memory::social::AddRelationshipInput { name: "Ada".into(), label: "amiga".into(), confidence: None }, 1).unwrap();
 
-        let result = snapshot(Some(&episodic), Some(&social));
+        let result = snapshot(Some(&episodic), Some(&social), Some(&kv));
         assert_eq!(result["data"]["notPorted"], json!(["promptTrace"]), "grafo social real não pode mais aparecer como faltando");
         assert_eq!(result["data"]["graph"]["people"][0]["primaryName"], json!("Ada"));
     }
@@ -702,6 +782,84 @@ mod tests {
         let missing = delete_episodic(Some(&svc), &json!({ "id": "ghost" }));
         assert_eq!(missing["success"], json!(false));
         assert_eq!(missing["errorCode"], json!("not_found"));
+    }
+
+    // --- metas da Mika: ver, criar e apagar no console real -------------------------------------
+
+    #[test]
+    fn goals_can_be_added_listed_and_deleted_through_the_console_with_bounds() {
+        let kv = store();
+        assert_eq!(add_goal(Some(&kv), true, &json!({}))["errorCode"], json!("invalid_args"));
+        assert_eq!(add_goal(Some(&kv), true, &json!({ "description": "x".repeat(161) }))["errorCode"], json!("invalid_args"));
+        assert_eq!(add_goal(Some(&kv), true, &json!({ "description": "ser mais direta", "priority": 11 }))["errorCode"], json!("invalid_args"));
+        assert_eq!(add_goal(Some(&kv), false, &json!({ "description": "ser mais direta" }))["errorCode"], json!("denied"));
+
+        let first = add_goal(Some(&kv), true, &json!({ "description": "ser mais direta", "priority": 8.0 }));
+        assert_eq!(first["success"], json!(true), "{first}");
+        let second = add_goal(Some(&kv), true, &json!({ "description": "usar menos jargão" }));
+        assert_eq!(second["success"], json!(true), "{second}");
+
+        let listed = goals(Some(&kv));
+        let items = listed["data"]["goals"].as_array().unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0]["description"], json!("ser mais direta"), "maior prioridade primeiro");
+        assert_eq!(items[1]["priority"], json!(5.0), "prioridade default do console");
+        assert_eq!(goals(None)["errorCode"], json!("unavailable"));
+
+        let id = items[1]["id"].as_str().unwrap().to_string();
+        assert_eq!(delete_goal(Some(&kv), &json!({}))["errorCode"], json!("invalid_args"));
+        assert_eq!(delete_goal(Some(&kv), &json!({ "id": id }))["success"], json!(true));
+        assert_eq!(delete_goal(Some(&kv), &json!({ "id": id }))["errorCode"], json!("not_found"));
+        assert_eq!(goals(Some(&kv))["data"]["goals"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn add_goal_allocates_distinct_ids_even_in_the_same_millisecond() {
+        let kv = store();
+        let first = add_goal(Some(&kv), true, &json!({ "description": "ser mais direta" }));
+        let second = add_goal(Some(&kv), true, &json!({ "description": "usar menos jargão" }));
+        assert_eq!(first["success"], json!(true));
+        assert_eq!(second["success"], json!(true));
+        let ids: Vec<String> = goals(Some(&kv))["data"]["goals"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|g| g["id"].as_str().map(str::to_string))
+            .collect();
+        assert_eq!(ids.len(), 2, "duas metas distintas não podem se sobrescrever");
+        assert_ne!(ids[0], ids[1]);
+    }
+
+    #[test]
+    fn snapshot_sem_store_nomeia_goals_em_not_ported_em_vez_de_fingir_lista_vazia() {
+        let kv = store();
+        let episodic = EpisodicMemoryService::new(&kv);
+        let result = snapshot(Some(&episodic), None, None);
+        assert_eq!(result["success"], json!(true));
+        assert_eq!(result["data"]["goals"], json!([]));
+        let missing = result["data"]["notPorted"].as_array().unwrap();
+        assert!(missing.contains(&json!("goals")), "falha de leitura das metas precisa aparecer em notPorted: {missing:?}");
+    }
+
+    #[test]
+    fn snapshot_includes_the_same_goals_the_goals_action_lists() {
+        let kv = store();
+        let episodic = EpisodicMemoryService::new(&kv);
+        let added = add_goal(Some(&kv), true, &json!({ "description": "ser mais direta", "priority": 9.0 }));
+        assert_eq!(added["success"], json!(true), "{added}");
+
+        let result = snapshot(Some(&episodic), None, Some(&kv));
+        assert_eq!(result["data"]["goals"][0]["description"], json!("ser mais direta"));
+        assert_eq!(result["data"]["goals"][0]["priority"], json!(9.0));
+    }
+
+    #[test]
+    fn goals_actions_are_in_the_schema_and_declared_to_the_model() {
+        let listed = schema()["properties"]["action"]["enum"].as_array().unwrap().clone();
+        for action in ["goals", "add_goal", "delete_goal"] {
+            assert!(listed.contains(&json!(action)), "{action} fora do schema");
+            assert!(DESCRIPTION.contains(action), "{action} fora da descrição da tool");
+        }
     }
 
     // --- teto do `limit` vindo do modelo ------------------------------------------------------

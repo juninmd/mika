@@ -25,6 +25,37 @@ const GOALS_KEY: &str = "brain:goals";
 /// = `SIMILARITY_THRESHOLD` (`brain.types.ts`): abaixo disso, uma observação nova vira meta nova.
 const SIMILARITY_THRESHOLD: f64 = 0.6;
 
+/// Teto do texto de uma meta criada pelo usuário: o bloco vai em todo turno, então uma descrição
+/// gigante viraria prompt inteiro.
+pub const MAX_GOAL_DESCRIPTION_CHARS: usize = 160;
+pub const MIN_GOAL_PRIORITY: f64 = 0.0;
+pub const MAX_GOAL_PRIORITY: f64 = 10.0;
+
+const REFLECTION_PREFIX: &str = "Improve based on self-reflection: ";
+
+/// Monta a descrição de uma meta vinda da reflexão dentro do teto de `validate_goal`.
+pub fn reflection_goal_description(observation: &str) -> String {
+    let budget = MAX_GOAL_DESCRIPTION_CHARS.saturating_sub(REFLECTION_PREFIX.chars().count());
+    let clipped: String = observation.trim().chars().take(budget).collect();
+    format!("{REFLECTION_PREFIX}{}", clipped.trim_end())
+}
+
+/// Valida e normaliza (trim) o texto e a prioridade de uma meta. Devolve a descrição já limpa.
+pub fn validate_goal(description: &str, priority: f64) -> Result<String, String> {
+    let description = description.trim();
+    let chars = description.chars().count();
+    if chars == 0 {
+        return Err("goal description is required".to_string());
+    }
+    if chars > MAX_GOAL_DESCRIPTION_CHARS {
+        return Err(format!("goal description must be at most {MAX_GOAL_DESCRIPTION_CHARS} characters"));
+    }
+    if !priority.is_finite() || !(MIN_GOAL_PRIORITY..=MAX_GOAL_PRIORITY).contains(&priority) {
+        return Err(format!("goal priority must be between {MIN_GOAL_PRIORITY} and {MAX_GOAL_PRIORITY}"));
+    }
+    Ok(description.to_string())
+}
+
 /// Porte reduzido de `GoalEntry` (`brain.types.ts`) — só os campos que `addGoal` preenche;
 /// `completed`/`progress`/`subtasks`/`deadline`/`tags` do TS não têm chamador em Rust ainda.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -61,9 +92,10 @@ fn read_goals(mem: &MemoryStore) -> Result<HashMap<String, GoalEntry>, String> {
 /// similar (`text_similarity >= SIMILARITY_THRESHOLD`) → só sobe a prioridade se a nova for maior;
 /// senão → grava meta nova. Mesma regra de dedup do TS, sem o CRUD que ninguém chama ainda.
 pub fn add_goal(mem: &MemoryStore, id: &str, description: &str, priority: f64, now_ms: i64) -> Result<(), String> {
+    let description = validate_goal(description, priority)?;
     let mut goals = read_goals(mem)?;
 
-    if let Some(existing) = goals.values_mut().find(|g| text_similarity(&g.description, description) >= SIMILARITY_THRESHOLD) {
+    if let Some(existing) = goals.values_mut().find(|g| text_similarity(&g.description, &description) >= SIMILARITY_THRESHOLD) {
         if priority > existing.priority {
             existing.priority = priority;
             let json = serde_json::to_string(existing).map_err(|e| e.to_string())?;
@@ -73,9 +105,15 @@ pub fn add_goal(mem: &MemoryStore, id: &str, description: &str, priority: f64, n
         return Ok(());
     }
 
-    let entry = GoalEntry { id: id.to_string(), description: description.to_string(), priority, created_at: now_ms };
+    let entry = GoalEntry { id: id.to_string(), description, priority, created_at: now_ms };
     let json = serde_json::to_string(&entry).map_err(|e| e.to_string())?;
     mem.h_set(GOALS_KEY, id, &json)
+}
+
+/// Remove uma meta pelo id, sem tocar nas outras nem em nenhum outro dado do `MemoryStore`.
+/// `Ok(false)` quando o id não existe.
+pub fn delete_goal(mem: &MemoryStore, id: &str) -> Result<bool, String> {
+    Ok(mem.h_del(GOALS_KEY, id)? > 0)
 }
 
 /// Todas as metas gravadas — sem filtro de `completed` (o campo não existe neste porte reduzido).
@@ -83,7 +121,13 @@ pub fn add_goal(mem: &MemoryStore, id: &str, description: &str, priority: f64, n
 /// arquivo), e pelos testes abaixo para provar que `add_goal` gravou de verdade.
 pub fn get_active_goals(mem: &MemoryStore) -> Result<Vec<GoalEntry>, String> {
     let mut goals: Vec<GoalEntry> = read_goals(mem)?.into_values().collect();
-    goals.sort_by(|a, b| b.priority.partial_cmp(&a.priority).unwrap_or(std::cmp::Ordering::Equal));
+    goals.sort_by(|a, b| {
+        b.priority
+            .partial_cmp(&a.priority)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.created_at.cmp(&b.created_at))
+            .then_with(|| a.id.cmp(&b.id))
+    });
     Ok(goals)
 }
 
@@ -171,5 +215,68 @@ mod tests {
 
         let goals = get_active_goals(&mem).unwrap();
         assert_eq!(goals.len(), 2);
+    }
+
+    #[test]
+    fn get_active_goals_ordena_da_maior_prioridade_para_a_menor() {
+        let mem = store();
+        add_goal(&mem, "g1", "aprender rust", 3.0, 1000).unwrap();
+        add_goal(&mem, "g2", "terminar o jogo", 9.0, 1000).unwrap();
+        add_goal(&mem, "g3", "dormir cedo", 6.0, 1000).unwrap();
+
+        let descriptions: Vec<String> = get_active_goals(&mem).unwrap().into_iter().map(|g| g.description).collect();
+        assert_eq!(descriptions, ["terminar o jogo", "dormir cedo", "aprender rust"]);
+    }
+
+    #[test]
+    fn delete_goal_remove_so_a_meta_pedida_sem_tocar_no_resto_do_store() {
+        let mem = store();
+        mem.h_set("social:facts", "f1", "{\"fact\":\"gosta de rust\"}").unwrap();
+        add_goal(&mem, "g1", "ser mais direta", 8.0, 1000).unwrap();
+        add_goal(&mem, "g2", "falar menos sobre política", 6.0, 1000).unwrap();
+
+        assert!(delete_goal(&mem, "g1").unwrap());
+        assert!(!delete_goal(&mem, "g1").unwrap(), "apagar duas vezes o mesmo id não pode fingir sucesso");
+
+        let left: Vec<String> = get_active_goals(&mem).unwrap().into_iter().map(|g| g.id).collect();
+        assert_eq!(left, ["g2"]);
+        assert_eq!(mem.h_get_all("social:facts").unwrap().len(), 1, "outra chave do store não é tocada");
+    }
+
+    #[test]
+    fn add_goal_recusa_texto_vazio_ou_acima_do_teto_e_prioridade_fora_da_faixa() {
+        let mem = store();
+        assert_eq!(add_goal(&mem, "g1", "   ", 5.0, 1000), Err("goal description is required".into()));
+        let long = "a".repeat(MAX_GOAL_DESCRIPTION_CHARS + 1);
+        assert!(add_goal(&mem, "g1", &long, 5.0, 1000).is_err());
+        assert!(add_goal(&mem, "g1", "ser mais direta", -0.1, 1000).is_err());
+        assert!(add_goal(&mem, "g1", "ser mais direta", 10.1, 1000).is_err());
+        assert!(add_goal(&mem, "g1", "ser mais direta", f64::NAN, 1000).is_err());
+        assert!(get_active_goals(&mem).unwrap().is_empty(), "meta inválida não pode ser gravada");
+    }
+
+    #[test]
+    fn reflection_goal_description_corta_a_observacao_dentro_do_teto() {
+        let short = reflection_goal_description("  ser mais direta  ");
+        assert_eq!(short, "Improve based on self-reflection: ser mais direta");
+
+        let long = reflection_goal_description(&"a".repeat(300));
+        assert_eq!(long.chars().count(), MAX_GOAL_DESCRIPTION_CHARS);
+        assert!(long.starts_with("Improve based on self-reflection: "));
+        assert!(validate_goal(&long, 8.0).is_ok(), "a meta da reflexão não pode ser recusada pelo próprio teto");
+    }
+
+    #[test]
+    fn add_goal_aceita_os_extremos_e_guarda_o_texto_sem_espacos_nas_pontas() {
+        let mem = store();
+        let exact = "b".repeat(MAX_GOAL_DESCRIPTION_CHARS);
+        add_goal(&mem, "g1", &format!("  {exact}  "), 10.0, 1000).unwrap();
+        add_goal(&mem, "g2", "outra meta", 0.0, 1000).unwrap();
+
+        let goals = get_active_goals(&mem).unwrap();
+        assert_eq!(goals.len(), 2);
+        assert_eq!(goals[0].description.chars().count(), MAX_GOAL_DESCRIPTION_CHARS);
+        assert!(!goals[0].description.starts_with(' '));
+        assert_eq!(goals[1].priority, 0.0);
     }
 }

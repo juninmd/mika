@@ -4863,6 +4863,16 @@ export const itIT: TranslationDict = {
     "Ciò che hai lasciato in sospeso in una conversazione. Mika può riprenderlo una volta, dopo una pausa, e poi esce dall'elenco. Scade dopo 3 giorni.",
   'settings.memory.openLoops.empty': 'Nulla in sospeso per ora.',
   'settings.memory.openLoops.delete': 'Elimina argomento: {{text}}',
+  'settings.memory.goals.title': 'Obiettivi di Mika',
+  'settings.memory.goals.description':
+    'Obiettivi che segue in ogni conversazione. I tre con la priorità più alta entrano nel prompt della prossima risposta.',
+  'settings.memory.goals.empty':
+    'Ancora nessun obiettivo. La sua riflessione ne crea da sola, e puoi aggiungere i tuoi.',
+  'settings.memory.goals.addLabel': 'Nuovo obiettivo',
+  'settings.memory.goals.placeholder': 'Es.: usare meno gergo',
+  'settings.memory.goals.addButton': 'Aggiungi obiettivo',
+  'settings.memory.goals.delete': 'Elimina obiettivo: {{description}}',
+  'settings.memory.goals.priority': 'Priorità {{priority}}',
   'settings.voiceStt.wakeWord.title': 'Parola di attivazione',
   'settings.voiceStt.wakeWord.description':
     'Con il microfono aperto, diventa conversazione solo ciò che inizia con “Ehi, {{word}}”. Poi continua ad ascoltare per il tempo scelto, senza ripetere il nome.',

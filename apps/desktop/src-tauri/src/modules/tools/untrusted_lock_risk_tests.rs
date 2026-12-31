@@ -135,3 +135,10 @@ fn a_sum_with_the_numbers_the_user_said_goes() {
     assert!(asks(typed("7*8"), "faz 7 vezes 6 na calculadora"), "8 não veio do usuário");
     assert!(asks(typed("4111-1111"), "o que tem na tela?"));
 }
+
+#[test]
+fn a_goal_from_the_console_is_a_standing_order_about_its_subject() {
+    let goal = json!({ "action": "add_goal", "description": "ser mais direta com a Ana" });
+    assert!(lasting_order_consequence(&goal, "o que tem na tela?").is_some());
+    assert!(lasting_order_consequence(&goal, "lembra de ser mais direta com a Ana").is_none());
+}

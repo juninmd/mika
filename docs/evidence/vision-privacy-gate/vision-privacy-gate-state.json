@@ -1,0 +1,11 @@
+{
+  "phase": "after",
+  "catalogWithPersonCatalogOff": [],
+  "catalogWithMemoryOff": [],
+  "enabledCatalog": [
+    "Ada"
+  ],
+  "redactedMentionText": "Ada comentou: [EMAIL]",
+  "rawEmailOnDisk": false,
+  "redactedShownInUi": true
+}

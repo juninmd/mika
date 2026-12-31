@@ -4870,6 +4870,15 @@ export const esES: TranslationDict = {
     'Lo que dejaste pendiente en una conversación. Mika puede retomarlo una vez, tras una pausa, y sale de la lista. Caduca en 3 días.',
   'settings.memory.openLoops.empty': 'Nada pendiente por ahora.',
   'settings.memory.openLoops.delete': 'Borrar tema: {{text}}',
+  'settings.memory.goals.title': 'Metas de Mika',
+  'settings.memory.goals.description':
+    'Objetivos que sigue en cada conversación. Los tres de mayor prioridad entran en el prompt de la próxima respuesta.',
+  'settings.memory.goals.empty': 'Aún no hay metas. Su reflexión crea metas por su cuenta, y puedes añadir las tuyas.',
+  'settings.memory.goals.addLabel': 'Nueva meta',
+  'settings.memory.goals.placeholder': 'Ej.: usar menos jerga',
+  'settings.memory.goals.addButton': 'Añadir meta',
+  'settings.memory.goals.delete': 'Borrar meta: {{description}}',
+  'settings.memory.goals.priority': 'Prioridad {{priority}}',
   'settings.voiceStt.wakeWord.title': 'Palabra de activación',
   'settings.voiceStt.wakeWord.description':
     'Con el micrófono abierto, solo se convierte en conversación lo que empieza con “Oye, {{word}}”. Después sigue escuchando el tiempo elegido, sin repetir el nombre.',

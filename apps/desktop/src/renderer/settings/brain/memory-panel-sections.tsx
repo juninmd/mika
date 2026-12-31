@@ -8,6 +8,7 @@ import { MemoryRetrievalControls } from './memory-config-controls'
 import {
   type EpisodicMemory,
   ErrorNote,
+  type GoalEntry,
   type LearnedFact,
   type PersonRecord,
   type RelationshipEdge,
@@ -21,6 +22,8 @@ export type SnapshotData = {
     context?: Array<{ provider: string; durationMs: number }>
   } | null
   episodic?: EpisodicMemory[]
+  /** Goals that steer her in every turn, highest priority first. */
+  goals?: GoalEntry[]
   /** Short-term layer: raw recent window + rolling summary + facts established this conversation. */
   shortTerm?: { messages: number; rollingSummary?: string | null; sessionFacts: string[] }
   /** Long-term people layer (person catalog): people, facts on their cards, open "which one?" questions. */

@@ -5,6 +5,7 @@ import type { FeatureComponentProps } from '../../src/components/settings/featur
 import { configBool, configNum } from '../../src/components/settings/settings-utils'
 import { useConfigFlag } from '../../src/hooks/useConfigFlag'
 import { useI18n } from '../../src/hooks/useI18n'
+import { MemoryGoalsCard } from './memory-goals-card'
 import { MemoryHero } from './memory-hero'
 import { MemoryLayers } from './memory-layers'
 import { MemoryMapCard } from './memory-map-card'
@@ -38,6 +39,12 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
     error,
     snapshot,
     episodic,
+    goals,
+    newGoal,
+    setNewGoal,
+    busyGoal,
+    addGoal,
+    deleteGoal,
     searchQuery,
     setSearchQuery,
     searchedTerm,
@@ -101,6 +108,18 @@ export function MemoryPanel({ config, onSave }: MemoryPanelProps) {
 
       <BentoGrid cols="auto">
         <MemoryThoughtsCard config={config} onSave={onSave} snapshot={snapshot} />
+      </BentoGrid>
+
+      <BentoGrid cols="auto">
+        <MemoryGoalsCard
+          goals={goals}
+          newGoal={newGoal}
+          onNewGoalChange={setNewGoal}
+          onAdd={() => void addGoal()}
+          onDelete={(id) => void deleteGoal(id)}
+          busy={busyGoal}
+          writeBlocked={writeBlocked}
+        />
       </BentoGrid>
 
       <BentoGrid cols="auto">

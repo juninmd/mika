@@ -5,7 +5,7 @@ import { getElectronApi } from '../../src/lib/shell-api'
 import { useUIStore } from '../../src/store/useUIStore'
 import { replacedFacts, tidiedFacts } from './fact-history'
 import { downloadSocialGraph } from './memory-export'
-import type { EpisodicMemory } from './memory-panel-cards'
+import type { EpisodicMemory, GoalEntry } from './memory-panel-cards'
 import type { SnapshotData } from './memory-panel-sections'
 
 export type TidyResult = { left: number; tooFew: boolean }
@@ -21,6 +21,9 @@ export function useMemoryConsole() {
   const [error, setError] = useState<string | null>(null)
   const [snapshot, setSnapshot] = useState<SnapshotData | null>(null)
   const [episodic, setEpisodic] = useState<EpisodicMemory[]>([])
+  const [goals, setGoals] = useState<GoalEntry[]>([])
+  const [newGoal, setNewGoal] = useState('')
+  const [busyGoal, setBusyGoal] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchedTerm, setSearchedTerm] = useState<string | null>(null)
   const [newFactText, setNewFactText] = useState('')
@@ -61,6 +64,7 @@ export function useMemoryConsole() {
       const data = result.data
       setSnapshot(data ?? null)
       setEpisodic(data?.episodic ?? [])
+      setGoals(data?.goals ?? [])
       setSearchedTerm(null)
       setNewName(data?.graph?.profile?.preferredName ?? '')
     } catch {
@@ -101,6 +105,26 @@ export function useMemoryConsole() {
   const deleteEpisodic = async (id: string) => {
     const ok = await runTool('memory_console', { action: 'delete_episodic', id })
     if (ok) setEpisodic((prev) => prev.filter((m) => m.id !== id))
+  }
+
+  const addGoal = async () => {
+    const description = newGoal.trim()
+    if (!description || busyGoal) return
+    setBusyGoal(true)
+    const ok = await runTool('memory_console', { action: 'add_goal', description })
+    if (ok) {
+      setNewGoal('')
+      await load()
+    }
+    setBusyGoal(false)
+  }
+
+  const deleteGoal = async (id: string) => {
+    const ok = await runTool('memory_console', { action: 'delete_goal', id })
+    if (ok) {
+      setGoals((prev) => prev.filter((goal) => goal.id !== id))
+      await load()
+    }
   }
 
   const addFact = async () => {
@@ -205,6 +229,12 @@ export function useMemoryConsole() {
     error,
     snapshot,
     episodic,
+    goals,
+    newGoal,
+    setNewGoal,
+    busyGoal,
+    addGoal,
+    deleteGoal,
     searchQuery,
     setSearchQuery,
     searchedTerm,
