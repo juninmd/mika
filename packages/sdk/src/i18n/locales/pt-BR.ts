@@ -4773,6 +4773,16 @@ export const ptBR: TranslationDict = {
     'O que você deixou pendente numa conversa. A Mika pode puxar o assunto uma vez, depois de uma pausa, e ele sai da lista. Vence em 3 dias.',
   'settings.memory.openLoops.empty': 'Nada pendente por enquanto.',
   'settings.memory.openLoops.delete': 'Apagar assunto: {{text}}',
+  'settings.memory.goals.title': 'Metas da Mika',
+  'settings.memory.goals.description':
+    'Objetivos que ela segue em toda conversa. As três de maior prioridade entram no prompt da próxima resposta.',
+  'settings.memory.goals.empty':
+    'Nenhuma meta por enquanto. A reflexão dela cria metas sozinha, e você pode adicionar as suas.',
+  'settings.memory.goals.addLabel': 'Nova meta',
+  'settings.memory.goals.placeholder': 'Ex.: usar menos jargão',
+  'settings.memory.goals.addButton': 'Adicionar meta',
+  'settings.memory.goals.delete': 'Apagar meta: {{description}}',
+  'settings.memory.goals.priority': 'Prioridade {{priority}}',
   'settings.voiceStt.wakeWord.title': 'Palavra de ativação',
   'settings.voiceStt.wakeWord.description':
     'Com o microfone aberto, só vira conversa o que começa com “Ei, {{word}}”. Depois disso ela segue ouvindo pelo tempo escolhido, sem repetir o nome.',

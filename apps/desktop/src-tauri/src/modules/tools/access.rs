@@ -129,7 +129,10 @@ pub fn is_llm_gated_call(name: &str, args: &Value) -> bool {
         // uma pessoa em todo lugar, apagar fato/relação, trocar ou apagar o nome. Só o clique do usuário
         // (IPC) não passa por aqui — `is_high_risk_call` não muda.
         "memory_console" => {
-            matches!(action, Some("forget_person" | "delete_fact" | "delete_relationship" | "forget_user_name" | "set_user_name" | "update_fact"))
+            matches!(
+                action,
+                Some("forget_person" | "delete_fact" | "delete_relationship" | "forget_user_name" | "set_user_name" | "update_fact" | "delete_goal")
+            )
         }
         "voice" if action == Some("listen_start") => true,
         _ => is_exfil_suspect_call(&clean_name, args),
@@ -142,7 +145,7 @@ pub(super) fn leaves_a_standing_order(name: &str, args: &Value) -> bool {
     let action = args.get("action").and_then(Value::as_str);
     match super::registry::ToolRegistry::normalize_name(name).as_str() {
         "routine" => matches!(action, Some("create" | "update")),
-        "memory_console" => action == Some("add_fact"),
+        "memory_console" => matches!(action, Some("add_fact" | "add_goal")),
         // The same facts, by another door.
         "person_catalog" => matches!(action, Some("add_fact" | "add_relationship")),
         _ => false,
@@ -333,6 +336,13 @@ mod tests {
     /// pessoais, e URL com carga útil. Nada disto entra em `is_high_risk_call` — a UI do usuário
     /// (IPC) já é ação explícita dele e não pode ganhar diálogo novo.
     #[test]
+    fn goals_are_a_standing_order_through_the_console() {
+        assert!(leaves_a_standing_order("memory_console", &json!({ "action": "add_goal", "description": "ser mais direta" })));
+        assert!(!leaves_a_standing_order("memory_console", &json!({ "action": "delete_goal", "id": "g1" })));
+        assert!(!leaves_a_standing_order("memory_console", &json!({ "action": "goals" })));
+    }
+
+    #[test]
     fn llm_gate_adds_profile_writes_exports_and_exfil_urls_on_top_of_the_high_risk_set() {
         for (name, args) in [
             ("memory_console", json!({ "action": "clear_episodic" })),
@@ -356,6 +366,7 @@ mod tests {
             ("memory_console", json!({ "action": "forget_user_name" })),
             ("memory_console", json!({ "action": "set_user_name", "name": "Ana" })),
             ("memory_console", json!({ "action": "update_fact", "id": "f1", "fact": "x" })),
+            ("memory_console", json!({ "action": "delete_goal", "id": "g1" })),
         ] {
             assert!(is_llm_gated_call(name, &args), "{name} {args} tinha de exigir aprovação do LLM");
         }

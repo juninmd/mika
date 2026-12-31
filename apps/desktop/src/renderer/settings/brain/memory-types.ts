@@ -28,6 +28,13 @@ export type PersonRecord = {
   notes: string[]
 }
 
+export type GoalEntry = {
+  id: string
+  description: string
+  priority: number
+  created_at?: number
+}
+
 export type RelationshipEdge = {
   id: string
   personId: string

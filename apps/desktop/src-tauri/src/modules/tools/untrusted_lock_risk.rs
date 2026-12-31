@@ -135,7 +135,7 @@ const SUBJECT_CHARS: usize = 4;
 pub(crate) fn lasting_order_consequence(args: &Value, request: &str) -> Option<&'static str> {
     let request = normalize(request);
     let text = |key: &str| args.get(key).and_then(Value::as_str).unwrap_or_default();
-    let content = normalize(&[text("fact"), text("name"), text("prompt"), text("label")].join(" "));
+    let content = normalize(&[text("fact"), text("description"), text("name"), text("prompt"), text("label")].join(" "));
     let same_subject = content.split(|c: char| !c.is_alphanumeric()).any(|word| word.chars().count() >= SUBJECT_CHARS && contains_word(&request, word));
     (!(same_subject && has_any_word(&request, KEEP_VERBS))).then_some("algo que continua valendo depois da conversa")
 }

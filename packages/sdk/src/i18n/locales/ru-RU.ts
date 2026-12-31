@@ -4824,6 +4824,15 @@ export const ruRU: TranslationDict = {
     'Что вы оставили незавершённым в разговоре. Mika может один раз вернуться к этому после паузы, и тема исчезнет из списка. Срок — 3 дня.',
   'settings.memory.openLoops.empty': 'Пока ничего не ожидает.',
   'settings.memory.openLoops.delete': 'Удалить тему: {{text}}',
+  'settings.memory.goals.title': 'Цели Мики',
+  'settings.memory.goals.description':
+    'Цели, которым она следует в каждом разговоре. Три с наивысшим приоритетом попадают в промпт следующего ответа.',
+  'settings.memory.goals.empty': 'Пока нет целей. Рефлексия создаёт их сама, а вы можете добавить свои.',
+  'settings.memory.goals.addLabel': 'Новая цель',
+  'settings.memory.goals.placeholder': 'Например: меньше жаргона',
+  'settings.memory.goals.addButton': 'Добавить цель',
+  'settings.memory.goals.delete': 'Удалить цель: {{description}}',
+  'settings.memory.goals.priority': 'Приоритет {{priority}}',
   'settings.voiceStt.wakeWord.title': 'Слово активации',
   'settings.voiceStt.wakeWord.description':
     'При включённом микрофоне разговором становится только фраза, начинающаяся с «Эй, {{word}}». Дальше она слушает выбранное время без повторения имени.',

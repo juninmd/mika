@@ -4694,6 +4694,15 @@ export const jaJP: TranslationDict = {
     '会話で保留にしたこと。Mika は間をおいて一度だけ話題にすることがあり、その後は一覧から消えます。3日で期限切れになります。',
   'settings.memory.openLoops.empty': '今のところ保留はありません。',
   'settings.memory.openLoops.delete': '話題を削除：{{text}}',
+  'settings.memory.goals.title': 'ミカの目標',
+  'settings.memory.goals.description':
+    'ミカが会話のたびに従う目標です。優先度の高い3つが次の返信のプロンプトに入ります。',
+  'settings.memory.goals.empty': '目標はまだありません。振り返りで自動的に作られ、あなたも追加できます。',
+  'settings.memory.goals.addLabel': '新しい目標',
+  'settings.memory.goals.placeholder': '例：専門用語を減らす',
+  'settings.memory.goals.addButton': '目標を追加',
+  'settings.memory.goals.delete': '目標を削除：{{description}}',
+  'settings.memory.goals.priority': '優先度 {{priority}}',
   'settings.voiceStt.wakeWord.title': 'ウェイクワード',
   'settings.voiceStt.wakeWord.description':
     'マイクがオンのとき、「ねえ、{{word}}」で始まる発話だけが会話になります。その後は選んだ時間のあいだ、名前を呼ばなくても聞き続けます。',
