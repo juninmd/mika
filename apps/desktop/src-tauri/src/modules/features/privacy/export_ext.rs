@@ -8,6 +8,7 @@
 //! | `episodic-memory` | `EpisodicMemoryService::get_all` — mesma classe que `list_memories.rs` usa |
 //! | `person-catalog` | `CatalogStore::list` — o SINGLETON de processo (`person_catalog::catalog_store`), nunca uma abertura própria (mesmo risco de desatualização que o cabeçalho de `store_singleton.rs` documenta) |
 //! | `topic-notes` | `NoteStore::list` — também o singleton de processo |
+//! | `chronicles` | `ChronicleStore::list` — também o singleton de processo |
 //! | `social-memory` | `SocialMemoryService::get_graph` |
 //! | `game-sessions` | `SessionDb::history` — conexão própria (SQLite WAL), mesmo raciocínio de `clear_ext.rs` |
 //! | `moments-album` | `gamer::album::list` — os cartões e legendas que o usuário montou, na mesma conexão de `game-sessions` |
@@ -19,6 +20,7 @@
 
 use tauri::AppHandle;
 
+use crate::modules::features::chronicles::{chronicle_store, ChronicleStore};
 use crate::modules::features::person_catalog::{catalog_store, CatalogStore};
 use crate::modules::features::topic_notes::{note_store, NoteStore};
 use crate::modules::gamer::session_db::{db_path as game_sessions_db_path, SessionDb};
@@ -32,6 +34,7 @@ pub(super) struct ExtraExports {
     memory: &'static MemoryStore,
     catalog: &'static CatalogStore,
     topic_notes: &'static NoteStore,
+    chronicles: &'static ChronicleStore,
     game_sessions: SessionDb,
     chat_db_path: std::path::PathBuf,
     reports_dir: std::path::PathBuf,
@@ -48,6 +51,7 @@ impl ExtraExports {
             memory,
             catalog,
             topic_notes: note_store(app)?,
+            chronicles: chronicle_store(app)?,
             game_sessions,
             chat_db_path: crate::modules::chat::chat_db_path(app)?,
             reports_dir: data_dir.join(crate::modules::chat::report::REPORTS_DIR),
@@ -65,6 +69,7 @@ impl ExtraExports {
             memory,
             catalog,
             topic_notes: Box::leak(Box::new(NoteStore::open(&dir.join("topic-notes.json")).unwrap())),
+            chronicles: Box::leak(Box::new(ChronicleStore::open(&dir.join("chronicles.json")).unwrap())),
             game_sessions: SessionDb::open(&dir.join("gamer-sessions.db")).unwrap(),
             chat_db_path: dir.join("chat.db"),
             reports_dir: dir.join(crate::modules::chat::report::REPORTS_DIR),
@@ -83,6 +88,7 @@ impl ExtraExports {
         write_outcome(zip, outcomes, "episodic-memory", episodic_json(self.memory));
         write_outcome(zip, outcomes, "person-catalog", person_catalog_json(self.catalog));
         write_outcome(zip, outcomes, "topic-notes", serde_json::to_value(self.topic_notes.list()).map_err(|e| e.to_string()));
+        write_outcome(zip, outcomes, "chronicles", chronicles_json(self.chronicles));
         write_outcome(zip, outcomes, "social-memory", social_memory_json(self.memory));
         write_outcome(zip, outcomes, "game-sessions", game_sessions_json(&self.game_sessions));
         write_outcome(zip, outcomes, "moments-album", moments_album_json(&self.game_sessions));
@@ -105,6 +111,13 @@ fn write_outcome(
         Ok(()) => outcomes.push(Outcome { store, exported: true, error: None }),
         Err(error) => outcomes.push(Outcome { store, exported: false, error: Some(error) }),
     }
+}
+
+fn chronicles_json(store: &ChronicleStore) -> Result<serde_json::Value, String> {
+    if !store.readable() {
+        return Err("chronicles.json não abriu".into());
+    }
+    serde_json::to_value(store.list()).map_err(|e| e.to_string())
 }
 
 /// Espelha `exportEpisodicMemory` (TS): a memória episódica inteira, na MESMA ordenação de
@@ -235,7 +248,7 @@ mod tests {
 
         extra.export(&mut zip, &mut outcomes);
 
-        assert_eq!(outcomes.len(), 10);
+        assert_eq!(outcomes.len(), 11);
         assert!(outcomes.iter().all(|o| o.error.is_none()), "instalação nova não pode falhar: {:?}", outcomes.iter().map(|o| &o.error).collect::<Vec<_>>());
         assert!(outcomes.iter().all(|o| o.exported), "instalação nova ainda exporta (listas vazias), não vira not-covered");
     }

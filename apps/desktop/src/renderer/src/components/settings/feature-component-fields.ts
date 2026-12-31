@@ -43,6 +43,7 @@ export const FEATURE_COMPONENT_HANDLED_FIELDS = {
   SchedulerPanel: ['scheduler.enabled'],
   RoutinesPanel: ['scheduler.enabled'],
   TopicNotesPanel: ['topic-notes.enabled'],
+  ChroniclesPanel: ['chronicles.enabled'],
   OpenRouterModelPanel: [],
   ThemePickerPanel: ['character.theme'],
 

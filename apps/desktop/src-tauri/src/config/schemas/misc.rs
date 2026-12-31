@@ -201,6 +201,19 @@ fn topic_notes() -> Namespace {
     }
 }
 
+/// `features::chronicles`: the switch of the "Crônicas" tab.
+fn chronicles() -> Namespace {
+    Namespace {
+        name: "chronicles",
+        fields: vec![
+            boolean("enabled", true).with_ui(
+                FieldUi::new("settings.chronicles.field.enabled")
+                    .described("settings.chronicles.field.enabled"),
+            ),
+        ],
+    }
+}
+
 /// `system.logLevel`: the Logs panel's level (`bootstrap/tools.ts` had it in its own Zod object);
 /// applied by `log_level.rs`.
 fn system() -> Namespace {
@@ -290,6 +303,7 @@ pub fn namespaces() -> Vec<Namespace> {
         mood(),
         scheduler(),
         topic_notes(),
+        chronicles(),
         system(),
         audio(),
         computer_use(),

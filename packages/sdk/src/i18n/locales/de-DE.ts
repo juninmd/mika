@@ -4844,6 +4844,58 @@ export const deDE: TranslationDict = {
   'settings.topicNotes.error.unreadable':
     'Die Notizdatei ließ sich nicht öffnen und wurde nicht überschrieben. Starte Mika neu; sonst Backup wiederherstellen.',
   'settings.topicNotes.error.generic': 'Das hat nicht geklappt. Versuch es erneut.',
+  'settings.chronicles.tab.label': 'Chroniken',
+  'settings.chronicles.tab.group': 'Interaktion',
+  'settings.chronicles.tab.description': 'Verwandle deine Gespräche in eine Geschichte mit Entscheidungen',
+  'settings.chronicles.field.enabled': 'Chroniken aus Gesprächen schreiben',
+  'settings.chronicles.panel.description':
+    'Wähle ein echtes Gespräch und lass Mika erzählen, was ihr erlebt habt – als Kapitel einer Geschichte mit Entscheidungen, die die Handlung fortsetzen.',
+  'settings.chronicles.panel.disabledNotice':
+    'Die Chroniken sind aus: Mika schreibt und behält keine Kapitel, bis du sie wieder einschaltest.',
+  'settings.chronicles.sessions.title': 'Gespräche',
+  'settings.chronicles.sessions.empty': 'Noch keine Gespräche',
+  'settings.chronicles.sessions.emptyHint': 'Sprich zuerst mit Mika; die Geschichte entsteht daraus.',
+  'settings.chronicles.sessions.label': 'Gespräch wählen',
+  'settings.chronicles.sessions.messages': '{{count}} Nachrichten',
+  'settings.chronicles.action.write': 'Kapitel schreiben',
+  'settings.chronicles.action.writing': 'Schreibe...',
+  'settings.chronicles.action.listen': 'Kapitel anhören',
+  'settings.chronicles.action.listening': 'Lese laut vor...',
+  'settings.chronicles.action.backToChat': 'Zurück zum Chat',
+  'settings.chronicles.chapters.title': 'Kapitel',
+  'settings.chronicles.chapters.empty': 'Noch keine Kapitel',
+  'settings.chronicles.chapters.emptyHint': 'Schreib das erste Kapitel aus einem Gespräch daneben.',
+  'settings.chronicles.chapters.root': 'Anfang',
+  'settings.chronicles.chapters.continuation': 'Fortsetzung',
+  'settings.chronicles.chapter.choicesTitle': 'Was passiert jetzt?',
+  'settings.chronicles.chapter.chosen': 'Du hast gewählt: {{choice}}',
+  'settings.chronicles.chapter.parentLabel': 'Fortsetzung von {{title}}',
+  'settings.chronicles.chapter.placeholder': 'Wähle ein Gespräch und schreibe das erste Kapitel.',
+  'settings.chronicles.empty.title': 'Hier beginnt die Geschichte',
+  'settings.chronicles.empty.hint':
+    'Wähle links ein echtes Gespräch und bitte um das erste Kapitel. Mika verwandelt euer Erlebtes in Prosa, mit Entscheidungen, die die Handlung verzweigen.',
+  'settings.chronicles.error.disabled': 'Die Chroniken sind in den Einstellungen ausgeschaltet.',
+  'settings.chronicles.error.memoryDisabled':
+    'Das Gesprächsgedächtnis ist aus, daher liest und speichert Mika keine Geschichten.',
+  'settings.chronicles.error.passenger': 'Im Passagier-Modus wird nichts auf der Festplatte gespeichert.',
+  'settings.chronicles.error.missingSession': 'Dieses Gespräch gibt es nicht mehr.',
+  'settings.chronicles.error.emptySession':
+    'Dieses Gespräch hat noch keine Zeilen, die zu einer Geschichte werden könnten.',
+  'settings.chronicles.error.llmUnavailable': 'Konnte das Modell gerade nicht erreichen. Versuch es erneut.',
+  'settings.chronicles.error.invalidOutput':
+    'Das Modell hat außerhalb des Story-Formats geantwortet. Versuch es erneut.',
+  'settings.chronicles.error.notFound': 'Kapitel nicht gefunden.',
+  'settings.chronicles.error.invalidChoice': 'Diese Entscheidung gibt es in diesem Kapitel nicht mehr.',
+  'settings.chronicles.error.alreadyChosen':
+    'Für dieses Kapitel wurde bereits eine Wahl getroffen. Mach beim neuen Kapitel weiter.',
+  'settings.chronicles.error.ttsUnavailable': 'Konnte nicht laut vorlesen. Prüfe die Stimme in den Einstellungen.',
+  'settings.chronicles.error.unreadable':
+    'Die Kapiteldatei ließ sich nicht öffnen und wird nicht überschrieben. Starte Mika neu; sonst Backup wiederherstellen.',
+  'settings.chronicles.error.generic': 'Das konnte nicht abgeschlossen werden. Versuch es erneut.',
+  'settings.chronicles.notice.created': 'Kapitel geschrieben.',
+  'settings.chronicles.notice.continued': 'Die Geschichte geht weiter.',
+  'settings.chronicles.notice.switched': 'Zurück zum ursprünglichen Gespräch.',
+  'settings.chronicles.notice.speaking': 'Lese das Kapitel laut vor.',
   'settings.memory.thoughts.title': 'Was Mika gedacht hat',
   'settings.memory.thoughts.description':
     'Die Überlegungen hinter ihren letzten Antworten. Klicke auf eine Nachricht, um sie zu öffnen. Sie bleiben nur in dieser Sitzung: Beim Schließen der App oder Leeren des Gesprächs sind sie weg.',

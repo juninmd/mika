@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChatSessionSummary, ChatSessionsResponse } from '../../../shared/electron-api-chat-types'
+import { useChatSessionSync } from '../lib/chat-session-sync'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
 
@@ -42,6 +43,14 @@ export function useChatSessions() {
       cancelled = true
     }
   }, [])
+
+  const syncFromStorage = useCallback(() => {
+    getElectronApi()
+      .runtime.listChatSessions()
+      .then(apply)
+      .catch((error: unknown) => rendererLog.warn('[ChatSessions] sync failed', { error }))
+  }, [apply])
+  useChatSessionSync(syncFromStorage)
 
   /** Runs one mutation against the bridge; applies the fresh list on success and `null` on failure. */
   const run = useCallback(

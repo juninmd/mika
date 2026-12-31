@@ -11,6 +11,7 @@ use std::path::Path;
 
 use tauri::AppHandle;
 
+use crate::modules::features::chronicles::{chronicle_store, ChronicleStore};
 use crate::modules::features::person_catalog::{db_path as catalog_db_path, CatalogStore};
 use crate::modules::features::topic_notes::{note_store, NoteStore};
 use crate::modules::gamer::session_db::{db_path as game_sessions_db_path, SessionDb};
@@ -36,6 +37,7 @@ const VISION_CAPTURES_DIR: &str = "captures";
 pub(super) struct ExtraStores {
     catalog: &'static CatalogStore,
     topic_notes: &'static NoteStore,
+    chronicles: &'static ChronicleStore,
     game_sessions: SessionDb,
     person_images_dir: PathBuf,
     vision_captures_dir: PathBuf,
@@ -65,6 +67,7 @@ impl ExtraStores {
         Ok(Self {
             catalog,
             topic_notes: note_store(app)?,
+            chronicles: chronicle_store(app)?,
             game_sessions,
             person_images_dir,
             vision_captures_dir: data_dir.join(VISION_CAPTURES_DIR),
@@ -88,6 +91,7 @@ impl ExtraStores {
         Self {
             catalog,
             topic_notes: Box::leak(Box::new(NoteStore::open(&dir.join("topic-notes.json")).unwrap())),
+            chronicles: Box::leak(Box::new(ChronicleStore::open(&dir.join("chronicles.json")).unwrap())),
             game_sessions: SessionDb::open(&dir.join("gamer-sessions.db")).unwrap(),
             person_images_dir: dir.join("plugins").join("mika.person-catalog").join("person-images"),
             vision_captures_dir: dir.join(VISION_CAPTURES_DIR),
@@ -119,6 +123,11 @@ impl ExtraStores {
         match self.topic_notes.clear_all() {
             Ok(()) => cleared.push("topic notes"),
             Err(error) => failed.push(("topic notes", error)),
+        }
+
+        match self.chronicles.clear_all() {
+            Ok(()) => cleared.push("chronicles"),
+            Err(error) => failed.push(("chronicles", error)),
         }
 
         match SocialMemoryService::new(mem).clear_all() {
@@ -235,6 +244,7 @@ mod tests {
         std::fs::write(&extra.safe_secrets_path, r#"{"svc:acc":"cifrado"}"#).unwrap();
         std::fs::write(extra.data_dir.join("usage-habits.json"), b"{}").unwrap();
         std::fs::write(extra.data_dir.join("followed-quotes.json"), b"[]").unwrap();
+        std::fs::write(extra.data_dir.join("chronicles.json"), b"{}").unwrap();
         std::fs::create_dir_all(extra.backups_dir.join("pre-1.0.0")).unwrap();
         std::fs::write(extra.backups_dir.join("pre-1.0.0").join("chat.db"), b"copia do chat").unwrap();
         std::fs::create_dir_all(&extra.reports_dir).unwrap();
@@ -255,6 +265,8 @@ mod tests {
         assert!(failed.is_empty(), "nenhum dos 7 devia falhar: {failed:?}");
         for expected in [
             "person catalog",
+            "topic notes",
+            "chronicles",
             "social memory",
             "game sessions",
             "screen captures",
@@ -273,6 +285,7 @@ mod tests {
         assert!(!stale_backup.exists(), "backup .bak do catálogo corrompido (nomes de pessoas) sobreviveu ao wipe");
         assert!(!extra.data_dir.join("usage-habits.json").exists(), "hábitos de uso sobreviveram ao wipe");
         assert!(!extra.data_dir.join("followed-quotes.json").exists(), "cotações acompanhadas sobreviveram ao wipe");
+        assert!(!extra.data_dir.join("chronicles.json").exists(), "crônicas sobreviveram ao wipe");
         assert!(!extra.backups_dir.join("pre-1.0.0").exists(), "backup pré-update (cópia do chat) sobreviveu ao wipe");
         assert!(std::fs::read_dir(&extra.reports_dir).unwrap().next().is_none(), "relatório sobreviveu ao wipe");
 
@@ -364,6 +377,7 @@ mod tests {
         extra.wipe(&mem, &mut cleared, &mut failed);
 
         assert!(failed.is_empty(), "diretório ausente não pode virar falha: {failed:?}");
-        assert_eq!(cleared.len(), 13);
+        assert_eq!(cleared.len(), 14);
+        assert!(cleared.contains(&"chronicles"));
     }
 }

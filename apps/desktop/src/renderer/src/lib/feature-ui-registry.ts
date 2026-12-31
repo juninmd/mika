@@ -11,6 +11,7 @@ const FEATURE_UI_LOADERS: Record<string, () => Promise<{ default: PluginUIConfig
   'mika.person-catalog': () => import('../../../features/person-catalog/renderer/index'),
   'mika.scheduler': () => import('../../../features/scheduler/renderer/index'),
   'mika.topic-notes': () => import('../../../features/topic-notes/renderer/index'),
+  'mika.chronicles': () => import('../../../features/chronicles/renderer/index'),
   'mika.user': () => import('../../../features/user/renderer/index'),
 }
 

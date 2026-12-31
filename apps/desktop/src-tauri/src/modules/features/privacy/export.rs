@@ -33,7 +33,7 @@ use super::export_ext;
 /// exportação feita pelo sidecar.
 const NOT_COVERED: [&str; 1] = ["telemetry"];
 
-const DESCRIPTION: &str = "Export the user's data as one timestamped .zip in the app data folder: profile, reminders, routines, episodic memory, person catalog, topic notes, social memory, game sessions, the album of saved game moments, goals, chat messages and saved response reports (one JSON per store plus manifest.json; local telemetry is marked not-covered). Use when the user asks to export, download or back up their data. Read-only: nothing is deleted or modified.";
+const DESCRIPTION: &str = "Export the user's data as one timestamped .zip in the app data folder: profile, reminders, routines, episodic memory, person catalog, topic notes, chronicles, social memory, game sessions, the album of saved game moments, goals, chat messages and saved response reports (one JSON per store plus manifest.json; local telemetry is marked not-covered). Use when the user asks to export, download or back up their data. Read-only: nothing is deleted or modified.";
 
 fn tool_definition() -> ToolDefinition {
     ToolDefinition {
@@ -257,6 +257,7 @@ mod tests {
             "episodic-memory",
             "person-catalog",
             "topic-notes",
+            "chronicles",
             "social-memory",
             "game-sessions",
             "moments-album",
