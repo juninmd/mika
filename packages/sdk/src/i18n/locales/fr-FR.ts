@@ -4869,6 +4869,16 @@ export const frFR: TranslationDict = {
     'Ce que vous avez laissé en suspens dans une conversation. Mika peut y revenir une fois, après une pause, puis le sujet quitte la liste. Il expire en 3 jours.',
   'settings.memory.openLoops.empty': "Rien en suspens pour l'instant.",
   'settings.memory.openLoops.delete': 'Supprimer le sujet : {{text}}',
+  'settings.memory.goals.title': 'Objectifs de Mika',
+  'settings.memory.goals.description':
+    "Objectifs qu'elle suit dans chaque conversation. Les trois plus prioritaires entrent dans le prompt de la prochaine réponse.",
+  'settings.memory.goals.empty':
+    "Aucun objectif pour l'instant. Sa réflexion en crée toute seule, et vous pouvez ajouter les vôtres.",
+  'settings.memory.goals.addLabel': 'Nouvel objectif',
+  'settings.memory.goals.placeholder': 'Ex. : moins de jargon',
+  'settings.memory.goals.addButton': "Ajouter l'objectif",
+  'settings.memory.goals.delete': "Supprimer l'objectif : {{description}}",
+  'settings.memory.goals.priority': 'Priorité {{priority}}',
   'settings.voiceStt.wakeWord.title': "Mot d'activation",
   'settings.voiceStt.wakeWord.description':
     "Micro ouvert, seule la parole qui commence par « Hé, {{word}} » devient une conversation. Ensuite elle continue d'écouter pendant la durée choisie, sans répéter le nom.",

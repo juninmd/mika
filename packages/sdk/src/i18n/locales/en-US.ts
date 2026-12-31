@@ -4756,6 +4756,15 @@ export const enUS: TranslationDict = {
     'What you left pending in a conversation. Mika may bring it up once, after a pause, and it leaves the list. It expires in 3 days.',
   'settings.memory.openLoops.empty': 'Nothing pending for now.',
   'settings.memory.openLoops.delete': 'Delete topic: {{text}}',
+  'settings.memory.goals.title': "Mika's goals",
+  'settings.memory.goals.description':
+    "Goals she follows in every conversation. The three highest priorities go into the next reply's prompt.",
+  'settings.memory.goals.empty': 'No goals yet. Her reflection creates goals on its own, and you can add your own.',
+  'settings.memory.goals.addLabel': 'New goal',
+  'settings.memory.goals.placeholder': 'e.g. use less jargon',
+  'settings.memory.goals.addButton': 'Add goal',
+  'settings.memory.goals.delete': 'Delete goal: {{description}}',
+  'settings.memory.goals.priority': 'Priority {{priority}}',
   'settings.voiceStt.wakeWord.title': 'Wake word',
   'settings.voiceStt.wakeWord.description':
     'With the mic open, only speech that starts with “Hey, {{word}}” becomes a conversation. After that she keeps listening for the time you choose, without repeating the name.',

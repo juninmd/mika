@@ -4365,6 +4365,14 @@ export type TranslationDict = {
   'settings.memory.openLoops.description': string
   'settings.memory.openLoops.empty': string
   'settings.memory.openLoops.delete': string
+  'settings.memory.goals.title': string
+  'settings.memory.goals.description': string
+  'settings.memory.goals.empty': string
+  'settings.memory.goals.addLabel': string
+  'settings.memory.goals.placeholder': string
+  'settings.memory.goals.addButton': string
+  'settings.memory.goals.delete': string
+  'settings.memory.goals.priority': string
   'settings.voiceStt.wakeWord.title': string
   'settings.voiceStt.wakeWord.description': string
   'settings.voiceStt.wakeWord.enabled.label': string

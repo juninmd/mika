@@ -125,7 +125,7 @@ pub async fn run_reflection(
     // cabeçalho de `goals.rs` para o porquê do lado de leitura ficar de fora desta rodada).
     if accepted.rating >= INSIGHT_RATING_THRESHOLD {
         for observation in accepted.observations.iter().take(MAX_INSIGHT_OBSERVATIONS) {
-            let description = format!("Improve based on self-reflection: {observation}");
+            let description = goals::reflection_goal_description(observation);
             if let Err(error) = store_reflection_goal(app, &description, accepted.rating) {
                 log::warn!("meta de reflexão não persistida: {error}");
             }

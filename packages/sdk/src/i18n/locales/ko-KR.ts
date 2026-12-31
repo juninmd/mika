@@ -4668,6 +4668,15 @@ export const koKR: TranslationDict = {
     '대화에서 미뤄 둔 일입니다. Mika가 잠시 뒤 한 번 꺼낼 수 있으며, 그 뒤에는 목록에서 사라집니다. 3일 후 만료됩니다.',
   'settings.memory.openLoops.empty': '지금은 미해결 항목이 없습니다.',
   'settings.memory.openLoops.delete': '주제 삭제: {{text}}',
+  'settings.memory.goals.title': '미카의 목표',
+  'settings.memory.goals.description':
+    '미카가 모든 대화에서 따르는 목표입니다. 우선순위가 높은 세 개가 다음 답변의 프롬프트에 들어갑니다.',
+  'settings.memory.goals.empty': '아직 목표가 없습니다. 성찰이 스스로 목표를 만들고, 직접 추가할 수도 있습니다.',
+  'settings.memory.goals.addLabel': '새 목표',
+  'settings.memory.goals.placeholder': '예: 전문 용어 줄이기',
+  'settings.memory.goals.addButton': '목표 추가',
+  'settings.memory.goals.delete': '목표 삭제: {{description}}',
+  'settings.memory.goals.priority': '우선순위 {{priority}}',
   'settings.voiceStt.wakeWord.title': '호출어',
   'settings.voiceStt.wakeWord.description':
     '마이크가 켜져 있을 때 “야, {{word}}”로 시작하는 말만 대화가 됩니다. 이후 정한 시간 동안은 이름을 다시 부르지 않아도 계속 듣습니다.',

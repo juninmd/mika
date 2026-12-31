@@ -4856,6 +4856,16 @@ export const deDE: TranslationDict = {
     'Was du in einem Gespräch offen gelassen hast. Mika kann es nach einer Pause einmal ansprechen, dann verschwindet es aus der Liste. Es verfällt nach 3 Tagen.',
   'settings.memory.openLoops.empty': 'Vorerst nichts offen.',
   'settings.memory.openLoops.delete': 'Thema löschen: {{text}}',
+  'settings.memory.goals.title': 'Mikas Ziele',
+  'settings.memory.goals.description':
+    'Ziele, die sie in jedem Gespräch befolgt. Die drei mit der höchsten Priorität kommen in den Prompt der nächsten Antwort.',
+  'settings.memory.goals.empty':
+    'Noch keine Ziele. Ihre Reflexion legt selbst Ziele an, und du kannst eigene hinzufügen.',
+  'settings.memory.goals.addLabel': 'Neues Ziel',
+  'settings.memory.goals.placeholder': 'z. B. weniger Fachjargon',
+  'settings.memory.goals.addButton': 'Ziel hinzufügen',
+  'settings.memory.goals.delete': 'Ziel löschen: {{description}}',
+  'settings.memory.goals.priority': 'Priorität {{priority}}',
   'settings.voiceStt.wakeWord.title': 'Aktivierungswort',
   'settings.voiceStt.wakeWord.description':
     'Bei offenem Mikrofon wird nur das zur Unterhaltung, was mit „Hey, {{word}}“ beginnt. Danach hört sie für die gewählte Zeit weiter zu, ohne dass du den Namen wiederholst.',
