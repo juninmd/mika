@@ -4357,6 +4357,50 @@ export type TranslationDict = {
   'settings.topicNotes.error.tooMany': string
   'settings.topicNotes.error.unreadable': string
   'settings.topicNotes.error.generic': string
+  'settings.chronicles.tab.label': string
+  'settings.chronicles.tab.group': string
+  'settings.chronicles.tab.description': string
+  'settings.chronicles.field.enabled': string
+  'settings.chronicles.panel.description': string
+  'settings.chronicles.panel.disabledNotice': string
+  'settings.chronicles.sessions.title': string
+  'settings.chronicles.sessions.empty': string
+  'settings.chronicles.sessions.emptyHint': string
+  'settings.chronicles.sessions.label': string
+  'settings.chronicles.sessions.messages': string
+  'settings.chronicles.action.write': string
+  'settings.chronicles.action.writing': string
+  'settings.chronicles.action.listen': string
+  'settings.chronicles.action.listening': string
+  'settings.chronicles.action.backToChat': string
+  'settings.chronicles.chapters.title': string
+  'settings.chronicles.chapters.empty': string
+  'settings.chronicles.chapters.emptyHint': string
+  'settings.chronicles.chapters.root': string
+  'settings.chronicles.chapters.continuation': string
+  'settings.chronicles.chapter.choicesTitle': string
+  'settings.chronicles.chapter.chosen': string
+  'settings.chronicles.chapter.parentLabel': string
+  'settings.chronicles.chapter.placeholder': string
+  'settings.chronicles.empty.title': string
+  'settings.chronicles.empty.hint': string
+  'settings.chronicles.error.disabled': string
+  'settings.chronicles.error.memoryDisabled': string
+  'settings.chronicles.error.passenger': string
+  'settings.chronicles.error.missingSession': string
+  'settings.chronicles.error.emptySession': string
+  'settings.chronicles.error.llmUnavailable': string
+  'settings.chronicles.error.invalidOutput': string
+  'settings.chronicles.error.notFound': string
+  'settings.chronicles.error.invalidChoice': string
+  'settings.chronicles.error.alreadyChosen': string
+  'settings.chronicles.error.ttsUnavailable': string
+  'settings.chronicles.error.unreadable': string
+  'settings.chronicles.error.generic': string
+  'settings.chronicles.notice.created': string
+  'settings.chronicles.notice.continued': string
+  'settings.chronicles.notice.switched': string
+  'settings.chronicles.notice.speaking': string
   'settings.memory.thoughts.title': string
   'settings.memory.thoughts.description': string
   'settings.memory.thoughts.empty': string

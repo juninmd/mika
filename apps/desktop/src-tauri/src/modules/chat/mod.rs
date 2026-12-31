@@ -104,6 +104,9 @@ use crate::native::NativeModule;
 use crate::protocol::InvokeContext;
 
 pub use history::ChatMessage;
+// The Crônicas tests open the same `chat.db`; one re-export, no new IPC.
+#[cfg(test)]
+pub(crate) use chat_db::ChatDb;
 // `brain::persona::compose_system_prompt` injeta humor/vínculo no `system.md` rico — ver o
 // cabeçalho de `persona_composer.rs`.
 pub(crate) use persona_composer::{gather_persona_state, inject_persona_state, with_mood};
@@ -136,6 +139,19 @@ pub fn recent_messages(db_path: &Path, limit: i64) -> Result<Vec<ChatMessage>, S
     let db = chat_db::ChatDb::open(db_path)?;
     let session_id = db.current_session_id()?;
     chat_recap::recent_messages(&db, &session_id, limit)
+}
+
+/// Last `limit` messages of one named conversation, chronological — the bounded source of a
+/// Crônicas chapter. Same read-only connection pattern as [`recent_messages`].
+pub fn recent_messages_for_session(db_path: &Path, session_id: &str, limit: i64) -> Result<Vec<ChatMessage>, String> {
+    let db = chat_db::ChatDb::open(db_path)?;
+    chat_recap::recent_messages(&db, session_id, limit)
+}
+
+/// Title of a named conversation, or `None` when it does not exist.
+pub fn session_title(db_path: &Path, session_id: &str) -> Option<String> {
+    let db = chat_db::ChatDb::open(db_path).ok()?;
+    db.session(session_id).ok().flatten().map(|session| session.title)
 }
 
 /// Toda a conversa da sessão "atual", cronológica — `features::privacy` (exportar: direito de

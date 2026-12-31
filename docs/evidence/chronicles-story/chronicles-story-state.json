@@ -1,0 +1,13 @@
+{
+  "phase": "after",
+  "chapterCount": 2,
+  "choicesOffered": 3,
+  "choiceTaken": "Estudar o padrão da lâmina",
+  "sourceSessionId": "e4f67424-42fa-47f1-8b2c-1b9dbdf901c6",
+  "sourceTurnsRead": 4,
+  "llmPromptHadRealTurns": true,
+  "branchCarriedChoiceAndPrevious": true,
+  "backToChatSwitched": true,
+  "persistedAfterReload": true,
+  "listenRefusedWhenTtsOff": true
+}

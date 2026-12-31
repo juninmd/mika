@@ -60,6 +60,7 @@ const TAB_ICONS: Record<string, LucideIcon> = {
   embeddings: Network,
   brain: Brain,
   'topic-notes': NotebookTabs,
+  chronicles: BookOpen,
   vision: Eye,
   decision: ScanEye,
   prompts: FileText,

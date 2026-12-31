@@ -50,6 +50,9 @@ const RoutinesPanel = lazyPanel(() =>
 const TopicNotesPanel = lazyPanel(() =>
   import('../../../../features/topic-notes/renderer/settings').then((m) => m.TopicNotesPanel),
 )
+const ChroniclesPanel = lazyPanel(() =>
+  import('../../../../features/chronicles/renderer/settings').then((m) => m.ChroniclesPanel),
+)
 const UserProfilePanel = lazyPanel(() =>
   import('../../../../features/user/renderer/settings').then((m) => m.UserProfilePanel),
 )
@@ -98,6 +101,7 @@ export const FEATURE_COMPONENTS: Record<string, ComponentType<FeatureComponentPr
   SchedulerPanel: (props) => <SchedulerPanel {...props} />,
   RoutinesPanel: (props) => <RoutinesPanel {...props} />,
   TopicNotesPanel: (props) => <TopicNotesPanel {...props} />,
+  ChroniclesPanel: (props) => <ChroniclesPanel {...props} />,
   MoodPanel: (props) => <MoodPanel {...props} />,
   PersonCatalogPanel: (props) => <PersonCatalogPanel {...props} />,
   PrivacyPanel: (props) => <PrivacyPanel {...props} />,

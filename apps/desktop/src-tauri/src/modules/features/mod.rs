@@ -62,6 +62,8 @@ mod acp_provider;
 pub mod character;
 /// Tool `calculator` nativa: aritmética determinística e não destrutiva (sem par no TS).
 mod calculator;
+/// Crônicas da Mika: real conversations become branching story chapters. Second pass only: the store needs the `AppHandle`.
+pub mod chronicles;
 /// Tool `dice` nativa: rolagens de dados com seleção e seed reproduzível (sem par no TS).
 mod dice;
 /// `pub` (não `mod` privado): `modules::register_config_bound_tools` (`modules/mod.rs`, fora do

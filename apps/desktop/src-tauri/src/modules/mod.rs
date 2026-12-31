@@ -229,6 +229,9 @@ pub fn register_config_bound_tools(app: &tauri::AppHandle) {
     if let Err(error) = features::topic_notes::register(Arc::clone(&store), app) {
         crate::feature_health::record_registration_failure("topic_notes", &error);
     }
+    if let Err(error) = features::chronicles::register(Arc::clone(&store), app) {
+        crate::feature_health::record_registration_failure("chronicles", &error);
+    }
 
     // Declarações de settings que não dependem de config nenhuma — só descrevem a própria aba.
     // Ficam aqui, e não no `modules()` de cada um, porque `FeatureRegistry` deduplica por `tabId`

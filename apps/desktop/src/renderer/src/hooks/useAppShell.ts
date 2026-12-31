@@ -5,6 +5,7 @@ import type { AppAttachmentPreview } from '../components/app/app-shell.types'
 import { type StoredChatMessage, toHistoryMessages } from '../components/chat-history-panel-utils'
 import { useEmojiReactions } from '../components/EmojiReaction'
 import { replayImagePreviews } from '../lib/attachment-replay'
+import { useChatSessionSync } from '../lib/chat-session-sync'
 import { conversationPhase } from '../lib/conversation'
 import { rendererLog } from '../lib/renderer-logger'
 import { getElectronApi } from '../lib/shell-api'
@@ -146,6 +147,14 @@ export function useAppShell() {
     },
     [resetTurn, setMessages, setBubble, setBubbleVisible],
   )
+
+  const syncExternallySwitchedSession = useCallback(() => {
+    void eAPI.runtime
+      .getChatHistory()
+      .then((result) => reloadSessionMessages(result.messages || []))
+      .catch((error: unknown) => rendererLog.warn('[useAppShell] session sync failed', { error }))
+  }, [eAPI.runtime, reloadSessionMessages])
+  useChatSessionSync(syncExternallySwitchedSession)
 
   // Emptying the local audio queue is not enough: the backend still has sentences to synthesize, and she
   // would start talking again. Awaited before a new turn, so the stop never lands on the new answer.

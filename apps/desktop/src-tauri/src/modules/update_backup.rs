@@ -23,7 +23,12 @@ const SQLITE_FILES: [&str; 5] = [
     "plugins/mika.gamer-companion/gamer-sessions.db",
     "token_usage.db",
 ];
-const PLAIN_FILES: [&str; 3] = ["config.json", "plugins/mika.person-catalog/catalog.json", crate::modules::features::topic_notes::NOTES_FILE];
+const PLAIN_FILES: [&str; 4] = [
+    "config.json",
+    "plugins/mika.person-catalog/catalog.json",
+    crate::modules::features::topic_notes::NOTES_FILE,
+    crate::modules::features::chronicles::CHRONICLES_FILE,
+];
 
 /// Faz o backup e roda a rotação. Devolve a pasta criada. Arquivo ausente (feature nunca usada) é
 /// pulado, não é erro.
@@ -167,6 +172,7 @@ mod tests {
         seed_sqlite(&dir.0.join("token_usage.db"), "tokens");
         std::fs::create_dir_all(dir.0.join("plugins/mika.person-catalog")).unwrap();
         std::fs::write(dir.0.join("plugins/mika.person-catalog/catalog.json"), r#"{"people":[]}"#).unwrap();
+        std::fs::write(dir.0.join("chronicles.json"), r#"{"version":1,"chapters":[]}"#).unwrap();
 
         let target = backup_before_update(&dir.0, "2.0.0").unwrap();
 
@@ -175,6 +181,7 @@ mod tests {
             assert_eq!(copy.query_row("SELECT v FROM t", [], |r| r.get::<_, String>(0)).unwrap(), value, "{file}");
         }
         assert_eq!(std::fs::read_to_string(target.join("catalog.json")).unwrap(), r#"{"people":[]}"#);
+        assert_eq!(std::fs::read_to_string(target.join("chronicles.json")).unwrap(), r#"{"version":1,"chapters":[]}"#);
     }
 
     /// Backup que falha no meio não apaga o anterior da mesma versão nem deixa pasta pela metade.
